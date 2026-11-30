@@ -4972,12 +4972,14 @@
         "over": "Vượt {count, number} câu",
         "under": "Thiếu {count, number} câu"
       },
+      "scaleChange": "Thang điểm của bài đổi từ {from} thành {to} khi lưu.",
       "issueGo": "Đến vị trí cần sửa",
       "newBlockName": "{subject} · Nhóm mới",
       "blockAdded": "Đã thêm nhóm {name}.",
       "blockRemoved": "Đã xóa nhóm {name}. Lưu để áp dụng.",
       "allocationBlocked": "Chưa lưu được: bảng phân bổ còn lỗi. Sửa ở bảng rồi lưu lại.",
       "mapidGroupBlocked": "Chưa lưu được: quy tắc «{rule}» trỏ tới {hasGroup, select, yes {nhóm «{group}» đã bị xóa} other {một nhóm đã bị xóa}}. Sửa phạm vi hoặc xóa quy tắc rồi lưu lại.",
+      "mapidCountBlocked": "Chưa lưu được: quy tắc «{rule}» đặt {count, number} câu, nhiều hơn {units, number} câu của môn. Giảm số câu hoặc xóa quy tắc rồi lưu lại.",
       "rateBlocked": "Chưa lưu được: một dòng nhập theo tỷ lệ chưa ra chùm nguyên. Sửa tỷ lệ ở dòng đó rồi lưu lại.",
       "overviewSummary": "{count, number} câu · {minutes, number} phút{shared, select, yes { chung} other {}} · {points} điểm",
       "subjectAdded": "Đã thêm môn {subject} vào phần. Lưu để áp dụng.",
@@ -5563,6 +5565,8 @@
         "blocksTotal": "{section}: các khối có {actual, number} câu, môn cần {expected, number} câu.",
         "subjectCountExceeds": "{section}: khai {declared, number} câu nhưng cách chia chỉ cho {allocated, number} câu; chỉ được hơn nhiều nhất một câu (HSA 17 − 1).",
         "subjectTrimImpossible": "{section}: cần bỏ một câu để còn {allocated, number} câu nhưng môn không có câu đơn nào để bỏ (chùm không bị tách); máy chủ sẽ từ chối.",
+        "rowDifficulty": "{section}: mức {difficulty} của môn là {required, number} câu, các dòng chia {available, number} câu.",
+        "overBudget": "{section}: mức {difficulty} đang nhập vượt số câu của môn, chưa ghi vào bản nháp.",
         "dimension": {
           "COMBINED": "ma trận",
           "GRADE": "theo khối lớp",
@@ -6088,6 +6092,7 @@
         "SCORING_MISMATCH": "Khối {block}: {available, number} câu nguồn có quy tắc chấm khác quy tắc mong đợi của khối ({codes}). Chỉ cảnh báo, không chặn công bố.",
         "ANSWER_QUOTA_TOTAL_MISMATCH": "Môn {subject}: tổng chỉ tiêu dạng trả lời là {available, number} câu, phải bằng {required, number} câu của môn.",
         "SUBJECT_MATRIX_TOTAL_MISMATCH": "Môn {subject}: tổng chỉ tiêu {dimension, select, GRADE {theo khối lớp} DIFFICULTY {theo độ khó} other {khối lớp, độ khó}} là {available, number} câu, phải bằng {required, number} câu của môn.",
+        "SECTION_ROW_DIFFICULTY_MISMATCH": "Môn {subject}: mức {difficulty} của môn là {required, number} câu, các dòng chia {available, number} câu.",
         "GROUP_ANSWER_TYPE_MISSING": "Nhóm {block} chưa có dạng trả lời, trong khi môn {subject} không khai chỉ tiêu dạng trả lời.",
         "SUBJECT_CHOICE_COUNTS_INVALID": "{part}: số câu từng môn của phương án chọn môn không hợp lệ (cần {required, number}, hiện {available, number}). Số phần tử phải bằng số môn được chọn, tổng bằng số câu của phương án, và mỗi môn phải thuộc nhóm tự nhiên hoặc xã hội để chia số câu.",
         "ANSWER_TYPE_SHORTAGE": "Môn {subject}{count, plural, =0 {} other { (môn nhận # câu)}}: chỉ tiêu dạng {answerType} cần {required, number} câu, hiện có {available, number} câu phù hợp.",
@@ -6981,6 +6986,36 @@
       "basisTotal": "Tổng: {total} {unit}"
     },
     "mapidRules": {
+      "titleRow": "Quy tắc MAPID của dòng",
+      "hintRow": "Chỉ áp dụng cho dòng này. Số câu nằm trong số câu của dòng và trong quy tắc của môn.",
+      "emptyRow": "Dòng chưa có quy tắc riêng. Dòng lấy câu theo quy tắc của môn.",
+      "captionRow": "Quy tắc MAPID của dòng {row}",
+      "addAriaRow": "Thêm quy tắc MAPID cho dòng {row}",
+      "legacy": {
+        "title": "Môn đang dùng phạm vi và chỉ tiêu MAPID kiểu cũ",
+        "hint": "Dữ liệu cũ vẫn giữ nguyên và sửa được. Chuyển sang quy tắc MAPID khi muốn dùng bộ chọn mới; bản đã lưu chỉ đổi sau khi lưu.",
+        "convert": "Chuyển sang quy tắc MAPID",
+        "blocked": "Chưa chuyển được. {scope}: {reason}",
+        "reason": {
+          "QUOTA_LEVELS": "có chỉ tiêu chủ đề giới hạn khối lớp hoặc độ khó, quy tắc MAPID không có giới hạn này.",
+          "QUOTA_GROUPS": "có chỉ tiêu chủ đề chỉ tính ở một số nhóm. Chuyển chỉ tiêu đó vào từng nhóm trước.",
+          "QUOTA_PROMPT": "có chỉ tiêu chủ đề tính theo lệnh hỏi, quy tắc MAPID chỉ tính theo câu.",
+          "QUOTA_REFERENCE": "có chỉ tiêu chủ đề chỉ đối chiếu, quy tắc MAPID luôn bắt buộc.",
+          "QUOTA_NO_NODES": "có chỉ tiêu chủ đề chưa gắn MAPID. Gắn mã hoặc xóa chỉ tiêu đó trước.",
+          "QUOTA_PERCENT": "có chỉ tiêu chủ đề nhập theo tỷ lệ không khớp số câu đã lưu. Sửa số câu hoặc tỷ lệ trước.",
+          "QUOTA_COUNT": "có chỉ tiêu chủ đề nhiều hơn số câu của môn. Giảm số câu của chỉ tiêu trước.",
+          "QUOTA_CHOICE": "môn tự chọn có số câu đổi theo cách chọn, chỉ tiêu cũ và quy tắc MAPID bớt câu khác nhau.",
+          "SCOPE_BOTH": "phạm vi MAPID đặt cả ở môn và ở nhóm, quy tắc MAPID sẽ lấy phần chung. Bỏ phạm vi ở một nơi trước.",
+          "SCOPE_SET": "câu chùm chỉ chuyển được khi phạm vi có đúng một MAPID và bật “Mọi câu con thuộc chủ đề”."
+        }
+      },
+      "strands": {
+        "title": "Mạch kiến thức đối chiếu",
+        "hint": "Mạch của mẫu chưa gắn MAPID: chỉ để đối chiếu, không giới hạn câu được lấy.",
+        "questions": "{count, number} câu",
+        "commands": "{count, number} lệnh",
+        "pending": "Chờ mapping"
+      },
       "actions": "Thao tác",
       "add": "Thêm quy tắc",
       "addAria": "Thêm quy tắc MAPID cho {subject}",
@@ -7489,6 +7524,11 @@
         "submit": "Thêm nhánh"
       }
     },
+    "difficultyBudget": {
+      "remaining": "Còn lại {count, number} câu",
+      "rowsTotal": "Các dòng đã chia {count, number} câu",
+      "exceeded": "{level}: môn có {cap, number} câu, các dòng đã chia {allocated, number} câu."
+    },
     "subjectForm": {
       "common": {
         "blocked": "Còn lỗi cần sửa trước khi lưu hoặc kiểm tra.",
@@ -7510,6 +7550,7 @@
         },
         "fullFormNotice": "Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.",
         "lock": {
+          "rowHasMapidRules": "Dòng có quy tắc MAPID riêng; xóa quy tắc trước khi tách",
           "answerType": "Dạng câu do mẫu đặt, không đổi",
           "multiSubject": "Chỉ tiêu nhiều môn chỉ dùng để đối chiếu",
           "omitted": "Nhóm đã lược theo mẫu, không bật lại",
@@ -7566,23 +7607,19 @@
           "strandTitle": "Mạch kiến thức {subject}"
         },
         "scope": {
-          "addQuota": "Thêm chỉ tiêu chủ đề",
-          "addQuotaHint": "Mở bảng số câu tối thiểu theo từng chủ đề.",
           "hint": "Giới hạn nguồn câu hỏi theo MAPID.",
           "title": "Phạm vi và chỉ tiêu chủ đề"
         },
         "setSource": {
           "add": "Thêm điều kiện",
           "added": "Đã thêm",
-          "empty": "Chưa có điều kiện: chùm lấy theo phạm vi của môn.",
+          "empty": "Chưa có điều kiện: chùm không lọc theo nhãn.",
           "groupName": "Câu chùm",
-          "hint": "MAPID và nhãn của riêng nhóm câu chùm; câu đơn không đổi.",
+          "hint": "Nhãn của riêng nhóm câu chùm; câu đơn không đổi.",
           "kind": {
-            "MAPID": "MAPID",
             "TAGS": "Nhãn nguồn"
           },
           "kindHint": {
-            "MAPID": "Chỉ lấy chùm thuộc các MAPID này",
             "TAGS": "Lọc chùm theo nhãn, ví dụ loại ngữ liệu"
           },
           "menuLabel": "Điều kiện của nguồn chùm",
@@ -7730,9 +7767,13 @@
           "title": "Sửa dòng: {name}",
           "untitled": "Chưa đặt tên"
         },
-        "notice": {
-          "ESSAY_SKIPPED": "Tự luận – tạm bỏ qua. Phần này không có ô sửa."
-        },
+        "newRowName": "Dòng {index, number}",
+        "addRow": "Thêm dòng",
+        "deleteAria": "Xóa dòng {name}",
+        "deleteLast": "Không xóa được dòng đang tính cuối cùng",
+        "deleteSavedOmitted": "Dòng này đang tạm bỏ qua ở bản đã lưu. Lưu lần bật lại trước rồi mới xóa được",
+        "deleteOmitted": "Không xóa được dòng tạm bỏ qua",
+        "rowLimit": "Phần đã có {count, number} nhóm, không thêm được nữa",
         "reference": {
           "caption": "Phân bố {dimension} của {subject}",
           "cellAria": "{dimension}: {label}, số câu",
@@ -7830,6 +7871,7 @@
             "quantity": "Số lượng"
           },
           "conditions": {
+            "mapidRules": "Quy tắc MAPID: {count, number}",
             "difficulty": "Độ khó",
             "grade": "Khối lớp",
             "none": "Không có",

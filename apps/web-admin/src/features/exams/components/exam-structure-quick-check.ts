@@ -1,11 +1,11 @@
-import { examQuotaBlockers, saveBlockers } from "../allocation";
+import { examQuotaBlockers, type SaveBlocker, saveBlockers } from "../allocation";
 import type { MatrixAxes, StructureIssue } from "../matrix";
 import type { BlockingIssue } from "../subject-forms/blocking";
 import type { ExamPart, ExamQuota } from "../types";
 import type { BlockField } from "./block-form-fields";
 import { structureIssueBlockField } from "./block-form-fields";
 import { findBlock, findSection, type StructureSelection } from "./exam-structure-draft";
-import { issueTarget } from "./exam-structure-issues";
+import { issueCell, issueTarget } from "./exam-structure-issues";
 
 export interface QuickCheckItem {
   key: string;
@@ -32,11 +32,7 @@ export interface BuildQuickCheckInput {
   subjectName: (code: string) => string;
   issueText: (issue: StructureIssue) => string;
   blockingText: (issue: BlockingIssue, subjectLabel: string) => string;
-  allocationText: (kind: "MATRIX_PERCENT" | "TOPIC_PERCENT" | "TOPIC_MAX" | "MAPID_GROUP", context: {
-    subjectLabel: string;
-    sectionId: string;
-    ruleId?: string;
-  }) => string;
+  allocationText: (blocker: SaveBlocker, subjectLabel: string) => string;
   examQuotaText: (quota: ExamQuota) => string;
   rateBlockedText: string;
   overviewLabel: string;
@@ -75,15 +71,18 @@ export function buildQuickCheckItems({
     const sectionContext = "location" in issue ? findSection(parts, issue.location.sectionId) : null;
     const scopeLabel = sectionContext ? subjectName(sectionContext.section.subjectCode) : (part?.name ?? overviewLabel);
     const blockField = issue.code === "BLOCK" ? structureIssueBlockField(issue.issue) : null;
+    const cell = issueCell(issue);
     items.push({
       key: `structure:${index}:${issue.code}:${"blockId" in issue ? issue.blockId : "location" in issue ? issue.location.sectionId : partId}`,
       scopeLabel,
       message: issueText(issue),
-      target: {
-        kind: "selection",
-        selection: issueTarget(issue),
-        blockField,
-      },
+      target: cell
+        ? { kind: "blocking", issue: cell }
+        : {
+            kind: "selection",
+            selection: issueTarget(issue),
+            blockField,
+          },
     });
   }
 
@@ -111,11 +110,7 @@ export function buildQuickCheckItems({
     items.push({
       key: `alloc:${index}:${blocker.kind}:${blocker.sectionId}:${blocker.blockId ?? ""}:${blocker.ruleId ?? ""}`,
       scopeLabel,
-      message: allocationText(blocker.kind, {
-        subjectLabel: scopeLabel,
-        sectionId: blocker.sectionId,
-        ruleId: blocker.ruleId,
-      }),
+      message: allocationText(blocker, scopeLabel),
       target: {
         kind: "selection",
         selection: blocker.blockId ? { kind: "block", blockId: blocker.blockId } : { kind: "section", sectionId: blocker.sectionId },

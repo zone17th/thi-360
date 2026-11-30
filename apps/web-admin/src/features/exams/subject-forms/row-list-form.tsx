@@ -1,15 +1,22 @@
 "use client";
 
-import { Badge, Button, cn } from "@thi360/ui";
+import { Badge, Button, cn, IconButton } from "@thi360/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { flushSync } from "react-dom";
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { QuestionType } from "@/features/content/types";
 import { AudioChip, sectionAudio } from "../components/block-row-metrics";
 import { ExamName, labelBeforeName, richNodes } from "../components/exam-review-shared";
+import { KnowledgeScopeField } from "../components/knowledge-scope-field";
+import { MapidLegacyNotice, MapidSection } from "../components/mapid-section";
 import { ScrollableTable } from "../components/scrollable-table";
 import { EXAMS_QUERY_KEYS } from "../keys";
+import { AddRowButton } from "../components/add-row-button";
+import { findSection } from "../components/exam-structure-draft";
+import { addLiteratureRow, newLiteratureRow, omittedWhenSaved, removableRow, removeLiteratureRow, rowAddState } from "../literature-rows";
+import { MAPID_RULE_TARGET_EVENT, mapidViewMode } from "../mapid-rules";
 import { isFlexibleSet, isSetBlock } from "../matrix";
 import { sectionCaseCounts, subjectAllocation } from "../subject-matrix";
 import type { ExamDetail, ExamTemplate, QuestionBlock } from "../types";
@@ -39,6 +46,7 @@ export function RowListForm({
   examQuotas = [],
   onExamQuotas,
   rawInputs,
+  baselineParts,
 }: SubjectFormRendererProps) {
   const t = useTranslations("exams.subjectForm.rows");
   const tSubject = useTranslations("exams.structure.subject");
@@ -48,6 +56,7 @@ export function RowListForm({
   const queryClient = useQueryClient();
   const rootRef = useRef<HTMLDivElement>(null);
   const tableId = useId();
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const closeFocusRafRef = useRef<number | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
@@ -55,6 +64,7 @@ export function RowListForm({
   const { section, part, option } = context;
   const kindCode = examKind ?? "";
   const entry = subjectFormFor(kindCode, section.subjectCode);
+  const saved = baselineParts ? (findSection(baselineParts, section.id)?.section ?? null) : null;
 
   const cancelCloseFocus = () => {
     if (closeFocusRafRef.current !== null) {
@@ -66,7 +76,8 @@ export function RowListForm({
   // Bài và mẫu đã nằm trong bộ nhớ đệm của khung (view tải trước khi vẽ môn): đọc thẳng, không đăng ký truy vấn nên mở môn không thêm request.
   const exam = queryClient.getQueryData<ExamDetail>(EXAMS_QUERY_KEYS.detail(examId));
   const template = queryClient.getQueryData<ExamTemplate[]>(EXAMS_QUERY_KEYS.templates())?.find((item) => item.code === exam?.templateCode) ?? null;
-  const rowContext: RowContext = { scope: exam?.scope ?? "FULL", reviewMode: exam?.buildMode === "REVIEW", template };
+  const addRemove = entry?.rowsEditable === "ADD_AND_REMOVE" && exam?.buildMode !== "REVIEW";
+  const rowContext: RowContext = { scope: exam?.scope ?? "FULL", reviewMode: exam?.buildMode === "REVIEW", template: addRemove && template ? { ...template, fixedBlockCounts: false } : template };
 
   const openRow = useEffectEvent((blockId: string, field: string | null) => {
     if (!readRow(section, blockId)) return false;
@@ -93,13 +104,28 @@ export function RowListForm({
     };
   }, []);
 
+  const openRule = useEffectEvent((ruleId: string) => {
+    const blockId = entry?.mapidFlow === "ROW_RULES" && section.mapidMode === "MATRIX" ? section.mapidRules?.find((rule) => rule.id === ruleId)?.groupId : null;
+    return !!blockId && blockId !== openId && openRow(blockId, null);
+  });
+  useEffect(() => {
+    const onRule = (event: Event) => {
+      // Vẽ ngay màn sửa dòng để bảng quy tắc của dòng có mặt khi nơi gọi đặt tiêu điểm.
+      if (flushSync(() => openRule((event as CustomEvent<string>).detail))) event.preventDefault();
+    };
+    document.addEventListener(MAPID_RULE_TARGET_EVENT, onRule);
+    return () => document.removeEventListener(MAPID_RULE_TARGET_EVENT, onRule);
+  }, []);
+
   if (!entry) return null;
 
+  const mapidMode = mapidViewMode(section);
   const cases = sectionCaseCounts(section, option);
   const count = cases[0] ?? null;
-  const allocation = subjectAllocation(section, axes, count);
+  const budgetCount = cases.at(-1) ?? null;
+  // Ngữ văn: số câu của môn là tổng các dòng đang tính nên dòng tạm bỏ qua cũng không vào số đã phân bổ (T-3).
+  const allocation = subjectAllocation(addRemove ? { ...section, blocks: section.blocks.filter((block) => block.omitted !== true) } : section, axes, count);
   const audio = sectionAudio(section);
-  const readOnlyNotice = entry.readOnlyNotice !== undefined;
   const rowsLocked = rowsLockedOf(rowContext);
   const typeLabel = (type: QuestionType) => tContent(`questionType.${type}`);
   const tagName = (code: string) => reference.tags.find((tag) => tag.code === code)?.name ?? code;
@@ -147,7 +173,7 @@ export function RowListForm({
     return figures.points === null ? null : t("table.figures.plainPoints", { count: figures.questions, points: figures.points });
   };
   const conditionsText = (block: QuestionBlock) => {
-    const summary = conditionSummary(block);
+    const summary = conditionSummary(block, mapidMode === null ? undefined : section);
     return summary.length === 0 ? t("table.conditions.none") : summary.map((item) => t(`table.conditions.${item.key}`, { count: item.count ?? 0 })).join(" · ");
   };
   const segmentOf = (block: QuestionBlock) => {
@@ -155,7 +181,24 @@ export function RowListForm({
     return from === undefined ? null : (segments.find((segment) => from >= segment.fromPosition && from <= segment.toPosition) ?? null);
   };
 
-  const columns = readOnlyNotice ? 4 : 5;
+  const addState = addRemove ? rowAddState(part, section) : "HIDDEN";
+  const addRow = () => {
+    const row = newLiteratureRow(section, t("newRowName", { index: section.blocks.length + 1 }));
+    cancelCloseFocus();
+    onChange((current) => addLiteratureRow(current, row));
+    setOpenId(row.id);
+    setFocusField(null);
+  };
+  const removeRow = (blockId: string) => {
+    for (const raw of rawInputs.list()) {
+      if (raw.sectionId === section.id && raw.blockId === blockId) rawInputs.clear(raw.sectionId, raw.blockId, raw.field);
+    }
+    onChange((current) => removeLiteratureRow(current, blockId, saved));
+    if (openId === blockId) setOpenId(null);
+    addButtonRef.current?.focus();
+  };
+
+  const columns = 5;
 
   return (
     <div ref={rootRef} className="flex flex-col" data-subject-form="ROWS">
@@ -173,7 +216,6 @@ export function RowListForm({
             <h3 className="text-title font-semibold text-text">{t("table.title")}</h3>
             {audio && <AudioChip audio={audio} />}
           </div>
-          {readOnlyNotice && <p className="rounded-md border border-border bg-subtle px-3 py-2 text-body text-text-secondary" data-read-only-notice>{t("notice.ESSAY_SKIPPED")}</p>}
           {rowsLocked && <LockReason code="rowCounts" />}
           {section.blocks.length === 0 ? (
             <p className="text-body text-text-muted">{t("table.empty")}</p>
@@ -195,11 +237,9 @@ export function RowListForm({
                     <th scope="col" className="border-b border-border bg-subtle px-2.5 py-2 font-semibold whitespace-nowrap">
                       {t("table.columns.conditions")}
                     </th>
-                    {!readOnlyNotice && (
-                      <th scope="col" className="border-b border-border bg-subtle px-2.5 py-2 text-right font-semibold whitespace-nowrap">
-                        <span className="sr-only">{t("table.columns.actions")}</span>
-                      </th>
-                    )}
+                    <th scope="col" className="border-b border-border bg-subtle px-2.5 py-2 text-right font-semibold whitespace-nowrap">
+                      <span className="sr-only">{t("table.columns.actions")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -214,8 +254,9 @@ export function RowListForm({
                     const figures = figuresText(block);
                     const rowNameId = `${tableId}-row-${index}`;
                     const editBtnId = `${tableId}-edit-${index}`;
+                    const deleteBtnId = `${tableId}-delete-${index}`;
                     const slotsListId = `${tableId}-slots-${index}`;
-                    const isOpen = openId === block.id && editing !== null && !readOnlyNotice;
+                    const isOpen = openId === block.id && editing !== null;
                     const rowBorder = isOpen && slots.length === 0 ? "border-b border-primary-200" : "border-b border-border";
                     return (
                       <Fragment key={block.id}>
@@ -259,8 +300,8 @@ export function RowListForm({
                             )}
                           </td>
                           <td className={cn(rowBorder, "px-2.5 py-2.5 align-top text-caption text-text-secondary")}>{conditionsText(block)}</td>
-                          {!readOnlyNotice && (
-                            <td className={cn(rowBorder, "px-2.5 py-2 align-top text-right whitespace-nowrap")}>
+                          <td className={cn(rowBorder, "px-2.5 py-2 align-top text-right whitespace-nowrap")}>
+                            <span className="inline-flex items-center gap-1">
                               <Button
                                 id={editBtnId}
                                 type="button"
@@ -273,8 +314,25 @@ export function RowListForm({
                               >
                                 {t("table.edit")}
                               </Button>
-                            </td>
-                          )}
+                              {addRemove && (
+                                <IconButton
+                                  tone="danger"
+                                  icon={<X />}
+                                  id={deleteBtnId}
+                                  aria-label={labelBeforeName(t, "deleteAria", "name")}
+                                  aria-labelledby={`${deleteBtnId} ${rowNameId}`}
+                                  tooltip={
+                                    removableRow(section, block.id, saved)
+                                      ? labelBeforeName(t, "deleteAria", "name")
+                                      : t(block.omitted === true ? "deleteOmitted" : omittedWhenSaved(saved, block.id) ? "deleteSavedOmitted" : "deleteLast")
+                                  }
+                                  disabled={!removableRow(section, block.id, saved)}
+                                  className="size-8"
+                                  onClick={() => removeRow(block.id)}
+                                />
+                              )}
+                            </span>
+                          </td>
                         </tr>
                         {slots.length > 0 && (
                           <tr data-form-slots={block.id} className={isOpen ? "bg-primary-50/40" : undefined}>
@@ -318,10 +376,12 @@ export function RowListForm({
                                 reference={reference}
                                 topicError={topicError}
                                 onChange={(patch) => onChange((current) => writeRow(current, editing.id, patch))}
+                                onRules={(mapidRules) => onChange((current) => ({ ...current, mapidRules }))}
                                 onClose={closeEditor}
                                 focusNonce={focusNonce}
                                 focusField={focusField}
                                 sectionCount={count}
+                                budgetCount={budgetCount}
                                 rawInputs={rawInputs}
                                 split={splitState(editing, section, entry, rowContext)}
                                 onSplit={(parts) => {
@@ -343,15 +403,36 @@ export function RowListForm({
               </table>
             </ScrollableTable>
           )}
+          {addState !== "HIDDEN" && <AddRowButton buttonRef={addButtonRef} label={t("addRow")} full={addState === "FULL"} onAdd={addRow} />}
         </section>
 
+        {mapidMode === null ? (
+          <>
+            <MapidLegacyNotice section={section} onChange={onChange} />
+            {(section.knowledgeScope?.nodeIds.length ?? 0) > 0 && (
+              <KnowledgeScopeField
+                value={section.knowledgeScope}
+                onChange={(knowledgeScope) => onChange((current) => ({ ...current, knowledgeScope }))}
+                reference={reference}
+                subjectCode={section.subjectCode}
+                name={subjectName}
+              />
+            )}
+          </>
+        ) : (
+          <MapidSection section={section} subjectName={subjectName} reference={reference} onChange={onChange} subjectOnly={entry.mapidFlow === "ROW_RULES"} />
+        )}
+
         <ReferenceBlock
+          legacy={mapidMode === null}
           section={section}
           entry={entry}
           axes={axes}
           labels={labels}
           subjectName={subjectName}
           count={count}
+          budgetCount={budgetCount}
+          rawInputs={rawInputs}
           reference={reference}
           examQuotas={examQuotas}
           onExamQuotas={onExamQuotas}

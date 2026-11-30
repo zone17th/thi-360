@@ -178,12 +178,12 @@ public final class ExamCheckRules {
      * pair first and a single remaining pair is paired as a count change; anything else stays unpaired. A template
      * slot without a counterpart and an extra element are both violations, so an unidentifiable slot closes the
      * check instead of passing silently. A part is reported only when its own count differs and none of its sections
-     * are reported, so one edited section yields one issue located at that section.
+     * are reported, so one edited section yields one issue located at that section. The count of a Ngữ văn section is
+     * free (R-17), and its part moves by exactly that difference.
      */
     private List<ObjectNode> lockedCountIssues(ExamStructureDocument locked) {
         List<ObjectNode> found = new ArrayList<>();
-        for (Slot<ExamPart> slot : pair(locked.parts(), document.parts(), ExamPart::id,
-                ExamCheckRules::partSignature, null, part -> part.questionCount() == null ? 0 : part.questionCount())) {
+        for (Slot<ExamPart> slot : partPairs(locked.parts(), document.parts())) {
             if (slot.current() == null) {
                 ObjectNode failure = issue("STRUCTURE_COUNT_LOCKED", "STRUCTURE", null, null, null);
                 failure.put("required", slot.locked().questionCount());
@@ -214,9 +214,11 @@ public final class ExamCheckRules {
                 changed |= lockedSections(found, part, slot.current().id(), expected, optionSections(slot.current()));
             }
         }
-        if (!changed && !Objects.equals(part.questionCount(), base.questionCount())) {
+        Integer required = base.questionCount() == null ? null
+                : Integer.valueOf(base.questionCount() + literatureCount(part) - literatureCount(base));
+        if (!changed && !Objects.equals(part.questionCount(), required)) {
             ObjectNode failure = issue("STRUCTURE_COUNT_LOCKED", "STRUCTURE", part, null, null);
-            failure.put("required", base.questionCount());
+            failure.put("required", required);
             failure.put("available", part.questionCount());
             found.add(failure);
         }
@@ -229,6 +231,7 @@ public final class ExamCheckRules {
         for (Slot<ExamSection> slot : pair(expected, actual, ExamSection::id, ExamCheckRules::sectionSignature,
                 ExamCheckRules::sectionLooseKey,
                 section -> section.questionCount() != null ? section.questionCount() : groupTotal(section))) {
+            if (literatureRowsFree(slot, expected, actual)) continue;
             ExamSection original = slot.locked();
             ExamSection section = slot.current();
             ObjectNode failure;
@@ -263,6 +266,22 @@ public final class ExamCheckRules {
             found.add(failure);
         }
         return changed;
+    }
+
+    /** R-17: rows of a Ngữ văn section come and go, so its counts are not locked; losing or adding a section still is. */
+    private static boolean literatureRowsFree(Slot<ExamSection> slot, List<ExamSection> expected, List<ExamSection> actual) {
+        ExamSection section = slot.current() == null ? slot.locked() : slot.current();
+        return isLiterature(section) && expected.stream().filter(ExamCheckRules::isLiterature).count()
+                == actual.stream().filter(ExamCheckRules::isLiterature).count();
+    }
+
+    private static boolean isLiterature(ExamSection section) {
+        return LiteratureScale.SUBJECT.equals(section.subjectCode());
+    }
+
+    static int literatureCount(ExamPart part) {
+        return part.sections().stream().filter(ExamCheckRules::isLiterature)
+                .mapToInt(section -> section.questionCount() != null ? section.questionCount() : groupTotal(section)).sum();
     }
 
     /**
@@ -305,7 +324,15 @@ public final class ExamCheckRules {
         for (Slot<QuestionBlock> slot : pair(expected, actual, QuestionBlock::id, ExamCheckRules::blockSignature,
                 null, ExamCheckRules::fixedCount)) {
             ObjectNode failure;
-            if (slot.current() == null) {
+            if (pair.literature()) {
+                if (context == null || !answerTypeChanged(slot)) continue;
+                failure = sectionIssue("BLOCK_COUNT_LOCKED", "STRUCTURE", context, null);
+                blockContext(failure, slot.current());
+                failure.put("dimension", "TYPE");
+                failure.put("required", rowCount(slot.locked(), pair.locked()));
+                failure.put("available", rowCount(slot.current(), pair.current()));
+                issues.key(failure);
+            } else if (slot.current() == null) {
                 failure = context == null ? issue("BLOCK_COUNT_LOCKED", "STRUCTURE", pair.part(), pair.optionId(), null)
                         : sectionIssue("BLOCK_COUNT_LOCKED", "STRUCTURE", context, null);
                 failure.put("required", rowCount(slot.locked(), pair.locked()));
@@ -347,6 +374,13 @@ public final class ExamCheckRules {
             }
             found.add(failure);
         }
+    }
+
+    /** The answer type of a row the template locked ({@code answerTypeLocked}), the one lock a Ngữ văn row keeps (R-17). */
+    private static boolean answerTypeChanged(Slot<QuestionBlock> slot) {
+        return slot.locked() != null && slot.current() != null && Boolean.TRUE.equals(slot.locked().answerTypeLocked())
+                && (slot.locked().questionType() != slot.current().questionType()
+                        || slot.locked().childAnswerType() != slot.current().childAnswerType());
     }
 
     /**
@@ -455,15 +489,16 @@ public final class ExamCheckRules {
 
     /**
      * A template section and the section of the exam it is paired with; either side is null when unmatched.
-     * {@code part} is the exam's part, or the template's when the exam has none.
+     * {@code part} is the exam's part, or the template's when the exam has none; {@code literature} marks a Ngữ văn
+     * section whose rows are free ({@link #literatureRowsFree}).
      */
-    private record SectionPair(ExamPart part, String optionId, ExamSection locked, ExamSection current) { }
+    private record SectionPair(ExamPart part, String optionId, ExamSection locked, ExamSection current,
+                               boolean literature) { }
 
     /** Template sections paired with the exam's; groups in {@code ignored} do not take part in the pairing. */
     private List<SectionPair> sectionPairs(ExamStructureDocument locked, Set<QuestionBlock> ignored) {
         List<SectionPair> result = new ArrayList<>();
-        for (Slot<ExamPart> slot : pair(locked.parts(), document.parts(), ExamPart::id,
-                ExamCheckRules::partSignature, null, part -> part.questionCount() == null ? 0 : part.questionCount())) {
+        for (Slot<ExamPart> slot : partPairs(locked.parts(), document.parts())) {
             ExamPart base = slot.locked();
             ExamPart part = slot.current();
             ExamPart owner = part == null ? base : part;
@@ -488,7 +523,7 @@ public final class ExamCheckRules {
         for (Slot<ExamSection> slot : pair(expected, actual, ExamSection::id,
                 section -> sectionSignature(section, ignored), section -> sectionLooseKey(section, ignored),
                 section -> section.questionCount() != null ? section.questionCount() : groupTotal(section))) {
-            out.add(new SectionPair(part, optionId, slot.locked(), slot.current()));
+            out.add(new SectionPair(part, optionId, slot.locked(), slot.current(), literatureRowsFree(slot, expected, actual)));
         }
     }
 
@@ -535,7 +570,7 @@ public final class ExamCheckRules {
      * Questions the groups of a section really take: explicit counts, plus the remainder of the declared section
      * count for a "take the remainder" group (the same rule as the solver), so explicit 30 and remainder over 30 agree.
      */
-    private static int groupTotal(ExamSection section) {
+    static int groupTotal(ExamSection section) {
         int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
         boolean remainder = section.blocks().stream().anyMatch(block ->
                 !Boolean.TRUE.equals(block.omitted()) && block.questionCount() == null && !isSet(block));
@@ -548,6 +583,52 @@ public final class ExamCheckRules {
      */
     private record Slot<T>(T locked, T current, int index, boolean loose) {
         String name(String id) { return id == null || id.isBlank() ? "#" + index : id; }
+    }
+
+    /**
+     * Parts by id, then as {@link #pair}. The Ngữ văn parts of an exam all look alike and their counts are free (R-17),
+     * so those of a copy with new ids are matched by the template groups they hold, and the rest in order.
+     */
+    private static List<Slot<ExamPart>> partPairs(List<ExamPart> locked, List<ExamPart> current) {
+        Map<ExamPart, String> ids = new java.util.IdentityHashMap<>();
+        List<ExamPart> openLocked = literatureParts(locked, current);
+        List<ExamPart> openCurrent = literatureParts(current, locked);
+        for (ExamPart part : List.copyOf(openLocked)) {
+            Set<String> groups = groupCodes(part);
+            openCurrent.stream().filter(candidate -> !java.util.Collections.disjoint(groups, groupCodes(candidate)))
+                    .findFirst().ifPresent(match -> {
+                        match(ids, part, match);
+                        openLocked.removeIf(open -> open == part);
+                        openCurrent.removeIf(open -> open == match);
+                    });
+        }
+        if (openLocked.size() == openCurrent.size()) {
+            for (int i = 0; i < openLocked.size(); i++) match(ids, openLocked.get(i), openCurrent.get(i));
+        }
+        return pair(locked, current, part -> ids.getOrDefault(part, part.id()), ExamCheckRules::partSignature, null,
+                part -> part.questionCount() == null ? 0 : part.questionCount());
+    }
+
+    private static void match(Map<ExamPart, String> ids, ExamPart locked, ExamPart current) {
+        String id = "literature:" + ids.size();
+        ids.put(locked, id);
+        ids.put(current, id);
+    }
+
+    /** The parts of Ngữ văn alone whose id is not among the {@code others}. */
+    private static List<ExamPart> literatureParts(List<ExamPart> parts, List<ExamPart> others) {
+        Set<String> ids = new LinkedHashSet<>();
+        others.forEach(part -> ids.add(part.id()));
+        return new ArrayList<>(parts.stream().filter(part -> (part.id() == null || !ids.contains(part.id()))
+                && !part.sections().isEmpty() && part.sections().stream().allMatch(ExamCheckRules::isLiterature)
+                && part.subjectPool().isEmpty() && part.options().isEmpty()).toList());
+    }
+
+    private static Set<String> groupCodes(ExamPart part) {
+        Set<String> codes = new LinkedHashSet<>();
+        part.sections().forEach(section -> section.blocks().forEach(block -> codes.add(block.templateGroupCode())));
+        codes.remove(null);
+        return codes;
     }
 
     /**
@@ -1211,7 +1292,7 @@ public final class ExamCheckRules {
             ObjectNode issue = issue("PATH_TOTAL_MISMATCH", "STRUCTURE", null, null, null);
             issue.put("required", exam.getQuestionCount()); issue.put("available", total); found.add(issue);
         }
-        BigDecimal target = "LINEAR".equals(exam.getPracticeScoring()) ? exam.getReferenceMax() : exam.getMaxScore();
+        BigDecimal target = pointsTarget(exam);
         if (target != null && !isReview() && missingPoints.isEmpty() && differs(totalPoints, target)) {
             ObjectNode issue = scaleIncludesExcludedPart(target, totalPoints);
             if (issue == null) issue = issue("POINTS_TOTAL_MISMATCH", "POINTS", null, null, null);
@@ -1227,7 +1308,12 @@ public final class ExamCheckRules {
         return "REVIEW".equals(exam.getBuildMode());
     }
 
-    private static boolean differs(BigDecimal left, BigDecimal right) {
+    /** The scale the points of a paper must add up to; null when the exam has none. */
+    static BigDecimal pointsTarget(Exam exam) {
+        return "LINEAR".equals(exam.getPracticeScoring()) ? exam.getReferenceMax() : exam.getMaxScore();
+    }
+
+    static boolean differs(BigDecimal left, BigDecimal right) {
         return left.subtract(right).abs().compareTo(new BigDecimal("0.000001")) > 0;
     }
 
@@ -1276,6 +1362,20 @@ public final class ExamCheckRules {
                 found.add(issues.key(issue));
             }
             matrix(found, context, block, block.matrix(), groupCount, "MATRIX_TOTAL_MISMATCH", false, varies ? count : null);
+        }
+        rowDifficulty(found, context);
+    }
+
+    /** FTM R-16, one error per level at the subject; a review exam keeps its own shape. */
+    private void rowDifficulty(List<ObjectNode> found, SectionContext context) {
+        if (isReview() || context.directBlocks()) return;
+        for (var mismatch : SectionRowDifficulty.find(context.section, options.get(context.optionId))) {
+            ObjectNode failure = sectionIssue(SectionRowDifficulty.CODE, "MATRIX", context, null);
+            failure.put("dimension", "DIFFICULTY");
+            failure.put("difficultyCode", mismatch.difficultyCode());
+            failure.put("required", mismatch.subject());
+            failure.put("available", mismatch.rows());
+            found.add(issues.key(failure));
         }
     }
 
