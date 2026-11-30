@@ -3,7 +3,7 @@
 import { Badge, Chip, cn } from "@thi360/ui";
 import { CircleCheck, CircleX, PenLine } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
 import { ClozePassage } from "./cloze-passage";
 import { blankNumberStartOf, type QuestionBody, type QuestionDetail } from "../types";
@@ -112,6 +112,7 @@ export function ManualGradingBadge() {
 
 export function AnswersView({ body, points }: { body: QuestionBody; points?: number }) {
   const t = useTranslations("questions.detail.body");
+  const distractorsLabelId = useId();
   switch (body.type) {
     case "SINGLE_CHOICE":
     case "MULTIPLE_CHOICE":
@@ -240,7 +241,8 @@ export function AnswersView({ body, points }: { body: QuestionBody; points?: num
         </div>
       );
     case "MATCHING": {
-      const contentOf = new Map(body.right.map((item) => [item.id, questionHtmlText(item.content)]));
+      // Nội dung lựa chọn có thể chứa công thức: dựng qua RichTextView như đề bài, không đổi sang chữ thuần (UNI-2920).
+      const contentOf = new Map(body.right.map((item) => [item.id, item.content]));
       const pairOf = new Map(body.pairs.map((pair) => [pair.leftId, pair.rightId]));
       const used = new Set(body.pairs.map((pair) => pair.rightId));
       const distractors = body.right.filter((item) => !used.has(item.id));
@@ -251,19 +253,38 @@ export function AnswersView({ body, points }: { body: QuestionBody; points?: num
               <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border px-3.5 py-2.5">
                 <span className="text-caption font-semibold text-text-muted">{t("zoneLabel", { number: index + 1 })}</span>
                 <RichTextView className="min-w-0 flex-1 wrap-break-word text-text" html={item.content} />
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-success bg-success-bg px-2 py-0.5 font-semibold text-success">
-                  <CircleCheck aria-hidden className="size-4" />
+                <div
+                  data-matching-answer
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-success bg-success-bg px-2 py-0.5 font-semibold text-success"
+                >
+                  <CircleCheck aria-hidden className="size-4 shrink-0" />
                   <span className="sr-only">{t("correctItem")}</span>
-                  {contentOf.get(pairOf.get(item.id) ?? "") ?? t("noAnswer")}
-                </span>
+                  {contentOf.has(pairOf.get(item.id) ?? "") ? (
+                    <RichTextView className="min-w-0 wrap-break-word" html={contentOf.get(pairOf.get(item.id) ?? "") ?? ""} />
+                  ) : (
+                    t("noAnswer")
+                  )}
+                </div>
               </li>
             ))}
           </ol>
-          <p className="text-caption text-text-secondary">
-            {distractors.length
-              ? t("distractors", { items: distractors.map((item) => questionHtmlText(item.content)).join(", ") })
-              : t("noDistractors")}
-          </p>
+          {distractors.length ? (
+            <div
+              data-testid="matching-distractors"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-text-secondary"
+            >
+              <span id={distractorsLabelId}>{t("distractorsLabel")}</span>
+              <ul aria-labelledby={distractorsLabelId} className="m-0 flex min-w-0 list-none flex-wrap items-center gap-1.5 p-0">
+                {distractors.map((item) => (
+                  <li key={item.id} className="max-w-full min-w-0 rounded-md border border-border px-2 py-0.5 text-text">
+                    <RichTextView className="min-w-0 wrap-break-word" html={item.content} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-caption text-text-secondary">{t("noDistractors")}</p>
+          )}
         </div>
       );
     }

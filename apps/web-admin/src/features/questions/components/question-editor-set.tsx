@@ -1,6 +1,6 @@
 "use client";
 
-import { questionHtmlText } from "@thi360/ui/rich-text";
+import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
 import { Button, Chip, cn, FormField, IconButton, Input, Label } from "@thi360/ui";
 import { ChevronDown, ChevronUp, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -252,6 +252,9 @@ function ChildCard({
   const contentError = get(errors, `children.${index}.content.message`) as string | undefined;
   const pointsError = get(errors, `children.${index}.points.message`) as string | undefined;
   const solutionError = get(errors, `children.${index}.solution.message`) as string | undefined;
+  // Tóm tắt vẫn là chữ thuần của đề bài (không ảnh, không bảng); RichTextView chỉ để dựng công thức còn trong chữ,
+  // công thức khối `\[ … \]` đổi thành trong dòng để vừa hai dòng tóm tắt (UNI-2920). Chỉ tính khi thẻ đang thu gọn.
+  const summary = open ? "" : inlineMath(questionHtmlText(child.content).trim());
 
   return (
     <li
@@ -274,7 +277,11 @@ function ChildCard({
           </div>
           {!open && (
             <>
-              <p className="line-clamp-2 text-body text-text">{questionHtmlText(child.content).trim() || t("noContent")}</p>
+              {summary ? (
+                <RichTextView className="line-clamp-2 max-w-full min-w-0 text-body wrap-break-word text-text" html={escapeHtml(summary)} />
+              ) : (
+                <p className="line-clamp-2 text-body text-text">{t("noContent")}</p>
+              )}
               <p className="text-caption text-text-muted">{t("answerSummary", { answer: answerSummary(child, t) })}</p>
             </>
           )}
@@ -341,6 +348,21 @@ function ChildCard({
         )}
       </div>
     </li>
+  );
+}
+
+/** Chữ thuần thành HTML an toàn: ký tự đặc biệt không thành thẻ. */
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Đổi công thức khối `\[ … \]` thành trong dòng `\( … \)`. Quét từ trái sang như `renderMath`: cặp `\( … \)` được
+ * khớp trước nên `\[` nằm trong công thức trong dòng không bị đụng tới; cặp dấu không khớp giữ nguyên.
+ */
+function inlineMath(text: string): string {
+  return text.replace(/\\\([\s\S]*?\\\)|\\\[([\s\S]*?)\\\]/g, (match, block: string | undefined) =>
+    block === undefined ? match : `\\(${block}\\)`,
   );
 }
 
