@@ -225,7 +225,11 @@ class ExamDetailScreenTest {
                 Shadows.shadowOf(Looper.getMainLooper()).idle()
                 harness.server.requestCount("GET", "/api/v1/public/storefront/products/EXAM-DEMO-01") == 2 &&
                     composeRule.onAllNodesWithTag(ProductDetailTestTags.PRODUCT_CODE).fetchSemanticsNodes().isNotEmpty() &&
-                    composeRule.onAllNodesWithTag(ProductDetailTestTags.RIGHTS_SECTION).fetchSemanticsNodes().isNotEmpty()
+                    composeRule.onAllNodesWithTag(ProductDetailTestTags.RIGHTS_SECTION).fetchSemanticsNodes().isNotEmpty() &&
+                    // The access response changes the height of the price panel above the sections, so a scroll
+                    // position taken before it arrives goes stale.
+                    composeRule.onAllNodesWithTag(CatalogTestTags.productPrimaryAction("EXAM-DEMO-01"))
+                        .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.waitForIdle()
 
