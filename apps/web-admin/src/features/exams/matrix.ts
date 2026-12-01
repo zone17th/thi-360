@@ -1,4 +1,5 @@
 import { isAllOmittedPart } from "./omitted-part";
+import { configuredCount, configuredSets, resolveCounts } from "./row-counts";
 import { allocateSubjectCounts } from "./subject-choice";
 import type {
   BlockMatrix,
@@ -161,12 +162,13 @@ export function hasCompetencyDimension(matrix: BlockMatrix): boolean {
   return (matrix.byCompetency?.length ?? 0) > 0;
 }
 
-function competencyAllocation(matrix: BlockMatrix, questionCount: number): BlockAllocation["competency"] {
+function competencyAllocation(matrix: BlockMatrix, questionCount: number | null): BlockAllocation["competency"] {
   if (!hasCompetencyDimension(matrix)) return null;
   const values = matrix.byCompetency ?? [];
   const input = values.map((item) => item.value);
-  const conversion = matrix.unit === "PERCENT" ? apportionByPercent(input, questionCount) : null;
-  const counts = conversion ? conversion.results : input;
+  const percent = matrix.unit === "PERCENT";
+  const conversion = percent && questionCount !== null ? apportionByPercent(input, questionCount) : null;
+  const counts = conversion ? conversion.results : percent ? input.map(() => 0) : input;
   return {
     codes: values.map((item) => item.code),
     input,
@@ -182,20 +184,48 @@ export function isSetBlock(block: Pick<QuestionBlock, "questionType">): boolean 
 }
 
 export function isFlexibleSet(block: Pick<QuestionBlock, "questionType" | "setCount" | "setSize">): boolean {
-  return block.questionType === "QUESTION_SET" && block.setCount === null && block.setSize === null;
+  const { count, size } = configuredSets(block);
+  return block.questionType === "QUESTION_SET" && count === null && size === null;
+}
+
+/** Thứ tự chia phần dư khi hòa: theo trục hiển thị, hoặc theo thứ tự lưu như máy chủ và ngân sách độ khó (TSA, spike S2). */
+export type MatrixOrder = "axes" | "stored";
+
+/** Vị trí trên trục theo thứ tự lưu; mã không lưu đứng sau, mã ngoài trục bỏ qua (màn không vẽ ô đó). */
+function storedPositions<T>(items: readonly T[], codes: readonly string[], codeOf: (item: T) => string): number[] {
+  const stored = items.map((item) => codes.indexOf(codeOf(item))).filter((index, at, all) => index >= 0 && all.indexOf(index) === at);
+  return [...stored, ...codes.map((_, index) => index).filter((index) => !stored.includes(index))];
+}
+
+/** Chia theo `positions` (bỏ trống: thứ tự trục) rồi trả kết quả về thứ tự trục. */
+function apportionInOrder(values: readonly number[], positions: readonly number[] | null, total: number): Apportionment {
+  if (!positions) return apportionByPercent(values, total);
+  const split = apportionByPercent(positions.map((index) => values[index]!), total);
+  const back = <T>(items: readonly T[]) => values.map((_, index) => items[positions.indexOf(index)]!);
+  return { ...split, theoretical: back(split.theoretical), results: back(split.results), bonus: back(split.bonus) };
 }
 
 export function computeAllocation(
   block: { questionCount: number | null; matrix: BlockMatrix | null },
   axes: MatrixAxes,
+  order: MatrixOrder = "axes",
 ): BlockAllocation {
   const matrix = block.matrix ?? emptyMatrix();
-  const questionCount = block.questionCount ?? 0;
+  const { questionCount } = block;
+  const convert = (values: readonly number[], stored: readonly number[]) =>
+    percent && questionCount !== null ? apportionInOrder(values, order === "stored" ? stored : null, questionCount) : null;
   const percent = matrix.unit === "PERCENT";
   if (matrix.mode === "COMBINED") {
     const input = combinedGrid(matrix, axes);
-    const conversion = percent ? apportionByPercent(input.flat(), questionCount) : null;
-    const grid = conversion ? chunk(conversion.results, axes.difficulties.length) : input;
+    const conversion = convert(
+      input.flat(),
+      storedPositions(
+        matrix.cells,
+        axes.grades.flatMap((grade) => axes.difficulties.map((difficulty) => `${grade}|${difficulty}`)),
+        (cell) => `${cell.gradeCode}|${cell.difficultyCode}`,
+      ),
+    );
+    const grid = conversion ? chunk(conversion.results, axes.difficulties.length) : percent ? input.map((row) => row.map(() => 0)) : input;
     const rows = rowTotals(grid);
     return {
       mode: "COMBINED",
@@ -221,10 +251,11 @@ export function computeAllocation(
   }
   const gradeInput = dimensionValues(matrix.byGrade, axes.grades);
   const difficultyInput = dimensionValues(matrix.byDifficulty, axes.difficulties);
-  const gradeConversion = percent ? apportionByPercent(gradeInput, questionCount) : null;
-  const difficultyConversion = percent ? apportionByPercent(difficultyInput, questionCount) : null;
-  const byGrade = gradeConversion ? gradeConversion.results : gradeInput;
-  const byDifficulty = difficultyConversion ? difficultyConversion.results : difficultyInput;
+  const gradeConversion = convert(gradeInput, storedPositions(matrix.byGrade, axes.grades, (item) => item.code));
+  const difficultyConversion = convert(difficultyInput, storedPositions(matrix.byDifficulty, axes.difficulties, (item) => item.code));
+  const unresolved = (values: readonly number[]) => (percent ? values.map(() => 0) : [...values]);
+  const byGrade = gradeConversion ? gradeConversion.results : unresolved(gradeInput);
+  const byDifficulty = difficultyConversion ? difficultyConversion.results : unresolved(difficultyInput);
   return {
     mode: "SEPARATE",
     unit: matrix.unit,
@@ -359,7 +390,7 @@ function matrixValues(matrix: BlockMatrix): number[] {
 
 const PERCENT_TOLERANCE = 1e-6;
 
-export function validateBlock(block: QuestionBlock, axes: MatrixAxes): BlockIssue[] {
+function blockConfigIssues(block: QuestionBlock): BlockIssue[] {
   const issues: BlockIssue[] = [];
   // `questionCount = null`: nhóm "lấy phần còn lại" của môn, số câu do môn quyết định.
   if (block.questionCount !== null && (!Number.isInteger(block.questionCount) || block.questionCount <= 0)) {
@@ -371,7 +402,15 @@ export function validateBlock(block: QuestionBlock, axes: MatrixAxes): BlockIssu
       issues.push({ code: "SET_SIZE_MISMATCH", expected, actual: block.questionCount });
     }
   }
-  return [...issues, ...validateMatrix(block.matrix, block.questionCount, axes)];
+  return issues;
+}
+
+/** Lỗi cấu hình của dòng và lỗi ma trận dòng trên `count` câu (dòng tỷ lệ: số đã giải). */
+export function validateBlock(block: QuestionBlock, axes: MatrixAxes, count: number | null = configuredCount(block)): BlockIssue[] {
+  const issues = blockConfigIssues(block);
+  // Chùm lệch cỡ đã có lỗi riêng: ma trận đối chiếu với tổng câu đã khai, không báo thêm lỗi của tích lệch.
+  const mismatch = issues.find((issue) => issue.code === "SET_SIZE_MISMATCH");
+  return [...issues, ...validateMatrix(block.matrix, mismatch ? mismatch.actual : count, axes)];
 }
 
 export function validateMatrix(matrix: BlockMatrix | null, questionCount: number | null, axes: MatrixAxes): BlockIssue[] {
@@ -452,14 +491,31 @@ export function countOf(item: { questionCount: number | null }): number {
   return item.questionCount ?? 0;
 }
 
+function resolvedCountsOf(section: Pick<ExamSection, "questionCount" | "blocks">, countOverride: number | null = null): Array<number | null> {
+  const uniqueIds = new Set(section.blocks.map((block) => block.id)).size === section.blocks.length;
+  const keyed = uniqueIds ? section : { ...section, blocks: section.blocks.map((block, index) => ({ ...block, id: `${block.id}::${index}` })) };
+  const resolved = resolveCounts(keyed, countOverride);
+  return keyed.blocks.map((block) => resolved.of(block.id));
+}
+
+function activeResolvedCounts(section: Pick<ExamSection, "questionCount" | "blocks">): { blocks: QuestionBlock[]; counts: number[] } {
+  const resolved = resolvedCountsOf(section);
+  const blocks: QuestionBlock[] = [];
+  const counts: number[] = [];
+  section.blocks.forEach((block, index) => {
+    if (block.omitted) return;
+    blocks.push(block);
+    counts.push(block.questionPercent !== undefined ? (resolved[index] ?? 0) : (configuredCount(block) ?? 0));
+  });
+  return { blocks, counts };
+}
+
 function trimGroupCounts(section: ExamSection, count: number): { counts: number[]; excess: number } {
-  const remainderGroups = section.blocks.filter((block) => block.questionCount === null);
-  const remainder = remainderGroups.length === 1 ? Math.max(0, count - sum(section.blocks.map(countOf))) : 0;
-  const counts = section.blocks.map((block) => block.questionCount ?? remainder);
+  const counts = resolvedCountsOf(section, count).map((value) => value ?? 0);
   let excess = sum(counts) - count;
   for (let index = counts.length - 1; index >= 0 && excess > 0; index--) {
     const block = section.blocks[index]!;
-    if (block.questionCount === null || isSetBlock(block)) continue;
+    if ((configuredCount(block) === null && block.questionPercent === undefined) || isSetBlock(block)) continue;
     const drop = Math.min(counts[index]!, excess);
     counts[index] = counts[index]! - drop;
     excess -= drop;
@@ -473,8 +529,10 @@ export function groupCounts(section: ExamSection, count: number): number[] {
 }
 
 export function activeGroupCounts(section: ExamSection, count: number | null): { blocks: QuestionBlock[]; counts: number[] } {
+  if (count === null) return activeResolvedCounts(section);
   const blocks = section.blocks.filter((block) => !block.omitted);
-  return { blocks, counts: count === null ? blocks.map(countOf) : count === 0 ? blocks.map(() => 0) : groupCounts({ ...section, blocks }, count) };
+  if (count === 0) return { blocks, counts: blocks.map(() => 0) };
+  return { blocks, counts: groupCounts({ ...section, blocks }, count) };
 }
 
 function subjectChoiceAllocations(option: ExamPart["options"][number]): Map<number, number> {
@@ -516,11 +574,6 @@ export function subjectChoiceCounts(option: ExamPart["options"][number]): Map<nu
   return counts;
 }
 
-/** Nhóm đang tính của các môn: nhóm `omitted` không vào đề, không có câu và điểm (máy chủ bỏ qua cùng cách, `ExamCheckRules`). */
-function blocksOf(sections: readonly ExamSection[]): QuestionBlock[] {
-  return sections.flatMap((section) => section.blocks.filter((block) => !block.omitted));
-}
-
 const DEFAULT_POINTS_PER_QUESTION = 1;
 
 /** Điểm mỗi câu của khối: điểm mỗi câu yêu cầu nếu có, không thì mặc định 1 (điểm thật lấy từ phiên bản câu khi sinh đề). */
@@ -530,7 +583,14 @@ export function blockPointsEach(block: Pick<QuestionBlock, "requiredPointsPerQue
 
 /** Tổng điểm các khối đang tính của một nhóm môn (số câu × điểm mỗi câu; không gồm nhóm `omitted`). */
 export function sectionsPoints(sections: readonly ExamSection[]): number {
-  return roundPrecision(sum(blocksOf(sections).map((block) => countOf(block) * blockPointsEach(block))));
+  return roundPrecision(
+    sum(
+      sections.flatMap((section) => {
+        const { blocks, counts } = activeResolvedCounts(section);
+        return blocks.map((block, index) => counts[index]! * blockPointsEach(block));
+      }),
+    ),
+  );
 }
 
 /** Điểm riêng của phần (BCA 25 / 60 / 15); `null` khi phần không chia điểm. */
@@ -611,7 +671,7 @@ export function validateStructure(
         const location = { partId: part.id, optionId: group.optionId, sectionId: section.id };
         if (section.questionCount !== null) {
           // Nhóm `omitted` không có câu trên đề nên không vào tổng nhóm (SPT: 4 câu + Tự luận bỏ qua vẫn là 4).
-          const blocksTotal = sum(section.blocks.filter((block) => !block.omitted).map(countOf));
+          const blocksTotal = sum(activeResolvedCounts(section).counts);
           if (blocksTotal !== section.questionCount) {
             issues.push({ code: "BLOCKS_TOTAL", location, expected: section.questionCount, actual: blocksTotal });
           }
@@ -631,8 +691,10 @@ export function validateStructure(
             }
           }
         }
+        const counts = resolveCounts(section);
         for (const block of section.blocks) {
-          for (const issue of validateBlock(block, axes)) {
+          const count = block.questionPercent !== undefined ? counts.of(block.id) : configuredCount(block);
+          for (const issue of validateBlock(block, axes, count)) {
             issues.push({ code: "BLOCK", location, blockId: block.id, issue });
           }
         }
