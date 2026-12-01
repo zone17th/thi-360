@@ -1,0 +1,4906 @@
+[ {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "NOT_APPLICABLE",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:6"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-THPTQG-TOAN-ROOT",
+      "count" : "n:6",
+      "name" : "BASE-THPTQG-TOAN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000023",
+      "subjectCode" : "TOAN"
+    }, {
+      "code" : "BASE-THPTQG-TIN-ROOT",
+      "count" : "n:4",
+      "name" : "BASE-THPTQG-TIN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000024",
+      "subjectCode" : "INFORMATICS"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:4",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:1",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-3", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:2",
+            "optionOrder" : [ "opt-1", "opt-3", "opt-4", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : true,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:3",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-2", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : true,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : true,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-3", "opt-2", "opt-1", "opt-4" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : true,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:4",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.25",
+        "questionCount" : "n:4",
+        "questionType" : "SINGLE_CHOICE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:4",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "order" : "n:1",
+      "partId" : "p-thptqg-1",
+      "points" : "n:1"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "firstNumber" : "n:5",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:5",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:6",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a2",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:7",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:8",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:8",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:5",
+      "lastNumber" : "n:8",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "order" : "n:2",
+      "partId" : "p-thptqg-2",
+      "points" : "n:4"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "VD",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "firstNumber" : "n:9",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : "15",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "15" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:9",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : "16",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "16" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:10",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.5",
+        "questionCount" : "n:2",
+        "questionType" : "SHORT_ANSWER",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:10",
+      "firstNumber" : "n:9",
+      "lastNumber" : "n:10",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "order" : "n:3",
+      "partId" : "p-thptqg-3",
+      "points" : "n:1"
+    } ],
+    "sharedDuration" : false,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "s-thptqg-1",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-common",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : "opt-thptqg-cs",
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:50",
+    "totalPoints" : "n:6",
+    "totalQuestions" : "n:10"
+  },
+  "seed" : "n:1",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-thptqg-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sc",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-2",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-common",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a2",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-cs",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-3",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sa",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "NOT_APPLICABLE",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:6"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-THPTQG-TOAN-ROOT",
+      "count" : "n:6",
+      "name" : "BASE-THPTQG-TOAN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000023",
+      "subjectCode" : "TOAN"
+    }, {
+      "code" : "BASE-THPTQG-TIN-ROOT",
+      "count" : "n:4",
+      "name" : "BASE-THPTQG-TIN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000024",
+      "subjectCode" : "INFORMATICS"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:1",
+            "optionOrder" : [ "opt-3", "opt-4", "opt-2", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:2",
+            "optionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:4",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC08",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC08: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:3",
+            "optionOrder" : [ "opt-4", "opt-2", "opt-1", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : true,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-4", "opt-3", "opt-2", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : true,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:4",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.25",
+        "questionCount" : "n:4",
+        "questionType" : "SINGLE_CHOICE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:4",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "order" : "n:1",
+      "partId" : "p-thptqg-1",
+      "points" : "n:1"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "firstNumber" : "n:5",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF03",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:5",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a4",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:6",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:7",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:8",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:8",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:5",
+      "lastNumber" : "n:8",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "order" : "n:2",
+      "partId" : "p-thptqg-2",
+      "points" : "n:4"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "VD",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "firstNumber" : "n:9",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : "16",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "16" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:9",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : "13",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "13" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA03",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:10",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.5",
+        "questionCount" : "n:2",
+        "questionType" : "SHORT_ANSWER",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:10",
+      "firstNumber" : "n:9",
+      "lastNumber" : "n:10",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "order" : "n:3",
+      "partId" : "p-thptqg-3",
+      "points" : "n:1"
+    } ],
+    "sharedDuration" : false,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "s-thptqg-1",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-common",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : "opt-thptqg-cs",
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:50",
+    "totalPoints" : "n:6",
+    "totalQuestions" : "n:10"
+  },
+  "seed" : "n:7",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-thptqg-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sc",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-2",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-common",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a4",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-cs",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-3",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sa",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "NOT_APPLICABLE",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:6"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-THPTQG-TOAN-ROOT",
+      "count" : "n:6",
+      "name" : "BASE-THPTQG-TOAN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000023",
+      "subjectCode" : "TOAN"
+    }, {
+      "code" : "BASE-THPTQG-TIN-ROOT",
+      "count" : "n:4",
+      "name" : "BASE-THPTQG-TIN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000024",
+      "subjectCode" : "INFORMATICS"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:4",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC08",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC08: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:1",
+            "optionOrder" : [ "opt-3", "opt-2", "opt-4", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:2",
+            "optionOrder" : [ "opt-1", "opt-4", "opt-3", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : true,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:3",
+            "optionOrder" : [ "opt-2", "opt-4", "opt-3", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : true,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC07",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC07: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-4", "opt-3", "opt-1", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:4",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.25",
+        "questionCount" : "n:4",
+        "questionType" : "SINGLE_CHOICE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:4",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "order" : "n:1",
+      "partId" : "p-thptqg-1",
+      "points" : "n:1"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "firstNumber" : "n:5",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:5",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:6",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:7",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:8",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:8",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:5",
+      "lastNumber" : "n:8",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "order" : "n:2",
+      "partId" : "p-thptqg-2",
+      "points" : "n:4"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "VD",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "firstNumber" : "n:9",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : "11",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "11" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:9",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029c",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : "14",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "14" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029f",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:10",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.5",
+        "questionCount" : "n:2",
+        "questionType" : "SHORT_ANSWER",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:10",
+      "firstNumber" : "n:9",
+      "lastNumber" : "n:10",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "order" : "n:3",
+      "partId" : "p-thptqg-3",
+      "points" : "n:1"
+    } ],
+    "sharedDuration" : false,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "s-thptqg-1",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-common",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : "opt-thptqg-cs",
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:50",
+    "totalPoints" : "n:6",
+    "totalQuestions" : "n:10"
+  },
+  "seed" : "n:42",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-thptqg-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sc",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-2",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-common",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-cs",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-3",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sa",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029c",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029f",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "NOT_APPLICABLE",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:6"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-THPTQG-TOAN-ROOT",
+      "count" : "n:6",
+      "name" : "BASE-THPTQG-TOAN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000023",
+      "subjectCode" : "TOAN"
+    }, {
+      "code" : "BASE-THPTQG-TIN-ROOT",
+      "count" : "n:4",
+      "name" : "BASE-THPTQG-TIN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000024",
+      "subjectCode" : "INFORMATICS"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : true,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:1",
+            "optionOrder" : [ "opt-2", "opt-3", "opt-4", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : true,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:4",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:2",
+            "optionOrder" : [ "opt-1", "opt-4", "opt-2", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC10",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC10: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:3",
+            "optionOrder" : [ "opt-3", "opt-2", "opt-4", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000299",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC11",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC11: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-3", "opt-2", "opt-1", "opt-4" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029a",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:4",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.25",
+        "questionCount" : "n:4",
+        "questionType" : "SINGLE_CHOICE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:4",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "order" : "n:1",
+      "partId" : "p-thptqg-1",
+      "points" : "n:1"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "firstNumber" : "n:5",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:5",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a5",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:6",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:7",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF02",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:8",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:8",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:5",
+      "lastNumber" : "n:8",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "order" : "n:2",
+      "partId" : "p-thptqg-2",
+      "points" : "n:4"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "VD",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "firstNumber" : "n:9",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : "13",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "13" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA03",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:9",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : "15",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "15" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:10",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.5",
+        "questionCount" : "n:2",
+        "questionType" : "SHORT_ANSWER",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:10",
+      "firstNumber" : "n:9",
+      "lastNumber" : "n:10",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "order" : "n:3",
+      "partId" : "p-thptqg-3",
+      "points" : "n:1"
+    } ],
+    "sharedDuration" : false,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "s-thptqg-1",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-common",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : "opt-thptqg-cs",
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:50",
+    "totalPoints" : "n:6",
+    "totalQuestions" : "n:10"
+  },
+  "seed" : "n:2026",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-thptqg-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sc",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000299",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029a",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-2",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-common",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a5",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-cs",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-3",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sa",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "NOT_APPLICABLE",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:6"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-THPTQG-TOAN-ROOT",
+      "count" : "n:6",
+      "name" : "BASE-THPTQG-TOAN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000023",
+      "subjectCode" : "TOAN"
+    }, {
+      "code" : "BASE-THPTQG-TIN-ROOT",
+      "count" : "n:4",
+      "name" : "BASE-THPTQG-TIN-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-000000000024",
+      "subjectCode" : "INFORMATICS"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC04",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:1",
+            "optionOrder" : [ "opt-2", "opt-3", "opt-4", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC07",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC07: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:2",
+            "optionOrder" : [ "opt-2", "opt-1", "opt-4", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:4",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC08",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC08: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:3",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-3", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-THPTQG-TOAN-SC06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SC06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-2", "opt-4", "opt-3", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:0.25",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:4",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.25",
+        "questionCount" : "n:4",
+        "questionType" : "SINGLE_CHOICE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:4",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "order" : "n:1",
+      "partId" : "p-thptqg-1",
+      "points" : "n:1"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "firstNumber" : "n:5",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF05",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF05: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:5",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CMN-TF06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CMN-TF06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-COMMON",
+              "name" : "BASE-THPTQG-TIN-COMMON",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000025"
+            },
+            "number" : "n:6",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:7",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-THPTQG-TIN-CS-TF01",
+            "content" : "<p>Cau hoi BASE-THPTQG-TIN-CS-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TIN-CS",
+              "name" : "BASE-THPTQG-TIN-CS",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000026"
+            },
+            "number" : "n:8",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : null,
+            "points" : "n:1",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:8",
+        "manualGrading" : false,
+        "pointsEach" : "n:1",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:20",
+      "firstNumber" : "n:5",
+      "lastNumber" : "n:8",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "order" : "n:2",
+      "partId" : "p-thptqg-2",
+      "points" : "n:4"
+    }, {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "VD",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "firstNumber" : "n:9",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : "13",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "13" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA03",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:9",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : "16",
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "answerFormat" : "INTEGER",
+              "answers" : [ "16" ],
+              "inputHint" : "Nhap dap an",
+              "type" : "SHORT_ANSWER"
+            },
+            "code" : "BASE-THPTQG-TOAN-SA06",
+            "content" : "<p>Cau hoi BASE-THPTQG-TOAN-SA06: noi dung chuan hoa.</p>",
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-THPTQG-TOAN-ROOT",
+              "name" : "BASE-THPTQG-TOAN-ROOT",
+              "nodeId" : "ba5e0001-0000-7000-8000-000000000023"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : null,
+            "points" : "n:0.5",
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "SHORT_ANSWER",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:10",
+        "manualGrading" : false,
+        "pointsEach" : "n:0.5",
+        "questionCount" : "n:2",
+        "questionType" : "SHORT_ANSWER",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "VD",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "displaySegments" : [ ],
+      "durationMinutes" : "n:10",
+      "firstNumber" : "n:9",
+      "lastNumber" : "n:10",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "order" : "n:3",
+      "partId" : "p-thptqg-3",
+      "points" : "n:1"
+    } ],
+    "sharedDuration" : false,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "s-thptqg-1",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-common",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : "opt-thptqg-cs",
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:2",
+      "sectionId" : "s-thptqg-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:50",
+    "totalPoints" : "n:6",
+    "totalQuestions" : "n:10"
+  },
+  "seed" : "n:987654321",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-thptqg-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sc",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-2",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-common",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "groups" : [ {
+          "groupId" : "b-thptqg-tin-cs",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "partCode" : "p-thptqg-3",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-thptqg-sa",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ]
+    } ]
+  }
+} ]

@@ -1,0 +1,210 @@
+{
+  "checkFingerprint" : "e71df3402705b60b4839dade56482dcbb3753bf96d3fcba860c277415576f23e",
+  "examQuotas" : [ {
+    "basis" : "QUESTION",
+    "buckets" : [ {
+      "codes" : [ "G10" ],
+      "count" : "n:0"
+    }, {
+      "codes" : [ "G11" ],
+      "count" : "n:14"
+    }, {
+      "codes" : [ "G12" ],
+      "count" : "n:26"
+    } ],
+    "dimension" : "GRADE",
+    "enforcement" : "REFERENCE",
+    "excludeSubjectCodes" : [ ],
+    "id" : "hsca-toan-grade-reference",
+    "name" : "Phân bố lớp tham khảo",
+    "subjectCodes" : [ "TOAN" ]
+  }, {
+    "basis" : "QUESTION",
+    "buckets" : [ {
+      "codes" : [ "NB" ],
+      "count" : "n:9"
+    }, {
+      "codes" : [ "TH" ],
+      "count" : "n:15"
+    }, {
+      "codes" : [ "VD" ],
+      "count" : "n:16"
+    } ],
+    "dimension" : "DIFFICULTY",
+    "enforcement" : "REFERENCE",
+    "excludeSubjectCodes" : [ ],
+    "id" : "hsca-toan-difficulty-reference",
+    "name" : "Phân bố độ khó tham khảo",
+    "subjectCodes" : [ "TOAN" ]
+  } ],
+  "overview" : {
+    "maxScore" : "n:10",
+    "parts" : [ {
+      "maxPoints" : "n:6.25",
+      "name" : "Phần 1 · Trắc nghiệm",
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "questionCount" : "n:25",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:1.25",
+      "name" : "Phần 2 · Dữ liệu tổng hợp",
+      "questionCount" : "n:5",
+      "questionCountOnPaper" : "n:5",
+      "questionCountRequired" : "n:5",
+      "sections" : [ {
+        "questionCount" : "n:5",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:2.5",
+      "name" : "Phần 3 · Điền đáp án",
+      "questionCount" : "n:10",
+      "questionCountOnPaper" : "n:10",
+      "questionCountRequired" : "n:10",
+      "sections" : [ {
+        "questionCount" : "n:10",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:40",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:6.25",
+      "name" : "Phần 1 · Trắc nghiệm",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "itemShape" : {
+            "options" : "n:4"
+          },
+          "name" : "Trắc nghiệm chọn một",
+          "omitted" : false,
+          "questionCount" : "n:20",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_TOAN_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "expectedScoring" : {
+            "multipleChoiceRule" : "PARTIAL"
+          },
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Trắc nghiệm chọn nhiều",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "MULTIPLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_TOAN_MULTI",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:25",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000005",
+      "maxPoints" : "n:1.25",
+      "name" : "Phần 2 · Dữ liệu tổng hợp",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:5",
+      "questionCountOnPaper" : "n:5",
+      "questionCountRequired" : "n:5",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000007",
+          "name" : "Chùm dữ liệu tổng hợp",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_TOAN_DATA_SET",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000006",
+        "questionCount" : "n:5",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000008",
+      "maxPoints" : "n:2.5",
+      "name" : "Phần 3 · Điền đáp án",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:10",
+      "questionCountOnPaper" : "n:10",
+      "questionCountRequired" : "n:10",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000010",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:10",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_TOAN_SHORT",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000009",
+        "questionCount" : "n:10",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "8639ef44594a06b7955ec92587ffb559fbe2a74f1d42b795de39e00a2f72040a"
+}

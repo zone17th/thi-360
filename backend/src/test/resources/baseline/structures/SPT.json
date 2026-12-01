@@ -1,0 +1,175 @@
+{
+  "kind": "SPT",
+  "examId": "ba5e0000-0000-7000-8000-000000000005",
+  "scope": "FULL",
+  "timing": "PER_PART",
+  "durationMinutes": 45,
+  "practiceScoring": "RAW",
+  "maxScore": 4,
+  "referenceMax": null,
+  "combinations": null,
+  "publishedPathIds": [
+    "default"
+  ],
+  "selections": [],
+  "parts": [
+    {
+      "id": "p-spt-1",
+      "order": 1,
+      "name": "Phần I · Trắc nghiệm",
+      "durationMinutes": 15,
+      "questionCount": 4,
+      "questionCountOnPaper": 4,
+      "questionCountRequired": 4,
+      "maxPoints": 1,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-spt-1",
+          "subjectCode": "TOAN",
+          "questionCount": 4,
+          "blocks": [
+            {
+              "id": "b-spt-sc",
+              "name": "Một đáp án",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 4,
+              "matrix": {
+                "mode": "COMBINED",
+                "unit": "COUNT",
+                "basis": "QUESTION",
+                "gradeEnforcement": "REQUIRED",
+                "difficultyEnforcement": "REQUIRED",
+                "cells": [
+                  {
+                    "gradeCode": "G11",
+                    "difficultyCode": "NB",
+                    "value": 2
+                  },
+                  {
+                    "gradeCode": "G12",
+                    "difficultyCode": "TH",
+                    "value": 2
+                  }
+                ]
+              },
+              "requiredPointsPerQuestion": 0.25
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000021"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-spt-2",
+      "order": 2,
+      "name": "Phần II · Đúng/Sai",
+      "durationMinutes": 15,
+      "questionCount": 2,
+      "questionCountOnPaper": 2,
+      "questionCountRequired": 2,
+      "maxPoints": 2,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-spt-2",
+          "subjectCode": "TOAN",
+          "questionCount": 2,
+          "blocks": [
+            {
+              "id": "b-spt-tf",
+              "name": "Đúng/Sai",
+              "questionType": "TRUE_FALSE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1,
+              "expectedScoring": {
+                "trueFalseMethod": "COUNT_TABLE",
+                "trueFalseTable": [
+                  0.1,
+                  0.25,
+                  0.5,
+                  1
+                ]
+              },
+              "itemShape": {
+                "statements": 4
+              }
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000021"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-spt-3",
+      "order": 3,
+      "name": "Phần III · Trả lời ngắn",
+      "durationMinutes": 15,
+      "questionCount": 4,
+      "questionCountOnPaper": 4,
+      "questionCountRequired": 4,
+      "maxPoints": 1,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-spt-3",
+          "subjectCode": "TOAN",
+          "questionCount": 4,
+          "blocks": [
+            {
+              "id": "b-spt-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 4,
+              "requiredPointsPerQuestion": 0.25
+            },
+            {
+              "id": "b-spt-essay",
+              "name": "Tự luận – tạm bỏ qua",
+              "questionType": "ESSAY",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": true,
+              "questionCount": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000021"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    }
+  ],
+  "examQuotas": []
+}

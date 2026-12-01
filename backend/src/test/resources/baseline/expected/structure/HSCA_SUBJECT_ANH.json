@@ -1,0 +1,151 @@
+{
+  "checkFingerprint" : "87845cab3381ae844b78bfdc6b30771834376e7c5eecb9d90363f586441937e0",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:75",
+    "parts" : [ {
+      "maxPoints" : "n:35",
+      "name" : "Nghe",
+      "questionCount" : "n:35",
+      "questionCountOnPaper" : "n:35",
+      "questionCountRequired" : "n:35",
+      "sections" : [ {
+        "questionCount" : "n:35",
+        "subjectCode" : "ANH"
+      } ]
+    }, {
+      "maxPoints" : "n:40",
+      "name" : "Đọc",
+      "questionCount" : "n:40",
+      "questionCountOnPaper" : "n:40",
+      "questionCountRequired" : "n:40",
+      "sections" : [ {
+        "questionCount" : "n:40",
+        "subjectCode" : "ANH"
+      } ]
+    } ],
+    "questionCount" : "n:75",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:35",
+      "name" : "Nghe",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:35",
+      "questionCountOnPaper" : "n:35",
+      "questionCountRequired" : "n:35",
+      "sections" : [ {
+        "audioRequirement" : "REQUIRED",
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Nghe – câu đơn",
+          "omitted" : false,
+          "questionCount" : "n:8",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_ANH_LISTEN_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Nghe – chùm 4 câu",
+          "omitted" : false,
+          "questionCount" : "n:12",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:3",
+          "setSize" : "n:4",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_ANH_LISTEN_SET_4",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Nghe – chùm 5 câu",
+          "omitted" : false,
+          "questionCount" : "n:15",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:3",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_ANH_LISTEN_SET_5",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:35",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000006",
+      "maxPoints" : "n:40",
+      "name" : "Đọc",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:40",
+      "questionCountOnPaper" : "n:40",
+      "questionCountRequired" : "n:40",
+      "sections" : [ {
+        "audioRequirement" : "FORBIDDEN",
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000008",
+          "itemShape" : {
+            "options" : "n:4"
+          },
+          "name" : "Đọc – chùm 10 câu",
+          "omitted" : false,
+          "questionCount" : "n:40",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:4",
+          "setSize" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSCA_ANH_READING_SET",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000007",
+        "questionCount" : "n:40",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "d3192e74ccd7c7858276bdb39c4f12f2d9785caa98ad5d8b5ef9c61d2c4415c5"
+}

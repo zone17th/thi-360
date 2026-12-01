@@ -1,0 +1,250 @@
+{
+  "checkFingerprint" : "86b364fa3127d078ce317cb49b4f707494337207685bc2656d24216f7b00bdc3",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:6",
+    "parts" : [ {
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "questionCount" : "n:4",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:6",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "questionCount" : "n:2",
+        "subjectCode" : "INFORMATICS"
+      } ]
+    }, {
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "questionCount" : "n:2",
+      "questionCountOnPaper" : "n:2",
+      "questionCountRequired" : "n:2",
+      "sections" : [ {
+        "questionCount" : "n:2",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:10",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "durationMinutes" : "n:20",
+      "id" : "p-thptqg-1",
+      "maxPoints" : "n:1",
+      "name" : "Phần I · Trắc nghiệm",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-thptqg-sc",
+          "name" : "Trắc nghiệm chọn một",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-thptqg-1",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000023" ]
+        },
+        "questionCount" : "n:4",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "durationMinutes" : "n:20",
+      "id" : "p-thptqg-2",
+      "maxPoints" : "n:4",
+      "name" : "Phần II · Đúng/Sai Tin học",
+      "options" : [ {
+        "blocks" : [ ],
+        "code" : "CS",
+        "expertConfirmed" : true,
+        "id" : "opt-thptqg-cs",
+        "kind" : "BRANCH",
+        "name" : "Khoa học máy tính",
+        "sections" : [ {
+          "blocks" : [ {
+            "answerFormats" : [ ],
+            "childConditions" : [ ],
+            "expectedScoring" : {
+              "trueFalseMethod" : "COUNT_TABLE",
+              "trueFalseTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ]
+            },
+            "id" : "b-thptqg-tin-cs",
+            "itemShape" : {
+              "statements" : "n:4"
+            },
+            "name" : "Đúng/Sai Khoa học máy tính",
+            "omitted" : false,
+            "questionCount" : "n:2",
+            "questionType" : "TRUE_FALSE",
+            "requiredPointsPerQuestion" : "n:1",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ ],
+            "topicQuotas" : [ ]
+          } ],
+          "id" : "s-thptqg-tin-cs",
+          "knowledgeScope" : {
+            "competencyCodes" : [ ],
+            "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000026" ]
+          },
+          "questionCount" : "n:2",
+          "subjectCode" : "INFORMATICS",
+          "topicQuotas" : [ ]
+        } ]
+      }, {
+        "blocks" : [ ],
+        "code" : "ICT",
+        "expertConfirmed" : true,
+        "id" : "opt-thptqg-ict",
+        "kind" : "BRANCH",
+        "name" : "Tin học ứng dụng",
+        "sections" : [ {
+          "blocks" : [ {
+            "answerFormats" : [ ],
+            "childConditions" : [ ],
+            "expectedScoring" : {
+              "trueFalseMethod" : "COUNT_TABLE",
+              "trueFalseTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ]
+            },
+            "id" : "b-thptqg-tin-ict",
+            "itemShape" : {
+              "statements" : "n:4"
+            },
+            "name" : "Đúng/Sai Tin học ứng dụng",
+            "omitted" : false,
+            "questionCount" : "n:2",
+            "questionType" : "TRUE_FALSE",
+            "requiredPointsPerQuestion" : "n:1",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ ],
+            "topicQuotas" : [ ]
+          } ],
+          "id" : "s-thptqg-tin-ict",
+          "knowledgeScope" : {
+            "competencyCodes" : [ ],
+            "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000027" ]
+          },
+          "questionCount" : "n:2",
+          "subjectCode" : "INFORMATICS",
+          "topicQuotas" : [ ]
+        } ]
+      } ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : "n:1",
+        "mode" : "CHOICE"
+      },
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:6",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "expectedScoring" : {
+            "trueFalseMethod" : "COUNT_TABLE",
+            "trueFalseTable" : [ "n:0.1", "n:0.25", "n:0.5", "n:1" ]
+          },
+          "id" : "b-thptqg-tin-common",
+          "itemShape" : {
+            "statements" : "n:4"
+          },
+          "name" : "Đúng/Sai chung",
+          "omitted" : false,
+          "questionCount" : "n:2",
+          "questionType" : "TRUE_FALSE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-thptqg-tin-common",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000025" ]
+        },
+        "questionCount" : "n:2",
+        "subjectCode" : "INFORMATICS",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "durationMinutes" : "n:10",
+      "id" : "p-thptqg-3",
+      "maxPoints" : "n:1",
+      "name" : "Phần III · Trả lời ngắn",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:2",
+      "questionCountOnPaper" : "n:2",
+      "questionCountRequired" : "n:2",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-thptqg-sa",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:2",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:0.5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-thptqg-3",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000023" ]
+        },
+        "questionCount" : "n:2",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "2504e4796ccc43b86d2533d319acd6d5420d36270eb8ff4ef3311ae0a69979a3"
+}

@@ -1,0 +1,139 @@
+{
+  "checkFingerprint" : "4f560e3ca62c5181f07ff2506df69ea5345d75363a5842ff51ea25e859d19120",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:50",
+    "parts" : [ {
+      "maxPoints" : "n:50",
+      "name" : "Toán",
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "questionCount" : "n:50",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:50",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:50",
+      "name" : "Toán",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "answerQuotas" : {
+          "items" : [ {
+            "answerType" : "SINGLE_CHOICE",
+            "value" : "n:32"
+          }, {
+            "answerType" : "SHORT_ANSWER",
+            "value" : "n:15"
+          }, {
+            "answerType" : "QUESTION_SET",
+            "value" : "n:3"
+          } ],
+          "unit" : "COUNT"
+        },
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:32",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSA_MATH_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:15",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSA_MATH_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Chùm cuối",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "HSA_MATH_CONTEXT",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:2"
+          }, {
+            "code" : "TH",
+            "value" : "n:21"
+          }, {
+            "code" : "VD",
+            "value" : "n:20"
+          }, {
+            "code" : "VDC",
+            "value" : "n:7"
+          } ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:3"
+          }, {
+            "code" : "G11",
+            "value" : "n:20"
+          }, {
+            "code" : "G12",
+            "value" : "n:27"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:50",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "24d52b13b92710d93d92be4b10a8a38f8c54ee360c46391d3c99f43d7d615660"
+}

@@ -1,0 +1,326 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:0",
+    "maxScore" : "n:6",
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:12",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-1",
+        "partName" : "Phần I · Trắc nghiệm",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-1",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-2",
+        "partName" : "Phần II · Đúng/Sai Tin học",
+        "partOrder" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-tin-common",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-tin-cs",
+        "blockName" : "Đúng/Sai Khoa học máy tính",
+        "issues" : [ ],
+        "optionId" : "opt-thptqg-cs",
+        "partId" : "p-thptqg-2",
+        "partName" : "Phần II · Đúng/Sai Tin học",
+        "partOrder" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-tin-cs",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-3",
+        "partName" : "Phần III · Trả lời ngắn",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-3",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "choices" : [ {
+        "code" : "CS",
+        "kind" : "BRANCH",
+        "name" : "Khoa học máy tính",
+        "optionId" : "opt-thptqg-cs",
+        "partId" : "p-thptqg-2"
+      } ],
+      "issues" : [ ],
+      "partIds" : [ "p-thptqg-1", "p-thptqg-2", "p-thptqg-3" ],
+      "pathId" : "opt-thptqg-cs",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : "opt-thptqg-cs",
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-cs",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ],
+      "totalMinutes" : "n:50",
+      "totalPoints" : "n:6",
+      "totalQuestions" : "n:10"
+    }, {
+      "blocks" : [ {
+        "available" : "n:12",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-1",
+        "partName" : "Phần I · Trắc nghiệm",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-1",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-tin-common",
+        "blockName" : "Đúng/Sai chung",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-2",
+        "partName" : "Phần II · Đúng/Sai Tin học",
+        "partOrder" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-tin-common",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-tin-ict",
+        "blockName" : "Đúng/Sai Tin học ứng dụng",
+        "issues" : [ ],
+        "optionId" : "opt-thptqg-ict",
+        "partId" : "p-thptqg-2",
+        "partName" : "Phần II · Đúng/Sai Tin học",
+        "partOrder" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-tin-ict",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-thptqg-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-thptqg-3",
+        "partName" : "Phần III · Trả lời ngắn",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-thptqg-3",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "choices" : [ {
+        "code" : "ICT",
+        "kind" : "BRANCH",
+        "name" : "Tin học ứng dụng",
+        "optionId" : "opt-thptqg-ict",
+        "partId" : "p-thptqg-2"
+      } ],
+      "issues" : [ ],
+      "partIds" : [ "p-thptqg-1", "p-thptqg-2", "p-thptqg-3" ],
+      "pathId" : "opt-thptqg-ict",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-thptqg-1",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-common",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : "opt-thptqg-ict",
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-tin-ict",
+        "subjectCode" : "INFORMATICS"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:2",
+        "sectionId" : "s-thptqg-3",
+        "subjectCode" : "TOAN"
+      } ],
+      "totalMinutes" : "n:50",
+      "totalPoints" : "n:6",
+      "totalQuestions" : "n:10"
+    } ],
+    "printedQuestions" : "n:12",
+    "sectionStates" : [ {
+      "partId" : "p-thptqg-1",
+      "sectionId" : "s-thptqg-1",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-thptqg-2",
+      "sectionId" : "s-thptqg-tin-common",
+      "state" : "CHECKED",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "partId" : "p-thptqg-2",
+      "sectionId" : "s-thptqg-tin-cs",
+      "state" : "CHECKED",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "partId" : "p-thptqg-2",
+      "sectionId" : "s-thptqg-tin-ict",
+      "state" : "CHECKED",
+      "subjectCode" : "INFORMATICS"
+    }, {
+      "partId" : "p-thptqg-3",
+      "sectionId" : "s-thptqg-3",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:6"
+  },
+  "units" : [ {
+    "fingerprint" : "2a973d8d3022bee71976df88dd2f218d10c8a52ccef1adab6324782015ba4e81",
+    "unit" : "[\"INFORMATICS\",[\"s-thptqg-tin-common\",\"s-thptqg-tin-cs\"]]"
+  }, {
+    "fingerprint" : "53a6aa1eb8d86578bb496f59761e208305b20fa4aa66defb788a35dbc003935f",
+    "unit" : "[\"INFORMATICS\",[\"s-thptqg-tin-common\",\"s-thptqg-tin-ict\"]]"
+  }, {
+    "fingerprint" : "766c7a70682dd2ae069fe83f4eaef878626b776188e50983008e34c3a1b84b84",
+    "unit" : "[\"TOAN\",[\"s-thptqg-1\",\"s-thptqg-3\"]]"
+  } ]
+}

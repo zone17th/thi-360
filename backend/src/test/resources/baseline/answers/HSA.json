@@ -1,0 +1,1593 @@
+{
+  "rules": [
+    {
+      "question": "BASE-HSA-TOAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC10",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC12",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC13",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC14",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC15",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC17",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SC18",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "11"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "14"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA05",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA07",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "17"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA08",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA09",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "19"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA10",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "20"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA11",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SA12",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "22"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-TOAN-SET04-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S1SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S1SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S1SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S1SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S1SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S2SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S2SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S2SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S2SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-VAN-S2SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC08",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "12"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA06",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "16"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA07",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA08",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "18"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SA09",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "19"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET04-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-LY-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "12"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA05",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "15"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA06",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "16"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA08",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "18"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SA09",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "19"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET04-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-HOA-SET04-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC08",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "12"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA05",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "15"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA06",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "16"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA07",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SA08",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "18"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET04-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SINH-SET04-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC08",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC10",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC13",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC14",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC15",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC16",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC17",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SC18",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-SU-SET04-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC08",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC10",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC12",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC13",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC15",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC16",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC17",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SC18",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET04-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-DIA-SET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC10",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC12",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC13",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC14",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC15",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC17",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC18",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC19",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC20",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC21",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC22",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC23",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC25",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC26",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC27",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC28",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC29",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC30",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC31",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC33",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC34",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC35",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SC36",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET01-C5",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET02-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET02-C5",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET03-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSA-ANH-SET03-C5",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    }
+  ]
+}

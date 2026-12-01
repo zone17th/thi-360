@@ -1,0 +1,218 @@
+{
+  "groups" : [ {
+    "group" : "INFO",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "STRUCTURE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "MATRIX",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "SOURCE",
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-1",
+      "blockName" : "Toán học",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Toán học",
+      "questionCodes" : null,
+      "required" : "n:12",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "TOAN",
+      "subjectCount" : null
+    } ],
+    "status" : "FAIL"
+  }, {
+    "group" : "QUESTION_SET",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "OVERLAP",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "POINTS",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "DISPLAY",
+    "issues" : [ ],
+    "status" : "PASS"
+  } ],
+  "invalidReason" : null,
+  "issueCount" : "n:1",
+  "maxScore" : "n:300",
+  "partCount" : "n:1",
+  "paths" : [ {
+    "blocks" : [ {
+      "available" : "n:9",
+      "availableSets" : null,
+      "blockId" : "uuid-1",
+      "blockName" : "Toán học",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:9",
+        "blockId" : "uuid-1",
+        "blockName" : "Toán học",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-1|||||||",
+        "location" : {
+          "blockId" : "uuid-1",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-3"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Toán học",
+        "questionCodes" : null,
+        "required" : "n:12",
+        "sectionId" : "uuid-3",
+        "severity" : "ERROR",
+        "subjectCode" : "TOAN",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Toán học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:12",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-3",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    }, {
+      "available" : "n:32",
+      "availableSets" : null,
+      "blockId" : "uuid-4",
+      "blockName" : "Chùm Toán học",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Toán học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:18",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-3",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    } ],
+    "choices" : [ ],
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-1",
+      "blockName" : "Toán học",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Toán học",
+      "questionCodes" : null,
+      "required" : "n:12",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "TOAN",
+      "subjectCount" : null
+    } ],
+    "partIds" : [ "uuid-2" ],
+    "pathId" : "default",
+    "result" : "INVALID",
+    "selections" : [ ],
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:3",
+        "code" : "NB",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:10",
+        "code" : "TH",
+        "required" : "n:10"
+      }, {
+        "achieved" : "n:3",
+        "code" : "VD",
+        "required" : "n:16"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:0",
+        "code" : "G10",
+        "required" : "n:12"
+      }, {
+        "achieved" : "n:0",
+        "code" : "G11",
+        "required" : "n:9"
+      }, {
+        "achieved" : "n:8",
+        "code" : "G12",
+        "required" : "n:8"
+      }, {
+        "achieved" : "n:0",
+        "code" : "GRADE_MIXED",
+        "required" : "n:1"
+      } ],
+      "optionId" : null,
+      "questionCount" : "n:30",
+      "sectionId" : "uuid-3",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:60",
+    "totalPoints" : "n:300",
+    "totalQuestions" : "n:30"
+  } ],
+  "printedQuestions" : "n:30",
+  "sectionStates" : [ {
+    "partId" : "uuid-2",
+    "sectionId" : "uuid-3",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "TOAN"
+  } ],
+  "stale" : false,
+  "status" : "INVALID",
+  "totalPoints" : "n:300"
+}

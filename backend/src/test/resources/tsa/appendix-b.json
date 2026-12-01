@@ -1,0 +1,370 @@
+{
+  "specSha": "4640eff7",
+  "readingSource": "VAN12-13282",
+  "readingSourceChildren": [
+    {
+      "code": "VAN12-13283",
+      "name": "Văn bản khoa học – kỹ thuật"
+    },
+    {
+      "code": "VAN12-13284",
+      "name": "Văn bản văn học – báo chí"
+    },
+    {
+      "code": "VAN12-13285",
+      "name": "Văn bản khoa học xã hội"
+    }
+  ],
+  "rows": [
+    {
+      "subject": "LY",
+      "grade": 10,
+      "topic": "Động học (chuyển động thẳng, ném)",
+      "NB": 1,
+      "TH": 1,
+      "VD": 0,
+      "total": 2,
+      "mapid": ["LY10-3994"]
+    },
+    {
+      "subject": "LY",
+      "grade": 10,
+      "topic": "Động lực học, các lực cơ học",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["LY10-4040"]
+    },
+    {
+      "subject": "LY",
+      "grade": 10,
+      "topic": "Năng lượng, công, công suất",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["LY10-4086"]
+    },
+    {
+      "subject": "LY",
+      "grade": 10,
+      "topic": "Động lượng",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["LY10-4104"]
+    },
+    {
+      "subject": "LY",
+      "grade": 11,
+      "topic": "Dao động",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["LY11-2342"]
+    },
+    {
+      "subject": "LY",
+      "grade": 11,
+      "topic": "Sóng",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["LY11-2381"]
+    },
+    {
+      "subject": "LY",
+      "grade": 11,
+      "topic": "Điện trường",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["LY11-2413"]
+    },
+    {
+      "subject": "LY",
+      "grade": 11,
+      "topic": "Dòng điện, mạch điện",
+      "NB": 0,
+      "TH": 1,
+      "VD": 1,
+      "total": 2,
+      "mapid": ["LY11-2449"]
+    },
+    {
+      "subject": "LY",
+      "grade": 12,
+      "topic": "Vật lí nhiệt, khí lí tưởng",
+      "NB": 1,
+      "TH": 0,
+      "VD": 1,
+      "total": 2,
+      "mapid": ["LY12-834", "LY12-851"]
+    },
+    {
+      "subject": "LY",
+      "grade": 12,
+      "topic": "Từ trường, cảm ứng điện từ",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["LY12-868"]
+    },
+    {
+      "subject": "LY",
+      "grade": 12,
+      "topic": "Vật lí hạt nhân, phóng xạ",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["LY12-895"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 10,
+      "topic": "Cấu tạo nguyên tử, bảng tuần hoàn",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA10-12911", "HOA10-12923"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 10,
+      "topic": "Năng lượng hóa học",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA10-12959"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 10,
+      "topic": "Tốc độ phản ứng",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["HOA10-12965"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 11,
+      "topic": "Cân bằng hóa học",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA11-2483"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 11,
+      "topic": "Nitrogen, sulfur",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA11-2496"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 11,
+      "topic": "Đại cương hóa hữu cơ, hydrocarbon",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA11-2534", "HOA11-2552"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 11,
+      "topic": "Dẫn xuất halogen, alcohol, phenol",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["HOA11-2576"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 11,
+      "topic": "Hợp chất carbonyl, carboxylic acid",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA11-2595"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 12,
+      "topic": "Ester – lipid",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["HOA12-943"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 12,
+      "topic": "Carbohydrate",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA12-961"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 12,
+      "topic": "Hợp chất chứa nitrogen, polymer",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA12-980", "HOA12-1003"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 12,
+      "topic": "Pin điện, điện phân",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["HOA12-1024", "HOA12-1033"]
+    },
+    {
+      "subject": "HOA",
+      "grade": 12,
+      "topic": "Kim loại",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["HOA12-1040"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 10,
+      "topic": "Cấu trúc tế bào",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH10-4223"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 10,
+      "topic": "Trao đổi chất, enzyme",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH10-4237"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 10,
+      "topic": "Vi sinh vật",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["SINH10-4256"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 11,
+      "topic": "Trao đổi chất ở thực vật",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH11-12819"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 11,
+      "topic": "Trao đổi chất ở động vật",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH11-12819"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 11,
+      "topic": "Cảm ứng, sinh trưởng và phát triển",
+      "NB": 1,
+      "TH": 0,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH11-12866", "SINH11-12882"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 12,
+      "topic": "Di truyền phân tử",
+      "NB": 1,
+      "TH": 1,
+      "VD": 0,
+      "total": 2,
+      "mapid": ["SINH12-1144"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 12,
+      "topic": "Di truyền nhiễm sắc thể, quy luật di truyền",
+      "NB": 0,
+      "TH": 1,
+      "VD": 1,
+      "total": 2,
+      "mapid": ["SINH12-1164"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 12,
+      "topic": "Di truyền quần thể",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["SINH12-1197"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 12,
+      "topic": "Tiến hóa",
+      "NB": 0,
+      "TH": 1,
+      "VD": 0,
+      "total": 1,
+      "mapid": ["SINH12-1203"]
+    },
+    {
+      "subject": "SINH",
+      "grade": 12,
+      "topic": "Sinh thái học",
+      "NB": 0,
+      "TH": 0,
+      "VD": 1,
+      "total": 1,
+      "mapid": ["SINH12-1225", "SINH12-1239"]
+    }
+  ]
+}

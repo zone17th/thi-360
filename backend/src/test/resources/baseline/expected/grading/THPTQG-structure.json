@@ -1,0 +1,1181 @@
+[ {
+  "graded" : {
+    "hasPendingManualGrading" : false,
+    "items" : [ {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-4"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:1",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-2"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:2",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:3",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-2"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:4",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:5",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:6",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a2",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:7",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:8",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "normalizedMatch" : false
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:9",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+      "type" : "SHORT_ANSWER"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:10",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+      "type" : "SHORT_ANSWER"
+    } ],
+    "kindCode" : "THPTQG",
+    "maxScore" : "n:6",
+    "rawScore" : "n:3.25",
+    "statistics" : {
+      "blankCount" : "n:0",
+      "correctCount" : "n:6",
+      "partialCount" : "n:0",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:4"
+    }
+  },
+  "linear" : {
+    "displayScore" : "n:650",
+    "parts" : [ {
+      "maxScore" : "n:6",
+      "ord" : "n:1",
+      "partCode" : "ALL",
+      "partId" : "ba5e0000-0000-7000-8000-0000000000ff",
+      "partName" : "All",
+      "pendingReview" : false,
+      "score" : "n:3.25",
+      "skipped" : false,
+      "stats" : {
+        "blankCount" : "n:0",
+        "correctCount" : "n:6",
+        "partialCount" : "n:0",
+        "pendingReviewCount" : "n:0",
+        "totalCount" : "n:10",
+        "wrongCount" : "n:4"
+      }
+    } ],
+    "pendingReview" : false,
+    "practiceScoring" : "LINEAR",
+    "rawMaxScore" : "n:6",
+    "rawScore" : "n:3.25",
+    "scaleMax" : "n:1200",
+    "statistics" : {
+      "blankCount" : "n:0",
+      "correctCount" : "n:6",
+      "partialCount" : "n:0",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:4"
+    },
+    "subjects" : [ ]
+  },
+  "seed" : "n:1"
+}, {
+  "graded" : {
+    "hasPendingManualGrading" : false,
+    "items" : [ {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:1",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-4"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:2",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : { },
+      "maxPoints" : "n:0.25",
+      "number" : "n:3",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:4",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "matchedCount" : "n:3",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:5",
+      "outcome" : "PARTIAL",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a4",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:6",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:7",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:8",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:9",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+      "type" : "SHORT_ANSWER"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:10",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+      "type" : "SHORT_ANSWER"
+    } ],
+    "kindCode" : "THPTQG",
+    "maxScore" : "n:6",
+    "rawScore" : "n:3",
+    "statistics" : {
+      "blankCount" : "n:1",
+      "correctCount" : "n:5",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:3"
+    }
+  },
+  "linear" : {
+    "displayScore" : "n:600",
+    "parts" : [ {
+      "maxScore" : "n:6",
+      "ord" : "n:1",
+      "partCode" : "ALL",
+      "partId" : "ba5e0000-0000-7000-8000-0000000000ff",
+      "partName" : "All",
+      "pendingReview" : false,
+      "score" : "n:3",
+      "skipped" : false,
+      "stats" : {
+        "blankCount" : "n:1",
+        "correctCount" : "n:5",
+        "partialCount" : "n:1",
+        "pendingReviewCount" : "n:0",
+        "totalCount" : "n:10",
+        "wrongCount" : "n:3"
+      }
+    } ],
+    "pendingReview" : false,
+    "practiceScoring" : "LINEAR",
+    "rawMaxScore" : "n:6",
+    "rawScore" : "n:3",
+    "scaleMax" : "n:1200",
+    "statistics" : {
+      "blankCount" : "n:1",
+      "correctCount" : "n:5",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:3"
+    },
+    "subjects" : [ ]
+  },
+  "seed" : "n:7"
+}, {
+  "graded" : {
+    "hasPendingManualGrading" : false,
+    "items" : [ {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : { },
+      "maxPoints" : "n:0.25",
+      "number" : "n:1",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:2",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000291",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:3",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000290",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-3"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:4",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:5",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:6",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a3",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:7",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002ab",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:8",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:9",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029c",
+      "type" : "SHORT_ANSWER"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : { },
+      "maxPoints" : "n:0.5",
+      "number" : "n:10",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029f",
+      "type" : "SHORT_ANSWER"
+    } ],
+    "kindCode" : "THPTQG",
+    "maxScore" : "n:6",
+    "rawScore" : "n:3",
+    "statistics" : {
+      "blankCount" : "n:2",
+      "correctCount" : "n:5",
+      "partialCount" : "n:0",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:3"
+    }
+  },
+  "linear" : {
+    "displayScore" : "n:600",
+    "parts" : [ {
+      "maxScore" : "n:6",
+      "ord" : "n:1",
+      "partCode" : "ALL",
+      "partId" : "ba5e0000-0000-7000-8000-0000000000ff",
+      "partName" : "All",
+      "pendingReview" : false,
+      "score" : "n:3",
+      "skipped" : false,
+      "stats" : {
+        "blankCount" : "n:2",
+        "correctCount" : "n:5",
+        "partialCount" : "n:0",
+        "pendingReviewCount" : "n:0",
+        "totalCount" : "n:10",
+        "wrongCount" : "n:3"
+      }
+    } ],
+    "pendingReview" : false,
+    "practiceScoring" : "LINEAR",
+    "rawMaxScore" : "n:6",
+    "rawScore" : "n:3",
+    "scaleMax" : "n:1200",
+    "statistics" : {
+      "blankCount" : "n:2",
+      "correctCount" : "n:5",
+      "partialCount" : "n:0",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:3"
+    },
+    "subjects" : [ ]
+  },
+  "seed" : "n:42"
+}, {
+  "graded" : {
+    "hasPendingManualGrading" : false,
+    "items" : [ {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-2"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:1",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000294",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-4"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:2",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-2"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:3",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000299",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-1"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:4",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029a",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:5",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a5",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : false,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:6",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "matchedCount" : "n:3",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:7",
+      "outcome" : "PARTIAL",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:8",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a9",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:9",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+      "type" : "SHORT_ANSWER"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "normalizedMatch" : false
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:10",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a0",
+      "type" : "SHORT_ANSWER"
+    } ],
+    "kindCode" : "THPTQG",
+    "maxScore" : "n:6",
+    "rawScore" : "n:2.5",
+    "statistics" : {
+      "blankCount" : "n:1",
+      "correctCount" : "n:4",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:4"
+    }
+  },
+  "linear" : {
+    "displayScore" : "n:500",
+    "parts" : [ {
+      "maxScore" : "n:6",
+      "ord" : "n:1",
+      "partCode" : "ALL",
+      "partId" : "ba5e0000-0000-7000-8000-0000000000ff",
+      "partName" : "All",
+      "pendingReview" : false,
+      "score" : "n:2.5",
+      "skipped" : false,
+      "stats" : {
+        "blankCount" : "n:1",
+        "correctCount" : "n:4",
+        "partialCount" : "n:1",
+        "pendingReviewCount" : "n:0",
+        "totalCount" : "n:10",
+        "wrongCount" : "n:4"
+      }
+    } ],
+    "pendingReview" : false,
+    "practiceScoring" : "LINEAR",
+    "rawMaxScore" : "n:6",
+    "rawScore" : "n:2.5",
+    "scaleMax" : "n:1200",
+    "statistics" : {
+      "blankCount" : "n:1",
+      "correctCount" : "n:4",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:4"
+    },
+    "subjects" : [ ]
+  },
+  "seed" : "n:2026"
+}, {
+  "graded" : {
+    "hasPendingManualGrading" : false,
+    "items" : [ {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-4"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:1",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000293",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-3"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:2",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000296",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : { },
+      "maxPoints" : "n:0.25",
+      "number" : "n:3",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000297",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0.25",
+      "gradingDetail" : {
+        "selectedOptionId" : "opt-2"
+      },
+      "maxPoints" : "n:0.25",
+      "number" : "n:4",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-000000000295",
+      "type" : "SINGLE_CHOICE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:5",
+      "outcome" : "WRONG",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a6",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0",
+      "gradingDetail" : {
+        "matchedCount" : "n:0",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : false,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s2",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s3",
+          "matched" : false
+        }, {
+          "answered" : false,
+          "id" : "s4",
+          "matched" : false
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:6",
+      "outcome" : "BLANK",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a7",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "matchedCount" : "n:3",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : false
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:7",
+      "outcome" : "PARTIAL",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002ad",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:1",
+      "gradingDetail" : {
+        "matchedCount" : "n:4",
+        "scoringMethod" : "COUNT_TABLE",
+        "statementCount" : "n:4",
+        "statementResults" : [ {
+          "answered" : true,
+          "id" : "s1",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s2",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s3",
+          "matched" : true
+        }, {
+          "answered" : true,
+          "id" : "s4",
+          "matched" : true
+        } ]
+      },
+      "maxPoints" : "n:1",
+      "number" : "n:8",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a8",
+      "type" : "TRUE_FALSE"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:9",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-00000000029e",
+      "type" : "SHORT_ANSWER"
+    }, {
+      "earnedPoints" : "n:0.5",
+      "gradingDetail" : {
+        "normalizedMatch" : true
+      },
+      "maxPoints" : "n:0.5",
+      "number" : "n:10",
+      "outcome" : "CORRECT",
+      "pendingReview" : false,
+      "questionId" : "ba5e0010-0000-7000-8000-0000000002a1",
+      "type" : "SHORT_ANSWER"
+    } ],
+    "kindCode" : "THPTQG",
+    "maxScore" : "n:6",
+    "rawScore" : "n:3.25",
+    "statistics" : {
+      "blankCount" : "n:2",
+      "correctCount" : "n:6",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:1"
+    }
+  },
+  "linear" : {
+    "displayScore" : "n:650",
+    "parts" : [ {
+      "maxScore" : "n:6",
+      "ord" : "n:1",
+      "partCode" : "ALL",
+      "partId" : "ba5e0000-0000-7000-8000-0000000000ff",
+      "partName" : "All",
+      "pendingReview" : false,
+      "score" : "n:3.25",
+      "skipped" : false,
+      "stats" : {
+        "blankCount" : "n:2",
+        "correctCount" : "n:6",
+        "partialCount" : "n:1",
+        "pendingReviewCount" : "n:0",
+        "totalCount" : "n:10",
+        "wrongCount" : "n:1"
+      }
+    } ],
+    "pendingReview" : false,
+    "practiceScoring" : "LINEAR",
+    "rawMaxScore" : "n:6",
+    "rawScore" : "n:3.25",
+    "scaleMax" : "n:1200",
+    "statistics" : {
+      "blankCount" : "n:2",
+      "correctCount" : "n:6",
+      "partialCount" : "n:1",
+      "pendingReviewCount" : "n:0",
+      "totalCount" : "n:10",
+      "wrongCount" : "n:1"
+    },
+    "subjects" : [ ]
+  },
+  "seed" : "n:987654321"
+} ]

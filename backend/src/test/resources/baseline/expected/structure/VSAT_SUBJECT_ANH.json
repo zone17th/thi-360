@@ -1,0 +1,206 @@
+{
+  "checkFingerprint" : "a96cde4bde84cc9f800b2fe62c0ec19a360f8d9a5caeef784899f97f8997396f",
+  "examQuotas" : [ {
+    "basis" : "PROMPT",
+    "buckets" : [ {
+      "codes" : [ "NB" ],
+      "count" : "n:21"
+    }, {
+      "codes" : [ "TH" ],
+      "count" : "n:39"
+    }, {
+      "codes" : [ "VD" ],
+      "count" : "n:7"
+    } ],
+    "dimension" : "DIFFICULTY",
+    "enforcement" : "REFERENCE",
+    "excludeSubjectCodes" : [ ],
+    "id" : "vsat-anh-difficulty-reference",
+    "name" : "Phân bố độ khó tham khảo theo lệnh",
+    "subjectCodes" : [ "ANH" ]
+  } ],
+  "overview" : {
+    "maxScore" : "n:150",
+    "parts" : [ {
+      "maxPoints" : "n:150",
+      "name" : "Tiếng Anh",
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "questionCount" : "n:25",
+        "subjectCode" : "ANH"
+      } ]
+    } ],
+    "questionCount" : "n:25",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:36",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:54",
+        "name" : "Phần I",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:6",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:36",
+        "name" : "Phần II",
+        "toPosition" : "n:15"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:20",
+        "fromPosition" : "n:16",
+        "maxPoints" : "n:30",
+        "name" : "Phần III",
+        "toPosition" : "n:20"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:5",
+        "fromPosition" : "n:21",
+        "maxPoints" : "n:30",
+        "name" : "Phần IV",
+        "toPosition" : "n:25"
+      } ],
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:150",
+      "name" : "Tiếng Anh",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "expectedScoring" : {
+            "trueFalseMethod" : "COUNT_TABLE",
+            "trueFalseTable" : [ "n:1", "n:2", "n:3", "n:6" ]
+          },
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "itemShape" : {
+            "statements" : "n:4"
+          },
+          "name" : "Đúng/Sai độc lập",
+          "omitted" : false,
+          "questionCount" : "n:7",
+          "questionType" : "TRUE_FALSE",
+          "requiredPointsPerQuestion" : "n:6",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ {
+            "answerType" : "TRUE_FALSE",
+            "from" : "n:1",
+            "itemShape" : {
+              "statements" : "n:4"
+            },
+            "nodeIds" : [ ],
+            "to" : "n:2"
+          }, {
+            "answerType" : "SINGLE_CHOICE",
+            "from" : "n:3",
+            "nodeIds" : [ ],
+            "to" : "n:8"
+          } ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Bài đọc dùng chung – câu 8–15",
+          "omitted" : false,
+          "questionCount" : "n:8",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:6",
+          "setCount" : "n:1",
+          "setSize" : "n:8",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "itemShape" : {
+            "leftItems" : "n:4"
+          },
+          "name" : "Ghép đôi bốn mục",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "MATCHING",
+          "requiredPointsPerQuestion" : "n:6",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000006",
+          "name" : "Đọc điền một đoạn",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "CLOZE",
+          "requiredPointsPerQuestion" : "n:6",
+          "setCount" : "n:1",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:25",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ {
+          "basis" : "PROMPT",
+          "count" : "n:42",
+          "difficultyCodes" : [ ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vsat-anh-strand-1",
+          "name" : "Đọc hiểu",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "PROMPT",
+          "count" : "n:4",
+          "difficultyCodes" : [ ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vsat-anh-strand-2",
+          "name" : "Giao tiếp qua văn bản",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "PROMPT",
+          "count" : "n:21",
+          "difficultyCodes" : [ ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vsat-anh-strand-3",
+          "name" : "Ngữ pháp và từ vựng",
+          "nodeIds" : [ ]
+        } ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "72ca3d674c61296bf755913e6bf6fa03beb242bb99b1eba1e52229379383f7af"
+}

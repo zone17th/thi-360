@@ -1,0 +1,208 @@
+{
+  "checkFingerprint" : "be00ada3abe8e0be89516f77563c508d8281b35dde1238891d2a4b8ebf22acf7",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : null,
+    "parts" : [ {
+      "maxPoints" : "n:40",
+      "name" : "Sử dụng ngôn ngữ",
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "questionCount" : "n:4",
+        "subjectCode" : "VIETNAMESE"
+      } ]
+    }, {
+      "maxPoints" : "n:90",
+      "name" : "Toán học",
+      "questionCount" : "n:9",
+      "questionCountOnPaper" : "n:9",
+      "questionCountRequired" : "n:9",
+      "sections" : [ {
+        "questionCount" : "n:9",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:60",
+      "name" : "Tư duy khoa học",
+      "questionCount" : "n:6",
+      "questionCountOnPaper" : "n:6",
+      "questionCountRequired" : "n:6",
+      "sections" : [ {
+        "questionCount" : "n:6",
+        "subjectCode" : "SCIENTIFIC_THINKING"
+      } ]
+    } ],
+    "questionCount" : "n:19",
+    "referenceMax" : "n:190"
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "p-vact-1",
+      "maxPoints" : "n:40",
+      "name" : "Sử dụng ngôn ngữ",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-vact-vn-sc",
+          "name" : "Tiếng Việt",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-vact-vn",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-NN-TV" ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-00000000001c" ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:1"
+          }, {
+            "code" : "TH",
+            "value" : "n:2"
+          }, {
+            "code" : "VD",
+            "value" : "n:1"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:4",
+        "subjectCode" : "VIETNAMESE",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "p-vact-2",
+      "maxPoints" : "n:90",
+      "name" : "Toán học",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:9",
+      "questionCountOnPaper" : "n:9",
+      "questionCountRequired" : "n:9",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-vact-toan-sc",
+          "name" : "Toán học",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "b-vact-toan-flex",
+          "name" : "Chùm Toán học",
+          "omitted" : false,
+          "questionCount" : "n:6",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-vact-toan",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TOAN" ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-00000000001d" ]
+        },
+        "questionCount" : "n:9",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "p-vact-3",
+      "maxPoints" : "n:60",
+      "name" : "Tư duy khoa học",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:6",
+      "questionCountOnPaper" : "n:6",
+      "questionCountRequired" : "n:6",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ {
+            "from" : "n:1",
+            "nodeIds" : [ "ba5e0001-0000-7000-8000-00000000001f" ],
+            "to" : "n:1"
+          }, {
+            "from" : "n:2",
+            "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000020" ],
+            "to" : "n:3"
+          } ],
+          "id" : "b-vact-logic-set",
+          "name" : "Logic, phân tích số liệu",
+          "omitted" : false,
+          "questionCount" : "n:6",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "setCount" : "n:2",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-vact-logic",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TD-LOGIC" ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-00000000001e" ]
+        },
+        "questionCount" : "n:6",
+        "subjectCode" : "SCIENTIFIC_THINKING",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "c57021c6b36e33d3b8eaed342ab5068c43035166ac3ce07f62f46cabd6ae3cdd"
+}

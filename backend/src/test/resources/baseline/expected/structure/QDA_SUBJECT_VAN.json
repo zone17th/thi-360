@@ -1,0 +1,139 @@
+{
+  "checkFingerprint" : "6b4a56ecb570ed5e8e9136e259c14bca06952a6e89380f088bec550d1217f731",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:50",
+    "parts" : [ {
+      "maxPoints" : "n:50",
+      "name" : "Ngữ văn",
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "questionCount" : "n:50",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:50",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:50",
+      "name" : "Ngữ văn",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Từ khác nhóm nghĩa",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "templateGroupCode" : "QDA_VAN_ODD_WORD",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Cặp từ điền chỗ trống",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "templateGroupCode" : "QDA_VAN_WORD_PAIR",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Từ sai",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_TU_SAI" ],
+          "templateGroupCode" : "QDA_VAN_WORD_USAGE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000006",
+          "name" : "Một ngữ liệu một câu",
+          "omitted" : false,
+          "questionCount" : "n:10",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "templateGroupCode" : "QDA_VAN_PASSAGE_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000007",
+          "name" : "Đọc hiểu",
+          "omitted" : false,
+          "questionCount" : "n:25",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:5",
+          "setSize" : "n:5",
+          "shuffleEditable" : true,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_THONG_TIN_NGHI_LUAN" ]
+          }, {
+            "index" : "n:2",
+            "tagCodes" : [ "VAN_NGHI_LUAN" ]
+          }, {
+            "index" : "n:3",
+            "tagCodes" : [ "VAN_THO" ]
+          }, {
+            "index" : "n:4",
+            "tagCodes" : [ "VAN_THIEU_NHI" ]
+          }, {
+            "index" : "n:5",
+            "tagCodes" : [ "VAN_TRUYEN" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_VAN_PASSAGE",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:50",
+        "subjectCode" : "VAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "0544ce60fe8f887b81e39c0cb7e304c109ccc203dc36e286bd281e534b9b1207"
+}

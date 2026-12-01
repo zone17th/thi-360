@@ -1,0 +1,323 @@
+{
+  "rules": [
+    {
+      "question": "BASE-VSAT-ANH-TF01",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-TF02",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-TF03",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-TF04",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-TF05",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-TF06",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET01-C1",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET01-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET02-C1",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET02-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET03-C1",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET03-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET04-C1",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET04-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MSET04-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT01",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r4",
+          "l4": "r1"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT03",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r3",
+          "l2": "r4",
+          "l3": "r5",
+          "l4": "r6"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT04",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r5",
+          "l2": "r6",
+          "l3": "r1",
+          "l4": "r4"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT05",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r6",
+          "l2": "r5",
+          "l3": "r1",
+          "l4": "r2"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT06",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r6",
+          "l2": "r1",
+          "l3": "r2",
+          "l4": "r3"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT07",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r4",
+          "l4": "r1"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT08",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r3",
+          "l2": "r2",
+          "l3": "r4",
+          "l4": "r5"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-MAT09",
+      "answer": {
+        "type": "MATCHING",
+        "pairs": {
+          "l1": "r3",
+          "l2": "r4",
+          "l3": "r5",
+          "l4": "r6"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-CL02",
+      "answer": {
+        "type": "CLOZE",
+        "blanks": {
+          "b1": "wrong",
+          "b2": "word2_2",
+          "b3": "word2_3"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-CL03",
+      "answer": {
+        "type": "CLOZE",
+        "blanks": {
+          "b1": "word3_1",
+          "b2": "word3_2",
+          "b3": "word3_3"
+        }
+      }
+    },
+    {
+      "question": "BASE-VSAT-ANH-CL04",
+      "answer": {
+        "type": "CLOZE",
+        "blanks": {
+          "b1": "wrong",
+          "b2": "wrong",
+          "b3": "wrong"
+        }
+      }
+    }
+  ]
+}
