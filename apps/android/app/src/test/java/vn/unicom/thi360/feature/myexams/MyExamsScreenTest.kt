@@ -81,7 +81,6 @@ class MyExamsScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_HEADER).assertIsDisplayed()
@@ -93,7 +92,6 @@ class MyExamsScreenTest {
 
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
             .assertTextEquals("Bài thi của tôi")
-        composeRule.onNodeWithTag(ShellTestTags.PLACEHOLDER_EMPTY_TITLE).assertDoesNotExist()
 
         val examsRequests = server.requests("GET", "/api/v1/me/exams")
         assertEquals(1, examsRequests.size)
@@ -122,7 +120,6 @@ class MyExamsScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_HEADER).assertIsDisplayed()
@@ -163,7 +160,6 @@ class MyExamsScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_COUNT).assertTextEquals("1 exam")
@@ -173,9 +169,8 @@ class MyExamsScreenTest {
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
             .assertTextEquals("My exams")
         composeRule.onNodeWithText("Purchased exams").assertIsDisplayed()
-        composeRule.onNodeWithTag(MyExamsTestTags.EXPLORE_BUTTON).assertTextContains("Explore exams")
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.Home)).performClick()
+        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.History)).performClick()
         composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
@@ -223,7 +218,6 @@ class MyExamsScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_COUNT).assertTextEquals("5 bài")
@@ -288,7 +282,6 @@ class MyExamsScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.examCard("SOLO-1")).assertIsDisplayed()
@@ -298,7 +291,7 @@ class MyExamsScreenTest {
         composeRule.onNodeWithTag(MyExamsTestTags.STANDALONE_SECTION_HEADER).assertDoesNotExist()
         composeRule.onNodeWithTag(MyExamsTestTags.CHECKING_SECTION).assertDoesNotExist()
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.Home)).performClick()
+        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.History)).performClick()
         composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {

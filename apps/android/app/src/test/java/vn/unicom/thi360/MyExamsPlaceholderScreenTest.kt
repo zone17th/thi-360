@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,7 +69,6 @@ class MyExamsPlaceholderScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_HEADER).assertIsDisplayed()
@@ -81,7 +79,6 @@ class MyExamsPlaceholderScreenTest {
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
             .assertIsDisplayed()
             .assertTextEquals("Bài thi của tôi")
-        composeRule.onNodeWithTag(ShellTestTags.PLACEHOLDER_EMPTY_TITLE).assertDoesNotExist()
         assertEquals(1, server.requestCount("GET", "/api/v1/me/exams"))
     }
 
@@ -102,7 +99,6 @@ class MyExamsPlaceholderScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule.onNodeWithTag(MyExamsTestTags.SECTION_HEADER).assertIsDisplayed()
@@ -113,7 +109,6 @@ class MyExamsPlaceholderScreenTest {
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
             .assertIsDisplayed()
             .assertTextEquals("My exams")
-        composeRule.onNodeWithTag(ShellTestTags.PLACEHOLDER_EMPTY_TITLE).assertDoesNotExist()
     }
 
     private fun createActiveStack(locale: AppLocale) = Thi360ApiFactory.createSessionStack(
