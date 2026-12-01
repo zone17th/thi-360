@@ -1,0 +1,165 @@
+{
+  "checkFingerprint" : "5fcbf8cceefb90d562655b4dda0979ea77224a46f5710a1c2c91db80fc4250ea",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:300",
+    "parts" : [ {
+      "maxPoints" : "n:300",
+      "name" : "Tiếng Việt",
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "questionCount" : "n:30",
+        "subjectCode" : "VIETNAMESE"
+      } ]
+    } ],
+    "questionCount" : "n:30",
+    "referenceMax" : "n:300"
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:300",
+      "name" : "Tiếng Việt",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Tiếng Việt",
+          "omitted" : false,
+          "questionCount" : "n:30",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_VN",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-NN-TV" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:6"
+          }, {
+            "code" : "TH",
+            "value" : "n:17"
+          }, {
+            "code" : "VD",
+            "value" : "n:7"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:30",
+        "subjectCode" : "VIETNAMESE",
+        "topicQuotas" : [ {
+          "basis" : "QUESTION",
+          "count" : "n:5",
+          "difficultyCodes" : [ "NB" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-1-nb",
+          "name" : "Chính tả, từ vựng và ngữ nghĩa",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:2",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-1-th",
+          "name" : "Chính tả, từ vựng và ngữ nghĩa",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:1",
+          "difficultyCodes" : [ "NB" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-nb",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:7",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-th",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:4",
+          "difficultyCodes" : [ "VD" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-vd",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:3",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-3-th",
+          "name" : "Ngữ pháp, liên kết và logic diễn đạt",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:5",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-4-th",
+          "name" : "Đọc hiểu văn bản, nội dung và lập luận",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:3",
+          "difficultyCodes" : [ "VD" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-4-vd",
+          "name" : "Đọc hiểu văn bản, nội dung và lập luận",
+          "nodeIds" : [ ]
+        } ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "30b58bdb64ba0f6e977c4f81f2e50f6fb6b7f725bfaed734c048a0ed4113bae2"
+}

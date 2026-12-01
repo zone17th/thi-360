@@ -1,0 +1,231 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:0",
+    "maxScore" : "n:11",
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-hsca-listen-sc",
+        "blockName" : "Nghe – câu đơn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-1",
+        "partName" : "Nghe Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-listen",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:9",
+        "availableSets" : "n:3",
+        "blockId" : "b-hsca-listen-set",
+        "blockName" : "Nghe – chùm 3 câu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-1",
+        "partName" : "Nghe Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-listen",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:3",
+        "blockId" : "b-hsca-read-set",
+        "blockName" : "Đọc – chùm 4 câu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-2",
+        "partName" : "Đọc Tiếng Anh",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-read",
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-hsca-toan-sc",
+        "blockName" : "Trắc nghiệm chọn một",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-3",
+        "partName" : "Toán học",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-hsca-toan-mc",
+        "blockName" : "Trắc nghiệm chọn nhiều",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-3",
+        "partName" : "Toán học",
+        "partOrder" : "n:3",
+        "questionType" : "MULTIPLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:32",
+        "availableSets" : null,
+        "blockId" : "b-hsca-toan-flex",
+        "blockName" : "Chùm dữ liệu tổng hợp",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-3",
+        "partName" : "Toán học",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:6",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-hsca-toan-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsca-3",
+        "partName" : "Toán học",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsca-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "choices" : [ ],
+      "issues" : [ ],
+      "partIds" : [ "p-hsca-1", "p-hsca-2", "p-hsca-3" ],
+      "pathId" : "default",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-hsca-listen",
+        "subjectCode" : "ANH"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-hsca-read",
+        "subjectCode" : "ANH"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:12",
+        "sectionId" : "s-hsca-toan",
+        "subjectCode" : "TOAN"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:11",
+      "totalQuestions" : "n:20"
+    } ],
+    "printedQuestions" : "n:20",
+    "sectionStates" : [ {
+      "partId" : "p-hsca-1",
+      "sectionId" : "s-hsca-listen",
+      "state" : "CHECKED",
+      "subjectCode" : "ANH"
+    }, {
+      "partId" : "p-hsca-2",
+      "sectionId" : "s-hsca-read",
+      "state" : "CHECKED",
+      "subjectCode" : "ANH"
+    }, {
+      "partId" : "p-hsca-3",
+      "sectionId" : "s-hsca-toan",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:11"
+  },
+  "units" : [ {
+    "fingerprint" : "cdce173eeb2a2414a2db74ad7b5723ec8a643e870415e00fc926ec4802087b37",
+    "unit" : "[\"ANH\",[\"s-hsca-listen\",\"s-hsca-read\"]]"
+  }, {
+    "fingerprint" : "0ad3fc9f9aa098cead62214e19229f14e52f81598686db1624d9248b62e10479",
+    "unit" : "[\"TOAN\",[\"s-hsca-toan\"]]"
+  } ]
+}

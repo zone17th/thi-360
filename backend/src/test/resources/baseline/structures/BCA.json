@@ -1,0 +1,318 @@
+{
+  "kind": "BCA",
+  "examId": "ba5e0000-0000-7000-8000-000000000003",
+  "scope": "FULL",
+  "timing": "SHARED",
+  "durationMinutes": 60,
+  "practiceScoring": "RAW",
+  "maxScore": 24,
+  "referenceMax": null,
+  "combinations": [
+    {
+      "partId": "p-bca-3",
+      "code": "CA1",
+      "name": "Mã tổ hợp CA1 (Vật lí)",
+      "subjects": [
+        {
+          "code": "LY",
+          "position": 0
+        }
+      ]
+    },
+    {
+      "partId": "p-bca-3",
+      "code": "CA2",
+      "name": "Mã tổ hợp CA2 (Hóa học)",
+      "subjects": [
+        {
+          "code": "HOA",
+          "position": 0
+        }
+      ]
+    }
+  ],
+  "publishedPathIds": [
+    "p-bca-3:CA1",
+    "p-bca-3:CA2"
+  ],
+  "selections": [
+    {
+      "partCode": "p-bca-3",
+      "optionCodes": [
+        "CA1"
+      ],
+      "subjectCodes": []
+    }
+  ],
+  "parts": [
+    {
+      "id": "p-bca-1",
+      "order": 1,
+      "name": "Tự luận Ngữ văn",
+      "questionCount": 1,
+      "questionCountOnPaper": 1,
+      "questionCountRequired": 1,
+      "maxPoints": 10,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-bca-van",
+          "subjectCode": "VAN",
+          "questionCount": 1,
+          "blocks": [
+            {
+              "id": "b-bca-van-essay",
+              "name": "Nghị luận xã hội",
+              "questionType": "ESSAY",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 10,
+              "tagCodes": [
+                "VAN_NGHI_LUAN_XA_HOI"
+              ]
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000015"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-bca-2",
+      "order": 2,
+      "name": "Trắc nghiệm bắt buộc",
+      "questionCount": 9,
+      "questionCountOnPaper": 9,
+      "questionCountRequired": 9,
+      "maxPoints": 9,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-bca-toan",
+          "subjectCode": "TOAN",
+          "questionCount": 6,
+          "blocks": [
+            {
+              "id": "b-bca-toan-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-bca-toan-set",
+              "name": "Chùm trắc nghiệm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-bca-toan-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000016"
+            ],
+            "competencyCodes": []
+          },
+          "topicQuotas": [
+            {
+              "id": "tq-bca-t1",
+              "name": "Chủ đề Toán 1",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000017"
+              ],
+              "count": 2,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-bca-t2",
+              "name": "Chủ đề Toán 2",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000018"
+              ],
+              "count": 2,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "id": "s-bca-su",
+          "subjectCode": "SU",
+          "questionCount": 3,
+          "blocks": [
+            {
+              "id": "b-bca-su-set",
+              "name": "Tư liệu lịch sử",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1,
+              "tagCodes": [
+                "SU_TU_LIEU_LICH_SU"
+              ]
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000019"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-bca-3",
+      "order": 3,
+      "name": "Trắc nghiệm tự chọn",
+      "questionCount": 5,
+      "questionCountOnPaper": 5,
+      "questionCountRequired": 5,
+      "maxPoints": 5,
+      "codeSource": {
+        "source": "GLOBAL_LIST",
+        "branch": null
+      },
+      "sections": [],
+      "options": [],
+      "subjectPool": [
+        {
+          "id": "s-bca-pool-ly",
+          "subjectCode": "LY",
+          "questionCount": 5,
+          "blocks": [
+            {
+              "id": "b-bca-ly-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-bca-ly-set",
+              "name": "Chùm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000001a"
+            ],
+            "competencyCodes": []
+          }
+        },
+        {
+          "id": "s-bca-pool-hoa",
+          "subjectCode": "HOA",
+          "questionCount": 5,
+          "blocks": [
+            {
+              "id": "b-bca-hoa-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-bca-hoa-set",
+              "name": "Chùm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000001b"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ]
+    }
+  ],
+  "examQuotas": [
+    {
+      "id": "eq-bca-toan-grade",
+      "name": "Phân bố lớp Toán bắt buộc",
+      "dimension": "GRADE",
+      "basis": "QUESTION",
+      "enforcement": "REQUIRED",
+      "subjectCodes": [
+        "TOAN"
+      ],
+      "buckets": [
+        {
+          "codes": [
+            "G10",
+            "G11"
+          ],
+          "count": 2
+        },
+        {
+          "codes": [
+            "G12"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4886 @@
+[ {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "PASS",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:72"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-VSAT-ANH-ROOT",
+      "count" : "n:12",
+      "name" : "BASE-VSAT-ANH-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-00000000002b",
+      "subjectCode" : "ANH"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:1",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000318",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:2",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:2",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "firstNumber" : "n:3",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : [ {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C1",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C1 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:3",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000322",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C2",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C2 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-3", "opt-4", "opt-2", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000323",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C3",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C3 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:5",
+            "optionOrder" : [ "opt-3", "opt-4", "opt-2", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000324",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C4",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C4 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:6",
+            "optionOrder" : [ "opt-1", "opt-4", "opt-2", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000325",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          } ],
+          "code" : "BASE-VSAT-ANH-MSET02",
+          "kind" : "SET",
+          "originalOrder" : "n:1",
+          "passage" : "<p>Ngu lieu doc hieu cho bo cau hoi BASE-VSAT-ANH-MSET02.</p>",
+          "question" : null,
+          "setId" : "ba5e0010-0000-7000-8000-000000000321",
+          "simulated" : false,
+          "version" : "n:1"
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:4",
+        "questionType" : "QUESTION_SET",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:7",
+            "optionOrder" : [ "r1", "r3", "r6", "r5", "r4", "r2" ],
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:8",
+            "optionOrder" : [ "r6", "r4", "r3", "r5", "r2", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:9",
+            "optionOrder" : [ "r1", "r4", "r3", "r2", "r6", "r5" ],
+            "options" : null,
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:9",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "MATCHING",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "NB",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "firstNumber" : "n:10",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "blanks" : [ {
+                "answers" : [ "word3_1" ],
+                "id" : "b1",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_2" ],
+                "id" : "b2",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_3" ],
+                "id" : "b3",
+                "points" : "n:6"
+              } ],
+              "passage" : "<p>Dien vao cho trong: [[b1]], [[b2]], [[b3]].</p>",
+              "type" : "CLOZE"
+            },
+            "code" : "BASE-VSAT-ANH-CL03",
+            "content" : "",
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "CLOZE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:12",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "CLOZE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:18",
+        "name" : "Phần I · Đúng/Sai",
+        "toPosition" : "n:3"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:4",
+        "maxPoints" : "n:18",
+        "name" : "Phần II · Đọc hiểu",
+        "toPosition" : "n:6"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:7",
+        "maxPoints" : "n:18",
+        "name" : "Phần III · Ghép đôi",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:18",
+        "name" : "Phần IV · Đọc điền",
+        "toPosition" : "n:12"
+      } ],
+      "durationMinutes" : null,
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:12",
+      "maxPoints" : "n:72",
+      "name" : "Tiếng Anh",
+      "order" : "n:1",
+      "partId" : "p-vsat-1",
+      "points" : "n:72"
+    } ],
+    "sharedDuration" : true,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "s-vsat-anh",
+      "subjectCode" : "ANH"
+    } ],
+    "totalMinutes" : "n:45",
+    "totalPoints" : "n:72",
+    "totalQuestions" : "n:12"
+  },
+  "seed" : "n:1",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-vsat-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-vsat-tf",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000318",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-mixset",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000321",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-match",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-cloze",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "PASS",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:72"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-VSAT-ANH-ROOT",
+      "count" : "n:12",
+      "name" : "BASE-VSAT-ANH-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-00000000002b",
+      "subjectCode" : "ANH"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:1",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000319",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:2",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:2",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "firstNumber" : "n:3",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : [ {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C1",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C1 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:3",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031d",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C2",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C2 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-2", "opt-4", "opt-1", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031e",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C3",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C3 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:5",
+            "optionOrder" : [ "opt-1", "opt-3", "opt-4", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031f",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C4",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C4 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:6",
+            "optionOrder" : [ "opt-4", "opt-2", "opt-1", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000320",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          } ],
+          "code" : "BASE-VSAT-ANH-MSET01",
+          "kind" : "SET",
+          "originalOrder" : "n:1",
+          "passage" : "<p>Ngu lieu doc hieu cho bo cau hoi BASE-VSAT-ANH-MSET01.</p>",
+          "question" : null,
+          "setId" : "ba5e0010-0000-7000-8000-00000000031c",
+          "simulated" : false,
+          "version" : "n:1"
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:4",
+        "questionType" : "QUESTION_SET",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:7",
+            "optionOrder" : [ "r3", "r6", "r5", "r4", "r2", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:8",
+            "optionOrder" : [ "r5", "r4", "r2", "r6", "r3", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:9",
+            "optionOrder" : [ "r5", "r1", "r6", "r3", "r2", "r4" ],
+            "options" : null,
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:9",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "MATCHING",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "NB",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "firstNumber" : "n:10",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "blanks" : [ {
+                "answers" : [ "word3_1" ],
+                "id" : "b1",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_2" ],
+                "id" : "b2",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_3" ],
+                "id" : "b3",
+                "points" : "n:6"
+              } ],
+              "passage" : "<p>Dien vao cho trong: [[b1]], [[b2]], [[b3]].</p>",
+              "type" : "CLOZE"
+            },
+            "code" : "BASE-VSAT-ANH-CL03",
+            "content" : "",
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "CLOZE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:12",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "CLOZE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:18",
+        "name" : "Phần I · Đúng/Sai",
+        "toPosition" : "n:3"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:4",
+        "maxPoints" : "n:18",
+        "name" : "Phần II · Đọc hiểu",
+        "toPosition" : "n:6"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:7",
+        "maxPoints" : "n:18",
+        "name" : "Phần III · Ghép đôi",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:18",
+        "name" : "Phần IV · Đọc điền",
+        "toPosition" : "n:12"
+      } ],
+      "durationMinutes" : null,
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:12",
+      "maxPoints" : "n:72",
+      "name" : "Tiếng Anh",
+      "order" : "n:1",
+      "partId" : "p-vsat-1",
+      "points" : "n:72"
+    } ],
+    "sharedDuration" : true,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "s-vsat-anh",
+      "subjectCode" : "ANH"
+    } ],
+    "totalMinutes" : "n:45",
+    "totalPoints" : "n:72",
+    "totalQuestions" : "n:12"
+  },
+  "seed" : "n:7",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-vsat-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-vsat-tf",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000319",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-mixset",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031c",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-match",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-cloze",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "PASS",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:72"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-VSAT-ANH-ROOT",
+      "count" : "n:12",
+      "name" : "BASE-VSAT-ANH-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-00000000002b",
+      "subjectCode" : "ANH"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:1",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:2",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:2",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "firstNumber" : "n:3",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : [ {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C1",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C1 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:3",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031d",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C2",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C2 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-2", "opt-3", "opt-4", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031e",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C3",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C3 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:5",
+            "optionOrder" : [ "opt-3", "opt-1", "opt-4", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031f",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET01-C4",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET01-C4 thuoc bo BASE-VSAT-ANH-MSET01.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:6",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-2", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000320",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          } ],
+          "code" : "BASE-VSAT-ANH-MSET01",
+          "kind" : "SET",
+          "originalOrder" : "n:1",
+          "passage" : "<p>Ngu lieu doc hieu cho bo cau hoi BASE-VSAT-ANH-MSET01.</p>",
+          "question" : null,
+          "setId" : "ba5e0010-0000-7000-8000-00000000031c",
+          "simulated" : false,
+          "version" : "n:1"
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:4",
+        "questionType" : "QUESTION_SET",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:7",
+            "optionOrder" : [ "r4", "r6", "r5", "r2", "r3", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:8",
+            "optionOrder" : [ "r2", "r6", "r3", "r5", "r4", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:9",
+            "optionOrder" : [ "r2", "r5", "r1", "r6", "r4", "r3" ],
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:9",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "MATCHING",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "NB",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "firstNumber" : "n:10",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "blanks" : [ {
+                "answers" : [ "word3_1" ],
+                "id" : "b1",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_2" ],
+                "id" : "b2",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_3" ],
+                "id" : "b3",
+                "points" : "n:6"
+              } ],
+              "passage" : "<p>Dien vao cho trong: [[b1]], [[b2]], [[b3]].</p>",
+              "type" : "CLOZE"
+            },
+            "code" : "BASE-VSAT-ANH-CL03",
+            "content" : "",
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "CLOZE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:12",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "CLOZE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:18",
+        "name" : "Phần I · Đúng/Sai",
+        "toPosition" : "n:3"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:4",
+        "maxPoints" : "n:18",
+        "name" : "Phần II · Đọc hiểu",
+        "toPosition" : "n:6"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:7",
+        "maxPoints" : "n:18",
+        "name" : "Phần III · Ghép đôi",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:18",
+        "name" : "Phần IV · Đọc điền",
+        "toPosition" : "n:12"
+      } ],
+      "durationMinutes" : null,
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:12",
+      "maxPoints" : "n:72",
+      "name" : "Tiếng Anh",
+      "order" : "n:1",
+      "partId" : "p-vsat-1",
+      "points" : "n:72"
+    } ],
+    "sharedDuration" : true,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "s-vsat-anh",
+      "subjectCode" : "ANH"
+    } ],
+    "totalMinutes" : "n:45",
+    "totalPoints" : "n:72",
+    "totalQuestions" : "n:12"
+  },
+  "seed" : "n:42",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-vsat-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-vsat-tf",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-mixset",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-00000000031c",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-match",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-cloze",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "PASS",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:72"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-VSAT-ANH-ROOT",
+      "count" : "n:12",
+      "name" : "BASE-VSAT-ANH-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-00000000002b",
+      "subjectCode" : "ANH"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:1",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000318",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:2",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:2",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "firstNumber" : "n:3",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : [ {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C1",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C1 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:3",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000322",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C2",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C2 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-3", "opt-4", "opt-2", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000323",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C3",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C3 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:5",
+            "optionOrder" : [ "opt-1", "opt-3", "opt-2", "opt-4" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000324",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C4",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C4 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:6",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-2", "opt-3" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000325",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          } ],
+          "code" : "BASE-VSAT-ANH-MSET02",
+          "kind" : "SET",
+          "originalOrder" : "n:1",
+          "passage" : "<p>Ngu lieu doc hieu cho bo cau hoi BASE-VSAT-ANH-MSET02.</p>",
+          "question" : null,
+          "setId" : "ba5e0010-0000-7000-8000-000000000321",
+          "simulated" : false,
+          "version" : "n:1"
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:4",
+        "questionType" : "QUESTION_SET",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:7",
+            "optionOrder" : [ "r2", "r5", "r6", "r3", "r1", "r4" ],
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:8",
+            "optionOrder" : [ "r3", "r1", "r6", "r2", "r4", "r5" ],
+            "options" : null,
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT03",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT03: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:9",
+            "optionOrder" : [ "r3", "r5", "r2", "r6", "r4", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:9",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "MATCHING",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "NB",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "firstNumber" : "n:10",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "blanks" : [ {
+                "answers" : [ "word4_1" ],
+                "id" : "b1",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word4_2" ],
+                "id" : "b2",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word4_3" ],
+                "id" : "b3",
+                "points" : "n:6"
+              } ],
+              "passage" : "<p>Dien vao cho trong: [[b1]], [[b2]], [[b3]].</p>",
+              "type" : "CLOZE"
+            },
+            "code" : "BASE-VSAT-ANH-CL04",
+            "content" : "",
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000341",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "CLOZE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:12",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "CLOZE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:18",
+        "name" : "Phần I · Đúng/Sai",
+        "toPosition" : "n:3"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:4",
+        "maxPoints" : "n:18",
+        "name" : "Phần II · Đọc hiểu",
+        "toPosition" : "n:6"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:7",
+        "maxPoints" : "n:18",
+        "name" : "Phần III · Ghép đôi",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:18",
+        "name" : "Phần IV · Đọc điền",
+        "toPosition" : "n:12"
+      } ],
+      "durationMinutes" : null,
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:12",
+      "maxPoints" : "n:72",
+      "name" : "Tiếng Anh",
+      "order" : "n:1",
+      "partId" : "p-vsat-1",
+      "points" : "n:72"
+    } ],
+    "sharedDuration" : true,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "s-vsat-anh",
+      "subjectCode" : "ANH"
+    } ],
+    "totalMinutes" : "n:45",
+    "totalPoints" : "n:72",
+    "totalQuestions" : "n:12"
+  },
+  "seed" : "n:2026",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-vsat-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-vsat-tf",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000318",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-mixset",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000321",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-match",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000337",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-cloze",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000341",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ]
+    } ]
+  }
+}, {
+  "preview" : {
+    "checks" : [ {
+      "code" : "NO_DUPLICATES",
+      "status" : "PASS",
+      "value" : "n:0"
+    }, {
+      "code" : "SETS_INTACT",
+      "status" : "PASS",
+      "value" : null
+    }, {
+      "code" : "TOTAL_POINTS",
+      "status" : "PASS",
+      "value" : "n:72"
+    } ],
+    "hasManualGrading" : false,
+    "knowledgeStats" : [ {
+      "code" : "BASE-VSAT-ANH-ROOT",
+      "count" : "n:12",
+      "name" : "BASE-VSAT-ANH-ROOT",
+      "nodeId" : "ba5e0001-0000-7000-8000-00000000002b",
+      "subjectCode" : "ANH"
+    } ],
+    "parts" : [ {
+      "blocks" : [ {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:2",
+          "gradeCode" : "G12",
+          "required" : "n:2"
+        } ],
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "firstNumber" : "n:1",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:1",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:2",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ "tq-vsat-q1" ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : false,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-TF02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-TF02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:2",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : false,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : true,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : false,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : true,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:1",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:2",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:2"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:4",
+          "gradeCode" : "G12",
+          "required" : "n:4"
+        } ],
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "firstNumber" : "n:3",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : [ {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "scoreTable" : [ "n:1", "n:2", "n:3", "n:6" ],
+              "scoringMethod" : "COUNT_TABLE",
+              "statements" : [ {
+                "answer" : true,
+                "content" : "<p>Menh de 1</p>",
+                "id" : "s1"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 2</p>",
+                "id" : "s2"
+              }, {
+                "answer" : true,
+                "content" : "<p>Menh de 3</p>",
+                "id" : "s3"
+              }, {
+                "answer" : false,
+                "content" : "<p>Menh de 4</p>",
+                "id" : "s4"
+              } ],
+              "type" : "TRUE_FALSE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C1",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C1 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:3",
+            "optionOrder" : null,
+            "options" : [ {
+              "content" : "<p>Menh de 1</p>",
+              "correct" : true,
+              "id" : "s1"
+            }, {
+              "content" : "<p>Menh de 2</p>",
+              "correct" : false,
+              "id" : "s2"
+            }, {
+              "content" : "<p>Menh de 3</p>",
+              "correct" : true,
+              "id" : "s3"
+            }, {
+              "content" : "<p>Menh de 4</p>",
+              "correct" : false,
+              "id" : "s4"
+            } ],
+            "originalNumber" : "n:3",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000322",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "TRUE_FALSE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : true,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C2",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C2 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:4",
+            "optionOrder" : [ "opt-2", "opt-1", "opt-3", "opt-4" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : true,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            } ],
+            "originalNumber" : "n:4",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000323",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : true,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : false,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C3",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C3 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:5",
+            "optionOrder" : [ "opt-4", "opt-2", "opt-3", "opt-1" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : false,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : true,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            } ],
+            "originalNumber" : "n:5",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000324",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          }, {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "options" : [ {
+                "content" : "<p>Phuong an 1</p>",
+                "correct" : false,
+                "id" : "opt-1"
+              }, {
+                "content" : "<p>Phuong an 2</p>",
+                "correct" : false,
+                "id" : "opt-2"
+              }, {
+                "content" : "<p>Phuong an 3</p>",
+                "correct" : false,
+                "id" : "opt-3"
+              }, {
+                "content" : "<p>Phuong an 4</p>",
+                "correct" : true,
+                "id" : "opt-4"
+              } ],
+              "shuffleOptions" : true,
+              "type" : "SINGLE_CHOICE"
+            },
+            "code" : "BASE-VSAT-ANH-MSET02-C4",
+            "content" : "<p>Cau con BASE-VSAT-ANH-MSET02-C4 thuoc bo BASE-VSAT-ANH-MSET02.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:6",
+            "optionOrder" : [ "opt-4", "opt-1", "opt-3", "opt-2" ],
+            "options" : [ {
+              "content" : "<p>Phuong an 4</p>",
+              "correct" : true,
+              "id" : "opt-4"
+            }, {
+              "content" : "<p>Phuong an 1</p>",
+              "correct" : false,
+              "id" : "opt-1"
+            }, {
+              "content" : "<p>Phuong an 3</p>",
+              "correct" : false,
+              "id" : "opt-3"
+            }, {
+              "content" : "<p>Phuong an 2</p>",
+              "correct" : false,
+              "id" : "opt-2"
+            } ],
+            "originalNumber" : "n:6",
+            "originalOptionOrder" : [ "opt-1", "opt-2", "opt-3", "opt-4" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000325",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai cau con.</p>",
+            "type" : "SINGLE_CHOICE",
+            "version" : "n:1"
+          } ],
+          "code" : "BASE-VSAT-ANH-MSET02",
+          "kind" : "SET",
+          "originalOrder" : "n:1",
+          "passage" : "<p>Ngu lieu doc hieu cho bo cau hoi BASE-VSAT-ANH-MSET02.</p>",
+          "question" : null,
+          "setId" : "ba5e0010-0000-7000-8000-000000000321",
+          "simulated" : false,
+          "version" : "n:1"
+        } ],
+        "lastNumber" : "n:6",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:4",
+        "questionType" : "QUESTION_SET",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:4"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "TH",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "firstNumber" : "n:7",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:2",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r6"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT04",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT04: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:7",
+            "optionOrder" : [ "r4", "r5", "r2", "r1", "r3", "r6" ],
+            "options" : null,
+            "originalNumber" : "n:8",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r1"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT01",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT01: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:8",
+            "optionOrder" : [ "r6", "r3", "r2", "r5", "r4", "r1" ],
+            "options" : null,
+            "originalNumber" : "n:7",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        }, {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:3",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "left" : [ {
+                "content" : "<p>Ve trai 1</p>",
+                "id" : "l1"
+              }, {
+                "content" : "<p>Ve trai 2</p>",
+                "id" : "l2"
+              }, {
+                "content" : "<p>Ve trai 3</p>",
+                "id" : "l3"
+              }, {
+                "content" : "<p>Ve trai 4</p>",
+                "id" : "l4"
+              } ],
+              "pairs" : [ {
+                "leftId" : "l1",
+                "points" : "n:1.5",
+                "rightId" : "r2"
+              }, {
+                "leftId" : "l2",
+                "points" : "n:1.5",
+                "rightId" : "r3"
+              }, {
+                "leftId" : "l3",
+                "points" : "n:1.5",
+                "rightId" : "r4"
+              }, {
+                "leftId" : "l4",
+                "points" : "n:1.5",
+                "rightId" : "r5"
+              } ],
+              "reuseRight" : false,
+              "right" : [ {
+                "content" : "<p>Ve phai 1</p>",
+                "id" : "r1"
+              }, {
+                "content" : "<p>Ve phai 2</p>",
+                "id" : "r2"
+              }, {
+                "content" : "<p>Ve phai 3</p>",
+                "id" : "r3"
+              }, {
+                "content" : "<p>Ve phai 4</p>",
+                "id" : "r4"
+              }, {
+                "content" : "<p>Ve phai 5</p>",
+                "id" : "r5"
+              }, {
+                "content" : "<p>Ve phai 6</p>",
+                "id" : "r6"
+              } ],
+              "type" : "MATCHING"
+            },
+            "code" : "BASE-VSAT-ANH-MAT02",
+            "content" : "<p>Cau hoi BASE-VSAT-ANH-MAT02: noi dung chuan hoa.</p>",
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:9",
+            "optionOrder" : [ "r5", "r6", "r3", "r1", "r2", "r4" ],
+            "options" : null,
+            "originalNumber" : "n:9",
+            "originalOptionOrder" : [ "r1", "r2", "r3", "r4", "r5", "r6" ],
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "MATCHING",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:9",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "MATCHING",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "TH",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "allocation" : [ {
+          "difficultyCode" : "NB",
+          "generated" : "n:3",
+          "gradeCode" : "G12",
+          "required" : "n:3"
+        } ],
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "firstNumber" : "n:10",
+        "items" : [ {
+          "attachments" : [ ],
+          "children" : null,
+          "code" : null,
+          "kind" : "QUESTION",
+          "originalOrder" : "n:1",
+          "passage" : null,
+          "question" : {
+            "answer" : null,
+            "assignedTopicQuotaIds" : [ ],
+            "attachments" : [ ],
+            "body" : {
+              "blanks" : [ {
+                "answers" : [ "word3_1" ],
+                "id" : "b1",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_2" ],
+                "id" : "b2",
+                "points" : "n:6"
+              }, {
+                "answers" : [ "word3_3" ],
+                "id" : "b3",
+                "points" : "n:6"
+              } ],
+              "passage" : "<p>Dien vao cho trong: [[b1]], [[b2]], [[b3]].</p>",
+              "type" : "CLOZE"
+            },
+            "code" : "BASE-VSAT-ANH-CL03",
+            "content" : "",
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "knowledge" : {
+              "code" : "BASE-VSAT-ANH-T1",
+              "name" : "BASE-VSAT-ANH-T1",
+              "nodeId" : "ba5e0001-0000-7000-8000-00000000002c"
+            },
+            "number" : "n:10",
+            "optionOrder" : null,
+            "options" : null,
+            "originalNumber" : "n:10",
+            "originalOptionOrder" : null,
+            "points" : "n:6",
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "rubric" : null,
+            "simulated" : false,
+            "solution" : "<p>Loi giai chi tiet cho cau hoi.</p>",
+            "type" : "CLOZE",
+            "version" : "n:1"
+          },
+          "setId" : null,
+          "simulated" : false,
+          "version" : null
+        } ],
+        "lastNumber" : "n:12",
+        "manualGrading" : false,
+        "pointsEach" : "n:6",
+        "questionCount" : "n:3",
+        "questionType" : "CLOZE",
+        "requirement" : {
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ ],
+          "cells" : [ {
+            "difficultyCode" : "NB",
+            "gradeCode" : "G12",
+            "required" : "n:3"
+          } ],
+          "mode" : "COMBINED"
+        },
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "displaySegments" : [ {
+        "code" : "P1",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:1",
+        "maxPoints" : "n:18",
+        "name" : "Phần I · Đúng/Sai",
+        "toPosition" : "n:3"
+      }, {
+        "code" : "P2",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:4",
+        "maxPoints" : "n:18",
+        "name" : "Phần II · Đọc hiểu",
+        "toPosition" : "n:6"
+      }, {
+        "code" : "P3",
+        "commandCount" : "n:12",
+        "fromPosition" : "n:7",
+        "maxPoints" : "n:18",
+        "name" : "Phần III · Ghép đôi",
+        "toPosition" : "n:9"
+      }, {
+        "code" : "P4",
+        "commandCount" : "n:3",
+        "fromPosition" : "n:10",
+        "maxPoints" : "n:18",
+        "name" : "Phần IV · Đọc điền",
+        "toPosition" : "n:12"
+      } ],
+      "durationMinutes" : null,
+      "firstNumber" : "n:1",
+      "lastNumber" : "n:12",
+      "maxPoints" : "n:72",
+      "name" : "Tiếng Anh",
+      "order" : "n:1",
+      "partId" : "p-vsat-1",
+      "points" : "n:72"
+    } ],
+    "sharedDuration" : true,
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "cells" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "s-vsat-anh",
+      "subjectCode" : "ANH"
+    } ],
+    "totalMinutes" : "n:45",
+    "totalPoints" : "n:72",
+    "totalQuestions" : "n:12"
+  },
+  "seed" : "n:987654321",
+  "solver" : {
+    "dropped" : [ ],
+    "parts" : [ {
+      "partCode" : "p-vsat-1",
+      "sections" : [ {
+        "groups" : [ {
+          "groupId" : "b-vsat-tf",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000317",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000316",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-mixset",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000321",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-match",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000335",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000338",
+            "versionNo" : "n:1"
+          }, {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000336",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        }, {
+          "groupId" : "b-vsat-cloze",
+          "questions" : [ {
+            "questionId" : "ba5e0010-0000-7000-8000-000000000340",
+            "versionNo" : "n:1"
+          } ],
+          "shuffleUnits" : true
+        } ],
+        "mixBlocks" : false,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ]
+    } ]
+  }
+} ]

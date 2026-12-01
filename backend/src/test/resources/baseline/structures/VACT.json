@@ -1,0 +1,190 @@
+{
+  "kind": "VACT",
+  "examId": "ba5e0000-0000-7000-8000-000000000004",
+  "scope": "FULL",
+  "timing": "SHARED",
+  "durationMinutes": 60,
+  "practiceScoring": "LINEAR",
+  "maxScore": null,
+  "referenceMax": 190,
+  "combinations": null,
+  "publishedPathIds": [
+    "default"
+  ],
+  "selections": [],
+  "parts": [
+    {
+      "id": "p-vact-1",
+      "order": 1,
+      "name": "Sử dụng ngôn ngữ",
+      "questionCount": 4,
+      "questionCountOnPaper": 4,
+      "questionCountRequired": 4,
+      "maxPoints": 40,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-vact-vn",
+          "subjectCode": "VIETNAMESE",
+          "questionCount": 4,
+          "blocks": [
+            {
+              "id": "b-vact-vn-sc",
+              "name": "Tiếng Việt",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 4,
+              "requiredPointsPerQuestion": 10
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000001c"
+            ],
+            "competencyCodes": [
+              "VACT-NN-TV"
+            ]
+          },
+          "matrix": {
+            "mode": "SEPARATE",
+            "unit": "COUNT",
+            "basis": "QUESTION",
+            "gradeEnforcement": "REFERENCE",
+            "difficultyEnforcement": "REQUIRED",
+            "byGrade": [],
+            "byDifficulty": [
+              {
+                "code": "NB",
+                "value": 1
+              },
+              {
+                "code": "TH",
+                "value": 2
+              },
+              {
+                "code": "VD",
+                "value": 1
+              }
+            ]
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-vact-2",
+      "order": 2,
+      "name": "Toán học",
+      "questionCount": 9,
+      "questionCountOnPaper": 9,
+      "questionCountRequired": 9,
+      "maxPoints": 90,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-vact-toan",
+          "subjectCode": "TOAN",
+          "questionCount": 9,
+          "blocks": [
+            {
+              "id": "b-vact-toan-sc",
+              "name": "Toán học",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "requiredPointsPerQuestion": 10
+            },
+            {
+              "id": "b-vact-toan-flex",
+              "name": "Chùm Toán học",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 6,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 10
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000001d"
+            ],
+            "competencyCodes": [
+              "VACT-TOAN"
+            ]
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-vact-3",
+      "order": 3,
+      "name": "Tư duy khoa học",
+      "questionCount": 6,
+      "questionCountOnPaper": 6,
+      "questionCountRequired": 6,
+      "maxPoints": 60,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-vact-logic",
+          "subjectCode": "SCIENTIFIC_THINKING",
+          "questionCount": 6,
+          "blocks": [
+            {
+              "id": "b-vact-logic-set",
+              "name": "Logic, phân tích số liệu",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 6,
+              "setCount": 2,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 10,
+              "childConditions": [
+                {
+                  "from": 1,
+                  "to": 1,
+                  "nodeIds": [
+                    "ba5e0001-0000-7000-8000-00000000001f"
+                  ]
+                },
+                {
+                  "from": 2,
+                  "to": 3,
+                  "nodeIds": [
+                    "ba5e0001-0000-7000-8000-000000000020"
+                  ]
+                }
+              ]
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000001e"
+            ],
+            "competencyCodes": [
+              "VACT-TD-LOGIC"
+            ]
+          }
+        }
+      ],
+      "options": []
+    }
+  ],
+  "examQuotas": []
+}

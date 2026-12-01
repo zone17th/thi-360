@@ -1,0 +1,1113 @@
+{
+  "groups" : [ {
+    "group" : "INFO",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "STRUCTURE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "MATRIX",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "SOURCE",
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:12",
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:30",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "VIETNAMESE",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-4",
+      "blockName" : "Điền khuyết",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-4|||||||",
+      "location" : {
+        "blockId" : "uuid-4",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-6",
+      "blockName" : "Phát hiện lỗi sai",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-6|||||||",
+      "location" : {
+        "blockId" : "uuid-6",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-7",
+      "blockName" : "Diễn đạt tương đương",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-7|||||||",
+      "location" : {
+        "blockId" : "uuid-7",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-8",
+      "blockName" : "Toán học",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-8|||||||",
+      "location" : {
+        "blockId" : "uuid-8",
+        "partId" : "uuid-9",
+        "sectionId" : "uuid-10"
+      },
+      "optionId" : null,
+      "partId" : "uuid-9",
+      "partName" : "Toán học",
+      "questionCodes" : null,
+      "required" : "n:12",
+      "sectionId" : "uuid-10",
+      "severity" : "ERROR",
+      "subjectCode" : "TOAN",
+      "subjectCount" : null
+    } ],
+    "status" : "FAIL"
+  }, {
+    "group" : "QUESTION_SET",
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-11",
+      "blockName" : "Đọc hiểu – bài đọc 1",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-11|||||||",
+      "location" : {
+        "blockId" : "uuid-11",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:1",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-12",
+      "blockName" : "Đọc hiểu – bài đọc 2",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-12|||||||",
+      "location" : {
+        "blockId" : "uuid-12",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:1",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-13",
+      "blockName" : "Suy luận khoa học",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-13|||||||",
+      "location" : {
+        "blockId" : "uuid-13",
+        "partId" : "uuid-14",
+        "sectionId" : "uuid-15"
+      },
+      "optionId" : null,
+      "partId" : "uuid-14",
+      "partName" : "Tư duy khoa học",
+      "questionCodes" : null,
+      "required" : "n:6",
+      "sectionId" : "uuid-15",
+      "severity" : "ERROR",
+      "subjectCode" : "SCIENTIFIC_THINKING",
+      "subjectCount" : null
+    } ],
+    "status" : "FAIL"
+  }, {
+    "group" : "OVERLAP",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "POINTS",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "DISPLAY",
+    "issues" : [ ],
+    "status" : "PASS"
+  } ],
+  "invalidReason" : null,
+  "issueCount" : "n:8",
+  "maxScore" : "n:1200",
+  "partCount" : "n:3",
+  "paths" : [ {
+    "blocks" : [ {
+      "available" : "n:12",
+      "availableSets" : null,
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:12",
+        "blockId" : "uuid-1",
+        "blockName" : "Tiếng Việt",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-1|||||||",
+        "location" : {
+          "blockId" : "uuid-1",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-3"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:30",
+        "sectionId" : "uuid-3",
+        "severity" : "ERROR",
+        "subjectCode" : "VIETNAMESE",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:30",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-3",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "VIETNAMESE"
+    }, {
+      "available" : "n:0",
+      "availableSets" : null,
+      "blockId" : "uuid-4",
+      "blockName" : "Điền khuyết",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-4",
+        "blockName" : "Điền khuyết",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-4|||||||",
+        "location" : {
+          "blockId" : "uuid-4",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-5"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : "uuid-5",
+        "severity" : "ERROR",
+        "subjectCode" : "ANH",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:5",
+      "requirement" : {
+        "byCompetency" : [ ],
+        "byDifficulty" : [ {
+          "code" : "NB",
+          "required" : "n:3"
+        }, {
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "code" : "VD",
+          "required" : "n:0"
+        } ],
+        "byGrade" : [ ],
+        "cells" : [ ],
+        "mode" : "SEPARATE"
+      },
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-5",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "ANH"
+    }, {
+      "available" : "n:0",
+      "availableSets" : null,
+      "blockId" : "uuid-6",
+      "blockName" : "Phát hiện lỗi sai",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-6",
+        "blockName" : "Phát hiện lỗi sai",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-6|||||||",
+        "location" : {
+          "blockId" : "uuid-6",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-5"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : "uuid-5",
+        "severity" : "ERROR",
+        "subjectCode" : "ANH",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:5",
+      "requirement" : {
+        "byCompetency" : [ ],
+        "byDifficulty" : [ {
+          "code" : "NB",
+          "required" : "n:0"
+        }, {
+          "code" : "TH",
+          "required" : "n:5"
+        }, {
+          "code" : "VD",
+          "required" : "n:0"
+        } ],
+        "byGrade" : [ ],
+        "cells" : [ ],
+        "mode" : "SEPARATE"
+      },
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-5",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "ANH"
+    }, {
+      "available" : "n:0",
+      "availableSets" : null,
+      "blockId" : "uuid-7",
+      "blockName" : "Diễn đạt tương đương",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-7",
+        "blockName" : "Diễn đạt tương đương",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-7|||||||",
+        "location" : {
+          "blockId" : "uuid-7",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-5"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : "uuid-5",
+        "severity" : "ERROR",
+        "subjectCode" : "ANH",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:5",
+      "requirement" : {
+        "byCompetency" : [ ],
+        "byDifficulty" : [ {
+          "code" : "NB",
+          "required" : "n:0"
+        }, {
+          "code" : "TH",
+          "required" : "n:1"
+        }, {
+          "code" : "VD",
+          "required" : "n:4"
+        } ],
+        "byGrade" : [ ],
+        "cells" : [ ],
+        "mode" : "SEPARATE"
+      },
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-5",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "ANH"
+    }, {
+      "available" : "n:0",
+      "availableSets" : "n:0",
+      "blockId" : "uuid-11",
+      "blockName" : "Đọc hiểu – bài đọc 1",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-11",
+        "blockName" : "Đọc hiểu – bài đọc 1",
+        "code" : "SET_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "QUESTION_SET",
+        "key" : "SET_SHORTAGE|uuid-11|||||||",
+        "location" : {
+          "blockId" : "uuid-11",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-5"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:1",
+        "sectionId" : "uuid-5",
+        "severity" : "ERROR",
+        "subjectCode" : "ANH",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:7",
+      "requirement" : {
+        "byCompetency" : [ ],
+        "byDifficulty" : [ {
+          "code" : "NB",
+          "required" : "n:1"
+        }, {
+          "code" : "TH",
+          "required" : "n:4"
+        }, {
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ ],
+        "cells" : [ ],
+        "mode" : "SEPARATE"
+      },
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-5",
+      "setCount" : "n:1",
+      "setSize" : "n:7",
+      "subjectCode" : "ANH"
+    }, {
+      "available" : "n:0",
+      "availableSets" : "n:0",
+      "blockId" : "uuid-12",
+      "blockName" : "Đọc hiểu – bài đọc 2",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-12",
+        "blockName" : "Đọc hiểu – bài đọc 2",
+        "code" : "SET_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "QUESTION_SET",
+        "key" : "SET_SHORTAGE|uuid-12|||||||",
+        "location" : {
+          "blockId" : "uuid-12",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-5"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Sử dụng ngôn ngữ",
+        "questionCodes" : null,
+        "required" : "n:1",
+        "sectionId" : "uuid-5",
+        "severity" : "ERROR",
+        "subjectCode" : "ANH",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:8",
+      "requirement" : {
+        "byCompetency" : [ ],
+        "byDifficulty" : [ {
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "code" : "TH",
+          "required" : "n:4"
+        }, {
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ ],
+        "cells" : [ ],
+        "mode" : "SEPARATE"
+      },
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-5",
+      "setCount" : "n:1",
+      "setSize" : "n:8",
+      "subjectCode" : "ANH"
+    }, {
+      "available" : "n:9",
+      "availableSets" : null,
+      "blockId" : "uuid-8",
+      "blockName" : "Toán học",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:9",
+        "blockId" : "uuid-8",
+        "blockName" : "Toán học",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-8|||||||",
+        "location" : {
+          "blockId" : "uuid-8",
+          "partId" : "uuid-9",
+          "sectionId" : "uuid-10"
+        },
+        "optionId" : null,
+        "partId" : "uuid-9",
+        "partName" : "Toán học",
+        "questionCodes" : null,
+        "required" : "n:12",
+        "sectionId" : "uuid-10",
+        "severity" : "ERROR",
+        "subjectCode" : "TOAN",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-9",
+      "partName" : "Toán học",
+      "partOrder" : "n:2",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:12",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-10",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    }, {
+      "available" : "n:32",
+      "availableSets" : null,
+      "blockId" : "uuid-16",
+      "blockName" : "Chùm Toán học",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-9",
+      "partName" : "Toán học",
+      "partOrder" : "n:2",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:18",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-10",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    }, {
+      "available" : "n:18",
+      "availableSets" : "n:6",
+      "blockId" : "uuid-17",
+      "blockName" : "Logic, phân tích số liệu",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-14",
+      "partName" : "Tư duy khoa học",
+      "partOrder" : "n:3",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:12",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-18",
+      "setCount" : "n:4",
+      "setSize" : "n:3",
+      "subjectCode" : "SCIENTIFIC_THINKING"
+    }, {
+      "available" : "n:0",
+      "availableSets" : "n:0",
+      "blockId" : "uuid-13",
+      "blockName" : "Suy luận khoa học",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : "uuid-13",
+        "blockName" : "Suy luận khoa học",
+        "code" : "SET_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "QUESTION_SET",
+        "key" : "SET_SHORTAGE|uuid-13|||||||",
+        "location" : {
+          "blockId" : "uuid-13",
+          "partId" : "uuid-14",
+          "sectionId" : "uuid-15"
+        },
+        "optionId" : null,
+        "partId" : "uuid-14",
+        "partName" : "Tư duy khoa học",
+        "questionCodes" : null,
+        "required" : "n:6",
+        "sectionId" : "uuid-15",
+        "severity" : "ERROR",
+        "subjectCode" : "SCIENTIFIC_THINKING",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-14",
+      "partName" : "Tư duy khoa học",
+      "partOrder" : "n:3",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:18",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-15",
+      "setCount" : "n:6",
+      "setSize" : "n:3",
+      "subjectCode" : "SCIENTIFIC_THINKING"
+    } ],
+    "choices" : [ ],
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:12",
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:30",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "VIETNAMESE",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-4",
+      "blockName" : "Điền khuyết",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-4|||||||",
+      "location" : {
+        "blockId" : "uuid-4",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-6",
+      "blockName" : "Phát hiện lỗi sai",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-6|||||||",
+      "location" : {
+        "blockId" : "uuid-6",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-7",
+      "blockName" : "Diễn đạt tương đương",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-7|||||||",
+      "location" : {
+        "blockId" : "uuid-7",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:5",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-11",
+      "blockName" : "Đọc hiểu – bài đọc 1",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-11|||||||",
+      "location" : {
+        "blockId" : "uuid-11",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:1",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-12",
+      "blockName" : "Đọc hiểu – bài đọc 2",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-12|||||||",
+      "location" : {
+        "blockId" : "uuid-12",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-5"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Sử dụng ngôn ngữ",
+      "questionCodes" : null,
+      "required" : "n:1",
+      "sectionId" : "uuid-5",
+      "severity" : "ERROR",
+      "subjectCode" : "ANH",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-8",
+      "blockName" : "Toán học",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-8|||||||",
+      "location" : {
+        "blockId" : "uuid-8",
+        "partId" : "uuid-9",
+        "sectionId" : "uuid-10"
+      },
+      "optionId" : null,
+      "partId" : "uuid-9",
+      "partName" : "Toán học",
+      "questionCodes" : null,
+      "required" : "n:12",
+      "sectionId" : "uuid-10",
+      "severity" : "ERROR",
+      "subjectCode" : "TOAN",
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:0",
+      "blockId" : "uuid-13",
+      "blockName" : "Suy luận khoa học",
+      "code" : "SET_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "QUESTION_SET",
+      "key" : "SET_SHORTAGE|uuid-13|||||||",
+      "location" : {
+        "blockId" : "uuid-13",
+        "partId" : "uuid-14",
+        "sectionId" : "uuid-15"
+      },
+      "optionId" : null,
+      "partId" : "uuid-14",
+      "partName" : "Tư duy khoa học",
+      "questionCodes" : null,
+      "required" : "n:6",
+      "sectionId" : "uuid-15",
+      "severity" : "ERROR",
+      "subjectCode" : "SCIENTIFIC_THINKING",
+      "subjectCount" : null
+    } ],
+    "partIds" : [ "uuid-2", "uuid-9", "uuid-14" ],
+    "pathId" : "default",
+    "result" : "INVALID",
+    "selections" : [ ],
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:4",
+        "code" : "NB",
+        "required" : "n:6"
+      }, {
+        "achieved" : "n:4",
+        "code" : "TH",
+        "required" : "n:17"
+      }, {
+        "achieved" : "n:4",
+        "code" : "VD",
+        "required" : "n:7"
+      } ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:30",
+      "sectionId" : "uuid-3",
+      "subjectCode" : "VIETNAMESE"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:30",
+      "sectionId" : "uuid-5",
+      "subjectCode" : "ANH"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:3",
+        "code" : "NB",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:10",
+        "code" : "TH",
+        "required" : "n:10"
+      }, {
+        "achieved" : "n:3",
+        "code" : "VD",
+        "required" : "n:16"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:0",
+        "code" : "G10",
+        "required" : "n:12"
+      }, {
+        "achieved" : "n:0",
+        "code" : "G11",
+        "required" : "n:9"
+      }, {
+        "achieved" : "n:8",
+        "code" : "G12",
+        "required" : "n:8"
+      }, {
+        "achieved" : "n:0",
+        "code" : "GRADE_MIXED",
+        "required" : "n:1"
+      } ],
+      "optionId" : null,
+      "questionCount" : "n:30",
+      "sectionId" : "uuid-10",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:0",
+        "code" : "NB",
+        "required" : "n:1"
+      }, {
+        "achieved" : "n:0",
+        "code" : "TH",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:7",
+        "code" : "VD",
+        "required" : "n:7"
+      } ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "uuid-18",
+      "subjectCode" : "SCIENTIFIC_THINKING"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:0",
+        "code" : "NB",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:0",
+        "code" : "TH",
+        "required" : "n:9"
+      }, {
+        "achieved" : "n:0",
+        "code" : "VD",
+        "required" : "n:5"
+      } ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:18",
+      "sectionId" : "uuid-15",
+      "subjectCode" : "SCIENTIFIC_THINKING"
+    } ],
+    "totalMinutes" : "n:150",
+    "totalPoints" : "n:1200",
+    "totalQuestions" : "n:120"
+  } ],
+  "printedQuestions" : "n:120",
+  "sectionStates" : [ {
+    "partId" : "uuid-2",
+    "sectionId" : "uuid-3",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "VIETNAMESE"
+  }, {
+    "partId" : "uuid-2",
+    "sectionId" : "uuid-5",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "ANH"
+  }, {
+    "partId" : "uuid-9",
+    "sectionId" : "uuid-10",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "TOAN"
+  }, {
+    "partId" : "uuid-14",
+    "sectionId" : "uuid-18",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "SCIENTIFIC_THINKING"
+  }, {
+    "partId" : "uuid-14",
+    "sectionId" : "uuid-15",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "SCIENTIFIC_THINKING"
+  } ],
+  "stale" : false,
+  "status" : "INVALID",
+  "totalPoints" : "n:1200"
+}

@@ -1,0 +1,150 @@
+{
+  "groups" : [ {
+    "group" : "INFO",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "STRUCTURE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "MATRIX",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "SOURCE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "QUESTION_SET",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "OVERLAP",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "POINTS",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "DISPLAY",
+    "issues" : [ ],
+    "status" : "PASS"
+  } ],
+  "invalidReason" : null,
+  "issueCount" : "n:0",
+  "maxScore" : "n:10",
+  "partCount" : "n:3",
+  "paths" : [ {
+    "blocks" : [ {
+      "available" : "n:36",
+      "availableSets" : null,
+      "blockId" : "uuid-1",
+      "blockName" : "Trắc nghiệm chọn một",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Phần I · Trắc nghiệm",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:12",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-3",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    }, {
+      "available" : "n:6",
+      "availableSets" : null,
+      "blockId" : "uuid-4",
+      "blockName" : "Đúng/Sai",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-5",
+      "partName" : "Phần II · Đúng/Sai",
+      "partOrder" : "n:2",
+      "questionType" : "TRUE_FALSE",
+      "required" : "n:4",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-6",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    }, {
+      "available" : "n:6",
+      "availableSets" : null,
+      "blockId" : "uuid-7",
+      "blockName" : "Trả lời ngắn",
+      "issues" : [ ],
+      "optionId" : null,
+      "partId" : "uuid-8",
+      "partName" : "Phần III · Trả lời ngắn",
+      "partOrder" : "n:3",
+      "questionType" : "SHORT_ANSWER",
+      "required" : "n:6",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-9",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "TOAN"
+    } ],
+    "choices" : [ ],
+    "issues" : [ ],
+    "partIds" : [ "uuid-2", "uuid-5", "uuid-8" ],
+    "pathId" : "default",
+    "result" : "VALID",
+    "selections" : [ ],
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:12",
+      "sectionId" : "uuid-3",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:4",
+      "sectionId" : "uuid-6",
+      "subjectCode" : "TOAN"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:6",
+      "sectionId" : "uuid-9",
+      "subjectCode" : "TOAN"
+    } ],
+    "totalMinutes" : "n:60",
+    "totalPoints" : "n:10",
+    "totalQuestions" : "n:22"
+  } ],
+  "printedQuestions" : "n:22",
+  "sectionStates" : [ {
+    "partId" : "uuid-2",
+    "sectionId" : "uuid-3",
+    "state" : "CHECKED",
+    "subjectCode" : "TOAN"
+  }, {
+    "partId" : "uuid-5",
+    "sectionId" : "uuid-6",
+    "state" : "CHECKED",
+    "subjectCode" : "TOAN"
+  }, {
+    "partId" : "uuid-8",
+    "sectionId" : "uuid-9",
+    "state" : "CHECKED",
+    "subjectCode" : "TOAN"
+  } ],
+  "stale" : false,
+  "status" : "VALID",
+  "totalPoints" : "n:10"
+}

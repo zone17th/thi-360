@@ -1,0 +1,67 @@
+{
+  "specSha": "4640eff7",
+  "sets": 2,
+  "setSize": 10,
+  "positions": [
+    {
+      "position": 1,
+      "skill": "Ý chính, chủ đề của bài/đoạn",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH"
+    },
+    {
+      "position": 2,
+      "skill": "Thông tin chi tiết được nêu trực tiếp",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB"
+    },
+    {
+      "position": 3,
+      "skill": "Thông tin chi tiết – nhận định đúng/sai",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "TH"
+    },
+    {
+      "position": 4,
+      "skill": "Nghĩa của từ/thuật ngữ trong ngữ cảnh",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB"
+    },
+    {
+      "position": 5,
+      "skill": "Mục đích, chức năng của một đoạn/chi tiết",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH"
+    },
+    {
+      "position": 6,
+      "skill": "Cấu trúc lập luận, quan hệ giữa các ý",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VD"
+    },
+    {
+      "position": 7,
+      "skill": "Suy luận thông tin không nêu trực tiếp",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VD"
+    },
+    {
+      "position": 8,
+      "skill": "Đọc – so sánh số liệu, bảng biểu trong bài",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "VD"
+    },
+    {
+      "position": 9,
+      "skill": "Thái độ, quan điểm của tác giả",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH"
+    },
+    {
+      "position": 10,
+      "skill": "Hoàn thành đoạn tóm tắt",
+      "answerType": "MATCHING",
+      "difficulty": "VD"
+    }
+  ]
+}

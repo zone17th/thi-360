@@ -1,0 +1,324 @@
+{
+ "B": "0a118dd2e71db5e87a74c628b1fab3b2e2b417b8",
+ "productSha256": "042d0908835348ea05b7fbb591c20614a6ba0064c080bbf91d22e552b9f9e533",
+ "cases": [
+  {
+   "id": "HSA-structure",
+   "kind": "HSA",
+   "structureFile": "structures/HSA.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "QDA-structure",
+   "kind": "QDA",
+   "structureFile": "structures/QDA.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "BCA-structure",
+   "kind": "BCA",
+   "structureFile": "structures/BCA.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "VACT-structure",
+   "kind": "VACT",
+   "structureFile": "structures/VACT.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "SPT-structure",
+   "kind": "SPT",
+   "structureFile": "structures/SPT.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "SP2E-structure",
+   "kind": "SP2E",
+   "structureFile": "structures/SP2E.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "THPTQG-structure",
+   "kind": "THPTQG",
+   "structureFile": "structures/THPTQG.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "HSCA-structure",
+   "kind": "HSCA",
+   "structureFile": "structures/HSCA.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "VSAT-structure",
+   "kind": "VSAT",
+   "structureFile": "structures/VSAT.json",
+   "seeds": [
+    1,
+    7,
+    42,
+    2026,
+    987654321
+   ]
+  },
+  {
+   "id": "HSA_FULL",
+   "kind": "HSA",
+   "templateCode": "HSA_FULL",
+   "scope": "FULL"
+  },
+  {
+   "id": "HSA_SUBJECT_TOAN",
+   "kind": "HSA",
+   "templateCode": "HSA_SUBJECT_TOAN",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "HSA_SUBJECT_VAN",
+   "kind": "HSA",
+   "templateCode": "HSA_SUBJECT_VAN",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "HSA_PART_SCIENCE",
+   "kind": "HSA",
+   "templateCode": "HSA_PART_SCIENCE",
+   "scope": "PART",
+   "partCode": "SCIENCE"
+  },
+  {
+   "id": "QDA_FULL",
+   "kind": "QDA",
+   "templateCode": "QDA_FULL",
+   "scope": "FULL"
+  },
+  {
+   "id": "QDA_SUBJECT_VAN",
+   "kind": "QDA",
+   "templateCode": "QDA_SUBJECT_VAN",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "QDA_PART_LITERATURE",
+   "kind": "QDA",
+   "templateCode": "QDA_PART_LITERATURE",
+   "scope": "PART",
+   "partCode": "VAN"
+  },
+  {
+   "id": "BCA_FULL",
+   "kind": "BCA",
+   "templateCode": "BCA_FULL",
+   "scope": "FULL"
+  },
+  {
+   "id": "BCA_SUBJECT_VAN",
+   "kind": "BCA",
+   "templateCode": "BCA_SUBJECT_VAN",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true,
+   "chain": true
+  },
+  {
+   "id": "VACT_FULL",
+   "kind": "VACT",
+   "templateCode": "VACT_FULL",
+   "scope": "FULL"
+  },
+  {
+   "id": "VACT_SUBJECT_VIETNAMESE",
+   "kind": "VACT",
+   "templateCode": "VACT_SUBJECT_VIETNAMESE",
+   "scope": "SUBJECT",
+   "subjectCode": "VIETNAMESE"
+  },
+  {
+   "id": "VACT_SUBJECT_TOAN",
+   "kind": "VACT",
+   "templateCode": "VACT_SUBJECT_TOAN",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "SPT_MATH_2025",
+   "kind": "SPT",
+   "templateCode": "SPT_MATH_2025",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "SPT_VAN_2025",
+   "kind": "SPT",
+   "templateCode": "SPT_VAN_2025",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "SP2E_MATH_2026",
+   "kind": "SP2E",
+   "templateCode": "SP2E_MATH_2026",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "SP2E_VAN_OLD",
+   "kind": "SP2E",
+   "templateCode": "SP2E_VAN_OLD",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "THPTQG_MATH_2025",
+   "kind": "THPTQG",
+   "templateCode": "THPTQG_MATH_2025",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "THPTQG_LITERATURE_2025",
+   "kind": "THPTQG",
+   "templateCode": "THPTQG_LITERATURE_2025",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true,
+   "chain": true
+  },
+  {
+   "id": "HSCA_SUBJECT_TOAN",
+   "kind": "HSCA",
+   "templateCode": "HSCA_SUBJECT_TOAN",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "HSCA_SUBJECT_VAN",
+   "kind": "HSCA",
+   "templateCode": "HSCA_SUBJECT_VAN",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "HSCA_SUBJECT_ANH",
+   "kind": "HSCA",
+   "templateCode": "HSCA_SUBJECT_ANH",
+   "scope": "SUBJECT",
+   "subjectCode": "ANH"
+  },
+  {
+   "id": "VSAT_SUBJECT_TOAN",
+   "kind": "VSAT",
+   "templateCode": "VSAT_SUBJECT_TOAN",
+   "scope": "SUBJECT",
+   "subjectCode": "TOAN"
+  },
+  {
+   "id": "VSAT_SUBJECT_VAN",
+   "kind": "VSAT",
+   "templateCode": "VSAT_SUBJECT_VAN",
+   "scope": "SUBJECT",
+   "subjectCode": "VAN",
+   "literature": true
+  },
+  {
+   "id": "VSAT_SUBJECT_ANH",
+   "kind": "VSAT",
+   "templateCode": "VSAT_SUBJECT_ANH",
+   "scope": "SUBJECT",
+   "subjectCode": "ANH"
+  }
+ ],
+ "normalization": {
+  "structure": {
+   "dropFields": [],
+   "note": "Hash and fingerprint are the product code over the stored structure; for exams made from a template, generated ids are first replaced by ba5e0000-0000-7000-9000-<order of appearance>. Frozen structures carry their own ids and use the stored structure_hash as it is. Catalog and kind profile revisions are pinned to 1 in the fingerprint."
+  },
+  "check": {
+   "dropFields": [
+    "checkedAt",
+    "durationSeconds",
+    "timeLimitSeconds",
+    "runId",
+    "revision",
+    "examId",
+    "listingCheck"
+   ],
+   "note": "Generated ids, also inside an issue key, are replaced by uuid-<order of appearance>; the order of issues is kept."
+  },
+  "paper": {
+   "dropFields": [
+    "previewId",
+    "generatedAt",
+    "expiresAt"
+   ],
+   "note": "Generated ids are replaced by uuid-<order of appearance>."
+  },
+  "grading": {
+   "dropFields": [
+    "previewId",
+    "examId",
+    "generatedAt"
+   ]
+  },
+  "solver": {
+   "dropFields": []
+  }
+ }
+}

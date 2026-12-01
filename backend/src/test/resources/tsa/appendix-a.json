@@ -1,0 +1,405 @@
+{
+  "specSha": "4640eff7",
+  "positions": [
+    {
+      "position": 1,
+      "topic": "Mệnh đề – Tập hợp",
+      "grade": 10,
+      "group": null,
+      "content": "Tập hợp, phép toán tập hợp",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB",
+      "mapid": ["0D1"]
+    },
+    {
+      "position": 2,
+      "topic": "BPT – Hệ BPT",
+      "grade": 10,
+      "group": null,
+      "content": "Bất phương trình bậc hai, dấu tam thức",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["0D7"]
+    },
+    {
+      "position": 3,
+      "topic": "Hệ thức lượng",
+      "grade": 10,
+      "group": null,
+      "content": "Bài toán thực tế hệ thức lượng trong tam giác",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["0H4"]
+    },
+    {
+      "position": 4,
+      "topic": "Vectơ",
+      "grade": 10,
+      "group": null,
+      "content": "Phép toán vectơ, tích vô hướng",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["0H5"]
+    },
+    {
+      "position": 5,
+      "topic": "Hình Oxy",
+      "grade": 10,
+      "group": null,
+      "content": "Đường thẳng – đường tròn",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "VD",
+      "mapid": ["0H9"]
+    },
+    {
+      "position": 6,
+      "topic": "Tổ hợp – Đếm",
+      "grade": 10,
+      "group": null,
+      "content": "Quy tắc đếm, hoán vị, chỉnh hợp, tổ hợp",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "TH",
+      "mapid": ["0D8"]
+    },
+    {
+      "position": 7,
+      "topic": "Lượng giác",
+      "grade": 11,
+      "group": null,
+      "content": "Công thức lượng giác",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB",
+      "mapid": ["1D1"]
+    },
+    {
+      "position": 8,
+      "topic": "Lượng giác",
+      "grade": 11,
+      "group": null,
+      "content": "Phương trình lượng giác",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["1D1"]
+    },
+    {
+      "position": 9,
+      "topic": "Lượng giác",
+      "grade": 11,
+      "group": null,
+      "content": "Mô hình thực tế hàm lượng giác (dao động, chu kỳ)",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["1D1"]
+    },
+    {
+      "position": 10,
+      "topic": "Dãy số – Cấp số",
+      "grade": 11,
+      "group": null,
+      "content": "Bài toán thực tế cấp số cộng",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "TH",
+      "mapid": ["1D2"]
+    },
+    {
+      "position": 11,
+      "topic": "Dãy số – Cấp số",
+      "grade": 11,
+      "group": null,
+      "content": "Cấp số nhân",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["1D2"]
+    },
+    {
+      "position": 12,
+      "topic": "Giới hạn",
+      "grade": 11,
+      "group": null,
+      "content": "Giới hạn dãy số, hàm số",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["1D3"]
+    },
+    {
+      "position": 13,
+      "topic": "Giới hạn",
+      "grade": 11,
+      "group": null,
+      "content": "Hàm số liên tục",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "TH",
+      "mapid": ["1D3"]
+    },
+    {
+      "position": 14,
+      "topic": "Mũ – Loga",
+      "grade": 11,
+      "group": null,
+      "content": "Tính chất lũy thừa, logarit",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB",
+      "mapid": ["1D6"]
+    },
+    {
+      "position": 15,
+      "topic": "Mũ – Loga",
+      "grade": 11,
+      "group": null,
+      "content": "Phương trình, bất phương trình mũ – logarit",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["1D6"]
+    },
+    {
+      "position": 16,
+      "topic": "Mũ – Loga",
+      "grade": 11,
+      "group": null,
+      "content": "Thực tế: lãi suất, tăng trưởng, phân rã",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["1D6"]
+    },
+    {
+      "position": 17,
+      "topic": "Đạo hàm",
+      "grade": 11,
+      "group": null,
+      "content": "Ý nghĩa vật lí của đạo hàm (vận tốc, gia tốc)",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["1D7"]
+    },
+    {
+      "position": 18,
+      "topic": "Quan hệ vuông góc",
+      "grade": 11,
+      "group": null,
+      "content": "Góc giữa đường thẳng và mặt phẳng",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["1H8"]
+    },
+    {
+      "position": 19,
+      "topic": "Quan hệ vuông góc",
+      "grade": 11,
+      "group": null,
+      "content": "Khoảng cách",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VD",
+      "mapid": ["1H8"]
+    },
+    {
+      "position": 20,
+      "topic": "Thống kê",
+      "grade": 11,
+      "group": null,
+      "content": "Số đặc trưng mẫu số liệu ghép nhóm",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "TH",
+      "mapid": ["1D5"]
+    },
+    {
+      "position": 21,
+      "topic": "Xác suất",
+      "grade": 11,
+      "group": null,
+      "content": "Xác suất cổ điển, quy tắc cộng – nhân",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["1D9"]
+    },
+    {
+      "position": 22,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "Tính đơn điệu",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 23,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "Cực trị",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "TH",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 24,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "GTLN – GTNN, bài toán tối ưu thực tế",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 25,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "Tiệm cận",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "NB",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 26,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "Đọc đồ thị, bảng biến thiên",
+      "answerType": "MATCHING",
+      "difficulty": "TH",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 27,
+      "topic": "Hàm số",
+      "grade": 12,
+      "group": null,
+      "content": "Tương giao đồ thị có tham số m",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VDC",
+      "mapid": ["2D1"]
+    },
+    {
+      "position": 28,
+      "topic": "Nguyên hàm – Tích phân",
+      "grade": 12,
+      "group": null,
+      "content": "Công thức nguyên hàm",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["2D4"]
+    },
+    {
+      "position": 29,
+      "topic": "Nguyên hàm – Tích phân",
+      "grade": 12,
+      "group": null,
+      "content": "Tính chất và cách tính tích phân",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "VD",
+      "mapid": ["2D4"]
+    },
+    {
+      "position": 30,
+      "topic": "Nguyên hàm – Tích phân",
+      "grade": 12,
+      "group": null,
+      "content": "Ứng dụng tính diện tích, thể tích",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VD",
+      "mapid": ["2D4"]
+    },
+    {
+      "position": 31,
+      "topic": "Nguyên hàm – Tích phân",
+      "grade": 12,
+      "group": null,
+      "content": "Bài toán chuyển động",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VD",
+      "mapid": ["2D4"]
+    },
+    {
+      "position": 32,
+      "topic": "Hình Oxyz",
+      "grade": 12,
+      "group": null,
+      "content": "Vectơ và tọa độ trong không gian",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["2H2"]
+    },
+    {
+      "position": 33,
+      "topic": "Hình Oxyz",
+      "grade": 12,
+      "group": null,
+      "content": "Phương trình mặt phẳng, đường thẳng",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "VD",
+      "mapid": ["2H5"]
+    },
+    {
+      "position": 34,
+      "topic": "Hình Oxyz",
+      "grade": 12,
+      "group": null,
+      "content": "Mặt cầu",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VD",
+      "mapid": ["2H5"]
+    },
+    {
+      "position": 35,
+      "topic": "Hình Oxyz",
+      "grade": 12,
+      "group": null,
+      "content": "Bài toán thực tế trong không gian (khoảng cách, vị trí)",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VDC",
+      "mapid": ["2H2", "2H5"]
+    },
+    {
+      "position": 36,
+      "topic": "Thống kê",
+      "grade": 12,
+      "group": null,
+      "content": "Độ phân tán: khoảng tứ phân vị, phương sai, độ lệch chuẩn",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "TH",
+      "mapid": ["2D3"]
+    },
+    {
+      "position": 37,
+      "topic": "Xác suất có điều kiện",
+      "grade": 12,
+      "group": null,
+      "content": "Xác suất có điều kiện",
+      "answerType": "TRUE_FALSE",
+      "difficulty": "VD",
+      "mapid": ["TOAN12-152"]
+    },
+    {
+      "position": 38,
+      "topic": "Xác suất có điều kiện",
+      "grade": 12,
+      "group": null,
+      "content": "Xác suất toàn phần, công thức Bayes",
+      "answerType": "MATCHING",
+      "difficulty": "VDC",
+      "mapid": ["TOAN12-152"]
+    },
+    {
+      "position": 39,
+      "topic": "Tư duy logic",
+      "grade": 12,
+      "group": "Tổng hợp",
+      "content": "Suy luận logic, bài toán số học",
+      "answerType": "SHORT_ANSWER",
+      "difficulty": "VDC",
+      "mapid": ["TOAN12-213", "TOAN12-13145"]
+    },
+    {
+      "position": 40,
+      "topic": "Bài toán tổng hợp",
+      "grade": 12,
+      "group": "Tổng hợp",
+      "content": "Mô hình hóa – tối ưu nhiều bước",
+      "answerType": "SINGLE_CHOICE",
+      "difficulty": "VDC",
+      "mapid": ["TOAN12-204"]
+    }
+  ]
+}

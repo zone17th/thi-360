@@ -1,0 +1,581 @@
+{
+  "checkFingerprint" : "9f737de14f78df5b7436d117dac9a58dcd0e86b15e0bdea13eda5c5bcb84648f",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:1200",
+    "parts" : [ {
+      "maxPoints" : "n:600",
+      "name" : "Sử dụng ngôn ngữ",
+      "questionCount" : "n:60",
+      "questionCountOnPaper" : "n:60",
+      "questionCountRequired" : "n:60",
+      "sections" : [ {
+        "questionCount" : "n:30",
+        "subjectCode" : "VIETNAMESE"
+      }, {
+        "questionCount" : "n:30",
+        "subjectCode" : "ANH"
+      } ]
+    }, {
+      "maxPoints" : "n:300",
+      "name" : "Toán học",
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "questionCount" : "n:30",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:300",
+      "name" : "Tư duy khoa học",
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "questionCount" : "n:12",
+        "subjectCode" : "SCIENTIFIC_THINKING"
+      }, {
+        "questionCount" : "n:18",
+        "subjectCode" : "SCIENTIFIC_THINKING"
+      } ]
+    } ],
+    "questionCount" : "n:120",
+    "referenceMax" : "n:1200"
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:600",
+      "name" : "Sử dụng ngôn ngữ",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:60",
+      "questionCountOnPaper" : "n:60",
+      "questionCountRequired" : "n:60",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Tiếng Việt",
+          "omitted" : false,
+          "questionCount" : "n:30",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_VN",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-NN-TV" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:6"
+          }, {
+            "code" : "TH",
+            "value" : "n:17"
+          }, {
+            "code" : "VD",
+            "value" : "n:7"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:30",
+        "subjectCode" : "VIETNAMESE",
+        "topicQuotas" : [ {
+          "basis" : "QUESTION",
+          "count" : "n:5",
+          "difficultyCodes" : [ "NB" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-1-nb",
+          "name" : "Chính tả, từ vựng và ngữ nghĩa",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:2",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-1-th",
+          "name" : "Chính tả, từ vựng và ngữ nghĩa",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:1",
+          "difficultyCodes" : [ "NB" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-nb",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:7",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-th",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:4",
+          "difficultyCodes" : [ "VD" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-2-vd",
+          "name" : "Thể loại, thi pháp và lí luận văn học",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:3",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-3-th",
+          "name" : "Ngữ pháp, liên kết và logic diễn đạt",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:5",
+          "difficultyCodes" : [ "TH" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-4-th",
+          "name" : "Đọc hiểu văn bản, nội dung và lập luận",
+          "nodeIds" : [ ]
+        }, {
+          "basis" : "QUESTION",
+          "count" : "n:3",
+          "difficultyCodes" : [ "VD" ],
+          "enforcement" : "REFERENCE",
+          "gradeCodes" : [ ],
+          "groupIds" : [ ],
+          "id" : "vact-vietnamese-4-vd",
+          "name" : "Đọc hiểu văn bản, nội dung và lập luận",
+          "nodeIds" : [ ]
+        } ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:3"
+            }, {
+              "code" : "TH",
+              "value" : "n:2"
+            }, {
+              "code" : "VD",
+              "value" : "n:0"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Điền khuyết",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_HOAN_THANH_CAU" ],
+          "templateGroupCode" : "VACT_ANH_CLOZE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000006",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:0"
+            }, {
+              "code" : "TH",
+              "value" : "n:5"
+            }, {
+              "code" : "VD",
+              "value" : "n:0"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Phát hiện lỗi sai",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_PHAT_HIEN_LOI" ],
+          "templateGroupCode" : "VACT_ANH_ERROR",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000007",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:0"
+            }, {
+              "code" : "TH",
+              "value" : "n:1"
+            }, {
+              "code" : "VD",
+              "value" : "n:4"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Diễn đạt tương đương",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DIEN_DAT_TUONG_DUONG" ],
+          "templateGroupCode" : "VACT_ANH_EQUIVALENT",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000008",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:1"
+            }, {
+              "code" : "TH",
+              "value" : "n:4"
+            }, {
+              "code" : "VD",
+              "value" : "n:2"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Đọc hiểu – bài đọc 1",
+          "omitted" : false,
+          "questionCount" : "n:7",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "setCount" : "n:1",
+          "setSize" : "n:7",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DOC_HIEU" ],
+          "templateGroupCode" : "VACT_ANH_READING_1",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000009",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:2"
+            }, {
+              "code" : "TH",
+              "value" : "n:4"
+            }, {
+              "code" : "VD",
+              "value" : "n:2"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Đọc hiểu – bài đọc 2",
+          "omitted" : false,
+          "questionCount" : "n:8",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "setCount" : "n:1",
+          "setSize" : "n:8",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DOC_HIEU" ],
+          "templateGroupCode" : "VACT_ANH_READING_2",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000004",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-NN-TA" ],
+          "nodeIds" : [ ]
+        },
+        "questionCount" : "n:30",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000010",
+      "maxPoints" : "n:300",
+      "name" : "Toán học",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000012",
+          "name" : "Toán học",
+          "omitted" : false,
+          "questionCount" : "n:12",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_MATH_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000013",
+          "name" : "Chùm Toán học",
+          "omitted" : false,
+          "questionCount" : "n:18",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_MATH_SET",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000011",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TOAN" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:4"
+          }, {
+            "code" : "TH",
+            "value" : "n:10"
+          }, {
+            "code" : "VD",
+            "value" : "n:16"
+          } ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:12"
+          }, {
+            "code" : "G11",
+            "value" : "n:9"
+          }, {
+            "code" : "G12",
+            "value" : "n:8"
+          }, {
+            "code" : "GRADE_MIXED",
+            "value" : "n:1"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:30",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000014",
+      "maxPoints" : "n:300",
+      "name" : "Tư duy khoa học",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000016",
+          "name" : "Logic, phân tích số liệu",
+          "omitted" : false,
+          "questionCount" : "n:12",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "setCount" : "n:4",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_LOGIC",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000015",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TD-LOGIC" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:1"
+          }, {
+            "code" : "TH",
+            "value" : "n:4"
+          }, {
+            "code" : "VD",
+            "value" : "n:7"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:12",
+        "subjectCode" : "SCIENTIFIC_THINKING",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000018",
+          "name" : "Suy luận khoa học",
+          "omitted" : false,
+          "questionCount" : "n:18",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "setCount" : "n:6",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_SCIENCE",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000017",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TD-SL" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:4"
+          }, {
+            "code" : "TH",
+            "value" : "n:9"
+          }, {
+            "code" : "VD",
+            "value" : "n:5"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:18",
+        "subjectCode" : "SCIENTIFIC_THINKING",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "1a6430df2a23a7178e20a4ab11356780e0d0f85767b30a00bc0c2010e4a22385"
+}

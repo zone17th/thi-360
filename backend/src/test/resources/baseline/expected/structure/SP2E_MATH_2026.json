@@ -1,0 +1,189 @@
+{
+  "checkFingerprint" : "62988875af4787984b92056fd4da8900cba28efb7fd6f48b7604af29eb64b302",
+  "examQuotas" : [ {
+    "basis" : "QUESTION",
+    "buckets" : [ {
+      "codes" : [ "NB" ],
+      "percent" : "n:30"
+    }, {
+      "codes" : [ "TH" ],
+      "percent" : "n:30"
+    }, {
+      "codes" : [ "VD" ],
+      "percent" : "n:25"
+    }, {
+      "codes" : [ "VDC" ],
+      "percent" : "n:15"
+    } ],
+    "dimension" : "DIFFICULTY",
+    "enforcement" : "REFERENCE",
+    "excludeSubjectCodes" : [ ],
+    "id" : "toan-difficulty-reference",
+    "name" : "Tỷ trọng độ khó tham khảo",
+    "subjectCodes" : [ "TOAN" ]
+  } ],
+  "overview" : {
+    "maxScore" : "n:10",
+    "parts" : [ {
+      "maxPoints" : "n:6.25",
+      "name" : "Phần I · Lựa chọn",
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "questionCount" : "n:25",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:1.25",
+      "name" : "Phần II · Dữ liệu tổng hợp",
+      "questionCount" : "n:5",
+      "questionCountOnPaper" : "n:5",
+      "questionCountRequired" : "n:5",
+      "sections" : [ {
+        "questionCount" : "n:5",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:2.5",
+      "name" : "Phần III · Trả lời ngắn",
+      "questionCount" : "n:10",
+      "questionCountOnPaper" : "n:10",
+      "questionCountRequired" : "n:10",
+      "sections" : [ {
+        "questionCount" : "n:10",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:40",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:6.25",
+      "name" : "Phần I · Lựa chọn",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:25",
+      "questionCountOnPaper" : "n:25",
+      "questionCountRequired" : "n:25",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Một đáp án",
+          "omitted" : false,
+          "questionCount" : "n:20",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_TOAN_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Nhiều đáp án",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "MULTIPLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_TOAN_MULTI",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:25",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000005",
+      "maxPoints" : "n:1.25",
+      "name" : "Phần II · Dữ liệu tổng hợp",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:5",
+      "questionCountOnPaper" : "n:5",
+      "questionCountRequired" : "n:5",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000007",
+          "name" : "Dữ liệu tổng hợp",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "TOAN_DU_LIEU_TONG_HOP" ],
+          "templateGroupCode" : "SP2E_TOAN_DATA_SET",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000006",
+        "questionCount" : "n:5",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000008",
+      "maxPoints" : "n:2.5",
+      "name" : "Phần III · Trả lời ngắn",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:10",
+      "questionCountOnPaper" : "n:10",
+      "questionCountRequired" : "n:10",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000010",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:10",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_TOAN_SHORT",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000009",
+        "questionCount" : "n:10",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "f9811a5b55172fc1a69d6d3e4fe6673789af815d8b842e5884780bde6f698ffe"
+}

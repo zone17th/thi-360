@@ -1,0 +1,113 @@
+{
+  "checkFingerprint" : "8750762b0bead8fe8bada7144628e230b51e6a8d326841514f9feb031930edae",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:300",
+    "parts" : [ {
+      "maxPoints" : "n:300",
+      "name" : "Toán học",
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "questionCount" : "n:30",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:30",
+    "referenceMax" : "n:300"
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:300",
+      "name" : "Toán học",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Toán học",
+          "omitted" : false,
+          "questionCount" : "n:12",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_MATH_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Chùm Toán học",
+          "omitted" : false,
+          "questionCount" : "n:18",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:10",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "VACT_MATH_SET",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "knowledgeScope" : {
+          "competencyCodes" : [ "VACT-TOAN" ],
+          "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:4"
+          }, {
+            "code" : "TH",
+            "value" : "n:10"
+          }, {
+            "code" : "VD",
+            "value" : "n:16"
+          } ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:12"
+          }, {
+            "code" : "G11",
+            "value" : "n:9"
+          }, {
+            "code" : "G12",
+            "value" : "n:8"
+          }, {
+            "code" : "GRADE_MIXED",
+            "value" : "n:1"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:30",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "e56b94c7896a7c084c3c8f64987f379ede02ab219a8306f2977778c978427a76"
+}

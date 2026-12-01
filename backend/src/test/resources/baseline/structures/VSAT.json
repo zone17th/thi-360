@@ -1,0 +1,216 @@
+{
+  "kind": "VSAT",
+  "examId": "ba5e0000-0000-7000-8000-000000000009",
+  "scope": "FULL",
+  "timing": "SHARED",
+  "durationMinutes": 45,
+  "practiceScoring": "RAW",
+  "maxScore": 72,
+  "referenceMax": null,
+  "combinations": null,
+  "publishedPathIds": [
+    "default"
+  ],
+  "selections": [],
+  "parts": [
+    {
+      "id": "p-vsat-1",
+      "order": 1,
+      "name": "Tiếng Anh",
+      "questionCount": 12,
+      "questionCountOnPaper": 12,
+      "questionCountRequired": 12,
+      "maxPoints": 72,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-vsat-anh",
+          "subjectCode": "ANH",
+          "questionCount": 12,
+          "blocks": [
+            {
+              "id": "b-vsat-tf",
+              "name": "Đúng/Sai độc lập",
+              "questionType": "TRUE_FALSE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 6,
+              "expectedScoring": {
+                "trueFalseMethod": "COUNT_TABLE",
+                "trueFalseTable": [
+                  1,
+                  2,
+                  3,
+                  6
+                ]
+              },
+              "itemShape": {
+                "statements": 4
+              }
+            },
+            {
+              "id": "b-vsat-mixset",
+              "name": "Bài đọc dùng chung",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 4,
+              "setCount": 1,
+              "setSize": 4,
+              "requiredPointsPerQuestion": 6,
+              "childConditions": [
+                {
+                  "from": 1,
+                  "to": 1,
+                  "nodeIds": [],
+                  "answerType": "TRUE_FALSE",
+                  "itemShape": {
+                    "statements": 4
+                  }
+                },
+                {
+                  "from": 2,
+                  "to": 4,
+                  "nodeIds": [],
+                  "answerType": "SINGLE_CHOICE"
+                }
+              ]
+            },
+            {
+              "id": "b-vsat-match",
+              "name": "Ghép đôi bốn mục",
+              "questionType": "MATCHING",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "requiredPointsPerQuestion": 6,
+              "itemShape": {
+                "leftItems": 4,
+                "rightItems": 6
+              }
+            },
+            {
+              "id": "b-vsat-cloze",
+              "name": "Đọc điền một đoạn",
+              "questionType": "CLOZE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "requiredPointsPerQuestion": 6
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-00000000002b"
+            ],
+            "competencyCodes": []
+          },
+          "topicQuotas": [
+            {
+              "id": "tq-vsat-q1",
+              "name": "Chủ đề đọc viết",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-00000000002c"
+              ],
+              "count": 2,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-vsat-p1",
+              "name": "Mạch Đọc hiểu tham khảo",
+              "nodeIds": [],
+              "count": 20,
+              "basis": "PROMPT",
+              "enforcement": "REFERENCE"
+            },
+            {
+              "id": "tq-vsat-p2",
+              "name": "Mạch Ngữ pháp tham khảo",
+              "nodeIds": [],
+              "count": 10,
+              "basis": "PROMPT",
+              "enforcement": "REFERENCE"
+            }
+          ]
+        }
+      ],
+      "options": [],
+      "displaySegments": [
+        {
+          "code": "P1",
+          "name": "Phần I · Đúng/Sai",
+          "fromPosition": 1,
+          "toPosition": 3,
+          "commandCount": 12,
+          "maxPoints": 18
+        },
+        {
+          "code": "P2",
+          "name": "Phần II · Đọc hiểu",
+          "fromPosition": 4,
+          "toPosition": 6,
+          "commandCount": 3,
+          "maxPoints": 18
+        },
+        {
+          "code": "P3",
+          "name": "Phần III · Ghép đôi",
+          "fromPosition": 7,
+          "toPosition": 9,
+          "commandCount": 12,
+          "maxPoints": 18
+        },
+        {
+          "code": "P4",
+          "name": "Phần IV · Đọc điền",
+          "fromPosition": 10,
+          "toPosition": 12,
+          "commandCount": 3,
+          "maxPoints": 18
+        }
+      ]
+    }
+  ],
+  "examQuotas": [
+    {
+      "id": "eq-vsat-anh-diff",
+      "name": "Phân bố độ khó tham khảo theo lệnh",
+      "dimension": "DIFFICULTY",
+      "basis": "PROMPT",
+      "enforcement": "REFERENCE",
+      "subjectCodes": [
+        "ANH"
+      ],
+      "buckets": [
+        {
+          "codes": [
+            "NB"
+          ],
+          "count": 10
+        },
+        {
+          "codes": [
+            "TH"
+          ],
+          "count": 15
+        },
+        {
+          "codes": [
+            "VD"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

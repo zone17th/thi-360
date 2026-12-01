@@ -1,0 +1,388 @@
+{
+  "kind": "QDA",
+  "examId": "ba5e0000-0000-7000-8000-000000000002",
+  "scope": "FULL",
+  "timing": "PER_PART",
+  "durationMinutes": 60,
+  "practiceScoring": "RAW",
+  "maxScore": 22,
+  "referenceMax": null,
+  "combinations": [
+    {
+      "partId": "p-qda-3",
+      "code": "Q01",
+      "name": "Tổ hợp Q01 (Lý - Hóa)",
+      "subjects": [
+        {
+          "code": "LY",
+          "position": 0
+        },
+        {
+          "code": "HOA",
+          "position": 1
+        }
+      ]
+    },
+    {
+      "partId": "p-qda-3",
+      "code": "Q02",
+      "name": "Tổ hợp Q02 (Tiếng Anh)",
+      "subjects": [
+        {
+          "code": "ANH",
+          "position": 0
+        }
+      ]
+    }
+  ],
+  "publishedPathIds": [
+    "p-qda-3:Q01",
+    "p-qda-3:Q02"
+  ],
+  "selections": [
+    {
+      "partCode": "p-qda-3",
+      "optionCodes": [
+        "Q01"
+      ],
+      "subjectCodes": []
+    }
+  ],
+  "parts": [
+    {
+      "id": "p-qda-1",
+      "order": 1,
+      "name": "Toán học",
+      "durationMinutes": 25,
+      "questionCount": 7,
+      "questionCountOnPaper": 7,
+      "questionCountRequired": 7,
+      "maxPoints": 7,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-qda-toan",
+          "subjectCode": "TOAN",
+          "questionCount": 7,
+          "blocks": [
+            {
+              "id": "b-qda-toan-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-toan-set",
+              "name": "Chùm trắc nghiệm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-toan-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1,
+              "answerFormats": [
+                "INTEGER",
+                "DECIMAL",
+                "FRACTION"
+              ]
+            }
+          ],
+          "answerQuotas": {
+            "unit": "COUNT",
+            "items": [
+              {
+                "answerType": "SINGLE_CHOICE",
+                "value": 2
+              },
+              {
+                "answerType": "QUESTION_SET",
+                "value": 3
+              },
+              {
+                "answerType": "SHORT_ANSWER",
+                "value": 2
+              }
+            ]
+          },
+          "matrix": {
+            "mode": "SEPARATE",
+            "unit": "COUNT",
+            "basis": "QUESTION",
+            "gradeEnforcement": "REQUIRED",
+            "difficultyEnforcement": "REFERENCE",
+            "byGrade": [
+              {
+                "code": "G10",
+                "value": 1
+              },
+              {
+                "code": "G11",
+                "value": 2
+              },
+              {
+                "code": "G12",
+                "value": 4
+              }
+            ],
+            "byDifficulty": []
+          },
+          "mapidMode": "MATRIX",
+          "mapidRules": [
+            {
+              "id": "mr-qda-src",
+              "type": "SOURCE",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-00000000000e"
+              ]
+            },
+            {
+              "id": "mr-qda-only",
+              "type": "ONLY_IN_GROUP",
+              "groupId": "b-qda-toan-sc",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-00000000000f"
+              ],
+              "comparator": "AT_LEAST",
+              "count": 1
+            },
+            {
+              "id": "mr-qda-cnt",
+              "type": "COUNT",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000010"
+              ],
+              "comparator": "AT_LEAST",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-qda-2",
+      "order": 2,
+      "name": "Ngữ văn",
+      "durationMinutes": 15,
+      "questionCount": 5,
+      "questionCountOnPaper": 5,
+      "questionCountRequired": 5,
+      "maxPoints": 5,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-qda-van",
+          "subjectCode": "VAN",
+          "questionCount": 5,
+          "blocks": [
+            {
+              "id": "b-qda-van-sc",
+              "name": "Đọc hiểu ngắn",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 1,
+              "tagCodes": [
+                "BASE_QDA_VAN"
+              ]
+            },
+            {
+              "id": "b-qda-van-set",
+              "name": "Đọc hiểu chùm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1,
+              "tagCodes": [
+                "BASE_QDA_VAN"
+              ]
+            }
+          ],
+          "mapidMode": "ALL"
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-qda-3",
+      "order": 3,
+      "name": "Khoa học hoặc Tiếng Anh",
+      "durationMinutes": 20,
+      "questionCount": 10,
+      "questionCountOnPaper": 10,
+      "questionCountRequired": 10,
+      "maxPoints": 10,
+      "codeSource": {
+        "source": "GLOBAL_LIST",
+        "branch": null
+      },
+      "sections": [],
+      "options": [],
+      "subjectPool": [
+        {
+          "id": "s-qda-pool-ly",
+          "subjectCode": "LY",
+          "questionCount": 5,
+          "blocks": [
+            {
+              "id": "b-qda-ly-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-ly-set",
+              "name": "Chùm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-ly-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000012"
+            ],
+            "competencyCodes": []
+          }
+        },
+        {
+          "id": "s-qda-pool-hoa",
+          "subjectCode": "HOA",
+          "questionCount": 5,
+          "blocks": [
+            {
+              "id": "b-qda-hoa-sc",
+              "name": "Trắc nghiệm độc lập",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-hoa-set",
+              "name": "Chùm",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "setCount": 1,
+              "setSize": 3,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1
+            },
+            {
+              "id": "b-qda-hoa-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 1,
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000013"
+            ],
+            "competencyCodes": []
+          }
+        },
+        {
+          "id": "s-qda-pool-anh",
+          "subjectCode": "ANH",
+          "questionCount": 10,
+          "blocks": [
+            {
+              "id": "b-qda-anh-sc",
+              "name": "Hoàn thành câu",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 5,
+              "requiredPointsPerQuestion": 1,
+              "tagCodes": [
+                "ANH_HOAN_THANH_CAU"
+              ]
+            },
+            {
+              "id": "b-qda-anh-set",
+              "name": "Đọc hiểu",
+              "questionType": "QUESTION_SET",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 5,
+              "setCount": 1,
+              "setSize": 5,
+              "childAnswerType": "SINGLE_CHOICE",
+              "requiredPointsPerQuestion": 1,
+              "tagCodes": [
+                "ANH_DOC_HIEU_1"
+              ]
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000014"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ]
+    }
+  ],
+  "examQuotas": []
+}
