@@ -91,7 +91,7 @@ final class StartContextStoreTests: XCTestCase {
         XCTAssertNotNil(saved, "ABORTED attempt must keep its StartContext for retry")
         XCTAssertEqual(saved?.entitlementId, "00000000-0000-7000-8000-000000000001")
         XCTAssertEqual(saved?.examTitle, "H-SCA Toán (bộ dữ liệu)")
-        XCTAssertEqual(saved?.examKindLabel, "Đánh giá năng lực H-SCA")
+        XCTAssertEqual(saved?.examKindLabel, "Đánh giá năng lực chuyên biệt ĐHSP TP.HCM (H-SCA)")
         XCTAssertEqual(saved?.firstPartName, "Phần 1 · Trắc nghiệm")
         XCTAssertEqual(saved?.firstPartMinutes, 90, "SHARED exam must save full exam duration (90)")
         XCTAssertEqual(saved?.timing, "SHARED")

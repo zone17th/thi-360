@@ -190,7 +190,7 @@ final class PrepareViewTests: XCTestCase {
                 metrics: PrepareMetrics.of(subjectReview),
                 locale: .vi
             ).rendered
-            XCTAssertEqual(viHeader.examKindLabel, "Đánh giá năng lực H-SCA")
+            XCTAssertEqual(viHeader.examKindLabel, "Đánh giá năng lực chuyên biệt ĐHSP TP.HCM (H-SCA)")
             XCTAssertEqual(viHeader.scopeLabel, "Bài thi theo môn · Toán học")
             XCTAssertEqual(viHeader.reviewBadge, "Bài ôn")
             XCTAssertEqual(viHeader.title, "H-SCA Toán (bộ dữ liệu)")
@@ -201,7 +201,7 @@ final class PrepareViewTests: XCTestCase {
                 metrics: PrepareMetrics.of(subjectReview),
                 locale: .en
             ).rendered
-            XCTAssertEqual(enHeader.examKindLabel, "H-SCA assessment")
+            XCTAssertEqual(enHeader.examKindLabel, "HCMUE Specialized Competency Assessment (H-SCA)")
             XCTAssertEqual(enHeader.scopeLabel, "Subject exam · Mathematics")
             XCTAssertEqual(enHeader.reviewBadge, "Review exam")
         }

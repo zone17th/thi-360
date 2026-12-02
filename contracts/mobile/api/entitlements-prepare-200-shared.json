@@ -6,8 +6,8 @@
   "examKind" : {
     "id" : "00000000-0000-7000-8400-000000000108",
     "code" : "HSCA",
-    "nameVi" : "Đánh giá năng lực H-SCA",
-    "nameEn" : "H-SCA assessment"
+    "nameVi" : "Đánh giá năng lực chuyên biệt ĐHSP TP.HCM (H-SCA)",
+    "nameEn" : "HCMUE Specialized Competency Assessment (H-SCA)"
   },
   "scope" : "SUBJECT",
   "partCode" : null,

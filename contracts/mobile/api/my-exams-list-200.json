@@ -36,7 +36,8 @@
       "bundles" : [ ],
       "entitlementSource" : null,
       "classId" : null,
-      "className" : null
+      "className" : null,
+      "examId" : "00000000-0000-7000-8000-000000000101"
     },
     {
       "entitlementId" : "00000000-0000-7000-8000-000000000002",
@@ -74,7 +75,8 @@
       "bundles" : [ ],
       "entitlementSource" : "CLASS",
       "classId" : "00000000-0000-7000-8000-000000000004",
-      "className" : "Class DEMO"
+      "className" : "Class DEMO",
+      "examId" : "00000000-0000-7000-8000-000000000102"
     },
     {
       "entitlementId" : "00000000-0000-7000-8000-000000000005",
@@ -114,7 +116,8 @@
       "bundles" : [ ],
       "entitlementSource" : "PURCHASE",
       "classId" : null,
-      "className" : null
+      "className" : null,
+      "examId" : "00000000-0000-7000-8000-000000000103"
     },
     {
       "entitlementId" : "00000000-0000-7000-8000-000000000008",
@@ -154,7 +157,8 @@
       "bundles" : [ ],
       "entitlementSource" : "PURCHASE",
       "classId" : null,
-      "className" : null
+      "className" : null,
+      "examId" : "00000000-0000-7000-8000-000000000104"
     },
     {
       "entitlementId" : "00000000-0000-7000-8000-000000000011",
@@ -199,7 +203,8 @@
       ],
       "entitlementSource" : "PURCHASE",
       "classId" : null,
-      "className" : null
+      "className" : null,
+      "examId" : "00000000-0000-7000-8000-000000000105"
     }
   ]
 }

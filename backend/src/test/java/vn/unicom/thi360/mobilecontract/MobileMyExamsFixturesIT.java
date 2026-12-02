@@ -234,7 +234,8 @@ public class MobileMyExamsFixturesIT extends AbstractIntegrationTest {
                         "bundleId",
                         "$.items[*].bundles[*].code",
                         "classId",
-                        "className"));
+                        "className",
+                        "examId"));
 
         certifier.certify("api/my-exams-list-200-empty.json", 200,
                 mockMvc.perform(get("/api/v1/me/exams").with(fixtures.asLearner(emptyLearner))).andReturn(),
