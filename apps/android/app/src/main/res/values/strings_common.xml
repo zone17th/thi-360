@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_backHome">Về trang chủ</string>
+    <string name="common_closeToast">Đóng thông báo</string>
+    <string name="common_loading">Đang tải</string>
+    <string name="common_notificationsLabel">Thông báo</string>
+    <string name="common_offline_title">Không có kết nối</string>
+    <string name="common_offline_description">Kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="common_retry">Thử lại</string>
+
+    <string name="errorPage_eyebrow">Lỗi hệ thống</string>
+    <string name="errorPage_title">Đã có lỗi máy chủ</string>
+    <string name="errorPage_description">Đã xảy ra lỗi không mong muốn khi xử lý yêu cầu. Vui lòng thử lại sau.</string>
+    <string name="errorPage_traceLabel">Khi cần hỗ trợ, gửi kèm mã này: %1$s</string>
+
+    <string name="landing_support_pending">Thông tin liên hệ đang được cập nhật.</string>
+
+    <string name="storefront_format_BUNDLE">Bộ đề</string>
+    <string name="storefront_format_FULL">Bài thi FULL</string>
+    <string name="storefront_format_PART">Bài thi theo phần</string>
+    <string name="storefront_format_SUBJECT">Bài thi theo môn</string>
+    <string name="storefront_review">Bài ôn</string>
+
+    <string name="storefront_units_questions">%1$s câu</string>
+
+    <string name="account_deletion_deletedNotice">Tài khoản của bạn đã được xóa.</string>
+    <string name="common_close">Đóng</string>
+    <string name="attempt_waiting_title">Đang chuẩn bị đề</string>
+    <string name="prepare_errorLoad_title">Không tải được thông tin chuẩn bị bài thi</string>
+    <string name="prepare_errorLoad_description">Vui lòng kiểm tra kết nối mạng và thử lại.</string>
+</resources>

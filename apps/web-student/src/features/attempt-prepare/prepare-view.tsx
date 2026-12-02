@@ -39,6 +39,11 @@ import {
   startAttempt,
   type StartAttemptRequest,
 } from "./api";
+import {
+  type AutoRestartOutcome,
+  type AutoRetryChain,
+  NEW_AUTO_RETRY_CHAIN,
+} from "./auto-retry";
 import { resolveSelectedPathMetrics } from "./metrics";
 import { PreparingScreen } from "./preparing-screen";
 
@@ -118,6 +123,16 @@ function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiStatusError && error.status === 404;
 }
 
+interface WaitingAttempt {
+  attemptId: string;
+  initialState: "STARTING" | "ABORTED";
+  initialAbortReason?: AttemptStateResponse["abortReason"] | null;
+  initialShortage?: AttemptShortage | null;
+  preChoice?: StartAttemptRequest["preChoice"];
+  /** Null when the waiting screen was reopened rather than reached by a start or retry click. */
+  chain: AutoRetryChain | null;
+}
+
 export interface PrepareViewProps {
   entitlementId: string;
   loadCurrentSession?: SessionLoader;
@@ -168,13 +183,7 @@ export function PrepareView({
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<StartErrorKey | null>(null);
   const [retryError, setRetryError] = useState<StartErrorKey | null>(null);
-  const [waitingAttempt, setWaitingAttempt] = useState<{
-    attemptId: string;
-    initialState: "STARTING" | "ABORTED";
-    initialAbortReason?: AttemptStateResponse["abortReason"] | null;
-    initialShortage?: AttemptShortage | null;
-    preChoice?: StartAttemptRequest["preChoice"];
-  } | null>(null);
+  const [waitingAttempt, setWaitingAttempt] = useState<WaitingAttempt | null>(null);
 
   const inFlightStartRef = useRef(false);
 
@@ -218,8 +227,10 @@ export function PrepareView({
     data: AttemptPrepareResponse,
     preChoicePayload: StartAttemptRequest["preChoice"] | undefined,
     fromRetry: boolean,
-  ) {
-    if (!session || inFlightStartRef.current) return;
+    chain: AutoRetryChain,
+    signal?: AbortSignal,
+  ): Promise<AutoRestartOutcome> {
+    if (!session || inFlightStartRef.current) return "replaced";
     inFlightStartRef.current = true;
     setStarting(true);
     if (fromRetry) {
@@ -255,9 +266,11 @@ export function PrepareView({
         firstPartDurationMinutes: firstPartDuration,
       });
 
+      if (signal?.aborted) return "replaced";
+
       if (response.state === "IN_PROGRESS") {
         go(`/attempts/${encodeURIComponent(response.attemptId)}`);
-        return;
+        return "replaced";
       }
 
       if (response.state === "ABORTED") {
@@ -267,22 +280,27 @@ export function PrepareView({
           initialAbortReason: response.abortReason ?? null,
           initialShortage: response.shortage ?? null,
           preChoice: preChoicePayload,
+          chain,
         });
-        return;
+        return "replaced";
       }
 
       setWaitingAttempt({
         attemptId: response.attemptId,
         initialState: "STARTING",
         preChoice: preChoicePayload,
+        chain,
       });
+      return "replaced";
     } catch (err) {
+      if (signal?.aborted) return "replaced";
       const code = mapStartError(err);
       if (fromRetry) {
         setRetryError(code);
       } else {
         setStartError(code);
       }
+      return "failed";
     } finally {
       inFlightStartRef.current = false;
       setStarting(false);
@@ -294,8 +312,9 @@ export function PrepareView({
     !waitingAttempt && prepare?.openAttempt?.state === "STARTING" && prepare.openAttempt.attemptId
       ? prepare.openAttempt.attemptId
       : null;
-  const activeWaiting: typeof waitingAttempt =
-    waitingAttempt ?? (openStartingId ? { attemptId: openStartingId, initialState: "STARTING" } : null);
+  const activeWaiting: WaitingAttempt | null =
+    waitingAttempt ??
+    (openStartingId ? { attemptId: openStartingId, initialState: "STARTING", chain: null } : null);
 
   if (activeWaiting && prepare && session) {
     const examKindLabel = pickName(prepare.examKind, locale) || prepare.examKind.code || "";
@@ -337,7 +356,13 @@ export function PrepareView({
         await prepareQuery.refetch();
         return;
       }
-      await executeStart(prepare, resolved.payload, true);
+      await executeStart(prepare, resolved.payload, true, NEW_AUTO_RETRY_CHAIN);
+    };
+
+    const autoRestart = async (chain: AutoRetryChain, signal: AbortSignal): Promise<AutoRestartOutcome> => {
+      const resolved = await resolveRetryPreChoice();
+      if (!resolved.canRetryDirectly || signal.aborted) return "failed";
+      return executeStart(prepare, resolved.payload, true, chain, signal);
     };
 
     const retryErrorMessage = retryError ? t(`startErrors.${retryError}`) : null;
@@ -360,6 +385,7 @@ export function PrepareView({
         onRetry={handleWaitingRetry}
         retrying={starting}
         retryErrorMessage={retryErrorMessage}
+        autoRetry={activeWaiting.chain ? { chain: activeWaiting.chain, restart: autoRestart } : undefined}
       />
     );
   }
@@ -495,7 +521,7 @@ export function PrepareView({
                 });
               }
             }}
-            onClickStart={(payload) => void executeStart(prepare, payload, false)}
+            onClickStart={(payload) => void executeStart(prepare, payload, false, NEW_AUTO_RETRY_CHAIN)}
             resolveScopeLabel={resolveScopeLabel}
           />
         )}

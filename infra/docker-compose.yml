@@ -1,4 +1,4 @@
-# Môi trường dev của Thi 360. Chạy: docker compose --env-file ../.env -f infra/docker-compose.yml up -d
+# Môi trường dev của Thi360. Chạy: docker compose --env-file ../.env -f infra/docker-compose.yml up -d
 # (hoặc `cd infra && docker compose up -d`; mọi biến đều có giá trị mặc định cho máy dev).
 # Cổng mặc định lệch khỏi cổng chuẩn để không đụng các dự án khác trên cùng máy.
 name: thi360
@@ -42,6 +42,7 @@ services:
       KC_DB_USERNAME: ${THI360_DB_USER:-thi360}
       KC_DB_PASSWORD: ${THI360_DB_PASSWORD:-thi360-dev-only}
       KC_HEALTH_ENABLED: "true"
+      KC_DB_POOL_MAX_SIZE: "50"
       # Được thay vào infra/keycloak/thi-360-realm.json khi import.
       THI360_KC_CLIENT_SECRET: ${THI360_KC_CLIENT_SECRET:-thi360-api-dev-only}
     ports:

@@ -39,10 +39,10 @@ import vn.unicom.thi360.core.preferences.AppPreferences
 import vn.unicom.thi360.core.preferences.ThemeMode
 import vn.unicom.thi360.core.session.SignOutReason
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.feature.account.AccountDetailPane
 import vn.unicom.thi360.feature.account.AccountScreenContent
 import vn.unicom.thi360.feature.account.AccountTestTags
-import vn.unicom.thi360.feature.account.ProfileLoadState
 import vn.unicom.thi360.feature.account.UserProfile
 import vn.unicom.thi360.feature.lock.LockScreenContent
 import vn.unicom.thi360.feature.lock.LockTestTags
@@ -127,14 +127,12 @@ class AccessibilityAndFontScaleTest {
                 RegisterTestTags.BACK_BUTTON,
                 RegisterTestTags.PASSWORD_VISIBILITY_TOGGLE,
                 RegisterTestTags.TERMS_CHECKBOX,
-                RegisterTestTags.TERMS_VIEW_BUTTON,
                 RegisterTestTags.SUBMIT_BUTTON,
                 RegisterTestTags.LOGIN_LINK,
             ),
             scrollableTags = setOf(
                 RegisterTestTags.PASSWORD_VISIBILITY_TOGGLE,
                 RegisterTestTags.TERMS_CHECKBOX,
-                RegisterTestTags.TERMS_VIEW_BUTTON,
                 RegisterTestTags.SUBMIT_BUTTON,
                 RegisterTestTags.LOGIN_LINK,
             ),
@@ -201,35 +199,34 @@ class AccessibilityAndFontScaleTest {
     }
 
     @Test
-    fun homeScreenAccessibilityAndTouchTargets() {
+    fun myExamsScreenAccessibilityAndTouchTargets() {
         renderAtScale(1.0f) {
-            HomeSurface()
+            MyExamsSurface()
         }
 
-        assertHasHeading("Home")
-        assertInteractiveNodesHaveAccessibleLabel("Home")
+        assertHasHeading("MyExams")
+        assertInteractiveNodesHaveAccessibleLabel("MyExams")
         assertTouchTargetsAtLeast48Dp(
-            screenName = "Home",
+            screenName = "MyExams",
             tags = Destination.entries.map(ShellTestTags::navItem),
         )
         assertTopToBottomOrder(
-            screenName = "Home",
+            screenName = "MyExams",
             orderedTags = listOf(
-                ShellTestTags.screenTitle(Destination.Home),
-                ShellTestTags.PLACEHOLDER_EMPTY_TITLE,
+                ShellTestTags.screenTitle(Destination.MyExams),
                 ShellTestTags.BOTTOM_BAR,
             ),
         )
     }
 
     @Test
-    fun homeScreenFontScale130() {
-        verifyHomeAtScale(scale = 1.3f, snapshotName = "home-130")
+    fun myExamsScreenFontScale130() {
+        verifyMyExamsAtScale(scale = 1.3f, snapshotName = "my-exams-130")
     }
 
     @Test
-    fun homeScreenFontScale200() {
-        verifyHomeAtScale(scale = 2.0f, snapshotName = "home-200")
+    fun myExamsScreenFontScale200() {
+        verifyMyExamsAtScale(scale = 2.0f, snapshotName = "my-exams-200")
     }
 
     @Test
@@ -249,7 +246,7 @@ class AccessibilityAndFontScaleTest {
                 AccountTestTags.THEME_OPTION_LIGHT,
                 AccountTestTags.THEME_OPTION_DARK,
                 AccountTestTags.LOGOUT_BUTTON,
-                ShellTestTags.navItem(Destination.Home),
+                ShellTestTags.navItem(Destination.MyExams),
                 ShellTestTags.navItem(Destination.Account),
             ),
             scrollableTags = setOf(
@@ -395,30 +392,25 @@ class AccessibilityAndFontScaleTest {
         assertTrue("Lock password fallback CTA must remain clickable at fontScale=$scale", passwordFallback)
     }
 
-    private fun verifyHomeAtScale(scale: Float, snapshotName: String) {
+    private fun verifyMyExamsAtScale(scale: Float, snapshotName: String) {
         renderAtScale(scale) {
-            HomeSurface()
+            MyExamsSurface()
         }
         exportSnapshotIfRequested(snapshotName)
 
         assertNoHorizontalClipping(
-            screenName = "Home@$scale",
+            screenName = "MyExams@$scale",
             tags = listOf(
-                ShellTestTags.screenTitle(Destination.Home),
-                ShellTestTags.PLACEHOLDER_EMPTY_TITLE,
+                ShellTestTags.screenTitle(Destination.MyExams),
                 ShellTestTags.BOTTOM_BAR,
             ) + Destination.entries.map(ShellTestTags::navItem),
-            scrollableTags = setOf(
-                ShellTestTags.screenTitle(Destination.Home),
-                ShellTestTags.PLACEHOLDER_EMPTY_TITLE,
-            ),
         )
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams))
+        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.History))
             .assertIsDisplayed()
             .assertHasClickAction()
             .performClick()
-        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
+        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.History))
             .assertIsDisplayed()
     }
 
@@ -498,10 +490,14 @@ class AccessibilityAndFontScaleTest {
             val hasContentDesc = node.config.getOrNull(SemanticsProperties.ContentDescription)
                 .orEmpty()
                 .any { it.isNotBlank() }
+            val isLabeledInlineLink = node.config.any { it.key.name == "LinkTestMarker" } &&
+                node.parent?.config?.getOrNull(SemanticsProperties.Text)
+                    .orEmpty()
+                    .any { it.text.isNotBlank() }
             val testTag = node.config.getOrNull(SemanticsProperties.TestTag) ?: "id=${node.id}"
             assertTrue(
                 "$screenName interactive node '$testTag' must have non-blank Text or ContentDescription for TalkBack",
-                hasText || hasEditable || hasContentDesc,
+                hasText || hasEditable || hasContentDesc || isLabeledInlineLink,
             )
         }
     }
@@ -663,10 +659,10 @@ class AccessibilityAndFontScaleTest {
     }
 
     @Composable
-    private fun HomeSurface() {
+    private fun MyExamsSurface() {
         Thi360App(
             preferences = AppPreferences(locale = AppLocale.VI, themeMode = ThemeMode.LIGHT),
-            startDestination = Destination.Home.route,
+            startDestination = Destination.MyExams.route,
         )
     }
 
@@ -678,7 +674,7 @@ class AccessibilityAndFontScaleTest {
             accountContent = { isTwoPane ->
                 AccountScreenContent(
                     isTwoPaneWidth = isTwoPane,
-                    profileState = ProfileLoadState.Loaded(sampleProfile),
+                    profileState = LoadState.Loaded(sampleProfile),
                     preferences = AppPreferences(locale = AppLocale.VI, themeMode = ThemeMode.LIGHT),
                     biometricState = BiometricState.On,
                     selectedPane = AccountDetailPane.CHANGE_PASSWORD,

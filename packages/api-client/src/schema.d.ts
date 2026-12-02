@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/attempts/activity-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hoạt động lượt thi theo ngày và bài thi */
+        get: operations["getAttemptActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/attempts/{id}": {
         parameters: {
             query?: never;
@@ -1473,6 +1490,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/receipts-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giá trị đơn đã thu theo ngày ghi nhận và sản phẩm */
+        get: operations["getOrderReceipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{code}": {
         parameters: {
             query?: never;
@@ -2846,6 +2880,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/account/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Học viên tự xóa tài khoản */
+        post: operations["deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/account/deletion-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kiểm tra điều kiện tự xóa tài khoản */
+        get: operations["checkMyAccountDeletion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/attempts": {
         parameters: {
             query?: never;
@@ -3503,6 +3571,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Lỗi 409 khi tài khoản còn điều kiện chặn không thể tự xóa */
+        AccountDeletionBlockedResponse: {
+            /** @description Danh sách điều kiện đang chặn việc xóa */
+            blockers: ("ATTEMPT_IN_PROGRESS" | "ORDER_BEING_CHECKED" | "ORDER_PENDING_PAYMENT")[];
+            /**
+             * @description Mã lỗi
+             * @example ACCOUNT_DELETION_BLOCKED
+             */
+            code: string;
+            /** @description Danh sách lỗi theo từng trường */
+            fieldErrors: components["schemas"]["FieldError"][];
+            /** @description Thông báo lỗi theo ngôn ngữ yêu cầu */
+            message: string;
+            /** @description Mã định danh yêu cầu (X-Request-Id) */
+            traceId: string;
+        };
+        /** @description Kết quả kiểm tra điều kiện tự xóa tài khoản học viên */
+        AccountDeletionCheckResponse: {
+            /** @description Danh sách điều kiện đang chặn việc xóa */
+            blockers: ("ATTEMPT_IN_PROGRESS" | "ORDER_BEING_CHECKED" | "ORDER_PENDING_PAYMENT")[];
+            /** @description Tài khoản có thể xóa ngay lúc này hay không */
+            canDelete: boolean;
+            /** @description Có lượt thi đã nộp đang chờ chấm hay không */
+            pendingGrading: boolean;
+            /**
+             * Format: int32
+             * @description Tổng số lượt thi còn dùng được của mọi quyền thi
+             */
+            unusedAttempts: number;
+        };
+        /** @description Yêu cầu học viên tự xóa tài khoản */
+        AccountDeletionRequest: {
+            /**
+             * Format: password
+             * @description Mật khẩu hiện tại
+             */
+            currentPassword: string;
+        };
         /** @description Yêu cầu thêm học viên vào lớp học */
         AddClassMembersRequest: {
             /** @description Danh sách ID tài khoản học viên cần thêm vào lớp */
@@ -4010,6 +4116,17 @@ export interface components {
             scopeLabel?: components["schemas"]["LocalizedName"];
             /** Format: int32 */
             versionNo: number;
+        };
+        AttemptActivityDay: {
+            day: string;
+            /** Format: uuid */
+            examId: string;
+            examName: string;
+            kind: string;
+            /** Format: int64 */
+            starts: number;
+            /** Format: int64 */
+            submitted: number;
         };
         AttemptAttachmentView: {
             /** Format: uuid */
@@ -8902,6 +9019,11 @@ export interface components {
             entitlementId?: string | null;
             /** @description Nguồn quyền dùng: PURCHASE hoặc CLASS; null ở thẻ đang kiểm tra chưa cấp quyền */
             entitlementSource?: string | null;
+            /**
+             * Format: uuid
+             * @description Định danh bài thi dùng để lọc lịch sử theo đúng bài
+             */
+            examId?: string | null;
             examKind: components["schemas"]["ExamKindRef"];
             /** @description Hình thức (E4): FULL, PART hay SUBJECT */
             format: string;
@@ -9093,6 +9215,17 @@ export interface components {
             message: string;
             quote: components["schemas"]["PriceQuote"];
             traceId?: string;
+        };
+        OrderReceiptDay: {
+            /** Format: int64 */
+            amountVnd: number;
+            day: string;
+            /** Format: int64 */
+            orders: number;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            productType: string;
         };
         OrderSummary: {
             /** Format: int64 */
@@ -10384,7 +10517,7 @@ export interface components {
         };
         /** @description Yêu cầu sửa hồ sơ; trường không gửi thì giữ nguyên */
         ProfileUpdateRequest: {
-            /** @description Họ và tên, bắt buộc khi gửi, tối đa 100 ký tự */
+            /** @description Họ và tên, bắt buộc khi gửi, tối đa 200 ký tự */
             fullName?: string;
             /**
              * @description Số điện thoại Việt Nam 10 chữ số bắt đầu bằng 0; chuỗi rỗng để xóa số
@@ -12933,6 +13066,8 @@ export interface operations {
                 exam?: string;
                 /** @description Trạng thái lượt thi */
                 state?: "STARTING" | "IN_PROGRESS" | "GRADING" | "PENDING_REVIEW" | "SCORED" | "GRADING_ERROR" | "ABORTED";
+                submitted?: boolean;
+                kind?: string;
                 from?: string;
                 to?: string;
                 page?: number;
@@ -12951,6 +13086,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseAdminAttemptSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getAttemptActivity: {
+        parameters: {
+            query: {
+                end: string;
+                days: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptActivityDay"][];
                 };
             };
             /** @description Bad Request */
@@ -26636,6 +26902,8 @@ export interface operations {
                 q?: string;
                 /** @description Lọc theo bài thi */
                 examId?: string;
+                collected?: boolean;
+                productId?: string;
                 /** @description Từ thời điểm tạo (ISO-8601 UTC) */
                 from?: string;
                 /** @description Đến thời điểm tạo (ISO-8601 UTC) */
@@ -26793,6 +27061,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderAttentionSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getOrderReceipts: {
+        parameters: {
+            query: {
+                end: string;
+                days: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderReceiptDay"][];
                 };
             };
             /** @description Bad Request */
@@ -39109,6 +39508,264 @@ export interface operations {
             };
         };
     };
+    deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeletionRequest"];
+            };
+        };
+        responses: {
+            /** @description Tài khoản đã được xóa */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description WRONG_OLD_PASSWORD hoặc VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Tài khoản không được phép tự xóa (ACCOUNT_DELETION_NOT_ALLOWED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Còn điều kiện chặn tự xóa (ACCOUNT_DELETION_BLOCKED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionBlockedResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Tài khoản đang bị tạm khóa đăng nhập (LOGIN_THROTTLED) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    checkMyAccountDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kết quả kiểm tra điều kiện tự xóa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionCheckResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Tài khoản không được phép tự xóa (ACCOUNT_DELETION_NOT_ALLOWED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listHistory: {
         parameters: {
             query?: {
@@ -39249,8 +39906,9 @@ export interface operations {
     start: {
         parameters: {
             query?: never;
-            header?: {
-                "Idempotency-Key"?: string;
+            header: {
+                /** @description Khóa chống gửi lặp bắt buộc cho thao tác bắt đầu lượt thi */
+                "Idempotency-Key": string;
             };
             path?: never;
             cookie?: never;
@@ -39261,8 +39919,17 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
+            /** @description Trạng thái hiện tại khi nối lại lượt đang mở hoặc gửi lại cùng khóa idempotency */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartAttemptResponse"];
+                };
+            };
+            /** @description Đã giữ lượt và đưa việc sinh đề vào hàng chờ */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -39666,6 +40333,22 @@ export interface operations {
             /** @description Nội dung tệp tài nguyên */
             200: {
                 headers: {
+                    "Accept-Ranges"?: string;
+                    /** @description Ảnh và tệp đính kèm của lượt đang làm: private, max-age=<số giây tới hạn sớm nhất, tối đa 3600>; lượt đã kết thúc: private, max-age=300; audio hoặc hạn còn dưới 1 giây: private, no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Một đoạn của tệp khi request có header Range một đoạn hợp lệ; Range nhiều đoạn trả 200 đủ thân */
+            206: {
+                headers: {
+                    /** @description Ảnh và tệp đính kèm của lượt đang làm: private, max-age=<số giây tới hạn sớm nhất, tối đa 3600>; lượt đã kết thúc: private, max-age=300; audio hoặc hạn còn dưới 1 giây: private, no-store */
+                    "Cache-Control"?: string;
+                    /** @description bytes <đầu>-<cuối>/<độ dài tệp> */
+                    "Content-Range"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -39734,6 +40417,15 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ApiError"];
                 };
+            };
+            /** @description Header Range sai cú pháp hoặc nằm ngoài độ dài tệp; thân rỗng, Cache-Control: private, no-store */
+            416: {
+                headers: {
+                    /** @description bytes *\/<độ dài tệp> */
+                    "Content-Range"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Entity */
             422: {
@@ -42737,6 +43429,7 @@ export interface operations {
                 page?: number;
                 size?: number;
                 sort?: string;
+                state?: "PENDING_PAYMENT" | "PAID" | "FULFILLED" | "EXPIRED" | "REPLACED" | "CANCELLED" | "REFUNDED";
             };
             header?: never;
             path?: never;

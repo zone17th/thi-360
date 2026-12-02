@@ -1,19 +1,36 @@
 {
   "sourceLanguage" : "vi",
   "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thi360 uses the camera to take your profile picture."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thi360 dùng máy ảnh để chụp ảnh đại diện của bạn."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thi 360 uses Face ID to unlock the app quickly and securely."
+            "value" : "Thi360 uses Face ID to unlock the app quickly and securely."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thi 360 sử dụng Face ID để mở khóa ứng dụng nhanh và an toàn."
+            "value" : "Thi360 sử dụng Face ID để mở khóa ứng dụng nhanh và an toàn."
           }
         }
       }

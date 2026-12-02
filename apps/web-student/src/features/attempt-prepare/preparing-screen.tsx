@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { type AttemptShortage, type AttemptStateLoader, type AttemptStateResponse, loadAttemptState } from "./api";
+import { type AbortReason, type AutoRetry, type AutoRetryDecision, nextAutoRetry } from "./auto-retry";
 
 export const PREPARING_FAST_POLL_MS = 1000;
 export const PREPARING_SLOW_POLL_MS = 5000;
@@ -38,6 +39,8 @@ export interface PreparingScreenProps {
   onRetry?: () => Promise<void> | void;
   retrying?: boolean;
   retryErrorMessage?: string | null;
+  /** Present only while a start chain is active; GENERATION_BUSY then restarts automatically (R-3). */
+  autoRetry?: AutoRetry;
 }
 
 export function PreparingScreen({
@@ -56,6 +59,7 @@ export function PreparingScreen({
   onRetry,
   retrying = false,
   retryErrorMessage = null,
+  autoRetry,
 }: PreparingScreenProps) {
   const t = useTranslations("attempt.waiting");
   const abortT = useTranslations("attempt.abortReasons");
@@ -65,17 +69,22 @@ export function PreparingScreen({
   const [pollOutcome, setPollOutcome] = useState<{
     key: string;
     status: WaitingStatus;
-    abortReason: AttemptStateResponse["abortReason"] | null;
+    abortReason: AbortReason;
     shortage: AttemptShortage | null;
   } | null>(null);
+  const [initialAbortRetry] = useState<AutoRetryDecision | null>(() =>
+    initialState === "ABORTED" && autoRetry
+      ? nextAutoRetry(autoRetry.chain, initialAbortReason, Math.random)
+      : null,
+  );
 
   const status: WaitingStatus =
-    initialState === "ABORTED"
-      ? "aborted"
-      : pollOutcome?.key === pollKey
-        ? pollOutcome.status
+    pollOutcome?.key === pollKey
+      ? pollOutcome.status
+      : initialState === "ABORTED" && initialAbortRetry?.kind !== "retry"
+        ? "aborted"
         : "waiting";
-  const abortReason: AttemptStateResponse["abortReason"] | null =
+  const abortReason: AbortReason =
     initialState === "ABORTED"
       ? (initialAbortReason ?? null)
       : pollOutcome?.key === pollKey
@@ -90,18 +99,46 @@ export function PreparingScreen({
 
   const pollStateRef = useRef(pollState);
   const onReadyRef = useRef(onReady);
+  const autoRetryRef = useRef(autoRetry);
 
   useEffect(() => {
     pollStateRef.current = pollState;
     onReadyRef.current = onReady;
-  }, [pollState, onReady]);
+    autoRetryRef.current = autoRetry;
+  }, [pollState, onReady, autoRetry]);
 
   useEffect(() => {
+    let cancelled = false;
+    const restartAbort = new AbortController();
+    let restartTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const showAborted = (reason: AbortReason, shortage: AttemptShortage | null = null) => {
+      setPollOutcome({ key: pollKey, status: "aborted", abortReason: reason, shortage });
+    };
+
+    const scheduleRestart = (decision: Extract<AutoRetryDecision, { kind: "retry" }>, reason: AbortReason) => {
+      restartTimer = setTimeout(() => {
+        const current = autoRetryRef.current;
+        if (cancelled || !current) return;
+        void current.restart(decision.chain, restartAbort.signal).then((outcome) => {
+          if (!cancelled && outcome === "failed") showAborted(reason);
+        });
+      }, decision.delayMs);
+    };
+
+    const stop = () => {
+      cancelled = true;
+      restartAbort.abort();
+      clearTimeout(restartTimer);
+    };
+
     if (initialState === "ABORTED") {
-      return;
+      if (initialAbortRetry?.kind === "retry") {
+        scheduleRestart(initialAbortRetry, initialAbortReason);
+      }
+      return stop;
     }
 
-    let cancelled = false;
     let pollTimer: ReturnType<typeof setTimeout> | undefined;
     let inFlight = false;
     const startedAt = Date.now();
@@ -132,12 +169,14 @@ export function PreparingScreen({
 
         if (res.state === "ABORTED") {
           clearTimeout(busyTimer);
-          setPollOutcome({
-            key: pollKey,
-            status: "aborted",
-            abortReason: res.abortReason ?? null,
-            shortage: res.shortage ?? null,
-          });
+          const reason = res.abortReason ?? null;
+          const current = autoRetryRef.current;
+          const decision = current ? nextAutoRetry(current.chain, reason, Math.random) : null;
+          if (decision?.kind === "retry") {
+            scheduleRestart(decision, reason);
+          } else {
+            showAborted(reason, res.shortage ?? null);
+          }
           return;
         }
 
@@ -168,11 +207,11 @@ export function PreparingScreen({
     scheduleNext(PREPARING_FAST_POLL_MS);
 
     return () => {
-      cancelled = true;
+      stop();
       if (pollTimer) clearTimeout(pollTimer);
       clearTimeout(busyTimer);
     };
-  }, [attemptId, initialState, pollKey]);
+  }, [attemptId, initialState, initialAbortReason, initialAbortRetry, pollKey]);
 
   const subtitle = [examKindLabel, scopeLabel].filter(Boolean).join(" · ");
   const hasMetadata = Boolean(firstPartName) || typeof firstPartDurationMinutes === "number";

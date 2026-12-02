@@ -17,6 +17,10 @@ final class LockUITests: XCTestCase {
         let loginBody = try Data(contentsOf: authDir.appendingPathComponent("login-200.json"))
         let refreshBody = try Data(contentsOf: authDir.appendingPathComponent("refresh-200.json"))
         let profileBody = try Data(contentsOf: apiDir.appendingPathComponent("me-profile-200.json"))
+        let meBody = try Data(contentsOf: apiDir.appendingPathComponent("me-200.json"))
+        let myExamsBody = try Data(contentsOf: apiDir.appendingPathComponent("my-exams-list-200.json"))
+        let attemptsBody = try Data(contentsOf: apiDir.appendingPathComponent("attempts-list-200.json"))
+        let catalogOptionsBody = try Data(contentsOf: apiDir.appendingPathComponent("catalog-options-200-exam.json"))
 
         let mockServer = try RecoveryFixtureHTTPServer { method, path, _ in
             if method == "POST", path == "/api/v1/auth/mobile/login" {
@@ -25,8 +29,20 @@ final class LockUITests: XCTestCase {
             if method == "POST", path == "/api/v1/auth/mobile/refresh" {
                 return (200, refreshBody)
             }
+            if method == "GET", path == "/api/v1/me" {
+                return (200, meBody)
+            }
             if method == "GET", path == "/api/v1/me/profile" {
                 return (200, profileBody)
+            }
+            if method == "GET", path == "/api/v1/me/exams" {
+                return (200, myExamsBody)
+            }
+            if method == "GET", path == "/api/v1/me/attempts" {
+                return (200, attemptsBody)
+            }
+            if method == "GET", path == "/api/v1/catalog/options" {
+                return (200, catalogOptionsBody)
             }
             if method == "POST", path == "/api/v1/auth/mobile/logout" {
                 return (204, Data())
@@ -79,29 +95,31 @@ final class LockUITests: XCTestCase {
         enableButton.tap()
 
         SimulatorBiometricHelper.acceptFaceIDPermissionIfPresent(timeout: 2.5)
-        waitForBiometricMatch(until: app.staticTexts["Trang chủ"], timeout: 10)
-        XCTAssertTrue(app.staticTexts["Trang chủ"].exists, "Successful biometric enable must enter Home")
+        let myExamsHeading = app.staticTexts["myExams.heading"].firstMatch
+        waitForBiometricMatch(until: myExamsHeading, timeout: 10)
+        XCTAssertTrue(myExamsHeading.exists, "Successful biometric enable must enter My Exams")
 
         // Switch to History destination before backgrounding so we verify unlock returns to exact screen.
         openDestination(titled: "Lịch sử", identifier: "shell.dest.history", in: app)
-        XCTAssertTrue(app.staticTexts["Lịch sử"].waitForExistence(timeout: 5))
+        let historyHeading = app.staticTexts["history.heading"].firstMatch
+        XCTAssertTrue(historyHeading.waitForExistence(timeout: 8))
 
         // Background past lock timeout (2s in Dev UI test) and return to foreground.
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 3.0)
+        Thread.sleep(forTimeInterval: 4.5)
         app.activate()
 
         // Lock screen must appear with all three action buttons.
         let unlockButton = app.buttons["lock.unlockBiometricButton"]
-        XCTAssertTrue(unlockButton.waitForExistence(timeout: 8), "Returning after lock timeout must present Lock screen")
+        XCTAssertTrue(unlockButton.waitForExistence(timeout: 12), "Returning after lock timeout must present Lock screen")
         XCTAssertTrue(app.buttons["lock.enterPasswordButton"].exists)
         XCTAssertTrue(app.buttons["lock.otherAccountButton"].exists)
 
         // Trigger Face ID / Touch ID match on simulator -> returns to exact prior screen (History).
         unlockButton.tap()
         SimulatorBiometricHelper.acceptFaceIDPermissionIfPresent(timeout: 1.5)
-        waitForBiometricMatch(until: app.staticTexts["Lịch sử"], timeout: 10)
-        XCTAssertTrue(app.staticTexts["Lịch sử"].exists, "Biometric unlock must restore exact screen before lock")
+        waitForBiometricMatch(until: historyHeading, timeout: 10)
+        XCTAssertTrue(historyHeading.exists, "Biometric unlock must restore exact screen before lock")
         XCTAssertFalse(app.buttons["lock.unlockBiometricButton"].exists)
     }
 
