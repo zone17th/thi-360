@@ -243,7 +243,7 @@ describe("charge signs across the formula corpus", () => {
   it("keeps charge-sign-cases.json in sync with the web implementation (AC-9)", async () => {
     const file = readJson<ChargeSignCasesFile>("charge-sign-cases.json");
     const computed = await collectChargeSignCases(formulas.entries);
-    expect(computed.cases.filter((item) => item.id.startsWith("F-"))).toHaveLength(845);
+    expect(computed.cases.filter((item) => item.id.startsWith("F-"))).toHaveLength(848);
     expect(file).toEqual(computed);
   }, 300_000);
 });

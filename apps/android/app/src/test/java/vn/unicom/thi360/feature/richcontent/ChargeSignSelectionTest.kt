@@ -18,7 +18,7 @@ import vn.unicom.thi360.feature.richcontent.formula.ChargeSigns
 
 /**
  * The display lists below are RaTeX 0.1.16 output for the marked source (`ChargeSigns.markedSource`), recorded on
- * the API 34 emulator (reports/RT-3A/spike.md); the device-side proof over all 868 cases is
+ * the API 34 emulator (reports/RT-3A/spike.md); the device-side proof over all 871 cases is
  * ChargeSignCorpusInstrumentedTest.
  */
 class ChargeSignSelectionTest {

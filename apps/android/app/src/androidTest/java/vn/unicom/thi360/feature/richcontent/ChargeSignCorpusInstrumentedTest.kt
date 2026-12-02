@@ -33,7 +33,7 @@ class ChargeSignCorpusInstrumentedTest {
     @Test
     fun engineThickensExactlyTheWebBoldSigns() {
         val cases = ChargeSignTestSupport.loadCases().cases
-        assertEquals(868, cases.size)
+        assertEquals(871, cases.size)
         val engine = ChargeSignTestSupport.vectorEngine()
         val failures = mutableListOf<String>()
         var boldChecked = 0
