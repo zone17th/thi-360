@@ -125,7 +125,7 @@ public final class ExamStructureValidator {
                 }
             }
         }
-        if (blockCount > 30) {
+        if (blockCount > (rules == null || rules.maxBlocksPerPart() == null ? 30 : rules.maxBlocksPerPart())) {
             throw new BusinessRuleException("EXAM_PATH_LIMIT_EXCEEDED");
         }
         if (part.participation() != null && part.participation().mode() == ParticipationMode.CHOICE
@@ -153,6 +153,9 @@ public final class ExamStructureValidator {
             validateBlock(block, ids, maxTopicQuotas, rules);
         }
         validateMapidRules(section, choiceUnits, rules);
+        if (rules != null) {
+            validateTopicMatrix(section.topicMatrix(), "sections.topicMatrix", rules);
+        }
     }
 
     /**
@@ -327,25 +330,20 @@ public final class ExamStructureValidator {
         validateMatrix(block.matrix(), "blocks.matrix", rules);
         validateTopicQuotas(block.topicQuotas(), "blocks.topicQuotas", maxTopicQuotas);
         if (block.itemShape() != null) {
-            nonNegative(block.itemShape().statements(), "blocks.itemShape.statements");
-            nonNegative(block.itemShape().leftItems(), "blocks.itemShape.leftItems");
-            nonNegative(block.itemShape().rightItems(), "blocks.itemShape.rightItems");
-            nonNegative(block.itemShape().options(), "blocks.itemShape.options");
+            validateItemShape(block.itemShape(), "blocks.itemShape", rules);
         }
         for (ChildCondition condition : block.childConditions()) {
             if (condition == null || condition.from() != null && condition.from() < 1
                     || condition.to() != null && condition.to() < 1
-                    || condition.from() != null && condition.to() != null && condition.from() > condition.to()) {
+                    || condition.from() != null && condition.to() != null && condition.from() > condition.to()
+                    || rules != null && (condition.from() == null || condition.to() == null)) {
                 invalid("blocks.childConditions", "child positions must form a positive range");
             }
             if (condition.itemShape() != null) {
-                nonNegative(condition.itemShape().statements(), "blocks.childConditions.itemShape.statements");
-                nonNegative(condition.itemShape().leftItems(), "blocks.childConditions.itemShape.leftItems");
-                nonNegative(condition.itemShape().rightItems(), "blocks.childConditions.itemShape.rightItems");
-                nonNegative(condition.itemShape().options(), "blocks.childConditions.itemShape.options");
+                validateItemShape(condition.itemShape(), "blocks.childConditions.itemShape", rules);
             }
         }
-        validateTypedChildConditions(block);
+        validateTypedChildConditions(block, rules);
         if (!block.slots().isEmpty()) {
             if (block.setCount() == null || (block.questionType() != QuestionType.QUESTION_SET
                     && block.questionType() != QuestionType.CLOZE)) {
@@ -393,10 +391,13 @@ public final class ExamStructureValidator {
         // Decimal percents only by question count (P9-10): points shares keep today's whole-number rule everywhere.
         boolean decimalPercent = rules != null && matrix.unit() == MatrixUnit.PERCENT
                 && matrix.basis() == QuotaBasis.QUESTION;
-        validateDimensionValues(matrix.cells(), field + ".cells", true, matrix.unit(), decimalPercent);
-        validateDimensionValues(matrix.byGrade(), field + ".byGrade", false, matrix.unit(), decimalPercent);
-        validateDimensionValues(matrix.byDifficulty(), field + ".byDifficulty", false, matrix.unit(), decimalPercent);
-        validateDimensionValues(matrix.byCompetency(), field + ".byCompetency", false, matrix.unit(), decimalPercent);
+        boolean requireCodes = rules != null;
+        validateDimensionValues(matrix.cells(), field + ".cells", true, matrix.unit(), decimalPercent, requireCodes);
+        validateDimensionValues(matrix.byGrade(), field + ".byGrade", false, matrix.unit(), decimalPercent, requireCodes);
+        validateDimensionValues(matrix.byDifficulty(), field + ".byDifficulty", false, matrix.unit(), decimalPercent,
+                requireCodes);
+        validateDimensionValues(matrix.byCompetency(), field + ".byCompetency", false, matrix.unit(), decimalPercent,
+                requireCodes);
     }
 
     private static QuotaEnforcement effectiveEnforcement(QuotaEnforcement enforcement) {
@@ -511,7 +512,7 @@ public final class ExamStructureValidator {
      * Chùm trộn dạng (spec H39): các điều kiện có {@code answerType} phải phủ kín vị trí 1 đến
      * {@code setSize}, không chồng nhau. Điều kiện chỉ có {@code nodeIds} không tham gia.
      */
-    private static void validateTypedChildConditions(QuestionBlock block) {
+    private static void validateTypedChildConditions(QuestionBlock block, ExamKindStructureRules rules) {
         List<ChildCondition> typed = block.childConditions().stream()
                 .filter(condition -> condition.answerType() != null)
                 .sorted(java.util.Comparator.comparing(condition -> condition.from() == null ? 0 : condition.from()))
@@ -519,7 +520,9 @@ public final class ExamStructureValidator {
         if (typed.isEmpty()) {
             return;
         }
-        if (block.questionType() != QuestionType.QUESTION_SET || block.setSize() == null) {
+        // A kind with per-dimension coverage has its save gate report type and difficulty together (TSA AC 109).
+        boolean coverageElsewhere = rules != null && rules.childDifficultyFullCoverage();
+        if (block.questionType() != QuestionType.QUESTION_SET || block.setSize() == null && !coverageElsewhere) {
             invalid("blocks.childConditions", "typed child conditions require a question set with setSize");
         }
         if (block.childAnswerType() != null) {
@@ -529,6 +532,9 @@ public final class ExamStructureValidator {
             if (NOT_CHILD_TYPES.contains(condition.answerType())) {
                 invalid("blocks.childConditions.answerType", "answerType is not a legal question set child type");
             }
+        }
+        if (coverageElsewhere) {
+            return;
         }
         int next = 1;
         for (ChildCondition condition : typed) {
@@ -544,11 +550,64 @@ public final class ExamStructureValidator {
         }
     }
 
+    private static void validateTopicMatrix(List<TopicMatrixRow> rows, String field, ExamKindStructureRules rules) {
+        Set<String> rowIds = new HashSet<>();
+        for (TopicMatrixRow row : rows) {
+            if (row == null || row.id() == null || row.id().isBlank() || !rowIds.add(row.id())) {
+                invalid(field, "topic matrix row needs a unique non-blank id");
+            }
+            if (row.gradeCode() == null || row.gradeCode().isBlank()) {
+                invalid(field, "topic matrix row needs a grade code");
+            }
+            if (row.nodeIds().stream().anyMatch(java.util.Objects::isNull)) {
+                invalid(field, "topic matrix row nodeIds must not contain null");
+            }
+            validateUnresolved(row.unresolved(), field, rules);
+            Set<String> difficulties = new HashSet<>();
+            for (TopicMatrixRow.Cell cell : row.cells()) {
+                if (cell == null || cell.difficultyCode() == null || cell.difficultyCode().isBlank()
+                        || !difficulties.add(cell.difficultyCode())
+                        || cell.count() == null || cell.count() < 0) {
+                    invalid(field, "topic matrix cell needs a unique difficulty code and non-negative count");
+                }
+            }
+        }
+    }
+
+    private static void validateItemShape(ItemShape shape, String prefix, ExamKindStructureRules rules) {
+        nonNegative(shape.statements(), prefix + ".statements");
+        nonNegative(shape.leftItems(), prefix + ".leftItems");
+        nonNegative(shape.rightItems(), prefix + ".rightItems");
+        nonNegative(shape.options(), prefix + ".options");
+        if (rules != null) {
+            for (Integer value : shape.statementsIn()) {
+                nonNegative(value, prefix + ".statementsIn");
+            }
+            for (Integer value : shape.optionsIn()) {
+                nonNegative(value, prefix + ".optionsIn");
+            }
+        }
+    }
+
     private static void validateDimensionValues(List<?> values, String field, boolean cells,
-            MatrixUnit unit, boolean decimalPercent) {
+            MatrixUnit unit, boolean decimalPercent, boolean requireCodes) {
         for (Object value : values) {
             if (value == null) {
                 invalid(field, "matrix value must not be null");
+            }
+            if (requireCodes) {
+                if (cells) {
+                    MatrixCell cell = (MatrixCell) value;
+                    if (cell.gradeCode() == null || cell.gradeCode().isBlank()
+                            || cell.difficultyCode() == null || cell.difficultyCode().isBlank()) {
+                        invalid(field, "matrix cell codes must not be blank");
+                    }
+                } else {
+                    MatrixDimensionValue dim = (MatrixDimensionValue) value;
+                    if (dim.code() == null || dim.code().isBlank()) {
+                        invalid(field, "matrix code must not be blank");
+                    }
+                }
             }
             BigDecimal number = cells ? ((MatrixCell) value).value()
                     : ((MatrixDimensionValue) value).value();
