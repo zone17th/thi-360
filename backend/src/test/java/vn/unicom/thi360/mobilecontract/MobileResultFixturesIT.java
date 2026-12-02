@@ -197,12 +197,15 @@ public class MobileResultFixturesIT extends AbstractIntegrationTest {
     }
 
     private void pinCandidateOrder() {
+        // Câu TSA của bộ dữ liệu dev (T18: source_code DS-Q-TSA-*, code SEED-TSA-*) dùng chung môn; bỏ để fixture giữ câu đã ghi.
+        Set<UUID> tsaQuestionIds = Set.copyOf(jdbc.queryForList(
+                "SELECT id FROM questionbank.question WHERE parent_id IS NULL"
+                        + " AND (source_code LIKE 'DS-Q-TSA-%' OR code LIKE 'SEED-TSA-%')", UUID.class));
         doAnswer(inv -> {
             @SuppressWarnings("unchecked")
             List<QuestionSourcePort.Candidate> real = (List<QuestionSourcePort.Candidate>) inv.callRealMethod();
-            // Kho câu TSA của bộ dữ liệu dev (T18, mã DS-Q-TSA-*) dùng chung môn; bỏ để đề HSA của fixture giữ câu đã ghi.
             return real.stream()
-                    .filter(c -> c.code() == null || !c.code().startsWith("DS-Q-TSA-"))
+                    .filter(c -> !tsaQuestionIds.contains(c.questionId()))
                     .sorted(Comparator.comparing(
                             c -> c.code() == null ? "" : c.code(),
                             Comparator.naturalOrder()))
