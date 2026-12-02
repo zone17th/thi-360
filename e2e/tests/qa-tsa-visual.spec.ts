@@ -29,7 +29,7 @@ import {
   type MatrixCell,
   type MatrixLang,
 } from "./helpers/visual-matrix";
-import { SOLVER_TIMEOUT_MS, allSections, getStructure, publishApi, type CheckResult } from "./helpers/wave-2b";
+import { SCENARIO_TIMEOUT_MS, SOLVER_TIMEOUT_MS, allSections, getStructure, publishApi, type CheckResult } from "./helpers/wave-2b";
 
 const SHOTS_DIR = path.resolve(process.cwd(), "test-results", "qa-tsa-visual");
 process.env.THI360_VISUAL_DIR ||= SHOTS_DIR;
@@ -1035,6 +1035,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
   test.describe.configure({ mode: "default" });
 
   test.beforeAll(async () => {
+    test.setTimeout(SCENARIO_TIMEOUT_MS);
     sharedBrowser = await launchMatrixBrowser();
     await ensureDsReady(sharedBrowser);
 
@@ -1128,6 +1129,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
   });
 
   test.afterAll(async () => {
+    test.setTimeout(120_000);
     adminSession = undefined;
     const cleanupErrors: string[] = [];
     let cleanupClient: AdminApi | undefined;
