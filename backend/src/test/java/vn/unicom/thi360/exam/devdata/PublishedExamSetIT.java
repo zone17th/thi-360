@@ -7,7 +7,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -18,9 +20,13 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.exam.application.ExamCheckOrchestrator;
 import vn.unicom.thi360.exam.application.ExamDiscontinueService;
@@ -103,14 +109,42 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
         long exams = count("SELECT count(*) FROM exam.exam");
         long versions = count("SELECT count(*) FROM exam.exam_version");
         long questions = count("SELECT count(*) FROM questionbank.question");
+        long seedTsaQuestions = count("SELECT count(*) FROM questionbank.question WHERE code LIKE 'SEED-TSA-%'");
+        assertThat(seedTsaQuestions).isPositive();
+        Map<UUID, Long> sourceRevisions = sourceRevisions();
+        assertThat(sourceRevisions).isNotEmpty();
+        long questionKnowledge = count("SELECT count(*) FROM questionbank.question_knowledge");
+        long knowledgeNodes = count("SELECT count(*) FROM catalog.catalog_item "
+                + "WHERE group_id = '00000000-0000-7000-8100-000000000009'");
+        long knowledgeRefs = count("SELECT count(*) FROM catalog.catalog_item_ref r "
+                + "JOIN catalog.catalog_item i ON i.id = r.item_id "
+                + "WHERE i.group_id = '00000000-0000-7000-8100-000000000009'");
+        long catalogRevision = count("SELECT revision FROM catalog.catalog_revision WHERE id = 1");
         var questionReport = context.getBean(PublishedQuestionPoolBuilder.class).build();
         var examReport = context.getBean(PublishedExamSetBuilder.class).build();
+        // Wrap in one transaction because R__seed_tsa_questionbank_dev_data.sql uses ON COMMIT DROP temp tables.
+        new TransactionTemplate(transactionManager).executeWithoutResult(status ->
+                jdbc.execute((ConnectionCallback<Void>) connection -> {
+                    ScriptUtils.executeSqlScript(connection,
+                            new ClassPathResource("db/devdata/R__seed_tsa_questionbank_dev_data.sql"));
+                    return null;
+                }));
         assertThat(questionReport.created()).isZero();
         assertThat(examReport.built()).isZero();
         assertThat(examReport.existing()).isEqualTo(definition.exams().size());
         assertThat(count("SELECT count(*) FROM exam.exam")).isEqualTo(exams);
         assertThat(count("SELECT count(*) FROM exam.exam_version")).isEqualTo(versions);
         assertThat(count("SELECT count(*) FROM questionbank.question")).isEqualTo(questions);
+        assertThat(count("SELECT count(*) FROM questionbank.question WHERE code LIKE 'SEED-TSA-%'"))
+                .isEqualTo(seedTsaQuestions);
+        assertThat(sourceRevisions()).isEqualTo(sourceRevisions);
+        assertThat(count("SELECT count(*) FROM questionbank.question_knowledge")).isEqualTo(questionKnowledge);
+        assertThat(count("SELECT count(*) FROM catalog.catalog_item "
+                + "WHERE group_id = '00000000-0000-7000-8100-000000000009'")).isEqualTo(knowledgeNodes);
+        assertThat(count("SELECT count(*) FROM catalog.catalog_item_ref r "
+                + "JOIN catalog.catalog_item i ON i.id = r.item_id "
+                + "WHERE i.group_id = '00000000-0000-7000-8100-000000000009'")).isEqualTo(knowledgeRefs);
+        assertThat(count("SELECT revision FROM catalog.catalog_revision WHERE id = 1")).isEqualTo(catalogRevision);
     }
 
     @Test
@@ -369,6 +403,11 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
             if (!"MAIN".equals(exam.purpose())) {
                 continue;
             }
+            if ("TSA".equals(exam.kind())) {
+                assertThat(exam.miniCode()).as("TSA exam %s has no mini", exam.code()).isNull();
+                assertThat(count("SELECT count(*) FROM exam.exam WHERE code = '" + exam.code() + "-MINI'")).isZero();
+                continue;
+            }
             boolean locked = jdbc.queryForObject("SELECT fixed_counts OR fixed_block_counts FROM exam.exam_template "
                     + "WHERE code = ?", Boolean.class, exam.template());
             if (locked) {
@@ -431,6 +470,24 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
                 .flatMap(part -> part.sections().stream()).map(PublishedExamPort.Section::audioRequirement)
                 .collect(Collectors.toSet());
         assertThat(audio).contains("REQUIRED", "FORBIDDEN");
+    }
+
+    @Test
+    void tsaExamsArePublished() {
+        record Expect(String exam, int parts, int questions) { }
+        for (Expect expect : List.of(
+                new Expect("DS-TSA-FULL", 3, 100),
+                new Expect("DS-TSA-PART-READING", 1, 20),
+                new Expect("DS-TSA-SUBJECT-HOA", 1, 13))) {
+            ServingExam serving = serving(expect.exam());
+            assertThat(serving.status()).as(expect.exam()).isEqualTo("PUBLISHED");
+            assertThat(serving.version().kindCode()).as(expect.exam()).isEqualTo("TSA");
+            assertThat(serving.version().parts()).as(expect.exam()).hasSize(expect.parts());
+            var path = serving.servingPaths().getFirst();
+            assertThat(path.questionCount()).as("questions of %s", expect.exam()).isEqualTo(expect.questions());
+            assertThat(path.maxPoints()).as("points of %s", expect.exam())
+                    .isEqualByComparingTo(BigDecimal.valueOf(expect.questions()));
+        }
     }
 
     @Test
@@ -556,5 +613,14 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
 
     private long count(String sql) {
         return jdbc.queryForObject(sql, Long.class);
+    }
+
+    private Map<UUID, Long> sourceRevisions() {
+        Map<UUID, Long> revisions = new LinkedHashMap<>();
+        jdbc.query("SELECT subject_item_id, revision FROM questionbank.question_source_revision ORDER BY subject_item_id",
+                rs -> {
+                    revisions.put(rs.getObject("subject_item_id", UUID.class), rs.getLong("revision"));
+                });
+        return revisions;
     }
 }
