@@ -28,7 +28,7 @@ export function ExamCover({ card }: { card: MyExamCardData }) {
           </g>
           <g fill="currentColor" fontFamily="inherit">
             <text x="14" y="26" fontSize="7" letterSpacing="1.1">
-              THI 360
+              THI360
             </text>
             <text x="13" y="46" fontWeight="700" fontSize={card.examKind.code.length > 5 ? 16 : 21}>
               {card.examKind.code}

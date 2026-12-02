@@ -268,7 +268,7 @@ function AvatarCard({
       aria-labelledby="profile-avatar-title"
       className={cn(CARD_CLASS, "workspace-id min-w-0 items-start gap-3.5 text-left")}
     >
-      <div className="flex w-full items-center justify-between text-overline font-semibold tracking-overline uppercase"><span>Thi 360</span><span>{t("studentCard")}</span></div>
+      <div className="flex w-full items-center justify-between text-overline font-semibold tracking-overline uppercase"><span>Thi360</span><span>{t("studentCard")}</span></div>
       <h2 id="profile-avatar-title" className="sr-only">
         {t("title")}
       </h2>
