@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { adminApi, ADMIN_URL, WEB_URL } from "./helpers/editor-qa";
 import {
   answerCurrentUnit,
+  answerOpenPartAndAssertMatching,
   ensureDsReady,
   getAttemptStateApi,
   purchaseExamViaUi,
@@ -384,27 +385,8 @@ test.describe("AC-24 mười kỳ thi E2E (QA1 AC-2)", () => {
         expect(state.navigationMode).toBe("SEQUENTIAL");
         expect(state.parts).toHaveLength(3);
 
-        const answerAndRequireMatching = async () => {
-          await answerOpenPartUnits(page, 40);
-          if ((await page.locator('[data-matching-slot][data-slot-filled="true"]').count()) === 0) {
-            const nextBtn = page.getByRole("button", { name: "Câu sau" });
-            for (let step = 0; step < 45; step += 1) {
-              if ((await page.locator("[data-matching-slot]").count()) > 0) break;
-              if ((await nextBtn.count()) === 0 || (await nextBtn.isDisabled())) break;
-              await nextBtn.click();
-            }
-            if ((await page.locator("[data-matching-slot]").count()) > 0) {
-              await answerOpenPartUnits(page, 40);
-            }
-          }
-          expect(
-            await page.locator('[data-matching-slot][data-slot-filled="true"]').count(),
-            "answerCurrentUnit phải điền được câu Kéo thả trong TSA",
-          ).toBeGreaterThan(0);
-        };
-
         for (let partIdx = 0; partIdx < 2; partIdx += 1) {
-          await answerAndRequireMatching();
+          await answerOpenPartAndAssertMatching(page, { requireMatching: true });
           await page.getByRole("button", { name: "Hoàn thành phần" }).click();
           const finishDialog = page.getByRole("dialog");
           await expect(finishDialog).toBeVisible();
@@ -414,7 +396,7 @@ test.describe("AC-24 mười kỳ thi E2E (QA1 AC-2)", () => {
         }
 
         await expect(page.locator("[data-subject-group]")).toHaveCount(3, { timeout: 20_000 });
-        await answerOpenPartUnits(page, 40);
+        await answerOpenPartAndAssertMatching(page);
 
         await page.getByRole("button", { name: "Nộp bài" }).click();
         const submitDialog = page.getByRole("dialog");

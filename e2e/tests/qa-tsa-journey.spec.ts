@@ -6,7 +6,7 @@ import { createVerifiedAccount } from "./helpers/mail";
 import {
   API_URL,
   advanceTestClock,
-  answerCurrentUnit,
+  answerOpenPartAndAssertMatching,
   ensureDsReady,
   getAttemptStateApi,
   getTestClockNow,
@@ -14,13 +14,13 @@ import {
   purchaseExamViaUi,
   resetTestClock,
   resolveActiveDeadlineIso,
-  waitForSavedStatus,
 } from "./helpers/attempt-fixtures";
 import {
   SCENARIO_TIMEOUT_MS,
   SOLVER_TIMEOUT_MS,
   allSections,
   clickAndCapturePreview,
+  collectIssues,
   continueToReviewInUi,
   examCode,
   expectWellFormedPaper,
@@ -30,6 +30,7 @@ import {
   paperQuestions,
   publishApi,
   publishInUi,
+  type CheckIssue,
   type CheckResult,
   type PreviewResultLite,
   type Structure,
@@ -119,6 +120,31 @@ interface RemainingTemplateSpec {
   maxScore: number;
 }
 
+interface MatrixTotalMismatchIssue extends CheckIssue {
+  dimension?: string;
+  required?: number;
+  available?: number;
+}
+
+interface PreviewKnowledgeRef {
+  nodeId?: string | null;
+  code?: string | null;
+  name?: string | null;
+}
+
+interface PreviewQuestionWithKnowledge {
+  number?: number;
+  code?: string;
+  knowledge?: PreviewKnowledgeRef | null;
+}
+
+interface PreviewKnowledgeStat {
+  nodeId?: string;
+  code?: string;
+  subjectCode?: string;
+  count?: number;
+}
+
 const REMAINING_TSA_TEMPLATES: readonly RemainingTemplateSpec[] = [
   { templateCode: "TSA_PART_MATH", scope: "PART", partCode: "MATH", durationMinutes: 55, maxScore: 40 },
   { templateCode: "TSA_PART_READING", scope: "PART", partCode: "READING", durationMinutes: 25, maxScore: 20 },
@@ -130,6 +156,29 @@ const REMAINING_TSA_TEMPLATES: readonly RemainingTemplateSpec[] = [
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function previewRawQuestions(preview: PreviewResultLite): PreviewQuestionWithKnowledge[] {
+  const collected: PreviewQuestionWithKnowledge[] = [];
+  for (const part of preview.paper.parts) {
+    for (const block of part.blocks ?? []) {
+      for (const item of block.items ?? []) {
+        if (item.kind === "QUESTION" && item.question) {
+          collected.push(item.question as unknown as PreviewQuestionWithKnowledge);
+        } else {
+          for (const child of item.children ?? []) {
+            collected.push(child as unknown as PreviewQuestionWithKnowledge);
+          }
+        }
+      }
+    }
+  }
+  return collected;
+}
+
+function previewKnowledgeStats(preview: PreviewResultLite): PreviewKnowledgeStat[] {
+  const paper = preview.paper as PreviewResultLite["paper"] & { knowledgeStats?: PreviewKnowledgeStat[] };
+  return paper.knowledgeStats ?? [];
 }
 
 async function lookupKnowledgeNodeId(admin: AdminApi, code: string): Promise<string> {
@@ -206,33 +255,35 @@ async function fillListingApi(admin: AdminApi, examId: string): Promise<void> {
   expect(res.status(), bodyText).toBe(200);
 }
 
-async function checkExamApi(admin: AdminApi, examId: string): Promise<CheckResult> {
+async function runCheckExamApi(admin: AdminApi, examId: string): Promise<CheckResult> {
   const res = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`, {
     headers: admin.headers,
     data: { scope: "EXAM" },
   });
   const bodyText = await res.text();
-  let result: CheckResult;
   if (res.status() === 200) {
-    result = JSON.parse(bodyText) as CheckResult;
-  } else {
-    expect(res.status(), bodyText).toBe(202);
-    let polled: CheckResult | null = null;
-    await expect
-      .poll(
-        async () => {
-          const latestRes = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`);
-          if (!latestRes.ok()) return null;
-          const json = (await latestRes.json()) as CheckResult | null;
-          if (!json || !json.status || json.status === "RUNNING") return null;
-          polled = json;
-          return json.status;
-        },
-        { timeout: SOLVER_TIMEOUT_MS, message: `Chờ kết quả kiểm tra bài ${examId}` },
-      )
-      .not.toBeNull();
-    result = polled!;
+    return JSON.parse(bodyText) as CheckResult;
   }
+  expect(res.status(), bodyText).toBe(202);
+  let polled: CheckResult | null = null;
+  await expect
+    .poll(
+      async () => {
+        const latestRes = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`);
+        if (!latestRes.ok()) return null;
+        const json = (await latestRes.json()) as CheckResult | null;
+        if (!json || !json.status || json.status === "RUNNING") return null;
+        polled = json;
+        return json.status;
+      },
+      { timeout: SOLVER_TIMEOUT_MS, message: `Chờ kết quả kiểm tra bài ${examId}` },
+    )
+    .not.toBeNull();
+  return polled!;
+}
+
+async function checkExamApi(admin: AdminApi, examId: string): Promise<CheckResult> {
+  const result = await runCheckExamApi(admin, examId);
   expect(result.status, `Check failed for ${examId}: ${JSON.stringify(result)}`).toBe("VALID");
   expect((result.paths ?? []).length).toBeGreaterThanOrEqual(1);
   return result;
@@ -254,15 +305,16 @@ async function previewExamApi(admin: AdminApi, examId: string, pathId: string): 
   return result;
 }
 
-async function discontinueBestEffort(admin: AdminApi, examId: string): Promise<void> {
+async function cleanupCreatedExamBestEffort(admin: AdminApi, examId: string): Promise<void> {
   try {
     const exam = await getExam(admin, examId);
+    if (exam.status !== "PUBLISHED") return;
     await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/discontinue`, {
       headers: { ...admin.headers, "idempotency-key": randomUUID() },
       data: { expectedRevision: exam.revision },
     });
   } catch {
-    // Dọn dẹp best-effort ở afterAll không che lỗi test chính.
+    return;
   }
 }
 
@@ -328,13 +380,13 @@ async function assertCardAndPrepareParity(
   expect(prepareTotalPoints).toBe(expected.points);
   expect(prepare.parts.length).toBe(expected.parts.length);
 
-  if (card.parts && card.parts.length > 0) {
-    expect(card.parts.length).toBe(prepare.parts.length);
-    for (let i = 0; i < expected.parts.length; i += 1) {
-      expect(card.parts[i]?.name).toBe(expected.parts[i]!.name);
-      expect(card.parts[i]?.questionCount).toBe(expected.parts[i]!.questions);
-      expect(card.parts[i]?.durationMinutes).toBe(expected.parts[i]!.minutes);
-    }
+  expect(card.parts, `Thẻ storefront ${code} thiếu danh sách parts`).toBeTruthy();
+  expect(card.parts!).toHaveLength(expected.parts.length);
+  expect(card.parts!.length).toBe(prepare.parts.length);
+  for (let i = 0; i < expected.parts.length; i += 1) {
+    expect(card.parts![i]?.name).toBe(expected.parts[i]!.name);
+    expect(card.parts![i]?.questionCount).toBe(expected.parts[i]!.questions);
+    expect(card.parts![i]?.durationMinutes).toBe(expected.parts[i]!.minutes);
   }
 
   for (let i = 0; i < expected.parts.length; i += 1) {
@@ -350,10 +402,14 @@ async function assertCardAndPrepareParity(
   await expect(cardArticle).toContainText(
     `${expected.questions} câu · ${expected.minutes} phút · Thang ${expected.points} điểm`,
   );
-  for (const part of expected.parts) {
-    await expect(cardArticle).toContainText(part.name);
-    await expect(cardArticle).toContainText(`${part.questions} câu`);
-    await expect(cardArticle).toContainText(`${part.minutes} phút`);
+  const cardPartItems = cardArticle.getByRole("listitem");
+  await expect(cardPartItems).toHaveCount(expected.parts.length);
+  for (let i = 0; i < expected.parts.length; i += 1) {
+    const part = expected.parts[i]!;
+    const cardPartItem = cardPartItems.nth(i);
+    await expect(cardPartItem).toContainText(part.name);
+    await expect(cardPartItem).toContainText(`${part.questions} câu`);
+    await expect(cardPartItem).toContainText(`${part.minutes} phút`);
   }
 
   await page.goto(`${WEB_URL}/prepare/${encodeURIComponent(entitlementId)}`);
@@ -366,7 +422,7 @@ async function assertCardAndPrepareParity(
   const structureRegion = page.getByRole("region", { name: "Cấu trúc bài thi" });
   await expect(structureRegion).toBeVisible();
   for (const part of expected.parts) {
-    const partRow = structureRegion.getByRole("listitem").filter({ hasText: part.name }).first();
+    const partRow = structureRegion.locator("ol > li").filter({ hasText: part.name }).first();
     await expect(partRow).toBeVisible();
     await expect(partRow).toContainText(`${part.questions} câu`);
     await expect(partRow).toContainText(`${part.minutes} phút`);
@@ -404,37 +460,6 @@ async function answerableDisplayNos(page: Page): Promise<number[]> {
   await expect(buttons.first()).toBeVisible({ timeout: 15_000 });
   const texts = await buttons.allInnerTexts();
   return texts.map((text) => Number.parseInt(text.trim(), 10)).filter((n) => Number.isFinite(n));
-}
-
-async function answerUnitAndRequireMatchingIfPresent(
-  page: Page,
-  options: { requireMatching: boolean; textAnswer?: string },
-): Promise<void> {
-  const answer = options.textAnswer ?? "42";
-  const initialChanges = await answerCurrentUnit(page, answer);
-  if (initialChanges > 0) {
-    await waitForSavedStatus(page);
-  }
-  if (!options.requireMatching) return;
-
-  if ((await page.locator('[data-matching-slot][data-slot-filled="true"]').count()) === 0) {
-    const nextBtn = page.getByRole("button", { name: "Câu sau" });
-    for (let step = 0; step < 45; step += 1) {
-      if ((await page.locator("[data-matching-slot]").count()) > 0) break;
-      if ((await nextBtn.count()) === 0 || (await nextBtn.isDisabled())) break;
-      await nextBtn.click();
-    }
-    if ((await page.locator("[data-matching-slot]").count()) > 0) {
-      const matchedChanges = await answerCurrentUnit(page, answer);
-      if (matchedChanges > 0) {
-        await waitForSavedStatus(page);
-      }
-    }
-  }
-  expect(
-    await page.locator('[data-matching-slot][data-slot-filled="true"]').count(),
-    "Phải điền được ít nhất một ô Kéo thả bằng answerCurrentUnit",
-  ).toBeGreaterThan(0);
 }
 
 async function finishActivePartViaUi(page: Page): Promise<void> {
@@ -528,6 +553,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
   const fullEditedName = `TSA Full 99đ QA1 ${RUN_ID}`;
   const math10Code = examCode("QA1-TSA-M10");
   const math10Name = `TSA Toán Hàm số 10đ QA1 ${RUN_ID}`;
+  let hoaPartName = "";
+  let fullPartNames: string[] = [];
+  let math10PartName = "";
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(SCENARIO_TIMEOUT_MS);
@@ -540,7 +568,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
     await resetTestClock().catch(() => undefined);
     if (admin) {
       for (const examId of createdExamIds) {
-        await discontinueBestEffort(admin, examId);
+        await cleanupCreatedExamBestEffort(admin, examId);
       }
       await admin.api.dispose();
     }
@@ -584,6 +612,8 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await page.waitForURL(/\/exams\/[^/]+\/structure$/, { timeout: 30_000 });
       const hoaId = /\/exams\/([^/]+)\/structure$/.exec(page.url())![1]!;
       createdExamIds.push(hoaId);
+      hoaPartName = (await getStructure(admin, hoaId)).parts[0]?.name ?? "";
+      expect(hoaPartName).toBe("Hóa học");
 
       const firstTopicInput = page
         .locator("[data-tsa-topic-matrix] tr[data-topic-row]")
@@ -619,7 +649,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
 
       const check = await continueToReviewInUi(page, hoaId);
       expect(check.status).toBe("VALID");
-      await expect(page.getByText(/13 câu · 20 phút/).first()).toBeVisible();
+      await expect(page.getByText("13 câu · 20 phút", { exact: true }).first()).toBeVisible();
 
       const previewPanel = await openPreviewTab(page);
       const { result } = await clickAndCapturePreview(
@@ -631,6 +661,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       expect(result.paper.totalQuestions).toBe(13);
       expect(result.paper.totalMinutes).toBe(20);
       expect(paperQuestions(result).map((q) => q.number)).toEqual(Array.from({ length: 13 }, (_, idx) => idx + 1));
+      await expect(
+        previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(hoaPartName)}.*câu 1–13.*20 phút`) }),
+      ).toBeVisible();
 
       await publishInUi(page, hoaId);
     });
@@ -645,6 +678,10 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       createdExamIds.push(fullId);
 
       const initial = await getStructure(admin, fullId);
+      fullPartNames = initial.parts.map((part) => part.name ?? "");
+      expect(fullPartNames).toHaveLength(3);
+      expect(fullPartNames.every((partName) => partName.length > 0)).toBe(true);
+
       const mutated = structuredClone(initial);
       const mathPart = mutated.parts[0]!;
       mathPart.questionCount = 39;
@@ -669,9 +706,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await fillListingApi(admin, fullId);
 
       await page.goto(`${ADMIN_URL}/exams/${fullId}`);
-      await expect(page.getByRole("textbox", { name: "Số câu của Tư duy Toán học" })).toHaveValue("39");
-      await expect(page.getByRole("textbox", { name: "Thời lượng của Tư duy Toán học" })).toHaveValue("55");
-      await expect(page.getByRole("textbox", { name: "Điểm của Tư duy Toán học" })).toHaveValue("39");
+      await expect(page.getByRole("textbox", { name: `Số câu của ${fullPartNames[0]!}` })).toHaveValue("39");
+      await expect(page.getByRole("textbox", { name: `Thời lượng của ${fullPartNames[0]!}` })).toHaveValue("55");
+      await expect(page.getByRole("textbox", { name: `Điểm của ${fullPartNames[0]!}` })).toHaveValue("39");
       const summary = page.getByRole("region", { name: "Tóm tắt" });
       await expect(summary).toContainText("99");
       await expect(summary).toContainText("145 phút");
@@ -679,7 +716,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await page.goto(`${ADMIN_URL}/exams/${fullId}/review`);
       const check = await continueToReviewInUi(page, fullId);
       expect(check.status).toBe("VALID");
-      await expect(page.getByText("99 câu · 145 phút", { exact: true })).toBeVisible();
+      await expect(page.getByText("99 câu · 145 phút", { exact: true }).first()).toBeVisible();
 
       const previewPanel = await openPreviewTab(page);
       const { result } = await clickAndCapturePreview(
@@ -695,11 +732,17 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       expect(result.paper.parts[2]).toMatchObject({ firstNumber: 60, lastNumber: 99 });
 
       const partTabs = previewPanel.getByRole("tablist", { name: "Các phần của đề xem trước" });
-      await expect(previewPanel.getByRole("heading", { name: /câu 1–39.*55 phút/ })).toBeVisible();
+      await expect(
+        previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(fullPartNames[0]!)}.*câu 1–39.*55 phút`) }),
+      ).toBeVisible();
       await partTabs.getByRole("tab").nth(1).click();
-      await expect(previewPanel.getByRole("heading", { name: /câu 40–59.*30 phút/ })).toBeVisible();
+      await expect(
+        previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(fullPartNames[1]!)}.*câu 40–59.*30 phút`) }),
+      ).toBeVisible();
       await partTabs.getByRole("tab").nth(2).click();
-      await expect(previewPanel.getByRole("heading", { name: /câu 60–99.*60 phút/ })).toBeVisible();
+      await expect(
+        previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(fullPartNames[2]!)}.*câu 60–99.*60 phút`) }),
+      ).toBeVisible();
       await expect(previewPanel.getByRole("heading", { name: /câu 60–73/ })).toBeVisible();
       await expect(previewPanel.getByRole("heading", { name: /câu 74–86/ })).toBeVisible();
       await expect(previewPanel.getByRole("heading", { name: /câu 87–99/ })).toBeVisible();
@@ -707,7 +750,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await publishInUi(page, fullId);
     });
 
-    await test.step("TSA_SUBJECT_TOAN 40->10 (AC-13): lớp 2/3/5, độ khó 1/4/4/1, 3 nhóm 6/3/1, nguồn DS-TSA-HAM-SO", async () => {
+    await test.step("TSA_SUBJECT_TOAN 40->10 (AC-13): vế lỗi lệch ma trận -> vế sửa 2/3/5, 1/4/4/1, 6/3/1, nguồn DS-TSA-HAM-SO, xem trước UI", async () => {
       const hamSoNodeId = await lookupKnowledgeNodeId(admin, "DS-TSA-HAM-SO");
       const math10Id = await createTsaDraftApi(admin, {
         code: math10Code,
@@ -720,21 +763,58 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       createdExamIds.push(math10Id);
 
       const initial = await getStructure(admin, math10Id);
-      const mutated = structuredClone(initial);
-      const part = mutated.parts[0]!;
-      part.durationMinutes = 30;
-      part.questionCount = 10;
-      part.questionCountOnPaper = 10;
-      part.questionCountRequired = 10;
-      part.maxPoints = 10;
+      math10PartName = initial.parts[0]?.name ?? "";
+      expect(math10PartName).toBe("Toán");
 
-      const section: StructureSection = part.sections![0]!;
-      section.questionCount = 10;
-      section.layoutMode = "CUSTOM";
-      section.mapidMode = "MATRIX";
-      section.knowledgeScope = null;
-      section.mapidRules = [{ id: "src-ham-so", type: "SOURCE", nodeIds: [hamSoNodeId] }];
-      section.matrix = {
+      const customBlocks = [
+        mathCustomBlock("b-sc", "Một lựa chọn", "SINGLE_CHOICE", 6, { optionsIn: [4] }),
+        mathCustomBlock("b-sa", "Điền đáp án", "SHORT_ANSWER", 3),
+        mathCustomBlock("b-tf", "Đúng/Sai", "TRUE_FALSE", 1, { statementsIn: [3, 4] }),
+      ];
+
+      const mismatched = structuredClone(initial);
+      const mismatchedPart = mismatched.parts[0]!;
+      mismatchedPart.durationMinutes = 30;
+      mismatchedPart.questionCount = 10;
+      mismatchedPart.questionCountOnPaper = 10;
+      mismatchedPart.questionCountRequired = 10;
+      mismatchedPart.maxPoints = 10;
+      const mismatchedSection: StructureSection = mismatchedPart.sections![0]!;
+      mismatchedSection.questionCount = 10;
+      mismatchedSection.layoutMode = "CUSTOM";
+      mismatchedSection.blocks = structuredClone(customBlocks);
+
+      await putStructureApi(admin, math10Id, mismatched);
+      await fillListingApi(admin, math10Id);
+
+      const mismatchCheck = await runCheckExamApi(admin, math10Id);
+      expect(mismatchCheck.status).toBe("INVALID");
+      const matrixMismatches = collectIssues(mismatchCheck).filter(
+        (issue): issue is MatrixTotalMismatchIssue => issue.code === "SUBJECT_MATRIX_TOTAL_MISMATCH",
+      );
+      expect(matrixMismatches).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "SUBJECT_MATRIX_TOTAL_MISMATCH", dimension: "GRADE", required: 10, available: 40 }),
+          expect.objectContaining({
+            code: "SUBJECT_MATRIX_TOTAL_MISMATCH",
+            dimension: "DIFFICULTY",
+            required: 10,
+            available: 40,
+          }),
+        ]),
+      );
+
+      const blockedPublish = await publishApi(admin, math10Id, [mismatchCheck.paths[0]!.pathId]);
+      expect(blockedPublish.status(), await blockedPublish.text()).toBe(422);
+      expect(((await blockedPublish.json()) as { code?: string }).code).toBe("PATH_NOT_VALID");
+
+      const afterMismatch = await getStructure(admin, math10Id);
+      const fixed = structuredClone(afterMismatch);
+      const fixedSection: StructureSection = fixed.parts[0]!.sections![0]!;
+      fixedSection.mapidMode = "MATRIX";
+      fixedSection.knowledgeScope = null;
+      fixedSection.mapidRules = [{ id: "src-ham-so", type: "SOURCE", nodeIds: [hamSoNodeId] }];
+      fixedSection.matrix = {
         mode: "SEPARATE",
         unit: "COUNT",
         basis: "QUESTION",
@@ -753,27 +833,49 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
           { code: "VDC", value: 1 },
         ],
       };
-      section.blocks = [
-        mathCustomBlock("b-sc", "Một lựa chọn", "SINGLE_CHOICE", 6, { optionsIn: [4] }),
-        mathCustomBlock("b-sa", "Điền đáp án", "SHORT_ANSWER", 3),
-        mathCustomBlock("b-tf", "Đúng/Sai", "TRUE_FALSE", 1, { statementsIn: [3, 4] }),
-      ];
 
-      await putStructureApi(admin, math10Id, mutated);
-      await fillListingApi(admin, math10Id);
+      await putStructureApi(admin, math10Id, fixed);
 
       await page.goto(`${ADMIN_URL}/exams/${math10Id}`);
-      await expect(page.getByRole("textbox", { name: "Số câu của Toán học" })).toHaveValue("10");
-      await expect(page.getByRole("textbox", { name: "Thời lượng của Toán học" })).toHaveValue("30");
-      await expect(page.getByRole("textbox", { name: "Điểm của Toán học" })).toHaveValue("10");
+      await expect(page.getByRole("textbox", { name: `Số câu của ${math10PartName}` })).toHaveValue("10");
+      await expect(page.getByRole("textbox", { name: `Thời lượng của ${math10PartName}` })).toHaveValue("30");
+      await expect(page.getByRole("textbox", { name: `Điểm của ${math10PartName}` })).toHaveValue("10");
+      const summary = page.getByRole("region", { name: "Tóm tắt" });
+      await expect(summary).toContainText("10");
+      await expect(summary).toContainText("30 phút");
 
-      const check = await checkExamApi(admin, math10Id);
-      const preview = await previewExamApi(admin, math10Id, check.paths![0]!.pathId!);
+      await page.goto(`${ADMIN_URL}/exams/${math10Id}/review`);
+      const check = await continueToReviewInUi(page, math10Id);
+      expect(check.status).toBe("VALID");
+      await expect(page.getByText("10 câu · 30 phút", { exact: true }).first()).toBeVisible();
+
+      const previewPanel = await openPreviewTab(page);
+      const { result: preview } = await clickAndCapturePreview(
+        page,
+        math10Id,
+        previewPanel.getByRole("button", { name: "Sinh đề xem trước", exact: true }),
+      );
+      expectWellFormedPaper(preview);
       expect(preview.paper.totalQuestions).toBe(10);
+      expect(preview.paper.totalMinutes).toBe(30);
       expect(paperQuestions(preview).map((q) => q.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      await expect(
+        previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(math10PartName)}.*câu 1–10.*30 phút`) }),
+      ).toBeVisible();
 
-      const published = await publishApi(admin, math10Id, [check.paths![0]!.pathId!]);
-      expect(published.status(), await published.text()).toBe(200);
+      const rawQuestions = previewRawQuestions(preview);
+      expect(rawQuestions).toHaveLength(10);
+      for (const question of rawQuestions) {
+        expect(
+          question.knowledge?.code,
+          `Câu ${question.code ?? question.number} phải thuộc nhánh DS-TSA-HAM-SO`,
+        ).toMatch(/^DS-TSA-HAM-SO($|-)/);
+      }
+      const stats = previewKnowledgeStats(preview);
+      expect(stats.length).toBeGreaterThan(0);
+      expect(stats.every((stat) => stat.code === "DS-TSA-HAM-SO")).toBe(true);
+
+      await publishInUi(page, math10Id);
     });
 
     await test.step("6 mẫu TSA còn lại: tạo, sửa thật, kiểm tra VALID, xem trước GENERATED và công bố", async () => {
@@ -820,11 +922,11 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
           questions: 13,
           minutes: 20,
           points: 13,
-          parts: [{ name: "Hóa học", questions: 13, minutes: 20, points: 13 }],
+          parts: [{ name: hoaPartName, questions: 13, minutes: 20, points: 13 }],
         });
         const attemptId = await startAttemptFromPrepareUi(page);
         expect(await answerableDisplayNos(page)).toEqual(Array.from({ length: 13 }, (_, idx) => idx + 1));
-        await answerUnitAndRequireMatchingIfPresent(page, { requireMatching: false });
+        await answerOpenPartAndAssertMatching(page);
         await submitAttemptViaUiAndOpenResult(page, attemptId);
       });
 
@@ -834,11 +936,11 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
           questions: 10,
           minutes: 30,
           points: 10,
-          parts: [{ name: "Toán học", questions: 10, minutes: 30, points: 10 }],
+          parts: [{ name: math10PartName, questions: 10, minutes: 30, points: 10 }],
         });
         const attemptId = await startAttemptFromPrepareUi(page);
         expect(await answerableDisplayNos(page)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-        await answerUnitAndRequireMatchingIfPresent(page, { requireMatching: false });
+        await answerOpenPartAndAssertMatching(page);
         await submitAttemptViaUiAndOpenResult(page, attemptId);
       });
     } finally {
@@ -862,9 +964,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
         minutes: 145,
         points: 99,
         parts: [
-          { name: "Tư duy Toán học", questions: 39, minutes: 55, points: 39 },
-          { name: "Tư duy Đọc hiểu", questions: 20, minutes: 30, points: 20 },
-          { name: "Tư duy Khoa học", questions: 40, minutes: 60, points: 40 },
+          { name: fullPartNames[0]!, questions: 39, minutes: 55, points: 39 },
+          { name: fullPartNames[1]!, questions: 20, minutes: 30, points: 20 },
+          { name: fullPartNames[2]!, questions: 40, minutes: 60, points: 40 },
         ],
         expectDragDropFormatChip: true,
       });
@@ -877,11 +979,11 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       expect(initialState.parts.map((part) => part.state)).toEqual(["OPEN", "LOCKED", "LOCKED"]);
 
       expect(await answerableDisplayNos(page)).toEqual(Array.from({ length: 39 }, (_, idx) => idx + 1));
-      const timerSeconds = parseTimerSeconds(await page.locator('[data-testid="attempt-timer"]').innerText());
+      const timerSeconds = parseTimerSeconds(await page.getByRole("timer").innerText());
       expect(timerSeconds).toBeGreaterThanOrEqual(45 * 60);
       expect(timerSeconds).toBeLessThanOrEqual(55 * 60);
 
-      await answerUnitAndRequireMatchingIfPresent(page, { requireMatching: true });
+      await answerOpenPartAndAssertMatching(page, { requireMatching: true });
 
       const deadlineIso = resolveActiveDeadlineIso(initialState);
       expect(deadlineIso).toBeTruthy();
@@ -911,7 +1013,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       }
 
       expect(await answerableDisplayNos(page)).toEqual(Array.from({ length: 20 }, (_, idx) => idx + 40));
-      await answerUnitAndRequireMatchingIfPresent(page, { requireMatching: true });
+      await answerOpenPartAndAssertMatching(page, { requireMatching: true });
       await finishActivePartViaUi(page);
 
       expect(await answerableDisplayNos(page)).toEqual(Array.from({ length: 40 }, (_, idx) => idx + 60));
@@ -922,7 +1024,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await expect(page.locator('[data-subject-header="SINH"]')).toContainText("Câu 87–99");
       await expect(page.locator('[data-subject-header="SINH"]')).toContainText("13 câu");
 
-      await answerUnitAndRequireMatchingIfPresent(page, { requireMatching: false });
+      await answerOpenPartAndAssertMatching(page);
       await submitAttemptViaUiAndOpenResult(page, attemptId);
 
       await expect(page.locator('section[aria-labelledby="result-total-title"]')).toContainText("/99");
@@ -943,7 +1045,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await page.waitForURL(new RegExp(`/attempts/${attemptId}/review`), { timeout: 30_000 });
 
       await expect(page.getByRole("heading", { name: "Xem lại bài làm" })).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByText(/đúng trọn câu mới được điểm/i)).toBeVisible();
+      await expect(page.getByText(/đúng trọn câu mới được điểm/i).first()).toBeVisible();
       await expect(page.getByText("Kéo thả", { exact: true }).first()).toBeVisible();
       await expect(page.getByRole("columnheader", { name: "Điểm" })).toHaveCount(0);
     } finally {
@@ -962,7 +1064,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
 
     try {
       await page.goto(`${ADMIN_URL}/catalog?group=EXAM`);
-      await page.getByRole("textbox", { name: "Tìm theo mã hoặc tên" }).fill("TSA");
+      await page.getByRole("searchbox", { name: "Tìm theo mã hoặc tên" }).fill("TSA");
 
       const editBtn = page.getByRole("button", { name: new RegExp(`^Sửa ${escapeRegex(original.nameVi)}$`) }).first();
       await expect(editBtn).toBeVisible({ timeout: 20_000 });

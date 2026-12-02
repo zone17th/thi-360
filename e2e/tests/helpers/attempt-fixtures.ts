@@ -581,3 +581,20 @@ export async function readAttemptDraftsIdb(page: Page): Promise<AttemptDraftIdbS
     });
   });
 }
+
+export async function answerOpenPartAndAssertMatching(
+  page: Page,
+  options?: { requireMatching?: boolean; textAnswer?: string },
+): Promise<number> {
+  const changed = await answerCurrentUnit(page, options?.textAnswer ?? "42");
+  if (changed > 0) {
+    await waitForSavedStatus(page);
+  }
+  if (options?.requireMatching) {
+    expect(
+      await page.locator('[data-matching-slot][data-slot-filled="true"]').count(),
+      "answerCurrentUnit phải điền được ít nhất một ô Kéo thả",
+    ).toBeGreaterThan(0);
+  }
+  return changed;
+}

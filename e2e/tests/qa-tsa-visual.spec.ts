@@ -1,140 +1,198 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { answerUnitAt, ensureDsReady, purchaseExamViaUi, startAttemptFromPrepare, waitForSavedStatus } from "./helpers/attempt-fixtures";
-import { ADMIN_URL, adminApi, createKnowledgeTree, loginAdmin, RUN_ID, type AdminApi } from "./helpers/editor-qa";
-import { ACCOUNT_PASSWORD, createVerifiedAccount, WEB_URL, type E2eAccount, type SessionCookies } from "./helpers/mail";
-import { captureAndAuditTsaScreen, waitForSettled, type TsaVisualScreen } from "./helpers/tsa-visual";
-import { applyMatrixCookies, cellLabel, launchMatrixBrowser, matrixCells, openMatrixContext, type MatrixCell } from "./helpers/visual-matrix";
-import { allSections, getStructure, publishApi, SOLVER_TIMEOUT_MS, type CheckResult } from "./helpers/wave-2b";
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import path from "node:path";
+import {
+  ADMIN_URL,
+  RUN_ID,
+  WEB_URL,
+  adminApi,
+  createKnowledgeTree,
+  loginAdmin,
+  type AdminApi,
+} from "./helpers/editor-qa";
+import {
+  answerUnitAt,
+  ensureDsReady,
+  purchaseExamViaUi,
+  startAttemptFromPrepare,
+  waitForSavedStatus,
+} from "./helpers/attempt-fixtures";
+import { ACCOUNT_PASSWORD, createVerifiedAccount, type E2eAccount, type SessionCookies } from "./helpers/mail";
+import {
+  cellLabel,
+  expectMatrixClean,
+  launchMatrixBrowser,
+  matrixCells,
+  openMatrixContext,
+  applyMatrixCookies,
+  type MatrixCell,
+  type MatrixLang,
+} from "./helpers/visual-matrix";
+import { SOLVER_TIMEOUT_MS, allSections, getStructure, publishApi, type CheckResult } from "./helpers/wave-2b";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const SHOTS_DIR = resolve(HERE, "../shots/qa-tsa-visual");
-const SESSION_MAX_AGE_MS = 3 * 60 * 1000;
+const SHOTS_DIR = path.resolve(process.cwd(), "test-results", "qa-tsa-visual");
+process.env.THI360_VISUAL_DIR ||= SHOTS_DIR;
+
+const EXAM_CATALOG_GROUP_ID = "00000000-0000-7000-8100-000000000001";
+const SESSION_MAX_AGE_MS = 10 * 60 * 1000;
+
+const ADMIN_OVERFLOW = {
+  scope: "main",
+  allowAccessibleScroller: true,
+  ignore: "pre,input,textarea,select,.katex-display,nav ul.overflow-x-auto",
+} as const;
+
+const STUDENT_STRICT_OVERFLOW = {
+  allowAccessibleScroller: true,
+} as const;
+
+const PLAYER_OVERFLOW = {
+  allowAccessibleScroller: true,
+  ignore: "pre,input,textarea,select,.katex-display,nav.overflow-x-auto",
+} as const;
+
+const RAW_I18N_KEY_RE =
+  /(?:^|[\s:([{"'`])((?:exams|attempt|storefront|catalog|questions|common|auth)\.[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_-]+)+)(?=$|[\s.,;:!?)\]"'`])/g;
+
+type ScreenApp = "admin" | "student";
+
+export interface TsaVisualScreen {
+  id: string;
+  app: ScreenApp;
+  specRefs: readonly string[];
+  description: string;
+  dataSource: string;
+}
 
 export const TSA_VISUAL_SCREENS: readonly TsaVisualScreen[] = [
   {
     id: "admin-catalog-tsa",
     app: "admin",
-    specRefs: ["R-1", "AC-1..AC-3"],
-    description: "Danh mục Cấu hình chung (Kỳ thi) có mã TSA",
-    dataSource: "Danh mục /catalog?group=EXAM trên máy chủ thật",
-    excludeSelectors: [
-      "table tbody td:nth-child(3) span.line-clamp-2",
-      "table tbody td:nth-child(4)",
-      'ul[role="list"] li button span.line-clamp-2',
-      'ul[role="list"] li p.line-clamp-2',
-    ],
-    excludeReason: "Bảng/thẻ danh mục hiển thị song ngữ cả cột tên tiếng Việt (nameVi) và tên tiếng Anh (nameEn).",
+    specRefs: ["R-1", "AC-1", "AC-2", "R-13", "AC-63"],
+    description: "Danh mục Kỳ thi hiển thị mã TSA song ngữ theo dữ liệu máy chủ",
+    dataSource: "GET /api/v1/admin/catalog/groups/{id}/items trên /catalog?group=EXAM",
   },
   {
     id: "admin-step1-tsa",
     app: "admin",
-    specRefs: ["R-2", "AC-4..AC-11"],
-    description: "Bước 1 tạo đề thi chọn kỳ TSA kèm bảng 3 phần và tóm tắt",
-    dataSource: "Trang /exams/new chọn mẫu TSA mặc định từ máy chủ",
-    excludeSelectors: ["table tbody td:first-child", '[role="option"]'],
-    excludeReason: "Tên phần/môn trong bảng cấu trúc khởi tạo và tùy chọn combobox lấy nguyên tên tiếng Việt từ mẫu máy chủ.",
+    specRefs: ["R-1", "R-2", "AC-1", "AC-5", "AC-6", "R-8", "R-13", "AC-63"],
+    description: "Bước 1 tạo đề chọn kỳ TSA với tóm tắt và bảng 3 phần",
+    dataSource: "Trang /exams/new chọn mẫu TSA_FULL mặc định",
   },
   {
     id: "admin-structure-math-position",
     app: "admin",
-    specRefs: ["R-3", "AC-12..AC-20"],
-    description: "Cấu trúc Tư duy Toán học (40 vị trí, bảng tổng hợp trên máy chủ)",
-    dataSource: "Bản nháp TSA FULL tạo thật từ API (môn TOAN, layout POSITION)",
-    excludeSelectors: ['[data-testid="row-topic-label"]', "[data-pending-code] > span:first-child"],
-    excludeReason: "Badge chủ đề MathRowBadges và mã MAPID chờ mapping hiển thị tên dữ liệu mẫu từ máy chủ chưa gắn data-exam-content.",
+    specRefs: ["R-3", "R-6", "AC-9", "AC-12", "AC-14", "AC-29", "R-9", "R-13", "AC-63"],
+    description: "Cấu trúc Tư duy Toán học 40 vị trí và bảng tổng hợp",
+    dataSource: "Bản nháp TSA_FULL thật (môn TOAN, layout POSITION)",
   },
   {
     id: "admin-structure-math-custom-error",
     app: "admin",
-    specRefs: ["R-4", "AC-21..AC-27"],
-    description: "Cấu trúc Tư duy Toán học ở chế độ phân bổ tùy chỉnh + lỗi ô tỷ lệ % quá 1 chữ số thập phân",
-    dataSource: "Bản nháp TSA SUBJECT TOAN tạo thật từ API + nhập 37.55% trên UI",
+    specRefs: ["R-3", "AC-13", "AC-97", "AC-99", "AC-102", "R-13", "AC-63"],
+    description: "Toán học phân bổ tùy chỉnh đổi đơn vị Tỷ lệ % và báo lỗi nhập 37.55%",
+    dataSource: "Bản nháp TSA_SUBJECT_TOAN thật + thao tác đổi đơn vị ma trận trên UI",
   },
   {
     id: "admin-structure-reading",
     app: "admin",
-    specRefs: ["R-6", "AC-34..AC-40"],
-    description: "Cấu trúc Tư duy Đọc hiểu (bảng 10 vị trí câu con + tổng hợp kỹ năng/dạng trả lời)",
-    dataSource: "Bản nháp TSA FULL tạo thật từ API (môn DOC_HIEU)",
-    excludeSelectors: ["[data-pending-code] > span:first-child"],
-    excludeReason: "Mã MAPID chờ mapping hiển thị tên nút kiến thức mẫu từ máy chủ.",
+    specRefs: ["R-4", "R-6", "AC-16", "AC-17", "AC-18", "AC-20", "AC-81", "AC-104", "R-13", "AC-63"],
+    description: "Tư duy Đọc hiểu mở trình sửa dòng với bảng 10 vị trí câu con",
+    dataSource: "Bản nháp TSA_FULL thật (môn VAN) + mở RowEditor thật",
   },
   {
     id: "admin-structure-science-error",
     app: "admin",
-    specRefs: ["R-7", "R-8", "AC-41..AC-48"],
-    description: "Cấu trúc Tư duy Khoa học (chỉ tiêu dạng trả lời, bảng chuyên đề × độ khó) + lỗi trường số chùm",
-    dataSource: "Bản nháp TSA FULL tạo thật từ API (môn HOA) + nhập số chùm không hợp lệ (-1)",
-    excludeSelectors: ["[data-pending-code] > span:first-child"],
-    excludeReason: "Mã MAPID chờ mapping hiển thị tên nút kiến thức mẫu từ máy chủ.",
+    specRefs: ["R-5", "AC-21", "AC-22", "AC-23", "AC-24", "AC-27", "AC-91", "R-13", "AC-63"],
+    description: "Khoa học Hóa học có bảng chuyên đề, chỉ tiêu dạng trả lời và lỗi vượt giới hạn số chùm",
+    dataSource: "Bản nháp TSA_FULL thật (môn HOA) + mở RowEditor nhập setCountMax = 4",
   },
   {
     id: "admin-step4-review",
     app: "admin",
-    specRefs: ["R-9", "AC-49..AC-52"],
-    description: "Bước 4 Kiểm tra cấu hình đề TSA FULL",
-    dataSource: "Đề công bố thật DS-TSA-FULL (devdata published-exam-set)",
+    specRefs: ["R-10", "AC-49", "AC-51", "R-13", "AC-63"],
+    description: "Bước 4 kiểm tra cấu hình toàn bài của đề TSA FULL công bố",
+    dataSource: "Đề công bố thật DS-TSA-FULL",
   },
   {
     id: "admin-preview-tsa",
     app: "admin",
-    specRefs: ["R-10", "AC-50..AC-52"],
-    description: "Đề xem trước TSA với tab 3 phần và khoảng số thứ tự câu",
-    dataSource: "Sinh đề xem trước thật trên DS-TSA-FULL",
+    specRefs: ["R-10", "R-14", "AC-49", "AC-50", "AC-75", "R-13", "AC-63"],
+    description: "Đề xem trước tĩnh 3 phần TSA giữ bảng xem lại, không có ô kéo thả",
+    dataSource: "Đề xem trước của DS-TSA-FULL",
+  },
+  {
+    id: "admin-trial-tsa-drag",
+    app: "admin",
+    specRefs: ["R-10", "R-14", "AC-49", "AC-74", "AC-75", "R-13", "AC-63"],
+    description: "Màn làm thử đề của quản trị với câu Kéo thả và khay thẻ",
+    dataSource: "Phiên làm thử đề xem trước trên DS-TSA-FULL",
+  },
+  {
+    id: "admin-trial-tsa-result",
+    app: "admin",
+    specRefs: ["R-7", "R-10", "R-14", "AC-33", "AC-75", "AC-87", "R-13", "AC-63"],
+    description: "Kết quả chấm thử của quản trị sau khi bấm Nộp bài & Chấm thử",
+    dataSource: "Kết quả POST /preview/{previewId}/grade của DS-TSA-FULL",
+  },
+  {
+    id: "admin-question-preview-drag",
+    app: "admin",
+    specRefs: ["R-14", "AC-75", "R-13", "AC-63"],
+    description: "Xem trước câu hỏi Kéo thả đơn lẻ trong ngân hàng câu hỏi",
+    dataSource: "Câu MATCHING trích từ đề xem trước DS-TSA-FULL",
   },
   {
     id: "student-storefront-tsa",
     app: "student",
-    specRefs: ["R-11", "AC-53"],
+    specRefs: ["R-1", "R-8", "AC-3", "AC-41", "R-13", "AC-63"],
     description: "Cửa hàng học viên lọc theo kỳ thi TSA",
-    dataSource: "Trang /?kind=TSA với các sản phẩm DS-TSA-* công bố thật",
+    dataSource: "Trang /?kind=TSA với sản phẩm DS-TSA-* công bố thật",
   },
   {
     id: "student-prepare-tsa",
     app: "student",
-    specRefs: ["R-11", "AC-53"],
-    description: "Màn chuẩn bị thi TSA FULL (3 phần + lưu ý đúng trọn câu và không quay lại phần)",
-    dataSource: "Lượt đã mua thật của DS-TSA-FULL",
+    specRefs: ["R-7", "R-11", "AC-33", "AC-53", "R-13", "AC-63"],
+    description: "Màn chuẩn bị thi TSA FULL hiển thị 3 phần và quy tắc chấm Đúng/Sai",
+    dataSource: "Quyền thi đã mua của DS-TSA-FULL",
   },
   {
     id: "student-start-failure-tsa",
     app: "student",
-    specRefs: ["R-11", "AC-54..AC-56"],
-    description: "Thông báo không đủ nguồn khi bắt đầu đề TSA bị ngừng câu hỏi (không trừ lượt)",
-    dataSource: "Đề TSA PART MATH 3 vị trí tạo thật, mua xong mới retire câu vị trí 2",
+    specRefs: ["R-11", "AC-57", "R-13", "AC-63"],
+    description: "Thông báo lỗi khi bắt đầu lượt thi TSA bị thiếu câu nguồn",
+    dataSource: "Đề TSA Toán 3 vị trí đã công bố rồi retire câu nguồn vị trí 2",
   },
   {
     id: "student-attempt-tsa-drag",
     app: "student",
-    specRefs: ["R-12", "R-13", "AC-57..AC-66"],
-    description: "Màn làm bài TSA Tư duy Toán học với đồng hồ theo phần và câu kéo thả (vị trí 26)",
+    specRefs: ["R-11", "R-14", "AC-54", "AC-64", "AC-69", "AC-70", "AC-74", "R-13", "AC-63"],
+    description: "Màn làm bài học viên phần Tư duy Toán học hiển thị câu Kéo thả và khay thẻ",
     dataSource: "Lượt đang mở thật trên DS-TSA-FULL",
   },
   {
     id: "student-attempt-tsa-set",
     app: "student",
-    specRefs: ["R-12", "AC-57..AC-60"],
-    description: "Màn làm bài TSA Tư duy Đọc hiểu hiển thị đoạn ngữ liệu và các câu con của bộ",
+    specRefs: ["R-11", "AC-54", "AC-56", "R-13", "AC-63"],
+    description: "Màn làm bài học viên phần Tư duy Đọc hiểu với chùm ngữ liệu và câu con",
     dataSource: "Lượt đang mở thật trên DS-TSA-PART-READING",
   },
   {
     id: "student-result-tsa",
     app: "student",
-    specRefs: ["R-14", "AC-67..AC-74"],
-    description: "Kết quả bài thi TSA FULL sau khi nộp đủ 3 phần",
-    dataSource: "Lượt thi thật trên DS-TSA-FULL đã trả lời trắc nghiệm/Đúng-Sai và nộp xong 3 phần",
+    specRefs: ["R-7", "R-11", "AC-33", "AC-37", "AC-58", "AC-59", "R-13", "AC-63"],
+    description: "Kết quả bài thi TSA FULL với điểm tổng và chi tiết từng phần",
+    dataSource: "Lượt thi thật trên DS-TSA-FULL đã nộp 3 phần",
   },
   {
     id: "student-review-tsa",
     app: "student",
-    specRefs: ["R-14", "AC-75..AC-79"],
-    description: "Xem lại bài thi TSA FULL sau chấm tự động",
-    dataSource: "Trang review của lượt thi thật trên DS-TSA-FULL",
+    specRefs: ["R-7", "R-11", "AC-33", "AC-38", "AC-58", "R-13", "AC-63"],
+    description: "Xem lại bài làm và đáp án chi tiết của bài thi TSA FULL",
+    dataSource: "Lượt thi thật đã hoàn thành trên DS-TSA-FULL",
   },
-];
+] as const;
 
 interface StudentSessionState {
   account: E2eAccount;
@@ -142,16 +200,38 @@ interface StudentSessionState {
   issuedAt: number;
 }
 
+interface PreviewPaperShape {
+  parts?: Array<{
+    blocks?: Array<{
+      items?: Array<{
+        kind?: string;
+        question?: { questionId?: string; type?: string; code?: string; content?: string };
+        set?: {
+          passage?: string;
+          children?: Array<{ questionId?: string; type?: string; code?: string; content?: string }>;
+        };
+      }>;
+    }>;
+  }>;
+}
+
+interface TsaSectionExtras {
+  blocks?: Array<{ name?: string; topicLabel?: string }>;
+  mapidRules?: Array<{ groupId?: string | null; unresolved?: Array<{ name?: string }> }>;
+  topicMatrix?: Array<{ name?: string }>;
+}
+
 interface TsaVisualFixtureState {
   admin: AdminApi;
   dsFullId: string;
+  dsFullPreviewId: string;
+  matchingQuestionId: string;
   draftFullId: string;
   draftFullMathSectionId: string;
   draftFullReadingSectionId: string;
   draftFullHoaSectionId: string;
   draftMathCustomId: string;
   draftMathCustomSectionId: string;
-  shortageExamId: string;
   shortageEntitlementId: string;
   prepareFullEntitlementId: string;
   dragAttemptId: string;
@@ -160,18 +240,232 @@ interface TsaVisualFixtureState {
   studentPrepare: StudentSessionState;
   studentPlayer: StudentSessionState;
   studentShortage: StudentSessionState;
+  catalogAllow: RegExp[];
+  mathPositionAllow: RegExp[];
+  readingAllow: RegExp[];
+  scienceAllow: RegExp[];
+  questionPreviewAllow: RegExp[];
+  storefrontAllow: RegExp[];
 }
 
 test.setTimeout(360_000);
 
 let sharedBrowser: Browser | undefined;
 let state: TsaVisualFixtureState | undefined;
+let cleanupAdmin: AdminApi | undefined;
+const createdExamIds: string[] = [];
+const createdQuestions: Array<{ id: string; revision: number }> = [];
 
 function getState(): TsaVisualFixtureState {
   if (!state) throw new Error("Fixture QA1 TSA visual chưa được khởi tạo");
   return state;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function stripHtml(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function exactPatterns(values: Iterable<string>): RegExp[] {
+  const unique = new Set<string>();
+  for (const raw of values) {
+    const clean = raw.replace(/\s+/g, " ").trim();
+    if (clean) unique.add(clean);
+  }
+  return [...unique].map((text) => new RegExp(`^${escapeRegExp(text)}$`));
+}
+
+function buildMapidRuleAriaPatterns(blockNames: Iterable<string>, hasGroupSourceRule: boolean): RegExp[] {
+  const patterns: RegExp[] = [];
+  for (const raw of blockNames) {
+    const clean = raw.replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    const esc = escapeRegExp(clean);
+    patterns.push(
+      new RegExp(`^MAPID rules of row ${esc}$`),
+      new RegExp(`^Add a MAPID rule for row ${esc}$`),
+    );
+    if (hasGroupSourceRule) {
+      // MapidRulesTable nhúng tên hàng gốc vào aria-label của nút sửa/xóa khi chưa có data-exam-content
+      patterns.push(new RegExp(`^(?:Edit|Delete) rule: ${esc} · Source only from(?: .+)?$`));
+    }
+  }
+  return patterns;
+}
+
+function buildScienceTopicMatrixAriaPatterns(rowNames: Iterable<string>): RegExp[] {
+  const patterns: RegExp[] = [];
+  for (const raw of rowNames) {
+    const clean = raw.replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    const esc = escapeRegExp(clean);
+    patterns.push(
+      new RegExp(
+        `^(?:Grade of|Choose MAPID for|(?:Remembering|Understanding|Applying|Analyzing) of|Level of|Remove row) ${esc}$`,
+      ),
+    );
+  }
+  return patterns;
+}
+
+async function fetchCatalogExamAllow(admin: AdminApi): Promise<RegExp[]> {
+  const res = await admin.api.get(`${ADMIN_URL}/api/v1/admin/catalog/groups/${EXAM_CATALOG_GROUP_ID}/items?size=100`, {
+    headers: admin.headers,
+  });
+  expect(res.status(), `GET catalog EXAM items: ${await res.text()}`).toBe(200);
+  const body = (await res.json()) as { items?: Array<{ nameVi?: string; nameEn?: string }> };
+  const names: string[] = [];
+  for (const item of body.items ?? []) {
+    if (item.nameVi) names.push(item.nameVi);
+    if (item.nameEn) names.push(item.nameEn);
+  }
+  return exactPatterns(names);
+}
+
+async function fetchStorefrontFilterAllow(admin: AdminApi): Promise<RegExp[]> {
+  const names: string[] = [];
+  for (const lang of ["vi", "en"] as const) {
+    const res = await admin.api.get(`${WEB_URL}/api/v1/public/storefront/filters`, {
+      headers: { "accept-language": lang },
+    });
+    if (!res.ok()) continue;
+    const body = (await res.json()) as {
+      parts?: Array<{ kindCode?: string; name?: string }>;
+      exams?: Array<{ code?: string; name?: string; title?: string }>;
+      kinds?: Array<{ name?: string; code?: string }>;
+    };
+    for (const part of body.parts ?? []) {
+      if (part.name) names.push(part.name);
+      if (part.kindCode && part.name) names.push(`${part.kindCode} · ${part.name}`);
+    }
+    for (const exam of body.exams ?? []) {
+      if (exam.name) names.push(exam.name);
+      if (exam.title) names.push(exam.title);
+    }
+    for (const kind of body.kinds ?? []) {
+      if (kind.name) names.push(kind.name);
+    }
+  }
+  return exactPatterns(names);
+}
+
+async function auditRawI18nKeys(page: Page): Promise<string[]> {
+  const strings = await page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script,style,noscript,template")) continue;
+      const value = node.data.replace(/\s+/g, " ").trim();
+      if (value) out.push(value);
+    }
+    for (const el of document.body.querySelectorAll("[aria-label],[placeholder],[title],[alt]")) {
+      for (const attr of ["aria-label", "placeholder", "title", "alt"]) {
+        const value = el.getAttribute(attr)?.replace(/\s+/g, " ").trim();
+        if (value) out.push(value);
+      }
+    }
+    const title = document.title.replace(/\s+/g, " ").trim();
+    if (title) out.push(title);
+    return out;
+  });
+
+  const hits = new Set<string>();
+  for (const value of strings) {
+    for (const match of value.matchAll(RAW_I18N_KEY_RE)) {
+      const key = match[1];
+      if (key) hits.add(key);
+    }
+  }
+  return [...hits];
+}
+
+async function waitForSettled(page: Page): Promise<void> {
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
+  await expect(page.locator(".animate-pulse")).toHaveCount(0, { timeout: 25_000 });
+  await page.evaluate(async () => {
+    if ("fonts" in document) await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+async function runTsaVisualAudit(
+  page: Page,
+  screenId: string,
+  cell: MatrixCell,
+  options: Parameters<typeof expectMatrixClean>[3],
+): Promise<void> {
+  const configuredDir = path.resolve(process.env.THI360_VISUAL_DIR ?? path.join("test-results", "visual"));
+  const fileName = `${screenId}-${cell.width}-${cell.mode}-${cell.lang}.png`;
+  try {
+    await expectMatrixClean(page, screenId, cell, options);
+  } finally {
+    const produced = path.join(configuredDir, fileName);
+    const target = path.join(SHOTS_DIR, fileName);
+    if (configuredDir !== SHOTS_DIR && existsSync(produced)) {
+      mkdirSync(SHOTS_DIR, { recursive: true });
+      copyFileSync(produced, target);
+    }
+  }
+  expect(await auditRawI18nKeys(page), `${screenId} ${cellLabel(cell)}: lộ raw i18n key`).toEqual([]);
+}
+
+async function runScreenMatrix(
+  screenId: string,
+  perCell: (cell: MatrixCell) => Promise<void>,
+): Promise<void> {
+  const failures: string[] = [];
+  for (const cell of matrixCells()) {
+    await test.step(cellLabel(cell), async () => {
+      try {
+        await perCell(cell);
+      } catch (error) {
+        failures.push(error instanceof Error ? error.message : String(error));
+      }
+    });
+  }
+  expect(failures, `${screenId}: mọi ô của ma trận hình phải sạch`).toEqual([]);
+}
+
+async function runAdminMatrix(
+  screenId: string,
+  perCell: (page: Page, cell: MatrixCell) => Promise<void>,
+): Promise<void> {
+  await runScreenMatrix(screenId, async (cell) => {
+    const { context, page } = await openAdminCell(cell);
+    try {
+      await perCell(page, cell);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+async function runStudentMatrix(
+  screenId: string,
+  session: StudentSessionState,
+  perCell: (page: Page, cell: MatrixCell) => Promise<void>,
+): Promise<void> {
+  await runScreenMatrix(screenId, async (cell) => {
+    const { context, page } = await openStudentCell(cell, session);
+    try {
+      await perCell(page, cell);
+    } finally {
+      await context.close();
+    }
+  });
+}
 async function freshStudentCookies(browser: Browser, session: StudentSessionState): Promise<SessionCookies> {
   if (Date.now() - session.issuedAt < SESSION_MAX_AGE_MS) {
     return session.cookies;
@@ -211,15 +505,32 @@ async function openStudentCell(cell: MatrixCell, session: StudentSessionState): 
   return { context, page };
 }
 
-async function handleOptionalTakeover(page: Page, lang: MatrixCell["lang"]): Promise<void> {
-  const confirmName = lang === "en" ? "Continue here" : "Tiếp tục tại đây";
-  const takeoverBtn = page.getByRole("dialog").getByRole("button", { name: confirmName, exact: true });
-  try {
-    await takeoverBtn.waitFor({ state: "visible", timeout: 3_000 });
-    await takeoverBtn.click();
-  } catch {
-    // Không có hộp thoại chiếm phiên (HTTP 409) thì tiếp tục chờ giao diện làm bài.
+async function ensurePlayerActiveSession(page: Page, attemptId: string): Promise<void> {
+  const isSessionPost = (res: { url(): string; request(): { method(): string } }) =>
+    res.url().includes(`/api/v1/me/attempts/${encodeURIComponent(attemptId)}/session`) &&
+    res.request().method() === "POST";
+
+  const [initialSessionRes] = await Promise.all([
+    page.waitForResponse(isSessionPost, { timeout: 25_000 }),
+    page.goto(`${WEB_URL}/attempts/${encodeURIComponent(attemptId)}`),
+  ]);
+
+  const takeoverBtn = page.getByRole("button", { name: /Tiếp tục tại đây|Continue here/i });
+  if (initialSessionRes.status() === 409 || (await takeoverBtn.isVisible())) {
+    await expect(takeoverBtn).toBeVisible({ timeout: 15_000 });
+    await Promise.all([
+      page.waitForResponse((res) => isSessionPost(res) && res.status() === 200, { timeout: 25_000 }),
+      takeoverBtn.click(),
+    ]);
+    await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
+  } else {
+    expect(initialSessionRes.status(), `POST /session thất bại: ${initialSessionRes.status()}`).toBe(200);
   }
+
+  const firstFieldset = page.locator("main fieldset[data-attempt-question-fieldset]").first();
+  await expect(firstFieldset).toBeVisible({ timeout: 25_000 });
+  await expect(firstFieldset).not.toHaveAttribute("disabled", "", { timeout: 15_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
 }
 
 async function findExamIdByCode(admin: AdminApi, code: string): Promise<string> {
@@ -236,7 +547,15 @@ async function findExamIdByCode(admin: AdminApi, code: string): Promise<string> 
 async function createTsaDraft(
   admin: AdminApi,
   payload: { scope: "FULL" | "SUBJECT"; subjectCode?: string; maxScore: number; suffix: string; name: string },
-): Promise<{ id: string; mathSectionId?: string; readingSectionId?: string; hoaSectionId?: string }> {
+): Promise<{
+  id: string;
+  mathSectionId?: string;
+  readingSectionId?: string;
+  hoaSectionId?: string;
+  mathTopicLabels: string[];
+  readingAllow: RegExp[];
+  hoaAllow: RegExp[];
+}> {
   const code = `QA1-TSA-${payload.suffix}-${RUN_ID}`.toUpperCase().slice(0, 30);
   const res = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams`, {
     headers: { ...admin.headers, "idempotency-key": randomUUID() },
@@ -253,13 +572,96 @@ async function createTsaDraft(
   });
   expect(res.status(), `POST /exams ${code}: ${await res.text()}`).toBe(201);
   const { id } = (await res.json()) as { id: string };
+  createdExamIds.push(id);
+
   const structure = await getStructure(admin, id);
   const sections = allSections(structure);
+  const toanSection = sections.find((s) => s.subjectCode === "TOAN");
+  const vanSection = sections.find((s) => s.subjectCode === "VAN");
+  const hoaSection = sections.find((s) => s.subjectCode === "HOA");
+
+  const mathTopicLabels = ((toanSection?.blocks ?? []) as Array<{ topicLabel?: string }>)
+    .map((b) => b.topicLabel)
+    .filter((label): label is string => Boolean(label));
+
+  const vanExtra = vanSection as (typeof vanSection & TsaSectionExtras) | undefined;
+  const vanBlockNames = (vanExtra?.blocks ?? []).map((b) => b.name).filter((n): n is string => Boolean(n));
+  const vanRuleTopicNames = (vanExtra?.mapidRules ?? [])
+    .flatMap((r) => r.unresolved ?? [])
+    .map((u) => u.name)
+    .filter((n): n is string => Boolean(n));
+  const hasVanGroupRule = Boolean((vanExtra?.mapidRules ?? []).some((r) => Boolean(r.groupId)));
+
+  const hoaExtra = hoaSection as (typeof hoaSection & TsaSectionExtras) | undefined;
+  const hoaBlockNames = (hoaExtra?.blocks ?? []).map((b) => b.name).filter((n): n is string => Boolean(n));
+  const hoaRowNames = (hoaExtra?.topicMatrix ?? []).map((r) => r.name).filter((n): n is string => Boolean(n));
+
   return {
     id,
-    mathSectionId: sections.find((s) => s.subjectCode === "TOAN")?.id,
-    readingSectionId: sections.find((s) => s.subjectCode === "DOC_HIEU")?.id,
-    hoaSectionId: sections.find((s) => s.subjectCode === "HOA")?.id,
+    mathSectionId: toanSection?.id,
+    readingSectionId: vanSection?.id,
+    hoaSectionId: hoaSection?.id,
+    mathTopicLabels,
+    readingAllow: [...buildMapidRuleAriaPatterns(vanBlockNames, hasVanGroupRule), ...exactPatterns(vanRuleTopicNames)],
+    hoaAllow: [...buildScienceTopicMatrixAriaPatterns(hoaRowNames), ...buildMapidRuleAriaPatterns(hoaBlockNames, false)],
+  };
+}
+
+async function setupPreviewAndMatchingQuestion(
+  admin: AdminApi,
+  examId: string,
+): Promise<{ previewId: string; matchingQuestionId: string; matchingAllow: RegExp[] }> {
+  const previewRes = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/preview`, {
+    headers: { ...admin.headers, "idempotency-key": randomUUID() },
+    data: {},
+    timeout: SOLVER_TIMEOUT_MS,
+  });
+  expect(previewRes.status(), `POST /preview: ${await previewRes.text()}`).toBe(201);
+  const { previewId } = (await previewRes.json()) as { previewId: string };
+
+  const trialRes = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/preview/${previewId}/trial`, {
+    headers: { ...admin.headers, "idempotency-key": randomUUID() },
+    data: {},
+  });
+  expect(trialRes.status(), `POST /preview/${previewId}/trial: ${await trialRes.text()}`).toBe(200);
+
+  const paperRes = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}/preview/${previewId}/paper`, {
+    headers: admin.headers,
+  });
+  expect(paperRes.status(), `GET /preview/${previewId}/paper: ${await paperRes.text()}`).toBe(200);
+  const paper = (await paperRes.json()) as PreviewPaperShape;
+
+  let matchingQuestionId: string | undefined;
+  let contentText = "";
+  for (const part of paper.parts ?? []) {
+    for (const block of part.blocks ?? []) {
+      for (const item of block.items ?? []) {
+        if (item.kind === "QUESTION" && item.question?.type === "MATCHING" && item.question.questionId) {
+          matchingQuestionId = item.question.questionId;
+          contentText = stripHtml(item.question.content ?? "");
+          break;
+        }
+        if (!matchingQuestionId && item.kind === "SET") {
+          const child = (item.set?.children ?? []).find((c) => c.type === "MATCHING" && c.questionId);
+          if (child?.questionId) {
+            matchingQuestionId = child.questionId;
+            contentText = stripHtml(child.content ?? item.set?.passage ?? "");
+          }
+        }
+      }
+      if (matchingQuestionId) break;
+    }
+    if (matchingQuestionId) break;
+  }
+
+  if (!matchingQuestionId) {
+    throw new Error(`Không tìm thấy câu MATCHING trong đề xem trước ${previewId}`);
+  }
+
+  return {
+    previewId,
+    matchingQuestionId,
+    matchingAllow: contentText ? exactPatterns([contentText]) : [],
   };
 }
 
@@ -305,6 +707,7 @@ async function setupShortageTsaExam(
     });
     expect(createQRes.status(), await createQRes.text()).toBe(201);
     const createdQ = (await createQRes.json()) as { summary: { id: string; revision: number } };
+    createdQuestions.push({ id: createdQ.summary.id, revision: createdQ.summary.revision });
 
     const readyRes = await api.post(`${ADMIN_URL}/api/v1/admin/questions/${createdQ.summary.id}/ready`, {
       headers,
@@ -312,6 +715,8 @@ async function setupShortageTsaExam(
     });
     expect(readyRes.status(), await readyRes.text()).toBe(200);
     const readySummary = (await readyRes.json()) as { id: string; revision: number };
+    const tracked = createdQuestions.find((q) => q.id === readySummary.id);
+    if (tracked) tracked.revision = readySummary.revision;
     if (pos === 2) retiredTarget = readySummary;
   }
 
@@ -333,6 +738,7 @@ async function setupShortageTsaExam(
   });
   expect(createExamRes.status(), await createExamRes.text()).toBe(201);
   const { id: examId } = (await createExamRes.json()) as { id: string };
+  createdExamIds.push(examId);
 
   const currentStructure = await getStructure(admin, examId);
   const blocks = [1, 2, 3].map((pos) => ({
@@ -457,11 +863,7 @@ async function setupShortageTsaExam(
   return { examId, entitlementId };
 }
 
-async function purchaseForStudent(
-  browser: Browser,
-  session: StudentSessionState,
-  productCode: string,
-): Promise<string> {
+async function purchaseForStudent(browser: Browser, session: StudentSessionState, productCode: string): Promise<string> {
   const cookies = await freshStudentCookies(browser, session);
   const ctx = await browser.newContext();
   try {
@@ -525,6 +927,16 @@ async function createCompletedAndActiveAttempts(
   }
 }
 
+async function scrollFirstDragQuestionIntoView(page: Page, lang: MatrixLang): Promise<void> {
+  const firstSlot = page.locator("[data-matching-slot]").first();
+  await expect(firstSlot).toBeAttached({ timeout: 25_000 });
+  await firstSlot.scrollIntoViewIfNeeded();
+  await expect(firstSlot).toBeVisible({ timeout: 25_000 });
+  await expect(page.locator("[data-matching-tray]").first()).toBeVisible({ timeout: 25_000 });
+  const dragLabel = lang === "en" ? "Drag and drop" : "Kéo thả";
+  await expect(page.locator("main").getByText(dragLabel, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+}
+
 test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
   test.describe.configure({ mode: "default" });
 
@@ -533,7 +945,13 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     await ensureDsReady(sharedBrowser);
 
     const admin = await adminApi();
+    cleanupAdmin = admin;
+
     const dsFullId = await findExamIdByCode(admin, "DS-TSA-FULL");
+    const previewData = await setupPreviewAndMatchingQuestion(admin, dsFullId);
+    const catalogAllow = await fetchCatalogExamAllow(admin);
+    const storefrontAllow = await fetchStorefrontFilterAllow(admin);
+
     const draftFull = await createTsaDraft(admin, {
       scope: "FULL",
       maxScore: 100,
@@ -549,7 +967,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     });
 
     if (!draftFull.mathSectionId || !draftFull.readingSectionId || !draftFull.hoaSectionId || !draftMathCustom.mathSectionId) {
-      throw new Error("Không tìm thấy đủ môn TOAN, DOC_HIEU, HOA trong mẫu TSA của máy chủ");
+      throw new Error("Không tìm thấy đủ môn TOAN, VAN, HOA trong mẫu TSA của máy chủ");
     }
 
     const prepAcc = await createVerifiedAccount("qa1-tsa-prep");
@@ -575,13 +993,14 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     state = {
       admin,
       dsFullId,
+      dsFullPreviewId: previewData.previewId,
+      matchingQuestionId: previewData.matchingQuestionId,
       draftFullId: draftFull.id,
       draftFullMathSectionId: draftFull.mathSectionId,
       draftFullReadingSectionId: draftFull.readingSectionId,
       draftFullHoaSectionId: draftFull.hoaSectionId,
       draftMathCustomId: draftMathCustom.id,
       draftMathCustomSectionId: draftMathCustom.mathSectionId,
-      shortageExamId: shortage.examId,
       shortageEntitlementId: shortage.entitlementId,
       prepareFullEntitlementId,
       dragAttemptId,
@@ -590,372 +1009,375 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       studentPrepare,
       studentPlayer,
       studentShortage,
+      catalogAllow,
+      mathPositionAllow: exactPatterns(draftFull.mathTopicLabels),
+      readingAllow: draftFull.readingAllow,
+      scienceAllow: draftFull.hoaAllow,
+      questionPreviewAllow: previewData.matchingAllow,
+      storefrontAllow,
     };
   });
 
   test.afterAll(async () => {
-    if (state) {
-      try {
-        const res = await state.admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${state.shortageExamId}`, {
-          headers: state.admin.headers,
-        });
-        if (res.ok()) {
-          const exam = (await res.json()) as { revision: number };
-          await state.admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${state.shortageExamId}/discontinue`, {
-            headers: { ...state.admin.headers, "idempotency-key": randomUUID() },
-            data: { expectedRevision: exam.revision },
+    const admin = state?.admin ?? cleanupAdmin;
+    if (admin) {
+      for (const item of createdQuestions) {
+        try {
+          const res = await admin.api.get(`${ADMIN_URL}/api/v1/admin/questions/${item.id}`, {
+            headers: admin.headers,
           });
+          if (!res.ok()) continue;
+          const body = (await res.json()) as {
+            status?: string;
+            revision?: number;
+            summary?: { status?: string; revision?: number };
+          };
+          const status = body.summary?.status ?? body.status;
+          const revision = body.summary?.revision ?? body.revision ?? item.revision;
+          if (status === "READY") {
+            await admin.api.post(`${ADMIN_URL}/api/v1/admin/questions/${item.id}/retire`, {
+              headers: admin.headers,
+              data: { expectedRevision: revision },
+            });
+          }
+        } catch {
+          // Bỏ qua lỗi từng mục để không làm gián đoạn vòng thu dọn câu hỏi khác.
         }
-      } catch {
-        // Dọn dẹp best-effort sau khi chạy bộ ma trận hình.
       }
-      await state.admin.api.dispose();
+
+      for (const examId of createdExamIds) {
+        try {
+          const res = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}`, {
+            headers: admin.headers,
+          });
+          if (!res.ok()) continue;
+          const exam = (await res.json()) as { revision?: number; status?: string };
+          if (exam.status === "PUBLISHED" && exam.revision !== undefined) {
+            await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/discontinue`, {
+              headers: { ...admin.headers, "idempotency-key": randomUUID() },
+              data: { expectedRevision: exam.revision },
+            });
+          }
+        } catch {
+          // Không để lỗi dọn một đề chặn bước đóng trình duyệt và API context.
+        }
+      }
+
+      await admin.api.dispose();
     }
+
     if (sharedBrowser) {
       await sharedBrowser.close();
       sharedBrowser = undefined;
     }
   });
 
-  const screenById = (id: string): TsaVisualScreen => {
-    const found = TSA_VISUAL_SCREENS.find((screen) => screen.id === id);
-    if (!found) throw new Error(`Thiếu khai báo màn hình ${id}`);
-    return found;
-  };
-
   test("01. admin-catalog-tsa: danh mục Cấu hình chung có mã TSA", async () => {
-    const screen = screenById("admin-catalog-tsa");
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/catalog?group=EXAM`);
-          await expect(page.locator("main").getByText("TSA", { exact: true }).first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    const s = getState();
+    await runAdminMatrix("admin-catalog-tsa", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/catalog?group=EXAM`);
+      await expect(page.locator("main").getByText("TSA", { exact: true }).first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-catalog-tsa", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: s.catalogAllow,
       });
-    }
+    });
   });
 
   test("02. admin-step1-tsa: bước 1 tạo đề chọn kỳ TSA", async () => {
-    const screen = screenById("admin-step1-tsa");
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/new`);
-          const kindRegex = cell.lang === "en" ? /^Exam type/ : /^Kỳ thi/;
-          await page.getByRole("combobox", { name: kindRegex }).click();
-          await page.getByRole("option", { name: /TSA/ }).click();
-          await expect(page.getByRole("heading", { name: cell.lang === "en" ? "Summary" : "Tóm tắt" })).toBeVisible({
-            timeout: 20_000,
-          });
-          await expect(page.locator("main").getByText("150").first()).toBeVisible();
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-step1-tsa", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/new`);
+      const kindRegex = cell.lang === "en" ? /^Exam type/ : /^Kỳ thi/;
+      await page.getByRole("combobox", { name: kindRegex }).click();
+      await page.getByRole("option", { name: /TSA/ }).click();
+      await expect(page.getByRole("heading", { name: cell.lang === "en" ? "Summary" : "Tóm tắt" })).toBeVisible({
+        timeout: 20_000,
       });
-    }
+      await expect(page.locator("main").getByText("150").first()).toBeVisible();
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-step1-tsa", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
   });
 
   test("03. admin-structure-math-position: Toán 40 vị trí & bảng tổng hợp", async () => {
-    const screen = screenById("admin-structure-math-position");
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullMathSectionId}`);
-          await expect(page.locator('[data-testid="math-position-totals"]')).toBeVisible({ timeout: 25_000 });
-          await expect(page.locator("[data-form-row]").first()).toBeVisible();
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-structure-math-position", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullMathSectionId}`);
+      await expect(page.locator("[data-math-header]")).toBeVisible({ timeout: 25_000 });
+      await expect(page.locator('[data-testid="math-position-totals"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.locator("tr[data-form-row]")).toHaveCount(40, { timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-structure-math-position", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: s.mathPositionAllow,
       });
-    }
+    });
   });
 
-  test("04. admin-structure-math-custom-error: Toán phân bổ tùy chỉnh + lỗi % quá 1 chữ số thập phân", async () => {
-    const screen = screenById("admin-structure-math-custom-error");
+  test("04. admin-structure-math-custom-error: Toán tùy chỉnh đổi % & lỗi nhập 37.55%", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.draftMathCustomId}/structure?section=${s.draftMathCustomSectionId}`);
-          await expect(page.locator('[data-subject-form="ROWS"]')).toBeVisible({ timeout: 25_000 });
-
-          await page.getByRole("radio", { name: cell.lang === "en" ? "Custom allocation" : "Theo phân bổ tùy chỉnh" }).click();
-          const switchDialog = page.getByRole("dialog");
-          await expect(switchDialog).toBeVisible();
-          await switchDialog.getByRole("button", { name: cell.lang === "en" ? "Switch" : "Chuyển cách", exact: true }).click();
-
-          const ref = page.locator("[data-reference-block]");
-          await expect(ref).toBeVisible();
-          if ((await ref.getAttribute("open")) === null) {
-            await ref.locator("summary").click();
-          }
-          await ref.locator('[data-matrix-unit="SUBJECT"]').getByRole("radio", { name: cell.lang === "en" ? "Percent" : "Tỷ lệ %" }).click();
-          const unitDialog = page.getByRole("dialog");
-          await expect(unitDialog).toBeVisible();
-          await unitDialog.getByRole("button", { name: cell.lang === "en" ? "Change unit" : "Đổi đơn vị", exact: true }).click();
-
-          const draft = ref.locator("[data-matrix-unit-draft]");
-          await expect(draft).toBeVisible();
-          const percentInput = draft.locator('[data-draft-dimension="DIFFICULTY"] input').first();
-          await percentInput.fill("37.55");
-          await percentInput.press("Tab");
-          await expect(draft.locator('[role="alert"]').first()).toBeVisible();
-
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-structure-math-custom-error", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.draftMathCustomId}/structure?section=${s.draftMathCustomSectionId}`);
+      const refBlock = page.locator("[data-reference-block]").first();
+      await expect(refBlock).toBeVisible({ timeout: 25_000 });
+      if ((await refBlock.getAttribute("open")) === null) {
+        await refBlock.locator("summary").first().click();
+      }
+      const unitGroup = page.locator('[data-matrix-unit="SUBJECT"]');
+      await expect(unitGroup).toBeVisible({ timeout: 20_000 });
+      await unitGroup.getByRole("radio", { name: cell.lang === "en" ? "Percent" : "Tỷ lệ %" }).check();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: cell.lang === "en" ? "Change unit" : "Đổi đơn vị", exact: true })
+        .click();
+      const draftPanel = page.locator("[data-matrix-unit-draft]");
+      await expect(draftPanel).toBeVisible({ timeout: 20_000 });
+      await draftPanel.locator('[data-draft-dimension="DIFFICULTY"] input').first().fill("37.55");
+      await expect(draftPanel.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-structure-math-custom-error", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
   });
 
-  test("05. admin-structure-reading: Đọc hiểu bảng 10 vị trí câu con", async () => {
-    const screen = screenById("admin-structure-reading");
+  test("05. admin-structure-reading: Tư duy Đọc hiểu (VAN) mở sửa dòng & 10 vị trí", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullReadingSectionId}`);
-          await expect(page.locator("[data-tsa-reading-positions] tbody tr").first()).toBeVisible({ timeout: 25_000 });
-          await expect(page.locator("[data-tsa-reading-totals-type]")).toBeVisible();
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-structure-reading", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullReadingSectionId}`);
+      await expect(page.locator("[data-tsa-reading-totals-type]")).toBeVisible({ timeout: 25_000 });
+      const editBtn = page.locator("tr[data-form-row]").first().getByRole("button", { name: /^(?:Sửa dòng|Edit row)/ });
+      await editBtn.click();
+      await expect(page.locator("[data-tsa-reading-row]")).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("[data-tsa-reading-mapping]")).toBeVisible();
+      await expect(page.locator("table[data-tsa-reading-positions] tbody tr")).toHaveCount(10);
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-structure-reading", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: s.readingAllow,
       });
-    }
+    });
   });
 
-  test("06. admin-structure-science-error: Khoa học chỉ tiêu dạng, bảng chuyên đề + lỗi số chùm", async () => {
-    const screen = screenById("admin-structure-science-error");
+  test("06. admin-structure-science-error: Hóa học mở sửa dòng & lỗi vượt số chùm", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullHoaSectionId}`);
-          await expect(page.locator("[data-tsa-answer-quotas]")).toBeVisible({ timeout: 25_000 });
-          await expect(page.locator("[data-tsa-topic-matrix]")).toBeVisible();
-
-          const setCountInput = page.locator('[data-tsa-science-row] input[data-form-field="setCount"]').first();
-          await expect(setCountInput).toBeVisible();
-          await setCountInput.fill("-1");
-          await setCountInput.press("Tab");
-          await expect(page.locator('[data-tsa-science-row] [role="alert"]').first()).toBeVisible();
-
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-structure-science-error", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullHoaSectionId}`);
+      await expect(page.locator("[data-tsa-answer-quotas]")).toBeVisible({ timeout: 25_000 });
+      await expect(page.locator("[data-tsa-topic-matrix]")).toBeVisible();
+      const editBtn = page.locator("tr[data-form-row]").first().getByRole("button", { name: /^(?:Sửa dòng|Edit row)/ });
+      await editBtn.click();
+      const scienceRow = page.locator("[data-tsa-science-row]");
+      await expect(scienceRow).toBeVisible({ timeout: 20_000 });
+      const setCountMax = scienceRow.locator('input[data-set-field="setCountMax"]');
+      await setCountMax.fill("4");
+      await expect(setCountMax).toHaveAttribute("aria-invalid", "true");
+      await expect(scienceRow.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-structure-science-error", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: s.scienceAllow,
       });
-    }
+    });
   });
 
   test("07. admin-step4-review: Bước 4 kiểm tra cấu hình đề DS-TSA-FULL", async () => {
-    const screen = screenById("admin-step4-review");
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.dsFullId}/review`);
-          const tabName = cell.lang === "en" ? "Configuration check" : "Kiểm tra cấu hình";
-          await expect(page.getByRole("tab", { name: tabName })).toBeVisible({ timeout: 25_000 });
-          const activePanel = page.locator('[role="tabpanel"][data-state="active"]');
-          await expect(activePanel.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
-          await expect(activePanel.locator("table").first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-step4-review", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.dsFullId}/review`);
+      const tabName = cell.lang === "en" ? "Configuration check" : "Kiểm tra cấu hình";
+      await expect(page.getByRole("tab", { name: tabName })).toBeVisible({ timeout: 25_000 });
+      const activePanel = page.locator('[role="tabpanel"][data-state="active"]');
+      await expect(activePanel.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
+      await expect(activePanel.locator("table").first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-step4-review", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
   });
 
-  test("08. admin-preview-tsa: Đề xem trước 3 phần & khoảng số thứ tự câu", async () => {
-    const screen = screenById("admin-preview-tsa");
+  test("08. admin-preview-tsa: Đề xem trước tĩnh 3 phần TSA", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openAdminCell(cell);
-        try {
-          await page.goto(`${ADMIN_URL}/exams/${s.dsFullId}/review`);
-          await page.getByRole("tab", { name: cell.lang === "en" ? "Preview paper" : "Đề xem trước" }).click();
-          const genBtn = page.getByRole("button", {
-            name: cell.lang === "en"
-              ? /^(?:Generate preview paper|Generate a new trial paper)$/
-              : /^(?:Sinh đề xem trước|Sinh đề thử mới)$/,
-          });
-          await expect(genBtn).toBeVisible({ timeout: 20_000 });
-          await genBtn.click();
-          const partsLabel = cell.lang === "en" ? "Parts of the preview paper" : "Các phần của đề xem trước";
-          await expect(page.getByRole("tablist", { name: partsLabel })).toBeVisible({ timeout: SOLVER_TIMEOUT_MS });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-preview-tsa", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.dsFullId}/review`);
+      await page.getByRole("tab", { name: cell.lang === "en" ? "Preview paper" : "Đề xem trước" }).click();
+      const activePanel = page.locator('[role="tabpanel"][data-state="active"]');
+      await expect(activePanel.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
+      const partsLabel = cell.lang === "en" ? "Parts of the preview paper" : "Các phần của đề xem trước";
+      const partsTablist = page.getByRole("tablist", { name: partsLabel });
+      if (!(await partsTablist.isVisible())) {
+        const genBtn = page.getByRole("button", {
+          name: cell.lang === "en"
+            ? /^(?:Generate preview paper|Generate a new trial paper)$/
+            : /^(?:Sinh đề xem trước|Sinh đề thử mới)$/,
+        });
+        await expect(genBtn).toBeVisible({ timeout: 20_000 });
+        await genBtn.click();
+      }
+      await expect(partsTablist).toBeVisible({ timeout: SOLVER_TIMEOUT_MS });
+      await expect(page.locator("[data-matching-slot]")).toHaveCount(0);
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-preview-tsa", cell, {
+        elementOverflow: ADMIN_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
   });
 
-  test("09. student-storefront-tsa: Cửa hàng học viên lọc theo TSA", async () => {
-    const screen = screenById("student-storefront-tsa");
+  test("09. admin-trial-tsa-drag: Quản trị làm thử câu Kéo thả", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPrepare);
-        try {
-          await page.goto(`${WEB_URL}/?kind=TSA`);
-          await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
-          await expect(page.locator('main a[href*="/exams/DS-TSA-"]').first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-trial-tsa-drag", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${encodeURIComponent(s.dsFullId)}/preview/${encodeURIComponent(s.dsFullPreviewId)}/try`);
+      await scrollFirstDragQuestionIntoView(page, cell.lang);
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-trial-tsa-drag", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
   });
 
-  test("10. student-prepare-tsa: Chuẩn bị thi TSA FULL (3 phần + 2 lưu ý)", async () => {
-    const screen = screenById("student-prepare-tsa");
+  test("10. admin-trial-tsa-result: Kết quả chấm thử đề TSA", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPrepare);
-        try {
-          await page.goto(`${WEB_URL}/prepare/${encodeURIComponent(s.prepareFullEntitlementId)}`);
-          await expect(page.getByRole("button", { name: cell.lang === "en" ? "Start exam" : "Bắt đầu bài thi" })).toBeVisible({
-            timeout: 25_000,
-          });
-          await expect(page.locator("main").getByText(/Đúng\/Sai|True\/False/).first()).toBeVisible();
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-trial-tsa-result", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${encodeURIComponent(s.dsFullId)}/preview/${encodeURIComponent(s.dsFullPreviewId)}/try`);
+      const submitBtn = page.getByRole("button", { name: /^(?:Nộp bài & Chấm thử|Submit & Grade)$/ });
+      await expect(submitBtn).toBeVisible({ timeout: 25_000 });
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes(`/exams/${s.dsFullId}/preview/${s.dsFullPreviewId}/grade`) && res.status() === 200,
+          { timeout: 25_000 },
+        ),
+        submitBtn.click(),
+      ]);
+      await expect(page.getByRole("heading", { level: 1, name: /Kết quả làm thử|Trial results/ })).toBeVisible({
+        timeout: 25_000,
       });
-    }
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-trial-tsa-result", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
   });
 
-  test("11. student-start-failure-tsa: Không đủ nguồn câu hỏi khi bắt đầu", async () => {
-    const screen = screenById("student-start-failure-tsa");
+  test("11. admin-question-preview-drag: Xem trước câu hỏi Kéo thả trong ngân hàng", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentShortage);
-        try {
-          await page.goto(`${WEB_URL}/prepare/${encodeURIComponent(s.shortageEntitlementId)}`);
-          const startBtn = page.getByRole("button", { name: cell.lang === "en" ? "Start exam" : "Bắt đầu bài thi" });
-          await expect(startBtn).toBeVisible({ timeout: 25_000 });
-          await startBtn.click();
-          const alertLabel = cell.lang === "en" ? "Reason exam could not be prepared" : "Lý do chưa chuẩn bị được đề";
-          await expect(page.getByRole("alert", { name: alertLabel })).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runAdminMatrix("admin-question-preview-drag", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/questions/${encodeURIComponent(s.matchingQuestionId)}/preview`);
+      await expect(page.locator("[data-matching-slot]").first()).toBeVisible({ timeout: 25_000 });
+      await expect(page.locator("[data-matching-tray]").first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "admin-question-preview-drag", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: s.questionPreviewAllow,
       });
-    }
+    });
   });
 
-  test("12. student-attempt-tsa-drag: Màn làm bài TSA Toán câu Kéo thả & đồng hồ phần", async () => {
-    const screen = screenById("student-attempt-tsa-drag");
+  test("12. student-storefront-tsa: Cửa hàng học viên lọc theo TSA", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPlayer);
-        try {
-          await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.dragAttemptId)}`);
-          await handleOptionalTakeover(page, cell.lang);
-          const matchingFieldset = page
-            .locator("fieldset[data-attempt-question-fieldset]")
-            .filter({ has: page.locator("[data-matching-slot]") })
-            .first();
-          await matchingFieldset.scrollIntoViewIfNeeded({ timeout: 25_000 });
-          await expect(matchingFieldset.locator("[data-matching-slot]").first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runStudentMatrix("student-storefront-tsa", s.studentPrepare, async (page, cell) => {
+      await page.goto(`${WEB_URL}/?kind=TSA`);
+      await expect(page.locator('main a[href*="/exams/DS-TSA-"]').first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-storefront-tsa", cell, {
+        elementOverflow: STUDENT_STRICT_OVERFLOW,
+        allowLanguage: s.storefrontAllow,
       });
-    }
+    });
   });
 
-  test("13. student-attempt-tsa-set: Màn làm bài TSA Đọc hiểu với câu chùm", async () => {
-    const screen = screenById("student-attempt-tsa-set");
+  test("13. student-prepare-tsa: Chuẩn bị thi TSA FULL", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPlayer);
-        try {
-          await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.setAttemptId)}`);
-          await handleOptionalTakeover(page, cell.lang);
-          await expect(page.locator("fieldset[data-attempt-question-fieldset]").first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runStudentMatrix("student-prepare-tsa", s.studentPrepare, async (page, cell) => {
+      await page.goto(`${WEB_URL}/prepare/${encodeURIComponent(s.prepareFullEntitlementId)}`);
+      await expect(page.getByRole("button", { name: cell.lang === "en" ? "Start exam" : "Bắt đầu bài thi" })).toBeVisible({
+        timeout: 25_000,
       });
-    }
+      await expect(page.locator("main").getByText(/Đúng\/Sai|True\/False/).first()).toBeVisible();
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-prepare-tsa", cell, {
+        elementOverflow: STUDENT_STRICT_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
   });
 
-  test("14. student-result-tsa: Kết quả bài thi TSA FULL", async () => {
-    const screen = screenById("student-result-tsa");
+  test("14. student-start-failure-tsa: Không đủ nguồn câu hỏi khi bắt đầu", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPlayer);
-        try {
-          await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.completedAttemptId)}/result`);
-          await expect(page.locator('section[aria-labelledby="result-total-title"]')).toBeVisible({ timeout: 25_000 });
-          await expect(page.locator('section[aria-labelledby="result-subjects-title"]')).toBeVisible();
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runStudentMatrix("student-start-failure-tsa", s.studentShortage, async (page, cell) => {
+      await page.goto(`${WEB_URL}/prepare/${encodeURIComponent(s.shortageEntitlementId)}`);
+      const startBtn = page.getByRole("button", { name: cell.lang === "en" ? "Start exam" : "Bắt đầu bài thi" });
+      await expect(startBtn).toBeVisible({ timeout: 25_000 });
+      await startBtn.click();
+      const alertLabel = cell.lang === "en" ? "Reason exam could not be prepared" : "Lý do chưa chuẩn bị được đề";
+      await expect(page.getByRole("alert", { name: alertLabel })).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-start-failure-tsa", cell, {
+        elementOverflow: STUDENT_STRICT_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
   });
 
-  test("15. student-review-tsa: Xem lại bài thi TSA FULL", async () => {
-    const screen = screenById("student-review-tsa");
+  test("15. student-attempt-tsa-drag: Làm bài TSA Toán câu Kéo thả", async () => {
     const s = getState();
-    for (const cell of matrixCells()) {
-      await test.step(cellLabel(cell), async () => {
-        const { context, page } = await openStudentCell(cell, s.studentPlayer);
-        try {
-          await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.completedAttemptId)}/review`);
-          await expect(page.locator('[id^="review-item-"]').first()).toBeVisible({ timeout: 25_000 });
-          await waitForSettled(page);
-          await captureAndAuditTsaScreen(page, screen, cell, SHOTS_DIR);
-        } finally {
-          await context.close();
-        }
+    await runStudentMatrix("student-attempt-tsa-drag", s.studentPlayer, async (page, cell) => {
+      await ensurePlayerActiveSession(page, s.dragAttemptId);
+      await waitForSettled(page);
+      await scrollFirstDragQuestionIntoView(page, cell.lang);
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-attempt-tsa-drag", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
       });
-    }
+    });
+  });
+
+  test("16. student-attempt-tsa-set: Làm bài TSA Đọc hiểu câu chùm", async () => {
+    const s = getState();
+    await runStudentMatrix("student-attempt-tsa-set", s.studentPlayer, async (page, cell) => {
+      await ensurePlayerActiveSession(page, s.setAttemptId);
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-attempt-tsa-set", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
+  });
+
+  test("17. student-result-tsa: Kết quả bài thi TSA FULL", async () => {
+    const s = getState();
+    await runStudentMatrix("student-result-tsa", s.studentPlayer, async (page, cell) => {
+      await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.completedAttemptId)}/result`);
+      await expect(page.locator('section[aria-labelledby="result-total-title"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.locator('section[aria-labelledby="result-subjects-title"]')).toBeVisible();
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-result-tsa", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
+  });
+
+  test("18. student-review-tsa: Xem lại bài thi TSA FULL", async () => {
+    const s = getState();
+    await runStudentMatrix("student-review-tsa", s.studentPlayer, async (page, cell) => {
+      await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.completedAttemptId)}/review`);
+      await expect(page.locator('[id^="review-item-"]').first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      await runTsaVisualAudit(page, "student-review-tsa", cell, {
+        elementOverflow: PLAYER_OVERFLOW,
+        allowLanguage: [],
+      });
+    });
   });
 });
