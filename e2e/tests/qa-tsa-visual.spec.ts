@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, request as playwrightRequest, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -35,7 +35,7 @@ const SHOTS_DIR = path.resolve(process.cwd(), "test-results", "qa-tsa-visual");
 process.env.THI360_VISUAL_DIR ||= SHOTS_DIR;
 
 const EXAM_CATALOG_GROUP_ID = "00000000-0000-7000-8100-000000000001";
-const SESSION_MAX_AGE_MS = 10 * 60 * 1000;
+const SESSION_MAX_AGE_MS = 3 * 60 * 1000;
 
 const ADMIN_OVERFLOW = {
   scope: "main",
@@ -194,6 +194,11 @@ export const TSA_VISUAL_SCREENS: readonly TsaVisualScreen[] = [
   },
 ] as const;
 
+interface AdminSessionState {
+  cookies: SessionCookies;
+  issuedAt: number;
+}
+
 interface StudentSessionState {
   account: E2eAccount;
   cookies: SessionCookies;
@@ -215,14 +220,31 @@ interface PreviewPaperShape {
   }>;
 }
 
+interface KnowledgeTreeNode {
+  id: string;
+  code: string;
+  name: string;
+  children?: KnowledgeTreeNode[];
+}
+
+interface AdminContentReference {
+  difficulties?: Array<{ code: string; name: string }>;
+  knowledgeTree?: KnowledgeTreeNode[];
+}
+
 interface TsaSectionExtras {
-  blocks?: Array<{ name?: string; topicLabel?: string }>;
-  mapidRules?: Array<{ groupId?: string | null; unresolved?: Array<{ name?: string }> }>;
+  mapidMode?: "ALL" | "MATRIX";
+  blocks?: Array<{ id?: string; name?: string; topicLabel?: string }>;
+  mapidRules?: Array<{
+    type?: string;
+    groupId?: string | null;
+    nodeIds?: string[];
+    unresolved?: Array<{ name?: string }>;
+  }>;
   topicMatrix?: Array<{ name?: string }>;
 }
 
 interface TsaVisualFixtureState {
-  admin: AdminApi;
   dsFullId: string;
   dsFullPreviewId: string;
   matchingQuestionId: string;
@@ -252,7 +274,7 @@ test.setTimeout(360_000);
 
 let sharedBrowser: Browser | undefined;
 let state: TsaVisualFixtureState | undefined;
-let cleanupAdmin: AdminApi | undefined;
+let adminSession: AdminSessionState | undefined;
 const createdExamIds: string[] = [];
 const createdQuestions: Array<{ id: string; revision: number }> = [];
 
@@ -285,25 +307,48 @@ function exactPatterns(values: Iterable<string>): RegExp[] {
   return [...unique].map((text) => new RegExp(`^${escapeRegExp(text)}$`));
 }
 
-function buildMapidRuleAriaPatterns(blockNames: Iterable<string>, hasGroupSourceRule: boolean): RegExp[] {
+function buildMapidRuleAriaPatterns(
+  section: TsaSectionExtras | undefined,
+  knowledgeEn: ReadonlyMap<string, { code: string; name: string }>,
+): RegExp[] {
+  if (!section || section.mapidMode === "ALL") return [];
+
   const patterns: RegExp[] = [];
-  for (const raw of blockNames) {
-    const clean = raw.replace(/\s+/g, " ").trim();
+  const blockNameById = new Map<string, string>();
+  for (const block of section.blocks ?? []) {
+    const clean = (block.name ?? "").replace(/\s+/g, " ").trim();
     if (!clean) continue;
+    if (block.id) blockNameById.set(block.id, clean);
     const esc = escapeRegExp(clean);
     patterns.push(
       new RegExp(`^MAPID rules of row ${esc}$`),
       new RegExp(`^Add a MAPID rule for row ${esc}$`),
     );
-    if (hasGroupSourceRule) {
-      // MapidRulesTable nhúng tên hàng gốc vào aria-label của nút sửa/xóa khi chưa có data-exam-content
-      patterns.push(new RegExp(`^(?:Edit|Delete) rule: ${esc} · Source only from(?: .+)?$`));
-    }
+  }
+
+  const listFormat = new Intl.ListFormat("en", { type: "disjunction" });
+  for (const rule of section.mapidRules ?? []) {
+    if (rule.type !== "SOURCE" || !rule.groupId || !rule.nodeIds?.length) continue;
+    const blockName = blockNameById.get(rule.groupId);
+    if (!blockName) continue;
+    const topicLabels = rule.nodeIds.map((nodeId) => {
+      const node = knowledgeEn.get(nodeId);
+      return node?.name || node?.code || nodeId;
+    });
+    const topics = listFormat.format(topicLabels).replace(/\s+/g, " ").trim();
+    patterns.push(
+      new RegExp(`^(?:Edit|Delete) rule: ${escapeRegExp(blockName)} · Source only from ${escapeRegExp(topics)}$`),
+    );
   }
   return patterns;
 }
 
-function buildScienceTopicMatrixAriaPatterns(rowNames: Iterable<string>): RegExp[] {
+function buildScienceTopicMatrixAriaPatterns(
+  rowNames: Iterable<string>,
+  difficultyNamesEn: readonly string[],
+): RegExp[] {
+  expect(difficultyNamesEn.length, "Danh sách tên độ khó tiếng Anh không được rỗng").toBeGreaterThan(0);
+  const difficultyGroup = difficultyNamesEn.map(escapeRegExp).join("|");
   const patterns: RegExp[] = [];
   for (const raw of rowNames) {
     const clean = raw.replace(/\s+/g, " ").trim();
@@ -311,11 +356,59 @@ function buildScienceTopicMatrixAriaPatterns(rowNames: Iterable<string>): RegExp
     const esc = escapeRegExp(clean);
     patterns.push(
       new RegExp(
-        `^(?:Grade of|Choose MAPID for|(?:Remembering|Understanding|Applying|Analyzing) of|Level of|Remove row) ${esc}$`,
+        `^(?:Grade of|Choose MAPID for|(?:${difficultyGroup}) of|Level of|Remove row) ${esc}$`,
       ),
     );
   }
   return patterns;
+}
+
+async function fetchAdminContentReferenceEn(admin: AdminApi): Promise<{
+  difficultyNamesEn: string[];
+  knowledgeEn: Map<string, { code: string; name: string }>;
+}> {
+  const storage = await admin.api.storageState();
+  const adminHost = new URL(ADMIN_URL).hostname;
+  const ctx = await playwrightRequest.newContext({
+    baseURL: ADMIN_URL,
+    storageState: {
+      ...storage,
+      cookies: [
+        ...storage.cookies.filter((c) => c.name !== "thi360_locale"),
+        {
+          name: "thi360_locale",
+          value: "en",
+          domain: adminHost,
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: ADMIN_URL.startsWith("https://"),
+          sameSite: "Lax",
+        },
+      ],
+    },
+  });
+  try {
+    const res = await ctx.get(`${ADMIN_URL}/api/v1/admin/content-reference`, {
+      headers: admin.headers,
+    });
+    expect(res.status(), `GET /api/v1/admin/content-reference (en): ${await res.text()}`).toBe(200);
+    const body = (await res.json()) as AdminContentReference;
+    const difficultyNamesEn = (body.difficulties ?? []).map((d) => d.name).filter(Boolean);
+    expect(difficultyNamesEn.length, "ContentReference (en) phải trả danh sách độ khó").toBeGreaterThan(0);
+
+    const knowledgeEn = new Map<string, { code: string; name: string }>();
+    const visit = (nodes: readonly KnowledgeTreeNode[]) => {
+      for (const node of nodes) {
+        knowledgeEn.set(node.id, { code: node.code, name: node.name });
+        if (node.children?.length) visit(node.children);
+      }
+    };
+    visit(body.knowledgeTree ?? []);
+    return { difficultyNamesEn, knowledgeEn };
+  } finally {
+    await ctx.dispose();
+  }
 }
 
 async function fetchCatalogExamAllow(admin: AdminApi): Promise<RegExp[]> {
@@ -333,28 +426,14 @@ async function fetchCatalogExamAllow(admin: AdminApi): Promise<RegExp[]> {
 }
 
 async function fetchStorefrontFilterAllow(admin: AdminApi): Promise<RegExp[]> {
+  const res = await admin.api.get(`${WEB_URL}/api/v1/public/storefront/filters`);
+  expect(res.status(), `GET /api/v1/public/storefront/filters: ${await res.text()}`).toBe(200);
+  const body = (await res.json()) as {
+    parts?: Array<{ kindCode?: string; name?: string }>;
+  };
   const names: string[] = [];
-  for (const lang of ["vi", "en"] as const) {
-    const res = await admin.api.get(`${WEB_URL}/api/v1/public/storefront/filters`, {
-      headers: { "accept-language": lang },
-    });
-    if (!res.ok()) continue;
-    const body = (await res.json()) as {
-      parts?: Array<{ kindCode?: string; name?: string }>;
-      exams?: Array<{ code?: string; name?: string; title?: string }>;
-      kinds?: Array<{ name?: string; code?: string }>;
-    };
-    for (const part of body.parts ?? []) {
-      if (part.name) names.push(part.name);
-      if (part.kindCode && part.name) names.push(`${part.kindCode} · ${part.name}`);
-    }
-    for (const exam of body.exams ?? []) {
-      if (exam.name) names.push(exam.name);
-      if (exam.title) names.push(exam.title);
-    }
-    for (const kind of body.kinds ?? []) {
-      if (kind.name) names.push(kind.name);
-    }
+  for (const part of body.parts ?? []) {
+    if (part.kindCode === "TSA" && part.name) names.push(part.name);
   }
   return exactPatterns(names);
 }
@@ -473,6 +552,7 @@ async function freshStudentCookies(browser: Browser, session: StudentSessionStat
   const ctx = await browser.newContext();
   try {
     const res = await ctx.request.post(`${WEB_URL}/api/v1/auth/login`, {
+      headers: { origin: WEB_URL },
       data: { identifier: session.account.username, password: ACCOUNT_PASSWORD },
     });
     expect(res.status(), `làm mới phiên học viên ${session.account.username}: ${await res.text()}`).toBe(200);
@@ -484,11 +564,26 @@ async function freshStudentCookies(browser: Browser, session: StudentSessionStat
   }
 }
 
+async function freshAdminCookies(browser: Browser): Promise<SessionCookies> {
+  if (adminSession && Date.now() - adminSession.issuedAt < SESSION_MAX_AGE_MS) {
+    return adminSession.cookies;
+  }
+  const ctx = await browser.newContext();
+  try {
+    await loginAdmin(ctx, "vi");
+    adminSession = { cookies: await ctx.cookies(), issuedAt: Date.now() };
+    return adminSession.cookies;
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function openAdminCell(cell: MatrixCell): Promise<{ context: BrowserContext; page: Page }> {
   const browser = sharedBrowser;
   if (!browser) throw new Error("Browser chưa khởi tạo");
+  const cookies = await freshAdminCookies(browser);
   const context = await openMatrixContext(browser, cell, ADMIN_URL);
-  await loginAdmin(context, cell.lang);
+  await context.addCookies(cookies);
   await applyMatrixCookies(context, cell, ADMIN_URL);
   const page = await context.newPage();
   return { context, page };
@@ -547,6 +642,7 @@ async function findExamIdByCode(admin: AdminApi, code: string): Promise<string> 
 async function createTsaDraft(
   admin: AdminApi,
   payload: { scope: "FULL" | "SUBJECT"; subjectCode?: string; maxScore: number; suffix: string; name: string },
+  refEn: { difficultyNamesEn: readonly string[]; knowledgeEn: ReadonlyMap<string, { code: string; name: string }> },
 ): Promise<{
   id: string;
   mathSectionId?: string;
@@ -585,15 +681,7 @@ async function createTsaDraft(
     .filter((label): label is string => Boolean(label));
 
   const vanExtra = vanSection as (typeof vanSection & TsaSectionExtras) | undefined;
-  const vanBlockNames = (vanExtra?.blocks ?? []).map((b) => b.name).filter((n): n is string => Boolean(n));
-  const vanRuleTopicNames = (vanExtra?.mapidRules ?? [])
-    .flatMap((r) => r.unresolved ?? [])
-    .map((u) => u.name)
-    .filter((n): n is string => Boolean(n));
-  const hasVanGroupRule = Boolean((vanExtra?.mapidRules ?? []).some((r) => Boolean(r.groupId)));
-
   const hoaExtra = hoaSection as (typeof hoaSection & TsaSectionExtras) | undefined;
-  const hoaBlockNames = (hoaExtra?.blocks ?? []).map((b) => b.name).filter((n): n is string => Boolean(n));
   const hoaRowNames = (hoaExtra?.topicMatrix ?? []).map((r) => r.name).filter((n): n is string => Boolean(n));
 
   return {
@@ -602,8 +690,11 @@ async function createTsaDraft(
     readingSectionId: vanSection?.id,
     hoaSectionId: hoaSection?.id,
     mathTopicLabels,
-    readingAllow: [...buildMapidRuleAriaPatterns(vanBlockNames, hasVanGroupRule), ...exactPatterns(vanRuleTopicNames)],
-    hoaAllow: [...buildScienceTopicMatrixAriaPatterns(hoaRowNames), ...buildMapidRuleAriaPatterns(hoaBlockNames, false)],
+    readingAllow: buildMapidRuleAriaPatterns(vanExtra, refEn.knowledgeEn),
+    hoaAllow: [
+      ...buildScienceTopicMatrixAriaPatterns(hoaRowNames, refEn.difficultyNamesEn),
+      ...buildMapidRuleAriaPatterns(hoaExtra, refEn.knowledgeEn),
+    ],
   };
 }
 
@@ -612,16 +703,19 @@ async function setupPreviewAndMatchingQuestion(
   examId: string,
 ): Promise<{ previewId: string; matchingQuestionId: string; matchingAllow: RegExp[] }> {
   const previewRes = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/preview`, {
-    headers: { ...admin.headers, "idempotency-key": randomUUID() },
-    data: {},
+    headers: admin.headers,
+    data: { seed: 202612, target: { kind: "EXAM" } },
     timeout: SOLVER_TIMEOUT_MS,
   });
-  expect(previewRes.status(), `POST /preview: ${await previewRes.text()}`).toBe(201);
-  const { previewId } = (await previewRes.json()) as { previewId: string };
+  const previewText = await previewRes.text();
+  expect(previewRes.status(), `POST /preview: ${previewText}`).toBe(200);
+  const previewBody = JSON.parse(previewText) as { status?: string; previewId?: string | null };
+  expect(previewBody.status, previewText).toBe("GENERATED");
+  expect(previewBody.previewId, previewText).toBeTruthy();
+  const previewId = previewBody.previewId!;
 
   const trialRes = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/preview/${previewId}/trial`, {
-    headers: { ...admin.headers, "idempotency-key": randomUUID() },
-    data: {},
+    headers: admin.headers,
   });
   expect(trialRes.status(), `POST /preview/${previewId}/trial: ${await trialRes.text()}`).toBe(200);
 
@@ -945,131 +1039,173 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     await ensureDsReady(sharedBrowser);
 
     const admin = await adminApi();
-    cleanupAdmin = admin;
+    try {
+      const dsFullId = await findExamIdByCode(admin, "DS-TSA-FULL");
+      const previewData = await setupPreviewAndMatchingQuestion(admin, dsFullId);
+      const refEn = await fetchAdminContentReferenceEn(admin);
+      const catalogAllow = await fetchCatalogExamAllow(admin);
+      const storefrontAllow = await fetchStorefrontFilterAllow(admin);
 
-    const dsFullId = await findExamIdByCode(admin, "DS-TSA-FULL");
-    const previewData = await setupPreviewAndMatchingQuestion(admin, dsFullId);
-    const catalogAllow = await fetchCatalogExamAllow(admin);
-    const storefrontAllow = await fetchStorefrontFilterAllow(admin);
+      const draftFull = await createTsaDraft(
+        admin,
+        {
+          scope: "FULL",
+          maxScore: 100,
+          suffix: "FULL",
+          name: `QA1 TSA FULL ${RUN_ID}`,
+        },
+        refEn,
+      );
+      const draftMathCustom = await createTsaDraft(
+        admin,
+        {
+          scope: "SUBJECT",
+          subjectCode: "TOAN",
+          maxScore: 40,
+          suffix: "MATH",
+          name: `QA1 TSA Math ${RUN_ID}`,
+        },
+        refEn,
+      );
 
-    const draftFull = await createTsaDraft(admin, {
-      scope: "FULL",
-      maxScore: 100,
-      suffix: "FULL",
-      name: `QA1 TSA FULL ${RUN_ID}`,
-    });
-    const draftMathCustom = await createTsaDraft(admin, {
-      scope: "SUBJECT",
-      subjectCode: "TOAN",
-      maxScore: 40,
-      suffix: "MATH",
-      name: `QA1 TSA Math ${RUN_ID}`,
-    });
+      if (
+        !draftFull.mathSectionId ||
+        !draftFull.readingSectionId ||
+        !draftFull.hoaSectionId ||
+        !draftMathCustom.mathSectionId
+      ) {
+        throw new Error("Không tìm thấy đủ môn TOAN, VAN, HOA trong mẫu TSA của máy chủ");
+      }
 
-    if (!draftFull.mathSectionId || !draftFull.readingSectionId || !draftFull.hoaSectionId || !draftMathCustom.mathSectionId) {
-      throw new Error("Không tìm thấy đủ môn TOAN, VAN, HOA trong mẫu TSA của máy chủ");
+      const prepAcc = await createVerifiedAccount("qa1-tsa-prep");
+      const playAcc = await createVerifiedAccount("qa1-tsa-play");
+      const shortAcc = await createVerifiedAccount("qa1-tsa-short");
+      const now = Date.now();
+
+      const studentPrepare: StudentSessionState = { ...prepAcc, issuedAt: now };
+      const studentPlayer: StudentSessionState = { ...playAcc, issuedAt: now };
+      const studentShortage: StudentSessionState = { ...shortAcc, issuedAt: now };
+
+      const prepareFullEntitlementId = await purchaseForStudent(sharedBrowser, studentPrepare, "DS-TSA-FULL");
+      const playerFullEntitlementId = await purchaseForStudent(sharedBrowser, studentPlayer, "DS-TSA-FULL");
+      const playerReadingEntitlementId = await purchaseForStudent(sharedBrowser, studentPlayer, "DS-TSA-PART-READING");
+      const { completedAttemptId, dragAttemptId, setAttemptId } = await createCompletedAndActiveAttempts(
+        sharedBrowser,
+        studentPlayer,
+        playerFullEntitlementId,
+        playerReadingEntitlementId,
+      );
+      const shortage = await setupShortageTsaExam(sharedBrowser, admin, studentShortage);
+
+      state = {
+        dsFullId,
+        dsFullPreviewId: previewData.previewId,
+        matchingQuestionId: previewData.matchingQuestionId,
+        draftFullId: draftFull.id,
+        draftFullMathSectionId: draftFull.mathSectionId,
+        draftFullReadingSectionId: draftFull.readingSectionId,
+        draftFullHoaSectionId: draftFull.hoaSectionId,
+        draftMathCustomId: draftMathCustom.id,
+        draftMathCustomSectionId: draftMathCustom.mathSectionId,
+        shortageEntitlementId: shortage.entitlementId,
+        prepareFullEntitlementId,
+        dragAttemptId,
+        setAttemptId,
+        completedAttemptId,
+        studentPrepare,
+        studentPlayer,
+        studentShortage,
+        catalogAllow,
+        mathPositionAllow: exactPatterns(draftFull.mathTopicLabels),
+        readingAllow: draftFull.readingAllow,
+        scienceAllow: draftFull.hoaAllow,
+        questionPreviewAllow: previewData.matchingAllow,
+        storefrontAllow,
+      };
+    } finally {
+      await admin.api.dispose();
     }
-
-    const prepAcc = await createVerifiedAccount("qa1-tsa-prep");
-    const playAcc = await createVerifiedAccount("qa1-tsa-play");
-    const shortAcc = await createVerifiedAccount("qa1-tsa-short");
-    const now = Date.now();
-
-    const studentPrepare: StudentSessionState = { ...prepAcc, issuedAt: now };
-    const studentPlayer: StudentSessionState = { ...playAcc, issuedAt: now };
-    const studentShortage: StudentSessionState = { ...shortAcc, issuedAt: now };
-
-    const prepareFullEntitlementId = await purchaseForStudent(sharedBrowser, studentPrepare, "DS-TSA-FULL");
-    const playerFullEntitlementId = await purchaseForStudent(sharedBrowser, studentPlayer, "DS-TSA-FULL");
-    const playerReadingEntitlementId = await purchaseForStudent(sharedBrowser, studentPlayer, "DS-TSA-PART-READING");
-    const { completedAttemptId, dragAttemptId, setAttemptId } = await createCompletedAndActiveAttempts(
-      sharedBrowser,
-      studentPlayer,
-      playerFullEntitlementId,
-      playerReadingEntitlementId,
-    );
-    const shortage = await setupShortageTsaExam(sharedBrowser, admin, studentShortage);
-
-    state = {
-      admin,
-      dsFullId,
-      dsFullPreviewId: previewData.previewId,
-      matchingQuestionId: previewData.matchingQuestionId,
-      draftFullId: draftFull.id,
-      draftFullMathSectionId: draftFull.mathSectionId,
-      draftFullReadingSectionId: draftFull.readingSectionId,
-      draftFullHoaSectionId: draftFull.hoaSectionId,
-      draftMathCustomId: draftMathCustom.id,
-      draftMathCustomSectionId: draftMathCustom.mathSectionId,
-      shortageEntitlementId: shortage.entitlementId,
-      prepareFullEntitlementId,
-      dragAttemptId,
-      setAttemptId,
-      completedAttemptId,
-      studentPrepare,
-      studentPlayer,
-      studentShortage,
-      catalogAllow,
-      mathPositionAllow: exactPatterns(draftFull.mathTopicLabels),
-      readingAllow: draftFull.readingAllow,
-      scienceAllow: draftFull.hoaAllow,
-      questionPreviewAllow: previewData.matchingAllow,
-      storefrontAllow,
-    };
   });
 
   test.afterAll(async () => {
-    const admin = state?.admin ?? cleanupAdmin;
-    if (admin) {
-      for (const item of createdQuestions) {
-        try {
-          const res = await admin.api.get(`${ADMIN_URL}/api/v1/admin/questions/${item.id}`, {
-            headers: admin.headers,
-          });
-          if (!res.ok()) continue;
-          const body = (await res.json()) as {
-            status?: string;
-            revision?: number;
-            summary?: { status?: string; revision?: number };
-          };
-          const status = body.summary?.status ?? body.status;
-          const revision = body.summary?.revision ?? body.revision ?? item.revision;
-          if (status === "READY") {
-            await admin.api.post(`${ADMIN_URL}/api/v1/admin/questions/${item.id}/retire`, {
-              headers: admin.headers,
-              data: { expectedRevision: revision },
+    adminSession = undefined;
+    const cleanupErrors: string[] = [];
+    let cleanupClient: AdminApi | undefined;
+
+    try {
+      if (createdQuestions.length > 0 || createdExamIds.length > 0) {
+        cleanupClient = await adminApi();
+
+        for (const item of createdQuestions) {
+          try {
+            const res = await cleanupClient.api.get(`${ADMIN_URL}/api/v1/admin/questions/${item.id}`, {
+              headers: cleanupClient.headers,
             });
+            if (!res.ok()) {
+              cleanupErrors.push(`GET question ${item.id} trả ${res.status()}: ${await res.text()}`);
+              continue;
+            }
+            const body = (await res.json()) as {
+              status?: string;
+              revision?: number;
+              summary?: { status?: string; revision?: number };
+            };
+            const status = body.summary?.status ?? body.status;
+            const revision = body.summary?.revision ?? body.revision ?? item.revision;
+            if (status === "READY") {
+              const retireRes = await cleanupClient.api.post(`${ADMIN_URL}/api/v1/admin/questions/${item.id}/retire`, {
+                headers: cleanupClient.headers,
+                data: { expectedRevision: revision },
+              });
+              if (retireRes.status() !== 200 && retireRes.status() !== 409) {
+                cleanupErrors.push(
+                  `POST question ${item.id}/retire trả ${retireRes.status()}: ${await retireRes.text()}`,
+                );
+              }
+            }
+          } catch (error) {
+            cleanupErrors.push(`Dọn question ${item.id}: ${error instanceof Error ? error.message : String(error)}`);
           }
-        } catch {
-          // Bỏ qua lỗi từng mục để không làm gián đoạn vòng thu dọn câu hỏi khác.
+        }
+
+        for (const examId of createdExamIds) {
+          try {
+            const res = await cleanupClient.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}`, {
+              headers: cleanupClient.headers,
+            });
+            if (!res.ok()) {
+              cleanupErrors.push(`GET exam ${examId} trả ${res.status()}: ${await res.text()}`);
+              continue;
+            }
+            const exam = (await res.json()) as { revision?: number; status?: string };
+            if (exam.status === "PUBLISHED" && exam.revision !== undefined) {
+              const discontinueRes = await cleanupClient.api.post(
+                `${ADMIN_URL}/api/v1/admin/exams/${examId}/discontinue`,
+                {
+                  headers: { ...cleanupClient.headers, "idempotency-key": randomUUID() },
+                  data: { expectedRevision: exam.revision },
+                },
+              );
+              if (discontinueRes.status() !== 200 && discontinueRes.status() !== 409) {
+                cleanupErrors.push(
+                  `POST exam ${examId}/discontinue trả ${discontinueRes.status()}: ${await discontinueRes.text()}`,
+                );
+              }
+            }
+          } catch (error) {
+            cleanupErrors.push(`Dọn exam ${examId}: ${error instanceof Error ? error.message : String(error)}`);
+          }
         }
       }
-
-      for (const examId of createdExamIds) {
-        try {
-          const res = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${examId}`, {
-            headers: admin.headers,
-          });
-          if (!res.ok()) continue;
-          const exam = (await res.json()) as { revision?: number; status?: string };
-          if (exam.status === "PUBLISHED" && exam.revision !== undefined) {
-            await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/discontinue`, {
-              headers: { ...admin.headers, "idempotency-key": randomUUID() },
-              data: { expectedRevision: exam.revision },
-            });
-          }
-        } catch {
-          // Không để lỗi dọn một đề chặn bước đóng trình duyệt và API context.
-        }
+    } finally {
+      await cleanupClient?.api.dispose();
+      if (sharedBrowser) {
+        await sharedBrowser.close();
+        sharedBrowser = undefined;
       }
-
-      await admin.api.dispose();
     }
 
-    if (sharedBrowser) {
-      await sharedBrowser.close();
-      sharedBrowser = undefined;
-    }
+    expect(cleanupErrors, "Thu dọn dữ liệu QA1 trong afterAll thất bại").toEqual([]);
   });
 
   test("01. admin-catalog-tsa: danh mục Cấu hình chung có mã TSA", async () => {
@@ -1154,7 +1290,8 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       const editBtn = page.locator("tr[data-form-row]").first().getByRole("button", { name: /^(?:Sửa dòng|Edit row)/ });
       await editBtn.click();
       await expect(page.locator("[data-tsa-reading-row]")).toBeVisible({ timeout: 20_000 });
-      await expect(page.locator("[data-tsa-reading-mapping]")).toBeVisible();
+      await expect(page.locator("[data-tsa-reading-row] [data-tsa-reading-fixed-total]")).toBeVisible();
+      await expect(page.locator('[data-form-row-editor] [data-testid="mapid-rules-table"]')).toBeVisible();
       await expect(page.locator("table[data-tsa-reading-positions] tbody tr")).toHaveCount(10);
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-structure-reading", cell, {
@@ -1238,7 +1375,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await scrollFirstDragQuestionIntoView(page, cell.lang);
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-trial-tsa-drag", cell, {
-        elementOverflow: PLAYER_OVERFLOW,
+        elementOverflow: ADMIN_OVERFLOW,
         allowLanguage: [],
       });
     });
@@ -1262,7 +1399,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       });
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-trial-tsa-result", cell, {
-        elementOverflow: PLAYER_OVERFLOW,
+        elementOverflow: ADMIN_OVERFLOW,
         allowLanguage: [],
       });
     });
@@ -1276,7 +1413,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await expect(page.locator("[data-matching-tray]").first()).toBeVisible({ timeout: 25_000 });
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-question-preview-drag", cell, {
-        elementOverflow: PLAYER_OVERFLOW,
+        elementOverflow: ADMIN_OVERFLOW,
         allowLanguage: s.questionPreviewAllow,
       });
     });
@@ -1362,7 +1499,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await expect(page.locator('section[aria-labelledby="result-subjects-title"]')).toBeVisible();
       await waitForSettled(page);
       await runTsaVisualAudit(page, "student-result-tsa", cell, {
-        elementOverflow: PLAYER_OVERFLOW,
+        elementOverflow: STUDENT_STRICT_OVERFLOW,
         allowLanguage: [],
       });
     });
@@ -1375,7 +1512,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await expect(page.locator('[id^="review-item-"]').first()).toBeVisible({ timeout: 25_000 });
       await waitForSettled(page);
       await runTsaVisualAudit(page, "student-review-tsa", cell, {
-        elementOverflow: PLAYER_OVERFLOW,
+        elementOverflow: STUDENT_STRICT_OVERFLOW,
         allowLanguage: [],
       });
     });
