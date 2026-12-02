@@ -688,7 +688,7 @@ describe("rich-text reference set (RT-1)", () => {
     const questionSamples = readJson<{ samples: unknown[] }>(
       path.join(REPO_ROOT, index.sources.questionSamples.path),
     );
-    expect(questionSamples.samples).toHaveLength(11);
+    expect(questionSamples.samples).toHaveLength(12);
 
     const cat = readJson<FormulaCatalogue>(path.join(REPO_ROOT, index.sources.formulaCatalogue.path));
     const groupCount = cat.parts.reduce((sum, p) => sum + p.groups.length, 0);
