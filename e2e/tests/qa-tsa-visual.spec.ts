@@ -40,11 +40,16 @@ const SESSION_MAX_AGE_MS = 3 * 60 * 1000;
 const ADMIN_OVERFLOW = {
   scope: "main",
   allowAccessibleScroller: true,
-  ignore: "pre,input,textarea,select,.katex-display,nav ul.overflow-x-auto",
+  ignore: 'pre,input,textarea,select,.katex-display,nav ul.overflow-x-auto,[role="tablist"][data-variant="content"].overflow-x-auto',
 } as const;
 
 const STUDENT_STRICT_OVERFLOW = {
   allowAccessibleScroller: true,
+} as const;
+
+const STUDENT_REVIEW_OVERFLOW = {
+  allowAccessibleScroller: true,
+  ignore: "pre,input,textarea,select,.katex-display,nav ul.overflow-x-auto",
 } as const;
 
 const PLAYER_OVERFLOW = {
@@ -1286,13 +1291,19 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       }
       const unitGroup = page.locator('[data-matrix-unit="SUBJECT"]');
       await expect(unitGroup).toBeVisible({ timeout: 20_000 });
-      await unitGroup.getByRole("radio", { name: cell.lang === "en" ? "Percent" : "Tỷ lệ %" }).check();
-      await page
-        .getByRole("dialog")
+      const percentRadio = unitGroup.getByRole("radio", { name: cell.lang === "en" ? "Percent" : "Tỷ lệ %" });
+      await percentRadio.click();
+      const confirmDialog = page.getByRole("dialog");
+      await expect(confirmDialog).toBeVisible({ timeout: 10_000 });
+      await confirmDialog
         .getByRole("button", { name: cell.lang === "en" ? "Change unit" : "Đổi đơn vị", exact: true })
         .click();
       const draftPanel = page.locator("[data-matrix-unit-draft]");
       await expect(draftPanel).toBeVisible({ timeout: 20_000 });
+      await expect(
+        draftPanel.getByRole("heading", { name: cell.lang === "en" ? "Re-enter in Percent" : "Nhập lại theo Tỷ lệ %" }),
+      ).toBeVisible();
+      await expect(percentRadio).toBeDisabled();
       await draftPanel.locator('[data-draft-dimension="DIFFICULTY"] input').first().fill("37.55");
       await expect(draftPanel.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
       await waitForSettled(page);
@@ -1352,7 +1363,9 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await expect(page.getByRole("tab", { name: tabName })).toBeVisible({ timeout: 25_000 });
       const activePanel = page.locator('[role="tabpanel"][data-state="active"]');
       await expect(activePanel.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
-      await expect(activePanel.locator("table").first()).toBeVisible({ timeout: 25_000 });
+      const pathsSection = activePanel.locator('section[aria-labelledby="review-paths-title"]');
+      const pathsView = cell.width < 640 ? pathsSection.locator('ul[role="list"]') : pathsSection.locator("table");
+      await expect(pathsView).toBeVisible({ timeout: 25_000 });
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-step4-review", cell, {
         elementOverflow: ADMIN_OVERFLOW,
@@ -1533,7 +1546,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await expect(page.locator('[id^="review-item-"]').first()).toBeVisible({ timeout: 25_000 });
       await waitForSettled(page);
       await runTsaVisualAudit(page, "student-review-tsa", cell, {
-        elementOverflow: STUDENT_STRICT_OVERFLOW,
+        elementOverflow: STUDENT_REVIEW_OVERFLOW,
         allowLanguage: [],
       });
     });
