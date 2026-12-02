@@ -1631,6 +1631,7 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
         examName={attemptState.examName}
         initialState={attemptState.state}
         initialAbortReason={attemptState.abortReason ?? null}
+        initialShortage={attemptState.shortage ?? null}
         pollState={resolvedDeps.loadAttemptStateFn}
         onReady={() => {
           setReloadNonce((n) => n + 1);
@@ -2148,6 +2149,7 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
             onToggleChildFlag={toggleItemFlag}
             matchUi={MATCHING_UI}
             locked={isMatchingLocked}
+            scoring={attemptState?.scoringPresentation}
             renderEditor={
               hasEssayInUnit
                 ? (props) => <LazyEssayEditor {...props} readOnly={isReadOnly || props.readOnly} />
@@ -2182,6 +2184,7 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
             onToggleFlag={() => toggleItemFlag(unit.id)}
             matchUi={MATCHING_UI}
             locked={isMatchingLocked}
+            scoring={attemptState?.scoringPresentation}
             renderEditor={
               hasEssayInUnit
                 ? (props) => <LazyEssayEditor {...props} readOnly={isReadOnly || props.readOnly} />
