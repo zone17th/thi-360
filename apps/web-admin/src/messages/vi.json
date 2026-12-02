@@ -72,7 +72,7 @@
     },
     "previewAccentButton": "Vào thi ngay",
     "previewActiveChip": "Hoạt động",
-    "previewBrand": "Thi 360",
+    "previewBrand": "Thi360",
     "previewDangerChip": "Lỗi",
     "previewFootnote": "Nhãn trạng thái (Hoạt động, Lỗi) giữ nguyên màu ở mọi bộ phối màu. Mỗi lần lưu được ghi vào nhật ký kèm giá trị trước và sau.",
     "previewHeading": "Luyện đề như thi thật",
@@ -1577,7 +1577,7 @@
     "errorDescription": "Đã có lỗi khi tải thông tin tài khoản. Hãy thử lại.",
     "errorTitle": "Không tải được trang",
     "greeting": "Xin chào, {name}",
-    "intro": "Đây là trang quản trị Thi 360. Chọn một mục ở menu bên trái để bắt đầu.",
+    "intro": "Đây là trang quản trị Thi360. Chọn một mục ở menu bên trái để bắt đầu.",
     "shortcuts": "Lối tắt",
     "title": "Bảng điều khiển"
   },
@@ -1603,7 +1603,7 @@
       "filterSelected": "Hoạt động",
       "tag": "Môn Toán"
     },
-    "description": "Bộ thành phần giao diện dùng chung của Thi 360. Chuyển Sáng / Tối để kiểm tra token.",
+    "description": "Bộ thành phần giao diện dùng chung của Thi360. Chuyển Sáng / Tối để kiểm tra token.",
     "fields": {
       "checkboxLabel": "Bắt đổi mật khẩu ở lần đăng nhập đầu",
       "errorLabel": "Tên đăng nhập",
@@ -1742,9 +1742,9 @@
     "title": "Bạn không có quyền vào trang này"
   },
   "metadata": {
-    "description": "Trang quản trị cổng luyện thi Thi 360",
-    "title": "Thi 360 — Quản trị",
-    "titleTemplate": "{title} · Thi 360"
+    "description": "Trang quản trị cổng luyện thi Thi360",
+    "title": "Thi360 — Quản trị",
+    "titleTemplate": "{title} · Thi360"
   },
   "nav": {
     "groups": {
@@ -2255,9 +2255,9 @@
       "totalItems": "{total, plural, other {Tổng # đơn hàng}}"
     },
     "meta": {
-      "buyersTitle": "Người mua theo bài thi · Thi 360",
-      "detailTitle": "Đơn hàng {code} · Thi 360",
-      "listTitle": "Đơn hàng · Thi 360"
+      "buyersTitle": "Người mua theo bài thi · Thi360",
+      "detailTitle": "Đơn hàng {code} · Thi360",
+      "listTitle": "Đơn hàng · Thi360"
     },
     "nav": {
       "backToOrders": "Quay lại danh sách đơn hàng",
@@ -2807,7 +2807,7 @@
     }
   },
   "shell": {
-    "brand": "Thi 360 · Quản trị",
+    "brand": "Thi360 · Quản trị",
     "breadcrumbLabel": "Vị trí hiện tại",
     "logoMark": "360",
     "menuLabel": "Menu chính",
@@ -2980,6 +2980,7 @@
       "backToList": "Quay lại danh sách",
       "codeLabel": "Mã tài khoản",
       "createdAtLabel": "Ngày tạo",
+      "deleteReasonSelfDeleted": "Học viên tự xóa tài khoản",
       "deletedBanner": "Tài khoản đã bị xóa lúc {time}. Lý do: {reason}",
       "emailLabel": "Email",
       "errorDescription": "Không tải được thông tin tài khoản. Hãy thử lại.",

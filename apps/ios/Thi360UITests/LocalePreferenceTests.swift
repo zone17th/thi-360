@@ -1,11 +1,25 @@
 import XCTest
 
 final class LocalePreferenceTests: XCTestCase {
+    private var server: ContractFixtureHTTPServer?
+
     override func setUpWithError() throws {
         continueAfterFailure = false
+        let fixtureServer = try ContractFixtureHTTPServer()
+        try fixtureServer.registerStandardAuthFixtures()
+        try fixtureServer.registerFixture(method: "GET", path: "/api/v1/me/exams", relativePath: "api/my-exams-list-200.json")
+        try fixtureServer.start()
+        self.server = fixtureServer
     }
 
-    func testFirstLaunchDefaultsToVietnameseRegardlessOfDeviceLanguageAndPersistsSwitch() {
+    override func tearDownWithError() throws {
+        server?.stop()
+        server = nil
+    }
+
+    func testFirstLaunchDefaultsToVietnameseRegardlessOfDeviceLanguageAndPersistsSwitch() throws {
+        let server = try XCTUnwrap(server)
+        let baseURL = "http://127.0.0.1:\(server.port)"
         let suite = "vn.unicom.thi360.uitest.locale.\(UUID().uuidString)"
         let app = XCUIApplication()
         app.launchArguments = [
@@ -13,12 +27,15 @@ final class LocalePreferenceTests: XCTestCase {
             "-AppleLocale", "en_US",
             "-uitest-defaults-suite", suite,
             "-uitest-reset-preferences",
-            "-uitest-authenticated"
+            "-uitest-authenticated",
+            "-uitest-api-base-url", baseURL
         ]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Trang chủ"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Chưa có nội dung"].waitForExistence(timeout: 5))
+        let viHeading = app.staticTexts["myExams.heading"].firstMatch
+        XCTAssertTrue(viHeading.waitForExistence(timeout: 8))
+        XCTAssertEqual(viHeading.label, "Bài thi của tôi")
+        XCTAssertFalse(app.staticTexts["Chưa có nội dung"].exists)
 
         openDestination(titled: "Tài khoản", identifier: "shell.dest.account", in: app)
         XCTAssertTrue(app.staticTexts["Hiển thị"].waitForExistence(timeout: 5))
@@ -39,10 +56,11 @@ final class LocalePreferenceTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Display"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Hiển thị"].exists)
 
-        openDestination(titled: "Home", identifier: "shell.dest.home", in: app)
-        XCTAssertTrue(app.staticTexts["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["No content yet"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Chưa có nội dung"].exists)
+        openDestination(titled: "My exams", identifier: "shell.dest.myExams", in: app)
+        let enHeading = app.staticTexts["myExams.heading"].firstMatch
+        XCTAssertTrue(enHeading.waitForExistence(timeout: 5))
+        XCTAssertEqual(enHeading.label, "My exams")
+        XCTAssertFalse(app.staticTexts["Bài thi của tôi"].exists)
 
         app.terminate()
 
@@ -51,12 +69,14 @@ final class LocalePreferenceTests: XCTestCase {
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-uitest-defaults-suite", suite,
-            "-uitest-authenticated"
+            "-uitest-authenticated",
+            "-uitest-api-base-url", baseURL
         ]
         relaunched.launch()
 
-        XCTAssertTrue(relaunched.staticTexts["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(relaunched.staticTexts["No content yet"].waitForExistence(timeout: 5))
+        let relaunchedHeading = relaunched.staticTexts["myExams.heading"].firstMatch
+        XCTAssertTrue(relaunchedHeading.waitForExistence(timeout: 8))
+        XCTAssertEqual(relaunchedHeading.label, "My exams")
     }
 
     private func openDestination(titled title: String, identifier: String, in app: XCUIApplication) {

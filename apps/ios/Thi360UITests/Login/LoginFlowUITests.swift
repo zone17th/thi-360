@@ -14,8 +14,10 @@ final class LoginFlowUITests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let authDir = repoRoot.appendingPathComponent("contracts/mobile/auth", isDirectory: true)
+        let apiDir = repoRoot.appendingPathComponent("contracts/mobile/api", isDirectory: true)
         let loginBody = try Data(contentsOf: authDir.appendingPathComponent("login-200.json"))
         let refreshBody = try Data(contentsOf: authDir.appendingPathComponent("refresh-200.json"))
+        let myExamsBody = try Data(contentsOf: apiDir.appendingPathComponent("my-exams-list-200.json"))
 
         let mockServer = try LocalFixtureHTTPServer { method, path in
             if method == "POST", path == "/api/v1/auth/mobile/login" {
@@ -23,6 +25,9 @@ final class LoginFlowUITests: XCTestCase {
             }
             if method == "POST", path == "/api/v1/auth/mobile/refresh" {
                 return (200, refreshBody)
+            }
+            if method == "GET", path == "/api/v1/me/exams" {
+                return (200, myExamsBody)
             }
             return (404, Data(#"{"code":"NOT_FOUND","message":"Not found","fieldErrors":[],"traceId":"0"}"#.utf8))
         }
@@ -87,11 +92,12 @@ final class LoginFlowUITests: XCTestCase {
 
         submitButton.tap()
 
+        let myExamsHeading = app.staticTexts["myExams.heading"].firstMatch
         XCTAssertTrue(
-            app.staticTexts["Trang chủ"].waitForExistence(timeout: 8),
-            "Successful login must navigate to Home destination"
+            myExamsHeading.waitForExistence(timeout: 8),
+            "Successful login must navigate to My Exams"
         )
-        XCTAssertTrue(app.staticTexts["Chưa có nội dung"].waitForExistence(timeout: 5))
+        XCTAssertEqual(myExamsHeading.label, "Bài thi của tôi")
         XCTAssertTrue(
             server.recordedPaths.contains("POST /api/v1/auth/mobile/login"),
             "Expected login call to local fixture server, got: \(server.recordedPaths)"
@@ -107,11 +113,12 @@ final class LoginFlowUITests: XCTestCase {
         ]
         relaunched.launch()
 
+        let relaunchedHeading = relaunched.staticTexts["myExams.heading"].firstMatch
         XCTAssertTrue(
-            relaunched.staticTexts["Trang chủ"].waitForExistence(timeout: 8),
-            "Relaunching after successful login must open directly into Home without showing Login screen"
+            relaunchedHeading.waitForExistence(timeout: 8),
+            "Relaunching after successful login must open directly into My Exams without showing Login screen"
         )
-        XCTAssertTrue(relaunched.staticTexts["Chưa có nội dung"].waitForExistence(timeout: 5))
+        XCTAssertEqual(relaunchedHeading.label, "Bài thi của tôi")
         XCTAssertFalse(relaunched.textFields["login.identifierField"].exists)
     }
 }

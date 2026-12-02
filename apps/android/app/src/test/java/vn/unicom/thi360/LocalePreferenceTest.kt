@@ -61,11 +61,10 @@ class LocalePreferenceTest {
                 onSelectThemeMode = { mode -> preferences = preferences.copy(themeMode = mode) },
             )
         }
+        composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.Home))
-            .assertTextEquals("Trang chủ")
-        composeRule.onNodeWithTag(ShellTestTags.PLACEHOLDER_EMPTY_TITLE)
-            .assertTextEquals("Chưa có nội dung")
+        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
+            .assertTextEquals("Bài thi của tôi")
 
         composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.Account)).performClick()
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.Account))
@@ -78,11 +77,10 @@ class LocalePreferenceTest {
         composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.Account))
             .assertTextEquals("Account")
 
-        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.Home)).performClick()
-        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.Home))
-            .assertTextEquals("Home")
-        composeRule.onNodeWithTag(ShellTestTags.PLACEHOLDER_EMPTY_TITLE)
-            .assertTextEquals("No content yet")
+        composeRule.onNodeWithTag(ShellTestTags.navItem(Destination.MyExams)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
+            .assertTextEquals("My exams")
     }
 
     @Test
@@ -168,8 +166,8 @@ class LocalePreferenceTest {
                 )
             }
 
-            composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.Home))
-                .assertTextEquals("Home")
+            composeRule.onNodeWithTag(ShellTestTags.screenTitle(Destination.MyExams))
+                .assertTextEquals("My exams")
         } finally {
             withContext(NonCancellable) { job2.cancelAndJoin() }
         }

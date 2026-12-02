@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 
 enum Destination: String, CaseIterable, Identifiable, Hashable, Sendable {
-    case home
     case myExams
     case history
     case account
@@ -11,7 +10,6 @@ enum Destination: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     var titleKey: String {
         switch self {
-        case .home: "shell.tab.home"
         case .myExams: "shell.tab.myExams"
         case .history: "shell.tab.history"
         case .account: "shell.tab.account"
@@ -20,24 +18,10 @@ enum Destination: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     var symbolName: String {
         switch self {
-        case .home: "house"
         case .myExams: "doc.text"
         case .history: "clock.arrow.circlepath"
         case .account: "person"
         }
-    }
-
-    var placeholderDescriptionKey: String? {
-        switch self {
-        case .home: "shell.placeholder.homeDescription"
-        case .myExams: "shell.placeholder.myExamsDescription"
-        case .history: "shell.placeholder.historyDescription"
-        case .account: nil
-        }
-    }
-
-    var isPlaceholder: Bool {
-        self != .account
     }
 
     var accessibilityIdentifier: String {

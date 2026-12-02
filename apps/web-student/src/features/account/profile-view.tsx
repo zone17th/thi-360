@@ -146,6 +146,7 @@ function ProfileContent({
   onProfileChange: (next: ProfileResponse) => void;
 }) {
   const t = useTranslations("account.profile");
+  const deletionT = useTranslations("account.deletion");
 
   return (
     <>
@@ -185,6 +186,21 @@ function ProfileContent({
           </div>
           <Button asChild variant="secondary">
             <Link href="/change-password?source=account-menu">{t("password.change")}</Link>
+          </Button>
+        </section>
+        <section
+          aria-labelledby="profile-delete-account-title"
+          className={cn(CARD_CLASS, "mt-2 flex-row flex-wrap items-center justify-between border-danger/30")}
+        >
+          <h2 id="profile-delete-account-title" className="text-h3 font-bold text-danger">
+            {deletionT("title")}
+          </h2>
+          <Button
+            asChild
+            variant="secondary"
+            className="border-danger/30 text-danger hover:bg-danger-bg"
+          >
+            <Link href="/account/delete">{deletionT("title")}</Link>
           </Button>
         </section>
       </div>
@@ -252,7 +268,7 @@ function AvatarCard({
       aria-labelledby="profile-avatar-title"
       className={cn(CARD_CLASS, "workspace-id min-w-0 items-start gap-3.5 text-left")}
     >
-      <div className="flex w-full items-center justify-between text-overline font-semibold tracking-overline uppercase"><span>Thi 360</span><span>{t("studentCard")}</span></div>
+      <div className="flex w-full items-center justify-between text-overline font-semibold tracking-overline uppercase"><span>Thi360</span><span>{t("studentCard")}</span></div>
       <h2 id="profile-avatar-title" className="sr-only">
         {t("title")}
       </h2>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,30 +42,50 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import java.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import vn.unicom.thi360.Thi360Application
 import vn.unicom.thi360.core.biometric.BiometricAuthenticator
 import vn.unicom.thi360.core.biometric.BiometricController
 import vn.unicom.thi360.core.biometric.BiometricState
 import vn.unicom.thi360.core.biometric.BiometricUnavailableReason
 import vn.unicom.thi360.core.biometric.RecentsPrivacyPolicy
 import vn.unicom.thi360.core.biometric.applyRecentsPrivacy
+import vn.unicom.thi360.core.brand.BrandMark
 import vn.unicom.thi360.core.config.AppEnvironment
+import vn.unicom.thi360.core.legal.LegalRepository
 import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.core.preferences.AppPreferences
 import vn.unicom.thi360.core.preferences.ThemeMode
 import vn.unicom.thi360.core.session.AppSessionContainer
+import vn.unicom.thi360.core.session.SessionCleanup
 import vn.unicom.thi360.core.session.SessionManager
 import vn.unicom.thi360.core.session.SessionState
 import vn.unicom.thi360.core.session.SignOutReason
 import vn.unicom.thi360.core.theme.BrandPalette
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.LoadState
+import vn.unicom.thi360.feature.account.AccountDeletionGateway
 import vn.unicom.thi360.feature.account.AccountDetailPane
 import vn.unicom.thi360.feature.account.AccountProfileGateway
+import vn.unicom.thi360.feature.account.AccountProfileStore
 import vn.unicom.thi360.feature.account.AccountScreen
-import vn.unicom.thi360.feature.account.OpenApiAccountProfileGateway
-import vn.unicom.thi360.feature.account.ProfileLoadState
+import vn.unicom.thi360.feature.account.AvatarImagePreparer
+import vn.unicom.thi360.feature.account.CameraAccess
+import vn.unicom.thi360.feature.account.LocalProfileDependencies
+import vn.unicom.thi360.feature.account.OpenApiAccountDeletionGateway
+import vn.unicom.thi360.feature.account.OpenApiProfileGateway
+import vn.unicom.thi360.feature.account.ProfileDependencies
+import vn.unicom.thi360.feature.account.ProfileDraftViewModel
+import vn.unicom.thi360.feature.account.ProfileGateway
+import vn.unicom.thi360.feature.account.ReadOnlyProfileGatewayAdapter
+import vn.unicom.thi360.feature.account.UserProfile
+import vn.unicom.thi360.feature.account.rememberSessionProfileDraftStore
 import vn.unicom.thi360.feature.lock.BiometricEnablePromptScreen
 import vn.unicom.thi360.feature.lock.LockHost
 import vn.unicom.thi360.feature.lock.LockTestTags
@@ -80,8 +102,18 @@ import vn.unicom.thi360.feature.recovery.OpenApiRecoveryGateway
 import vn.unicom.thi360.feature.recovery.RecoveryGateway
 import vn.unicom.thi360.feature.recovery.RecoveryRoutes
 import vn.unicom.thi360.feature.recovery.ResetLink
-import vn.unicom.thi360.feature.recovery.ResetLinkIntentResult
 import vn.unicom.thi360.feature.register.RegistrationFlowScreen
+import vn.unicom.thi360.shell.routes.AppNavigator
+import vn.unicom.thi360.shell.routes.AppRoute
+import vn.unicom.thi360.shell.routes.InboundLinkRouter
+import vn.unicom.thi360.shell.routes.attemptGraph
+import vn.unicom.thi360.shell.routes.authLegalGraph
+import vn.unicom.thi360.shell.routes.legalGraph
+import vn.unicom.thi360.shell.routes.myExamsGraph
+import vn.unicom.thi360.shell.routes.paymentGraph
+import vn.unicom.thi360.shell.routes.prepareGraph
+import vn.unicom.thi360.shell.routes.profileGraph
+import vn.unicom.thi360.shell.routes.resultGraph
 
 internal sealed interface ActiveResetOverlay {
     data class Valid(val link: ResetLink) : ActiveResetOverlay {
@@ -95,21 +127,6 @@ private tailrec fun Context.findComponentActivityOrNull(): ComponentActivity? = 
     is ComponentActivity -> this
     is ContextWrapper -> baseContext.findComponentActivityOrNull()
     else -> null
-}
-
-private fun clearConsumedResetIntent(activity: ComponentActivity?, allowedHost: String) {
-    val current = activity?.intent ?: return
-    if (ResetLink.parseIntent(current, allowedHost) is ResetLinkIntentResult.Ignored) {
-        return
-    }
-    val savedComponent = current.component
-    // Mutate the live Intent in place so ActivityClientRecord cannot retain the reset token URI in memory.
-    current.action = Intent.ACTION_MAIN
-    current.data = null
-    current.replaceExtras(null as Bundle?)
-    activity.intent = Intent(Intent.ACTION_MAIN).apply {
-        component = savedComponent
-    }
 }
 
 @Composable
@@ -134,24 +151,42 @@ fun AppRoot(
     biometricAuthenticator: BiometricAuthenticator? = null,
     profileGateway: AccountProfileGateway? = null,
     isAppBackgrounded: Boolean = false,
+    inboundLinkRouter: InboundLinkRouter? = null,
+    legalRepository: LegalRepository? = null,
+    navigator: AppNavigator? = null,
+    myExamsExtraRoutes: NavGraphBuilder.() -> Unit = {},
+    accountDeletionGateway: AccountDeletionGateway? = null,
+    profileStore: AccountProfileStore? = null,
+    imageLoader: ImageLoader? = null,
+    apiBaseUrl: String? = null,
+    clock: Clock = Clock.systemUTC(),
+    cameraAccess: CameraAccess? = null,
+    avatarPreparer: AvatarImagePreparer? = null,
+    onAnnounceCooldown: ((String) -> Unit)? = null,
+    sessionCleanup: SessionCleanup? = null,
 ) {
-    // Preserve direct shell entry when callers pin an explicit startDestination without a SessionManager.
     if (startDestination != null && sessionManager == null && initialIntent == null) {
         Thi360App(
             preferences = preferences,
             brandPalette = brandPalette,
             onSelectLocale = onSelectLocale,
             onSelectThemeMode = onSelectThemeMode,
-            navController = navController ?: rememberNavController(),
+            navController = navController ?: rememberShellNavController(),
             startDestination = startDestination,
             accountContent = accountContent,
             extraDestinations = extraDestinations,
+            myExamsExtraRoutes = myExamsExtraRoutes,
+            navigator = navigator,
+            legalRepository = legalRepository,
         )
         return
     }
 
     val context = LocalContext.current
     val activity = remember(context) { context.findComponentActivityOrNull() }
+    val app = remember(context) { context.applicationContext as? Thi360Application }
+    val activeApiBaseUrl = apiBaseUrl ?: AppEnvironment.apiBaseUrl
+    val activeSessionCleanup = sessionCleanup ?: app?.sessionCleanup
     val activeSessionManager = remember(sessionManager, context) {
         sessionManager ?: AppSessionContainer.get(context).sessionManager
     }
@@ -163,12 +198,39 @@ fun AppRoot(
             )
         }
     }
-    val activeProfileGateway = remember(profileGateway, context) {
-        profileGateway ?: OpenApiAccountProfileGateway(
-            profileApi = AppSessionContainer.get(context).profileApi,
+    val activeProfileGateway = remember(profileGateway, context, activeApiBaseUrl) {
+        when (profileGateway) {
+            is ProfileGateway -> profileGateway
+            null -> OpenApiProfileGateway.fromSessionStack(
+                stack = AppSessionContainer.get(context),
+                baseUrl = activeApiBaseUrl,
+            )
+            else -> ReadOnlyProfileGatewayAdapter(
+                reader = profileGateway,
+                fallback = OpenApiProfileGateway.fromSessionStack(
+                    stack = AppSessionContainer.get(context),
+                    baseUrl = activeApiBaseUrl,
+                ),
+            )
+        }
+    }
+    val activeAccountDeletionGateway = remember(accountDeletionGateway, context, activeApiBaseUrl) {
+        accountDeletionGateway ?: OpenApiAccountDeletionGateway.fromSessionStack(
+            stack = AppSessionContainer.get(context),
+            baseUrl = activeApiBaseUrl,
         )
     }
-    val allowedResetHost = remember { ResetLink.allowedHostFromWebBaseUrl(AppEnvironment.webBaseUrl) }
+    val activeImageLoader = remember(imageLoader, app, context) {
+        imageLoader ?: app?.imageLoader?.imageLoader ?: SingletonImageLoader.get(context)
+    }
+    val activeLinkRouter = remember(inboundLinkRouter, app) {
+        inboundLinkRouter ?: app?.inboundLinkRouter ?: InboundLinkRouter(
+            allowedHostProvider = { ResetLink.allowedHostFromWebBaseUrl(AppEnvironment.webBaseUrl) },
+        )
+    }
+    val activeLegalRepository = remember(legalRepository, app, context) {
+        legalRepository ?: app?.legalRepository ?: LegalRepository.create(context)
+    }
 
     SideEffect {
         AppSessionContainer.setLocale(preferences.effectiveLocale)
@@ -178,6 +240,10 @@ fun AppRoot(
     val biometricState by (biometricController?.state
         ?: remember { MutableStateFlow<BiometricState>(BiometricState.Unavailable(BiometricUnavailableReason.NO_HARDWARE)) })
         .collectAsStateWithLifecycle()
+
+    LaunchedEffect(activeLinkRouter, sessionState) {
+        activeLinkRouter.onSessionStateChanged(sessionState)
+    }
 
     val protectWindow = RecentsPrivacyPolicy.shouldProtectWindow(
         biometricState = biometricState,
@@ -193,43 +259,29 @@ fun AppRoot(
         }
     }
 
-    // Keep reset link token strictly in ephemeral composition memory; never save to Bundle or disk.
-    var activeResetOverlay by remember { mutableStateOf<ActiveResetOverlay?>(null) }
+    val activeResetOverlay by activeLinkRouter.activeResetOverlay.collectAsStateWithLifecycle()
     var openForgotPasswordOverlay by remember { mutableStateOf(false) }
-    // Persist only a plain consumed flag so Activity recreation / state restoration never replays a dismissed reset Intent.
     var initialIntentConsumed by rememberSaveable { mutableStateOf(false) }
 
-    fun processResetIntent(candidate: Intent?) {
-        when (val parsed = ResetLink.parseIntent(candidate, allowedResetHost)) {
-            is ResetLinkIntentResult.Valid -> {
-                activeResetOverlay = ActiveResetOverlay.Valid(parsed.link)
-                openForgotPasswordOverlay = false
-                clearConsumedResetIntent(activity, allowedResetHost)
-            }
-
-            ResetLinkIntentResult.MissingToken -> {
-                activeResetOverlay = ActiveResetOverlay.InvalidLink
-                openForgotPasswordOverlay = false
-                clearConsumedResetIntent(activity, allowedResetHost)
-            }
-
-            ResetLinkIntentResult.Ignored -> Unit
+    LaunchedEffect(activeResetOverlay) {
+        if (activeResetOverlay != null) {
+            openForgotPasswordOverlay = false
         }
     }
 
-    LaunchedEffect(initialIntent, activity) {
+    LaunchedEffect(initialIntent, activity, activeLinkRouter) {
         if (!initialIntentConsumed) {
             initialIntentConsumed = true
-            processResetIntent(initialIntent ?: activity?.intent)
+            activeLinkRouter.handleIntent(initialIntent ?: activity?.intent, activity)
         }
     }
 
-    DisposableEffect(activity, allowedResetHost) {
+    DisposableEffect(activity, activeLinkRouter) {
         if (activity == null) {
             onDispose {}
         } else {
             val listener = Consumer<Intent> { newIntent ->
-                processResetIntent(newIntent)
+                activeLinkRouter.handleIntent(newIntent, activity)
             }
             activity.addOnNewIntentListener(listener)
             onDispose {
@@ -243,6 +295,16 @@ fun AppRoot(
         sessionManager = activeSessionManager,
         recoveryGateway = activeRecoveryGateway,
         profileGateway = activeProfileGateway,
+        accountDeletionGateway = activeAccountDeletionGateway,
+        profileStoreOverride = profileStore,
+        imageLoader = activeImageLoader,
+        apiBaseUrl = activeApiBaseUrl,
+        clock = clock,
+        cameraAccess = cameraAccess,
+        avatarPreparer = avatarPreparer,
+        onAnnounceCooldown = onAnnounceCooldown,
+        sessionCleanup = activeSessionCleanup,
+        isOnlineProvider = { app?.connectivityMonitor?.online?.value ?: true },
         preferences = preferences,
         brandPalette = brandPalette,
         onSelectLocale = onSelectLocale,
@@ -256,12 +318,10 @@ fun AppRoot(
         lockedContent = lockedContent,
         activeResetOverlay = activeResetOverlay,
         onDismissResetOverlay = {
-            activeResetOverlay = null
-            clearConsumedResetIntent(activity, allowedResetHost)
+            activeLinkRouter.dismissResetOverlay(activity)
         },
         onMarkResetLinkInvalid = {
-            activeResetOverlay = ActiveResetOverlay.InvalidLink
-            clearConsumedResetIntent(activity, allowedResetHost)
+            activeLinkRouter.markResetLinkInvalid(activity)
         },
         openForgotPasswordOverlay = openForgotPasswordOverlay,
         onOpenForgotPasswordOverlay = { openForgotPasswordOverlay = it },
@@ -269,6 +329,9 @@ fun AppRoot(
         biometricController = biometricController,
         biometricAuthenticator = biometricAuthenticator,
         isAppBackgrounded = isAppBackgrounded,
+        legalRepository = activeLegalRepository,
+        navigator = navigator,
+        myExamsExtraRoutes = myExamsExtraRoutes,
     )
 }
 
@@ -294,11 +357,25 @@ internal fun AppSessionContent(
     openForgotPasswordOverlay: Boolean,
     onOpenForgotPasswordOverlay: (Boolean) -> Unit,
     clockMillis: () -> Long,
-    profileGateway: AccountProfileGateway? = null,
+    profileGateway: ProfileGateway? = null,
+    accountDeletionGateway: AccountDeletionGateway? = null,
+    profileStoreOverride: AccountProfileStore? = null,
+    imageLoader: ImageLoader? = null,
+    apiBaseUrl: String = AppEnvironment.apiBaseUrl,
+    clock: Clock = Clock.systemUTC(),
+    cameraAccess: CameraAccess? = null,
+    avatarPreparer: AvatarImagePreparer? = null,
+    onAnnounceCooldown: ((String) -> Unit)? = null,
+    sessionCleanup: SessionCleanup? = null,
+    isOnlineProvider: () -> Boolean = { true },
     biometricController: BiometricController? = null,
     biometricAuthenticator: BiometricAuthenticator? = null,
     isAppBackgrounded: Boolean = false,
+    legalRepository: LegalRepository? = null,
+    navigator: AppNavigator? = null,
+    myExamsExtraRoutes: NavGraphBuilder.() -> Unit = {},
 ) {
+    val context = LocalContext.current
     val latestSelectLocale by rememberUpdatedState(onSelectLocale)
     val latestForgotPasswordClick by rememberUpdatedState(onForgotPasswordClick)
     val latestRegisterClick by rememberUpdatedState(onRegisterClick)
@@ -314,14 +391,34 @@ internal fun AppSessionContent(
         ?: remember { MutableStateFlow(false) })
         .collectAsStateWithLifecycle()
 
-    // Session-scoped UI state survives Active <-> Locked transitions (and rotation while Locked)
-    // and wipes on sign-out / session replacement.
+    val shellSaveableStateHolder = rememberSaveableStateHolder()
     var savedShellNavState by rememberSaveable(sessionGeneration) { mutableStateOf<Bundle?>(null) }
-    var profileState by remember(sessionManager, sessionGeneration) {
-        mutableStateOf<ProfileLoadState>(ProfileLoadState.Loading)
+    val ownedProfileStore = remember(profileStoreOverride, profileGateway, sessionManager, sessionGeneration, sessionCleanup) {
+        if (profileStoreOverride == null && profileGateway != null) {
+            AccountProfileStore(
+                gateway = profileGateway,
+                isOnlineProvider = isOnlineProvider,
+                sessionCleanup = sessionCleanup,
+            )
+        } else {
+            null
+        }
     }
+    DisposableEffect(ownedProfileStore) {
+        onDispose {
+            ownedProfileStore?.close()
+        }
+    }
+    val activeProfileStore = profileStoreOverride ?: ownedProfileStore
+    val profileLoadState by (activeProfileStore?.state
+        ?: remember { MutableStateFlow<LoadState<UserProfile>>(LoadState.Loading) })
+        .collectAsStateWithLifecycle()
+    val activeImageLoader = remember(imageLoader, context) {
+        imageLoader ?: SingletonImageLoader.get(context)
+    }
+    val profileDraftStore = rememberSessionProfileDraftStore(sessionGeneration)
     var selectedAccountPane by rememberSaveable(sessionGeneration) {
-        mutableStateOf(AccountDetailPane.CHANGE_PASSWORD)
+        mutableStateOf(AccountDetailPane.PROFILE)
     }
     var showSinglePaneChangePassword by rememberSaveable(sessionGeneration) {
         mutableStateOf(false)
@@ -330,12 +427,17 @@ internal fun AppSessionContent(
     val isSignedOut = sessionState is SessionState.SignedOut
     var lastSeenSessionGeneration by remember(sessionManager) { mutableLongStateOf(sessionGeneration) }
     LaunchedEffect(isSignedOut, sessionGeneration) {
-        val generationChanged = sessionGeneration != lastSeenSessionGeneration
+        val prevGeneration = lastSeenSessionGeneration
+        val generationChanged = sessionGeneration != prevGeneration
         lastSeenSessionGeneration = sessionGeneration
         if (isSignedOut || generationChanged) {
+            shellSaveableStateHolder.removeState("shell_$prevGeneration")
             ChangePasswordDraftViewModel.clearAllActiveDrafts()
+            ProfileDraftViewModel.clearAllActiveDrafts()
+            profileDraftStore.clear()
             savedShellNavState = null
-            profileState = ProfileLoadState.Loading
+            activeProfileStore?.wipe()
+            activeImageLoader.memoryCache?.clear()
         }
     }
 
@@ -347,7 +449,6 @@ internal fun AppSessionContent(
         previousSessionState = sessionState
     }
 
-    // Password reset deep links bypass Locked, MustChangePassword, Active, and SignedOut states.
     if (activeResetOverlay != null) {
         Thi360Theme(
             preferences = preferences,
@@ -411,10 +512,11 @@ internal fun AppSessionContent(
         return
     }
 
-    // Separate signed-out auth NavHost from authenticated Thi360App so shell graph startDestination
-    // stays pinned to Home (preserving tab saveState/restoreState) and sign-out disposes prior tab state.
     if (sessionState is SessionState.SignedOut) {
         val authNavController = rememberNavController()
+        val authNavigator = remember(authNavController) {
+            AppNavigator(navController = authNavController, authLegalOnly = true)
+        }
         val initialAuthRoute = remember(sessionManager) {
             routeForSignedOut(sessionState.reason)
         }
@@ -507,6 +609,8 @@ internal fun AppSessionContent(
                                 authNavController.popBackStack(LoginRoutes.LOGIN, inclusive = false)
                             },
                             clockMillis = clockMillis,
+                            onOpenLegal = { id -> authNavigator.openLegal(id) },
+                            legalRepository = legalRepository,
                         )
                     }
                     composable(RecoveryRoutes.FORGOT_PASSWORD) {
@@ -518,6 +622,10 @@ internal fun AppSessionContent(
                             clockMillis = clockMillis,
                         )
                     }
+                    authLegalGraph(
+                        onBack = { authNavController.popBackStack() },
+                        legalRepository = legalRepository,
+                    )
                     extraDestinations()
                 }
             }
@@ -583,7 +691,7 @@ internal fun AppSessionContent(
     }
 
     if (sessionState is SessionState.Locked) {
-        val loadedProfile = (profileState as? ProfileLoadState.Loaded)?.profile
+        val loadedProfile = (profileLoadState as? LoadState.Loaded)?.value
         Thi360Theme(
             preferences = preferences,
             brandPalette = brandPalette,
@@ -642,19 +750,41 @@ internal fun AppSessionContent(
     }
 
     key(sessionGeneration) {
-        val shellNavController = navController ?: rememberNavController()
+        shellSaveableStateHolder.SaveableStateProvider("shell_$sessionGeneration") {
+        val shellGraphVersion = LocalShellGraphVersion.current
+        val shellNavController = navController ?: rememberShellNavController()
         if (navController == null) {
             val bundleToRestore = savedShellNavState
             if (bundleToRestore != null) {
                 remember(shellNavController, bundleToRestore) {
-                    shellNavController.restoreState(bundleToRestore)
+                    shellNavController.restoreShellState(bundleToRestore, shellGraphVersion)
                     savedShellNavState = null
                     true
                 }
             }
         }
         DisposableEffect(shellNavController) {
+            var previousRoute = shellNavController.currentDestination?.route
+            val profileRoute = AppRoute.tabRoute(Destination.Account, AppRoute.PROFILE_PATH)
+            val verifyEmailRoute = AppRoute.tabRoute(Destination.Account, AppRoute.PROFILE_VERIFY_EMAIL_PATH)
+            val accountRootRoute = AppRoute.rootRouteFor(Destination.Account)
+            val draftCleanupListener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+                val nextRoute = destination.route
+                val inProfileFlow = nextRoute == accountRootRoute ||
+                    nextRoute == profileRoute ||
+                    nextRoute == verifyEmailRoute
+                if (!inProfileFlow) {
+                    profileDraftStore.clear()
+                } else if (previousRoute == profileRoute && nextRoute == accountRootRoute) {
+                    if (!profileDraftStore.consumePreserveNextExit()) {
+                        profileDraftStore.clear()
+                    }
+                }
+                previousRoute = nextRoute
+            }
+            shellNavController.addOnDestinationChangedListener(draftCleanupListener)
             onDispose {
+                shellNavController.removeOnDestinationChangedListener(draftCleanupListener)
                 val nextState = sessionManager.state.value
                 val sameGeneration = sessionManager.sessionGeneration.value == sessionGeneration
                 if (navController != null) {
@@ -670,12 +800,45 @@ internal fun AppSessionContent(
                         }
                     }
                 } else if (nextState !is SessionState.SignedOut && sameGeneration) {
-                    savedShellNavState = shellNavController.saveState()
+                    savedShellNavState = shellNavController.saveShellState(shellGraphVersion)
                 }
             }
         }
 
-        val resolvedAccountContent: (@Composable (Boolean) -> Unit)? = accountContent ?: profileGateway?.let { gateway ->
+        val resolvedProfileDependencies = remember(
+            activeProfileStore,
+            profileGateway,
+            accountDeletionGateway,
+            sessionManager,
+            activeImageLoader,
+            apiBaseUrl,
+            clock,
+            cameraAccess,
+            avatarPreparer,
+            profileDraftStore,
+            onAnnounceCooldown,
+        ) {
+            if (activeProfileStore != null && profileGateway != null && accountDeletionGateway != null) {
+                ProfileDependencies(
+                    profileStore = activeProfileStore,
+                    profileGateway = profileGateway,
+                    accountDeletionGateway = accountDeletionGateway,
+                    sessionManager = sessionManager,
+                    imageLoader = activeImageLoader,
+                    apiBaseUrl = apiBaseUrl,
+                    clock = clock,
+                    cameraAccess = cameraAccess,
+                    avatarPreparer = avatarPreparer,
+                    draftStore = profileDraftStore,
+                    onAnnounceCooldown = onAnnounceCooldown,
+                    onSelectAccountPane = { selectedAccountPane = it },
+                )
+            } else {
+                null
+            }
+        }
+
+        val resolvedAccountContent: (@Composable (Boolean) -> Unit)? = accountContent ?: activeProfileStore?.let { store ->
             { isTwoPaneWidth ->
                 AccountScreen(
                     isTwoPaneWidth = isTwoPaneWidth,
@@ -684,68 +847,72 @@ internal fun AppSessionContent(
                     onSelectLocale = onSelectLocale,
                     onSelectThemeMode = onSelectThemeMode,
                     sessionManager = sessionManager,
-                    profileGateway = gateway,
+                    profileStore = store,
                     recoveryGateway = recoveryGateway,
                     biometricController = biometricController,
                     biometricAuthenticator = biometricAuthenticator,
-                    profileState = profileState,
-                    onProfileStateChanged = { profileState = it },
                     selectedPane = selectedAccountPane,
                     onSelectPane = { selectedAccountPane = it },
                     showSinglePaneChangePassword = showSinglePaneChangePassword,
                     onShowSinglePaneChangePassword = { showSinglePaneChangePassword = it },
+                    legalRepository = legalRepository,
                 )
             }
         }
 
         val isOffline = activeState.isOffline
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            // Keep Thi360App at a stable slot in Column so toggling isOffline never unmounts the NavHost.
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (isOffline) {
-                    OfflineBannerSlot(
-                        preferences = preferences,
-                        brandPalette = brandPalette,
-                        isRetrying = isRetryingOffline,
-                        onRetry = {
-                            if (!isRetryingOffline) {
-                                isRetryingOffline = true
-                                coroutineScope.launch {
-                                    try {
-                                        sessionManager.retryConnection()
-                                    } finally {
-                                        isRetryingOffline = false
+        CompositionLocalProvider(LocalProfileDependencies provides resolvedProfileDependencies) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (isOffline) {
+                        OfflineBannerSlot(
+                            preferences = preferences,
+                            brandPalette = brandPalette,
+                            isRetrying = isRetryingOffline,
+                            onRetry = {
+                                if (!isRetryingOffline) {
+                                    isRetryingOffline = true
+                                    coroutineScope.launch {
+                                        try {
+                                            sessionManager.retryConnection()
+                                        } finally {
+                                            isRetryingOffline = false
+                                        }
                                     }
                                 }
-                            }
-                        },
-                    )
+                            },
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .consumeWindowInsets(
+                                if (isOffline) WindowInsets.statusBars else WindowInsets(0, 0, 0, 0),
+                            ),
+                    ) {
+                        Thi360App(
+                            preferences = preferences,
+                            brandPalette = brandPalette,
+                            onSelectLocale = onSelectLocale,
+                            onSelectThemeMode = onSelectThemeMode,
+                            navController = shellNavController,
+                            startDestination = startDestination ?: Destination.MyExams.route,
+                            accountContent = resolvedAccountContent,
+                            extraDestinations = extraDestinations,
+                            myExamsExtraRoutes = myExamsExtraRoutes,
+                            navigator = navigator,
+                            legalRepository = legalRepository,
+                        )
+                    }
                 }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .consumeWindowInsets(
-                            if (isOffline) WindowInsets.statusBars else WindowInsets(0, 0, 0, 0),
-                        ),
-                ) {
-                    Thi360App(
-                        preferences = preferences,
-                        brandPalette = brandPalette,
-                        onSelectLocale = onSelectLocale,
-                        onSelectThemeMode = onSelectThemeMode,
-                        navController = shellNavController,
-                        startDestination = startDestination ?: Destination.Home.route,
-                        accountContent = resolvedAccountContent,
-                        extraDestinations = extraDestinations,
-                    )
-                }
-            }
 
-            if (isAppBackgrounded && biometricState is BiometricState.On) {
-                RecentsPrivacyShieldOverlay(preferences = preferences, brandPalette = brandPalette)
+                if (isAppBackgrounded && biometricState is BiometricState.On) {
+                    RecentsPrivacyShieldOverlay(preferences = preferences, brandPalette = brandPalette)
+                }
             }
+        }
         }
     }
 }
@@ -766,7 +933,7 @@ private fun RecentsPrivacyShieldOverlay(
                 .testTag(LockTestTags.RECENTS_PRIVACY_SHIELD),
             contentAlignment = Alignment.Center,
         ) {
-            BrandMark(sizeDp = 56)
+            BrandMark(markSize = 56.dp)
         }
     }
 }
@@ -799,7 +966,11 @@ private fun OfflineBannerSlot(
 
 private fun routeForSignedOut(reason: SignOutReason): String = when (reason) {
     is SignOutReason.StudentOnly -> LoginRoutes.ROLE_NOTICE
-    SignOutReason.None, SignOutReason.Expired, SignOutReason.PasswordReset -> LoginRoutes.LOGIN
+    SignOutReason.None,
+    SignOutReason.Expired,
+    SignOutReason.PasswordReset,
+    SignOutReason.AccountDeleted,
+    -> LoginRoutes.LOGIN
 }
 
 @Composable
@@ -811,9 +982,12 @@ fun AppNavHost(
     onSelectLocale: (AppLocale) -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
-    startDestination: String = Destination.Home.route,
+    startDestination: String = Destination.MyExams.route,
     accountContent: (@Composable (isTwoPaneWidth: Boolean) -> Unit)? = null,
     extraDestinations: NavGraphBuilder.() -> Unit = {},
+    myExamsExtraRoutes: NavGraphBuilder.() -> Unit = {},
+    navigator: AppNavigator = remember(navController) { AppNavigator(navController) },
+    legalRepository: LegalRepository? = null,
 ) {
     val showCompactBrandHeader = navLayout == NavLayout.BottomBar
 
@@ -822,36 +996,63 @@ fun AppNavHost(
         startDestination = startDestination,
         modifier = modifier,
     ) {
-        composable(Destination.Home.route) {
-            PlaceholderTabScreen(
-                destination = Destination.Home,
+        navigation(
+            route = Destination.MyExams.route,
+            startDestination = AppRoute.rootRouteFor(Destination.MyExams),
+        ) {
+            myExamsGraph(
+                tab = Destination.MyExams,
+                navigator = navigator,
                 showCompactBrandHeader = showCompactBrandHeader,
             )
+            paymentGraph(tab = Destination.MyExams, navigator = navigator)
+            prepareGraph(tab = Destination.MyExams, navigator = navigator)
+            resultGraph(tab = Destination.MyExams, navigator = navigator)
+            myExamsExtraRoutes()
         }
-        composable(Destination.MyExams.route) {
-            PlaceholderTabScreen(
-                destination = Destination.MyExams,
+
+        navigation(
+            route = Destination.History.route,
+            startDestination = AppRoute.rootRouteFor(Destination.History),
+        ) {
+            myExamsGraph(
+                tab = Destination.History,
+                navigator = navigator,
                 showCompactBrandHeader = showCompactBrandHeader,
             )
+            paymentGraph(tab = Destination.History, navigator = navigator)
+            prepareGraph(tab = Destination.History, navigator = navigator)
+            resultGraph(tab = Destination.History, navigator = navigator)
         }
-        composable(Destination.History.route) {
-            PlaceholderTabScreen(
-                destination = Destination.History,
-                showCompactBrandHeader = showCompactBrandHeader,
-            )
-        }
-        composable(Destination.Account.route) {
-            if (accountContent != null) {
-                accountContent(isTwoPaneWidth)
-            } else {
-                AccountShellPlaceholder(
-                    isTwoPaneWidth = isTwoPaneWidth,
-                    preferences = preferences,
-                    onSelectLocale = onSelectLocale,
-                    onSelectThemeMode = onSelectThemeMode,
-                )
+
+        navigation(
+            route = Destination.Account.route,
+            startDestination = AppRoute.rootRouteFor(Destination.Account),
+        ) {
+            composable(AppRoute.rootRouteFor(Destination.Account)) {
+                if (accountContent != null) {
+                    accountContent(isTwoPaneWidth)
+                } else {
+                    AccountShellPlaceholder(
+                        isTwoPaneWidth = isTwoPaneWidth,
+                        preferences = preferences,
+                        onSelectLocale = onSelectLocale,
+                        onSelectThemeMode = onSelectThemeMode,
+                    )
+                }
             }
+            profileGraph(tab = Destination.Account, navigator = navigator)
+            paymentGraph(tab = Destination.Account, navigator = navigator)
+            prepareGraph(tab = Destination.Account, navigator = navigator)
+            resultGraph(tab = Destination.Account, navigator = navigator)
+            legalGraph(
+                tab = Destination.Account,
+                navigator = navigator,
+                legalRepository = legalRepository,
+            )
         }
+
+        attemptGraph(navigator = navigator)
         extraDestinations()
     }
 }

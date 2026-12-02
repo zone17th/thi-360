@@ -1,6 +1,83 @@
 {
   "components" : {
     "schemas" : {
+      "AccountDeletionBlockedResponse" : {
+        "description" : "Lỗi 409 khi tài khoản còn điều kiện chặn không thể tự xóa",
+        "properties" : {
+          "blockers" : {
+            "description" : "Danh sách điều kiện đang chặn việc xóa",
+            "items" : {
+              "description" : "Điều kiện chặn học viên tự xóa tài khoản",
+              "enum" : [ "ATTEMPT_IN_PROGRESS", "ORDER_BEING_CHECKED", "ORDER_PENDING_PAYMENT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "code" : {
+            "description" : "Mã lỗi",
+            "example" : "ACCOUNT_DELETION_BLOCKED",
+            "type" : "string"
+          },
+          "fieldErrors" : {
+            "description" : "Danh sách lỗi theo từng trường",
+            "items" : {
+              "$ref" : "#/components/schemas/FieldError"
+            },
+            "type" : "array"
+          },
+          "message" : {
+            "description" : "Thông báo lỗi theo ngôn ngữ yêu cầu",
+            "type" : "string"
+          },
+          "traceId" : {
+            "description" : "Mã định danh yêu cầu (X-Request-Id)",
+            "type" : "string"
+          }
+        },
+        "required" : [ "blockers", "code", "fieldErrors", "message", "traceId" ],
+        "type" : "object"
+      },
+      "AccountDeletionCheckResponse" : {
+        "description" : "Kết quả kiểm tra điều kiện tự xóa tài khoản học viên",
+        "properties" : {
+          "blockers" : {
+            "description" : "Danh sách điều kiện đang chặn việc xóa",
+            "items" : {
+              "description" : "Điều kiện chặn học viên tự xóa tài khoản",
+              "enum" : [ "ATTEMPT_IN_PROGRESS", "ORDER_BEING_CHECKED", "ORDER_PENDING_PAYMENT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "canDelete" : {
+            "description" : "Tài khoản có thể xóa ngay lúc này hay không",
+            "type" : "boolean"
+          },
+          "pendingGrading" : {
+            "description" : "Có lượt thi đã nộp đang chờ chấm hay không",
+            "type" : "boolean"
+          },
+          "unusedAttempts" : {
+            "description" : "Tổng số lượt thi còn dùng được của mọi quyền thi",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "blockers", "canDelete", "pendingGrading", "unusedAttempts" ],
+        "type" : "object"
+      },
+      "AccountDeletionRequest" : {
+        "description" : "Yêu cầu học viên tự xóa tài khoản",
+        "properties" : {
+          "currentPassword" : {
+            "description" : "Mật khẩu hiện tại",
+            "format" : "password",
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword" ],
+        "type" : "object"
+      },
       "AddClassMembersRequest" : {
         "description" : "Yêu cầu thêm học viên vào lớp học",
         "properties" : {
@@ -14161,8 +14238,8 @@
         "description" : "Yêu cầu sửa hồ sơ; trường không gửi thì giữ nguyên",
         "properties" : {
           "fullName" : {
-            "description" : "Họ và tên, bắt buộc khi gửi, tối đa 100 ký tự",
-            "maxLength" : 100,
+            "description" : "Họ và tên, bắt buộc khi gửi, tối đa 200 ký tự",
+            "maxLength" : 200,
             "type" : "string"
           },
           "phone" : {
@@ -50515,6 +50592,287 @@
         "tags" : [ "Auth" ]
       }
     },
+    "/api/v1/me/account/deletion" : {
+      "post" : {
+        "operationId" : "deleteMyAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountDeletionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Tài khoản đã được xóa"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "WRONG_OLD_PASSWORD hoặc VALIDATION_FAILED"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Chưa đăng nhập"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Tài khoản không được phép tự xóa (ACCOUNT_DELETION_NOT_ALLOWED)"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDeletionBlockedResponse"
+                }
+              }
+            },
+            "description" : "Còn điều kiện chặn tự xóa (ACCOUNT_DELETION_BLOCKED)"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Tài khoản đang bị tạm khóa đăng nhập (LOGIN_THROTTLED)"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Học viên tự xóa tài khoản",
+        "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/account/deletion-check" : {
+      "get" : {
+        "operationId" : "checkMyAccountDeletion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDeletionCheckResponse"
+                }
+              }
+            },
+            "description" : "Kết quả kiểm tra điều kiện tự xóa"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Chưa đăng nhập"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Tài khoản không được phép tự xóa (ACCOUNT_DELETION_NOT_ALLOWED)"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Kiểm tra điều kiện tự xóa tài khoản",
+        "tags" : [ "Me" ]
+      }
+    },
     "/api/v1/me/attempts" : {
       "get" : {
         "operationId" : "listHistory",
@@ -50718,9 +51076,10 @@
       "post" : {
         "operationId" : "start",
         "parameters" : [ {
+          "description" : "Khóa chống gửi lặp bắt buộc cho thao tác bắt đầu lượt thi",
           "in" : "header",
           "name" : "Idempotency-Key",
-          "required" : false,
+          "required" : true,
           "schema" : {
             "type" : "string"
           }
@@ -50744,7 +51103,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Trạng thái hiện tại khi nối lại lượt đang mở hoặc gửi lại cùng khóa idempotency"
+          },
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartAttemptResponse"
+                }
+              }
+            },
+            "description" : "Đã giữ lượt và đưa việc sinh đề vào hàng chờ"
           },
           "400" : {
             "content" : {
@@ -51233,7 +51602,49 @@
                 }
               }
             },
-            "description" : "Nội dung tệp tài nguyên"
+            "description" : "Nội dung tệp tài nguyên",
+            "headers" : {
+              "Accept-Ranges" : {
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              },
+              "Cache-Control" : {
+                "description" : "Ảnh và tệp đính kèm của lượt đang làm: private, max-age=<số giây tới hạn sớm nhất, tối đa 3600>; lượt đã kết thúc: private, max-age=300; audio hoặc hạn còn dưới 1 giây: private, no-store",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "206" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Một đoạn của tệp khi request có header Range một đoạn hợp lệ; Range nhiều đoạn trả 200 đủ thân",
+            "headers" : {
+              "Cache-Control" : {
+                "description" : "Ảnh và tệp đính kèm của lượt đang làm: private, max-age=<số giây tới hạn sớm nhất, tối đa 3600>; lượt đã kết thúc: private, max-age=300; audio hoặc hạn còn dưới 1 giây: private, no-store",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              },
+              "Content-Range" : {
+                "description" : "bytes <đầu>-<cuối>/<độ dài tệp>",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
           },
           "400" : {
             "content" : {
@@ -51304,6 +51715,18 @@
               }
             },
             "description" : "Payload Too Large"
+          },
+          "416" : {
+            "description" : "Header Range sai cú pháp hoặc nằm ngoài độ dài tệp; thân rỗng, Cache-Control: private, no-store",
+            "headers" : {
+              "Content-Range" : {
+                "description" : "bytes */<độ dài tệp>",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
           },
           "422" : {
             "content" : {

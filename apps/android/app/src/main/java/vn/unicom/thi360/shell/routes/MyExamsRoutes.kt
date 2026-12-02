@@ -1,0 +1,251 @@
+package vn.unicom.thi360.shell.routes
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import vn.unicom.thi360.R
+import vn.unicom.thi360.Thi360Application
+import vn.unicom.thi360.core.config.AppEnvironment
+import vn.unicom.thi360.core.config.SupportContact
+import vn.unicom.thi360.core.network.MutableConnectivityMonitor
+import vn.unicom.thi360.core.session.AppSessionContainer
+import vn.unicom.thi360.core.session.SessionState
+import vn.unicom.thi360.feature.history.HistoryScreen
+import vn.unicom.thi360.feature.myexams.MoreExamsLink
+import vn.unicom.thi360.feature.myexams.MoreExamsOpenResult
+import vn.unicom.thi360.feature.myexams.MyExamsScreen
+import vn.unicom.thi360.feature.myexams.MyExamsSessionMemory
+import vn.unicom.thi360.feature.myexams.NavigationClickGuard
+import vn.unicom.thi360.feature.myexams.resolveGreetingName
+import vn.unicom.thi360.shell.Destination
+
+internal val LocalSupportContactOverride = staticCompositionLocalOf<SupportContact?> { null }
+internal val LocalMyExamsClockOverride = staticCompositionLocalOf<(() -> Long)?> { null }
+
+fun NavGraphBuilder.myExamsGraph(
+    tab: Destination,
+    navigator: AppNavigator,
+    showCompactBrandHeader: Boolean = false,
+) {
+    if (tab == Destination.MyExams) {
+        composable(AppRoute.tabRoute(tab, AppRoute.MY_EXAMS_PATH)) {
+            MyExamsRoute(
+                navigator = navigator,
+                showCompactBrandHeader = showCompactBrandHeader,
+            )
+        }
+    }
+
+    if (tab == Destination.History) {
+        composable(
+            route = AppRoute.tabRoute(tab, AppRoute.HISTORY_PATTERN),
+            arguments = listOf(
+                navArgument(AppRoute.ARG_RESET_FILTERS) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ) { backStackEntry ->
+            HistoryRoute(
+                backStackEntry = backStackEntry,
+                navigator = navigator,
+                showCompactBrandHeader = showCompactBrandHeader,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MyExamsRoute(
+    navigator: AppNavigator,
+    showCompactBrandHeader: Boolean,
+) {
+    val context = LocalContext.current
+    val app = remember(context) { context.applicationContext as? Thi360Application }
+    val sessionStack = remember(context) { AppSessionContainer.get(context) }
+    val connectivityMonitor = remember(app) {
+        app?.connectivityMonitor ?: MutableConnectivityMonitor(initialOnline = true)
+    }
+    val clockOverride = LocalMyExamsClockOverride.current
+    val memory = remember(sessionStack, connectivityMonitor, clockOverride) {
+        MyExamsSessionMemory.forSession(
+            sessionStack = sessionStack,
+            connectivityMonitor = connectivityMonitor,
+            sessionCleanup = app?.sessionCleanup,
+            wallClockMillis = clockOverride ?: System::currentTimeMillis,
+        )
+    }
+    val supportContact = LocalSupportContactOverride.current ?: AppEnvironment.supportContact
+
+    val sessionState by sessionStack.sessionManager.state.collectAsStateWithLifecycle()
+    val isActiveSession = sessionState is SessionState.Active
+    val sessionGeneration by sessionStack.sessionManager.sessionGeneration.collectAsStateWithLifecycle()
+    val reloadCounters by navigator.reloadCounters.collectAsStateWithLifecycle()
+    val myExamsReloadCounter = reloadCounters[Destination.MyExams] ?: 0L
+    val feedState by memory.myExamsFeed.state.collectAsStateWithLifecycle()
+    val greetingIdentity by memory.greetingIdentity.collectAsStateWithLifecycle()
+    val clickGuard = remember(clockOverride) {
+        clockOverride?.let { NavigationClickGuard(clockMillis = it) } ?: NavigationClickGuard()
+    }
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var messageJob by remember { mutableStateOf<Job?>(null) }
+
+    LaunchedEffect(memory, isActiveSession, sessionGeneration, myExamsReloadCounter) {
+        memory.syncAccountScope()
+        if (isActiveSession) {
+            memory.ensureGreetingIdentityLoaded()
+            memory.myExamsFeed.onAppear()
+        }
+    }
+
+    val greetingName = resolveGreetingName(
+        fullName = greetingIdentity.fullName,
+        username = greetingIdentity.username ?: (sessionState as? SessionState.Active)?.username,
+    )
+
+    val openMoreExams: () -> Unit = {
+        val messageRes = when (
+            MoreExamsLink.open(
+                context = context,
+                webBaseUrl = AppEnvironment.webBaseUrl,
+                online = connectivityMonitor.online.value,
+            )
+        ) {
+            MoreExamsOpenResult.Opened -> null
+            MoreExamsOpenResult.Offline -> R.string.home_moreExams_offline
+            MoreExamsOpenResult.OpenFailed -> R.string.home_moreExams_openFailed
+        }
+        if (messageRes != null) {
+            messageJob?.cancel()
+            messageJob = scope.launch { snackbarHostState.showSnackbar(resources.getString(messageRes)) }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        MyExamsScreen(
+            feedState = feedState,
+            greetingName = greetingName,
+            supportContact = supportContact,
+            showCompactBrandHeader = showCompactBrandHeader,
+            onPullToRefresh = {
+                if (sessionState is SessionState.Active) {
+                    memory.myExamsFeed.pullToRefresh()
+                }
+            },
+            onRetry = {
+                if (sessionState is SessionState.Active) {
+                    memory.myExamsFeed.retry()
+                }
+            },
+            onOpenMoreExams = openMoreExams,
+            onOpenOrder = { orderCode -> navigator.openOrder(orderCode) },
+            onContinueAttempt = { attemptId -> navigator.openAttempt(attemptId) },
+            onStartPrepare = { entitlementId -> navigator.openPrepare(entitlementId) },
+            onOpenResult = { attemptId -> navigator.openResult(attemptId) },
+            onOpenHistoryReset = {
+                memory.historyFeed.requestFilterReset()
+                navigator.switchTab(Destination.History, reload = true)
+            },
+            clickGuard = clickGuard,
+        )
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
+
+@Composable
+private fun HistoryRoute(
+    backStackEntry: NavBackStackEntry,
+    navigator: AppNavigator,
+    showCompactBrandHeader: Boolean,
+) {
+    val context = LocalContext.current
+    val app = remember(context) { context.applicationContext as? Thi360Application }
+    val sessionStack = remember(context) { AppSessionContainer.get(context) }
+    val connectivityMonitor = remember(app) {
+        app?.connectivityMonitor ?: MutableConnectivityMonitor(initialOnline = true)
+    }
+    val clockOverride = LocalMyExamsClockOverride.current
+    val memory = remember(sessionStack, connectivityMonitor, clockOverride) {
+        MyExamsSessionMemory.forSession(
+            sessionStack = sessionStack,
+            connectivityMonitor = connectivityMonitor,
+            sessionCleanup = app?.sessionCleanup,
+            wallClockMillis = clockOverride ?: System::currentTimeMillis,
+        )
+    }
+
+    val sessionState by sessionStack.sessionManager.state.collectAsStateWithLifecycle()
+    val isActiveSession = sessionState is SessionState.Active
+    val sessionGeneration by sessionStack.sessionManager.sessionGeneration.collectAsStateWithLifecycle()
+    val reloadCounters by navigator.reloadCounters.collectAsStateWithLifecycle()
+    val historyReloadCounter = reloadCounters[Destination.History] ?: 0L
+    val resetFilters = backStackEntry.arguments?.getBoolean(AppRoute.ARG_RESET_FILTERS) ?: false
+    val feedState by memory.historyFeed.state.collectAsStateWithLifecycle()
+    val clickGuard = remember { NavigationClickGuard() }
+
+    LaunchedEffect(
+        memory,
+        isActiveSession,
+        sessionGeneration,
+        backStackEntry.id,
+        resetFilters,
+        historyReloadCounter,
+    ) {
+        memory.syncAccountScope()
+        if (isActiveSession) {
+            memory.historyFeed.onAppear(
+                resetFilters = resetFilters,
+                backStackEntryId = backStackEntry.id,
+                reloadCounter = historyReloadCounter,
+            )
+        }
+    }
+
+    HistoryScreen(
+        feedState = feedState,
+        showCompactBrandHeader = showCompactBrandHeader,
+        onSearchInputChanged = memory.historyFeed::onSearchInputChanged,
+        onSearchSubmit = memory.historyFeed::onSearchSubmit,
+        onSelectKind = memory.historyFeed::selectExamKind,
+        onSelectScope = memory.historyFeed::selectScope,
+        onSelectFromDate = memory.historyFeed::selectFromDate,
+        onSelectToDate = memory.historyFeed::selectToDate,
+        onClearAllFilters = memory.historyFeed::clearAllFilters,
+        onLoadNextPage = memory.historyFeed::loadNextPage,
+        onRetry = {
+            if (sessionState is SessionState.Active) {
+                memory.historyFeed.retry()
+            }
+        },
+        onGoToMyExams = { navigator.switchTab(Destination.MyExams, reload = false) },
+        onContinueAttempt = { attemptId -> navigator.openAttempt(attemptId) },
+        onOpenResult = { attemptId -> navigator.openResult(attemptId) },
+        clickGuard = clickGuard,
+    )
+}

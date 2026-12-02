@@ -25,7 +25,7 @@ class ShellScreenshotTest {
     private fun captureShell(
         name: String,
         themeMode: ThemeMode,
-        destination: Destination = Destination.Home,
+        destination: Destination = Destination.MyExams,
     ) {
         composeRule.setContent {
             Thi360App(
