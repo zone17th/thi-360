@@ -2,6 +2,39 @@
 
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.
 
+### App học viên native: port cổng thi — Sóng 6 QA nghiệm thu trên 8c0a5d21 (2026-12-02, UNI-2820 / UNI-2873)
+
+- **Đã làm:**
+  - **Kết quả AC-1..AC-8:**
+    - AC-1 Bảng nghiệm thu: Đạt (807 dòng: 605 hiệu lực, 21 thay, 161 bỏ, 20 mới; mỗi dòng có kết luận).
+    - AC-2 Mọi phép kiểm của dự án: Đạt.
+    - AC-3 Hồi quy của từng task: Đạt.
+    - AC-4 Lượt đầu cuối với backend thật, không 5xx: Đạt.
+    - AC-5 Phép đo mục 9: iOS đã đo; Android HOÃN (P2-D-152, UNI-2986).
+    - AC-6 Cách ly tài khoản: Đạt (Android `AccountIsolationSmokeTest` 1/1, 51,1 s; iOS `AccountIsolationSmokeTest` đạt, 64,9 s).
+    - AC-7 Log không lộ dữ liệu nhạy cảm: Đạt (Android 6 lớp `*LogRedaction*` biến thể demo xanh, 0 lần lộ trong 12.393 dòng logcat; iOS 6 lớp `*LogRedactionTests` xanh, 0 lần lộ trong 3.011.451 dòng `sim-app.log`).
+    - AC-8 Bảng so ảnh: Đạt (668 ảnh sinh trên `8c0a5d21`: 334 Android + 334 iOS; Lead QA rà bằng mắt ngày 2026-12-02, không lệch hiển thị; cập nhật `docs/acceptance/app-hoc-vien-cong-thi.md`).
+  - **CI toàn phần một lần (P2-D-145, không retry):**
+    - Backend (`@bbd933fa`): surefire 1467/0 đỏ; failsafe 2443, 1 đỏ ở `DevDataInitializerIT` (lỗi script test, đã sửa ở `71b2d44d`, chạy lại `be-qa-devdata` xanh 1/1).
+    - Web (`@bbd933fa`): `pnpm lint typecheck test build` xanh (web-admin 3261, web-student 670, ui 649, web-kit 68, api-client 5; 0 đỏ).
+    - E2E (`@bbd933fa`): nhóm 1 đạt 120, 8 đỏ ở `account-visual.spec.ts` (lỗi script test); nhóm 2 đạt 137; nhóm 3 đạt 116, 19 bỏ qua có điều kiện; chạy lại `e2e-acctvis` `@8c0a5d21` xanh 16/16.
+    - Android (`@8c0a5d21`): `android-verify` xanh (dev 1184/0, demo 1184/0, Roborazzi, lint, 16 KB alignment); `android-emu` xanh 374/0 đỏ/0 bỏ qua (6 lượt).
+    - iOS (`@8c0a5d21`, Xcode 26.6, iPhone 17 iOS 26.5): `ios-unit-test` 741/0; `ios-ui-test` 62/0; `ios-demo-verify-2` 32/0 (lượt đầu lỗi hạ tầng CI, không tính).
+    - Lệnh riêng thêm trên `8c0a5d21`: `custom-uni2978-x10` (`ResultBackGestureUITests` 10 lượt, 0 đỏ), `custom-myexams-uitests` 3/3, `custom-ac8-images` 334 ảnh.
+  - **Lượt đầu cuối với backend thật (AC-4, stack `thi360-qa`, đề `QA-SMOKE-ALL7`, mua qua web API với cổng VNPAY giả theo P2-D-147; stack đã gỡ sau lượt iOS):**
+    - Android (emulator Pixel 7 API 34): `PortalSmokeTest` (gồm AC-792) 1/1, `SmokeAgainstBackendTest` 1/1, `DemoHostReachabilityTest` 1/1; log backend (2.160 dòng) và `Thi360Http` có 0 lần 5xx.
+    - iOS (`custom-ios-live`, iPhone 17 iOS 26.5): `PortalSmokeUITests` 1/1 (479,3 s), `SmokeAgainstBackendUITests` 1/1 (124,5 s), `DemoHostReachabilityUITests` 1/1 (12,9 s); log backend sau lượt iOS (2.371 dòng) và log simulator có 0 lần 5xx.
+- **Vướng / theo dõi:**
+  - Đo hiệu năng Android (AC-5) trên bản release và máy thật: `UNI-2986` (backlog).
+  - Chữ AC-528 và test Android bấm Home thật chưa merge: `UNI-2911` (`AND-FIX-2`, nhánh `fix/UNI-2911-and-fix-2-audio`).
+  - iOS 27: 4 assert compact của `PlayerAttachmentSlotTests` đỏ do cách test soi cây view: `UNI-2989` (backlog); không chặn QA (P2-D-158).
+  - `MeApiIdorIT` đỏ một lần: `UNI-2980` (`in_review`).
+  - Máy demo trả 502 khi QA chạy `DemoHostReachability`: vận hành demo.
+  - Quan sát (cả iOS 26.5 và 27): mở lượt ở câu con đầu của câu chùm thì khối đoạn văn và audio của câu chùm nằm phía trên vùng nhìn, phải cuộn lên mới thấy (không phải thay đổi của iOS 27; lane QA không kết luận đây là lỗi): người yêu cầu / lane iOS xem nếu cần.
+  - `STORE-1` (`UNI-2936`, `#302` `@80298220`) có trên nhánh tích hợp nhưng không có trong `run-manifest.json`: Orchestrator.
+  - Dữ liệu mẫu câu 32 và mẫu matching: dữ liệu mẫu dùng chung web/app.
+- **Tiếp theo:** Tester R4 và Reviewer trên SHA cuối, `verify-evidence.mjs --strict`, Orchestrator mở PR cuối vào `integration/app-hoc-vien-cong-thi`.
+
 ### Chịu tải 1000 người thi cùng lúc: lần đo cuối và tài liệu (2026-12-01, `UNI-2880` / `PERF-QA` `UNI-2899`)
 
 - **Đã gộp vào `integration/app-hoc-vien-cong-thi`:** `PERF-1` (#281), `PERF-3A` (#282), `WEB-3` (#285), `PERF-4` (#288), `PERF-3B` (#289), `AND-NET` (#290), `IOS-NET` (#291), `PERF-2` (#293), `PERF-5` (#298). Bảng task ở `TASK.md`, mục "Chịu tải 1000 người thi cùng lúc".
