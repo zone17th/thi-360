@@ -200,7 +200,9 @@ public class MobileResultFixturesIT extends AbstractIntegrationTest {
         doAnswer(inv -> {
             @SuppressWarnings("unchecked")
             List<QuestionSourcePort.Candidate> real = (List<QuestionSourcePort.Candidate>) inv.callRealMethod();
+            // Kho câu TSA của bộ dữ liệu dev (T18, mã DS-Q-TSA-*) dùng chung môn; bỏ để đề HSA của fixture giữ câu đã ghi.
             return real.stream()
+                    .filter(c -> c.code() == null || !c.code().startsWith("DS-Q-TSA-"))
                     .sorted(Comparator.comparing(
                             c -> c.code() == null ? "" : c.code(),
                             Comparator.naturalOrder()))
