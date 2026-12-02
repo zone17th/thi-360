@@ -79,5 +79,14 @@
     "nameEn" : "V-SAT assessment",
     "description" : null,
     "displayOrder" : 8
+  },
+  {
+    "id" : "00000000-0000-7000-8000-000000000010",
+    "code" : "TSA",
+    "value" : 10,
+    "nameVi" : "Đánh giá tư duy ĐH Bách khoa Hà Nội (TSA)",
+    "nameEn" : "HUST Thinking Skills Assessment (TSA)",
+    "description" : null,
+    "displayOrder" : 9
   }
 ]
