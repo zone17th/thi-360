@@ -49,9 +49,9 @@ class QuestionSamplesScreenshotInstrumentedTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun rendersAllElevenQuestionSamplesInLightAndDarkModesWithRaTeX() {
+    fun rendersAllTwelveQuestionSamplesInLightAndDarkModesWithRaTeX() {
         val samples = QuestionAndroidTestSupport.loadSamples()
-        assertEquals(11, samples.size)
+        assertEquals(12, samples.size)
 
         val engine = RaTeXFormulaEngine(composeRule.activity)
         val activeIndex = mutableIntStateOf(0)
@@ -146,7 +146,7 @@ class QuestionSamplesScreenshotInstrumentedTest {
             }
         }
 
-        assertEquals(22, writtenCount)
+        assertEquals(24, writtenCount)
     }
 
     private fun captureFullScrolledSample(
