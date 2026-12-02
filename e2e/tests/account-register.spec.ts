@@ -72,6 +72,7 @@ test.describe("Đăng ký 2 bước OTP, xác minh email và các đường tài
     await page.waitForURL((url) => url.pathname === EXAM_PATH);
 
     // callbackUrl ngoài hệ thống: liên kết đi không mang theo.
+    await page.goto("about:blank");
     await page.context().clearCookies();
     await page.goto(`${WEB_URL}/login?callbackUrl=${encodeURIComponent("https://trang-la.example/x")}`);
     await expect(page.getByRole("link", { name: "Đăng ký" })).toHaveAttribute("href", "/register");
