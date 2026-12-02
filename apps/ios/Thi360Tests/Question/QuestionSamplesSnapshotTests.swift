@@ -5,9 +5,9 @@ import XCTest
 
 @MainActor
 final class QuestionSamplesSnapshotTests: XCTestCase {
-    func testAll11QuestionSamplesSnapshotsLightAndDarkOnIPhone17() throws {
+    func testAll12QuestionSamplesSnapshotsLightAndDarkOnIPhone17() throws {
         let samples = try QuestionTestFixtures.loadQuestionSamples()
-        XCTAssertEqual(samples.count, 11, "Expected 11 samples from question-samples.json")
+        XCTAssertEqual(samples.count, 12, "Expected 12 samples from question-samples.json")
 
         let outputDir = ProcessInfo.processInfo.environment["THI360_QUESTION_SAMPLES_DIR"]
         if let outputDir, !outputDir.isEmpty {
@@ -66,7 +66,7 @@ final class QuestionSamplesSnapshotTests: XCTestCase {
             }
         }
 
-        XCTAssertEqual(capturedCount, 22, "Must capture 11 samples x 2 themes = 22 PNG snapshots")
+        XCTAssertEqual(capturedCount, 24, "Must capture 12 samples x 2 themes = 24 PNG snapshots")
     }
 }
 

@@ -5,9 +5,9 @@ import XCTest
 
 @MainActor
 final class QuestionDynamicTypeTests: XCTestCase {
-    func testAll11SamplesRenderAtAX3On390ptWithoutOverflowOrOverlap() throws {
+    func testAll12SamplesRenderAtAX3On390ptWithoutOverflowOrOverlap() throws {
         let samples = try QuestionTestFixtures.loadQuestionSamples()
-        XCTAssertEqual(samples.count, 11, "Expected all 11 question-samples.json entries")
+        XCTAssertEqual(samples.count, 12, "Expected all 12 question-samples.json entries")
 
         for sample in samples {
             let (window, _) = QuestionViewTestHelper.host(
