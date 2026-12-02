@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.EditText
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -548,19 +550,21 @@ class PortalSmokeTest {
                 }
 
                 matchSelectorTags.isNotEmpty() -> {
-                    matchSelectorTags.forEachIndexed { idx, selectorTag ->
-                        clickInItem(containerTag, selectorTag)
-                        waitForTag(QuestionTestTags.MATCH_PICKER_DIALOG)
-                        val optionTags = composeRule.onAllNodes(
-                            SemanticsMatcher("match picker option") { node ->
-                                node.config.getOrNull(SemanticsProperties.TestTag)
-                                    ?.startsWith(MATCH_PICKER_OPTION_PREFIX) == true
-                            },
-                        ).fetchSemanticsNodes().mapNotNull {
-                            it.config.getOrNull(SemanticsProperties.TestTag)
-                        }
-                        assertTrue("Expected matching picker options", optionTags.isNotEmpty())
-                        composeRule.onNodeWithTag(optionTags[idx % optionTags.size]).performClick()
+                    matchSelectorTags.forEach { slotTag ->
+                        val cardTags = findTaggedDescendants(
+                            composeRule.onAllNodes(
+                                hasAnyAncestor(hasTestTag(containerTag)),
+                                useUnmergedTree = true,
+                            ).fetchSemanticsNodes(),
+                            MATCH_CARD_PREFIX,
+                        )
+                        assertTrue("Expected matching tray cards", cardTags.isNotEmpty())
+                        val cardTag = cardTags.first()
+                        scrollNodeIntoPlayerViewport(containerTag, cardTag)
+                        nodeInItem(containerTag, cardTag).performSemanticsAction(SemanticsActions.OnClick)
+                        composeRule.waitForIdle()
+                        scrollNodeIntoPlayerViewport(containerTag, slotTag)
+                        nodeInItem(containerTag, slotTag).performSemanticsAction(SemanticsActions.OnClick)
                         composeRule.waitForIdle()
                     }
                     answeredTypes.add("MATCHING")
@@ -1269,8 +1273,8 @@ class PortalSmokeTest {
         private const val CHOICE_OPTION_PREFIX = "question_choice_option_"
         private const val TF_TRUE_PREFIX = "question_tf_true_"
         private const val CLOZE_BLANK_PREFIX = "question_cloze_blank_"
-        private const val MATCH_SELECTOR_PREFIX = "question_match_selector_"
-        private const val MATCH_PICKER_OPTION_PREFIX = "question_match_picker_option_"
+        private const val MATCH_SELECTOR_PREFIX = "question_match_slot_"
+        private const val MATCH_CARD_PREFIX = "question_match_card_"
 
         private val REQUIRED_QUESTION_TYPES = setOf(
             "SINGLE_CHOICE",
