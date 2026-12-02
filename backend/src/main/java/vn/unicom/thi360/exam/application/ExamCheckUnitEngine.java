@@ -44,9 +44,15 @@ public class ExamCheckUnitEngine {
     /**
      * {@code complete}: every unit the run attempted reached a verdict (VALID or INVALID). Decided here, from the unit
      * proofs, because the fold of the units of a tuple into one path verdict loses an UNCONFIRMED next to an INVALID.
+     * {@code failures}: the failure of every INVALID unit, which the fold into one path verdict keeps only one of.
      */
     record Computation(SolveOutcome outcome, List<ExamCheckUnitStore.Unit> changed,
-                       List<ExamCheckUnitStore.Unit> reused, boolean complete) { }
+                       List<ExamCheckUnitStore.Unit> reused, boolean complete, List<ObjectNode> failures) {
+        Computation(SolveOutcome outcome, List<ExamCheckUnitStore.Unit> changed,
+                    List<ExamCheckUnitStore.Unit> reused, boolean complete) {
+            this(outcome, changed, reused, complete, List.of());
+        }
+    }
 
     Computation solve(ExamCheckSnapshotReader.Snapshot snapshot, SolverInputBuilder.SolverInput input,
             ExamCheckRules rules, Instant deadline, Duration budget, ExamCheckScope scope) {
@@ -117,7 +123,10 @@ public class ExamCheckUnitEngine {
             var pathResult = new PathResult(path, proof.status(), proof.reason(), proof.subjectCode(), proof.groupId(),
                     proof.witnesses(), List.of(), proof.failingQuota());
             boolean structuralError = false;
-            for (ObjectNode issue : rules.path(pathResult)) {
+            // A section waiting for MAPID is not proved even when its resolved nodes are enough (plan T11, spec R-6).
+            List<ObjectNode> structural = new ArrayList<>(rules.path(pathResult));
+            structural.addAll(rules.mapidPendingIssues());
+            for (ObjectNode issue : structural) {
                 if (unit.key().sectionIds().contains(issue.path("sectionId").asText())) {
                     issues.add(issue);
                     structuralError |= "ERROR".equals(issue.path("severity").asText());
@@ -163,9 +172,15 @@ public class ExamCheckUnitEngine {
         SolveStatus status = paths.isEmpty() ? SolveStatus.INVALID : SolveStatus.VALID;
         for (var path : paths) status = worst(status, path.status());
         boolean complete = !paths.isEmpty() && proofs.values().stream().noneMatch(proof -> proof.status() == SolveStatus.UNCONFIRMED);
+        var solverIssues = new ExamCheckSolverIssues(new ExamCheckIssues(mapper), snapshot.structure(), budget.toSeconds());
+        List<ObjectNode> failures = new ArrayList<>();
+        for (Proof proof : proofs.values()) {
+            if (proof.status() != SolveStatus.INVALID || proof.reason() == null) continue;
+            failures.add(solverIssues.failure(proof.reason(), proof.subjectCode(), proof.groupId(), proof.failingQuota(), List.of()));
+        }
         return new Computation(new SolveOutcome(status, null, paths,
                 new SolveStats(plan.paths().stream().mapToLong(path -> path.tuples().size()).sum(), solved, reused)), changed, reusedUnits,
-                complete);
+                complete, failures);
     }
 
     List<ExamCheckUnitStore.Unit> invalidUnits(ExamCheckSnapshotReader.Snapshot snapshot,
