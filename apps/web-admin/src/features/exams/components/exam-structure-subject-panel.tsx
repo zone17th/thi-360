@@ -10,20 +10,25 @@ import { convertValuesByUnit, emptyMatrix, isSetBlock, type MatrixAxes, sum } fr
 import { useAvailableQuestions, useSubjectAvailableQuestions } from "../queries";
 import { referenceEntries, referenceToMatrix, type ReferenceEntry } from "../reference-distribution";
 import { effectiveScopeSource, groupAnswerType, remainderGroupCount, sectionCaseCounts, subjectAllocation, subjectAudioGroups, type QuotaRow } from "../subject-matrix";
+import type { RawInputStore } from "../subject-forms/raw-input-store";
 import type { AnswerQuotas, ExamPart, ExamQuota, ExamSection, ExamTemplate, KnowledgeScope, MatrixUnit, QuestionBlock } from "../types";
+import { AddRowButton } from "./add-row-button";
+import { useDifficultyBudget } from "./difficulty-budget-cells";
 import { BlockMatrixEditor, type MatrixLabels } from "./block-matrix-editor";
 import { BlockNumberInput } from "./block-number-input";
 import { ChoiceCardGroup } from "./create-exam-fields";
 import { ExamName, richNodes } from "./exam-review-shared";
 import { newBlock, type SectionContext } from "./exam-structure-draft";
-import { KnowledgeScopeField, MapidModeField } from "./knowledge-scope-field";
+import { KnowledgeScopeField } from "./knowledge-scope-field";
 import { AllocationGap } from "./allocation-gap";
 import { AudioChip, blockAvailableInput, blockShare, sectionAudio } from "./block-row-metrics";
 import { ScrollableTable } from "./scrollable-table";
 import { ReferenceDistributions } from "./subject-allocation-extras";
-import { useHsaExam, supportsMapidRules } from "../hsa-enforcement";
-import { deletedGroupRules, groupCountScope, groupEffectiveRules, mapidViewMode } from "../mapid-rules";
-import { MapidRulesTable, useMapidRuleText } from "./mapid-rules-table";
+import { useSupportsMapidRules } from "../hsa-enforcement";
+import { isLiteratureSection, type rowAddState } from "../literature-rows";
+import { groupCountScope, groupEffectiveRules, mapidViewMode } from "../mapid-rules";
+import { useMapidRuleText } from "./mapid-rules-table";
+import { MapidLegacyNotice, MapidSection } from "./mapid-section";
 import { TopicQuotaTable, type TopicQuotaServerError } from "./topic-quota-table";
 
 export interface SubjectPanelProps {
@@ -47,6 +52,10 @@ export interface SubjectPanelProps {
   examKind?: string | null;
   rowsLocked?: boolean;
   reviewMode?: boolean;
+  /** Trạng thái nút thêm nhóm của Ngữ văn (R-17); bỏ trống: luôn thêm được. */
+  addState?: ReturnType<typeof rowAddState>;
+  /** Kho nhập thô: ngân sách độ khó của bảng môn (R-16). */
+  rawInputs?: RawInputStore;
   template?: ExamTemplate | null;
   templates?: readonly ExamTemplate[];
   baselineParts?: readonly ExamPart[];
@@ -70,19 +79,24 @@ export function ExamStructureSubjectPanel({
   examKind = null,
   rowsLocked = false,
   reviewMode = false,
+  addState = "OPEN",
+  rawInputs,
 }: SubjectPanelProps) {
   const t = useTranslations("exams.structure.subject");
   const tGap = useTranslations("exams.structure.gap");
   const tContent = useTranslations("content");
   const { section, option } = context;
-  // Môn dùng quy tắc MAPID (môn MT của HSA, QDA, BCA; Toán của SPT, SP2E) có hai chế độ MAPID; môn khác, kỳ thi khác, và môn còn dữ liệu cũ không chuyển được giữ kiểu cũ.
-  const hsaContext = useHsaExam();
-  const mapidMode = hsaContext || supportsMapidRules(examKind, section.subjectCode) ? mapidViewMode(section) : null;
+  // Môn ngoài bảng đăng ký, và môn còn dữ liệu MAPID cũ, giữ phạm vi và chỉ tiêu kiểu cũ.
+  const supported = useSupportsMapidRules(examKind, section.subjectCode);
+  const mapidMode = supported ? mapidViewMode(section) : null;
   const cases = sectionCaseCounts(section, option);
   const [caseIndex, setCaseIndex] = useState(0);
   const count = cases[Math.min(caseIndex, cases.length - 1)] ?? null;
   const varies = cases.length > 1;
   const allocation = subjectAllocation(section, axes, count);
+  // Ngữ văn thêm, xóa dòng: số đã phân bổ ở đầu màn không gồm dòng tạm bỏ qua, như màn danh sách dòng (T-3). Các bảng chỉ tiêu giữ cách tính cũ.
+  const literature = !reviewMode && isLiteratureSection(examKind ?? "", section.subjectCode);
+  const headline = literature ? subjectAllocation({ ...section, blocks: section.blocks.filter((block) => block.omitted !== true) }, axes, count) : allocation;
   const typeLabel = (type: QuestionType) => tContent(`questionType.${type}`);
 
   const declaredTypes = section.answerQuotas?.items.map((item) => item.answerType) ?? [];
@@ -115,6 +129,7 @@ export function ExamStructureSubjectPanel({
   const matrixBlock: QuestionBlock | null = section.matrix
     ? { ...newBlock(subjectName), id: section.id, questionCount: count ?? 0, matrix: section.matrix }
     : null;
+  const budget = useDifficultyBudget({ section, blockId: null, count: cases.at(-1) ?? null, axes, level: labels.difficulty, rawInputs });
   const matrixVaries = section.matrix?.unit === "COUNT" && varies;
   // Hai bảng "Theo khối lớp / Theo độ khó" (đã phân bổ ở nhóm, còn thiếu) chỉ có nghĩa khi một nhóm khai chỉ tiêu riêng; không thì
   // chỉ lặp lại chỉ tiêu ở trên, nên ẩn (AD-15).
@@ -188,20 +203,20 @@ export function ExamStructureSubjectPanel({
           <p role="status" className="flex flex-wrap items-center gap-2 text-body">
             <span className="text-text-muted">{t("allocated")}</span>
             <span className="font-semibold text-text tabular-nums">
-              {allocation.count === null
-                ? t("allocatedUnknown", { allocated: allocation.allocated })
-                : t("allocatedValue", { allocated: allocation.allocated, count: allocation.count })}
+              {headline.count === null
+                ? t("allocatedUnknown", { allocated: headline.allocated })
+                : t("allocatedValue", { allocated: headline.allocated, count: headline.count })}
             </span>
-            {allocation.missing !== null && (
-              <StatusChip tone={allocation.missing === 0 ? "success" : allocation.missing < 0 ? "danger" : "warning"}>
-                {allocation.missing === 0
+            {headline.missing !== null && (
+              <StatusChip tone={headline.missing === 0 ? "success" : headline.missing < 0 ? "danger" : "warning"}>
+                {headline.missing === 0
                   ? t("matches")
-                  : allocation.missing > 0
-                    ? tGap("under", { count: allocation.missing })
-                    : tGap("over", { count: -allocation.missing })}
+                  : headline.missing > 0
+                    ? tGap("under", { count: headline.missing })
+                    : tGap("over", { count: -headline.missing })}
               </StatusChip>
             )}
-            {sourceVerified && allocation.missing === 0 && <StatusChip tone="success">{t("sourceEnough")}</StatusChip>}
+            {sourceVerified && headline.missing === 0 && <StatusChip tone="success">{t("sourceEnough")}</StatusChip>}
           </p>
           {headerAction}
         </div>
@@ -377,7 +392,7 @@ export function ExamStructureSubjectPanel({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-label font-semibold text-text">{t("matrix.title")}</h4>
             {section.matrix ? (
-              <Button type="button" variant="link" size="sm" onClick={() => onChange((current) => ({ ...current, matrix: null }))}>
+              <Button type="button" variant="link" size="sm" onClick={() => { budget?.clear(); onChange((current) => ({ ...current, matrix: null })); }}>
                 {t("matrix.remove")}
               </Button>
             ) : (
@@ -399,6 +414,7 @@ export function ExamStructureSubjectPanel({
                 onChange={(matrix) => onChange((current) => ({ ...current, matrix }))}
                 available={availableQuery.data}
                 availableState={availableState}
+                budget={budget}
               />
               {groupQuotaDeclared && (
                 <>
@@ -413,26 +429,12 @@ export function ExamStructureSubjectPanel({
         </div>
 
         {mapidMode !== null ? (
-          <>
-            <MapidModeField
-              mode={mapidMode}
-              onModeChange={(mode) => onChange((current) => ({ ...current, mapidMode: mode }))}
-              ruleCount={section.mapidRules?.length ?? 0}
-              invalidCount={deletedGroupRules(section).length}
-            />
+          <MapidSection section={section} subjectName={subjectName} reference={reference} onChange={onChange}>
             <ReferenceDistributions entries={references} labels={labels} subjectName={subjectName} onUse={copyReference} onApply={applyReference} />
-            {mapidMode === "MATRIX" && (
-              <MapidRulesTable
-                section={section}
-                groups={section.blocks}
-                subjectName={subjectName}
-                reference={reference}
-                onChange={(rules) => onChange((current) => ({ ...current, mapidRules: rules }))}
-              />
-            )}
-          </>
+          </MapidSection>
         ) : (
           <>
+            {supported && <MapidLegacyNotice section={section} onChange={onChange} />}
             <KnowledgeScopeField
               value={section.knowledgeScope}
               onChange={setScope}
@@ -468,7 +470,8 @@ export function ExamStructureSubjectPanel({
         total={allocation.count}
         allocationRemainder={allocation.remainder}
         onSelectBlock={onSelectBlock}
-        onAddBlock={!rowsLocked && !reviewMode ? onAddBlock : undefined}
+        onAddBlock={!rowsLocked && !reviewMode && addState !== "HIDDEN" ? onAddBlock : undefined}
+        addFull={addState === "FULL"}
         reference={reference}
         mapid={mapidMode === "MATRIX"}
       />
@@ -526,6 +529,7 @@ function GroupList({
   allocationRemainder,
   onSelectBlock,
   onAddBlock,
+  addFull,
   reference,
   mapid,
 }: {
@@ -538,6 +542,7 @@ function GroupList({
   allocationRemainder: number | null;
   onSelectBlock: (blockId: string) => void;
   onAddBlock?: () => void;
+  addFull: boolean;
   reference: ContentReference;
   /** Môn ở chế độ Theo ma trận MAPID: cột "Phạm vi nguồn" hiện quy tắc có hiệu lực. */
   mapid: boolean;
@@ -601,12 +606,7 @@ function GroupList({
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={headingId} className="text-title font-semibold text-text">{t("title")}</h3>
-        {onAddBlock && (
-          <Button type="button" variant="secondary" size="sm" aria-label={t("addAria", { subject: subjectName })} onClick={onAddBlock}>
-            <Plus />
-            <span>{t("add")}</span>
-          </Button>
-        )}
+        {onAddBlock && <AddRowButton label={t("add")} ariaLabel={t("addAria", { subject: subjectName })} full={addFull} onAdd={onAddBlock} />}
       </div>
       {audio && (
         <div className="flex flex-wrap items-center gap-2">

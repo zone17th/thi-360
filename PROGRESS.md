@@ -35,6 +35,23 @@
   - Dữ liệu mẫu câu 32 và mẫu matching: dữ liệu mẫu dùng chung web/app.
 - **Tiếp theo:** Tester R4 và Reviewer trên SHA cuối, `verify-evidence.mjs --strict`, Orchestrator mở PR cuối vào `integration/app-hoc-vien-cong-thi`.
 
+### Nhật ký vận hành dễ đọc (`UNI-2987`, 02/12/2026)
+
+- Nhánh `fix/UNI-2987-readable-journal`, worktree `.tmp-uniai/wt-2987`: nhật ký quản trị hiện tên hoạt động VI/EN, phân biệt người thực hiện với tài khoản hoặc hồ sơ liên quan, giữ liên kết theo quyền. Bản ghi thay đổi giao diện có bộ phối màu/chế độ hiển thị thì hiện tên cấu hình đã lưu. Bộ lọc tìm theo tên không dấu và gửi đúng mã cho API.
+- Đã tái hiện lỗi trước khi sửa. Vitest dashboard + bản dịch 18/18 qua, gồm hai ví dụ từ ảnh: cập nhật giao diện và cập nhật cấu trúc bài thi T2915-VAN-1201. ESLint và TypeScript web-admin qua. Người yêu cầu Claude Fable điều phối merge vào develop và triển khai demo.
+
+### Dashboard quản trị theo thiết kế cuối (2026-12-01, `UNI-2977`)
+
+- Nhánh `feature/UNI-2977-admin-dashboard` triển khai [bản mẫu UNI-2975](https://share.orca.dev/a/qvnbdeHEi65d) bằng dữ liệu thật: báo cáo 7/30 ngày, đối chiếu kỳ trước, hàng đợi cấp quyền/đối soát/chấm, drill-down theo ngày, bài thi, sản phẩm, nhật ký theo quyền.
+- Tận dụng danh sách và hồ sơ lượt thi, đơn và chấm đang có. API theo module, không tải từng trang hồ sơ để cộng tổng; ngày thu tiền phân biệt với ngày tạo đơn, đơn bộ đề chỉ tính một lần.
+- OpenApiExportIT và 4 IT báo cáo/đơn hàng qua trên PostgreSQL; kiểm tra bổ sung và cổng Devin Cloud theo SHA ghi trên UNI-2977. Claude Fable điều phối nhận bàn giao merge/deploy sau CI.
+
+### Web học viên · UNI-2973 (2026-12-01)
+
+- Triển khai [thiết kế UNI-2970](https://share.orca.dev/a/Iw9eTuKFMm1D) cho thư viện, lịch sử, đơn hàng và hồ sơ. Menu liền mạch, tab hiện tại có vạch màu theo cấu hình admin. Trên desktop menu ghim ở trên; ở màn hình tối đa 1024 px bốn tab chia đều thanh dưới toàn chiều ngang. Nội dung rộng 90%; giữ landing và các luồng thao tác hiện có.
+- Thẻ bài dùng UUID thật để lọc lịch sử. Biểu đồ dùng các lượt đã chấm của cùng bài, phiên bản và thang điểm trên trang. Bộ lọc trạng thái đơn chạy trước phân trang, trong phạm vi người đăng nhập; tổng tiền ghi rõ trang được tính.
+- Kiểm chứng [PR #305](https://github.com/UNIAI-TEAM/thi-360/pull/305): backend, web và ba shard E2E chạy tuần tự trên devin-ci-2, cùng SHA đầu PR; kết quả ghi trên UNI-2973.
+
 ### Chịu tải 1000 người thi cùng lúc: lần đo cuối và tài liệu (2026-12-01, `UNI-2880` / `PERF-QA` `UNI-2899`)
 
 - **Đã gộp vào `integration/app-hoc-vien-cong-thi`:** `PERF-1` (#281), `PERF-3A` (#282), `WEB-3` (#285), `PERF-4` (#288), `PERF-3B` (#289), `AND-NET` (#290), `IOS-NET` (#291), `PERF-2` (#293), `PERF-5` (#298). Bảng task ở `TASK.md`, mục "Chịu tải 1000 người thi cùng lúc".
@@ -43,6 +60,16 @@
   - Pool cơ sở dữ liệu giờ đặt bằng `THI360_DB_POOL_MAX` (mặc định 20) và `THI360_DB_POOL_TIMEOUT` (30000 ms); giá trị không phải số dương làm tiến trình dừng khởi động. Kiểm tổng (số bản API + worker) × pool + pool Keycloak (`KC_DB_POOL_MAX_SIZE`) + dự phòng ≤ `max_connections` của PostgreSQL demo trước khi deploy (công thức ở `README.md`); pool kho `THI360_S3_POOL_MAX` (200), `THI360_S3_POOL_ACQUIRE_TIMEOUT` (10s).
   - Cổng số đo `THI360_METRICS_PORT` tắt khi biến không đặt; stack demo không đặt thì không có gì đổi. Nếu bật, không publish cổng ra ngoài mạng nội bộ.
 - **Việc theo dõi sau:** giới hạn đăng nhập theo tài khoản hoặc theo điểm thi; kết quả Q-7 với đề HSA, QDA đầy đủ; `Clear-Site-Data` khi đăng xuất; `UNI-2965`, `UNI-2938`; độ dư của pool cơ sở dữ liệu khi đóng bài trùng chọn phần (chi tiết ở `TASK.md`).
+
+### Nạp lại MAPID tổng hợp trên demo (2026-11-30, `UNI-2913`)
+
+- **Demo đã xong:** xóa hết dữ liệu test (giữ 12 tài khoản, vai trò, mẫu đề, danh mục nền), nâng nhóm `KNOWLEDGE` lên 5 cấp bằng migration `V202611301000`, nhập 6.515 nút MAPID (289/1.629/4.364/156/77 theo cấp; gộp/bỏ 715 mã trùng, gồm 25 nút trung gian của Địa, xem `gop.csv`). Văn, Anh, Sử, Địa không gán khối. Đối chiếu mã, tên, cha, cấp, môn, khối: 0 lệch.
+- **Sự cố:** khoảng 12:22 API demo khởi động lỗi lặp ngắn sau migration vì `.env` đặt `SPRING_FLYWAY_IGNOREMIGRATIONPATTERNS=*:missing` (đè `*:future`); đã sửa thành `*:missing,*:future`, chạy lại 12:23:22.
+- **Đề `SPT-S-ANH-001`** (nháp, tạo 10:52, không rõ người tạo) xuất hiện sau khi xóa dữ liệu; không dùng MAPID nên giữ nguyên. Chốt chặn trước khi xóa MAPID thu hẹp từ "có đề" thành "có dữ liệu dùng MAPID".
+- **Code:** nhánh `feature/UNI-2913-mapid-5-cap`: migration 5 cấp, nhập Excel 3–5 cấp, và (người chốt 2026-11-30) câu hỏi gắn được mọi nút lá của `KNOWLEDGE`, không chỉ từ cấp 3 (`isAttachableKnowledge`, `QuestionImportLookup`, danh sách nút lá). Nút lá cấp 1–2 về sau có thêm con thì câu đã gắn báo `KNOWLEDGE_INVALID`.
+- **Kiểm chứng:** web-admin (content, catalog, exams, questions, question-import) 193 file / 2.175 test, typecheck, lint; backend 1.370 unit test qua, IT 2.321 test, 2 lỗi (`MeApiIdorIT:204`, `StudentApiForbiddenKeysIT:250`); `b2f94277` sạch chạy trọn bộ cũng lỗi đúng 2 ca này, chạy riêng thì qua.
+- **Chờ người:** xem các cặp chương gộp trong `gop.csv`. Production chưa chạy.
+- `.env` demo tắt nạp dữ liệu mẫu; `DevClassSeeder` vẫn tạo lại LOP-A, LOP-B. Seed `0D1`… trong repo chưa sửa. Thư mục chạy: `D:/.Vietants_Project/.thi360-dev/mapid-2026-11-30/`.
 
 ### SPT/SP2E Toán theo quy tắc MAPID, menu tài khoản gọn, trang học viên rộng hơn (2026-11-27, `UNI-2876`, `UNI-2877`)
 

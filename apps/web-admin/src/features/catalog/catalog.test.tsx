@@ -556,16 +556,18 @@ describe("pickName", () => {
 });
 
 describe("resolveTreeLevelLabel", () => {
-  it("dịch 3 cấp hệ thống (Chương, Bài, Kiến thức) theo vi/en và giữ nguyên cấp tùy chỉnh", () => {
+  it("dịch 5 cấp hệ thống (Chương, Bài, Kiến thức, Kiến thức chi tiết, Chi tiết) theo vi/en và giữ nguyên cấp tùy chỉnh", () => {
     expect(resolveSystemTreeLevelKey("KNOWLEDGE", 0)).toBe("chapter");
     expect(resolveSystemTreeLevelKey("KNOWLEDGE", 1)).toBe("lesson");
     expect(resolveSystemTreeLevelKey("KNOWLEDGE", 2)).toBe("knowledge");
-    expect(resolveSystemTreeLevelKey("KNOWLEDGE", 3)).toBeNull();
+    expect(resolveSystemTreeLevelKey("KNOWLEDGE", 3)).toBe("knowledgeDetail");
+    expect(resolveSystemTreeLevelKey("KNOWLEDGE", 4)).toBe("detail");
+    expect(resolveSystemTreeLevelKey("KNOWLEDGE", 5)).toBeNull();
     expect(resolveSystemTreeLevelKey("CUSTOM_TREE", 0)).toBeNull();
     expect(resolveSystemTreeLevelKey("toString", 0)).toBeNull();
     expect(resolveSystemTreeLevelKey(undefined, 0)).toBeNull();
 
-    const systemLevels = ["Chương", "Bài", "Kiến thức"];
+    const systemLevels = ["Chương", "Bài", "Kiến thức", "Kiến thức chi tiết", "Chi tiết"];
     expect(
       systemLevels.map((lvl, levelIndex) =>
         resolveTreeLevelLabel(lvl, {
@@ -575,7 +577,7 @@ describe("resolveTreeLevelLabel", () => {
           translateLevel: (key) => viMessages.catalog.tree.systemLevels[key],
         }),
       ),
-    ).toEqual(["Chương", "Bài", "Kiến thức"]);
+    ).toEqual(["Chương", "Bài", "Kiến thức", "Kiến thức chi tiết", "Chi tiết"]);
 
     expect(
       systemLevels.map((lvl, levelIndex) =>
@@ -586,7 +588,7 @@ describe("resolveTreeLevelLabel", () => {
           translateLevel: (key) => en.catalog.tree.systemLevels[key],
         }),
       ),
-    ).toEqual(["Chapter", "Lesson", "Knowledge"]);
+    ).toEqual(["Chapter", "Lesson", "Knowledge", "Knowledge detail", "Detail"]);
 
     const customLevels = ["Khối", "Chủ đề", "Chương"];
     expect(
@@ -1408,6 +1410,24 @@ describe("CatalogView: kết quả tìm và lọc được đọc qua vùng stat
 
     await userEvent.type(screen.getByRole("textbox", { name: "Tìm nút theo mã hoặc tên" }), "Tính");
     await waitFor(() => expect(status).toHaveTextContent("Có 2 nút trong kết quả lọc"));
+  });
+
+  it("cây đang lọc: kết quả không tự mở, Mở tất cả và Thu gọn có tác dụng (UNI-2924)", async () => {
+    renderCatalog({ api: createTreeMockApi(), search: "group=KNOWLEDGE" });
+    const tree = await screen.findByRole("tree");
+    const status = liveStatusIn(screen.getByRole("form", { name: "Lọc giá trị" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Tìm nút theo mã hoặc tên" }), "Tính");
+    await waitFor(() => expect(status).toHaveTextContent("Có 2 nút trong kết quả lọc"));
+    // Kết quả lọc giữ dạng thu gọn: chỉ thấy nút gốc, nút con không tự mở.
+    expect(within(tree).getByText("Hàm số")).toBeInTheDocument();
+    expect(within(tree).queryByText("Tính đơn điệu")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Mở tất cả" }));
+    expect(within(tree).getByText("Tính đơn điệu")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Thu gọn" }));
+    expect(within(tree).queryByText("Tính đơn điệu")).not.toBeInTheDocument();
+    expect(within(tree).getByText("Hàm số")).toBeInTheDocument();
   });
 });
 

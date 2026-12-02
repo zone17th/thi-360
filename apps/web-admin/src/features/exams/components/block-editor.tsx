@@ -15,14 +15,17 @@ import { applyTopicTotal, countFromPercent, ratePercent } from "../allocation";
 import type { MatrixAxes } from "../matrix";
 import { roundForDisplay } from "../display-number";
 import { blockPointsEach, emptyMatrix, isFlexibleSet, isSetBlock, validateBlock } from "../matrix";
-import { supportsMapidRules, useHsaExam } from "../hsa-enforcement";
+import { useSupportsMapidRules } from "../hsa-enforcement";
 import { mapidViewMode } from "../mapid-rules";
+import { rowCount } from "../literature-rows";
 import { useAvailableQuestions } from "../queries";
+import type { RawInputStore } from "../subject-forms/raw-input-store";
 import type { ExamSection, ExamTemplate, KnowledgeScope, QuestionBlock } from "../types";
 import { applyBlockPatch, droppedSlotIndexes, rateSetMismatch, resizeSets, switchSetMode, withEveryChildDefault } from "./block-form";
 import { blockFieldAnchor, focusBlockField, type BlockField } from "./block-form-fields";
 import { blockFieldFromUrl, clearBlockFieldFromUrl, consumeBlockFieldRequest, useBlockFieldRequest } from "./block-field-focus";
 import { BlockConditions } from "./block-conditions";
+import { useDifficultyBudget } from "./difficulty-budget-cells";
 import { BlockMatrixEditor, type MatrixLabels } from "./block-matrix-editor";
 import { ExamName, labelAfterName, labelBeforeName, richNodes } from "./exam-review-shared";
 import { BlockNumberInput, parseNumberText } from "./block-number-input";
@@ -85,10 +88,17 @@ interface BlockEditorProps {
   rowsLocked?: boolean;
   /** Mẫu của bài; khi mẫu khóa nhóm đã lược (H43), nhóm là bản sao nhóm đã lược của mẫu thì không bật lại được. */
   template?: ExamTemplate | null;
+  /** Dòng của Ngữ văn (R-17): không nhập tỷ lệ, số câu của môn theo các dòng. */
+  literature?: boolean;
+  /** Lý do không xóa được nhóm; `null`: xóa được. */
+  removeLocked?: string | null;
   /** Số lệnh hỏi của nhóm do máy chủ tính (`structure/summary`); `null`: chưa có hoặc bản nháp đã đổi so với bản lưu. */
   commandCount?: number | null;
   /** Dòng nhập theo tỷ lệ đang sai (chùm không ra số nguyên): màn Cấu trúc không cho lưu cho đến khi sửa. */
   onRateInvalid?: (invalid: boolean) => void;
+  /** Kho nhập thô và số câu lớn nhất của môn: ngân sách độ khó của ma trận riêng (R-16). */
+  rawInputs?: RawInputStore;
+  budgetCount?: number | null;
 }
 
 /**
@@ -121,8 +131,12 @@ export function BlockEditor({
   partTotal = null,
   rowsLocked = false,
   template = null,
+  literature = false,
+  removeLocked = null,
   commandCount = null,
   onRateInvalid,
+  rawInputs,
+  budgetCount = null,
 }: BlockEditorProps) {
   const t = useTranslations("exams.structure.block");
   const tForm = useTranslations("exams.structure.blockForm");
@@ -146,9 +160,8 @@ export function BlockEditor({
         }
       : {};
   const anchor = (field: BlockField) => blockFieldAnchor(block.id, field);
-  // Môn dùng quy tắc MAPID (môn MT của HSA, QDA, BCA; Toán của SPT, SP2E): phạm vi và chỉ tiêu chủ đề của nhóm không còn dùng, thay bằng quy tắc của môn.
-  const hsaContext = useHsaExam();
-  const mapidMode = hsaContext || supportsMapidRules(examKind, section.subjectCode) ? mapidViewMode(section) : null;
+  // Môn dùng quy tắc MAPID: phạm vi và chỉ tiêu chủ đề của nhóm không còn dùng, thay bằng quy tắc của môn.
+  const mapidMode = useSupportsMapidRules(examKind, section.subjectCode) ? mapidViewMode(section) : null;
 
   // Bấm lỗi: tiêu điểm vào đúng ô của lỗi, từ vùng tổng hợp (yêu cầu trong bộ nhớ) hoặc từ tab Kiểm tra (`?block=&field=`).
   const fieldRequest = useBlockFieldRequest(block.id);
@@ -172,6 +185,7 @@ export function BlockEditor({
   const remainderTaken = !remainder && section.blocks.some((other) => other.id !== block.id && other.questionCount === null);
   const questionCount = block.questionCount ?? 0;
   const matrix = block.matrix ?? emptyMatrix();
+  const budget = useDifficultyBudget({ section, blockId: block.id, count: budgetCount, axes, level: labels.difficulty, rawInputs });
   const editableMatrix = { ...block, matrix, questionCount };
 
   // Nguồn đếm theo phạm vi có hiệu lực, dạng trả lời và điều kiện audio của môn (H38, R-130): cùng bộ lọc với bảng nhóm của môn.
@@ -333,7 +347,8 @@ export function BlockEditor({
               labelKey="remove"
               nameNode={blockNameNode}
               nameId={nameId}
-              disabled={rowsLocked}
+              disabled={rowsLocked || removeLocked !== null}
+              reason={removeLocked}
               tone="danger"
               onClick={() => setConfirmRemove(true)}
             />
@@ -493,7 +508,7 @@ export function BlockEditor({
                     id={`${titleId}-remainder`}
                     checked={remainder}
                     disabled={remainderTaken || rowsLocked}
-                    onCheckedChange={(checked) => update({ questionCount: checked === true ? null : 1 })}
+                    onCheckedChange={(checked) => update({ questionCount: checked === true ? null : literature ? (rowCount(section, block) || 1) : 1 })}
                   />
                   <label htmlFor={`${titleId}-remainder`} className={cn("text-body text-text", remainderTaken ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
                     {t("remainder")}
@@ -509,6 +524,7 @@ export function BlockEditor({
         section={section}
         partTotal={partTotal}
         rowsLocked={rowsLocked}
+        rateAllowed={!literature}
         lockId={lockId}
         available={availableQuery.data}
         entryMode={entryMode}
@@ -627,9 +643,10 @@ export function BlockEditor({
                 available={availableQuery.data}
                 availableState={availableState}
                 declared={block.matrix !== null}
+                budget={budget}
               />
               {block.matrix !== null && (
-                <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={() => update({ matrix: null })}>
+                <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={() => { budget?.clear(); update({ matrix: null }); }}>
                   {t("ownMatrixRemove")}
                 </Button>
               )}
@@ -678,6 +695,7 @@ function BlockIconAction({
   nameNode,
   nameId,
   disabled,
+  reason = null,
   tone,
   onClick,
 }: {
@@ -686,6 +704,8 @@ function BlockIconAction({
   nameNode: ReactNode;
   nameId: string;
   disabled?: boolean;
+  /** Lý do tắt, hiện thay tên nút trong tooltip. */
+  reason?: string | null;
   tone?: "danger";
   onClick: () => void;
 }) {
@@ -702,7 +722,7 @@ function BlockIconAction({
         tone={tone}
         aria-label={before}
         aria-labelledby={[buttonId, nameId, after ? afterId : null].filter(Boolean).join(" ")}
-        tooltip={richNodes(t, labelKey, { name: nameNode })}
+        tooltip={reason ?? richNodes(t, labelKey, { name: nameNode })}
         disabled={disabled}
         onClick={onClick}
       />
@@ -720,6 +740,7 @@ interface BlockRowInfoProps {
   section: ExamSection;
   partTotal: number | null;
   rowsLocked: boolean;
+  rateAllowed: boolean;
   lockId: string;
   available: { total: number } | undefined;
   entryMode: "COUNT" | "RATE";
@@ -732,7 +753,7 @@ interface BlockRowInfoProps {
  * Thông tin của dòng lấy câu (bản vẽ `NhomAudio2B`, R-130, R-135, R-142): nhãn audio theo phần (không đổi ở từng dòng),
  * nguồn khả dụng theo audio, tổng câu và tỷ lệ trong phần, nhập theo tỷ lệ (chùm phải ra số nguyên chùm), lý do khóa dòng.
  */
-function BlockRowInfo({ block, section, partTotal, rowsLocked, lockId, available, entryMode, onEntryMode, onApplyCount, onRateInvalid }: BlockRowInfoProps) {
+function BlockRowInfo({ block, section, partTotal, rowsLocked, rateAllowed, lockId, available, entryMode, onEntryMode, onApplyCount, onRateInvalid }: BlockRowInfoProps) {
   const t = useTranslations("exams.structure.blockForm.rows");
   const format = useFormatter();
   const rateId = useId();
@@ -745,7 +766,7 @@ function BlockRowInfo({ block, section, partTotal, rowsLocked, lockId, available
   const total = partTotal !== null && partTotal > 0 ? partTotal : null;
   const share = blockShare(count, partTotal);
   // Tỷ lệ cần số câu của nhóm; chùm khai số chùm × cỡ chùm cần cỡ chùm để ra số nguyên chùm.
-  const canRate = total !== null && !rowsLocked && count !== null && (!isSet || flexible || setSize >= 1);
+  const canRate = rateAllowed && total !== null && !rowsLocked && count !== null && (!isSet || flexible || setSize >= 1);
   const rateMode = canRate && entryMode === "RATE";
   const [rateText, setRateText] = useState("");
 

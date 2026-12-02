@@ -1,7 +1,7 @@
 {
   "appearance": {
-    "accentHelper": "Used for prominent action buttons and badges.",
-    "accentInvalid": "Color code must use #RRGGBB format, e.g. #F59223.",
+    "accentHelper": "Used for prominent action buttons (Start exam now).",
+    "accentInvalid": "Color code must use #RRGGBB format, e.g. #795832.",
     "accentLabel": "Accent color",
     "accentPickerAria": "Pick accent color",
     "cancel": "Cancel",
@@ -13,6 +13,7 @@
     "customCardDescription": "Choose custom primary and accent colors",
     "customCardTitle": "Custom",
     "darkText": "Dark text",
+    "defaultBadge": "Default",
     "description": "Applies system-wide across the admin portal, student portal, and sign-in page. Changes remain in the preview area until you click Save and apply.",
     "emptyAction": "Restore defaults",
     "emptyDescription": "No appearance configuration exists on the server yet. You can apply the default configuration now.",
@@ -25,22 +26,49 @@
     },
     "errorDescription": "Could not load appearance settings. Please try again.",
     "errorTitle": "Could not load page",
+    "groups": {
+      "all": {
+        "desc": "Showing all 18 color palettes grouped by accent style for side-by-side comparison.",
+        "tab": "All (18)"
+      },
+      "balanced": {
+        "desc": "Subdued complementary accent (Chroma 24) that separates exam actions clearly without harsh glare.",
+        "tab": "Warm–Cool Contrast"
+      },
+      "harmonious": {
+        "desc": "Softly shifted accent (+60° per Material 3 TonalSpot) for calm, seamless color transitions.",
+        "tab": "Analogous Harmony"
+      },
+      "tonal": {
+        "desc": "Soft same-hue tonal container button (Filled Tonal) that keeps full visual focus on primary actions.",
+        "tab": "Minimal Tonal"
+      }
+    },
     "modeDark": "Dark",
     "modeDescription": "Applied to users who have not selected a mode in the top bar",
     "modeLight": "Light",
     "modeSection": "Default mode",
-    "paletteDescription": "Each palette pairs a primary and an accent color. Remaining tokens are derived automatically.",
+    "paletteDescription": "18 palettes organized into 3 Material 3 accent button styles across 6 signature base tones. Remaining surface and text tokens are derived automatically.",
     "paletteSection": "Color palette",
     "presets": {
-      "blue-silver": "Blue & Silver",
-      "charcoal-teal": "Charcoal & Teal",
-      "emerald-gold": "Emerald & Gold",
-      "indigo-amber": "Indigo & Amber",
-      "indigo-coral": "Indigo & Coral",
-      "navy-teal": "Navy & Teal",
-      "sky-orange": "Sky & Orange",
-      "slate-crimson": "Slate & Crimson",
-      "thi360-green": "Thi360 Green"
+      "amber-balanced": "Amber Glow & Slate Blue",
+      "amber-harmonious": "Amber Glow & Olive Moss",
+      "amber-tonal": "Amber Glow · Tonal",
+      "lavender-balanced": "Lavender Mist & Warm Bronze",
+      "lavender-harmonious": "Lavender Mist & Dusty Rose",
+      "lavender-tonal": "Lavender Mist · Tonal",
+      "mint-balanced": "Mint Emerald & Rosewood",
+      "mint-harmonious": "Mint Emerald & Fjord Teal",
+      "mint-tonal": "Mint Emerald · Tonal",
+      "navy-balanced": "Deep Navy & Terracotta",
+      "navy-harmonious": "Deep Navy & Muted Plum",
+      "navy-tonal": "Deep Navy · Tonal",
+      "ocean-balanced": "Nordic Ocean & Driftwood",
+      "ocean-harmonious": "Nordic Ocean & Storm Dusk",
+      "ocean-tonal": "Nordic Ocean · Tonal",
+      "rose-balanced": "Rose Berry & Forest Sage",
+      "rose-harmonious": "Rose Berry & Caramel",
+      "rose-tonal": "Rose Berry · Tonal"
     },
     "previewAccentButton": "Start exam now",
     "previewActiveChip": "Active",
@@ -54,23 +82,28 @@
     "previewMuted": "Muted text for descriptions and captions.",
     "previewNavItem": "Active menu item",
     "previewPrimaryButton": "Primary button",
-    "previewScaleLabel": "Primary scale derived from base color (step 600)",
+    "previewScaleLabel": "Primary color scale (steps 50 – 900)",
     "previewSecondaryButton": "Secondary button",
     "previewSubtitle": "{palette} · {mode} mode",
     "previewTitle": "Preview",
     "primaryHelper": "Used for primary buttons, links, and active items.",
-    "primaryInvalid": "Color code must use #RRGGBB format, e.g. #059669.",
+    "primaryInvalid": "Color code must use #RRGGBB format, e.g. #1F506B.",
     "primaryLabel": "Primary color",
     "primaryPickerAria": "Pick primary color",
     "reloadLatest": "Reload latest settings",
     "resetAction": "Restore defaults",
-    "resetConfirmDescription": "System-wide appearance (admin, student, and sign-in pages) will return to Thi360 Green and Light mode.",
+    "resetConfirmDescription": "System-wide appearance (admin, student, and sign-in pages) will return to Nordic Ocean & Driftwood and Light mode.",
     "resetConfirmTitle": "Restore default appearance?",
     "resetFailed": "Could not restore default appearance. Please try again.",
     "resetSuccess": "Default appearance restored.",
     "saveAction": "Save and apply",
     "saveFailed": "Could not save appearance settings. Please try again.",
     "saveSuccess": "Saved and applied the new appearance system-wide.",
+    "studentBuyBtn": "Buy exam",
+    "studentCardLabel": "Student portal exam card",
+    "studentDiscountBadge": "-20%",
+    "studentExamTitle": "HSA Mock Competency Exam #01",
+    "studentStartBtn": "Enter exam · 3 attempts left",
     "title": "Appearance settings",
     "warnings": {
       "NEAR_DANGER_COLOR_accent": "Accent color is too close to the error color",
@@ -332,7 +365,10 @@
       "statusLegend": "Status",
       "to": "To date",
       "userSearch": "Learner",
-      "userSearchPlaceholder": "Username or UUID"
+      "userSearchPlaceholder": "Username or UUID",
+      "kind": "Exam type",
+      "submitted": "Submitted",
+      "notSubmitted": "Not submitted"
     },
     "list": {
       "description": "Inspect learner attempts and event timelines. Regrade failed attempts, mark system faults, and issue compensation.",
@@ -855,7 +891,9 @@
       "stoppedParentAddChildHint": "Cannot add child nodes under an inactive node.",
       "systemLevels": {
         "chapter": "Chapter",
+        "detail": "Detail",
         "knowledge": "Knowledge",
+        "knowledgeDetail": "Knowledge detail",
         "lesson": "Lesson"
       },
       "treeAriaLabel": "Tree structure for {name}",
@@ -2143,7 +2181,9 @@
       "searchPlaceholder": "Search order code, username, full name, or txn ref...",
       "to": "To date",
       "more": "Filters",
-      "moreCount": "{count, plural, one {# filter} other {# filters}} applied"
+      "moreCount": "{count, plural, one {# filter} other {# filters}} applied",
+      "paidFrom": "Paid from",
+      "paidTo": "Paid through"
     },
     "grantStatuses": {
       "ACTIVE": "Active",
@@ -2299,7 +2339,9 @@
     "statusFallback": {
       "unknown": "Unknown"
     },
-    "title": "Orders"
+    "title": "Orders",
+    "receiptTitle": "Collected orders",
+    "receiptDescription": "Orders by payment date. Gross receipts exclude free orders; refunds are tracked separately."
   },
   "rbac": {
     "access": {
@@ -3218,7 +3260,7 @@
     },
     "knowledgePicker": {
       "title": "Choose knowledge (MAPID)",
-      "description": "Only the Knowledge level can be selected.",
+      "description": "Select a node at Knowledge level or below, or a node without children.",
       "subject": "Subject",
       "grade": "Grade",
       "allGrades": "All grades",
@@ -3380,6 +3422,7 @@
         "zoneLabel": "Item {number}",
         "correctItem": "Matched with:",
         "distractors": "Extra choices: {items}",
+        "distractorsLabel": "Extra choices:",
         "noDistractors": "No extra choices.",
         "manualGrading": "Graded by hand",
         "scoringRule": "Scoring:",
@@ -3523,7 +3566,7 @@
         "noKnowledge": "No knowledge selected.",
         "chooseKnowledge": "Choose knowledge",
         "changeKnowledge": "Change knowledge",
-        "knowledgeHint": "Pick at Knowledge level (MAPID); one item is the primary.",
+        "knowledgeHint": "Pick at Knowledge level or a node without children (MAPID); one item is the primary.",
         "pickerDescription": "Question being edited: {subject} · {grade}",
         "knowledgeApplied": "{count, plural, one {# knowledge item} other {# knowledge items}} selected.",
         "tags": "Tags",
@@ -3904,7 +3947,7 @@
         "GRADE_INVALID": "Grade {value} is not in the catalog.",
         "DIFFICULTY_INVALID": "Difficulty {value} is not in the catalog.",
         "TAG_INVALID": "Tag {value} is not in the catalog.",
-        "KNOWLEDGE_INVALID": "Knowledge {value} is inactive or not at the knowledge level.",
+        "KNOWLEDGE_INVALID": "Knowledge {value} is inactive, or is a Chapter or Lesson that has children.",
         "KNOWLEDGE_OTHER_SUBJECT": "Knowledge {value} belongs to another subject.",
         "BLANK_WITHOUT_ANSWER": "Blank {position, number} has no answer.",
         "LEFT_WITHOUT_PAIR": "Left-hand item {position, number} is not paired with a choice.",
@@ -4206,7 +4249,7 @@
         "wrongPick": "Wrong choice",
         "standardAnswer": "Standard answer: {answer}",
         "statementKey": "Answer: {answer}",
-        "matchKey": "Correct match: {answer}",
+        "matchKeyLabel": "Correct match:",
         "state": {
           "correct": "All correct",
           "partial": "Partly correct",
@@ -4361,7 +4404,7 @@
         "grade": "Grade number (10, 11, 12) or grade name.",
         "difficulty": "Recognition, Comprehension, Application or High application.",
         "taskType": "Name or code of a task type in the catalog.",
-        "knowledge": "MAPID at Knowledge level; several codes separated by commas, the first one is the primary knowledge. If empty the row can still be imported; add knowledge later (missing knowledge is only a warning and does not block Ready).",
+        "knowledge": "MAPID at Knowledge level or a node without children; several codes separated by commas, the first one is the primary knowledge. If empty the row can still be imported; add knowledge later (missing knowledge is only a warning and does not block Ready).",
         "tags": "Tag names or codes separated by commas. Tags not in the catalog are skipped.",
         "setCode": "A Question set row and its child questions share the same set code.",
         "keepOptionOrder": "Only for single-answer and multiple-answer questions, optional: Yes or No (also x or empty, TRUE/FALSE, 1/0). Empty means the options are still shuffled. Ignored on other types."
@@ -4518,8 +4561,8 @@
       },
       "blanksLabel": "Blanks",
       "pairsLabel": "Matched pairs",
-      "pairWith": "matched with {key}. {content}",
-      "rightChoices": "Right-hand choices: {items}",
+      "pairWith": "matched with {key}.",
+      "rightChoicesLabel": "Right-hand choices:",
       "matchReuse": "A choice can be used for several items",
       "matchOnce": "Each choice is used once",
       "points": "Points",
@@ -4556,8 +4599,8 @@
         "fix": "Check the code in Catalog › Knowledge structure."
       },
       "KNOWLEDGE_NOT_LEAF": {
-        "message": "Code {value} is not at Knowledge level",
-        "fix": "Questions attach only to Knowledge nodes, the last level of the tree."
+        "message": "Code {value} is a Chapter or Lesson that has children",
+        "fix": "Choose a node at Knowledge level or below, or a node without children."
       },
       "OPTIONS_TOO_FEW": {
         "message": "{type, select, MATCHING {At least {min, number} items are needed in each column} other {At least {min, number} options are needed}}",
@@ -4970,12 +5013,14 @@
         "over": "Over by {count, number} questions",
         "under": "Short by {count, number} questions"
       },
+      "scaleChange": "The exam score scale changes from {from} to {to} when saved.",
       "issueGo": "Go to issue",
       "newBlockName": "{subject} · New group",
       "blockAdded": "Added group {name}.",
       "blockRemoved": "Removed group {name}. Save to apply.",
       "allocationBlocked": "Not saved: an allocation table still has an error. Fix it in the table and save again.",
       "mapidGroupBlocked": "Not saved: the rule “{rule}” points to {hasGroup, select, yes {the deleted group “{group}”} other {a deleted group}}. Change its scope or delete the rule, then save again.",
+      "mapidCountBlocked": "Not saved: the rule “{rule}” sets {count, plural, one {# question} other {# questions}}, more than the subject's {units, number}. Lower the count or delete the rule, then save again.",
       "rateBlocked": "Not saved: a row entered by percentage does not give whole sets. Fix the percentage in that row and save again.",
       "overviewSummary": "{count, number} questions · {minutes, number} min{shared, select, yes { shared} other {}} · {points} points",
       "subjectAdded": "Added subject {subject} to the part. Save to apply.",
@@ -5561,6 +5606,8 @@
         "blocksTotal": "{section}: the blocks have {actual, number} questions; the subject needs {expected, number}.",
         "subjectCountExceeds": "{section}: declares {declared, number} questions but the split gives {allocated, number}; it may exceed the split by one at most (HSA 17 − 1).",
         "subjectTrimImpossible": "{section}: one question must be dropped to reach {allocated, number}, but the subject has no standalone question to drop (sets are never split); the server will reject it.",
+        "rowDifficulty": "{section}: the subject has {required, plural, one {# question} other {# questions}} at {difficulty}, the rows use {available, number}.",
+        "overBudget": "{section}: the entered value at {difficulty} exceeds the subject total and is not kept in the draft.",
         "dimension": {
           "COMBINED": "matrix",
           "GRADE": "by grade",
@@ -6086,6 +6133,7 @@
         "SCORING_MISMATCH": "Block {block}: {available, plural, one {# source question uses} other {# source questions use}} a scoring rule different from the block's expected rule ({codes}). Warning only; publishing is not blocked.",
         "ANSWER_QUOTA_TOTAL_MISMATCH": "Subject {subject}: the answer-type quotas add up to {available, number} questions; they must add up to the subject's {required, number}.",
         "SUBJECT_MATRIX_TOTAL_MISMATCH": "Subject {subject}: the quotas {dimension, select, GRADE {by grade} DIFFICULTY {by difficulty} other {by grade and difficulty}} add up to {available, number} questions; they must add up to the subject's {required, number}.",
+        "SECTION_ROW_DIFFICULTY_MISMATCH": "{subject}: the subject has {required, plural, one {# question} other {# questions}} at {difficulty}, the rows use {available, number}.",
         "GROUP_ANSWER_TYPE_MISSING": "Group {block} has no answer type, and subject {subject} sets no answer-type quota.",
         "SUBJECT_CHOICE_COUNTS_INVALID": "{part}: the per-subject counts of the subject choice are invalid (need {required, number}, found {available, number}). There must be one value per chosen subject, adding up to the option's question count, and every subject must belong to the natural or social group so the counts can be split.",
         "ANSWER_TYPE_SHORTAGE": "Subject {subject}{count, plural, =0 {} other { (receives # questions)}}: the {answerType} quota needs {required, number} questions; {available, number} matching questions are available.",
@@ -6979,6 +7027,36 @@
       "basisTotal": "Total: {total} {unit}"
     },
     "mapidRules": {
+      "titleRow": "MAPID rules of this row",
+      "hintRow": "Apply to this row only. Counts sit inside the row count and the subject rules.",
+      "emptyRow": "This row has no rules of its own. It follows the subject rules.",
+      "captionRow": "MAPID rules of row {row}",
+      "addAriaRow": "Add a MAPID rule for row {row}",
+      "legacy": {
+        "title": "This subject uses the older MAPID scope and topic quotas",
+        "hint": "The older data is kept and can still be edited. Switch to MAPID rules to use the new selector; the saved version changes only after you save.",
+        "convert": "Switch to MAPID rules",
+        "blocked": "Cannot switch yet. {scope}: {reason}",
+        "reason": {
+          "QUOTA_LEVELS": "a topic quota is limited by grade or difficulty, which MAPID rules do not support.",
+          "QUOTA_GROUPS": "a topic quota counts only some groups. Move it into each group first.",
+          "QUOTA_PROMPT": "a topic quota counts prompts, while MAPID rules count questions only.",
+          "QUOTA_REFERENCE": "a topic quota is for comparison only, while MAPID rules are always required.",
+          "QUOTA_NO_NODES": "a topic quota has no MAPID. Attach one or delete the quota first.",
+          "QUOTA_PERCENT": "a topic quota has a percentage that does not match its saved count. Fix the count or the percentage first.",
+          "QUOTA_COUNT": "a topic quota exceeds the subject question count. Lower it first.",
+          "QUOTA_CHOICE": "the question count of this elective subject depends on the choice, and the older quotas drop questions differently from MAPID rules.",
+          "SCOPE_BOTH": "a MAPID scope is set on both the subject and a group, and MAPID rules would take only the common part. Remove one of them first.",
+          "SCOPE_SET": "a question set can switch only when its scope has exactly one MAPID and “Every sub-question belongs to the topic” is on."
+        }
+      },
+      "strands": {
+        "title": "Knowledge strands for comparison",
+        "hint": "Template strands without a MAPID: for comparison only, they do not limit the questions drawn.",
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "commands": "{count, plural, one {# prompt} other {# prompts}}",
+        "pending": "Awaiting mapping"
+      },
       "actions": "Actions",
       "add": "Add rule",
       "addAria": "Add a MAPID rule for {subject}",
@@ -7487,6 +7565,11 @@
         "submit": "Add branch"
       }
     },
+    "difficultyBudget": {
+      "remaining": "{count, plural, one {# question} other {# questions}} left",
+      "rowsTotal": "The rows use {count, plural, one {# question} other {# questions}}",
+      "exceeded": "{level}: the subject has {cap, plural, one {# question} other {# questions}}, the rows use {allocated, number}."
+    },
     "subjectForm": {
       "common": {
         "blocked": "Fix the remaining errors before saving or checking.",
@@ -7508,6 +7591,7 @@
         },
         "fullFormNotice": "This subject uses the full setup because it has settings the compact form cannot show.",
         "lock": {
+          "rowHasMapidRules": "This row has its own MAPID rules; delete them before splitting",
           "answerType": "The question type is set by the template and cannot change",
           "multiSubject": "A quota across several subjects is for comparison only",
           "omitted": "This group is omitted by the template and cannot be turned back on",
@@ -7564,23 +7648,19 @@
           "strandTitle": "{subject} knowledge strands"
         },
         "scope": {
-          "addQuota": "Add topic quota",
-          "addQuotaHint": "Opens the table of minimum questions per topic.",
           "hint": "Limit where the questions come from, by MAPID.",
           "title": "Scope and topic quotas"
         },
         "setSource": {
           "add": "Add condition",
           "added": "Added",
-          "empty": "No condition: the sets follow the scope of the subject.",
+          "empty": "No conditions yet: sets are not filtered by tags.",
           "groupName": "Question sets",
-          "hint": "MAPID and tags for the question sets only; single questions are not affected.",
+          "hint": "Tags of the question set group only; single questions do not change.",
           "kind": {
-            "MAPID": "MAPID",
             "TAGS": "Source tags"
           },
           "kindHint": {
-            "MAPID": "Only take sets under these MAPIDs",
             "TAGS": "Filter sets by tag, for example the kind of passage"
           },
           "menuLabel": "Conditions of the set source",
@@ -7728,9 +7808,13 @@
           "title": "Edit row: {name}",
           "untitled": "Untitled"
         },
-        "notice": {
-          "ESSAY_SKIPPED": "Essay – skipped for now. This part has nothing to edit."
-        },
+        "newRowName": "Row {index, number}",
+        "addRow": "Add row",
+        "deleteAria": "Delete row {name}",
+        "deleteLast": "The last counted row cannot be deleted",
+        "deleteSavedOmitted": "This row is skipped in the saved version. Save turning it back on before deleting it",
+        "deleteOmitted": "A temporarily skipped row cannot be deleted",
+        "rowLimit": "This part already has {count, plural, one {# group} other {# groups}}; no more can be added",
         "reference": {
           "caption": "{dimension} distribution of {subject}",
           "cellAria": "{dimension}: {label}, question count",
@@ -7828,6 +7912,7 @@
             "quantity": "Quantity"
           },
           "conditions": {
+            "mapidRules": "MAPID rules: {count, number}",
             "difficulty": "Difficulty",
             "grade": "Grade",
             "none": "None",
@@ -9782,5 +9867,176 @@
       "priceInvalid": "Bundle price must be a whole number of 0 VND or more.",
       "summaryMax": "Short summary can have at most {max, number} characters."
     }
+  },
+  "opsDashboard": {
+    "title": "Operations overview",
+    "range": "Report from {from} to {to} · UTC+7",
+    "period": "Reporting period",
+    "days": "Last {n} days",
+    "indicators": "Select a metric",
+    "starts": "Attempts started",
+    "submitted": "Attempts submitted",
+    "rate": "Submission rate",
+    "receipts": "Gross order receipts",
+    "percentChange": "{n}% vs previous period",
+    "pointsChange": "{n} pp vs previous period",
+    "noBaseline": "No comparable baseline",
+    "trend": "Trend · {metric}",
+    "daily": "Select a chart day to inspect the corresponding exams or orders.",
+    "current": "This period",
+    "previous": "Previous period",
+    "chartLabel": "Daily trend on a scale from 0 to {max}. Exact values are in the table below.",
+    "axis": "Scale: 0 – {max}",
+    "chooseDay": "Day",
+    "allDays": "Whole period",
+    "seeOrders": "View collected orders",
+    "seeAttempts": "View attempts",
+    "dailyTable": "Daily data table",
+    "day": "Day",
+    "empty": "No activity in this period.",
+    "byKind": "Attempts by exam type",
+    "kindIntro": "Attempts and change from the previous period.",
+    "submission": "Submission breakdown",
+    "cohort": "Based on attempts started in the period, including automatic submissions at timeout.",
+    "submittedCount": "{n, number} submitted",
+    "outstandingCount": "{n, number} not submitted",
+    "lowest": "Lowest submission rate:",
+    "byExam": "Activity by exam",
+    "examIntro": "Sorted by starts. Select an exam to inspect its attempts.",
+    "filterKind": "Filter by exam type",
+    "allKinds": "All exam types",
+    "exam": "Exam",
+    "more": "Show more exams",
+    "queue": "Work queue",
+    "asOf": "Updated at {time} · UTC+7",
+    "priority": "{n, number} paid orders awaiting access",
+    "oldest": "Oldest waiting order",
+    "openCase": "Open priority case",
+    "grant": "Orders awaiting access",
+    "grantHint": "Payment received; access not yet granted",
+    "reconcile": "Orders awaiting reconciliation",
+    "reconcileHint": "Late payments awaiting review",
+    "grade": "Essays awaiting grading",
+    "gradeHint": "Not yet claimed by a grader",
+    "loadFailed": "Could not load data",
+    "journal": "Operations journal",
+    "journalDesc": "Today's events in Vietnam time, newest first.",
+    "actionFilter": "Activity",
+    "allActions": "All activities",
+    "otherActivity": "Other activity",
+    "performedBy": "Performed by",
+    "affectedRecord": "Record",
+    "bulkChanges": {
+      "GRANT:ROLE": "Grant roles in bulk",
+      "REVOKE:ROLE": "Revoke roles in bulk",
+      "GRANT:PERMISSION": "Grant permissions in bulk",
+      "REVOKE:PERMISSION": "Revoke permissions in bulk"
+    },
+    "systemReasons": {
+      "dev_seed": "Create sample data",
+      "Reconciled from PROVISIONING": "Completed account creation after reconciliation",
+      "Keycloak password write outcome unconfirmed; all sessions revoked": "All sessions were revoked because the password change could not be confirmed"
+    },
+    "viewRecord": "View details",
+    "actions": {
+      "APPEARANCE_UPDATED": "Update system appearance",
+      "ATTEMPT_COMPENSATED": "Grant a replacement attempt",
+      "ATTEMPT_FAULT_MARKED": "Flag an attempt for an incident",
+      "ATTEMPT_REGRADED": "Regrade an attempt",
+      "ATTEMPT_VIEWED_BY_ADMIN": "Admin viewed an attempt",
+      "AUDIT_ARCHIVED": "Archive audit records",
+      "AVATAR_CHANGED": "Change profile picture",
+      "AVATAR_REMOVED": "Remove profile picture",
+      "CATALOG_GROUP_CREATED": "Create a catalog group",
+      "CATALOG_GROUP_DEACTIVATED": "Deactivate a catalog group",
+      "CATALOG_GROUP_DELETED": "Delete a catalog group",
+      "CATALOG_GROUP_UPDATED": "Update a catalog group",
+      "CLASS_CREATED": "Create a class",
+      "CLASS_DEACTIVATED": "Deactivate a class",
+      "CLASS_DELETED": "Delete a class",
+      "CLASS_EXAM_ASSIGNED": "Assign an exam to a class",
+      "CLASS_EXAM_ASSIGNMENT_REVOKED": "Revoke a class exam assignment",
+      "CLASS_EXAM_ASSIGNMENT_UPDATED": "Update a class exam assignment",
+      "CLASS_UPDATED": "Update a class",
+      "EMAIL_CHANGED": "Change email address",
+      "EMAIL_CHANGE_REQUESTED": "Request an email change",
+      "EMAIL_VERIFICATION_REQUESTED": "Request email verification",
+      "EMAIL_VERIFIED": "Verify email address",
+      "ESSAY_GRADED": "Grade an essay response",
+      "ESSAY_REOPENED": "Reopen an essay for grading",
+      "EXAM": {
+        "CHECK": "Complete an exam check",
+        "CHECK_FAILED": "Exam check failed",
+        "CHECK_START": "Start an exam check",
+        "CREATE": "Create exam",
+        "DISCONTINUE": "Discontinue an exam",
+        "DUPLICATE": "Duplicate an exam",
+        "OVERVIEW_UPDATE": "Update exam overview",
+        "PREVIEW": "Preview an exam",
+        "PUBLISH": "Publish an exam",
+        "STRUCTURE_UPDATE": "Update exam structure",
+        "TEMPLATE_LOAD": "Load an exam template",
+        "UPDATE": "Update an exam"
+      },
+      "EXAM_COVER_UPLOADED": "Upload an exam cover",
+      "EXAM_KIND_PROFILE": {
+        "UPDATE": "Update exam type settings"
+      },
+      "EXAM_LISTING_UPDATED": "Update an exam listing",
+      "IMPORT_BATCH_COMPLETED": "Account import completed",
+      "IMPORT_BATCH_COMPLETED_WITH_ERRORS": "Account import completed with errors",
+      "IMPORT_BATCH_CONFIRMED": "Confirm an account import",
+      "IMPORT_BATCH_UPLOADED": "Upload an account import file",
+      "IMPORT_RESULT_DELETED": "Delete account import results",
+      "IMPORT_RESULT_DOWNLOADED": "Download account import results",
+      "PASSWORD_RESET": "Reset account password",
+      "PASSWORD_RESET_REQUESTED": "Request a password reset",
+      "PROMOTION_CREATED": "Create a promotion",
+      "PROMOTION_DELETED": "Delete a promotion",
+      "PROMOTION_RESUMED": "Resume a promotion",
+      "PROMOTION_STOPPED": "Stop a promotion",
+      "PROMOTION_UPDATED": "Update a promotion",
+      "QUESTION": {
+        "ASSET_UPLOAD": "Upload a question attachment",
+        "CREATE": "Create a question",
+        "DELETE": "Delete a question",
+        "DUPLICATE": "Duplicate a question",
+        "IMPORT": "Import questions from a file",
+        "READY": "Mark a question as ready",
+        "RESTORE": "Restore a question",
+        "RETIRE": "Retire a question",
+        "UPDATE": "Update a question"
+      },
+      "ROLE_CREATED": "Create a role",
+      "ROLE_DELETED": "Delete a role",
+      "ROLE_PERMISSIONS_CHANGED": "Change role permissions",
+      "ROLE_UPDATED": "Update a role",
+      "STOREFRONT_REBUILT": "Rebuild the storefront",
+      "USER_PROFILE_UPDATED": "Update account profile",
+      "USER_SELF_REGISTERED": "Register an account"
+    },
+    "targets": {
+      "USER": "Account",
+      "PLATFORM_ADMIN": "Platform administrator account",
+      "ATTEMPT": "Attempt",
+      "ATTEMPT_ITEM": "Essay response",
+      "PURCHASE_ORDER": "Order",
+      "REFUND": "Refund",
+      "CATALOG_GROUP": "Catalog group",
+      "CATALOG_ITEM": "Catalog item",
+      "CLASS": "Class",
+      "CLASS_EXAM_ASSIGNMENT": "Class assignment",
+      "EXAM": "Exam",
+      "EXAM_KIND": "Exam type",
+      "QUESTION": "Question",
+      "QUESTION_ASSET": "Question attachment",
+      "ROLE": "Role",
+      "bundle": "Exam bundle",
+      "promotion": "Promotion"
+    },
+    "filter": "Filter",
+    "noEvents": "No matching events.",
+    "prevPage": "‹ Previous",
+    "nextPage": "Next ›"
   }
 }

@@ -9,6 +9,7 @@ import { isFlexibleSet, isSetBlock, type MatrixAxes, validateBlock } from "../ma
 import { resizeSets } from "../components/block-form";
 import { BlockConditions, type ExtraCondition } from "../components/block-conditions";
 import { BlockMatrixEditor, type MatrixLabels } from "../components/block-matrix-editor";
+import { useDifficultyBudget } from "../components/difficulty-budget-cells";
 import { BlockNumberInput } from "../components/block-number-input";
 import { ChoiceCardGroup } from "../components/choice-card-group";
 import { BlockSetConditions } from "../components/block-set-conditions";
@@ -16,9 +17,11 @@ import { BlockSwitches } from "../components/block-switches";
 import { AudioChip, sectionAudio } from "../components/block-row-metrics";
 import { ExamName, richNodes } from "../components/exam-review-shared";
 import { KnowledgeScopeField } from "../components/knowledge-scope-field";
+import { MapidRulesTable } from "../components/mapid-rules-table";
 import { LOCKED_FIELD } from "../components/locked-field";
 import { TopicQuotaTable, type TopicQuotaServerError } from "../components/topic-quota-table";
-import type { BlockMatrix, ExamSection, ExamTemplate, QuestionBlock } from "../types";
+import { mapidViewMode } from "../mapid-rules";
+import type { BlockMatrix, ExamSection, ExamTemplate, MapidRule, QuestionBlock } from "../types";
 import { LockReason } from "./lock-reason";
 import { CountPercentInput } from "./count-percent-input";
 import { percentToCount } from "./percent";
@@ -62,10 +65,13 @@ interface RowEditorProps {
   reference: ContentReference;
   topicError: TopicQuotaServerError;
   onChange: (patch: Partial<QuestionBlock>) => void;
+  onRules: (rules: MapidRule[]) => void;
   onClose: () => void;
   /** Tăng mỗi lần điều hướng báo lại đúng dòng đang mở: màn đặt focus lại vào tiêu đề. */
   focusNonce: number;
   sectionCount: number | null;
+  /** Số câu của môn để tính ngân sách độ khó (môn nhiều trường hợp: số lớn nhất). */
+  budgetCount: number | null;
   rawInputs: RawInputStore;
   split: SplitState;
   onSplit: (parts: number[]) => void;
@@ -73,11 +79,12 @@ interface RowEditorProps {
   focusField: string | null;
 }
 
-export function RowEditor({ block, section, kindCode, entry, position, total, context, template, axes, labels, reference, topicError, onChange, onClose, focusNonce, sectionCount, rawInputs, split, onSplit, focusField }: RowEditorProps) {
+export function RowEditor({ block, section, kindCode, entry, position, total, context, template, axes, labels, reference, topicError, onChange, onRules, onClose, focusNonce, sectionCount, budgetCount, rawInputs, split, onSplit, focusField }: RowEditorProps) {
   const t = useTranslations("exams.subjectForm.rows.editor");
   const tBlock = useTranslations("exams.structure.block");
   const tForm = useTranslations("exams.structure.blockForm");
   const tContent = useTranslations("content");
+  const tMapid = useTranslations("exams.mapidRules.group");
   const format = useFormatter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
@@ -112,6 +119,8 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
   const locks = rowLocks(block, context);
   const reasons = lockReasonsOf(locks);
   const modeLocked = modeReadOnly(locks);
+  // Dòng người dùng thêm (R-17): không có trường do mẫu đặt, điểm mỗi câu sửa được.
+  const added = entry.rowsEditable === "ADD_AND_REMOVE" && block.templateGroupCode === null;
   const isSet = isSetBlock(block);
   const flexible = isFlexibleSet(block);
   const questionCount = block.questionCount ?? 0;
@@ -135,16 +144,19 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
     setDroppedSlots(dropped);
   };
 
+  const budget = useDifficultyBudget({ section, blockId: block.id, count: budgetCount, axes, level: labels.difficulty, rawInputs });
   const dimensionExtra = (dimension: MatrixDimensionKey): ExtraCondition => {
     const grade = dimension === "GRADE";
     const key = grade ? "grade" : "difficulty";
     const declared = dimensionDeclared(block.matrix, dimension).cells > 0;
+    const pending = !grade && budget?.pending === true;
     return {
       key,
       label: t(`conditions.${key}.label`),
       hint: t(`conditions.${key}.hint`),
-      state: declared ? "added" : "available",
+      state: declared || pending ? "added" : "available",
       onRemove: () => {
+        if (!grade) budget?.clear();
         const base = block.matrix ?? blankMatrix();
         onChange({ matrix: pruneMatrix({ ...base, [grade ? "byGrade" : "byDifficulty"]: [] } as BlockMatrix) });
       },
@@ -158,6 +170,7 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
           available={undefined}
           availableState="loading"
           declared={declared}
+          budget={grade ? undefined : budget}
           dimensions={[dimension]}
           compact
           onChange={(matrix) => onChange({ matrix: pruneMatrix(matrix) })}
@@ -168,7 +181,9 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
 
   const positionKind = POSITION_PAIRS[`${kindCode}:${section.subjectCode}`];
   const positionsLocked = positionKind === "TEMPLATE" || (locks.counts && (block.childConditions ?? []).some((item) => item.answerType !== undefined));
-  const extras: ExtraCondition[] = [
+  const mapidMode = mapidViewMode(section);
+  const rowRules = entry.mapidFlow === "ROW_RULES";
+  const legacyExtras: ExtraCondition[] = [
     {
       key: "scope",
       label: t("conditions.scope.label"),
@@ -211,6 +226,9 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
         />
       ),
     },
+  ];
+  const extras: ExtraCondition[] = [
+    ...(mapidMode === null ? legacyExtras : []),
     dimensionExtra("DIFFICULTY"),
     ...(gradeVisible(entry) ? [dimensionExtra("GRADE")] : []),
     {
@@ -240,8 +258,8 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
       : []),
   ];
 
-  // Nhập theo tỷ lệ (R-9): kỳ cho nhập % hiện ô Số câu / Tỷ lệ; số quy ra là số nguyên trên số câu của mục, lưu số câu (không giữ %).
-  const percentRows = entry.percentEntry === "COUNT_OR_PERCENT" && !locks.counts;
+  // Nhập theo tỷ lệ (R-9): kỳ cho nhập % hiện ô Số câu / Tỷ lệ; số quy ra là số nguyên trên số câu của mục, lưu số câu (không giữ %). Ngữ văn không nhập % vì số câu của mục là tổng các dòng.
+  const percentRows = entry.percentEntry === "COUNT_OR_PERCENT" && !locks.counts && entry.rowsEditable !== "ADD_AND_REMOVE";
   const tCount = useTranslations("exams.subjectForm.common.countPercent");
   const rawCount = rawInputs.get(section.id, block.id, COUNT_FIELD);
   const rawSource = rawCount?.code.startsWith("PERCENT:") || rawCount?.code === "setNotWhole" ? "PERCENT" : "COUNT";
@@ -272,7 +290,7 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
   const table = block.expectedScoring?.trueFalseTable;
   if (table && table.length > 0) factParts.push(t("facts.trueFalseTable", { table: table.map(number).join(" · ") }));
   if (block.expectedScoring?.multipleChoiceRule) factParts.push(t(`facts.rule.${block.expectedScoring.multipleChoiceRule}`));
-  const facts = factParts.length > 0 ? t("facts.line", { facts: factParts.join(" · ") }) : null;
+  const facts = !added && factParts.length > 0 ? t("facts.line", { facts: factParts.join(" · ") }) : null;
 
   const setDescribedBy = (base?: string) =>
     [base, locks.counts ? lockId : null, isSet && countError ? countErrId : null, setIssue?.code === "SET_SIZE_MISMATCH" ? setErrId : null].filter(Boolean).join(" ") || undefined;
@@ -424,7 +442,7 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
               onChange={({ count }) => onChange({ questionCount: count })}
             />
           ) : (
-            <FormField label={flexible ? tForm("setMode.totalField") : tBlock("questionCount")} required error={countError}>
+            <FormField label={flexible ? tForm("setMode.totalField") : tBlock("questionCount")} required error={countRawError ?? countError}>
               {(controlProps) => (
                 <BlockNumberInput
                   {...controlProps}
@@ -433,6 +451,9 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
                   data-form-field={COUNT_FIELD}
                   aria-describedby={[controlProps["aria-describedby"], locks.counts ? lockId : null].filter(Boolean).join(" ") || undefined}
                   value={questionCount}
+                  rawText={rawCount?.code === "invalidNumber" ? rawCount.text : undefined}
+                  // Chữ không phải số (R-15): giữ như lỗi nhập thô để chặn lưu, giống ô Số câu / Tỷ lệ.
+                  onInvalidChange={(invalid, text) => trackRaw(invalid ? { text, code: "invalidNumber" } : null)}
                   onValueChange={(value) => onChange({ questionCount: value })}
                 />
               )}
@@ -460,7 +481,12 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
 
       <BlockSwitches block={block} onChange={onChange} template={template} lockedOmittedAsText />
 
-      <BlockConditions block={block} reference={reference} onChange={onChange} onAddMapid={() => undefined} kinds={["TAGS"]} extras={extras} />
+      {rowRules && mapidMode === "MATRIX" && (
+        <MapidRulesTable section={section} groups={section.blocks} subjectName={block.name} reference={reference} scope={block.id} onChange={onRules} />
+      )}
+      {rowRules && mapidMode === "ALL" && <p className="text-caption text-text-muted">{tMapid("allMode")}</p>}
+
+      <BlockConditions block={block} reference={reference} onChange={onChange} onAddMapid={() => undefined} kinds={added ? ["POINTS", "TAGS"] : ["TAGS"]} extras={extras} />
     </div>
   );
 }

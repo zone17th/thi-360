@@ -3,6 +3,17 @@
 > Cập nhật: 2026-11-29 · Trạng thái sống nằm trên UniAI (project Thi 360). File này là bản chụp để đọc nhanh trong repo; khi lệch thì UniAI đúng.
 > Chi tiết từng task (hợp đồng, thứ tự sóng, trọng số): `docs/plans/2026-11-13-base-port-pbi-01-02.md`. Phụ thuộc trong bảng dưới theo Phần C của plan.
 
+## Dashboard vận hành
+
+- `UNI-2987` — sửa nhật ký dùng tên hoạt động VI/EN, hiển thị người thực hiện và lọc theo tên; đang ở nhánh `fix/UNI-2987-readable-journal`.
+- `UNI-2977` — triển khai dashboard quản trị theo thiết kế cuối `UNI-2975`, PR vào develop, bàn giao điều phối sau CI.
+
+## Web học viên
+
+| Issue | Phạm vi | Trạng thái |
+|---|---|---|
+| UNI-2973 | Triển khai bốn tab học viên theo thiết kế UNI-2970, giữ nguyên landing | in_review |
+
 ## Đợt 1 — Port nền + PBI-01 + PBI-02
 
 Issue cha: **UNI-2537** · Thi 360 · Port nền + PBI-01 Tài khoản & phân quyền + PBI-02 Danh mục dùng chung

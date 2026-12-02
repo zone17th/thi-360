@@ -221,10 +221,12 @@ describe("CR-3 bản en: data-exam-content, aria-labelledby và số ít/số nh
         reference={reference}
         topicError={null}
         onChange={() => undefined}
+        onRules={() => undefined}
         onClose={() => undefined}
         focusNonce={0}
         focusField={null}
         sectionCount={32}
+        budgetCount={50}
         rawInputs={createRawInputStore()}
         split={{ status: "OPEN", units: 4 }}
         onSplit={() => undefined}
@@ -261,10 +263,12 @@ describe("CR-3 bản en: data-exam-content, aria-labelledby và số ít/số nh
           reference={reference}
           topicError={null}
           onChange={() => undefined}
+          onRules={() => undefined}
           onClose={() => undefined}
           focusNonce={0}
           focusField={null}
           sectionCount={32}
+          budgetCount={50}
           rawInputs={createRawInputStore()}
           split={{ status: "HIDDEN" }}
           onSplit={() => undefined}

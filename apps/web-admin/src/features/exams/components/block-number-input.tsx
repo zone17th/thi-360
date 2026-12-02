@@ -2,6 +2,7 @@
 
 import { cn, Input, type InputProps } from "@thi360/ui";
 import { useState } from "react";
+import { type BudgetCell, useAcceptWhenAllowed } from "./difficulty-budget-cells";
 
 const INTEGER = /^\d+$/;
 const DECIMAL = /^\d+([.,]\d{1,2})?$/;
@@ -31,7 +32,11 @@ type BlockNumberInputProps = Omit<InputProps, "value" | "onChange" | "type" | "i
   /** Cho nhập số thập phân (tỷ lệ %), tối đa hai chữ số sau dấu phẩy. */
   allowDecimal?: boolean;
   /** Báo chữ gõ sai định dạng (để hiện lỗi ở ô hoặc bảng). */
-  onInvalidChange?: (invalid: boolean) => void;
+  onInvalidChange?: (invalid: boolean, text: string) => void;
+  /** Ngân sách độ khó của ô: giá trị vượt không ghi, chữ đã gõ giữ ở nhập thô. */
+  budget?: BudgetCell;
+  /** Chữ sai đang giữ ở bộ nhập thô (R-15): hiện lại khi ô dựng lại, thay cho số đã lưu. */
+  rawText?: string;
 };
 
 export function BlockNumberInput({
@@ -39,10 +44,12 @@ export function BlockNumberInput({
   onValueChange,
   allowDecimal = false,
   onInvalidChange,
+  budget,
+  rawText,
   className,
   ...props
 }: BlockNumberInputProps) {
-  const [text, setText] = useState(() => formatNumberText(value));
+  const [text, setText] = useState(() => budget?.raw ?? rawText ?? formatNumberText(value));
   const [lastValue, setLastValue] = useState(value);
   const parsed = parseNumberText(text, allowDecimal);
   // Giá trị đổi từ bên ngoài (quy đổi, hoàn tác): hiện giá trị mới thay cho chữ cũ.
@@ -51,6 +58,7 @@ export function BlockNumberInput({
     if (parsed !== value) setText(formatNumberText(value));
   }
   const invalid = parsed === null;
+  useAcceptWhenAllowed(budget, parsed ?? undefined, (accepted) => onValueChange(accepted ?? 0));
 
   return (
     <Input
@@ -59,13 +67,14 @@ export function BlockNumberInput({
       inputMode={allowDecimal ? "decimal" : "numeric"}
       autoComplete="off"
       value={text}
-      aria-invalid={invalid || props["aria-invalid"] ? true : undefined}
+      aria-invalid={invalid || budget?.error || props["aria-invalid"] ? true : undefined}
       className={cn("text-right tabular-nums", className)}
       onChange={(event) => {
         const next = event.target.value;
         setText(next);
         const nextValue = parseNumberText(next, allowDecimal);
-        onInvalidChange?.(nextValue === null);
+        onInvalidChange?.(nextValue === null, next);
+        if (nextValue !== null && budget?.refuse(next, nextValue)) return;
         if (nextValue !== null && nextValue !== value) {
           setLastValue(nextValue);
           onValueChange(nextValue);

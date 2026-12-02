@@ -1,7 +1,7 @@
 {
   "appearance": {
-    "accentHelper": "Dùng cho nút hành động nổi bật và huy hiệu.",
-    "accentInvalid": "Mã màu phải có dạng #RRGGBB, ví dụ #F59223.",
+    "accentHelper": "Dùng cho nút hành động nổi bật (Vào thi ngay).",
+    "accentInvalid": "Mã màu phải có dạng #RRGGBB, ví dụ #795832.",
     "accentLabel": "Màu nhấn",
     "accentPickerAria": "Chọn màu nhấn",
     "cancel": "Hủy",
@@ -10,9 +10,10 @@
     "contrastOnAccentLabel": "Chữ trên nút nhấn",
     "contrastOnPrimaryLabel": "Chữ trên nút chính",
     "contrastValue": "{tone} · tương phản {ratio}",
-    "customCardDescription": "Tự chọn màu chính và màu nhấn",
+    "customCardDescription": "Tự chọn màu chính và màu nhấn riêng",
     "customCardTitle": "Tự tùy chỉnh",
     "darkText": "Chữ tối",
+    "defaultBadge": "Mặc định",
     "description": "Cấu hình áp dụng cho toàn hệ thống: trang quản trị, trang học viên và trang đăng nhập. Thay đổi chỉ hiện ở vùng xem trước cho đến khi bấm Lưu và áp dụng.",
     "emptyAction": "Khôi phục mặc định",
     "emptyDescription": "Chưa có cấu hình giao diện trên máy chủ. Bạn có thể áp dụng cấu hình mặc định ngay.",
@@ -25,22 +26,49 @@
     },
     "errorDescription": "Không tải được cấu hình giao diện. Hãy thử lại.",
     "errorTitle": "Không tải được trang",
+    "groups": {
+      "all": {
+        "desc": "Hiển thị toàn bộ 18 bộ phối màu theo 3 nhóm để đối chiếu tổng thể.",
+        "tab": "Tất cả (18)"
+      },
+      "balanced": {
+        "desc": "Nút nhấn đối màu trầm (Chroma 24), tách biệt rõ hành động Vào thi với nút chính mà không gây chói.",
+        "tab": "Tương phản ấm – lạnh"
+      },
+      "harmonious": {
+        "desc": "Nút nhấn xoay nhẹ góc màu (+60° theo chuẩn TonalSpot của Material 3), tạo chuyển sắc êm dịu.",
+        "tab": "Chuyển sắc đồng điệu"
+      },
+      "tonal": {
+        "desc": "Nút nhấn dạng nền dịu cùng họ màu chính (Filled Tonal), nhường trọn tâm điểm cho nút chính.",
+        "tab": "Đồng tông tối giản"
+      }
+    },
     "modeDark": "Tối",
     "modeDescription": "Áp dụng cho người chưa tự chọn chế độ ở thanh trên cùng",
     "modeLight": "Sáng",
     "modeSection": "Chế độ mặc định",
-    "paletteDescription": "Mỗi bộ gồm màu chính và màu nhấn. Các màu còn lại do hệ thống suy ra.",
+    "paletteDescription": "18 bộ phối màu chia theo 3 phong cách nút nhấn chuẩn Material 3 (tương ứng 6 tông màu chủ đạo). Các màu bề mặt và chữ còn lại do hệ thống tự suy ra.",
     "paletteSection": "Bộ phối màu",
     "presets": {
-      "blue-silver": "Xanh dương & Bạc",
-      "charcoal-teal": "Xanh rêu & Xanh cổ vịt",
-      "emerald-gold": "Ngọc lục bảo & Vàng",
-      "indigo-amber": "Chàm & Hổ phách",
-      "indigo-coral": "Chàm & San hô",
-      "navy-teal": "Xanh hải quân & Ngọc lam",
-      "sky-orange": "Xanh da trời & Cam",
-      "slate-crimson": "Xám đá & Đỏ thẫm",
-      "thi360-green": "Thi360 Xanh lá"
+      "amber-balanced": "Vàng hổ phách & Xanh đá",
+      "amber-harmonious": "Vàng hổ phách & Rêu ô-liu",
+      "amber-tonal": "Vàng hổ phách · Đồng tông",
+      "lavender-balanced": "Tím oải hương & Đồng trầm",
+      "lavender-harmonious": "Tím oải hương & Hồng khói",
+      "lavender-tonal": "Tím oải hương · Đồng tông",
+      "mint-balanced": "Lục bạc hà & Gỗ hồng",
+      "mint-harmonious": "Lục bạc hà & Lam vịnh",
+      "mint-tonal": "Lục bạc hà · Đồng tông",
+      "navy-balanced": "Hải quân trầm & Đất nung",
+      "navy-harmonious": "Hải quân trầm & Tím mận",
+      "navy-tonal": "Hải quân trầm · Đồng tông",
+      "ocean-balanced": "Biển Bắc Âu & Gỗ lũa",
+      "ocean-harmonious": "Biển Bắc Âu & Mây chiều",
+      "ocean-tonal": "Biển Bắc Âu · Đồng tông",
+      "rose-balanced": "Hồng mận & Rêu xô thơm",
+      "rose-harmonious": "Hồng mận & Nâu mật",
+      "rose-tonal": "Hồng mận · Đồng tông"
     },
     "previewAccentButton": "Vào thi ngay",
     "previewActiveChip": "Hoạt động",
@@ -54,23 +82,28 @@
     "previewMuted": "Chữ phụ dùng cho mô tả và chú thích.",
     "previewNavItem": "Mục menu đang chọn",
     "previewPrimaryButton": "Nút chính",
-    "previewScaleLabel": "Dải màu chính suy ra từ màu gốc (bậc 600)",
+    "previewScaleLabel": "Dải màu chính (bậc 50 – 900)",
     "previewSecondaryButton": "Nút phụ",
     "previewSubtitle": "{palette} · chế độ {mode}",
     "previewTitle": "Xem trước",
     "primaryHelper": "Dùng cho nút chính, liên kết, mục đang chọn.",
-    "primaryInvalid": "Mã màu phải có dạng #RRGGBB, ví dụ #059669.",
+    "primaryInvalid": "Mã màu phải có dạng #RRGGBB, ví dụ #1F506B.",
     "primaryLabel": "Màu chính",
     "primaryPickerAria": "Chọn màu chính",
     "reloadLatest": "Tải lại cấu hình mới nhất",
     "resetAction": "Khôi phục mặc định",
-    "resetConfirmDescription": "Giao diện toàn hệ thống (trang quản trị, trang học viên và trang đăng nhập) sẽ trở về bộ Thi360 Xanh lá và chế độ Sáng.",
+    "resetConfirmDescription": "Giao diện toàn hệ thống (trang quản trị, trang học viên và trang đăng nhập) sẽ trở về bộ Biển Bắc Âu & Gỗ lũa và chế độ Sáng.",
     "resetConfirmTitle": "Khôi phục giao diện mặc định?",
     "resetFailed": "Không khôi phục được giao diện mặc định. Hãy thử lại.",
     "resetSuccess": "Đã khôi phục giao diện mặc định.",
     "saveAction": "Lưu và áp dụng",
     "saveFailed": "Không lưu được cấu hình giao diện. Hãy thử lại.",
     "saveSuccess": "Đã lưu và áp dụng giao diện mới cho toàn hệ thống.",
+    "studentBuyBtn": "Mua bài thi",
+    "studentCardLabel": "Thẻ bài thi trên cổng học viên",
+    "studentDiscountBadge": "-20%",
+    "studentExamTitle": "Đề thi thử Đánh giá năng lực HSA số 01",
+    "studentStartBtn": "Vào bài thi · Còn 3 lượt",
     "title": "Tùy chỉnh giao diện",
     "warnings": {
       "NEAR_DANGER_COLOR_accent": "Màu nhấn dễ nhầm với màu báo lỗi",
@@ -332,7 +365,10 @@
       "statusLegend": "Trạng thái",
       "to": "Đến ngày",
       "userSearch": "Học viên",
-      "userSearchPlaceholder": "Tên đăng nhập hoặc mã UUID"
+      "userSearchPlaceholder": "Tên đăng nhập hoặc mã UUID",
+      "kind": "Kỳ thi",
+      "submitted": "Đã nộp",
+      "notSubmitted": "Chưa nộp"
     },
     "list": {
       "description": "Tra cứu lượt thi của học viên và dòng sự kiện của từng lượt. Xử lý lượt lỗi chấm, lượt hỏng vì lỗi hệ thống và cấp bù.",
@@ -855,7 +891,9 @@
       "stoppedParentAddChildHint": "Không thể thêm nút con dưới nút đang ngừng sử dụng.",
       "systemLevels": {
         "chapter": "Chương",
+        "detail": "Chi tiết",
         "knowledge": "Kiến thức",
+        "knowledgeDetail": "Kiến thức chi tiết",
         "lesson": "Bài"
       },
       "treeAriaLabel": "Cấu trúc cây {name}",
@@ -2143,7 +2181,9 @@
       "searchPlaceholder": "Tìm mã đơn, tài khoản, họ tên hoặc mã giao dịch...",
       "to": "Đến ngày",
       "more": "Bộ lọc",
-      "moreCount": "{count, number} bộ lọc đang áp dụng"
+      "moreCount": "{count, number} bộ lọc đang áp dụng",
+      "paidFrom": "Ngày thu từ",
+      "paidTo": "Ngày thu đến"
     },
     "grantStatuses": {
       "ACTIVE": "Còn hiệu lực",
@@ -2299,7 +2339,9 @@
     "statusFallback": {
       "unknown": "Chưa rõ"
     },
-    "title": "Đơn hàng"
+    "title": "Đơn hàng",
+    "receiptTitle": "Sổ đơn đã thu tiền",
+    "receiptDescription": "Theo ngày ghi nhận tiền. Tổng thu loại đơn miễn phí; khoản hoàn tiền được theo dõi riêng."
   },
   "rbac": {
     "access": {
@@ -3218,7 +3260,7 @@
     },
     "knowledgePicker": {
       "title": "Chọn kiến thức (MAPID)",
-      "description": "Chỉ chọn được ở cấp Kiến thức.",
+      "description": "Chọn được từ cấp Kiến thức, hoặc nút không có nút con.",
       "subject": "Môn học",
       "grade": "Khối lớp",
       "allGrades": "Tất cả khối",
@@ -3380,6 +3422,7 @@
         "zoneLabel": "Mục {number}",
         "correctItem": "Ghép với:",
         "distractors": "Lựa chọn thừa: {items}",
+        "distractorsLabel": "Lựa chọn thừa:",
         "noDistractors": "Không có lựa chọn thừa.",
         "manualGrading": "Chấm tay",
         "scoringRule": "Cách chấm:",
@@ -3523,7 +3566,7 @@
         "noKnowledge": "Chưa chọn kiến thức.",
         "chooseKnowledge": "Chọn kiến thức",
         "changeKnowledge": "Đổi kiến thức",
-        "knowledgeHint": "Chọn ở cấp Kiến thức (MAPID), một mục là kiến thức chính.",
+        "knowledgeHint": "Chọn từ cấp Kiến thức hoặc nút không có nút con (MAPID), một mục là kiến thức chính.",
         "pickerDescription": "Câu hỏi đang soạn: {subject} · {grade}",
         "knowledgeApplied": "Đã chọn {count, number} kiến thức.",
         "tags": "Nhãn",
@@ -3904,7 +3947,7 @@
         "GRADE_INVALID": "Khối lớp {value} không có trong danh mục.",
         "DIFFICULTY_INVALID": "Độ khó {value} không có trong danh mục.",
         "TAG_INVALID": "Nhãn {value} không có trong danh mục.",
-        "KNOWLEDGE_INVALID": "Kiến thức {value} đã ngừng hoặc không phải cấp Kiến thức.",
+        "KNOWLEDGE_INVALID": "Kiến thức {value} đã ngừng hoặc là Chương, Bài còn nút con.",
         "KNOWLEDGE_OTHER_SUBJECT": "Kiến thức {value} thuộc môn khác.",
         "BLANK_WITHOUT_ANSWER": "Ô trống {position, number} chưa có đáp án.",
         "LEFT_WITHOUT_PAIR": "Mục bên trái {position, number} chưa ghép với lựa chọn nào.",
@@ -4206,7 +4249,7 @@
         "wrongPick": "Bạn chọn sai",
         "standardAnswer": "Đáp án chuẩn: {answer}",
         "statementKey": "Đáp án: {answer}",
-        "matchKey": "Ghép đúng với: {answer}",
+        "matchKeyLabel": "Ghép đúng với:",
         "state": {
           "correct": "Đúng hết",
           "partial": "Đúng một phần",
@@ -4361,7 +4404,7 @@
         "grade": "Số lớp (10, 11, 12) hoặc tên khối.",
         "difficulty": "Nhận biết, Thông hiểu, Vận dụng hoặc Vận dụng cao.",
         "taskType": "Tên hoặc mã dạng bài trong danh mục.",
-        "knowledge": "MAPID cấp Kiến thức; nhiều mã cách nhau dấu phẩy, mã đầu là kiến thức chính. Để trống vẫn nhập được; nên bổ sung sau (thiếu kiến thức chỉ là cảnh báo, không chặn Sẵn sàng).",
+        "knowledge": "MAPID từ cấp Kiến thức hoặc nút không có nút con; nhiều mã cách nhau dấu phẩy, mã đầu là kiến thức chính. Để trống vẫn nhập được; nên bổ sung sau (thiếu kiến thức chỉ là cảnh báo, không chặn Sẵn sàng).",
         "tags": "Tên hoặc mã nhãn, cách nhau dấu phẩy. Nhãn không có trong danh mục bị bỏ qua.",
         "setCode": "Dòng Câu chùm và các câu con của nó ghi cùng một Mã chùm.",
         "keepOptionOrder": "Chỉ cho Trắc nghiệm 1 đáp án và Nhiều đáp án, không bắt buộc: Có hoặc Không (cũng nhận x hoặc để trống, Yes/No, TRUE/FALSE, 1/0). Để trống nghĩa là không giữ, phương án vẫn bị đảo. Điền ở dạng khác thì bị bỏ qua."
@@ -4518,8 +4561,8 @@
       },
       "blanksLabel": "Các ô trống",
       "pairsLabel": "Các cặp ghép",
-      "pairWith": "ghép với {key}. {content}",
-      "rightChoices": "Lựa chọn bên phải: {items}",
+      "pairWith": "ghép với {key}.",
+      "rightChoicesLabel": "Lựa chọn bên phải:",
       "matchReuse": "Một lựa chọn dùng cho nhiều mục",
       "matchOnce": "Mỗi lựa chọn dùng một lần",
       "points": "Điểm",
@@ -4556,8 +4599,8 @@
         "fix": "Kiểm tra mã trong Cấu hình chung › Cấu trúc kiến thức."
       },
       "KNOWLEDGE_NOT_LEAF": {
-        "message": "Mã {value} không ở cấp Kiến thức",
-        "fix": "Câu hỏi chỉ gắn với nút cấp Kiến thức, cấp cuối của cây."
+        "message": "Mã {value} là Chương hoặc Bài còn nút con",
+        "fix": "Chọn nút từ cấp Kiến thức trở xuống, hoặc nút không có nút con."
       },
       "OPTIONS_TOO_FEW": {
         "message": "{type, select, MATCHING {Cần ít nhất {min, number} mục ở mỗi cột} other {Cần ít nhất {min, number} phương án}}",
@@ -4970,12 +5013,14 @@
         "over": "Vượt {count, number} câu",
         "under": "Thiếu {count, number} câu"
       },
+      "scaleChange": "Thang điểm của bài đổi từ {from} thành {to} khi lưu.",
       "issueGo": "Đến vị trí cần sửa",
       "newBlockName": "{subject} · Nhóm mới",
       "blockAdded": "Đã thêm nhóm {name}.",
       "blockRemoved": "Đã xóa nhóm {name}. Lưu để áp dụng.",
       "allocationBlocked": "Chưa lưu được: bảng phân bổ còn lỗi. Sửa ở bảng rồi lưu lại.",
       "mapidGroupBlocked": "Chưa lưu được: quy tắc «{rule}» trỏ tới {hasGroup, select, yes {nhóm «{group}» đã bị xóa} other {một nhóm đã bị xóa}}. Sửa phạm vi hoặc xóa quy tắc rồi lưu lại.",
+      "mapidCountBlocked": "Chưa lưu được: quy tắc «{rule}» đặt {count, number} câu, nhiều hơn {units, number} câu của môn. Giảm số câu hoặc xóa quy tắc rồi lưu lại.",
       "rateBlocked": "Chưa lưu được: một dòng nhập theo tỷ lệ chưa ra chùm nguyên. Sửa tỷ lệ ở dòng đó rồi lưu lại.",
       "overviewSummary": "{count, number} câu · {minutes, number} phút{shared, select, yes { chung} other {}} · {points} điểm",
       "subjectAdded": "Đã thêm môn {subject} vào phần. Lưu để áp dụng.",
@@ -5561,6 +5606,8 @@
         "blocksTotal": "{section}: các khối có {actual, number} câu, môn cần {expected, number} câu.",
         "subjectCountExceeds": "{section}: khai {declared, number} câu nhưng cách chia chỉ cho {allocated, number} câu; chỉ được hơn nhiều nhất một câu (HSA 17 − 1).",
         "subjectTrimImpossible": "{section}: cần bỏ một câu để còn {allocated, number} câu nhưng môn không có câu đơn nào để bỏ (chùm không bị tách); máy chủ sẽ từ chối.",
+        "rowDifficulty": "{section}: mức {difficulty} của môn là {required, number} câu, các dòng chia {available, number} câu.",
+        "overBudget": "{section}: mức {difficulty} đang nhập vượt số câu của môn, chưa ghi vào bản nháp.",
         "dimension": {
           "COMBINED": "ma trận",
           "GRADE": "theo khối lớp",
@@ -6086,6 +6133,7 @@
         "SCORING_MISMATCH": "Khối {block}: {available, number} câu nguồn có quy tắc chấm khác quy tắc mong đợi của khối ({codes}). Chỉ cảnh báo, không chặn công bố.",
         "ANSWER_QUOTA_TOTAL_MISMATCH": "Môn {subject}: tổng chỉ tiêu dạng trả lời là {available, number} câu, phải bằng {required, number} câu của môn.",
         "SUBJECT_MATRIX_TOTAL_MISMATCH": "Môn {subject}: tổng chỉ tiêu {dimension, select, GRADE {theo khối lớp} DIFFICULTY {theo độ khó} other {khối lớp, độ khó}} là {available, number} câu, phải bằng {required, number} câu của môn.",
+        "SECTION_ROW_DIFFICULTY_MISMATCH": "Môn {subject}: mức {difficulty} của môn là {required, number} câu, các dòng chia {available, number} câu.",
         "GROUP_ANSWER_TYPE_MISSING": "Nhóm {block} chưa có dạng trả lời, trong khi môn {subject} không khai chỉ tiêu dạng trả lời.",
         "SUBJECT_CHOICE_COUNTS_INVALID": "{part}: số câu từng môn của phương án chọn môn không hợp lệ (cần {required, number}, hiện {available, number}). Số phần tử phải bằng số môn được chọn, tổng bằng số câu của phương án, và mỗi môn phải thuộc nhóm tự nhiên hoặc xã hội để chia số câu.",
         "ANSWER_TYPE_SHORTAGE": "Môn {subject}{count, plural, =0 {} other { (môn nhận # câu)}}: chỉ tiêu dạng {answerType} cần {required, number} câu, hiện có {available, number} câu phù hợp.",
@@ -6979,6 +7027,36 @@
       "basisTotal": "Tổng: {total} {unit}"
     },
     "mapidRules": {
+      "titleRow": "Quy tắc MAPID của dòng",
+      "hintRow": "Chỉ áp dụng cho dòng này. Số câu nằm trong số câu của dòng và trong quy tắc của môn.",
+      "emptyRow": "Dòng chưa có quy tắc riêng. Dòng lấy câu theo quy tắc của môn.",
+      "captionRow": "Quy tắc MAPID của dòng {row}",
+      "addAriaRow": "Thêm quy tắc MAPID cho dòng {row}",
+      "legacy": {
+        "title": "Môn đang dùng phạm vi và chỉ tiêu MAPID kiểu cũ",
+        "hint": "Dữ liệu cũ vẫn giữ nguyên và sửa được. Chuyển sang quy tắc MAPID khi muốn dùng bộ chọn mới; bản đã lưu chỉ đổi sau khi lưu.",
+        "convert": "Chuyển sang quy tắc MAPID",
+        "blocked": "Chưa chuyển được. {scope}: {reason}",
+        "reason": {
+          "QUOTA_LEVELS": "có chỉ tiêu chủ đề giới hạn khối lớp hoặc độ khó, quy tắc MAPID không có giới hạn này.",
+          "QUOTA_GROUPS": "có chỉ tiêu chủ đề chỉ tính ở một số nhóm. Chuyển chỉ tiêu đó vào từng nhóm trước.",
+          "QUOTA_PROMPT": "có chỉ tiêu chủ đề tính theo lệnh hỏi, quy tắc MAPID chỉ tính theo câu.",
+          "QUOTA_REFERENCE": "có chỉ tiêu chủ đề chỉ đối chiếu, quy tắc MAPID luôn bắt buộc.",
+          "QUOTA_NO_NODES": "có chỉ tiêu chủ đề chưa gắn MAPID. Gắn mã hoặc xóa chỉ tiêu đó trước.",
+          "QUOTA_PERCENT": "có chỉ tiêu chủ đề nhập theo tỷ lệ không khớp số câu đã lưu. Sửa số câu hoặc tỷ lệ trước.",
+          "QUOTA_COUNT": "có chỉ tiêu chủ đề nhiều hơn số câu của môn. Giảm số câu của chỉ tiêu trước.",
+          "QUOTA_CHOICE": "môn tự chọn có số câu đổi theo cách chọn, chỉ tiêu cũ và quy tắc MAPID bớt câu khác nhau.",
+          "SCOPE_BOTH": "phạm vi MAPID đặt cả ở môn và ở nhóm, quy tắc MAPID sẽ lấy phần chung. Bỏ phạm vi ở một nơi trước.",
+          "SCOPE_SET": "câu chùm chỉ chuyển được khi phạm vi có đúng một MAPID và bật “Mọi câu con thuộc chủ đề”."
+        }
+      },
+      "strands": {
+        "title": "Mạch kiến thức đối chiếu",
+        "hint": "Mạch của mẫu chưa gắn MAPID: chỉ để đối chiếu, không giới hạn câu được lấy.",
+        "questions": "{count, number} câu",
+        "commands": "{count, number} lệnh",
+        "pending": "Chờ mapping"
+      },
       "actions": "Thao tác",
       "add": "Thêm quy tắc",
       "addAria": "Thêm quy tắc MAPID cho {subject}",
@@ -7487,6 +7565,11 @@
         "submit": "Thêm nhánh"
       }
     },
+    "difficultyBudget": {
+      "remaining": "Còn lại {count, number} câu",
+      "rowsTotal": "Các dòng đã chia {count, number} câu",
+      "exceeded": "{level}: môn có {cap, number} câu, các dòng đã chia {allocated, number} câu."
+    },
     "subjectForm": {
       "common": {
         "blocked": "Còn lỗi cần sửa trước khi lưu hoặc kiểm tra.",
@@ -7508,6 +7591,7 @@
         },
         "fullFormNotice": "Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.",
         "lock": {
+          "rowHasMapidRules": "Dòng có quy tắc MAPID riêng; xóa quy tắc trước khi tách",
           "answerType": "Dạng câu do mẫu đặt, không đổi",
           "multiSubject": "Chỉ tiêu nhiều môn chỉ dùng để đối chiếu",
           "omitted": "Nhóm đã lược theo mẫu, không bật lại",
@@ -7564,23 +7648,19 @@
           "strandTitle": "Mạch kiến thức {subject}"
         },
         "scope": {
-          "addQuota": "Thêm chỉ tiêu chủ đề",
-          "addQuotaHint": "Mở bảng số câu tối thiểu theo từng chủ đề.",
           "hint": "Giới hạn nguồn câu hỏi theo MAPID.",
           "title": "Phạm vi và chỉ tiêu chủ đề"
         },
         "setSource": {
           "add": "Thêm điều kiện",
           "added": "Đã thêm",
-          "empty": "Chưa có điều kiện: chùm lấy theo phạm vi của môn.",
+          "empty": "Chưa có điều kiện: chùm không lọc theo nhãn.",
           "groupName": "Câu chùm",
-          "hint": "MAPID và nhãn của riêng nhóm câu chùm; câu đơn không đổi.",
+          "hint": "Nhãn của riêng nhóm câu chùm; câu đơn không đổi.",
           "kind": {
-            "MAPID": "MAPID",
             "TAGS": "Nhãn nguồn"
           },
           "kindHint": {
-            "MAPID": "Chỉ lấy chùm thuộc các MAPID này",
             "TAGS": "Lọc chùm theo nhãn, ví dụ loại ngữ liệu"
           },
           "menuLabel": "Điều kiện của nguồn chùm",
@@ -7728,9 +7808,13 @@
           "title": "Sửa dòng: {name}",
           "untitled": "Chưa đặt tên"
         },
-        "notice": {
-          "ESSAY_SKIPPED": "Tự luận – tạm bỏ qua. Phần này không có ô sửa."
-        },
+        "newRowName": "Dòng {index, number}",
+        "addRow": "Thêm dòng",
+        "deleteAria": "Xóa dòng {name}",
+        "deleteLast": "Không xóa được dòng đang tính cuối cùng",
+        "deleteSavedOmitted": "Dòng này đang tạm bỏ qua ở bản đã lưu. Lưu lần bật lại trước rồi mới xóa được",
+        "deleteOmitted": "Không xóa được dòng tạm bỏ qua",
+        "rowLimit": "Phần đã có {count, number} nhóm, không thêm được nữa",
         "reference": {
           "caption": "Phân bố {dimension} của {subject}",
           "cellAria": "{dimension}: {label}, số câu",
@@ -7828,6 +7912,7 @@
             "quantity": "Số lượng"
           },
           "conditions": {
+            "mapidRules": "Quy tắc MAPID: {count, number}",
             "difficulty": "Độ khó",
             "grade": "Khối lớp",
             "none": "Không có",
@@ -9782,5 +9867,176 @@
       "priceInvalid": "Giá bộ phải là số nguyên từ 0 đồng trở lên.",
       "summaryMax": "Mô tả ngắn tối đa {max, number} ký tự."
     }
+  },
+  "opsDashboard": {
+    "title": "Tổng quan vận hành",
+    "range": "Báo cáo từ {from} đến {to} · UTC+7",
+    "period": "Kỳ báo cáo",
+    "days": "{n} ngày qua",
+    "indicators": "Chọn chỉ số để theo dõi",
+    "starts": "Lượt bắt đầu",
+    "submitted": "Lượt đã nộp",
+    "rate": "Tỷ lệ nộp bài",
+    "receipts": "Giá trị đơn đã thu",
+    "percentChange": "{n}% so với kỳ trước",
+    "pointsChange": "{n} điểm % so với kỳ trước",
+    "noBaseline": "Chưa có cơ sở so sánh",
+    "trend": "Xu hướng · {metric}",
+    "daily": "Chọn ngày trên biểu đồ để xem các bài thi hoặc đơn tương ứng.",
+    "current": "Kỳ này",
+    "previous": "Kỳ trước",
+    "chartLabel": "Xu hướng theo ngày, trục từ 0 đến {max}. Số liệu chi tiết ở bảng bên dưới.",
+    "axis": "Thang: 0 – {max}",
+    "chooseDay": "Ngày",
+    "allDays": "Toàn kỳ",
+    "seeOrders": "Tra cứu đơn đã thu",
+    "seeAttempts": "Tra cứu lượt thi",
+    "dailyTable": "Bảng số liệu từng ngày",
+    "day": "Ngày",
+    "empty": "Không có dữ liệu trong kỳ này.",
+    "byKind": "Lượt thi theo kỳ thi",
+    "kindIntro": "Số lượt và thay đổi so với kỳ trước.",
+    "submission": "Kết quả nộp bài",
+    "cohort": "Tính trên các lượt bắt đầu trong kỳ, gồm nộp chủ động và tự động khi hết giờ.",
+    "submittedCount": "{n, number} đã nộp",
+    "outstandingCount": "{n, number} chưa nộp",
+    "lowest": "Tỷ lệ nộp thấp nhất:",
+    "byExam": "Hoạt động theo bài thi",
+    "examIntro": "Xếp theo lượt bắt đầu. Chọn tên bài để xem danh sách lượt.",
+    "filterKind": "Lọc theo kỳ thi",
+    "allKinds": "Tất cả kỳ thi",
+    "exam": "Bài thi",
+    "more": "Xem thêm bài thi",
+    "queue": "Việc cần xử lý",
+    "asOf": "Cập nhật lúc {time} · UTC+7",
+    "priority": "{n, number} đơn đã thu tiền chưa cấp quyền",
+    "oldest": "Đơn đã chờ lâu nhất",
+    "openCase": "Mở hồ sơ ưu tiên",
+    "grant": "Đơn chờ cấp quyền",
+    "grantHint": "Đã thu tiền, chưa hoàn tất cấp quyền làm bài",
+    "reconcile": "Đơn chờ đối soát",
+    "reconcileHint": "Tiền về muộn, cần đối chiếu giao dịch",
+    "grade": "Câu tự luận chờ chấm",
+    "gradeHint": "Chưa có người nhận chấm",
+    "loadFailed": "Không tải được số liệu",
+    "journal": "Nhật ký vận hành",
+    "journalDesc": "Sự kiện hôm nay theo giờ Việt Nam, mới nhất trước.",
+    "actionFilter": "Hoạt động",
+    "allActions": "Tất cả hoạt động",
+    "otherActivity": "Hoạt động khác",
+    "performedBy": "Người thực hiện",
+    "affectedRecord": "Đối tượng",
+    "bulkChanges": {
+      "GRANT:ROLE": "Cấp vai trò hàng loạt",
+      "REVOKE:ROLE": "Thu hồi vai trò hàng loạt",
+      "GRANT:PERMISSION": "Cấp quyền hàng loạt",
+      "REVOKE:PERMISSION": "Thu hồi quyền hàng loạt"
+    },
+    "systemReasons": {
+      "dev_seed": "Tạo dữ liệu mẫu",
+      "Reconciled from PROVISIONING": "Hoàn tất tạo tài khoản sau khi đối chiếu",
+      "Keycloak password write outcome unconfirmed; all sessions revoked": "Đã thu hồi mọi phiên vì chưa xác nhận được việc đổi mật khẩu"
+    },
+    "viewRecord": "Xem chi tiết",
+    "actions": {
+      "APPEARANCE_UPDATED": "Cập nhật giao diện hệ thống",
+      "ATTEMPT_COMPENSATED": "Cấp bù lượt thi",
+      "ATTEMPT_FAULT_MARKED": "Đánh dấu lượt thi gặp sự cố",
+      "ATTEMPT_REGRADED": "Chấm lại lượt thi",
+      "ATTEMPT_VIEWED_BY_ADMIN": "Quản trị viên xem lượt thi",
+      "AUDIT_ARCHIVED": "Lưu trữ nhật ký",
+      "AVATAR_CHANGED": "Đổi ảnh đại diện",
+      "AVATAR_REMOVED": "Xóa ảnh đại diện",
+      "CATALOG_GROUP_CREATED": "Tạo nhóm danh mục",
+      "CATALOG_GROUP_DEACTIVATED": "Ngừng sử dụng nhóm danh mục",
+      "CATALOG_GROUP_DELETED": "Xóa nhóm danh mục",
+      "CATALOG_GROUP_UPDATED": "Cập nhật nhóm danh mục",
+      "CLASS_CREATED": "Tạo lớp học",
+      "CLASS_DEACTIVATED": "Ngừng hoạt động lớp học",
+      "CLASS_DELETED": "Xóa lớp học",
+      "CLASS_EXAM_ASSIGNED": "Giao bài thi cho lớp",
+      "CLASS_EXAM_ASSIGNMENT_REVOKED": "Thu hồi bài thi đã giao cho lớp",
+      "CLASS_EXAM_ASSIGNMENT_UPDATED": "Cập nhật bài thi đã giao cho lớp",
+      "CLASS_UPDATED": "Cập nhật lớp học",
+      "EMAIL_CHANGED": "Đổi địa chỉ email",
+      "EMAIL_CHANGE_REQUESTED": "Yêu cầu đổi địa chỉ email",
+      "EMAIL_VERIFICATION_REQUESTED": "Yêu cầu xác minh email",
+      "EMAIL_VERIFIED": "Xác minh email",
+      "ESSAY_GRADED": "Chấm câu tự luận",
+      "ESSAY_REOPENED": "Mở lại câu tự luận để chấm",
+      "EXAM": {
+        "CHECK": "Hoàn tất kiểm tra bài thi",
+        "CHECK_FAILED": "Kiểm tra bài thi thất bại",
+        "CHECK_START": "Bắt đầu kiểm tra bài thi",
+        "CREATE": "Tạo bài thi",
+        "DISCONTINUE": "Ngừng phát hành bài thi",
+        "DUPLICATE": "Nhân bản bài thi",
+        "OVERVIEW_UPDATE": "Cập nhật thông tin chung của bài thi",
+        "PREVIEW": "Xem trước bài thi",
+        "PUBLISH": "Công bố bài thi",
+        "STRUCTURE_UPDATE": "Cập nhật cấu trúc bài thi",
+        "TEMPLATE_LOAD": "Nạp mẫu cấu trúc bài thi",
+        "UPDATE": "Cập nhật bài thi"
+      },
+      "EXAM_COVER_UPLOADED": "Tải ảnh bìa bài thi",
+      "EXAM_KIND_PROFILE": {
+        "UPDATE": "Cập nhật cấu hình kỳ thi"
+      },
+      "EXAM_LISTING_UPDATED": "Cập nhật thông tin bán bài thi",
+      "IMPORT_BATCH_COMPLETED": "Hoàn tất nhập tài khoản",
+      "IMPORT_BATCH_COMPLETED_WITH_ERRORS": "Nhập tài khoản hoàn tất nhưng có lỗi",
+      "IMPORT_BATCH_CONFIRMED": "Xác nhận nhập tài khoản",
+      "IMPORT_BATCH_UPLOADED": "Tải tệp nhập tài khoản",
+      "IMPORT_RESULT_DELETED": "Xóa kết quả nhập tài khoản",
+      "IMPORT_RESULT_DOWNLOADED": "Tải xuống kết quả nhập tài khoản",
+      "PASSWORD_RESET": "Đặt lại mật khẩu tài khoản",
+      "PASSWORD_RESET_REQUESTED": "Yêu cầu đặt lại mật khẩu",
+      "PROMOTION_CREATED": "Tạo chương trình khuyến mãi",
+      "PROMOTION_DELETED": "Xóa chương trình khuyến mãi",
+      "PROMOTION_RESUMED": "Tiếp tục chương trình khuyến mãi",
+      "PROMOTION_STOPPED": "Dừng chương trình khuyến mãi",
+      "PROMOTION_UPDATED": "Cập nhật chương trình khuyến mãi",
+      "QUESTION": {
+        "ASSET_UPLOAD": "Tải tệp đính kèm câu hỏi",
+        "CREATE": "Tạo câu hỏi",
+        "DELETE": "Xóa câu hỏi",
+        "DUPLICATE": "Nhân bản câu hỏi",
+        "IMPORT": "Nhập câu hỏi từ tệp",
+        "READY": "Đánh dấu câu hỏi sẵn sàng",
+        "RESTORE": "Khôi phục câu hỏi",
+        "RETIRE": "Ngừng sử dụng câu hỏi",
+        "UPDATE": "Cập nhật câu hỏi"
+      },
+      "ROLE_CREATED": "Tạo vai trò",
+      "ROLE_DELETED": "Xóa vai trò",
+      "ROLE_PERMISSIONS_CHANGED": "Cập nhật quyền của vai trò",
+      "ROLE_UPDATED": "Cập nhật vai trò",
+      "STOREFRONT_REBUILT": "Làm mới danh mục bài thi đang bán",
+      "USER_PROFILE_UPDATED": "Cập nhật hồ sơ cá nhân",
+      "USER_SELF_REGISTERED": "Tự đăng ký tài khoản"
+    },
+    "targets": {
+      "USER": "Tài khoản",
+      "PLATFORM_ADMIN": "Tài khoản quản trị nền tảng",
+      "ATTEMPT": "Lượt thi",
+      "ATTEMPT_ITEM": "Câu tự luận",
+      "PURCHASE_ORDER": "Đơn hàng",
+      "REFUND": "Yêu cầu hoàn tiền",
+      "CATALOG_GROUP": "Nhóm danh mục",
+      "CATALOG_ITEM": "Mục danh mục",
+      "CLASS": "Lớp học",
+      "CLASS_EXAM_ASSIGNMENT": "Bài giao cho lớp",
+      "EXAM": "Bài thi",
+      "EXAM_KIND": "Kỳ thi",
+      "QUESTION": "Câu hỏi",
+      "QUESTION_ASSET": "Tệp câu hỏi",
+      "ROLE": "Vai trò",
+      "bundle": "Bộ đề",
+      "promotion": "Khuyến mãi"
+    },
+    "filter": "Lọc",
+    "noEvents": "Không có sự kiện phù hợp.",
+    "prevPage": "‹ Trước",
+    "nextPage": "Sau ›"
   }
 }

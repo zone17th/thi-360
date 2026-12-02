@@ -1,8 +1,10 @@
 "use client";
 
 import { Button, cn, focusRing, FormField, Input } from "@thi360/ui";
-import { Lock, Plus, TriangleAlert } from "lucide-react";
+import { Lock, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { rowAddState } from "../literature-rows";
+import { AddRowButton } from "./add-row-button";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { examTabHref } from "../editor-tabs";
@@ -35,6 +37,8 @@ interface PartPanelProps
   /** Mã bài: đường dẫn "Sửa thông tin tổng quan" của các ô số câu chỉ đọc. */
   examId: string;
   templateLocked?: boolean;
+  /** Mục không bị khóa số câu theo mẫu (Ngữ văn, R-17); phần chứa mục đó cũng không cố định số câu. */
+  unlockedSection?: (section: ExamSection) => boolean;
   onAddSubject: (subjectCode: string) => void;
   issues: readonly StructureIssue[];
   issueText: (issue: StructureIssue) => string;
@@ -65,6 +69,7 @@ export function ExamStructurePartPanel({
   labels,
   examId,
   templateLocked = false,
+  unlockedSection = () => false,
   onAddSubject,
   issues,
   issueText,
@@ -87,6 +92,7 @@ export function ExamStructurePartPanel({
   reviewMode = false,
   sectionForm,
 }: PartPanelProps) {
+  const partLocked = templateLocked && !part.sections.some(unlockedSection);
   const t = useTranslations("exams.structure.part");
   const partIssues = issues.filter((issue) => issue.code !== "BLOCK");
   const countInvalid = partIssues.some((issue) => issue.code === "PART_COUNT_NOT_POSITIVE");
@@ -172,7 +178,7 @@ export function ExamStructurePartPanel({
             error={paperInvalid ? t("paperInvalid") : undefined}
           >
             {(controlProps) => (
-              <LockedCount {...controlProps} value={part.questionCountOnPaper} examId={examId} templateLocked={templateLocked} />
+              <LockedCount {...controlProps} value={part.questionCountOnPaper} examId={examId} templateLocked={partLocked} />
             )}
           </FormField>
           <FormField
@@ -182,7 +188,7 @@ export function ExamStructurePartPanel({
             error={countInvalid ? t("countInvalid") : undefined}
           >
             {(controlProps) => (
-              <LockedCount {...controlProps} value={part.questionCount} examId={examId} templateLocked={templateLocked} />
+              <LockedCount {...controlProps} value={part.questionCount} examId={examId} templateLocked={partLocked} />
             )}
           </FormField>
         </div>
@@ -241,7 +247,8 @@ export function ExamStructurePartPanel({
           names={names}
           examId={examId}
           templateLocked={templateLocked}
-          canAddBlock={(section) => !rowsLocked && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
+          unlockedSection={unlockedSection}
+          canAddBlock={(section) => (!rowsLocked || unlockedSection(section)) && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
           onAddBlock={onAddBlock}
           onSelectSection={onSelectSection}
         />
@@ -254,7 +261,8 @@ export function ExamStructurePartPanel({
               common
               examId={examId}
               templateLocked={templateLocked}
-              canAddBlock={(section) => !rowsLocked && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
+              unlockedSection={unlockedSection}
+              canAddBlock={(section) => (!rowsLocked || unlockedSection(section)) && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
               onAddBlock={onAddBlock}
               onSelectSection={onSelectSection}
             />
@@ -298,6 +306,7 @@ function SectionsTable({
   common = false,
   examId,
   templateLocked,
+  unlockedSection,
   canAddBlock,
   onAddBlock,
   onSelectSection,
@@ -307,6 +316,7 @@ function SectionsTable({
   common?: boolean;
   examId: string;
   templateLocked: boolean;
+  unlockedSection: (section: ExamSection) => boolean;
   canAddBlock: (section: ExamSection) => boolean;
   onAddBlock: PartPanelProps["onAddBlock"];
   onSelectSection: PartPanelProps["onSelectSection"];
@@ -317,7 +327,9 @@ function SectionsTable({
   const total = sum(part.sections.map(countOf));
   const title = common ? t("commonTitle") : t("sectionsTitle");
   const totalMismatch = !common && total !== part.questionCount;
-  const anyCanAddBlock = part.sections.some(canAddBlock);
+  const addState = (section: ExamSection) => (unlockedSection(section) ? rowAddState(part, section) : "OPEN");
+  const addable = (section: ExamSection) => canAddBlock(section) && addState(section) !== "HIDDEN";
+  const anyCanAddBlock = part.sections.some(addable);
   return (
     <section className="flex flex-col gap-2" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -375,9 +387,9 @@ function SectionsTable({
                   <td className="border-b border-border px-2 py-2 text-right">
                     {/* Số câu của môn đặt ở thông tin tổng quan (UNI-2753): chỉ đọc, đường dẫn sửa ở đầu bảng. */}
                     <span className="inline-flex items-center justify-end gap-1.5">
-                      {templateLocked && <Lock aria-hidden className="size-3.5 text-text-muted" />}
+                      {templateLocked && !unlockedSection(section) && <Lock aria-hidden className="size-3.5 text-text-muted" />}
                       <span>{section.questionCount ?? 0}</span>
-                      {templateLocked && <span className="sr-only">{t("countLocked")}</span>}
+                      {templateLocked && !unlockedSection(section) && <span className="sr-only">{t("countLocked")}</span>}
                     </span>
                   </td>
                   <td className="border-b border-border px-2 py-2 text-right whitespace-nowrap">
@@ -390,17 +402,13 @@ function SectionsTable({
                   </td>
                   {anyCanAddBlock && (
                     <td className="border-b border-border px-3 py-1 text-right">
-                      {canAddBlock(section) && (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          aria-label={t("addBlockTarget", { subject })}
-                          onClick={() => onAddBlock(null, section)}
-                        >
-                          <Plus />
-                          <span>{t("addBlock")}</span>
-                        </Button>
+                      {addable(section) && (
+                        <AddRowButton
+                          label={t("addBlock")}
+                          ariaLabel={t("addBlockTarget", { subject })}
+                          full={addState(section) === "FULL"}
+                          onAdd={() => onAddBlock(null, section)}
+                        />
                       )}
                     </td>
                   )}

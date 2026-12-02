@@ -152,6 +152,7 @@ class MyExamsApiIT extends AbstractExamAccessIT {
 
         assertThat(actions(card)).containsExactly("START", "VIEW_RESULT", "HISTORY", "BUY_MORE");
         assertThat(card.get("resultAttemptId").asText()).isEqualTo(resultAttempt.toString());
+        assertThat(card.get("examId").asText()).isEqualTo(product.examId().toString());
     }
 
     @Test
@@ -414,10 +415,11 @@ class MyExamsApiIT extends AbstractExamAccessIT {
 
         JsonNode item = only(myExams(learner(userId)));
 
-        assertThat(fieldNames(item)).containsExactlyInAnyOrder("entitlementId", "code", "name", "examKind", "format",
+        assertThat(fieldNames(item)).containsExactlyInAnyOrder("entitlementId", "examId", "code", "name", "examKind", "format",
                 "scopeLabel", "buildMode", "coverUrl", "questionCount", "durationMinutes", "attemptsLeft",
                 "attemptsTotal", "saleState", "state", "activeAttemptId", "activeAttemptState", "resultAttemptId",
                 "hasPendingFulfillment", "pendingOrderCode", "actions", "bundles", "entitlementSource", "classId", "className");
+        assertThat(item.get("examId").asText()).isEqualTo(examId.toString());
         assertThat(item.get("entitlementSource").asText()).isEqualTo("PURCHASE");
         assertThat(item.get("classId").isNull()).isTrue();
         assertThat(item.get("className").isNull()).isTrue();

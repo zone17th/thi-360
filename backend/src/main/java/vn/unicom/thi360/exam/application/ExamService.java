@@ -968,6 +968,8 @@ public class ExamService {
                     messages.get(ExamErrorCodes.TEMPLATE_MISMATCH));
         }
         boolean topologyReplaced = false;
+        String kindCode = kindCodeOf(exam);
+        BigDecimal scaleChange = BigDecimal.ZERO;
         if (previous != null && structure != null) {
             ExamStructureDocument baseline = codec().read(previous.getStructure());
             if ("REVIEW".equals(previous.getBuildMode())) {
@@ -979,7 +981,7 @@ public class ExamService {
             ExamStructureDocument current = readStoredStructure(structure);
             topologyReplaced = hasIncompatibleTopology(current, baseline);
             List<ExamOverview.Change> changes = topologyReplaced
-                    ? List.of() : ExamOverview.changes(current, baseline);
+                    ? List.of() : ExamOverview.changes(current, baseline, LiteratureScale.applies(exam, kindCode));
             if (!changes.isEmpty() && request.overviewPolicy() == null) {
                 throw new ConflictException(ExamErrorCodes.OVERVIEW_CONFIRM,
                         messages.get(ExamErrorCodes.OVERVIEW_CONFIRM), List.of(
@@ -991,6 +993,7 @@ public class ExamService {
             if (!topologyReplaced && "KEEP_EDITED".equals(request.overviewPolicy())) {
                 doc = ExamOverview.applyChanges(doc, ExamOverview.presentIn(doc, changes));
             }
+            scaleChange = LiteratureScale.reload(exam, kindCode, baseline, current, doc, catalogLookup);
         }
         ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas());
         String previousMode = exam.getBuildMode();
@@ -1013,6 +1016,9 @@ public class ExamService {
                 : subjectPart ? doc.parts().getFirst().maxPoints() : template.getMaxScore();
         exam.applyTemplate(template.getCode(), template.getStructureYear(), template.getMatrixYear(),
                 template.getTiming(), loadDuration, loadScale, actor, now);
+        if (loadScale == null && !modeChanged && scaleChange.signum() != 0) {
+            exam.shiftScale(scaleChange);
+        }
         exam.setBuildMode(template.getBuildMode());
         // Changing the build mode by loading a template (STANDARD <-> REVIEW) gives the exam the scoring values
         // of a new exam made from that template, administrator overrides included: a review is LINEAR with no
@@ -1120,13 +1126,21 @@ public class ExamService {
         ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas());
         rejectMapidOutsideSupportedKinds(exam, doc);
         validateStructureReferences(doc);
+        String kindCode = kindCodeOf(exam);
+        if (LiteratureScale.applies(exam, kindCode)) LiteratureRows.requireOmittedKept(storedDoc, doc);
         List<String> changedPartIds = changedPartIds(storedDoc, doc);
-        writeStructure(exam, doc, true, actor, now);
-
         Map<String, Object> beforeStructure = new LinkedHashMap<>();
         beforeStructure.put("structureHash", beforeHash);
         beforeStructure.put("changedPartIds", changedPartIds);
         Map<String, Object> afterStructure = new LinkedHashMap<>();
+        BigDecimal scaleChange = LiteratureScale.change(exam, kindCode, storedDoc, doc, catalogLookup);
+        if (scaleChange.signum() != 0) {
+            putScale(beforeStructure, exam);
+            exam.shiftScale(scaleChange);
+            putScale(afterStructure, exam);
+        }
+        writeStructure(exam, doc, true, actor, now);
+
         afterStructure.put("structureHash", structureRepository.findById(examId)
                 .map(ExamStructure::getStructureHash).orElse(null));
         afterStructure.put("changedPartIds", changedPartIds);
@@ -1137,6 +1151,16 @@ public class ExamService {
                 .build());
         return structureResponse(examId, doc, examRepository.findById(examId)
                 .map(Exam::getRevision).orElse(0L));
+    }
+
+    private String kindCodeOf(Exam exam) {
+        return exam.getKindItemId() == null ? null
+                : catalogLookup.findItem(exam.getKindItemId()).map(CatalogItemView::code).orElse(null);
+    }
+
+    private static void putScale(Map<String, Object> values, Exam exam) {
+        values.put("maxScore", exam.getMaxScore());
+        values.put("referenceMax", exam.getReferenceMax());
     }
 
     /**
@@ -1295,22 +1319,15 @@ public class ExamService {
                 code -> catalogLookup.findActiveItem("QUESTION_TAG", code).map(CatalogItemView::id).orElse(null));
     }
 
-    private static final Set<String> MAPID_RULE_KINDS = Set.of("HSA", "QDA", "BCA", "SPT", "SP2E");
-    private static final Set<String> MAPID_DISALLOWED_SUBJECTS = Set.of("VAN", "ANH");
-    /** Exam kinds where only Toán is a matrix subject; their other subjects keep the row form without MAPID rules. */
-    private static final Set<String> MAPID_MATH_ONLY_KINDS = Set.of("SPT", "SP2E");
-    private static final String MAPID_MATH_SUBJECT = "TOAN";
+    private static final Set<String> MAPID_RULE_KINDS =
+            Set.of("HSA", "QDA", "BCA", "VACT", "SPT", "SP2E", "THPTQG", "HSCA", "VSAT");
 
-    /**
-     * MAPID rules are supported for matrix subjects of HSA, QDA, and BCA (UNI-2758, UNI-2839, UNI-2840) and for
-     * Toán of SPT and SP2E (UNI-2876); other exam kinds and non-matrix subjects (VAN, ANH — e.g. BCA:VAN essay —
-     * and every SPT/SP2E subject other than TOAN) cannot save a {@code mapidMode}.
-     */
+    /** MAPID rules are supported for every subject of the nine standard kinds (FTM R-18); other kinds cannot save a {@code mapidMode}. */
     private void rejectMapidOutsideSupportedKinds(Exam exam, ExamStructureDocument doc) {
-        String kindCode = exam.getKindItemId() == null ? null
-                : catalogLookup.findItem(exam.getKindItemId()).map(CatalogItemView::code).orElse(null);
-        boolean kindSupported = kindCode != null && MAPID_RULE_KINDS.contains(kindCode);
-        boolean mathOnly = kindCode != null && MAPID_MATH_ONLY_KINDS.contains(kindCode);
+        String kindCode = kindCodeOf(exam);
+        if (kindCode != null && MAPID_RULE_KINDS.contains(kindCode)) {
+            return;
+        }
         List<ExamStructureInvalidException.Detail> details = new ArrayList<>();
         for (int p = 0; p < doc.parts().size(); p++) {
             ExamPart part = doc.parts().get(p);
@@ -1318,21 +1335,14 @@ public class ExamService {
             sections.addAll(part.subjectPool());
             part.options().forEach(option -> sections.addAll(option.sections()));
             for (ExamSection section : sections) {
-                if (section.mapidMode() == null) {
-                    continue;
-                }
-                if (!kindSupported) {
+                if (section.mapidMode() != null) {
                     details.add(new ExamStructureInvalidException.Detail("parts[" + p + "].sections.mapidMode",
                             "MAPID_KIND_NOT_ALLOWED", "STRUCTURE_FIELD_INVALID", List.of("sections.mapidMode")));
-                } else if (mathOnly ? !MAPID_MATH_SUBJECT.equals(section.subjectCode())
-                        : section.subjectCode() != null && MAPID_DISALLOWED_SUBJECTS.contains(section.subjectCode())) {
-                    details.add(new ExamStructureInvalidException.Detail("parts[" + p + "].sections.mapidMode",
-                            "MAPID_SUBJECT_NOT_ALLOWED", "STRUCTURE_FIELD_INVALID", List.of("sections.mapidMode")));
                 }
             }
         }
         if (!details.isEmpty()) {
-            throw new ExamStructureInvalidException("MAPID rules are only available for matrix subjects of HSA, QDA, and BCA and for Toán of SPT and SP2E", details);
+            throw new ExamStructureInvalidException("MAPID rules are only available for the nine standard exam kinds", details);
         }
     }
 

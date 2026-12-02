@@ -13,23 +13,25 @@ Sáng, sạch, thân thiện với học sinh. Nền trắng và xám rất nh�
 
 ## 2. Màu sắc
 
-### 2.1 Màu chủ đạo (xanh lá)
+### 2.1 Màu chủ đạo
 
-| Token | Hex | Dùng cho |
+Màu chủ đạo và màu nhấn đổi theo bộ phối màu đang áp dụng (mục 9; 18 bộ, mặc định **Biển Bắc Âu & Gỗ lũa** `ocean-balanced`). Giá trị dưới đây là của bộ mặc định; bảng đầy đủ 18 bộ và cách suy ra từng token ở mục 9.1.
+
+| Token | Hex sáng (tối) | Dùng cho |
 |---|---|---|
-| `primary-50` | `#ECFDF5` | Nền mục đang chọn, nền chip, nền tab đang chọn |
-| `primary-100` | `#DCFCE7` | Nền nút phụ màu xanh, nền hero sáng |
-| `primary-200` | `#A7E3C2` | Viền nút viền xanh |
-| `primary-500` | `#10B981` | Điểm nhấn trong gradient |
-| `primary-600` | `#059669` | Màu thương hiệu: gradient, thanh dọc, viền focus, chấm màu, **viền thẻ/chip/ô đang chọn** (đạt 3:1 với nền ở cả hai chế độ; bộ màu khác ở chế độ tối được nâng sáng tới 3:1). Không dùng làm chữ hay nền nút có chữ |
-| `primary-700` | `#047857` | Thanh trên cùng, chữ xanh dưới 14px trên nền trắng |
-| `primary-800` | `#065F46` | Đầu tối của gradient, chữ trên nền xanh nhạt |
-| `primary-900` | `#064E3B` | Tiêu đề lớn trên nền sáng |
-| `primary-text` | `#047857` (tối: `#10B981`) | **Chữ màu chính**: liên kết, tab/mục nav/trang đang chọn, nút nhạt, icon trên nền `primary-50/100/200`. Sáng: 5,21:1 trên `primary-50`, 4,99:1 trên `primary-100`. Tối: đạt từ 6,05:1 trên `subtle` đến 7,30:1 trên nền trang |
-| `primary-fill` | `#047857` (tối: `#55B38F`) | **Nền hành động chính**: nút chính, chip lọc đang chọn, ô logo, checkbox/switch bật. Sáng: đi với `on-primary` trắng (5,48:1). Tối: nền sáng chữ tối (7,03:1), nền đạt 6:1 với nền trang/thẻ/nền phụ (mục 8) |
-| `primary-fill-hover` | `#065F46` (tối: `#62C09B`) | Nút chính khi hover: sáng thì đậm thêm một bậc (trắng 7,68:1), tối thì sáng thêm một bậc |
-| `primary-fill-active` | `#064E3B` (tối: `#6FCDA8`) | Nút chính khi bấm (sáng: trắng 9,72:1) |
-| `on-primary` | `#FFFFFF` (tối: `#11181C`) | Chữ và icon trên `primary-fill` (nút chính, chip lọc đang chọn, ô logo, dấu tích, nút tròn của switch đang bật) |
+| `primary-50` | `#EAF5FF` (`#00293C`) | Nền mục đang chọn, nền chip, nền tab đang chọn |
+| `primary-100` | `#CDE9FF` (`#00344C`) | Nền nút phụ màu chính, nền hero sáng |
+| `primary-200` | `#A7D5F5` (`#00405B`) | Viền nút viền màu chính |
+| `primary-500` | `#527F9C` | Điểm nhấn trong gradient |
+| `primary-600` | `#386682` (`#6E9BB9`) | Viền thẻ/chip/ô đang chọn, thanh dọc, viền focus, chấm màu (đạt 3:1 với trắng). Không dùng làm chữ hay nền nút có chữ |
+| `primary-700` | `#1F506B` (`#8CB9D8`) | Chữ màu chính dưới 14px trên nền trắng |
+| `primary-800` | `#003B55` (`#8CB9D8`) | Đầu tối của gradient, chữ trên nền màu chính nhạt |
+| `primary-900` | `#00293C` (`#A7D5F5`) | Tiêu đề lớn trên nền sáng |
+| `primary-text` | `#1F506B` (`#8CB9D8`) | **Chữ màu chính**: liên kết, tab/mục nav/trang đang chọn, nút nhạt, icon trên nền `primary-50/100/200`. Sáng: 7,86:1 trên `primary-50`, 6,90:1 trên `primary-100`, 7,75:1 trên `subtle`. Tối: 6,30:1 trên `primary-100` đến 8,86:1 trên nền trang |
+| `primary-fill` | `#1F506B` (`#8CB9D8`) | **Nền hành động chính**: nút chính, chip lọc đang chọn, ô logo, checkbox/switch bật. Sáng: chữ trắng 8,68:1. Tối: nền sáng chữ tối 8,58:1 |
+| `primary-fill-hover` | `#003B55` (`#A7D5F5`) | Nút chính khi hover: sáng thì đậm thêm một bậc, tối thì sáng thêm một bậc |
+| `primary-fill-active` | `#00293C` (`#CDE9FF`) | Nút chính khi bấm: thêm một bậc nữa theo cùng chiều |
+| `on-primary` | `#FFFFFF` (`#11181C`) | Chữ và icon trên `primary-fill` (nút chính, chip lọc đang chọn, ô logo, dấu tích, nút tròn của switch đang bật) |
 | `on-danger` | `#FFFFFF` | Chữ trên nút nguy hiểm `danger-solid`, ở cả hai chế độ |
 | `switch-thumb` | `#FFFFFF` | Nút tròn của switch khi tắt, ở cả hai chế độ |
 
@@ -37,9 +39,9 @@ Sáng, sạch, thân thiện với học sinh. Nền trắng và xám rất nh�
 
 | Token | Hex | Dùng cho |
 |---|---|---|
-| `accent-500` | `#F59223` | Nút hành động thi ("Vào thi ngay"), tối đa một nút trên mỗi thẻ |
-| `on-accent` | `#1A1A1F` | Chữ trên `accent-500` (7,44:1; trắng chỉ đạt 2,33:1) |
-| `accent-700` | `#B45309` | Chữ trên nền cam nhạt, nhãn nhóm |
+| `accent-500` | `#7B5734` (tối `#EEBD92`) | Nút hành động thi ("Vào thi ngay"), tối đa một nút trên mỗi thẻ. Đổi theo bộ phối màu |
+| `on-accent` | `#FFFFFF` (tối `#472A0A`) | Chữ trên `accent-500` (sáng 6,45:1, tối 7,69:1). Mỗi bộ có cặp nền/chữ riêng do thiết kế cho |
+| `accent-700` | `#513313` (tối `#E9BF9B`) | Chữ trên nền màu nhấn nhạt, nhãn nhóm |
 | `amber-500` | `#F59E0B` | Sao đánh giá, cảnh báo |
 | `yellow-400` | `#FFD836` | Nhãn "HOT", huy hiệu |
 
@@ -56,7 +58,7 @@ Sáng, sạch, thân thiện với học sinh. Nền trắng và xám rất nh�
 | `bg-subtle` | `#F1F2F4` | Nền thanh tab, dòng bảng khi hover |
 | `border` | `#E8E8EC` | Viền mặc định |
 | `border-strong` | `#D4D4D8` | Viền khi hover |
-| `border-primary` | `#D4EEE0` | Viền ô nhập trên nền xanh nhạt |
+| `border-primary` | `#DEEAF2` (tối `#30424E`) | Viền ô nhập trên nền màu chính nhạt |
 | `scroll-shadow` | đen 14% (sáng), đen 50% (tối) | Bóng mờ báo vùng cuộn còn nội dung (lớp `scroll-shadows-y`, mục 5.13) |
 
 ### 2.4 Màu trạng thái
@@ -75,8 +77,8 @@ Trang tham khảo không có đủ bộ màu trạng thái cho trang quản tr�
 
 | Tên | Giá trị | Dùng cho |
 |---|---|---|
-| `hero-dark` | `linear-gradient(115deg, #065F46, #059669)` | Dải tiêu đề trang (web học viên) |
-| `hero-light` | `radial-gradient(820px 480px at 90% -12%, #DCFCE7 0, #F0FDF4 62%)` | Nền hero trang chủ, nửa trái trang đăng nhập |
+| `hero-dark` | `linear-gradient(115deg, primary-800, primary-600)` | Dải tiêu đề trang (web học viên) |
+| `hero-light` | `radial-gradient(820px 480px at 90% -12%, primary-100 0, hero-tint 62%)` | Nền hero trang chủ, nửa trái trang đăng nhập |
 | `badge-gold` | `linear-gradient(to bottom right, #FBBF24, #FFD836)` | Huy hiệu |
 
 Web admin không dùng gradient, trừ trang đăng nhập.
@@ -357,7 +359,7 @@ Từ QA đợt 2 (UNI-2621) Ngân hàng câu hỏi, Nhập câu hỏi và Bài t
 - **Bốn trạng thái:** mỗi màn có đủ bốn trạng thái tải đầu, rỗng, lỗi, có dữ liệu (kèm trạng thái ngoại tuyến theo mục 5.9).
 - **Mã quyền:** menu và trang dùng `QUESTION.VIEW`, `EXAM.VIEW`, `GRADING.VIEW`; các thao tác ghi kiểm tra theo `QUESTION.MODIFY`, `EXAM.MODIFY`, `EXAM.PUBLISH`, `GRADING.MODIFY` (backend trả 403 khi thiếu quyền).
 - **Trang soạn bài thi** `/exams/[id]` có khung chung `ExamEditorLayout` (tiêu đề, chip trạng thái, dải tóm tắt `<dl>`, `NavTabs` năm trang con: `/exams/[id]`, `/structure`, `/listing`, `/review`, `/versions`). Trang con đọc bài thi bằng `useExam(id)`.
-- **Chọn kiến thức (MAPID):** dùng `KnowledgePickerDialog` (`features/content/components`) cho mọi nơi chọn nút của cây Cấu trúc kiến thức; câu hỏi chỉ tick cấp Kiến thức và có một kiến thức chính, phạm vi khối của bài thi cho tick cả Chương và Bài (`selectableLevels`, `withPrimary={false}`). Nơi gọi giới hạn được cây: `withinNodeIds` chỉ giữ nhánh nằm trong các nút đó (tổ tiên hiện để dẫn đường, không tick được), `excludedNodeIds` ẩn nút cùng nhánh con; quy tắc MAPID của nhóm HSA dùng để chỉ hiện nút trong nguồn toàn môn và ẩn MAPID chỉ được ở nhóm khác (`UNI-2824`).
+- **Chọn kiến thức (MAPID):** dùng `KnowledgePickerDialog` (`features/content/components`) cho mọi nơi chọn nút của cây Cấu trúc kiến thức; câu hỏi tick được từ cấp Kiến thức hoặc nút lá ở cấp cao hơn (`isAttachableKnowledge`, `UNI-2913`) và có một kiến thức chính, phạm vi khối của bài thi cho tick cả Chương và Bài (`selectableLevels`, `withPrimary={false}`). Nơi gọi giới hạn được cây: `withinNodeIds` chỉ giữ nhánh nằm trong các nút đó (tổ tiên hiện để dẫn đường, không tick được), `excludedNodeIds` ẩn nút cùng nhánh con; quy tắc MAPID của nhóm HSA dùng để chỉ hiện nút trong nguồn toàn môn và ẩn MAPID chỉ được ở nhóm khác (`UNI-2824`).
 
 Quy ước rút ra khi làm các màn đợt 2 (UNI-2590), áp dụng cho mọi màn sau:
 
@@ -382,9 +384,12 @@ Quy ước thêm ở ma trận theo môn và bước 1 theo phạm vi (UNI-2613)
 - **Bước 1 Tạo bài thi** chọn Phạm vi bài thi (Toàn bài, Theo phần, Theo môn; kỳ thi chỉ có một phạm vi thì hiện một dòng chữ thay nhóm radio), rồi Phần thi (Theo phần) hoặc Môn (Theo môn), có Hướng dẫn làm bài (trình soạn `RichTextEditor`, không nhận ảnh, mục 5.15). Không có ô chọn mẫu hay năm: hệ thống nạp mẫu mới nhất và không hiện dòng "đã nạp mẫu", năm cấu trúc, năm ma trận, chip phiên bản hay hộp "Lưu ý của mẫu"; phiên bản năm chọn ở bước Cấu trúc. `TemplateNotes` chỉ còn cảnh báo năm cấu trúc khác năm ma trận (kèm ô xác nhận chuyên môn ở Thông tin chung). Tab Thông tin chung có lại bảng "Cấu trúc tổng quan" sửa được như bước 1, dựng từ cấu trúc đã lưu (`ExamOverviewTable`, cùng `validateOverview`): Lưu ghi cấu trúc trước (`PUT /exams/{id}/structure`, `expectedRevision` của cấu trúc) rồi mới ghi thông tin (`PATCH /exams/{id}`); PUT lỗi thì không gửi gì khác và giữ giá trị đã gõ, PATCH lỗi sau PUT thành công thì báo phần nào đã lưu. Bảng không tự đổi số câu của khối lấy câu hay ma trận (bước Cấu trúc báo lệch); mẫu khóa số câu thì ô số câu chỉ đọc; đang chờ xác nhận đổi phạm vi thì bảng hiện số của mẫu mới, chỉ đọc.
 - **Bước Cấu trúc:** ô "Phiên bản cấu trúc" (`StructureVersionPicker`) nằm trong thẻ tổng hợp, chỉ hiện khi có mẫu khớp bài; một phiên bản thì khóa ô. Mỗi phần có Quy tắc tham gia (làm tất cả, hoặc chọn k phương án), Số câu trên đề, Số câu phải làm (mặc định bằng số câu trên đề) và Điểm tối đa của phần để trống được.
 - **Biểu mẫu theo môn (`subject-forms`):** `selection.ts` chọn dạng hiển thị theo thứ tự ưu tiên: bài `buildMode === "REVIEW"` khớp `rendersReviewPanel` mở `ReviewSubjectPanel` (`ON`, không hiện thông báo), section thiếu hoặc ngoài bảng ánh xạ mở `MD` (`ExamStructureSubjectPanel` + `BlockEditor`, không hiện thông báo), cặp `(kindCode, subjectCode)` bị tắt mở `MD`, cặp đã bật kiểm tra `fitsForm` — không vừa thì lùi về `MD` kèm `FullFormNotice`, đạt hết mới mở biểu mẫu gọn (`MT` hoặc `DS`). `registry.ts` đăng ký 75 cặp chuẩn trên 9 kỳ thi (`HSA`/`QDA`/`BCA` mỗi loại 6 `MT` + 2 `DS`; `VACT` 2 `MT` + 2 `DS`; `SP2E` 9 `DS`; `SPT` 12 `DS`; `THPTQG` 12 `DS`; `HSCA` 6 `DS`; `VSAT` 8 `DS`, toàn bộ đang bật) và 4 alias khi tra cứu (`TIN`→`INFORMATICS`, `GDKTPL`→`ECON_LAW`, `CNCN`→`TECH_INDUSTRY`, `CNNN`→`TECH_AGRICULTURE`, chỉ áp dụng khi kỳ thi có mã chuẩn tương ứng và không sửa `subjectCode` đã lưu). Lựa chọn biểu mẫu được ghim theo phiên tại `ExamStructureView` (`applyEffectivePins` sau `normalizeHsaParts`), chỉ tính lại khi mở/tải lại đề, bấm Hủy thay đổi (hoặc Bỏ thay đổi trong hộp thoại rời môn, `discardAll`) hoặc xác nhận đổi phiên bản cấu trúc (`StructureVersionPicker`). `raw-input-store.ts` giữ trạng thái đang gõ (số đang nhập dở, ô không hợp lệ); `hasUnsavedChanges = draftDirty || rawEntries.length > 0` chi phối `beforeunload`, `useUnsavedChangesGuard`, hộp thoại rời môn (`ExamStructureLeaveDialog`), khóa nút Hủy thay đổi/Lưu và chặn refetch nền ghi đè bản nháp (chỉ `draftDirty` điều khiển `describeStructureChanges` và gửi `PUT`). Mọi thao tác Lưu, Lưu và chuyển, tự động lưu, Kiểm tra và Tiếp tục gọi `formBlockingIssues` quét toàn bộ môn `MT`/`DS` (kể cả môn đang đóng, trừ `DEFAULT`/`REVIEW`); khi có lỗi, `navigation.ts` (`formTarget` + `focusFormTarget`, dùng `ROW_TARGET_EVENT` để mở trình sửa dòng `DS`) điều hướng và đưa focus tới ô lỗi đầu tiên (nếu phát sinh từ hộp thoại rời môn thì chờ bấm "Ở lại" qua `pendingBlockedIssue`). Tên/chuỗi do người dùng hoặc mẫu đặt được bọc `ExamName` / `[data-exam-content]` (kèm `aria-labelledby` tại `labelBeforeName`/`richNodes` để tách khỏi nhãn giao diện).
-- **Biểu mẫu Ma trận môn (`MT`, `[data-form-kind="MATRIX"]`):** dựng bởi `matrix-form.tsx` cho `QDA`, `BCA`, `VACT` (`TOAN`, `VIETNAMESE`) và `matrix-form-hsa.tsx` cho `HSA` (`TOAN`, `LY`, `HOA`, `SINH`, `SU`, `DIA`). Biểu mẫu gồm: (a) `MatrixStructureBlock` (`[data-form-field="STRUCTURE"]`, `writeStructure` cập nhật theo `id` nhóm không tạo/xóa nhóm dù số câu về 0 và chỉ tính lại `answerQuotas` theo đúng dạng đã lưu khi sửa cấu trúc): với `HSA`/`QDA`/`BCA` (`twoColumns = false`), các ô sửa gồm `Trắc nghiệm`, `Số chùm` (cố định `setSize`), `Điền đáp án`, kèm `Trắc nghiệm đơn` tự tính chỉ đọc; với `V-ACT` (`twoColumns = true`), hiển thị hai cột `Số câu` và `Tỷ lệ (%)` cho `Trắc nghiệm đơn` (khóa chỉ đọc ở `V-ACT` Tiếng Việt `FULL 30`) và `Câu con trong chùm` linh hoạt (`setCount=null, setSize=null` ở `V-ACT` Toán), kèm `Trắc nghiệm (gồm câu con)` tự tính chỉ đọc; nhóm chùm ở `QDA`/`BCA`/`VACT` có `MatrixSetSource` ("Nguồn chùm") với `+ Thêm điều kiện` thêm `MAPID`/`TAGS`; `HSA`/`QDA` Khoa học áp giới hạn R-12 (`setCount` 1–2 cho 3 câu con/chùm; `shortAnswerMin` = 1 với `LY`/`HOA`/`SINH` và 0 với `SU`/`DIA`); (b) `MatrixDistributionBlock` cho Khối lớp và Độ khó theo mức áp dụng từng kỳ thi (`HSA` `FIXED_REQUIRED` chip `"Bắt buộc"`, `QDA` `DECLARED_REQUIRED` `"Bắt buộc"`/`"Chưa khai báo"` + `"Đã khai x/y"`, `BCA` `FIXED_REFERENCE` `"Tham khảo"`, `VACT` `REFERENCE_WITH_APPLY` `"Chỉ đối chiếu"` + công tắc `"Áp dụng khi sinh đề"` và 2 cột `Số câu`/`Tỷ lệ (%)` lưu `unit: "PERCENT"` cùng `percentsAreComplete`/`apportionByPercent`; V-ACT Tiếng Việt ẩn hàng Khối lớp mặc định trừ khi đã khai, đang nhập dở `GRADE:` hoặc chọn `"Khối lớp"` từ `+ Thêm điều kiện`, còn V-ACT Toán hiện `"Liên lớp"` `GRADE_MIXED`); (c) `MatrixScopeBlock` (`KnowledgeScopeField` + nút `"Thêm chỉ tiêu chủ đề"` mở `TopicQuotaTable`; riêng khi đã có dòng chỉ tiêu hoặc ở `V-ACT` Tiếng Việt thì `TopicQuotaTable` hiển thị sẵn). Riêng `MatrixFormHsa` nhúng nguyên `MapidModeField` (`"Không giới hạn MAPID"` / `"Theo ma trận MAPID"`), `MapidRulesTable` (`[data-testid="mapid-rules-table"]`) và `MapidRuleDialog`, đặt `"Phạm vi nguồn"` dưới từng vai trò (`SINGLE` dưới `ReadOnlyCount`, `SET`/`FILL` dưới ô nhập) và chỉ lùi về `KnowledgeScopeField` + `TopicQuotaTable` khi `mapidViewMode(section) === null`; với `HSA` `SU` và `DIA` (AD-98, AD-99), đặt `[data-testid="hsa-strand-section"]` trước khối cấu trúc `[data-structure-variant="compact"]`, thêm `[data-testid="hsa-mapid-allocation"]` (đếm an toàn chồng lấn và ghi chú thứ tự ưu tiên) ở chế độ `MATRIX`, giữ hàng Khối lớp kèm chip `"Chưa áp dụng"` và dòng `"Không bắt buộc với môn này."` khi `byGrade` trống, và riêng `DIA` có khối chùm hiển thị `[data-testid="hsa-dia-material-section"]` đọc/ghi `reference.tags` ↔ `set.tagCodes` bằng `BlockTagPicker` (thu gọn khi trống kèm `"Chưa áp dụng"` và nút `"Thêm điều kiện tư liệu"`, giữ mở khi bỏ chọn tag cuối đã tải lại tới khi bấm `"Bỏ điều kiện tư liệu"`, chuyển focus khi mở/bỏ theo mục 5.10).
-- **Biểu mẫu Danh sách dòng lấy câu (`DS`, `[data-subject-form="ROWS"]`):** `row-list-form.tsx` phục vụ các môn Văn & Anh (`HSA`/`QDA`/`BCA`), Anh & Tư duy khoa học (`VACT`), và toàn bộ `SP2E`, `SPT`, `THPTQG`, `HSCA`, `VSAT`. Bảng gọn trong `ScrollableTable` gồm 5 cột (`Thứ tự`, `Tên` `min-w-44` kèm phụ đề dạng/badge/`AudioChip`/`LockReason`, `Số lượng` `[data-row-figures]` gồm số ý Đúng/Sai, thang điểm và icon khóa, `Điều kiện`, `Thao tác` nút `Sửa` mở `[data-form-row-editor]` bên dưới bảng với `aria-expanded` và trả focus qua `rAF`; riêng dạng tự luận chỉ đọc như `THPTQG:VAN` hiện `[data-read-only-notice]` `"Tự luận – tạm bỏ qua. Phần này không có ô sửa."` với 4 cột không có `Thao tác`, trong khi `BCA:VAN` vẫn mở dòng tự luận để sửa MAPID/tag). Dòng hỗ trợ tiêu đề đoạn (`[data-form-segment]`, `ExamName`), danh sách slot từng chùm (`[data-form-slots]`), `[data-template-facts]`, `BlockSwitches` (trộn nếu `shuffleEditable`, bỏ qua trừ khi `omittedLocked`), nhập `%` bằng `CountPercentInput` (`COUNT_OR_PERCENT` trên tổng số câu của phần cho `VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT`, cho phép tổng < 100%, kiểm nguyên chùm) và trình đơn `+ Thêm điều kiện` (`BlockConditions`: `TAGS`, `MAPID (lọc)` → `knowledgeScope`, `Phân bổ theo MAPID` → `topicQuotas`, `Độ khó`/`Khối lớp` khi không bị R-11 ẩn → `block.matrix`, `Điều kiện từng chùm` → `slots`, `Theo vị trí câu con` → `childConditions` cho sửa ở `SP2E:ANH` và khóa mẫu ở `VSAT:ANH`). `RowSplitPanel` chỉ bật cho `HSCA:ANH` và `VACT:SCIENTIFIC_THINKING`, ẩn khi `units < 2`: chia theo các phần tử nguyên dương có tổng bằng số đơn vị gốc, dòng con đầu giữ `id` và `templateGroupCode`, sao chép `shuffleUnits` (kể cả `false`) cùng thông số chấm/dạng/chùm và giữ nguyên `audioRequirement` cấp phần.
-- **Phân bổ đối chiếu (`ReferenceBlock`, `[data-reference-block]`):** đặt ở đáy biểu mẫu `DS` trong `<details>` mặc định đóng (focusRing trên `<summary>`, tự mở khi `visiblePercentIssues.length > 0`). Mức áp dụng theo kỳ: `HSA` dùng `FIXED_REQUIRED` (giữ chip `"Tham khảo"` / `FIXED_REFERENCE` khi dữ liệu đang lưu `REFERENCE`, ví dụ `HSA:ANH`), `QDA` và `THPTQG` dùng `DECLARED_REQUIRED`, `BCA` dùng `FIXED_REFERENCE`, còn `VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT` mặc định `REFERENCE_WITH_APPLY` (chip `"Chưa khai báo"` đến khi có ít nhất 1 ô mới hiện `"Chỉ đối chiếu"`/`"Bắt buộc"` kèm công tắc `"Áp dụng khi sinh đề"`, xóa hết ô thì đặt lại `REFERENCE`). Môn tính theo lệnh (`PROMPT`, như `VSAT:TOAN`) và bài đa môn dùng `examQuotas` khóa công tắc áp dụng với lý do `LockReason` (`promptBasis`/`multiSubject`), dùng số lệnh làm mẫu số và hiện `"Chưa phân loại: N lệnh"` khi cần. Ô `%` lưu `unit: "PERCENT"` và chặn lưu nếu tổng ≠ 100% (`MATRIX_PERCENT`). Với `VSAT` có hàng Khối lớp (R-10), `+ Thêm điều kiện` trong `ReferenceBlock` mở `CombinedPreview` để xem trước trước khi xác nhận chuyển `SEPARATE` → `COMBINED` ở mức phần (`PART_LEVEL`), còn nút `"Bỏ kết hợp"` trong `CombinedTable` mở `CombinedPreview` để chuyển ngược `COMBINED` → `SEPARATE`. Với các kỳ cho nhập tỷ lệ (`VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT`), `ReferenceBlock` cũng hiển thị `TopicQuotaTable` (lọc bỏ các chỉ tiêu `PROMPT`/`REFERENCE`) bên dưới `ReferenceQuotas`. Theo R-11 (ẩn khối lớp cho `HSA:ANH`; `SP2E`/`SPT`/`THPTQG` ở `SU`, `DIA`, `ECON_LAW`/`GDKTPL`, `ANH`; `VSAT` ở `DIA`, `ANH`, `VAN`), mọi biểu mẫu `MT`/`DS`, `TopicQuotaTable` (`hideGrade`), `ReferenceBlock`, `ReferenceQuotas` và `RowEditor` đều ẩn trường Khối lớp nhưng bảo toàn giá trị khối lớp đã lưu khi ghi (màn Review, Xem trước và `MD` vẫn hiển thị).
+- **Biểu mẫu Ma trận môn (`MT`, `[data-form-kind="MATRIX"]`):** dựng bởi `matrix-form.tsx` cho `QDA`, `BCA`, `VACT` (`TOAN`, `VIETNAMESE`) và `matrix-form-hsa.tsx` cho `HSA` (`TOAN`, `LY`, `HOA`, `SINH`, `SU`, `DIA`). Biểu mẫu gồm: (a) `MatrixStructureBlock` (`[data-form-field="STRUCTURE"]`, `writeStructure` cập nhật theo `id` nhóm không tạo/xóa nhóm dù số câu về 0 và chỉ tính lại `answerQuotas` theo đúng dạng đã lưu khi sửa cấu trúc): với `HSA`/`QDA`/`BCA` (`twoColumns = false`), các ô sửa gồm `Trắc nghiệm`, `Số chùm` (cố định `setSize`), `Điền đáp án`, kèm `Trắc nghiệm đơn` tự tính chỉ đọc; với `V-ACT` (`twoColumns = true`), hiển thị hai cột `Số câu` và `Tỷ lệ (%)` cho `Trắc nghiệm đơn` (khóa chỉ đọc ở `V-ACT` Tiếng Việt `FULL 30`) và `Câu con trong chùm` linh hoạt (`setCount=null, setSize=null` ở `V-ACT` Toán), kèm `Trắc nghiệm (gồm câu con)` tự tính chỉ đọc; nhóm chùm ở `VACT` và `BCA:SU` có `MatrixSetSource` ("Nguồn chùm") chỉ chọn nhãn; `HSA`/`QDA` Khoa học áp giới hạn R-12 (`setCount` 1–2 cho 3 câu con/chùm; `shortAnswerMin` = 1 với `LY`/`HOA`/`SINH` và 0 với `SU`/`DIA`); (b) `MatrixDistributionBlock` cho Khối lớp và Độ khó theo mức áp dụng từng kỳ thi (`HSA` `FIXED_REQUIRED` chip `"Bắt buộc"`, `QDA` `DECLARED_REQUIRED` `"Bắt buộc"`/`"Chưa khai báo"` + `"Đã khai x/y"`, `BCA` `FIXED_REFERENCE` `"Tham khảo"`, `VACT` `REFERENCE_WITH_APPLY` `"Chỉ đối chiếu"` + công tắc `"Áp dụng khi sinh đề"` và 2 cột `Số câu`/`Tỷ lệ (%)` lưu `unit: "PERCENT"` cùng `percentsAreComplete`/`apportionByPercent`; V-ACT Tiếng Việt ẩn hàng Khối lớp mặc định trừ khi đã khai, đang nhập dở `GRADE:` hoặc chọn `"Khối lớp"` từ `+ Thêm điều kiện`, còn V-ACT Toán hiện `"Liên lớp"` `GRADE_MIXED`). Mọi môn `MT` nhúng `MapidModeField` (`"Không giới hạn MAPID"` / `"Theo ma trận MAPID"`), `MapidRulesTable` (`[data-testid="mapid-rules-table"]`) và `MapidRuleDialog`, đặt `"Phạm vi nguồn"` dưới từng vai trò (`SINGLE` dưới `ReadOnlyCount`, `SET`/`FILL` dưới ô nhập) và chỉ lùi về `KnowledgeScopeField` + `TopicQuotaTable` khi `mapidViewMode(section) === null`; với `HSA` `SU` và `DIA` (AD-98, AD-99), đặt `[data-testid="hsa-strand-section"]` trước khối cấu trúc `[data-structure-variant="compact"]`, thêm `[data-testid="hsa-mapid-allocation"]` (đếm an toàn chồng lấn và ghi chú thứ tự ưu tiên) ở chế độ `MATRIX`, giữ hàng Khối lớp kèm chip `"Chưa áp dụng"` và dòng `"Không bắt buộc với môn này."` khi `byGrade` trống, và riêng `DIA` có khối chùm hiển thị `[data-testid="hsa-dia-material-section"]` đọc/ghi `reference.tags` ↔ `set.tagCodes` bằng `BlockTagPicker` (thu gọn khi trống kèm `"Chưa áp dụng"` và nút `"Thêm điều kiện tư liệu"`, giữ mở khi bỏ chọn tag cuối đã tải lại tới khi bấm `"Bỏ điều kiện tư liệu"`, chuyển focus khi mở/bỏ theo mục 5.10).
+- **Biểu mẫu Danh sách dòng lấy câu (`DS`, `[data-subject-form="ROWS"]`):** `row-list-form.tsx` phục vụ các môn Văn & Anh (`HSA`/`QDA`/`BCA`), Anh & Tư duy khoa học (`VACT`), và toàn bộ `SP2E`, `SPT`, `THPTQG`, `HSCA`, `VSAT`. Bảng gọn trong `ScrollableTable` gồm 5 cột (`Thứ tự`, `Tên` `min-w-44` kèm phụ đề dạng/badge/`AudioChip`/`LockReason`, `Số lượng` `[data-row-figures]` gồm số ý Đúng/Sai, thang điểm và icon khóa, `Điều kiện`, `Thao tác` nút `Sửa` mở `[data-form-row-editor]` bên dưới bảng với `aria-expanded` và trả focus qua `rAF`; dòng tự luận của `BCA:VAN`, `THPTQG:VAN` cũng mở để sửa). Dòng hỗ trợ tiêu đề đoạn (`[data-form-segment]`, `ExamName`), danh sách slot từng chùm (`[data-form-slots]`), `[data-template-facts]`, `BlockSwitches` (trộn nếu `shuffleEditable`, bỏ qua trừ khi `omittedLocked`), nhập `%` bằng `CountPercentInput` (`COUNT_OR_PERCENT` trên tổng số câu của phần cho `VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT`, cho phép tổng < 100%, kiểm nguyên chùm) và trình đơn `+ Thêm điều kiện` (`BlockConditions`: `TAGS`, `Độ khó`/`Khối lớp` khi không bị R-11 ẩn → `block.matrix`, `Điều kiện từng chùm` → `slots`, `Theo vị trí câu con` → `childConditions` cho sửa ở `SP2E:ANH` và khóa mẫu ở `VSAT:ANH`). `RowSplitPanel` chỉ bật cho `HSCA:ANH` và `VACT:SCIENTIFIC_THINKING`, ẩn khi `units < 2`: chia theo các phần tử nguyên dương có tổng bằng số đơn vị gốc, dòng con đầu giữ `id` và `templateGroupCode`, sao chép `shuffleUnits` (kể cả `false`) cùng thông số chấm/dạng/chùm và giữ nguyên `audioRequirement` cấp phần.
+- **Phân bổ đối chiếu (`ReferenceBlock`, `[data-reference-block]`):** đặt ở đáy biểu mẫu `DS` trong `<details>` mặc định đóng (focusRing trên `<summary>`, tự mở khi `visiblePercentIssues.length > 0`). Mức áp dụng theo kỳ: `HSA` dùng `FIXED_REQUIRED` (giữ chip `"Tham khảo"` / `FIXED_REFERENCE` khi dữ liệu đang lưu `REFERENCE`, ví dụ `HSA:ANH`), `QDA` và `THPTQG` dùng `DECLARED_REQUIRED`, `BCA` dùng `FIXED_REFERENCE`, còn `VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT` mặc định `REFERENCE_WITH_APPLY` (chip `"Chưa khai báo"` đến khi có ít nhất 1 ô mới hiện `"Chỉ đối chiếu"`/`"Bắt buộc"` kèm công tắc `"Áp dụng khi sinh đề"`, xóa hết ô thì đặt lại `REFERENCE`). Môn tính theo lệnh (`PROMPT`, như `VSAT:TOAN`) và bài đa môn dùng `examQuotas` khóa công tắc áp dụng với lý do `LockReason` (`promptBasis`/`multiSubject`), dùng số lệnh làm mẫu số và hiện `"Chưa phân loại: N lệnh"` khi cần. Ô `%` lưu `unit: "PERCENT"` và chặn lưu nếu tổng ≠ 100% (`MATRIX_PERCENT`). Với `VSAT` có hàng Khối lớp (R-10), `+ Thêm điều kiện` trong `ReferenceBlock` mở `CombinedPreview` để xem trước trước khi xác nhận chuyển `SEPARATE` → `COMBINED` ở mức phần (`PART_LEVEL`), còn nút `"Bỏ kết hợp"` trong `CombinedTable` mở `CombinedPreview` để chuyển ngược `COMBINED` → `SEPARATE`. Với các kỳ cho nhập tỷ lệ (`VACT`/`SP2E`/`SPT`/`HSCA`/`VSAT`), `ReferenceBlock` hiện `TopicQuotaTable` bên dưới `ReferenceQuotas` chỉ khi môn còn dữ liệu MAPID cũ. Theo R-11 (ẩn khối lớp cho `HSA:ANH`; `SP2E`/`SPT`/`THPTQG` ở `SU`, `DIA`, `ECON_LAW`/`GDKTPL`, `ANH`; `VSAT` ở `DIA`, `ANH`, `VAN`), mọi biểu mẫu `MT`/`DS`, `TopicQuotaTable` (`hideGrade`), `ReferenceBlock`, `ReferenceQuotas` và `RowEditor` đều ẩn trường Khối lớp nhưng bảo toàn giá trị khối lớp đã lưu khi ghi (màn Review, Xem trước và `MD` vẫn hiển thị).
+- **Độ khó hai mức (UNI-2915, R-16):** ô độ khó của dòng hiện "Còn lại N câu", ô độ khó của môn hiện "Các dòng đã chia N câu" (`difficulty-budget-cells.tsx`). Ở bảng khối lớp × độ khó, dòng phụ này nằm dưới tên cột và tự xuống dòng trong bề rộng cột đang có (`BudgetColumnNote`), không làm cột rộng ra. Giá trị làm vượt số của môn không ghi vào bản nháp: chữ đang gõ giữ ở `raw-input-store`, lỗi tại ô nêu mức, số của môn và số đã chia, chặn lưu. Dữ liệu lệch có sẵn nằm ở "Lỗi cần xử lý" với "Đến vị trí cần sửa". Áp cho `DS`, `MT`, `MD`, ở cả mức Bắt buộc và Chỉ đối chiếu.
+- **Thêm, xóa dòng Ngữ văn (UNI-2915, R-17):** môn `VAN` của 8 kỳ (trừ V-ACT) có "Thêm dòng" dưới bảng và nút xóa ở từng dòng. Điều khiển không dùng được giữ chỗ bằng `aria-disabled` kèm lý do (dòng đang tính cuối cùng, dòng tạm bỏ qua, đủ 30 nhóm); phần chỉ có tự luận tạm bỏ qua không có nút. Số câu của môn, phần, bài và thứ tự câu tự cập nhật; gạt "Tạm bỏ qua" khi môn có dòng "Lấy phần còn lại" thì số câu của môn đổi đúng số câu của dòng bị gạt, dòng "Lấy phần còn lại" không đổi (ES-D-11); gạt chính dòng "Lấy phần còn lại" thì số câu của môn giữ nguyên (R2-21). Thang của bài đổi theo thì màn báo ngay trong vùng `aria-live`: "Thang điểm của bài đổi từ 50 thành 51 khi lưu."
+- **Bộ chọn MAPID (UNI-2915, R-18):** mọi môn của 9 kỳ ở `MT`, `DS`, `MD` dùng `MapidModeField`, `MapidRulesTable`, `MapidRuleDialog` ở mức môn (nhóm là dòng). `VAN`, `ANH` có thêm bảng quy tắc trong màn sửa từng dòng, hộp thoại khóa ở dòng đó và cây giới hạn trong môn. Đề cũ còn phạm vi hoặc chỉ tiêu MAPID kiểu cũ giữ trình sửa cũ kèm nút "Chuyển sang quy tắc MAPID"; không chuyển tương đương được thì nút tắt và nêu lý do; không tự chuyển (trừ sáu môn `MT` của HSA có từ trước). Chỉ tiêu mạch chỉ đối chiếu không gắn MAPID hiện chỉ đọc.
 - **Trạng thái khóa và lý do (`LockReason`, `EnforcementControl`):** mọi điều khiển bị khóa trên biểu mẫu theo môn gắn text giải thích qua `aria-describedby` (`LockReason`: `templateTotal`, `rowCounts`, `answerType`, `omitted`, `rowHasConditions`, `rowNoSetSize`, `rowOmitted`, `promptBasis`, `multiSubject`; ở `RowSplitPanel` khóa theo thứ tự ưu tiên `rowCounts` > `answerType` > `rowOmitted` > `rowNoSetSize` > `rowHasConditions`), bổ sung cho năm tình huống khóa của `MD` nêu ở các mục dưới đây.
 - **Thông báo lùi `MD` và danh sách đầy đủ các trường hợp còn dùng `MD` (`ExamStructureSubjectPanel` + `BlockEditor`):** khi một cặp chuẩn bị `fitsForm` từ chối, giao diện ghim về `MD` cho phiên đó và hiện `FullFormNotice` (`[data-testid="full-form-notice"]`, `data-reason`) với nguyên văn: `"Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được."` Toàn bộ các trường hợp còn mở `MD`: (1) bài `buildMode === "REVIEW"` khi `!rendersReviewPanel(section, true)` (bài ôn đa nhóm cũ; bài ôn chuẩn mở `ReviewSubjectPanel`, không hiện `FullFormNotice`); (2) cặp `(kindCode, subjectCode)` ngoài 75 cặp chuẩn + 4 alias (kỳ thi/môn do quản trị viên thêm mới hoặc mã CL cũ — mở `MD`, không hiện `FullFormNotice`); (3) cặp chuẩn còn lỗi `fitsForm` theo R-2 (mở `MD` kèm `FullFormNotice`): `COMBINED_MATRIX` (trừ `VSAT` cho phép `COMBINED` ở mức phần), `COUNT_NULL`, `PERCENT_ENTRY`, `COUNT_BASIS`, `GRADE_REQUIRED_HIDDEN`, `ROLE_DUPLICATE`, `ROLE_UNKNOWN`, `BLOCK_MATRIX`, `BLOCK_TOPIC_QUOTAS` (ngoài `HSA`), `POSITION_CONDITION`, `SET_CONDITION`, `BLOCK_SCOPE_OR_TAGS`, `ANSWER_QUOTAS_SHAPE`, `SET_SIZE_MISMATCH`, `LIMITS_VIOLATED`, `ROW_CONDITION_UNSUPPORTED` (`childConditions` ngoài `SP2E:ANH`/`VSAT:ANH` hoặc `byCompetency` khác rỗng trên `DS`).
 - **Đã phân bổ và còn thiếu** đứng cạnh từng chỉ tiêu (cột "Đã phân bổ", "Còn thiếu"; thiếu hiện màu cảnh báo kèm số, không chỉ màu). Câu con của chùm trừ vào chỉ tiêu dạng trả lời theo dạng của câu con; nhóm chưa xác định dạng được ghi riêng ("nhóm chưa xác định dạng") và lấp phần chỉ tiêu còn thiếu. Chỉ tiêu của môn Khoa học (HSA): mẫu khai mặc định theo số câu (`COUNT`) ở mức 17 câu (2B H3), và ô khai dạng trả lời vẫn cho đổi đơn vị Số câu hoặc Phần trăm (`setUnit` quy đổi theo số câu của môn, máy chủ giữ nguyên đơn vị đã lưu); "khai theo số câu" là mặc định của mẫu, không phải việc giao diện cấm. Mức 16 câu chỉ là lựa chọn của Sinh thử khi admin chọn một môn của phương án chọn môn (ô chọn số câu của môn ở tab Xem trước); cách chia 17–17–16 trên đề của học viên do máy chủ quyết định lúc sinh đề (2B H3), không qua ô này. Nút chọn trường hợp 16/17 và gợi ý khai theo % của màn môn chỉ còn hiện khi môn chọn có số câu rỗng và `countsByPick` có nhiều giá trị khác nhau (dữ liệu cũ); mẫu và dữ liệu mẫu đều ghi 17 nên không hiện.
@@ -542,8 +547,8 @@ Hộp riêng (`insert/word/`) mở từ nút "Dán từ Word" của form soạn 
 ## 8. Truy cập và ngôn ngữ
 
 - Độ tương phản: mọi chữ trên nền đặc hoặc nền nhạt phải đạt AA (4,5:1) ở cả hai chế độ sáng/tối; `packages/ui/src/styles/tokens.test.ts` liệt kê từng cặp và kiểm. Chữ màu chính dùng `primary-text`, nền nút chính dùng `primary-fill`, không dùng `primary-600` cho hai việc này. Không dùng `text-muted` cho chữ dưới 12px.
-- **Quyết định 2026-11-13 (UNI-2559, M.Trường chọn phương án 2 và màu nhấn A):** bản trước giữ `primary-600` làm nền nút chính để đúng trang tham khảo, nhưng đo thực tế chữ trắng trên `#059669` chỉ 3,77:1, chữ `primary-600` trên `primary-50/100` chỉ 3,58/3,43:1 và chữ trắng trên `#F59223` chỉ 2,33:1, đều dưới AA cho chữ 14px. Đổi thành: chữ màu chính và nền nút chính `#047857` (5,21/4,99:1 trên nền nhạt, 5,48:1 với chữ trắng), hover `#065F46`, bấm `#064E3B`; chữ trên nút nhấn `#1A1A1F` (7,44:1), nền `#F59223` giữ nguyên; chữ lỗi `#B91C1C` (nền `#FEF2F2` 5,9:1; `#DC2626` chỉ 4,41:1). Bảng token dưới đây thắng các bản vẽ `docs/design/*.dc.html` ở những màu này.
-- **Thành phần không phải chữ đạt 3:1** (WCAG 1.4.11; quyết định 2026-11-15, UNI-2562, M.Trường chọn phương án b): nền nút chính, checkbox/switch đang bật, viền thẻ/chip/ô đang chọn đạt 3:1 với nền trang, nền thẻ và nền phụ ở cả hai chế độ, với mọi bộ phối màu. Ở chế độ tối `deriveTokens` (`darkModeUiColors`) nâng độ sáng `primary-fill` và `primary-600` (giữ sắc độ, tông) tới khi đạt; chữ trên nút giữ trắng nếu trắng vẫn đạt 4,5:1 ở cả thường/hover/bấm, không thì nền sáng thêm tới khi chữ tối `#11181C` đạt 7:1 và dùng chữ tối (cả 9 bộ có sẵn đều thành nền sáng chữ tối). Mục menu đang mở đã có thanh dọc màu `primary-text` nên không phụ thuộc nền `primary-50`. `tokens.test.ts` và `theme.test.ts` kiểm các cặp này.
+- **Quyết định 2026-11-13 (UNI-2559, M.Trường chọn phương án 2 và màu nhấn A):** bản trước giữ `primary-600` làm nền nút chính để đúng trang tham khảo, nhưng đo thực tế chữ trắng trên `#059669` chỉ 3,77:1, chữ `primary-600` trên `primary-50/100` chỉ 3,58/3,43:1 và chữ trắng trên `#F59223` chỉ 2,33:1, đều dưới AA cho chữ 14px. Đổi thành: chữ màu chính và nền nút chính `#047857` (5,21/4,99:1 trên nền nhạt, 5,48:1 với chữ trắng), hover `#065F46`, bấm `#064E3B`; chữ trên nút nhấn `#1A1A1F` (7,44:1), nền `#F59223` giữ nguyên; chữ lỗi `#B91C1C` (nền `#FEF2F2` 5,9:1; `#DC2626` chỉ 4,41:1). Bảng token dưới đây thắng các bản vẽ `docs/design/*.dc.html` ở những màu này. (Từ UNI-2966 bộ xanh lá này không còn; màu chính và màu nhấn theo 18 bộ ở mục 9.1.)
+- **Thành phần không phải chữ đạt 3:1** (WCAG 1.4.11; quyết định 2026-11-15, UNI-2562): nền nút chính, checkbox/switch đang bật, viền thẻ/chip/ô đang chọn đạt 3:1 với nền trang, nền thẻ và nền phụ ở cả hai chế độ. Từ UNI-2966 màu nút chính, chữ trên nút, `primary-600` của 18 bộ lấy đúng tệp thiết kế (mục 9.1): chế độ tối mọi bộ là nền sáng chữ tối `#11181C`. Mục menu đang mở đã có thanh dọc màu `primary-text` nên không phụ thuộc nền `primary-50`. `tokens.test.ts`, `palettes.source.test.ts` và `mobile-tokens.test.ts` kiểm các cặp này.
 - Mọi điều khiển dùng được bằng bàn phím, có vòng focus nhìn thấy được. Nút chỉ có icon phải có `aria-label`. Tắt viền ngoài mặc định bằng `outline-hidden` (ở chế độ tương phản cao vẫn còn viền), **không dùng `outline-none`**.
 - Vùng bấm tối thiểu 44×44px trên màn cảm ứng (mục 5.1).
 - Không truyền đạt trạng thái chỉ bằng màu: chip trạng thái luôn có chữ.
@@ -556,20 +561,87 @@ Hộp riêng (`insert/word/`) mở từ nút "Dán từ Word" của form soạn 
 Giữ bộ cấu hình giao diện như reap, áp dụng **toàn hệ thống** (web admin và web học viên dùng chung một cấu hình). Chi tiết ở spec mục 13.
 
 - **Lối vào:** một mục trong **menu chính** của trang quản trị (nhóm "Hệ thống" → "Tùy chỉnh giao diện"), chỉ hiện với người có quyền `APPEARANCE.MODIFY`. Không đặt trong menu avatar và **không dùng nút nổi** ở mép màn hình như reap.
-- **Trang tùy chỉnh:** cột trái là các nhóm tùy chọn, cột phải là vùng xem trước (nút, ô nhập, chip, bảng, thẻ, sidebar thu nhỏ).
+- **Trang tùy chỉnh** (UNI-2966, dựng đúng tệp thiết kế `man-tuy-chinh-giao-dien-admin-18-bo.html`): hai cột, trái 3 phần là các thẻ tùy chọn, phải 2 phần là Xem trước; `flex-wrap` với cơ sở 540px và 360px nên màn hẹp tự xếp một cột.
 
-| Nhóm | Tùy chọn |
+| Thẻ | Nội dung |
 |---|---|
-| Chế độ mặc định | Sáng, tối (tab phân đoạn). Nằm trên cùng; chú thích: "Áp dụng cho người chưa tự chọn chế độ ở thanh trên cùng" |
-| Bộ phối màu | 9 thẻ bộ cố định để chọn nhanh (mỗi thẻ: hai ô màu, tên, dải thu nhỏ nút chính và nút nhấn); thẻ đang dùng có viền `primary-600` và dấu tích. Thẻ thứ mười "Tự tùy chỉnh" mở hai ô Màu chính và Màu nhấn (bảng chọn màu + ô nhập mã). Danh sách bộ, cách suy ra token và các kiểm tra: spec mục 13.1 |
+| Chế độ mặc định | Radio Sáng / Tối. Đổi chỉ cập nhật bản nháp và vùng xem trước |
+| Bộ phối màu | 4 tab `Tương phản ấm – lạnh`, `Chuyển sắc đồng điệu`, `Đồng tông tối giản`, `Tất cả (18)` (`role=tablist`, ←/→ vòng, Home/End; chấm ở tab chứa bộ đang chọn); mở ở tab đầu. Dưới tab là câu giải thích nhóm. Lưới thẻ 1/2/3 cột (≥600px 2, ≥1200px 3); mỗi thẻ là nút `aria-pressed`: ô "Aa" tô màu nút chính và màu nhấn theo chế độ đang nháp, tên bộ, huy hiệu Mặc định, dòng mã `fill · accent`; thẻ đang chọn có dấu ✓. Tab Tất cả chia 3 khối có tiêu đề nhóm |
+| Tự tùy chỉnh | Thẻ riêng dưới thẻ Bộ phối màu. Bấm khi đang ở một bộ có sẵn luôn chép `scale[600]` và màu nhấn Sáng của bộ đang chọn vào hai ô Màu chính, Màu nhấn (ô màu + ô mã `#RRGGBB`); báo lỗi định dạng sau khi rời ô; cảnh báo tương phản hoặc dòng "Hai màu dùng được" |
+| Xem trước | Phụ đề `{bộ} · chế độ {mode}`; dải màu chính đủ 10 bậc 50–900; hộp xem trước (logo, tiêu đề, chữ phụ, liên kết, Nút chính / Nút phụ / Vào thi ngay, mục menu đang chọn, chip Hoạt động / Lỗi, ô nhập); thẻ bài thi cổng học viên (dải hero chuyển sắc, `-20%`, Mua bài thi, Vào bài thi; hai nút cùng một hàng khi đủ chỗ, màn 390px xếp hai hàng để không cắt chữ, lệch tệp thiết kế có chủ ý, D-68: lòng thẻ 241–256px, hai nút cần khoảng 255px ở vi và 285px ở en); bảng tương phản 3 dòng; chú thích nhãn trạng thái giữ màu và mỗi lần lưu ghi nhật ký |
 
 - **Người chưa tự chọn sáng/tối** dùng chế độ mặc định ở trên (cài sẵn: **Sáng**). Không tự theo chế độ sáng/tối của hệ điều hành (`prefers-color-scheme`); người dùng đổi bằng nút sáng/tối ở thanh trên, lựa chọn lưu bằng cookie (quyết định 2026-11-15, S-09).
 
 Không có tùy chọn bố cục và kích thước: sidebar, toolbar, bo góc, chiều cao điều khiển cố định theo tài liệu này.
 
 - Thanh dưới cùng: **Khôi phục mặc định** (kiểu Phụ) và **Lưu và áp dụng** (kiểu Chính). Thay đổi chưa lưu chỉ hiện ở vùng xem trước.
-- Khi màu tự chọn làm chữ khó đọc (tương phản dưới 4,5:1), hiện cảnh báo ngay cạnh ô chọn màu; hệ thống tự chọn màu chữ trắng hoặc đen đọc được hơn trên nền màu chính.
+- Khi màu tự chọn làm chữ khó đọc (tương phản dưới 4,5:1), hiện cảnh báo ngay cạnh ô chọn màu; hệ thống tự chọn màu chữ đọc được trên nền màu chính (mục 9.1).
 - Vì màu đổi được, thành phần **chỉ dùng token** (`primary-text`, `primary-fill`, `text`, `border`…), không viết mã màu. Chế độ tối định nghĩa lại các token trung tính; không viết kiểu riêng cho chế độ tối trong thành phần.
+
+### 9.1 Bộ phối màu và cách suy token
+
+Nguồn sự thật: hai tệp thiết kế UNI-2966 (`phoi-mau-sau-khi-ra-9d2e.html`, `man-tuy-chinh-giao-dien-admin-18-bo.html`). Dữ liệu sinh một lần vào `packages/ui/src/theme/palettes.ts` (`PRESET_PALETTES`), kiểm từng ký tự với oracle `packages/ui/src/theme/__fixtures__/palette-source.json` bằng `palettes.source.test.ts`. Tên vi/en của bộ ở `messages` web quản trị (`appearance.presets.<id>`).
+
+18 bộ = 6 tông gốc (`ocean`, `navy`, `mint`, `rose`, `lavender`, `amber`) × 3 nhóm, mã `<tông>-<nhóm>`. Ba bộ cùng tông dùng chung dải màu chính 50–900 và bậc nút; chỉ khác màu nhấn:
+
+| Nhóm | Tên (vi / en) | Quy tắc màu nhấn |
+|---|---|---|
+| `balanced` | Tương phản ấm – lạnh / Warm–Cool Contrast | M3 Complement (C=24) |
+| `harmonious` | Chuyển sắc đồng điệu / Analogous Harmony | M3 Tertiary (+60°, C=24) |
+| `tonal` | Đồng tông tối giản / Minimal Tonal | M3 Secondary Tonal (cùng tông, C=16) |
+
+| Mã | Tên | Nút chính Sáng / Tối | Chữ màu chính Sáng | Màu nhấn Sáng (nền · chữ) | Màu nhấn Tối (nền · chữ) |
+|---|---|---|---|---|---|
+| `ocean-balanced` | Biển Bắc Âu & Gỗ lũa | `#1F506B` / `#8CB9D8` | `#1F506B` | `#7B5734` · `#FFFFFF` | `#EEBD92` · `#472A0A` |
+| `navy-balanced` | Hải quân trầm & Đất nung | `#133870` / `#92B0F1` | `#133870` | `#775930` · `#FFFFFF` | `#E7C08E` · `#432C06` |
+| `mint-balanced` | Lục bạc hà & Gỗ hồng | `#15803D` / `#86EFAC` | `#14532A` ¹ | `#82524B` · `#FFFFFF` | `#F5B8AF` · `#4C2520` |
+| `rose-balanced` | Hồng mận & Rêu xô thơm | `#C92866` / `#F482A9` | `#A91F54` ¹ | `#496547` · `#FFFFFF` | `#B0CFAA` · `#1C361C` |
+| `lavender-balanced` | Tím oải hương & Đồng trầm | `#6D43DE` / `#C7B4FA` | `#6D43DE` | `#6A5E2F` · `#FFFFFF` | `#D7C68D` · `#3A3005` |
+| `amber-balanced` | Vàng hổ phách & Xanh đá | `#9B5A0E` / `#FFC464` | `#9B5A0E` | `#3F6375` · `#FFFFFF` | `#A7CCE0` · `#0A3445` |
+| `ocean-harmonious` | Biển Bắc Âu & Mây chiều | `#1F506B` / `#8CB9D8` | `#1F506B` | `#62597C` · `#FFFFFF` | `#CCC1E9` · `#342B4B` |
+| `navy-harmonious` | Hải quân trầm & Tím mận | `#133870` / `#92B0F1` | `#133870` | `#715574` · `#FFFFFF` | `#DEBCDF` · `#402843` |
+| `mint-harmonious` | Lục bạc hà & Lam vịnh | `#15803D` / `#86EFAC` | `#14532A` ¹ | `#39656D` · `#FFFFFF` | `#A1CED7` · `#00363D` |
+| `rose-harmonious` | Hồng mận & Nâu mật | `#C92866` / `#F482A9` | `#A91F54` ¹ | `#7C5734` · `#FFFFFF` | `#EEBD93` · `#47290B` |
+| `lavender-harmonious` | Tím oải hương & Hồng khói | `#6D43DE` / `#C7B4FA` | `#6D43DE` | `#7E525F` · `#FFFFFF` | `#F0B8C6` · `#4A2531` |
+| `amber-harmonious` | Vàng hổ phách & Rêu ô-liu | `#9B5A0E` / `#FFC464` | `#9B5A0E` | `#56633B` · `#FFFFFF` | `#BDCC9C` · `#293411` |
+| `ocean-tonal` | Biển Bắc Âu · Đồng tông | `#1F506B` / `#8CB9D8` | `#1F506B` | `#D2E5F5` · `#0B1D29` | `#374955` · `#D2E5F5` |
+| `navy-tonal` | Hải quân trầm · Đồng tông | `#133870` / `#92B0F1` | `#133870` | `#DBE2F9` · `#141B2C` | `#3F4759` · `#DBE2F9` |
+| `mint-tonal` | Lục bạc hà · Đồng tông | `#15803D` / `#86EFAC` | `#14532A` ¹ | `#D4E8D1` · `#0F1F11` | `#394B3A` · `#D4E8D1` |
+| `rose-tonal` | Hồng mận · Đồng tông | `#C92866` / `#F482A9` | `#A91F54` ¹ | `#FFD9E1` · `#2B151B` | `#5B3F46` · `#FFD9E1` |
+| `lavender-tonal` | Tím oải hương · Đồng tông | `#6D43DE` / `#C7B4FA` | `#6D43DE` | `#E9DEF8` · `#1E192B` | `#4A4358` · `#E9DEF8` |
+| `amber-tonal` | Vàng hổ phách · Đồng tông | `#9B5A0E` / `#FFC464` | `#9B5A0E` | `#FEDDBD` · `#281805` | `#58432C` · `#FEDDBD` |
+
+¹ Lệch thiết kế có chủ ý (D-61, người yêu cầu chọn): thiết kế cho `#15803D` (Lục bạc hà) và `#C92866` (Hồng mận), chỉ 4,48:1 trên `subtle` và 4,31:1 trên `primary-100`. Giữ cơ chế chọn bậc của thiết kế nhưng xét thêm các nền chữ thật sự nằm trên (bậc 100, `page`, `subtle`), ra bậc 900 và 800. Oracle giữ giá trị gốc (`primaryText`) và ghi lệch ở trường `adjusted`.
+
+**Token của bộ có sẵn** (theo `resolveTokens` của tệp màn):
+
+| Biến | Sáng | Tối |
+|---|---|---|
+| `primary-fill` | `scale[lightStep]` | `scale[darkStep]` |
+| `primary-fill-hover` | `scale[lightStep + 100]` (chặn 900) | `scale[darkStep − 100]` (chặn 200) |
+| `primary-fill-active` | một bậc nữa theo chiều hover | một bậc nữa theo chiều hover |
+| `on-primary` | `#FFFFFF` | `#11181C` |
+| `primary-text`, `link` | bậc đầu trong 700/800/900 đạt 4,5:1 trên trắng, bậc 50, bậc 100, `page`, `subtle` | `scale[300]` |
+| `primary-50` / `100` / `200` | `scale[50/100/200]` | `darkPrimary50/100/200` của bộ |
+| `primary-600` | bậc đầu trong 600/700/800 đạt 3:1 với trắng | `scale[400]` |
+| `primary-900` | `scale[900]` | `scale[200]` |
+| hero (`h1 → h2`) | `scale[lightStep + 100]` → `primary-fill` | `darkPrimary100` → `darkPrimary200` |
+| `accent-500`, `on-accent` | cặp Sáng của bộ | cặp Tối của bộ |
+| `primary-500`, `primary-700/800`, `accent-700`, `border-primary`, `hero-tint`, `shadow-primary`, `focus-ring` | thiết kế không nêu, hệ thống suy ra từ dải màu (`resolveThemeTokens`, `scale.ts`) | như Sáng |
+| trung tính, trạng thái | không đổi theo bộ (nhãn trạng thái giữ màu) | không đổi theo bộ |
+
+**Tự tùy chỉnh:** dải 50–900 sinh bằng `buildCustomScale` của tệp màn (OKLCH, kẹp từng kênh sRGB; màu chọn nằm ở bậc 600; `buildScale` trong `scale.ts` trùng từng ký tự). Sáng: nút `scale[700]`, hover `scale[800]`, chữ màu chính `scale[800]`, chữ trên nút trắng nếu đạt 4,5:1, không thì `#11181C`. Tối: nút `scale[300]`, hover `scale[200]`, chữ trên nút `#11181C`, chữ màu chính `scale[300]`, `primary-50` `#13202B`, hero `#162634 → #243D52`. Màu nhấn là màu chọn, chữ trên nút nhấn chọn như chữ trên nút chính.
+
+**Dự phòng của Tự tùy chỉnh** (D-59, D-60): công thức thiết kế là mặc định; chỉ ở màu mà thiết kế cho cặp chữ–nền dưới 4,5:1 mới đổi, mọi màu khác ra đúng thiết kế. Số ca đo trên lưới 4096 màu (mỗi kênh bước 17), test ghim số này:
+
+| Ca | Dự phòng | Số màu |
+|---|---|---|
+| Tối, chữ `#11181C` trên nút `scale[300]` không đạt | nút lên `scale[200]` | 1 (quét mịn gần đen: 7) |
+| Sáng, chữ màu chính `scale[800]` không đạt trên trắng, bậc 50, bậc 100, `page` hoặc `subtle` | lên `scale[900]` | 186 |
+| Tối, chữ màu chính `scale[300]` không đạt trên `surface`, `page`, `subtle`, `primary-50` hoặc `primary-100` | lên `scale[200]` | 5 |
+| Chữ trên nút nhấn: trắng và `#11181C` đều không đạt | chữ `#000000` | 238 mỗi chế độ |
+| Sáng, chữ trên nút chính: trắng và `#11181C` đều không đạt | chữ `#000000` | 264 |
+| Sáng, chữ trên nút không đạt trên hover `scale[800]` | hover và bấm đổi chiều (nhạt dần) | 1357 |
 
 ## 10. Cài đặt token
 
@@ -578,22 +650,22 @@ Token khai báo một lần trong `packages/ui/src/styles/tokens.css` bằng `@t
 ```css
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --color-primary-50: #ECFDF5;
-  --color-primary-100: #DCFCE7;
-  --color-primary-200: #A7E3C2;
-  --color-primary-500: #10B981;
-  --color-primary-600: #059669;
-  --color-primary-700: #047857;
-  --color-primary-800: #065F46;
-  --color-primary-900: #064E3B;
-  --color-primary-text: #047857;
-  --color-primary-fill: #047857;
-  --color-primary-fill-hover: #065F46;
-  --color-primary-fill-active: #064E3B;
+  --color-primary-50: #EAF5FF;
+  --color-primary-100: #CDE9FF;
+  --color-primary-200: #A7D5F5;
+  --color-primary-500: #527F9C;
+  --color-primary-600: #386682;
+  --color-primary-700: #1F506B;
+  --color-primary-800: #003B55;
+  --color-primary-900: #00293C;
+  --color-primary-text: #1F506B;
+  --color-primary-fill: #1F506B;
+  --color-primary-fill-hover: #003B55;
+  --color-primary-fill-active: #00293C;
   --color-on-primary: #FFFFFF;
-  --color-accent-500: #F59223;
-  --color-accent-700: #B45309;
-  --color-on-accent: #1A1A1F;
+  --color-accent-500: #7B5734;
+  --color-accent-700: #513313;
+  --color-on-accent: #FFFFFF;
   --color-text: #11181C;
   --color-text-secondary: #3A3A42;
   --color-text-muted: #6B6B72;
@@ -622,7 +694,7 @@ Quy ước giao diện cho hai ứng dụng native dành riêng cho học viên 
 
 ### 11.2 Nguồn màu, bảng `Palette`, màu trạng thái và chế độ sáng/tối
 
-- **Nguồn màu duy nhất (R-12 đợt khung, B1.4, D-36):** route công khai của web học viên `GET {THI360_WEB_URL}/mobile/appearance-tokens.json` (`apps/web-student/src/app/mobile/appearance-tokens.json/route.ts`). Route đọc `GET /api/v1/appearance` và chạy `deriveTokens` qua `packages/ui/src/theme/mobile-tokens.ts`; **không** port công thức suy ra màu sang Kotlin hay Swift.
+- **Nguồn màu duy nhất (R-12 đợt khung, B1.4, D-36):** route công khai của web học viên `GET {THI360_WEB_URL}/mobile/appearance-tokens.json` (`apps/web-student/src/app/mobile/appearance-tokens.json/route.ts`). Route đọc `GET /api/v1/appearance` và chạy `resolveThemeTokens` (mục 9.1) qua `packages/ui/src/theme/mobile-tokens.ts`; **không** port công thức suy ra màu sang Kotlin hay Swift.
   - Phản hồi `200` gồm: `version`, `mode` (`"light"` | `"dark"`), `presetId`, `light` (`Palette`), `dark` (`Palette`).
   - Bộ đệm và chu kỳ cập nhật: `ETag` theo `version`, `Cache-Control: no-cache`, trả `304 Not Modified` khi `If-None-Match` khớp. App nạp lại khi mở app hoặc đưa app từ nền trở lại sau ít nhất **60 giây**, áp ngay ở mọi màn khi `version` đổi mà không cần đăng nhập lại.
   - Xử lý lỗi: route trả `503` khi backend lỗi hoặc khi `presetId` không có trong danh sách bộ màu của web; khi gặp `503`, lỗi mạng hoặc JSON sai hình, app giữ bảng màu đang dùng và không rơi về mặc định một cách im lặng.
@@ -630,13 +702,13 @@ Quy ước giao diện cho hai ứng dụng native dành riêng cho học viên 
 
 | Nhóm | Trường trong `Palette` | Token web tương ứng | Quy tắc giá trị |
 |---|---|---|---|
-| Thương hiệu (7 màu) | `primaryFill` | `primary-fill` | Trùng `deriveTokens` cho 9 bộ cố định và `custom` ở cả sáng và tối |
-| Thương hiệu | `onPrimary` | `on-primary` | Trùng `deriveTokens` (sáng/tối) |
-| Thương hiệu | `primaryText` | `primary-text` | Trùng `deriveTokens` (sáng/tối) |
-| Thương hiệu | `primaryContainer` | `primary-50` | Trùng `deriveTokens` (sáng/tối) |
-| Thương hiệu | `primaryContainerStrong` | `primary-100` | Trùng `deriveTokens` (sáng/tối) |
-| Thương hiệu | `accent` | `accent-500` | Trùng `deriveTokens` (sáng/tối) |
-| Thương hiệu | `onAccent` | `on-accent` | Trùng `deriveTokens` (sáng/tối) |
+| Thương hiệu (7 màu) | `primaryFill` | `primary-fill` | Trùng `resolveThemeTokens` cho 18 bộ cố định và `custom` ở cả sáng và tối |
+| Thương hiệu | `onPrimary` | `on-primary` | Trùng `resolveThemeTokens` (sáng/tối) |
+| Thương hiệu | `primaryText` | `primary-text` | Trùng `resolveThemeTokens` (sáng/tối) |
+| Thương hiệu | `primaryContainer` | `primary-50` | Trùng `resolveThemeTokens` (sáng/tối) |
+| Thương hiệu | `primaryContainerStrong` | `primary-100` | Trùng `resolveThemeTokens` (sáng/tối) |
+| Thương hiệu | `accent` | `accent-500` | Trùng `resolveThemeTokens` (sáng/tối) |
+| Thương hiệu | `onAccent` | `on-accent` | Trùng `resolveThemeTokens` (sáng/tối) |
 | Trung tính (8 màu) | `bgPage` | `bg-page` (`--color-page`) | Sáng `#F7F8F9` (mục 2.3) · Tối `#0F1418` (`packages/ui/src/styles/tokens.css`), không đổi theo bộ màu |
 | Trung tính | `bgSurface` | `bg-surface` (`--color-surface`) | Sáng `#FFFFFF` · Tối `#171D22`, không đổi theo bộ màu |
 | Trung tính | `bgSubtle` | `bg-subtle` (`--color-subtle`) | Sáng `#F1F2F4` · Tối `#1E262C`, không đổi theo bộ màu |
@@ -661,8 +733,8 @@ Quy ước giao diện cho hai ứng dụng native dành riêng cho học viên 
 | `dangerSolid` | `--color-danger-solid` | `#dc2626` | `#dc2626` | Nền ô câu đã trả lời được đánh dấu trong bảng câu hỏi (D-29) |
 | `onDanger` | `--color-on-danger` | `#ffffff` | `#ffffff` | Chữ trên nền `dangerSolid` |
 
-- **Độ tương phản (mục 8, R-6):** chữ đạt tối thiểu **4,5:1** (WCAG AA, gồm cả `onDanger` trên `dangerSolid` và các cặp màu trạng thái trên nền tương ứng) và thành phần không phải chữ đạt tối thiểu **3:1** (WCAG 1.4.11) với cả 9 bộ cố định và cấu hình `custom` ở hai chế độ sáng/tối, kiểm tĩnh trên cùng tập cặp chữ–nền của `packages/ui/src/styles/tokens.test.ts`.
-- **Mặc định và ngoại tuyến:** lần mở đầu tiên chưa lấy được cấu hình từ máy chủ dùng bộ mặc định `thi360-green` chế độ `light` (khớp tệp hợp đồng `contracts/mobile/appearance/tokens-thi360-green.json`). Khi mất mạng ở các lần sau, app giữ bảng màu đã lưu gần nhất trên máy.
+- **Độ tương phản (mục 8, R-6):** chữ đạt tối thiểu **4,5:1** (WCAG AA, gồm cả `onDanger` trên `dangerSolid` và các cặp màu trạng thái trên nền tương ứng) và thành phần không phải chữ đạt tối thiểu **3:1** (WCAG 1.4.11) với cả 18 bộ cố định và cấu hình `custom` ở hai chế độ sáng/tối, kiểm tĩnh trên cùng tập cặp chữ–nền của `packages/ui/src/styles/tokens.test.ts`.
+- **Mặc định và ngoại tuyến:** lần mở đầu tiên chưa lấy được cấu hình từ máy chủ dùng bộ mặc định `thi360-green` chế độ `light` (khớp tệp hợp đồng `contracts/mobile/appearance/tokens-thi360-green.json`). Máy chủ đổi mặc định sang `ocean-balanced` từ UNI-2966 (hợp đồng `tokens-ocean-balanced.json`); bảng đóng gói trong app chưa đổi, là việc tiếp theo của app. Khi mất mạng ở các lần sau, app giữ bảng màu đã lưu gần nhất trên máy.
 - **Chế độ sáng/tối:** người dùng chưa tự chọn trên máy (`AppPreferences.themeMode` trống) dùng `mode` của cấu hình admin, **không theo chế độ sáng/tối của hệ điều hành**. Khi người dùng chọn Sáng hoặc Tối trong mục Tài khoản, lựa chọn `AppPreferences.themeMode` ghi đè `mode` của admin, lưu trên máy và giữ nguyên qua các lần tắt app và đăng xuất (như cookie `thi360_theme` trên web).
 
 ### 11.3 Khung điều hướng và bố cục theo bề rộng

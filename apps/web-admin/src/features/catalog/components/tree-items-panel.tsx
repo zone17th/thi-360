@@ -367,7 +367,7 @@ export function TreeItemsPanel({
           const loadedKids = byParent.get(node.id) ?? [];
           const hasKids = loadedKids.length > 0 || node.hasChildren;
           const isExp =
-            loadedKids.length > 0 && (expandedOverrides[node.id] ?? true);
+            loadedKids.length > 0 && (expandedOverrides[node.id] ?? false);
           rows.push({
             node,
             level,
@@ -493,7 +493,7 @@ export function TreeItemsPanel({
   function handleToggleExpand(id: string) {
     setExpandedOverrides((prev) => {
       const current = isFiltered
-        ? (prev[id] ?? true)
+        ? (prev[id] ?? false)
         : (prev[id] ?? deepLinkAncestorIds.includes(id));
       return { ...prev, [id]: !current };
     });
@@ -950,7 +950,8 @@ export function TreeItemsPanel({
     queryFn: () => api.getDescendants({ nodeId: activeNode!.id, leafOnly: true }),
     enabled: Boolean(activeNode && !activeNodeIsLeaf),
   });
-  const leafLevelName = displayLevels[levels.length - 1] ?? t("tree.defaultLevelName");
+  // Cây KNOWLEDGE có lá ở nhiều cấp: gọi chung là "kiến thức" thay vì tên cấp cuối.
+  const leafLevelName = displayLevels[group.code === "KNOWLEDGE" ? 2 : levels.length - 1] ?? t("tree.defaultLevelName");
   // System level names are translated titles lowered for grammar; custom level
   // names are user data and must stay verbatim.
   const questionScopeLeafLabel = isSystemGroup

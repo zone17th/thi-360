@@ -19,7 +19,7 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
  *     giữ nguyên gradeEnforcement REFERENCE của HSA Tiếng Anh khi mở DS và lưu.
  *  2) R-12 sống: QDA Lý 3 chùm → SECTION_SET_COUNT_RANGE và HSA Hóa 0 điền → SHORT_ANSWER_MIN hiện đúng câu ở /review
  *     (không rơi về INFO_MISSING), điều hướng về /structure; HSA Sử 0 điền không lỗi; hộp Công bố cảnh báo NEEDS_RECHECK và POST /publish trả 409 CHECK_REQUIRED.
- *  3) DS đặc thù: THPTQG Văn chỉ đọc không có nút Sửa vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
+ *  3) DS đặc thù: THPTQG Văn sửa được vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
  *     PROMPT/REFERENCE khóa công tắc áp dụng còn Phần II bật Áp dụng khi sinh đề và giữ sau tải lại.
  *  4) Sau FU #155 (V202611200710/0712/0713): GET /api/v1/admin/exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn,
  *     75 cặp chuẩn + 4 bí danh, và SPT GDKTPL mở DS giữ nguyên mã `GDKTPL` qua PUT/GET.
@@ -365,14 +365,14 @@ test("R-12 máy chủ (SECTION_SET_COUNT_RANGE, SHORT_ANSWER_MIN), Kiểm tra th
   );
 });
 
-test("DS đặc thù sống: THPTQG Văn chỉ đọc vs BCA Văn sửa MAPID, và V-SAT Toán 67 lệnh khóa áp dụng + Phần II bật Bắt buộc (AC-24, AC-28)", async ({
+test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID, và V-SAT Toán 67 lệnh khóa áp dụng + Phần II bật Bắt buộc (AC-24, AC-28)", async ({
   context,
   page,
 }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
 
-  // AC-24 (a): THPTQG Văn chỉ đọc trên DS, không có ô/nút Sửa dòng.
+  // AC-24 (a): THPTQG Văn sửa được trên DS (R-17), không còn dòng chữ chỉ đọc.
   const thptVanId = await createApiExam(admin, {
     kind: "THPTQG",
     scope: "SUBJECT",
@@ -383,10 +383,10 @@ test("DS đặc thù sống: THPTQG Văn chỉ đọc vs BCA Văn sửa MAPID, v
   await page.goto(`${ADMIN_URL}/exams/${thptVanId}/structure`);
   const thptRows = page.locator('[data-subject-form="ROWS"]');
   await expect(thptRows).toBeVisible();
-  await expect(thptRows.locator("[data-read-only-notice]")).toHaveText("Tự luận – tạm bỏ qua. Phần này không có ô sửa.");
-  await expect(thptRows.getByRole("button", { name: /^Sửa dòng/ })).toHaveCount(0);
+  await expect(thptRows.locator("[data-read-only-notice]")).toHaveCount(0);
+  await expect(thptRows.getByRole("button", { name: /^Sửa dòng/ }).first()).toBeVisible();
 
-  // AC-24 (b): BCA Văn 1 dòng tự luận mở sửa được và gán MAPID thật qua KnowledgePickerDialog.
+  // AC-24 (b): BCA Văn 1 dòng tự luận mở sửa được và gán MAPID thật qua quy tắc của dòng và KnowledgePickerDialog.
   const vanTree = await createKnowledgeTree(admin, "VAN", "CR5BCAVAN");
   const bcaVanId = await createApiExam(admin, {
     kind: "BCA",
@@ -399,13 +399,13 @@ test("DS đặc thù sống: THPTQG Văn chỉ đọc vs BCA Văn sửa MAPID, v
   await page.goto(`${ADMIN_URL}/exams/${bcaVanId}/structure`);
   const bcaRows = page.locator('[data-subject-form="ROWS"]');
   await expect(bcaRows).toBeVisible();
+  await bcaRows.getByRole("radio", { name: "Theo ma trận MAPID" }).check();
   await bcaRows.locator("[data-form-row]").first().getByRole("button", { name: /^Sửa dòng/ }).click();
   const bcaEditor = page.locator("[data-form-row-editor]");
   await expect(bcaEditor).toBeVisible();
-  await bcaEditor.getByRole("button", { name: "Thêm điều kiện" }).click();
-  await page.getByRole("menuitem", { name: /^MAPID \(lọc\)/ }).click();
-  await bcaEditor.getByRole("radio", { name: /^Theo chủ đề/ }).check();
-  await bcaEditor.getByRole("button", { name: "Chọn kiến thức" }).click();
+  await bcaEditor.getByTestId("mapid-rule-add").click();
+  const ruleDialog = page.getByRole("dialog", { name: "Thêm quy tắc" });
+  await ruleDialog.getByTestId("mapid-rule-mapid-picker").click();
   const picker = page.getByRole("dialog", { name: /Chọn kiến thức/ });
   await picker.getByPlaceholder("Tìm theo mã hoặc tên").fill(vanTree.leafCode);
   const leafCheckbox = picker.getByRole("checkbox", { name: new RegExp(`^${vanTree.leafCode} `) });
@@ -413,6 +413,9 @@ test("DS đặc thù sống: THPTQG Văn chỉ đọc vs BCA Văn sửa MAPID, v
   await leafCheckbox.check();
   await picker.getByRole("button", { name: /^Áp dụng/ }).click();
   await expect(picker).toBeHidden();
+  await ruleDialog.getByTestId("mapid-rule-type-SOURCE").click();
+  await ruleDialog.getByTestId("mapid-rule-save").click();
+  await expect(ruleDialog).toBeHidden();
   const [bcaSaveRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${bcaVanId}/structure`) && res.request().method() === "PUT"),
     page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
@@ -420,7 +423,9 @@ test("DS đặc thù sống: THPTQG Văn chỉ đọc vs BCA Văn sửa MAPID, v
   expect(bcaSaveRes.status(), await bcaSaveRes.text()).toBe(200);
   await page.waitForURL(/\/exams\/[^/]+\/listing/);
   const bcaAfter = await getStructure(admin, bcaVanId);
-  expect(allSections(bcaAfter)[0]!.blocks?.[0]?.knowledgeScope?.nodeIds).toContain(vanTree.leafId);
+  const bcaSection = allSections(bcaAfter)[0]!;
+  expect(bcaSection.mapidMode).toBe("MATRIX");
+  expect(bcaSection.mapidRules).toEqual([expect.objectContaining({ type: "SOURCE", groupId: bcaSection.blocks![0]!.id, nodeIds: [vanTree.leafId] })]);
 
   // AC-28: V-SAT Toán có 67 lệnh PROMPT/REFERENCE khóa áp dụng, còn Phần II thêm độ khó QUESTION bật REQUIRED và bền qua tải lại.
   const vsatId = await createApiExam(admin, {
