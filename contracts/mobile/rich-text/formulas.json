@@ -40246,6 +40246,36 @@
       "sheetKey": null
     },
     {
+      "latex": "\\ce{H2SO4}",
+      "display": "inline",
+      "origin": "repo-sample",
+      "group": null,
+      "kind": null,
+      "rejectedArea": null,
+      "katexRenders": true,
+      "sheetKey": null
+    },
+    {
+      "latex": "\\ce{NaOH}",
+      "display": "inline",
+      "origin": "repo-sample",
+      "group": null,
+      "kind": null,
+      "rejectedArea": null,
+      "katexRenders": true,
+      "sheetKey": null
+    },
+    {
+      "latex": "\\ce{CaCO3}",
+      "display": "inline",
+      "origin": "repo-sample",
+      "group": null,
+      "kind": null,
+      "rejectedArea": null,
+      "katexRenders": true,
+      "sheetKey": null
+    },
+    {
       "latex": "x^2",
       "display": "inline",
       "origin": "repo-sample",
