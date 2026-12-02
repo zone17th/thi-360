@@ -210,15 +210,15 @@ async function runStandardKindFlow(
   return attemptId;
 }
 
-test.describe("AC-24 chín kỳ thi E2E", () => {
+test.describe("AC-24 mười kỳ thi E2E (QA1 AC-2)", () => {
   test.beforeAll(async ({ browser }) => {
     await ensureDsReady(browser);
   });
 
-  test("AC-24 chín kỳ thi: mua -> làm bài -> nộp bài -> kết quả SCORED cho cả 9 kỳ thi (HSA, QDA, BCA, VACT, SP2E, SPT, THPTQG, HSCA, VSAT)", async ({
+  test("AC-24 mười kỳ thi (QA1 AC-2): mua -> làm bài -> nộp bài -> kết quả SCORED cho cả 10 kỳ thi (HSA, QDA, BCA, VACT, SP2E, SPT, THPTQG, HSCA, VSAT, TSA)", async ({
     browser,
   }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(720_000);
 
     let admin: Awaited<ReturnType<typeof adminApi>> | undefined;
     let context: Awaited<ReturnType<typeof browser.newContext>> | undefined;
@@ -372,6 +372,73 @@ test.describe("AC-24 chín kỳ thi E2E", () => {
         await expect(segmentsSection).toBeVisible({ timeout: 20_000 });
         for (const seg of ["Phần I", "Phần II", "Phần III", "Phần IV"]) {
           await expect(segmentsSection.getByText(seg).first()).toBeVisible();
+        }
+      });
+
+      await test.step("10. TSA (DS-TSA-FULL): tuần tự 3 phần có câu Kéo thả + /result Đã chấm (QA1 AC-2)", async () => {
+        const { entitlementId } = await purchaseExamViaUi(page, "DS-TSA-FULL");
+        const attemptId = await startAttemptHandlingPreChoice(page, entitlementId);
+
+        const state = await getAttemptStateApi(page.request, attemptId);
+        expect(state.timing).toBe("PER_PART");
+        expect(state.navigationMode).toBe("SEQUENTIAL");
+        expect(state.parts).toHaveLength(3);
+
+        const answerAndRequireMatching = async () => {
+          await answerOpenPartUnits(page, 40);
+          if ((await page.locator('[data-matching-slot][data-slot-filled="true"]').count()) === 0) {
+            const nextBtn = page.getByRole("button", { name: "Câu sau" });
+            for (let step = 0; step < 45; step += 1) {
+              if ((await page.locator("[data-matching-slot]").count()) > 0) break;
+              if ((await nextBtn.count()) === 0 || (await nextBtn.isDisabled())) break;
+              await nextBtn.click();
+            }
+            if ((await page.locator("[data-matching-slot]").count()) > 0) {
+              await answerOpenPartUnits(page, 40);
+            }
+          }
+          expect(
+            await page.locator('[data-matching-slot][data-slot-filled="true"]').count(),
+            "answerCurrentUnit phải điền được câu Kéo thả trong TSA",
+          ).toBeGreaterThan(0);
+        };
+
+        for (let partIdx = 0; partIdx < 2; partIdx += 1) {
+          await answerAndRequireMatching();
+          await page.getByRole("button", { name: "Hoàn thành phần" }).click();
+          const finishDialog = page.getByRole("dialog");
+          await expect(finishDialog).toBeVisible();
+          await finishDialog.getByRole("button", { name: "Hoàn thành phần" }).click();
+          await expect(finishDialog).toBeHidden({ timeout: 20_000 });
+          await expect(page.locator("main fieldset[data-attempt-question-fieldset]")).toBeVisible({ timeout: 30_000 });
+        }
+
+        await expect(page.locator("[data-subject-group]")).toHaveCount(3, { timeout: 20_000 });
+        await answerOpenPartUnits(page, 40);
+
+        await page.getByRole("button", { name: "Nộp bài" }).click();
+        const submitDialog = page.getByRole("dialog");
+        await expect(submitDialog).toBeVisible();
+        await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
+        await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+
+        const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
+        await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);
+        await viewResultLink.click();
+        await page.waitForURL(new RegExp(`/attempts/${attemptId}/result`), { timeout: 45_000 });
+        expect(await gradePendingEssayIfNeeded(page, attemptId, admin!)).toBe("SCORED");
+        await page.reload();
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText("Đã chấm", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+
+        const partsSection = page.locator('section[aria-labelledby="result-parts-title"]');
+        await expect(partsSection).toBeVisible({ timeout: 20_000 });
+        await expect(partsSection.getByRole("article")).toHaveCount(3);
+
+        const subjectsSection = page.locator('section[aria-labelledby="result-subjects-title"]');
+        await expect(subjectsSection).toBeVisible({ timeout: 20_000 });
+        for (const subjectName of ["Vật lí", "Hóa học", "Sinh học"]) {
+          await expect(subjectsSection).toContainText(subjectName);
         }
       });
     } finally {
