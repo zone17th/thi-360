@@ -1005,8 +1005,27 @@ async function createCompletedAndActiveAttempts(
     await answerUnitAt(page, 0);
     await waitForSavedStatus(page);
     await page.getByRole("button", { name: "Nộp bài", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Nộp bài", exact: true }).click();
-    await page.waitForURL(new RegExp(`/attempts/${completedAttemptId}/result`), { timeout: 60_000 });
+    const submitDialog = page.getByRole("dialog");
+    await expect(submitDialog).toBeVisible();
+    await submitDialog.getByRole("button", { name: "Nộp bài", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+
+    const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
+    await expect(viewResultLink).toHaveAttribute("href", `/attempts/${completedAttemptId}/result`);
+    await viewResultLink.click();
+    await page.waitForURL(new RegExp(`/attempts/${completedAttemptId}/result`), { timeout: 45_000 });
+    await expect
+      .poll(
+        async () => {
+          const res = await page.request.get(
+            `${WEB_URL}/api/v1/me/attempts/${encodeURIComponent(completedAttemptId)}/result`,
+          );
+          if (!res.ok()) return "";
+          return ((await res.json()) as { state?: string }).state ?? "";
+        },
+        { message: `chờ lượt ${completedAttemptId} sang SCORED`, timeout: 45_000 },
+      )
+      .toBe("SCORED");
     await expect(page.locator('section[aria-labelledby="result-total-title"]')).toBeVisible({ timeout: 60_000 });
 
     const dragAttemptId = await startAttemptFromPrepare(page, fullEntitlementId);
