@@ -8066,6 +8066,12 @@
       "close": "Close"
     },
     "tsa": {
+      "check": {
+        "preview": {
+          "partsLabel": "Parts of the preview paper",
+          "skill": "Skill: {skill}"
+        }
+      },
       "reading": {
         "row": { "title": "Passages and position conditions" },
         "setForm": {
