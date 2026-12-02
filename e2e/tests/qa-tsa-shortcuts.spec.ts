@@ -315,7 +315,7 @@ test.describe("QA1 D-86(b) · Phím tắt n/p/f/1–4 và mũi tên trong bài t
       await jumpToQuestion(page, shortAnswer.displayNo!);
 
       const saSection = questionSection(page, shortAnswer.itemId);
-      const saInput = saSection.locator(`#${shortAnswer.itemId}-input`);
+      const saInput = saSection.locator(`input[id="${shortAnswer.itemId}-input"]`);
       const saNavBtn = navButton(page, shortAnswer.displayNo!);
       await expect(saNavBtn).toHaveAttribute("data-flagged", "false");
 
