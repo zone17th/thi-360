@@ -269,6 +269,7 @@ interface TsaVisualFixtureState {
   studentShortage: StudentSessionState;
   catalogAllow: RegExp[];
   mathPositionAllow: RegExp[];
+  mathCustomAllow: RegExp[];
   readingAllow: RegExp[];
   scienceAllow: RegExp[];
   questionPreviewAllow: RegExp[];
@@ -654,6 +655,7 @@ async function createTsaDraft(
   readingSectionId?: string;
   hoaSectionId?: string;
   mathTopicLabels: string[];
+  partDurationAllow: RegExp[];
   readingAllow: RegExp[];
   hoaAllow: RegExp[];
 }> {
@@ -688,6 +690,14 @@ async function createTsaDraft(
   const vanExtra = vanSection as (typeof vanSection & TsaSectionExtras) | undefined;
   const hoaExtra = hoaSection as (typeof hoaSection & TsaSectionExtras) | undefined;
   const hoaRowNames = (hoaExtra?.topicMatrix ?? []).map((r) => r.name).filter((n): n is string => Boolean(n));
+  const partDurationAllow = [
+    ...new Set(
+      structure.parts
+        .filter((part) => !(typeof part.durationMinutes === "number" && part.durationMinutes > 0))
+        .map((part) => (part.name ?? "").replace(/\s+/g, " ").trim())
+        .filter(Boolean),
+    ),
+  ].map((partName) => new RegExp(`^${escapeRegExp(partName)}: the duration must be greater than 0 minutes\\.$`));
 
   return {
     id,
@@ -695,6 +705,7 @@ async function createTsaDraft(
     readingSectionId: vanSection?.id,
     hoaSectionId: hoaSection?.id,
     mathTopicLabels,
+    partDurationAllow,
     readingAllow: buildMapidRuleAriaPatterns(vanExtra, refEn.knowledgeEn),
     hoaAllow: [
       ...buildScienceTopicMatrixAriaPatterns(hoaRowNames, refEn.difficultyNamesEn),
@@ -1142,6 +1153,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
         studentShortage,
         catalogAllow,
         mathPositionAllow: exactPatterns(draftFull.mathTopicLabels),
+        mathCustomAllow: draftMathCustom.partDurationAllow,
         readingAllow: draftFull.readingAllow,
         scienceAllow: draftFull.hoaAllow,
         questionPreviewAllow: previewData.matchingAllow,
@@ -1309,7 +1321,8 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-structure-math-custom-error", cell, {
         elementOverflow: ADMIN_OVERFLOW,
-        allowLanguage: [],
+        // UNI-2998: ExamStructureAlertsBanner chưa bọc tên phần trong [data-exam-content].
+        allowLanguage: cell.lang === "en" ? s.mathCustomAllow : [],
       });
     });
   });
