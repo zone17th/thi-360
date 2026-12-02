@@ -8,7 +8,7 @@
     },
     "questionSamples": {
       "path": "apps/web-student/src/app/dev/question-kit/question-samples.json",
-      "sampleCount": 11
+      "sampleCount": 12
     },
     "formulaCatalogue": {
       "path": "docs/specs/fixtures/formula-catalogue.json",

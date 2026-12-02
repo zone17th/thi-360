@@ -19938,7 +19938,28 @@
       ]
     },
     {
+      "id": "F-4023",
+      "latex": "\\ce{H2SO4}",
+      "display": false,
+      "glyphs": "H2SO4",
+      "signs": []
+    },
+    {
+      "id": "F-4024",
+      "latex": "\\ce{NaOH}",
+      "display": false,
+      "glyphs": "NaOH",
+      "signs": []
+    },
+    {
       "id": "F-4025",
+      "latex": "\\ce{CaCO3}",
+      "display": false,
+      "glyphs": "CaCO3",
+      "signs": []
+    },
+    {
+      "id": "F-4028",
       "latex": "\\ce{H2O}",
       "display": false,
       "glyphs": "H2O",
