@@ -8,6 +8,12 @@
 - Tận dụng danh sách và hồ sơ lượt thi, đơn và chấm đang có. API theo module, không tải từng trang hồ sơ để cộng tổng; ngày thu tiền phân biệt với ngày tạo đơn, đơn bộ đề chỉ tính một lần.
 - OpenApiExportIT và 4 IT báo cáo/đơn hàng qua trên PostgreSQL; kiểm tra bổ sung và cổng Devin Cloud theo SHA ghi trên UNI-2977. Claude Fable điều phối nhận bàn giao merge/deploy sau CI.
 
+### Web học viên · UNI-2973 (2026-12-01)
+
+- Triển khai [thiết kế UNI-2970](https://share.orca.dev/a/Iw9eTuKFMm1D) cho thư viện, lịch sử, đơn hàng và hồ sơ. Menu liền mạch, tab hiện tại có vạch màu theo cấu hình admin. Trên desktop menu ghim ở trên; ở màn hình tối đa 1024 px bốn tab chia đều thanh dưới toàn chiều ngang. Nội dung rộng 90%; giữ landing và các luồng thao tác hiện có.
+- Thẻ bài dùng UUID thật để lọc lịch sử. Biểu đồ dùng các lượt đã chấm của cùng bài, phiên bản và thang điểm trên trang. Bộ lọc trạng thái đơn chạy trước phân trang, trong phạm vi người đăng nhập; tổng tiền ghi rõ trang được tính.
+- Kiểm chứng [PR #305](https://github.com/UNIAI-TEAM/thi-360/pull/305): backend, web và ba shard E2E chạy tuần tự trên devin-ci-2, cùng SHA đầu PR; kết quả ghi trên UNI-2973.
+
 ### Nạp lại MAPID tổng hợp trên demo (2026-11-30, `UNI-2913`)
 
 - **Demo đã xong:** xóa hết dữ liệu test (giữ 12 tài khoản, vai trò, mẫu đề, danh mục nền), nâng nhóm `KNOWLEDGE` lên 5 cấp bằng migration `V202611301000`, nhập 6.515 nút MAPID (289/1.629/4.364/156/77 theo cấp; gộp/bỏ 715 mã trùng, gồm 25 nút trung gian của Địa, xem `gop.csv`). Văn, Anh, Sử, Địa không gán khối. Đối chiếu mã, tên, cha, cấp, môn, khối: 0 lệch.
