@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "zone": "Asia/Ho_Chi_Minh",
+  "calendar": {"id":"fixture-vn-2026-27:v1","workdays":[1,2,3,4,5],"open":"08:00","close":"17:30","holidays":["2027-01-01"]},
+  "clocks": [
+    {"clock":"technical-email","start":"2026-12-04T09:30:00Z","due":"2026-12-09T05:00:00Z","stopsAt":"HUMAN_TECH_REPLY","doesNotStopAt":["AUTO_REPLY","APP_RECEIPT"]},
+    {"clock":"grant-after-payment","start":"2026-12-31T09:30:00Z","due":"2027-01-08T10:00:00Z","stopsAt":"GRANT_CREATED","doesNotStopAt":["STAFF_REPLY","TICKET_CLOSED"]},
+    {"clock":"refund-email","start":"2026-12-10T02:00:00Z","due":"2026-12-17T16:59:59.999Z","stopsAt":"EMAIL_RECEIVED","doesNotStopAt":["TICKET_CREATED"]},
+    {"clock":"refund-response","start":"2026-12-10T03:00:00Z","due":"2026-12-15T10:30:00Z","stopsAt":"STAFF_RESPONSE","doesNotStopAt":["AUTO_REPLY"]},
+    {"clock":"refund-credit","start":"2026-12-15T05:00:00Z","due":"2026-12-24T10:30:00Z","stopsAt":"MATCHED_ORIGINAL_METHOD_CREDIT","doesNotStopAt":["GATEWAY_SUBMITTED","SUCCEEDED","00/06","UNMATCHED_CREDIT"]}
+  ],
+  "thresholds": [
+    {"kind":"UNFULFILLED","elapsedMinutes":4320,"started":0,"eligible":false},
+    {"kind":"UNFULFILLED","elapsedMinutes":4321,"started":0,"eligible":true},
+    {"kind":"UNFULFILLED","elapsedMinutes":4321,"started":1,"eligible":false},
+    {"kind":"OUTAGE","elapsedMinutes":2879,"extendMinutes":0},
+    {"kind":"OUTAGE","elapsedMinutes":2880,"extendMinutes":2880}
+  ],
+  "email": {"ticketDate":"2026-12-17","receivedDate":"2026-12-18","timely":false},
+  "credit": {"atDeadline":"DUE_UNCONFIRMED","late09":"REOPEN_RECONCILIATION","additionalPayouts":0},
+  "unknownClock": {"start":null,"due":null,"state":"UNKNOWN"}
+}

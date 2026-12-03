@@ -3,6 +3,8 @@
 
 Đã duyệt G2/G3: plan 1.3, CR-01 và phụ lục EXAM/AC-1. [24 sub-issue triển khai](TASK.md) theo dõi hỗ trợ học viên, báo cáo và nhật ký. Base `14bb27b9`; tổng 129 điểm. Wave 1 gồm CONTRACT, ACCESS, UIBASE và POLICY. Theo D-161 mỗi task chạy test liên quan, QA kiểm xuyên miền, bộ CI đầy đủ nằm trên PR cuối vào develop. Chưa nghiệm thu task hoặc phát hành.
 
+- UNI-3015 · CONTRACT: [giao kèo v1 và fixture tổng hợp](contracts/operations/v1/README.md) cho SUP, FILE, POLICY, FLOW, REPORT và TRACE; đăng ký schema support/reporting cho hai profile. Lệnh đối chiếu: `node --test contracts/operations/v1/fixtures.test.mjs contracts/operations/v1/verified-channel-contract.test.mjs`, `ModularityTest`, `OpsModuleBootstrapIT`. Chứng cứ, SHA đã kiểm và quyết định nhập theo bình luận UNI-3015; fixture không xác nhận tính năng thật đã phát hành.
+
 
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.
 
