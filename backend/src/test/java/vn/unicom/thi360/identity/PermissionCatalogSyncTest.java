@@ -37,6 +37,8 @@ import vn.unicom.thi360.shared.security.SessionAuthzResolver;
 
 class PermissionCatalogSyncTest extends AbstractIntegrationTest {
 
+    private static final int SYSTEM_ADMIN_DEFAULT_COUNT = 27;
+
     @Autowired
     private PermissionRepository permissionRepository;
 
@@ -117,7 +119,9 @@ class PermissionCatalogSyncTest extends AbstractIntegrationTest {
 
     @Test
     void fourSystemRolesAreSeededWithSpecDefaultPermissions() {
-        assertSystemRole("system_admin", Access.MANAGE, Permission.values().length);
+        assertSystemRole("system_admin", Access.MANAGE, SYSTEM_ADMIN_DEFAULT_COUNT);
+        assertThat(codesOfRole("system_admin")).doesNotContain(
+                Permissions.SUPPORT_VIEW, Permissions.SUPPORT_MODIFY, Permissions.REPORT_VIEW, Permissions.REPORT_EXPORT);
         assertSystemRole("content_admin", Access.MANAGE, 10,
                 Permissions.CATALOG_VIEW, Permissions.CATALOG_MODIFY,
                 Permissions.QUESTION_VIEW, Permissions.QUESTION_MODIFY,
@@ -303,7 +307,7 @@ class PermissionCatalogSyncTest extends AbstractIntegrationTest {
 
             // Vai trò hệ thống nhận lại 5 quyền mới: mọi quyền trừ AUDIT.VIEW bị tháo tay
             assertThat(rolePermissionRepository.findAllByIdRoleId(adminRoleId))
-                    .hasSize(Permission.values().length - 1);
+                    .hasSize(SYSTEM_ADMIN_DEFAULT_COUNT - 1);
             Set<String> adminCodes = permissionRepository
                     .findAllById(rolePermissionRepository.findAllByIdRoleId(adminRoleId).stream()
                             .map(rp -> rp.getId().getPermissionId())
@@ -494,7 +498,7 @@ class PermissionCatalogSyncTest extends AbstractIntegrationTest {
         assertThat(codesOfRole("system_admin")).containsAll(WAVE3_CODES);
         assertThat(rolePermissionRepository.findAllByIdRoleId(
                 roleRepository.findByCodeNormalized("system_admin").orElseThrow().getId()))
-                .hasSize(Permission.values().length);
+                .hasSize(SYSTEM_ADMIN_DEFAULT_COUNT);
     }
 
     @Test
@@ -550,7 +554,7 @@ class PermissionCatalogSyncTest extends AbstractIntegrationTest {
 
             Set<String> adminCodes = codesOfRole("system_admin");
             assertThat(adminCodes).containsAll(WAVE3_CODES);
-            assertThat(adminCodes).hasSize(Permission.values().length - 1);
+            assertThat(adminCodes).hasSize(SYSTEM_ADMIN_DEFAULT_COUNT - 1);
 
             // Grant bị tháo tay KHÔNG bị khôi phục
             assertThat(adminCodes).doesNotContain(removedCode);
