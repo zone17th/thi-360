@@ -39,6 +39,7 @@ test.describe("Quên và đặt lại mật khẩu", () => {
     await expect(page).toHaveURL(`${WEB_URL}/home`);
 
     // Liên kết đã dùng không còn hiệu lực: trang hướng dẫn gửi yêu cầu mới.
+    await page.goto("about:blank");
     await page.context().clearCookies();
     await page.goto(`${WEB_URL}/reset-password?token=${encodeURIComponent(token)}`);
     await page.getByLabel(/^Mật khẩu mới/).fill(NEW_PASSWORD);

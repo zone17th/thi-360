@@ -47,7 +47,14 @@ class AttemptSpiIT extends AbstractAttemptDsIT {
     void statusProviderIncludesStarting() throws Exception {
         UUID userId = createStudent("spi-status");
         GrantOrderResult.Line line = grant(userId, "DS-HSA-PART-MATH-MINI", 3, List.of());
-        storefrontProjectionService.project(line.examId());
+        Integer existingStorefront = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM commerce.storefront_product WHERE exam_id = ?",
+                Integer.class,
+                line.examId());
+        boolean projectedHere = existingStorefront == null || existingStorefront == 0;
+        if (projectedHere) {
+            storefrontProjectionService.project(line.examId());
+        }
         try {
         ServingExam serving = publishedExamPort.findServing(line.examId()).orElseThrow();
         PublishedVersion v = serving.version();
@@ -146,7 +153,9 @@ class AttemptSpiIT extends AbstractAttemptDsIT {
                 attemptStatusProvider.findLatestResultAttempt(userId, line.entitlementId());
         assertThat(result).contains(new ResultAttempt(inProgId, finished));
         } finally {
-            jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", line.examId());
+            if (projectedHere) {
+                jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", line.examId());
+            }
         }
     }
 
