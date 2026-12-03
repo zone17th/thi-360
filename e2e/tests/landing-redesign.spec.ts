@@ -3,12 +3,81 @@ import path from "node:path";
 import { WEB_URL } from "./helpers/editor-qa";
 import { examByCode } from "./helpers/published-exam-set";
 import {
+  applyMatrixCookies,
+  auditContrast,
   auditHorizontalOverflow,
   launchMatrixBrowser,
   matrixCells,
   openMatrixContext,
   visualDir,
 } from "./helpers/visual-matrix";
+
+test("danh mục: kéo thân thẻ cập nhật ngay, kéo từ liên kết không mở bài, nhấp thường vẫn mở", async ({ page }) => {
+  // Khung hẹp với chuột desktop để ngay cả danh mục chỉ có hai bài cũng cuộn được.
+  await page.setViewportSize({ width: 390, height: 850 });
+  await openLanding(page);
+  const landingUrl = page.url();
+  const rail = page.getByRole("region", { name: "Danh sách bài thi" });
+  const card = rail.getByRole("article").first();
+  const body = card.locator("p").first();
+  const details = card.getByRole("link", { name: "Xem chi tiết" });
+  await body.scrollIntoViewIfNeeded();
+  await expect(rail).toHaveCSS("cursor", "grab");
+  await expect(body).toHaveCSS("cursor", "grab");
+  await expect(details).toHaveCSS("cursor", "pointer");
+
+  const start = await body.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.right - 24, y: r.top + r.height / 2 };
+  });
+  const before = await rail.evaluate((el) => el.scrollLeft);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 48, start.y, { steps: 4 });
+  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 48, 0);
+  await expect(rail).toHaveCSS("cursor", "grabbing");
+  await expect(details).toHaveCSS("cursor", "grabbing");
+  await page.mouse.move(start.x - 150, start.y, { steps: 6 });
+  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 150, 0);
+  await page.mouse.up();
+  await expect(rail).toHaveCSS("cursor", "grab");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await expect(page).toHaveURL(landingUrl);
+
+  // Kéo trực tiếp trên liên kết cũng không được kích hoạt nó khi nhả.
+  await details.scrollIntoViewIfNeeded();
+  const point = await details.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await expect(details).toHaveCSS("cursor", "pointer");
+  await page.mouse.move(point.x - 32, point.y, { steps: 4 });
+  await expect(details).toHaveCSS("cursor", "grabbing");
+  await page.mouse.up();
+  await expect(details).toHaveCSS("cursor", "pointer");
+  await expect(page).toHaveURL(landingUrl);
+  const href = await details.getAttribute("href");
+  expect(href).toMatch(/^\/exams\//);
+  await details.click();
+  await expect(page).toHaveURL(new URL(href!, landingUrl).href);
+});
+
+for (const cell of matrixCells().filter(({ lang }) => lang === "vi")) {
+  test(`quy trình cùng nền Lợi ích, chữ đủ tương phản: ${cell.width}px ${cell.mode}`, async ({ page, context }) => {
+    await applyMatrixCookies(context, cell, WEB_URL);
+    await page.setViewportSize({ width: cell.width, height: cell.height });
+    await page.goto(WEB_URL);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", cell.mode);
+    const stepsSelector = 'section[aria-labelledby="steps-title"]';
+    const steps = page.locator(stepsSelector);
+    await expect(steps.getByRole("heading", { level: 2 })).toBeVisible();
+    const surface = await page.locator('section[aria-labelledby="why-title"]').evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(steps).toHaveCSS("background-color", surface);
+    expect(await auditContrast(page, { scope: stepsSelector, min: 4.5 })).toEqual([]);
+  });
+}
 
 test("hồ sơ HSA: chuyển bằng chuột và bàn phím không đẩy trang, từng đề giữ đáp án của mình", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

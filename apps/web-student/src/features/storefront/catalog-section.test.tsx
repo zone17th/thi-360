@@ -198,6 +198,60 @@ describe("CatalogSection · điều kiện nằm trên URL (AC-2, AC-3, AC-10)",
     }
   });
 
+  function renderScrollableRail() {
+    renderWithProviders(<CatalogSection query={EMPTY_CATALOG_QUERY} filters={FILTERS} products={page({ totalItems: 2, totalPages: 1 })} />);
+    const rail = screen.getByRole("region", { name: "Danh sách bài thi" });
+    Object.defineProperties(rail, { scrollWidth: { value: 1000 }, clientWidth: { value: 400 } });
+    fireEvent.resize(window);
+    const link = within(rail).getByRole("link", { name: FULL_CARD.name });
+    return { rail, link };
+  }
+
+  it("kéo ngang từ hành động trên thẻ cuộn trước khi thả, chỉ hủy đúng cú nhấp sau kéo", async () => {
+    const { rail, link } = renderScrollableRail();
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1 };
+    const down = () => fireEvent.pointerDown(link, { ...mouse, clientX: 250 });
+    const move = (x: number) => fireEvent.pointerMove(link, { ...mouse, clientX: x });
+    const up = (x: number) => fireEvent.pointerUp(link, { ...mouse, buttons: 0, clientX: x });
+    down();
+    move(248);
+    expect(rail.scrollLeft).toBe(0);
+    up(248);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+
+    down();
+    move(225);
+    move(180);
+    await waitFor(() => expect(rail.scrollLeft).toBe(70));
+    move(205);
+    await waitFor(() => expect(rail.scrollLeft).toBe(45));
+    up(205);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+    fireEvent.click(link, { detail: 0 }); // Kích hoạt bằng bàn phím.
+    expect(click).toHaveBeenCalledTimes(2);
+    down();
+    up(250);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(3);
+  });
+
+  it("để trình duyệt xử lý vuốt cảm ứng và bỏ khung cuộn đang chờ khi chuột bị hủy", async () => {
+    const { rail } = renderScrollableRail();
+    for (const pointerType of ["touch", "mouse"]) {
+      const pointer = { pointerId: 2, pointerType, isPrimary: true, button: 0, buttons: 1 };
+      fireEvent.pointerDown(rail, { ...pointer, clientX: 200 });
+      fireEvent.pointerMove(rail, { ...pointer, clientX: 120 });
+      if (pointerType === "mouse") fireEvent.pointerCancel(rail, pointer);
+      await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+      expect(rail.scrollLeft).toBe(0);
+      fireEvent.pointerUp(rail, { ...pointer, buttons: 0, clientX: 120 });
+    }
+  });
+
   it("phím mũi tên đi một thẻ theo kích thước thật và tôn trọng giảm chuyển động", async () => {
     const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1200);
     const client = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);

@@ -5,8 +5,17 @@ import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 import { renderWithProviders } from "@/test/render";
 import { FaqSection, HeroSection, StepsSection, WhySection } from "./landing-sections";
+import styles from "./landing-sections.module.css";
 
 describe("landing sections", () => {
+  it("khối quy trình dùng chung lớp nền của Lợi ích và nút chính của hero", () => {
+    renderWithProviders(<><WhySection /><StepsSection /><HeroSection /></>);
+    const steps = screen.getByRole("region", { name: vi.landing.steps.title });
+    expect(steps).toHaveClass(styles.surface!);
+    expect(within(steps).getByRole("link", { name: vi.landing.steps.cta }).className)
+      .toBe(screen.getByRole("link", { name: vi.landing.hero.cta }).className);
+  });
+
   it("offers the catalog first and preserves even a punctuated system kind as one filter", async () => {
     const user = userEvent.setup();
     renderWithProviders(<HeroSection examKinds={["B+C / 1", "VSAT"]} />);
