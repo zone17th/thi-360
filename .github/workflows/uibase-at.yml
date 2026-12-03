@@ -1,0 +1,75 @@
+name: UNI-3017 Narrator shell
+on:
+  push:
+    branches: [ci/UNI-3017-at-6e93aefc]
+permissions:
+  contents: read
+
+jobs:
+  speech:
+    if: github.repository == 'zone17th/thi-360'
+    runs-on: windows-2025
+    timeout-minutes: 50
+    env:
+      CANDIDATE: 6e93aefcd0fb1d491648455bfc1d8eb1b3190aba
+      NEXT_TELEMETRY_DISABLED: '1'
+      THI360_WEB_URL: http://localhost:3000
+      THI360_ADMIN_URL: http://localhost:3001
+      THI360_API_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify immutable candidate and private interactive desktop
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted desktop only' }
+          if ((git rev-parse 'HEAD^') -ne $env:CANDIDATE) { throw 'CI overlay must have the pinned product commit as its parent' }
+          git diff --exit-code $env:CANDIDATE HEAD -- . ':!.github/workflows/uibase-at.yml' ':!e2e/ci-at'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $s = (Get-Process -Id $PID).SessionId
+          if ($s -eq 0 -or !(Get-Process explorer -ErrorAction SilentlyContinue | Where-Object SessionId -eq $s)) { throw 'No private interactive runner desktop' }
+          $at = Get-Item "$env:windir/System32/Narrator.exe"
+          $edge = Get-Item "${env:ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe"
+          foreach ($binary in @($at,$edge)) {
+            if ((Get-AuthenticodeSignature $binary.FullName).Status -ne 'Valid') { throw 'Unexpected unsigned runner binary' }
+          }
+          "UIBASE_NARRATOR_VERSION=$($at.VersionInfo.ProductVersion)" >> $env:GITHUB_ENV
+          "Hosted desktop $s, runner $env:ImageVersion, Narrator $($at.VersionInfo.ProductVersion), Edge $($edge.VersionInfo.ProductVersion)"
+          if (!(Get-Process Narrator -ErrorAction SilentlyContinue | Where-Object SessionId -eq $s)) {
+            Start-Process -FilePath $at.FullName -WindowStyle Hidden
+          }
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - name: Prove real speech on the installed Narrator and Edge
+        run: node e2e/ci-at/desktop.cjs
+      - uses: Vampire/setup-wsl@93178b0180b242d56261ad406ee3ee79f0624bae
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 2
+          set-as-default: true
+          use-cache: false
+      - name: Start the repository's real loopback-only backing services
+        shell: pwsh
+        run: wsl -u root -- bash e2e/ci-at/services.sh
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Read and operate the real learner and admin shells
+        shell: pwsh
+        run: |
+          $env:E2E_BACKEND_CMD = '"' + (Resolve-Path backend/mvnw.cmd).Path + '" -B -ntp spring-boot:run "-Dspring-boot.run.profiles=api,worker,dev,e2e"'
+          pnpm --filter @thi360/e2e exec playwright test --config ci-at/config.ts
+      - name: Keep only the synthetic shell speech receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uibase-narrator-receipts
+          path: e2e/ci-at/receipts/*.json
+          if-no-files-found: warn
+          retention-days: 3
