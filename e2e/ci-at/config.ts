@@ -20,7 +20,7 @@ export default defineConfig({
       : { command: server.command + " --hostname 127.0.0.1" };
     return {
       ...server, ...binding, cwd: path.resolve(here, "..", cwd),
-      timeout: 600_000, reuseExistingServer: false, stdout: "ignore", stderr: "ignore",
+      name: path.basename(cwd), timeout: 600_000, reuseExistingServer: false, stdout: "pipe", stderr: "pipe",
     };
   }),
 });
