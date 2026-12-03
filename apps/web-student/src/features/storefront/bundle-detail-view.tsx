@@ -1,6 +1,5 @@
 import { Badge, cn, focusRing } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
-import { Package } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { coarseTextHitArea } from "@/lib/styles";
@@ -8,6 +7,7 @@ import { BundleBuyPanel } from "./bundle-buy-panel";
 import { SectionHeading, SupportLine, YesNo } from "./exam-detail-view";
 import { REVIEW_BUILD_MODE, rangeText } from "./format";
 import { FormatChip } from "./product-card";
+import { ProductCover } from "./product-cover";
 import type { BundleDetailItem, ProductDetail } from "./types";
 
 const cardClass = "flex flex-col gap-4 rounded-xl border border-border bg-surface p-6";
@@ -173,15 +173,7 @@ export function BundleDetailView({
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-5">
           <section aria-labelledby="p-title" className="overflow-hidden rounded-xl border border-border bg-surface">
-            <div className="flex aspect-[16/5] flex-col justify-between bg-primary-fill bg-[linear-gradient(115deg,var(--color-primary-fill-active),var(--color-primary-fill))] p-6 text-on-primary forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]">
-              <span className="self-start rounded-full border border-on-primary/35 bg-primary-fill-active px-3 py-0.5 text-caption font-semibold text-on-primary forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]">
-                {product.examKind.code}
-              </span>
-              <div className="flex items-center gap-3">
-                <Package aria-hidden className="size-8 shrink-0" />
-                <span className="text-h2 font-bold">{storefront("format.BUNDLE")}</span>
-              </div>
-            </div>
+            <ProductCover product={product} detail />
             <div className="flex flex-col gap-3.5 p-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex min-h-6 items-center rounded-full border border-primary-600 bg-primary-50 px-2.5 py-0.5 text-caption font-semibold text-primary-700">

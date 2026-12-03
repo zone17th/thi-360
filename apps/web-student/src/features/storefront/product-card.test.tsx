@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import enMessages from "@/messages/en.json";
 import { FULL_CARD, PART_CARD, REVIEW_CARD, VI_ONLY_CARD } from "@/test/storefront-fixtures";
@@ -138,7 +138,7 @@ describe("ProductCard", () => {
     expect(within(article).getByText("79,000 VND")).toBeInTheDocument();
   });
 
-  it("thẻ bộ đề: hiện banner dùng token semantic primary-fill / on-primary (không hardcoded hex hay text-white), nhãn Bộ đề, lượt mỗi bài và nút Mua bộ đề (AC-10, R1-13)", () => {
+  it("thẻ bộ đề: bìa bộ, lượt mỗi bài, trang chi tiết và nút Mua bộ đề đúng giá (AC-10)", () => {
     const { container } = renderWithProviders(
       <ProductCard
         product={BUNDLE_CARD}
@@ -165,19 +165,7 @@ describe("ProductCard", () => {
     );
 
     const article = card(BUNDLE_CARD.name);
-    const banner = article.querySelector(".bg-primary-fill");
-    expect(banner).not.toBeNull();
-    expect(banner).toHaveClass(
-      "bg-primary-fill",
-      "text-on-primary",
-      "forced-colors:bg-[Canvas]",
-      "forced-colors:text-[CanvasText]",
-    );
-    expect(banner).not.toHaveClass("text-white");
-    expect(banner?.className).not.toMatch(/#065F46|#047857/i);
-    const bannerChip = banner?.querySelector(".bg-primary-fill-active");
-    expect(bannerChip).not.toBeNull();
-    expect(bannerChip).toHaveClass("border-on-primary/35", "text-on-primary");
+    expect(article.querySelector('[data-cover-preset="BUNDLE"] text')).toHaveTextContent("Bộ đề");
     expect(container.querySelector("img")).toBeNull();
     expect(within(article).getAllByText("Bộ đề").length).toBeGreaterThanOrEqual(1);
     expect(within(article).getByText("96 câu · 210 phút · 2 lượt mỗi bài")).toBeInTheDocument();
@@ -189,16 +177,25 @@ describe("ProductCard", () => {
     expect(within(article).getByRole("link", { name: "Xem chi tiết" })).toHaveAttribute("href", "/exams/BO-SP2E-001");
   });
 
-  it("bài thi không có ảnh bìa riêng: dựng bìa mặc định theo hình thức với tên kỳ thi, mã sản phẩm và nhãn -% khi có khuyến mãi (UNI-2810)", () => {
+  it("bài thi không ảnh dùng họa tiết đúng kỳ thi và giữ nhãn giảm giá", () => {
     const fullWithoutCover: ProductCardData = { ...FULL_CARD, coverUrl: undefined };
     const { container } = renderWithProviders(<ProductCard product={fullWithoutCover} action={action} />);
     const article = card(fullWithoutCover.name);
 
     expect(container.querySelector("img")).toBeNull();
-    expect(within(article).getByText("Danh gia nang luc")).toBeInTheDocument();
-    expect(within(article).getByText("HSA-FULL-01")).toBeInTheDocument();
+    expect(article.querySelector('[data-cover-preset="HSA"] text')).toHaveTextContent("HSA");
     // Một nhãn trên bìa, một chip trong ô khuyến mãi cạnh giá.
     expect(within(article).getAllByText("-20%")).toHaveLength(2);
+  });
+
+  it("bìa bộ do máy chủ trả được dùng trước; ảnh lỗi thì dùng lại bìa bộ, không đổi hành động", () => {
+    const url = "/api/v1/public/storefront/covers/bundle-art";
+    const { container } = renderWithProviders(<ProductCard product={{ ...BUNDLE_CARD, coverUrl: url }} action={action} />);
+    const image = container.querySelector("img")!;
+    expect(image).toHaveAttribute("src", url);
+    fireEvent.error(image);
+    expect(container.querySelector('[data-cover-preset="BUNDLE"]')).toBeInTheDocument();
+    expect(within(card(BUNDLE_CARD.name)).getByRole("button", { name: "Hanh dong" })).toBeEnabled();
   });
 
   it("có khuyến mãi: ô giá ghi tên chương trình, chip mức giảm, giá gốc và ngày kết thúc (UNI-2888)", () => {

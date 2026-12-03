@@ -3,8 +3,10 @@ import { loginAdmin } from "./helpers/editor-qa";
 import {
   allExams,
   discontinuedExam,
+  examByCode,
   publishedExamSet,
   reviewExam,
+  tsaExams,
   waitForPublishedExamSet,
 } from "./helpers/published-exam-set";
 
@@ -40,6 +42,10 @@ interface Card {
   listPrice: number;
   buildMode: string;
   format: string;
+  questionCount: { min: number; max: number } | null;
+  durationMinutes: { min: number; max: number } | null;
+  attemptsGranted: number;
+  maxPoints?: number | null;
   promotion?: { name: string; endsAt: string } | null;
 }
 interface CatalogPage {
@@ -69,6 +75,15 @@ function cardFor(page: Page, name: string) {
   return page.getByRole("article").filter({ has: page.getByRole("heading", { name }) });
 }
 
+const viNumber = new Intl.NumberFormat("vi", { maximumFractionDigits: 2 });
+
+function measure(range: Card["questionCount"], unit: string) {
+  if (!range) throw new Error(`Bài đầu trong bộ DS phải có số ${unit}`);
+  const { min, max } = range;
+  const value = min === max ? viNumber.format(min) : `${viNumber.format(min)}–${viNumber.format(max)}`;
+  return `${value} ${unit}`;
+}
+
 test.describe("Danh mục ở trang giới thiệu", () => {
   test("AC-1: khách xem danh mục thật, thẻ đủ thông tin; không bị đẩy về /login", async ({ page }) => {
     const catalog = await readCatalog();
@@ -82,7 +97,13 @@ test.describe("Danh mục ở trang giới thiệu", () => {
     const first = catalog.items[0]!;
     const card = cardFor(page, first.name);
     await expect(card).toBeVisible();
-    await expect(card.getByText(/\d+ câu · \d+ phút · \d+ lượt/)).toBeVisible();
+    const stats = [
+      measure(first.questionCount, "câu"),
+      measure(first.durationMinutes, "phút"),
+      ...(first.maxPoints == null ? [] : [`Thang ${viNumber.format(first.maxPoints)} điểm`]),
+      `${viNumber.format(first.attemptsGranted)} ${first.format === "BUNDLE" ? "lượt mỗi bài" : "lượt"}`,
+    ];
+    await expect(card.getByText(stats.join(" · "), { exact: true })).toBeVisible();
     await expect(card.getByText(/\d[\d.]* đ/).first()).toBeVisible();
     await expect(card.getByRole("link", { name: "Xem chi tiết" })).toHaveAttribute("href", `/exams/${first.code}`);
 
@@ -98,6 +119,40 @@ test.describe("Danh mục ở trang giới thiệu", () => {
     await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
     await expect(page).toHaveURL(`${WEB_URL}/`);
     expect(requests.filter((path) => path.includes("exam-access"))).toEqual([]);
+  });
+
+  test("liên kết TSA trên trang chủ lọc danh mục và giữ thang điểm, ba phần của đề FULL", async ({ page }) => {
+    const full = examByCode(tsaExams().fullExam);
+    await page.goto(`${WEB_URL}/`);
+    const tsa = page.getByRole("list", { name: "Các kỳ thi" }).getByRole("link", { name: "TSA", exact: true });
+    await expect(tsa).toHaveAttribute("href", "/?kind=TSA#exams");
+    await tsa.click();
+    await expect(page.getByRole("group", { name: "Kỳ thi" }).getByRole("button", { name: "TSA", exact: true }))
+      .toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("searchbox", { name: "Tìm theo tên hoặc mã" }).fill(full.productCode);
+    const card = cardFor(page, full.name);
+    const stats = `100 câu · 150 phút · Thang 100 điểm · ${full.listing.attemptsGranted} lượt`;
+    await expect(card.getByText(stats, { exact: true })).toBeVisible();
+    await expect(card.getByRole("list", { name: "Các phần của bài" }).getByRole("listitem")).toHaveCount(3);
+  });
+
+  test("R1-1: thẻ TSA có danh sách phần giữ khoảng đệm >= 10px trước đường kẻ chân thẻ", async ({ page }) => {
+    const full = examByCode(tsaExams().fullExam);
+    await page.goto(`${WEB_URL}/?q=${encodeURIComponent(full.productCode)}`);
+    const card = cardFor(page, full.name);
+    const partsList = card.getByRole("list", { name: "Các phần của bài" });
+    await expect(partsList).toBeVisible();
+    await expect(partsList.getByRole("listitem")).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+
+    const gap = await partsList.evaluate((ul) => {
+      const footer = ul.nextElementSibling;
+      if (!(footer instanceof HTMLElement)) {
+        throw new Error("Không tìm thấy khối chân thẻ ngay sau danh sách phần");
+      }
+      return footer.getBoundingClientRect().top - ul.getBoundingClientRect().bottom;
+    });
+    expect(gap, "khoảng cách từ đáy <ul> phần tới đỉnh .footer phải >= 10px").toBeGreaterThanOrEqual(10);
   });
 
   test("AC-2: tìm, lọc, sắp xếp nằm trên URL, còn sau khi tải lại; Xóa bộ lọc về mặc định", async ({ page }) => {

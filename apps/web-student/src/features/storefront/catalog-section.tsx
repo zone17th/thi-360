@@ -12,7 +12,6 @@ import {
   useState,
   useTransition,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { touchFieldText } from "@/lib/styles";
@@ -27,14 +26,15 @@ import {
   hasActiveFilters,
   toApiQuery,
 } from "./catalog-query";
+import styles from "./catalog-section.module.css";
 import { useExamAccess } from "./exam-access";
 import { isBundleProduct } from "./format";
 import { ProductCard } from "./product-card";
 import type { Loaded, ProductPage, StorefrontFilters } from "./types";
+import { useCatalogDrag } from "./use-catalog-drag";
 
 const ALL = "ALL";
 const SEARCH_DEBOUNCE_MS = 400;
-const SCROLL_STEP_PX = 660;
 
 export type CatalogView =
   | { kind: "loading" }
@@ -44,38 +44,32 @@ export type CatalogView =
   | { kind: "noResults" }
   | { kind: "ready"; page: ProductPage };
 
-/**
- * Bề rộng thẻ chia theo bề ngang dải (container query): luôn còn khoảng 1/4 thẻ kế tiếp lộ ở mép phải,
- * để người xem thấy còn bài mà kéo tiếp; thẻ không hẹp dưới khoảng 18rem (UNI-2888).
- */
-const cardSlotClass =
-  "flex w-[min(19.5rem,85%)] shrink-0 snap-start @min-[42rem]:w-[calc((100%-1.25rem)/2.25)] @min-[61rem]:w-[calc((100%-2.5rem)/3.25)] @min-[80rem]:w-[calc((100%-3.75rem)/4.25)] @min-[100rem]:w-[calc((100%-5rem)/5.25)]";
+function PlaceholderCard({ label }: { label?: string }) {
+  return (
+    <div className={styles.placeholder} role={label ? "status" : undefined} aria-label={label}>
+      <Skeleton className="aspect-[2.05] w-full rounded-none" />
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="mt-auto h-11 w-full" />
+      </div>
+    </div>
+  );
+}
 
-/** Khung thẻ có kích thước cố định bằng thẻ thật trên 1 hàng ngang: trang không nhảy khi dữ liệu về (TM 11.3). */
 function CatalogSkeleton({ label }: { label: string }) {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label={label}
-      className="@container flex flex-nowrap gap-5 overflow-hidden py-1"
-    >
+    <div role="status" aria-busy="true" aria-label={label} className={cn(styles.rail, styles.placeholders)}>
       {Array.from({ length: 5 }, (_, index) => (
-        <div
-          key={index}
-          className="flex h-[26rem] w-[min(19.5rem,82vw)] shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface/90 sm:w-80"
-        >
-          <Skeleton className="aspect-video w-full rounded-none" />
-          <div className="flex flex-1 flex-col gap-3 p-4">
-            <Skeleton className="h-5 w-1/2" />
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-9 w-full rounded-lg" />
-            <Skeleton className="mt-auto h-11 w-full rounded-lg" />
-          </div>
-        </div>
+        <div className={styles.slot} key={index}><PlaceholderCard /></div>
       ))}
     </div>
   );
+}
+
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 }
 
 /** Tải một trang danh mục ở trình duyệt (cùng API công khai với máy chủ), dùng khi cuộn tới gần cuối dải thẻ. */
@@ -116,15 +110,11 @@ function CatalogCarousel({
   const hasMore = nextPage <= page.totalPages;
   const access = useExamAccess(items.map((item) => item.code));
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<{ active: boolean; startX: number; scrollLeft: number }>({
-    active: false,
-    startX: 0,
-    scrollLeft: 0,
-  });
-  const [scrollUi, setScrollUi] = useState({
-    hasOverflow: false,
-    thumbWidthPct: 100,
-    thumbLeftPct: 0,
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const drag = useCatalogDrag(hasOverflow, (el, left) => {
+    if (!hasMore && left > el.scrollWidth - el.clientWidth + WRAP_DRAG_PX) {
+      el.scrollTo({ left: 0, behavior: scrollBehavior() });
+    }
   });
 
   // Điều kiện lọc đổi thì máy chủ trả trang mới: bỏ các trang đã nối và về đầu dải.
@@ -162,36 +152,22 @@ function CatalogCarousel({
     }
   }, [loadPage, page.totalPages, query]);
 
-  const updateScrollUi = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    if (hasMore && !loadError && maxScroll - el.scrollLeft < LOAD_AHEAD_PX) void loadMore();
-    const hasOverflow = maxScroll > 4;
-    if (!hasOverflow || el.scrollWidth <= 0) {
-      setScrollUi((prev) =>
-        !prev.hasOverflow && prev.thumbWidthPct === 100
-          ? prev
-          : { hasOverflow: false, thumbWidthPct: 100, thumbLeftPct: 0 },
-      );
-      return;
-    }
-    const visibleRatio = Math.max(0.18, Math.min(1, el.clientWidth / el.scrollWidth));
-    const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
-    const thumbWidthPct = Number((visibleRatio * 100).toFixed(1));
-    const thumbLeftPct = Number((progress * (100 - thumbWidthPct)).toFixed(1));
-    setScrollUi({ hasOverflow: true, thumbWidthPct, thumbLeftPct });
+  const loadNearEnd = useCallback((el: HTMLDivElement) => {
+    if (hasMore && !loadError && el.scrollWidth - el.clientWidth - el.scrollLeft < LOAD_AHEAD_PX) void loadMore();
   }, [hasMore, loadError, loadMore]);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const raf = window.requestAnimationFrame(updateScrollUi);
-    const onResize = () => updateScrollUi();
+    const onResize = () => {
+      setHasOverflow(el.scrollWidth - el.clientWidth > 4);
+      loadNearEnd(el);
+    };
+    const raf = window.requestAnimationFrame(onResize);
     window.addEventListener("resize", onResize);
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(updateScrollUi);
+      observer = new ResizeObserver(onResize);
       observer.observe(el);
     }
     return () => {
@@ -199,7 +175,7 @@ function CatalogCarousel({
       window.removeEventListener("resize", onResize);
       observer?.disconnect();
     };
-  }, [items, updateScrollUi]);
+  }, [items, loadNearEnd]);
 
   function scrollByStep(direction: -1 | 1) {
     const el = scrollerRef.current;
@@ -208,14 +184,18 @@ function CatalogCarousel({
     if (direction === 1 && el.scrollLeft >= maxScroll - 4) {
       // Ở cuối: còn trang thì tải tiếp, hết rồi thì vòng về đầu.
       if (hasMore) void loadMore();
-      else el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollTo({ left: 0, behavior: scrollBehavior() });
       return;
     }
     if (direction === -1 && el.scrollLeft <= 4) {
-      el.scrollTo({ left: maxScroll, behavior: "smooth" });
+      el.scrollTo({ left: maxScroll, behavior: scrollBehavior() });
       return;
     }
-    el.scrollBy({ left: direction * SCROLL_STEP_PX, behavior: "smooth" });
+    const first = el.firstElementChild as HTMLElement | null;
+    const second = first?.nextElementSibling as HTMLElement | null;
+    if (first && second) {
+      el.scrollBy({ left: direction * (second.offsetLeft - first.offsetLeft), behavior: scrollBehavior() });
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -229,66 +209,30 @@ function CatalogCarousel({
     }
   }
 
-  function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
-    const el = scrollerRef.current;
-    if (!el || event.button !== 0) return;
-    if ((event.target as HTMLElement).closest("a,button,input,select")) return;
-    dragRef.current = { active: true, startX: event.pageX, scrollLeft: el.scrollLeft };
-  }
-
-  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
-    const el = scrollerRef.current;
-    if (!el || !dragRef.current.active) return;
-    event.preventDefault();
-    const target = dragRef.current.scrollLeft - (event.pageX - dragRef.current.startX) * 1.15;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    if (!hasMore && maxScroll > 4 && target > maxScroll + WRAP_DRAG_PX) {
-      dragRef.current.active = false;
-      el.scrollTo({ left: 0, behavior: "smooth" });
-      return;
-    }
-    el.scrollLeft = target;
-  }
-
-  function stopDrag() {
-    dragRef.current.active = false;
-  }
-
   // Mọi bài đã nằm gọn một hàng và không còn trang sau: không có gì để kéo, ẩn nút và gợi ý.
-  const canScroll = scrollUi.hasOverflow || hasMore;
-
-  const navClass = cn(
-    "inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface/90 text-text shadow-xs backdrop-blur-xs transition-colors enabled:hover:border-primary-fill enabled:hover:bg-primary-fill enabled:hover:text-on-primary disabled:opacity-40 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
-    focusRing,
-  );
+  const canScroll = hasOverflow || hasMore;
+  const firstItem = page.page * page.size + 1;
+  const navClass = cn(styles.arrow, focusRing);
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-field-label font-medium text-text-secondary tabular-nums">
-          {t("showing", { from: 1, to: items.length, total: page.totalItems })}
+    <div>
+      <div className={styles.resultsHead}>
+        <p role="status">
+          {t("showing", { from: firstItem, to: firstItem + items.length - 1, total: page.totalItems })}
         </p>
-        <div className={cn("flex items-center gap-2", !canScroll && "hidden")}>
-          <span className="hidden text-caption text-text-muted sm:inline">{t("carouselHint")}</span>
-          <button
-            type="button"
-            aria-label={t("scrollPrev")}
-            disabled={!scrollUi.hasOverflow}
-            onClick={() => scrollByStep(-1)}
-            className={navClass}
-          >
-            <ChevronLeft aria-hidden className="size-4.5" />
-          </button>
-          <button
-            type="button"
-            aria-label={t("scrollNext")}
-            disabled={!scrollUi.hasOverflow && !hasMore}
-            onClick={() => scrollByStep(1)}
-            className={navClass}
-          >
-            <ChevronRight aria-hidden className="size-4.5" />
-          </button>
-        </div>
+        {canScroll && (
+          <div className={styles.controls}>
+            <span className={styles.swipeHint}>{t("carouselHint")}</span>
+            <button type="button" aria-label={t("scrollPrev")} disabled={!hasOverflow}
+              onClick={() => scrollByStep(-1)} className={navClass}>
+              <ChevronLeft aria-hidden className="size-4.5" />
+            </button>
+            <button type="button" aria-label={t("scrollNext")}
+              onClick={() => scrollByStep(1)} className={navClass}>
+              <ChevronRight aria-hidden className="size-4.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div
@@ -297,20 +241,14 @@ function CatalogCarousel({
         aria-label={t("carouselLabel")}
         aria-busy={loadingMore || undefined}
         tabIndex={0}
-        onScroll={updateScrollUi}
+        onScroll={(event) => loadNearEnd(event.currentTarget)}
         onKeyDown={handleKeyDown}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={stopDrag}
-        onMouseLeave={stopDrag}
-        className={cn(
-          // Ít bài, vừa một hàng thì căn giữa; tràn thì "safe" đưa về đầu dải, không cắt thẻ đầu.
-          "@container flex snap-x snap-mandatory flex-nowrap justify-center-safe gap-5 overflow-x-auto scroll-smooth rounded-xl py-1.5 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          focusRing,
-        )}
+        data-scrollable={hasOverflow || undefined}
+        {...drag}
+        className={cn(styles.rail, focusRing)}
       >
         {items.map((product) => (
-          <div key={product.code} className={cardSlotClass}>
+          <div key={product.code} className={styles.slot}>
             <ProductCard
               product={product}
               action={
@@ -331,9 +269,9 @@ function CatalogCarousel({
         ))}
         {/* Ô chờ chỉ hiện khi đang tải hoặc lỗi, để màn không bị coi là chưa tải xong. */}
         {hasMore && (loadingMore || loadError) && (
-          <div className={cardSlotClass}>
+          <div className={styles.slot}>
             {loadError ? (
-              <div className="flex min-h-[26rem] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-center text-danger">
+              <div className="flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-lg border border-danger/30 bg-danger-bg p-4 text-center text-danger">
                 <TriangleAlert aria-hidden className="size-5" />
                 <span className="text-field-label">{t("loadMoreError")}</span>
                 <Button variant="secondary" className="h-11" onClick={() => void loadMore()}>
@@ -341,31 +279,12 @@ function CatalogCarousel({
                 </Button>
               </div>
             ) : (
-              <div
-                role="status"
-                aria-label={t("loadingMore")}
-                className="flex min-h-[26rem] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface/90"
-              >
-                <Skeleton className="aspect-video w-full rounded-none" />
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <Skeleton className="h-5 w-1/2" />
-                  <Skeleton className="h-6 w-full" />
-                  <Skeleton className="mt-auto h-11 w-full rounded-lg" />
-                </div>
-              </div>
+              <PlaceholderCard label={t("loadingMore")} />
             )}
           </div>
         )}
       </div>
 
-      {scrollUi.hasOverflow && (
-        <div aria-hidden="true" className="relative h-1 w-44 rounded-full bg-border-strong/65">
-          <div
-            className="absolute top-0 h-full rounded-full bg-primary-600 transition-[left] duration-150 ease-out motion-reduce:transition-none"
-            style={{ width: `${scrollUi.thumbWidthPct}%`, left: `${scrollUi.thumbLeftPct}%` }}
-          />
-        </div>
-      )}
     </div>
   );
 }
@@ -421,7 +340,7 @@ export function CatalogResults({
         />
       );
     case "ready":
-      return <CatalogCarousel page={view.page} query={query} loadPage={loadPage} />;
+      return <CatalogCarousel key={catalogSearch(query)} page={view.page} query={query} loadPage={loadPage} />;
   }
 }
 
@@ -457,11 +376,10 @@ export function CatalogSection({
     latestQuery.current = query;
   });
 
-  function go(next: CatalogQuery, mode: "replace" | "push" = "replace") {
+  function go(next: CatalogQuery) {
     const url = `/${catalogSearch(next)}`;
     startTransition(() => {
-      if (mode === "push") router.push(url, { scroll: false });
-      else router.replace(url, { scroll: false });
+      router.replace(url, { scroll: false });
     });
   }
 
@@ -552,44 +470,27 @@ export function CatalogSection({
     go(EMPTY_CATALOG_QUERY);
   }
 
-  const chipClass = (active: boolean) =>
-    cn(
-      "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1 text-field-label font-semibold transition-colors pointer-coarse:min-h-11",
-      active
-        ? "border-primary-fill bg-primary-fill text-on-primary shadow-xs"
-        : "border-border bg-surface/85 text-text-secondary hover:border-primary-200 hover:bg-primary-50 hover:text-primary-text",
-      focusRing,
-    );
+  const chipClass = cn(styles.kind, focusRing);
 
   return (
-    <section
-      id={CATALOG_ANCHOR_ID}
-      aria-labelledby="catalog-title"
-      className="mx-auto flex w-full scroll-mt-4 flex-col gap-5 px-4 py-14 sm:w-[90%] sm:max-w-[90%] sm:px-0"
-    >
-      <div className="flex items-center gap-3">
-        <span aria-hidden className="h-7 w-1 rounded-sm bg-primary-fill" />
-        <h2 id="catalog-title" className="text-h2 font-bold text-text">
-          {t("title")}
-        </h2>
-      </div>
+    <section id={CATALOG_ANCHOR_ID} aria-labelledby="catalog-title" className={styles.section}>
+      <h2 id="catalog-title" className={styles.heading}>{t("title")}</h2>
 
       {!emptyCatalog && (
         <form
           role="search"
           aria-label={t("filtersLabel")}
           onSubmit={(event) => event.preventDefault()}
-          className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface/82 p-4 shadow-xs backdrop-blur-md sm:p-5"
+          className={styles.form}
         >
           {kindItems.length > 0 && (
-            <div role="group" aria-label={t("kindLabel")} className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("kindLabel")} className={styles.kinds}>
               <button
                 type="button"
                 aria-pressed={!query.kind}
                 onClick={() => go({ ...query, kind: "", part: "", page: 1 })}
-                className={chipClass(!query.kind)}
+                className={chipClass}
               >
-                <span aria-hidden className="size-1.5 rounded-full bg-current opacity-80" />
                 {t("kindAll")}
               </button>
               {kindItems.map((kind) => {
@@ -600,9 +501,8 @@ export function CatalogSection({
                     type="button"
                     aria-pressed={active}
                     onClick={() => go({ ...query, kind: kind.code, part: "", page: 1 })}
-                    className={chipClass(active)}
+                    className={chipClass}
                   >
-                    <span aria-hidden className="size-1.5 rounded-full bg-current opacity-80" />
                     {kind.code}
                   </button>
                 );
@@ -610,13 +510,8 @@ export function CatalogSection({
             </div>
           )}
 
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-2.5",
-              kindItems.length > 0 && "border-t border-border/80 pt-3.5",
-            )}
-          >
-            <div className="min-w-0 flex-[2_1_16rem]">
+          <div className={styles.fields}>
+            <div className={styles.search}>
               <label htmlFor="catalog-q" className="sr-only">
                 {t("searchLabel")}
               </label>
@@ -627,16 +522,17 @@ export function CatalogSection({
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={t("searchPlaceholder")}
                 leadingIcon={<Search />}
-                className={touchFieldText}
+                className={cn("min-h-11", touchFieldText)}
               />
             </div>
 
-            <div className="min-w-0 flex-[1_1_10.5rem]">
+            <div>
               <label htmlFor="catalog-format" className="sr-only">
                 {t("formatLabel")}
               </label>
               <Select
                 id="catalog-format"
+                className="min-h-11"
                 aria-describedby="catalog-format-hint"
                 options={formatOptions}
                 value={query.format || ALL}
@@ -646,42 +542,39 @@ export function CatalogSection({
               />
             </div>
 
-            <div className="min-w-0 flex-[1_1_11rem]">
+            <div>
               <label htmlFor="catalog-part" className="sr-only">
                 {t("partLabel")}
               </label>
               <Select
                 id="catalog-part"
+                className="min-h-11"
                 options={partOptions}
                 value={partSelected}
                 onValueChange={onPartChange}
               />
             </div>
 
-            <div className="min-w-0 flex-[1_1_9.5rem]">
+            <div>
               <label htmlFor="catalog-sort" className="sr-only">
                 {t("sortLabel")}
               </label>
               <Select
                 id="catalog-sort"
+                className="min-h-11"
                 options={CATALOG_SORTS.map((sort) => ({ value: sort, label: t(`sort.${sort}`) }))}
                 value={query.sort}
                 onValueChange={(value) => go({ ...query, sort: value as CatalogQuery["sort"], page: 1 })}
               />
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-10 pointer-coarse:min-h-11"
-              onClick={clearFilters}
-            >
+            <button type="button" className={cn(styles.reset, focusRing)} onClick={clearFilters}>
               {t("clearFilters")}
-            </Button>
+            </button>
           </div>
 
-          <p id="catalog-format-hint" className="text-caption text-text-secondary">
-            <strong className="font-semibold text-text-secondary">{t("formatHintLabel")}</strong> {t("formatHint")}
+          <p id="catalog-format-hint" className={styles.hint}>
+            <strong>{t("formatHintLabel")}</strong> {t("formatHint")}
           </p>
         </form>
       )}

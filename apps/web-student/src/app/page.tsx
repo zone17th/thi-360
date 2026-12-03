@@ -1,6 +1,8 @@
+import { Lora } from "next/font/google";
 import { PublicShell } from "@/components/public-shell";
 import { parseCatalogQuery } from "@/features/storefront/catalog-query";
 import { CatalogSection } from "@/features/storefront/catalog-section";
+import { FormatFolio } from "@/features/storefront/format-folio";
 import {
   FaqSection,
   HeroSection,
@@ -12,7 +14,14 @@ import { loadFiltersOnServer, loadProductsOnServer } from "@/features/storefront
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-/** Trang giới thiệu 6 khối (TM 11.2): giới thiệu, chọn bài thi (`#exams`), vì sao, các bước, câu hỏi thường gặp, hỗ trợ. */
+const titleAccent = Lora({
+  subsets: ["latin", "vietnamese"],
+  style: "italic",
+  weight: "500",
+  variable: "--font-landing-accent",
+  display: "swap",
+});
+
 export default async function LandingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   // Điều kiện của danh mục nằm trên URL; trang đọc cookie giao diện, ngôn ngữ nên luôn dựng theo từng request,
   // còn dữ liệu danh mục được cache 60 giây ở lời gọi API (`revalidate: 60`).
@@ -28,8 +37,9 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
       : undefined;
 
   return (
-    <PublicShell variant="landing">
+    <PublicShell variant="landing" mainClassName={titleAccent.variable}>
       <HeroSection examKinds={examKinds} />
+      <FormatFolio />
       <CatalogSection query={query} filters={filters} products={products} />
       <WhySection />
       <StepsSection />

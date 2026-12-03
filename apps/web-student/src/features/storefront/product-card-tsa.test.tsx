@@ -7,6 +7,7 @@ import fullEditedFixture from "./__fixtures__/tsa-full-edited.card.json";
 import partReadingFixture from "./__fixtures__/tsa-part-reading.card.json";
 import subjectHoaFixture from "./__fixtures__/tsa-subject-hoa.card.json";
 import { ProductCard } from "./product-card";
+import styles from "./product-card.module.css";
 import type { ProductCard as ProductCardData } from "./types";
 
 const fullEditedCard = fullEditedFixture as unknown as ProductCardData;
@@ -149,5 +150,20 @@ describe("ProductCard TSA (AC-6)", () => {
     expect(within(plainArticle).getByText("99 câu · 145 phút · 2 lượt")).toBeInTheDocument();
     expect(within(plainArticle).queryByText(/Thang \d+ điểm|Out of \d+ points/i)).toBeNull();
     expect(within(plainArticle).queryByRole("list")).toBeNull();
+  });
+
+  it("danh sách phần trên thẻ TSA mang lớp CSS Module .parts để giữ khoảng đệm dưới (R1-1)", () => {
+    expect(styles.parts).toBeTruthy();
+
+    const fullView = renderWithProviders(<ProductCard product={fullEditedCard} action={action} />);
+    const fullParts = within(cardArticle("Fixture TSA-1a891649")).getByRole("list", { name: "Các phần của bài" });
+    expect(fullParts).toHaveClass(styles.parts!);
+    expect(fullParts).toHaveClass("flex", "flex-col", "gap-1", "text-caption", "text-text-secondary");
+    fullView.unmount();
+
+    renderWithProviders(<ProductCard product={partReadingCard} action={action} />);
+    const singleParts = within(cardArticle("Fixture TSA-bc610cf2")).getByRole("list", { name: "Các phần của bài" });
+    expect(singleParts).toHaveClass(styles.parts!);
+    expect(singleParts).toHaveClass("flex", "flex-col", "gap-1", "text-caption", "text-text-secondary");
   });
 });

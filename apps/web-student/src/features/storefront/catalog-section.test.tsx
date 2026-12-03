@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionApi from "@/features/session/api";
 import enMessages from "@/messages/en.json";
@@ -8,6 +9,7 @@ import { renderWithProviders } from "@/test/render";
 import { EMPTY_CATALOG_QUERY } from "./catalog-query";
 import { CatalogResults, CatalogSection } from "./catalog-section";
 import { DEFAULT_EXAM_KINDS, HeroSection } from "./landing-sections";
+import styles from "./catalog-section.module.css";
 import type { Loaded, ProductPage, StorefrontFilters } from "./types";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
@@ -49,13 +51,24 @@ beforeEach(() => {
 describe("CatalogResults · bốn trạng thái (AC-10)", () => {
   const handlers = { onRetry: vi.fn(), onClearFilters: vi.fn(), query: EMPTY_CATALOG_QUERY };
 
-  it("đang tải: khung thẻ có kích thước cố định, báo trạng thái bận", () => {
+  it("đang tải: khung chờ dùng cùng lớp ô giữ kích thước thẻ danh mục, báo trạng thái bận", () => {
+    const rail = styles.rail!;
+    const placeholders = styles.placeholders!;
+    const slotClass = styles.slot!;
+    const placeholderClass = styles.placeholder!;
+    expect([rail, placeholders, slotClass, placeholderClass].every(Boolean)).toBe(true);
+
     renderWithProviders(<CatalogResults view={{ kind: "loading" }} {...handlers} />);
 
     const loading = screen.getByRole("status", { name: "Đang tải danh mục" });
     expect(loading).toHaveAttribute("aria-busy", "true");
-    expect(loading.children.length).toBeGreaterThan(0);
-    for (const placeholder of Array.from(loading.children)) expect(placeholder.className).toContain("h-[26rem]");
+    expect(loading).toHaveClass(rail, placeholders);
+    expect(loading.children).toHaveLength(5);
+    for (const slot of Array.from(loading.children)) {
+      expect(slot).toHaveClass(slotClass);
+      expect(slot.firstElementChild).toHaveClass(placeholderClass);
+    }
+    expect(within(loading).queryByRole("article")).toBeNull();
   });
 
   it("chưa có bài nào: 'Hiện chưa có bài thi nào đang mở bán'", () => {
@@ -92,7 +105,6 @@ describe("CatalogSection · điều kiện nằm trên URL (AC-2, AC-3, AC-10)",
     expect(screen.getByText(/Hiển thị 1–2/)).toHaveTextContent("Hiển thị 1–2 trong 30 bài thi đang mở bán");
     const carousel = screen.getByRole("region", { name: "Danh sách bài thi" });
     expect(carousel).toHaveAttribute("tabindex", "0");
-    expect(carousel).toHaveClass("flex-nowrap", "overflow-x-auto");
     expect(within(carousel).getAllByRole("article")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Cuộn danh sách sang trái" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cuộn danh sách sang phải" })).toBeInTheDocument();
@@ -172,7 +184,7 @@ describe("CatalogSection · điều kiện nằm trên URL (AC-2, AC-3, AC-10)",
       );
       const carousel = screen.getByRole("region", { name: "Danh sách bài thi" });
       carousel.scrollTo = scrollTo as unknown as typeof carousel.scrollTo;
-      const next = screen.getByRole("button", { name: "Cuộn danh sách sang phải" });
+      const next = await screen.findByRole("button", { name: "Cuộn danh sách sang phải" });
       await waitFor(() => expect(next).toBeEnabled());
 
       carousel.scrollLeft = 1400;
@@ -186,6 +198,176 @@ describe("CatalogSection · điều kiện nằm trên URL (AC-2, AC-3, AC-10)",
       width.mockRestore();
       client.mockRestore();
     }
+  });
+
+  function renderScrollableRail() {
+    renderWithProviders(<CatalogSection query={EMPTY_CATALOG_QUERY} filters={FILTERS} products={page({ totalItems: 2, totalPages: 1 })} />);
+    const rail = screen.getByRole("region", { name: "Danh sách bài thi" });
+    Object.defineProperties(rail, { scrollWidth: { value: 1000 }, clientWidth: { value: 400 } });
+    fireEvent.resize(window);
+    const link = within(rail).getByRole("link", { name: FULL_CARD.name });
+    return { rail, link };
+  }
+
+  it("chỉ khóa chọn chữ trong lúc kéo ngang và giữ nguyên vùng chọn ngoài danh mục", () => {
+    const { rail } = renderScrollableRail();
+    const stats = within(rail).getAllByRole("article")[0]!.querySelector("p")!;
+    const outside = screen.getByRole("heading", { name: "Chọn bài thi" });
+    const selection = window.getSelection()!;
+    // Vitest chỉ nạp tên lớp CSS Module. Đưa stylesheet thật vào jsdom để kiểm cả trạng thái nghỉ.
+    const sheet = document.createElement("style");
+    sheet.textContent = readFileSync("src/features/storefront/catalog-section.module.css", "utf8")
+      .replaceAll(".rail", `.${styles.rail}`);
+    document.head.append(sheet);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, clientX: 200 };
+    try {
+      expect(rail).toHaveAttribute("data-scrollable");
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+      fireEvent.pointerDown(stats, mouse);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 198 });
+      selection.selectAllChildren(stats); // Vùng chọn vừa phát sinh khi con trỏ còn dưới ngưỡng.
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+      expect(selection.toString()).toBe(stats.textContent);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 180 });
+      expect(getComputedStyle(rail).userSelect).toBe("none");
+      expect(selection.toString()).toBe("");
+      fireEvent.pointerUp(stats, { ...mouse, buttons: 0, clientX: 180 });
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+
+      selection.selectAllChildren(outside);
+      fireEvent.pointerDown(stats, mouse);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 180 });
+      fireEvent.pointerCancel(stats, mouse);
+      expect(selection.toString()).toBe(outside.textContent);
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+    } finally {
+      selection.removeAllRanges();
+      sheet.remove();
+    }
+  });
+
+  it("rê dọc khỏi hành động thì hủy click kể cả khi quay lại, không cuộn ngang", () => {
+    const { rail, link } = renderScrollableRail();
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, clientX: 250, clientY: 40 };
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerMove(link, { ...mouse, clientY: 140 });
+    fireEvent.pointerMove(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).not.toHaveBeenCalled();
+    expect(rail.scrollLeft).toBe(0);
+
+    // Có thể chỉ nhận tọa độ ngoài nút ở pointerup.
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, clientY: 140, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).not.toHaveBeenCalled();
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, clientY: 42, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("kéo ngang từ hành động trên thẻ cuộn trước khi thả, chỉ hủy đúng cú nhấp sau kéo", async () => {
+    const { rail, link } = renderScrollableRail();
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1 };
+    const down = () => fireEvent.pointerDown(link, { ...mouse, clientX: 250 });
+    const move = (x: number) => fireEvent.pointerMove(link, { ...mouse, clientX: x });
+    const up = (x: number) => fireEvent.pointerUp(link, { ...mouse, buttons: 0, clientX: x });
+    down();
+    move(248);
+    expect(rail.scrollLeft).toBe(0);
+    up(248);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+
+    down();
+    move(225);
+    move(180);
+    await waitFor(() => expect(rail.scrollLeft).toBe(70));
+    move(205);
+    await waitFor(() => expect(rail.scrollLeft).toBe(45));
+    up(205);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+    fireEvent.click(link, { detail: 0 }); // Kích hoạt bằng bàn phím.
+    expect(click).toHaveBeenCalledTimes(2);
+    down();
+    up(250);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(3);
+  });
+
+  it("để trình duyệt xử lý vuốt cảm ứng và bỏ khung cuộn đang chờ khi chuột bị hủy", async () => {
+    const { rail } = renderScrollableRail();
+    for (const pointerType of ["touch", "mouse"]) {
+      const pointer = { pointerId: 2, pointerType, isPrimary: true, button: 0, buttons: 1 };
+      fireEvent.pointerDown(rail, { ...pointer, clientX: 200 });
+      fireEvent.pointerMove(rail, { ...pointer, clientX: 120 });
+      if (pointerType === "mouse") fireEvent.pointerCancel(rail, pointer);
+      await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+      expect(rail.scrollLeft).toBe(0);
+      fireEvent.pointerUp(rail, { ...pointer, buttons: 0, clientX: 120 });
+    }
+  });
+
+  it("phím mũi tên đi một thẻ theo kích thước thật và tôn trọng giảm chuyển động", async () => {
+    const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(1200);
+    const client = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
+    const media = window.matchMedia;
+    const motion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...media(query), matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      renderWithProviders(<CatalogSection query={EMPTY_CATALOG_QUERY} filters={FILTERS} products={page({ totalItems: 2, totalPages: 1 })} />);
+      const rail = screen.getByRole("region", { name: "Danh sách bài thi" });
+      const next = await screen.findByRole("button", { name: "Cuộn danh sách sang phải" });
+      const target = within(rail).getAllByRole("article")[1]!.parentElement!;
+      Object.defineProperty(target, "offsetLeft", { configurable: true, value: 273 });
+      rail.scrollBy = vi.fn();
+      rail.scrollTo = vi.fn();
+      rail.focus();
+      fireEvent.keyDown(rail, { key: "ArrowRight" });
+      expect(rail.scrollBy).toHaveBeenCalledWith({ left: 273, behavior: "instant" });
+      fireEvent.keyDown(within(rail).getByRole("link", { name: FULL_CARD.name }), { key: "ArrowRight" });
+      expect(rail.scrollBy).toHaveBeenCalledTimes(1);
+      rail.scrollLeft = 880;
+      await userEvent.click(next);
+      expect(rail.scrollTo).toHaveBeenCalledWith({ left: 0, behavior: "instant" });
+    } finally {
+      motion.mockRestore();
+      width.mockRestore();
+      client.mockRestore();
+    }
+  });
+
+  it("trang từ bookmark ghi đúng vị trí trong danh mục", () => {
+    renderWithProviders(<CatalogSection query={{ ...EMPTY_CATALOG_QUERY, page: 2 }} filters={FILTERS} products={page({ page: 1, totalItems: 14, totalPages: 2 })} />);
+    expect(screen.getByText("Hiển thị 13–14 trong 14 bài thi đang mở bán")).toBeInTheDocument();
+  });
+
+  it("đổi bộ lọc trong khi tải trang kế không nối kết quả cũ vào dải mới", async () => {
+    const pending = Promise.withResolvers<ProductPage>();
+    const loadPage = vi.fn(() => pending.promise);
+    const view = renderWithProviders(
+      <CatalogSection query={EMPTY_CATALOG_QUERY} filters={FILTERS} products={page()} loadPage={loadPage} />,
+    );
+    await waitFor(() => expect(loadPage).toHaveBeenCalledWith(EMPTY_CATALOG_QUERY, 2));
+    const filtered = { ...PART_CARD, code: "QDA-01", name: "QDA 01", examKind: { ...PART_CARD.examKind, code: "QDA" } };
+    view.rerender(
+      <CatalogSection query={{ ...EMPTY_CATALOG_QUERY, kind: "QDA" }} filters={FILTERS}
+        products={page({ items: [filtered], totalItems: 1, totalPages: 1 })} loadPage={loadPage} />,
+    );
+    await act(() => {
+      pending.resolve({ items: [FULL_CARD], page: 1, size: 12, totalItems: 30, totalPages: 3 });
+      return pending.promise.then(() => {});
+    });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "QDA 01" })).toBeInTheDocument();
   });
 
   it("đổi điều kiện thì về trang 1", async () => {

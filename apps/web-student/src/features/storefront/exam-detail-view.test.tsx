@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionApi from "@/features/session/api";
 import enMessages from "@/messages/en.json";
@@ -44,6 +44,16 @@ afterEach(() => {
 });
 
 describe("ExamDetailView", () => {
+  it("ảnh riêng tải lỗi trở về đúng hoạ tiết kỳ thi và hình thức trên trang chi tiết", () => {
+    const src = "/api/v1/public/storefront/covers/uploaded-exam";
+    const { container } = renderWithProviders(<ExamDetailView product={{ ...FULL_DETAIL, format: "PART", coverUrl: src }} />);
+    const image = container.querySelector("img")!;
+    expect(image).toHaveAttribute("src", src);
+    expect(image).toHaveAttribute("loading", "eager");
+    fireEvent.error(image);
+    expect(container.querySelector('[data-cover-preset="HSA/PART"] text')).toHaveTextContent("HSA");
+  });
+
   it("hiện tên, cấu trúc, lựa chọn, cách chấm, quyền sau khi mua và giá (TM 11.3)", async () => {
     renderWithProviders(<ExamDetailView product={FULL_DETAIL} />);
 
