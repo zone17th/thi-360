@@ -31,13 +31,27 @@ const fs = require("node:fs"), path=require("node:path");
        throw Error("Station helper " + action + ": " + failure + "; interpreter afterward: " + interpreterAfterFailure);
      }
    };
+   const sequence = ["Tab", "Narrator + NumPad5 (Read item)", "Narrator + Ctrl + X (Copy last spoken phrase)"];
    input("Tab");
-   await p.waitForFunction(()=>document.activeElement.tagName==="BUTTON");
+   const hasTargetFocus = () => document.hasFocus() && document.activeElement === document.querySelector("button");
+   await p.waitForFunction(hasTargetFocus);
    const started = performance.now(), deadline = started + 900 + options.timeout;
-   await new Promise(r=>setTimeout(r,900));
-   const budget = Math.min(options.timeout, Math.floor(deadline - performance.now()));
-   const speech = budget > 0 ? input("CopyLastSpeech", budget).trim() : "";
-   const focused = await p.evaluate(() => document.hasFocus() && document.activeElement === document.querySelector("button"));
+   const remaining = () => Math.min(options.timeout, Math.floor(deadline - performance.now()));
+   let readIssued = false, copyIssued = false, speech = "";
+   let focused = await p.evaluate(hasTargetFocus);
+   const readBudget = remaining();
+   if (focused && readBudget > 0) {
+     readIssued = true;
+     input("ReadStationItem", readBudget);
+     await new Promise(r => setTimeout(r, Math.max(0, Math.min(900, deadline - performance.now()))));
+     focused = await p.evaluate(hasTargetFocus);
+     const copyBudget = remaining();
+     if (focused && copyBudget > 0) {
+       copyIssued = true;
+       speech = input("CopyLastSpeech", copyBudget).trim();
+       focused = await p.evaluate(hasTargetFocus);
+     }
+   }
    const observedAt = performance.now();
    const labels = speech.match(/\bstation [0-9a-f]{8}\b/gi) ?? [];
    const current = labels.some(label => label.toLowerCase() === token.toLowerCase());
@@ -46,11 +60,11 @@ const fs = require("node:fs"), path=require("node:path");
      const fragments = speech.match(/\b(?:copied last phrase to clipboard|station [0-9a-f]{8}|button|scan mode on|scan mode off|scan)\b/gi) ?? [];
      const failure = observedAt >= deadline ? "deadline" : !focused ? "focus-lost" : "nonce-mismatch";
      fs.writeFileSync(path.join(dir, "station-failure.json"), JSON.stringify({
-       action: "CopyLastSpeech", failure, expectedLabel: token, focused, elapsedMs: Math.round(observedAt - started),
-       copyIssued: budget > 0, recognizedSpeech: fragments.slice(0, 8), nonempty: speech.length > 0,
+       action: copyIssued ? "CopyLastSpeech" : readIssued ? "ReadStationItem" : "focus-check", failure, expectedLabel: token, focused, elapsedMs: Math.round(observedAt - started),
+       readIssued, copyIssued, recognizedSpeech: fragments.slice(0, 8), nonempty: speech.length > 0,
      }, null, 2));
      throw Error("Station speech check failed: " + failure);
    }
-   fs.writeFileSync(path.join(dir,"station.json"),JSON.stringify({runner:process.env.ImageVersion,screenReader:"Microsoft Narrator",narratorVersion:process.env.UIBASE_NARRATOR_VERSION,edge:browser.version(),source:"Narrator + Ctrl + X",gesture:"Tab",speech},null,2));
+   fs.writeFileSync(path.join(dir,"station.json"),JSON.stringify({runner:process.env.ImageVersion,screenReader:"Microsoft Narrator",narratorVersion:process.env.UIBASE_NARRATOR_VERSION,edge:browser.version(),source:"Narrator + Ctrl + X",calibration:"UIBASE-AT-02 on-demand",sequence,expectedLabel:token,focused,elapsedMs:Math.floor(observedAt-started),speech},null,2));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

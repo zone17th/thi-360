@@ -83,7 +83,11 @@ def clipboard(clear=False):
     finally:
         u.CloseClipboard()
 
-if action == "CopyLastSpeech":
+if action == "ReadStationItem":
+    if title != "UNI-3017 AT station":
+        raise SystemExit("Read item is restricted to the station")
+    chord([0x2D, 0x65])  # Narrator (Insert) + numeric keypad 5: Read item.
+elif action == "CopyLastSpeech":
     clipboard(clear=True)
     chord([0x2D, 0x11, ord("X")])
     for _ in range(20):
