@@ -26,3 +26,10 @@ body {
   font-size: 0.875rem;
   line-height: 1.3125rem;
 }
+
+/* Bao gồm cả nút header và các lựa chọn của landing được Radix đưa ra ngoài main. */
+@media (hover: hover) and (pointer: fine) {
+  :where(body:has(#landing-main) :is(a[href], button:enabled, summary, [role="option"], [role^="menuitem"]):not([aria-disabled="true"], [data-disabled])) {
+    cursor: pointer;
+  }
+}

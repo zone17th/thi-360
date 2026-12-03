@@ -12,7 +12,6 @@ import {
   useState,
   useTransition,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { touchFieldText } from "@/lib/styles";
@@ -32,6 +31,7 @@ import { useExamAccess } from "./exam-access";
 import { isBundleProduct } from "./format";
 import { ProductCard } from "./product-card";
 import type { Loaded, ProductPage, StorefrontFilters } from "./types";
+import { useCatalogDrag } from "./use-catalog-drag";
 
 const ALL = "ALL";
 const SEARCH_DEBOUNCE_MS = 400;
@@ -110,12 +110,12 @@ function CatalogCarousel({
   const hasMore = nextPage <= page.totalPages;
   const access = useExamAccess(items.map((item) => item.code));
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<{ active: boolean; startX: number; scrollLeft: number }>({
-    active: false,
-    startX: 0,
-    scrollLeft: 0,
-  });
   const [hasOverflow, setHasOverflow] = useState(false);
+  const drag = useCatalogDrag(hasOverflow, (el, left) => {
+    if (!hasMore && left > el.scrollWidth - el.clientWidth + WRAP_DRAG_PX) {
+      el.scrollTo({ left: 0, behavior: scrollBehavior() });
+    }
+  });
 
   // Điều kiện lọc đổi thì máy chủ trả trang mới: bỏ các trang đã nối và về đầu dải.
   const [shownPage, setShownPage] = useState(page);
@@ -152,23 +152,22 @@ function CatalogCarousel({
     }
   }, [loadPage, page.totalPages, query]);
 
-  const updateScrollUi = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    if (hasMore && !loadError && maxScroll - el.scrollLeft < LOAD_AHEAD_PX) void loadMore();
-    setHasOverflow(maxScroll > 4);
+  const loadNearEnd = useCallback((el: HTMLDivElement) => {
+    if (hasMore && !loadError && el.scrollWidth - el.clientWidth - el.scrollLeft < LOAD_AHEAD_PX) void loadMore();
   }, [hasMore, loadError, loadMore]);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const raf = window.requestAnimationFrame(updateScrollUi);
-    const onResize = () => updateScrollUi();
+    const onResize = () => {
+      setHasOverflow(el.scrollWidth - el.clientWidth > 4);
+      loadNearEnd(el);
+    };
+    const raf = window.requestAnimationFrame(onResize);
     window.addEventListener("resize", onResize);
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(updateScrollUi);
+      observer = new ResizeObserver(onResize);
       observer.observe(el);
     }
     return () => {
@@ -176,7 +175,7 @@ function CatalogCarousel({
       window.removeEventListener("resize", onResize);
       observer?.disconnect();
     };
-  }, [items, updateScrollUi]);
+  }, [items, loadNearEnd]);
 
   function scrollByStep(direction: -1 | 1) {
     const el = scrollerRef.current;
@@ -208,31 +207,6 @@ function CatalogCarousel({
       event.preventDefault();
       scrollByStep(1);
     }
-  }
-
-  function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
-    const el = scrollerRef.current;
-    if (!el || event.button !== 0) return;
-    if ((event.target as HTMLElement).closest("a,button,input,select")) return;
-    dragRef.current = { active: true, startX: event.pageX, scrollLeft: el.scrollLeft };
-  }
-
-  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
-    const el = scrollerRef.current;
-    if (!el || !dragRef.current.active) return;
-    event.preventDefault();
-    const target = dragRef.current.scrollLeft - (event.pageX - dragRef.current.startX) * 1.15;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    if (!hasMore && maxScroll > 4 && target > maxScroll + WRAP_DRAG_PX) {
-      dragRef.current.active = false;
-      el.scrollTo({ left: 0, behavior: scrollBehavior() });
-      return;
-    }
-    el.scrollLeft = target;
-  }
-
-  function stopDrag() {
-    dragRef.current.active = false;
   }
 
   // Mọi bài đã nằm gọn một hàng và không còn trang sau: không có gì để kéo, ẩn nút và gợi ý.
@@ -267,12 +241,10 @@ function CatalogCarousel({
         aria-label={t("carouselLabel")}
         aria-busy={loadingMore || undefined}
         tabIndex={0}
-        onScroll={updateScrollUi}
+        onScroll={(event) => loadNearEnd(event.currentTarget)}
         onKeyDown={handleKeyDown}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={stopDrag}
-        onMouseLeave={stopDrag}
+        data-scrollable={hasOverflow || undefined}
+        {...drag}
         className={cn(styles.rail, focusRing)}
       >
         {items.map((product) => (
