@@ -6,9 +6,11 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.application.PermissionCatalogSync;
@@ -18,6 +20,44 @@ class OpsScopeUpgradeIT extends AbstractIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired PermissionCatalogSync catalog;
     @Autowired EntityManager entityManager;
+    @Autowired Flyway flyway;
+
+    @Test
+    void productionOrderUpgradeKeepsStoredRoleGrants() {
+        String database = "ops_upgrade_" + UUID.randomUUID().toString().replace("-", "");
+        jdbc.execute("CREATE DATABASE " + database);
+        try {
+            String url = POSTGRES.getJdbcUrl().replace("/" + POSTGRES.getDatabaseName(), "/" + database);
+            var db = new DriverManagerDataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword());
+            var config = Flyway.configure().dataSource(db).defaultSchema("shared")
+                    .schemas(flyway.getConfiguration().getSchemas()).locations("classpath:db/migration")
+                    .placeholders(flyway.getConfiguration().getPlaceholders()).outOfOrder(false);
+            config.target("202612012326").load().migrate();
+            var isolated = new JdbcTemplate(db);
+            UUID permission = UUID.randomUUID();
+            isolated.update("""
+                    INSERT INTO identity.permission(id,code,bit_index,scope,name,group_code)
+                    VALUES (?, 'USER.VIEW', 0, 1, 'View', 'USER')
+                    """, permission);
+            isolated.update("""
+                    INSERT INTO identity.role_permission(role_id,permission_id)
+                    SELECT id,? FROM identity.role WHERE code_normalized = 'operations'
+                    """, permission);
+            String grants = "SELECT role_id,permission_id,granted_by,granted_at FROM identity.role_permission";
+            var before = isolated.queryForList(grants);
+            assertThat(before).isNotEmpty();
+            var upgrade = config.target("latest").load();
+            upgrade.migrate();
+            assertThat(isolated.queryForList("""
+                    SELECT version FROM shared.flyway_schema_history
+                    WHERE version IN ('202612031101','202612031102') AND success ORDER BY installed_rank
+                    """, String.class)).containsExactly("202612031101", "202612031102");
+            assertThat(isolated.queryForList(grants)).containsExactlyInAnyOrderElementsOf(before);
+            assertThat(upgrade.migrate().migrationsExecuted).isZero();
+        } finally {
+            jdbc.execute("DROP DATABASE " + database + " WITH (FORCE)");
+        }
+    }
 
     @Test
     @Transactional

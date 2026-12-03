@@ -3,9 +3,11 @@ package vn.unicom.thi360.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -73,6 +75,20 @@ class PermissionCatalogSyncTest extends AbstractIntegrationTest {
         Permissions.EXAM_VIEW, Permissions.EXAM_MODIFY, Permissions.EXAM_PUBLISH,
         Permissions.GRADING_VIEW, Permissions.GRADING_MODIFY, Permissions.ATTEMPT_VIEW
     };
+
+    @Test
+    void catalogLocalizesOperationsLabelsForTheRequestedLanguage() throws Exception {
+        for (String language : List.of("vi", "en")) {
+            boolean english = language.equals("en");
+            mockMvc.perform(get("/api/v1/admin/permissions").param("q", "REPORT.EXPORT")
+                            .header("Accept-Language", language).with(asUser(Permissions.PERMISSION_VIEW)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].groupName").value(english ? "Reports" : "Báo cáo"))
+                    .andExpect(jsonPath("$[0].name").value(english ? "Export reports" : "Xuất báo cáo"))
+                    .andExpect(jsonPath("$[0].description").value(english
+                            ? "Export reports for assigned metric groups" : "Xuất báo cáo trong phạm vi được cấp"));
+        }
+    }
 
     @Test
     void afterStartup_permissionTableMatchesEnumAndBits_andRerunningIsIdempotent_andPreservesExtraRows() {
