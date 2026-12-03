@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuthBackdrop } from "@/features/auth/auth-backdrop";
 import { PublicFooter } from "./public-footer";
 import { PublicStudentHeader } from "./public-student-header";
+import styles from "./public-shell.module.css";
 
 /** Khung chung của trang công khai (`/`, `/exams/<code>`): thanh đầu trang theo phiên tùy chọn, một `<main>`, chân trang. */
 export function PublicShell({
@@ -16,10 +17,10 @@ export function PublicShell({
 }) {
   const isLanding = variant === "landing";
   return (
-    <div className={cn("flex min-h-screen flex-col text-text", isLanding ? "relative isolate" : "bg-page")}>
-      {isLanding && <AuthBackdrop className="fixed" />}
+    <div className={cn(styles.artPalette, "flex min-h-screen flex-col text-text", isLanding ? styles.landing : "bg-page")}>
+      {isLanding && <AuthBackdrop className="fixed" showFloor={false} />}
       <PublicStudentHeader variant={variant} />
-      <main className={cn("flex flex-1 flex-col", mainClassName)}>{children}</main>
+      <main id={isLanding ? "landing-main" : undefined} tabIndex={isLanding ? -1 : undefined} className={cn("flex flex-1 flex-col", mainClassName)}>{children}</main>
       <PublicFooter variant={variant} />
     </div>
   );

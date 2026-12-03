@@ -1,16 +1,18 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { accessRow } from "@/test/storefront-fixtures";
+import { accessRow, FULL_CARD } from "@/test/storefront-fixtures";
 import { renderWithProviders } from "@/test/render";
 import { AccessAction } from "./access-action";
+import { ProductCard } from "./product-card";
 import type { AccessView } from "./exam-access";
 
 const PRODUCT = { code: "HSA-FULL-01", versionNo: 3, price: 199000 };
 const CHECKOUT = "/checkout/HSA-FULL-01?v=3&p=199000";
 
 function renderAction(view: AccessView, variant: "card" | "detail" = "detail", onReload = vi.fn()) {
-  renderWithProviders(<AccessAction product={PRODUCT} view={view} variant={variant} onReload={onReload} />);
+  const action = <AccessAction product={PRODUCT} view={view} variant={variant} onReload={onReload} />;
+  renderWithProviders(variant === "card" ? <ProductCard product={FULL_CARD} action={action} /> : action);
   return onReload;
 }
 
@@ -141,40 +143,56 @@ describe("AccessAction · bảng nút TM 11.3", () => {
     }
   });
 
-  it("thẻ danh mục (variant=card): EXHAUSTED hiển thị dạng Chưa mua gồm 2 nút xếp dọc Mua bài thi + Xem chi tiết, không hiện Mua lại (UNI-2797)", () => {
+  it("thẻ hết lượt giữ thứ tự liên kết chi tiết và mua đúng phiên bản/giá, không hiện Mua lại", () => {
     renderAction(ready({ state: "EXHAUSTED" }), "card");
 
     const links = screen.getAllByRole("link");
-    expect(links.map((el) => el.textContent)).toEqual(["Mua bài thi", "Xem chi tiết"]);
-    expect(links[0]).toHaveAttribute("href", CHECKOUT);
+    expect(links.map((el) => el.textContent?.trim())).toEqual([FULL_CARD.name, "Xem chi tiết", "Mua bài thi"]);
     expect(links[1]).toHaveAttribute("href", "/exams/HSA-FULL-01");
+    expect(links[2]).toHaveAttribute("href", CHECKOUT);
+    expect(links[2]).toHaveClass("w-full");
+    expect(links[2]).not.toHaveClass("flex-1");
     expect(screen.queryByText(/dùng hết lượt/)).toBeNull();
     expect(screen.queryByRole("link", { name: "Mua lại" })).toBeNull();
-    for (const el of links) {
-      expect(el).toHaveClass("w-full");
-      expect(el).not.toHaveClass("flex-1");
-    }
   });
 
-  it("thẻ danh mục (variant=card): CAN_START cùng khung thẻ chưa mua — nút chính kèm số lượt, hàng phụ chia đôi Mua thêm lượt | Xem chi tiết (UNI-2888)", () => {
+  it("thẻ còn lượt: giữ thứ tự liên kết Xem chi tiết → Vào bài thi kèm số lượt → Mua thêm lượt", () => {
     renderAction(ready({ state: "CAN_START", attemptsLeft: 3, entitlementId: "ent-1" }), "card");
 
     const links = screen.getAllByRole("link");
-    expect(links.map((el) => el.textContent)).toEqual(["Vào bài thi · Còn 3 lượt", "Mua thêm lượt", "Xem chi tiết"]);
-    expect(links[0]).toHaveAttribute("href", "/prepare/ent-1");
-    expect(links[1]).toHaveAttribute("href", CHECKOUT);
-    expect(links[1]?.parentElement).toBe(links[2]?.parentElement);
-    expect(links[1]?.parentElement).toHaveClass("grid-cols-2");
-    // Không còn dòng chữ riêng phía trên nút: thẻ đã mua không cao hơn thẻ chưa mua.
+    expect(links.map((el) => el.textContent?.trim())).toEqual([
+      FULL_CARD.name,
+      "Xem chi tiết",
+      "Vào bài thi · Còn 3 lượt",
+      "Mua thêm lượt",
+    ]);
+    expect(links[1]).toHaveAttribute("href", "/exams/HSA-FULL-01");
+    expect(links[2]).toHaveAttribute("href", "/prepare/ent-1");
+    expect(links[3]).toHaveAttribute("href", CHECKOUT);
+    for (const el of links.slice(2)) {
+      expect(el).toHaveClass("w-full");
+      expect(el).not.toHaveClass("flex-1");
+    }
     expect(screen.queryByText("Còn 3 lượt", { selector: "p" })).toBeNull();
   });
 
-  it("thẻ danh mục (variant=card): IN_PROGRESS nút chính Tiếp tục, không có dòng ghi chú riêng (UNI-2888)", () => {
+  it("thẻ đang thi: giữ thứ tự liên kết Xem chi tiết → Tiếp tục → Mua thêm lượt", () => {
     renderAction(ready({ state: "IN_PROGRESS", attemptsLeft: 0, activeAttemptId: "att-1" }), "card");
 
     const links = screen.getAllByRole("link");
-    expect(links.map((el) => el.textContent)).toEqual(["Tiếp tục", "Mua thêm lượt", "Xem chi tiết"]);
-    expect(links[0]).toHaveAttribute("href", "/attempts/att-1");
+    expect(links.map((el) => el.textContent?.trim())).toEqual([
+      FULL_CARD.name,
+      "Xem chi tiết",
+      "Tiếp tục",
+      "Mua thêm lượt",
+    ]);
+    expect(links[1]).toHaveAttribute("href", "/exams/HSA-FULL-01");
+    expect(links[2]).toHaveAttribute("href", "/attempts/att-1");
+    expect(links[3]).toHaveAttribute("href", CHECKOUT);
+    for (const el of links.slice(2)) {
+      expect(el).toHaveClass("w-full");
+      expect(el).not.toHaveClass("flex-1");
+    }
     expect(screen.queryByText("Bạn có một lượt đang làm dở.")).toBeNull();
   });
 });

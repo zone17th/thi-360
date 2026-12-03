@@ -1,3 +1,4 @@
+import { focusRing } from "@thi360/ui";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "@/messages/en.json";
@@ -138,4 +139,15 @@ describe("StudentHeader", () => {
     expect(screen.getByRole("link", { name: "Đơn của tôi" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Bài thi của tôi" })).not.toHaveAttribute("aria-current");
   });
+
+  it.each(["default", "landing"] as const)(
+    "logo đầu trang (%s) có vòng focus nhìn thấy và vùng chạm tối thiểu 44px trên màn cảm ứng",
+    (variant) => {
+      nav.pathname = "/";
+      renderWithProviders(<StudentHeader account={{ kind: "guest" }} variant={variant} />);
+
+      const logoLink = within(screen.getByRole("banner")).getByRole("link", { name: "Thi360" });
+      expect(logoLink).toHaveClass(...focusRing.split(" "), "pointer-coarse:min-h-11");
+    },
+  );
 });

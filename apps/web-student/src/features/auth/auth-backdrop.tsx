@@ -99,7 +99,7 @@ const BRAND_SILK_MASK_STYLE = {
  * - Contained inside an `aria-hidden` `-z-10` layer with `overflow-hidden` so `<main>` keeps solid `bg-page` for
  *   deterministic WCAG contrast checks and never causes horizontal overflow at 360px-1440px.
  */
-export function AuthBackdrop({ className }: { className?: string } = {}) {
+export function AuthBackdrop({ className, showFloor = true }: { className?: string; showFloor?: boolean } = {}) {
   return (
     <div
       aria-hidden="true"
@@ -207,26 +207,28 @@ export function AuthBackdrop({ className }: { className?: string } = {}) {
       </svg>
 
       {/* Layer B: Studio Horizon Floor Plane & Mirrored Reflections (bottom ~18% of viewport) */}
-      <div
-        data-layer="studio-floor"
-        className="absolute inset-x-0 bottom-0 h-[18vh] max-h-[185px] min-h-[115px]"
-      >
-        <div className="absolute inset-x-0 -top-6 h-6" style={STUDIO_HORIZON_SHADOW_STYLE} />
-        <div className="absolute inset-0" style={STUDIO_FLOOR_SURFACE_STYLE} />
-        <div className="absolute inset-x-0 top-0 h-px opacity-90" style={STUDIO_HORIZON_LINE_STYLE} />
+      {showFloor && (
         <div
-          className="absolute left-1/2 -top-2 h-28 w-[min(680px,86vw)] -translate-x-1/2 opacity-90 blur-2xl [[data-theme=dark]_&]:opacity-65"
-          style={FLOOR_AURA_REFLECTION_STYLE}
-        />
-        <div
-          className="absolute left-0 top-0 h-20 w-[min(280px,34vw)] opacity-70 blur-xl"
-          style={FLOOR_SIDE_REFLECTION_LEFT_STYLE}
-        />
-        <div
-          className="absolute right-0 top-0 h-20 w-[min(300px,36vw)] opacity-75 blur-xl"
-          style={FLOOR_SIDE_REFLECTION_RIGHT_STYLE}
-        />
-      </div>
+          data-layer="studio-floor"
+          className="absolute inset-x-0 bottom-0 h-[18vh] max-h-[185px] min-h-[115px]"
+        >
+          <div className="absolute inset-x-0 -top-6 h-6" style={STUDIO_HORIZON_SHADOW_STYLE} />
+          <div className="absolute inset-0" style={STUDIO_FLOOR_SURFACE_STYLE} />
+          <div className="absolute inset-x-0 top-0 h-px opacity-90" style={STUDIO_HORIZON_LINE_STYLE} />
+          <div
+            className="absolute left-1/2 -top-2 h-28 w-[min(680px,86vw)] -translate-x-1/2 opacity-90 blur-2xl [[data-theme=dark]_&]:opacity-65"
+            style={FLOOR_AURA_REFLECTION_STYLE}
+          />
+          <div
+            className="absolute left-0 top-0 h-20 w-[min(280px,34vw)] opacity-70 blur-xl"
+            style={FLOOR_SIDE_REFLECTION_LEFT_STYLE}
+          />
+          <div
+            className="absolute right-0 top-0 h-20 w-[min(300px,36vw)] opacity-75 blur-xl"
+            style={FLOOR_SIDE_REFLECTION_RIGHT_STYLE}
+          />
+        </div>
+      )}
 
       {/* Layer C & D (Left Flank): 3D Tilted Gyroscopic Orbital Wireframes + Frosted Glass Pebbles & Disc */}
       <svg
@@ -239,9 +241,11 @@ export function AuthBackdrop({ className }: { className?: string } = {}) {
           <filter id="auth-bg-shadow-l" x="-25%" y="-25%" width="160%" height="160%">
             <feDropShadow dx="4" dy="12" stdDeviation="10" floodColor="var(--auth-bg-deep)" floodOpacity="0.22" />
           </filter>
-          <filter id="auth-bg-contact-l" x="-40%" y="-80%" width="180%" height="260%">
-            <feGaussianBlur stdDeviation="7" />
-          </filter>
+          {showFloor && (
+            <filter id="auth-bg-contact-l" x="-40%" y="-80%" width="180%" height="260%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          )}
 
           <linearGradient id="auth-bg-wire-l1" x1="20" y1="60" x2="265" y2="760" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="var(--auth-bg-wire-mid)" stopOpacity="0.55" />
@@ -298,15 +302,17 @@ export function AuthBackdrop({ className }: { className?: string } = {}) {
         </defs>
 
         {/* Soft blurred studio floor contact shadow under left gyroscopic wireframe */}
-        <ellipse
-          cx="64"
-          cy="754"
-          rx="66"
-          ry="8"
-          fill="var(--auth-bg-deep)"
-          opacity="0.2"
-          filter="url(#auth-bg-contact-l)"
-        />
+        {showFloor && (
+          <ellipse
+            cx="64"
+            cy="754"
+            rx="66"
+            ry="8"
+            fill="var(--auth-bg-deep)"
+            opacity="0.2"
+            filter="url(#auth-bg-contact-l)"
+          />
+        )}
 
         {/* Back 3D tilted gyroscopic orbits */}
         <ellipse
@@ -458,9 +464,11 @@ export function AuthBackdrop({ className }: { className?: string } = {}) {
           <filter id="auth-bg-shadow-r" x="-25%" y="-25%" width="160%" height="160%">
             <feDropShadow dx="-5" dy="14" stdDeviation="10" floodColor="var(--auth-bg-deep)" floodOpacity="0.24" />
           </filter>
-          <filter id="auth-bg-contact-r" x="-45%" y="-85%" width="190%" height="270%">
-            <feGaussianBlur stdDeviation="6.5" />
-          </filter>
+          {showFloor && (
+            <filter id="auth-bg-contact-r" x="-45%" y="-85%" width="190%" height="270%">
+              <feGaussianBlur stdDeviation="6.5" />
+            </filter>
+          )}
 
           <linearGradient id="auth-bg-wire-r1" x1="300" y1="60" x2="48" y2="760" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="var(--auth-bg-wire-mid)" stopOpacity="0.55" />
@@ -548,11 +556,13 @@ export function AuthBackdrop({ className }: { className?: string } = {}) {
         </defs>
 
         {/* Studio floor contact shadows under right wireframe, crystal gem, and pearl */}
-        <g filter="url(#auth-bg-contact-r)">
-          <ellipse cx="246" cy="756" rx="76" ry="12" fill="var(--auth-bg-deep)" opacity="0.22" />
-          <ellipse cx="216" cy="712" rx="38" ry="8.5" fill="var(--auth-bg-deep)" opacity="0.26" />
-          <ellipse cx="154" cy="692" rx="17" ry="5.2" fill="var(--auth-bg-deep)" opacity="0.28" />
-        </g>
+        {showFloor && (
+          <g filter="url(#auth-bg-contact-r)">
+            <ellipse cx="246" cy="756" rx="76" ry="12" fill="var(--auth-bg-deep)" opacity="0.22" />
+            <ellipse cx="216" cy="712" rx="38" ry="8.5" fill="var(--auth-bg-deep)" opacity="0.26" />
+            <ellipse cx="154" cy="692" rx="17" ry="5.2" fill="var(--auth-bg-deep)" opacity="0.28" />
+          </g>
+        )}
 
         {/* Back 3D tilted gyroscopic orbits */}
         <ellipse

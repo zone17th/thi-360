@@ -840,7 +840,8 @@
       "profile": "Hồ sơ"
     },
     "register": "Đăng ký",
-    "explore": "Khám phá"
+    "explore": "Khám phá",
+    "faq": "FAQ"
   },
   "history": {
     "actions": {
@@ -1044,21 +1045,18 @@
       "description": "Làm đề đầy đủ để luyện theo thời gian thi hoặc chọn từng phần để tập trung vào nội dung bạn muốn cải thiện. Dành cho thí sinh chuẩn bị các kỳ thi đánh giá năng lực, tuyển sinh và tốt nghiệp THPT.",
       "formats": {
         "full": {
-          "description": "Các phần thi liên tiếp trong một lượt, đúng thời lượng của kỳ thi.",
-          "title": "Bài thi FULL"
+          "description": "Các phần thi liên tiếp trong một lượt, đúng thời lượng của kỳ thi."
         },
         "part": {
-          "description": "Luyện riêng một phần của đề, ví dụ Toán học và Xử lí số liệu của HSA.",
-          "title": "Bài thi theo phần"
+          "description": "Luyện riêng một phần của đề, ví dụ Toán học và Xử lí số liệu của HSA."
         },
         "subject": {
-          "description": "Luyện một môn của kỳ thi theo môn, ví dụ Toán của SPT hoặc tốt nghiệp THPT.",
-          "title": "Bài thi theo môn"
+          "description": "Luyện một môn của kỳ thi theo môn, ví dụ Toán của SPT hoặc tốt nghiệp THPT."
         }
       },
       "formatsTitle": "Ba hình thức luyện thi",
       "kindsLabel": "Các kỳ thi",
-      "title": "Luyện thi trực tuyến theo đúng cấu trúc đề"
+      "title": "Luyện thi trực tuyến <em>theo đúng cấu trúc đề</em>"
     },
     "steps": {
       "cta": "Chọn bài thi",
@@ -1109,6 +1107,95 @@
         }
       },
       "title": "Vì sao luyện thi tại đây?"
+    },
+    "art": {
+      "exam": {
+        "assessment": "ĐÁNH GIÁ NĂNG LỰC",
+        "title": "Đề thi thử HSA",
+        "summary": "Toàn đề · 150 câu · 195 phút",
+        "name": "Họ và tên",
+        "seat": "SBD",
+        "part": "PHẦN 1 / TOÁN HỌC VÀ XỬ LÍ SỐ LIỆU",
+        "question": "Câu {number}.",
+        "sequence": "Cho dãy số có uₙ = 3n + 2.",
+        "term": "Giá trị của u₅ bằng bao nhiêu?",
+        "mean": "Tính trung bình cộng của 12, 18 và 24.",
+        "answer": "Đáp án:",
+        "slip": "Phiếu trả lời",
+        "seatNumber": "Số báo danh",
+        "row": "Câu"
+      },
+      "benefit": {
+        "full": "Đề tổng hợp",
+        "math": "TOÁN",
+        "language": "NGÔN NGỮ",
+        "elective": "TỰ CHỌN",
+        "subjectTab": "03 · MÔN",
+        "mathTitle": "Toán học",
+        "mathFacts": "50 CÂU / 75 PHÚT",
+        "history": "Lịch sử luyện thi"
+      },
+      "journey": {
+        "sample": "Đề mẫu",
+        "samplePaper": "ĐỀ MINH HỌA",
+        "facts": "150 câu · 195 phút",
+        "price": "Giá bài thi",
+        "attempts": "Số lượt",
+        "account": "TÀI KHOẢN",
+        "receipt": "BIÊN NHẬN MẪU",
+        "total": "Tổng tiền",
+        "paid": "Đã thanh toán",
+        "question": "CÂU 01 / 50",
+        "result": "Kết quả lượt thi",
+        "graded": "ĐÃ CHẤM"
+      }
+    },
+    "folio": {
+      "assessment": "Đánh giá năng lực",
+      "structure": "Cấu trúc đề",
+      "sample": "Câu minh họa",
+      "units": {
+        "questions": "câu",
+        "minutes": "phút",
+        "points": "điểm",
+        "subject": "môn"
+      },
+      "rows": {
+        "language": "Ngôn ngữ – Văn học",
+        "science": "Khoa học hoặc Tiếng Anh",
+        "choice": "Trắc nghiệm độc lập",
+        "group": "Một chùm ngữ liệu",
+        "short": "Trả lời ngắn"
+      },
+      "full": {
+        "tab": "Đề đầy đủ",
+        "title": "Đề thi tổng hợp",
+        "note": "Phần 3 chọn Khoa học hoặc Tiếng Anh. Với Khoa học, chọn 3 trong 5 môn: Lí, Hóa, Sinh, Sử, Địa.",
+        "sampleSubject": "Toán học",
+        "diagram": "Dãy số uₙ = 3n + 2. Bốn số hạng đầu là 5, 8, 11, 14; tìm số hạng thứ năm.",
+        "question": "Với dãy uₙ = 3n + 2, số hạng thứ năm bằng bao nhiêu?",
+        "correct": "Đúng. u₅ = 3 × 5 + 2 = 17."
+      },
+      "part": {
+        "tab": "Theo phần",
+        "title": "Toán học và xử lí số liệu",
+        "note": "Đề chỉ gồm phần Toán học và xử lí số liệu.",
+        "sampleSubject": "Xử lí số liệu",
+        "diagram": "Biểu đồ cột: bốn nhóm I, II, III và IV lần lượt có 12, 18, 15 và 23 học sinh.",
+        "question": "Trung bình mỗi nhóm có bao nhiêu học sinh?",
+        "correct": "Đúng. 68 / 4 = 17 học sinh."
+      },
+      "subject": {
+        "tab": "Theo môn",
+        "title": "Vật lí",
+        "note": "Thời lượng do từng bài thi quy định.",
+        "diagram": "Mạch điện kín có nguồn 12 V và điện trở 6 Ω. Mũi tên I chỉ chiều dòng điện.",
+        "question": "Cường độ dòng điện qua điện trở là bao nhiêu?",
+        "correct": "Đúng. I = 12 / 6 = 2 A."
+      },
+      "students": "Số học sinh",
+      "check": "Kiểm tra",
+      "retry": "Chưa đúng. Thử lại nhé."
     }
   },
   "legal": {
@@ -1897,6 +1984,9 @@
       "attemptsPerExam": "{count, plural, other {# lượt mỗi bài}}",
       "minutes": "{value} phút",
       "questions": "{value} câu"
+    },
+    "cover": {
+      "exam": "Đề thi"
     }
   },
   "userMenu": {

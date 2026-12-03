@@ -1,8 +1,10 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { coarseTextHitArea } from "@/lib/styles";
 import enMessages from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { PublicFooter } from "./public-footer";
+import styles from "./public-footer.module.css";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -54,5 +56,34 @@ describe("PublicFooter", () => {
     expect(screen.getByRole("heading", { name: "CATEGORIES" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "STUDENT SUPPORT" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "POLICIES & TERMS" })).toBeInTheDocument();
+  });
+
+  it.each(["default", "landing"] as const)(
+    "expands touch hit areas for every tel: link in %s footer variant",
+    (variant) => {
+      renderWithProviders(<PublicFooter variant={variant} />);
+
+      const telLinks = screen.getByRole("contentinfo").querySelectorAll('a[href^="tel:"]');
+      expect(telLinks).toHaveLength(3);
+      for (const link of telLinks) {
+        expect(link).toHaveClass(...coarseTextHitArea.split(" "));
+      }
+    },
+  );
+
+  it("distinguishes landing variant from default via landing class and hiding decorative icons", () => {
+    const landingClass = styles.landing!;
+    expect(landingClass).toBeTruthy();
+
+    const defaultView = renderWithProviders(<PublicFooter />);
+    const defaultFooter = screen.getByRole("contentinfo");
+    expect(defaultFooter).not.toHaveClass(landingClass);
+    expect(defaultFooter.querySelectorAll("svg").length).toBeGreaterThan(0);
+    defaultView.unmount();
+
+    renderWithProviders(<PublicFooter variant="landing" />);
+    const landingFooter = screen.getByRole("contentinfo");
+    expect(landingFooter).toHaveClass(landingClass);
+    expect(landingFooter.querySelectorAll("svg")).toHaveLength(0);
   });
 });
