@@ -45,7 +45,6 @@
 }
 .pitch .catalogLink { margin-top: 1.438rem; }
 .catalogLink:focus-visible { outline: 3px solid var(--color-primary-text); outline-offset: 3px; }
-.inverseLink:focus-visible { outline-color: var(--art-paper); }
 .kinds {
   display: flex;
   flex-wrap: wrap;
@@ -114,10 +113,6 @@
   color: var(--color-text-secondary);
 }
 
-.steps {
-  background: color-mix(in srgb, var(--art-deep) 95%, transparent);
-  color: var(--art-paper);
-}
 .titleLine {
   display: flex;
   flex-wrap: wrap;
@@ -125,9 +120,6 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.inverseLink { background: var(--art-paper); color: var(--art-ink); }
-.inverseLink:hover, .inverseLink:active { background: var(--art-light); }
-.inverseLink:focus-visible { outline: 2px solid var(--art-glow); outline-offset: 3px; }
 .journey {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -139,10 +131,10 @@
 .station:nth-child(2) { --station-delay: 230ms; }
 .station:nth-child(3) { --station-delay: 460ms; }
 .station:nth-child(4) { --station-delay: 690ms; }
-.station > svg { border-block: 1px solid color-mix(in srgb, var(--art-glow) 35%, transparent); }
-.station + .station > svg { border-inline-start: 1px dashed color-mix(in srgb, var(--art-body) 50%, transparent); }
+.station > svg { border: 1px solid var(--color-border-strong); border-inline-end-width: 0; }
+.station + .station > svg { border-inline-start-style: dashed; }
 .station:first-child > svg { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
-.station:last-child > svg { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.station:last-child > svg { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; border-inline-end-width: 1px; }
 .stop {
   display: flex;
   align-items: center;
@@ -155,10 +147,10 @@
   height: 1.875rem;
   flex: none;
   place-items: center;
-  border: 1px solid var(--art-line);
+  border: 1px solid var(--color-border-strong);
   border-radius: 50%;
-  background: var(--art-deep);
-  color: var(--art-glow);
+  background: var(--color-surface);
+  color: var(--color-primary-text);
   font-size: .688rem;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
@@ -168,7 +160,7 @@
   flex: 1;
   height: 1px;
   margin-inline-end: .625rem;
-  background: var(--art-gold);
+  background: var(--color-border-strong);
   transform-origin: left;
 }
 .station:last-child .stop::after { margin-inline-end: 0; }
@@ -184,7 +176,7 @@
 }
 .caption p {
   max-width: 35ch;
-  color: var(--art-light);
+  color: var(--color-text-secondary);
   font-size: clamp(.875rem, 1.03vw, 1.063rem);
   line-height: 1.55;
 }
@@ -277,8 +269,8 @@
   .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.5rem; }
   .station:nth-child(odd) { --station-delay: 0ms; }
   .station:nth-child(even) { --station-delay: 140ms; }
-  .station:nth-child(odd) > svg { border-radius: var(--radius-lg) 0 0 var(--radius-lg); border-inline-start: none; }
-  .station:nth-child(even) > svg { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+  .station:nth-child(odd) > svg { border-radius: var(--radius-lg) 0 0 var(--radius-lg); border-inline-start-style: solid; }
+  .station:nth-child(even) > svg { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; border-inline-end-width: 1px; }
   .caption p { max-width: 40ch; }
 }
 @media (max-width: 45rem) {
@@ -313,7 +305,7 @@
     grid-area: 1 / 2;
     width: 100%;
     max-width: 25.625rem;
-    border: none;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
   }
   .stop { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; gap: .375rem; margin: 0; }

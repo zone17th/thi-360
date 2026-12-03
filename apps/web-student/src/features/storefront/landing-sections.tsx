@@ -39,9 +39,9 @@ const steps = [
 
 const faqKeys = ["formats", "attempts", "otherAccount", "paidNoExam", "refund", "voucher"] as const;
 
-function CatalogLink({ label, inverse = false }: { label: string; inverse?: boolean }) {
+function CatalogLink({ label }: { label: string }) {
   return (
-    <Button asChild size="lg" className={cn(styles.catalogLink, inverse && styles.inverseLink)}>
+    <Button asChild size="lg" className={styles.catalogLink}>
       <Link href={`#${CATALOG_ANCHOR_ID}`}>{label}<ArrowRight aria-hidden /></Link>
     </Button>
   );
@@ -99,11 +99,11 @@ export function WhySection() {
 export function StepsSection() {
   const t = useTranslations("landing.steps");
   return (
-    <section aria-labelledby="steps-title" className={cn(styles.band, styles.steps)}>
+    <section aria-labelledby="steps-title" className={cn(styles.band, styles.surface)}>
       <div className={styles.wrap}>
         <div className={styles.titleLine}>
           <h2 className={styles.heading} id="steps-title">{t("title")}</h2>
-          <CatalogLink label={t("cta")} inverse />
+          <CatalogLink label={t("cta")} />
         </div>
         <SceneList ordered className={styles.journey}>
           {steps.map(({ key, Illustration }, index) => (

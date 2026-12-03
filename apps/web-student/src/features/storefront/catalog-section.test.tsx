@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionApi from "@/features/session/api";
 import enMessages from "@/messages/en.json";
@@ -196,6 +197,121 @@ describe("CatalogSection · điều kiện nằm trên URL (AC-2, AC-3, AC-10)",
     } finally {
       width.mockRestore();
       client.mockRestore();
+    }
+  });
+
+  function renderScrollableRail() {
+    renderWithProviders(<CatalogSection query={EMPTY_CATALOG_QUERY} filters={FILTERS} products={page({ totalItems: 2, totalPages: 1 })} />);
+    const rail = screen.getByRole("region", { name: "Danh sách bài thi" });
+    Object.defineProperties(rail, { scrollWidth: { value: 1000 }, clientWidth: { value: 400 } });
+    fireEvent.resize(window);
+    const link = within(rail).getByRole("link", { name: FULL_CARD.name });
+    return { rail, link };
+  }
+
+  it("chỉ khóa chọn chữ trong lúc kéo ngang và giữ nguyên vùng chọn ngoài danh mục", () => {
+    const { rail } = renderScrollableRail();
+    const stats = within(rail).getAllByRole("article")[0]!.querySelector("p")!;
+    const outside = screen.getByRole("heading", { name: "Chọn bài thi" });
+    const selection = window.getSelection()!;
+    // Vitest chỉ nạp tên lớp CSS Module. Đưa stylesheet thật vào jsdom để kiểm cả trạng thái nghỉ.
+    const sheet = document.createElement("style");
+    sheet.textContent = readFileSync("src/features/storefront/catalog-section.module.css", "utf8")
+      .replaceAll(".rail", `.${styles.rail}`);
+    document.head.append(sheet);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, clientX: 200 };
+    try {
+      expect(rail).toHaveAttribute("data-scrollable");
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+      fireEvent.pointerDown(stats, mouse);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 198 });
+      selection.selectAllChildren(stats); // Vùng chọn vừa phát sinh khi con trỏ còn dưới ngưỡng.
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+      expect(selection.toString()).toBe(stats.textContent);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 180 });
+      expect(getComputedStyle(rail).userSelect).toBe("none");
+      expect(selection.toString()).toBe("");
+      fireEvent.pointerUp(stats, { ...mouse, buttons: 0, clientX: 180 });
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+
+      selection.selectAllChildren(outside);
+      fireEvent.pointerDown(stats, mouse);
+      fireEvent.pointerMove(stats, { ...mouse, clientX: 180 });
+      fireEvent.pointerCancel(stats, mouse);
+      expect(selection.toString()).toBe(outside.textContent);
+      expect(getComputedStyle(rail).userSelect).not.toBe("none");
+    } finally {
+      selection.removeAllRanges();
+      sheet.remove();
+    }
+  });
+
+  it("rê dọc khỏi hành động thì hủy click kể cả khi quay lại, không cuộn ngang", () => {
+    const { rail, link } = renderScrollableRail();
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, clientX: 250, clientY: 40 };
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerMove(link, { ...mouse, clientY: 140 });
+    fireEvent.pointerMove(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).not.toHaveBeenCalled();
+    expect(rail.scrollLeft).toBe(0);
+
+    // Có thể chỉ nhận tọa độ ngoài nút ở pointerup.
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, clientY: 140, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).not.toHaveBeenCalled();
+    fireEvent.pointerDown(link, mouse);
+    fireEvent.pointerUp(link, { ...mouse, clientY: 42, buttons: 0 });
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("kéo ngang từ hành động trên thẻ cuộn trước khi thả, chỉ hủy đúng cú nhấp sau kéo", async () => {
+    const { rail, link } = renderScrollableRail();
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.addEventListener("click", click);
+    const mouse = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1 };
+    const down = () => fireEvent.pointerDown(link, { ...mouse, clientX: 250 });
+    const move = (x: number) => fireEvent.pointerMove(link, { ...mouse, clientX: x });
+    const up = (x: number) => fireEvent.pointerUp(link, { ...mouse, buttons: 0, clientX: x });
+    down();
+    move(248);
+    expect(rail.scrollLeft).toBe(0);
+    up(248);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+
+    down();
+    move(225);
+    move(180);
+    await waitFor(() => expect(rail.scrollLeft).toBe(70));
+    move(205);
+    await waitFor(() => expect(rail.scrollLeft).toBe(45));
+    up(205);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(1);
+    fireEvent.click(link, { detail: 0 }); // Kích hoạt bằng bàn phím.
+    expect(click).toHaveBeenCalledTimes(2);
+    down();
+    up(250);
+    fireEvent.click(link, { detail: 1 });
+    expect(click).toHaveBeenCalledTimes(3);
+  });
+
+  it("để trình duyệt xử lý vuốt cảm ứng và bỏ khung cuộn đang chờ khi chuột bị hủy", async () => {
+    const { rail } = renderScrollableRail();
+    for (const pointerType of ["touch", "mouse"]) {
+      const pointer = { pointerId: 2, pointerType, isPrimary: true, button: 0, buttons: 1 };
+      fireEvent.pointerDown(rail, { ...pointer, clientX: 200 });
+      fireEvent.pointerMove(rail, { ...pointer, clientX: 120 });
+      if (pointerType === "mouse") fireEvent.pointerCancel(rail, pointer);
+      await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+      expect(rail.scrollLeft).toBe(0);
+      fireEvent.pointerUp(rail, { ...pointer, buttons: 0, clientX: 120 });
     }
   });
 
