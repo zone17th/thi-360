@@ -130,6 +130,20 @@ public class AuditPartitionManager {
         return count == null ? 0L : count;
     }
 
+    public void lockQuarterForArchive(QuarterPartition partition) {
+        QuarterPartition canonical = requireAttachedQuarterPartition(partition);
+        jdbc.execute("LOCK TABLE " + qualified(canonical.tableName()) + " IN ACCESS EXCLUSIVE MODE");
+    }
+
+    public boolean hasMissingArchiveKeys(QuarterPartition partition) {
+        String child = qualified(requireAttachedQuarterPartition(partition).tableName());
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM %s hot WHERE NOT EXISTS (
+                    SELECT 1 FROM audit.audit_event_archive cold
+                    WHERE cold.id = hot.id AND cold.occurred_at = hot.occurred_at))
+                """.formatted(child), Boolean.class));
+    }
+
     public long copyQuarterPartitionToArchive(QuarterPartition partition) {
         QuarterPartition canonical = requireAttachedQuarterPartition(partition);
         String sql = """

@@ -404,6 +404,13 @@ public class ClassExamAssignmentService {
                     assignment.getNote());
             grantRepository.saveAndFlush(grant);
             entitlement.addAttempts(assignment.getAttemptsGranted(), now);
+            auditRecorder.record(AuditEvent.builder(MODULE, "CLASS_GRANT_CREATED")
+                    .target("GRANT", grant.getId().toString(), null)
+                    .transition(grant.getId())
+                    .after(Map.of("assignmentId", assignment.getId(), "entitlementId", entitlement.getId(),
+                            "examId", assignment.getExamId(), "classId", assignment.getClassId(),
+                            "attempts", assignment.getAttemptsGranted(), "versionNo", assignment.getExamVersionNo()))
+                    .build());
             created++;
         }
         return created;

@@ -1,4 +1,6 @@
 # PROGRESS — Thi 360
+
+- UNI-3019 · EVENT: trên nền `ebef27ec`, PostgreSQL/Testcontainers cho 3 lỗi assertion, 0 lỗi thiết lập và 0 ca bỏ qua: thiếu ID phiên bản trước khi sửa câu, cùng một lần công bố ghi hai ID, và dữ liệu thử ngoài danh mục lọt vào outbox. Bản ứng viên dùng khóa chuyển trạng thái trong audit (`1103`) và lưu phiên bản nội dung/tệp trong questionbank (`1104`), sau ACCESS `1101/1102`. Đã thêm kiểm truy xuất cặp phiên bản qua quyền nguồn, bảo toàn tệp, giao lặp, rollback, chuyển kho, hợp đồng producer và nâng DB đúng thứ tự. Chưa có kết quả chạy bản ứng viên, review độc lập hay PR; còn chờ POLICY trước khi hoàn tất luồng đăng nhập.
 ## Vận hành PBI-24–26 · UNI-3010 · 03/12/2026
 
 Đã duyệt G2/G3: plan 1.3, CR-01 và phụ lục EXAM/AC-1. [24 sub-issue triển khai](TASK.md) theo dõi hỗ trợ học viên, báo cáo và nhật ký. Base `14bb27b9`; tổng 129 điểm. Wave 1 gồm CONTRACT, ACCESS, UIBASE và POLICY. Theo D-161 mỗi task chạy test liên quan, QA kiểm xuyên miền, bộ CI đầy đủ nằm trên PR cuối vào develop. Chưa nghiệm thu task hoặc phát hành.

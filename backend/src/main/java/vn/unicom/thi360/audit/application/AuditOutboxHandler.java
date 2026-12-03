@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import vn.unicom.thi360.audit.domain.SensitiveDataMasker;
 import vn.unicom.thi360.audit.infrastructure.AuditOutboxPayload;
 import vn.unicom.thi360.audit.infrastructure.AuditStoreRepository;
+import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
 import vn.unicom.thi360.audit.spi.AuditActorType;
 import vn.unicom.thi360.audit.spi.AuditOutcome;
 import vn.unicom.thi360.shared.outbox.OutboxEvent;
@@ -21,14 +22,17 @@ public class AuditOutboxHandler implements OutboxHandler {
     private final OutboxRelay outboxRelay;
     private final AuditStoreRepository repository;
     private final ObjectMapper objectMapper;
+    private final OperationTransitions transitions;
 
     public AuditOutboxHandler(
             OutboxRelay outboxRelay,
             AuditStoreRepository repository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            OperationTransitions transitions) {
         this.outboxRelay = outboxRelay;
         this.repository = repository;
         this.objectMapper = objectMapper;
+        this.transitions = transitions;
     }
 
     @PostConstruct
@@ -46,6 +50,9 @@ public class AuditOutboxHandler implements OutboxHandler {
         AuditOutboxPayload raw = objectMapper.readValue(event.getPayload(), AuditOutboxPayload.class);
         UUID id = raw.id() != null ? raw.id() : event.getId();
         Instant occurredAt = raw.occurredAt() != null ? raw.occurredAt() : event.getCreatedAt();
+        if (transitions.archived(id, occurredAt)) {
+            return;
+        }
         AuditActorType actorType = raw.actorType() != null ? raw.actorType() : AuditActorType.SYSTEM;
         AuditOutcome outcome = raw.outcome() != null ? raw.outcome() : AuditOutcome.SUCCESS;
         String traceId = (raw.traceId() != null && !raw.traceId().isBlank()) ? raw.traceId() : event.getTraceId();

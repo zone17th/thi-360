@@ -585,6 +585,7 @@ public class ExamService {
         rewriteBlockRefs(exam.getId(), doc);
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.CREATE")
+                .transition(exam.getId())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .after(Map.of("kind", kindItem.code(),
                         "scope", scopeChoice.scope(),
@@ -887,6 +888,7 @@ public class ExamService {
         }
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.UPDATE")
+                .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .before(before)
                 .after(examInfoSnapshot(exam))
@@ -905,6 +907,7 @@ public class ExamService {
         ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas());
         writeStructure(exam, doc, stored != null && stored.isEdited(), actorId(), Instant.now(clock));
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.OVERVIEW_UPDATE")
+                .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .build());
         return toDetail(exam, doc);
@@ -1049,6 +1052,7 @@ public class ExamService {
         writeStructure(exam, doc, false, actor, now);
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.TEMPLATE_LOAD")
+                .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .after(Map.of("templateCode", template.getCode(), "topologyReplaced", topologyReplaced,
                         "scoringReset", scoringReset))
@@ -1145,6 +1149,7 @@ public class ExamService {
                 .map(ExamStructure::getStructureHash).orElse(null));
         afterStructure.put("changedPartIds", changedPartIds);
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.STRUCTURE_UPDATE")
+                .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .before(beforeStructure)
                 .after(afterStructure)
@@ -1249,6 +1254,7 @@ public class ExamService {
         rewriteBlockRefs(copy.getId(), doc);
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.DUPLICATE")
+                .transition(copy.getId())
                 .target("EXAM", copy.getId().toString(), copy.getCode())
                 .after(Map.of("sourceExamId", examId.toString()))
                 .build());

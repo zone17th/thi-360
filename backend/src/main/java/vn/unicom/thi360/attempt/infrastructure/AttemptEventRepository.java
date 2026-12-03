@@ -9,9 +9,16 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vn.unicom.thi360.attempt.domain.AttemptEvent;
 import vn.unicom.thi360.attempt.domain.AttemptEventType;
+import vn.unicom.thi360.attempt.infrastructure.capture.AttemptEventWriter;
 
 @Repository
-public interface AttemptEventRepository extends JpaRepository<AttemptEvent, UUID> {
+public interface AttemptEventRepository extends JpaRepository<AttemptEvent, UUID>, AttemptEventWriter {
+
+    @Override
+    <S extends AttemptEvent> S save(S event);
+
+    @Override
+    <S extends AttemptEvent> List<S> saveAll(Iterable<S> events);
 
     List<AttemptEvent> findByAttemptIdOrderByAtAscIdAsc(UUID attemptId);
 

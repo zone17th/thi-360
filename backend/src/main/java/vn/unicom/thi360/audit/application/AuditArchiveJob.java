@@ -123,6 +123,7 @@ public class AuditArchiveJob {
         Long archivedCount = requiresNewTx.execute(status -> {
             partitionManager.assumeMaintenanceRoleForTransaction();
             partitionManager.ensureArchiveYearPartition(partition.year());
+            partitionManager.lockQuarterForArchive(partition);
 
             long sourceCount = partitionManager.countQuarterPartitionRows(partition);
             long copiedCount = partitionManager.copyQuarterPartitionToArchive(partition);
@@ -133,7 +134,7 @@ public class AuditArchiveJob {
             long archiveRangeCount = partitionManager.countArchiveRowsInRange(
                     partition.startInclusive(),
                     partition.endExclusive());
-            if (archiveRangeCount < sourceCount) {
+            if (archiveRangeCount < sourceCount || partitionManager.hasMissingArchiveKeys(partition)) {
                 throw new AuditArchiveMismatchException(partition.tableName(), sourceCount, archiveRangeCount);
             }
 

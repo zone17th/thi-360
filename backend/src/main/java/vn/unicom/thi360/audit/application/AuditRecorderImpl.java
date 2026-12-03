@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,6 +20,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import vn.unicom.thi360.audit.domain.SensitiveDataMasker;
 import vn.unicom.thi360.audit.infrastructure.AuditOutboxPayload;
+import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
+import vn.unicom.thi360.audit.application.capture.OperationsEvidence;
 import vn.unicom.thi360.audit.spi.AuditActorType;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.spi.AuditOutcome;
@@ -36,6 +39,8 @@ public class AuditRecorderImpl implements AuditRecorder {
 
     private final OutboxPublisher outboxPublisher;
     private final Clock clock;
+    @Autowired
+    private OperationTransitions transitions;
 
     public AuditRecorderImpl(OutboxPublisher outboxPublisher, Clock clock) {
         this.outboxPublisher = outboxPublisher;
@@ -48,35 +53,42 @@ public class AuditRecorderImpl implements AuditRecorder {
 
         UUID eventId = Ids.newId();
         Instant occurredAt = Instant.now(clock);
+        String transition = OperationsEvidence.transition(event);
+        boolean operational = transition != null;
+        if (operational && !transitions.claim(event, transition, eventId, occurredAt)) {
+            return;
+        }
         ResolvedActor actor = resolveActor(event);
         HttpServletRequest request = currentRequest();
         String traceId = resolveTraceId(request);
         String ip = resolveClientIp(request);
 
-        Map<String, Object> maskedBefore = SensitiveDataMasker.mask(event.before());
-        Map<String, Object> maskedAfter = SensitiveDataMasker.mask(event.after());
+        Map<String, Object> maskedBefore = operational ? OperationsEvidence.project(event.action(), event.before())
+                : SensitiveDataMasker.mask(event.before());
+        Map<String, Object> maskedAfter = operational ? OperationsEvidence.project(event.action(), event.after())
+                : SensitiveDataMasker.mask(event.after());
 
         AuditOutboxPayload payload = new AuditOutboxPayload(
                 eventId,
                 occurredAt,
                 actor.actorId(),
-                actor.actorUsername(),
+                operational ? null : actor.actorUsername(),
                 actor.actorRoles(),
                 actor.actorType(),
                 event.module(),
                 event.action(),
                 event.targetType(),
                 event.targetId(),
-                event.targetLabel(),
+                operational ? null : event.targetLabel(),
                 maskedBefore,
                 maskedAfter,
-                event.reason(),
+                operational ? OperationsEvidence.reason(event.reason()) : event.reason(),
                 event.outcome() != null ? event.outcome() : AuditOutcome.SUCCESS,
-                event.errorCode(),
+                operational ? OperationsEvidence.reason(event.errorCode()) : event.errorCode(),
                 traceId,
-                ip);
+                operational ? null : ip);
 
-        outboxPublisher.publish(eventId, AUDIT_OUTBOX_TOPIC, payload);
+        outboxPublisher.publish(operational ? Ids.newId() : eventId, AUDIT_OUTBOX_TOPIC, payload);
     }
 
     private ResolvedActor resolveActor(AuditEvent event) {
