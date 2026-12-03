@@ -122,8 +122,8 @@ public class AuditArchiveJob {
         }
         Long archivedCount = requiresNewTx.execute(status -> {
             partitionManager.assumeMaintenanceRoleForTransaction();
-            partitionManager.ensureArchiveYearPartition(partition.year());
             partitionManager.lockQuarterForArchive(partition);
+            partitionManager.ensureArchiveYearPartition(partition.year());
 
             long sourceCount = partitionManager.countQuarterPartitionRows(partition);
             long copiedCount = partitionManager.copyQuarterPartitionToArchive(partition);

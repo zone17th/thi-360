@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import vn.unicom.thi360.audit.domain.SensitiveDataMasker;
 import vn.unicom.thi360.audit.infrastructure.AuditOutboxPayload;
 import vn.unicom.thi360.audit.infrastructure.AuditStoreRepository;
+import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager;
 import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
 import vn.unicom.thi360.audit.spi.AuditActorType;
 import vn.unicom.thi360.audit.spi.AuditOutcome;
@@ -23,16 +24,19 @@ public class AuditOutboxHandler implements OutboxHandler {
     private final AuditStoreRepository repository;
     private final ObjectMapper objectMapper;
     private final OperationTransitions transitions;
+    private final AuditPartitionManager partitions;
 
     public AuditOutboxHandler(
             OutboxRelay outboxRelay,
             AuditStoreRepository repository,
             ObjectMapper objectMapper,
-            OperationTransitions transitions) {
+            OperationTransitions transitions,
+            AuditPartitionManager partitions) {
         this.outboxRelay = outboxRelay;
         this.repository = repository;
         this.objectMapper = objectMapper;
         this.transitions = transitions;
+        this.partitions = partitions;
     }
 
     @PostConstruct
@@ -50,6 +54,7 @@ public class AuditOutboxHandler implements OutboxHandler {
         AuditOutboxPayload raw = objectMapper.readValue(event.getPayload(), AuditOutboxPayload.class);
         UUID id = raw.id() != null ? raw.id() : event.getId();
         Instant occurredAt = raw.occurredAt() != null ? raw.occurredAt() : event.getCreatedAt();
+        partitions.lockQuarterForDelivery(occurredAt);
         if (transitions.archived(id, occurredAt)) {
             return;
         }

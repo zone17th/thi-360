@@ -257,17 +257,15 @@ public class ClassExamAssignmentService {
 
             Map<String, Object> after = new LinkedHashMap<>();
             after.put("classId", classId.toString());
-            after.put("classCode", classroom.code());
             after.put("examId", examId.toString());
-            after.put("examCode", version.code());
             after.put("examVersionNo", version.versionNo());
             after.put("attemptsGranted", request.attemptsGranted());
             after.put("resultView", normalizedResultView);
             after.put("autoGrantNewMembers", autoGrant);
             after.put("grantedMembersCount", grantedForAssignment);
             auditRecorder.record(AuditEvent.builder(MODULE, "CLASS_EXAM_ASSIGNED")
-                    .target(TARGET_TYPE, assignment.getId().toString(), classroom.code() + ":" + version.code())
-                    .reason(note)
+                    .target(TARGET_TYPE, assignment.getId().toString(), null)
+                    .transition(assignment.getId())
                     .after(after)
                     .build());
         }
@@ -278,7 +276,7 @@ public class ClassExamAssignmentService {
     @Transactional
     public ClassExamAssignmentItem updateAssignment(
             UUID classId, UUID assignmentId, UpdateClassExamAssignmentRequest request) {
-        ClassroomInfo classroom = requireExistingClass(classId);
+        requireExistingClass(classId);
         ClassExamAssignment assignment = assignmentRepository
                 .lockByIdAndClassId(assignmentId, classId)
                 .orElseThrow(() -> new NotFoundException(
@@ -294,7 +292,8 @@ public class ClassExamAssignmentService {
         assignmentRepository.saveAndFlush(assignment);
 
         auditRecorder.record(AuditEvent.builder(MODULE, "CLASS_EXAM_ASSIGNMENT_UPDATED")
-                .target(TARGET_TYPE, assignment.getId().toString(), classroom.code() + ":" + assignment.getExamCode())
+                .target(TARGET_TYPE, assignment.getId().toString(), null)
+                .transition(assignment.getVersion())
                 .before(Map.of("autoGrantNewMembers", previous))
                 .after(Map.of("autoGrantNewMembers", next))
                 .build());
@@ -305,7 +304,7 @@ public class ClassExamAssignmentService {
     @Transactional
     public RevokeClassExamAssignmentResponse revokeAssignment(
             UUID classId, UUID assignmentId, RevokeClassExamAssignmentRequest request) {
-        ClassroomInfo classroom = requireExistingClass(classId);
+        requireExistingClass(classId);
         ClassExamAssignment assignment = assignmentRepository
                 .lockByIdAndClassId(assignmentId, classId)
                 .orElseThrow(() -> new NotFoundException(
@@ -324,8 +323,9 @@ public class ClassExamAssignmentService {
             after.put("status", ClassExamAssignmentStatus.REVOKED.name());
             after.put("attemptsRevoked", attemptsRevoked);
             auditRecorder.record(AuditEvent.builder(MODULE, "CLASS_EXAM_ASSIGNMENT_REVOKED")
-                    .target(TARGET_TYPE, assignment.getId().toString(), classroom.code() + ":" + assignment.getExamCode())
-                    .reason(reason)
+                    .target(TARGET_TYPE, assignment.getId().toString(), null)
+                    .transition(assignment.getId())
+                    .reason("CLASS_ASSIGNMENT_REVOKED")
                     .after(after)
                     .build());
         }

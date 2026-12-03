@@ -7,9 +7,14 @@ import java.util.Map;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Executors;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataAccessException;
@@ -18,6 +23,7 @@ import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.application.AuditArchiveJob;
 import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager;
+import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager.QuarterPartition;
 import vn.unicom.thi360.audit.infrastructure.AuditProperties;
 import org.springframework.transaction.PlatformTransactionManager;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
@@ -29,6 +35,7 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired OutboxRelay relay;
     @Autowired AuditPartitionManager partitions;
+    @Autowired AuditArchiveJob archive;
     @Autowired PlatformTransactionManager txManager;
 
     @Test
@@ -108,5 +115,67 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
                 SELECT id FROM audit.audit_event_archive WHERE target_id=? AND after->>'version'='7'
                 """, UUID.class, target.toString())).containsExactly(event);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit.audit_event WHERE id=?", Long.class, event)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void twoRelayWorkersAndArchiveConvergeInBothLockOrders(boolean archiveFirst) throws Exception {
+        int year = archiveFirst ? 2014 : 2015;
+        var quarter = QuarterPartition.of(year, 1);
+        var at = java.sql.Timestamp.from(quarter.startInclusive().plusSeconds(1));
+        UUID event = UUID.randomUUID(), target = UUID.randomUUID();
+        tx.executeWithoutResult(s -> {
+            partitions.assumeMaintenanceRoleForTransaction();
+            partitions.ensureQuarterPartition(year, 1);
+            partitions.resetRole();
+            jdbc.update("""
+                    INSERT INTO audit.audit_event(id,occurred_at,actor_type,module,action,target_type,target_id,outcome)
+                    VALUES (?,?,3,'EXAM','EXAM.PUBLISH','exam',?,1)
+                    """, event, at, target.toString());
+            for (int i=0; i<2; i++) {
+                jdbc.update("""
+                        INSERT INTO shared.outbox_event(id,topic,payload,created_at,next_attempt_at)
+                        VALUES (?,'audit',jsonb_build_object('id',CAST(? AS text),'occurredAt',CAST(? AS text),
+                            'module','EXAM','action','EXAM.PUBLISH','targetType','exam','targetId',CAST(? AS text)),?,?)
+                        """, UUID.randomUUID(), event, at.toInstant().toString(), target, at, at);
+            }
+        });
+        try (var gate = java.sql.DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
+                POSTGRES.getPassword()); var pool = Executors.newFixedThreadPool(3)) {
+            gate.setAutoCommit(false);
+            try (var stmt = gate.prepareStatement("SELECT pg_advisory_xact_lock(?,?)")) {
+                stmt.setInt(1, 0x41554454);
+                stmt.setInt(2, year*4+1);
+                stmt.execute();
+            }
+            try {
+                var archiving = archiveFirst ? pool.submit(() -> archive.archivePartition(quarter)) : null;
+                if (archiveFirst) awaitWaiters(year, 1);
+                var first = pool.submit(() -> relay.relayBatch(1));
+                var second = pool.submit(() -> relay.relayBatch(1));
+                awaitWaiters(year, archiveFirst ? 3 : 2);
+                if (!archiveFirst) {
+                    archiving = pool.submit(() -> archive.archivePartition(quarter));
+                    awaitWaiters(year, 3);
+                }
+                gate.commit();
+                assertThat(first.get(15, TimeUnit.SECONDS)).isOne();
+                assertThat(second.get(15, TimeUnit.SECONDS)).isOne();
+                assertThat(archiving.get(15, TimeUnit.SECONDS)).isOne();
+            } finally {
+                gate.rollback();
+            }
+        }
+        assertThat(partitions.isQuarterPartitionAttached(year, 1)).isFalse();
+        assertThat(jdbc.queryForList("SELECT id FROM audit.audit_event_archive WHERE target_id=?", UUID.class,
+                target.toString())).containsExactly(event);
+    }
+
+    private void awaitWaiters(int year, int count) {
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(12)).untilAsserted(() ->
+                assertThat(jdbc.queryForObject("""
+                        SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND NOT granted
+                        AND classid=CAST(? AS oid) AND objid=CAST(? AS oid)
+                        """, Integer.class, 0x41554454, year*4+1)).isEqualTo(count));
     }
 }

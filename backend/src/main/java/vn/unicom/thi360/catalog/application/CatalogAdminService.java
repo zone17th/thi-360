@@ -1758,7 +1758,7 @@ public class CatalogAdminService {
                 .target(targetType, targetId.toString(), targetLabel)
                 .before(before)
                 .after(after)
-                .reason(reason)
+                .reason(reason == null || reason.isBlank() ? null : "OPERATOR_REASON_PROVIDED")
                 .build());
     }
 

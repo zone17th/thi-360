@@ -887,11 +887,13 @@ public class ExamService {
             throw codeTaken();
         }
 
+        var after = examInfoSnapshot(exam);
+        after.put("nameChanged", !Objects.equals(before.get("name"), after.get("name")));
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.UPDATE")
                 .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .before(before)
-                .after(examInfoSnapshot(exam))
+                .after(after)
                 .build());
         return getExamDetail(examId);
     }

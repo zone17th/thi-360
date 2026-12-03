@@ -14,7 +14,8 @@ public final class OperationsEvidence {
             "GENERATION_BUSY", "STALE_STARTING", "AUDIO_ASSET_MISSING", "AUDIO_ASSET_INVALID",
             "TIME_UP", "PART_CLOSED", "GRADING_FAILED", "SAVE_REJECTED", "CLASS_ASSIGNMENT_REVOKED",
             "TIMEOUT", "PROVIDER_UNAVAILABLE", "INVALID_RESULT", "NOT_IN_SCOPE", "INVALID_ANSWER",
-            "VERIFIED_RECEIPT", "EXCESS_PAYMENT", "SOURCE_CORRECTION", "FAULT_CONFIRMED", "09");
+            "VERIFIED_RECEIPT", "EXCESS_PAYMENT", "SOURCE_CORRECTION", "FAULT_CONFIRMED", "09",
+            "OPERATOR_REASON_PROVIDED");
 
     private OperationsEvidence() {}
 
@@ -82,13 +83,22 @@ public final class OperationsEvidence {
                 case "CATALOG_ITEM_CREATED", "CATALOG_ITEM_UPDATED", "CATALOG_ITEM_DEACTIVATED", "CATALOG_ITEM_DELETED",
                      "CATALOG_GROUP_CREATED", "CATALOG_GROUP_UPDATED", "CATALOG_GROUP_DEACTIVATED", "CATALOG_GROUP_DELETED",
                      "CATALOG_ITEM_MOVED", "CATALOG_ITEM_REORDERED", "CATALOG_ITEM_REFS_UPDATED", "COMBINATION_VERSION_CREATED" ->
-                        Set.of("groupId", "parentId", "addedRefGroupId", "removedRefGroupId").contains(key) && isUuid(value)
-                        || Set.of("itemIds", "ownRefs", "refGroupIds", "addedRefItemIds").contains(key)
+                        Set.of("groupId", "parentId", "addedRefGroupId", "removedRefGroupId", "versionId",
+                                "examItemId").contains(key) && isUuid(value)
+                        || Set.of("itemIds", "ownRefs", "ownRefItemIds", "refGroupIds", "addedRefItemIds",
+                                "subjectItemIds").contains(key)
                                 && value instanceof List<?> ids && ids.stream().allMatch(OperationsEvidence::isUuid)
                         || Set.of("levels", "versionNo", "displayOrder").contains(key) && number(value)
                         || key.equals("status") && Set.of("ACTIVE", "INACTIVE").contains(value);
                 case "AUTHZ_BULK_APPLIED" -> Set.of("willChange", "noChange", "skipped")
-                        .contains(key) && number(value);
+                        .contains(key) && number(value)
+                        || key.equals("batchId") && isUuid(value)
+                        || key.equals("skipReasons") && value instanceof Map<?, ?> reasons
+                                && reasons.entrySet().stream().allMatch(entry ->
+                                    Set.of("DIRECT_PERMISSION_REQUIRES_MANAGE", "USER_NOT_AVAILABLE", "ROLE_INACTIVE",
+                                            "PRIVILEGE_ESCALATION", "PERMISSION_SCOPE_MISMATCH", "SELF_LOCKOUT",
+                                            "PERMISSION_REQUIRES_VIEW")
+                                            .contains(entry.getKey()) && number(entry.getValue()));
                 case "USER_PERMISSIONS_CHANGED", "ROLE_PERMISSIONS_CHANGED", "ROLE_CREATED", "ROLE_UPDATED",
                      "ROLE_DELETED", "USER_ROLES_CHANGED" ->
                         key.equals("batchId") && isUuid(value)
@@ -102,9 +112,11 @@ public final class OperationsEvidence {
                 case "EXAM.DUPLICATE" -> key.equals("sourceExamId") && isUuid(value);
                 case "EXAM.CREATE", "EXAM.UPDATE", "EXAM.OVERVIEW_UPDATE" ->
                         Set.of("kindItemId", "subjectItemId").contains(key) && isUuid(value)
+                        || key.equals("nameChanged") && value instanceof Boolean
                         || Set.of("totalQuestions", "durationMinutes", "totalTimeMinutes").contains(key) && number(value);
                 case "EXAM.STRUCTURE_UPDATE" -> key.equals("structureHash") && value instanceof String hash
-                        && hash.matches("[a-f0-9]{64}");
+                        && hash.matches("[a-f0-9]{64}") || key.equals("changedPartIds") && value instanceof List<?> ids
+                        && ids.stream().allMatch(id -> isUuid(id) || id instanceof String name && name.matches("p[0-9]{0,4}"));
                 case "EXAM.TEMPLATE_LOAD" -> Set.of("topologyReplaced", "scoringReset").contains(key)
                         && value instanceof Boolean;
                 case "QUESTION.CREATE", "QUESTION.UPDATE", "QUESTION.RESTORE", "QUESTION.READY",
@@ -116,6 +128,12 @@ public final class OperationsEvidence {
                 case "CLASS_GRANT_CREATED", "CLASS_GRANT_REVOKED" ->
                         Set.of("assignmentId", "entitlementId", "examId", "classId").contains(key) && isUuid(value)
                         || Set.of("attempts", "versionNo").contains(key) && number(value);
+                case "CLASS_EXAM_ASSIGNED", "CLASS_EXAM_ASSIGNMENT_UPDATED", "CLASS_EXAM_ASSIGNMENT_REVOKED" ->
+                        Set.of("classId", "examId").contains(key) && isUuid(value)
+                        || Set.of("examVersionNo", "attemptsGranted", "grantedMembersCount", "attemptsRevoked")
+                                .contains(key) && number(value)
+                        || key.equals("autoGrantNewMembers") && value instanceof Boolean
+                        || key.equals("status") && "REVOKED".equals(value);
                 case "ATTEMPT_STARTED", "ATTEMPT_SUBMITTED", "ATTEMPT_TIME_UP", "ATTEMPT_CHOICE_TIMEOUT", "ATTEMPT_GENERATION_FAILED",
                      "ATTEMPT_SAVE_REJECTED", "ATTEMPT_GRADED", "ATTEMPT_GRADING_FAILED" ->
                         Set.of("versionNo", "seq").contains(key) && number(value)

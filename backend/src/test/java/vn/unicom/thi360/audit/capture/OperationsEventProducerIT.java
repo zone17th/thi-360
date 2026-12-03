@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.UUID;
 import java.util.Map;
+import java.util.BitSet;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.spi.Permissions;
+import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.audit.application.capture.AiTaskCapture;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
@@ -95,7 +97,9 @@ class OperationsEventProducerIT extends AbstractIntegrationTest {
             asOperator(PermissionSet.empty());
             assertThatThrownBy(() -> questions.contentRevision(id, UUID.fromString(original)))
                     .isInstanceOf(ForbiddenException.class);
-            asOperator(PermissionSet.all());
+            var bits = new BitSet();
+            bits.set(Permission.QUESTION_VIEW.bitIndex());
+            asOperator(PermissionSet.ofBitsAndCodes(bits, java.util.Set.of(Permissions.QUESTION_VIEW)));
             assertThat(questions.contentRevision(id, UUID.fromString(original)).content()).contains("first");
             assertThat(questions.contentRevision(id, UUID.fromString(changed)).content()).contains("second");
             assertThat(questions.contentRevision(id, UUID.fromString((String) edits.getLast().get("current")))
@@ -138,6 +142,47 @@ class OperationsEventProducerIT extends AbstractIntegrationTest {
     private static void asOperator(PermissionSet permissions) {
         var user = new CurrentUser(UUID.randomUUID(), "revision-reader", Realm.APP, Access.MANAGE, permissions);
         SecurityContextHolder.getContext().setAuthentication(new CurrentUserAuthenticationToken(user, "fixture"));
+    }
+
+    @Test
+    void removingAChildImageFromADraftPreservesItsFirstRevisionReference() throws Exception {
+        UUID image = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO questionbank.question_asset(id,kind,object_key,file_name,mime,size,sha256,created_at)
+                VALUES (?,'IMAGE',?,'test.png','image/png',1,decode('00','hex'),now()-interval '3 days')
+                """, image, "test/set-history/" + image);
+        String url = "/api/v1/admin/questions";
+        ObjectNode request = (ObjectNode) mapper.readTree("""
+                {"type":"QUESTION_SET","subjectCode":"TOAN","gradeCode":"G10","difficultyCode":"NB","taskTypeCode":"SINGLE",
+                 "body":{"type":"QUESTION_SET","passage":"Passage","children":[
+                  {"type":"SHORT_ANSWER","content":"First child","body":{"type":"SHORT_ANSWER","answers":["42"]}},
+                  {"type":"SHORT_ANSWER","content":"Second child","body":{"type":"SHORT_ANSWER","answers":["10"]}}]}}
+                """);
+        ObjectNode first = (ObjectNode) request.at("/body/children/0");
+        first.put("content", "<p>First child<img data-asset-id='" + image + "'></p>");
+        var created = mapper.readTree(mockMvc.perform(post(url).with(asUser(Permissions.QUESTION_MODIFY))
+                .header("Idempotency-Key", UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON)
+                .content(request.toString())).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        UUID question = UUID.fromString(created.at("/summary/id").asText());
+        for (int i=0; i<2; i++) {
+            ((ObjectNode) request.at("/body/children/" + i)).put("id", created.at("/body/children/" + i + "/id").asText());
+        }
+        request.put("expectedRevision", jdbc.queryForObject("SELECT revision FROM questionbank.question WHERE id=?",
+                Long.class, question));
+        first.put("content", "First child without an image");
+        mockMvc.perform(put(url + "/" + question).with(asUser(Permissions.QUESTION_MODIFY))
+                .contentType(MediaType.APPLICATION_JSON).content(request.toString())).andExpect(status().isOk());
+        relay.relayBatch();
+        UUID previous = jdbc.queryForObject("""
+                SELECT (before->>'versionId')::uuid FROM audit.audit_event WHERE action='QUESTION.UPDATE' AND target_id=?
+                """, UUID.class, question.toString());
+        cleanup.run();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM questionbank.question_content_revision_asset h
+                JOIN questionbank.question_asset a ON a.id=h.asset_id WHERE h.revision_id=? AND a.id=?
+                """, Long.class, previous, image)).isOne();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM questionbank.question_asset_ref WHERE asset_id=?",
+                Long.class, image)).isZero();
     }
 
     @Test
@@ -210,20 +255,24 @@ class OperationsEventProducerIT extends AbstractIntegrationTest {
                 VALUES (?,?,?,'Event price fixture','FULL','SHARED')
                 """, exam, exam.toString(), exam.toString());
         var original = jdbc.queryForObject("SELECT revision FROM exam.exam WHERE id=?", Long.class, exam);
+        UUID editor = UUID.randomUUID();
         var body = mapper.createObjectNode().put("expectedRevision", original).put("listPriceVnd", 45000)
                 .put("summary", "private-copy-marker");
         String url = "/api/v1/admin/exams/" + exam + "/listing";
-        mockMvc.perform(put(url).with(asUser(Permissions.EXAM_MODIFY))
+        mockMvc.perform(put(url).with(asUser(editor, "price-editor", Permissions.EXAM_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content(body.toString())).andExpect(status().isOk());
         body.put("expectedRevision", jdbc.queryForObject("SELECT revision FROM exam.exam WHERE id=?", Long.class, exam))
                 .put("listPriceVnd", 55000);
-        mockMvc.perform(put(url).with(asUser(Permissions.EXAM_MODIFY))
+        mockMvc.perform(put(url).with(asUser(editor, "price-editor", Permissions.EXAM_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content(body.toString())).andExpect(status().isOk());
         relay.relayBatch();
         var prices = jdbc.queryForObject("""
                 SELECT to_jsonb(e)::text FROM audit.audit_event e WHERE action='EXAM_LISTING_UPDATED'
                 AND target_id=? AND before->>'listPriceVnd'='45000' AND after->>'listPriceVnd'='55000'
                 """, String.class, exam.toString());
-        assertThat(prices).doesNotContain("private-copy-marker").contains("actor_id");
+        assertThat(prices).doesNotContain("private-copy-marker");
+        var priceEvent = mapper.readTree(prices);
+        assertThat(priceEvent.get("actor_type").asInt()).isEqualTo(1);
+        assertThat(priceEvent.get("actor_id").asText()).isEqualTo(editor.toString());
     }
 }

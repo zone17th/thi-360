@@ -131,8 +131,20 @@ public class AuditPartitionManager {
     }
 
     public void lockQuarterForArchive(QuarterPartition partition) {
+        quarterLock(partition.year(), partition.quarter(), true);
         QuarterPartition canonical = requireAttachedQuarterPartition(partition);
         jdbc.execute("LOCK TABLE " + qualified(canonical.tableName()) + " IN ACCESS EXCLUSIVE MODE");
+    }
+
+    public void lockQuarterForDelivery(Instant instant) {
+        var utc = instant.atZone(ZoneOffset.UTC);
+        quarterLock(utc.getYear(), (utc.getMonthValue() - 1) / 3 + 1, false);
+    }
+
+    private void quarterLock(int year, int quarter, boolean exclusive) {
+        // Gate archive and relay before either can lock a partition in the opposite order.
+        String lock = exclusive ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared";
+        jdbc.queryForObject("SELECT " + lock + "(?,?)", Object.class, 0x41554454, year * 4 + quarter);
     }
 
     public boolean hasMissingArchiveKeys(QuarterPartition partition) {
