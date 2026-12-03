@@ -1,0 +1,72 @@
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  justify-self: center;
+  border-radius: 0.25rem;
+  fill: var(--art-ink);
+  font-family: inherit;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--art-mid) 30.2%, transparent) 0.8px, transparent 1px);
+  background-size: 16px 16px;
+}
+:global([data-theme="dark"]) .drawing {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--art-soft) 36.9%, transparent) 0.8px, transparent 1px);
+}
+.headline { font-weight: 700; letter-spacing: -1.5px; }
+.code { font-weight: 650; letter-spacing: 0.06em; }
+
+@media (max-width: 45rem) {
+  .drawing { width: min(100%, 30.625rem); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .model {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: settle 1.35s cubic-bezier(.16,.82,.24,1) backwards;
+  }
+  .rear, .front, .slip, .pencil {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arrive 1.05s cubic-bezier(.15,.68,.16,1) var(--delay, 0s) backwards;
+  }
+  .rear { --arrival-x: 66px; --arrival-y: 38px; --angle: 13deg; }
+  .front { --arrival-x: 49px; --arrival-y: -29px; --angle: -17deg; --delay: .09s; }
+  .slip { --arrival-x: -70px; --arrival-y: -49px; --angle: -16deg; --delay: .19s; }
+  .pencil { --arrival-x: 55px; --arrival-y: -59px; --angle: 24deg; --delay: .28s; }
+  .mark { animation: shade .52s ease-out .8s backwards; }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .drawing { view-timeline: --exam-sheet block; }
+    .model {
+      animation: settle 1.35s cubic-bezier(.16,.82,.24,1) backwards, drift auto linear both;
+      animation-timeline: auto, --exam-sheet;
+      animation-range: normal, exit 0% exit 90%;
+    }
+    .rear, .front, .pencil {
+      animation: arrive 1.05s cubic-bezier(.15,.68,.16,1) var(--delay, 0s) backwards, fan auto linear both;
+      animation-timeline: auto, --exam-sheet;
+      animation-range: normal, exit 0% exit 75%;
+    }
+    .rear { --fan-x: 29px; --fan-y: 12px; --fan-angle: 15deg; }
+    .front { --fan-x: 17px; --fan-y: -16px; --fan-angle: -9deg; }
+    .pencil { --fan-x: 13px; --fan-y: -17px; --fan-angle: 0deg; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .model {
+      transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform .35s ease-out;
+    }
+  }
+}
+
+@keyframes settle { from { opacity: .25; transform: translateY(17px) rotate(-4deg); } }
+@keyframes shade { from { opacity: 0; } }
+@keyframes arrive { from { translate: var(--arrival-x) var(--arrival-y); rotate: var(--angle); opacity: .04; } }
+@keyframes fan { to { transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-angle)); } }
+@keyframes drift { to { translate: 0 var(--rise, 30px); rotate: -5deg; } }
+@media (max-width: 45rem) {
+  .model { --rise: 14px; }
+}

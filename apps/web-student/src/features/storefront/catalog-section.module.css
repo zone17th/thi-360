@@ -1,0 +1,184 @@
+.section {
+  min-width: 0;
+  padding-block: clamp(3.375rem, 5.5vw, 5.625rem);
+  padding-inline: calc((100% - var(--landing-width)) / 2);
+  scroll-margin-block-start: 1rem;
+  border-block-end: 1px solid var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-page) 39%, transparent);
+}
+
+:global([data-theme="dark"]) .section {
+  background: color-mix(in srgb, var(--color-page) 76%, transparent);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(2rem, 3.15vw, 3.1875rem);
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -.049em;
+  text-wrap: balance;
+}
+
+.form {
+  margin-block: 1.45rem .75rem;
+}
+.form :is(input, button):focus-visible {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 2px;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4375rem;
+}
+
+.kind {
+  min-height: 2.1875rem;
+  padding: .3rem .75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 100vmax;
+  color: var(--color-text-secondary);
+  font-size: var(--text-field-label);
+  font-weight: 650;
+}
+
+.kind[aria-pressed="true"] {
+  border-color: var(--color-primary-fill);
+  background: var(--color-primary-fill);
+  color: var(--color-on-primary);
+}
+
+.kind:hover:not([aria-pressed="true"]),
+.arrow:enabled:hover {
+  background: var(--color-primary-50);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) repeat(2,minmax(0,1fr)) minmax(0,.85fr) auto;
+  align-items: start;
+  gap: .5rem;
+}
+
+.kinds + .fields { margin-block-start: 1rem; }
+.fields > div { min-width: 0; }
+
+.fields :is(input, [role="combobox"]) {
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.reset {
+  justify-self: start;
+  min-height: 2.75rem;
+  color: var(--color-primary-text);
+  font-size: var(--text-field-label);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.hint,
+.resultsHead {
+  color: var(--color-text-secondary);
+  font-size: var(--text-field-label);
+  line-height: 1.55;
+}
+
+.hint { margin-block-start: .55rem; }
+
+.resultsHead {
+  display: flex;
+  min-height: 2.8125rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-block: 1rem .5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .375rem;
+}
+
+.swipeHint { margin-inline-end: .55rem; }
+
+.arrow {
+  display: inline-flex;
+  width: 2.4375rem;
+  height: 2.4375rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.arrow:disabled { opacity: .45; }
+
+.rail {
+  display: flex;
+  gap: 1.0625rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: .1875rem .125rem .75rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  touch-action: manipulation;
+}
+
+.slot {
+  display: flex;
+  flex: 0 0 min(82%, max(16.125rem, calc((100% - 3.125rem) / 3.25)));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.placeholders { overflow: hidden; }
+
+.placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 20rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 93.75rem) {
+  .slot { flex-basis: calc((100% - 4rem) / 4.15); }
+}
+
+@media (max-width: 62.5rem) {
+  .fields { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .search { grid-column: span 2; }
+}
+
+@media (max-width: 45rem) {
+  .section { padding-block: 2.8125rem; }
+  .kinds { gap: .3125rem; }
+  .kind { min-height: 2.25rem; padding-inline: .625rem; }
+  .fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .search { grid-column: 1 / -1; }
+  .swipeHint { display: none; }
+}
+
+@media (pointer: coarse) {
+  .kind, .arrow { min-height: 2.75rem; }
+  .arrow { min-width: 2.75rem; }
+}
+
+@media (forced-colors: active) {
+  .kind[aria-pressed="true"] { border-color: Highlight; outline: 2px solid Highlight; }
+}

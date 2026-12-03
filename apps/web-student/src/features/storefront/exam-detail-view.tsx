@@ -1,4 +1,4 @@
-import { BrandLogo, cn, focusRing } from "@thi360/ui";
+import { cn, focusRing } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
 import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { BuyPanel } from "./buy-panel";
 import { REVIEW_BUILD_MODE, rangeText } from "./format";
 import { FormatChip } from "./product-card";
+import { ProductCover } from "./product-cover";
 import { readSupportContact } from "./support";
 import type { AnswerTypeGroup, DetailChoiceOption, ProductDetail } from "./types";
 
@@ -153,7 +154,7 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
   const resultTimingKey = hasEssay ? "afterEssay" : "afterGrading";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-[90%] min-w-0 flex-col gap-6 py-6">
       <nav aria-label={t("breadcrumbLabel")}>
         <ol className="flex flex-wrap items-center gap-2 text-field-label text-text-muted">
           <li>
@@ -177,17 +178,7 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-5">
           <section aria-labelledby="p-title" className="overflow-hidden rounded-xl border border-border bg-surface">
-            {product.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.coverUrl} alt="" className="aspect-[16/6] w-full object-cover" />
-            ) : (
-              <div className="flex aspect-[16/6] items-center justify-center gap-3 bg-subtle">
-                <span className="flex size-14 items-center justify-center rounded-xl border border-border bg-surface p-1.5">
-                  <BrandLogo className="size-11" />
-                </span>
-                <span className="text-h2 font-bold text-text-secondary">{product.examKind.code}</span>
-              </div>
-            )}
+            <ProductCover product={product} detail />
             <div className="flex flex-col gap-3.5 p-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-primary-600 bg-primary-50 px-2.5 py-0.5 text-caption font-semibold text-primary-700">

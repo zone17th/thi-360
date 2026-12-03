@@ -13,6 +13,7 @@
 | Issue | Phạm vi | Trạng thái |
 |---|---|---|
 | UNI-2973 | Triển khai bốn tab học viên theo thiết kế UNI-2970, giữ nguyên landing | in_review |
+| UNI-3008 | Tích hợp [landing A đã duyệt](https://share.orca.dev/a/oDkOvHrptAxh) vào trang công khai và bàn giao cho Fable | in_progress |
 
 ## Đợt 1 — Port nền + PBI-01 + PBI-02
 

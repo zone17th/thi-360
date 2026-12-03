@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { moitRegistrationUrl, SITE_CONTACT } from "@/lib/contact";
+import styles from "./public-footer.module.css";
 
 function MoitBadge({ href, label, line1, line2 }: { href: string; label: string; line1: string; line2: string }) {
   return (
@@ -70,185 +71,75 @@ function MoitBadge({ href, label, line1, line2 }: { href: string; label: string;
   );
 }
 
-function ColumnHeading({ children }: { children: string }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-label font-bold tracking-[0.04em] text-on-primary uppercase [[data-theme='dark']_&]:text-text">
-        {children}
-      </h3>
-      <span aria-hidden className="h-0.5 w-8 rounded-full bg-white/40 [[data-theme='dark']_&]:bg-primary-text/50" />
-    </div>
-  );
-}
+const categories = [
+  ["courses", "/#exams", BookOpenText],
+  ["exams", "/#exams", FileText],
+  ["news", "/#faq", Newspaper],
+  ["books", "/#exams", BookOpen],
+  ["documents", "/#exams", Files],
+] as const;
+
+const policies = [
+  ["terms", "/dieu-khoan-giao-dich-chung"],
+  ["privacy", "/chinh-sach-bao-mat-thong-tin"],
+  ["shipping", "/dieu-khoan-giao-dich-chung#delivery"],
+] as const;
 
 export function PublicFooter({ variant = "default" }: { variant?: "default" | "landing" }) {
   const common = useTranslations("common");
   const t = useTranslations("footer");
-  const isLanding = variant === "landing";
+  const landing = variant === "landing";
   const moitUrl = moitRegistrationUrl();
-  const containerClass = cn(
-    "mx-auto px-4",
-    isLanding ? "w-full sm:w-[90%] sm:max-w-[90%] sm:px-0" : "max-w-[1440px] sm:px-6",
-  );
-
-  const linkClass = cn(
-    "inline-flex items-center gap-2 text-body text-on-primary transition-colors hover:underline [[data-theme='dark']_&]:text-text-secondary [[data-theme='dark']_&]:hover:text-text",
-    focusRing,
-  );
-  const iconClass = "size-4 shrink-0 text-on-primary [[data-theme='dark']_&]:text-primary-text";
 
   return (
-    <footer className="bg-primary-fill text-on-primary [[data-theme='dark']_&]:border-t [[data-theme='dark']_&]:border-border [[data-theme='dark']_&]:bg-surface [[data-theme='dark']_&]:text-text">
-      <div className={cn(containerClass, "py-12")}>
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.85fr_1fr_1fr]">
-          <div className="flex flex-col items-start gap-4">
-            <Link
-              href="/"
-              className={cn("inline-flex rounded-xl bg-white px-3 py-1.5 shadow-sm", focusRing)}
-            >
-              <BrandWordmark alt={common("appName")} className="h-9 [[data-theme='dark']_&]:bg-transparent [[data-theme='dark']_&]:p-0" />
-            </Link>
-
-            <p className="text-label font-bold tracking-[0.02em] text-on-primary uppercase [[data-theme='dark']_&]:text-text">
-              {t("company.name")}
-            </p>
-
-            <ul className="flex flex-col gap-2.5 text-field-label text-on-primary [[data-theme='dark']_&]:text-text-secondary">
-              <li className="flex items-start gap-2.5">
-                <FileBadge2 aria-hidden className={cn("mt-0.5", iconClass)} />
-                <span>{t("company.taxId")}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin aria-hidden className={cn("mt-0.5", iconClass)} />
-                <span>{t("company.hanoiOffice")}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin aria-hidden className={cn("mt-0.5", iconClass)} />
-                <span>{t("company.hcmcOffice")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail aria-hidden className={iconClass} />
-                <a href={`mailto:${SITE_CONTACT.email}`} className={cn("hover:underline", focusRing)}>
-                  {SITE_CONTACT.email}
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone aria-hidden className={iconClass} />
-                <a href={`tel:${SITE_CONTACT.hotlineTel}`} className={cn("hover:underline", focusRing)}>
-                  {SITE_CONTACT.hotline}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <ColumnHeading>{t("categories.title")}</ColumnHeading>
-            <ul className="flex flex-col gap-2.5">
-              <li>
-                <Link href="/#exams" className={linkClass}>
-                  <BookOpenText aria-hidden className={iconClass} />
-                  <span>{t("categories.courses")}</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/#exams" className={linkClass}>
-                  <FileText aria-hidden className={iconClass} />
-                  <span>{t("categories.exams")}</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/#faq" className={linkClass}>
-                  <Newspaper aria-hidden className={iconClass} />
-                  <span>{t("categories.news")}</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/#exams" className={linkClass}>
-                  <BookOpen aria-hidden className={iconClass} />
-                  <span>{t("categories.books")}</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/#exams" className={linkClass}>
-                  <Files aria-hidden className={iconClass} />
-                  <span>{t("categories.documents")}</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <ColumnHeading>{t("support.title")}</ColumnHeading>
-            <div className="flex flex-col gap-2.5 text-body text-on-primary [[data-theme='dark']_&]:text-text-secondary">
-              <p>{t("support.subtitle")}</p>
-              <p>
-                <strong className="font-semibold text-on-primary [[data-theme='dark']_&]:text-text">
-                  {t("support.coursesContactLabel")}
-                </strong>{" "}
-                <a href={`tel:${SITE_CONTACT.supportPhoneTel}`} className={cn("hover:underline", focusRing)}>
-                  {SITE_CONTACT.supportPhone}
-                </a>
-              </p>
-              <p>
-                <strong className="font-semibold text-on-primary [[data-theme='dark']_&]:text-text">
-                  {t("support.booksContactLabel")}
-                </strong>{" "}
-                <a href={`tel:${SITE_CONTACT.supportPhoneTel}`} className={cn("hover:underline", focusRing)}>
-                  {SITE_CONTACT.supportPhone}
-                </a>
-              </p>
-              <p>
-                <strong className="font-semibold text-on-primary [[data-theme='dark']_&]:text-text">
-                  {t("support.hoursLabel")}
-                </strong>{" "}
-                <span>{t("support.hoursValue")}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <ColumnHeading>{t("policies.title")}</ColumnHeading>
-            <ul className="flex flex-col gap-2.5">
-              <li>
-                <Link href="/dieu-khoan-giao-dich-chung" className={linkClass}>
-                  {t("policies.terms")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/chinh-sach-bao-mat-thong-tin" className={linkClass}>
-                  {t("policies.privacy")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/dieu-khoan-giao-dich-chung#delivery" className={linkClass}>
-                  {t("policies.shipping")}
-                </Link>
-              </li>
-            </ul>
-            {moitUrl && (
-              <div className="pt-1">
-                <MoitBadge
-                  href={moitUrl}
-                  label={t("moitBadge.ariaLabel")}
-                  line1={t("moitBadge.line1")}
-                  line2={t("moitBadge.line2")}
-                />
-              </div>
-            )}
+    <footer className={cn(styles.footer, landing && styles.landing)}>
+      <div className={cn(styles.wrap, styles.columns)}>
+        <div className={styles.company}>
+          <Link href="/" className={styles.wordmark}>
+            <BrandWordmark alt={common("appName")} className="h-9 [[data-theme='dark']_&]:bg-transparent [[data-theme='dark']_&]:p-0" />
+          </Link>
+          <h3>{t("company.name")}</h3>
+          <ul className={styles.addresses}>
+            {(["taxId", "hanoiOffice", "hcmcOffice"] as const).map((key) => {
+              const Icon = key === "taxId" ? FileBadge2 : MapPin;
+              return <li key={key}>{!landing && <Icon aria-hidden />}{t(`company.${key}`)}</li>;
+            })}
+          </ul>
+          <div className={styles.contacts}>
+            <a href={`mailto:${SITE_CONTACT.email}`}>{!landing && <Mail aria-hidden />}{SITE_CONTACT.email}</a>
+            <a href={`tel:${SITE_CONTACT.hotlineTel}`}>{!landing && <Phone aria-hidden />}{SITE_CONTACT.hotline}</a>
           </div>
         </div>
+        <div>
+          <h3>{t("categories.title")}</h3>
+          <ul>
+            {categories.map(([key, href, Icon]) => (
+              <li key={key}><Link href={href}>{!landing && <Icon aria-hidden />}{t(`categories.${key}`)}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>{t("support.title")}</h3>
+          <p>{t("support.subtitle")}</p>
+          {(["coursesContactLabel", "booksContactLabel"] as const).map((key) => (
+            <p key={key}>{t(`support.${key}`)} <a href={`tel:${SITE_CONTACT.supportPhoneTel}`}>{SITE_CONTACT.supportPhone}</a></p>
+          ))}
+          <p>{t("support.hoursLabel")} {t("support.hoursValue")}</p>
+        </div>
+        <div>
+          <h3>{t("policies.title")}</h3>
+          <ul>
+            {policies.map(([key, href]) => <li key={key}><Link href={href}>{t(`policies.${key}`)}</Link></li>)}
+          </ul>
+          {moitUrl && <MoitBadge href={moitUrl} label={t("moitBadge.ariaLabel")} line1={t("moitBadge.line1")} line2={t("moitBadge.line2")} />}
+        </div>
       </div>
-
-      <div className="border-t border-white/15 bg-primary-fill-hover text-on-primary [[data-theme='dark']_&]:border-border [[data-theme='dark']_&]:bg-subtle [[data-theme='dark']_&]:text-text-secondary">
-        <div className={cn(containerClass, "flex flex-wrap items-center justify-between gap-3 py-4 text-field-label")}>
+      <div className={styles.bottom}>
+        <div className={cn(styles.wrap, styles.fine)}>
           <span>{t("bottom.copyright")}</span>
-          <div className="flex items-center gap-5">
-            <Link href="/dieu-khoan-giao-dich-chung" className={cn("hover:underline [[data-theme='dark']_&]:hover:text-text", focusRing)}>
-              {t("bottom.terms")}
-            </Link>
-            <Link href="/chinh-sach-bao-mat-thong-tin" className={cn("hover:underline [[data-theme='dark']_&]:hover:text-text", focusRing)}>
-              {t("bottom.privacy")}
-            </Link>
+          <div>
+            <Link href={policies[0][1]}>{t("bottom.terms")}</Link>
+            <Link href={policies[1][1]}>{t("bottom.privacy")}</Link>
           </div>
         </div>
       </div>
