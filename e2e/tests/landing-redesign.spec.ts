@@ -146,6 +146,90 @@ test.describe("Hồ sơ trên màn hình cảm ứng", () => {
   });
 });
 
+test.describe("Footer trên màn hình cảm ứng", () => {
+  // isMobile: true kích hoạt mobile viewport/pointer: coarse cùng hasTouch trong Chromium headless.
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } });
+
+  test("footer cảm ứng 390px: vùng chạm liên hệ trên / không chồng và icon danh mục trên /exams/[code] căn giữa chữ", async ({
+    page,
+    request,
+  }) => {
+    await page.goto(WEB_URL);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const landingFooter = page.getByRole("contentinfo");
+    const mailtoLink = landingFooter.locator('a[href^="mailto:"]');
+    const telLinks = landingFooter.locator('a[href^="tel:"]');
+    await expect(mailtoLink).toHaveCount(1);
+    await expect(telLinks).toHaveCount(3);
+
+    const contactsGaps = await mailtoLink.evaluate((el) => {
+      const contacts = el.parentElement;
+      if (!contacts) return { rowGap: 0, columnGap: 0 };
+      const style = getComputedStyle(contacts);
+      return { rowGap: parseFloat(style.rowGap), columnGap: parseFloat(style.columnGap) };
+    });
+    expect(contactsGaps.rowGap).toBeGreaterThanOrEqual(24);
+    expect(contactsGaps.columnGap).toBeGreaterThanOrEqual(16);
+
+    const expectHitAtCenterAndBottom = async (locator: Locator, label: string) => {
+      const hit = await locator.evaluate((el) => {
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const box = el.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const centerTarget = document.elementFromPoint(x, box.top + box.height / 2);
+        const bottomTarget = document.elementFromPoint(x, box.bottom - 2);
+        return {
+          center: Boolean(centerTarget && el.contains(centerTarget)),
+          bottom: Boolean(bottomTarget && el.contains(bottomTarget)),
+        };
+      });
+      expect(hit, label).toEqual({ center: true, bottom: true });
+    };
+
+    await expectHitAtCenterAndBottom(mailtoLink, "liên kết mailto:");
+    for (let i = 0; i < 3; i++) {
+      await expectHitAtCenterAndBottom(telLinks.nth(i), `liên kết tel: #${i + 1}`);
+    }
+
+    const { code } = await findHsaExamWithoutCover(request);
+    await page.goto(`${WEB_URL}/exams/${encodeURIComponent(code)}`);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const categoryLinks = page.getByRole("contentinfo").locator("li a:has(svg)");
+    await expect(categoryLinks).toHaveCount(5);
+    const measurements = await categoryLinks.evaluateAll((links) =>
+      links.map((link) => {
+        const svg = link.querySelector("svg");
+        const textNode = [...link.childNodes].find(
+          (node): node is Text => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim()),
+        );
+        if (!svg || !textNode) {
+          return { text: link.textContent ?? "", height: 0, drift: Number.POSITIVE_INFINITY };
+        }
+        const linkBox = link.getBoundingClientRect();
+        const svgBox = svg.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(textNode);
+        const textBox = range.getBoundingClientRect();
+        const svgCenterY = svgBox.top + svgBox.height / 2;
+        const textCenterY = textBox.top + textBox.height / 2;
+        return {
+          text: textNode.textContent?.trim() ?? "",
+          height: linkBox.height,
+          drift: Math.abs(svgCenterY - textCenterY),
+        };
+      }),
+    );
+    for (const item of measurements) {
+      expect(item.height, `chiều cao vùng chạm "${item.text}"`).toBeGreaterThanOrEqual(44);
+      expect(item.drift, `độ lệch tâm dọc icon "${item.text}"`).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
 test("FAQ: câu trả lời gập dần khi có chuyển động và mở ngay khi người dùng giảm chuyển động", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(WEB_URL);
@@ -319,24 +403,75 @@ test("hồ sơ HSA khi giảm chuyển động: cuộn đổi tờ không có tr
   const subject = tabs.getByRole("tab", { name: /theo môn/i });
   const panel = page.getByRole("tabpanel");
 
-  const expectNoMotion = async () => {
+  const expectNoMotion = async (expectedActive: number) => {
     const motion = await folio.evaluate((root) => {
       const running = document.getAnimations().filter((anim) => {
         const target = (anim.effect as KeyframeEffect | null)?.target;
         return target instanceof Element && root.contains(target);
       }).length;
-      const targets = [
-        root.firstElementChild,
-        ...root.querySelectorAll('[role="tab"], [role="tabpanel"], [role="tabpanel"] > div, [role="tabpanel"] > section'),
-      ].filter((el): el is Element => Boolean(el));
-      const animated = targets.filter((el) => {
+      const hasActiveTransition = (style: CSSStyleDeclaration) => {
+        const props = style.transitionProperty.split(",");
+        const durations = style.transitionDuration.split(",");
+        return props.some((prop, idx) => {
+          if (prop.trim() === "none") return false;
+          const duration = durations[idx % durations.length] ?? "0";
+          return parseFloat(duration) > 0;
+        });
+      };
+      const hasAnimation = (style: CSSStyleDeclaration) =>
+        style.animationName.split(",").some((name) => name.trim() !== "none");
+      const describe = (el: Element, pseudo?: string) => {
+        const rawClass = typeof (el as HTMLElement).className === "string" ? (el as HTMLElement).className.trim() : "";
+        const cls = rawClass ? `.${rawClass.split(/\s+/).join(".")}` : "";
+        return `${el.tagName.toLowerCase()}${cls}${pseudo ?? ""}`;
+      };
+      const animated: string[] = [];
+      for (const el of [root, ...root.querySelectorAll("*")]) {
         const style = getComputedStyle(el);
-        const hasTransition = style.transitionDuration.split(",").some((part) => parseFloat(part) > 0);
-        return hasTransition || style.animationName !== "none";
-      }).length;
-      return { running, animated };
+        if (hasActiveTransition(style) || hasAnimation(style)) animated.push(describe(el));
+        if (el.matches('[role="tab"]')) {
+          const before = getComputedStyle(el, "::before");
+          if (hasActiveTransition(before) || hasAnimation(before)) animated.push(describe(el, "::before"));
+        }
+      }
+      const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')].map((el, index) => {
+        const computed = getComputedStyle(el);
+        return {
+          index,
+          visibility: computed.visibility,
+          opacity: Number(computed.opacity),
+          inlineVisibility: el.style.visibility,
+          inlineOpacity: el.style.opacity,
+          start: el.style.getPropertyValue("--sheet-start"),
+          end: el.style.getPropertyValue("--sheet-end"),
+          scale: el.style.getPropertyValue("--sheet-scale"),
+        };
+      });
+      return { running, animated, panels };
     });
-    expect(motion).toEqual({ running: 0, animated: 0 });
+    expect(motion.running).toBe(0);
+    expect(motion.animated).toEqual([]);
+    expect(motion.panels).toHaveLength(3);
+    for (const item of motion.panels) {
+      if (item.index === expectedActive) {
+        expect(item).toMatchObject({
+          visibility: "visible",
+          opacity: 1,
+          inlineVisibility: "visible",
+          inlineOpacity: "1",
+          start: "0%",
+          end: "0%",
+          scale: "1",
+        });
+      } else {
+        expect(item).toMatchObject({
+          visibility: "hidden",
+          opacity: 0,
+          inlineVisibility: "hidden",
+          inlineOpacity: "0",
+        });
+      }
+    }
   };
 
   const runwayMetrics = await track.evaluate((el) => {
@@ -346,20 +481,30 @@ test("hồ sơ HSA khi giảm chuyển động: cuộn đổi tờ không có tr
     const top = el.getBoundingClientRect().top + scrollY;
     return { base: top - inset, stride: runway.offsetHeight / 2 };
   });
+  await expectNoMotion(0);
+
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), runwayMetrics.base + runwayMetrics.stride * 0.6);
+  await expect(part).toHaveAttribute("aria-selected", "true");
+  await expectNoMotion(1);
+
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), runwayMetrics.base + runwayMetrics.stride * 0.4);
+  await expect(full).toHaveAttribute("aria-selected", "true");
+  await expectNoMotion(0);
 
   await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), runwayMetrics.base + runwayMetrics.stride);
   await expect(part).toHaveAttribute("aria-selected", "true");
-  await expectNoMotion();
+  await expectNoMotion(1);
 
   await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), runwayMetrics.base + runwayMetrics.stride * 2);
   await expect(subject).toHaveAttribute("aria-selected", "true");
-  await expectNoMotion();
+  await expectNoMotion(2);
 
   await page.getByRole("list", { name: "Các kỳ thi" }).getByRole("link").last().focus();
   await page.keyboard.press("Tab");
   await expect(tabs.getByRole("tab", { selected: true })).toBeFocused();
 
   await page.keyboard.press("Home");
+  await expectNoMotion(0);
   await expect(full).toBeFocused();
   await expect(full).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Tab");
@@ -371,6 +516,7 @@ test("hồ sơ HSA khi giảm chuyển động: cuộn đổi tờ không có tr
   await page.keyboard.press("Shift+Tab");
   await expect(full).toBeFocused();
   await page.keyboard.press("ArrowRight");
+  await expectNoMotion(1);
   await expect(part).toBeFocused();
   await expect(part).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Tab");
@@ -382,6 +528,7 @@ test("hồ sơ HSA khi giảm chuyển động: cuộn đổi tờ không có tr
   await page.keyboard.press("Shift+Tab");
   await expect(part).toBeFocused();
   await page.keyboard.press("ArrowRight");
+  await expectNoMotion(2);
   await expect(subject).toBeFocused();
   await expect(subject).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Tab");
