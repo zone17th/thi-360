@@ -1,0 +1,479 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "enum": [
+        "UIBASE-DIAG-04/1"
+      ]
+    },
+    "credit": {
+      "enum": [
+        "none"
+      ]
+    },
+    "result": {
+      "enum": [
+        "unavailable",
+        "compared"
+      ]
+    },
+    "fault": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "preflight",
+            "fixture",
+            "interval",
+            "launch",
+            "settle",
+            "cancelled",
+            "deadline",
+            "cleanup",
+            "process-A",
+            "front-A",
+            "window-A",
+            "actors-A",
+            "arm-A",
+            "dispatch-A",
+            "mark-A",
+            "observe-A",
+            "end-A",
+            "trace-A",
+            "process-B",
+            "front-B",
+            "window-B",
+            "actors-B",
+            "arm-B",
+            "dispatch-B",
+            "mark-B",
+            "observe-B",
+            "end-B",
+            "trace-B"
+          ]
+        }
+      ]
+    },
+    "cleanupFault": {
+      "type": "boolean"
+    },
+    "pins": {
+      "type": "object",
+      "properties": {
+        "product": {
+          "enum": [
+            "6e93aefcd0fb1d491648455bfc1d8eb1b3190aba"
+          ]
+        },
+        "helper": {
+          "enum": [
+            "6875f0f49ae2bc5f1989c8843a03be875b035bdfa85fe66df572ad7a9ea47058"
+          ]
+        }
+      },
+      "required": [
+        "product",
+        "helper"
+      ],
+      "additionalProperties": false
+    },
+    "versions": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,64}$"
+            },
+            "edge": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,64}$"
+            },
+            "narrator": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,64}$"
+            }
+          },
+          "required": [
+            "image",
+            "edge",
+            "narrator"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "launchMs": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "identifiedMs": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "elapsedMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outsideArrow": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      ]
+    },
+    "arms": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "$ref": "#/definitions/arm"
+        },
+        "B": {
+          "$ref": "#/definitions/arm"
+        }
+      },
+      "required": [
+        "A",
+        "B"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "credit",
+    "result",
+    "fault",
+    "cleanupFault",
+    "pins",
+    "versions",
+    "launchMs",
+    "identifiedMs",
+    "elapsedMs",
+    "outsideArrow",
+    "arms"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "arm": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "processVerified": {
+          "type": "boolean"
+        },
+        "windowVerified": {
+          "type": "boolean"
+        },
+        "actorsVerified": {
+          "type": "boolean"
+        },
+        "armedMs": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "attemptedMs": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "returnedMs": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "endedMs": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/trace"
+            }
+          ]
+        }
+      },
+      "required": [
+        "available",
+        "processVerified",
+        "windowVerified",
+        "actorsVerified",
+        "armedMs",
+        "attemptedMs",
+        "returnedMs",
+        "endedMs",
+        "trace"
+      ],
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "object",
+      "properties": {
+        "preFocus": {
+          "enum": [
+            "menu",
+            "trigger",
+            "item0",
+            "item1",
+            "other"
+          ]
+        },
+        "returnedFocus": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "menu",
+                "trigger",
+                "item0",
+                "item1",
+                "other"
+              ]
+            }
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "window": {
+          "$ref": "#/definitions/events"
+        },
+        "menu": {
+          "$ref": "#/definitions/events"
+        },
+        "bubble": {
+          "$ref": "#/definitions/events"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "overflow": {
+          "type": "boolean"
+        },
+        "transitions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "menu",
+              "trigger",
+              "item0",
+              "item1",
+              "other"
+            ]
+          }
+        },
+        "outside": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "focus": {
+          "enum": [
+            "menu",
+            "trigger",
+            "item0",
+            "item1",
+            "other"
+          ]
+        },
+        "postReturnMs": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      },
+      "required": [
+        "preFocus",
+        "returnedFocus",
+        "valid",
+        "window",
+        "menu",
+        "bubble",
+        "duplicate",
+        "overflow",
+        "transitions",
+        "outside",
+        "focus",
+        "postReturnMs"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "enum": [
+                    "menu",
+                    "trigger",
+                    "item0",
+                    "item1",
+                    "other"
+                  ]
+                },
+                "trusted": {
+                  "type": "boolean"
+                },
+                "repeat": {
+                  "type": "boolean"
+                },
+                "modified": {
+                  "type": "boolean"
+                },
+                "prevented": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "target",
+                "trusted",
+                "repeat",
+                "modified",
+                "prevented"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "count",
+        "first"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "compared"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fault": {
+            "type": "null"
+          },
+          "cleanupFault": {
+            "const": false
+          },
+          "outsideArrow": {
+            "const": 0
+          },
+          "arms": {
+            "properties": {
+              "A": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  },
+                  "trace": {
+                    "type": "object"
+                  },
+                  "returnedMs": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "B": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  },
+                  "trace": {
+                    "type": "object"
+                  },
+                  "returnedMs": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

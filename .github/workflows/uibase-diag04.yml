@@ -1,0 +1,40 @@
+name: UNI-3017 isolated renderer diagnostic
+on:
+  push:
+    branches: [ci/UNI-3017-diag04-6e93aefc]
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    if: github.repository == 'zone17th/thi-360' && github.ref == 'refs/heads/ci/UNI-3017-diag04-6e93aefc'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 14
+          persist-credentials: false
+      - name: Verify immutable fixture base and sealed product
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:GITHUB_REPOSITORY -cne 'zone17th/thi-360' -or $env:GITHUB_REF -cne 'refs/heads/ci/UNI-3017-diag04-6e93aefc') { throw 'Dedicated fixture only' }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git rev-parse 'HEAD^') -cne '6e89237d4375aa4bbe7375487d98ff371976b133' -or (git rev-parse 'HEAD~13') -cne '6e93aefcd0fb1d491648455bfc1d8eb1b3190aba') { throw 'Unexpected fixture ancestry' }
+          git diff --exit-code 'HEAD^' HEAD -- . ':!.github/workflows/uibase-diag04.yml' ':!e2e/ci-diag04'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash -Algorithm SHA256 e2e/ci-at/narrator-keys.py).Hash -ne '6875f0f49ae2bc5f1989c8843a03be875b035bdfa85fe66df572ad7a9ea47058') { throw 'Native helper changed' }
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - name: Observe two fixture arms (no AT or product credit)
+        run: node e2e/ci-diag04/run.cjs
+      - name: Retain only the private diagnostic comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uibase-diag04-renderer-only
+          path: e2e/ci-diag04/private-output/comparison.json
+          if-no-files-found: warn
+          retention-days: 3
