@@ -11,6 +11,7 @@ function install(title) {
     const rect=menu.getBoundingClientRect();
     return !closed && document===doc && location.href==="about:blank" && doc.title===title &&
       doc.visibilityState==="visible" && doc.hasFocus() && doc.activeElement===menu &&
+      doc.querySelectorAll("#trigger").length===1 && doc.querySelectorAll("#menu").length===1 &&
       doc.querySelector("#trigger")===trg && doc.querySelector("#menu")===menu &&
       trg.getAttribute("aria-controls")===menu.id && trg.getAttribute("aria-expanded")==="true" &&
       menu.getAttribute("role")==="menu" && menu.isConnected && rect.width>0 && rect.height>0 &&
