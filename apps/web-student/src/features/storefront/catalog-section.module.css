@@ -139,14 +139,12 @@
 .rail[data-dragging] {
   scroll-snap-type: none;
   scroll-behavior: auto;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .rail[data-scrollable] {
-    cursor: grab;
-    -webkit-user-select: none;
-    user-select: none;
-  }
+  .rail[data-scrollable] { cursor: grab; }
   .rail[data-dragging], .rail[data-dragging] * { cursor: grabbing; }
 }
 
