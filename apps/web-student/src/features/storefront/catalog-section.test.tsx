@@ -7,6 +7,7 @@ import { FULL_CARD, PART_CARD } from "@/test/storefront-fixtures";
 import { renderWithProviders } from "@/test/render";
 import { EMPTY_CATALOG_QUERY } from "./catalog-query";
 import { CatalogResults, CatalogSection } from "./catalog-section";
+import styles from "./catalog-section.module.css";
 import type { Loaded, ProductPage, StorefrontFilters } from "./types";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
@@ -48,12 +49,23 @@ beforeEach(() => {
 describe("CatalogResults · bốn trạng thái (AC-10)", () => {
   const handlers = { onRetry: vi.fn(), onClearFilters: vi.fn(), query: EMPTY_CATALOG_QUERY };
 
-  it("đang tải: khung thẻ có kích thước cố định, báo trạng thái bận", () => {
+  it("đang tải: khung chờ dùng cùng lớp ô giữ kích thước thẻ danh mục, báo trạng thái bận", () => {
+    const rail = styles.rail!;
+    const placeholders = styles.placeholders!;
+    const slotClass = styles.slot!;
+    const placeholderClass = styles.placeholder!;
+    expect([rail, placeholders, slotClass, placeholderClass].every(Boolean)).toBe(true);
+
     renderWithProviders(<CatalogResults view={{ kind: "loading" }} {...handlers} />);
 
     const loading = screen.getByRole("status", { name: "Đang tải danh mục" });
     expect(loading).toHaveAttribute("aria-busy", "true");
-    expect(loading.children.length).toBeGreaterThan(0);
+    expect(loading).toHaveClass(rail, placeholders);
+    expect(loading.children).toHaveLength(5);
+    for (const slot of Array.from(loading.children)) {
+      expect(slot).toHaveClass(slotClass);
+      expect(slot.firstElementChild).toHaveClass(placeholderClass);
+    }
     expect(within(loading).queryByRole("article")).toBeNull();
   });
 

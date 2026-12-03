@@ -1,9 +1,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { touchFieldText } from "@/lib/styles";
 import en from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { FormatFolio } from ".";
+import { SampleDiagram } from "./diagrams";
 
 const panel = () => within(screen.getByRole("tabpanel"));
 
@@ -154,5 +156,31 @@ describe("FormatFolio", () => {
     fireEvent.keyDown(full, { key: "ArrowRight" });
     expect(part).toHaveFocus();
     expect(part).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("renders every diagram label with fill=currentColor and a light SVG color token across all three sheets", () => {
+    const lightInks = new Set(["var(--art-paper)", "var(--art-glow)", "var(--art-soft)"]);
+    for (const format of ["full", "part", "subject"] as const) {
+      const { container, unmount } = renderWithProviders(<SampleDiagram format={format} label={format} />);
+      const svg = container.querySelector("svg")!;
+      const texts = Array.from(svg.querySelectorAll("text"));
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        expect(text).toHaveAttribute("fill", "currentColor");
+        const colorHolder = text.closest("[style]") as SVGElement | null;
+        expect(colorHolder).not.toBeNull();
+        expect(svg.contains(colorHolder)).toBe(true);
+        expect(lightInks.has(colorHolder!.style.color)).toBe(true);
+      }
+      unmount();
+    }
+  });
+
+  it("gives the By section sample input touchFieldText so touch browsers do not zoom on focus", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<FormatFolio />);
+    await user.click(screen.getByRole("tab", { name: "Theo phần" }));
+    const input = panel().getByRole("textbox", { name: "Số học sinh" });
+    expect(input).toHaveClass(...touchFieldText.split(" "));
   });
 });

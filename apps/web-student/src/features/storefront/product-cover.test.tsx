@@ -1,5 +1,5 @@
 import { fireEvent } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import enMessages from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { FULL_CARD } from "@/test/storefront-fixtures";
@@ -46,5 +46,18 @@ describe("ProductCover", () => {
     rerender(cover("HSA", "PART", "/covers/replacement"));
     expect(container.querySelector("img")).toHaveAttribute("src", "/covers/replacement");
     expect(container.querySelector("svg")).toBeNull();
+  });
+
+  it("falls back to the printed cover immediately when the image already failed before hydration", () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    const naturalWidth = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+    try {
+      const { container } = renderWithProviders(cover("HSA", "PART", "/covers/broken-before-hydrate"));
+      expect(container.querySelector("img")).toBeNull();
+      expect(container.querySelector('[data-cover-preset="HSA/PART"]')).toBeInTheDocument();
+    } finally {
+      complete.mockRestore();
+      naturalWidth.mockRestore();
+    }
   });
 });
