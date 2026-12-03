@@ -1,0 +1,50 @@
+.panel {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: .045em;
+  fill: var(--art-body);
+}
+.title { font-weight: 700; letter-spacing: -.035em; }
+.hand { transform-origin: 287px 136px; transform: rotate(49deg); }
+.trend { stroke-dasharray: 1; }
+.confirm, .point, .medal { transform-box: fill-box; transform-origin: center; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-in-view] :is(.back, .middle, .top) {
+    transform-origin: 174px 115px;
+    animation: stack .9s cubic-bezier(.18,.75,.28,1) var(--delay, 0ms) backwards;
+  }
+  .back { --x: 25px; --y: -14px; --angle: 5deg; }
+  .middle { --x: 16px; --y: -7px; --angle: 3deg; --delay: 90ms; }
+  .top { --x: -14px; --y: -22px; --angle: -6deg; --delay: 180ms; }
+  [data-in-view] .hand { animation: time 1.8s cubic-bezier(.23,.35,.25,1) .2s backwards; }
+  [data-in-view] .fileBack { animation: separate .9s ease-out backwards; }
+  [data-in-view] .fileLift { animation: lift 1.45s cubic-bezier(.25,.7,.22,1) backwards; }
+  [data-in-view] .pointer { animation: selectFile 1.45s ease-in-out backwards; }
+  [data-in-view] .confirm { animation: mark .36s ease-out 1.02s backwards; }
+  [data-in-view] .trend { animation: trace 1.55s ease-in-out backwards; }
+  [data-in-view] .area { animation: fillArea .7s ease-out .82s backwards; }
+  [data-in-view] .point { animation: mark .35s ease-out backwards; }
+  [data-in-view] .medal { animation: stamp .5s cubic-bezier(.18,.8,.22,1) 1.25s backwards; }
+}
+@keyframes stack { from { transform: translate(var(--x), var(--y)) rotate(var(--angle)); opacity: .5; } }
+@keyframes time { from { transform: rotate(-120deg); } to { transform: rotate(49deg); } }
+@keyframes separate { from { transform: translate(16px, 4px); } }
+@keyframes lift {
+  0%, 18% { transform: translate(-12px, 13px); }
+  72% { transform: translate(2px, -5px); }
+}
+@keyframes selectFile {
+  from { transform: translate(27px, 13px); opacity: .1; }
+  55% { transform: translate(-8px, -9px); opacity: 1; }
+  75% { transform: translate(-6px, -7px); }
+}
+@keyframes mark { from { opacity: 0; transform: scale(.74); } }
+@keyframes trace { from { stroke-dashoffset: 1; } }
+@keyframes fillArea { from { opacity: 0; } }
+@keyframes stamp { from { transform: translate(6px, -9px) scale(1.16); opacity: 0; } }

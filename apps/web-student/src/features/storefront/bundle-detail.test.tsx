@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionApi from "@/features/session/api";
@@ -111,7 +111,18 @@ afterEach(() => {
 });
 
 describe("BundleDetailView (AC-3, AC-4, AC-11, AC-12, AC-17, A7.7)", () => {
-  it("AC-11 & AC-17: hiện tên bộ, banner token semantic primary-fill / on-primary, focusRing & coarseTextHitArea, từng bài với môn/câu/thời lượng/điểm/quyền lợi và nhãn Bài ôn", async () => {
+  it("ưu tiên bìa bộ thật ở trang chi tiết và trở về bìa bộ khi ảnh hỏng", () => {
+    const src = "/api/v1/public/storefront/covers/uploaded-bundle";
+    const { container } = renderWithProviders(<BundleDetailView product={{ ...BUNDLE_DETAIL, coverUrl: src }} />);
+    const image = container.querySelector("img")!;
+    expect(image).toHaveAttribute("src", src);
+    expect(image).toHaveAttribute("loading", "eager");
+    fireEvent.error(image);
+    expect(container.querySelector('[data-cover-preset="BUNDLE"]')).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: BUNDLE_DETAIL.name })).toBeInTheDocument();
+  });
+
+  it("AC-11 & AC-17: hiện tên bộ, bìa bộ dùng chung với thẻ, focusRing & coarseTextHitArea, từng bài với môn/câu/thời lượng/điểm/quyền lợi và nhãn Bài ôn", async () => {
     const { container } = renderWithProviders(<BundleDetailView product={BUNDLE_DETAIL} />);
 
     const titleHeading = screen.getByRole("heading", { level: 1, name: BUNDLE_DETAIL.name });
@@ -124,17 +135,7 @@ describe("BundleDetailView (AC-3, AC-4, AC-11, AC-12, AC-17, A7.7)", () => {
     expect(codeEl).toHaveAttribute("data-exam-content");
     expect(codeEl).toHaveClass("wrap-anywhere");
 
-    const banner = container.querySelector(".bg-primary-fill");
-    expect(banner).not.toBeNull();
-    expect(banner).toHaveClass(
-      "bg-primary-fill",
-      "text-on-primary",
-      "forced-colors:bg-[Canvas]",
-      "forced-colors:text-[CanvasText]",
-    );
-    expect(banner).not.toHaveClass("text-white");
-    expect(banner?.className).not.toMatch(/#065F46|#047857/i);
-    expect(banner?.querySelector(".bg-primary-fill-active")).toHaveClass("border-on-primary/35", "text-on-primary");
+    expect(container.querySelector('[data-cover-preset="BUNDLE"] text')).toHaveTextContent("Bộ đề");
 
     const breadcrumbNav = screen.getByRole("navigation", { name: "Vị trí trang" });
     for (const bcLink of within(breadcrumbNav).getAllByRole("link")) {

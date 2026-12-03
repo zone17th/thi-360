@@ -1,0 +1,27 @@
+.landing {
+  --landing-width: 90%;
+  position: relative;
+  isolation: isolate;
+}
+
+/* On devices with overlay scrollbars the global list layout reserves an empty
+   rail on the right. The landing has no paging jump and its bands run edge to edge. */
+:global(html):has(.landing) { scrollbar-gutter: auto; }
+
+/* Material tones shared by the printed papers and covers. The ink and the light
+   stock stay legible even when the administrator picks a very pale brand. */
+.artPalette {
+  --art-ink: color-mix(in srgb, var(--color-primary-500) 20%, black);
+  --art-deep: color-mix(in srgb, var(--color-primary-500) 35%, black);
+  --art-body: color-mix(in srgb, var(--color-primary-500) 57%, #303030);
+  --art-mid: color-mix(in srgb, var(--color-primary-500) 57%, #777);
+  --art-line: color-mix(in srgb, var(--color-primary-500) 42%, #bbb);
+  --art-soft: color-mix(in srgb, var(--color-primary-500) 24%, #eee);
+  --art-light: color-mix(in srgb, var(--color-primary-500) 10%, white);
+  --art-paper: color-mix(in srgb, var(--color-accent-500) 6%, white);
+  --art-umber: color-mix(in srgb, var(--color-accent-500) 28%, #242424);
+  --art-bronze: color-mix(in srgb, var(--color-accent-500) 54%, #454545);
+  --art-accent: var(--color-accent-500);
+  --art-gold: color-mix(in srgb, var(--color-accent-500) 60%, #ddd);
+  --art-glow: color-mix(in srgb, var(--color-accent-500) 28%, white);
+}

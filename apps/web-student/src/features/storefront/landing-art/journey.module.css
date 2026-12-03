@@ -1,0 +1,40 @@
+.panel {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  fill: var(--art-body);
+}
+.code { font-weight: 600; letter-spacing: .06em; }
+.code:not([fill]) { fill: var(--art-mid); }
+.stamp, .pick, .answer, .bar { transform-box: fill-box; transform-origin: center; }
+.bar { transform-origin: left center; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-in-view] .pick { animation: selectCard .85s cubic-bezier(.22,.74,.19,1) var(--station-delay) backwards; }
+  [data-in-view] .cursor { animation: point 1s ease-in-out var(--station-delay) backwards; }
+  [data-in-view] .receipt { animation: issue .95s cubic-bezier(.2,.74,.27,1) var(--station-delay) backwards; }
+  [data-in-view] .stamp { animation: stamp .35s ease-out calc(var(--station-delay) + .65s) backwards; }
+  [data-in-view] .pen { animation: writeAnswer 1.3s ease-in-out var(--station-delay) backwards; }
+  [data-in-view] .answer { animation: mark .36s ease-out calc(var(--station-delay) + .6s) backwards; }
+  [data-in-view] .bar { animation: score .7s ease-out backwards; }
+  [data-in-view] .ring { animation: total 1.24s cubic-bezier(.22,.7,.3,1) var(--station-delay) backwards; }
+}
+@keyframes selectCard { from { transform: translate(12px, 9px) rotate(3deg); opacity: .65; } }
+@keyframes point {
+  from { transform: translate(24px, 14px); opacity: 0; }
+  65% { transform: translate(-5px, -4px); opacity: 1; }
+}
+@keyframes issue { from { transform: translateY(-16px); opacity: .2; } }
+@keyframes stamp { from { transform: scale(1.28); opacity: 0; } }
+@keyframes writeAnswer {
+  from { transform: translate(48px, -25px); opacity: 0; }
+  46% { transform: translate(12px, -6px); opacity: 1; }
+  65% { transform: translate(4px, 0); }
+}
+@keyframes mark { from { opacity: .38; transform: scale(.91); } }
+@keyframes score { from { transform: scaleX(0); } }
+@keyframes total { from { stroke-dashoffset: 79; } }

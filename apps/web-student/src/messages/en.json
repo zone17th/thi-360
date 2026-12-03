@@ -857,7 +857,8 @@
       "profile": "Profile"
     },
     "register": "Register",
-    "explore": "Explore"
+    "explore": "Explore",
+    "faq": "FAQ"
   },
   "history": {
     "actions": {
@@ -1061,21 +1062,18 @@
       "description": "Take a full paper to practice under exam timing, or pick single sections to focus on what you want to improve. For candidates preparing for aptitude, admission and high school graduation exams.",
       "formats": {
         "full": {
-          "description": "All sections in one attempt, with the real exam duration.",
-          "title": "FULL exam"
+          "description": "All sections in one attempt, with the real exam duration."
         },
         "part": {
-          "description": "Practice one section of the paper, for example HSA Mathematics and Data Processing.",
-          "title": "Section exam"
+          "description": "Practice one section of the paper, for example HSA Mathematics and Data Processing."
         },
         "subject": {
-          "description": "Practice one subject of a subject-based exam, for example Mathematics in SPT or the graduation exam.",
-          "title": "Subject exam"
+          "description": "Practice one subject of a subject-based exam, for example Mathematics in SPT or the graduation exam."
         }
       },
       "formatsTitle": "Three ways to practice",
       "kindsLabel": "Exams",
-      "title": "Online practice that follows the real exam structure"
+      "title": "Online practice that follows <em>the real exam structure</em>"
     },
     "steps": {
       "cta": "Choose an exam",
@@ -1126,6 +1124,95 @@
         }
       },
       "title": "Why practice here?"
+    },
+    "art": {
+      "exam": {
+        "assessment": "APTITUDE ASSESSMENT",
+        "title": "HSA practice exam",
+        "summary": "Full exam · 150 questions · 195 min",
+        "name": "Name",
+        "seat": "Seat no.",
+        "part": "PART 1 / MATHEMATICS AND DATA ANALYSIS",
+        "question": "Q{number}.",
+        "sequence": "A sequence has uₙ = 3n + 2.",
+        "term": "What is the value of u₅?",
+        "mean": "Find the mean of 12, 18 and 24.",
+        "answer": "Answer:",
+        "slip": "Answer sheet",
+        "seatNumber": "Seat number",
+        "row": "Q."
+      },
+      "benefit": {
+        "full": "Full exam",
+        "math": "MATH",
+        "language": "LANGUAGE",
+        "elective": "ELECTIVE",
+        "subjectTab": "03 · SUBJ.",
+        "mathTitle": "Mathematics",
+        "mathFacts": "50 QUESTIONS / 75 MIN",
+        "history": "Practice history"
+      },
+      "journey": {
+        "sample": "Sample exam",
+        "samplePaper": "SAMPLE PAPER",
+        "facts": "150 questions · 195 min",
+        "price": "Exam price",
+        "attempts": "Attempts",
+        "account": "ACCOUNT",
+        "receipt": "SAMPLE RECEIPT",
+        "total": "Total",
+        "paid": "Payment received",
+        "question": "Q 01 / 50",
+        "result": "Attempt result",
+        "graded": "GRADED"
+      }
+    },
+    "folio": {
+      "assessment": "Aptitude assessment",
+      "structure": "Exam structure",
+      "sample": "Sample question",
+      "units": {
+        "questions": "questions",
+        "minutes": "min",
+        "points": "points",
+        "subject": "subject"
+      },
+      "rows": {
+        "language": "Language and literature",
+        "science": "Science or English",
+        "choice": "Independent multiple choice",
+        "group": "One shared stimulus",
+        "short": "Short answers"
+      },
+      "full": {
+        "tab": "Full exam",
+        "title": "Full exam",
+        "note": "For part 3, choose Science or English. For Science, choose three of Physics, Chemistry, Biology, History and Geography.",
+        "sampleSubject": "Mathematics",
+        "diagram": "Sequence uₙ = 3n + 2. The first four terms are 5, 8, 11, 14; find the fifth.",
+        "question": "For the sequence uₙ = 3n + 2, what is the fifth term?",
+        "correct": "Correct. u₅ = 3 × 5 + 2 = 17."
+      },
+      "part": {
+        "tab": "By section",
+        "title": "Math and data analysis",
+        "note": "This paper covers only Math and Data Analysis.",
+        "sampleSubject": "Data analysis",
+        "diagram": "Bar chart: groups I, II, III and IV have 12, 18, 15 and 23 students, respectively.",
+        "question": "How many students are in each group on average?",
+        "correct": "Correct. 68 / 4 = 17 students."
+      },
+      "subject": {
+        "tab": "By subject",
+        "title": "Physics",
+        "note": "The time limit is set for each exam.",
+        "diagram": "Closed circuit with a 12 V source and a 6 Ω resistor. Arrow I shows the current direction.",
+        "question": "What current flows through the resistor?",
+        "correct": "Correct. I = 12 / 6 = 2 A."
+      },
+      "students": "Students",
+      "check": "Check",
+      "retry": "Not quite. Try again."
     }
   },
   "legal": {
@@ -1918,6 +2005,9 @@
     "cardDetails": {
       "maxPoints": "Out of {value} points",
       "partsLabel": "Exam parts"
+    },
+    "cover": {
+      "exam": "Exam"
     }
   },
   "userMenu": {

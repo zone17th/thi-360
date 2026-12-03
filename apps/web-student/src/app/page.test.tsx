@@ -7,6 +7,8 @@ import viMessages from "@/messages/vi.json";
 import { renderWithProviders } from "@/test/render";
 import LandingPage from "./page";
 
+vi.mock("next/font/google", () => ({ Lora: () => ({ variable: "test-title-accent" }) }));
+
 vi.mock("@/features/session/api", async () => {
   const actual = await vi.importActual<typeof SessionApi>("@/features/session/api");
   return { ...actual, loadOptionalSession: async () => null };
@@ -38,7 +40,7 @@ async function renderLanding(options?: Parameters<typeof renderWithProviders>[1]
 }
 
 describe("web-student landing page", () => {
-  it("có đúng một <main> chứa đủ 6 khối; header và footer nằm ngoài <main> (AC-15)", async () => {
+  it("trình bày đề minh họa trước danh mục thật trong một main, giữa header và footer", async () => {
     await renderLanding();
 
     const mains = screen.getAllByRole("main");
@@ -55,8 +57,12 @@ describe("web-student landing page", () => {
     ]) {
       expect(main).toContainElement(screen.getByRole("heading", { level: 2, name }));
     }
-    // Khối 1 là vùng có tên theo tiêu đề h1; khối danh mục có neo #exams.
-    expect(main.querySelector("section#exams")).not.toBeNull();
+    const tablist = within(main).getByRole("tablist");
+    const catalog = within(main).getByRole("region", { name: "Chọn bài thi" });
+    expect(tablist.compareDocumentPosition(catalog) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("link", { name: "Chọn bài thi" })).toHaveAttribute("href", `#${catalog.id}`);
+    expect(within(header).getByRole("link", { name: "FAQ" })).toHaveAttribute("href", "#faq");
     expect(main).not.toContainElement(screen.getByRole("banner"));
     expect(main).not.toContainElement(screen.getByRole("contentinfo"));
   });
@@ -105,16 +111,17 @@ describe("web-student landing page", () => {
     expect(JSON.stringify(viMessages.metadata)).not.toMatch(/HSA (và|·|,) ?QDA/);
   });
 
-  it("hiển thị cố định AuthBackdrop, khung 90% và danh sách kỳ thi mặc định theo danh mục EXAM (UNI-2810)", async () => {
+  it("giữ nền kính cố định, bỏ sàn và bóng tiếp xúc, dùng các kỳ mặc định khi danh mục trống", async () => {
     mockLoadFilters.mockResolvedValueOnce({
       status: "ok",
       data: { kinds: [], formats: [], parts: [], subjects: [] },
     });
-    const { container } = await renderLanding();
+    await renderLanding();
 
     const backdrop = screen.getByTestId("auth-backdrop");
     expect(backdrop).toHaveClass("fixed");
-    expect(container.querySelector(".sm\\:w-\\[90\\%\\]")).not.toBeNull();
+    expect(backdrop.querySelector('[data-layer="studio-floor"], [filter*="auth-bg-contact"]')).toBeNull();
+    expect(backdrop.querySelectorAll('[data-layer^="orbital-sculpture-"]')).toHaveLength(2);
 
     const kinds = screen.getByRole("list", { name: "Các kỳ thi" });
     expect(within(kinds).getAllByRole("listitem").map((item) => item.textContent)).toEqual([

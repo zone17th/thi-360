@@ -19,6 +19,8 @@ describe("SupportSection (AC-16)", () => {
     expect(within(section).getByText("Điện thoại").nextElementSibling).toHaveTextContent("0900 000 000");
     expect(within(section).getByText("Email").nextElementSibling).toHaveTextContent("ho-tro@example.test");
     expect(within(section).getByText("Giờ hỗ trợ").nextElementSibling).toHaveTextContent("thứ Hai đến thứ Sáu");
+    expect(within(section).getByRole("link", { name: "0900 000 000" })).toHaveAttribute("href", "tel:0900 000 000");
+    expect(within(section).getByRole("link", { name: "ho-tro@example.test" })).toHaveAttribute("href", "mailto:ho-tro@example.test");
     expect(within(section).getByRole("link", { name: "Liên hệ hỗ trợ" })).toHaveAttribute(
       "href",
       "mailto:ho-tro@example.test",
@@ -47,6 +49,17 @@ describe("SupportSection (AC-16)", () => {
     expect(section).toHaveTextContent("Thông tin liên hệ đang được cập nhật.");
     expect(within(section).queryByRole("link")).toBeNull();
     expect(within(section).queryByRole("term")).toBeNull();
+  });
+
+  it("shows configured hours without inventing a contact action", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPPORT_PHONE", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPPORT_EMAIL", " ");
+    vi.stubEnv("NEXT_PUBLIC_SUPPORT_HOURS", "Mon–Fri, 09:00–17:00");
+    renderWithProviders(<SupportSection />, { locale: "en", messages: enMessages });
+
+    const section = within(screen.getByRole("region", { name: "Need help?" }));
+    expect(section.getByRole("definition")).toHaveTextContent("Mon–Fri, 09:00–17:00");
+    expect(section.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("tiếng Anh: tiêu đề và nhãn bằng tiếng Anh", () => {
