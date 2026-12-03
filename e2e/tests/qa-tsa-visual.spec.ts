@@ -280,31 +280,6 @@ interface TsaVisualFixtureState {
   storefrontAllow: RegExp[];
 }
 
-interface ClippedControlFinding {
-  tag: string;
-  label: string;
-  left: number;
-  right: number;
-  overflowLeft: number;
-  overflowRight: number;
-}
-
-type RowEditorBoundsAudit =
-  | { found: false }
-  | {
-      found: true;
-      editorLabel: string;
-      viewportWidth: number;
-      container: { descriptor: string; overflowX: string; left: number; right: number } | null;
-      visibleLeft: number;
-      visibleRight: number;
-      editorLeft: number;
-      editorRight: number;
-      editorOverflowLeft: number;
-      editorOverflowRight: number;
-      clippedControls: ClippedControlFinding[];
-    };
-
 test.setTimeout(360_000);
 
 let sharedBrowser: Browser | undefined;
@@ -544,202 +519,118 @@ async function runTsaVisualAudit(
 
 async function expectRowEditorWithinVisibleBounds(page: Page, screenId: string, cell: MatrixCell): Promise<void> {
   const audit = await page.evaluate(
-    ({ editorSelector, controlSelector, tolerance }): RowEditorBoundsAudit => {
+    ({ editorSelector, controlSelector, tolerance }) => {
       const editor = document.querySelector(editorSelector);
-      if (!editor) return { found: false };
+      if (!editor) return { found: false, header: "", violations: [] as string[] };
 
       const round1 = (value: number) => Math.round(value * 10) / 10;
       const clean = (raw: string | null | undefined) => (raw ?? "").replace(/\s+/g, " ").trim();
       const readLabelledBy = (el: Element): string => {
-        const ids = el.getAttribute("aria-labelledby");
-        if (!ids) return "";
-        return clean(
-          ids
-            .trim()
-            .split(/\s+/)
-            .map((id) => document.getElementById(id)?.textContent ?? "")
-            .join(" "),
-        );
-      };
-      const describeNode = (node: Element): string => {
-        const id = node.id ? `#${node.id}` : "";
-        const testId = node.getAttribute("data-testid");
-        const role = node.getAttribute("role");
-        const cls =
-          typeof node.className === "string" && node.className.trim()
-            ? `.${node.className.trim().split(/\s+/).slice(0, 2).join(".")}`
-            : "";
-        return `${node.tagName.toLowerCase()}${id}${testId ? `[data-testid="${testId}"]` : ""}${role ? `[role="${role}"]` : ""}${cls}`;
+        const ids = el.getAttribute("aria-labelledby")?.trim();
+        return ids ? clean(ids.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ")) : "";
       };
       const controlLabel = (el: Element): string => {
-        const labelledBy = readLabelledBy(el);
-        if (labelledBy) return labelledBy.slice(0, 80);
-        const ariaLabel = clean(el.getAttribute("aria-label"));
-        if (ariaLabel) return ariaLabel.slice(0, 80);
-        const associatedLabels = "labels" in el ? (el as HTMLInputElement).labels : null;
-        if (associatedLabels?.length) {
-          const text = clean([...associatedLabels].map((item) => item.textContent ?? "").join(" "));
-          if (text) return text.slice(0, 80);
-        }
-        if (el.id) {
-          const explicitLabel = clean(document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent);
-          if (explicitLabel) return explicitLabel.slice(0, 80);
-        }
-        const wrappedLabel = clean(el.closest("label")?.textContent);
-        if (wrappedLabel) return wrappedLabel.slice(0, 80);
-        const ownText = el.tagName === "SELECT" ? "" : clean(el.textContent);
-        if (ownText) return ownText.slice(0, 80);
-        const fallback =
-          clean(el.getAttribute("placeholder")) ||
-          clean(el.getAttribute("title")) ||
-          clean(el.getAttribute("name")) ||
-          clean(el.getAttribute("data-set-field")) ||
-          clean(el.getAttribute("data-form-field")) ||
-          clean(el.getAttribute("data-field"));
-        return (fallback || "(không nhãn)").slice(0, 80);
+        const labels = "labels" in el ? (el as HTMLInputElement).labels : null;
+        const fromLabels = labels?.length ? clean([...labels].map((item) => item.textContent ?? "").join(" ")) : "";
+        const attrFallback = ["placeholder", "title", "name", "data-set-field", "data-form-field", "data-field"]
+          .map((attr) => clean(el.getAttribute(attr)))
+          .find(Boolean);
+        return (
+          readLabelledBy(el) ||
+          clean(el.getAttribute("aria-label")) ||
+          fromLabels ||
+          (el.tagName === "SELECT" ? "" : clean(el.textContent)) ||
+          attrFallback ||
+          "(không nhãn)"
+        ).slice(0, 80);
       };
       const controlTag = (el: Element): string => {
         const base = el.tagName.toLowerCase();
         const type = el.getAttribute("type");
         const role = el.getAttribute("role");
         if (base === "input" && type) return `input[type=${type}]`;
-        if (role) return `${base}[role=${role}]`;
-        return base;
+        return role ? `${base}[role=${role}]` : base;
       };
       const isVisuallyHidden = (el: Element): boolean => {
         const rect = el.getBoundingClientRect();
         if (rect.width <= 1 || rect.height <= 1) return true;
         for (let node: Element | null = el; node; node = node.parentElement) {
-          const style = getComputedStyle(node);
-          if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return true;
-          const nodeRect = node.getBoundingClientRect();
-          if (
-            (style.overflowX !== "visible" || style.overflowY !== "visible") &&
-            nodeRect.width <= 1 &&
-            nodeRect.height <= 1
-          ) {
-            return true;
-          }
+          const s = getComputedStyle(node);
+          if (s.display === "none" || s.visibility === "hidden" || s.visibility === "collapse") return true;
+          const r = node.getBoundingClientRect();
+          if ((s.overflowX !== "visible" || s.overflowY !== "visible") && r.width <= 1 && r.height <= 1) return true;
         }
         return false;
       };
-      const isInsideNestedScrollableTable = (el: Element): boolean => {
-        // Bảng dữ liệu lồng bên trong RowEditor (như ReadingPositionsTable) được phép cuộn ngang theo DESIGN.md:281.
-        for (let node = el.parentElement; node && node !== editor; node = node.parentElement) {
+
+      const viewportWidth = document.documentElement.clientWidth;
+      let visibleLeft = 0;
+      let visibleRight = viewportWidth;
+      for (let node = editor.parentElement; node; node = node.parentElement) {
+        if (getComputedStyle(node).overflowX !== "visible") {
+          const r = node.getBoundingClientRect();
+          visibleLeft = Math.max(visibleLeft, r.left);
+          visibleRight = Math.min(visibleRight, r.right);
+        }
+      }
+
+      const formatClip = (subject: string, rect: { left: number; right: number }): string | null => {
+        const overLeft = Math.max(0, visibleLeft - rect.left);
+        const overRight = Math.max(0, rect.right - visibleRight);
+        if (overLeft <= tolerance && overRight <= tolerance) return null;
+        return `${subject} [${round1(rect.left)}..${round1(rect.right)}] bị cắt (trái -${round1(overLeft)}px, phải +${round1(overRight)}px)`;
+      };
+
+      const editorLabel =
+        readLabelledBy(editor) || clean(editor.getAttribute("aria-label")) || clean(editor.querySelector("h3")?.textContent) || clean(editor.getAttribute("data-form-row-editor")) || "RowEditor";
+      const violations: string[] = [];
+      const editorClip = formatClip(`khung RowEditor "${editorLabel}"`, editor.getBoundingClientRect());
+      if (editorClip) violations.push(editorClip);
+
+      // Chỉ miễn control trong <table> thuộc vùng cuộn bảng con khi khung vùng cuộn nằm gọn trong vùng nhìn thấy (DESIGN.md:267,281).
+      const validTableScrollers = new Set<Element>();
+      const seenScrollers = new Set<Element>();
+      for (const table of editor.querySelectorAll("table")) {
+        if (isVisuallyHidden(table)) continue;
+        for (let node = table.parentElement; node && node !== editor; node = node.parentElement) {
           const overflowX = getComputedStyle(node).overflowX;
           if (overflowX !== "auto" && overflowX !== "scroll") continue;
           const named = Boolean(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby"));
-          if (
-            node.getAttribute("role") === "region" &&
-            named &&
-            (node as HTMLElement).tabIndex >= 0 &&
-            node.querySelector("table") !== null
-          ) {
-            return true;
-          }
+          if (node.getAttribute("role") !== "region" || !named || (node as HTMLElement).tabIndex < 0) continue;
+          if (seenScrollers.has(node)) continue;
+          seenScrollers.add(node);
+          const name = readLabelledBy(node) || clean(node.getAttribute("aria-label")) || clean(node.getAttribute("aria-labelledby")) || "(không nhãn)";
+          const clip = formatClip(`vùng cuộn bảng "${name}"`, node.getBoundingClientRect());
+          if (clip) violations.push(clip);
+          else validTableScrollers.add(node);
+        }
+      }
+
+      const isInsideValidTableScroller = (el: Element): boolean => {
+        const table = el.closest("table");
+        if (!table || !editor.contains(table)) return false;
+        for (let node = table.parentElement; node && node !== editor; node = node.parentElement) {
+          if (validTableScrollers.has(node)) return true;
         }
         return false;
       };
 
-      let containerEl: Element | null = null;
-      for (let node = editor.parentElement; node && node !== document.documentElement; node = node.parentElement) {
-        if (getComputedStyle(node).overflowX !== "visible") {
-          containerEl = node;
-          break;
-        }
-      }
-
-      const viewportWidth = document.documentElement.clientWidth;
-      const containerRect = containerEl?.getBoundingClientRect() ?? null;
-      const visibleLeft = containerRect ? Math.max(0, containerRect.left) : 0;
-      const visibleRight = containerRect ? Math.min(viewportWidth, containerRect.right) : viewportWidth;
-      const editorRect = editor.getBoundingClientRect();
-      const editorOverflowLeft = Math.max(0, visibleLeft - editorRect.left);
-      const editorOverflowRight = Math.max(0, editorRect.right - visibleRight);
-
-      const clippedControls: ClippedControlFinding[] = [];
       for (const control of editor.querySelectorAll(controlSelector)) {
-        if (isVisuallyHidden(control) || isInsideNestedScrollableTable(control)) continue;
-        const rect = control.getBoundingClientRect();
-        const overflowLeft = Math.max(0, visibleLeft - rect.left);
-        const overflowRight = Math.max(0, rect.right - visibleRight);
-        if (overflowLeft > tolerance || overflowRight > tolerance) {
-          clippedControls.push({
-            tag: controlTag(control),
-            label: controlLabel(control),
-            left: round1(rect.left),
-            right: round1(rect.right),
-            overflowLeft: round1(overflowLeft),
-            overflowRight: round1(overflowRight),
-          });
-        }
+        if (isVisuallyHidden(control) || isInsideValidTableScroller(control)) continue;
+        const radioLabel = control.tagName === "INPUT" && control.getAttribute("type")?.toLowerCase() === "radio" ? control.closest("label") : null;
+        const box = radioLabel && editor.contains(radioLabel) ? radioLabel : control;
+        const clip = formatClip(`${controlTag(control)} "${controlLabel(control)}"`, box.getBoundingClientRect());
+        if (clip) violations.push(clip);
       }
 
-      const editorLabel =
-        readLabelledBy(editor) ||
-        clean(editor.getAttribute("aria-label")) ||
-        clean(editor.querySelector("h3")?.textContent) ||
-        clean(editor.getAttribute("data-form-row-editor")) ||
-        "RowEditor";
-
-      return {
-        found: true,
-        editorLabel,
-        viewportWidth,
-        container:
-          containerEl && containerRect
-            ? {
-                descriptor: describeNode(containerEl),
-                overflowX: getComputedStyle(containerEl).overflowX,
-                left: round1(containerRect.left),
-                right: round1(containerRect.right),
-              }
-            : null,
-        visibleLeft: round1(visibleLeft),
-        visibleRight: round1(visibleRight),
-        editorLeft: round1(editorRect.left),
-        editorRight: round1(editorRect.right),
-        editorOverflowLeft: round1(editorOverflowLeft),
-        editorOverflowRight: round1(editorOverflowRight),
-        clippedControls,
-      };
+      return { found: true, header: `khung "${editorLabel}", vùng nhìn thấy [${round1(visibleLeft)}..${round1(visibleRight)}] (khung nhìn ${viewportWidth}px)`, violations };
     },
-    {
-      editorSelector: ROW_EDITOR_SELECTOR,
-      controlSelector: ROW_EDITOR_CONTROL_SELECTOR,
-      tolerance: ROW_EDITOR_BOUNDS_TOLERANCE_PX,
-    },
+    { editorSelector: ROW_EDITOR_SELECTOR, controlSelector: ROW_EDITOR_CONTROL_SELECTOR, tolerance: ROW_EDITOR_BOUNDS_TOLERANCE_PX },
   );
 
   const tag = `${screenId} ${cellLabel(cell)}`;
   expect(audit.found, `${tag}: không tìm thấy khung biểu mẫu "Sửa dòng" (${ROW_EDITOR_SELECTOR})`).toBe(true);
-  if (!audit.found) return;
-
-  const containerInfo = audit.container
-    ? `${audit.container.descriptor} (overflow-x=${audit.container.overflowX}, [${audit.container.left}..${audit.container.right}])`
-    : `viewport [0..${audit.viewportWidth}]`;
-  const boundsInfo = `vùng nhìn thấy [${audit.visibleLeft}..${audit.visibleRight}] (khung nhìn ${audit.viewportWidth}px, tổ tiên ${containerInfo})`;
-  const violations: string[] = [];
-
-  if (
-    audit.editorOverflowLeft > ROW_EDITOR_BOUNDS_TOLERANCE_PX ||
-    audit.editorOverflowRight > ROW_EDITOR_BOUNDS_TOLERANCE_PX
-  ) {
-    violations.push(
-      `khung RowEditor "${audit.editorLabel}" [${audit.editorLeft}..${audit.editorRight}] vượt ${boundsInfo} (trái -${audit.editorOverflowLeft}px, phải +${audit.editorOverflowRight}px)`,
-    );
-  }
-
-  for (const control of audit.clippedControls) {
-    violations.push(
-      `${control.tag} "${control.label}" [${control.left}..${control.right}] bị cắt (trái -${control.overflowLeft}px, phải +${control.overflowRight}px) so với ${boundsInfo}`,
-    );
-  }
-
-  expect(
-    violations,
-    `${tag}: biểu mẫu "Sửa dòng" bị cắt theo chiều ngang:\n- ${violations.join("\n- ")}`,
-  ).toEqual([]);
+  expect(audit.violations, `${tag}: biểu mẫu "Sửa dòng" bị cắt theo chiều ngang (${audit.header}):\n- ${audit.violations.join("\n- ")}`).toEqual([]);
 }
 
 async function runScreenMatrix(
