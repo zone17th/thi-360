@@ -70,7 +70,7 @@ export function ProductCard({ product, action }: { product: ProductCardData; act
         </h3>
         <p className={styles.stats}>{meta.join(" · ")}</p>
         {product.parts && product.parts.length > 0 && (
-          <ul aria-label={t("cardDetails.partsLabel")} className="flex flex-col gap-1 text-caption text-text-secondary">
+          <ul aria-label={t("cardDetails.partsLabel")} className={cn(styles.parts, "flex flex-col gap-1 text-caption text-text-secondary")}>
             {product.parts.map((part, index) => (
               <li key={index} className="flex flex-wrap gap-x-1.5 tabular-nums">
                 {/* Tên phần là nội dung đề do quản trị viên đặt (DESIGN mục 8). */}
