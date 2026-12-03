@@ -491,6 +491,13 @@ async function runTsaVisualAudit(
   cell: MatrixCell,
   options: Parameters<typeof expectMatrixClean>[3],
 ): Promise<void> {
+  await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBe(0);
+  await waitForSettled(page);
+  expect(
+    await page.evaluate(() => window.scrollY),
+    `${screenId} ${cellLabel(cell)}: trang phải ở đầu (scrollY = 0) trước khi chụp toàn trang`,
+  ).toBe(0);
   const configuredDir = path.resolve(process.env.THI360_VISUAL_DIR ?? path.join("test-results", "visual"));
   const fileName = `${screenId}-${cell.width}-${cell.mode}-${cell.lang}.png`;
   try {
