@@ -29,7 +29,7 @@ describe("FormatFolio", () => {
     const physics = screen.getByRole("tabpanel", { name: "Theo môn" });
     expect(physics.id).toBe(subject.getAttribute("aria-controls"));
     expect(physics).toHaveAttribute("aria-labelledby", subject.id);
-    expect(panel().getByRole("heading", { name: "Vật lí" })).toBeVisible();
+    await waitFor(() => expect(panel().getByRole("heading", { name: "Vật lí" })).toBeVisible());
     expect(panel().getByText("Thời lượng do từng bài thi quy định.")).toBeVisible();
     expect(panel().getByText("1 câu")).toBeVisible();
 
@@ -37,7 +37,7 @@ describe("FormatFolio", () => {
     expect(full).toHaveFocus();
     expect(physics).toHaveAttribute("inert");
     expect(physics).toHaveAttribute("aria-hidden", "true");
-    expect(panel().getByText("50 câu · 75 phút")).toBeVisible();
+    await waitFor(() => expect(panel().getByText("50 câu · 75 phút")).toBeVisible());
     await user.keyboard("{End}{ArrowLeft}");
     expect(part).toHaveFocus();
     expect(tabs.getAllByRole("tab").filter((tab) => tab.tabIndex === 0)).toEqual([part]);
