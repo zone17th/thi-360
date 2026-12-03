@@ -54,7 +54,7 @@ public class AuditOutboxHandler implements OutboxHandler {
         AuditOutboxPayload raw = objectMapper.readValue(event.getPayload(), AuditOutboxPayload.class);
         UUID id = raw.id() != null ? raw.id() : event.getId();
         Instant occurredAt = raw.occurredAt() != null ? raw.occurredAt() : event.getCreatedAt();
-        partitions.lockQuarterForDelivery(occurredAt);
+        partitions.lockForDelivery();
         if (transitions.archived(id, occurredAt)) {
             return;
         }

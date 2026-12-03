@@ -1118,7 +1118,6 @@ public class ExamService {
         rejectSegmentsOutsideSubject(exam, incoming.parts());
         ExamStructure stored = structureRepository.findById(examId).orElse(null);
         ExamStructureDocument storedDoc = stored == null ? null : readStoredStructure(stored);
-        String beforeHash = stored == null ? null : stored.getStructureHash();
         ExamTemplate template = exam.getTemplateCode() == null ? null
                 : templateService.findActive(exam.getTemplateCode());
         if (exam.getTemplateCode() != null && template == null) {
@@ -1136,7 +1135,7 @@ public class ExamService {
         if (LiteratureScale.applies(exam, kindCode)) LiteratureRows.requireOmittedKept(storedDoc, doc);
         List<String> changedPartIds = changedPartIds(storedDoc, doc);
         Map<String, Object> beforeStructure = new LinkedHashMap<>();
-        beforeStructure.put("structureHash", beforeHash);
+        beforeStructure.put("structureHash", storedDoc == null ? null : hash(storedDoc));
         beforeStructure.put("changedPartIds", changedPartIds);
         Map<String, Object> afterStructure = new LinkedHashMap<>();
         BigDecimal scaleChange = LiteratureScale.change(exam, kindCode, storedDoc, doc, catalogLookup);

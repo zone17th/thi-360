@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.identity.spi.Permission;
@@ -142,6 +143,50 @@ class OperationsEventProducerIT extends AbstractIntegrationTest {
     private static void asOperator(PermissionSet permissions) {
         var user = new CurrentUser(UUID.randomUUID(), "revision-reader", Realm.APP, Access.MANAGE, permissions);
         SecurityContextHolder.getContext().setAuthentication(new CurrentUserAuthenticationToken(user, "fixture"));
+    }
+
+    @Test
+    void restoreAuditRevisionsStillOpenAfterTheNextDraftEdit() throws Exception {
+        String base = "/api/v1/admin/questions";
+        ObjectNode body = (ObjectNode) mapper.readTree("""
+                {"type":"SINGLE_CHOICE","subjectCode":"TOAN","gradeCode":"G10","difficultyCode":"NB",
+                 "content":"published-original","body":{"type":"SINGLE_CHOICE","options":[
+                 {"id":"o1","content":"A","correct":true},{"id":"o2","content":"B","correct":false}]}}
+                """);
+        var editor = asUser(Permissions.QUESTION_MODIFY);
+        var create = mockMvc.perform(post(base).with(editor).header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON).content(body.toString()))
+                .andExpect(status().isCreated()).andReturn();
+        UUID id = UUID.fromString(mapper.readTree(create.getResponse().getContentAsString()).at("/summary/id").asText());
+        String path = base + "/" + id;
+        changeQuestion(id, post(path + "/ready"), mapper.createObjectNode());
+        changeQuestion(id, put(path), body.put("content", "draft-before-restore"));
+        changeQuestion(id, post(path + "/versions/1/restore"), mapper.createObjectNode());
+        changeQuestion(id, put(path), body.put("content", "later-draft"));
+        relay.relayBatch();
+        var row = jdbc.queryForMap("""
+                SELECT (before->>'versionId')::uuid AS previous,(after->>'versionId')::uuid AS restored,
+                       to_jsonb(e)::text AS evidence
+                FROM audit.audit_event e WHERE action='QUESTION.RESTORE' AND target_id=?
+                """, id.toString());
+        assertThat(row.get("previous")).isNotEqualTo(row.get("restored"));
+        assertThat((String) row.get("evidence")).doesNotContain("published-original","draft-before-restore","later-draft");
+        var bits = new BitSet();
+        bits.set(Permission.QUESTION_VIEW.bitIndex());
+        try {
+            asOperator(PermissionSet.ofBitsAndCodes(bits, java.util.Set.of(Permissions.QUESTION_VIEW)));
+            assertThat(questions.contentRevision(id, (UUID) row.get("previous")).content()).contains("draft-before-restore");
+            assertThat(questions.contentRevision(id, (UUID) row.get("restored")).content()).contains("published-original");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private void changeQuestion(UUID question, MockHttpServletRequestBuilder request,
+            ObjectNode body) throws Exception {
+        long revision = jdbc.queryForObject("SELECT revision FROM questionbank.question WHERE id=?", Long.class, question);
+        mockMvc.perform(request.with(asUser(Permissions.QUESTION_MODIFY)).contentType(MediaType.APPLICATION_JSON)
+                .content(body.put("expectedRevision", revision).toString())).andExpect(status().isOk());
     }
 
     @Test

@@ -26,6 +26,7 @@ import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.attempt.AttemptTestFixtures;
 import vn.unicom.thi360.attempt.application.AttemptGradingService;
 import vn.unicom.thi360.attempt.application.AttemptOverdueCloser;
+import vn.unicom.thi360.attempt.application.AttemptStaleWorker;
 import vn.unicom.thi360.audit.application.AuditArchiveJob;
 import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager.QuarterPartition;
 import vn.unicom.thi360.commerce.entitlement.application.EntitlementGrantService;
@@ -52,6 +53,7 @@ class OperationsSourceFlowsIT extends AbstractIntegrationTest {
     @Autowired PublishedExamPort exams;
     @Autowired AttemptOverdueCloser closer;
     @Autowired AttemptGradingService grading;
+    @Autowired AttemptStaleWorker stale;
     private UUID learner, exam;
     private int version;
 
@@ -92,6 +94,9 @@ class OperationsSourceFlowsIT extends AbstractIntegrationTest {
         drain();
         for (String store : List.of("audit_event", "audit_event_archive")) {
             if (store.equals("audit_event_archive")) {
+                assertThat(jdbc.queryForObject(
+                        "SELECT relowner::regrole::text FROM pg_class WHERE oid='audit.audit_event_2018q3'::regclass",
+                        String.class)).isEqualTo("thi360_audit_maint");
                 archive.archivePartition(QuarterPartition.of(2018, 3));
             }
             var actual = jdbc.queryForList("SELECT action FROM audit." + store
@@ -157,6 +162,50 @@ class OperationsSourceFlowsIT extends AbstractIntegrationTest {
         await().atMost(Duration.ofSeconds(25)).untilAsserted(() -> assertThat(jdbc.queryForObject(
                 "SELECT state FROM attempt.attempt WHERE id=?", String.class, id)).isEqualTo("IN_PROGRESS"));
         return id;
+    }
+
+    @Test
+    void unopenedStaleAttemptRecordsTheWorkerFailureAndSourceVersion() {
+        UUID attempt = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO attempt.attempt(id,user_id,exam_id,entitlement_id,grant_id,exam_kind_code,exam_name,
+                    exam_version_no,scope,timing,navigation_mode,seed,generation_token,state,result_view,created_at)
+                VALUES (?,?,?,?,?,'HSA','Stale fixture',?,'FULL','SHARED','FREE',1,?,'STARTING','SCORE',?)
+                """, attempt, learner, exam, UUID.randomUUID(), UUID.randomUUID(), version, UUID.randomUUID(),
+                java.sql.Timestamp.from(clock.instant().minus(Duration.ofDays(1))));
+        assertThat(stale.sweepStaleStarting()).isPositive();
+        assertThat(jdbc.queryForObject("SELECT abort_reason FROM attempt.attempt WHERE id=? AND state='ABORTED'",
+                String.class, attempt)).isEqualTo("STALE_STARTING");
+        drain();
+        assertEvent(attempt, "GENERATION_FAILED", null, true);
+        assertThat(jdbc.queryForObject("""
+                SELECT reason FROM audit.audit_event WHERE target_id=? AND action='ATTEMPT_GENERATION_FAILED'
+                """, String.class, attempt.toString())).isEqualTo("STALE_STARTING");
+    }
+
+    @Test
+    void expiredChoiceAfterFinishingTwoPartsRecordsTheWorkerClose() throws Exception {
+        exam = AttemptTestFixtures.dsExamId(jdbc, "DS-HSA-FULL-MINI");
+        version = exams.findServing(exam).orElseThrow().version().versionNo();
+        UUID attempt = start();
+        String path = "/api/v1/me/attempts/" + attempt;
+        var user = AttemptTestFixtures.asExamUser(learner, "learner");
+        var session = call(post(path + "/session").with(user), null, 200).get("sessionId").asText();
+        var parts = jdbc.queryForList("SELECT id FROM attempt.attempt_part WHERE attempt_id=? ORDER BY ord",
+                UUID.class, attempt);
+        assertThat(parts).hasSize(3);
+        for (var part : parts.subList(0, 2)) {
+            call(post(path + "/parts/" + part + "/finish").with(user).header("X-Attempt-Session", session), null, 200);
+        }
+        var deadline = jdbc.queryForObject("""
+                SELECT choice_deadline_at FROM attempt.attempt_part WHERE id=? AND state='AWAITING_CHOICE'
+                """, java.sql.Timestamp.class, parts.getLast()).toInstant();
+        clock.setAt(deadline);
+        closer.closeIfOverdue(attempt, deadline);
+        assertThat(jdbc.queryForObject("SELECT end_reason FROM attempt.attempt WHERE id=?", String.class, attempt))
+                .isEqualTo("CHOICE_TIMEOUT");
+        drain();
+        assertEvent(attempt, "CHOICE_TIMEOUT", null, false);
     }
 
     private void assertEvent(UUID attempt, String type, UUID actor, boolean failure) {

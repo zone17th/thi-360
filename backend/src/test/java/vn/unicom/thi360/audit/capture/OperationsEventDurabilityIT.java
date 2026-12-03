@@ -36,6 +36,7 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
     @Autowired OutboxRelay relay;
     @Autowired AuditPartitionManager partitions;
     @Autowired AuditArchiveJob archive;
+    @Autowired Clock clock;
     @Autowired PlatformTransactionManager txManager;
 
     @Test
@@ -96,25 +97,37 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
             partitions.ensureQuarterPartitionFor(at);
             partitions.resetRole();
             jdbc.update("""
-                    INSERT INTO shared.outbox_event(id,topic,payload,created_at)
+                    INSERT INTO shared.outbox_event(id,topic,payload,created_at,next_attempt_at)
                     VALUES (?,'audit',jsonb_build_object('id',CAST(? AS text),'occurredAt',CAST(? AS text),
                         'module','EXAM','action','EXAM.PUBLISH','targetType','exam','targetId',CAST(? AS text),
-                        'after',jsonb_build_object('version',7)),?)
-                    """, delivery, event, at.toString(), target, java.sql.Timestamp.from(at));
+                        'after',jsonb_build_object('version',7)),?,?)
+                    """, delivery, event, at.toString(), target, java.sql.Timestamp.from(at), java.sql.Timestamp.from(at));
         });
-        relay.relayBatch();
+        relayDueDelivery(delivery);
         assertThat(jdbc.queryForObject("SELECT id FROM audit.audit_event WHERE target_id=?", UUID.class,
                 target.toString())).isEqualTo(event);
         var job = new AuditArchiveJob(partitions, new AuditProperties(8), recorder, txManager,
                 Clock.fixed(Instant.parse("2021-07-01T00:00:00Z"), ZoneOffset.UTC));
         assertThat(job.run().archivedPartitions()).contains("audit_event_2019q1");
-        jdbc.update("UPDATE shared.outbox_event SET processed_at=NULL WHERE id=?", delivery);
-        relay.relayBatch();
+        assertThat(jdbc.update("UPDATE shared.outbox_event SET processed_at=NULL WHERE id=?", delivery)).isOne();
+        relayDueDelivery(delivery);
         assertThat(partitions.isQuarterPartitionAttached(2019, 1)).isFalse();
         assertThat(jdbc.queryForList("""
                 SELECT id FROM audit.audit_event_archive WHERE target_id=? AND after->>'version'='7'
                 """, UUID.class, target.toString())).containsExactly(event);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit.audit_event WHERE id=?", Long.class, event)).isZero();
+    }
+
+    private void relayDueDelivery(UUID delivery) {
+        assertThat(jdbc.queryForObject("""
+                SELECT processed_at IS NULL AND failed_at IS NULL AND attempts=0 AND next_attempt_at<=?
+                FROM shared.outbox_event WHERE id=?
+                """, Boolean.class, java.sql.Timestamp.from(clock.instant()), delivery)).isTrue();
+        assertThat(relay.relayBatch()).isPositive();
+        assertThat(jdbc.queryForObject("""
+                SELECT processed_at IS NOT NULL AND last_error IS NULL AND attempts=0
+                FROM shared.outbox_event WHERE id=?
+                """, Boolean.class, delivery)).isTrue();
     }
 
     @ParameterizedTest
@@ -145,18 +158,18 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
             gate.setAutoCommit(false);
             try (var stmt = gate.prepareStatement("SELECT pg_advisory_xact_lock(?,?)")) {
                 stmt.setInt(1, 0x41554454);
-                stmt.setInt(2, year*4+1);
+                stmt.setInt(2, 0);
                 stmt.execute();
             }
             try {
                 var archiving = archiveFirst ? pool.submit(() -> archive.archivePartition(quarter)) : null;
-                if (archiveFirst) awaitWaiters(year, 1);
+                if (archiveFirst) awaitWaiters(1);
                 var first = pool.submit(() -> relay.relayBatch(1));
                 var second = pool.submit(() -> relay.relayBatch(1));
-                awaitWaiters(year, archiveFirst ? 3 : 2);
+                awaitWaiters(archiveFirst ? 3 : 2);
                 if (!archiveFirst) {
                     archiving = pool.submit(() -> archive.archivePartition(quarter));
-                    awaitWaiters(year, 3);
+                    awaitWaiters(3);
                 }
                 gate.commit();
                 assertThat(first.get(15, TimeUnit.SECONDS)).isOne();
@@ -171,11 +184,11 @@ class OperationsEventDurabilityIT extends AbstractIntegrationTest {
                 target.toString())).containsExactly(event);
     }
 
-    private void awaitWaiters(int year, int count) {
+    private void awaitWaiters(int count) {
         org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(12)).untilAsserted(() ->
                 assertThat(jdbc.queryForObject("""
                         SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND NOT granted
                         AND classid=CAST(? AS oid) AND objid=CAST(? AS oid)
-                        """, Integer.class, 0x41554454, year*4+1)).isEqualTo(count));
+                        """, Integer.class, 0x41554454, 0)).isEqualTo(count));
     }
 }
