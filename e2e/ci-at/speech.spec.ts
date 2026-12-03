@@ -29,16 +29,28 @@ for (const locale of ["vi", "en"] as const) for (const app of ["learner", "admin
     const vi = locale === "vi";
     const account = vi ? "Menu tài khoản" : "Account menu";
     const lang = vi ? "Chọn ngôn ngữ" : "Change language";
+    let menuStage = "";
+    let triggerId = "";
+    let lastPhrase: { changed: boolean; matches: boolean; terms: string[] } | undefined;
     async function act(key: Key, label: string | RegExp) {
+      if (menuStage) { menuStage = key + ":previous-phrase"; lastPhrase = undefined; }
 
       const previous = await input(page, "CopyLastSpeech");
+      if (menuStage) menuStage = key + ":input";
       await input(page, key);
+      if (menuStage) menuStage = key + ":read-phrase";
       await new Promise(resolve => setTimeout(resolve, 900));
       const matches = (phrase: string) => typeof label === "string" ? fold(phrase).includes(fold(label)) : label.test(phrase);
       let excerpts: string[] = [];
       await expect.poll(async () => {
         const phrase = await input(page, "CopyLastSpeech");
-        excerpts = phrase !== previous && matches(phrase) ? [phrase] : [];
+        const changed = phrase !== previous, matched = matches(phrase);
+        if (menuStage) {
+          const known = [account, "Hỗ trợ", "Support", "Đổi mật khẩu", "Change password", "Đăng xuất",
+            "Log out", "Sign out", "menu item", "menu", "link", "expanded", "collapsed", "scan mode on", "scan mode off"];
+          lastPhrase = { changed, matches: matched, terms: known.filter(term => fold(phrase).includes(fold(term))) };
+        }
+        excerpts = changed && matched ? [phrase] : [];
         return excerpts.length;
       }, { message: `No matching Narrator last-spoken phrase for ${key}`, timeout: 8000 }).toBeGreaterThan(0);
       steps.push({ key, speech: excerpts.slice(-3), focus: await page.evaluate(() => {
@@ -79,15 +91,41 @@ for (const locale of ["vi", "en"] as const) for (const app of ["learner", "admin
       await act("Tab", account); await expect(trigger).toBeFocused();
       await act("ShiftTab", lang); await expect(language).toBeFocused();
       await act("Tab", account);
+      menuStage = "identify-trigger";
+      triggerId = await trigger.getAttribute("id") ?? "";
+      expect(triggerId).not.toBe("");
+      // Radix hides the background header from the accessibility tree while the modal menu is open.
+      const openTrigger = page.locator(await trigger.evaluate(el => "button#" + CSS.escape(el.id)));
       await act("Enter", /menu/i);
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(page.getByRole("menu")).toBeVisible();
+      menuStage = "trigger-expanded";
+      await expect(openTrigger).toHaveAttribute("aria-expanded", "true");
+      menuStage = "menu-visible";
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
+      menuStage = "trigger-controls-menu";
+      const menuId = await menu.getAttribute("id") ?? "";
+      expect(menuId).toBeTruthy();
+      await expect(openTrigger).toHaveAttribute("aria-controls", menuId);
       await act("ArrowDown", /menu item|Đổi mật khẩu|Đăng xuất|Change password|Log out|Sign out/i);
+      menuStage = "arrow-focus";
+      await expect(menu.getByRole("menuitem").and(page.locator(":focus"))).toHaveCount(1);
       await act("Escape", account);
+      menuStage = "escape-focus";
       await expect(trigger).toBeFocused();
+      menuStage = "trigger-collapsed";
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       note.result = "passed";
     } finally {
+      if (note.result === "incomplete" && menuStage) {
+        const focus = await page.evaluate(id => {
+          const el = document.activeElement, button = document.getElementById(id);
+          const menu = document.querySelector('[role="menu"]');
+          const items = Array.from(menu?.querySelectorAll('[role="menuitem"]') ?? []);
+          return { trigger: el === button, menu: el === menu, itemIndex: items.indexOf(el as Element),
+            expanded: button?.getAttribute("aria-expanded") === "true", menuPresent: !!menu };
+        }, triggerId).catch(() => null);
+        Object.assign(note, { menuFailure: { stage: menuStage, focus, lastPhrase } });
+      }
       await mkdir(path.join(dir, "receipts"), { recursive: true });
       await writeFile(path.join(dir, "receipts", `${app}-${locale}.json`), JSON.stringify(note, null, 2));
     }
