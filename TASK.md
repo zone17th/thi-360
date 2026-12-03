@@ -1,4 +1,35 @@
 # TASK — Thi 360
+## Vận hành PBI-24–26 · UNI-3010
+
+Plan 1.3 đã duyệt ngày 03/12/2026: 24 task, 7 wave, 129 điểm. Phụ thuộc cứng phải nhập vào nhánh tích hợp trước khi bắt đầu; phụ thuộc mềm chỉ chặn bàn giao. G-MAC chặn nghiệm thu iOS, không chặn viết mã. G-ABI-MAC áp dụng cho lần thay hợp đồng mobile.
+
+| Task | UniAI | Wave | Điểm | Chờ bắt đầu | Chờ bàn giao | Phạm vi |
+|---|---|---:|---:|---|---|---|
+| CONTRACT | UNI-3015 | 1 | 3 | G2, G3 | — | Chốt hợp đồng, bộ dữ liệu đối chiếu và ranh giới module |
+| ACCESS | UNI-3016 | 1 | 5 | G2, G3 | — | Quyền, phạm vi nhóm và thu hồi quyền ở máy chủ |
+| UIBASE | UNI-3017 | 1 | 3 | G2, G3 | CONTRACT, ACCESS | Dùng chung khung điều hướng và thành phần trên cả bốn ứng dụng |
+| POLICY | UNI-3018 | 1 | 3 | G2, G3 | CONTRACT, G-ABI-MAC | Chuẩn bị điều kiện mở kênh và hợp đồng cờ phát hành |
+| EVENT | UNI-3019 | 2 | 5 | CONTRACT | POLICY | Ghi bằng chứng vận hành vào nhật ký vĩnh viễn |
+| SUP | UNI-3020 | 2 | 5 | CONTRACT, ACCESS, POLICY | EVENT, G-ABI-MAC | Lập hồ sơ và tra biên nhận theo đúng chủ |
+| MONEY | UNI-3021 | 2 | 8 | CONTRACT, ACCESS, UIBASE | EVENT, SUP | Đối soát một lần thu, quyết định hoàn và khóa cấp lại |
+| EXAM | UNI-3022 | 2 | 8 | CONTRACT, ACCESS, UIBASE | EVENT, MONEY, G-ABI-MAC | Xử lý lượt lỗi, duyệt hiệu chỉnh điểm và nối phản hồi AI |
+| FILE | UNI-3023 | 3 | 5 | SUP, POLICY, ACCESS, EVENT | G-ABI-MAC | Kiểm tra, cấp quyền đọc và xóa minh chứng |
+| FLOW | UNI-3024 | 3 | 8 | SUP, MONEY, EXAM, EVENT, POLICY | FILE | Phân công hồ sơ và tính hạn theo đúng kênh |
+| LEDGER | UNI-3025 | 3 | 5 | MONEY, EVENT | — | Chốt người mua, đơn và sổ thu hoàn theo ngày sự kiện |
+| METRIC | UNI-3026 | 3 | 5 | SUP, EXAM, MONEY, EVENT | FLOW | Dựng số liệu cấp quyền, thi, kiến thức, AI và hỗ trợ |
+| TRACE | UNI-3027 | 3 | 8 | EVENT, ACCESS, MONEY, EXAM, SUP | FLOW, FILE | Tách tìm sự kiện trực tiếp khỏi truy chuỗi hai chiều theo quyền |
+| CLIENT | UNI-3028 | 4 | 5 | FILE, FLOW, TRACE | G-ABI-MAC | Bàn giao API thật cho web và hai app |
+| REPORT | UNI-3029 | 4 | 5 | LEDGER, METRIC, ACCESS | — | Chốt bộ lọc, phạm vi và mốc đối chiếu của báo cáo |
+| WEB | UNI-3030 | 5 | 5 | CLIENT, UIBASE, POLICY | — | Gửi và theo dõi hỗ trợ trong tài khoản học viên |
+| ANDROID | UNI-3031 | 5 | 5 | CLIENT, UIBASE, POLICY | — | Hỗ trợ học viên trong điều hướng Compose hiện có |
+| IOS | UNI-3032 | 5 | 5 | CLIENT, UIBASE, POLICY | G-MAC | Hỗ trợ học viên trong luồng tài khoản SwiftUI |
+| DESK | UNI-3033 | 5 | 5 | CLIENT, UIBASE, FLOW, MONEY, EXAM | — | Tiếp nhận, điều tra và mở đúng nghiệp vụ từ hồ sơ hỗ trợ |
+| JOURNAL | UNI-3034 | 5 | 5 | CLIENT, UIBASE, TRACE | — | Tra sự kiện trực tiếp và đọc chuỗi truy vết theo quyền |
+| EXPORT | UNI-3035 | 5 | 5 | REPORT, EVENT, ACCESS | — | Tạo và tải CSV theo đúng mốc, người tạo và quyền hiện hành |
+| BOARD | UNI-3036 | 6 | 5 | REPORT, EXPORT, CLIENT, UIBASE | — | Đọc tám nhóm số liệu, đối chiếu và xuất cùng mốc |
+| ROLL | UNI-3037 | 6 | 5 | EXPORT, DESK, WEB, POLICY | — | Diễn tập nâng cấp, chạy bù và quay lui an toàn |
+| QA | UNI-3038 | 7 | 8 | BOARD, ROLL, ANDROID, IOS, JOURNAL | — | Nghiệm thu trên bản mã tích hợp cuối |
+
 
 > Cập nhật: 2026-11-29 · Trạng thái sống nằm trên UniAI (project Thi 360). File này là bản chụp để đọc nhanh trong repo; khi lệch thì UniAI đúng.
 > Chi tiết từng task (hợp đồng, thứ tự sóng, trọng số): `docs/plans/2026-11-13-base-port-pbi-01-02.md`. Phụ thuộc trong bảng dưới theo Phần C của plan.
