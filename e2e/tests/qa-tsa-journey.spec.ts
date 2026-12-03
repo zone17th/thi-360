@@ -976,7 +976,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       expect(initialState.timing).toBe("PER_PART");
       expect(initialState.navigationMode).toBe("SEQUENTIAL");
       expect(initialState.parts).toHaveLength(3);
-      expect(initialState.parts.map((part) => part.state)).toEqual(["OPEN", "LOCKED", "LOCKED"]);
+      expect(initialState.parts.map((part) => part.state)).toEqual(["OPEN", "PENDING", "PENDING"]);
 
       expect(await answerableDisplayNos(page)).toEqual(Array.from({ length: 39 }, (_, idx) => idx + 1));
       const timerSeconds = parseTimerSeconds(await page.getByRole("timer").innerText());
@@ -1002,7 +1002,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
             },
             { timeout: 25_000, message: "Chờ Phần 1 hết giờ đóng và tự mở Phần 2" },
           )
-          .toEqual(["CLOSED", "OPEN", "LOCKED"]);
+          .toEqual(["CLOSED", "OPEN", "PENDING"]);
 
         await expect(page.locator("main fieldset[data-attempt-question-fieldset]")).toBeVisible({ timeout: 25_000 });
         const partNav = page.locator('nav[aria-label="Các phần của bài thi"]');
