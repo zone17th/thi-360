@@ -20,11 +20,15 @@ function Sequence() {
             {term === "?"
               ? <circle cx={x} cy={y} r="7" fill="none" stroke={glow} strokeWidth="2.4" />
               : <circle cx={x} cy={y} r="4.8" fill={paper} />}
-            <text x={x} y={y - 13} fontSize="23" fill={term === "?" ? glow : paper}>{term}</text>
+            <text x={x} y={y - 13} fontSize="23" fill="currentColor" style={{ color: term === "?" ? glow : paper }}>
+              {term}
+            </text>
           </g>
         );
       })}
-      <text x="23" y="27" fontSize="24" fontStyle="italic" textAnchor="start" fill={paper}>uₙ = 3n + 2</text>
+      <text x="23" y="27" fontSize="24" fontStyle="italic" textAnchor="start" fill="currentColor" style={{ color: paper }}>
+        uₙ = 3n + 2
+      </text>
     </>
   );
 }
@@ -44,8 +48,10 @@ function Groups() {
             <rect x={x} y={y} width="43" height={height} fill={ink} fillOpacity=".22" />
             <path d={`M${x} ${y}h43`} stroke={ink} strokeWidth="3" />
             <path d={`M${x} ${y + 2}V112 M${x + 43} ${y + 2}V112`} stroke={ink} opacity=".55" />
-            <text x={x + 21.5} y={y - 7} fill={ink} fontSize="21">{students}</text>
-            <text x={x + 21.5} y="135" fill={soft} fontSize="17">{["I", "II", "III", "IV"][i]}</text>
+            <text x={x + 21.5} y={y - 7} fill="currentColor" style={{ color: ink }} fontSize="21">{students}</text>
+            <text x={x + 21.5} y="135" fill="currentColor" style={{ color: soft }} fontSize="17">
+              {["I", "II", "III", "IV"][i]}
+            </text>
           </g>
         );
       })}
@@ -62,18 +68,18 @@ function Circuit() {
         <rect x="255" y="24" width="80" height="20" stroke={paper} />
         <path d="M136 34h36m-9-5 9 5-9 5" stroke={glow} />
       </g>
-      <g fill={paper}>
+      <g fill="currentColor" style={{ color: paper }}>
         <circle cx="90" cy="34" r="3.5" />
         <circle cx="391" cy="112" r="3.5" />
-        <text x="295" y="73" fontSize="23">6 Ω</text>
+        <text x="295" y="73" fontSize="23" fill="currentColor">6 Ω</text>
       </g>
-      <g fill={glow} fontSize="21">
-        <text x="32" y="77">12 V</text>
-        <text x="153" y="24" fontStyle="italic">I</text>
+      <g fill="currentColor" style={{ color: glow }} fontSize="21">
+        <text x="32" y="77" fill="currentColor">12 V</text>
+        <text x="153" y="24" fontStyle="italic" fill="currentColor">I</text>
       </g>
-      <g fill={soft} fontSize="16">
-        <text x="107" y="57">+</text>
-        <text x="107" y="90">−</text>
+      <g fill="currentColor" style={{ color: soft }} fontSize="16">
+        <text x="107" y="57" fill="currentColor">+</text>
+        <text x="107" y="90" fill="currentColor">−</text>
       </g>
     </>
   );

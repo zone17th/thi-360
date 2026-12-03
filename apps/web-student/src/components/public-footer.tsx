@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { moitRegistrationUrl, SITE_CONTACT } from "@/lib/contact";
+import { coarseTextHitArea } from "@/lib/styles";
 import styles from "./public-footer.module.css";
 
 function MoitBadge({ href, label, line1, line2 }: { href: string; label: string; line1: string; line2: string }) {
@@ -106,8 +107,8 @@ export function PublicFooter({ variant = "default" }: { variant?: "default" | "l
             })}
           </ul>
           <div className={styles.contacts}>
-            <a href={`mailto:${SITE_CONTACT.email}`}>{!landing && <Mail aria-hidden />}{SITE_CONTACT.email}</a>
-            <a href={`tel:${SITE_CONTACT.hotlineTel}`}>{!landing && <Phone aria-hidden />}{SITE_CONTACT.hotline}</a>
+            <a href={`mailto:${SITE_CONTACT.email}`} className={coarseTextHitArea}>{!landing && <Mail aria-hidden />}{SITE_CONTACT.email}</a>
+            <a href={`tel:${SITE_CONTACT.hotlineTel}`} className={coarseTextHitArea}>{!landing && <Phone aria-hidden />}{SITE_CONTACT.hotline}</a>
           </div>
         </div>
         <div>
@@ -122,7 +123,7 @@ export function PublicFooter({ variant = "default" }: { variant?: "default" | "l
           <h3>{t("support.title")}</h3>
           <p>{t("support.subtitle")}</p>
           {(["coursesContactLabel", "booksContactLabel"] as const).map((key) => (
-            <p key={key}>{t(`support.${key}`)} <a href={`tel:${SITE_CONTACT.supportPhoneTel}`}>{SITE_CONTACT.supportPhone}</a></p>
+            <p key={key}>{t(`support.${key}`)} <a href={`tel:${SITE_CONTACT.supportPhoneTel}`} className={coarseTextHitArea}>{SITE_CONTACT.supportPhone}</a></p>
           ))}
           <p>{t("support.hoursLabel")} {t("support.hoursValue")}</p>
         </div>

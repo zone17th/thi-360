@@ -45,9 +45,12 @@
 .fine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .625rem; padding-block: .9rem; }
 .fine > div { display: flex; gap: 1rem; }
 .landing .fine { border-top: 1px solid color-mix(in srgb, var(--footer-ink) 30%, var(--footer-base)); }
-@media (max-width: 45rem) {
-  .landing :is(li, .contacts, .fine) a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  .landing ul:not(.addresses) { gap: 0; }
+@media (pointer: coarse) {
+  .footer :is(li, .fine) a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+  .footer ul:not(.addresses) { gap: 0; }
+  .contacts { row-gap: 1.5rem; column-gap: 1.25rem; }
+  .columns p:has(a) { padding-block: .5rem; }
+  .columns p:has(a) + p:has(a) { margin-top: 1.25rem; }
 }
 @media (min-width: 34rem) {
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }

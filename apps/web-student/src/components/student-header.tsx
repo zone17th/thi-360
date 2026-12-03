@@ -57,7 +57,7 @@ export function StudentHeader({
           variant === "default" && "max-w-[1440px] gap-x-6 px-4 py-3 sm:px-6",
         )}
       >
-        <Link href="/" className={cn("flex items-center", workspace && "workspace-brand")}>
+        <Link href="/" className={cn("inline-flex items-center rounded-sm pointer-coarse:min-h-11", focusRing, workspace && "workspace-brand")}>
           <BrandWordmark alt={common("appName")} className={isLanding ? "h-auto w-17 min-[370px]:w-20 md:w-28" : "h-9"} />
         </Link>
 

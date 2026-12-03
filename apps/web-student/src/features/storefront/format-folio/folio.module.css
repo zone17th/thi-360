@@ -18,7 +18,7 @@
 .bar { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
 .bar h2 {
   margin: 0 0 clamp(16px, 2vw, 29px);
-  font-size: clamp(29px, 3.15vw, 49px);
+  font-size: clamp(1.8125rem, 3.15vw, 3.0625rem);
   line-height: 1.09;
   font-weight: 650;
   letter-spacing: -.043em;
@@ -31,11 +31,11 @@
   padding: 10px clamp(12px, 1.5vw, 23px);
   border: 1px solid var(--color-border-strong);
   border-bottom: 0;
-  border-radius: 10px 12px 0 0;
+  border-radius: var(--radius-md) var(--radius-lg) 0 0;
   background: var(--color-primary-50);
   color: var(--color-text);
   cursor: pointer;
-  font-size: clamp(14px, 1.12vw, 17px);
+  font-size: clamp(0.875rem, 1.12vw, 1.0625rem);
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
@@ -109,12 +109,12 @@
   border-bottom: 1px solid var(--color-border-strong);
   line-height: 1.4;
 }
-.mast b { color: var(--color-primary-text); font-size: 15px; font-weight: 700; }
-.mast span { color: var(--color-text-secondary); font-size: 13px; font-weight: 550; text-align: end; }
+.mast b { color: var(--color-primary-text); font-size: 0.9375rem; font-weight: 700; }
+.mast span { color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 550; text-align: end; }
 .intro { margin-top: clamp(15px, 1.7vw, 27px); }
 .intro h3 {
   margin: 0;
-  font-size: clamp(26px, 2.7vw, 44px);
+  font-size: clamp(1.625rem, 2.7vw, 2.75rem);
   line-height: 1.12;
   font-weight: 670;
   letter-spacing: -.046em;
@@ -124,7 +124,7 @@
   max-width: 43ch;
   margin: 10px 0 0;
   color: var(--color-text-secondary);
-  font-size: clamp(14px, 1.12vw, 17px);
+  font-size: clamp(0.875rem, 1.12vw, 1.0625rem);
   line-height: 1.55;
 }
 .metrics, .structure ul { list-style: none; padding: 0; }
@@ -136,14 +136,14 @@
   padding-inline: clamp(7px, 1vw, 15px);
   border-inline-start: 1px solid var(--color-border-strong);
   color: var(--color-text-secondary);
-  font-size: clamp(12px, .95vw, 14px);
+  font-size: clamp(0.75rem, .95vw, 0.875rem);
   line-height: 1.6;
   font-weight: 500;
 }
 .metrics li:first-child { padding-inline-start: 0; border: 0; }
-.metrics b { color: var(--color-primary-text); font-size: clamp(19px, 1.65vw, 26px); line-height: 1.1; letter-spacing: -.045em; }
+.metrics b { color: var(--color-primary-text); font-size: clamp(1.1875rem, 1.65vw, 1.625rem); line-height: 1.1; letter-spacing: -.045em; }
 .structure { margin-top: 4px; }
-.structure h4 { margin: 8px 0; font-size: clamp(16px, 1.25vw, 20px); font-weight: 700; line-height: 1.4; }
+.structure h4 { margin: 8px 0; font-size: clamp(1rem, 1.25vw, 1.25rem); font-weight: 700; line-height: 1.4; }
 .structure ul { margin: 0; }
 .structure li {
   display: flex;
@@ -152,11 +152,11 @@
   gap: 12px;
   padding: 8px 0;
   border-top: 1px solid var(--color-border-strong);
-  font-size: clamp(13px, 1.06vw, 16px);
+  font-size: clamp(0.8125rem, 1.06vw, 1rem);
   line-height: 1.45;
 }
-.structure li b { flex: none; font-size: clamp(11px, .91vw, 14px); font-weight: 600; line-height: 1.5; }
-.structure p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: clamp(12px, .97vw, 15px); line-height: 1.5; }
+.structure li b { flex: none; font-size: clamp(0.6875rem, .91vw, 0.875rem); font-weight: 600; line-height: 1.5; }
+.structure p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: clamp(0.75rem, .97vw, 0.9375rem); line-height: 1.5; }
 
 .figure {
   display: grid;
@@ -165,12 +165,13 @@
   padding: clamp(9px, 1.1vw, 16px);
   border-radius: 4px;
   background: var(--art-deep);
+  color: var(--art-paper);
 }
 .sheet[data-format="part"] .figure { background: var(--art-umber); }
 .figure svg { display: block; width: 100%; height: clamp(124px, 11.25vw, 180px); font-family: inherit; }
 .question h4 {
   margin: 0 0 12px;
-  font-size: clamp(20px, 1.85vw, 31px);
+  font-size: clamp(1.25rem, 1.85vw, 1.9375rem);
   font-weight: 650;
   line-height: 1.24;
   letter-spacing: -.036em;
@@ -190,7 +191,7 @@
   background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -200,7 +201,7 @@
   height: 23px;
   border: 1px solid var(--color-border-strong);
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 21px;
   text-align: center;
 }
@@ -211,12 +212,15 @@
 .choices button[data-correct="false"] span { color: var(--color-danger); border-color: currentColor; }
 
 .entry { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.entry label { color: var(--color-text-secondary); font-size: 14px; font-weight: 600; }
+.entry label { color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 600; }
 .entry > div { display: flex; gap: 7px; }
-.entry input, .entry button { min-height: 44px; border-radius: 5px; font-size: 15px; font-weight: 600; }
+.entry input, .entry button { min-height: 44px; border-radius: 5px; font-size: 0.9375rem; font-weight: 600; }
+@media (width < 40rem), (pointer: coarse) {
+  .entry input { font-size: var(--text-title); }
+}
 .entry input { width: 85px; padding: 4px 8px; }
 .entry button { padding: 4px 14px; }
-.feedback { display: block; min-height: 21px; margin-top: 5px; color: var(--color-text-secondary); font-size: 13px; line-height: 1.45; }
+.feedback { display: block; min-height: 21px; margin-top: 5px; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
 .feedback[data-correct="true"] { color: var(--color-success); }
 .feedback[data-correct="false"] { color: var(--color-danger); }
 
@@ -251,9 +255,9 @@
     padding-block: 28px;
   }
   .bar { display: block; }
-  .bar h2 { margin: 0 0 16px; font-size: clamp(26px, 6.2vw, 36px); }
+  .bar h2 { margin: 0 0 16px; font-size: clamp(1.625rem, 6.2vw, 2.25rem); }
   .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tabs button { min-height: 44px; padding: 7px 2px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: normal; }
+  .tabs button { min-height: 44px; padding: 7px 2px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-size: 0.875rem; white-space: normal; }
   .tabs button::before { display: none; }
   .book { border-top-width: 4px; border-radius: 0 0 5px 5px; }
   .sheet { grid-template-columns: minmax(0, 1fr); }
@@ -264,29 +268,29 @@
     .sheet { grid-row: 1 / span 2; grid-template-rows: subgrid; }
   }
   .mast { padding-bottom: 6px; }
-  .mast b { font-size: 14px; }
-  .mast span { font-size: 12px; }
+  .mast b { font-size: 0.875rem; }
+  .mast span { font-size: 0.75rem; }
   .intro { margin-top: 10px; }
-  .intro h3 { font-size: clamp(25px, 5.8vw, 32px); }
-  .intro p { margin-top: 5px; font-size: 14px; line-height: 1.45; }
+  .intro h3 { font-size: clamp(1.5625rem, 5.8vw, 2rem); }
+  .intro p { margin-top: 5px; font-size: 0.875rem; line-height: 1.45; }
   .metrics { margin: 10px 0 4px; }
-  .structure h4 { margin: 7px 0 5px; font-size: 15px; }
+  .structure h4 { margin: 7px 0 5px; font-size: 0.9375rem; }
   .structure li { padding: 4px 0; gap: 6px; }
   .structure p { margin-top: 4px; }
   .question { border: 0; border-top: 1px solid var(--color-border-strong); }
   .question::before { display: none; }
   .figure { margin: 9px 0; padding: 5px 7px; }
   .figure svg { height: clamp(92px, 24vw, 138px); }
-  .question h4 { margin: 0 0 9px; font-size: 19px; }
+  .question h4 { margin: 0 0 9px; font-size: 1.1875rem; }
   .choices { gap: 4px; }
-  .choices button { gap: 4px; font-size: 13px; line-height: 1.1; }
-  .choices button span { width: 19px; height: 19px; font-size: 10px; line-height: 17px; }
-  .feedback { min-height: 17px; margin-top: 3px; font-size: 12px; }
+  .choices button { gap: 4px; font-size: 0.8125rem; line-height: 1.1; }
+  .choices button span { width: 19px; height: 19px; font-size: 0.625rem; line-height: 17px; }
+  .feedback { min-height: 17px; margin-top: 3px; font-size: 0.75rem; }
 }
 @media (max-width: 365px) {
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .structure li { font-size: 12px; }
-  .structure li b { font-size: 11px; }
+  .structure li { font-size: 0.75rem; }
+  .structure li b { font-size: 0.6875rem; }
 }
 @media (forced-colors: active) {
   .tabs button[aria-selected="true"], .choices button[aria-pressed="true"] { text-decoration: underline; }

@@ -1,6 +1,7 @@
 import { Button, Input, focusRing } from "@thi360/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { touchFieldText } from "@/lib/styles";
 import { formatLocaleNumber } from "../format";
 import { sequenceAnswer, sequenceChoices } from "../hsa-sample";
 import { SampleDiagram } from "./diagrams";
@@ -61,6 +62,7 @@ function MeanAnswer({ id }: { id: string }) {
         <div>
           <Input
             id={`${id}-answer`}
+            className={touchFieldText}
             value={answer}
             name="answer"
             inputMode="decimal"

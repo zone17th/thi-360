@@ -93,7 +93,8 @@ function UploadedCover({ src, eager, fallback }: { src: string; eager: boolean; 
   // The public same-origin asset proxy serves the admin upload; keep its original URL.
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={640} height={360}
+    <img ref={(img) => { if (img?.complete && img.naturalWidth === 0) setFailed(true); }}
+      src={src} alt="" width={640} height={360}
       loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />
   );
 }
