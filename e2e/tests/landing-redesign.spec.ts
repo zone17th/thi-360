@@ -287,12 +287,12 @@ test("hero, hồ sơ, danh mục và FAQ căn khung 90%; chỉ phần nhấn c�
   await page.goto(WEB_URL);
   await page.evaluate(() => document.fonts.ready);
   const starts = [
-    page.getByRole("banner").getByRole("link", { name: /^Thi\s*360$/i }),
+    page.getByRole("banner").getByRole("link", { name: "Thi360", exact: true }),
     page.getByRole("heading", { level: 1 }),
     page.getByRole("heading", { name: "Ba hình thức luyện thi" }),
     page.getByRole("heading", { name: "Chọn bài thi" }),
     page.getByRole("heading", { name: "Câu hỏi thường gặp" }),
-    page.getByRole("contentinfo").getByRole("link", { name: /^Thi\s*360$/i }),
+    page.getByRole("contentinfo").getByRole("link", { name: "Thi360", exact: true }),
   ];
   const panel = page.getByRole("tabpanel");
   const font = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
@@ -375,9 +375,9 @@ test("trang chi tiết /exams/[code]: mép trái logo header, nội dung chính 
   await page.goto(`${WEB_URL}/exams/${encodeURIComponent(code)}`);
   await page.evaluate(() => document.fonts.ready);
 
-  const headerLogo = page.getByRole("banner").getByRole("link", { name: /^Thi\s*360$/i });
+  const headerLogo = page.getByRole("banner").getByRole("link", { name: "Thi360", exact: true });
   const mainBlock = page.getByRole("main").locator("section").first();
-  const footerLogo = page.getByRole("contentinfo").getByRole("link", { name: /^Thi\s*360$/i });
+  const footerLogo = page.getByRole("contentinfo").getByRole("link", { name: "Thi360", exact: true });
 
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });

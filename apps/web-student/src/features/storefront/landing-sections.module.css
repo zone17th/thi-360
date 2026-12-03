@@ -351,6 +351,8 @@
     contain: layout;
     overflow: clip;
     opacity: 0;
+    /* Hủy cả transition đang chạy khi người dùng bật giảm chuyển động. */
+    transition: none;
   }
   .questions details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
   @supports (interpolate-size: allow-keywords) {

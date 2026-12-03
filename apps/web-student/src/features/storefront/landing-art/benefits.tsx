@@ -67,7 +67,7 @@ export function PracticeStructure() {
           <rect x="70" y="40" width="180" height="141" rx="5" fill="var(--art-gold)" />
           <rect x="70" y="36" width="180" height="142" rx="5" fill="var(--art-paper)" />
           <rect x="70" y="36" width="9" height="142" rx="2" fill="var(--art-gold)" />
-          <text x="90" y="55" fontSize="8" fill="var(--art-mid)">THI 360 / HSA</text>
+          <text x="90" y="55" fontSize="8" fill="var(--art-mid)">THI360 / HSA</text>
           <path d="M89 61h143" stroke="var(--art-gold)" />
           <text x="88" y="84" fontSize="21" fill="var(--art-deep)" className={art.title}>{t("full")}</text>
           {(["math", "language", "elective"] as const).map((key, i) => (
@@ -138,7 +138,7 @@ export function PracticeHistory() {
         <rect x="69" y="49" width="227" height="133" rx="5" fill="var(--art-gold)" />
         <rect x="65" y="43" width="226" height="135" rx="5" fill="var(--art-paper)" />
         <rect x="65" y="43" width="226" height="21" rx="5" fill="var(--art-glow)" />
-        <text x="79" y="57" fontSize="8" fill="var(--art-bronze)">THI 360 / HSA</text>
+        <text x="79" y="57" fontSize="8" fill="var(--art-bronze)">THI360 / HSA</text>
         <text x="78" y="85" fontSize="17" className={art.title} fill="var(--art-umber)">{t("history")}</text>
         <g fill="none" stroke="var(--art-gold)">
           <path d="M88 100h180M88 121h180M88 141h180" strokeWidth=".8" strokeDasharray="3 4" />
