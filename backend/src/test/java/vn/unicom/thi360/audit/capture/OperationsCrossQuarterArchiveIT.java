@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,13 +39,19 @@ class OperationsCrossQuarterArchiveIT extends AbstractIntegrationTest {
     @Autowired AuditRecorder recorder;
     @Autowired OutboxEventRepository outbox;
     @Autowired Clock clock;
+    private final UUID delivery = UUID.randomUUID();
+
+    @AfterEach
+    void clearOwnedDeliveryAfterWorkersSettle() {
+        jdbc.update("DELETE FROM shared.outbox_event WHERE id=?", delivery);
+    }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void newDeliveryInAnotherQuarterSurvivesArchive(boolean archiveFirst) throws Exception {
         var a = QuarterPartition.of(archiveFirst ? 2004 : 2005, 1);
         var b = QuarterPartition.of(a.year(), 2);
-        UUID old = UUID.randomUUID(), fresh = UUID.randomUUID(), delivery = UUID.randomUUID();
+        UUID old = UUID.randomUUID(), fresh = UUID.randomUUID();
         tx.executeWithoutResult(s -> {
             partitions.assumeMaintenanceRoleForTransaction();
             partitions.ensureQuarterPartition(a.year(), a.quarter());
@@ -64,7 +71,7 @@ class OperationsCrossQuarterArchiveIT extends AbstractIntegrationTest {
         });
 
         var release = new CountDownLatch(1);
-        var ready = new CountDownLatch(1);
+        var ready = new CompletableFuture<Void>();
         var archivePid = new CompletableFuture<Integer>();
         var relayPid = new CompletableFuture<Integer>();
         var observed = new AuditPartitionManager(jdbc, named) {
@@ -85,11 +92,12 @@ class OperationsCrossQuarterArchiveIT extends AbstractIntegrationTest {
 
         try (var pool = Executors.newFixedThreadPool(2)) {
             try {
-                var archived = archiveFirst ? pool.submit(() -> archive.archivePartition(a)) : null;
-                var processed = archiveFirst ? null : pool.submit(() -> relay.relayBatch(1));
-                assertThat(ready.await(12, TimeUnit.SECONDS)).isTrue();
-                if (archiveFirst) processed = pool.submit(() -> relay.relayBatch(1));
-                else archived = pool.submit(() -> archive.archivePartition(a));
+                var archived = archiveFirst ? CompletableFuture.supplyAsync(() -> archive.archivePartition(a), pool) : null;
+                var processed = archiveFirst ? null : CompletableFuture.supplyAsync(() -> relay.relayBatch(1), pool);
+                CompletableFuture.anyOf(ready, archiveFirst ? archived : processed).get(12, TimeUnit.SECONDS);
+                assertThat(ready.isDone()).isTrue();
+                if (archiveFirst) processed = CompletableFuture.supplyAsync(() -> relay.relayBatch(1), pool);
+                else archived = CompletableFuture.supplyAsync(() -> archive.archivePartition(a), pool);
                 int archiveSession = archivePid.get(12, TimeUnit.SECONDS);
                 int relaySession = relayPid.get(12, TimeUnit.SECONDS);
                 int blocker = archiveFirst ? archiveSession : relaySession;
@@ -120,8 +128,8 @@ class OperationsCrossQuarterArchiveIT extends AbstractIntegrationTest {
                 """, Boolean.class, delivery)).isTrue();
     }
 
-    private static void holdTransaction(CountDownLatch ready, CountDownLatch release) {
-        ready.countDown();
+    private static void holdTransaction(CompletableFuture<Void> ready, CountDownLatch release) {
+        ready.complete(null);
         try {
             assertThat(release.await(30, TimeUnit.SECONDS)).isTrue();
         } catch (InterruptedException ex) {
