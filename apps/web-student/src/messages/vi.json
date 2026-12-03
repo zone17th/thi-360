@@ -2021,5 +2021,11 @@
       "pending": "Còn chờ thanh toán",
       "onPage": "{count} đơn · Trang {page}"
     }
+  },
+  "support": {
+    "menuLabel": "Hỗ trợ",
+    "list": "Yêu cầu hỗ trợ",
+    "create": "Gửi yêu cầu hỗ trợ",
+    "detail": "Yêu cầu {code}"
   }
 }

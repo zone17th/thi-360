@@ -1753,7 +1753,8 @@
       "learners": "Students",
       "overview": "Overview",
       "system": "System",
-      "users": "Users"
+      "users": "Users",
+      "operations": "Operations"
     },
     "items": {
       "accounts": {
@@ -1807,6 +1808,18 @@
       "promotions": {
         "description": "Promotions and vouchers by exam or exam kind",
         "label": "Promotions"
+      },
+      "desk": {
+        "label": "Support",
+        "description": "View the support queue and cases."
+      },
+      "reports": {
+        "label": "Reports",
+        "description": "View reports for your assigned groups."
+      },
+      "journal": {
+        "label": "Audit log",
+        "description": "Look up system events."
       }
     }
   },
@@ -10038,5 +10051,21 @@
     "noEvents": "No matching events.",
     "prevPage": "‹ Previous",
     "nextPage": "Next ›"
+  },
+  "desk": {
+    "queue": "Support queue",
+    "case": "Support case {code}",
+    "incident": "Incident {code}",
+    "action": "Case action"
+  },
+  "reports": {
+    "overview": "Reports by group",
+    "reconcile": "Reconciliation",
+    "export": "Export report"
+  },
+  "journal": {
+    "search": "Search audit log",
+    "event": "Event {code}",
+    "trace": "Related events"
   }
 }

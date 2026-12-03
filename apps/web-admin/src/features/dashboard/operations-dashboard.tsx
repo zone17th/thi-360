@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader } from "@thi360/ui";
+import { Button, PageHeader } from "@thi360/ui";
 import { BadgePercent, Banknote, CheckCheck, Timer } from "lucide-react";
+import Link from "next/link";
+import { NAVIGATION, shortcutItems, type OperationId } from "@/lib/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { ExamActivity } from "./exam-activity";
@@ -36,7 +38,12 @@ function Sparkline({ values }: { values: (number | null)[] }) {
   );
 }
 
-export function OperationsDashboard({ permissions }: { permissions: ReadonlySet<string> }) {
+export function OperationsDashboard({ permissions, entries }: {
+  permissions: ReadonlySet<string>;
+  entries?: ReadonlySet<OperationId>;
+}) {
+  const nav = useTranslations("nav");
+  const destinations = shortcutItems(NAVIGATION, permissions, entries).filter((item) => item.scoped);
   const t = useTranslations("opsDashboard"),
     common = useTranslations("common"),
     locale = useLocale();
@@ -104,6 +111,15 @@ export function OperationsDashboard({ permissions }: { permissions: ReadonlySet<
           ) : undefined
         }
       />
+      {destinations.length > 0 && (
+        <nav aria-label={nav("groups.operations")} className="flex flex-wrap gap-2">
+          {destinations.map((item) => (
+            <Button key={item.id} asChild variant="outline" className="min-h-11">
+              <Link href={item.href}>{nav(`items.${item.id}.label`)}</Link>
+            </Button>
+          ))}
+        </nav>
+      )}
       {!!metrics.length && (
         <section className={s.stats} aria-label={t("indicators")}>
           {metrics.map((m) => {

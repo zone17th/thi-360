@@ -1753,7 +1753,8 @@
       "learners": "Học viên",
       "overview": "Tổng quan",
       "system": "Hệ thống",
-      "users": "Người dùng"
+      "users": "Người dùng",
+      "operations": "Vận hành"
     },
     "items": {
       "accounts": {
@@ -1807,6 +1808,18 @@
       "promotions": {
         "description": "Khuyến mãi và voucher theo bài thi, kỳ thi",
         "label": "Khuyến mãi"
+      },
+      "desk": {
+        "label": "Hỗ trợ",
+        "description": "Xem hàng chờ và hồ sơ hỗ trợ."
+      },
+      "reports": {
+        "label": "Báo cáo",
+        "description": "Xem báo cáo theo nhóm được cấp."
+      },
+      "journal": {
+        "label": "Nhật ký",
+        "description": "Tra cứu các sự kiện hệ thống."
       }
     }
   },
@@ -10038,5 +10051,21 @@
     "noEvents": "Không có sự kiện phù hợp.",
     "prevPage": "‹ Trước",
     "nextPage": "Sau ›"
+  },
+  "desk": {
+    "queue": "Hàng chờ hỗ trợ",
+    "case": "Hồ sơ hỗ trợ {code}",
+    "incident": "Sự cố {code}",
+    "action": "Xử lý nghiệp vụ"
+  },
+  "reports": {
+    "overview": "Báo cáo theo nhóm",
+    "reconcile": "Đối chiếu",
+    "export": "Xuất báo cáo"
+  },
+  "journal": {
+    "search": "Tra cứu nhật ký",
+    "event": "Bản ghi {code}",
+    "trace": "Chuỗi liên quan"
   }
 }
