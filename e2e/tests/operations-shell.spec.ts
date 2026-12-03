@@ -40,20 +40,28 @@ async function expectFits(page: Page) {
 }
 
 async function expectTouchTarget(button: Locator) {
-  const targetSize = await button.evaluate(el => {
+  const { cssSize, hitSpan } = await button.evaluate(el => {
     const rect = el.getBoundingClientRect();
+    const after = getComputedStyle(el, "::after");
+    const extended = after.content !== "none" && after.position === "absolute" && after.pointerEvents !== "none";
+    const cssSize = Math.max(
+      Math.min(rect.width, rect.height),
+      extended ? Math.min(parseFloat(after.width), parseFloat(after.height)) : 0,
+    );
     const x = Math.floor(rect.x + rect.width / 2), y = Math.floor(rect.y + rect.height / 2);
     const hit = (dx: number, dy: number) => el.contains(document.elementFromPoint(x + dx, y + dy));
-    if (!hit(0, 0)) return 0;
-    // A fractional border can round into its neighbour. Measure contiguous hit pixels on both axes.
+    if (!hit(0, 0)) return { cssSize, hitSpan: 0 };
+    // Hit-testing detects occlusion but rasterization can add a pixel; the CSS size is checked separately.
     function reach(dx: number, dy: number) {
       let count = 0;
       while (count < 43 && hit((count + 1) * dx, (count + 1) * dy)) count++;
       return count;
     }
-    return Math.min(reach(-1, 0) + 1 + reach(1, 0), reach(0, -1) + 1 + reach(0, 1));
+    return { cssSize, hitSpan: Math.min(reach(-1, 0) + 1 + reach(1, 0), reach(0, -1) + 1 + reach(0, 1)) };
   });
-  expect(targetSize, await button.getAttribute("aria-label") ?? "touch target").toBeGreaterThanOrEqual(44);
+  const label = await button.getAttribute("aria-label");
+  expect(cssSize, `${label}: CSS target size`).toBeGreaterThanOrEqual(44);
+  expect(hitSpan, `${label}: unobstructed hit span`).toBeGreaterThanOrEqual(44);
 }
 
 async function expectTextContrast(heading: Locator) {
