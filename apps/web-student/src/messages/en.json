@@ -1035,7 +1035,7 @@
           "question": "How many attempts does one purchase give? How do I buy more?"
         },
         "formats": {
-          "answer": "A FULL exam has every section of the paper, taken one after another in one attempt. A section exam has a single section, for example HSA Mathematics and Data Processing. A subject exam is for exams organized by subject, such as SPT, SP2E and the high school graduation exam. The section or subject of each exam is shown on its card.",
+          "answer": "A FULL exam has every section of the paper, taken one after another in one attempt. A section exam has a single section, for example HSA Mathematics and Data Processing. A subject exam lets you practice one subject, such as Mathematics for SPT, SP2E or the high school graduation exam, or Chemistry for TSA. The section or subject of each exam is shown on its card.",
           "question": "How do FULL, section and subject exams differ?"
         },
         "otherAccount": {
@@ -1059,7 +1059,7 @@
     },
     "hero": {
       "cta": "Explore exams",
-      "description": "Take a full paper to practice under exam timing, or pick single sections to focus on what you want to improve. For candidates preparing for aptitude, admission and high school graduation exams.",
+      "description": "Take a full paper to practice under exam timing, or pick single sections to focus on what you want to improve. For candidates preparing for aptitude tests, the Thinking Skills Assessment (TSA), admission exams and high school graduation exams.",
       "formats": {
         "full": {
           "description": "All sections in one attempt, with the real exam duration."
@@ -1068,7 +1068,7 @@
           "description": "Practice one section of the paper, for example HSA Mathematics and Data Processing."
         },
         "subject": {
-          "description": "Practice one subject of a subject-based exam, for example Mathematics in SPT or the graduation exam."
+          "description": "Practice one subject, such as Mathematics for SPT or the high school graduation exam, or Chemistry for TSA."
         }
       },
       "formatsTitle": "Three ways to practice",

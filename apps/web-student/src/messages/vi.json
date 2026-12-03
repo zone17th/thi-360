@@ -1035,7 +1035,7 @@
           "question": "Một lần mua được làm bao nhiêu lượt? Mua thêm lượt thế nào?"
         },
         "formats": {
-          "answer": "Bài thi FULL gồm mọi phần của đề, làm liên tiếp trong một lượt. Bài thi theo phần chỉ gồm một phần, ví dụ Toán học và Xử lí số liệu của HSA. Bài thi theo môn dành cho kỳ thi tổ chức theo môn như SPT, SP2E, tốt nghiệp THPT. Phần hoặc môn của mỗi bài ghi trên thẻ.",
+          "answer": "Bài thi FULL gồm mọi phần của đề, làm liên tiếp trong một lượt. Bài thi theo phần chỉ gồm một phần, ví dụ Toán học và Xử lí số liệu của HSA. Bài thi theo môn cho phép luyện riêng một môn, ví dụ Toán của SPT, SP2E hoặc kỳ thi tốt nghiệp THPT, hay Hóa học của TSA. Phần hoặc môn của mỗi bài ghi trên thẻ.",
           "question": "Bài thi FULL, theo phần, theo môn khác nhau thế nào?"
         },
         "otherAccount": {
@@ -1059,7 +1059,7 @@
     },
     "hero": {
       "cta": "Khám phá bài thi",
-      "description": "Làm đề đầy đủ để luyện theo thời gian thi hoặc chọn từng phần để tập trung vào nội dung bạn muốn cải thiện. Dành cho thí sinh chuẩn bị các kỳ thi đánh giá năng lực, tuyển sinh và tốt nghiệp THPT.",
+      "description": "Làm đề đầy đủ để luyện theo thời gian thi hoặc chọn từng phần để tập trung vào nội dung bạn muốn cải thiện. Dành cho thí sinh chuẩn bị các kỳ thi đánh giá năng lực, đánh giá tư duy (TSA), tuyển sinh và tốt nghiệp THPT.",
       "formats": {
         "full": {
           "description": "Các phần thi liên tiếp trong một lượt, đúng thời lượng của kỳ thi."
@@ -1068,7 +1068,7 @@
           "description": "Luyện riêng một phần của đề, ví dụ Toán học và Xử lí số liệu của HSA."
         },
         "subject": {
-          "description": "Luyện một môn của kỳ thi theo môn, ví dụ Toán của SPT hoặc tốt nghiệp THPT."
+          "description": "Luyện riêng một môn, ví dụ Toán của SPT hoặc kỳ thi tốt nghiệp THPT, hay Hóa học của TSA."
         }
       },
       "formatsTitle": "Ba hình thức luyện thi",

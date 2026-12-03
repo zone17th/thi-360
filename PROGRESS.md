@@ -2,6 +2,12 @@
 
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.
 
+### Web học viên · gộp landing mới vào TSA (03/12/2026, UNI-3014)
+
+- Gộp `develop` vào đầu nhánh TSA `5d0544632` hai lần: `95b70d2c8` nhận UNI-3008 (`ab6e62a12`), rồi `60cd6015e` nhận UNI-3011 (`14bb27b9`). Rà đủ chín tệp của lượt hai: giữ cách kéo danh mục và nền sáng của khối quy trình. TSA đứng sau VSAT, có bìa riêng, thang điểm và các phần theo API. Hai bộ dịch có cùng 1.552 khóa, không trùng.
+- Trên Windows, lượt đầu đã qua install khóa nguyên trạng, Vitest web học viên (774), UI (809), quản trị (4.254), lint, typecheck và build web học viên. Sau UNI-3011, web học viên có 779 ca. Kết quả các phép kiểm, từng SHA và log nằm trong báo cáo MERGE-DEV2, được dẫn ở bình luận UNI-3014.
+- Bước tiếp: điều phối chạy e2e landing, storefront (liên kết TSA → thẻ đề FULL) và TSA trên CI, rồi review độc lập. Nhánh local `merge-dev2` chưa push, chưa mở PR.
+
 ### Web học viên · Landing A (03/12/2026, UNI-3008)
 
 - Trang `/` đã tích hợp [thiết kế A](https://share.orca.dev/a/oDkOvHrptAxh) của UNI-2992: minh họa đề thi, ba hồ sơ HSA có thể làm thử, danh mục thật, lợi ích, quy trình, FAQ, hỗ trợ và footer đậm theo Tùy chỉnh. Thẻ và trang chi tiết dùng chung bìa dự phòng khi ảnh tải lên thiếu hoặc lỗi. Giữ nguyên các luồng mua, quyền thi, ngôn ngữ và API hiện có.
