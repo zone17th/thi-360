@@ -40,12 +40,20 @@ async function expectFits(page: Page) {
 }
 
 async function expectTouchTarget(button: Locator) {
-  // The visible icon can be 36 px: hit-test the outermost pixels of the 44 px target, including its pseudo-element.
-  await expect.poll(() => button.evaluate(el => {
-    const { x, y, width, height } = el.getBoundingClientRect();
-    return [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].every(([dx, dy]) =>
-      el.contains(document.elementFromPoint(x + width / 2 + dx!, y + height / 2 + dy!)));
-  })).toBe(true);
+  const targetSize = await button.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const x = Math.floor(rect.x + rect.width / 2), y = Math.floor(rect.y + rect.height / 2);
+    const hit = (dx: number, dy: number) => el.contains(document.elementFromPoint(x + dx, y + dy));
+    if (!hit(0, 0)) return 0;
+    // A fractional border can round into its neighbour. Measure contiguous hit pixels on both axes.
+    function reach(dx: number, dy: number) {
+      let count = 0;
+      while (count < 43 && hit((count + 1) * dx, (count + 1) * dy)) count++;
+      return count;
+    }
+    return Math.min(reach(-1, 0) + 1 + reach(1, 0), reach(0, -1) + 1 + reach(0, 1));
+  });
+  expect(targetSize, await button.getAttribute("aria-label") ?? "touch target").toBeGreaterThanOrEqual(44);
 }
 
 async function expectTextContrast(heading: Locator) {
