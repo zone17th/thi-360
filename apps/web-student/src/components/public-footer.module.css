@@ -51,7 +51,8 @@
 @media (pointer: coarse) {
   .footer :is(li, .fine) a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
   .footer ul:not(.addresses) { gap: 0; }
-  .contacts { row-gap: 1.5rem; column-gap: 1.25rem; }
+  .footer .contacts { row-gap: 1.5rem; column-gap: 1.25rem; }
+  .footer .columns li a svg { align-self: center; margin-top: 0; }
   .columns p:has(a) { padding-block: .5rem; }
   .columns p:has(a) + p:has(a) { margin-top: 1.25rem; }
 }
