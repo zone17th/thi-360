@@ -2,6 +2,7 @@ const { chromium } = require("@playwright/test");
 const { execFileSync } = require("node:child_process");
 const { randomUUID } = require("node:crypto");
 const fs = require("node:fs"), path=require("node:path");
+class StationNonceMismatch extends Error {}
 (async () => {
  if(process.env.RUNNER_ENVIRONMENT!=="github-hosted" || process.env.GITHUB_REPOSITORY!=="zone17th/thi-360")throw Error("Hosted AT runner only");
  const browser=await chromium.launch({channel:"msedge",headless:false,args:["--force-renderer-accessibility"]});
@@ -63,8 +64,9 @@ const fs = require("node:fs"), path=require("node:path");
        action: copyIssued ? "CopyLastSpeech" : readIssued ? "ReadStationItem" : "focus-check", failure, expectedLabel: token, focused, elapsedMs: Math.round(observedAt - started),
        readIssued, copyIssued, recognizedSpeech: fragments.slice(0, 8), nonempty: speech.length > 0,
      }, null, 2));
+     if (failure === "nonce-mismatch") throw new StationNonceMismatch("Station speech check failed: nonce-mismatch");
      throw Error("Station speech check failed: " + failure);
    }
    fs.writeFileSync(path.join(dir,"station.json"),JSON.stringify({runner:process.env.ImageVersion,screenReader:"Microsoft Narrator",narratorVersion:process.env.UIBASE_NARRATOR_VERSION,edge:browser.version(),source:"Narrator + Ctrl + X",calibration:"UIBASE-AT-02 on-demand",sequence,expectedLabel:token,focused,elapsedMs:Math.floor(observedAt-started),speech},null,2));
  }finally{await browser.close()}
-})().catch(e=>{console.error(e.message);process.exitCode=1});
+})().catch(e=>{console.error(e.message);process.exitCode=e instanceof StationNonceMismatch ? 42 : 1});
