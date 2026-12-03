@@ -1,4 +1,8 @@
 # PROGRESS — Thi 360
+## UNI-3017 · Khung vận hành · 03/12/2026
+
+Đã thêm ba điểm vào quản trị trong nguồn điều hướng chung và mục Hỗ trợ của học viên. Khi chưa có tuyến và phạm vi đọc, quản trị không hiện mục mới; học viên mở liên hệ công khai. Các ca kiểm tra mất phạm vi, mất quyền đọc và menu đang mở đã qua. Chưa nghiệm thu: đang hoàn thiện ma trận màn, kiểm trình duyệt ở dịch vụ riêng, review độc lập và đối chiếu CONTRACT/ACCESS.
+
 ## Vận hành PBI-24–26 · UNI-3010 · 03/12/2026
 
 Đã duyệt G2/G3: plan 1.3, CR-01 và phụ lục EXAM/AC-1. [24 sub-issue triển khai](TASK.md) theo dõi hỗ trợ học viên, báo cáo và nhật ký. Base `14bb27b9`; tổng 129 điểm. Wave 1 gồm CONTRACT, ACCESS, UIBASE và POLICY. Theo D-161 mỗi task chạy test liên quan, QA kiểm xuyên miền, bộ CI đầy đủ nằm trên PR cuối vào develop. Chưa nghiệm thu task hoặc phát hành.
