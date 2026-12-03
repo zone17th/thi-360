@@ -136,6 +136,18 @@
   touch-action: manipulation;
 }
 
+.rail[data-dragging] {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rail[data-scrollable] { cursor: grab; }
+  .rail[data-dragging], .rail[data-dragging] * { cursor: grabbing; }
+}
+
 .slot {
   display: flex;
   flex: 0 0 min(82%, max(16.125rem, calc((100% - 3.125rem) / 3.25)));
