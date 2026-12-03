@@ -136,6 +136,25 @@ test.describe("Danh mục ở trang giới thiệu", () => {
     await expect(card.getByRole("list", { name: "Các phần của bài" }).getByRole("listitem")).toHaveCount(3);
   });
 
+  test("R1-1: thẻ TSA có danh sách phần giữ khoảng đệm >= 10px trước đường kẻ chân thẻ", async ({ page }) => {
+    const full = examByCode(tsaExams().fullExam);
+    await page.goto(`${WEB_URL}/?q=${encodeURIComponent(full.productCode)}`);
+    const card = cardFor(page, full.name);
+    const partsList = card.getByRole("list", { name: "Các phần của bài" });
+    await expect(partsList).toBeVisible();
+    await expect(partsList.getByRole("listitem")).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+
+    const gap = await partsList.evaluate((ul) => {
+      const footer = ul.nextElementSibling;
+      if (!(footer instanceof HTMLElement)) {
+        throw new Error("Không tìm thấy khối chân thẻ ngay sau danh sách phần");
+      }
+      return footer.getBoundingClientRect().top - ul.getBoundingClientRect().bottom;
+    });
+    expect(gap, "khoảng cách từ đáy <ul> phần tới đỉnh .footer phải >= 10px").toBeGreaterThanOrEqual(10);
+  });
+
   test("AC-2: tìm, lọc, sắp xếp nằm trên URL, còn sau khi tải lại; Xóa bộ lọc về mặc định", async ({ page }) => {
     const catalog = await readCatalog();
     const target = catalog.items[0]!;
