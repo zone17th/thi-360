@@ -116,6 +116,18 @@ test('two payment histories and archived versions have exact reachable target se
   assert.equal(trace.navigation.from, url.searchParams.get('returnTo'));
 });
 
+test('each audit action has its own stable ID and only the public envelope fields', () => {
+  const expected = [
+    ['EV-1','REQ-1','2026-12-01T16:59:00Z','PAYMENT','TT-2401','PAYMENT_CONFIRMED'],
+    ['EV-2','REQ-1','2026-12-01T16:59:01Z','ORDER','DH-2401','ORDER_PAID'],
+    ['EV-3','REQ-2','2026-12-01T16:59:02Z','PAYMENT','TT-2501','PAYMENT_CONFIRMED'],
+  ];
+  assert.deepEqual(trace.events, expected.map(([eventId,correlationId,occurredAt,kind,id,action]) => ({
+    eventId, correlationId, occurredAt, target:{kind,id}, actor:{kind:'SYSTEM',id:'payment-worker'},
+    action, result:'SUCCEEDED',
+  })));
+});
+
 test('an unavailable as-of snapshot cannot return replacement rows', () => {
   const {request, accepted, expired} = support.snapshot;
   assert.equal(request.filter.zone, 'Asia/Ho_Chi_Minh');
@@ -130,14 +142,17 @@ test('an unavailable as-of snapshot cannot return replacement rows', () => {
 });
 
 test('technical, grant, email and credit clocks have separate due dates and stop evidence', () => {
-  const format = new Intl.DateTimeFormat('sv-SE', {timeZone: deadlines.zone, dateStyle:'short', timeStyle:'short'});
-  const due = deadlines.clocks.map(c => [c.clock, format.format(new Date(c.due)), c.stopsAt]);
-  assert.deepEqual(due, [
-    ['technical-email','2026-12-09 12:00','HUMAN_TECH_REPLY'], ['grant-after-payment','2027-01-08 17:00','GRANT_CREATED'],
-    ['refund-email','2026-12-17 23:59','EMAIL_RECEIVED'], ['refund-response','2026-12-15 17:30','STAFF_RESPONSE'],
-    ['refund-credit','2026-12-24 17:30','MATCHED_ORIGINAL_METHOD_CREDIT'],
+  assert.equal(deadlines.zone, 'Asia/Ho_Chi_Minh');
+  assert.deepEqual(deadlines.calendar, {
+    id:'fixture-vn-2026-27:v1', workdays:[1,2,3,4,5], open:'08:00', close:'17:30', holidays:['2027-01-01'],
+  });
+  assert.deepEqual(deadlines.clocks.map(c => [c.clock,c.start,c.due,c.stopsAt]), [
+    ['technical-email','2026-12-04T09:30:00Z','2026-12-09T05:00:00Z','HUMAN_TECH_REPLY'],
+    ['grant-after-payment','2026-12-31T09:30:00Z','2027-01-08T10:00:00Z','GRANT_CREATED'],
+    ['refund-email','2026-12-10T02:00:00Z','2026-12-17T16:59:59.999Z','EMAIL_RECEIVED'],
+    ['refund-response','2026-12-10T03:00:00Z','2026-12-15T10:30:00Z','STAFF_RESPONSE'],
+    ['refund-credit','2026-12-15T05:00:00Z','2026-12-24T10:30:00Z','MATCHED_ORIGINAL_METHOD_CREDIT'],
   ]);
-  assert.deepEqual(deadlines.calendar.holidays, ['2027-01-01']);
   assert.deepEqual(deadlines.thresholds.map(r => [r.kind, r.elapsedMinutes, r.started, r.eligible ?? r.extendMinutes]), [
     ['UNFULFILLED',4320,0,false], ['UNFULFILLED',4321,0,true], ['UNFULFILLED',4321,1,false],
     ['OUTAGE',2879,undefined,0], ['OUTAGE',2880,undefined,2880],
