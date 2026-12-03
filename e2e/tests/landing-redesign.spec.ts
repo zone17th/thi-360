@@ -12,17 +12,83 @@ import {
   visualDir,
 } from "./helpers/visual-matrix";
 
-test("danh mục: kéo thân thẻ cập nhật ngay, kéo từ liên kết không mở bài, nhấp thường vẫn mở", async ({ page }) => {
+async function openMouseCatalog(page: Page) {
   // Khung hẹp với chuột desktop để ngay cả danh mục chỉ có hai bài cũng cuộn được.
   await page.setViewportSize({ width: 390, height: 850 });
   await openLanding(page);
-  const landingUrl = page.url();
   const rail = page.getByRole("region", { name: "Danh sách bài thi" });
   const card = rail.getByRole("article").first();
-  const body = card.locator("p").first();
-  const details = card.getByRole("link", { name: "Xem chi tiết" });
-  await body.scrollIntoViewIfNeeded();
   await expect(rail).toHaveCSS("cursor", "grab");
+  return { rail, body: card.locator("p").first(), details: card.getByRole("link", { name: "Xem chi tiết" }) };
+}
+
+test("danh mục: nhấp đúp chọn được chữ trước và sau khi kéo", async ({ page }) => {
+  const { rail, body } = await openMouseCatalog(page);
+  async function selectWord() {
+    await body.scrollIntoViewIfNeeded();
+    const point = await body.evaluate((el) => {
+      const text = el.firstChild as Text;
+      const i = text.data.search(/\S/);
+      const range = document.createRange();
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const box = range.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    await page.mouse.dblclick(point.x, point.y);
+    await expect.poll(() => body.evaluate((el) => {
+      const selection = window.getSelection();
+      return selection && el.contains(selection.anchorNode) && selection.toString().trim().length > 0;
+    })).toBe(true);
+  }
+  await selectWord();
+
+  const start = await body.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return { x: box.right - 15, y: box.top + box.height / 2 };
+  });
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 40, start.y, { steps: 8 });
+  await expect(rail).toHaveCSS("user-select", "none");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await page.mouse.up();
+  await expect(rail).not.toHaveCSS("user-select", "none");
+  await selectWord();
+});
+
+test("danh mục: nhấn Xem chi tiết rồi rê thẳng xuống ngoài liên kết không mở bài", async ({ page }) => {
+  const { rail, details } = await openMouseCatalog(page);
+  const landingUrl = page.url();
+  const href = await details.getAttribute("href");
+  expect(href).toMatch(/^\/exams\//);
+  const { x, y, outsideY } = await details.evaluate((el) => {
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    const box = el.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2, outsideY: box.bottom + 48 };
+  });
+  const before = await rail.evaluate((el) => el.scrollLeft);
+  // Ghi nhận click thật tại liên kết, kể cả lúc router chưa kịp đổi URL.
+  const activation = await details.evaluateHandle((el) => {
+    const seen = { clicks: 0 };
+    el.addEventListener("click", () => { seen.clicks++; }, { once: true });
+    return seen;
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, outsideY, { steps: 8 });
+  await page.mouse.up();
+  expect(await activation.evaluate((seen) => seen.clicks)).toBe(0);
+  await expect(page).toHaveURL(landingUrl);
+  expect(await rail.evaluate((el) => el.scrollLeft)).toBe(before);
+  await details.click();
+  await expect(page).toHaveURL(new URL(href!, landingUrl).href);
+});
+
+test("danh mục: kéo thân thẻ cập nhật ngay, kéo từ liên kết không mở bài, nhấp thường vẫn mở", async ({ page }) => {
+  const { rail, body, details } = await openMouseCatalog(page);
+  const landingUrl = page.url();
+  await body.scrollIntoViewIfNeeded();
   await expect(body).toHaveCSS("cursor", "grab");
   await expect(details).toHaveCSS("cursor", "pointer");
 
