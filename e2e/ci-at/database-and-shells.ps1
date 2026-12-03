@@ -13,18 +13,11 @@ try {
 } finally { $zip.Dispose() }
 
 function Test-Database {
-    # Listing running distros does not restart a stopped service VM.
-    $running = ((wsl.exe --list --running --quiet 2>$null) -join '').Replace([string][char]0,'').Trim()
-    if ($LASTEXITCODE -ne 0 -or !$running) { Write-Host 'WSL not running'; return 8 }
-    $health = wsl.exe -u root -- docker inspect --format '{{.State.Health.Status}}' uibase_at-postgres-1 2>$null
-    $healthy = $LASTEXITCODE -eq 0 -and "$health".Trim() -ceq 'healthy'
-    Write-Host ('PostgreSQL container healthy=' + $healthy)
     $observations = & java -cp $driver e2e/ci-at/JdbcLoopback.java 2>&1
     $outcome = $LASTEXITCODE
     foreach ($line in $observations) {
         if ("$line" -cmatch '^(resolver=IPv[46]|(localhost|127\.0\.0\.1|\[::1\])=(VERIFIED|REFUSED|WRONG_IDENTITY|UNAVAILABLE))$') { Write-Host "$line" }
     }
-    if (!$healthy) { return 8 }
     return $outcome
 }
 

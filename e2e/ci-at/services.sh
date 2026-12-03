@@ -14,4 +14,6 @@ export THI360_SMTP_PORT=127.0.0.1:1360 THI360_MAIL_UI_PORT=127.0.0.1:8361
 export COMPOSE_PROJECT_NAME=uibase_at
 docker compose -f infra/docker-compose.yml up -d
 init="$(docker compose -f infra/docker-compose.yml ps -a -q keycloak-init)"
-test -n "$init" && test "$(docker wait "$init")" = 0
+test -n "$init"
+test "$(docker wait "$init")" = 0
+bash e2e/ci-at/lifetime.sh ready

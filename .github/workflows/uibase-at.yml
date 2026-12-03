@@ -19,13 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 5
+          fetch-depth: 6
           persist-credentials: false
       - name: Verify immutable candidate and private interactive desktop
         shell: pwsh
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted desktop only' }
-          if ((git rev-parse 'HEAD^') -ne 'eeaece40ab31800ce9e5d2db26992509ed139a7b' -or (git rev-parse 'HEAD~2') -ne 'a50f0d29827d276e297e72f6600c8a2da25afc48' -or (git rev-parse 'HEAD~3') -ne 'b15f2f4de596e0dcf127a9da99eec0999e2313fd' -or (git rev-parse 'HEAD~4') -ne $env:CANDIDATE) { throw 'Expected reviewed CI overlay on the pinned product commit' }
+          if ((git rev-parse 'HEAD^') -ne '6e2f4b109cd4383c9b6f772346e3cce75eb21b30' -or (git rev-parse 'HEAD~2') -ne 'eeaece40ab31800ce9e5d2db26992509ed139a7b' -or (git rev-parse 'HEAD~3') -ne 'a50f0d29827d276e297e72f6600c8a2da25afc48' -or (git rev-parse 'HEAD~4') -ne 'b15f2f4de596e0dcf127a9da99eec0999e2313fd' -or (git rev-parse 'HEAD~5') -ne $env:CANDIDATE) { throw 'Expected reviewed CI overlay on the pinned product commit' }
           git diff --exit-code $env:CANDIDATE HEAD -- . ':!.github/workflows/uibase-at.yml' ':!e2e/ci-at'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $s = (Get-Process -Id $PID).SessionId
@@ -65,10 +65,18 @@ jobs:
           use-cache: false
       - name: Start the repository's real loopback-only backing services
         shell: pwsh
-        run: wsl -u root -- bash e2e/ci-at/services.sh
+        id: backing
+        run: wsl.exe --distribution Ubuntu-24.04 -u root -- bash e2e/ci-at/services.sh
+      - name: Compare the WSL and PostgreSQL instances before application startup
+        shell: pwsh
+        run: ./e2e/ci-at/lifetime.ps1 before
       - name: Read and operate the real learner and admin shells
         shell: pwsh
         run: ./e2e/ci-at/database-and-shells.ps1
+      - name: Compare the WSL and PostgreSQL instances after the application step
+        if: ${{ !cancelled() && steps.backing.outcome == 'success' }}
+        shell: pwsh
+        run: ./e2e/ci-at/lifetime.ps1 after
       - name: Keep only the synthetic shell speech receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
