@@ -1,7 +1,14 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import path from "node:path";
 import { WEB_URL } from "./helpers/editor-qa";
 import { examByCode } from "./helpers/published-exam-set";
-import { auditHorizontalOverflow } from "./helpers/visual-matrix";
+import {
+  auditHorizontalOverflow,
+  launchMatrixBrowser,
+  matrixCells,
+  openMatrixContext,
+  visualDir,
+} from "./helpers/visual-matrix";
 
 test("hồ sơ HSA: chuyển bằng chuột và bàn phím không đẩy trang, từng đề giữ đáp án của mình", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -251,4 +258,48 @@ test("bìa HSA từ danh mục thật giữ nguyên sang chi tiết và nhận c
   const accentChanged = await withPalette("#27643a", "#a26722");
   expect(accentChanged.ink).not.toBe(primaryChanged.ink);
   expect(accentChanged.paper).toBe(primaryChanged.paper);
+});
+
+async function openLanding(page: Page): Promise<void> {
+  // Giữ phần tử hiện dần khi cuộn ở trạng thái cuối trong ảnh chụp toàn trang.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(WEB_URL);
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(page.getByTestId("user-menu-placeholder")).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.describe("Ảnh landing 1440x900", () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  let browser: Browser;
+
+  test.beforeAll(async () => {
+    browser = await launchMatrixBrowser();
+  });
+
+  test.afterAll(async () => {
+    await browser.close();
+  });
+
+  for (const cell of matrixCells().filter((item) => item.width === 1280)) {
+    test(`1440-${cell.mode}-${cell.lang}: trang chủ /`, async () => {
+      const context = await openMatrixContext(browser, cell, WEB_URL);
+      const page = await context.newPage();
+      try {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openLanding(page);
+        const shot = path.join(visualDir(), `landing-1440-${cell.mode}-${cell.lang}.png`);
+        await page.screenshot({ path: shot, fullPage: true });
+        const overflow = await auditHorizontalOverflow(page);
+        expect(
+          overflow.scrollWidth,
+          `landing 1440-${cell.mode}-${cell.lang}: tràn ngang ${overflow.offenders.join("; ")}`,
+        ).toBeLessThanOrEqual(overflow.clientWidth);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 });
