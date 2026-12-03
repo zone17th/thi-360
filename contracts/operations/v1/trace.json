@@ -2,14 +2,14 @@
   "version": 1,
   "links": [
     {"from":{"kind":"PAYMENT","id":"TT-2401"},"to":{"kind":"ORDER","id":"DH-2401"}},
-    {"from":{"kind":"ORDER","id":"DH-2401"},"to":{"kind":"GRANT","id":"GR-2401"}},
+    {"from":{"kind":"ORDER","id":"DH-2401"},"to":{"kind":"GRANT","id":"GR-2401"},"sourcePaymentId":"TT-2401"},
     {"from":{"kind":"GRANT","id":"GR-2401"},"to":{"kind":"ATTEMPT","id":"LT-2401"}},
     {"from":{"kind":"ATTEMPT","id":"LT-2401"},"to":{"kind":"EXAM_SNAPSHOT","id":"EX-2401","version":"v3"}},
     {"from":{"kind":"EXAM_SNAPSHOT","id":"EX-2401","version":"v3"},"to":{"kind":"QUESTION","id":"Q-1","version":"v1"}},
     {"from":{"kind":"ATTEMPT","id":"LT-2401"},"to":{"kind":"RESULT","id":"RS-2401","version":"v2"}},
     {"from":{"kind":"RESULT","id":"RS-2401","version":"v2"},"to":{"kind":"RESULT","id":"RS-2401","version":"v1"}},
     {"from":{"kind":"PAYMENT","id":"TT-2501"},"to":{"kind":"ORDER","id":"DH-2501"}},
-    {"from":{"kind":"ORDER","id":"DH-2501"},"to":{"kind":"GRANT","id":"GR-2501"}},
+    {"from":{"kind":"ORDER","id":"DH-2501"},"to":{"kind":"GRANT","id":"GR-2501"},"sourcePaymentId":"TT-2501"},
     {"from":{"kind":"GRANT","id":"GR-2501"},"to":{"kind":"ATTEMPT","id":"LT-2501"}},
     {"from":{"kind":"PAYMENT_ATTEMPT","id":"TRY-2401"},"to":{"kind":"ORDER","id":"DH-2401"}},
     {"from":{"kind":"PAYMENT_ATTEMPT","id":"TRY-2402"},"to":{"kind":"ORDER","id":"DH-2401"}},
@@ -31,7 +31,7 @@
     {"scope":"FULL","direction":"REVERSE","origin":{"kind":"ATTEMPT","id":"LT-2501"},"expected":{"state":"PRESENT","targets":[{"kind":"GRANT","id":"GR-2501"},{"kind":"ORDER","id":"DH-2501"},{"kind":"PAYMENT","id":"TT-2501"}]}},
     {"scope":"FULL","direction":"REVERSE","origin":{"kind":"GRANT","id":"GR-COMP"},"expected":{"state":"PRESENT","targets":[{"kind":"COMPENSATION","id":"ADJ-24"},{"kind":"ATTEMPT","id":"LT-FAULT"}]}},
     {"scope":"FULL","direction":"REVERSE","origin":{"kind":"GRANT","id":"GR-CLASS"},"expected":{"state":"PRESENT","targets":[{"kind":"ASSIGNMENT","id":"ASSIGN-1"},{"kind":"CLASS","id":"CLASS-1"}]}},
-    {"scope":"FULL","direction":"FORWARD","origin":{"kind":"PAYMENT","id":"TT-2402"},"expected":{"state":"PRESENT","targets":[{"kind":"ORDER","id":"DH-2401"},{"kind":"GRANT","id":"GR-2401"},{"kind":"ATTEMPT","id":"LT-2401"},{"kind":"EXAM_SNAPSHOT","id":"EX-2401","version":"v3"},{"kind":"QUESTION","id":"Q-1","version":"v1"},{"kind":"RESULT","id":"RS-2401","version":"v2"},{"kind":"RESULT","id":"RS-2401","version":"v1"},{"kind":"MATRIX","id":"MX-1","version":"v2"},{"kind":"PRODUCT","id":"PROD-1","version":"v1"},{"kind":"REFUND","id":"RF-2402"}]}}
+    {"scope":"FULL","direction":"FORWARD","origin":{"kind":"PAYMENT","id":"TT-2402"},"expected":{"state":"PRESENT","targets":[{"kind":"ORDER","id":"DH-2401"},{"kind":"PRODUCT","id":"PROD-1","version":"v1"},{"kind":"REFUND","id":"RF-2402"}]}}
   ],
   "unavailable": [
     {"scope":"AUDIT_WITHOUT_ATTEMPT","direction":"FORWARD","origin":{"kind":"GRANT","id":"GR-2501"},"requestedKind":"ATTEMPT","expected":{"state":"RESTRICTED"}},

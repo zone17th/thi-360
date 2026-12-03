@@ -70,7 +70,8 @@ test('two payment histories and archived versions have exact reachable target se
     const reached = new Set([key(origin)]);
     for (;;) {
       const size = reached.size;
-      for (const {from,to} of trace.links) {
+      for (const {from,to,sourcePaymentId} of trace.links) {
+        if (direction === 'FORWARD' && origin.kind === 'PAYMENT' && sourcePaymentId && sourcePaymentId !== origin.id) continue;
         const [source, target] = direction === 'FORWARD' ? [from, to] : [to, from];
         if (reached.has(key(source))) reached.add(key(target));
       }
@@ -82,7 +83,7 @@ test('two payment histories and archived versions have exact reachable target se
     ['GR-2401','DH-2401','TT-2401','TRY-2401','TRY-2402','TT-2402'],
     ['DH-2501','GR-2501','LT-2501','RF-2501','L-2503'], ['GR-2501','DH-2501','TT-2501'],
     ['ADJ-24','LT-FAULT'], ['ASSIGN-1','CLASS-1'],
-    ['DH-2401','GR-2401','LT-2401','EX-2401:v3','Q-1:v1','RS-2401:v2','RS-2401:v1','MX-1:v2','PROD-1:v1','RF-2402'],
+    ['DH-2401','PROD-1:v1','RF-2402'],
   ];
   assert.deepEqual(trace.examples.map(r => r.origin.id), ['TT-2401','LT-2401','TT-2501','LT-2501','GR-COMP','GR-CLASS','TT-2402']);
   for (const [i, {origin,direction,expected: response}] of trace.examples.entries()) {
@@ -137,11 +138,32 @@ test('technical, grant, email and credit clocks have separate due dates and stop
     ['refund-credit','2026-12-24 17:30','MATCHED_ORIGINAL_METHOD_CREDIT'],
   ]);
   assert.deepEqual(deadlines.calendar.holidays, ['2027-01-01']);
-  assert.deepEqual(deadlines.thresholds.map(r => r.eligible ?? r.extendMinutes), [false,true,false,0,2880]);
+  assert.deepEqual(deadlines.thresholds.map(r => [r.kind, r.elapsedMinutes, r.started, r.eligible ?? r.extendMinutes]), [
+    ['UNFULFILLED',4320,0,false], ['UNFULFILLED',4321,0,true], ['UNFULFILLED',4321,1,false],
+    ['OUTAGE',2879,undefined,0], ['OUTAGE',2880,undefined,2880],
+  ]);
   assert.deepEqual(deadlines.email, {ticketDate:'2026-12-17', receivedDate:'2026-12-18', timely:false});
-  assert.ok(deadlines.clocks.at(-1).doesNotStopAt.includes('00/06'));
-  assert.equal(deadlines.credit.additionalPayouts, 0);
+  assert.deepEqual(deadlines.clocks.map(c => c.doesNotStopAt), [
+    ['AUTO_REPLY','APP_RECEIPT'], ['STAFF_REPLY','TICKET_CLOSED'], ['TICKET_CREATED'], ['AUTO_REPLY'],
+    ['GATEWAY_SUBMITTED','SUCCEEDED','00/06','UNMATCHED_CREDIT'],
+  ]);
+  assert.deepEqual(deadlines.credit, {atDeadline:'DUE_UNCONFIRMED', late09:'REOPEN_RECONCILIATION', additionalPayouts:0});
   assert.deepEqual(deadlines.unknownClock, {start:null,due:null,state:'UNKNOWN'});
+});
+
+test('three refund bases keep distinct amounts, eligibility and grant effects', () => {
+  const [excess, deleted, timely, late] = deadlines.refundEligibility;
+  assert.deepEqual([excess.basis, excess.started, excess.primaryVnd, excess.excessVnd], ['EXCESS',1,120000,120000]);
+  assert.deepEqual(excess.expected, {action:'REVIEW_EXCESS', eligibleVnd:excess.excessVnd, primaryGrant:'RETAIN'});
+  assert.equal(deleted.basis, 'PAYMENT_AFTER_DELETION');
+  assert.ok(Date.parse(deleted.deletedAt) < Date.parse(deleted.paidAt));
+  assert.deepEqual(deleted.expected, {action:'PROACTIVE_REFUND', eligibleVnd:deleted.paidVnd, grant:'DO_NOT_CREATE'});
+  for (const row of [timely, late]) {
+    assert.equal(row.basis, 'UNANNOUNCED_WITHDRAWAL');
+    const days = (Date.parse(row.requestDate) - Date.parse(row.changedDate)) / 86400000;
+    assert.equal(days, row === timely ? 7 : 8);
+    assert.deepEqual(row.expected, days <= 7 ? {action:'REVIEW_UNUSED', eligibleVnd:row.unusedVnd} : {action:'OUTSIDE_WINDOW', eligibleVnd:0});
+  }
 });
 
 test('fault compensation, regrade and approved correction keep independent histories', () => {
@@ -150,11 +172,22 @@ test('fault compensation, regrade and approved correction keep independent histo
     ['DEVICE',0,'DENY'],['NOT_OPEN',0,'RELEASE_RESERVATION'],
   ]);
   assert.deepEqual(exam.compensation[1].tickets, ['HT-24','HT-25']);
+  const fault = exam.compensation[1];
+  const history = exam.faultHistory;
+  assert.deepEqual([fault.status, fault.systemFault, fault.source, history.attemptId, history.reason],
+    ['FAULT_CLOSED',true,'ACTIVE',fault.originalAttempt,'NEXT_SECTION_GENERATION_FAILED']);
+  assert.deepEqual(history.before, {answers:'ANS-24:v1',attemptHistory:'HIST-24:v1',grade:'GRADE-24:v1'});
+  assert.deepEqual(history.after, history.before);
+  assert.deepEqual(history.confirmations.map(c => [c.ticketId,c.actor,c.adjustmentId]),
+    [['HT-24','A',fault.outcome],['HT-25','B',fault.outcome]]);
+  assert.deepEqual([exam.retry.snapshot,exam.retry.bankVersion,exam.retry.status,exam.retry.result.officialVersions],
+    ['EX-2401:v3','v4','GRADING_ERROR',1]);
   assert.equal(exam.retry.result.score, exam.retry.before.score);
   assert.equal(exam.retry.result.rules, exam.retry.before.rules);
   assert.equal(exam.retry.repeatScored, 'DENY');
   assert.deepEqual(exam.essay.retainedVersions, [exam.essay.duringReopen,exam.essay.afterFinalize]);
   assert.notEqual(exam.correction.approver, exam.correction.requester);
+  assert.deepEqual(exam.correction.rows.map(r => [r.before,r.preview]), [[6,7],[7,8],[9,null]]);
   assert.deepEqual(exam.correction.rows.map(r => r.afterApproval), [6,7,9]);
   assert.deepEqual(exam.correction.rows.map(r => [r.attempt,r.questionVersion,r.published,r.versionsAfterReplay]),
     [['LT-1','v1',7,2],['LT-2','v1',8,2],['LT-3','v2',9,1]]);
