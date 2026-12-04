@@ -1,0 +1,125 @@
+name: SUP standard Xcode capacity probe 01
+on:
+  push:
+    branches: [ci/UNI-3020-standard-xcode27-resource-probe-01]
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'zone17th/thi-360' && github.run_attempt == 1
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - name: Measure capacity and provision signed runtime if eligible
+        id: measure
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/probe-evidence"; mkdir "$out"
+          scratch="$RUNNER_TEMP/sup-probe-01"; mkdir "$scratch"
+          date +%s > "$out/start.epoch"
+          phase() { echo "$1" > "$out/current-phase"; date -u '+%Y-%m-%dT%H:%M:%SZ' | paste - "$out/current-phase" >> "$out/phases.tsv"; }
+          trap 'rc=$?; echo "$rc" > "$out/probe.exit"' EXIT
+          cat > "$scratch/disk.py" <<'PY'
+          import json,os,sys,time
+          from pathlib import Path
+          out,phase,limit=sys.argv[1:]
+          rows=[]
+          for name,path in [('runnerTemp',os.environ['RUNNER_TEMP']),('workspace',os.environ['GITHUB_WORKSPACE']),('xcode',os.environ['DEVELOPER_DIR']),('developer','/Library/Developer'),('coreSimulator','/Library/Developer/CoreSimulator')]:
+              p=Path(path)
+              while not p.exists(): p=p.parent
+              st=os.statvfs(p); available=st.f_bavail*st.f_frsize
+              rows.append(dict(name=name,path=path,sampled=str(p),fsDevice=os.stat(p).st_dev,availableBytes=available))
+          result=dict(phase=phase,unixTime=time.time(),thresholdBytes=int(limit),volumes=rows)
+          target=Path(out)/(phase+'.json'); target.write_text(json.dumps(result,indent=2));print(target.read_text())
+          if any(r['availableBytes']<int(limit) for r in rows): sys.exit(30)
+          PY
+          phase inventory
+          printf '%s
+          ' "ImageOS=${ImageOS:-unknown}" "ImageVersion=${ImageVersion:-unknown}" "RunnerArch=$RUNNER_ARCH" "Run=$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" "SHA=$GITHUB_SHA" "Developer=$DEVELOPER_DIR" > "$out/image.txt"
+          uname -a >> "$out/image.txt"; sw_vers >> "$out/image.txt"
+          python3 "$scratch/disk.py" "$out" initial 0
+          echo '{"architectures":["arm64"],"category":"simulator","contentType":"cryptexDiskImage","dictionaryVersion":2,"downloadMethod":"mobileAsset","fileSize":8522901969,"identifier":"com.apple.dmg.iPhoneSimulatorSDK26_5_arm64","name":"iOS 26.5 Simulator Runtime","platform":"com.apple.platform.iphoneos","simulatorVersion":{"buildUpdate":"23F77","version":"26.5"},"version":"26.5.0.0"}' > "$out/registered-apple-catalog-entry.json"
+          df -k > "$out/filesystems-before.txt"
+          { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun --sdk iphonesimulator --show-sdk-path; } > "$out/toolchain.txt"
+          xcrun simctl list runtimes -j > "$out/runtimes-before.json"
+          xcrun simctl list devicetypes -j > "$out/device-types.json"
+          phase capacity-guard
+          python3 "$scratch/disk.py" "$out" before-download 32212254720
+          test "$(uname -m)" = arm64
+          test "$(xcodebuild -version)" = "$(printf 'Xcode 27.1\nBuild version 27A9275')"
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 27.1
+          phase catalog
+          curl --fail --location --silent --show-error --max-time 45 https://devimages-cdn.apple.com/downloads/xcode/simulators/index2.dvtdownloadableindex -o "$scratch/apple.plist"
+          python3 - "$out" "$scratch/apple.plist" <<'PY'
+          import hashlib,json,plistlib,sys
+          from pathlib import Path
+          d=Path(sys.argv[1]); raw=Path(sys.argv[2]).read_bytes(); original=json.loads((d/'registered-apple-catalog-entry.json').read_text())
+          matches=[x for x in plistlib.loads(raw)['downloadables'] if x['identifier']==original['identifier']]
+          (d/'observed-apple-catalog.json').write_text(json.dumps({'catalog_sha256':hashlib.sha256(raw).hexdigest(),'matches':matches},indent=2))
+          assert matches==[original]
+          PY
+          runtime=com.apple.CoreSimulator.SimRuntime.iOS-26-5
+          device=com.apple.CoreSimulator.SimDeviceType.iPhone-17
+          disk() { python3 "$scratch/disk.py" "$out" "guard-$1" "$(($1*1024))"; }
+          state() {
+            python3 -c 'import json,sys; m=[x for x in json.load(open(sys.argv[1]))["runtimes"] if x["identifier"]==sys.argv[2]]; print("absent" if not m else "exact" if len(m)==1 and m[0]["isAvailable"] and m[0]["version"]=="26.5" and m[0]["buildversion"]=="23F77" else "conflict")' "$1" "$runtime"
+          }
+          case "$(state "$out/runtimes-before.json")" in
+            absent)
+              disk 31457280
+              mkdir "$scratch/runtime"
+              phase apple-download
+              xcodebuild -downloadPlatform iOS -buildVersion 26.5 -architectureVariant arm64 -exportPath "$scratch/runtime"
+              shopt -s nullglob
+              images=("$scratch/runtime"/*.dmg)
+              test "${#images[@]}" -eq 1
+              stat -f '%z bytes' "${images[0]}"
+              shasum -a 256 "${images[0]}" > "$out/apple-downloaded-dmg.sha256"
+              # CoreSimulator imports the Apple-signed runtime through Xcode's normal validation.
+              python3 "$scratch/disk.py" "$out" before-import 0
+              phase apple-import
+              xcodebuild -importPlatform "${images[0]}"
+              rm -- "${images[0]}"
+              ;;
+            exact) ;;
+            *) echo 'Installed runtime identifier conflicts with the required build'; exit 1 ;;
+          esac
+          xcrun simctl list runtimes -j > "$out/runtimes-after.json"
+          test "$(state "$out/runtimes-after.json")" = exact
+          disk 12582912
+          phase dedicated-device
+          name="SUP-PROBE-01-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          xcrun simctl list devices available -j > "$out/devices-before.json"
+          udid=$(python3 -c 'import json,sys; m=[x for x in json.load(open(sys.argv[1]))["devices"].get(sys.argv[2],[]) if x["name"]==sys.argv[3]]; assert len(m)<=1 and all(x["deviceTypeIdentifier"]==sys.argv[4] for x in m); print(m[0]["udid"] if m else "")' "$out/devices-before.json" "$runtime" "$name" "$device")
+          if [[ -z "$udid" ]]; then udid=$(xcrun simctl create "$name" "$device" "$runtime"); fi
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl list devices booted -j > "$out/booted.json"
+          python3 -c 'import json,sys; m=[x for x in json.load(open(sys.argv[1]))["devices"][sys.argv[2]] if x["udid"]==sys.argv[3]]; assert len(m)==1 and m[0]["state"]=="Booted" and m[0]["deviceTypeIdentifier"]==sys.argv[4]' "$out/booted.json" "$runtime" "$udid" "$device"
+          echo "$udid" > "$out/simulator.txt"
+          phase provisioned
+      - name: Record outcome and remaining bytes
+        if: always()
+        timeout-minutes: 1
+        env:
+          PROBE_OUTCOME: ${{ steps.measure.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/probe-evidence"; mkdir -p "$out"
+          echo "$PROBE_OUTCOME" > "$out/step-outcome.txt"
+          if [[ -f "$out/start.epoch" ]]; then echo "$(( $(date +%s) - $(cat "$out/start.epoch") ))" > "$out/elapsed-seconds.txt"; fi
+          if [[ -f "$RUNNER_TEMP/sup-probe-01/disk.py" ]]; then python3 "$RUNNER_TEMP/sup-probe-01/disk.py" "$out" final 0; fi
+          df -k > "$out/filesystems-after.txt"
+          cd "$out"; find . -type f ! -name SHA256SUMS -exec shasum -a 256 '{}' + > SHA256SUMS
+      - name: Preserve resource evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        timeout-minutes: 3
+        with:
+          name: sup-xcode27-capacity-probe-01
+          path: ${{ runner.temp }}/probe-evidence
+          if-no-files-found: error
+          retention-days: 7
