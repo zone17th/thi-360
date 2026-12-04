@@ -1,0 +1,53 @@
+import { expect, test, type Locator } from "@playwright/test";
+import { ADMIN_URL, adminApi, loginAdmin, RUN_ID } from "./helpers/editor-qa";
+import { allSections, getStructure } from "./helpers/wave-2b";
+
+async function createTsa(suffix: string) {
+  const admin = await adminApi();
+  try {
+    const response = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams`, {
+      headers: { ...admin.headers, "idempotency-key": crypto.randomUUID() },
+      data: { code: `UX-${suffix}-${RUN_ID}`.toUpperCase(), name: `TSA UX ${suffix}`, kind: "TSA",
+        scope: "FULL", buildMode: "STANDARD", maxScore: 100, durationMinutes: null },
+    });
+    expect(response.status(), await response.text()).toBe(201);
+    const { id } = (await response.json()) as { id: string };
+    const math = allSections(await getStructure(admin, id)).find((section) => section.subjectCode === "TOAN");
+    expect(math?.blocks?.length).toBeGreaterThan(20);
+    return { id, math: math! };
+  } finally {
+    await admin.api.dispose();
+  }
+}
+
+async function expectLocated(row: Locator) {
+  await expect(row).toBeInViewport();
+  await expect.poll(() => row.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const toolbar = document.querySelector('[data-testid="structure-toolbar"]')!.getBoundingClientRect();
+    return el.contains(document.activeElement) && rect.top >= toolbar.bottom && rect.bottom <= window.innerHeight;
+  })).toBe(true);
+}
+
+test("Mở chỗ lỗi cuộn và đặt tiêu điểm đúng dòng lấy câu; tải lại và Back vẫn đúng", async ({ context, page }) => {
+  await loginAdmin(context, "vi");
+  const { id, math } = await createTsa("ROW");
+  const block = math.blocks![20]!;
+  // Cố định kết quả kiểm nguồn; cấu trúc và ID dòng lấy từ bài mới trên máy chủ.
+  await page.route(`**/api/v1/admin/exams/${id}/check`, (route) => route.fulfill({ json: {
+    examId: id, status: "INVALID", checkedAt: new Date().toISOString(), stale: false, issueCount: 1,
+    groups: [{ group: "SOURCE", status: "FAIL", issues: [{ key: "row", code: "ROW_SHORTAGE", severity: "ERROR",
+      subjectCode: "TOAN", target: { sectionId: math.id, blockId: block.id },
+      message: { vi: "Không đủ nguồn cho dòng được chọn.", en: "Not enough questions for this row." } }] }],
+    paths: [], listingCheck: { status: "PASS", issues: [] },
+  } }));
+  await page.goto(`${ADMIN_URL}/exams/${id}/review`);
+  await page.getByRole("link", { name: /^Mở chỗ lỗi:/ }).click();
+  const row = page.locator(`[data-form-row="${block.id}"]`);
+  await expectLocated(row);
+  await page.reload();
+  await expectLocated(row);
+  await page.goto(`${ADMIN_URL}/exams/${id}/review`);
+  await page.goBack();
+  await expectLocated(row);
+});

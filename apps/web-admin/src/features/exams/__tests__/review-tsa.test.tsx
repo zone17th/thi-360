@@ -210,6 +210,7 @@ const MATH_AND_CHEM_ISSUES = [
   {
     key: "hoa-1",
     code: "TOPIC_CELL_SHORTAGE",
+    difficultyCode: "TH",
     severity: "ERROR",
     group: "SOURCE",
     subjectCode: "HOA",
@@ -234,13 +235,19 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     const links = errors.getAllByRole("link");
     expect(links).toHaveLength(3);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      `/exams/${EXAM_ID}/structure?block=blk-toan-1&from=review`,
-      `/exams/${EXAM_ID}/structure?block=blk-toan-2&from=review`,
-      `/exams/${EXAM_ID}/structure?section=sec-hoa&field=topicMatrix%3Arow-hoa-1&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-toan&row=blk-toan-1&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-toan&row=blk-toan-2&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-hoa&field=topicMatrix%3Arow-hoa-1%3ATH&from=review`,
     ]);
     for (const link of links) {
       expect(link).toHaveAccessibleName(new RegExp(`^${viMessages.exams.review.findings.open}: `));
     }
+  });
+
+  it("nguồn chung của nhiều dòng: mở dòng đầu tiên trong danh sách máy chủ trả", async () => {
+    renderTsaCheck([{ ...MATH_AND_CHEM_ISSUES[0], code: "SHARED_SOURCE_SHORTAGE", target: { sectionId: "sec-toan" }, blockIds: ["blk-toan-2", "blk-toan-1"] }]);
+    const errors = within(await screen.findByTestId("findings-errors"));
+    expect(errors.getByRole("link")).toHaveAttribute("href", `/exams/${EXAM_ID}/structure?section=sec-toan&row=blk-toan-2&from=review`);
   });
 
   it("SET_REJECTED_AT_POSITION với target.position = 10: mapIssue giữ childPosition và link mở field=childConditions:10", async () => {
@@ -267,7 +274,7 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     const errors = within(await screen.findByTestId("findings-errors"));
     const link = errors.getByRole("link");
     expect(link.getAttribute("href")).toBe(
-      `/exams/${EXAM_ID}/structure?block=blk-read&field=childConditions%3A10&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-van&row=blk-read&field=childConditions%3A10&from=review`,
     );
   });
 
@@ -361,7 +368,32 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     expect(row1.contains(document.activeElement)).toBe(false);
   });
 
-  it("hồi quy 9 kỳ (HSA): lỗi không có target/message vẫn dịch và dẫn tới ?section= / ?block= như cũ", async () => {
+  it("dùng liên kết từ bước 4 để đặt tiêu điểm và làm nổi đúng vị trí con sau khi mở trình sửa dòng", async () => {
+    const parts = readingParts();
+    const id = readingBlockId(parts);
+    bootTsa({ templateCode: "TSA_PART_READING", parts });
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-van&row=${id}&field=childConditions%3A10&from=review`);
+    renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
+    await waitFor(() => {
+      const field = document.querySelector('[data-form-field="childConditions:10"]');
+      expect(field).toHaveAttribute("data-review-highlight");
+      expect(field?.contains(document.activeElement)).toBe(true);
+    });
+  });
+
+  it("ô chuyên đề nhận tiêu điểm trong đúng cột độ khó dù nhiều cột có dữ liệu", async () => {
+    const parts = tsaExamWire().parts!;
+    bootTsa({ parts: parts as unknown as Record<string, unknown>[] });
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-hoa&field=topicMatrix%3Arow-hoa-1%3ATH&from=review`);
+    renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
+    await waitFor(() => {
+      const cell = document.querySelector('[data-form-field="topicMatrix:row-hoa-1:TH"]');
+      expect(cell).toHaveAttribute("data-review-highlight");
+      expect(cell?.querySelector("input")).toHaveFocus();
+    });
+  });
+
+  it("hồi quy 9 kỳ (HSA): lỗi không có target/message vẫn dịch và dẫn tới đúng môn hoặc dòng", async () => {
     const hsaDetail = examDetailWire({ kind: "HSA", scope: "FULL" });
     const hsaIssues = [
       {
@@ -398,7 +430,7 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     expect(errors.getByText("Môn Toán chưa hoàn tất cấu hình.")).toBeInTheDocument();
     expect(errors.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
       `/exams/${EXAM_ID}/structure?section=sec-1&from=review`,
-      `/exams/${EXAM_ID}/structure?block=blk-1&field=itemShape&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-1&row=blk-1&from=review`,
     ]);
   });
 });
