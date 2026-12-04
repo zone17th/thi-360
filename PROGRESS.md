@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- UNI-3019 · Bổ sung cho MONEY: tra UUID sự kiện hoàn tiền đã xác nhận từ khóa chuyển trạng thái chính xác. Khi chưa có bản ghi capture, kết quả rỗng để MONEY giữ đính chính ở trạng thái chờ. Bằng chứng và PR của thay đổi này được tách khỏi các lần nghiệm thu EVENT trước.
+
 ### UNI-3024 · Khóa quyền trong giao dịch thay đổi phiếu
 
 `QueueCommandGuard.requireModify` chạy trong giao dịch ghi của FLOW. Sau khi khóa phiếu, FLOW truyền nhóm nguồn và đích; identity giữ khóa chia sẻ trên các bản ghi cấp quyền cho người thao tác và người nhận đến khi giao dịch kết thúc. Bộ `QueueCommandGuardIT` đối chiếu hai thứ tự commit bằng hai kết nối PostgreSQL. Redis và trạng thái Keycloak bên ngoài không thuộc giao dịch này.
