@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import type { ContentReference } from "@/features/content/types";
 import en from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
+import { getExam } from "../api";
+import { ExamReviewCheck } from "../components/exam-review-check";
 import { ExamStructureView } from "../components/exam-structure-view";
 import { focusMapidRuleWhenReady } from "../mapid-rules";
 import { listSubjectFormPairs } from "../subject-forms/registry";
-import { EXAM_ID } from "./fake-exams-server";
+import { checkResultWire, EXAM_ID } from "./fake-exams-server";
 import standardTemplates from "./fixtures/exam-templates-dot3.json";
-import { boot, openStructure, putCalls, sectionsOf, type BootOptions, wireBlock, wirePart, wireSection, withoutMappingDefaults, type Wire } from "./subject-form-harness";
+import { boot, CHECK, openStructure, putCalls, sectionsOf, type BootOptions, wireBlock, wirePart, wireSection, withoutMappingDefaults, type Wire } from "./subject-form-harness";
 
 // Danh mục mẫu đặt môn bằng mã riêng, cấu trúc dùng mã môn thật: đổi mã để hộp chọn MAPID lọc đúng môn.
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -432,6 +434,34 @@ describe("AC-C4 đề cũ giữ dữ liệu, chuyển tường minh", () => {
 });
 
 describe("AC-C5 lỗi dẫn đúng bảng", () => {
+  it("bước 4: MAPID_RULE_CONFLICT có cả blockId và ruleId dẫn tới quy tắc và đặt tiêu điểm đúng quy tắc", async () => {
+    const exact = (id: string, count: number) => rule(id, { groupId: "r2", type: "COUNT", comparator: "EXACT", count });
+    const wire = parts("VAN", rows(), matrix(exact("m1", 2), exact("m2", 3)));
+    const { server } = boot({ kind: "QDA", parts: wire, examOverrides: { parts: wire } });
+    const conflict = {
+      code: "MAPID_RULE_CONFLICT", severity: "ERROR", group: "MATRIX", subjectCode: "VAN",
+      sectionId: "sec", blockId: "r2", ruleId: "m2", ruleIds: ["m2", "m1"],
+      conflictKind: "EXACT_COUNTS_DIFFER", required: 3, available: 2,
+    };
+    server.on("GET", CHECK, {
+      status: 200,
+      body: { ...checkResultWire("INVALID"), issueCount: 1, groups: [{ group: "MATRIX", status: "FAIL", issues: [conflict] }] },
+    });
+
+    const exam = await getExam(EXAM_ID);
+    const review = renderWithProviders(<ExamReviewCheck exam={exam} onPreview={() => {}} />);
+    const link = within(await screen.findByTestId("findings-errors")).getByRole<HTMLAnchorElement>("link");
+    const target = new URL(link.href);
+    expect(target.pathname).toBe(`/exams/${EXAM_ID}/structure`);
+    expect(target.searchParams.get("rule")).toBe("m2");
+    expect(link).toHaveAccessibleName(/Đi tới quy tắc/);
+
+    review.unmount();
+    openStructure(target.search);
+    await waitFor(() => expect(rowEditor()?.dataset.formRowEditor).toBe("r2"));
+    await waitFor(() => expect(within(rowEditor()).getByTestId("mapid-rule-row-m2")).toHaveFocus());
+  });
+
   it("?rule= của quy tắc dòng: mở màn sửa dòng và focus dòng quy tắc", async () => {
     await open("QDA", parts("VAN", rows(), matrix(rule("ms"), rule("m2", { groupId: "r2" }))), { search: "?section=sec&rule=m2" });
     await waitFor(() => expect(rowEditor()?.dataset.formRowEditor).toBe("r2"));
