@@ -42,9 +42,10 @@ async function setSectionState(page: Page, examId: string, sectionId: string, st
   });
 }
 
-for (const state of ["NEEDS_CHECK", "CHECKED"] as const) {
-  test(`Dòng môn đang chọn giữ bố cục cũ (1280px, ${state})`, async ({ context, page }) => {
+for (const [state, theme] of [["NEEDS_CHECK", "light"], ["CHECKED", "dark"]] as const) {
+  test(`Dòng môn đang chọn giữ bố cục cũ (1280px, ${state})`, async ({ context, page }, testInfo) => {
     await loginAdmin(context, "vi");
+    await context.addCookies([{ name: "thi360_theme", value: theme, url: ADMIN_URL }]);
     const oneLine = state === "CHECKED";
     const { id, math } = await createTsa(oneLine ? "ROW-1" : "ROW-FULL");
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -82,6 +83,13 @@ for (const state of ["NEEDS_CHECK", "CHECKED"] as const) {
     } else {
       expect(background!.height).toBeLessThanOrEqual(57); // thêm một dòng text-body (21 px)
     }
+
+    await list.scrollIntoViewIfNeeded();
+    const otherSubject = list.locator("[data-list-item]:not([aria-current='true'])").filter({ hasText: /^Môn / }).first();
+    await expect(subject).toBeInViewport({ ratio: 1 });
+    await expect(otherSubject).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await testInfo.attach(`subject-list-1280-${theme}.png`, { body: await list.screenshot(), contentType: "image/png" });
   });
 }
 
