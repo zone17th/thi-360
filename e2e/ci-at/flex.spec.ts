@@ -7,7 +7,8 @@ import { ADMIN_URL, WEB_URL, loginAdmin } from "../tests/helpers/editor-qa";
 import { observeMenu } from "./menu-witness";
 import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
 
-import { form, classify } from "./item-line.cjs";
+import { createSequence, liveForm } from "./copy-sequence.cjs";
+import { classify } from "./item-line.cjs";
 import { openProbe, type OpenProbe } from "./open-probe";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,8 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
     if (!live || process.env.CANDIDATE !== candidate || !/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ||
         !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? "")) throw Error("Missing hosted provenance");
     const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
-    const r = {method:"D-FLEX-01/learner-en-item-v2",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
+    const seq=createSequence(()=>performance.now());
+    const r = {itemSequence:seq.data,method:"D-FLEX-01/learner-en-sequence-v3",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
       app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
       itemBinding:null as null|{index:number;count:number;original:boolean;accessibleName:string;href:string},
       itemSpeech:{samples:0,seen:[] as string[],terminal:"unreached"},openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
@@ -49,18 +51,19 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       return execFileSync("python",["-I","-B",path.join(dir,"narrator-keys.py"),title,key],
         {encoding:"utf8",timeout:ms,stdio:["ignore","pipe","pipe"]});
     }
-    async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>, bound?:()=>Promise<void>){
+    async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>, bound?:()=>Promise<void>, baseGuard?:()=>Promise<void>){
       r.stage=id+":baseline";
       const probe=id==="open"?openProbe(deadline):undefined;
       if(probe)r.openBaseline=probe.data;
       const before=await (async()=>{
         try {
+          await baseGuard?.();if(bound)seq.copy();
           const raw=await native("CopyProductSpeech",deadline,undefined,probe);
-          probe?.at("parse");const value=copied(raw);probe?.finish();return value;
+          probe?.at("parse");const value=copied(raw);probe?.finish();await baseGuard?.();if(bound)seq.baseline(value,deadline);return value;
         } catch(error){probe?.fail(error);throw error;}
       })();
       await prepare?.();
-      r.stage=id+":input"; await native(key,deadline,guard);
+      r.stage=id+":input"; await native(key,deadline,guard);if(bound)seq.down();
       r.stage=id+":speech"; const stop=Math.min(deadline,performance.now()+8000);
       await new Promise(resolve=>setTimeout(resolve,900));
       while(performance.now()<stop){
@@ -68,7 +71,7 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
         let after;
         try{
           if(bound)await bound();
-          const raw=await native("CopyProductSpeech",stop,undefined,probe);
+          if(bound)seq.copy();const raw=await native("CopyProductSpeech",stop,undefined,probe);
           probe?.at("parse");after=copied(raw);
           if(bound)await bound();
         }catch(error){
@@ -80,12 +83,13 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
         }
         let speech=newUtterance(before,after,match);
         if(bound){
-          const kind=classify(before,after);
+          const accepted=seq.sample(after,stop,!!speech);
+          const kind=liveForm(after.phrase)??classify(before,after);
           r.itemSpeech.samples=Math.min(32,r.itemSpeech.samples+1);
           const exact=kind==="name"||kind==="name-role";
           const tag=exact&&!speech?"stale-status":kind;
           if(!r.itemSpeech.seen.includes(tag))r.itemSpeech.seen.push(tag);
-          if(!exact)speech=undefined;
+          if(!accepted)speech=undefined;
         }
         if(performance.now()>=stop)break;
         if(speech){if(bound)r.itemSpeech.terminal="accepted";steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
@@ -167,7 +171,7 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       }
       await checkTarget(false);
       // No speech-copy or other key may intervene between the supported prefix and the one ordinary Down.
-      await act("item","ArrowDown",line=>form(line)!==null,async()=>{
+      await act("item","ArrowDown",line=>liveForm(line)!==null,async()=>{
         r.stage="pass-to-application";const pre=await w.evaluate(x=>x.state());
         expect(allowed(pre)&&pre.focus===begin.focus).toBe(true);
         await native("PassKeys");r.prefixReturned=true;
@@ -175,11 +179,11 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
         expect(allowed(preDown)&&preDown.focus===begin.focus).toBe(true);
       },async()=>{
         await checkTarget(false);const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===begin.focus).toBe(true);
-      },()=>checkTarget(true));
+      },()=>checkTarget(true),async()=>{await checkTarget(false);expect((await w.evaluate(x=>x.state())).focus).toBe("menu");});
       r.stage="item-focus";const item=menu.getByRole("menuitem").and(page.locator(":focus"));
       await expect(item).toHaveCount(1);
       const name=(await item.innerText()).trim();expect(name).toBeTruthy();
-      await checkTarget(true);expect(name).toBe("Support");expect(form(steps[steps.length-1]!.speech)).not.toBeNull();
+      await checkTarget(true);expect(name).toBe("Support");expect(liveForm(steps[steps.length-1]!.speech)).not.toBeNull();
       const arrow=await finish("ArrowDown");phase.active=null;
       expect(arrow.window?.target).toBe(begin.focus);
       expect(allowed(arrow.end)&&typeof arrow.end.focus==="number"&&arrow.end.focus!==begin.focus).toBe(true);
