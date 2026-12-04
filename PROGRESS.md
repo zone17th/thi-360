@@ -1,4 +1,8 @@
 # PROGRESS — Thi 360
+### UNI-3016 · Phạm vi truy cập vận hành (03/12/2026)
+
+Đã thêm cổng máy chủ để lấy nhóm phiếu, kiểm quyền xuất ở request/job và đối chiếu lại phiên khi tải. Phạm vi nhóm và phiên bản quyền gắn với ID và realm; chuyển nhóm phiếu hoặc thu hồi quyền không dựa vào JWT cũ. Lệnh quản trị nội bộ giới hạn nhóm được phép cấp và ghi audit cùng giao dịch. Đang kiểm tra nâng cấp danh mục, sổ ủy nhiệm và các ca PostgreSQL/Keycloak; chưa nghiệm thu hoặc nhập nhánh.
+
 ## Vận hành PBI-24–26 · UNI-3010 · 03/12/2026
 
 Đã duyệt G2/G3: plan 1.3, CR-01 và phụ lục EXAM/AC-1. [24 sub-issue triển khai](TASK.md) theo dõi hỗ trợ học viên, báo cáo và nhật ký. Base `14bb27b9`; tổng 129 điểm. Wave 1 gồm CONTRACT, ACCESS, UIBASE và POLICY. Theo D-161 mỗi task chạy test liên quan, QA kiểm xuyên miền, bộ CI đầy đủ nằm trên PR cuối vào develop. Chưa nghiệm thu task hoặc phát hành.
