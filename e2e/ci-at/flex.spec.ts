@@ -7,6 +7,7 @@ import { ADMIN_URL, WEB_URL, loginAdmin } from "../tests/helpers/editor-qa";
 import { observeMenu } from "./menu-witness";
 import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
 
+import { form, classify } from "./item-line.cjs";
 import { openProbe, type OpenProbe } from "./open-probe";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -26,9 +27,10 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
     if (!live || process.env.CANDIDATE !== candidate || !/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ||
         !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? "")) throw Error("Missing hosted provenance");
     const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
-    const r = {method:"D-FLEX-01/product-v1",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
+    const r = {method:"D-FLEX-01/learner-en-item-v2",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
       app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
-      openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
+      itemBinding:null as null|{index:number;count:number;original:boolean;accessibleName:string;href:string},
+      itemSpeech:{samples:0,seen:[] as string[],terminal:"unreached"},openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
       prefixReturned:false,focusedItem:"",restored:false,collapsed:false};
     let page = reading, observer:JSHandle<ReturnType<typeof observeMenu>>|undefined;
     const deadline = performance.now()+info.timeout-5000;
@@ -47,7 +49,7 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       return execFileSync("python",["-I","-B",path.join(dir,"narrator-keys.py"),title,key],
         {encoding:"utf8",timeout:ms,stdio:["ignore","pipe","pipe"]});
     }
-    async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>){
+    async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>, bound?:()=>Promise<void>){
       r.stage=id+":baseline";
       const probe=id==="open"?openProbe(deadline):undefined;
       if(probe)r.openBaseline=probe.data;
@@ -62,13 +64,34 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       r.stage=id+":speech"; const stop=Math.min(deadline,performance.now()+8000);
       await new Promise(resolve=>setTimeout(resolve,900));
       while(performance.now()<stop){
-        const after=copied(await native("CopyProductSpeech",stop));
-        const speech=newUtterance(before,after,match);
+        const probe=bound?openProbe(stop):undefined;
+        let after;
+        try{
+          if(bound)await bound();
+          const raw=await native("CopyProductSpeech",stop,undefined,probe);
+          probe?.at("parse");after=copied(raw);
+          if(bound)await bound();
+        }catch(error){
+          if(probe){
+            probe.fail(error);
+            if(r.itemSpeech.terminal!=="identity-fault")r.itemSpeech.terminal=probe.data.phase==="admission"&&performance.now()>=stop?"deadline":probe.data.failure??"copy-failed";
+          }
+          throw error;
+        }
+        let speech=newUtterance(before,after,match);
+        if(bound){
+          const kind=classify(before,after);
+          r.itemSpeech.samples=Math.min(32,r.itemSpeech.samples+1);
+          const exact=kind==="name"||kind==="name-role";
+          const tag=exact&&!speech?"stale-status":kind;
+          if(!r.itemSpeech.seen.includes(tag))r.itemSpeech.seen.push(tag);
+          if(!exact)speech=undefined;
+        }
         if(performance.now()>=stop)break;
-        if(speech){steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
+        if(speech){if(bound)r.itemSpeech.terminal="accepted";steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
         await new Promise(resolve=>setTimeout(resolve,150));
       }
-      throw Error("No fresh matching Narrator speech: "+id);
+      if(bound)r.itemSpeech.terminal="deadline";throw Error("No fresh matching Narrator speech: "+id);
     }
     async function visit(p:Page){
       await p.goto(origin+orders);
@@ -125,36 +148,49 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       expect(await original.evaluate(el=>el.isConnected&&document.activeElement===el)).toBe(true);
       await act("open","Enter",line=>contains(account)(line)&&/(?:^|,)\s*menu(?:,|$)/i.test(line)&&!/\bcollapsed\b/i.test(line));
       r.stage="linked-menu";const menu=page.getByRole("menu");await expect(menu).toBeVisible();
+      if(app!=="learner" || locale!=="en")throw Error("Unexpected item fixture");
+      const named=menu.getByRole("menuitem",{name:"Support",exact:true});
+      if(await named.count()!==1)throw Error("Expected unique accessible Support item");
+      const target=await named.elementHandle();
       const popup=await menu.elementHandle();
-      observer=await page.evaluateHandle(observeMenu,{button:original,popup,url:href});
+      observer=await page.evaluateHandle(observeMenu,{button:original,popup,url:href,target});
       const w=observer;
       const begin=await w.evaluate(x=>x.state());
       const allowed=(s:typeof begin)=>s.same&&s.linked&&s.visible&&s.expanded&&!s.itemOverflow&&
         (s.focus==="menu"||typeof s.focus==="number");
-      expect(allowed(begin)).toBe(true);
+      expect(allowed(begin)&&begin.focus==="menu"&&begin.itemCount===3).toBe(true);
+      async function checkTarget(focused:boolean){
+        try{
+          const sameName=await named.evaluateAll((els,node)=>els.length===1&&els[0]===node,target);
+          if(!sameName || !await w.evaluate((x,f)=>x.bound(f),focused))throw Error("Support item identity unavailable");
+        }catch(error){r.itemSpeech.terminal="identity-fault";throw error;}
+      }
+      await checkTarget(false);
       // No speech-copy or other key may intervene between the supported prefix and the one ordinary Down.
-      await act("item","ArrowDown",line=>/menu item|Đổi mật khẩu|Đăng xuất|Change password|Log out|Sign out/i.test(line),async()=>{
+      await act("item","ArrowDown",line=>form(line)!==null,async()=>{
         r.stage="pass-to-application";const pre=await w.evaluate(x=>x.state());
         expect(allowed(pre)&&pre.focus===begin.focus).toBe(true);
         await native("PassKeys");r.prefixReturned=true;
         const preDown=await w.evaluate(x=>x.arm("ArrowDown"));phase.active="ArrowDown";
         expect(allowed(preDown)&&preDown.focus===begin.focus).toBe(true);
       },async()=>{
-        const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===begin.focus).toBe(true);
-      });
+        await checkTarget(false);const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===begin.focus).toBe(true);
+      },()=>checkTarget(true));
       r.stage="item-focus";const item=menu.getByRole("menuitem").and(page.locator(":focus"));
       await expect(item).toHaveCount(1);
       const name=(await item.innerText()).trim();expect(name).toBeTruthy();
-      expect(contains(name)(steps[steps.length-1]!.speech)).toBe(true);
+      await checkTarget(true);expect(name).toBe("Support");expect(form(steps[steps.length-1]!.speech)).not.toBeNull();
       const arrow=await finish("ArrowDown");phase.active=null;
       expect(arrow.window?.target).toBe(begin.focus);
       expect(allowed(arrow.end)&&typeof arrow.end.focus==="number"&&arrow.end.focus!==begin.focus).toBe(true);
+      expect(arrow.transitions).toEqual([0]);expect(arrow.end.focus).toBe(0);
+      r.itemBinding={index:0,count:3,original:true,accessibleName:"Support",href:"/#support"};
       r.focusedItem=name;
       await act("close","Escape",line=>buttonSpeech(account,language)(line)&&/\bcollapsed\b/i.test(line),async()=>{
-        const st=await w.evaluate(x=>x.arm("Escape"));phase.active="Escape";
+        await checkTarget(true);const st=await w.evaluate(x=>x.arm("Escape"));phase.active="Escape";
         expect(allowed(st)&&st.focus===arrow.end.focus).toBe(true);
       },async()=>{
-        const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===arrow.end.focus).toBe(true);
+        await checkTarget(true);const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===arrow.end.focus).toBe(true);
       });
       r.stage="restored";await expect(trigger).toBeFocused();await expect(trigger).toHaveAttribute("aria-expanded","false");
       expect(await original.evaluate(el=>el.isConnected&&el===document.activeElement&&el.getAttribute("aria-expanded")==="false")).toBe(true);

@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
-const {row}=require("./verify-flex.cjs");
+const {row}=require("./verify-item-row.cjs");
 const candidate="76011d05e64629e1c01c6c2c63467134631b9965";
 function check(v){if(!v)throw Error("Invalid focused evidence");}
 function verifyLearner(dir,head,run){

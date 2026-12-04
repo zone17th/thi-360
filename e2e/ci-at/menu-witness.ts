@@ -4,7 +4,7 @@ type Point = "pre-key" | "key-return" | "pre-copy" | "post-copy" | "assertion-en
 type Delivery = { target: Place; trusted: boolean; repeat: boolean; modified: boolean; prevented: boolean };
 
 // Serialized by Playwright: keep this closure isolated from the application's event handling.
-export function observeMenu({ button, popup, url }: { button: Element; popup: Element; url: string }) {
+export function observeMenu({ button, popup, url, target }: { button: Element; popup: Element; url: string; target?:Element }) {
   if (!(popup instanceof HTMLElement) || !(button instanceof HTMLButtonElement)) throw Error("Menu nodes unavailable");
   const trigger = button, menu = popup, triggerId = trigger.id, menuId = menu.id;
   if (!triggerId || !menuId || location.href !== url || !document.hasFocus() ||
@@ -24,7 +24,7 @@ export function observeMenu({ button, popup, url }: { button: Element; popup: El
     if (el === trigger) return "trigger";
     if (el === menu) return "menu";
     const i = health().items.indexOf(el as Element);
-    return i >= 0 ? i : "other";
+    return i >= 0 && !(target && i===0 && el!==target) ? i : "other";
   }
   function state() {
     const { same, linked, visible, expanded, items } = health();
@@ -38,6 +38,10 @@ export function observeMenu({ button, popup, url }: { button: Element; popup: El
   let trace = blank();
   function stop() { phase?.abort(); phase = undefined; }
   function invalidate() { invalid = true; stop(); lifetime.abort(); }
+  let escaping=false;
+  document.addEventListener("focusout",e=>{
+    if(target && e.target===target && !escaping)invalidate();
+  },{capture:true,passive:true,signal:lifetime.signal});
   window.addEventListener("pagehide", invalidate, { signal: lifetime.signal });
   window.addEventListener("blur", invalidate, { signal: lifetime.signal });
   document.addEventListener("visibilitychange", () => { if (document.hidden) invalidate(); }, { signal: lifetime.signal });
@@ -48,12 +52,21 @@ export function observeMenu({ button, popup, url }: { button: Element; popup: El
   }
   return {
     state,
+    bound(focused:boolean) {
+      const h=health();
+      return h.same && h.linked && h.visible && h.expanded && h.items.length===3 && h.items[0]===target &&
+        target instanceof HTMLAnchorElement && target.href===new URL("/#support",url).href &&
+        target.checkVisibility({visibilityProperty:true,opacityProperty:true}) && target.getBoundingClientRect().width>0 && target.getBoundingClientRect().height>0 &&
+        (!focused || document.activeElement===target);
+    },
     arm(key: MenuKey) {
       stop(); trace = blank(); if (invalid) throw Error("Observation invalidated");
       phase = new AbortController();
       const listen = (where: "window" | "menu" | "bubble") => (e: KeyboardEvent) => {
         if (e.key !== key) return;
         if (where === "window") {
+          if(key==="Escape" && target && e.target===target && e.isTrusted && !e.repeat &&
+             !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey)escaping=true;
           trace.duplicate ||= trace.windowCount > 0;
           trace.windowCount = Math.min(2, trace.windowCount + 1);
         }
