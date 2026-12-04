@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADMIN_URL, WEB_URL, loginAdmin } from "../tests/helpers/editor-qa";
 import { observeMenu } from "./menu-witness";
+import { bound as contextBound, publicLine } from "./context-proof.cjs";
 import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
 
 import { createSequence, liveForm } from "./copy-sequence.cjs";
@@ -27,10 +28,13 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
     const live = process.env.UIBASE_NARRATOR_VERSION;
     if (!live || process.env.CANDIDATE !== candidate || !/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ||
         !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? "")) throw Error("Missing hosted provenance");
+    const setup=contextBound(path.join(dir,"receipts"),process.env.GITHUB_SHA!,process.env.GITHUB_RUN_ID!);
+    if(setup.r.narrator!==live || setup.r.image!==process.env.ImageVersion || setup.r.setting.narratorStart!==process.env.UIBASE_NARRATOR_START ||
+      setup.r.setting.narratorPid!==Number(process.env.UIBASE_NARRATOR_PID))throw Error("Qualified station changed");
     const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
     const neutralContext={heading:false,role:false};
     const seq=createSequence(()=>performance.now());
-    const r = {contextAnchors:neutralContext,itemSequence:seq.data,method:"D-FLEX-01/learner-en-terminal-v4",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
+    const r = {setupSha256:setup.digest,contextAnchors:neutralContext,itemSequence:seq.data,method:"D-FLEX-01/learner-en-context-v1",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
       app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
       itemBinding:null as null|{index:number;count:number;original:boolean;accessibleName:string;href:string},
       itemSpeech:{samples:0,seen:[] as string[],terminal:"unreached"},openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
@@ -93,10 +97,11 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
           if(!accepted)speech=undefined;
         }
         if(performance.now()>=stop)break;
-        if(speech){if(bound)r.itemSpeech.terminal="accepted";steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
+        if(speech){if(!publicLine(id,speech))throw Error("Nonpublic speech form");if(bound)r.itemSpeech.terminal="accepted";steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
+        if(bound)break; // one post-Down copy
         await new Promise(resolve=>setTimeout(resolve,150));
       }
-      if(bound)r.itemSpeech.terminal="deadline";throw Error("No fresh matching Narrator speech: "+id);
+      if(bound)r.itemSpeech.terminal=performance.now()>=stop?"deadline":"first-copy-ineligible";throw Error("No fresh matching Narrator speech: "+id);
     }
     async function visit(p:Page){
       await p.goto(origin+orders);

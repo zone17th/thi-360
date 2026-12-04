@@ -47,6 +47,18 @@ def image_path(pid):
         if handle:
             k.CloseHandle(handle)
 
+def start_ticks(pid):
+    handle = k.OpenProcess(0x1000, False, pid)
+    times = [wt.FILETIME() for _ in range(4)]
+    k.GetProcessTimes.argtypes = [wt.HANDLE] + [ct.POINTER(wt.FILETIME)] * 4
+    try:
+        if not handle or not k.GetProcessTimes(handle, *(ct.byref(t) for t in times)):
+            raise SystemExit("Start identity unavailable")
+        return str(504911232000000000 + (times[0].dwHighDateTime << 32) + times[0].dwLowDateTime)
+    finally:
+        if handle:
+            k.CloseHandle(handle)
+
 def session(pid):
     out = wt.DWORD()
     if not k.ProcessIdToSessionId(pid, ct.byref(out)) or not out.value:
@@ -60,7 +72,10 @@ def guard():
     u.GetWindowTextW(window, text, len(text))
     official = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft/Edge/Application/msedge.exe"
     narrator = int(os.environ["UIBASE_NARRATOR_PID"])
-    if (not window or image_path(pid.value) != official or
+    expected_edge = os.getenv("UIBASE_CONTEXT_EDGE_PID")
+    if (start_ticks(narrator) != os.environ["UIBASE_NARRATOR_START"] or
+            (expected_edge is not None and str(pid.value) != expected_edge) or
+            not window or image_path(pid.value) != official or
             image_path(narrator) != Path(os.environ["windir"]) / "System32/Narrator.exe" or
             not session(pid.value) == session(narrator) == session(os.getpid()) or
             not (text.value == title or text.value.startswith(title + " - ")) or u.GetForegroundWindow() != window):

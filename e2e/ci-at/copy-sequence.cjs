@@ -37,17 +37,7 @@ function form(p){
  return patterns.get(t.join("|"))??null;
 }
 function liveForm(s){return typeof s==="string" && s.length<=512 ? form(project(s)):null;}
-// The only new credited unit: one independently grounded non-item context line,
- // then the complete measured terminal announcement. Never interpret an opaque prefix.
 const exactTerminal="Support, menu item, 1 of 3,";
-function terminalUnit(raw,selected,ctx){
- if(typeof raw!=="string" || raw.length>128 || selected!==exactTerminal)return null;
- const parts=raw.split(/\r\n|\n/u);
- if(parts.length!==2 || parts[1]!==selected)return null;
- if(parts[0]==="My orders" && ctx?.heading===true)return "screen-heading";
- if(parts[0]==="Role: Student" && ctx?.role===true)return "menu-role";
- return null;
-}
 function createSequence(now=()=>performance.now()){
  const start=now(),entries=[],prior=[],generations=new Set();
  const key=require("node:crypto").randomBytes(32);
@@ -80,14 +70,9 @@ function createSequence(now=()=>performance.now()){
      /support/i.test(norm(base.phrase)) || /copied last phrase to clipboard/i.test(c.phrase))return false;
   // Only the first post-Down copy can precede all other post-Down observation commands.
   if(r.ordinal!==1 || r.overflow)return false;
-  if(form(r)!==null && liveForm(selected)===form(r)){r.unit="whole";return true;}
-  const ref=terminalUnit(c.phrase,selected,ctx);
-  if(ref===null)return false;
-  // Reject a target echoed or extended from any baseline line, even if the
-  // baseline's fragments were distributed across boundaries.
-  const old=base.phrase.normalize("NFC").toLowerCase();
-  if(/support|menu item|1 of 3/.test(old) || old.split(/[\r\n]+/u).some(s=>s.trim()&&selected.toLowerCase().includes(s.trim())))return false;
-  r.unit="terminal";r.contextProof=ref;return true;
+  const whole=c.phrase===exactTerminal || c.phrase===exactTerminal.slice(0,-1);
+  if(!whole || selected!==c.phrase || form(r)!=="name-role")return false;
+  r.unit="whole";return true;
  }};
 }
-module.exports={project,form,liveForm,createSequence,exactTerminal,terminalUnit};
+module.exports={project,form,liveForm,createSequence,exactTerminal};

@@ -7,7 +7,7 @@ const has=(s,value)=>fold(s).includes(fold(value));
 const counter=n=>Number.isInteger(n)&&n>0&&n<=0xffffffff;
 function check(x){if(!x)throw Error("Receipt predicate failed");}
 function row(r,app,locale,head,run){
-  check(app==="learner"&&locale==="en"&&r.method==="D-FLEX-01/learner-en-terminal-v4"&&r.source==="Microsoft Narrator / Copy last spoken phrase"&&r.candidate===candidate&&
+  check(app==="learner"&&locale==="en"&&r.method==="D-FLEX-01/learner-en-context-v1"&&r.source==="Microsoft Narrator / Copy last spoken phrase"&&r.candidate===candidate&&
     r.head===head&&r.run===run&&r.app===app&&r.locale===locale&&[r.edge,r.narrator,r.image].every(text));
   check(r.result==="passed"&&r.stage==="complete"&&[r.controlProof,r.skipTarget,r.prefixReturned,r.restored,r.collapsed].every(x=>x===true));
   check(Number.isInteger(r.anchorTabs)&&r.anchorTabs>=1&&r.anchorTabs<=32);
@@ -29,7 +29,7 @@ function row(r,app,locale,head,run){
   check(Array.isArray(r.steps)&&r.steps.length===expected.length&&!r.diagnosticEscape);
   const used=new Set();
   expected.forEach(([id,key,matches],i)=>{
-    const s=r.steps[i];check(s.id===id&&s.key===key&&text(s.speech)&&!/[\r\n]/.test(s.speech)&&matches(s.speech));
+    const s=r.steps[i];check(s.id===id&&s.key===key&&text(s.speech)&&!/[\r\n]/.test(s.speech)&&matches(s.speech)&&require("./context-proof.cjs").publicLine(id,s.speech));
     for(const n of [s.before,s.cleared,s.observed]){check(counter(n)&&!used.has(n));used.add(n);}
   });
   const b=r.itemBinding;
@@ -48,13 +48,8 @@ function row(r,app,locale,head,run){
     seq.lastCopyStartMs===post.copyStartMs&&post.copyStatus===false&&post.baselineContainedName===false&&post.originalFreshMatch===true&&post.overflow===false&&!base.tokens.includes("S"));
   const itemTokens=project(item.speech).tokens;
   check(typeof r.contextAnchors?.heading==="boolean" && typeof r.contextAnchors.role==="boolean");
-  if(post.unit==="whole"){
-    check(post.whole===true&&post.contextProof===null&&JSON.stringify(post.tokens)===JSON.stringify(itemTokens));
-  }else {
-    check(post.unit==="terminal" && post.whole===false && ["screen-heading","menu-role"].includes(post.contextProof) &&
-      r.contextAnchors[post.contextProof==="screen-heading"?"heading":"role"]===true && item.speech===exactTerminal && JSON.stringify(post.tokens)===JSON.stringify(["?","NL",...itemTokens]) &&
-      !base.tokens.some(t=>["S","I","P"].includes(t)));
-  }
+  check((item.speech===exactTerminal||item.speech===exactTerminal.slice(0,-1))&&post.unit==="whole"&&post.whole===true&&
+    post.contextProof===null&&JSON.stringify(post.tokens)===JSON.stringify(itemTokens));
   const diag=r.itemSpeech, tags=["name","name-role","different-option","stale-status","unclassified"];
   check(diag?.terminal==="accepted" && Number.isInteger(diag.samples) && diag.samples===1 &&
     Array.isArray(diag.seen) && diag.seen.length<=tags.length && new Set(diag.seen).size===diag.seen.length &&
