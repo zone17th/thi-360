@@ -288,6 +288,8 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 - **Tìm kiếm trong danh sách** chờ người dùng ngừng gõ 300ms mới gửi; xóa ô tìm thì áp dụng ngay. Trong lúc chờ kết quả mới vẫn giữ kết quả cũ (mờ nhẹ, `aria-busy`).
 - **Mất kết nối:** truy vấn bị tạm dừng vì offline thì hiện trạng thái "Không có kết nối" kèm nút Thử lại, không hiện dòng và tổng số của bộ lọc cũ như thể là kết quả mới.
 
+- Bước 4 «Mở chỗ lỗi» giữ ID dòng và môn trong URL. Khi bước 2 đã vẽ bảng, đặt tiêu điểm và cuộn dòng (hoặc ô chuyên đề, vị trí câu con) vào vùng nhìn dưới thanh dính. Viền `warning` và nền `warning-bg` tắt sau vài giây hoặc khi bấm phím/chạm; cuộn tức thời, không nhấp nháy. Nếu dòng đã mất, báo ngay trong môn.
+
 ### 5.10 Dialog, drawer, thông báo
 
 - **Dialog:** bo góc 24px, `shadow-xl`; nút căn phải, nút chính ở ngoài cùng bên phải. Ba cỡ của `DialogContent`: `md` 480px (biểu mẫu ngắn, xác nhận), `lg` 720px (bảng chọn, biểu mẫu vừa), `xl` 920px (biểu mẫu dài chia hai cột).

@@ -78,6 +78,8 @@ export interface CheckIssue {
   availableSingles?: number | null;
   /** Dòng bảng chuyên đề mà lỗi TSA nêu (`target.rowId`). */
   rowId?: string | null;
+  /** Các dòng cùng thiếu nguồn, theo thứ tự máy chủ trả. */
+  blockIds?: readonly string[];
   /** Câu của lỗi TSA do máy chủ viết sẵn bằng hai thứ tiếng (T11). */
   message?: { vi: string; en: string } | null;
   /** Tập định dạng của mục chỉ tiêu dạng mà lỗi nêu (giải mã từ khóa `SHORT_ANSWER{INTEGER}`). */

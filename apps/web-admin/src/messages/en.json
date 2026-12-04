@@ -5012,6 +5012,7 @@
       "scaleChange": "The exam score scale changes from {from} to {to} when saved.",
       "issueGo": "Go to issue",
       "newBlockName": "{subject} · New group",
+      "reviewRowMissing": "The row from the last check is no longer in the current structure.",
       "blockAdded": "Added group {name}.",
       "blockRemoved": "Removed group {name}. Save to apply.",
       "allocationBlocked": "Not saved: an allocation table still has an error. Fix it in the table and save again.",
