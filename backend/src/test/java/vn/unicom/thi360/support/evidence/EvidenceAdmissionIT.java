@@ -10,6 +10,89 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public class EvidenceAdmissionIT extends EvidenceHttpFixture {
+    @Test
+    void concurrentTwoObjectSubmissionAndLostResponseReplayKeepOneReceiptAndOriginalObjects()
+            throws Exception {
+        var android = login(false, ANDROID);
+        var ios = login(false, IOS);
+        String intent = key(), text = "Two real objects";
+        UUID a = accepted(upload(android, ANDROID, intent, "image", "image/png", PNG));
+        byte[] pdf = EvidenceSamples.pdf();
+        UUID b = accepted(upload(ios, IOS, intent, "document", "application/pdf", pdf));
+        var barrier = new CyclicBarrier(2);
+        UUID ticket;
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first =
+                    pool.submit(
+                            () -> {
+                                barrier.await(10, TimeUnit.SECONDS);
+                                return bind(android, ANDROID, intent, text, a, b);
+                            });
+            var second =
+                    pool.submit(
+                            () -> {
+                                barrier.await(10, TimeUnit.SECONDS);
+                                return bind(ios, IOS, intent, text, a, b);
+                            });
+            ticket = first.get(30, TimeUnit.SECONDS);
+            assertThat(second.get(30, TimeUnit.SECONDS)).isEqualTo(ticket);
+        }
+        assertThat(bind(ios, IOS, intent, text, a, b)).isEqualTo(ticket);
+        String route = BASE + "/tickets/" + ticket + "/receipts/" + intent;
+        var receipt =
+                mockMvc.perform(android.authorize(get(route)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse();
+        var replay =
+                mockMvc.perform(ios.authorize(get(route)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse();
+        assertThat(mapper.readTree(replay.getContentAsByteArray()))
+                .isEqualTo(mapper.readTree(receipt.getContentAsByteArray()));
+        var ids = mapper.readTree(receipt.getContentAsByteArray()).required("fileIds");
+        assertThat(ids)
+                .extracting(com.fasterxml.jackson.databind.JsonNode::asText)
+                .containsExactlyInAnyOrder(a.toString(), b.toString());
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM support.ticket WHERE owner_id=? AND"
+                                    + " request_key=?",
+                                Long.class,
+                                account.getId(),
+                                intent))
+                .isOne();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM support.message WHERE ticket_id=?",
+                                Long.class,
+                                ticket))
+                .isOne();
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT f.file_id FROM support.message_file f JOIN support.message"
+                                    + " m ON m.id=f.message_id WHERE m.ticket_id=?",
+                                UUID.class,
+                                ticket))
+                .containsExactlyInAnyOrder(a, b);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM shared.outbox_event WHERE"
+                                    + " payload->>'targetId'=?",
+                                Long.class,
+                                ticket.toString()))
+                .isOne();
+        assertThat(
+                        bucket.getObjectAsBytes(req -> req.bucket(BUCKET).key("support/" + a))
+                                .asByteArray())
+                .isEqualTo(PNG);
+        assertThat(
+                        bucket.getObjectAsBytes(req -> req.bucket(BUCKET).key("support/" + b))
+                                .asByteArray())
+                .isEqualTo(pdf);
+    }
+
     public static final class Fixtures {
         private Fixtures() {}
 
@@ -123,7 +206,7 @@ public class EvidenceAdmissionIT extends EvidenceHttpFixture {
             var file = accepted(upload(admitted, enabled, intent, key(), "image/png", PNG));
             assertThat(exists(file)).isTrue();
             bind(admitted, enabled, intent, "admitted", file);
-            long rows = jdbc.queryForObject("SELECT count(*) FROM support.evidence", Long.class);
+            var rows = storageCounts();
             int keys = bucket.listObjectsV2(b -> b.bucket(BUCKET)).keyCount();
             for (var denied :
                     List.of(
@@ -134,8 +217,7 @@ public class EvidenceAdmissionIT extends EvidenceHttpFixture {
                 upload(denied.getKey(), denied.getValue(), key(), key(), "image/png", PNG)
                         .andExpect(status().isForbidden());
             }
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM support.evidence", Long.class))
-                    .isEqualTo(rows);
+            assertThat(storageCounts()).isEqualTo(rows);
             assertThat(bucket.listObjectsV2(b -> b.bucket(BUCKET)).keyCount()).isEqualTo(keys);
         }
     }

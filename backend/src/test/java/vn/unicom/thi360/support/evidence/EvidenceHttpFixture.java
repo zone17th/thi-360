@@ -85,8 +85,22 @@ abstract class EvidenceHttpFixture extends IntakeSessionFixture {
     ResultActions upload(
             Session s, FixtureClient proof, String intent, String key, String type, byte[] bytes)
             throws Exception {
+        return upload(s, proof, intent, key, type, bytes, null);
+    }
+
+    ResultActions upload(
+            Session s,
+            FixtureClient proof,
+            String intent,
+            String key,
+            String type,
+            byte[] bytes,
+            String selectedName)
+            throws Exception {
         String path = BASE + "/uploads/" + intent + "/" + key;
         var req = s.authorize(put(path)).contentType(type).content(bytes);
+        if (selectedName != null)
+            req.header("Content-Disposition", "attachment; filename=\"" + selectedName + "\"");
         if (proof != null)
             req.header(
                     HEADER, proof.proof(account.getId(), s.sid(), "PUT", path, challenges.issue()));
@@ -127,6 +141,18 @@ abstract class EvidenceHttpFixture extends IntakeSessionFixture {
 
     String key() {
         return UUID.randomUUID().toString();
+    }
+
+    List<Long> storageCounts() {
+        return jdbc.queryForList(
+                """
+SELECT n FROM (VALUES
+ (1,(SELECT count(*) FROM support.ticket)),(2,(SELECT count(*) FROM support.message)),
+ (3,(SELECT count(*) FROM support.message_file)),(4,(SELECT count(*) FROM support.evidence)),
+ (5,(SELECT count(*) FROM shared.outbox_event WHERE payload->>'module'='support'))) x(i,n)
+ORDER BY i
+""",
+                Long.class);
     }
 
     String file(UUID file) {

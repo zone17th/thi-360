@@ -11,6 +11,24 @@ import javax.imageio.ImageIO;
 final class EvidenceSamples {
     private EvidenceSamples() {}
 
+    static byte[] pngWithMarker(String marker) throws IOException {
+        byte[] bytes = png(256),
+                payload = ("Fixture\0" + marker).getBytes(StandardCharsets.ISO_8859_1);
+        var buffer = new ByteArrayOutputStream();
+        buffer.write(bytes, 0, bytes.length - 12);
+        var out = new DataOutputStream(buffer);
+        byte[] name = "tEXt".getBytes(StandardCharsets.US_ASCII);
+        var check = new CRC32();
+        check.update(name);
+        check.update(payload);
+        out.writeInt(payload.length);
+        out.write(name);
+        out.write(payload);
+        out.writeInt((int) check.getValue());
+        out.write(bytes, bytes.length - 12, 12);
+        return buffer.toByteArray();
+    }
+
     static byte[] png(int length) throws IOException {
         var base = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", base);

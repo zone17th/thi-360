@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.serializer
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -367,6 +368,57 @@ class ContractFixturesTest {
         val responseType = endpoint?.responseType
             ?: error("Cannot resolve generated response model for ${entry.fileName} (${entry.method} ${entry.path})")
         return Serializer.kotlinxSerializationJson.serializersModule.serializer(responseType)
+    }
+
+    @Test
+    fun generatedEvidenceApiPreservesSelectedBytesAndMediaInBothDirections() = runTest {
+        val stack = Thi360ApiFactory.createSessionStack(
+            baseUrl = server.url("/"),
+            environment = Environment.DEV,
+            tokenStore = InMemoryTokenStore(Tokens("fixture-access", "fixture-refresh", 300, 3600, false)),
+            localeProvider = { AppLocale.VI },
+            logger = object : AppLogger {
+                override fun debug(tag: String, message: String) = Unit
+                override fun warn(tag: String, message: String) = Unit
+            },
+        )
+        val api = stack.supportEvidenceApi()
+        for ((ext, media) in mapOf("png" to "image/png", "jpeg" to "image/jpeg", "pdf" to "application/pdf")) {
+            val selected = File(ContractFixtureLoader.openApiSpecFile().parentFile, "evidence/sample.$ext")
+            val bytes = selected.readBytes()
+            val upload = "/api/v1/me/support/uploads/native/$ext"
+            server.respondApiFixture("PUT", upload, 200, "evidence-putMySupportUpload-200.json")
+            val uploaded = api.putMySupportUpload("native", ext, selected)
+            assertEquals(200, uploaded.code())
+            val sent = checkNotNull(server.lastRequest("PUT", upload))
+            assertEquals(media, sent.getHeader("Content-Type"))
+            assertArrayEquals(bytes, sent.body.readByteArray())
+            val id = checkNotNull(uploaded.body()).fileId
+            val path = "/api/v1/me/support/files/$id/content"
+            server.respond("GET", path) {
+                okhttp3.mockwebserver.MockResponse().setResponseCode(200)
+                    .setHeader("Content-Type", media).setBody(okio.Buffer().write(bytes))
+            }
+            val downloaded = api.getMySupportFile(id)
+            assertEquals(200, downloaded.code())
+            assertEquals(media, downloaded.headers()["Content-Type"])
+            checkNotNull(downloaded.body()).use { assertArrayEquals(bytes, it.bytes()) }
+            assertNotNull(server.lastRequest("GET", path))
+            server.respondEmpty("HEAD", path, 200, mapOf("Content-Type" to media, "Content-Length" to bytes.size.toString()))
+            val head = api.headMySupportFile(id)
+            assertEquals(200, head.code())
+            assertEquals(bytes.size.toString(), head.headers()["Content-Length"])
+            assertNotNull(server.lastRequest("HEAD", path))
+        }
+        server.respondApiFixture("PUT", "/api/v1/me/support/uploads/native/unsupported", 415,
+            "evidence-putMySupportUpload-415-unsupported-type.json")
+        val rejected = api.putMySupportUpload("native", "unsupported",
+            File(ContractFixtureLoader.openApiSpecFile().parentFile, "evidence/sample.png"))
+        assertEquals(415, rejected.code())
+        val error = checkNotNull(rejected.errorBody()).use {
+            Serializer.kotlinxSerializationJson.decodeFromString<vn.unicom.thi360.core.network.generated.model.ApiError>(it.string())
+        }
+        assertEquals("FILE_FORMAT", error.code)
     }
 
     @Test

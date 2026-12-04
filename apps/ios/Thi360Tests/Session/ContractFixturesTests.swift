@@ -105,6 +105,59 @@ final class ContractFixturesTests: XCTestCase {
         )
     }
 
+    func testGeneratedEvidenceClientTransfersRawBytesInBothDirections() async throws {
+        let transport = ContractFakeTransport()
+        let client = Client(serverURL: URL(string: "https://fixture.invalid")!, transport: transport)
+        let receipt = try ContractFixtureLoader.loadApiFixture("evidence-putMySupportUpload-200.json")
+        for (ext, media) in [("png", "image/png"), ("jpeg", "image/jpeg"), ("pdf", "application/pdf")] {
+            let selected = try ContractFixtureLoader.loadData(relativePath: "evidence/sample.\(ext)")
+            let uploadPath = "/api/v1/me/support/uploads/native/\(ext)"
+            transport.register(method: .put, path: uploadPath) { request in
+                XCTAssertEqual(request.method, .put)
+                XCTAssertEqual(request.header(.contentType), media)
+                XCTAssertEqual(request.bodyData, selected)
+                return ContractFakeTransport.jsonResponse(statusCode: 200, data: receipt)
+            }
+            let input: Operations.putMySupportUpload.Input.Body
+            switch ext {
+            case "png": input = .png(HTTPBody(selected))
+            case "jpeg": input = .jpeg(HTTPBody(selected))
+            default: input = .pdf(HTTPBody(selected))
+            }
+            let uploaded = try await client.putMySupportUpload(path: .init(messageKey: "native", fileKey: ext), body: input)
+            guard case let .ok(status) = uploaded else { return XCTFail("Expected upload receipt") }
+            let id = try status.body.json.fileId
+            let filePath = "/api/v1/me/support/files/\(id)/content"
+            transport.register(method: .get, path: filePath) { request in
+                XCTAssertEqual(request.method, .get)
+                var fields = HTTPFields()
+                fields[.contentType] = media
+                return (HTTPResponse(status: .ok, headerFields: fields), HTTPBody(selected))
+            }
+            let download = try await client.getMySupportFile(path: .init(id: id))
+            guard case let .ok(response) = download else { return XCTFail("Expected binary download") }
+            let body: HTTPBody
+            switch ext {
+            case "png": body = try response.body.png
+            case "jpeg": body = try response.body.jpeg
+            default: body = try response.body.pdf
+            }
+            let received = try await Data(collecting: body, upTo: selected.count)
+            XCTAssertEqual(received, selected)
+            transport.registerEmpty(method: .head, path: filePath, statusCode: 200,
+                                    headers: ["Content-Type": media, "Content-Length": String(selected.count)])
+            guard case .ok = try await client.headMySupportFile(path: .init(id: id)) else {
+                return XCTFail("Expected header-only success")
+            }
+        }
+        let rejected = try ContractFixtureLoader.loadApiFixture("evidence-putMySupportUpload-415-unsupported-type.json")
+        transport.registerJSON(method: .put, path: "/api/v1/me/support/uploads/native/unsupported", statusCode: 415, data: rejected)
+        let output = try await client.putMySupportUpload(path: .init(messageKey: "native", fileKey: "unsupported"),
+            body: .png(HTTPBody(try ContractFixtureLoader.loadData(relativePath: "evidence/sample.png"))))
+        guard case let .unsupportedMediaType(error) = output else { return XCTFail("Expected 415") }
+        XCTAssertEqual(try error.body.json.code, "FILE_FORMAT")
+    }
+
     func testGeneratedClientCoversEveryContractPath() throws {
         let specOperations = try Self.loadOpenApiOperations()
         XCTAssertGreaterThanOrEqual(specOperations.count, 51, "OpenAPI mobile contract must include all 51 operations")
