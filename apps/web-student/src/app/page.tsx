@@ -24,7 +24,7 @@ const titleAccent = Lora({
 
 export default async function LandingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   // Điều kiện của danh mục nằm trên URL; trang đọc cookie giao diện, ngôn ngữ nên luôn dựng theo từng request,
-  // còn dữ liệu danh mục được cache 60 giây ở lời gọi API (`revalidate: 60`).
+  // chỉ bộ lọc được cache; giá trên thẻ được đọc lại khi dựng trang.
   const query = parseCatalogQuery(await searchParams);
   const [filters, products] = await Promise.all([loadFiltersOnServer(), loadProductsOnServer(query)]);
   const examKinds =
