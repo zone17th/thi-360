@@ -37,6 +37,17 @@ function form(p){
  return patterns.get(t.join("|"))??null;
 }
 function liveForm(s){return typeof s==="string" && s.length<=512 ? form(project(s)):null;}
+// The only new credited unit: one independently grounded non-item context line,
+ // then the complete measured terminal announcement. Never interpret an opaque prefix.
+const exactTerminal="Support, menu item, 1 of 3,";
+function terminalUnit(raw,selected,ctx){
+ if(typeof raw!=="string" || raw.length>128 || selected!==exactTerminal)return null;
+ const parts=raw.split(/\r\n|\n/u);
+ if(parts.length!==2 || parts[1]!==selected)return null;
+ if(parts[0]==="My orders" && ctx?.heading===true)return "screen-heading";
+ if(parts[0]==="Role: Student" && ctx?.role===true)return "menu-role";
+ return null;
+}
 function createSequence(now=()=>performance.now()){
  const start=now(),entries=[],prior=[],generations=new Set();
  const key=require("node:crypto").randomBytes(32);
@@ -54,18 +65,29 @@ function createSequence(now=()=>performance.now()){
   entries.push(row);prior.push(finger);return row;
  }
  return {data,down(){data.downReturnedMs=ms();},copy(){data.lastCopyStartMs=ms();},baseline(c,stop){if(base)throw Error("Duplicate baseline");base=c;push("baseline",c,"original-menu",stop);},
- sample(c,stop,originalFresh){
+ sample(c,stop,selected,ctx){
+  const originalFresh=typeof selected==="string" && liveForm(selected)!==null;
   if(!base||data.downReturnedMs===null)throw Error("Missing item baseline or Down return");
   const r=push("post-down",c,"original-focused-support",stop);
   if(r){
     r.copyStatus=/copied last phrase to clipboard/i.test(c.phrase);
     r.baselineContainedName=/support/i.test(norm(base.phrase));
-    r.originalFreshMatch=originalFresh===true;
+    r.originalFreshMatch=originalFresh;
+    r.unit="none";r.contextProof=null;
+
   }
   if(!r || !entries[0].onTime || entries[0].overflow || !r.onTime || !r.freshGeneration || r.firstEqual!==r.ordinal || !originalFresh ||
      /support/i.test(norm(base.phrase)) || /copied last phrase to clipboard/i.test(c.phrase))return false;
   // Only the first post-Down copy can precede all other post-Down observation commands.
-  return r.ordinal===1 && form(r)!==null;
+  if(r.ordinal!==1 || r.overflow)return false;
+  if(form(r)!==null && liveForm(selected)===form(r)){r.unit="whole";return true;}
+  const ref=terminalUnit(c.phrase,selected,ctx);
+  if(ref===null)return false;
+  // Reject a target echoed or extended from any baseline line, even if the
+  // baseline's fragments were distributed across boundaries.
+  const old=base.phrase.normalize("NFC").toLowerCase();
+  if(/support|menu item|1 of 3/.test(old) || old.split(/[\r\n]+/u).some(s=>s.trim()&&selected.toLowerCase().includes(s.trim())))return false;
+  r.unit="terminal";r.contextProof=ref;return true;
  }};
 }
-module.exports={project,form,liveForm,createSequence};
+module.exports={project,form,liveForm,createSequence,exactTerminal,terminalUnit};

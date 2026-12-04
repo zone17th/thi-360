@@ -28,8 +28,9 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
     if (!live || process.env.CANDIDATE !== candidate || !/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ||
         !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? "")) throw Error("Missing hosted provenance");
     const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
+    const neutralContext={heading:false,role:false};
     const seq=createSequence(()=>performance.now());
-    const r = {itemSequence:seq.data,method:"D-FLEX-01/learner-en-sequence-v3",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
+    const r = {contextAnchors:neutralContext,itemSequence:seq.data,method:"D-FLEX-01/learner-en-terminal-v4",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
       app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
       itemBinding:null as null|{index:number;count:number;original:boolean;accessibleName:string;href:string},
       itemSpeech:{samples:0,seen:[] as string[],terminal:"unreached"},openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
@@ -83,8 +84,8 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
         }
         let speech=newUtterance(before,after,match);
         if(bound){
-          const accepted=seq.sample(after,stop,!!speech);
-          const kind=liveForm(after.phrase)??classify(before,after);
+          const accepted=seq.sample(after,stop,speech,neutralContext);
+          const kind=(accepted&&speech?liveForm(speech):liveForm(after.phrase))??classify(before,after);
           r.itemSpeech.samples=Math.min(32,r.itemSpeech.samples+1);
           const exact=kind==="name"||kind==="name-role";
           const tag=exact&&!speech?"stale-status":kind;
@@ -138,6 +139,9 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
 
       // Independent start of the keyboard pass. Reach the header by native Tab only.
       r.stage="keyboard-page";page=await context.newPage();await reading.close();await visit(page);
+      const orderHeading=page.getByRole("main").getByRole("heading",{level:1,name:"My orders",exact:true});
+      neutralContext.heading=heading==="My orders"&&await orderHeading.count()===1&&await orderHeading.isVisible()&&
+        await orderHeading.innerText()==="My orders";
       const header=page.getByRole("banner"), theme=header.getByRole("button",{name:vi?/^Chuyển sang chế độ/:/^Switch to .* mode$/});
       const lang=header.getByRole("button",{name:language,exact:true}), trigger=header.getByRole("button",{name:account,exact:true});
       await expect(theme).toBeVisible();r.stage="tab-to-theme";
@@ -155,6 +159,9 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
       if(app!=="learner" || locale!=="en")throw Error("Unexpected item fixture");
       const named=menu.getByRole("menuitem",{name:"Support",exact:true});
       if(await named.count()!==1)throw Error("Expected unique accessible Support item");
+      const roleContext=menu.getByText("Role: Student",{exact:true});
+      neutralContext.role=await roleContext.count()===1 && await roleContext.isVisible() &&
+        await roleContext.evaluate(el=>!el.closest('[role="menuitem"],button,a,input,[contenteditable]') && el.textContent==="Role: Student");
       const target=await named.elementHandle();
       const popup=await menu.elementHandle();
       observer=await page.evaluateHandle(observeMenu,{button:original,popup,url:href,target});

@@ -1,5 +1,5 @@
 "use strict";
-const {liveForm:form,project}=require("./copy-sequence.cjs");
+const {liveForm:form,project,exactTerminal}=require("./copy-sequence.cjs");
 const candidate="76011d05e64629e1c01c6c2c63467134631b9965";
 const text=s=>typeof s==="string"&&s.trim()!==""&&s.length<=512;
 const fold=s=>s.normalize("NFC").toLowerCase();
@@ -7,7 +7,7 @@ const has=(s,value)=>fold(s).includes(fold(value));
 const counter=n=>Number.isInteger(n)&&n>0&&n<=0xffffffff;
 function check(x){if(!x)throw Error("Receipt predicate failed");}
 function row(r,app,locale,head,run){
-  check(app==="learner"&&locale==="en"&&r.method==="D-FLEX-01/learner-en-sequence-v3"&&r.source==="Microsoft Narrator / Copy last spoken phrase"&&r.candidate===candidate&&
+  check(app==="learner"&&locale==="en"&&r.method==="D-FLEX-01/learner-en-terminal-v4"&&r.source==="Microsoft Narrator / Copy last spoken phrase"&&r.candidate===candidate&&
     r.head===head&&r.run===run&&r.app===app&&r.locale===locale&&[r.edge,r.narrator,r.image].every(text));
   check(r.result==="passed"&&r.stage==="complete"&&[r.controlProof,r.skipTarget,r.prefixReturned,r.restored,r.collapsed].every(x=>x===true));
   check(Number.isInteger(r.anchorTabs)&&r.anchorTabs>=1&&r.anchorTabs<=32);
@@ -45,8 +45,16 @@ function row(r,app,locale,head,run){
     x.tokens.every(v=>["S","L","I","P","P2","P3","D","O","C","A","M","B","K",",","NL","?"].includes(v)));
   check(base.overflow===false&&base.phase==="baseline"&&base.identity==="original-menu"&&post.phase==="post-down"&&post.identity==="original-focused-support"&&
     time(seq.downReturnedMs)&&base.ms<=seq.downReturnedMs&&seq.downReturnedMs<=post.copyStartMs&&
-    seq.lastCopyStartMs===post.copyStartMs&&post.copyStatus===false&&post.baselineContainedName===false&&post.originalFreshMatch===true&&post.whole===true&&post.overflow===false&&
-    JSON.stringify(project(item.speech).tokens)===JSON.stringify(post.tokens)&&!base.tokens.includes("S"));
+    seq.lastCopyStartMs===post.copyStartMs&&post.copyStatus===false&&post.baselineContainedName===false&&post.originalFreshMatch===true&&post.overflow===false&&!base.tokens.includes("S"));
+  const itemTokens=project(item.speech).tokens;
+  check(typeof r.contextAnchors?.heading==="boolean" && typeof r.contextAnchors.role==="boolean");
+  if(post.unit==="whole"){
+    check(post.whole===true&&post.contextProof===null&&JSON.stringify(post.tokens)===JSON.stringify(itemTokens));
+  }else {
+    check(post.unit==="terminal" && post.whole===false && ["screen-heading","menu-role"].includes(post.contextProof) &&
+      r.contextAnchors[post.contextProof==="screen-heading"?"heading":"role"]===true && item.speech===exactTerminal && JSON.stringify(post.tokens)===JSON.stringify(["?","NL",...itemTokens]) &&
+      !base.tokens.some(t=>["S","I","P"].includes(t)));
+  }
   const diag=r.itemSpeech, tags=["name","name-role","different-option","stale-status","unclassified"];
   check(diag?.terminal==="accepted" && Number.isInteger(diag.samples) && diag.samples===1 &&
     Array.isArray(diag.seen) && diag.seen.length<=tags.length && new Set(diag.seen).size===diag.seen.length &&
