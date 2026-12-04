@@ -1,5 +1,9 @@
 # PROGRESS — Thi 360
 
+### UNI-3024 · Khóa quyền trong giao dịch thay đổi phiếu
+
+`QueueCommandGuard.requireModify` chạy trong giao dịch ghi của FLOW. Sau khi khóa phiếu, FLOW truyền nhóm nguồn và đích; identity giữ khóa chia sẻ trên các bản ghi cấp quyền cho người thao tác và người nhận đến khi giao dịch kết thúc. Bộ `QueueCommandGuardIT` đối chiếu hai thứ tự commit bằng hai kết nối PostgreSQL. Redis và trạng thái Keycloak bên ngoài không thuộc giao dịch này.
+
 ### UNI-3024 · Kiểm tra người nhận khi chuyển nhóm
 
 Identity cung cấp `QueueRecipientEligibility.isEligible(destinationQueueId, recipientRealm, recipientId)`. FLOW kiểm quyền người thao tác riêng; SPI đọc danh tính, quyền sửa và phạm vi nhóm hiện tại của người nhận. Bộ `OpsQueueScopeIT` kiểm hai realm, sai nhóm, thu hồi quyền/nhóm và xóa tài khoản. Kết quả chạy trên đúng commit và PR được ghi ở UNI-3024.
