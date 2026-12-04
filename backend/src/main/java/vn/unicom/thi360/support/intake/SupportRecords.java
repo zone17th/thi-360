@@ -14,7 +14,7 @@ import java.util.*;
 
 @Repository
 class SupportRecords {
-    final JdbcClient db;
+    private final JdbcClient db;
 
     SupportRecords(JdbcClient db) {
         this.db = db;

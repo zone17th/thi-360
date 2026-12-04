@@ -47,6 +47,7 @@ class TicketIntake implements SupportCaseChanges {
 
     TicketIntake(
             SupportRecords records,
+            JdbcClient db,
             OperationsAccess access,
             VerifiedChannelProvider channel,
             AuditRecorder audit,
@@ -56,7 +57,7 @@ class TicketIntake implements SupportCaseChanges {
             ObjectProvider<SupportFileAccess> files,
             @Value("${thi360.operations.intake.queue-id:}") Optional<UUID> initialQueue) {
         this.records = records;
-        this.db = records.db;
+        this.db = db;
         this.access = access;
         this.channel = channel;
         this.audit = audit;
