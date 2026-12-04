@@ -6,12 +6,13 @@ import { cn } from "../lib/cn";
 import { focusRing } from "../lib/styles";
 
 /** Trợ giúp có hành động: mở bằng hover, focus hoặc chạm. Tab từ nhãn tới hành động rồi tiếp tục trong danh sách. */
-export function HelpPopover({ label, description, children, action, onShow }: {
+export function HelpPopover({ label, description, children, action, onShow, triggerClassName }: {
   label: string;
   description: string;
   children: ReactNode;
   action?: ReactNode;
   onShow?: () => void;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const descriptionId = useId();
@@ -43,7 +44,7 @@ export function HelpPopover({ label, description, children, action, onShow }: {
     }} onPointerLeave={() => { hovered.current = false; closeWhenOutside(); }}>
       <Popover.Root open={open} onOpenChange={setOpen} modal={false}>
         <Popover.Trigger asChild>
-          <button type="button" ref={trigger} className={cn("inline-flex min-h-8 items-center rounded-full", focusRing)}
+          <button type="button" ref={trigger} className={cn("inline-flex min-h-8 items-center rounded-full", focusRing, triggerClassName)}
             aria-label={label} aria-describedby={descriptionId}
             onFocus={() => { if (!returningFocus.current) show(); returningFocus.current = false; }}
             onKeyDown={(event) => {

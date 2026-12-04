@@ -61,9 +61,8 @@ export function ExamStructureList({
 
   // Mục đang mở luôn nhìn thấy được trong danh sách cuộn (R-04: bấm lỗi từ vùng (d) nhảy tới đúng mục).
   useEffect(() => {
-    listRef.current
-      ?.querySelector("[aria-current='true']")
-      ?.scrollIntoView({ block: "nearest" });
+    const current = listRef.current?.querySelector("[aria-current='true']");
+    (current?.closest("[data-section-row]") ?? current)?.scrollIntoView({ block: "nearest" });
   }, [selection]);
 
   // Điều hướng bằng phím trong vùng danh sách: mũi tên lên/xuống qua các mục, Home/End tới đầu/cuối.
@@ -90,25 +89,34 @@ export function ExamStructureList({
     const fact = evidence.get(section.id);
     const hasIssue = sectionHasIssue(section.id);
     const hint = state && t(`hint.${sectionHintKey(state, check, fact, hasIssue)}`, { count: fact?.errors ?? 0 });
+    const current = (selection?.kind === "section" && selection.sectionId === section.id) || blockSectionId === section.id;
+    const select = () => onSelect({ kind: "section", sectionId: section.id });
+    const label = showSubject || section.choiceGroup ? subject : t("sectionOf", { subject });
+    const meta = section.questionCount === null ? t("sectionCountVaries") : t("blockCount", { count: section.questionCount });
+    const warning = hasIssue ? t("hasIssue") : null;
+    const name = <span className="text-caption font-semibold">{label}</span>;
+    if (!state || !hint) {
+      return (
+        <li key={section.id} className="flex flex-col gap-0.5">
+          <ListItemButton current={current} onClick={select} meta={meta} warning={warning}>{name}</ListItemButton>
+        </li>
+      );
+    }
     return (
-      <li key={section.id} className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-        <ListItemButton
-          current={(selection?.kind === "section" && selection.sectionId === section.id) || blockSectionId === section.id}
-          onClick={() => onSelect({ kind: "section", sectionId: section.id })}
-          className={state ? "min-w-28 flex-1" : undefined}
-          meta={
-            section.questionCount === null
-              ? t("sectionCountVaries")
-              : t("blockCount", { count: section.questionCount })
-          }
-          warning={hasIssue ? t("hasIssue") : null}
-        >
-          <span className="text-caption font-semibold">
-            {showSubject || section.choiceGroup ? subject : t("sectionOf", { subject })}
-          </span>
-        </ListItemButton>
-        {state && hint && (
+      <li key={section.id} data-section-row className={cn("relative isolate", listItemClasses(current))}>
+        <div className="min-w-0 flex-1 font-medium break-words">
+          <button
+            type="button"
+            data-list-item
+            aria-current={current || undefined}
+            aria-label={[label, meta, warning].filter(Boolean).join(" ")}
+            onClick={select}
+            className="text-left after:absolute after:inset-0 after:rounded-md focus-visible:outline-hidden focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-primary-text"
+          >
+            {name}
+          </button>
           <HelpPopover
+            triggerClassName="relative z-10 ml-1.5 min-h-0 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
             label={t("hint.label", { state: t(`state.${state}`), subject })}
             description={state === "NEEDS_CHECK" ? `${hint} ${t("hint.checkAction")}` : hint}
             onShow={state === "CHECKED" ? undefined : () => setReadCheck(true)}
@@ -120,7 +128,8 @@ export function ExamStructureList({
           >
             <StatusChip tone={SECTION_STATE_TONES[state]}>{t(`state.${state}`)}</StatusChip>
           </HelpPopover>
-        )}
+        </div>
+        <ListItemDetails current={current} meta={meta} warning={warning} />
       </li>
     );
   };
@@ -267,8 +276,20 @@ export function ExamStructureList({
   );
 }
 
+function listItemClasses(current: boolean, subtle = false) {
+  return cn(
+    "flex w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md px-2 py-1.5 text-left text-body text-text hover:bg-subtle",
+    current ? "bg-primary-100 text-primary shadow-[inset_2px_0_0_var(--accent)]" : subtle && "bg-subtle/60",
+  );
+}
+
+interface ListItemDetailsProps {
+  current: boolean;
+  meta?: string;
+  warning?: string | null;
+}
+
 function ListItemButton({
-  className,
   current,
   onClick,
   meta,
@@ -276,12 +297,8 @@ function ListItemButton({
   strong = false,
   subtle = false,
   children,
-}: {
-  className?: string;
-  current: boolean;
+}: ListItemDetailsProps & {
   onClick: () => void;
-  meta?: string;
-  warning?: string | null;
   strong?: boolean;
   /** Mục là tiêu đề một nhóm con (phương án chọn môn): nền nhạt hơn mục thường. */
   subtle?: boolean;
@@ -293,15 +310,17 @@ function ListItemButton({
       data-list-item
       aria-current={current || undefined}
       onClick={onClick}
-      className={cn(
-        "flex w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md px-2 py-1.5 text-left text-body text-text",
-        "hover:bg-subtle",
-        focusRingInset,
-        current ? "bg-primary-100 text-primary shadow-[inset_2px_0_0_var(--accent)]" : subtle && "bg-subtle/60",
-        className,
-      )}
+      className={cn(listItemClasses(current, subtle), focusRingInset)}
     >
       <span className={cn("min-w-0 flex-1 break-words", strong ? "font-semibold" : "font-medium")}>{children}</span>
+      <ListItemDetails current={current} meta={meta} warning={warning} />
+    </button>
+  );
+}
+
+function ListItemDetails({ current, meta, warning }: ListItemDetailsProps) {
+  return (
+    <>
       {meta && <span className={cn("shrink-0 text-caption", current ? "text-text" : "text-text-muted")}>{meta}</span>}
       {warning && (
         <span className="inline-flex shrink-0 items-center gap-1 text-caption">
@@ -309,6 +328,6 @@ function ListItemButton({
           <span className="sr-only">{warning}</span>
         </span>
       )}
-    </button>
+    </>
   );
 }

@@ -1,6 +1,6 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, adminApi, loginAdmin, RUN_ID } from "./helpers/editor-qa";
-import { allSections, getStructure } from "./helpers/wave-2b";
+import { allSections, getStructure, type Structure } from "./helpers/wave-2b";
 
 async function createTsa(suffix: string) {
   const admin = await adminApi();
@@ -29,17 +29,77 @@ async function expectLocated(row: Locator) {
   })).toBe(true);
 }
 
+async function setSectionState(page: Page, examId: string, sectionId: string, state: "NEEDS_CHECK" | "CHECKED", oneQuestion = false) {
+  await page.route(`**/api/v1/admin/exams/${examId}/structure`, async (route) => {
+    const response = await route.fetch();
+    const structure: Structure = await response.json();
+    if (oneQuestion) {
+      const section = allSections(structure).find((item) => item.id === sectionId)!;
+      section.questionCount = 1;
+      section.blocks = [{ id: section.blocks![0]!.id, questionType: "SINGLE_CHOICE", questionCount: 1, requiredPointsPerQuestion: 1 }];
+    }
+    await route.fulfill({ response, json: { ...structure, sectionStates: [{ sectionId, subjectCode: "TOAN", state }] } });
+  });
+}
+
+for (const [state, theme] of [["NEEDS_CHECK", "light"], ["CHECKED", "dark"]] as const) {
+  test(`Dòng môn đang chọn giữ bố cục cũ (1280px, ${state})`, async ({ context, page }, testInfo) => {
+    await loginAdmin(context, "vi");
+    await context.addCookies([{ name: "thi360_theme", value: theme, url: ADMIN_URL }]);
+    const oneLine = state === "CHECKED";
+    const { id, math } = await createTsa(oneLine ? "ROW-1" : "ROW-FULL");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    // Ở cột 17.5rem cũ, Toán + nhãn ngắn + 1 câu vừa một dòng; với 40 câu, nhãn dài tự xuống dòng.
+    await setSectionState(page, id, math.id, state, oneLine);
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${math.id}`);
+    const list = page.getByRole("navigation", { name: "Cấu trúc" });
+    const subject = list.getByRole("button", { name: /^Môn Toán học/ });
+    await expect(subject).toHaveAttribute("aria-current", "true");
+    const row = subject.locator("xpath=ancestor::li[1]");
+    const title = row.getByText("Môn Toán học", { exact: true });
+    const trigger = row.getByRole("button", { name: oneLine ? "Đã kiểm tra: Toán học" : "Cần kiểm tra lại: Toán học" });
+    const count = row.getByText(`${oneLine ? 1 : math.questionCount} câu`, { exact: true });
+    const selected = list.locator(".bg-primary-100").filter({ hasText: "Môn Toán học" });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const [background, chip, meta] = await Promise.all([selected.boundingBox(), trigger.boundingBox(), count.boundingBox()]);
+    const lines = await title.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Array.from(range.getClientRects(), (rect) => ({ right: rect.right, top: rect.top, bottom: rect.bottom }));
+    });
+
+    expect(lines).toHaveLength(1);
+    expect(chip!.x + chip!.width).toBeLessThanOrEqual(meta!.x);
+    expect(chip!.x).toBeGreaterThanOrEqual(background!.x);
+    expect(chip!.x + chip!.width).toBeLessThanOrEqual(background!.x + background!.width);
+    expect(chip!.y).toBeGreaterThanOrEqual(background!.y);
+    expect(chip!.y + chip!.height).toBeLessThanOrEqual(background!.y + background!.height);
+    if (oneLine) {
+      expect(chip!.x - lines[0]!.right).toBeCloseTo(6, 0);
+      expect(chip!.y).toBeLessThan(lines[0]!.bottom);
+      expect(chip!.y + chip!.height).toBeGreaterThan(lines[0]!.top);
+      // 0775148b: StatusChip h-6 (24 px) + py-1.5 (6 px trên và dưới).
+      expect(background!.height).toBeLessThanOrEqual(36);
+    } else {
+      expect(background!.height).toBeLessThanOrEqual(57); // thêm một dòng text-body (21 px)
+    }
+
+    await list.scrollIntoViewIfNeeded();
+    const otherSubject = list.locator("[data-list-item]:not([aria-current='true'])").filter({ hasText: /^Môn / }).first();
+    await expect(subject).toBeInViewport({ ratio: 1 });
+    await expect(otherSubject).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await testInfo.attach(`subject-list-1280-${theme}.png`, { body: await list.screenshot(), contentType: "image/png" });
+  });
+}
+
 for (const theme of ["light", "dark"] as const) {
   test(`Nhãn kiểm nguồn: Tab mở giải thích và tới được bước 4 ở 390px (${theme})`, async ({ context, page }) => {
     await loginAdmin(context, "vi");
     await context.addCookies([{ name: "thi360_theme", value: theme, url: ADMIN_URL }]);
     const { id, math } = await createTsa(`HINT-${theme}`);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.route(`**/api/v1/admin/exams/${id}/structure`, async (route) => {
-      const response = await route.fetch();
-      const structure = await response.json();
-      await route.fulfill({ response, json: { ...structure, sectionStates: [{ sectionId: math.id, subjectCode: "TOAN", state: "NEEDS_CHECK" }] } });
-    });
+    await setSectionState(page, id, math.id, "NEEDS_CHECK");
     await page.goto(`${ADMIN_URL}/exams/${id}/structure`);
     const trigger = page.getByRole("button", { name: /Cần kiểm tra lại/ });
     await trigger.locator("xpath=ancestor::li[1]").locator("[data-list-item]").focus();
