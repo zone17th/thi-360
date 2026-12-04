@@ -75,6 +75,7 @@ class MobileFixtureInventoryTest {
         Set<String> certifiedUnion = new TreeSet<>();
         List<Set<String>> itSets = List.of(
                 MobileContractFixturesIT.Fixtures.SET,
+                vn.unicom.thi360.identity.SupportMobileFixtureIT.Fixtures.SET,
                 MobileCatalogFixturesIT.Fixtures.SET,
                 MobileCommerceFixturesIT.Fixtures.SET,
                 MobileMyExamsFixturesIT.Fixtures.SET,
@@ -272,6 +273,15 @@ class MobileFixtureInventoryTest {
 
     private static Map<String, String> buildNewPrefixMap() {
         Map<String, String> m = new LinkedHashMap<>();
+        m.put("support-createSupportTicket", "createSupportTicket");
+        m.put("support-listMySupportTickets", "listMySupportTickets");
+        m.put("support-getMySupportTicket", "getMySupportTicket");
+        m.put("support-listMySupportReceipts", "listMySupportReceipts");
+        m.put("support-getMySupportReceipt", "getMySupportReceipt");
+        m.put("support-addMySupportMessage", "addMySupportMessage");
+        m.put("support-listMySupportMessages", "listMySupportMessages");
+        m.put("support-getMySupportMessageReceipt", "getMySupportMessageReceipt");
+        m.put("support-listMySupportSources", "listMySupportSources");
         m.put("storefront-filters", "getStorefrontFilters");
         m.put("storefront-products-list", "listStorefrontProducts");
         m.put("storefront-products-detail", "getStorefrontProduct");
@@ -319,6 +329,23 @@ class MobileFixtureInventoryTest {
     private static Set<String> buildExpectedFixtures() {
         return Set.of(
                 // Phase 1 auth (15)
+                "api/support-addMySupportMessage-200.json",
+                "api/support-createSupportTicket-200.json",
+                "api/support-createSupportTicket-403-closed-channel.json",
+                "api/support-createSupportTicket-409-intent-conflict.json",
+                "api/support-getMySupportMessageReceipt-200-missing.json",
+                "api/support-getMySupportMessageReceipt-200.json",
+                "api/support-getMySupportReceipt-200-missing.json",
+                "api/support-getMySupportReceipt-200.json",
+                "api/support-getMySupportTicket-200.json",
+                "api/support-getMySupportTicket-404-unknown.json",
+                "api/support-listMySupportMessages-200-attached.json",
+                "api/support-listMySupportMessages-200.json",
+                "api/support-listMySupportReceipts-200.json",
+                "api/support-listMySupportSources-200-owned.json",
+                "api/support-listMySupportSources-200.json",
+                "api/support-listMySupportTickets-200.json",
+                "api/support-listMySupportTickets-400-invalid-size.json",
                 "auth/login-200.json",
                 "auth/login-200-must-change-password.json",
                 "auth/login-400-validation-failed.json",
