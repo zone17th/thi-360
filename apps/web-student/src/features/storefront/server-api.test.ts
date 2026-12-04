@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe("đọc danh mục công khai ở máy chủ web", () => {
-  it("danh sách: gọi API công khai với trang tính từ 0, cỡ trang 12, cache 60 giây", async () => {
+  it("danh sách: gọi API công khai với trang tính từ 0, cỡ trang 12, luôn đọc giá mới", async () => {
     fetchMock.mockImplementation(async () =>
       json(200, { items: [], page: 1, size: 12, totalItems: 0, totalPages: 0 }),
     );
@@ -36,6 +36,12 @@ describe("đọc danh mục công khai ở máy chủ web", () => {
     const url = requestUrl(0);
     expect(url.origin + url.pathname).toBe("http://api.test/api/v1/public/storefront/products");
     expect(Object.fromEntries(url.searchParams)).toEqual({ kind: "HSA", q: "full", sort: "NEWEST", page: "1", size: "12" });
+    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ cache: "no-store" });
+  });
+
+  it("chỉ bộ lọc không mang giá được dùng cache 60 giây", async () => {
+    fetchMock.mockImplementation(async () => json(200, {}));
+    await loadFiltersOnServer();
     expect(fetchMock.mock.calls[0]![1]).toMatchObject({ next: { revalidate: 60 } });
   });
 
@@ -58,6 +64,7 @@ describe("đọc danh mục công khai ở máy chủ web", () => {
   it("chi tiết: 200 trả sản phẩm, 404 là không tìm thấy", async () => {
     fetchMock.mockImplementationOnce(async () => json(200, { code: "HSA-FULL-01", name: "A" }));
     await expect(loadProductOnServer("HSA-FULL-01")).resolves.toMatchObject({ status: "ok", product: { name: "A" } });
+    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ cache: "no-store" });
     expect(requestUrl(0).pathname).toBe("/api/v1/public/storefront/products/HSA-FULL-01");
 
     fetchMock.mockImplementationOnce(async () => json(404, { code: "PRODUCT_NOT_FOUND" }));

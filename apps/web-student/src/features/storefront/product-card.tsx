@@ -87,13 +87,15 @@ export function ProductCard({ product, action }: { product: ProductCardData; act
             ))}
           </ul>
         )}
+        <div className={styles.price}>
+          <ProductPrice variant="card" listPrice={product.listPrice} price={product.price} promotion={product.promotion} />
+        </div>
         <div className={styles.footer}>
-          <ProductPrice listPrice={product.listPrice} price={product.price} promotion={product.promotion} />
           <Link href={href} className={cn(styles.details, focusRing)}>
             {t("access.viewDetail")} <ArrowUpRight aria-hidden="true" size={15} />
           </Link>
+          <div className={styles.action}>{action}</div>
         </div>
-        <div className={styles.action}>{action}</div>
       </div>
     </article>
   );
