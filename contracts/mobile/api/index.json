@@ -856,6 +856,54 @@
     "variant": "not-found"
   },
   {
+    "file": "api/evidence-getMySupportFile-404-unknown.json",
+    "operationId": "getMySupportFile",
+    "method": "GET",
+    "path": "/api/v1/me/support/files/{id}/content",
+    "status": 404,
+    "variant": "unknown"
+  },
+  {
+    "file": "api/evidence-getMySupportUpload-200.json",
+    "operationId": "getMySupportUpload",
+    "method": "GET",
+    "path": "/api/v1/me/support/uploads/{messageKey}/{fileKey}",
+    "status": 200,
+    "variant": ""
+  },
+  {
+    "file": "api/evidence-headMySupportFile-200.json",
+    "operationId": "headMySupportFile",
+    "method": "HEAD",
+    "path": "/api/v1/me/support/files/{id}/content",
+    "status": 200,
+    "variant": ""
+  },
+  {
+    "file": "api/evidence-putMySupportUpload-200.json",
+    "operationId": "putMySupportUpload",
+    "method": "PUT",
+    "path": "/api/v1/me/support/uploads/{messageKey}/{fileKey}",
+    "status": 200,
+    "variant": ""
+  },
+  {
+    "file": "api/evidence-putMySupportUpload-415-unsupported-type.json",
+    "operationId": "putMySupportUpload",
+    "method": "PUT",
+    "path": "/api/v1/me/support/uploads/{messageKey}/{fileKey}",
+    "status": 415,
+    "variant": "unsupported-type"
+  },
+  {
+    "file": "api/evidence-removeMySupportUpload-204.json",
+    "operationId": "removeMySupportUpload",
+    "method": "DELETE",
+    "path": "/api/v1/me/support/uploads/{messageKey}/{fileKey}",
+    "status": 204,
+    "variant": ""
+  },
+  {
     "file": "api/exam-access-query-200.json",
     "operationId": "queryMyExamAccess",
     "method": "POST",

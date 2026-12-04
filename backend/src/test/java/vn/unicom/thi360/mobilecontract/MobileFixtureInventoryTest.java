@@ -76,6 +76,7 @@ class MobileFixtureInventoryTest {
         List<Set<String>> itSets = List.of(
                 MobileContractFixturesIT.Fixtures.SET,
                 vn.unicom.thi360.identity.SupportMobileFixtureIT.Fixtures.SET,
+                vn.unicom.thi360.identity.EvidenceAdmissionIT.Fixtures.SET,
                 MobileCatalogFixturesIT.Fixtures.SET,
                 MobileCommerceFixturesIT.Fixtures.SET,
                 MobileMyExamsFixturesIT.Fixtures.SET,
@@ -139,7 +140,7 @@ class MobileFixtureInventoryTest {
             String path = pathEntry.getKey();
             pathEntry.getValue().fields().forEachRemaining(methodEntry -> {
                 String method = methodEntry.getKey().toUpperCase(Locale.ROOT);
-                if (!Set.of("GET", "POST", "PUT", "PATCH", "DELETE").contains(method)) {
+                if (!Set.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE").contains(method)) {
                     return;
                 }
                 JsonNode opNode = methodEntry.getValue();
@@ -273,6 +274,11 @@ class MobileFixtureInventoryTest {
 
     private static Map<String, String> buildNewPrefixMap() {
         Map<String, String> m = new LinkedHashMap<>();
+        m.put("evidence-putMySupportUpload", "putMySupportUpload");
+        m.put("evidence-getMySupportUpload", "getMySupportUpload");
+        m.put("evidence-removeMySupportUpload", "removeMySupportUpload");
+        m.put("evidence-headMySupportFile", "headMySupportFile");
+        m.put("evidence-getMySupportFile", "getMySupportFile");
         m.put("support-createSupportTicket", "createSupportTicket");
         m.put("support-listMySupportTickets", "listMySupportTickets");
         m.put("support-getMySupportTicket", "getMySupportTicket");
@@ -329,6 +335,12 @@ class MobileFixtureInventoryTest {
     private static Set<String> buildExpectedFixtures() {
         return Set.of(
                 // Phase 1 auth (15)
+                "api/evidence-getMySupportFile-404-unknown.json",
+                "api/evidence-getMySupportUpload-200.json",
+                "api/evidence-headMySupportFile-200.json",
+                "api/evidence-putMySupportUpload-200.json",
+                "api/evidence-putMySupportUpload-415-unsupported-type.json",
+                "api/evidence-removeMySupportUpload-204.json",
                 "api/support-addMySupportMessage-200.json",
                 "api/support-createSupportTicket-200.json",
                 "api/support-createSupportTicket-403-closed-channel.json",
