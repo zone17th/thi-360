@@ -285,11 +285,11 @@ function IssueRow({
   const isQuotaDeviation = issue.code === "EXAM_QUOTA_DEVIATION";
   const matchedQuota = isQuotaDeviation ? findExamQuotaForIssue(issue, quotas) : null;
   const effectiveParts = parts && parts.length > 0 ? parts : exam.parts;
-  const rowHref = reviewRowHref(exam.id, issue, effectiveParts);
-  const ruleHref = rowHref ? null : issueRuleHref(exam.id, issue);
+  const ruleHref = issueRuleHref(exam.id, issue);
+  const rowHref = ruleHref ? null : reviewRowHref(exam.id, issue, effectiveParts);
   const quotaHref = issueQuotaHref(exam.id, issue, quotas);
   const yearsHref = issue.code === "YEARS_UNCONFIRMED" ? `${examTabHref(exam.id, "general")}?field=yearsConfirmed` : null;
-  const rawHref = yearsHref ?? quotaHref ?? rowHref ?? ruleHref ?? issueStructureHref(exam.id, issue);
+  const rawHref = yearsHref ?? ruleHref ?? quotaHref ?? rowHref ?? issueStructureHref(exam.id, issue);
   const href = rawHref ? withFromReview(rawHref) : null;
   const where = findBlockContext(exam, issue.blockId);
   const partName = issue.partName ?? where?.part.name ?? exam.parts.find((part) => part.id === issue.partId)?.name ?? null;
