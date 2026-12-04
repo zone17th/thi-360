@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { discountPercent, isBundleProduct, REVIEW_BUILD_MODE, rangeText } from "./format";
+import { discountPercent, formatLocaleNumber, isBundleProduct, REVIEW_BUILD_MODE, rangeText } from "./format";
 import { ProductCover } from "./product-cover";
 import { ProductPrice } from "./product-price";
 import styles from "./product-card.module.css";
@@ -46,6 +46,7 @@ export function ProductCard({ product, action }: { product: ProductCardData; act
   const meta = [
     questions !== null && t("units.questions", { value: questions, count: product.questionCount?.max ?? 0 }),
     minutes !== null && t("units.minutes", { value: minutes, count: product.durationMinutes?.max ?? 0 }),
+    product.maxPoints != null && t("cardDetails.maxPoints", { value: formatLocaleNumber(product.maxPoints, locale) }),
     isBundleProduct(product)
       ? t("units.attemptsPerExam", { count: product.attemptsGranted })
       : t("units.attempts", { count: product.attemptsGranted }),
@@ -68,6 +69,24 @@ export function ProductCard({ product, action }: { product: ProductCardData; act
           <Link href={href} data-exam-content className={focusRing}>{product.name}</Link>
         </h3>
         <p className={styles.stats}>{meta.join(" · ")}</p>
+        {product.parts && product.parts.length > 0 && (
+          <ul aria-label={t("cardDetails.partsLabel")} className={cn(styles.parts, "flex flex-col gap-1 text-caption text-text-secondary")}>
+            {product.parts.map((part, index) => (
+              <li key={index} className="flex flex-wrap gap-x-1.5 tabular-nums">
+                {/* Tên phần là nội dung đề do quản trị viên đặt (DESIGN mục 8). */}
+                <span data-exam-content className="font-semibold text-text">
+                  {part.name}
+                </span>
+                {part.questionCount != null && (
+                  <span>· {t("units.questions", { value: formatLocaleNumber(part.questionCount, locale) })}</span>
+                )}
+                {part.durationMinutes != null && (
+                  <span>· {t("units.minutes", { value: formatLocaleNumber(part.durationMinutes, locale) })}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className={styles.footer}>
           <ProductPrice listPrice={product.listPrice} price={product.price} promotion={product.promotion} />
           <Link href={href} className={cn(styles.details, focusRing)}>

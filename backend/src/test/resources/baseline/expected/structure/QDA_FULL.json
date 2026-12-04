@@ -1,0 +1,802 @@
+{
+  "checkFingerprint" : "d565e401d2cd11862d9627fd3a0812733622dfca2766dc8d689c6db7c5734745",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:150",
+    "parts" : [ {
+      "maxPoints" : "n:50",
+      "name" : "Toán học và xử lí số liệu",
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "questionCount" : "n:50",
+        "subjectCode" : "TOAN"
+      } ]
+    }, {
+      "maxPoints" : "n:50",
+      "name" : "Ngôn ngữ – Văn học",
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "questionCount" : "n:50",
+        "subjectCode" : "VAN"
+      } ]
+    }, {
+      "maxPoints" : "n:50",
+      "name" : "Khoa học hoặc Tiếng Anh",
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ ]
+    } ],
+    "questionCount" : "n:150",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "durationMinutes" : "n:80",
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:50",
+      "name" : "Toán học và xử lí số liệu",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "answerQuotas" : {
+          "items" : [ {
+            "answerType" : "SINGLE_CHOICE",
+            "value" : "n:32"
+          }, {
+            "answerType" : "SHORT_ANSWER",
+            "value" : "n:15"
+          }, {
+            "answerType" : "QUESTION_SET",
+            "value" : "n:3"
+          } ],
+          "unit" : "COUNT"
+        },
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:32",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_TOAN_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Chùm trắc nghiệm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_TOAN_CONTEXT",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ "INTEGER", "DECIMAL", "FRACTION" ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:15",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_TOAN_SINGLE",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:5"
+          }, {
+            "code" : "G11",
+            "value" : "n:15"
+          }, {
+            "code" : "G12",
+            "value" : "n:30"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:50",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "durationMinutes" : "n:55",
+      "id" : "ba5e0000-0000-7000-9000-000000000006",
+      "maxPoints" : "n:50",
+      "name" : "Ngôn ngữ – Văn học",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000008",
+          "name" : "Từ khác nhóm nghĩa",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "templateGroupCode" : "QDA_VAN_ODD_WORD",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000009",
+          "name" : "Cặp từ điền chỗ trống",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "templateGroupCode" : "QDA_VAN_WORD_PAIR",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000010",
+          "name" : "Từ sai",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_TU_SAI" ],
+          "templateGroupCode" : "QDA_VAN_WORD_USAGE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000011",
+          "name" : "Một ngữ liệu một câu",
+          "omitted" : false,
+          "questionCount" : "n:10",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "templateGroupCode" : "QDA_VAN_PASSAGE_SINGLE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000012",
+          "name" : "Đọc hiểu",
+          "omitted" : false,
+          "questionCount" : "n:25",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:5",
+          "setSize" : "n:5",
+          "shuffleEditable" : true,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_THONG_TIN_NGHI_LUAN" ]
+          }, {
+            "index" : "n:2",
+            "tagCodes" : [ "VAN_NGHI_LUAN" ]
+          }, {
+            "index" : "n:3",
+            "tagCodes" : [ "VAN_THO" ]
+          }, {
+            "index" : "n:4",
+            "tagCodes" : [ "VAN_THIEU_NHI" ]
+          }, {
+            "index" : "n:5",
+            "tagCodes" : [ "VAN_TRUYEN" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_VAN_PASSAGE",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000007",
+        "questionCount" : "n:50",
+        "subjectCode" : "VAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "codeSource" : {
+        "source" : "GLOBAL_LIST"
+      },
+      "durationMinutes" : "n:60",
+      "id" : "ba5e0000-0000-7000-9000-000000000013",
+      "maxPoints" : "n:50",
+      "name" : "Khoa học hoặc Tiếng Anh",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:50",
+      "questionCountOnPaper" : "n:50",
+      "questionCountRequired" : "n:50",
+      "sections" : [ ],
+      "subjectPool" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000015",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:21",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_LY_FLEX",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000016",
+          "name" : "Chùm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_LY_CLUSTER",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000017",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:1",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_LY_FLEX",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000014",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:6"
+          }, {
+            "code" : "G11",
+            "value" : "n:5"
+          }, {
+            "code" : "G12",
+            "value" : "n:14"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:25",
+        "subjectCode" : "LY",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000019",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:21",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_HOA_FLEX",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000020",
+          "name" : "Chùm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_HOA_CLUSTER",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000021",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:1",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_HOA_FLEX",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000018",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:4"
+          }, {
+            "code" : "TH",
+            "value" : "n:20"
+          }, {
+            "code" : "VD",
+            "value" : "n:1"
+          } ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:6"
+          }, {
+            "code" : "G11",
+            "value" : "n:5"
+          }, {
+            "code" : "G12",
+            "value" : "n:14"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:25",
+        "subjectCode" : "HOA",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000023",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:21",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_SINH_FLEX",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000024",
+          "name" : "Chùm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_SINH_CLUSTER",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000025",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:1",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_SINH_FLEX",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000022",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:3"
+          }, {
+            "code" : "G11",
+            "value" : "n:6"
+          }, {
+            "code" : "G12",
+            "value" : "n:16"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:25",
+        "subjectCode" : "SINH",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000027",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:22",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_SU_FLEX",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000028",
+          "name" : "Chùm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_SU_CLUSTER",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000026",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:8"
+          }, {
+            "code" : "TH",
+            "value" : "n:10"
+          }, {
+            "code" : "VD",
+            "value" : "n:7"
+          } ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:2"
+          }, {
+            "code" : "G11",
+            "value" : "n:6"
+          }, {
+            "code" : "G12",
+            "value" : "n:17"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:25",
+        "subjectCode" : "SU",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000030",
+          "name" : "Trắc nghiệm độc lập",
+          "omitted" : false,
+          "questionCount" : "n:22",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_DIA_FLEX",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000031",
+          "name" : "Chùm",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "QDA_DIA_CLUSTER",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000029",
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ ],
+          "byGrade" : [ {
+            "code" : "G10",
+            "value" : "n:4"
+          }, {
+            "code" : "G11",
+            "value" : "n:4"
+          }, {
+            "code" : "G12",
+            "value" : "n:17"
+          } ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REQUIRED",
+          "gradeEnforcement" : "REQUIRED",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
+        },
+        "questionCount" : "n:25",
+        "subjectCode" : "DIA",
+        "topicQuotas" : [ ]
+      }, {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000033",
+          "name" : "Hoàn thành câu",
+          "omitted" : false,
+          "questionCount" : "n:10",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_HOAN_THANH_CAU" ],
+          "templateGroupCode" : "QDA_ANH_SENTENCE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000034",
+          "name" : "Đồng nghĩa hoặc trái nghĩa",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DONG_NGHIA", "ANH_TRAI_NGHIA" ],
+          "templateGroupCode" : "QDA_ANH_SYN_ANT",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000035",
+          "name" : "Hội thoại",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_HOI_THOAI" ],
+          "templateGroupCode" : "QDA_ANH_DIALOGUE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000036",
+          "name" : "Thông báo",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_THONG_BAO" ],
+          "templateGroupCode" : "QDA_ANH_NOTICE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000037",
+          "name" : "Viết lại câu",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_VIET_LAI_CAU" ],
+          "templateGroupCode" : "QDA_ANH_REWRITE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000038",
+          "name" : "Kết hợp câu",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_KET_HOP_CAU" ],
+          "templateGroupCode" : "QDA_ANH_COMBINE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000039",
+          "name" : "Đọc điền",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DOC_DIEN" ],
+          "templateGroupCode" : "QDA_ANH_CLOZE",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000040",
+          "name" : "Đọc hiểu 1",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DOC_HIEU_1" ],
+          "templateGroupCode" : "QDA_ANH_READING",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000041",
+          "name" : "Đọc hiểu 2",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_DOC_HIEU_2" ],
+          "templateGroupCode" : "QDA_ANH_READING_2",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000042",
+          "name" : "Suy luận",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ "ANH_SUY_LUAN" ],
+          "templateGroupCode" : "QDA_ANH_INFERENCE",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000032",
+        "questionCount" : "n:50",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ]
+    } ]
+  },
+  "structureHash" : "2cdd47bdeac3b444d715145e2488aca9542d853dafc5ca672960e4ffbc6836b3"
+}

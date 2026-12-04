@@ -1,0 +1,1079 @@
+{
+  "groups" : [ {
+    "group" : "INFO",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "STRUCTURE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "MATRIX",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "SOURCE",
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : null,
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "SUBJECT_QUOTA_INFEASIBLE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+      "location" : {
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-1"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : null,
+      "sectionId" : "uuid-1",
+      "severity" : "ERROR",
+      "subjectCode" : "LY",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : null,
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "SUBJECT_QUOTA_INFEASIBLE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-4|uuid-2||||||17",
+      "location" : {
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-4"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : null,
+      "sectionId" : "uuid-4",
+      "severity" : "ERROR",
+      "subjectCode" : "HOA",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-5",
+      "blockName" : "Trắc nghiệm độc lập",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||17",
+      "location" : {
+        "blockId" : "uuid-5",
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-6"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : "n:13",
+      "sectionId" : "uuid-6",
+      "severity" : "ERROR",
+      "subjectCode" : "SINH",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-5",
+      "blockName" : "Trắc nghiệm độc lập",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||",
+      "location" : {
+        "blockId" : "uuid-5",
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-6"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : "n:13",
+      "sectionId" : "uuid-6",
+      "severity" : "ERROR",
+      "subjectCode" : "SINH",
+      "subjectCount" : null
+    } ],
+    "status" : "FAIL"
+  }, {
+    "group" : "QUESTION_SET",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "OVERLAP",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "POINTS",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "DISPLAY",
+    "issues" : [ ],
+    "status" : "PASS"
+  } ],
+  "invalidReason" : null,
+  "issueCount" : "n:4",
+  "maxScore" : "n:50",
+  "partCount" : "n:1",
+  "paths" : [ {
+    "blocks" : [ {
+      "available" : "n:19",
+      "availableSets" : null,
+      "blockId" : "uuid-7",
+      "blockName" : "Trắc nghiệm độc lập",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:13",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-1",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "LY"
+    }, {
+      "available" : "n:30",
+      "availableSets" : "n:10",
+      "blockId" : "uuid-8",
+      "blockName" : "Chùm",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:3",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-1",
+      "setCount" : "n:1",
+      "setSize" : "n:3",
+      "subjectCode" : "LY"
+    }, {
+      "available" : "n:13",
+      "availableSets" : null,
+      "blockId" : "uuid-9",
+      "blockName" : "Trả lời ngắn",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SHORT_ANSWER",
+      "required" : "n:1",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-1",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "LY"
+    }, {
+      "available" : "n:19",
+      "availableSets" : null,
+      "blockId" : "uuid-10",
+      "blockName" : "Trắc nghiệm độc lập",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:13",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-4",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "HOA"
+    }, {
+      "available" : "n:30",
+      "availableSets" : "n:10",
+      "blockId" : "uuid-11",
+      "blockName" : "Chùm",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:3",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-4",
+      "setCount" : "n:1",
+      "setSize" : "n:3",
+      "subjectCode" : "HOA"
+    }, {
+      "available" : "n:13",
+      "availableSets" : null,
+      "blockId" : "uuid-12",
+      "blockName" : "Trả lời ngắn",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SHORT_ANSWER",
+      "required" : "n:1",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-4",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "HOA"
+    }, {
+      "available" : "n:9",
+      "availableSets" : null,
+      "blockId" : "uuid-5",
+      "blockName" : "Trắc nghiệm độc lập",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:9",
+        "blockId" : "uuid-5",
+        "blockName" : "Trắc nghiệm độc lập",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||17",
+        "location" : {
+          "blockId" : "uuid-5",
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-6"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : "n:13",
+        "sectionId" : "uuid-6",
+        "severity" : "ERROR",
+        "subjectCode" : "SINH",
+        "subjectCount" : "n:17"
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:9",
+        "blockId" : "uuid-5",
+        "blockName" : "Trắc nghiệm độc lập",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||",
+        "location" : {
+          "blockId" : "uuid-5",
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-6"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : "n:13",
+        "sectionId" : "uuid-6",
+        "severity" : "ERROR",
+        "subjectCode" : "SINH",
+        "subjectCount" : null
+      } ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:13",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-6",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "SINH"
+    }, {
+      "available" : "n:12",
+      "availableSets" : "n:4",
+      "blockId" : "uuid-13",
+      "blockName" : "Chùm",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:3",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-6",
+      "setCount" : "n:1",
+      "setSize" : "n:3",
+      "subjectCode" : "SINH"
+    }, {
+      "available" : "n:9",
+      "availableSets" : null,
+      "blockId" : "uuid-14",
+      "blockName" : "Trả lời ngắn",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SHORT_ANSWER",
+      "required" : "n:1",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-6",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "SINH"
+    }, {
+      "available" : "n:18",
+      "availableSets" : null,
+      "blockId" : "uuid-15",
+      "blockName" : "Trắc nghiệm độc lập",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:14",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-16",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "SU"
+    }, {
+      "available" : "n:21",
+      "availableSets" : "n:7",
+      "blockId" : "uuid-17",
+      "blockName" : "Chùm",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:3",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-16",
+      "setCount" : "n:1",
+      "setSize" : "n:3",
+      "subjectCode" : "SU"
+    }, {
+      "available" : "n:18",
+      "availableSets" : null,
+      "blockId" : "uuid-18",
+      "blockName" : "Trắc nghiệm độc lập",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:14",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-19",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "DIA"
+    }, {
+      "available" : "n:12",
+      "availableSets" : "n:4",
+      "blockId" : "uuid-20",
+      "blockName" : "Chùm",
+      "issues" : [ ],
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "partOrder" : "n:1",
+      "questionType" : "QUESTION_SET",
+      "required" : "n:3",
+      "requirement" : null,
+      "result" : "FOUND",
+      "sectionId" : "uuid-19",
+      "setCount" : "n:1",
+      "setSize" : "n:3",
+      "subjectCode" : "DIA"
+    } ],
+    "choices" : [ {
+      "code" : "SCIENCE",
+      "kind" : "SUBJECT_CHOICE",
+      "name" : "Khoa học",
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3"
+    } ],
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : null,
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "SUBJECT_QUOTA_INFEASIBLE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+      "location" : {
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-1"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : null,
+      "sectionId" : "uuid-1",
+      "severity" : "ERROR",
+      "subjectCode" : "LY",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : null,
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "SUBJECT_QUOTA_INFEASIBLE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-4|uuid-2||||||17",
+      "location" : {
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-4"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : null,
+      "sectionId" : "uuid-4",
+      "severity" : "ERROR",
+      "subjectCode" : "HOA",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-5",
+      "blockName" : "Trắc nghiệm độc lập",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||17",
+      "location" : {
+        "blockId" : "uuid-5",
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-6"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : "n:13",
+      "sectionId" : "uuid-6",
+      "severity" : "ERROR",
+      "subjectCode" : "SINH",
+      "subjectCount" : "n:17"
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:9",
+      "blockId" : "uuid-5",
+      "blockName" : "Trắc nghiệm độc lập",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||",
+      "location" : {
+        "blockId" : "uuid-5",
+        "partId" : "uuid-3",
+        "sectionId" : "uuid-6"
+      },
+      "optionId" : "uuid-2",
+      "partId" : "uuid-3",
+      "partName" : "Khoa học",
+      "questionCodes" : null,
+      "required" : "n:13",
+      "sectionId" : "uuid-6",
+      "severity" : "ERROR",
+      "subjectCode" : "SINH",
+      "subjectCount" : null
+    } ],
+    "partIds" : [ "uuid-3" ],
+    "pathId" : "uuid-2",
+    "result" : "INVALID",
+    "selections" : [ {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "HOA", "SINH" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "HOA", "SU" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "HOA", "DIA" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "SINH", "SU" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "SINH", "DIA" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-1"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-1",
+        "severity" : "ERROR",
+        "subjectCode" : "LY",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "LY", "SU", "DIA" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-4|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-4"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-4",
+        "severity" : "ERROR",
+        "subjectCode" : "HOA",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "HOA", "SINH", "SU" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-4|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-4"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-4",
+        "severity" : "ERROR",
+        "subjectCode" : "HOA",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "HOA", "SINH", "DIA" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : null,
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "SUBJECT_QUOTA_INFEASIBLE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-4|uuid-2||||||17",
+        "location" : {
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-4"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : null,
+        "sectionId" : "uuid-4",
+        "severity" : "ERROR",
+        "subjectCode" : "HOA",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "HOA", "SU", "DIA" ]
+    }, {
+      "counts" : [ "n:17", "n:17", "n:17" ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:9",
+        "blockId" : "uuid-5",
+        "blockName" : "Trắc nghiệm độc lập",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-5|uuid-2||||||17",
+        "location" : {
+          "blockId" : "uuid-5",
+          "partId" : "uuid-3",
+          "sectionId" : "uuid-6"
+        },
+        "optionId" : "uuid-2",
+        "partId" : "uuid-3",
+        "partName" : "Khoa học",
+        "questionCodes" : null,
+        "required" : "n:13",
+        "sectionId" : "uuid-6",
+        "severity" : "ERROR",
+        "subjectCode" : "SINH",
+        "subjectCount" : "n:17"
+      } ],
+      "result" : "INVALID",
+      "subjectCodes" : [ "SINH", "SU", "DIA" ]
+    } ],
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:3",
+        "code" : "NB",
+        "required" : "n:3"
+      }, {
+        "achieved" : "n:1",
+        "code" : "TH",
+        "required" : "n:1"
+      }, {
+        "achieved" : "n:13",
+        "code" : "VD",
+        "required" : "n:13"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:5",
+        "code" : "G10",
+        "required" : "n:5"
+      }, {
+        "achieved" : "n:6",
+        "code" : "G11",
+        "required" : "n:6"
+      }, {
+        "achieved" : "n:6",
+        "code" : "G12",
+        "required" : "n:6"
+      } ],
+      "optionId" : "uuid-2",
+      "questionCount" : "n:17",
+      "sectionId" : "uuid-1",
+      "subjectCode" : "LY"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:4",
+        "code" : "NB",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:5",
+        "code" : "TH",
+        "required" : "n:5"
+      }, {
+        "achieved" : "n:8",
+        "code" : "VD",
+        "required" : "n:8"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:2",
+        "code" : "G10",
+        "required" : "n:2"
+      }, {
+        "achieved" : "n:8",
+        "code" : "G11",
+        "required" : "n:8"
+      }, {
+        "achieved" : "n:7",
+        "code" : "G12",
+        "required" : "n:7"
+      } ],
+      "optionId" : "uuid-2",
+      "questionCount" : "n:17",
+      "sectionId" : "uuid-4",
+      "subjectCode" : "HOA"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:7",
+        "code" : "NB",
+        "required" : "n:7"
+      }, {
+        "achieved" : "n:7",
+        "code" : "TH",
+        "required" : "n:7"
+      }, {
+        "achieved" : "n:3",
+        "code" : "VD",
+        "required" : "n:3"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:3",
+        "code" : "G10",
+        "required" : "n:3"
+      }, {
+        "achieved" : "n:5",
+        "code" : "G11",
+        "required" : "n:5"
+      }, {
+        "achieved" : "n:9",
+        "code" : "G12",
+        "required" : "n:9"
+      } ],
+      "optionId" : "uuid-2",
+      "questionCount" : "n:17",
+      "sectionId" : "uuid-6",
+      "subjectCode" : "SINH"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:7",
+        "code" : "NB",
+        "required" : "n:7"
+      }, {
+        "achieved" : "n:8",
+        "code" : "TH",
+        "required" : "n:8"
+      }, {
+        "achieved" : "n:2",
+        "code" : "VD",
+        "required" : "n:2"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:2",
+        "code" : "G10",
+        "required" : "n:2"
+      }, {
+        "achieved" : "n:5",
+        "code" : "G11",
+        "required" : "n:5"
+      }, {
+        "achieved" : "n:10",
+        "code" : "G12",
+        "required" : "n:10"
+      } ],
+      "optionId" : "uuid-2",
+      "questionCount" : "n:17",
+      "sectionId" : "uuid-16",
+      "subjectCode" : "SU"
+    }, {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:5",
+        "code" : "NB",
+        "required" : "n:5"
+      }, {
+        "achieved" : "n:9",
+        "code" : "TH",
+        "required" : "n:9"
+      }, {
+        "achieved" : "n:3",
+        "code" : "VD",
+        "required" : "n:3"
+      } ],
+      "byGrade" : [ {
+        "achieved" : "n:2",
+        "code" : "G10",
+        "required" : "n:2"
+      }, {
+        "achieved" : "n:4",
+        "code" : "G11",
+        "required" : "n:4"
+      }, {
+        "achieved" : "n:10",
+        "code" : "G12",
+        "required" : "n:11"
+      } ],
+      "optionId" : "uuid-2",
+      "questionCount" : "n:17",
+      "sectionId" : "uuid-19",
+      "subjectCode" : "DIA"
+    } ],
+    "totalMinutes" : "n:60",
+    "totalPoints" : "n:50",
+    "totalQuestions" : "n:50"
+  } ],
+  "printedQuestions" : "n:50",
+  "sectionStates" : [ {
+    "partId" : "uuid-3",
+    "sectionId" : "uuid-1",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "LY"
+  }, {
+    "partId" : "uuid-3",
+    "sectionId" : "uuid-4",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "HOA"
+  }, {
+    "partId" : "uuid-3",
+    "sectionId" : "uuid-6",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "SINH"
+  }, {
+    "partId" : "uuid-3",
+    "sectionId" : "uuid-16",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "SU"
+  }, {
+    "partId" : "uuid-3",
+    "sectionId" : "uuid-19",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "DIA"
+  } ],
+  "stale" : false,
+  "status" : "INVALID",
+  "totalPoints" : "n:50"
+}

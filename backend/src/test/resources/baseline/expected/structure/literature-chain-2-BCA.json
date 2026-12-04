@@ -1,0 +1,218 @@
+[ {
+  "overview" : {
+    "maxScore" : "n:25",
+    "parts" : [ {
+      "maxPoints" : "n:25",
+      "name" : "Ngữ văn",
+      "questionCount" : "n:1",
+      "questionCountOnPaper" : "n:1",
+      "questionCountRequired" : "n:1",
+      "sections" : [ {
+        "questionCount" : "n:1",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:1",
+    "referenceMax" : null
+  },
+  "step" : "new",
+  "stored" : {
+    "checkFingerprint" : "7d74db526a9782ebd06a7d95ea9da1965d96a912e7f9c7e617bc6be5f736655c",
+    "examQuotas" : [ ],
+    "parts" : {
+      "examQuotas" : [ ],
+      "parts" : [ {
+        "id" : "ba5e0000-0000-7000-9000-000000000001",
+        "maxPoints" : "n:25",
+        "name" : "Ngữ văn",
+        "options" : [ ],
+        "order" : "n:1",
+        "participation" : {
+          "choose" : null,
+          "mode" : "ALL"
+        },
+        "questionCount" : "n:1",
+        "questionCountOnPaper" : "n:1",
+        "questionCountRequired" : "n:1",
+        "sections" : [ {
+          "blocks" : [ {
+            "answerFormats" : [ ],
+            "childConditions" : [ ],
+            "id" : "ba5e0000-0000-7000-9000-000000000003",
+            "name" : "Nghị luận xã hội từ 500 chữ",
+            "omitted" : false,
+            "questionCount" : "n:1",
+            "questionType" : "ESSAY",
+            "requiredPointsPerQuestion" : "n:25",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "templateGroupCode" : "BCA_VAN_ESSAY",
+            "topicQuotas" : [ ]
+          } ],
+          "id" : "ba5e0000-0000-7000-9000-000000000002",
+          "questionCount" : "n:1",
+          "subjectCode" : "VAN",
+          "topicQuotas" : [ ]
+        } ],
+        "subjectPool" : [ ]
+      } ]
+    },
+    "structureHash" : "b5bade39d4005105f33fe3c64255ebfddb9176d10f3bc0885a8ae2905ce61d19"
+  },
+  "verdict" : {
+    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],
+    "status" : "VALID"
+  }
+}, {
+  "overview" : {
+    "maxScore" : "n:50",
+    "parts" : [ {
+      "maxPoints" : "n:50",
+      "name" : "Ngữ văn",
+      "questionCount" : "n:2",
+      "questionCountOnPaper" : "n:2",
+      "questionCountRequired" : "n:2",
+      "sections" : [ {
+        "questionCount" : "n:2",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:2",
+    "referenceMax" : null
+  },
+  "step" : "added",
+  "stored" : {
+    "checkFingerprint" : "cbdd5304c7a06534786a642c9f23dd328eca6329640e69488efe7dab93cc3874",
+    "examQuotas" : [ ],
+    "parts" : {
+      "examQuotas" : [ ],
+      "parts" : [ {
+        "id" : "ba5e0000-0000-7000-9000-000000000001",
+        "maxPoints" : "n:50",
+        "name" : "Ngữ văn",
+        "options" : [ ],
+        "order" : "n:1",
+        "participation" : {
+          "choose" : null,
+          "mode" : "ALL"
+        },
+        "questionCount" : "n:2",
+        "questionCountOnPaper" : "n:2",
+        "questionCountRequired" : "n:2",
+        "sections" : [ {
+          "blocks" : [ {
+            "answerFormats" : [ ],
+            "answerTypeLocked" : false,
+            "childConditions" : [ ],
+            "id" : "ba5e0000-0000-7000-9000-000000000003",
+            "name" : "Nghị luận xã hội từ 500 chữ",
+            "omitted" : false,
+            "questionCount" : "n:1",
+            "questionType" : "ESSAY",
+            "requiredPointsPerQuestion" : "n:25",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "templateGroupCode" : "BCA_VAN_ESSAY",
+            "topicQuotas" : [ ]
+          }, {
+            "answerFormats" : [ ],
+            "answerTypeLocked" : false,
+            "childConditions" : [ ],
+            "id" : "ba5e0000-0000-7000-9000-000000000004",
+            "name" : "Added row",
+            "omitted" : false,
+            "questionCount" : "n:1",
+            "questionType" : "SINGLE_CHOICE",
+            "requiredPointsPerQuestion" : "n:25",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ ],
+            "topicQuotas" : [ ]
+          } ],
+          "id" : "ba5e0000-0000-7000-9000-000000000002",
+          "questionCount" : "n:2",
+          "subjectCode" : "VAN",
+          "topicQuotas" : [ ]
+        } ],
+        "subjectPool" : [ ]
+      } ]
+    },
+    "structureHash" : "d18a91aee040c0b638147f190dd8c0ec5e721fde7186b16d15aff4fb67535bda"
+  },
+  "verdict" : {
+    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],
+    "status" : "VALID"
+  }
+}, {
+  "overview" : {
+    "maxScore" : "n:25",
+    "parts" : [ {
+      "maxPoints" : "n:25",
+      "name" : "Ngữ văn",
+      "questionCount" : "n:1",
+      "questionCountOnPaper" : "n:1",
+      "questionCountRequired" : "n:1",
+      "sections" : [ {
+        "questionCount" : "n:1",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:1",
+    "referenceMax" : null
+  },
+  "step" : "reloaded",
+  "stored" : {
+    "checkFingerprint" : "7d74db526a9782ebd06a7d95ea9da1965d96a912e7f9c7e617bc6be5f736655c",
+    "examQuotas" : [ ],
+    "parts" : {
+      "examQuotas" : [ ],
+      "parts" : [ {
+        "id" : "ba5e0000-0000-7000-9000-000000000001",
+        "maxPoints" : "n:25",
+        "name" : "Ngữ văn",
+        "options" : [ ],
+        "order" : "n:1",
+        "participation" : {
+          "choose" : null,
+          "mode" : "ALL"
+        },
+        "questionCount" : "n:1",
+        "questionCountOnPaper" : "n:1",
+        "questionCountRequired" : "n:1",
+        "sections" : [ {
+          "blocks" : [ {
+            "answerFormats" : [ ],
+            "childConditions" : [ ],
+            "id" : "ba5e0000-0000-7000-9000-000000000003",
+            "name" : "Nghị luận xã hội từ 500 chữ",
+            "omitted" : false,
+            "questionCount" : "n:1",
+            "questionType" : "ESSAY",
+            "requiredPointsPerQuestion" : "n:25",
+            "shuffleEditable" : false,
+            "shuffleUnits" : true,
+            "slots" : [ ],
+            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "templateGroupCode" : "BCA_VAN_ESSAY",
+            "topicQuotas" : [ ]
+          } ],
+          "id" : "ba5e0000-0000-7000-9000-000000000002",
+          "questionCount" : "n:1",
+          "subjectCode" : "VAN",
+          "topicQuotas" : [ ]
+        } ],
+        "subjectPool" : [ ]
+      } ]
+    },
+    "structureHash" : "b5bade39d4005105f33fe3c64255ebfddb9176d10f3bc0885a8ae2905ce61d19"
+  },
+  "verdict" : {
+    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],
+    "status" : "VALID"
+  }
+} ]

@@ -1,0 +1,196 @@
+{
+  "checkFingerprint" : "2ab6ea39d4e0b50383f6000bae38ea5e3299c7e8df3822373e3be89f6af1c756",
+  "examQuotas" : [ {
+    "basis" : "QUESTION",
+    "buckets" : [ {
+      "codes" : [ "NB" ],
+      "percent" : "n:20"
+    }, {
+      "codes" : [ "TH" ],
+      "percent" : "n:30"
+    }, {
+      "codes" : [ "VD" ],
+      "percent" : "n:30"
+    }, {
+      "codes" : [ "VDC" ],
+      "percent" : "n:20"
+    } ],
+    "dimension" : "DIFFICULTY",
+    "enforcement" : "REFERENCE",
+    "excludeSubjectCodes" : [ ],
+    "id" : "van-difficulty-reference",
+    "name" : "Tỷ trọng độ khó tham khảo",
+    "subjectCodes" : [ "VAN" ]
+  } ],
+  "overview" : {
+    "maxScore" : "n:6",
+    "parts" : [ {
+      "maxPoints" : "n:6",
+      "name" : "Phần I · Đọc hiểu",
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "questionCount" : "n:30",
+        "subjectCode" : "VAN"
+      } ]
+    }, {
+      "maxPoints" : null,
+      "name" : "Phần II · Viết",
+      "questionCount" : "n:0",
+      "questionCountOnPaper" : "n:0",
+      "questionCountRequired" : "n:0",
+      "sections" : [ {
+        "questionCount" : "n:0",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:30",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:6",
+      "name" : "Phần I · Đọc hiểu",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:30",
+      "questionCountOnPaper" : "n:30",
+      "questionCountRequired" : "n:30",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "name" : "Văn bản 1",
+          "omitted" : false,
+          "questionCount" : "n:8",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.2",
+          "setCount" : "n:1",
+          "setSize" : "n:8",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_THONG_TIN" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_VAN_TEXT_1_OLD",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Văn bản 2",
+          "omitted" : false,
+          "questionCount" : "n:8",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.2",
+          "setCount" : "n:1",
+          "setSize" : "n:8",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_THO" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_VAN_TEXT_2_OLD",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Văn bản 3",
+          "omitted" : false,
+          "questionCount" : "n:7",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.2",
+          "setCount" : "n:1",
+          "setSize" : "n:7",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_TRUYEN" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_VAN_TEXT_3_OLD",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000006",
+          "name" : "Văn bản 4",
+          "omitted" : false,
+          "questionCount" : "n:7",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.2",
+          "setCount" : "n:1",
+          "setSize" : "n:7",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ {
+            "index" : "n:1",
+            "tagCodes" : [ "VAN_VAN_XUOI" ]
+          } ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_VAN_TEXT_4_OLD",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:30",
+        "subjectCode" : "VAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "ba5e0000-0000-7000-9000-000000000007",
+      "name" : "Phần II · Viết",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:0",
+      "questionCountOnPaper" : "n:0",
+      "questionCountRequired" : "n:0",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000009",
+          "name" : "Viết bài",
+          "omitted" : true,
+          "questionCount" : "n:1",
+          "questionType" : "ESSAY",
+          "requiredPointsPerQuestion" : "n:4",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "SP2E_VAN_ESSAY_OLD",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000008",
+        "questionCount" : "n:0",
+        "subjectCode" : "VAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "1baf94c399002d8c1414e3b2718e119fc88ddb1b1136157cea83567753bd2609"
+}

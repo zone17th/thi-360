@@ -14,6 +14,7 @@ describe("ProductCover", () => {
     ["HSA", "FULL", "HSA"], [" qda ", "FULL", "QDA"], ["THPTQG", "FULL", "THPTQG"],
     ["hsa", " part ", "HSA/PART"], ["BCA", "FULL", "BCA"], ["VACT", "FULL", "VACT"],
     ["SPT", "SUBJECT", "SPT"], ["SP2E", "FULL", "SP2E"], ["HSCA", "FULL", "HSCA"], ["VSAT", "PART", "VSAT"],
+    ["TSA", "FULL", "TSA"],
   ])("%s/%s uses the approved print %s when there is no upload", (kind, format, preset) => {
     const { container } = renderWithProviders(cover(kind, format, null));
     const print = container.querySelector("svg")!;

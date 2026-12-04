@@ -77,6 +77,11 @@
       "code" : "VSAT",
       "nameVi" : "Đánh giá năng lực V-SAT",
       "nameEn" : "V-SAT assessment"
+    },
+    {
+      "code" : "TSA",
+      "nameVi" : "Đánh giá tư duy ĐH Bách khoa Hà Nội (TSA)",
+      "nameEn" : "HUST Thinking Skills Assessment (TSA)"
     }
   ]
 }

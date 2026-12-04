@@ -211,7 +211,14 @@ class BundleFulfillmentIT extends AbstractIntegrationTest {
         UUID vanId = examIdByCode(VAN_CODE);
         UUID anhId = examIdByCode(ANH_CODE);
         // Đảm bảo bài thi đơn DS-SP2E-MATH-2026 đã được project lên storefront (outbox không tự chạy trong test).
-        storefrontProjectionService.project(mathId);
+        Integer existingStorefront = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM commerce.storefront_product WHERE exam_id = ?",
+                Integer.class,
+                mathId);
+        boolean projectedHere = existingStorefront == null || existingStorefront == 0;
+        if (projectedHere) {
+            storefrontProjectionService.project(mathId);
+        }
         try {
             LearnerAccount learner = fixtures.createLearner();
 
@@ -236,7 +243,9 @@ class BundleFulfillmentIT extends AbstractIntegrationTest {
                     """, UUID.class, learner.id(), mathId);
             assertThat(mathGrantOrders).containsExactly(singleOrderId, bundleOrderId);
         } finally {
-            jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", mathId);
+            if (projectedHere) {
+                jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", mathId);
+            }
         }
     }
 

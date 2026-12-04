@@ -1,0 +1,67 @@
+[ {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s1", "s4", "s7" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+}, {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s4", "s1", "s10" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+}, {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s1", "s7", "s10" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+}, {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s1", "s7", "s10" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+}, {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s4", "s10", "s1" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+}, {
+  "group" : null,
+  "picks" : [ {
+    "group" : "g1",
+    "questions" : [ "s7", "s4", "s1" ],
+    "resolved" : "n:12",
+    "subject" : "LY"
+  } ],
+  "reason" : null,
+  "status" : "VALID",
+  "subject" : null
+} ]

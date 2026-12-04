@@ -1,0 +1,139 @@
+{
+  "parts": [
+    {
+      "id": "p-legacy-1",
+      "order": 1,
+      "name": "Phần I",
+      "questionCount": 10,
+      "questionCountOnPaper": 10,
+      "questionCountRequired": 10,
+      "maxPoints": 10,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-legacy-1",
+          "subjectCode": "TOAN",
+          "questionCount": 10,
+          "blocks": [
+            {
+              "id": "b-legacy-1",
+              "name": "Trắc nghiệm cũ",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 10,
+              "requiredPointsPerQuestion": 1
+            }
+          ],
+          "topicQuotas": [
+            {
+              "id": "tq-legacy-01",
+              "name": "Chủ đề 01",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-00000000002f"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-02",
+              "name": "Chủ đề 02",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000030"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-03",
+              "name": "Chủ đề 03",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000031"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-04",
+              "name": "Chủ đề 04",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000032"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-05",
+              "name": "Chủ đề 05",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000033"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-06",
+              "name": "Chủ đề 06",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000034"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-07",
+              "name": "Chủ đề 07",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000035"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-08",
+              "name": "Chủ đề 08",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000036"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-09",
+              "name": "Chủ đề 09",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000037"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            },
+            {
+              "id": "tq-legacy-10",
+              "name": "Chủ đề 10",
+              "nodeIds": [
+                "ba5e0001-0000-7000-8000-000000000038"
+              ],
+              "count": 1,
+              "basis": "QUESTION",
+              "enforcement": "REQUIRED"
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ],
+  "examQuotas": []
+}

@@ -1,0 +1,382 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:4",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "NB",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||NB|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:4",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "TH",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||TH|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:2",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VD",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VD|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VDC",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VDC|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:1",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "status" : "WARN"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:4",
+    "maxScore" : "n:4",
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-sp2e-sc",
+        "blockName" : "Một đáp án",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-sp2e-1",
+        "partName" : "Phần I · Lựa chọn",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-sp2e-1",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-sp2e-mc",
+        "blockName" : "Nhiều đáp án",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-sp2e-1",
+        "partName" : "Phần I · Lựa chọn",
+        "partOrder" : "n:1",
+        "questionType" : "MULTIPLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-sp2e-1",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-sp2e-tf",
+        "blockName" : "Đúng/Sai",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-sp2e-2",
+        "partName" : "Phần II · Đúng/Sai",
+        "partOrder" : "n:2",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-sp2e-2",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-sp2e-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-sp2e-3",
+        "partName" : "Phần III · Trả lời ngắn",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-sp2e-3",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      } ],
+      "choices" : [ ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:4",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "NB",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||NB|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:4",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "TH",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||TH|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:2",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VD",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VD|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:3",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VDC",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VDC|DIFFICULTY||||eq-sp2e-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:1",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "partIds" : [ "p-sp2e-1", "p-sp2e-2", "p-sp2e-3" ],
+      "pathId" : "default",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-sp2e-1",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:3",
+        "sectionId" : "s-sp2e-2",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:3",
+        "sectionId" : "s-sp2e-3",
+        "subjectCode" : "TOAN"
+      } ],
+      "totalMinutes" : "n:45",
+      "totalPoints" : "n:4",
+      "totalQuestions" : "n:10"
+    } ],
+    "printedQuestions" : "n:10",
+    "sectionStates" : [ {
+      "partId" : "p-sp2e-1",
+      "sectionId" : "s-sp2e-1",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-sp2e-2",
+      "sectionId" : "s-sp2e-2",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-sp2e-3",
+      "sectionId" : "s-sp2e-3",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:4"
+  },
+  "units" : [ {
+    "fingerprint" : "719d101613fc4a4223c032987d89c9dfe864371f25e8a9763a0c8483079378d7",
+    "unit" : "[\"TOAN\",[\"s-sp2e-1\",\"s-sp2e-2\",\"s-sp2e-3\"]]"
+  } ]
+}

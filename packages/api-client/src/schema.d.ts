@@ -3997,8 +3997,11 @@ export interface components {
             seq: number;
         };
         AnswerQuota: {
+            answerFormats?: ("INTEGER" | "DECIMAL" | "FRACTION" | "TEXT" | "CHEM_FORMULA" | "CHEM_EQUATION")[];
             /** @enum {string} */
             answerType?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
+            /** @enum {string} */
+            operator?: "EXACT" | "AT_LEAST";
             value?: number;
         };
         AnswerQuotas: {
@@ -4375,6 +4378,8 @@ export interface components {
             preChoice?: components["schemas"]["PreChoiceView"];
             /** @description Phạm vi bài thi: FULL, PART hay SUBJECT */
             scope: string;
+            /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường */
+            scoringPresentation?: components["schemas"]["ScoringPresentation"];
             /** @description Trạng thái phục vụ hiện tại của bài: PUBLISHED hoặc DISCONTINUED */
             servingStatus: string;
             /** @description Môn nếu là bài theo môn */
@@ -4441,6 +4446,8 @@ export interface components {
             scaleMax?: number;
             scope?: string;
             scoreLabel?: string;
+            /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường */
+            scoringPresentation?: components["schemas"]["ScoringPresentation"];
             segments?: components["schemas"]["AttemptResultSegment"][];
             /** Format: date-time */
             startedAt?: string;
@@ -4634,6 +4641,8 @@ export interface components {
             items?: components["schemas"]["AttemptReviewItem"][];
             parts?: components["schemas"]["AttemptReviewPart"][];
             resultView?: string;
+            /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường */
+            scoringPresentation?: components["schemas"]["ScoringPresentation"];
             selectedPartCode?: string;
             /** @enum {string} */
             state?: "STARTING" | "IN_PROGRESS" | "GRADING" | "PENDING_REVIEW" | "SCORED" | "GRADING_ERROR" | "ABORTED";
@@ -4658,6 +4667,23 @@ export interface components {
             lastSeenAt?: string;
             message: string;
             traceId: string;
+        };
+        /** @description Nhãn chỗ thiếu nguồn câu khi sinh đề (R-11, D-17) */
+        AttemptShortage: {
+            /** @description Tên phần */
+            partName: string;
+            /**
+             * Format: int32
+             * @description Vị trí câu trong phần, từ 1; chỉ có ở dòng theo vị trí
+             */
+            position?: number;
+            /**
+             * Format: int32
+             * @description Số thứ tự dòng trong môn, từ 1
+             */
+            rowNo?: number;
+            /** @description Tên môn, khi phần có nhiều môn */
+            subjectName?: string;
         };
         /** @description Trạng thái đầy đủ hoặc rút gọn của lượt thi cho giao diện làm bài (LT §7.1) */
         AttemptStateResponse: {
@@ -4700,11 +4726,15 @@ export interface components {
             /** @description Có thể bắt đầu lại (true khi ABORTED) */
             retryable?: boolean;
             scope?: string;
+            /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có khi STARTING, ABORTED hoặc kỳ thi chấm thông thường */
+            scoringPresentation?: components["schemas"]["ScoringPresentation"];
             /**
              * Format: date-time
              * @description Giờ máy chủ hiện tại
              */
             serverNow: string;
+            /** @description Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác */
+            shortage?: components["schemas"]["AttemptShortage"];
             /** Format: date-time */
             startedAt?: string;
             /**
@@ -5852,6 +5882,11 @@ export interface components {
             /** @description Danh sách nơi đang sử dụng theo từng nguồn */
             usages: components["schemas"]["CatalogUsageResponse"][];
         };
+        Cell: {
+            /** Format: int32 */
+            count?: number;
+            difficultyCode?: string;
+        };
         /** @description Yêu cầu đổi mật khẩu */
         ChangePasswordRequest: {
             /** @description Mật khẩu mới */
@@ -5862,9 +5897,11 @@ export interface components {
         ChildCondition: {
             /** @enum {string} */
             answerType?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
+            difficultyCode?: string;
             /** Format: int32 */
             from?: number;
             itemShape?: components["schemas"]["ItemShape"];
+            label?: string;
             nodeIds?: string[];
             /** Format: int32 */
             to?: number;
@@ -6304,6 +6341,12 @@ export interface components {
             tags: components["schemas"]["CatalogOption"][];
             /** @description Các dạng bài đang hoạt động */
             taskTypes: components["schemas"]["CatalogOption"][];
+        };
+        CountRange: {
+            /** Format: int32 */
+            max?: number;
+            /** Format: int32 */
+            min?: number;
         };
         /** @description Yêu cầu tạo mới bộ đề ở trạng thái nháp (TM 16.4) */
         CreateBundleRequest: {
@@ -6971,7 +7014,12 @@ export interface components {
         ExamCheckAnswerQuota: {
             /** Format: int32 */
             achieved?: number;
+            answerFormats?: string[];
             answerType?: string;
+            /** @description Identity of the item: the answer type, then the sorted formats in braces */
+            key?: string;
+            /** @enum {string} */
+            operator?: "AT_LEAST";
             /** Format: int32 */
             required?: number;
         };
@@ -7024,6 +7072,8 @@ export interface components {
             status?: string;
         };
         ExamCheckIssue: {
+            /** @description Value the set child of SET_REJECTED_AT_POSITION has (raw code); absent when none */
+            actual?: string;
             affectedCodes?: string[];
             answerType?: string;
             available?: number;
@@ -7038,6 +7088,8 @@ export interface components {
              */
             availableSingles?: number;
             blockId?: string;
+            /** @description Rows that share the source of a SHARED_SOURCE_SHORTAGE, in row order */
+            blockIds?: string[];
             blockName?: string;
             code?: string;
             competencyCode?: string;
@@ -7046,10 +7098,13 @@ export interface components {
             difficultyCode?: string;
             dimension?: string;
             excludedPoints?: number;
+            /** @description Value a set child of SET_REJECTED_AT_POSITION must have (raw code) */
+            expected?: string;
             gradeCode?: string;
             group?: string;
             key?: string;
             location?: components["schemas"]["ExamIssueLocation"];
+            message?: components["schemas"]["ExamIssueMessage"];
             /** @description Node ids of the rule a shortage names */
             nodeIds?: string[];
             optionId?: string;
@@ -7062,6 +7117,10 @@ export interface components {
              * @description Whole sets the group needs (set-unit shortage of a SOURCE rule)
              */
             requiredSets?: number;
+            /** @description Topic-matrix row a TSA issue names */
+            rowId?: string;
+            /** @description Required topic-matrix rows that share the source of a TOPIC_CELL_SHORTAGE, in table order */
+            rowIds?: string[];
             /** @description MAPID rule (UNI-2758) the issue names; the web scrolls to mapid-rule-<ruleId> */
             ruleId?: string;
             /** @description Every rule of a MAPID_RULE_CONFLICT, in declaration order */
@@ -7071,6 +7130,7 @@ export interface components {
             subjectCode?: string;
             /** Format: int32 */
             subjectCount?: number;
+            target?: components["schemas"]["ExamIssueTarget"];
             /** Format: int64 */
             timeLimitSeconds?: number;
         };
@@ -7280,6 +7340,20 @@ export interface components {
             /** Format: int32 */
             slotIndex?: number;
         };
+        /** @description Message of a TSA issue in both languages, written by the check */
+        ExamIssueMessage: {
+            en?: string;
+            vi?: string;
+        };
+        /** @description Where a TSA issue points: blockId a row that takes questions, rowId a topic-matrix row, position a child position of a set */
+        ExamIssueTarget: {
+            blockId?: string;
+            partId?: string;
+            /** Format: int32 */
+            position?: number;
+            rowId?: string;
+            sectionId?: string;
+        };
         /** @description Một kỳ thi trong danh mục EXAM kèm hồ sơ (spec 6) */
         ExamKindOption: {
             /** @description Mã kỳ thi (HSA, QDA…) */
@@ -7303,6 +7377,8 @@ export interface components {
             referenceMax?: number;
             /** @description Phạm vi bài thi được phép: FULL, PART, SUBJECT */
             scopes: string[];
+            /** @description Luật cấu trúc riêng của kỳ thi; bỏ trống khi kỳ thi dùng luật mặc định */
+            structureRules?: components["schemas"]["ExamKindStructureRules"];
             /** @description KIND: một mẫu cho cả kỳ thi; SUBJECT: mẫu theo môn */
             templateBy: string;
             /** @description PER_PART | SHARED */
@@ -7319,6 +7395,26 @@ export interface components {
             code: string;
             nameEn: string;
             nameVi: string;
+        };
+        ExamKindStructureRules: {
+            answerTypes?: ("SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY")[];
+            childDifficultyFullCoverage?: boolean;
+            mapidUnresolvedAllowed?: boolean;
+            /** Format: int32 */
+            maxBlocksPerPart?: number;
+            /** Format: int32 */
+            pointsPerQuestion?: number;
+            positionRowSubjects?: string[];
+            rowDifficultyGateOnSave?: boolean;
+            rowPercentSubjects?: string[];
+            sections?: {
+                [key: string]: components["schemas"]["SectionRules"];
+            };
+            /** Format: int32 */
+            topicMatrixMaxRows?: number;
+            unitShapes?: {
+                [key: string]: components["schemas"]["UnitShape"];
+            };
         };
         ExamKindView: {
             code?: string;
@@ -7525,6 +7621,11 @@ export interface components {
             criterion?: string;
             enforcement?: string;
             note?: string;
+            /**
+             * @description AT_LEAST on the row of an "at least" answer-type item; absent elsewhere
+             * @enum {string}
+             */
+            operator?: "AT_LEAST";
             /** @description Required count before the contribution of the dropped question was removed from required; null when nothing was dropped on this row */
             originalRequired?: number | null;
             required?: number;
@@ -7745,7 +7846,12 @@ export interface components {
         ExamPreviewSubjectQuotaRow: {
             /** Format: int32 */
             achieved?: number;
+            answerFormats?: string[];
             answerType?: string;
+            /** @description Identity of the item: the answer type, then the sorted formats in braces */
+            key?: string;
+            /** @enum {string} */
+            operator?: "AT_LEAST";
             /** Format: int32 */
             required?: number;
         };
@@ -7800,6 +7906,8 @@ export interface components {
             id?: string;
             knowledgeScope?: components["schemas"]["KnowledgeScope"];
             /** @enum {string} */
+            layoutMode?: "POSITION" | "CUSTOM";
+            /** @enum {string} */
             mapidMode?: "ALL" | "MATRIX";
             mapidRules?: components["schemas"]["MapidRule"][];
             matrix?: components["schemas"]["BlockMatrix"];
@@ -7807,6 +7915,7 @@ export interface components {
             /** Format: int32 */
             questionCount?: number;
             subjectCode?: string;
+            topicMatrix?: components["schemas"]["TopicMatrixRow"][];
             topicQuotas?: components["schemas"]["TopicQuota"][];
         };
         ExamSectionState: {
@@ -8559,10 +8668,12 @@ export interface components {
             leftItems?: number;
             /** Format: int32 */
             options?: number;
+            optionsIn?: number[];
             /** Format: int32 */
             rightItems?: number;
             /** Format: int32 */
             statements?: number;
+            statementsIn?: number[];
         };
         JsonNode: Record<string, never>;
         /** @description Kỳ thi; tham số kind của danh sách là code */
@@ -8687,6 +8798,7 @@ export interface components {
             percent?: number;
             /** @enum {string} */
             type?: "PRESENT" | "COUNT" | "ONLY_IN_GROUP" | "SOURCE";
+            unresolved?: components["schemas"]["UnresolvedNode"][];
         };
         MarkRefundFailedRequest: {
             evidenceRef: string;
@@ -10122,6 +10234,8 @@ export interface components {
             parts?: components["schemas"]["PreviewTrialPart"][];
             /** Format: uuid */
             previewId?: string;
+            /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường */
+            scoringPresentation?: components["schemas"]["ScoringPresentation"];
             timing?: string;
             /** Format: int32 */
             versionNo?: number;
@@ -10281,7 +10395,11 @@ export interface components {
              * @description Giá gốc, đồng
              */
             listPrice: number;
+            /** @description Điểm tối đa của bài (P-15); chỉ có khi kỳ có luật cấu trúc */
+            maxPoints?: number;
             name: string;
+            /** @description Các phần của bài theo thứ tự (P-15); chỉ có khi kỳ có luật cấu trúc */
+            parts?: components["schemas"]["ProductCardPart"][];
             /**
              * Format: int64
              * @description Giá phải trả sau khuyến mãi tự động, đồng
@@ -10299,6 +10417,14 @@ export interface components {
             summary?: string;
             /** Format: int32 */
             versionNo: number;
+        };
+        /** @description Một phần của bài trên thẻ (P-15) */
+        ProductCardPart: {
+            /** Format: int32 */
+            durationMinutes?: number;
+            name: string;
+            /** Format: int32 */
+            questionCount?: number;
         };
         /** @description Chi tiết sản phẩm (TM 10.1, 10.2, 16.4). Không có id hay nội dung câu hỏi, đáp án, lời giải. */
         ProductDetail: {
@@ -10608,20 +10734,25 @@ export interface components {
             name?: string;
             omitted?: boolean;
             positionRange?: components["schemas"]["PositionRange"];
+            positionRow?: boolean;
             /** Format: int32 */
             questionCount?: number;
+            questionPercent?: number;
             /** @enum {string} */
             questionType?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
             requiredPointsPerQuestion?: number;
             /** Format: int32 */
             setCount?: number;
+            setCountRange?: components["schemas"]["CountRange"];
             /** Format: int32 */
             setSize?: number;
+            setSizeRange?: components["schemas"]["CountRange"];
             shuffleEditable?: boolean;
             shuffleUnits?: boolean;
             slots?: components["schemas"]["BlockSlot"][];
             tagCodes?: string[];
             templateGroupCode?: string;
+            topicLabel?: string;
             topicQuotas?: components["schemas"]["TopicQuota"][];
         };
         QuestionBody: {
@@ -11274,6 +11405,25 @@ export interface components {
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
         };
+        /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả theo chính sách kỳ thi */
+        ScoringPresentation: {
+            /**
+             * @description Nhãn hiển thị cho câu Ghép đôi khi áp dụng kéo thả
+             * @enum {string}
+             */
+            matchingLabel?: "DRAG_DROP";
+            /** @description Các dạng câu áp dụng chấm trọn câu theo chính sách kỳ thi */
+            wholeItem: ("SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY")[];
+        };
+        SectionRules: {
+            lockedCount?: {
+                [key: string]: number;
+            };
+            /** Format: int32 */
+            numericAnswerMin?: number;
+            setSize?: number[];
+            sets?: number[];
+        };
         ShortAnswer: components["schemas"]["AttemptQuestionBody"] & {
             answerFormat?: string;
             inputHint?: string;
@@ -11358,6 +11508,8 @@ export interface components {
             resumed: boolean;
             /** @description Có thể thử bắt đầu lại ngay (true khi ABORTED) */
             retryable: boolean;
+            /** @description Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác */
+            shortage?: components["schemas"]["AttemptShortage"];
             /**
              * @description Trạng thái hiện tại của lượt thi
              * @enum {string}
@@ -11612,6 +11764,16 @@ export interface components {
         SuggestedCodeResponse: {
             code: string;
         };
+        TopicMatrixRow: {
+            cells?: components["schemas"]["Cell"][];
+            /** @enum {string} */
+            enforcement?: "REQUIRED" | "REFERENCE";
+            gradeCode?: string;
+            id?: string;
+            name?: string;
+            nodeIds?: string[];
+            unresolved?: components["schemas"]["UnresolvedNode"][];
+        };
         TopicQuota: {
             /** @enum {string} */
             basis?: "QUESTION" | "PROMPT" | "POINTS";
@@ -11691,6 +11853,14 @@ export interface components {
             content?: string;
             id?: string;
             points?: number;
+        };
+        UnitShape: {
+            options?: number[];
+            statements?: number[];
+        };
+        UnresolvedNode: {
+            code?: string;
+            name?: string;
         };
         /** @description Yêu cầu cập nhật cấu hình giao diện toàn hệ thống */
         UpdateAppearanceRequest: {

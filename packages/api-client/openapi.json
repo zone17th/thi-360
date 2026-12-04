@@ -1012,8 +1012,20 @@
       },
       "AnswerQuota" : {
         "properties" : {
+          "answerFormats" : {
+            "items" : {
+              "enum" : [ "INTEGER", "DECIMAL", "FRACTION", "TEXT", "CHEM_FORMULA", "CHEM_EQUATION" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
           "answerType" : {
             "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
+            "type" : "string"
+          },
+          "operator" : {
+            "enum" : [ "EXACT", "AT_LEAST" ],
             "type" : "string"
           },
           "value" : {
@@ -1795,6 +1807,10 @@
             "description" : "Phạm vi bài thi: FULL, PART hay SUBJECT",
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
+          },
           "servingStatus" : {
             "description" : "Trạng thái phục vụ hiện tại của bài: PUBLISHED hoặc DISCONTINUED",
             "type" : "string"
@@ -1970,6 +1986,10 @@
           },
           "scoreLabel" : {
             "type" : "string"
+          },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
           },
           "segments" : {
             "items" : {
@@ -2528,6 +2548,10 @@
           "resultView" : {
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
+          },
           "selectedPartCode" : {
             "type" : "string"
           },
@@ -2586,6 +2610,31 @@
           }
         },
         "required" : [ "code", "fieldErrors", "message", "traceId" ],
+        "type" : "object"
+      },
+      "AttemptShortage" : {
+        "description" : "Nhãn chỗ thiếu nguồn câu khi sinh đề (R-11, D-17)",
+        "properties" : {
+          "partName" : {
+            "description" : "Tên phần",
+            "type" : "string"
+          },
+          "position" : {
+            "description" : "Vị trí câu trong phần, từ 1; chỉ có ở dòng theo vị trí",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rowNo" : {
+            "description" : "Số thứ tự dòng trong môn, từ 1",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subjectName" : {
+            "description" : "Tên môn, khi phần có nhiều môn",
+            "type" : "string"
+          }
+        },
+        "required" : [ "partName" ],
         "type" : "object"
       },
       "AttemptStateResponse" : {
@@ -2670,10 +2719,18 @@
           "scope" : {
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có khi STARTING, ABORTED hoặc kỳ thi chấm thông thường"
+          },
           "serverNow" : {
             "description" : "Giờ máy chủ hiện tại",
             "format" : "date-time",
             "type" : "string"
+          },
+          "shortage" : {
+            "$ref" : "#/components/schemas/AttemptShortage",
+            "description" : "Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác"
           },
           "startedAt" : {
             "format" : "date-time",
@@ -4852,6 +4909,18 @@
         "required" : [ "blocking", "targetCode", "targetId", "totalCount", "usages" ],
         "type" : "object"
       },
+      "Cell" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "difficultyCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ChangePasswordRequest" : {
         "description" : "Yêu cầu đổi mật khẩu",
         "properties" : {
@@ -4873,12 +4942,18 @@
             "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
             "type" : "string"
           },
+          "difficultyCode" : {
+            "type" : "string"
+          },
           "from" : {
             "format" : "int32",
             "type" : "integer"
           },
           "itemShape" : {
             "$ref" : "#/components/schemas/ItemShape"
+          },
+          "label" : {
+            "type" : "string"
           },
           "nodeIds" : {
             "items" : {
@@ -5715,6 +5790,19 @@
           }
         },
         "required" : [ "combinations", "competencies", "difficulties", "examKinds", "grades", "knowledgeTree", "questionTypes", "subjects", "tags", "taskTypes" ],
+        "type" : "object"
+      },
+      "CountRange" : {
+        "properties" : {
+          "max" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "min" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "CreateBundleRequest" : {
@@ -7190,7 +7278,21 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "answerFormats" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "answerType" : {
+            "type" : "string"
+          },
+          "key" : {
+            "description" : "Identity of the item: the answer type, then the sorted formats in braces",
+            "type" : "string"
+          },
+          "operator" : {
+            "enum" : [ "AT_LEAST" ],
             "type" : "string"
           },
           "required" : {
@@ -7331,6 +7433,10 @@
       },
       "ExamCheckIssue" : {
         "properties" : {
+          "actual" : {
+            "description" : "Value the set child of SET_REJECTED_AT_POSITION has (raw code); absent when none",
+            "type" : "string"
+          },
           "affectedCodes" : {
             "items" : {
               "type" : "string"
@@ -7356,6 +7462,13 @@
           "blockId" : {
             "type" : "string"
           },
+          "blockIds" : {
+            "description" : "Rows that share the source of a SHARED_SOURCE_SHORTAGE, in row order",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "blockName" : {
             "type" : "string"
           },
@@ -7378,6 +7491,10 @@
           "excludedPoints" : {
             "type" : "number"
           },
+          "expected" : {
+            "description" : "Value a set child of SET_REJECTED_AT_POSITION must have (raw code)",
+            "type" : "string"
+          },
           "gradeCode" : {
             "type" : "string"
           },
@@ -7389,6 +7506,9 @@
           },
           "location" : {
             "$ref" : "#/components/schemas/ExamIssueLocation"
+          },
+          "message" : {
+            "$ref" : "#/components/schemas/ExamIssueMessage"
           },
           "nodeIds" : {
             "description" : "Node ids of the rule a shortage names",
@@ -7420,6 +7540,17 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "rowId" : {
+            "description" : "Topic-matrix row a TSA issue names",
+            "type" : "string"
+          },
+          "rowIds" : {
+            "description" : "Required topic-matrix rows that share the source of a TOPIC_CELL_SHORTAGE, in table order",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "ruleId" : {
             "description" : "MAPID rule (UNI-2758) the issue names; the web scrolls to mapid-rule-<ruleId>",
             "type" : "string"
@@ -7443,6 +7574,9 @@
           "subjectCount" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "target" : {
+            "$ref" : "#/components/schemas/ExamIssueTarget"
           },
           "timeLimitSeconds" : {
             "format" : "int64",
@@ -7950,6 +8084,40 @@
         },
         "type" : "object"
       },
+      "ExamIssueMessage" : {
+        "description" : "Message of a TSA issue in both languages, written by the check",
+        "properties" : {
+          "en" : {
+            "type" : "string"
+          },
+          "vi" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExamIssueTarget" : {
+        "description" : "Where a TSA issue points: blockId a row that takes questions, rowId a topic-matrix row, position a child position of a set",
+        "properties" : {
+          "blockId" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rowId" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ExamKindOption" : {
         "description" : "Một kỳ thi trong danh mục EXAM kèm hồ sơ (spec 6)",
         "properties" : {
@@ -7993,6 +8161,10 @@
             },
             "type" : "array"
           },
+          "structureRules" : {
+            "$ref" : "#/components/schemas/ExamKindStructureRules",
+            "description" : "Luật cấu trúc riêng của kỳ thi; bỏ trống khi kỳ thi dùng luật mặc định"
+          },
           "templateBy" : {
             "description" : "KIND: một mẫu cho cả kỳ thi; SUBJECT: mẫu theo môn",
             "type" : "string"
@@ -8025,6 +8197,63 @@
           }
         },
         "required" : [ "code", "nameEn", "nameVi" ],
+        "type" : "object"
+      },
+      "ExamKindStructureRules" : {
+        "properties" : {
+          "answerTypes" : {
+            "items" : {
+              "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "childDifficultyFullCoverage" : {
+            "type" : "boolean"
+          },
+          "mapidUnresolvedAllowed" : {
+            "type" : "boolean"
+          },
+          "maxBlocksPerPart" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pointsPerQuestion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "positionRowSubjects" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rowDifficultyGateOnSave" : {
+            "type" : "boolean"
+          },
+          "rowPercentSubjects" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "sections" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/SectionRules"
+            },
+            "type" : "object"
+          },
+          "topicMatrixMaxRows" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unitShapes" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/UnitShape"
+            },
+            "type" : "object"
+          }
+        },
         "type" : "object"
       },
       "ExamKindView" : {
@@ -8548,6 +8777,11 @@
             "type" : "string"
           },
           "note" : {
+            "type" : "string"
+          },
+          "operator" : {
+            "description" : "AT_LEAST on the row of an \"at least\" answer-type item; absent elsewhere",
+            "enum" : [ "AT_LEAST" ],
             "type" : "string"
           },
           "originalRequired" : {
@@ -9164,7 +9398,21 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "answerFormats" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "answerType" : {
+            "type" : "string"
+          },
+          "key" : {
+            "description" : "Identity of the item: the answer type, then the sorted formats in braces",
+            "type" : "string"
+          },
+          "operator" : {
+            "enum" : [ "AT_LEAST" ],
             "type" : "string"
           },
           "required" : {
@@ -9322,6 +9570,10 @@
           "knowledgeScope" : {
             "$ref" : "#/components/schemas/KnowledgeScope"
           },
+          "layoutMode" : {
+            "enum" : [ "POSITION", "CUSTOM" ],
+            "type" : "string"
+          },
           "mapidMode" : {
             "enum" : [ "ALL", "MATRIX" ],
             "type" : "string"
@@ -9344,6 +9596,12 @@
           },
           "subjectCode" : {
             "type" : "string"
+          },
+          "topicMatrix" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicMatrixRow"
+            },
+            "type" : "array"
           },
           "topicQuotas" : {
             "items" : {
@@ -10864,6 +11122,13 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "optionsIn" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
           "rightItems" : {
             "format" : "int32",
             "type" : "integer"
@@ -10871,6 +11136,13 @@
           "statements" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "statementsIn" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -11152,6 +11424,12 @@
           "type" : {
             "enum" : [ "PRESENT", "COUNT", "ONLY_IN_GROUP", "SOURCE" ],
             "type" : "string"
+          },
+          "unresolved" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UnresolvedNode"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -13649,6 +13927,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
+          },
           "timing" : {
             "type" : "string"
           },
@@ -14012,8 +14294,19 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "maxPoints" : {
+            "description" : "Điểm tối đa của bài (P-15); chỉ có khi kỳ có luật cấu trúc",
+            "type" : "number"
+          },
           "name" : {
             "type" : "string"
+          },
+          "parts" : {
+            "description" : "Các phần của bài theo thứ tự (P-15); chỉ có khi kỳ có luật cấu trúc",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductCardPart"
+            },
+            "type" : "array"
           },
           "price" : {
             "description" : "Giá phải trả sau khuyến mãi tự động, đồng",
@@ -14046,6 +14339,24 @@
           }
         },
         "required" : [ "attemptsGranted", "buildMode", "code", "examKind", "format", "listPrice", "name", "price", "versionNo" ],
+        "type" : "object"
+      },
+      "ProductCardPart" : {
+        "description" : "Một phần của bài trên thẻ (P-15)",
+        "properties" : {
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "ProductDetail" : {
@@ -14754,9 +15065,15 @@
           "positionRange" : {
             "$ref" : "#/components/schemas/PositionRange"
           },
+          "positionRow" : {
+            "type" : "boolean"
+          },
           "questionCount" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "questionPercent" : {
+            "type" : "number"
           },
           "questionType" : {
             "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
@@ -14769,9 +15086,15 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "setCountRange" : {
+            "$ref" : "#/components/schemas/CountRange"
+          },
           "setSize" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "setSizeRange" : {
+            "$ref" : "#/components/schemas/CountRange"
           },
           "shuffleEditable" : {
             "type" : "boolean"
@@ -14792,6 +15115,9 @@
             "type" : "array"
           },
           "templateGroupCode" : {
+            "type" : "string"
+          },
+          "topicLabel" : {
             "type" : "string"
           },
           "topicQuotas" : {
@@ -16275,6 +16601,56 @@
         },
         "type" : "object"
       },
+      "ScoringPresentation" : {
+        "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả theo chính sách kỳ thi",
+        "properties" : {
+          "matchingLabel" : {
+            "description" : "Nhãn hiển thị cho câu Ghép đôi khi áp dụng kéo thả",
+            "enum" : [ "DRAG_DROP" ],
+            "type" : "string"
+          },
+          "wholeItem" : {
+            "description" : "Các dạng câu áp dụng chấm trọn câu theo chính sách kỳ thi",
+            "items" : {
+              "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "wholeItem" ],
+        "type" : "object"
+      },
+      "SectionRules" : {
+        "properties" : {
+          "lockedCount" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "numericAnswerMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "setSize" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "sets" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "ShortAnswer" : {
         "allOf" : [ {
           "$ref" : "#/components/schemas/AttemptQuestionBody"
@@ -16449,6 +16825,10 @@
           "retryable" : {
             "description" : "Có thể thử bắt đầu lại ngay (true khi ABORTED)",
             "type" : "boolean"
+          },
+          "shortage" : {
+            "$ref" : "#/components/schemas/AttemptShortage",
+            "description" : "Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác"
           },
           "state" : {
             "description" : "Trạng thái hiện tại của lượt thi",
@@ -16920,6 +17300,43 @@
         "required" : [ "code" ],
         "type" : "object"
       },
+      "TopicMatrixRow" : {
+        "properties" : {
+          "cells" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Cell"
+            },
+            "type" : "array"
+          },
+          "enforcement" : {
+            "enum" : [ "REQUIRED", "REFERENCE" ],
+            "type" : "string"
+          },
+          "gradeCode" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nodeIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "unresolved" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UnresolvedNode"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "TopicQuota" : {
         "properties" : {
           "basis" : {
@@ -17092,6 +17509,36 @@
           },
           "points" : {
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "UnitShape" : {
+        "properties" : {
+          "options" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "statements" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "UnresolvedNode" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
           }
         },
         "type" : "object"

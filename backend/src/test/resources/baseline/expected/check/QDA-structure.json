@@ -1,0 +1,552 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:0",
+    "maxScore" : "n:22",
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:8",
+        "availableSets" : null,
+        "blockId" : "b-qda-toan-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-qda-toan-set",
+        "blockName" : "Chùm trắc nghiệm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-qda-toan-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-qda-van-sc",
+        "blockName" : "Đọc hiểu ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-2",
+        "partName" : "Ngữ văn",
+        "partOrder" : "n:2",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-van",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : "n:3",
+        "blockId" : "b-qda-van-set",
+        "blockName" : "Đọc hiểu chùm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-2",
+        "partName" : "Ngữ văn",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-van",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-qda-ly-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-ly",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:9",
+        "availableSets" : "n:3",
+        "blockId" : "b-qda-ly-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-ly",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-qda-ly-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-ly",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-qda-hoa-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-hoa",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "HOA"
+      }, {
+        "available" : "n:9",
+        "availableSets" : "n:3",
+        "blockId" : "b-qda-hoa-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-hoa",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "HOA"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-qda-hoa-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-hoa",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "HOA"
+      } ],
+      "choices" : [ {
+        "code" : "Q01",
+        "kind" : "COMBINATION",
+        "name" : "Q01",
+        "optionId" : "p-qda-3:Q01",
+        "partId" : "p-qda-3"
+      } ],
+      "issues" : [ ],
+      "partIds" : [ "p-qda-1", "p-qda-2", "p-qda-3" ],
+      "pathId" : "p-qda-3:Q01",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ {
+          "achieved" : "n:2",
+          "answerType" : "SINGLE_CHOICE",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "answerType" : "QUESTION_SET",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "answerType" : "SHORT_ANSWER",
+          "required" : "n:2"
+        } ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:4",
+          "code" : "G12",
+          "required" : "n:4"
+        } ],
+        "optionId" : null,
+        "questionCount" : "n:7",
+        "sectionId" : "s-qda-toan",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-qda-van",
+        "subjectCode" : "VAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-qda-pool-ly",
+        "subjectCode" : "LY"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-qda-pool-hoa",
+        "subjectCode" : "HOA"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:22",
+      "totalQuestions" : "n:22"
+    }, {
+      "blocks" : [ {
+        "available" : "n:8",
+        "availableSets" : null,
+        "blockId" : "b-qda-toan-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-qda-toan-set",
+        "blockName" : "Chùm trắc nghiệm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-qda-toan-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-1",
+        "partName" : "Toán học",
+        "partOrder" : "n:1",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-qda-van-sc",
+        "blockName" : "Đọc hiểu ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-2",
+        "partName" : "Ngữ văn",
+        "partOrder" : "n:2",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-van",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : "n:3",
+        "blockId" : "b-qda-van-set",
+        "blockName" : "Đọc hiểu chùm",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-2",
+        "partName" : "Ngữ văn",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-van",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:15",
+        "availableSets" : null,
+        "blockId" : "b-qda-anh-sc",
+        "blockName" : "Hoàn thành câu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:5",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-anh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:15",
+        "availableSets" : "n:3",
+        "blockId" : "b-qda-anh-set",
+        "blockName" : "Đọc hiểu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-qda-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:5",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-qda-pool-anh",
+        "setCount" : "n:1",
+        "setSize" : "n:5",
+        "subjectCode" : "ANH"
+      } ],
+      "choices" : [ {
+        "code" : "Q02",
+        "kind" : "COMBINATION",
+        "name" : "Q02",
+        "optionId" : "p-qda-3:Q02",
+        "partId" : "p-qda-3"
+      } ],
+      "issues" : [ ],
+      "partIds" : [ "p-qda-1", "p-qda-2", "p-qda-3" ],
+      "pathId" : "p-qda-3:Q02",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ {
+          "achieved" : "n:2",
+          "answerType" : "SINGLE_CHOICE",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "answerType" : "QUESTION_SET",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "answerType" : "SHORT_ANSWER",
+          "required" : "n:2"
+        } ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:4",
+          "code" : "G12",
+          "required" : "n:4"
+        } ],
+        "optionId" : null,
+        "questionCount" : "n:7",
+        "sectionId" : "s-qda-toan",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-qda-van",
+        "subjectCode" : "VAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:10",
+        "sectionId" : "s-qda-pool-anh",
+        "subjectCode" : "ANH"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:22",
+      "totalQuestions" : "n:22"
+    } ],
+    "printedQuestions" : "n:22",
+    "sectionStates" : [ {
+      "partId" : "p-qda-1",
+      "sectionId" : "s-qda-toan",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-qda-2",
+      "sectionId" : "s-qda-van",
+      "state" : "CHECKED",
+      "subjectCode" : "VAN"
+    }, {
+      "partId" : "p-qda-3",
+      "sectionId" : "s-qda-pool-ly",
+      "state" : "CHECKED",
+      "subjectCode" : "LY"
+    }, {
+      "partId" : "p-qda-3",
+      "sectionId" : "s-qda-pool-hoa",
+      "state" : "CHECKED",
+      "subjectCode" : "HOA"
+    }, {
+      "partId" : "p-qda-3",
+      "sectionId" : "s-qda-pool-anh",
+      "state" : "CHECKED",
+      "subjectCode" : "ANH"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:22"
+  },
+  "units" : [ {
+    "fingerprint" : "184819b39f5167c92e83b68e313e3986e7b8f3ad787391722f50acb9624caac0",
+    "unit" : "[\"ANH\",[\"s-qda-pool-anh\"]]"
+  }, {
+    "fingerprint" : "c1c4af0f70e3f654ad29938ff3c1699417e916c927b19044b45624cd194c6895",
+    "unit" : "[\"HOA\",[\"s-qda-pool-hoa\"]]"
+  }, {
+    "fingerprint" : "f1ee47849479efde9405fbd14b9d5ce55d21e28244bec1de4da5a5377c6d86b0",
+    "unit" : "[\"LY\",[\"s-qda-pool-ly\"]]"
+  }, {
+    "fingerprint" : "4b1abf3631dc81f03993897496f4a29808bbc0d503ed7e522034b2ac635202ae",
+    "unit" : "[\"TOAN\",[\"s-qda-toan\"]]"
+  }, {
+    "fingerprint" : "3b0b119600b4ea0fbd07961265fc2ec1635152a67a3ff5697f2dd578fc0973ed",
+    "unit" : "[\"VAN\",[\"s-qda-van\"]]"
+  } ]
+}

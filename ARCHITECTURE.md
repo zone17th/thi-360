@@ -64,7 +64,7 @@ thi-360/
 │       │   ├── classroom/     lớp học, thành viên và lịch sử lớp
 │       │   ├── audit/         nhật ký thao tác bất biến
 │       │   ├── questionbank/  ngân hàng câu hỏi 8 dạng, phiên bản, tài sản (ảnh/audio/tệp), nhập Excel
-│       │   ├── exam/          9 kỳ thi, mẫu, bài thi, kiểm tra sâu, phiên bản công bố, thông tin bán/ảnh bìa, bộ giải sinh đề
+│       │   ├── exam/          10 kỳ thi, luật cấu trúc theo kỳ, mẫu, bài thi, kiểm tra sâu, phiên bản công bố, thông tin bán/ảnh bìa, bộ giải sinh đề
 │       │   ├── commerce/      bảng chiếu storefront, khuyến mãi/voucher, bộ đề, đơn hàng, thanh toán VNPAY, hoàn tiền, đối soát, quyền dùng
 │       │   └── attempt/       chuẩn bị, bắt đầu, sinh đề nền, phiên làm bài duy nhất, audio giới hạn lượt, lưu câu trả lời, chấm tự động & tự luận, kết quả/xem lại
 │       ├── main/resources/db/migration/{shared,identity,catalog,classroom,audit,questionbank,exam,commerce,attempt}/
@@ -119,7 +119,7 @@ Module khác chỉ được dùng `spi/` và sự kiện đã công bố. Test `
 | `classroom` | `classroom` | `class_room`, `class_member`, `class_member_history` (module và schema tách riêng) | 1 |
 | `audit` | `audit` | `audit_event` (chỉ ghi thêm, phân vùng theo quý), `audit_event_archive` (phân vùng theo năm) | 1 |
 | `questionbank` | `questionbank` | Câu hỏi và phiên bản: `question`, `question_version`, `question_knowledge`, `question_tag`, `question_source_code_claim`; độ mới nguồn cho kiểm tra bài thi: `question_source_revision`; nơi dùng: `question_usage_ledger`; tài sản (ảnh, audio, tệp đính kèm, kiểm chữ ký tệp, giới hạn kích thước và tần suất): `question_asset`, `question_asset_ref`, `question_asset_pending_delete`; nhập từ Excel: `question_import`, `question_import_upload` | 2 |
-| `exam` | `exam` | Bài thi và cấu trúc: `exam_kind_profile`, `exam_template`, `exam`, `exam_structure`, `exam_block_ref`; kiểm tra và kiểm tra sâu: `exam_check_run`, `exam_check_job`, `exam_check_unit`; phiên bản công bố: `exam_version`; thông tin bán & ảnh bìa: `exam_listing`, `exam_cover_asset`. Chỉ dùng `questionbank/spi` (`QuestionSourcePort`, `QuestionAttachmentPort`, `HtmlContentSanitizer`; `ExamQuestionUsageProvider` cài `QuestionUsageProvider`) | 2, 3 |
+| `exam` | `exam` | Bài thi và cấu trúc: `exam_kind_profile` (kèm cột `structure_rules`, mục 5.10), `exam_template`, `exam`, `exam_structure`, `exam_block_ref`; kiểm tra và kiểm tra sâu: `exam_check_run`, `exam_check_job`, `exam_check_unit`; phiên bản công bố: `exam_version`; thông tin bán & ảnh bìa: `exam_listing`, `exam_cover_asset`. Chỉ dùng `questionbank/spi` (`QuestionSourcePort`, `QuestionAttachmentPort`, `HtmlContentSanitizer`; `ExamQuestionUsageProvider` cài `QuestionUsageProvider`) | 2, 3 |
 | `commerce` | `commerce` | Bảng chiếu & bộ đề: `storefront_product`, `bundle`, `bundle_item`, `bundle_version`; khuyến mãi: `promotion`, `promotion_scope_item`, `promotion_audience`, `promotion_redemption`, `promotion_change_log`; đơn hàng, thanh toán, hoàn tiền & đối soát: `purchase_order`, `purchase_order_item`, `payment`, `payment_event`, `order_history`, `refund`, `reconciliation_report`; quyền sử dụng: `entitlement`, `entitlement_grant`, `entitlement_usage`. Cung cấp `commerce/spi` (`EntitlementPort`, `AttemptStatusProvider`); dùng `exam/spi`, `catalog/spi`, `identity/spi` | 3 |
 | `attempt` | `attempt` | Lượt thi, phần, câu và nhật ký lượt: `attempt`, `attempt_part`, `attempt_item`, `attempt_event`; audio giới hạn lượt: `audio_asset_duration`, `attempt_audio_play`; hàng chờ chấm tự luận: `essay_grade`. Dùng `commerce/spi`, `exam/spi`, `questionbank/spi`, `identity/spi`, `catalog/spi` | 3 |
 | `ai`, `support`, `report` | theo tên | — | sau |
@@ -247,6 +247,23 @@ App ──mọi request sau đó: `Authorization: Bearer <accessToken>`──►
 - **Nhóm số đo:** pool cơ sở dữ liệu (Hikari), pool kết nối tới kho (`thi360_s3_pool_*`), luồng Tomcat, độ trễ lệnh Redis, hàng chờ sinh đề (`thi360_generation_*`), histogram độ trễ và mã trả về theo endpoint phòng thi và đăng nhập (mốc khớp ngưỡng mục 9 của đặc tả chịu tải) với nhãn đường dẫn dạng mẫu, lượt đóng theo nguồn và độ trễ so với hạn (`thi360_attempt_closed_total`, `thi360_attempt_close_lag_seconds`), outbox theo chủ đề (`thi360_outbox_pending`, `thi360_outbox_oldest_age_seconds`), thời gian chấm (`thi360_grading_duration_seconds`), JVM. Nhãn không chứa mã người dùng, mã lượt, mã tài sản; `MeterFilters` bỏ nhãn địa chỉ và tên máy mà thư viện tự gắn (Lettuce, client HTTP).
 - **Bảng và cảnh báo:** bảng Grafana `perf/observability/grafana/dashboards/exam.json`, quy tắc cảnh báo `perf/observability/alerts.yml` (pool cạn, hàng chờ sinh đề đầy, outbox ứ, tỉ lệ 5xx).
 - **Đo tải:** `perf/` chứa stack đo `thi360-perf` (nginx, `web-student`, hai API, một worker profile `worker`, PostgreSQL, Redis, MinIO, Keycloak `start`, Prometheus, Grafana), công cụ dựng dữ liệu qua API quản trị và ba kịch bản k6 (buổi thi chuẩn, hết giờ dồn, chọn phần dồn). Kịch bản và công cụ từ chối đích ngoài danh sách cho phép, kể cả mọi tên miền demo. Báo cáo: `perf/reports/2026-11-baseline.md`, `2026-11-tuning.md`, `2026-11-deadline.md`, `2026-11-final.md`.
+
+### 5.10 Luật cấu trúc theo kỳ thi (`structure_rules`)
+
+Nguồn: đặc tả `docs/specs/2026-11-30-dang-de-tsa.md` (R-1 đến R-9), migration `exam/V202612020131__tsa_kind_profile.sql`.
+
+```
+exam.exam_kind_profile.structure_rules (jsonb, chỉ migration ghi; PUT hồ sơ kỳ không ghi, không xóa)
+  ├─► ExamKindOption.structureRules (danh mục tham chiếu, `ContentReferenceService`) ─► web quản trị dựng form và luật tại ô
+  ├─► PUT cấu trúc ─► KindSaveGate ─► KindStructureRuleSet (mức SAVE) ─► 422 EXAM_STRUCTURE_INVALID, fieldErrors[] theo mã luật
+  ├─► kiểm tra toàn bài ─► ExamCheckRules ─► KindCheckRules (mức CHECK: chặn kiểm tra và công bố, không chặn sinh thử)
+  └─► SolverInputBuilder (bộ lọc nguồn, chỉ tiêu "ít nhất N", bảng chuyên đề) và ExamCheckUnitFingerprint (đổi luật thì kết quả kiểm cũ hết hiệu lực)
+```
+
+- Kỳ có `structure_rules = null` giữ luật mặc định (tối đa 30 nhóm mỗi phần, mọi dạng câu, không giới hạn riêng); các kỳ `HSA` đến `VSAT` đều ở trường hợp này; hiện chỉ `TSA` có giá trị.
+- Trường (`ExamKindStructureRules`): `maxBlocksPerPart`, `topicMatrixMaxRows`, `pointsPerQuestion`, `answerTypes`, `unitShapes` (số phương án, số mệnh đề cho phép theo dạng), `childDifficultyFullCoverage`, `rowDifficultyGateOnSave`, `positionRowSubjects`, `rowPercentSubjects`, `mapidUnresolvedAllowed`, `sections` (theo mã môn: `sets`, `setSize`, `numericAnswerMin`, `lockedCount` theo phạm vi).
+- Chấm điểm không đọc `structure_rules`. Chấm trọn câu Đúng/Sai và Ghép đôi của TSA nằm ở `GradingPolicies.forKind` theo mã kỳ chụp ở lượt; giao diện biết cách trình bày qua đối tượng `ScoringPresentation` (`wholeItem`, `matchingLabel = DRAG_DROP`) của phản hồi lượt thi và làm thử, kỳ không có chính sách riêng thì không có đối tượng này.
+- Bắt đầu lượt lỗi vì thiếu nguồn: `PaperGenerationException` mang chẩn đoán chỗ thiếu khi bộ sinh khoanh được; `AttemptStartService` ghi vào `attempt_event.data`, phản hồi bắt đầu lượt và trạng thái lượt có `shortage` (`AttemptShortage`: `partName`, `subjectName`, `rowNo`, `position`; không có id câu, nút hay đáp án). Hết hạn sinh đề (`GENERATION_TIMEOUT`) và lỗi hạ tầng không có `shortage`.
 
 ## 6. Đồng bộ với Keycloak
 

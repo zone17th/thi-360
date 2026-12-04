@@ -39,7 +39,7 @@ struct ChargeSignCase: Decodable {
 final class ChargeSignCorpusTests: XCTestCase {
     func testSelectionMatchesWebOnEveryCase() throws {
         let cases = try ChargeSignCase.loadAll()
-        XCTAssertEqual(cases.count, 868)
+        XCTAssertEqual(cases.count, 871)
         var boldSigns = 0
         for item in cases {
             let layout = try selectChargeSigns(source: item.latex, style: item.style, color: .black)

@@ -28,6 +28,7 @@ import {
   ATTEMPT_PREPARE_QUERY_KEY,
   type AttemptPrepareLoader,
   type AttemptPrepareResponse,
+  type AttemptShortage,
   type AttemptStarter,
   type AttemptStateLoader,
   type AttemptStateResponse,
@@ -126,6 +127,7 @@ interface WaitingAttempt {
   attemptId: string;
   initialState: "STARTING" | "ABORTED";
   initialAbortReason?: AttemptStateResponse["abortReason"] | null;
+  initialShortage?: AttemptShortage | null;
   preChoice?: StartAttemptRequest["preChoice"];
   /** Null when the waiting screen was reopened rather than reached by a start or retry click. */
   chain: AutoRetryChain | null;
@@ -276,6 +278,7 @@ export function PrepareView({
           attemptId: response.attemptId,
           initialState: "ABORTED",
           initialAbortReason: response.abortReason ?? null,
+          initialShortage: response.shortage ?? null,
           preChoice: preChoicePayload,
           chain,
         });
@@ -376,6 +379,7 @@ export function PrepareView({
         timing={prepare.timing}
         initialState={activeWaiting.initialState}
         initialAbortReason={activeWaiting.initialAbortReason}
+        initialShortage={activeWaiting.initialShortage}
         pollState={pollAttemptState}
         onReady={(readyAttemptId) => go(`/attempts/${encodeURIComponent(readyAttemptId)}`)}
         onRetry={handleWaitingRetry}
@@ -554,6 +558,7 @@ function PopulatedPrepareContent({
   resolveScopeLabel: (data: AttemptPrepareResponse) => string;
 }) {
   const t = useTranslations("prepare");
+  const tsa = useTranslations("attempt.tsa.prepare");
   const supportSummary = formatSupportSummary();
   const examKindName = pickName(prepare.examKind, locale) || prepare.examKind.code || "";
   const scopeLabel = resolveScopeLabel(prepare);
@@ -568,6 +573,14 @@ function PopulatedPrepareContent({
       : null,
     metrics.maxPoints !== null ? t("units.points", { value: metrics.maxPoints }) : null,
   ].filter(Boolean);
+
+  const wholeItemTypes = (prepare.scoringPresentation?.wholeItem ?? []).flatMap((type) =>
+    type === "TRUE_FALSE"
+      ? [tsa("types.TRUE_FALSE")]
+      : type === "MATCHING"
+        ? [tsa(prepare.scoringPresentation?.matchingLabel === "DRAG_DROP" ? "types.DRAG_DROP" : "types.MATCHING")]
+        : [],
+  );
 
   const timingKey =
     prepare.navigationMode === "FREE"
@@ -885,6 +898,17 @@ function PopulatedPrepareContent({
               </ol>
             )}
 
+            {wholeItemTypes.length > 0 && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-info bg-info-bg px-4 py-3 text-body">
+                <Info aria-hidden className="mt-0.5 size-4.5 shrink-0 text-info" />
+                <p className="m-0 text-text">
+                  {tsa("wholeItemNote", {
+                    types: new Intl.ListFormat(locale, { type: "conjunction" }).format(wholeItemTypes),
+                  })}
+                </p>
+              </div>
+            )}
+
             {prepare.answerFormats.length > 0 && (
               <div className="flex flex-col gap-2">
                 <div className="text-field-label font-medium text-text-muted">
@@ -896,7 +920,11 @@ function PopulatedPrepareContent({
                       key={fmt}
                       className="inline-flex h-7 items-center rounded-full bg-subtle px-3 text-caption font-medium text-text-secondary"
                     >
-                      {KNOWN_ANSWER_FORMATS.has(fmt) ? t(`answerFormats.${fmt}`) : fmt}
+                      {fmt === "MATCHING" && prepare.scoringPresentation?.matchingLabel === "DRAG_DROP"
+                        ? tsa("types.DRAG_DROP")
+                        : KNOWN_ANSWER_FORMATS.has(fmt)
+                          ? t(`answerFormats.${fmt}`)
+                          : fmt}
                     </li>
                   ))}
                 </ul>

@@ -1,0 +1,191 @@
+{
+  "kind": "SP2E",
+  "examId": "ba5e0000-0000-7000-8000-000000000006",
+  "scope": "FULL",
+  "timing": "PER_PART",
+  "durationMinutes": 45,
+  "practiceScoring": "RAW",
+  "maxScore": 4,
+  "referenceMax": null,
+  "combinations": null,
+  "publishedPathIds": [
+    "default"
+  ],
+  "selections": [],
+  "parts": [
+    {
+      "id": "p-sp2e-1",
+      "order": 1,
+      "name": "Phần I · Lựa chọn",
+      "durationMinutes": 15,
+      "questionCount": 4,
+      "questionCountOnPaper": 4,
+      "questionCountRequired": 4,
+      "maxPoints": 1,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-sp2e-1",
+          "subjectCode": "TOAN",
+          "questionCount": 4,
+          "blocks": [
+            {
+              "id": "b-sp2e-sc",
+              "name": "Một đáp án",
+              "questionType": "SINGLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 0.25
+            },
+            {
+              "id": "b-sp2e-mc",
+              "name": "Nhiều đáp án",
+              "questionType": "MULTIPLE_CHOICE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 2,
+              "requiredPointsPerQuestion": 0.25,
+              "expectedScoring": {
+                "multipleChoiceRule": "ALL_OR_NOTHING"
+              }
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000022"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-sp2e-2",
+      "order": 2,
+      "name": "Phần II · Đúng/Sai",
+      "durationMinutes": 15,
+      "questionCount": 3,
+      "questionCountOnPaper": 3,
+      "questionCountRequired": 3,
+      "maxPoints": 2.4,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-sp2e-2",
+          "subjectCode": "TOAN",
+          "questionCount": 3,
+          "blocks": [
+            {
+              "id": "b-sp2e-tf",
+              "name": "Đúng/Sai",
+              "questionType": "TRUE_FALSE",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "requiredPointsPerQuestion": 0.8,
+              "expectedScoring": {
+                "trueFalseMethod": "PER_STATEMENT"
+              },
+              "itemShape": {
+                "statements": 4
+              }
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000022"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    },
+    {
+      "id": "p-sp2e-3",
+      "order": 3,
+      "name": "Phần III · Trả lời ngắn",
+      "durationMinutes": 15,
+      "questionCount": 3,
+      "questionCountOnPaper": 3,
+      "questionCountRequired": 3,
+      "maxPoints": 0.6,
+      "participation": {
+        "mode": "ALL"
+      },
+      "sections": [
+        {
+          "id": "s-sp2e-3",
+          "subjectCode": "TOAN",
+          "questionCount": 3,
+          "blocks": [
+            {
+              "id": "b-sp2e-sa",
+              "name": "Trả lời ngắn",
+              "questionType": "SHORT_ANSWER",
+              "shuffleUnits": true,
+              "shuffleEditable": false,
+              "omitted": false,
+              "questionCount": 3,
+              "requiredPointsPerQuestion": 0.2
+            }
+          ],
+          "knowledgeScope": {
+            "nodeIds": [
+              "ba5e0001-0000-7000-8000-000000000022"
+            ],
+            "competencyCodes": []
+          }
+        }
+      ],
+      "options": []
+    }
+  ],
+  "examQuotas": [
+    {
+      "id": "eq-sp2e-diff",
+      "name": "Tỷ trọng độ khó tham khảo",
+      "dimension": "DIFFICULTY",
+      "basis": "QUESTION",
+      "enforcement": "REFERENCE",
+      "subjectCodes": [
+        "TOAN"
+      ],
+      "buckets": [
+        {
+          "codes": [
+            "NB"
+          ],
+          "percent": 30
+        },
+        {
+          "codes": [
+            "TH"
+          ],
+          "percent": 30
+        },
+        {
+          "codes": [
+            "VD"
+          ],
+          "percent": 25
+        },
+        {
+          "codes": [
+            "VDC"
+          ],
+          "percent": 15
+        }
+      ]
+    }
+  ]
+}

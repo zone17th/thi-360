@@ -1,0 +1,218 @@
+{
+  "rules": [
+    {
+      "question": "BASE-SPT-TOAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC08",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SC12",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-TF01",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-TF02",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-TF03",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-TF05",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-TF06",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "11"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "14"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA05",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA07",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "17"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA08",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA09",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "19"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA10",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "20"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA11",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-SPT-TOAN-SA12",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "22"
+      }
+    }
+  ]
+}

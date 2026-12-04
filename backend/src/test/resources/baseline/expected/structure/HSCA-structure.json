@@ -1,0 +1,236 @@
+{
+  "checkFingerprint" : "1deba13d9af33f7facf9ebb76259e89e2a6a29c28ccfeae0094c9ce565ef464e",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:11",
+    "parts" : [ {
+      "maxPoints" : "n:4",
+      "name" : "Nghe Tiếng Anh",
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "questionCount" : "n:4",
+        "subjectCode" : "ANH"
+      } ]
+    }, {
+      "maxPoints" : "n:4",
+      "name" : "Đọc Tiếng Anh",
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "questionCount" : "n:4",
+        "subjectCode" : "ANH"
+      } ]
+    }, {
+      "maxPoints" : "n:3",
+      "name" : "Toán học",
+      "questionCount" : "n:12",
+      "questionCountOnPaper" : "n:12",
+      "questionCountRequired" : "n:12",
+      "sections" : [ {
+        "questionCount" : "n:12",
+        "subjectCode" : "TOAN"
+      } ]
+    } ],
+    "questionCount" : "n:20",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "id" : "p-hsca-1",
+      "maxPoints" : "n:4",
+      "name" : "Nghe Tiếng Anh",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "audioRequirement" : "REQUIRED",
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-hsca-listen-sc",
+          "name" : "Nghe – câu đơn",
+          "omitted" : false,
+          "questionCount" : "n:1",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:1",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "b-hsca-listen-set",
+          "name" : "Nghe – chùm 3 câu",
+          "omitted" : false,
+          "questionCount" : "n:3",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:3",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-hsca-listen",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000028" ]
+        },
+        "questionCount" : "n:4",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "p-hsca-2",
+      "maxPoints" : "n:4",
+      "name" : "Đọc Tiếng Anh",
+      "options" : [ ],
+      "order" : "n:2",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:4",
+      "questionCountOnPaper" : "n:4",
+      "questionCountRequired" : "n:4",
+      "sections" : [ {
+        "audioRequirement" : "FORBIDDEN",
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "b-hsca-read-set",
+          "itemShape" : {
+            "options" : "n:4"
+          },
+          "name" : "Đọc – chùm 4 câu",
+          "omitted" : false,
+          "questionCount" : "n:4",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:1",
+          "setCount" : "n:1",
+          "setSize" : "n:4",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-hsca-read",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-000000000029" ]
+        },
+        "questionCount" : "n:4",
+        "subjectCode" : "ANH",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    }, {
+      "id" : "p-hsca-3",
+      "maxPoints" : "n:3",
+      "name" : "Toán học",
+      "options" : [ ],
+      "order" : "n:3",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:12",
+      "questionCountOnPaper" : "n:12",
+      "questionCountRequired" : "n:12",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-hsca-toan-sc",
+          "itemShape" : {
+            "options" : "n:4"
+          },
+          "name" : "Trắc nghiệm chọn một",
+          "omitted" : false,
+          "questionCount" : "n:2",
+          "questionType" : "SINGLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "expectedScoring" : {
+            "multipleChoiceRule" : "PARTIAL"
+          },
+          "id" : "b-hsca-toan-mc",
+          "name" : "Trắc nghiệm chọn nhiều",
+          "omitted" : false,
+          "questionCount" : "n:2",
+          "questionType" : "MULTIPLE_CHOICE",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childAnswerType" : "SINGLE_CHOICE",
+          "childConditions" : [ ],
+          "id" : "b-hsca-toan-flex",
+          "name" : "Chùm dữ liệu tổng hợp",
+          "omitted" : false,
+          "questionCount" : "n:6",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "childConditions" : [ ],
+          "id" : "b-hsca-toan-sa",
+          "name" : "Trả lời ngắn",
+          "omitted" : false,
+          "questionCount" : "n:2",
+          "questionType" : "SHORT_ANSWER",
+          "requiredPointsPerQuestion" : "n:0.25",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "s-hsca-toan",
+        "knowledgeScope" : {
+          "competencyCodes" : [ ],
+          "nodeIds" : [ "ba5e0001-0000-7000-8000-00000000002a" ]
+        },
+        "questionCount" : "n:12",
+        "subjectCode" : "TOAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "structureHash" : "39630157d198ec42fd94551a5c1da0390c565da4db969756834f4b7a31f560de"
+}

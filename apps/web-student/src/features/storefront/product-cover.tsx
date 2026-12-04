@@ -28,6 +28,7 @@ const examPrints = {
   SP2E: ["plates", inks.soft],
   HSCA: ["waves", inks.umber],
   VSAT: ["orbit", inks.light],
+  TSA: ["plates", inks.umber],
 } as const satisfies Record<string, readonly [Motif, readonly [string, string]]>;
 
 const prints = { ...examPrints, DEFAULT: ["orbit", inks.deep], BUNDLE: ["plates", inks.deep] } as const;

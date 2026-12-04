@@ -1,0 +1,478 @@
+{
+  "rules": [
+    {
+      "question": "BASE-HSCA-ANH-LSC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET01-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-LSET03-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET01-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET02-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET02-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET03-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-ANH-RSET03-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC01",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "11"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC02",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "12"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC03",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC04",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SA04",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "14"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC05",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-MC06",
+      "answer": {
+        "type": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "opt-1"
+        ]
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-SA06",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "16"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET01-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET01-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET02-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET02-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET03-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET04-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET04-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET05-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET05-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET05-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET06-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET06-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET07-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET07-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET07-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET08-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET08-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET08-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET09-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET09-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET09-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET10-C1",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET10-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET10-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET10-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET11-C2",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET11-C3",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-HSCA-TOAN-FSET11-C4",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    }
+  ]
+}

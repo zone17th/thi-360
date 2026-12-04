@@ -4,6 +4,7 @@ import { MultipleChoiceQuestion, SingleChoiceQuestion } from "./choice-body";
 import { ClozeQuestion } from "./cloze";
 import { EssayQuestion, type EssayEditorProps } from "./essay";
 import { MatchingQuestion } from "./matching";
+import type { QuestionScoringPresentation } from "./question-frame";
 import { QuestionSet, type ChildQuestionProps } from "./question-set";
 import { ShortAnswerQuestion } from "./short-answer";
 import { TrueFalseQuestion } from "./true-false";
@@ -13,6 +14,7 @@ import type {
   EssayAnswer,
   KitQuestion,
   KitQuestionOf,
+  MatchUiMode,
   QuestionBody,
   QuestionSetAnswer,
 } from "./types";
@@ -21,8 +23,10 @@ import type {
 export interface QuestionProps extends KitQuestionProps<KitQuestion, AnswerValue> {
   /** Câu con của `QUESTION_SET` theo `body.childIds` (bắt buộc với dạng chùm). */
   children?: KitQuestion[];
-  /** Ghép đôi: "select" (mặc định) hay "pick". */
-  matchUi?: "select" | "pick";
+  /** Ghép đôi: "select" (mặc định) hay "drag". */
+  matchUi?: MatchUiMode;
+  /** Ghép đôi kéo thả: khóa tương tác khi phần thi đã đóng, hết giờ hoặc chỉ đọc. */
+  locked?: boolean;
   /** Tự luận: lắp trình soạn thảo (Tiptap của FS-5). */
   renderEditor?: (props: EssayEditorProps) => React.ReactNode;
   /** Bộ câu hỏi: cờ đánh dấu của từng câu con theo id (cờ lưu theo từng `attempt_item`, LT 7.3). */
@@ -31,6 +35,8 @@ export interface QuestionProps extends KitQuestionProps<KitQuestion, AnswerValue
   onToggleChildFlag?: (childId: string) => void;
   /** Trả lời ngắn: bật/tắt thanh chèn ký hiệu ion/hóa học tường minh. */
   showSymbolBar?: boolean;
+  /** Chính sách hiển thị nhãn dạng và ghi chú chấm trọn câu theo kỳ thi. */
+  scoring?: QuestionScoringPresentation | null;
 }
 
 /**
@@ -41,10 +47,12 @@ export function Question({
   question,
   children,
   matchUi,
+  locked,
   renderEditor,
   flaggedIds,
   onToggleChildFlag,
   showSymbolBar,
+  scoring,
   ...rest
 }: QuestionProps) {
   switch (question.body.type) {
@@ -96,6 +104,7 @@ export function Question({
               | ((value: { statements: Record<string, boolean | null> }) => void)
               | undefined
           }
+          scoring={scoring}
         />
       );
     case "MATCHING":
@@ -110,6 +119,8 @@ export function Question({
               | undefined
           }
           matchUi={matchUi}
+          locked={locked}
+          scoring={scoring}
         />
       );
     case "ESSAY":
@@ -146,8 +157,10 @@ export function Question({
               flagged={childProps.flagged}
               onToggleFlag={childProps.onToggleFlag}
               matchUi={matchUi}
+              locked={locked}
               renderEditor={renderEditor}
               showSymbolBar={showSymbolBar}
+              scoring={scoring}
             />
           )}
         />

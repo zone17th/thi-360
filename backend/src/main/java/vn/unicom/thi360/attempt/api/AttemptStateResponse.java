@@ -49,11 +49,48 @@ public record AttemptStateResponse(
         @Schema(description = "Trạng thái phát từng tệp audio của lượt thi; không có khi STARTING hoặc ABORTED", nullable = true)
         List<AttemptAudioPlayView> audioPlays,
         @Schema(description = "Các phần của lượt thi; không có khi STARTING hoặc ABORTED", nullable = true)
-        List<AttemptPartStateView> parts) {
+        List<AttemptPartStateView> parts,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Schema(
+                description = "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có khi STARTING, ABORTED hoặc kỳ thi chấm thông thường",
+                nullable = true)
+        ScoringPresentation scoringPresentation,
+        @Schema(description = "Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); "
+                + "không có trong mọi trường hợp khác", nullable = true)
+        StartAttemptResponse.Shortage shortage) {
 
     public AttemptStateResponse {
         audioPlays = audioPlays == null ? null : List.copyOf(audioPlays);
         parts = parts == null ? null : List.copyOf(parts);
+    }
+
+    public AttemptStateResponse(
+            Instant serverNow,
+            UUID attemptId,
+            AttemptState state,
+            AbortReason abortReason,
+            Boolean retryable,
+            UUID examId,
+            Integer examVersionNo,
+            String examName,
+            String examKindCode,
+            String scope,
+            String partCode,
+            AttemptTiming timing,
+            NavigationMode navigationMode,
+            Integer attemptNo,
+            Map<String, Object> choices,
+            Instant startedAt,
+            Instant deadlineAt,
+            Map<String, Object> lastPosition,
+            BigDecimal maxScore,
+            AudioPolicyView audioPolicy,
+            List<AttemptAudioPlayView> audioPlays,
+            List<AttemptPartStateView> parts,
+            ScoringPresentation scoringPresentation) {
+        this(serverNow, attemptId, state, abortReason, retryable, examId, examVersionNo, examName, examKindCode,
+                scope, partCode, timing, navigationMode, attemptNo, choices, startedAt, deadlineAt, lastPosition,
+                maxScore, audioPolicy, audioPlays, parts, scoringPresentation, null);
     }
 
     public static AttemptStateResponse starting(UUID attemptId, Instant serverNow) {
@@ -79,11 +116,17 @@ public record AttemptStateResponse(
                 null,
                 null,
                 null,
+                null,
                 null);
     }
 
     public static AttemptStateResponse aborted(
             UUID attemptId, Instant serverNow, AbortReason abortReason) {
+        return aborted(attemptId, serverNow, abortReason, null);
+    }
+
+    public static AttemptStateResponse aborted(
+            UUID attemptId, Instant serverNow, AbortReason abortReason, StartAttemptResponse.Shortage shortage) {
         return new AttemptStateResponse(
                 serverNow,
                 attemptId,
@@ -106,7 +149,9 @@ public record AttemptStateResponse(
                 null,
                 null,
                 null,
-                null);
+                null,
+                null,
+                shortage);
     }
 
     public record AudioPolicyView(int maxPlays, boolean seekable) {}

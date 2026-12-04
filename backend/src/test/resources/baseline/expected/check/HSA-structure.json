@@ -1,0 +1,1032 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:16",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : "GRADE",
+        "excludedPoints" : null,
+        "gradeCode" : "G10+G11",
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam||G10+G11||GRADE||||eq-hsa-anh-grade",
+        "location" : {
+          "pathId" : "opt-hsa-anh"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:1",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : "GRADE",
+        "excludedPoints" : null,
+        "gradeCode" : "G12",
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam||G12||GRADE||||eq-hsa-anh-grade",
+        "location" : {
+          "pathId" : "opt-hsa-anh"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:12",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "status" : "WARN"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:2",
+    "maxScore" : "n:30",
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:18",
+        "availableSets" : null,
+        "blockId" : "b-hsa-toan-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : null,
+        "blockId" : "b-hsa-toan-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-toan-set",
+        "blockName" : "Chùm cuối",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-hsa-van-sc",
+        "blockName" : "Từ khác nhóm nghĩa",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-2",
+        "partName" : "Ngôn ngữ – Văn học",
+        "partOrder" : "n:2",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-van",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:6",
+        "blockId" : "b-hsa-van-set",
+        "blockName" : "Đọc hiểu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-2",
+        "partName" : "Ngôn ngữ – Văn học",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-van",
+        "setCount" : "n:2",
+        "setSize" : "n:2",
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-ly-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-ly",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-ly-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-ly",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-ly-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-ly",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "LY"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-hoa-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-hoa",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "HOA"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-hoa-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-hoa",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "HOA"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-hoa-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-hoa",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "HOA"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-sinh-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-sinh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "SINH"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-sinh-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-sinh",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "SINH"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-hsa-sinh-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-sinh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "SINH"
+      }, {
+        "available" : "n:18",
+        "availableSets" : null,
+        "blockId" : "b-hsa-su-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-su",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "SU"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-su-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-su",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "SU"
+      }, {
+        "available" : "n:18",
+        "availableSets" : null,
+        "blockId" : "b-hsa-dia-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-dia",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "DIA"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-dia-set",
+        "blockName" : "Chùm",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-dia",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "DIA"
+      } ],
+      "choices" : [ {
+        "code" : "SCIENCE",
+        "kind" : "SUBJECT_CHOICE",
+        "name" : "Khoa học",
+        "optionId" : "opt-hsa-sci",
+        "partId" : "p-hsa-3"
+      } ],
+      "issues" : [ ],
+      "partIds" : [ "p-hsa-1", "p-hsa-2", "p-hsa-3" ],
+      "pathId" : "opt-hsa-sci",
+      "result" : "VALID",
+      "selections" : [ {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "HOA", "SINH" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "HOA", "SU" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "HOA", "DIA" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "SINH", "SU" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "SINH", "DIA" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "LY", "SU", "DIA" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "HOA", "SINH", "SU" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "HOA", "SINH", "DIA" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "HOA", "SU", "DIA" ]
+      }, {
+        "counts" : [ "n:6", "n:6", "n:6" ],
+        "issues" : [ ],
+        "result" : "VALID",
+        "subjectCodes" : [ "SINH", "SU", "DIA" ]
+      } ],
+      "subjects" : [ {
+        "answerQuotas" : [ {
+          "achieved" : "n:3",
+          "answerType" : "SINGLE_CHOICE",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "answerType" : "SHORT_ANSWER",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "answerType" : "QUESTION_SET",
+          "required" : "n:3"
+        } ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "TH",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:1",
+          "code" : "VDC",
+          "required" : "n:1"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:2",
+          "code" : "G10",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:4",
+          "code" : "G12",
+          "required" : "n:4"
+        } ],
+        "optionId" : null,
+        "questionCount" : "n:8",
+        "sectionId" : "s-hsa-toan",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-hsa-van",
+        "subjectCode" : "VAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "G12",
+          "required" : "n:3"
+        } ],
+        "optionId" : "opt-hsa-sci",
+        "questionCount" : "n:6",
+        "sectionId" : "s-hsa-ly",
+        "subjectCode" : "LY"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "G12",
+          "required" : "n:3"
+        } ],
+        "optionId" : "opt-hsa-sci",
+        "questionCount" : "n:6",
+        "sectionId" : "s-hsa-hoa",
+        "subjectCode" : "HOA"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "G12",
+          "required" : "n:3"
+        } ],
+        "optionId" : "opt-hsa-sci",
+        "questionCount" : "n:6",
+        "sectionId" : "s-hsa-sinh",
+        "subjectCode" : "SINH"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "G12",
+          "required" : "n:3"
+        } ],
+        "optionId" : "opt-hsa-sci",
+        "questionCount" : "n:6",
+        "sectionId" : "s-hsa-su",
+        "subjectCode" : "SU"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:1",
+          "code" : "G10",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "G12",
+          "required" : "n:3"
+        } ],
+        "optionId" : "opt-hsa-sci",
+        "questionCount" : "n:6",
+        "sectionId" : "s-hsa-dia",
+        "subjectCode" : "DIA"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:30",
+      "totalQuestions" : "n:30"
+    }, {
+      "blocks" : [ {
+        "available" : "n:18",
+        "availableSets" : null,
+        "blockId" : "b-hsa-toan-sc",
+        "blockName" : "Trắc nghiệm độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : null,
+        "blockId" : "b-hsa-toan-sa",
+        "blockName" : "Trả lời ngắn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "SHORT_ANSWER",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-hsa-toan-set",
+        "blockName" : "Chùm cuối",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-1",
+        "partName" : "Toán học và xử lí số liệu",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-toan",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:4",
+        "availableSets" : null,
+        "blockId" : "b-hsa-van-sc",
+        "blockName" : "Từ khác nhóm nghĩa",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-2",
+        "partName" : "Ngôn ngữ – Văn học",
+        "partOrder" : "n:2",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:1",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-van",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:6",
+        "blockId" : "b-hsa-van-set",
+        "blockName" : "Đọc hiểu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-hsa-2",
+        "partName" : "Ngôn ngữ – Văn học",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-van",
+        "setCount" : "n:2",
+        "setSize" : "n:2",
+        "subjectCode" : "VAN"
+      }, {
+        "available" : "n:36",
+        "availableSets" : null,
+        "blockId" : "b-hsa-anh-sc",
+        "blockName" : "Hoàn thành câu",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-anh",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:12",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-anh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:15",
+        "availableSets" : "n:3",
+        "blockId" : "b-hsa-anh-set",
+        "blockName" : "Đọc hiểu",
+        "issues" : [ ],
+        "optionId" : "opt-hsa-anh",
+        "partId" : "p-hsa-3",
+        "partName" : "Khoa học hoặc Tiếng Anh",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:5",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-hsa-anh",
+        "setCount" : "n:1",
+        "setSize" : "n:5",
+        "subjectCode" : "ANH"
+      } ],
+      "choices" : [ {
+        "code" : "ANH",
+        "kind" : "SUBJECT",
+        "name" : "Tiếng Anh",
+        "optionId" : "opt-hsa-anh",
+        "partId" : "p-hsa-3"
+      } ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:16",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : "GRADE",
+        "excludedPoints" : null,
+        "gradeCode" : "G10+G11",
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam||G10+G11||GRADE||||eq-hsa-anh-grade",
+        "location" : {
+          "pathId" : "opt-hsa-anh"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:1",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : "GRADE",
+        "excludedPoints" : null,
+        "gradeCode" : "G12",
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam||G12||GRADE||||eq-hsa-anh-grade",
+        "location" : {
+          "pathId" : "opt-hsa-anh"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:12",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "partIds" : [ "p-hsa-1", "p-hsa-2", "p-hsa-3" ],
+      "pathId" : "opt-hsa-anh",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ {
+          "achieved" : "n:3",
+          "answerType" : "SINGLE_CHOICE",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "answerType" : "SHORT_ANSWER",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "answerType" : "QUESTION_SET",
+          "required" : "n:3"
+        } ],
+        "byDifficulty" : [ {
+          "achieved" : "n:2",
+          "code" : "NB",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:3",
+          "code" : "TH",
+          "required" : "n:3"
+        }, {
+          "achieved" : "n:2",
+          "code" : "VD",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:1",
+          "code" : "VDC",
+          "required" : "n:1"
+        } ],
+        "byGrade" : [ {
+          "achieved" : "n:2",
+          "code" : "G10",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:2",
+          "code" : "G11",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:4",
+          "code" : "G12",
+          "required" : "n:4"
+        } ],
+        "optionId" : null,
+        "questionCount" : "n:8",
+        "sectionId" : "s-hsa-toan",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:5",
+        "sectionId" : "s-hsa-van",
+        "subjectCode" : "VAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : "opt-hsa-anh",
+        "questionCount" : "n:17",
+        "sectionId" : "s-hsa-anh",
+        "subjectCode" : "ANH"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:30",
+      "totalQuestions" : "n:30"
+    } ],
+    "printedQuestions" : "n:30",
+    "sectionStates" : [ {
+      "partId" : "p-hsa-1",
+      "sectionId" : "s-hsa-toan",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-hsa-2",
+      "sectionId" : "s-hsa-van",
+      "state" : "CHECKED",
+      "subjectCode" : "VAN"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-ly",
+      "state" : "CHECKED",
+      "subjectCode" : "LY"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-hoa",
+      "state" : "CHECKED",
+      "subjectCode" : "HOA"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-sinh",
+      "state" : "CHECKED",
+      "subjectCode" : "SINH"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-su",
+      "state" : "CHECKED",
+      "subjectCode" : "SU"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-dia",
+      "state" : "CHECKED",
+      "subjectCode" : "DIA"
+    }, {
+      "partId" : "p-hsa-3",
+      "sectionId" : "s-hsa-anh",
+      "state" : "CHECKED",
+      "subjectCode" : "ANH"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:30"
+  },
+  "units" : [ {
+    "fingerprint" : "6d56b29f98be3686b9e875cb401b69a1d45226a5304627079a811d53be87d513",
+    "unit" : "[\"ANH\",[\"s-hsa-anh\"]]"
+  }, {
+    "fingerprint" : "d771fcff4e3405d34864c814a141771467a27743a41b9a1404d0c339ba4464d3",
+    "unit" : "[\"DIA\",[\"s-hsa-dia\"]]"
+  }, {
+    "fingerprint" : "e5265d2d71f1d03a28bd7738b3926a30e26233075e51d029d6a66ba8457faa3b",
+    "unit" : "[\"HOA\",[\"s-hsa-hoa\"]]"
+  }, {
+    "fingerprint" : "95f440a4a6519213cce37ef9489f468069bbf2d478f4f6984067bf4e8f4b1aa5",
+    "unit" : "[\"LY\",[\"s-hsa-ly\"]]"
+  }, {
+    "fingerprint" : "9baec114a8903e87845895cb99872eed7b05fc8c0a4e290578810a962cdfb29a",
+    "unit" : "[\"SINH\",[\"s-hsa-sinh\"]]"
+  }, {
+    "fingerprint" : "f70cb4713c410f4943e53b0531a87ff76f4e355618bd17c20825de22ef958871",
+    "unit" : "[\"SU\",[\"s-hsa-su\"]]"
+  }, {
+    "fingerprint" : "bbd77f7f0924e0c7319fd8ac6ea6cea1b281505e7f5a0c5668b67eef1ba4d310",
+    "unit" : "[\"TOAN\",[\"s-hsa-toan\"]]"
+  }, {
+    "fingerprint" : "030cb55b866f62382eb0e535e6698eaaac8ddc3bf907769cfc5b2ee45160bcb8",
+    "unit" : "[\"VAN\",[\"s-hsa-van\"]]"
+  } ]
+}

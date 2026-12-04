@@ -1,0 +1,184 @@
+{
+  "groups" : [ {
+    "group" : "INFO",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "STRUCTURE",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "MATRIX",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "SOURCE",
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:12",
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Tiếng Việt",
+      "questionCodes" : null,
+      "required" : "n:30",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "VIETNAMESE",
+      "subjectCount" : null
+    } ],
+    "status" : "FAIL"
+  }, {
+    "group" : "QUESTION_SET",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "OVERLAP",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "POINTS",
+    "issues" : [ ],
+    "status" : "PASS"
+  }, {
+    "group" : "DISPLAY",
+    "issues" : [ ],
+    "status" : "PASS"
+  } ],
+  "invalidReason" : null,
+  "issueCount" : "n:1",
+  "maxScore" : "n:300",
+  "partCount" : "n:1",
+  "paths" : [ {
+    "blocks" : [ {
+      "available" : "n:12",
+      "availableSets" : null,
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:12",
+        "blockId" : "uuid-1",
+        "blockName" : "Tiếng Việt",
+        "code" : "CELL_SHORTAGE",
+        "competencyCode" : null,
+        "difficultyCode" : null,
+        "dimension" : null,
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "SOURCE",
+        "key" : "CELL_SHORTAGE|uuid-1|||||||",
+        "location" : {
+          "blockId" : "uuid-1",
+          "partId" : "uuid-2",
+          "sectionId" : "uuid-3"
+        },
+        "optionId" : null,
+        "partId" : "uuid-2",
+        "partName" : "Tiếng Việt",
+        "questionCodes" : null,
+        "required" : "n:30",
+        "sectionId" : "uuid-3",
+        "severity" : "ERROR",
+        "subjectCode" : "VIETNAMESE",
+        "subjectCount" : null
+      } ],
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Tiếng Việt",
+      "partOrder" : "n:1",
+      "questionType" : "SINGLE_CHOICE",
+      "required" : "n:30",
+      "requirement" : null,
+      "result" : "NOT_FOUND",
+      "sectionId" : "uuid-3",
+      "setCount" : null,
+      "setSize" : null,
+      "subjectCode" : "VIETNAMESE"
+    } ],
+    "choices" : [ ],
+    "issues" : [ {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:12",
+      "blockId" : "uuid-1",
+      "blockName" : "Tiếng Việt",
+      "code" : "CELL_SHORTAGE",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : null,
+      "excludedPoints" : null,
+      "gradeCode" : null,
+      "group" : "SOURCE",
+      "key" : "CELL_SHORTAGE|uuid-1|||||||",
+      "location" : {
+        "blockId" : "uuid-1",
+        "partId" : "uuid-2",
+        "sectionId" : "uuid-3"
+      },
+      "optionId" : null,
+      "partId" : "uuid-2",
+      "partName" : "Tiếng Việt",
+      "questionCodes" : null,
+      "required" : "n:30",
+      "sectionId" : "uuid-3",
+      "severity" : "ERROR",
+      "subjectCode" : "VIETNAMESE",
+      "subjectCount" : null
+    } ],
+    "partIds" : [ "uuid-2" ],
+    "pathId" : "default",
+    "result" : "INVALID",
+    "selections" : [ ],
+    "subjects" : [ {
+      "answerQuotas" : [ ],
+      "byDifficulty" : [ {
+        "achieved" : "n:4",
+        "code" : "NB",
+        "required" : "n:6"
+      }, {
+        "achieved" : "n:4",
+        "code" : "TH",
+        "required" : "n:17"
+      }, {
+        "achieved" : "n:4",
+        "code" : "VD",
+        "required" : "n:7"
+      } ],
+      "byGrade" : [ ],
+      "optionId" : null,
+      "questionCount" : "n:30",
+      "sectionId" : "uuid-3",
+      "subjectCode" : "VIETNAMESE"
+    } ],
+    "totalMinutes" : "n:60",
+    "totalPoints" : "n:300",
+    "totalQuestions" : "n:30"
+  } ],
+  "printedQuestions" : "n:30",
+  "sectionStates" : [ {
+    "partId" : "uuid-2",
+    "sectionId" : "uuid-3",
+    "state" : "INCOMPLETE",
+    "subjectCode" : "VIETNAMESE"
+  } ],
+  "stale" : false,
+  "status" : "INVALID",
+  "totalPoints" : "n:300"
+}

@@ -1,0 +1,473 @@
+{
+  "rules": [
+    {
+      "question": "BASE-THPTQG-TOAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC04",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC05",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC06",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC07",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC09",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC10",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC11",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-1"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SC12",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-4"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SA01",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "11"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SA02",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SA03",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "13"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SA05",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "WRONG_ANS"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TOAN-SA06",
+      "answer": {
+        "type": "SHORT_ANSWER",
+        "text": "16"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CMN-TF01",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CMN-TF02",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CMN-TF03",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CMN-TF04",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CMN-TF05",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF01",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF02",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF03",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF04",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF05",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-CS-TF06",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-ICT-TF01",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-ICT-TF03",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": false,
+          "s3": true,
+          "s4": false
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-ICT-TF04",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-ICT-TF05",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": false,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TIN-ICT-TF06",
+      "answer": {
+        "type": "TRUE_FALSE",
+        "statements": {
+          "s1": true,
+          "s2": true,
+          "s3": false,
+          "s4": true
+        }
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET01-C1",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET01-C2",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET01-C3",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET01-C5",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-P01",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-E01",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SC01",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET02-C1",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET02-C2",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET02-C3",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET02-C5",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-P02",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-E02",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SC02",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-2"
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET03-C1",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET03-C2",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET03-C3",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SET03-C5",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-P03",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-E03",
+      "answer": {
+        "type": "ESSAY",
+        "html": "<p>Bai lam thi sinh trinh bay day du cac y chinh.</p>",
+        "wordCount": 10
+      }
+    },
+    {
+      "question": "BASE-THPTQG-TPLVAN-SC03",
+      "answer": {
+        "type": "SINGLE_CHOICE",
+        "optionId": "opt-3"
+      }
+    }
+  ]
+}

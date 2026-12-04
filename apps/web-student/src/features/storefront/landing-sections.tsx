@@ -10,8 +10,19 @@ import { SceneList } from "./landing-art/scene-list";
 import styles from "./landing-sections.module.css";
 import { hasSupportContact, readSupportContact } from "./support";
 
-/** System EXAM codes used when the storefront cannot supply its kind list. */
-export const DEFAULT_EXAM_KINDS = ["HSA", "QDA", "BCA", "VACT", "SPT", "SP2E", "THPTQG", "HSCA", "VSAT"] as const;
+/** Danh sách mã kỳ thi dự phòng theo nhóm danh mục hệ thống EXAM khi chưa tải được bộ lọc. */
+export const DEFAULT_EXAM_KINDS = [
+  "HSA",
+  "QDA",
+  "BCA",
+  "VACT",
+  "SPT",
+  "SP2E",
+  "THPTQG",
+  "HSCA",
+  "VSAT",
+  "TSA",
+] as const;
 
 const benefits = [
   { key: "structure", Illustration: PracticeStructure },

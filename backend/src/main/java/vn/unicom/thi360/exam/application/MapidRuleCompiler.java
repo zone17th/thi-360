@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import vn.unicom.thi360.exam.application.CompiledMapidRules.Cap;
+import vn.unicom.thi360.exam.domain.BlockCounts;
 import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.KnowledgeScope;
 import vn.unicom.thi360.exam.domain.MapidComparator;
@@ -19,7 +20,6 @@ import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.domain.QuotaBasis;
 import vn.unicom.thi360.exam.domain.QuotaEnforcement;
 import vn.unicom.thi360.exam.domain.TopicQuota;
-import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
  * Compiles the MAPID rules of a section into what the solver understands (UNI-1704 v2). The rules are the single
@@ -70,7 +70,8 @@ public final class MapidRuleCompiler {
                 }
                 switch (rule.type()) {
                     case SOURCE -> {
-                        if (!rule.nodeIds().isEmpty()) {
+                        // A rule left with unresolved codes only still applies and matches nothing (plan P-5).
+                        if (!rule.nodeIds().isEmpty() || !rule.unresolved().isEmpty()) {
                             (target == null ? subjectSources
                                     : groupSources.computeIfAbsent(target.id(), key -> new ArrayList<>()))
                                     .add(List.copyOf(rule.nodeIds()));
@@ -104,7 +105,8 @@ public final class MapidRuleCompiler {
         ExamSection effective = new ExamSection(section.id(), section.subjectCode(), section.questionCount(),
                 scope(section.knowledgeScope(), matrix), section.answerQuotas(),
                 section.matrix(), section.choiceGroup(), effectiveBlocks, sectionQuotas,
-                section.audioRequirement(), section.mapidMode(), section.mapidRules(), section.mixBlocks());
+                section.audioRequirement(), section.mapidMode(), section.mapidRules(), section.mixBlocks(),
+                section.layoutMode(), section.topicMatrix());
         Map<String, List<UUID>> compiledExclusions = new LinkedHashMap<>();
         exclusions.forEach((blockId, nodes) -> compiledExclusions.put(blockId, List.copyOf(nodes)));
         return new CompiledMapidRules(effective, caps, compiledExclusions, subjectSources, groupSources);
@@ -159,37 +161,10 @@ public final class MapidRuleCompiler {
         return section.questionCount() == null ? 0 : section.questionCount();
     }
 
-    /**
-     * Units a group draws, as {@code Prep.prepare} gives them to the solver: a set is {@code setCount x setSize}, a
-     * counted group its count, and a single group without a count takes what the section leaves after every other
-     * group (the "take the remainder" group). Omitted blocks are no group.
-     */
+    /** Questions a group draws, as the solver reads them ({@link BlockCounts#resolve}); 0 when undetermined. */
     private static int units(ExamSection section, QuestionBlock block) {
-        if (takesTheRemainder(block)) {
-            int fixed = 0;
-            for (QuestionBlock other : section.blocks()) {
-                if (!Boolean.TRUE.equals(other.omitted()) && !takesTheRemainder(other)) {
-                    fixed += units(other);
-                }
-            }
-            return Math.max(0, units(section) - fixed);
-        }
-        return units(block);
-    }
-
-    private static boolean takesTheRemainder(QuestionBlock block) {
-        return !isSet(block) && block.questionCount() == null;
-    }
-
-    private static int units(QuestionBlock block) {
-        if (block.setCount() != null && block.setSize() != null) {
-            return Math.multiplyExact(block.setCount(), block.setSize());
-        }
-        return block.questionCount() == null ? 0 : block.questionCount();
-    }
-
-    private static boolean isSet(QuestionBlock block) {
-        return block.questionType() == QuestionType.QUESTION_SET || block.questionType() == QuestionType.CLOZE;
+        Integer count = BlockCounts.resolve(section, null).of(block.id());
+        return count == null ? 0 : count;
     }
 
     private static QuestionBlock withScopeAndQuotas(QuestionBlock b, KnowledgeScope scope, List<TopicQuota> quotas) {
@@ -197,6 +172,7 @@ public final class MapidRuleCompiler {
                 scope, b.matrix(), b.childAnswerType(), b.templateGroupCode(), b.answerTypeLocked(),
                 b.requiredPointsPerQuestion(), b.tagCodes(), b.expectedScoring(), b.shuffleUnits(),
                 b.shuffleEditable(), b.slots(), b.childConditions(), b.itemShape(), b.answerFormats(), b.omitted(),
-                quotas, b.positionRange());
+                quotas, b.positionRange(), b.questionPercent(), b.setCountRange(), b.setSizeRange(), b.positionRow(),
+                b.topicLabel());
     }
 }

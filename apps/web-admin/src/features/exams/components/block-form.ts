@@ -1,4 +1,5 @@
 import { isSetBlock } from "../matrix";
+import { configuredCount } from "../row-counts";
 import type { QuestionType } from "@/features/content/types";
 import type { BlockSlot, ChildCondition, ExamScope, ExamTemplate, ItemShape, QuestionBlock } from "../types";
 
@@ -53,10 +54,16 @@ function shapeKept(type: QuestionType | null): boolean {
 function shapeFor(type: QuestionType | null, shape: ItemShape): ItemShape | undefined {
   const next: ItemShape =
     type === "TRUE_FALSE"
-      ? { ...(shape.statements !== undefined ? { statements: shape.statements } : {}) }
+      ? {
+          ...(shape.statements !== undefined ? { statements: shape.statements } : {}),
+          ...(shape.statementsIn !== undefined ? { statementsIn: shape.statementsIn } : {}),
+        }
       : type === "MATCHING"
         ? { ...(shape.leftItems !== undefined ? { leftItems: shape.leftItems } : {}), ...(shape.rightItems !== undefined ? { rightItems: shape.rightItems } : {}) }
-        : { ...(shape.options !== undefined ? { options: shape.options } : {}) };
+        : {
+            ...(shape.options !== undefined ? { options: shape.options } : {}),
+            ...(shape.optionsIn !== undefined ? { optionsIn: shape.optionsIn } : {}),
+          };
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
@@ -76,6 +83,8 @@ export function reconcileBlock(block: QuestionBlock): QuestionBlock {
   if (next.omitted && next.questionType !== "ESSAY") delete next.omitted;
   if (!isSetBlock(next)) {
     delete next.slots;
+    delete next.setCountRange;
+    delete next.setSizeRange;
     delete next.childConditions;
     if (next.knowledgeScope?.everyChildInScope !== undefined) {
       const scope = { ...next.knowledgeScope };
@@ -100,7 +109,7 @@ export function slotHasCondition(slot: BlockSlot | undefined): boolean {
 
 export function switchSetMode(block: QuestionBlock, mode: "total" | "sets"): Partial<QuestionBlock> {
   if (mode === "total") return { setCount: null, setSize: null, slots: undefined, childConditions: undefined };
-  const size = Math.max(block.questionCount ?? 0, 1);
+  const size = Math.max(configuredCount(block) ?? 0, 1);
   return { setCount: 1, setSize: size, questionCount: size };
 }
 

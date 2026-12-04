@@ -1,0 +1,304 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:3",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "NB",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||NB|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:10",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:27",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "TH",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||TH|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:15",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VD",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VD|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "status" : "WARN"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:3",
+    "maxScore" : "n:72",
+    "partCount" : "n:1",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:6",
+        "availableSets" : null,
+        "blockId" : "b-vsat-tf",
+        "blockName" : "Đúng/Sai độc lập",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vsat-1",
+        "partName" : "Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "TRUE_FALSE",
+        "required" : "n:2",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vsat-anh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:16",
+        "availableSets" : "n:4",
+        "blockId" : "b-vsat-mixset",
+        "blockName" : "Bài đọc dùng chung",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vsat-1",
+        "partName" : "Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vsat-anh",
+        "setCount" : "n:1",
+        "setSize" : "n:4",
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-vsat-match",
+        "blockName" : "Ghép đôi bốn mục",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vsat-1",
+        "partName" : "Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "MATCHING",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vsat-anh",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "ANH"
+      }, {
+        "available" : "n:12",
+        "availableSets" : "n:4",
+        "blockId" : "b-vsat-cloze",
+        "blockName" : "Đọc điền một đoạn",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vsat-1",
+        "partName" : "Tiếng Anh",
+        "partOrder" : "n:1",
+        "questionType" : "CLOZE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vsat-anh",
+        "setCount" : "n:1",
+        "setSize" : "n:3",
+        "subjectCode" : "ANH"
+      } ],
+      "choices" : [ ],
+      "issues" : [ {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:3",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "NB",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||NB|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:10",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:27",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "TH",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||TH|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:15",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      }, {
+        "affectedCodes" : [ ],
+        "answerType" : null,
+        "available" : "n:0",
+        "blockId" : null,
+        "blockName" : null,
+        "code" : "EXAM_QUOTA_DEVIATION",
+        "competencyCode" : null,
+        "difficultyCode" : "VD",
+        "dimension" : "DIFFICULTY",
+        "excludedPoints" : null,
+        "gradeCode" : null,
+        "group" : "MATRIX",
+        "key" : "EXAM_QUOTA_DEVIATION|exam|||VD|DIFFICULTY||||eq-vsat-anh-diff",
+        "location" : {
+          "pathId" : "default"
+        },
+        "optionId" : null,
+        "partId" : null,
+        "partName" : null,
+        "questionCodes" : null,
+        "required" : "n:5",
+        "sectionId" : null,
+        "severity" : "WARNING",
+        "subjectCode" : null,
+        "subjectCount" : null
+      } ],
+      "partIds" : [ "p-vsat-1" ],
+      "pathId" : "default",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:12",
+        "sectionId" : "s-vsat-anh",
+        "subjectCode" : "ANH"
+      } ],
+      "totalMinutes" : "n:45",
+      "totalPoints" : "n:72",
+      "totalQuestions" : "n:12"
+    } ],
+    "printedQuestions" : "n:12",
+    "sectionStates" : [ {
+      "partId" : "p-vsat-1",
+      "sectionId" : "s-vsat-anh",
+      "state" : "CHECKED",
+      "subjectCode" : "ANH"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:72"
+  },
+  "units" : [ {
+    "fingerprint" : "5a705b60ae6f1bc9ed88df6e2a5cd1a30d8b69822cd74f937dfaa1be7bc3f05d",
+    "unit" : "[\"ANH\",[\"s-vsat-anh\"]]"
+  } ]
+}

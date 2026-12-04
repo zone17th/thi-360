@@ -1,0 +1,122 @@
+{
+  "checkFingerprint" : "ad7d95bad8524d335175ef596b411a94c04a33a0e94aa600e13b4cd3d731b1b7",
+  "examQuotas" : [ ],
+  "overview" : {
+    "maxScore" : "n:10",
+    "parts" : [ {
+      "maxPoints" : "n:10",
+      "name" : "Ngữ văn",
+      "questionCount" : "n:7",
+      "questionCountOnPaper" : "n:7",
+      "questionCountRequired" : "n:7",
+      "sections" : [ {
+        "questionCount" : "n:7",
+        "subjectCode" : "VAN"
+      } ]
+    } ],
+    "questionCount" : "n:7",
+    "referenceMax" : null
+  },
+  "parts" : {
+    "examQuotas" : [ ],
+    "parts" : [ {
+      "durationMinutes" : "n:120",
+      "id" : "ba5e0000-0000-7000-9000-000000000001",
+      "maxPoints" : "n:10",
+      "name" : "Ngữ văn",
+      "options" : [ ],
+      "order" : "n:1",
+      "participation" : {
+        "choose" : null,
+        "mode" : "ALL"
+      },
+      "questionCount" : "n:7",
+      "questionCountOnPaper" : "n:7",
+      "questionCountRequired" : "n:7",
+      "sections" : [ {
+        "blocks" : [ {
+          "answerFormats" : [ ],
+          "answerTypeLocked" : false,
+          "childAnswerType" : "ESSAY",
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000003",
+          "matrix" : {
+            "basis" : "QUESTION",
+            "byCompetency" : [ ],
+            "byDifficulty" : [ {
+              "code" : "NB",
+              "value" : "n:2"
+            }, {
+              "code" : "TH",
+              "value" : "n:2"
+            }, {
+              "code" : "VD",
+              "value" : "n:1"
+            } ],
+            "byGrade" : [ ],
+            "cells" : [ ],
+            "difficultyEnforcement" : "REFERENCE",
+            "gradeEnforcement" : "REFERENCE",
+            "mode" : "SEPARATE",
+            "unit" : "COUNT"
+          },
+          "name" : "Đọc hiểu",
+          "omitted" : false,
+          "questionCount" : "n:5",
+          "questionType" : "QUESTION_SET",
+          "requiredPointsPerQuestion" : "n:0.8",
+          "setCount" : "n:1",
+          "setSize" : "n:5",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "THPTQG_VAN_READING",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "answerTypeLocked" : false,
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000004",
+          "name" : "Viết đoạn văn (khoảng 200 chữ)",
+          "omitted" : false,
+          "questionCount" : "n:1",
+          "questionType" : "ESSAY",
+          "requiredPointsPerQuestion" : "n:2",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "THPTQG_VAN_PARA",
+          "topicQuotas" : [ ]
+        }, {
+          "answerFormats" : [ ],
+          "answerTypeLocked" : false,
+          "childConditions" : [ ],
+          "id" : "ba5e0000-0000-7000-9000-000000000005",
+          "name" : "Viết bài văn (khoảng 600 chữ)",
+          "omitted" : true,
+          "questionType" : "ESSAY",
+          "requiredPointsPerQuestion" : "n:4",
+          "shuffleEditable" : false,
+          "shuffleUnits" : true,
+          "slots" : [ ],
+          "tagCodes" : [ ],
+          "templateGroupCode" : "THPTQG_VAN_ESSAY",
+          "topicQuotas" : [ ]
+        } ],
+        "id" : "ba5e0000-0000-7000-9000-000000000002",
+        "questionCount" : "n:7",
+        "subjectCode" : "VAN",
+        "topicQuotas" : [ ]
+      } ],
+      "subjectPool" : [ ]
+    } ]
+  },
+  "saved" : [ {
+    "status" : "n:200"
+  }, {
+    "status" : "n:200"
+  } ],
+  "structureHash" : "a5cc8f6607eff56a0eb73a27d9c496016bc5125befaaa2fad0277f9d328d583f"
+}

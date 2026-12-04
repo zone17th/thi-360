@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,9 +16,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import vn.unicom.thi360.exam.application.structure.KindCheckRules;
+import vn.unicom.thi360.exam.application.structure.KindRuleViolation;
+import vn.unicom.thi360.exam.domain.AnswerQuota;
+import vn.unicom.thi360.exam.domain.AnswerQuotaPlan;
+import vn.unicom.thi360.exam.domain.AnswerQuotaRoute;
+import vn.unicom.thi360.exam.domain.AnswerQuotas;
+import vn.unicom.thi360.exam.domain.BlockCounts;
 import vn.unicom.thi360.exam.domain.BlockMatrix;
 import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.Exam;
+import vn.unicom.thi360.exam.domain.ExamContext;
+import vn.unicom.thi360.exam.domain.ExamKindStructureRules;
 import vn.unicom.thi360.exam.domain.ExamPart;
 import vn.unicom.thi360.exam.domain.ExamPartOption;
 import vn.unicom.thi360.exam.domain.ExamSection;
@@ -26,10 +36,11 @@ import vn.unicom.thi360.exam.domain.MatrixMode;
 import vn.unicom.thi360.exam.domain.MatrixUnit;
 import vn.unicom.thi360.exam.domain.OptionKind;
 import vn.unicom.thi360.exam.domain.ParticipationMode;
-import vn.unicom.thi360.exam.domain.BlockCounts;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.domain.QuotaBasis;
 import vn.unicom.thi360.exam.domain.QuotaEnforcement;
+import vn.unicom.thi360.exam.domain.ResolvedCounts;
+import vn.unicom.thi360.exam.domain.RowForm;
 import vn.unicom.thi360.exam.domain.TopicQuota;
 import vn.unicom.thi360.exam.domain.solver.PathResult;
 import vn.unicom.thi360.exam.domain.solver.SectionOnPath;
@@ -60,6 +71,7 @@ public final class ExamCheckRules {
     private final Map<UUID, UUID> topicParents;
     private final TemplateFacts template;
     private final String kindCode;
+    private final KindHook kindHook;
     private final Map<String, SectionContext> sections = new LinkedHashMap<>();
     private final Map<String, ExamPartOption> options = new LinkedHashMap<>();
     private final Map<String, ExamPart> parts = new LinkedHashMap<>();
@@ -94,7 +106,15 @@ public final class ExamCheckRules {
     public ExamCheckRules(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
                           Map<String, Map<String, List<String>>> combinationsByPart,
                           Map<UUID, UUID> topicParents, TemplateFacts template, String kindCode) {
+        this(mapper, exam, document, combinationsByPart, topicParents, template, kindCode, null);
+    }
+
+    /** {@code kindHook} asks the kind's check rules from {@link #common()}; null on paths that never block on them. */
+    public ExamCheckRules(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
+                          Map<String, Map<String, List<String>>> combinationsByPart,
+                          Map<UUID, UUID> topicParents, TemplateFacts template, String kindCode, KindHook kindHook) {
         this.kindCode = kindCode;
+        this.kindHook = kindHook;
         this.template = template;
         this.topicParents = topicParents;
         this.combinationsByPart = combinationsByPart;
@@ -109,9 +129,7 @@ public final class ExamCheckRules {
                 options.put(option.id(), option);
                 for (ExamSection section : option.sections()) sections.put(section.id(), new SectionContext(part, option.id(), section, false));
                 if (!option.blocks().isEmpty()) {
-                    int count = option.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
-                    ExamSection synthetic = new ExamSection(option.id() + ":blocks", option.code(), count,
-                            null, null, null, null, option.blocks());
+                    ExamSection synthetic = syntheticDirectSection(option);
                     sections.put(synthetic.id(), new SectionContext(part, option.id(), synthetic, true));
                 }
             }
@@ -153,7 +171,89 @@ public final class ExamCheckRules {
             }
         }
         found.addAll(templateIssues());
+        found.addAll(kindIssues());
+        found.addAll(mapidPendingIssues());
         return found;
+    }
+
+    /**
+     * MAPID_PENDING (spec R-6): one blocking issue per row whose own MAPID rules still name an unresolved template code,
+     * per Required topic-matrix row with one, and per section whose own rule has one. A Reference topic row never blocks.
+     */
+    List<ObjectNode> mapidPendingIssues() {
+        List<ObjectNode> found = new ArrayList<>();
+        for (SectionContext context : sections.values()) {
+            if (context.directBlocks) continue;
+            ExamSection section = context.section;
+            Set<String> waiting = mapidPending(section);
+            if (section.mapidRules().stream().anyMatch(rule -> rule.groupId() == null && !rule.unresolved().isEmpty())) {
+                found.add(pending(sectionIssue("MAPID_PENDING", "SOURCE", context, null)));
+            }
+            for (QuestionBlock block : section.blocks()) {
+                if (!waiting.contains(block.id())) continue;
+                ObjectNode failure = sectionIssue("MAPID_PENDING", "SOURCE", context, null);
+                blockContext(failure, block);
+                found.add(pending(failure));
+            }
+            for (var row : section.topicMatrix()) {
+                if (!waiting.contains(row.id())) continue;
+                ObjectNode failure = sectionIssue("MAPID_PENDING", "SOURCE", context, null);
+                failure.put("rowId", row.id());
+                pending(failure);
+                failure.put("key", failure.path("key").asText() + "|row:" + row.id());
+                found.add(failure);
+            }
+        }
+        return found;
+    }
+
+    private ObjectNode pending(ObjectNode failure) {
+        return issues.target(issues.key(failure), null);
+    }
+
+    /** Ids of the rows of {@code section} that wait for MAPID: blocks with an own rule and Required topic rows. */
+    static Set<String> mapidPending(ExamSection section) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (var rule : section.mapidRules()) {
+            if (rule.groupId() != null && !rule.unresolved().isEmpty()) ids.add(rule.groupId());
+        }
+        for (var row : section.topicMatrix()) {
+            if (row.enforcement() != QuotaEnforcement.REFERENCE && !row.unresolved().isEmpty()) ids.add(row.id());
+        }
+        return ids;
+    }
+
+    /** Every violation of the kind's check rules (plan B1 "Điểm móc") is a blocking structure issue. */
+    private List<ObjectNode> kindIssues() {
+        if (kindHook == null) return List.of();
+        List<ObjectNode> found = new ArrayList<>();
+        for (KindRuleViolation violation : kindHook.rules().check(kindHook.context(), document, kindHook.structureRules())) {
+            KindRuleViolation.Target target = violation.target();
+            SectionContext context = target == null || target.sectionId() == null ? null : sections.get(target.sectionId());
+            ObjectNode issue = context == null ? issue(violation.code(), "STRUCTURE", null, null, null)
+                    : sectionIssue(violation.code(), "STRUCTURE", context, null);
+            if (target != null) {
+                if (target.blockId() != null) issue.put("blockId", target.blockId());
+                if (target.rowId() != null) issue.put("rowId", target.rowId());
+                if (target.position() != null) issue.put("position", target.position());
+                if (target.field() != null) issue.put("field", target.field());
+            }
+            issues.key(issue);
+            // The shared key ignores row, position and field: without them two violations of one rule would merge.
+            if (target != null) {
+                issue.put("key", issue.path("key").asText() + "|row:" + Objects.toString(target.rowId(), "")
+                        + "|pos:" + Objects.toString(target.position(), "") + "|field:" + Objects.toString(target.field(), ""));
+            }
+            found.add(issue);
+        }
+        return found;
+    }
+
+    /** The kind check-rule hook with the facts it reads: the exam row context and the kind's structure rules. */
+    public record KindHook(KindCheckRules rules, ExamContext context, ExamKindStructureRules structureRules) { }
+
+    private ExamKindStructureRules structureRules() {
+        return kindHook == null ? null : kindHook.structureRules();
     }
 
     /** Template-driven errors: publish ban (D11) and locked structure counts (H27). */
@@ -321,8 +421,11 @@ public final class ExamCheckRules {
                 : pair.current().blocks().stream()
                         .filter(block -> !Boolean.TRUE.equals(block.omitted()) && !reenabled.contains(block)).toList();
         SectionContext context = pair.current() == null ? null : sections.get(pair.current().id());
+        Map<QuestionBlock, Integer> resolvedCounts = new IdentityHashMap<>();
+        recordResolvedBlockCounts(pair.locked(), resolvedCounts);
+        recordResolvedBlockCounts(pair.current(), resolvedCounts);
         for (Slot<QuestionBlock> slot : pair(expected, actual, QuestionBlock::id, ExamCheckRules::blockSignature,
-                null, ExamCheckRules::fixedCount)) {
+                null, block -> resolvedCounts.getOrDefault(block, 0))) {
             ObjectNode failure;
             if (pair.literature()) {
                 if (context == null || !answerTypeChanged(slot)) continue;
@@ -396,9 +499,18 @@ public final class ExamCheckRules {
             if (!Objects.equals(locked.setCount(), current.setCount())) return "SET_COUNT";
             if (!Objects.equals(locked.setSize(), current.setSize())) return "SET_SIZE";
             if (!childTypes(locked).equals(childTypes(current))) return "TYPE";
-            return fixedCount(locked) != fixedCount(current) ? "COUNT" : null;
+            return rowCount(locked, lockedSection) != rowCount(current, currentSection) ? "COUNT" : null;
         }
         return rowCount(locked, lockedSection) == rowCount(current, currentSection) ? null : "COUNT";
+    }
+
+    private static void recordResolvedBlockCounts(ExamSection section, Map<QuestionBlock, Integer> target) {
+        if (section == null) return;
+        ResolvedCounts resolved = BlockCounts.resolve(section, null);
+        for (QuestionBlock block : section.blocks()) {
+            Integer count = resolved.of(block.id());
+            if (count != null) target.put(block, count);
+        }
     }
 
     /**
@@ -417,11 +529,10 @@ public final class ExamCheckRules {
         return types;
     }
 
-    /** Questions a row takes: its explicit count, or what a "take the remainder" row leaves of the section. */
+    /** Questions a row takes: resolved via {@link BlockCounts#resolve}. */
     private static int rowCount(QuestionBlock block, ExamSection section) {
-        if (block.questionCount() != null || isSet(block)) return fixedCount(block);
-        int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
-        return section.questionCount() == null ? 0 : Math.max(0, section.questionCount() - fixed);
+        Integer count = BlockCounts.resolve(section, null).of(block.id());
+        return count == null ? 0 : count;
     }
 
     /** A group is the same row when it has the same type, child type and template group code. */
@@ -532,11 +643,22 @@ public final class ExamCheckRules {
         if (option == null) return List.of();
         List<ExamSection> result = new ArrayList<>(option.sections());
         if (!option.blocks().isEmpty()) {
-            result.add(new ExamSection(option.id() + ":blocks", option.code(),
-                    option.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum(),
-                    null, null, null, null, option.blocks()));
+            result.add(syntheticDirectSection(option));
         }
         return result;
+    }
+
+    static ExamSection syntheticDirectSection(ExamPartOption option) {
+        ExamSection holder = new ExamSection(option.id() + ":blocks", option.code(), null,
+                null, null, null, null, option.blocks());
+        ResolvedCounts resolved = BlockCounts.resolve(holder, null);
+        int count = resolved.allocated() != null ? resolved.allocated()
+                : option.blocks().stream().mapToInt(block -> {
+                    Integer n = resolved.of(block.id());
+                    return n == null ? 0 : n;
+                }).sum();
+        return new ExamSection(option.id() + ":blocks", option.code(), count,
+                null, null, null, null, option.blocks());
     }
 
     /**
@@ -567,14 +689,19 @@ public final class ExamCheckRules {
     }
 
     /**
-     * Questions the groups of a section really take: explicit counts, plus the remainder of the declared section
-     * count for a "take the remainder" group (the same rule as the solver), so explicit 30 and remainder over 30 agree.
+     * Questions the groups of a section really take, resolved through {@link BlockCounts#resolve}.
      */
     static int groupTotal(ExamSection section) {
-        int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
-        boolean remainder = section.blocks().stream().anyMatch(block ->
-                !Boolean.TRUE.equals(block.omitted()) && block.questionCount() == null && !isSet(block));
-        return remainder && section.questionCount() != null ? Math.max(fixed, section.questionCount()) : fixed;
+        ResolvedCounts resolved = BlockCounts.resolve(section, null);
+        if (resolved.allocated() != null) {
+            return resolved.allocated();
+        }
+        int sum = 0;
+        for (QuestionBlock block : section.blocks()) {
+            Integer count = resolved.of(block.id());
+            if (count != null) sum += count;
+        }
+        return sum;
     }
 
     /**
@@ -817,7 +944,8 @@ public final class ExamCheckRules {
                     found.add(issue("OPTION_EMPTY", "STRUCTURE", part, option.id(), null));
                 }
                 if (!option.blocks().isEmpty() && option.kind() == OptionKind.SUBJECT
-                        && option.blocks().stream().anyMatch(block -> !isSet(block) && block.questionCount() == null)) {
+                        && option.blocks().stream().anyMatch(block -> BlockCounts.isRemainder(block)
+                                || BlockCounts.rowForm(block) == RowForm.PERCENT)) {
                     found.add(issue("SECTION_TOTAL_MISMATCH", "STRUCTURE", part, option.id(), null));
                 }
                 if (option.kind() == OptionKind.SUBJECT_CHOICE) {
@@ -827,11 +955,12 @@ public final class ExamCheckRules {
                         int fullCount = option.countsByPick().stream().mapToInt(Integer::intValue).max().orElse(0);
                         for (ExamSection section : option.sections()) {
                             int count = section.questionCount() == null ? fullCount : section.questionCount();
-                            int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
+                            ResolvedCounts resolved = BlockCounts.resolve(section, count);
                             int singles = 0;
                             for (QuestionBlock block : section.blocks()) {
                                 if (Boolean.TRUE.equals(block.omitted()) || isSet(block)) continue;
-                                singles += block.questionCount() == null ? Math.max(0, count - fixed) : block.questionCount();
+                                Integer rowCount = resolved.of(block.id());
+                                if (rowCount != null) singles += rowCount;
                             }
                             if (singles < 2) {
                                 ObjectNode failure = issue("SUBJECT_CHOICE_TRIM_IMPOSSIBLE", "STRUCTURE", part, option.id(), section);
@@ -849,20 +978,10 @@ public final class ExamCheckRules {
             if (section.id() == null || section.subjectCode() == null) {
                 found.add(issue("INFO_MISSING", "INFO", context.part, context.optionId, section));
             }
-            long remainders = section.blocks().stream().filter(block -> !Boolean.TRUE.equals(block.omitted()) && block.questionCount() == null && !isSet(block)).count();
+            long remainders = section.blocks().stream().filter(BlockCounts::isRemainder).count();
             if (remainders > 1) found.add(issue("SECTION_TOTAL_MISMATCH", "STRUCTURE", context.part, context.optionId, section));
             if (section.answerQuotas() != null) {
-                Set<QuestionType> answerTypes = new LinkedHashSet<>();
-                for (var value : section.answerQuotas().items()) {
-                    if (value.answerType() == null) found.add(issue("INFO_MISSING", "INFO", context.part, context.optionId, section));
-                    if (value.answerType() != null && !answerTypes.add(value.answerType())) {
-                        ObjectNode duplicate = sectionIssue("ANSWER_QUOTA_DUPLICATE", "MATRIX", context, null);
-                        duplicate.put("answerType", value.answerType().name());
-                        found.add(issues.key(duplicate));
-                    }
-                    if (value.value() != null && value.value().signum() < 0) found.add(negative(context, null, value.value(), null));
-                    if (notInteger(value.value())) found.add(nonInteger(context, null, value.value(), null));
-                }
+                checkAnswerQuotas(found, context, section.answerQuotas());
             }
             fractionalMatrix(found, context, null, section.matrix());
             // With a MAPID mode the rules are the source of truth: the legacy topic quotas are ignored (UNI-2758).
@@ -1128,8 +1247,7 @@ public final class ExamCheckRules {
                 SectionContext context = sections.get(section.id());
                 if (context == null) continue;
                 int count = section.questionCount() == null ? 0 : section.questionCount();
-                int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
-                subjectFormLimits(found, context, count, fixed);
+                subjectFormLimits(found, context, count, BlockCounts.resolve(section, count));
             }
         }
         return dedupe(found);
@@ -1218,15 +1336,15 @@ public final class ExamCheckRules {
             ExamPartOption option = context.optionId == null ? null : options.get(context.optionId);
             boolean subjectChoice = option != null && option.kind() == OptionKind.SUBJECT_CHOICE;
             if (subjectChoice) total += count;
-            int fixed = context.section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
+            ResolvedCounts resolved = BlockCounts.resolve(context.section, count);
             for (QuestionBlock block : context.section.blocks()) {
                 if (Boolean.TRUE.equals(block.omitted())) {
                     partsWithOmitted.add(context.part.id());
                     continue;
                 }
                 partsWithActiveBlocks.add(context.part.id());
-                int groupCount = isSet(block) || block.questionCount() != null
-                        ? fixedCount(block) : Math.max(0, count - fixed);
+                Integer resolvedCount = resolved.of(block.id());
+                int groupCount = resolvedCount == null ? 0 : resolvedCount;
                 actualCounts.merge(context.part.id(), groupCount, Integer::sum);
                 if (!subjectChoice) total += groupCount;
                 if (groupCount == 0) {
@@ -1323,16 +1441,23 @@ public final class ExamCheckRules {
         ExamSection section = context.section;
         boolean varies = possible.size() > 1;
         int min = possible.stream().mapToInt(Integer::intValue).min().orElse(count);
-        int max = possible.stream().mapToInt(Integer::intValue).max().orElse(count);
-        int fixed = section.blocks().stream().mapToInt(ExamCheckRules::fixedCount).sum();
-        subjectFormLimits(found, context, count, fixed);
-        List<QuestionBlock> remaining = section.blocks().stream().filter(block -> !Boolean.TRUE.equals(block.omitted()) && block.questionCount() == null && !isSet(block)).toList();
-        if (remaining.size() > 1 || (!remaining.isEmpty() && fixed > min)) {
-            ObjectNode issue = sectionIssue("SECTION_TOTAL_MISMATCH", "STRUCTURE", context, varies ? count : null);
-            issue.put("required", min); issue.put("available", fixed); found.add(issues.key(issue));
-        } else if (remaining.isEmpty() && fixed != count) {
-            ObjectNode issue = sectionIssue("SECTION_TOTAL_MISMATCH", "STRUCTURE", context, varies ? count : null);
-            issue.put("required", count); issue.put("available", fixed); found.add(issues.key(issue));
+        ResolvedCounts resolved = BlockCounts.resolve(section, count);
+        subjectFormLimits(found, context, count, resolved);
+        List<QuestionBlock> remaining = section.blocks().stream().filter(BlockCounts::isRemainder).toList();
+        if (!remaining.isEmpty()) {
+            ResolvedCounts atMin = min == count ? resolved : BlockCounts.resolve(section, min);
+            int fixedAtMin = sumResolved(section, atMin, false);
+            if (remaining.size() > 1 || fixedAtMin > min) {
+                ObjectNode issue = sectionIssue("SECTION_TOTAL_MISMATCH", "STRUCTURE", context, varies ? count : null);
+                issue.put("required", min); issue.put("available", fixedAtMin); found.add(issues.key(issue));
+            }
+        } else {
+            Integer allocated = resolved.allocated();
+            int actualTotal = allocated != null ? allocated : sumResolved(section, resolved, true);
+            if (allocated == null || actualTotal != count) {
+                ObjectNode issue = sectionIssue("SECTION_TOTAL_MISMATCH", "STRUCTURE", context, varies ? count : null);
+                issue.put("required", count); issue.put("available", actualTotal); found.add(issues.key(issue));
+            }
         }
         // A standard exam must name an answer type per block. A review exam's "Bất kỳ" (questionType null, no answer
         // quotas) means any type, which SolverInputBuilder already generates, so the rule does not apply to it.
@@ -1345,14 +1470,15 @@ public final class ExamCheckRules {
         }
         boolean countVaries = varies && ((section.answerQuotas() != null && section.answerQuotas().unit() == MatrixUnit.COUNT)
                 || (section.matrix() != null && section.matrix().unit() == MatrixUnit.COUNT));
-        if (section.answerQuotas() != null) {
+        if (section.answerQuotas() != null
+                && !AnswerQuotaRoute.of(section.answerQuotas(), structureRules()).needsNewResolution()) {
             values(found, context, null, section.answerQuotas().items().stream().map(value -> value.value()).toList(),
                     section.answerQuotas().unit(), count, null, "ANSWER_QUOTA_TOTAL_MISMATCH", countVaries, varies ? count : null);
         }
         matrix(found, context, null, section.matrix(), count, "SUBJECT_MATRIX_TOTAL_MISMATCH", countVaries, varies ? count : null);
         for (QuestionBlock block : section.blocks()) {
             if (Boolean.TRUE.equals(block.omitted())) continue;
-            int groupCount = BlockCounts.isRemainder(block) ? Math.max(0, count - fixed) : fixedCount(block);
+            Integer groupCount = resolved.of(block.id());
             if (isSet(block) && block.questionCount() != null
                     && !(block.setCount() == null && block.setSize() == null)
                     && (block.setCount() == null || block.setSize() == null || block.setCount() * block.setSize() != block.questionCount())) {
@@ -1361,9 +1487,21 @@ public final class ExamCheckRules {
                 issue.put("available", (block.setCount() == null ? 0 : block.setCount()) * (block.setSize() == null ? 0 : block.setSize()));
                 found.add(issues.key(issue));
             }
-            matrix(found, context, block, block.matrix(), groupCount, "MATRIX_TOTAL_MISMATCH", false, varies ? count : null);
+            if (groupCount != null) {
+                matrix(found, context, block, block.matrix(), groupCount, "MATRIX_TOTAL_MISMATCH", false, varies ? count : null);
+            }
         }
         rowDifficulty(found, context);
+    }
+
+    private static int sumResolved(ExamSection section, ResolvedCounts resolved, boolean includeRemainders) {
+        int sum = 0;
+        for (QuestionBlock block : section.blocks()) {
+            if (!includeRemainders && BlockCounts.isRemainder(block)) continue;
+            Integer count = resolved.of(block.id());
+            if (count != null) sum += count;
+        }
+        return sum;
     }
 
     /** FTM R-16, one error per level at the subject; a review exam keeps its own shape. */
@@ -1387,7 +1525,7 @@ public final class ExamCheckRules {
      * class builds for them ({@code SectionContext.directBlocks}) is no subject section here, and
      * {@link ExamCheckValidity#rulesChanged} reads the same three arrays.
      */
-    private void subjectFormLimits(List<ObjectNode> found, SectionContext context, int count, int fixed) {
+    private void subjectFormLimits(List<ObjectNode> found, SectionContext context, int count, ResolvedCounts resolved) {
         if (isReview() || context.directBlocks()) return;
         ExamSection section = context.section;
         SubjectFormLimits.Limit limit = SubjectFormLimits.of(kindCode, section.subjectCode()).orElse(null);
@@ -1413,7 +1551,7 @@ public final class ExamCheckRules {
             if (available == null) failure.putNull("available"); else failure.put("available", available);
             found.add(issues.key(failure));
         }
-        Integer shortAnswers = shortAnswerCount(section, count, fixed);
+        Integer shortAnswers = shortAnswerCount(section, count, resolved);
         if (shortAnswers != null && shortAnswers < limit.shortAnswerMin()) {
             ObjectNode failure = sectionIssue("SHORT_ANSWER_MIN", "STRUCTURE", context, null);
             failure.put("required", limit.shortAnswerMin());
@@ -1427,7 +1565,7 @@ public final class ExamCheckRules {
      * with the solver's own quota conversion ({@link ExamCheckQuantities#rows}). Null when the quota cannot be resolved
      * (missing or fractional value, PERCENT not adding up to 100); the answer-quota rules report that case.
      */
-    private static Integer shortAnswerCount(ExamSection section, int count, int fixed) {
+    private static Integer shortAnswerCount(ExamSection section, int count, ResolvedCounts resolved) {
         if (section.answerQuotas() != null) {
             var items = section.answerQuotas().items();
             int[] rows = ExamCheckQuantities.rows(items.stream().map(item -> item.value()).toList(), section.answerQuotas().unit(), count);
@@ -1439,7 +1577,8 @@ public final class ExamCheckRules {
         int total = 0;
         for (QuestionBlock block : section.blocks()) {
             if (Boolean.TRUE.equals(block.omitted()) || block.questionType() != QuestionType.SHORT_ANSWER) continue;
-            total += block.questionCount() == null ? Math.max(0, count - fixed) : block.questionCount();
+            Integer rowCount = resolved.of(block.id());
+            if (rowCount != null) total += rowCount;
         }
         return total;
     }
@@ -1519,6 +1658,84 @@ public final class ExamCheckRules {
         return true;
     }
 
+    private void checkAnswerQuotas(List<ObjectNode> found, SectionContext context, AnswerQuotas quotas) {
+        ExamSection section = context.section;
+        AnswerQuotaRoute route = AnswerQuotaRoute.of(quotas, structureRules());
+        boolean oneDecimalAllowed = allowsOneDecimalPercent(quotas.unit(), QuotaBasis.QUESTION);
+        boolean itemInvalid = false;
+        Set<QuestionType> seenTypes = route.hasTerms() ? null : new LinkedHashSet<>();
+        List<AnswerQuota> items = quotas.items();
+        for (int i = 0; i < items.size(); i++) {
+            AnswerQuota value = items.get(i);
+            if (value.answerType() == null) {
+                found.add(issue("INFO_MISSING", "INFO", context.part, context.optionId, section));
+                itemInvalid = true;
+            } else if (route.hasTerms()) {
+                for (int j = 0; j < i; j++) {
+                    AnswerQuota earlier = items.get(j);
+                    if (earlier.answerType() != null && AnswerQuotaPlan.overlap(earlier, value)) {
+                        ObjectNode duplicate = sectionIssue("ANSWER_QUOTA_DUPLICATE", "MATRIX", context, null);
+                        duplicate.put("answerType", value.answerType().name());
+                        found.add(issues.key(duplicate));
+                        itemInvalid = true;
+                        break;
+                    }
+                }
+            } else if (!seenTypes.add(value.answerType())) {
+                ObjectNode duplicate = sectionIssue("ANSWER_QUOTA_DUPLICATE", "MATRIX", context, null);
+                duplicate.put("answerType", value.answerType().name());
+                found.add(issues.key(duplicate));
+                itemInvalid = true;
+            }
+            if (value.value() != null && value.value().signum() < 0) {
+                found.add(negative(context, null, value.value(), null));
+                itemInvalid = true;
+            }
+            if (notAllowedNumber(value.value(), oneDecimalAllowed)) {
+                found.add(nonInteger(context, null, value.value(), null));
+                itemInvalid = true;
+            }
+        }
+        if (route.needsNewResolution() && !itemInvalid) {
+            resolveQuotasPreCheck(found, context, section, quotas);
+        }
+    }
+
+    /**
+     * The list is resolved at every count the subject can take: each count of a subject-choice option (the solver
+     * ignores the section count there), else the section count. No count at all is an incomplete section.
+     */
+    private void resolveQuotasPreCheck(List<ObjectNode> found, SectionContext context,
+            ExamSection section, AnswerQuotas quotas) {
+        ExamPartOption option = context.optionId == null ? null : options.get(context.optionId);
+        if (option != null && option.kind() == OptionKind.SUBJECT_CHOICE) {
+            if (option.countsByPick() == null || option.countsByPick().isEmpty()
+                    || option.countsByPick().stream().anyMatch(count -> count == null || count < 0)) {
+                found.add(sectionIssue("SECTION_INCOMPLETE", "STRUCTURE", context, null));
+                return;
+            }
+            for (Integer pickCount : option.countsByPick().stream().distinct().toList()) {
+                addResolvedQuotaError(found, context, quotas, pickCount, pickCount);
+            }
+            return;
+        }
+        if (section.questionCount() == null || section.questionCount() < 0) {
+            found.add(sectionIssue("SECTION_INCOMPLETE", "STRUCTURE", context, null));
+            return;
+        }
+        addResolvedQuotaError(found, context, quotas, section.questionCount(), null);
+    }
+
+    private void addResolvedQuotaError(List<ObjectNode> found, SectionContext context,
+            AnswerQuotas quotas, int targetCount, Integer subjectCount) {
+        AnswerQuotaPlan.Result resolved = AnswerQuotaPlan.resolve(quotas.items(), quotas.unit(), targetCount);
+        if (resolved.error() == null) return;
+        ObjectNode failure = sectionIssue(resolved.error().code(), "MATRIX", context, subjectCount);
+        if (resolved.error().required() != null) failure.put("required", resolved.error().required());
+        if (resolved.error().available() != null) failure.put("available", resolved.error().available());
+        found.add(issues.key(failure));
+    }
+
     private void fractionalMatrix(List<ObjectNode> found, SectionContext context, QuestionBlock block, BlockMatrix matrix) {
         if (matrix == null) return;
         boolean required = (!matrix.cells().isEmpty() && matrix.gradeEnforcement() == QuotaEnforcement.REQUIRED)
@@ -1536,19 +1753,33 @@ public final class ExamCheckRules {
             found.add(issues.key(issue));
         }
         boolean pointBasis = matrix.basis() == QuotaBasis.POINTS;
+        boolean oneDecimalAllowed = allowsOneDecimalPercent(matrix.unit(), matrix.basis());
         matrix.cells().forEach(value -> invalidValue(found, context, block, value.value(), null,
-                pointBasis && matrix.gradeEnforcement() == QuotaEnforcement.REFERENCE));
+                pointBasis && matrix.gradeEnforcement() == QuotaEnforcement.REFERENCE, oneDecimalAllowed));
         matrix.byGrade().forEach(value -> invalidValue(found, context, block, value.value(), "GRADE",
-                pointBasis && matrix.gradeEnforcement() == QuotaEnforcement.REFERENCE));
+                pointBasis && matrix.gradeEnforcement() == QuotaEnforcement.REFERENCE, oneDecimalAllowed));
         matrix.byDifficulty().forEach(value -> invalidValue(found, context, block, value.value(), "DIFFICULTY",
-                pointBasis && matrix.difficultyEnforcement() == QuotaEnforcement.REFERENCE));
-        matrix.byCompetency().forEach(value -> invalidValue(found, context, block, value.value(), "COMPETENCY", false));
+                pointBasis && matrix.difficultyEnforcement() == QuotaEnforcement.REFERENCE, oneDecimalAllowed));
+        matrix.byCompetency().forEach(value -> invalidValue(found, context, block, value.value(), "COMPETENCY",
+                false, oneDecimalAllowed));
+    }
+
+    private boolean allowsOneDecimalPercent(MatrixUnit unit, QuotaBasis basis) {
+        return structureRules() != null && unit == MatrixUnit.PERCENT && basis == QuotaBasis.QUESTION;
     }
 
     private void invalidValue(List<ObjectNode> found, SectionContext context, QuestionBlock block, BigDecimal value,
-                              String dimension, boolean decimalAllowed) {
-        if (value == null || (!decimalAllowed && notInteger(value))) found.add(nonInteger(context, block, value, dimension));
-        else if (value.signum() < 0) found.add(negative(context, block, value, dimension));
+                              String dimension, boolean decimalAllowed, boolean oneDecimalAllowed) {
+        if (value == null || (!decimalAllowed && notAllowedNumber(value, oneDecimalAllowed))) {
+            found.add(nonInteger(context, block, value, dimension));
+        } else if (value.signum() < 0) {
+            found.add(negative(context, block, value, dimension));
+        }
+    }
+
+    private static boolean notAllowedNumber(BigDecimal value, boolean oneDecimalAllowed) {
+        if (value == null) return true;
+        return oneDecimalAllowed ? value.stripTrailingZeros().scale() > 1 : notInteger(value);
     }
 
     private ObjectNode negative(SectionContext context, QuestionBlock block, BigDecimal value, String dimension) {
@@ -1587,10 +1818,6 @@ public final class ExamCheckRules {
     private static void blockContext(ObjectNode issue, QuestionBlock block) { issue.put("blockId", block.id()); issue.put("blockName", block.name()); }
     private static boolean isChoice(ExamPart part) { return part.participation() != null && part.participation().mode() == ParticipationMode.CHOICE; }
     private static boolean isSet(QuestionBlock block) { return BlockCounts.isSet(block); }
-    private static int fixedCount(QuestionBlock block) {
-        Integer count = BlockCounts.declared(block);
-        return count == null ? 0 : count;
-    }
     private static List<ObjectNode> dedupe(List<ObjectNode> found) {
         Map<String, ObjectNode> result = new LinkedHashMap<>();
         found.forEach(issue -> result.putIfAbsent(issue.path("key").asText(), issue));

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -58,7 +60,22 @@ import vn.unicom.thi360.commerce.entitlement.application.GrantOrderCommand;
 import vn.unicom.thi360.commerce.entitlement.application.GrantOrderResult;
 import vn.unicom.thi360.commerce.order.domain.OrderState;
 import vn.unicom.thi360.commerce.support.CommerceTestFixtures;
+import vn.unicom.thi360.exam.ExamListingFixture;
+import vn.unicom.thi360.exam.domain.BlockMatrix;
+import vn.unicom.thi360.exam.domain.ExamPart;
+import vn.unicom.thi360.exam.domain.ItemShape;
+import vn.unicom.thi360.exam.domain.MapidMode;
+import vn.unicom.thi360.exam.domain.MapidRule;
+import vn.unicom.thi360.exam.domain.MapidRuleType;
+import vn.unicom.thi360.exam.domain.MatrixDimensionValue;
+import vn.unicom.thi360.exam.domain.MatrixMode;
+import vn.unicom.thi360.exam.domain.MatrixUnit;
+import vn.unicom.thi360.exam.domain.QuestionBlock;
+import vn.unicom.thi360.exam.domain.QuotaEnforcement;
+import vn.unicom.thi360.exam.domain.SectionLayout;
 import vn.unicom.thi360.exam.spi.PublishedExamPort;
+import vn.unicom.thi360.exam.tsa.TsaSourceFixture;
+import vn.unicom.thi360.exam.tsa.TsaStructureFixtures;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.questionbank.api.BulkQuestionStatusRequest;
 import vn.unicom.thi360.questionbank.api.SaveQuestionRequest;
@@ -843,6 +860,462 @@ class MeApiIdorIT extends AbstractIntegrationTest {
         assertAliceAttemptIntegrity(alice, aliceActiveAttemptId, shortAnswerItem.getId(), currentAliceSession);
     }
 
+    @Test
+    void otherStudentCannotReadAbortedTsaShortageAttempt() throws Exception {
+        List<UUID> tsaQuestions = new ArrayList<>();
+        List<UUID> tsaNodes = new ArrayList<>();
+        List<String> tsaKeys = new ArrayList<>();
+        UUID examId = null;
+        Student alice = null;
+        Student bob = null;
+        try {
+            String suffix = "IDORTSA_" + UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+            TsaSourceFixture fixture = new TsaSourceFixture(jdbc, objectMapper, suffix);
+            List<QuestionBlock> rows = new ArrayList<>(40);
+            List<MapidRule> rules = new ArrayList<>(40);
+            UUID pos26QuestionId = null;
+            for (int i = 1; i <= 40; i++) {
+                UUID node = fixture.knowledgeRoot("POS" + i, "Chủ đề " + i);
+                tsaNodes.add(node);
+                QuestionType type = i == 26 ? QuestionType.MATCHING : QuestionType.SINGLE_CHOICE;
+                ItemShape shape = type == QuestionType.SINGLE_CHOICE
+                        ? new ItemShape(null, null, null, null, null, List.of(4))
+                        : null;
+                BlockMatrix matrix = new BlockMatrix(
+                        MatrixMode.SEPARATE,
+                        MatrixUnit.COUNT,
+                        List.of(),
+                        List.of(new MatrixDimensionValue("G12", BigDecimal.ONE)),
+                        List.of(new MatrixDimensionValue("TH", BigDecimal.ONE)),
+                        List.of(),
+                        QuotaEnforcement.REQUIRED,
+                        QuotaEnforcement.REQUIRED,
+                        null);
+                String blockId = "pos-" + i;
+                rows.add(new QuestionBlock(
+                        blockId,
+                        "Vị trí " + i,
+                        type,
+                        1,
+                        null,
+                        null,
+                        null,
+                        matrix,
+                        null,
+                        null,
+                        null,
+                        BigDecimal.ONE,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        shape,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        Boolean.TRUE,
+                        "Chủ đề " + i));
+                rules.add(new MapidRule("src-" + blockId, MapidRuleType.SOURCE, blockId, List.of(node), null, null, null));
+                var qBuilder = fixture.single("TOAN").type(type).grade("G12").level("TH").knowledge(node);
+                if (type == QuestionType.MATCHING) {
+                    qBuilder.matching(3, 3);
+                } else {
+                    qBuilder.options(4);
+                }
+                UUID qId = qBuilder.insert().id();
+                tsaQuestions.add(qId);
+                if (i == 26) {
+                    pos26QuestionId = qId;
+                }
+            }
+
+            examId = TsaStructureFixtures.insertPartExam(jdbc, "MATH", 60, BigDecimal.valueOf(40));
+            ExamListingFixture.fill(jdbc, examId);
+            ExamPart mathPart = TsaStructureFixtures.partOf(
+                    "p-toan",
+                    1,
+                    "Tư duy Toán học",
+                    60,
+                    TsaStructureFixtures.mathSection(
+                            "tsa-toan",
+                            40,
+                            null,
+                            null,
+                            MapidMode.MATRIX,
+                            rules,
+                            SectionLayout.POSITION,
+                            rows));
+            long rev = jdbc.queryForObject("SELECT revision FROM exam.exam WHERE id = ?", Long.class, examId);
+            TsaStructureFixtures.putStructure(
+                            mockMvc, objectMapper, asUser(Permissions.EXAM_MODIFY), examId, rev, List.of(mathPart))
+                    .andExpect(status().isOk());
+            String checkJson = mockMvc.perform(post("/api/v1/admin/exams/{id}/check", examId)
+                            .with(asUser(Permissions.EXAM_MODIFY)))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString(StandardCharsets.UTF_8);
+            assertThat(objectMapper.readTree(checkJson).path("status").asText()).isEqualTo("VALID");
+            String pubKey = "idor-tsa-pub-" + UUID.randomUUID();
+            tsaKeys.add(pubKey);
+            ObjectNode pubBody = objectMapper.createObjectNode()
+                    .put("expectedRevision", jdbc.queryForObject(
+                            "SELECT revision FROM exam.exam WHERE id = ?", Long.class, examId));
+            pubBody.putArray("pathIds").add("default");
+            mockMvc.perform(post("/api/v1/admin/exams/{id}/publish", examId)
+                            .with(asUser(Permissions.EXAM_PUBLISH))
+                            .header("Idempotency-Key", pubKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(pubBody.toString()))
+                    .andExpect(status().isOk());
+
+            alice = createVerifiedStudent("alice-tsa-sh");
+            bob = createVerifiedStudent("bob-tsa-sh");
+            var serving = publishedExamPort.findServing(examId).orElseThrow();
+            AttemptTestFixtures.bindJdbc(jdbc);
+            GrantOrderResult.Line aliceGrant = AttemptTestFixtures.grantExam(
+                    grantService,
+                    alice.id(),
+                    examId,
+                    2,
+                    List.of(),
+                    "SCORE_AND_ANSWERS",
+                    serving.version().versionNo());
+            fixture.retireQuestions(List.of(pos26QuestionId));
+
+            MvcResult startRes = mockMvc.perform(post("/api/v1/me/attempts")
+                            .with(asStudent(alice))
+                            .header("Idempotency-Key", "idor-tsa-" + UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new StartAttemptRequest(aliceGrant.entitlementId(), null))))
+                    .andExpect(status().isAccepted())
+                    .andReturn();
+            UUID aliceAttemptId = UUID.fromString(
+                    objectMapper.readTree(startRes.getResponse().getContentAsString()).path("attemptId").asText());
+            awaitAbortedAttempt(aliceAttemptId);
+
+            String aliceStateJson = mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", aliceAttemptId)
+                            .with(asStudent(alice)))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString(StandardCharsets.UTF_8);
+            JsonNode aliceState = objectMapper.readTree(aliceStateJson);
+            assertThat(aliceState.path("abortReason").asText()).isEqualTo("GENERATION_FAILED");
+            assertThat(aliceState.path("shortage").path("partName").asText()).isEqualTo("Tư duy Toán học");
+            assertThat(aliceState.path("shortage").path("position").asInt()).isEqualTo(26);
+
+            String randomAttempt404Code = objectMapper.readTree(
+                            mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", UUID.randomUUID()).with(asStudent(bob)))
+                                    .andExpect(status().isNotFound())
+                                    .andReturn()
+                                    .getResponse()
+                                    .getContentAsString(StandardCharsets.UTF_8))
+                    .path("code").asText();
+            assertThat(randomAttempt404Code).isEqualTo("NOT_FOUND");
+
+            List<String> forbiddenSubstrings = List.of(
+                    aliceAttemptId.toString(),
+                    aliceGrant.entitlementId().toString(),
+                    "shortage",
+                    "Tư duy Toán học",
+                    "GENERATION_FAILED");
+            assertBobGets404NoLeak(
+                    get("/api/v1/me/attempts/{attemptId}", aliceAttemptId),
+                    bob,
+                    randomAttempt404Code,
+                    forbiddenSubstrings);
+            assertBobGets404NoLeak(
+                    post("/api/v1/me/attempts")
+                            .header("Idempotency-Key", "bob-tsa-" + UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new StartAttemptRequest(aliceGrant.entitlementId(), null))),
+                    bob,
+                    randomAttempt404Code,
+                    forbiddenSubstrings);
+        } finally {
+            for (Student s : List.of(alice == null ? new Student(null, "", "") : alice,
+                    bob == null ? new Student(null, "", "") : bob)) {
+                if (s.id() != null) {
+                    jdbc.update(
+                            "DELETE FROM attempt.attempt_audio_play WHERE attempt_id IN (SELECT id FROM attempt.attempt WHERE user_id = ?)",
+                            s.id());
+                    AttemptTestFixtures.cleanupUser(jdbc, s.id());
+                    createdUserIds.remove(s.id());
+                }
+            }
+            if (examId != null) {
+                jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", examId);
+                for (String table : List.of(
+                        "questionbank.question_usage_ledger",
+                        "exam.exam_check_unit",
+                        "exam.exam_check_job",
+                        "exam.exam_block_ref",
+                        "exam.exam_version",
+                        "exam.exam_check_run",
+                        "exam.exam_structure",
+                        "exam.exam_listing",
+                        "exam.exam_cover_asset")) {
+                    jdbc.update("DELETE FROM " + table + " WHERE exam_id = ?", examId);
+                }
+                jdbc.update(
+                        "DELETE FROM shared.outbox_event WHERE payload->>'examId' = ? OR payload->>'targetId' = ?",
+                        examId.toString(),
+                        examId.toString());
+                jdbc.update("DELETE FROM exam.exam WHERE id = ?", examId);
+            }
+            AttemptTestFixtures.cleanupSyntheticQuestions(jdbc, tsaQuestions);
+            for (UUID nodeId : tsaNodes) {
+                jdbc.update("DELETE FROM catalog.catalog_item WHERE id = ?", nodeId);
+            }
+            for (String key : tsaKeys) {
+                jdbc.update("DELETE FROM shared.idempotency_key WHERE key = ?", key);
+            }
+        }
+    }
+
+    @Test
+    void otherStudentCannotReadOrMutateActiveAndScoredTsaFullAttempt() throws Exception {
+        JsonNode devSet;
+        try (var in = new ClassPathResource("devdata/published-exam-set.json").getInputStream()) {
+            devSet = objectMapper.readTree(in);
+        }
+        JsonNode tsaBlock = devSet.path("tsa");
+        assertThat(tsaBlock.isObject()).as("published-exam-set.json contains tsa block").isTrue();
+        String tsaFullCode = tsaBlock.path("fullExam").asText();
+        assertThat(tsaFullCode).isNotBlank();
+
+        Student alice = createVerifiedStudent("alice.tsa");
+        Student bob = createVerifiedStudent("bob.tsa");
+
+        UUID tsaFullId = AttemptTestFixtures.dsExamId(jdbc, tsaFullCode);
+        var tsaServing = publishedExamPort.findServing(tsaFullId).orElseThrow();
+        UUID tsaOrderId = Ids.newId();
+        String tsaOrderCode = "DH261202" + tsaOrderId.toString().replace("-", "").substring(0, 6).toUpperCase();
+        CommerceTestFixtures.insertMinimalStubOrder(
+                jdbc, tsaOrderId, alice.id(), tsaFullId, tsaOrderCode, OrderState.FULFILLED);
+        jdbc.update(
+                "UPDATE commerce.purchase_order SET buyer_username = ?, buyer_full_name = ? WHERE id = ?",
+                alice.username(),
+                alice.fullName(),
+                tsaOrderId);
+        createdOrderIds.add(tsaOrderId);
+
+        GrantOrderResult.Line tsaGrant = grantService.grantForOrder(new GrantOrderCommand(
+                        tsaOrderId,
+                        tsaOrderCode,
+                        alice.id(),
+                        List.of(new GrantLine(
+                                tsaFullId,
+                                tsaServing.version().versionNo(),
+                                3,
+                                List.of(),
+                                Map.of(),
+                                "SCORE_AND_ANSWERS"))))
+                .lines()
+                .getFirst();
+        UUID tsaEntitlementId = tsaGrant.entitlementId();
+
+        // 1. Alice SCORED TSA attempt first so a second IN_PROGRESS attempt can coexist on the same entitlement
+        Attempt aliceScoredAttempt = startAttempt(alice, tsaEntitlementId, null);
+        UUID aliceScoredAttemptId = aliceScoredAttempt.getId();
+        UUID scoredSessionId = claimSession(alice, aliceScoredAttemptId, null, false);
+        List<AttemptPart> scoredParts = attemptPartRepository.findByAttemptIdOrderByOrdAsc(aliceScoredAttemptId);
+        assertThat(scoredParts).hasSize(3);
+
+        mockMvc.perform(post("/api/v1/me/attempts/{attemptId}/parts/{partId}/finish",
+                        aliceScoredAttemptId, scoredParts.get(0).getId())
+                        .with(asStudent(alice))
+                        .header("X-Attempt-Session", scoredSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new FinishPartRequest(List.of()))))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/me/attempts/{attemptId}/parts/{partId}/finish",
+                        aliceScoredAttemptId, scoredParts.get(1).getId())
+                        .with(asStudent(alice))
+                        .header("X-Attempt-Session", scoredSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new FinishPartRequest(List.of()))))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/me/attempts/{attemptId}/submit", aliceScoredAttemptId)
+                        .with(asStudent(alice))
+                        .header("Idempotency-Key", "qa-idor-tsa-sub-scored-" + UUID.randomUUID())
+                        .header("X-Attempt-Session", scoredSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SubmitAttemptRequest(List.of()))))
+                .andExpect(status().isOk());
+        outboxRelay.relayBatch(500);
+
+        String resultBody = mockMvc.perform(get("/api/v1/me/attempts/{attemptId}/result", aliceScoredAttemptId)
+                        .with(asStudent(alice)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        JsonNode resultJson = objectMapper.readTree(resultBody);
+        assertThat(resultJson.path("state").asText()).isEqualTo("SCORED");
+        assertThat(resultJson.path("reviewAvailable").asBoolean()).isTrue();
+        mockMvc.perform(get("/api/v1/me/attempts/{attemptId}/review", aliceScoredAttemptId)
+                        .with(asStudent(alice)))
+                .andExpect(status().isOk());
+
+        // 2. Alice ACTIVE TSA attempt with private answer in Part 0 (Mathematics)
+        Attempt aliceActiveAttempt = startAttempt(alice, tsaEntitlementId, null);
+        UUID aliceActiveAttemptId = aliceActiveAttempt.getId();
+        UUID activeSessionId = claimSession(alice, aliceActiveAttemptId, null, false);
+        List<AttemptPart> activeParts = attemptPartRepository.findByAttemptIdOrderByOrdAsc(aliceActiveAttemptId);
+        assertThat(activeParts).hasSize(3);
+        AttemptPart activePart0 = activeParts.get(0);
+        AttemptItem shortAnswerItem = attemptItemRepository.findByPartIdOrderByOrdAsc(activePart0.getId())
+                .stream()
+                .filter(i -> i.getQuestionType() == QuestionType.SHORT_ANSWER)
+                .findFirst()
+                .orElseThrow();
+        String aliceTsaSentinel = "ALICE_TSA_PRIVATE_ANSWER_8842";
+
+        mockMvc.perform(put("/api/v1/me/attempts/{attemptId}/answers", aliceActiveAttemptId)
+                        .with(asStudent(alice))
+                        .header("X-Attempt-Session", activeSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SaveAnswersRequest(
+                                List.of(new AnswerChange(
+                                        shortAnswerItem.getId(), 1L, new AnswerValue.ShortAnswer(aliceTsaSentinel))),
+                                null,
+                                null))))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", aliceActiveAttemptId).with(asStudent(alice)))
+                .andExpect(status().isOk());
+
+        // 3. Cross-student IDOR assertions: Bob receives 404 with zero leakage across active & scored TSA attempts
+        List<String> forbiddenSubstrings = List.of(
+                tsaOrderCode,
+                alice.username(),
+                alice.fullName(),
+                aliceTsaSentinel,
+                aliceActiveAttemptId.toString(),
+                aliceScoredAttemptId.toString(),
+                tsaEntitlementId.toString(),
+                scoredSessionId.toString(),
+                activeSessionId.toString());
+
+        String randomAttempt404Code = objectMapper.readTree(
+                        mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", UUID.randomUUID()).with(asStudent(bob)))
+                                .andExpect(status().isNotFound())
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString(StandardCharsets.UTF_8))
+                .path("code")
+                .asText();
+        assertThat(randomAttempt404Code).isEqualTo("NOT_FOUND");
+
+        assertBobGets404NoLeak(
+                get("/api/v1/me/entitlements/{entitlementId}/prepare", tsaEntitlementId),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                post("/api/v1/me/attempts")
+                        .header("Idempotency-Key", "qa-idor-tsa-bob-st-" + UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new StartAttemptRequest(tsaEntitlementId, null))),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                get("/api/v1/me/attempts/{attemptId}", aliceActiveAttemptId),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                put("/api/v1/me/attempts/{attemptId}/answers", aliceActiveAttemptId)
+                        .header("X-Attempt-Session", activeSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SaveAnswersRequest(
+                                List.of(new AnswerChange(
+                                        shortAnswerItem.getId(), 99L, new AnswerValue.ShortAnswer("bob-tsa-tamper"))),
+                                null,
+                                null))),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                post("/api/v1/me/attempts/{attemptId}/session", aliceActiveAttemptId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ClaimSessionRequest(UUID.randomUUID(), true))),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                post("/api/v1/me/attempts/{attemptId}/heartbeat", aliceActiveAttemptId)
+                        .header("X-Attempt-Session", activeSessionId.toString()),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                post("/api/v1/me/attempts/{attemptId}/parts/{partId}/finish",
+                        aliceActiveAttemptId, activePart0.getId())
+                        .header("X-Attempt-Session", activeSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new FinishPartRequest(List.of()))),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                post("/api/v1/me/attempts/{attemptId}/submit", aliceActiveAttemptId)
+                        .header("Idempotency-Key", "qa-idor-tsa-bob-sub-" + UUID.randomUUID())
+                        .header("X-Attempt-Session", activeSessionId.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SubmitAttemptRequest(List.of()))),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                get("/api/v1/me/attempts/{attemptId}/result", aliceScoredAttemptId),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+        assertBobGets404NoLeak(
+                get("/api/v1/me/attempts/{attemptId}/review", aliceScoredAttemptId),
+                bob,
+                randomAttempt404Code,
+                forbiddenSubstrings);
+
+        String bobAttemptsRaw = mockMvc.perform(get("/api/v1/me/attempts").with(asStudent(bob)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        assertThat(objectMapper.readTree(bobAttemptsRaw).path("items")).isEmpty();
+        assertThat(bobAttemptsRaw).doesNotContain(aliceActiveAttemptId.toString(), aliceScoredAttemptId.toString());
+
+        // 4. Integrity check: Bob's attempts left zero trace on Alice's answer or active edit session
+        String aliceStateRaw = mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", aliceActiveAttemptId)
+                        .with(asStudent(alice)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        String savedText = null;
+        for (JsonNode part : objectMapper.readTree(aliceStateRaw).path("parts")) {
+            for (JsonNode item : part.path("items")) {
+                if (shortAnswerItem.getId().toString().equals(item.path("itemId").asText())) {
+                    savedText = item.path("answer").path("text").asText(null);
+                }
+            }
+        }
+        assertThat(savedText).isEqualTo(aliceTsaSentinel);
+        assertThat(attemptRepository.findById(aliceActiveAttemptId).orElseThrow().getEditSessionId())
+                .isEqualTo(activeSessionId);
+    }
+
     private void assertAliceAttemptIntegrity(
             Student alice, UUID attemptId, UUID shortAnswerItemId, UUID expectedSessionId) throws Exception {
         String aliceStateRaw = mockMvc.perform(get("/api/v1/me/attempts/{attemptId}", attemptId)
@@ -1034,6 +1507,18 @@ class MeApiIdorIT extends AbstractIntegrationTest {
             Thread.sleep(25);
         }
         throw new AssertionError("Timed out waiting for part " + partId + " to reach " + target);
+    }
+
+    private void awaitAbortedAttempt(UUID attemptId) throws InterruptedException {
+        long deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos();
+        while (System.nanoTime() < deadline) {
+            Attempt attempt = attemptRepository.findById(attemptId).orElse(null);
+            if (attempt != null && attempt.getState() == AttemptState.ABORTED) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        throw new AssertionError("Timed out waiting for attempt " + attemptId + " to reach ABORTED");
     }
 
     private record Student(UUID id, String username, String fullName) {}

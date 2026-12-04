@@ -50,9 +50,9 @@ class QuestionFontScaleTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun allElevenSamplesRenderCleanlyAt200PercentFontScaleOn360dp() {
+    fun allTwelveSamplesRenderCleanlyAt200PercentFontScaleOn360dp() {
         val samples = QuestionSamplesLoader.loadAll()
-        assertEquals(11, samples.size)
+        assertEquals(12, samples.size)
         var currentIndex by mutableStateOf(0)
 
         composeRule.setContent {

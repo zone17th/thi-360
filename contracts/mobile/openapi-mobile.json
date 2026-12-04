@@ -689,6 +689,10 @@
             "description" : "Phạm vi bài thi: FULL, PART hay SUBJECT",
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
+          },
           "servingStatus" : {
             "description" : "Trạng thái phục vụ hiện tại của bài: PUBLISHED hoặc DISCONTINUED",
             "type" : "string"
@@ -866,6 +870,10 @@
           },
           "scoreLabel" : {
             "type" : "string"
+          },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
           },
           "segments" : {
             "items" : {
@@ -1410,6 +1418,10 @@
           "resultView" : {
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường"
+          },
           "selectedPartCode" : {
             "type" : "string"
           },
@@ -1468,6 +1480,31 @@
           }
         },
         "required" : [ "code", "fieldErrors", "message", "traceId" ],
+        "type" : "object"
+      },
+      "AttemptShortage" : {
+        "description" : "Nhãn chỗ thiếu nguồn câu khi sinh đề (R-11, D-17)",
+        "properties" : {
+          "partName" : {
+            "description" : "Tên phần",
+            "type" : "string"
+          },
+          "position" : {
+            "description" : "Vị trí câu trong phần, từ 1; chỉ có ở dòng theo vị trí",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rowNo" : {
+            "description" : "Số thứ tự dòng trong môn, từ 1",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subjectName" : {
+            "description" : "Tên môn, khi phần có nhiều môn",
+            "type" : "string"
+          }
+        },
+        "required" : [ "partName" ],
         "type" : "object"
       },
       "AttemptStateResponse" : {
@@ -1548,10 +1585,18 @@
           "scope" : {
             "type" : "string"
           },
+          "scoringPresentation" : {
+            "$ref" : "#/components/schemas/ScoringPresentation",
+            "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có khi STARTING, ABORTED hoặc kỳ thi chấm thông thường"
+          },
           "serverNow" : {
             "description" : "Giờ máy chủ hiện tại",
             "format" : "date-time",
             "type" : "string"
+          },
+          "shortage" : {
+            "$ref" : "#/components/schemas/AttemptShortage",
+            "description" : "Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác"
           },
           "startedAt" : {
             "format" : "date-time",
@@ -4038,8 +4083,19 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "maxPoints" : {
+            "description" : "Điểm tối đa của bài (P-15); chỉ có khi kỳ có luật cấu trúc",
+            "type" : "number"
+          },
           "name" : {
             "type" : "string"
+          },
+          "parts" : {
+            "description" : "Các phần của bài theo thứ tự (P-15); chỉ có khi kỳ có luật cấu trúc",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductCardPart"
+            },
+            "type" : "array"
           },
           "price" : {
             "description" : "Giá phải trả sau khuyến mãi tự động, đồng",
@@ -4072,6 +4128,24 @@
           }
         },
         "required" : [ "attemptsGranted", "buildMode", "code", "examKind", "format", "listPrice", "name", "price", "versionNo" ],
+        "type" : "object"
+      },
+      "ProductCardPart" : {
+        "description" : "Một phần của bài trên thẻ (P-15)",
+        "properties" : {
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "ProductDetail" : {
@@ -4615,6 +4689,26 @@
         "required" : [ "results", "serverNow" ],
         "type" : "object"
       },
+      "ScoringPresentation" : {
+        "description" : "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả theo chính sách kỳ thi",
+        "properties" : {
+          "matchingLabel" : {
+            "description" : "Nhãn hiển thị cho câu Ghép đôi khi áp dụng kéo thả",
+            "enum" : [ "DRAG_DROP" ],
+            "type" : "string"
+          },
+          "wholeItem" : {
+            "description" : "Các dạng câu áp dụng chấm trọn câu theo chính sách kỳ thi",
+            "items" : {
+              "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "wholeItem" ],
+        "type" : "object"
+      },
       "ShortAnswer" : {
         "allOf" : [ {
           "$ref" : "#/components/schemas/AttemptQuestionBody"
@@ -4716,6 +4810,10 @@
           "retryable" : {
             "description" : "Có thể thử bắt đầu lại ngay (true khi ABORTED)",
             "type" : "boolean"
+          },
+          "shortage" : {
+            "$ref" : "#/components/schemas/AttemptShortage",
+            "description" : "Chỗ thiếu nguồn khi abortReason là GENERATION_FAILED và bộ sinh khoanh được (R-11); không có trong mọi trường hợp khác"
           },
           "state" : {
             "description" : "Trạng thái hiện tại của lượt thi",

@@ -74,6 +74,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.parts {
+  margin: 0 0 .8rem;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;

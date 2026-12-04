@@ -1,0 +1,192 @@
+{
+  "result" : {
+    "groups" : [ {
+      "group" : "INFO",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "STRUCTURE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "MATRIX",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "SOURCE",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "QUESTION_SET",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "OVERLAP",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "POINTS",
+      "issues" : [ ],
+      "status" : "PASS"
+    }, {
+      "group" : "DISPLAY",
+      "issues" : [ ],
+      "status" : "PASS"
+    } ],
+    "invalidReason" : null,
+    "issueCount" : "n:0",
+    "maxScore" : null,
+    "partCount" : "n:3",
+    "paths" : [ {
+      "blocks" : [ {
+        "available" : "n:12",
+        "availableSets" : null,
+        "blockId" : "b-vact-vn-sc",
+        "blockName" : "Tiếng Việt",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vact-1",
+        "partName" : "Sử dụng ngôn ngữ",
+        "partOrder" : "n:1",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:4",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vact-vn",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "VIETNAMESE"
+      }, {
+        "available" : "n:9",
+        "availableSets" : null,
+        "blockId" : "b-vact-toan-sc",
+        "blockName" : "Toán học",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vact-2",
+        "partName" : "Toán học",
+        "partOrder" : "n:2",
+        "questionType" : "SINGLE_CHOICE",
+        "required" : "n:3",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vact-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:32",
+        "availableSets" : null,
+        "blockId" : "b-vact-toan-flex",
+        "blockName" : "Chùm Toán học",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vact-2",
+        "partName" : "Toán học",
+        "partOrder" : "n:2",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:6",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vact-toan",
+        "setCount" : null,
+        "setSize" : null,
+        "subjectCode" : "TOAN"
+      }, {
+        "available" : "n:18",
+        "availableSets" : "n:6",
+        "blockId" : "b-vact-logic-set",
+        "blockName" : "Logic, phân tích số liệu",
+        "issues" : [ ],
+        "optionId" : null,
+        "partId" : "p-vact-3",
+        "partName" : "Tư duy khoa học",
+        "partOrder" : "n:3",
+        "questionType" : "QUESTION_SET",
+        "required" : "n:6",
+        "requirement" : null,
+        "result" : "FOUND",
+        "sectionId" : "s-vact-logic",
+        "setCount" : "n:2",
+        "setSize" : "n:3",
+        "subjectCode" : "SCIENTIFIC_THINKING"
+      } ],
+      "choices" : [ ],
+      "issues" : [ ],
+      "partIds" : [ "p-vact-1", "p-vact-2", "p-vact-3" ],
+      "pathId" : "default",
+      "result" : "VALID",
+      "selections" : [ ],
+      "subjects" : [ {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ {
+          "achieved" : "n:1",
+          "code" : "NB",
+          "required" : "n:1"
+        }, {
+          "achieved" : "n:2",
+          "code" : "TH",
+          "required" : "n:2"
+        }, {
+          "achieved" : "n:1",
+          "code" : "VD",
+          "required" : "n:1"
+        } ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:4",
+        "sectionId" : "s-vact-vn",
+        "subjectCode" : "VIETNAMESE"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:9",
+        "sectionId" : "s-vact-toan",
+        "subjectCode" : "TOAN"
+      }, {
+        "answerQuotas" : [ ],
+        "byDifficulty" : [ ],
+        "byGrade" : [ ],
+        "optionId" : null,
+        "questionCount" : "n:6",
+        "sectionId" : "s-vact-logic",
+        "subjectCode" : "SCIENTIFIC_THINKING"
+      } ],
+      "totalMinutes" : "n:60",
+      "totalPoints" : "n:190",
+      "totalQuestions" : "n:19"
+    } ],
+    "printedQuestions" : "n:19",
+    "sectionStates" : [ {
+      "partId" : "p-vact-1",
+      "sectionId" : "s-vact-vn",
+      "state" : "CHECKED",
+      "subjectCode" : "VIETNAMESE"
+    }, {
+      "partId" : "p-vact-2",
+      "sectionId" : "s-vact-toan",
+      "state" : "CHECKED",
+      "subjectCode" : "TOAN"
+    }, {
+      "partId" : "p-vact-3",
+      "sectionId" : "s-vact-logic",
+      "state" : "CHECKED",
+      "subjectCode" : "SCIENTIFIC_THINKING"
+    } ],
+    "stale" : false,
+    "status" : "VALID",
+    "totalPoints" : "n:190"
+  },
+  "units" : [ {
+    "fingerprint" : "bf3339e84b16d0bf5307193a74bb31d497cf33b0aa7f397a63cde2b19050465a",
+    "unit" : "[\"SCIENTIFIC_THINKING\",[\"s-vact-logic\"]]"
+  }, {
+    "fingerprint" : "b862d8564049f37cb5976faf06e3ffb7a3a2717ea95bac4ed38385b43ce99267",
+    "unit" : "[\"TOAN\",[\"s-vact-toan\"]]"
+  }, {
+    "fingerprint" : "7dd11f73abc1cb5685c6883c8e4f4cc210ba97e6b499dacc2ff398ed992091c3",
+    "unit" : "[\"VIETNAMESE\",[\"s-vact-vn\"]]"
+  } ]
+}
