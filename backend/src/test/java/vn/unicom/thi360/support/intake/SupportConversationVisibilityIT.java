@@ -40,7 +40,7 @@ class SupportConversationVisibilityIT extends SupportHttpFixture {
         assertThat(
                         jdbc.queryForObject(
                                 "select count(*) from support.message_file where"
-                                    + " message_id=?::uuid",
+                                        + " message_id=?::uuid",
                                 Long.class,
                                 receipt.required("messageId").asText()))
                 .isEqualTo(2);
@@ -110,7 +110,7 @@ class SupportConversationVisibilityIT extends SupportHttpFixture {
         assertThat(
                         jdbc.queryForList(
                                 "select payload::text from shared.outbox_event where"
-                                    + " payload->>'targetId'=?",
+                                        + " payload->>'targetId'=?",
                                 String.class,
                                 id.toString()))
                 .hasSize(3)
@@ -122,8 +122,14 @@ class SupportConversationVisibilityIT extends SupportHttpFixture {
         jdbc.update(
                 "delete from identity.ops_group_grant where principal_id=? and kind='QUEUE'",
                 account.getId());
+        var beforeDenials = counts();
         read(agent, path).andExpect(status().isNotFound());
-        send(agent, null, path + "/notes", note).andExpect(status().isNotFound());
+        send(agent, null, path + "/notes", note)
+                .andExpect(status().isNotFound())
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath(
+                                        "$.code")
+                                .value("NOT_FOUND"));
         newAccount();
         staff(QUEUE, "SUPPORT.VIEW");
         var view = login(true, null);
@@ -133,7 +139,12 @@ class SupportConversationVisibilityIT extends SupportHttpFixture {
                         null,
                         path + "/replies",
                         Map.of("expectedVersion", 2, "messageKey", key(), "text", "Denied"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath(
+                                        "$.code")
+                                .value("FORBIDDEN"));
+        assertThat(counts()).isEqualTo(beforeDenials);
         newAccount();
         staff(UUID.randomUUID(), "SUPPORT.VIEW", "SUPPORT.MODIFY");
         var foreign = login(true, null);

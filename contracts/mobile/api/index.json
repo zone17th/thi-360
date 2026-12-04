@@ -1,77 +1,5 @@
 [
   {
-    "file": "api/support-createSupportTicket-200.json",
-    "operationId": "createSupportTicket",
-    "method": "POST",
-    "path": "/api/v1/me/support/tickets",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-listMySupportTickets-200.json",
-    "operationId": "listMySupportTickets",
-    "method": "GET",
-    "path": "/api/v1/me/support/tickets",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-getMySupportTicket-200.json",
-    "operationId": "getMySupportTicket",
-    "method": "GET",
-    "path": "/api/v1/me/support/tickets/{id}",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-listMySupportReceipts-200.json",
-    "operationId": "listMySupportReceipts",
-    "method": "GET",
-    "path": "/api/v1/me/support/receipts",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-getMySupportReceipt-200.json",
-    "operationId": "getMySupportReceipt",
-    "method": "GET",
-    "path": "/api/v1/me/support/receipts/{requestKey}",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-addMySupportMessage-200.json",
-    "operationId": "addMySupportMessage",
-    "method": "POST",
-    "path": "/api/v1/me/support/tickets/{id}/messages",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-listMySupportMessages-200.json",
-    "operationId": "listMySupportMessages",
-    "method": "GET",
-    "path": "/api/v1/me/support/tickets/{id}/messages",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-getMySupportMessageReceipt-200.json",
-    "operationId": "getMySupportMessageReceipt",
-    "method": "GET",
-    "path": "/api/v1/me/support/tickets/{id}/receipts/{messageKey}",
-    "status": 200,
-    "variant": "support"
-  },
-  {
-    "file": "api/support-listMySupportSources-200.json",
-    "operationId": "listMySupportSources",
-    "method": "GET",
-    "path": "/api/v1/me/support/sources",
-    "status": 200,
-    "variant": "support"
-  },
-  {
     "file": "api/attempts-answers-200-rejected-invalid-answer.json",
     "operationId": "saveAnswers",
     "method": "PUT",
@@ -1774,6 +1702,142 @@
     "path": "/api/v1/public/storefront/products",
     "status": 429,
     "variant": "rate-limited"
+  },
+  {
+    "file": "api/support-addMySupportMessage-200.json",
+    "operationId": "addMySupportMessage",
+    "method": "POST",
+    "path": "/api/v1/me/support/tickets/{id}/messages",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-createSupportTicket-200.json",
+    "operationId": "createSupportTicket",
+    "method": "POST",
+    "path": "/api/v1/me/support/tickets",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-createSupportTicket-403-closed-channel.json",
+    "operationId": "createSupportTicket",
+    "method": "POST",
+    "path": "/api/v1/me/support/tickets",
+    "status": 403,
+    "variant": "closed-channel"
+  },
+  {
+    "file": "api/support-createSupportTicket-409-intent-conflict.json",
+    "operationId": "createSupportTicket",
+    "method": "POST",
+    "path": "/api/v1/me/support/tickets",
+    "status": 409,
+    "variant": "intent-conflict"
+  },
+  {
+    "file": "api/support-getMySupportMessageReceipt-200-missing.json",
+    "operationId": "getMySupportMessageReceipt",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}/receipts/{messageKey}",
+    "status": 200,
+    "variant": "missing"
+  },
+  {
+    "file": "api/support-getMySupportMessageReceipt-200.json",
+    "operationId": "getMySupportMessageReceipt",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}/receipts/{messageKey}",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-getMySupportReceipt-200-missing.json",
+    "operationId": "getMySupportReceipt",
+    "method": "GET",
+    "path": "/api/v1/me/support/receipts/{requestKey}",
+    "status": 200,
+    "variant": "missing"
+  },
+  {
+    "file": "api/support-getMySupportReceipt-200.json",
+    "operationId": "getMySupportReceipt",
+    "method": "GET",
+    "path": "/api/v1/me/support/receipts/{requestKey}",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-getMySupportTicket-200.json",
+    "operationId": "getMySupportTicket",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-getMySupportTicket-404-unknown.json",
+    "operationId": "getMySupportTicket",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}",
+    "status": 404,
+    "variant": "unknown"
+  },
+  {
+    "file": "api/support-listMySupportMessages-200-attached.json",
+    "operationId": "listMySupportMessages",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}/messages",
+    "status": 200,
+    "variant": "attached"
+  },
+  {
+    "file": "api/support-listMySupportMessages-200.json",
+    "operationId": "listMySupportMessages",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets/{id}/messages",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-listMySupportReceipts-200.json",
+    "operationId": "listMySupportReceipts",
+    "method": "GET",
+    "path": "/api/v1/me/support/receipts",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-listMySupportSources-200-owned.json",
+    "operationId": "listMySupportSources",
+    "method": "GET",
+    "path": "/api/v1/me/support/sources",
+    "status": 200,
+    "variant": "owned"
+  },
+  {
+    "file": "api/support-listMySupportSources-200.json",
+    "operationId": "listMySupportSources",
+    "method": "GET",
+    "path": "/api/v1/me/support/sources",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-listMySupportTickets-200.json",
+    "operationId": "listMySupportTickets",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets",
+    "status": 200,
+    "variant": "support"
+  },
+  {
+    "file": "api/support-listMySupportTickets-400-invalid-size.json",
+    "operationId": "listMySupportTickets",
+    "method": "GET",
+    "path": "/api/v1/me/support/tickets",
+    "status": 400,
+    "variant": "invalid-size"
   },
   {
     "file": "api/vnpay-return-200-failed.json",

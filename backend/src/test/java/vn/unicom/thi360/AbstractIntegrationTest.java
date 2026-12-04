@@ -48,6 +48,7 @@ public abstract class AbstractIntegrationTest {
             new RedisContainer(DockerImageName.parse("redis:7-alpine"));
     protected static final KeycloakContainer KEYCLOAK =
             new KeycloakContainer("quay.io/keycloak/keycloak:26.4")
+                    .withStartupTimeout(java.time.Duration.ofMinutes(5))
                     .withAdminUsername("admin")
                     .withAdminPassword("admin-test")
                     .withEnv("THI360_KC_CLIENT_SECRET", TEST_APP_CLIENT_SECRET)

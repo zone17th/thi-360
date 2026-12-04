@@ -133,7 +133,7 @@ ON CONFLICT(owner_id,request_key) DO NOTHING
                             body,
                             ids,
                             at);
-            event("TICKET_RECEIVED", saved, message);
+            event(AuditEvent.Operation.TICKET_RECEIVED, saved, message);
         }
         return replayTicket(saved, fingerprint);
     }
@@ -327,7 +327,7 @@ ON CONFLICT(owner_id,request_key) DO NOTHING
             throw new VersionConflictException();
         UUID message = insertMessage(t, actor, key, fingerprint, kind, body, ids, clock.instant());
         db.sql("UPDATE support.ticket SET version=version+1 WHERE id=?").param(t.id()).update();
-        event("TICKET_SUPPLEMENTED", t, message);
+        event(AuditEvent.Operation.TICKET_SUPPLEMENTED, t, message);
         return receipt(records.sent(t.id(), actor, key, clock.instant()).orElseThrow(), actor);
     }
 
@@ -388,10 +388,9 @@ VALUES (?,?,?,?,?,?,?,?)
                 readFiles(m, viewer).stream().map(SupportFileAccess.VisibleFile::id).toList());
     }
 
-    private void event(String action, Ticket ticket, UUID transition) {
+    private void event(AuditEvent.Operation action, Ticket ticket, UUID transition) {
         audit.record(
-                AuditEvent.builder("support", action)
-                        .target("TICKET", ticket.id().toString(), null)
+                action.on(ticket.id(), transition)
                         .after(
                                 Map.of(
                                         "ticketId",

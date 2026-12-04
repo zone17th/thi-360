@@ -111,7 +111,7 @@ AND mode='RowExclusiveLock' AND NOT granted
             assertThat(
                             jdbc.queryForObject(
                                     "select count(*) from shared.outbox_event where"
-                                        + " payload->>'targetId'=?",
+                                            + " payload->>'targetId'=?",
                                     Long.class,
                                     id))
                     .isOne();

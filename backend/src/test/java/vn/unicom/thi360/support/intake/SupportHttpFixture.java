@@ -98,9 +98,13 @@ abstract class SupportHttpFixture extends IntakeSessionFixture {
                 session.authorize(post(path))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsBytes(body));
+        if (path.startsWith("/api/v1/admin/")) req.header("Origin", adminOrigin);
         attach(req, proof, session.sid(), path);
         return mockMvc.perform(req);
     }
+
+    @org.springframework.beans.factory.annotation.Value("${thi360.security.admin-origins[0]}")
+    String adminOrigin;
 
     ResultActions read(Session session, String path) throws Exception {
         return mockMvc.perform(session.authorize(get(path)));
@@ -151,7 +155,7 @@ INSERT INTO identity.role_permission(role_id,permission_id) SELECT ?,id FROM ide
                     code);
         jdbc.update(
                 "INSERT INTO identity.ops_group_grant(realm,principal_id,kind,group_key) VALUES"
-                    + " ('APP',?,'QUEUE',?)",
+                        + " ('APP',?,'QUEUE',?)",
                 account.getId(),
                 group.toString());
     }
