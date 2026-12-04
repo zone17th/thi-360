@@ -2,19 +2,33 @@ package vn.unicom.thi360.audit.infrastructure.capture;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import vn.unicom.thi360.audit.application.capture.OperationsEvidence;
 import vn.unicom.thi360.audit.spi.AuditEvent;
+import vn.unicom.thi360.audit.spi.ConfirmedRefundEventLookup;
 
 @Repository
-public class OperationTransitions {
+public class OperationTransitions implements ConfirmedRefundEventLookup {
     private final JdbcTemplate jdbc;
 
     public OperationTransitions(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UUID> findEventId(UUID refundId, UUID confirmationTransitionId) {
+        var confirmation = AuditEvent.Operation.REFUND_CONFIRMED.on(refundId, confirmationTransitionId).build();
+        return jdbc.queryForList("""
+                SELECT event_id FROM audit.operation_transition
+                WHERE module = ? AND target_type = ? AND target_id = ? AND transition_key = ?
+                """, UUID.class, confirmation.module(), confirmation.targetType(), refundId,
+                OperationsEvidence.transition(confirmation)).stream().findFirst();
     }
 
     public boolean archived(UUID eventId, Instant occurredAt) {
