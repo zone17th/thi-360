@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- **04/12/2026 · UNI-3042:** Ở bước 1 tạo/sửa bài thi, Phạm vi bài thi đứng trước Thông tin chung, tiếp theo là Cấu trúc tổng quan. Test trang tạo kiểm tra số mục và thứ tự bàn phím; E2E quay lại trang sửa kiểm tra thứ tự tiêu đề.
+
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.
 
 ### Web học viên · gộp landing mới vào TSA (03/12/2026, UNI-3014)

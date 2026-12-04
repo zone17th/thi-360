@@ -364,6 +364,12 @@ describe("trang Tạo bài thi, bước 1: khung trang theo bản vẽ TaoBaiThi
     expect(kindSelect()).toHaveTextContent(/\(HSA\)/);
     const scope = screen.getByRole("region", { name: "Phạm vi bài thi" });
     expect(within(scope).getByRole("combobox", { name: /^Kỳ thi/ })).toBeInTheDocument();
+    const info = screen.getByRole("region", { name: "Thông tin chung" });
+    expect(within(scope).getByText("1", { exact: true })).toBeVisible();
+    expect(within(info).getByText("2", { exact: true })).toBeVisible();
+    within(info).getByRole("textbox", { name: /Tên bài thi/ }).focus();
+    await user.tab({ shift: true });
+    expect(scope).toContainElement(document.activeElement as HTMLElement);
     await pickKind(user, "QDA");
     await waitFor(() => expect(kindSelect()).toHaveTextContent(/\(QDA\)/));
     expect(countInputs()[0]).toHaveValue("50");

@@ -28,12 +28,16 @@ const blockCounts = (part: StructurePart) =>
  */
 async function backToStep1(page: Page, id: string, spec: UiExamSpec): Promise<void> {
   await openEditorTab(page, "Thông tin chung", new RegExp(`/exams/${id}$`));
-  await expect(page.getByRole("form", { name: "Thông tin bài thi" })).toBeVisible();
+  const form = page.getByRole("form", { name: "Thông tin bài thi" });
+  await expect(form).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Các phần của bài thi" }).getByRole("link", { name: "Thông tin chung" }),
   ).toHaveAttribute("aria-current", "page");
-  for (const heading of ["Thông tin chung", "Phạm vi bài thi", "Cấu trúc tổng quan"]) {
-    await expect(page.getByRole("heading", { name: heading, level: 2 }).first()).toBeVisible();
+  const sections = ["Phạm vi bài thi", "Thông tin chung", "Cấu trúc tổng quan"];
+  const headings = form.getByRole("heading", { level: 2 });
+  for (const [index, title] of sections.entries()) {
+    await expect(headings.nth(index)).toHaveText(title);
+    await expect(headings.nth(index)).toBeVisible();
   }
   await expect(page.getByRole("region", { name: "Tóm tắt" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tình trạng" })).toBeVisible();
