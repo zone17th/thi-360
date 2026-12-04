@@ -709,6 +709,10 @@
             "$ref" : "#/components/schemas/PreChoiceView",
             "description" : "Lựa chọn cần quyết định trước khi bắt đầu; null nếu không cần"
           },
+          "preparationToken" : {
+            "description" : "Dấu chuẩn bị lượt thi do máy chủ cấp",
+            "type" : "string"
+          },
           "scope" : {
             "description" : "Phạm vi bài thi: FULL, PART hay SUBJECT",
             "type" : "string"
@@ -4873,6 +4877,11 @@
           "preChoice" : {
             "$ref" : "#/components/schemas/PreChoiceInput",
             "description" : "Lựa chọn trước khi bắt đầu (nếu bài có phần chọn trước)"
+          },
+          "preparationToken" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
           }
         },
         "required" : [ "entitlementId" ],
@@ -5101,6 +5110,15 @@
         "required" : [ "attemptId", "parts", "results", "serverNow", "state" ],
         "type" : "object"
       },
+      "SupportIntakeState" : {
+        "properties" : {
+          "intakeAllowed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "intakeAllowed" ],
+        "type" : "object"
+      },
       "SupportUploadStatus" : {
         "properties" : {
           "fileId" : {
@@ -5141,6 +5159,14 @@
           "category" : {
             "enum" : [ "ORDER", "ATTEMPT", "RESULT", "AI", "OTHER" ],
             "type" : "string"
+          },
+          "latestVisibleAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "publicDeadlineAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "receivedAt" : {
             "format" : "date-time",
@@ -13157,6 +13183,144 @@
           }
         },
         "tags" : [ "evidence-controller" ]
+      }
+    },
+    "/api/v1/me/support/intake-state" : {
+      "get" : {
+        "operationId" : "getMySupportIntakeState",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportIntakeState"
+                }
+              }
+            },
+            "description" : "Current verified intake decision"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "tags" : [ "my-support-controller" ]
       }
     },
     "/api/v1/me/support/receipts" : {

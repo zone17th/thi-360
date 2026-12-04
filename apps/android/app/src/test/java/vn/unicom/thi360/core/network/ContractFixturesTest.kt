@@ -307,8 +307,13 @@ class ContractFixturesTest {
         val generatedByMethodPath = discoverGeneratedEndpoints().associateBy { it.method to it.path }
         val entries = ContractFixtureIndex.loadAll()
         assertTrue("Expected at least 200 indexed contract fixtures", entries.size >= 200)
+        val states = entries.filter { it.operationId == "getMySupportIntakeState" }
+        assertEquals(3, states.size)
+        assertEquals(setOf(200 to "approved", 200 to "closed", 401 to "unauthenticated"),
+            states.map { it.statusCode to it.variant }.toSet())
         assertEquals(
             setOf("createSupportTicket",
+                "getMySupportIntakeState",
                 "listMySupportTickets",
                 "getMySupportTicket",
                 "listMySupportReceipts",
@@ -337,6 +342,10 @@ class ContractFixturesTest {
                 )
                 val decoded = generatedJson.decodeFromString(serializer, body)
                 assertNotNull("Failed to decode ${entry.fileName} with generated model", decoded)
+                if (entry.operationId == "getMySupportIntakeState") {
+                    val state = decoded as vn.unicom.thi360.core.network.generated.model.SupportIntakeState
+                    assertEquals(entry.variant == "approved", state.intakeAllowed)
+                }
             } else {
                 val parsed = ApiErrorParser.parse(body)
                 assertNotNull("Failed to parse error fixture ${entry.fileName} as ApiError", parsed)

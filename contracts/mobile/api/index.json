@@ -1784,6 +1784,30 @@
     "variant": "intent-conflict"
   },
   {
+    "file": "api/support-getMySupportIntakeState-200-closed.json",
+    "operationId": "getMySupportIntakeState",
+    "method": "GET",
+    "path": "/api/v1/me/support/intake-state",
+    "status": 200,
+    "variant": "closed"
+  },
+  {
+    "file": "api/support-getMySupportIntakeState-200.json",
+    "operationId": "getMySupportIntakeState",
+    "method": "GET",
+    "path": "/api/v1/me/support/intake-state",
+    "status": 200,
+    "variant": "approved"
+  },
+  {
+    "file": "api/support-getMySupportIntakeState-401-unauthenticated.json",
+    "operationId": "getMySupportIntakeState",
+    "method": "GET",
+    "path": "/api/v1/me/support/intake-state",
+    "status": 401,
+    "variant": "unauthenticated"
+  },
+  {
     "file": "api/support-getMySupportMessageReceipt-200-missing.json",
     "operationId": "getMySupportMessageReceipt",
     "method": "GET",

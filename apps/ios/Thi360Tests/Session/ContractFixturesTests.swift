@@ -13,6 +13,7 @@ final class ContractFixturesTests: XCTestCase {
         Operations.headMySupportFile.id,
         Operations.getMySupportFile.id,
         Operations.createSupportTicket.id,
+        Operations.getMySupportIntakeState.id,
         Operations.listMySupportTickets.id,
         Operations.getMySupportTicket.id,
         Operations.listMySupportReceipts.id,
@@ -468,6 +469,10 @@ final class ContractFixturesTests: XCTestCase {
                 try verifyDecodes(Components.Schemas.ApiError.self, from: data, decoder: decoder)
             case (Operations.createSupportTicket.id, 200):
                 try verifyDecodes(Components.Schemas.TicketReceipt.self, from: data, decoder: decoder)
+            case (Operations.getMySupportIntakeState.id, 200):
+                try verifyDecodes(Components.Schemas.SupportIntakeState.self, from: data, decoder: decoder)
+            case (Operations.getMySupportIntakeState.id, 401):
+                try verifyDecodes(Components.Schemas.ApiError.self, from: data, decoder: decoder)
             case (Operations.listMySupportTickets.id, 200):
                 try verifyDecodes(Components.Schemas.PageTicketView.self, from: data, decoder: decoder)
             case (Operations.getMySupportTicket.id, 200):
