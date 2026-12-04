@@ -12,6 +12,7 @@ import vn.unicom.thi360.identity.application.AuthzSnapshotService;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.identity.spi.QueueRecipientEligibility;
+import vn.unicom.thi360.identity.spi.SupportReportScope;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.api.UnauthenticatedException;
 import vn.unicom.thi360.shared.security.CurrentUser;
@@ -22,7 +23,7 @@ import vn.unicom.thi360.shared.security.SessionStore;
 
 @Service
 @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.REPEATABLE_READ)
-public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEligibility {
+public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEligibility, SupportReportScope {
 
     private static final Set<Permission> QUEUE_MODIFY = Set.of(Permission.SUPPORT_VIEW, Permission.SUPPORT_MODIFY);
 
@@ -70,6 +71,10 @@ public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEli
         if (!hasAll(session, needed)) {
             throw new ForbiddenException();
         }
+        return queueIds(session);
+    }
+
+    private Set<UUID> queueIds(Session session) {
         return Set.copyOf(jdbc.queryForList("""
                 SELECT group_key::uuid FROM identity.ops_group_grant
                 WHERE realm = ? AND principal_id = ? AND kind = 'QUEUE'
@@ -94,6 +99,25 @@ public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEli
     public Set<MetricGroup> reportGroups(Session session) {
         requirePermission(session, Permission.REPORT_VIEW);
         return metrics(session);
+    }
+
+    @Override
+    public Set<UUID> currentAggregateQueueIds() {
+        return aggregateQueueIds(currentSession());
+    }
+
+    @Override
+    public void requireAggregateQueue(Session owner, UUID selectedQueueId) {
+        if (selectedQueueId == null || !aggregateQueueIds(owner).contains(selectedQueueId)) {
+            throw new ForbiddenException();
+        }
+    }
+
+    private Set<UUID> aggregateQueueIds(Session owner) {
+        if (owner == null || !reportGroups(owner).contains(MetricGroup.SUPPORT)) {
+            throw new ForbiddenException();
+        }
+        return queueIds(owner);
     }
 
     @Override
