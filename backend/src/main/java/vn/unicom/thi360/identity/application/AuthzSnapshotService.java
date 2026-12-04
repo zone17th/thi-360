@@ -193,6 +193,11 @@ public class AuthzSnapshotService implements SessionAuthzResolver, SmartInitiali
         return result;
     }
 
+    public PermissionSet currentManagePermissions(UUID userId) {
+        DbAuthzResult result = queryEffectiveAuthz(userId);
+        return result.access() == Access.MANAGE ? permissionCatalog.decode(result.bits()) : PermissionSet.empty();
+    }
+
     public void evict(UUID userId) {
         if (userId == null) {
             return;

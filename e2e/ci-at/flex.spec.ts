@@ -8,7 +8,7 @@ import { observeMenu } from "./menu-witness";
 import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const candidate = "6e93aefcd0fb1d491648455bfc1d8eb1b3190aba";
+const candidate = "76011d05e64629e1c01c6c2c63467134631b9965";
 type Command = "Tab"|"ShiftTab"|"Enter"|"Home"|"H"|"D"|"T"|"TableRight"|"ArrowDown"|"Escape"|"PassKeys"|"CopyProductSpeech";
 type Step = { id:string; key:Command; speech:string; before:number; cleared:number; observed:number };
 type Trace = ReturnType<ReturnType<typeof observeMenu>["end"]>;

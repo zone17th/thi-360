@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
-const candidate="6e93aefcd0fb1d491648455bfc1d8eb1b3190aba";
+const candidate="76011d05e64629e1c01c6c2c63467134631b9965";
 const text=s=>typeof s==="string"&&s.trim()!==""&&s.length<=512;
 const fold=s=>s.normalize("NFC").toLowerCase();
 const has=(s,value)=>fold(s).includes(fold(value));
