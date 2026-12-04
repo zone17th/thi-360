@@ -58,25 +58,33 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("Mở chỗ lỗi cuộn và đặt tiêu điểm đúng dòng lấy câu; tải lại và Back vẫn đúng", async ({ context, page }) => {
-  await loginAdmin(context, "vi");
-  const { id, math } = await createTsa("ROW");
-  const block = math.blocks![20]!;
-  // Cố định kết quả kiểm nguồn; cấu trúc và ID dòng lấy từ bài mới trên máy chủ.
-  await page.route(`**/api/v1/admin/exams/${id}/check`, (route) => route.fulfill({ json: {
-    examId: id, status: "INVALID", checkedAt: new Date().toISOString(), stale: false, issueCount: 1,
-    groups: [{ group: "SOURCE", status: "FAIL", issues: [{ key: "row", code: "ROW_SHORTAGE", severity: "ERROR",
-      subjectCode: "TOAN", target: { sectionId: math.id, blockId: block.id },
-      message: { vi: "Không đủ nguồn cho dòng được chọn.", en: "Not enough questions for this row." } }] }],
-    paths: [], listingCheck: { status: "PASS", issues: [] },
-  } }));
-  await page.goto(`${ADMIN_URL}/exams/${id}/review`);
-  await page.getByRole("link", { name: /^Mở chỗ lỗi:/ }).click();
-  const row = page.locator(`[data-form-row="${block.id}"]`);
-  await expectLocated(row);
-  await page.reload();
-  await expectLocated(row);
-  await page.goto(`${ADMIN_URL}/exams/${id}/review`);
-  await page.goBack();
-  await expectLocated(row);
-});
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  test(`Mở chỗ lỗi cuộn và đặt tiêu điểm đúng dòng lấy câu; tải lại và Back vẫn đúng (${viewport.width}px)`, async ({ context, page }) => {
+    await loginAdmin(context, "vi");
+    await page.setViewportSize(viewport);
+    const { id, math } = await createTsa(`ROW-${viewport.width}`);
+    const block = math.blocks![20]!;
+    // Cố định kết quả kiểm nguồn; cấu trúc và ID dòng lấy từ bài mới trên máy chủ.
+    await page.route(`**/api/v1/admin/exams/${id}/check`, (route) => route.fulfill({ json: {
+      examId: id, status: "INVALID", checkedAt: new Date().toISOString(), stale: false, issueCount: 1,
+      groups: [{ group: "SOURCE", status: "FAIL", issues: [{ key: "row", code: "ROW_SHORTAGE", severity: "ERROR",
+        subjectCode: "TOAN", target: { sectionId: math.id, blockId: block.id },
+        message: { vi: "Không đủ nguồn cho dòng được chọn.", en: "Not enough questions for this row." } }] }],
+      paths: [], listingCheck: { status: "PASS", issues: [] },
+    } }));
+    // Ở bước 4 không có DOM của dòng: đo đúng dòng ở bước 2 khi chưa mở liên kết định vị.
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${math.id}`);
+    const row = page.locator(`[data-form-row="${block.id}"]`);
+    await expect(row).toBeVisible();
+    await expect.poll(() => row.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(viewport.height);
+
+    await page.goto(`${ADMIN_URL}/exams/${id}/review`);
+    await page.getByRole("link", { name: /^Mở chỗ lỗi:/ }).click();
+    await expectLocated(row);
+    await page.reload();
+    await expectLocated(row);
+    await page.goto(`${ADMIN_URL}/exams/${id}/review`);
+    await page.goBack();
+    await expectLocated(row);
+  });
+}
