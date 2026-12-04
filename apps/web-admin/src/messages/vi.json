@@ -451,6 +451,21 @@
     }
   },
   "catalog": {
+    "canvas": {
+      "instructions": "Sơ đồ cây. Kéo để di chuyển; nhấn + hoặc − để thu phóng, 0 để vừa khung.",
+      "levels": "{count} cấp đã cấu hình",
+      "drag": "Kéo nền để di chuyển",
+      "autoFit": "Tự thu vừa",
+      "zoom": "Mức thu phóng",
+      "zoomOut": "Thu nhỏ",
+      "zoomIn": "Phóng to",
+      "fit": "Vừa khung",
+      "nodeDetail": "Chi tiết nút",
+      "code": "Mã nút",
+      "level": "Cấp",
+      "children": "Số nút con trực tiếp",
+      "path": "Vị trí trong cây"
+    },
     "addGroup": "Thêm danh mục",
     "addValue": "Thêm giá trị",
     "allStatuses": "Mọi trạng thái",

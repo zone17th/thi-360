@@ -1,5 +1,7 @@
 # TASK — Thi 360
 
+- **UNI-3049** · Canvas “Xem cấu trúc” dùng chung cho danh mục TREE: cột theo cấp đã cấu hình, mở nhánh theo nhu cầu và quản lý từng nút.
+
 - **UNI-3048** · Web admin: mở dần cây danh mục, quản lý cấu trúc một nhánh và chọn tài khoản theo trang khi gán quyền.
 
 - **UNI-3042** · Bước 1 tạo/sửa bài thi: đưa Phạm vi bài thi lên mục 1, Thông tin chung xuống mục 2.

@@ -451,6 +451,21 @@
     }
   },
   "catalog": {
+    "canvas": {
+      "instructions": "Tree diagram. Drag to pan, press + or − to zoom and 0 to fit.",
+      "levels": "{count} configured levels",
+      "drag": "Drag the background to pan",
+      "autoFit": "Auto fit",
+      "zoom": "Zoom level",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "fit": "Fit to view",
+      "nodeDetail": "Node details",
+      "code": "Node code",
+      "level": "Level",
+      "children": "Direct children",
+      "path": "Location in tree"
+    },
     "addGroup": "Add catalog",
     "addValue": "Add value",
     "allStatuses": "All statuses",
