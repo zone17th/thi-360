@@ -27,7 +27,7 @@ function list(state: ExamSectionState["state"], check: Record<string, unknown> |
 const rowError = (key: string, sectionId: string, severity = "ERROR") => ({ key, sectionId, subjectCode: "TOAN", severity, code: "ROW_SHORTAGE" });
 
 describe("Giải thích trạng thái kiểm nguồn từng môn", () => {
-  it("nền chọn bao cả nhãn; tên, nhãn, số câu và cảnh báo nằm theo thứ tự đọc", () => {
+  it("đọc tên, số câu và cảnh báo trước nhãn ở hàng dưới; nền chọn bao cả hai nút", () => {
     list("NEEDS_CHECK", null, "vi", [
       { code: "BLOCKS_TOTAL", location: { partId: "part-1", optionId: null, sectionId: "s" }, expected: 1, actual: 0 },
     ]);
@@ -38,12 +38,13 @@ describe("Giải thích trạng thái kiểm nguồn từng môn", () => {
     const count = within(row).getByText("0 câu");
     const warning = within(row).getByText("có lỗi cần xử lý");
 
-    expect(subject.closest(".bg-primary-100")).toContainElement(hint);
+    expect(row).toHaveClass("bg-primary-100");
+    expect(row).toContainElement(hint);
     expect(row.querySelector("button button")).toBeNull();
     expect(within(row).getAllByRole("button")).toEqual([subject, hint]);
-    expect(name.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(hint.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(name.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(count.compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(warning.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("mũi tên từ nút môn bỏ qua nhãn và vẫn chọn được môn bằng bàn phím", async () => {

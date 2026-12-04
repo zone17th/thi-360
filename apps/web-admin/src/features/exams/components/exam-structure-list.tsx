@@ -58,6 +58,8 @@ export function ExamStructureList({
     issues.some((issue) => issue.code !== "BLOCK" && ("partId" in issue ? issue.partId : issue.location.partId) === partId);
   const sectionHasIssue = (sectionId: string) =>
     issues.some((issue) => (issue.code === "BLOCKS_TOTAL" || issue.code === "BLOCK") && issue.location.sectionId === sectionId);
+  const reserveWarning = Boolean(sectionStates?.length && issues.length);
+  const hasOptionGroups = parts.some((part) => part.mode === "CHOICE" && !part.codeSource);
 
   // Mục đang mở luôn nhìn thấy được trong danh sách cuộn (R-04: bấm lỗi từ vùng (d) nhảy tới đúng mục).
   useEffect(() => {
@@ -98,38 +100,42 @@ export function ExamStructureList({
     if (!state || !hint) {
       return (
         <li key={section.id} className="flex flex-col gap-0.5">
-          <ListItemButton current={current} onClick={select} meta={meta} warning={warning}>{name}</ListItemButton>
+          <ListItemButton current={current} onClick={select} meta={meta} warning={warning} reserveWarning={reserveWarning}>{name}</ListItemButton>
         </li>
       );
     }
     return (
-      <li key={section.id} data-section-row className={cn("relative isolate", listItemClasses(current))}>
-        <div className="min-w-0 flex-1 font-medium break-words">
-          <button
-            type="button"
-            data-list-item
-            aria-current={current || undefined}
-            aria-label={[label, meta, warning].filter(Boolean).join(" ")}
-            onClick={select}
-            className="text-left after:absolute after:inset-0 after:rounded-md focus-visible:outline-hidden focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-primary-text"
-          >
-            {name}
-          </button>
-          <HelpPopover
-            triggerClassName="relative z-10 ml-1.5 min-h-0 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
-            label={t("hint.label", { state: t(`state.${state}`), subject })}
-            description={state === "NEEDS_CHECK" ? `${hint} ${t("hint.checkAction")}` : hint}
-            onShow={state === "CHECKED" ? undefined : () => setReadCheck(true)}
-            action={state !== "CHECKED" && (
-              <Button asChild variant="link" size="sm" className="h-auto p-0">
-                <Link href={examTabHref(examId, "review")}>{t("hint.open")}</Link>
-              </Button>
-            )}
-          >
-            <StatusChip tone={SECTION_STATE_TONES[state]}>{t(`state.${state}`)}</StatusChip>
-          </HelpPopover>
-        </div>
-        <ListItemDetails current={current} meta={meta} warning={warning} />
+      <li key={section.id} data-section-row className={cn(
+        listItemClasses(current), "relative isolate grid grid-cols-1 justify-items-start gap-y-1",
+        // Môn trong phương án đã thụt thêm pl-2 và một nét viền; căn môn trực tiếp cùng mép đó.
+        hasOptionGroups && (part.mode !== "CHOICE" || part.codeSource) && "border-l border-transparent pl-4",
+      )}>
+        <button
+          type="button"
+          data-list-item
+          aria-current={current || undefined}
+          aria-label={[label, meta, warning].filter(Boolean).join(" ")}
+          onClick={select}
+          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-1.5 text-left wrap-anywhere after:absolute after:inset-0 after:rounded-md focus-visible:outline-hidden focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-primary-text"
+        >
+          {name}
+          <span className="inline-flex items-center gap-1.5">
+            <ListItemDetails current={current} meta={meta} warning={warning} reserveWarning={reserveWarning} />
+          </span>
+        </button>
+        <HelpPopover
+          triggerClassName="relative z-10 min-h-0 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
+          label={t("hint.label", { state: t(`state.${state}`), subject })}
+          description={state === "NEEDS_CHECK" ? `${hint} ${t("hint.checkAction")}` : hint}
+          onShow={state === "CHECKED" ? undefined : () => setReadCheck(true)}
+          action={state !== "CHECKED" && (
+            <Button asChild variant="link" size="sm" className="h-auto p-0">
+              <Link href={examTabHref(examId, "review")}>{t("hint.open")}</Link>
+            </Button>
+          )}
+        >
+          <StatusChip tone={SECTION_STATE_TONES[state]}>{t(`state.${state}`)}</StatusChip>
+        </HelpPopover>
       </li>
     );
   };
@@ -242,6 +248,7 @@ export function ExamStructureList({
                   hasMinutes: part.durationMinutes === null ? "no" : "yes",
                 })}
                 warning={partHasIssue(part.id) ? t("hasIssue") : null}
+                reserveWarning={reserveWarning}
                 strong
               >
                 <ExamName>{part.name}</ExamName>
@@ -278,7 +285,7 @@ export function ExamStructureList({
 
 function listItemClasses(current: boolean, subtle = false) {
   return cn(
-    "flex w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md px-2 py-1.5 text-left text-body text-text hover:bg-subtle",
+    "w-full rounded-md px-2 py-1.5 text-left text-body text-text hover:bg-subtle",
     current ? "bg-primary-100 text-primary shadow-[inset_2px_0_0_var(--accent)]" : subtle && "bg-subtle/60",
   );
 }
@@ -287,6 +294,7 @@ interface ListItemDetailsProps {
   current: boolean;
   meta?: string;
   warning?: string | null;
+  reserveWarning?: boolean;
 }
 
 function ListItemButton({
@@ -294,6 +302,7 @@ function ListItemButton({
   onClick,
   meta,
   warning,
+  reserveWarning,
   strong = false,
   subtle = false,
   children,
@@ -310,24 +319,24 @@ function ListItemButton({
       data-list-item
       aria-current={current || undefined}
       onClick={onClick}
-      className={cn(listItemClasses(current, subtle), focusRingInset)}
+      className={cn(listItemClasses(current, subtle), "flex flex-wrap items-center gap-x-1.5 gap-y-0.5", focusRingInset)}
     >
       <span className={cn("min-w-0 flex-1 break-words", strong ? "font-semibold" : "font-medium")}>{children}</span>
-      <ListItemDetails current={current} meta={meta} warning={warning} />
+      <ListItemDetails current={current} meta={meta} warning={warning} reserveWarning={reserveWarning} />
     </button>
   );
 }
 
-function ListItemDetails({ current, meta, warning }: ListItemDetailsProps) {
+function ListItemDetails({ current, meta, warning, reserveWarning }: ListItemDetailsProps) {
   return (
     <>
       {meta && <span className={cn("shrink-0 text-caption", current ? "text-text" : "text-text-muted")}>{meta}</span>}
-      {warning && (
+      {warning ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-caption">
           <TriangleAlert aria-hidden className="size-3.5 text-warning" />
           <span className="sr-only">{warning}</span>
         </span>
-      )}
+      ) : reserveWarning && <span aria-hidden className="w-3.5 shrink-0" />}
     </>
   );
 }
