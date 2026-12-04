@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -35,12 +28,10 @@ import {
 } from "../api";
 import { pickName, resolveTreeLevelLabel } from "../utils";
 import {
-  ADD_HEIGHT,
-  COLUMN_PITCH,
   NODE_HEIGHT,
   NODE_WIDTH,
-  emptyLayout,
-  placeFamilies,
+  layoutColumns,
+  project,
   routeWires,
   tailId,
   type Edge,
@@ -56,6 +47,7 @@ type Branch = {
   children: Node[];
   loading: boolean;
   failed: boolean;
+  showTail: boolean;
   retry: () => void;
 };
 type Props = {
@@ -122,15 +114,6 @@ export function StructureDialog({
       staleTime: 30_000,
     })),
   });
-  const ancestors = ancestorIds.map((id, i) => ({
-    id,
-    x: i * COLUMN_PITCH,
-    y: 0,
-    name: ancestorQueries[i]?.data
-      ? name(ancestorQueries[i].data!)
-      : (levels[i] ?? "—"),
-    code: ancestorQueries[i]?.data?.code,
-  }));
   const openIds = [...expanded];
   const queries = useQueries({
     queries: openIds.map((parentId) => ({
@@ -155,30 +138,25 @@ export function StructureDialog({
       children,
       loading: result.isPending,
       failed: result.isError,
+      showTail: canModify || result.isPending || result.isError,
       retry: () => void result.refetch(),
     });
     children.forEach(visit);
   }
   visit(rootNode);
-  const signature = JSON.stringify([
-    rootNode.id,
-    rootNode.childCount,
-    levels.length,
-    ...families.map((f) => [
-      f.parent.id,
-      ...f.children.map((n) => [n.id, n.childCount]),
-    ]),
-  ]);
-  const [layout, setLayout] = useState(() => ({
-    signature,
-    memory: placeFamilies(emptyLayout(), rootNode, levels.length, families),
+  const { slots, height } = layoutColumns(rootNode, families);
+  const { viewport, percent, auto, zoom, fit, stop, reveal, pitch } =
+    useStructureCamera(levels.length, height);
+  const slot = (id: string) => project(slots.get(id)!, pitch);
+  const ancestors = ancestorIds.map((id, i) => ({
+    id,
+    x: i * pitch,
+    y: -NODE_HEIGHT / 2,
+    name: ancestorQueries[i]?.data
+      ? name(ancestorQueries[i].data!)
+      : (levels[i] ?? "—"),
+    code: ancestorQueries[i]?.data?.code,
   }));
-  let memory = layout.memory;
-  if (signature !== layout.signature) {
-    memory = placeFamilies(memory, rootNode, levels.length, families);
-    setLayout({ signature, memory });
-  }
-  const slot = (id: string) => memory.slots.get(id)!;
   const active = nodes.get(selected) ?? rootNode,
     path = idsInPath(active.path),
     route = new Set(path);
@@ -188,9 +166,7 @@ export function StructureDialog({
   ]);
   const canExtend = (n: Node) =>
     n.depth < levels.length && (n.hasChildren || canModify);
-  const showTail = (f: Branch) => canModify || f.loading || f.failed;
   const edges: Edge[] = [];
-  let height = NODE_HEIGHT;
   for (let i = 0; i < ancestors.length; i++) {
     const p = ancestors[i]!;
     edges.push({
@@ -207,7 +183,6 @@ export function StructureDialog({
     const from = slot(f.parent.id);
     for (const n of f.children) {
       const to = slot(n.id);
-      height = Math.max(height, to.y + NODE_HEIGHT);
       edges.push({
         from,
         to,
@@ -216,20 +191,13 @@ export function StructureDialog({
         ghost: false,
       });
     }
-    if (showTail(f)) {
+    if (f.showTail) {
       const to = slot(tailId(f.parent.id));
-      height = Math.max(height, to.y + ADD_HEIGHT);
       edges.push({ from, to, parent: f.parent.id, active: false, ghost: true });
       tailCounts.set(f.parent.depth, (tailCounts.get(f.parent.depth) ?? 0) + 1);
     }
   }
-  const width = (levels.length - 1) * COLUMN_PITCH + NODE_WIDTH,
-    { viewport, percent, auto, zoom, fit, stop, reveal } = useStructureCamera(
-      width,
-      height,
-    ),
-    wires = routeWires(edges),
-    maskPrefix = useId().replace(/:/g, "");
+  const wires = routeWires(edges);
   function toggle(n: Node) {
     setSelected(n.id);
     if (canExtend(n))
@@ -243,16 +211,16 @@ export function StructureDialog({
   useEffect(() => {
     if (!created) return;
     const button = visibleButtons.current.get(created),
-      p = memory.slots.get(created);
+      p = slots.get(created);
     if (!button || !p) return;
     // Dialog close restores focus asynchronously; reveal the new node afterwards.
     const frame = requestAnimationFrame(() => {
-      reveal(p);
+      reveal(project(p, pitch));
       button.focus({ preventScroll: true });
       setCreated(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [created, memory, reveal]);
+  }, [created, slots, pitch, reveal]);
   const details = info ? nodes.get(info) : undefined;
   return (
     <>
@@ -345,9 +313,7 @@ export function StructureDialog({
                 key={i}
                 aria-hidden
                 className={styles.lane}
-                style={colStyle(
-                  (i + 1) * COLUMN_PITCH - (COLUMN_PITCH - NODE_WIDTH) / 2,
-                )}
+                style={colStyle((i + 1) * pitch - (pitch - NODE_WIDTH) / 2)}
               />
             ))}
             <ol
@@ -358,66 +324,35 @@ export function StructureDialog({
                 <li
                   key={i}
                   className={styles.heading}
-                  style={colStyle(i * COLUMN_PITCH)}
+                  style={{
+                    ...colStyle(i * pitch - (pitch - NODE_WIDTH) / 2),
+                    width: `calc(${pitch}px * var(--cam-k))`,
+                  }}
                   title={l}
                 >
                   <span>{String(i + 1).padStart(2, "0")}</span>
-                  {l}
+                  <span className={styles.levelName}>{l}</span>
                 </li>
               ))}
             </ol>
             <div className={styles.world}>
               <svg className={styles.edges} aria-hidden>
-                {wires.map((w, i) => {
-                  const id = maskPrefix + "-w" + i;
-                  return (
-                    <Fragment key={i}>
-                      {!!w.cuts?.length && (
-                        <defs>
-                          <mask
-                            id={id}
-                            maskUnits="userSpaceOnUse"
-                            x={-4}
-                            y={-4}
-                            width={width + 8}
-                            height={height + 8}
-                          >
-                            <rect
-                              x={-4}
-                              y={-4}
-                              width={width + 8}
-                              height={height + 8}
-                              fill="white"
-                            />
-                            {w.cuts.map((c, j) => (
-                              <circle
-                                key={j}
-                                cx={c.x}
-                                cy={c.y}
-                                r={5}
-                                fill="black"
-                              />
-                            ))}
-                          </mask>
-                        </defs>
-                      )}
-                      <path
-                        d={w.d}
-                        fill="none"
-                        stroke={
-                          w.active
-                            ? "var(--color-primary-600)"
-                            : "var(--color-text-placeholder)"
-                        }
-                        opacity={w.active ? 1 : 0.68}
-                        strokeWidth={w.active ? 1.8 : 1.2}
-                        strokeDasharray={w.dashed ? "4 4" : undefined}
-                        strokeLinecap="round"
-                        mask={w.cuts?.length ? `url(#${id})` : undefined}
-                      />
-                    </Fragment>
-                  );
-                })}
+                {wires.map((w, i) => (
+                  <path
+                    key={i}
+                    d={w.d}
+                    fill="none"
+                    stroke={
+                      w.active
+                        ? "var(--color-primary-600)"
+                        : "var(--color-text-placeholder)"
+                    }
+                    opacity={w.active ? 1 : 0.68}
+                    strokeWidth={w.active ? 1.8 : 1.2}
+                    strokeDasharray={w.dashed ? "4 4" : undefined}
+                    strokeLinecap="round"
+                  />
+                ))}
               </svg>
               {ancestors.map((a) => (
                 <div key={a.id} style={at(a)} className={styles.ancestor}>
@@ -503,74 +438,79 @@ export function StructureDialog({
                   </article>
                 );
               })}
-              {families.filter(showTail).map((f) => {
-                const n = f.parent,
-                  p = slot(tailId(n.id)),
-                  label = levels[n.depth]!,
-                  pos = {
-                    "data-world-x": p.x,
-                    "data-world-y": p.y,
-                    style: at(p),
-                    className: styles.tail,
-                  };
-                if (f.failed)
+              {families
+                .filter((f) => f.showTail)
+                .map((f) => {
+                  const n = f.parent,
+                    p = slot(tailId(n.id)),
+                    label = levels[n.depth]!,
+                    pos = {
+                      "data-world-x": p.x,
+                      "data-world-y": p.y,
+                      style: at(p),
+                      className: styles.tail,
+                    };
+                  if (f.failed)
+                    return (
+                      <button
+                        key={n.id}
+                        type="button"
+                        {...pos}
+                        aria-label={
+                          t("tree.childrenLoadError") +
+                          " · " +
+                          name(n) +
+                          " · " +
+                          common("retry")
+                        }
+                        onClick={f.retry}
+                      >
+                        {t("tree.childrenLoadError")} · {common("retry")}
+                      </button>
+                    );
+                  if (f.loading)
+                    return (
+                      <div key={n.id} {...pos} role="status">
+                        {common("loading")}
+                      </div>
+                    );
                   return (
                     <button
                       key={n.id}
-                      type="button"
                       {...pos}
-                      aria-label={
-                        t("tree.childrenLoadError") +
-                        " · " +
-                        name(n) +
-                        " · " +
-                        common("retry")
+                      type="button"
+                      disabled={
+                        n.effectiveStatus !== "ACTIVE" ||
+                        group.status !== "ACTIVE"
                       }
-                      onClick={f.retry}
+                      aria-label={t("tree.addChildLabel", {
+                        levelName: label,
+                        name: name(n),
+                      })}
+                      onClick={() =>
+                        onAdd(n, (item) => {
+                          setSelected(item.id);
+                          setCreated(item.id);
+                        })
+                      }
                     >
-                      {t("tree.childrenLoadError")} · {common("retry")}
+                      <Plus aria-hidden />
+                      {t("tree.addChildAction", { levelName: label })}
+                      {(tailCounts.get(n.depth) ?? 0) > 1 && (
+                        <small>{n.code}</small>
+                      )}
                     </button>
                   );
-                if (f.loading)
-                  return (
-                    <div key={n.id} {...pos} role="status">
-                      {common("loading")}
-                    </div>
-                  );
-                return (
-                  <button
-                    key={n.id}
-                    {...pos}
-                    type="button"
-                    disabled={
-                      n.effectiveStatus !== "ACTIVE" ||
-                      group.status !== "ACTIVE"
-                    }
-                    aria-label={t("tree.addChildLabel", {
-                      levelName: label,
-                      name: name(n),
-                    })}
-                    onClick={() =>
-                      onAdd(n, (item) => {
-                        setSelected(item.id);
-                        setCreated(item.id);
-                      })
-                    }
-                  >
-                    <Plus aria-hidden />
-                    {t("tree.addChildAction", { levelName: label })}
-                    {(tailCounts.get(n.depth) ?? 0) > 1 && (
-                      <small>{n.code}</small>
-                    )}
-                  </button>
-                );
-              })}
+                })}
             </div>
           </div>
           <footer className={styles.footer}>
             <ol className={styles.crumbs} aria-label={t("canvas.path")}>
               {path.map((id, i) => (
-                <li key={id} aria-current={id === active.id ? "location" : undefined}>
+                <li
+                  key={id}
+                  aria-current={id === active.id ? "location" : undefined}
+                >
                   {i > 0 && <ChevronRight aria-hidden />}
                   {names.get(id)}
                 </li>

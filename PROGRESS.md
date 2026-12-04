@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- **04/12/2026 · UNI-3049, chỉnh sau PR #367:** Cột con chỉ xếp các nhánh đang mở. Các cột chia đều chiều ngang khi vừa khung; tiêu đề và cụm nút căn giữa. Trên Chromium (1440 × 900, danh mục 6 cấp, chỉ mở cha thứ ba với 9 con), nút con đầu cách thanh tiêu đề 20 px thay vì 429 px; zoom tự động 52% thay vì 7%. Đã kiểm tra thu hồi khoảng trống khi đóng nhánh và vị trí cột ở 390 px.
+
 - **04/12/2026 · UNI-3049:** Canvas “Xem cấu trúc” dùng các cấp đã cấu hình của nhóm TREE, tải con theo nhánh và giữ tọa độ khi mở/thu. Thêm bằng ô nét đứt, xem chi tiết rồi sửa, xóa theo quyền. 138 test danh mục, typecheck web-admin và lint các tệp thay đổi đạt. Chromium với cây tùy chỉnh 6 cấp đã kiểm tra tải theo cha, vị trí nút, kéo/zoom/chụm hai ngón, mở lại nhánh và mở thẳng nút lá ở 390 px. Nhánh `feature/UNI-3049-catalog-canvas` gửi review vào `develop`.
 
 - **04/12/2026 · UNI-3048:** Cây danh mục mở dần hết nhánh và ngắt ngay khi thu gọn. Menu và ngăn chi tiết có “Xem cấu trúc” để quản lý nhánh. Bảng gán hàng loạt hiển thị email, chọn/bỏ chọn từng trang. Kiểm thử: 199 ca danh mục/RBAC và 809 ca UI đạt. Chromium với 6.515 nút mẫu: nhánh đầu xuất hiện trước tầng cuối, End tới nút cuối; hai lượt vẽ sau tầng cuối 180–211 ms, thu gọn 101–145 ms.
