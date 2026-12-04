@@ -420,9 +420,14 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     await dlg.getByLabel(/Mã giá trị/).fill(chapCode);
     await dlg.getByLabel(/Tên tiếng Việt/).fill(chapName);
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
-    await expect(page.getByText(chapName)).toBeVisible();
+    await expect(dlg).toBeHidden();
+    const tree = page.getByRole("tree");
+    // Chương mới nằm cuối cây; ở cây lớn, dòng đó chỉ được dựng khi cuộn tới.
+    await tree.getByRole("treeitem").first().press("End");
+    const chapterName = tree.getByText(chapName, { exact: true });
+    await expect(chapterName).toBeVisible();
     // V2-1: the name must keep a readable width (it was squeezed to 0px at 1280).
-    const chapNameBox = await page.getByText(chapName).boundingBox();
+    const chapNameBox = await chapterName.boundingBox();
     expect(chapNameBox?.width ?? 0).toBeGreaterThan(40);
 
     // 2. Add lesson under chapter
@@ -497,7 +502,9 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     // The footer button is first in the DOM; the dialog X (also "Đóng") comes after it.
     await importDlg.getByRole("button", { name: "Đóng", exact: true }).first().click();
 
-    await expect(page.getByText(impChapName)).toBeVisible();
+    await expect(importDlg).toBeHidden();
+    await tree.getByRole("treeitem").first().press("End");
+    await expect(tree.getByText(impChapName, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Mở ${impChapName}` }).click();
     await expect(page.getByText(impLessonName)).toBeVisible();
   });

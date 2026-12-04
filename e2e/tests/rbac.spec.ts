@@ -255,15 +255,14 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
     await expect(page.getByRole("heading", { name: /1\. Chọn tài khoản/ })).toBeVisible();
 
     const searchInput = page.getByLabel("Tìm kiếm");
-    await searchInput.fill("ops.admin");
-    const opsRow = page.locator("label", { hasText: "ops.admin" }).first();
-    await expect(opsRow).toBeVisible();
-    await opsRow.getByRole("checkbox").check();
-
-    await searchInput.fill("student01");
-    const studentRow = page.locator("label", { hasText: "student01" }).first();
-    await expect(studentRow).toBeVisible();
-    await studentRow.getByRole("checkbox").check();
+    const accounts = page.getByRole("table", { name: "1. Chọn tài khoản" });
+    for (const username of ["ops.admin", "student01"]) {
+      await searchInput.fill(username);
+      await expect(accounts.getByText(username, { exact: true })).toBeVisible();
+      const checkbox = accounts.getByRole("checkbox", { name: username, exact: true });
+      await checkbox.check();
+      await expect(checkbox).toBeChecked();
+    }
 
     await expect(page.getByText(/đã chọn 2/)).toBeVisible();
 
