@@ -20,6 +20,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   type QueryKey,
+  type UseQueryResult,
   useMutation,
   useQueries,
   useQuery,
@@ -129,6 +130,7 @@ export interface TreeItemsPanelProps {
   onMoveNode: (node: CatalogTreeNodeResponse) => void;
   onStopNode: (node: CatalogItemResponse | CatalogTreeNodeResponse) => void;
   onDeleteNode: (node: CatalogItemResponse | CatalogTreeNodeResponse) => void;
+  onViewStructure: (node: CatalogTreeNodeResponse) => void;
   onViewNodeDetail: (node: CatalogItemResponse | CatalogTreeNodeResponse) => void;
   onExportExcel: () => void;
   onImportExcel: () => void;
@@ -178,9 +180,28 @@ export function resolveTreeDragReorder(
 }
 
 const MAX_TREE_DEPTH = 6;
+
+function groupLevelChildren(results: UseQueryResult<CatalogTreeNodeResponse[]>[]) {
+  const children = new Map<string, CatalogTreeNodeResponse[]>();
+  for (const result of results) {
+    for (const node of result.data ?? []) {
+      if (!node.parentId) continue;
+      const siblings = children.get(node.parentId);
+      if (siblings) siblings.push(node);
+      else children.set(node.parentId, [node]);
+    }
+  }
+  return children;
+}
+
+async function yieldTreePaint() {
+  const scheduler = (window as Window & { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) await scheduler.yield();
+  else await new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
 /**
  * C-16: danh sách con vừa tải (mở tay hoặc "Mở tất cả") được coi là còn mới trong khoảng này, nên thu gọn rồi mở
- * lại, hay danh sách con được điền sẵn từ lần gọi theo tầng, không gọi lại máy chủ. Mọi thao tác ghi trên cây đều
+ * lại, hoặc dùng kết quả đã có của truy vấn theo tầng, không gọi lại máy chủ. Mọi thao tác ghi trên cây đều
  * đánh dấu cả nhóm `["catalog", "tree", groupId]` cần tải lại, nên thay đổi trong phiên vẫn hiện ngay.
  */
 const TREE_CHILDREN_STALE_MS = 30_000;
@@ -201,6 +222,7 @@ export function TreeItemsPanel({
   onMoveNode,
   onStopNode,
   onDeleteNode,
+  onViewStructure,
   onViewNodeDetail,
   onExportExcel,
   onImportExcel,
@@ -214,7 +236,10 @@ export function TreeItemsPanel({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [selectedRefByGroup, setSelectedRefByGroup] = useState<Record<string, string[]>>({});
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
-  const [expandingAll, setExpandingAll] = useState(false);
+  const [expandingScope, setExpandingScope] = useState<ListCatalogTreeQuery | null>(null);
+  const expansionAbort = useRef<AbortController | null>(null);
+  const cancelExpansion = useCallback(() => expansionAbort.current?.abort(), []);
+  const [loadedDepths, setLoadedDepths] = useState<number[]>([]);
   const [addRefGroupValue, setAddRefGroupValue] = useState("");
   const [addItemRefByGroup, setAddItemRefByGroup] = useState<Record<string, string>>({});
   // Menu "⋯" đang mở của dòng nào (điều khiển được để mở bằng phím từ dòng đang focus, C-08).
@@ -332,8 +357,24 @@ export function TreeItemsPanel({
     return [...ids];
   }, [deepLinkAncestorIds, expandedOverrides, isFiltered]);
 
+  const expandingAll = expandingScope === rootQueryParams;
+  useEffect(() => cancelExpansion, [cancelExpansion, group.id, rootQueryParams]);
+
+  // A bulk expansion observes one query per fetched level, not one per parent.
+  const levelChildren = useQueries({
+    queries: loadedDepths.map((depth) => ({
+      queryKey: catalogQueryKeys.tree(group.id, { depth }),
+      queryFn: () => api.listTree(group.id, { depth }),
+      staleTime: TREE_CHILDREN_STALE_MS,
+    })),
+    combine: groupLevelChildren,
+  });
+  const individualParents = useMemo(
+    () => expandedCandidateIds.filter((id) => !levelChildren.has(id)),
+    [expandedCandidateIds, levelChildren],
+  );
   const childTreeQueries = useQueries({
-    queries: expandedCandidateIds.map((parentId) => ({
+    queries: individualParents.map((parentId) => ({
       queryKey: catalogQueryKeys.tree(group.id, { parentId }),
       queryFn: () => api.listTree(group.id, { parentId }),
       enabled: !isFiltered,
@@ -396,8 +437,8 @@ export function TreeItemsPanel({
       nodeMap.set(r.id, r);
     }
 
-    const childrenByParent = new Map<string, CatalogTreeNodeResponse[]>();
-    expandedCandidateIds.forEach((parentId, index) => {
+    const childrenByParent = new Map(levelChildren);
+    individualParents.forEach((parentId, index) => {
       const q = childTreeQueries[index];
       if (!q) return;
       if (q.isPending) {
@@ -419,6 +460,7 @@ export function TreeItemsPanel({
 
     function walkLazy(siblings: CatalogTreeNodeResponse[], level: number) {
       siblings.forEach((node, idx) => {
+        nodeMap.set(node.id, node);
         const isExp = node.hasChildren && expandedSet.has(node.id);
         rows.push({
           node,
@@ -445,6 +487,8 @@ export function TreeItemsPanel({
     };
   }, [
     childTreeQueries,
+    individualParents,
+    levelChildren,
     expandedCandidateIds,
     expandedOverrides,
     isFiltered,
@@ -491,6 +535,8 @@ export function TreeItemsPanel({
   }
 
   function handleToggleExpand(id: string) {
+    cancelExpansion();
+    setExpandingScope(null);
     setExpandedOverrides((prev) => {
       const current = isFiltered
         ? (prev[id] ?? false)
@@ -500,77 +546,73 @@ export function TreeItemsPanel({
   }
 
   async function handleExpandAll() {
-    if (isFiltered) {
-      const next: Record<string, boolean> = {};
-      for (const node of knownNodeById.values()) {
-        if (node.hasChildren) next[node.id] = true;
+    cancelExpansion();
+    const controller = new AbortController();
+    expansionAbort.current = controller;
+    const current = () => !controller.signal.aborted;
+    setExpandingScope(rootQueryParams);
+
+    async function reveal(parents: CatalogTreeNodeResponse[]) {
+      // Budget by newly visible rows. Even a single wide branch remains navigable as one tree.
+      let batch: string[] = [];
+      let cost = 0;
+      for (const parent of parents) {
+        if (!current()) return;
+        batch.push(parent.id);
+        cost += Math.max(1, parent.childCount);
+        if (cost >= 160 || parent === parents[parents.length - 1]) {
+          const flags = Object.fromEntries(batch.map((id) => [id, true]));
+          setExpandedOverrides((prev) => current() ? { ...prev, ...flags } : prev);
+          batch = [];
+          cost = 0;
+          await yieldTreePaint();
+        }
       }
-      setExpandedOverrides(next);
-      return;
     }
 
-    setExpandingAll(true);
     try {
-      // C-16: mỗi tầng một lần gọi `listTree({ depth })` (máy chủ trả mọi nút ở tầng đó, cùng thứ tự và cùng dữ
-      // liệu như khi hỏi theo từng cha) thay vì một lần gọi cho mỗi nút cha. Cha nào đã có danh sách con còn mới
-      // trong bộ đệm thì dùng lại; cha còn thiếu được điền bộ đệm `{ parentId }` từ kết quả theo tầng, nên các
-      // truy vấn con lười ở dưới không gọi lại.
-      const rootKey = catalogQueryKeys.tree(group.id, {});
-      const roots =
-        freshCachedTree(rootKey) ??
-        (await queryClient.fetchQuery<CatalogTreeNodeResponse[]>({
-          queryKey: rootKey,
-          queryFn: () => api.listTree(group.id, {}),
-        }));
-      const nextOverrides: Record<string, boolean> = { ...expandedOverrides };
-      let frontier = roots.filter((n) => n.hasChildren);
-      for (let level = 1; level < MAX_TREE_DEPTH && frontier.length > 0; level++) {
-        const childrenByParent = new Map<string, CatalogTreeNodeResponse[]>();
-        const missingParentIds: string[] = [];
-        for (const parent of frontier) {
-          nextOverrides[parent.id] = true;
-          const cached = freshCachedTree(catalogQueryKeys.tree(group.id, { parentId: parent.id }));
-          if (cached) {
-            childrenByParent.set(parent.id, cached);
-          } else {
-            missingParentIds.push(parent.id);
-          }
-        }
-        if (missingParentIds.length > 0) {
-          // Mọi nút trong `frontier` cùng một tầng; con của chúng ở tầng kế tiếp.
-          const childDepth = frontier[0]!.depth + 1;
-          const levelNodes = await queryClient.fetchQuery({
-            queryKey: catalogQueryKeys.tree(group.id, { depth: childDepth }),
-            queryFn: () => api.listTree(group.id, { depth: childDepth }),
-          });
-          const grouped = new Map<string, CatalogTreeNodeResponse[]>();
-          for (const node of levelNodes) {
-            if (!node.parentId) continue;
-            const bucket = grouped.get(node.parentId);
-            if (bucket) {
-              bucket.push(node);
-            } else {
-              grouped.set(node.parentId, [node]);
-            }
-          }
-          for (const parentId of missingParentIds) {
-            const children = grouped.get(parentId) ?? [];
-            queryClient.setQueryData(catalogQueryKeys.tree(group.id, { parentId }), children);
-            childrenByParent.set(parentId, children);
-          }
-        }
-        frontier = frontier.flatMap((parent) =>
-          (childrenByParent.get(parent.id) ?? []).filter((n) => n.hasChildren),
-        );
+      if (isFiltered) {
+        await reveal([...knownNodeById.values()].filter((node) => node.hasChildren).sort((a, b) => a.depth - b.depth));
+        return;
       }
-      setExpandedOverrides(nextOverrides);
+      const roots = rootTreeQuery.data ?? [];
+      let frontier = roots.filter((node) => node.hasChildren);
+      for (let level = 1; current() && level < MAX_TREE_DEPTH && frontier.length; level++) {
+        const childDepth = frontier[0]!.depth + 1;
+        const cachedParents: CatalogTreeNodeResponse[] = [];
+        const missingParents: CatalogTreeNodeResponse[] = [];
+        const children: CatalogTreeNodeResponse[] = [];
+        for (const parent of frontier) {
+          const cached = freshCachedTree(catalogQueryKeys.tree(group.id, { parentId: parent.id }));
+          if (!cached) { missingParents.push(parent); continue; }
+          cachedParents.push(parent);
+          for (const child of cached) if (child.hasChildren) children.push(child);
+        }
+        // Start the network request while already-cached branches are appearing.
+        const pendingLevel = missingParents.length ? queryClient.fetchQuery({
+          queryKey: catalogQueryKeys.tree(group.id, { depth: childDepth }),
+          queryFn: () => api.listTree(group.id, { depth: childDepth }),
+          staleTime: TREE_CHILDREN_STALE_MS,
+        }) : Promise.resolve([]);
+        const [nodes] = await Promise.all([pendingLevel, reveal(cachedParents)]);
+        if (!current()) return;
+        if (missingParents.length) {
+          setLoadedDepths((prev) => prev.includes(childDepth) ? prev : [...prev, childDepth]);
+          const missing = new Set(missingParents.map((parent) => parent.id));
+          for (const node of nodes) {
+            if (node.hasChildren && node.parentId && missing.has(node.parentId)) children.push(node);
+          }
+          await reveal(missingParents);
+        }
+        frontier = children;
+      }
     } catch (error) {
       const status = getErrorStatus(error);
-      if (status !== 401 && status !== 403) {
+      if (current() && status !== 401 && status !== 403) {
         notify.error(resolveCatalogErrorMessage(error, (code) => t(`errorCodes.${code}`)));
       }
     } finally {
-      setExpandingAll(false);
+      if (current()) setExpandingScope(null);
     }
   }
 
@@ -586,6 +628,8 @@ export function TreeItemsPanel({
   }
 
   function handleCollapseAll() {
+    cancelExpansion();
+    setExpandingScope(null);
     const next: Record<string, boolean> = {};
     for (const id of deepLinkAncestorIds) {
       next[id] = false;
@@ -767,6 +811,14 @@ export function TreeItemsPanel({
       }
     }
   }
+
+  const siblingIds = useMemo(() => {
+    const ids = new Map<CatalogTreeNodeResponse[], string[]>();
+    for (const row of visibleRows) {
+      if (!ids.has(row.siblings)) ids.set(row.siblings, row.siblings.map((n) => n.id));
+    }
+    return ids;
+  }, [visibleRows]);
 
   const rowById = useMemo(
     () => new Map(visibleRows.map((row) => [row.node.id, row])),
@@ -1195,10 +1247,11 @@ export function TreeItemsPanel({
               variant="secondary"
               size="sm"
               loading={expandingAll}
+              disabled={!rootTreeQuery.data?.length || treeRefreshing}
               onClick={() => void handleExpandAll()}
             >
               <ChevronsUpDown aria-hidden="true" className="size-4" />
-              {t("tree.expandAll")}
+              {t(expandingAll ? "tree.expandingAll" : "tree.expandAll")}
             </Button>
 
             <Button variant="secondary" size="sm" onClick={handleCollapseAll}>
@@ -1390,11 +1443,8 @@ export function TreeItemsPanel({
               accessibility={dndAccessibility}
               onDragEnd={handleTreeDragEnd}
             >
-              <SortableContext
-                items={visibleRows.map((r) => r.node.id)}
-                strategy={verticalListSortingStrategy}
-              >
                 <TreeView
+                  windowRows={group.itemCount > 120 || visibleRows.length > 120}
                   aria-label={t("tree.treeAriaLabel", { name: pickName(group, locale) })}
                   aria-describedby={treeHintId}
                   onRowMenu={(item) => handleTreeRowMenu(item.id)}
@@ -1421,6 +1471,7 @@ export function TreeItemsPanel({
                       !canModify || isFiltered || reordering || (rowMeta?.siblingCount ?? 0) < 2;
                     const retryChildren = failedChildRetryByParent.get(treeItem.id);
                     return (
+                      <SortableContext id={treeItem.parentId ?? group.id} items={rowMeta ? siblingIds.get(rowMeta.siblings) ?? [] : []} strategy={verticalListSortingStrategy}>
                       <SortableTreeRow id={treeItem.id} disabled={dragDisabled}>
                         {row}
                         {retryChildren && rowMeta && (
@@ -1439,6 +1490,7 @@ export function TreeItemsPanel({
                           </div>
                         )}
                       </SortableTreeRow>
+                      </SortableContext>
                     );
                   }}
                   renderLeading={(treeItem) => {
@@ -1543,6 +1595,9 @@ export function TreeItemsPanel({
                               <Eye aria-hidden="true" />
                               <span>{t("detailItem", { name: displayName })}</span>
                             </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onViewStructure(node)}>
+                              <FolderTree aria-hidden="true" /> {t("tree.viewStructure")}
+                            </DropdownMenuItem>
                             {canAddChild && (
                               <DropdownMenuItem
                                 disabled={childAddDisabled}
@@ -1630,7 +1685,7 @@ export function TreeItemsPanel({
                     );
                   }}
                 />
-              </SortableContext>
+
             </DndContext>
           )}
           {/* Hướng dẫn phím nhìn thấy được, cũng là mô tả của cây (aria-describedby). */}

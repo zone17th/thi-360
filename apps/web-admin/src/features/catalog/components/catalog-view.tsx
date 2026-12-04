@@ -51,6 +51,7 @@ import { ItemFormDialog } from "./item-form-dialog";
 import { MoveBranchDialog } from "./move-branch-dialog";
 import { SimpleItemsPanel, type StatusFilter } from "./simple-items-panel";
 import { StopItemDialog } from "./stop-item-dialog";
+import { StructureDialog } from "./structure-dialog";
 import { TreeItemsPanel } from "./tree-items-panel";
 import { TreeNodeFormDialog } from "./tree-node-form-dialog";
 
@@ -141,6 +142,7 @@ function CatalogWorkspace({
   const [treeNodeDialog, setTreeNodeDialog] = useState<TreeNodeDialogState>({ open: false });
   const [moveBranchNode, setMoveBranchNode] = useState<CatalogTreeNodeResponse | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [structureRoot, setStructureRoot] = useState<CatalogItemResponse | CatalogTreeNodeResponse | null>(null);
   const [detailItem, setDetailItem] = useState<
     CatalogItemResponse | CatalogTreeNodeResponse | null
   >(null);
@@ -224,6 +226,7 @@ function CatalogWorkspace({
   }
 
   function handleSelectGroup(group: CatalogGroupResponse) {
+    setStructureRoot(null);
     setSearchQuery("");
     setStatusFilter("ALL");
     setPage(0);
@@ -330,6 +333,7 @@ function CatalogWorkspace({
         data: payload.data,
       });
       await Promise.all([
+        ...(payload.data.parentId ? [queryClient.invalidateQueries({ queryKey: catalogQueryKeys.item(payload.data.parentId) })] : []),
         queryClient.invalidateQueries({ queryKey: ["catalog", "items", payload.groupId] }),
         queryClient.invalidateQueries({ queryKey: ["catalog", "tree", payload.groupId] }),
         queryClient.invalidateQueries({ queryKey: ["catalog", "groups"] }),
@@ -419,6 +423,7 @@ function CatalogWorkspace({
             queryClient.invalidateQueries({ queryKey: ["catalog", "item"] }),
           ]);
         }
+        if (structureRoot?.id === deletedId) setStructureRoot(null);
         if (detailItem?.id === deletedId) setDetailItem(null);
         if (stopItem?.id === deletedId) setStopItem(null);
         if (moveBranchNode?.id === deletedId) setMoveBranchNode(null);
@@ -619,6 +624,8 @@ function CatalogWorkspace({
             </Card>
           ) : selectedGroup.kind === "TREE" ? (
             <TreeItemsPanel
+              key={selectedGroup.id}
+              onViewStructure={setStructureRoot}
               group={selectedGroup}
               availableSimpleGroups={groups}
               api={api}
@@ -687,6 +694,14 @@ function CatalogWorkspace({
           )}
         </div>
       </div>
+
+      {selectedGroup?.id === structureRoot?.groupId && selectedGroup && structureRoot && (
+        <StructureDialog key={structureRoot.id} root={structureRoot} group={selectedGroup} api={api}
+          canModify={canModify} onClose={() => setStructureRoot(null)}
+          onAdd={(parentNode) => setTreeNodeDialog({ open: true, mode: "create", parentNode, node: null })}
+          onEdit={(node) => setTreeNodeDialog({ open: true, mode: "edit", parentNode: null, node })}
+          onDelete={(item) => setDeleteTarget({ type: "item", item })} />
+      )}
 
       {canModify && (
         <>
@@ -839,6 +854,7 @@ function CatalogWorkspace({
 
       {selectedGroup && (
         <ItemDetailDrawer
+          onViewStructure={(item) => { setDetailItem(null); setStructureRoot(item); }}
           open={Boolean(resolvedDetailItem)}
           group={selectedGroup}
           item={resolvedDetailItem}

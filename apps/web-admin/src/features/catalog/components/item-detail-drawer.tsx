@@ -19,7 +19,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@thi360/ui";
-import { Ban, History, Layers, Link2, TriangleAlert } from "lucide-react";
+import { Ban, FolderTree, History, Layers, Link2, TriangleAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import {
@@ -45,6 +45,7 @@ export type ItemDetailDrawerProps = {
   canModify: boolean;
   canAudit: boolean;
   onOpenChange: (open: boolean) => void;
+  onViewStructure: (node: CatalogItemResponse) => void;
   onStopItem: (item: CatalogItemResponse) => void;
 };
 
@@ -58,6 +59,7 @@ export function ItemDetailDrawer({
   canModify,
   canAudit,
   onOpenChange,
+  onViewStructure,
   onStopItem,
 }: ItemDetailDrawerProps) {
   const t = useTranslations("catalog");
@@ -96,18 +98,19 @@ export function ItemDetailDrawer({
             </DrawerDescription>
           </DrawerHeader>
 
-          {canModify && item.status === "ACTIVE" && !item.system && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onStopItem(item)}
-              >
+          <div className="flex flex-wrap items-center gap-2">
+            {group.kind === "TREE" && (
+              <Button variant="secondary" size="sm" onClick={() => onViewStructure(item)}>
+                <FolderTree aria-hidden className="size-4" /> {t("tree.viewStructure")}
+              </Button>
+            )}
+            {canModify && item.status === "ACTIVE" && !item.system && (
+              <Button variant="secondary" size="sm" onClick={() => onStopItem(item)}>
                 <Ban aria-hidden className="mr-1.5 size-4 text-warning" />
                 {t("detailDrawer.deactivateAction")}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
 
           <ItemDetailBody
             key={item.id}

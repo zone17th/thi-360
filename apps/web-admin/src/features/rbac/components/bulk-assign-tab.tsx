@@ -433,9 +433,10 @@ export function BulkAssignTab({
     });
   }
 
-  function handleClearSelection() {
+  function deselectCurrentPage() {
+    const pageIds = new Set(visibleUsers.map((user) => user.id));
     setAppliedBatch(null);
-    setSelectedUserIds([]);
+    setSelectedUserIds((prev) => prev.filter((id) => !pageIds.has(id)));
     setBatchLimitWarning(false);
   }
 
@@ -475,6 +476,7 @@ export function BulkAssignTab({
   const isPreviewLoading = previewLoadingSeq !== null && requestSignature !== null;
 
   const visibleUsers = usersQuery.data?.items ?? [];
+  const selectedOnPage = visibleUsers.filter((user) => selectedUserIds.includes(user.id)).length;
   const totalUsers = usersQuery.data?.totalItems ?? 0;
 
   return (
@@ -488,32 +490,6 @@ export function BulkAssignTab({
                 · {t("bulk.selectedCount", { count: selectedUserIds.length })}
               </span>
             </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={isApplying || visibleUsers.length === 0}
-                onClick={() => {
-                  if (isApplying) return;
-                  handleSelectCurrentPage();
-                }}
-              >
-                {t("bulk.selectCurrentPage")}
-              </Button>
-              {selectedUserIds.length > 0 && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={isApplying}
-                  onClick={() => {
-                    if (isApplying) return;
-                    handleClearSelection();
-                  }}
-                >
-                  {t("bulk.clearSelection")}
-                </Button>
-              )}
-            </div>
           </div>
 
           {batchLimitWarning && (
@@ -615,58 +591,52 @@ export function BulkAssignTab({
             />
           </div>
         ) : (
-          <ul className="m-0 list-none p-0">
-            {visibleUsers.map((user) => {
-              const isChecked = selectedUserIds.includes(user.id);
-              const hasManage = user.roles.some((role) => role.access === "MANAGE");
-              const roleLabel =
-                user.roles.length > 0
-                  ? user.roles
-                      .map((role) => resolveRoleName(rbacT, role.code, role.name))
-                      .join(", ")
-                  : user.code;
-
-              return (
-                <li key={user.id} className="border-b border-border last:border-b-0">
-                  <label
-                    className={cn(
-                      // Chip trạng thái/phạm vi xuống dòng dưới (căn phải) khi tên không còn đủ 9rem, thay vì ép tên
-                      // lại (thẻ hẹp, tài khoản có hai chip).
-                      "flex min-h-[60px] cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors duration-150",
-                      isChecked ? "bg-primary-50" : "bg-surface hover:bg-subtle",
-                    )}
-                  >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-body">
+              <caption className="sr-only">{t("bulk.step1Title")}</caption>
+              <thead className="border-b border-border bg-subtle text-caption text-text-muted">
+                <tr>
+                  <th scope="col" className="w-10 px-3 py-2">
                     <Checkbox
-                      checked={isChecked}
+                      aria-label={t("bulk.selectCurrentPage")}
+                      checked={selectedOnPage === visibleUsers.length ? true : selectedOnPage > 0 ? "indeterminate" : false}
                       disabled={isApplying}
-                      onCheckedChange={(checked) => {
-                        if (isApplying) return;
-                        toggleUserSelection(user, Boolean(checked));
-                      }}
+                      onCheckedChange={(checked) => checked ? handleSelectCurrentPage() : deselectCurrentPage()}
                     />
-                    <span className="min-w-36 flex-1">
-                      <span className="block truncate font-semibold text-text">
-                        {user.username}
-                      </span>
-                      <span className="block truncate text-caption text-text-muted">
-                        {user.fullName} · {roleLabel}
-                      </span>
-                    </span>
-                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      {user.status !== "ACTIVE" && (
-                        <StatusChip tone="neutral">
-                          {t(`userStatuses.${user.status}`)}
-                        </StatusChip>
-                      )}
-                      <StatusChip tone={hasManage ? "info" : "warning"}>
-                        {hasManage ? t("access.MANAGE") : t("access.EXAM")}
-                      </StatusChip>
-                    </div>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
+                  </th>
+                  <th scope="col" className="px-2 py-2">{t("bulk.accountColumn")}</th>
+                  <th scope="col" className="px-2 py-2">{t("bulk.roleFilter")}</th>
+                  <th scope="col" className="px-2 py-2">{t("bulk.scopeColumn")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleUsers.map((user) => {
+                  const isChecked = selectedUserIds.includes(user.id);
+                  const hasManage = user.roles.some((role) => role.access === "MANAGE");
+                  return (
+                    <tr key={user.id} className={cn("border-b border-border last:border-b-0", isChecked && "bg-primary-50")}>
+                      <td className="px-3 py-2">
+                        <Checkbox id={`bulk-account-${user.id}`} aria-label={user.username} checked={isChecked}
+                          disabled={isApplying} onCheckedChange={(checked) => toggleUserSelection(user, checked === true)} />
+                      </td>
+                      <td className="px-2 py-2">
+                        <label htmlFor={`bulk-account-${user.id}`} className="flex cursor-pointer flex-wrap items-baseline gap-x-2">
+                          <span className="font-semibold text-text">{user.username}</span>
+                          {user.email && <span className="break-all text-caption text-text-muted">{user.email}</span>}
+                        </label>
+                        <span className="block text-caption text-text-muted">{user.fullName}</span>
+                      </td>
+                      <td className="px-2 py-2 text-caption">{user.roles.map((role) => resolveRoleName(rbacT, role.code, role.name)).join(", ") || "—"}</td>
+                      <td className="px-2 py-2"><div className="flex flex-wrap gap-1">
+                        <StatusChip tone={hasManage ? "info" : "warning"}>{t(hasManage ? "access.MANAGE" : "access.EXAM")}</StatusChip>
+                        {user.status !== "ACTIVE" && <StatusChip tone="neutral">{t(`userStatuses.${user.status}`)}</StatusChip>}
+                      </div></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {totalUsers > 0 && (

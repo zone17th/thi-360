@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- **04/12/2026 · UNI-3048:** Cây danh mục mở dần hết nhánh và ngắt ngay khi thu gọn. Menu và ngăn chi tiết có “Xem cấu trúc” để quản lý nhánh. Bảng gán hàng loạt hiển thị email, chọn/bỏ chọn từng trang. Kiểm thử: 199 ca danh mục/RBAC và 809 ca UI đạt. Chromium với 6.515 nút mẫu: nhánh đầu xuất hiện trước tầng cuối, End tới nút cuối; hai lượt vẽ sau tầng cuối 180–211 ms, thu gọn 101–145 ms.
+
 - **04/12/2026 · UNI-3042:** Ở bước 1 tạo/sửa bài thi, Phạm vi bài thi đứng trước Thông tin chung, tiếp theo là Cấu trúc tổng quan. Test trang tạo kiểm tra số mục và thứ tự bàn phím; E2E quay lại trang sửa kiểm tra thứ tự tiêu đề.
 
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.

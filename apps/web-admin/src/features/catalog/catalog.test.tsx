@@ -2567,6 +2567,58 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
     await waitFor(() => expect(row).toHaveFocus());
   });
 
+  it("hiện tầng đã tải, Thu gọn hủy phần còn lại kể cả khi API về muộn", async () => {
+    const pending = Promise.withResolvers<CatalogTreeNodeResponse[]>();
+    const base = createTreeMockApi();
+    const listTree: CatalogApi["listTree"] = (group, query) =>
+      query?.depth === 3 ? pending.promise : base.listTree(group, query);
+    renderCatalog({ api: { ...base, listTree }, search: "group=KNOWLEDGE" });
+    await userEvent.click(await screen.findByRole("button", { name: "Mở tất cả" }));
+    const tree = screen.getByRole("tree");
+    expect(await within(tree).findByText("Tính đơn điệu")).toBeVisible();
+    expect(within(tree).queryByText("Cực trị")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Thu gọn" }));
+    await act(async () => pending.resolve([KNOWLEDGE_KT1]));
+    expect(within(tree).queryByText("Tính đơn điệu")).not.toBeInTheDocument();
+    expect(within(tree).queryByText("Cực trị")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mở tất cả" }));
+    expect(await within(tree).findByText("Cực trị")).toBeVisible();
+  });
+
+  it("quản lý đúng nút trong modal cấu trúc, giữ nhánh khi đóng form", async () => {
+    const api = createTreeMockApi();
+    renderCatalog({ api, search: "group=KNOWLEDGE" });
+    await userEvent.click(await screen.findByRole("button", { name: "Thao tác của Hàm số" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Xem cấu trúc" }));
+    const dialog = await screen.findByRole("dialog", { name: "Cấu trúc: Hàm số" });
+    const tree = within(dialog).getByRole("tree");
+    expect(within(tree).queryByText("Tích phân")).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Xóa" })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole("button", { name: /Thêm Bài/ }));
+    const code = await screen.findByLabelText(/Mã giá trị/);
+    await userEvent.type(code, "B2");
+    await userEvent.type(screen.getByLabelText(/Tên tiếng Việt/), "Bài mới");
+    await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(api.createItem).toHaveBeenCalledWith("grp-knowledge", expect.objectContaining({parentId: "node-ch1", code: "B2"})));
+    await userEvent.click(await within(tree).findByRole("button", { name: "Mở Tính đơn điệu" }));
+    await userEvent.click(await within(tree).findByText("Cực trị"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Sửa" }));
+    expect(await screen.findByDisplayValue("Cực trị")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+    expect(await screen.findByRole("dialog", { name: viMessages.catalog.deleteItemDialog.title })).toHaveTextContent("Cực trị");
+  });
+
+  it("người chỉ xem mở cấu trúc từ ngăn chi tiết, không có thao tác ghi", async () => {
+    renderCatalog({ api: createTreeMockApi(), search: "group=KNOWLEDGE", permissions: ["CATALOG.VIEW"] });
+    await userEvent.click(await screen.findByRole("button", { name: "Chi tiết Hàm số" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Xem cấu trúc" }));
+    const dialog = await screen.findByRole("dialog", { name: "Cấu trúc: Hàm số" });
+    expect(await within(dialog).findByText("Tính đơn điệu")).toBeVisible();
+    expect(within(dialog).queryByRole("button", { name: "Sửa" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Xóa" })).toBeNull();
+  });
+
   it("Mở tất cả gọi một lần cho mỗi tầng còn thiếu, không gọi lại cha đã tải (C-16)", async () => {
     const api = createTreeMockApi();
     renderCatalog({ api, search: "group=KNOWLEDGE" });
