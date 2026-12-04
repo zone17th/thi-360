@@ -23,12 +23,14 @@ import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager.QuarterPartit
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.audit.spi.ConfirmedRefundEventLookup;
+import vn.unicom.thi360.audit.spi.RefundReversalReceiptLookup;
 import vn.unicom.thi360.shared.outbox.OutboxRelay;
 import vn.unicom.thi360.shared.testapi.MutableClock;
 
 @TestPropertySource(properties = "thi360.outbox.scheduling.enabled=false")
 class ConfirmedRefundEventLookupIT extends AbstractIntegrationTest {
     @Autowired ConfirmedRefundEventLookup lookup;
+    @Autowired RefundReversalReceiptLookup receipts;
     @Autowired AuditRecorder recorder;
     @Autowired TransactionTemplate tx;
     @Autowired JdbcTemplate jdbc;
@@ -80,6 +82,31 @@ class ConfirmedRefundEventLookupIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void historicalReversalWithoutAnEdgeCannotBeAcknowledgedByReplayingCapture() {
+        UUID refund = UUID.randomUUID(), reversal = UUID.randomUUID();
+        var event = AuditEvent.Operation.REFUND_REVERSED.on(refund, reversal);
+        assertThat(receipts.lookup(refund, refund, reversal)).isInstanceOf(RefundReversalReceiptLookup.NotCaptured.class);
+        tx.executeWithoutResult(s -> recorder.record(event.build()));
+        assertThat(receipts.lookup(refund, refund, reversal)).isInstanceOf(RefundReversalReceiptLookup.Incompatible.class);
+        tx.executeWithoutResult(s -> recorder.record(AuditEvent.Operation.REFUND_CONFIRMED.on(refund, refund).build()));
+        tx.executeWithoutResult(s -> recorder.record(event.corrects(lookup.findEventId(refund, refund).orElseThrow()).build()));
+        assertThat(receipts.lookup(refund, refund, reversal)).isInstanceOf(RefundReversalReceiptLookup.Incompatible.class);
+    }
+
+    @Test
+    void reversalLinkedToAnotherRefundIsIncompatibleEvenWithTheSameConfirmationTransition() {
+        UUID refund = UUID.randomUUID(), otherRefund = UUID.randomUUID(), reversal = UUID.randomUUID();
+        tx.executeWithoutResult(s -> {
+            recorder.record(AuditEvent.Operation.REFUND_CONFIRMED.on(refund, refund).build());
+            recorder.record(AuditEvent.Operation.REFUND_CONFIRMED.on(otherRefund, refund).build());
+            recorder.record(AuditEvent.Operation.REFUND_REVERSED.on(refund, reversal)
+                    .corrects(lookup.findEventId(otherRefund, refund).orElseThrow()).build());
+        });
+        assertThat(receipts.lookup(refund, refund, reversal)).isInstanceOf(RefundReversalReceiptLookup.Incompatible.class);
+        assertThat(receipts.lookup(otherRefund, refund, reversal)).isInstanceOf(RefundReversalReceiptLookup.NotCaptured.class);
+    }
+
+    @Test
     void capturedIdentitySurvivesSourceReplayHotDeliveryAndArchive() {
         UUID refund = UUID.randomUUID();
         var confirmation = AuditEvent.Operation.REFUND_CONFIRMED.on(refund, refund).build();
@@ -120,5 +147,16 @@ class ConfirmedRefundEventLookupIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT corrects_event_id FROM audit.operation_transition WHERE target_id = ? AND transition_key = ?
                 """, UUID.class, refund, "REFUND_REVERSED:" + reversal)).isEqualTo(original);
+        UUID reversalEvent = jdbc.queryForObject("""
+                SELECT (payload->>'id')::uuid FROM shared.outbox_event
+                WHERE payload->>'targetId' = ? AND payload->>'action' = 'REFUND_REVERSED'
+                """, UUID.class, refund.toString());
+        var linked = new RefundReversalReceiptLookup.Linked(reversalEvent);
+        assertThat(receipts.lookup(refund, refund, reversal)).isEqualTo(linked);
+        tx.executeWithoutResult(s -> recorder.record(AuditEvent.Operation.REFUND_REVERSED.on(refund, reversal)
+                .corrects(original).build()));
+        assertThat(receipts.lookup(refund, refund, reversal)).isEqualTo(linked);
+        assertThat(receipts.lookup(refund, UUID.randomUUID(), reversal)).isInstanceOf(RefundReversalReceiptLookup.Incompatible.class);
+        assertThat(receipts.lookup(refund, refund, UUID.randomUUID())).isInstanceOf(RefundReversalReceiptLookup.NotCaptured.class);
     }
 }
