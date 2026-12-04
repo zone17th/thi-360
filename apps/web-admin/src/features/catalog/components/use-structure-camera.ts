@@ -1,7 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  COLUMN_PITCH,
   HEADER_HEIGHT,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -11,10 +18,11 @@ import {
 type Point = { x: number; y: number };
 type Camera = Point & { k: number };
 const clampZoom = (k: number) => Math.max(0.01, Math.min(2.5, k));
-export function useStructureCamera(width: number, height: number) {
+export function useStructureCamera(columns: number, height: number) {
   // The Radix portal mounts after this hook. Bind measurements and listeners
   // to the mounted element even if a leaf never receives new children.
   const element = useRef<HTMLDivElement | null>(null);
+  const [pitch, setPitch] = useState(COLUMN_PITCH);
   const [mounted, setMounted] = useState(false);
   const viewport = useCallback((node: HTMLDivElement | null) => {
     element.current = node;
@@ -36,7 +44,6 @@ export function useStructureCamera(width: number, height: number) {
       "--grid",
       22 * c.k * (c.k < 0.48 ? 3 : c.k < 0.78 ? 2 : 1) + "px",
     );
-    el.dataset.compactRail = String(c.k * NODE_WIDTH < 105);
     if (percent.current) percent.current.value = Math.round(c.k * 100) + "%";
   }, []);
   const move = useCallback(
@@ -70,23 +77,28 @@ export function useStructureCamera(width: number, height: number) {
     (force: boolean, animate = true) => {
       const el = element.current;
       if (!el?.clientWidth || (!force && !auto.current?.checked)) return;
-      const pad = el.clientWidth < 740 ? 10 : 20,
-        y = HEADER_HEIGHT + pad;
-      const k = Math.max(
-        0.01,
+      const w = el.clientWidth,
+        h = el.clientHeight,
+        count = Math.max(1, columns);
+      const pad = w < 740 ? 10 : 20;
+      const k = clampZoom(
         Math.min(
           1,
-          (el.clientWidth - 2 * pad) / width,
-          (el.clientHeight - y - pad) / height,
+          w / (count * COLUMN_PITCH),
+          (h - HEADER_HEIGHT - 2 * pad) / height,
         ),
       );
+      // All configured lanes keep the same screen width, even when one tall
+      // stack limits the zoom. Manual pan/zoom retains this world spacing.
+      const lane = w / count;
+      setPitch(lane / k);
       if (force && auto.current) auto.current.checked = true;
       move(
-        { x: pad, y, k: force ? k : Math.min(k, camera.current.k) },
+        { k, x: (lane - NODE_WIDTH * k) / 2, y: (h + HEADER_HEIGHT) / 2 },
         animate,
       );
     },
-    [width, height, move],
+    [columns, height, move],
   );
   useLayoutEffect(() => {
     if (!mounted) return;
@@ -294,5 +306,5 @@ export function useStructureCamera(width: number, height: number) {
       stop();
     };
   }, [mounted, zoom, fit, paint, manual, stop, reveal]);
-  return { viewport, percent, auto, zoom, fit, reveal, stop };
+  return { pitch, viewport, percent, auto, zoom, fit, reveal, stop };
 }

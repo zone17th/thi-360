@@ -1,97 +1,111 @@
 import { describe, expect, it } from "vitest";
 import {
-  emptyLayout,
-  placeFamilies,
+  ADD_HEIGHT,
+  NODE_HEIGHT,
+  layoutColumns,
   routeWires,
   tailId,
   type Family,
-  type LayoutNode,
 } from "./structure-layout";
 
-const node = (id: string, depth: number, childCount: number): LayoutNode => ({
+const node = (id: string, depth: number, childCount = 0) => ({
   id,
   depth,
   childCount,
 });
 const root = node("root", 1, 3);
-const a = node("a", 2, 1),
-  b = node("b", 2, 3),
-  c = node("c", 2, 0);
-const parent: Family = { parent: root, children: [a, b, c] };
-const children: Family[] = [
-  { parent: a, children: [node("a1", 3, 0)] },
-  {
-    parent: b,
-    children: [node("b1", 3, 0), node("b2", 3, 0), node("b3", 3, 0)],
-  },
-  { parent: c, children: [] },
-];
+const a = node("a", 2, 80),
+  b = node("b", 2, 60),
+  c = node("c", 2, 2);
+const family = (
+  parent: typeof root,
+  children: (typeof root)[],
+  showTail = true,
+): Family => ({ parent, children, showTail });
+const roots = family(root, [a, b, c]);
+const third = family(c, [node("c1", 3), node("c2", 3)]);
+const first = family(a, [node("a1", 3)]);
+const bottom = (top: number, tail = false) =>
+  top + (tail ? ADD_HEIGHT : NODE_HEIGHT);
 
-describe("catalog canvas", () => {
-  it("allocates sibling families in parent order for all six expansion orders, without moving visible nodes", () => {
-    let expected;
+describe("catalog canvas columns", () => {
+  it("opening only the third parent reserves no rows for its closed siblings and centers every visible stack", () => {
+    const closed = layoutColumns(root, [roots]);
+    const { slots, height } = layoutColumns(root, [roots, third]);
+    for (const [id, pos] of closed.slots) expect(slots.get(id)).toEqual(pos);
+    const y = (id: string) => slots.get(id)!.y;
+    expect(y("root")).toBe(-NODE_HEIGHT / 2);
+    expect(y("a") + bottom(y(tailId(root.id)), true)).toBe(0);
+    expect(y("c1") + bottom(y(tailId(c.id)), true)).toBe(0);
+    expect(slots.has(tailId("a")) || slots.has(tailId("b"))).toBe(false);
+    expect(height).toBe(-2 * y("a"));
+    expect(y("c1")).toBeLessThan(y("c"));
+  });
+
+  it("keeps families disjoint and ordered by parent in every expansion order, and reclaims space on collapse", () => {
+    const second = family(b, []);
+    const packed = layoutColumns(root, [roots, first, second, third]);
     for (const order of [
-      [0, 1, 2],
-      [0, 2, 1],
-      [1, 0, 2],
-      [1, 2, 0],
-      [2, 1, 0],
-      [2, 0, 1],
-    ]) {
-      let memory = placeFamilies(emptyLayout(), root, 5, [parent]);
-      const open = [parent];
-      for (const index of order) {
-        const before = memory.slots;
-        open.push(children[index]!);
-        memory = placeFamilies(memory, root, 5, open);
-        for (const [id, slot] of before)
-          expect(memory.slots.get(id)).toEqual(slot);
-      }
-      const slots = Object.fromEntries(memory.slots);
-      if (expected) expect(slots).toEqual(expected);
-      else expected = slots;
-      expect(slots[tailId("a")]!.y).toBeLessThan(slots.b1!.y);
-      expect(slots[tailId("b")]!.y).toBeLessThan(slots[tailId("c")]!.y);
-    }
-  });
-  it("replaces the add slot with the new child and separates crossing wires when a band grows", () => {
-    const family = children[0]!,
-      others = children.slice(1);
-    const before = placeFamilies(emptyLayout(), root, 5, [
-      parent,
-      family,
-      ...others,
-    ]);
-    const insert = node("new", 3, 0);
-    const after = placeFamilies(before, root, 5, [
-      parent,
-      { ...family, children: [...family.children, insert] },
-      ...others,
-    ]);
-    expect(after.slots.get("new")).toEqual(before.slots.get(tailId("a")));
-    for (const [id, slot] of before.slots)
-      if (!id.startsWith("tail:")) expect(after.slots.get(id)).toEqual(slot);
-    const wires = routeWires(
-      ["a", "b", "c"].map((id) => ({
-        parent: id,
-        from: after.slots.get(id)!,
-        to: after.slots.get(tailId(id))!,
-        ghost: true,
-        active: false,
-      })),
+      [first, second, third],
+      [first, third, second],
+      [second, first, third],
+      [second, third, first],
+      [third, first, second],
+      [third, second, first],
+    ])
+      expect(layoutColumns(root, [roots, ...order])).toEqual(packed);
+    const y = (id: string) => packed.slots.get(id)!.y;
+    expect(bottom(y("a1"))).toBeLessThan(y(tailId("a")));
+    expect(bottom(y(tailId("a")), true)).toBeLessThan(y(tailId("b")));
+    expect(bottom(y(tailId("b")), true)).toBeLessThan(y("c1"));
+    // The cached grandchildren of a collapsed branch do not participate.
+    const grand = family(node("a1", 3), [node("a11", 4)]);
+    expect(layoutColumns(root, [roots, third, grand])).toEqual(
+      layoutColumns(root, [roots, third]),
     );
-    expect(wires.some((w) => w.cuts?.length)).toBe(true);
-  });
-  it("uses absolute configured columns for nested roots and never reserves a level beyond the last", () => {
-    const scoped = node("section", 5, 1),
-      leaf = node("part", 6, 0);
-    const layout = placeFamilies(emptyLayout(), scoped, 6, [
-      { parent: scoped, children: [leaf] },
-    ]);
-    expect(layout.slots.get(scoped.id)!.x).toBeGreaterThan(0);
-    expect(layout.slots.get(leaf.id)!.x).toBeGreaterThan(
-      layout.slots.get(scoped.id)!.x,
+    expect(layoutColumns(root, [roots, third]).height).toBeLessThan(
+      packed.height,
     );
-    expect(layout.bands.has(leaf.id)).toBe(false);
+  });
+
+  it("uses configured columns for nested roots and measures only rendered rows, including a loading or add slot", () => {
+    const nested = node("section", 5, 1),
+      leaf = node("part", 6);
+    const viewOnly = layoutColumns(nested, [family(nested, [leaf], false)]);
+    expect(viewOnly.slots.get(nested.id)).toEqual({
+      column: 4,
+      y: -NODE_HEIGHT / 2,
+    });
+    expect(viewOnly.slots.get(leaf.id)).toEqual({
+      column: 5,
+      y: -NODE_HEIGHT / 2,
+    });
+    expect(viewOnly.height).toBe(NODE_HEIGHT);
+    expect(viewOnly.slots.has(tailId(nested.id))).toBe(false);
+    const pending = layoutColumns(nested, [family(nested, [])]);
+    expect(pending.slots.get(tailId(nested.id))).toEqual({
+      column: 5,
+      y: -ADD_HEIGHT / 2,
+    });
+    const added = layoutColumns(nested, [family(nested, [leaf])]);
+    expect(added.slots.get(leaf.id)!.y).toBeLessThan(
+      added.slots.get(tailId(nested.id))!.y,
+    );
+    expect(added.slots.has(tailId(leaf.id))).toBe(false);
+  });
+
+  it("routes solid children and dashed add slots to the actual position of the next column", () => {
+    const edges = [false, true].map((ghost, i) => ({
+      from: { x: 0, y: -40.5 },
+      to: { x: 700, y: i * 100 - 60 },
+      parent: "root",
+      ghost,
+      active: !ghost,
+    }));
+    const wires = routeWires(edges);
+    expect(wires.filter((w) => w.d.endsWith("H700"))).toEqual([
+      expect.objectContaining({ dashed: false, active: true }),
+      expect.objectContaining({ dashed: true, active: false }),
+    ]);
   });
 });
