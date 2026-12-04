@@ -108,8 +108,17 @@ class AdminOrderDetailIT extends AbstractIntegrationTest {
             // Đẩy sự kiện ENTITLEMENT_GRANTED vào audit.audit_event.
         }
 
-        String raw = mockMvc.perform(get("/api/v1/admin/orders/" + order.code().toLowerCase())
-                        .with(asUser(adminId, "viewer", Permissions.ORDER_VIEW)))
+        String url = "/api/v1/admin/orders/" + order.code().toLowerCase();
+        mockMvc.perform(get(url).with(asUser(UUID.randomUUID(), "order-viewer", Permissions.ORDER_VIEW)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderId").value(order.id().toString()))
+                .andExpect(jsonPath("$.orderHistory.length()").value(1))
+                .andExpect(jsonPath("$.auditEvents").isArray())
+                .andExpect(jsonPath("$.auditEvents.length()").value(0));
+        mockMvc.perform(get(url).with(asUser(UUID.randomUUID(), "auditor", Permissions.AUDIT_VIEW)))
+                .andExpect(status().isForbidden());
+        String raw = mockMvc.perform(get(url)
+                        .with(asUser(adminId, "viewer", Permissions.ORDER_VIEW, Permissions.AUDIT_VIEW)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.orderId").value(order.id().toString()))
                 .andExpect(jsonPath("$.code").value(order.code()))
