@@ -1,0 +1,160 @@
+import { expect, test, type Locator, type Page, type JSHandle } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ADMIN_URL, WEB_URL, loginAdmin } from "../tests/helpers/editor-qa";
+import { observeMenu } from "./menu-witness";
+import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
+
+const dir = path.dirname(fileURLToPath(import.meta.url));
+const candidate = "6e93aefcd0fb1d491648455bfc1d8eb1b3190aba";
+type Command = "Tab"|"ShiftTab"|"Enter"|"Home"|"H"|"D"|"T"|"TableRight"|"ArrowDown"|"Escape"|"PassKeys"|"CopyProductSpeech";
+type Step = { id:string; key:Command; speech:string; before:number; cleared:number; observed:number };
+type Trace = ReturnType<ReturnType<typeof observeMenu>["end"]>;
+const contains = (s:string) => (line:string) => fold(line).includes(fold(s));
+
+for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"] as const) {
+  test(`FLEX-01 Narrator ${app} orders / ${locale}`, async ({page:reading,context,browser}, info) => {
+    const admin = app === "admin", vi = locale === "vi";
+    const origin = new URL(admin ? ADMIN_URL : WEB_URL).origin;
+    const orders = admin ? "/orders" : "/account/orders";
+    const account = vi ? "Menu tài khoản" : "Account menu", language = vi ? "Chọn ngôn ngữ" : "Change language";
+    const live = process.env.UIBASE_NARRATOR_VERSION;
+    if (!live || process.env.CANDIDATE !== candidate || !/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ||
+        !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? "")) throw Error("Missing hosted provenance");
+    const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
+    const r = {method:"D-FLEX-01/product-v1",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
+      app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
+      result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
+      prefixReturned:false,focusedItem:"",restored:false,collapsed:false};
+    let page = reading, observer:JSHandle<ReturnType<typeof observeMenu>>|undefined;
+    const deadline = performance.now()+info.timeout-5000;
+    const safe = () => !page.isClosed() && info.status==="passed" && new URL(page.url()).origin===origin &&
+      new URL(page.url()).pathname===orders;
+    async function native(key:Command, stop=deadline, guard?:()=>Promise<void>){
+      if(!safe()) throw Error("Product page unavailable");
+      const title=await page.title();
+      if(!title || !safe() || !(await page.evaluate(()=>document.hasFocus() && !document.hidden))) throw Error("Product focus unavailable");
+      await guard?.();
+      const ms=Math.min(12000,Math.floor(Math.min(stop,deadline)-performance.now()));
+      if(ms<1 || !safe())throw Error("Input deadline");
+      return execFileSync("python",["-I","-B",path.join(dir,"narrator-keys.py"),title,key],
+        {encoding:"utf8",timeout:ms,stdio:["ignore","pipe","pipe"]});
+    }
+    async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>){
+      r.stage=id+":baseline"; const before=copied(await native("CopyProductSpeech"));
+      await prepare?.();
+      r.stage=id+":input"; await native(key,deadline,guard);
+      r.stage=id+":speech"; const stop=Math.min(deadline,performance.now()+8000);
+      await new Promise(resolve=>setTimeout(resolve,900));
+      while(performance.now()<stop){
+        const after=copied(await native("CopyProductSpeech",stop));
+        const speech=newUtterance(before,after,match);
+        if(performance.now()>=stop)break;
+        if(speech){steps.push({id,key,speech,before:before.observed,cleared:after.cleared,observed:after.observed});return;}
+        await new Promise(resolve=>setTimeout(resolve,150));
+      }
+      throw Error("No fresh matching Narrator speech: "+id);
+    }
+    async function visit(p:Page){
+      await p.goto(origin+orders);
+      await expect(p.locator("html")).toHaveAttribute("lang",locale);
+      await expect(p.getByRole("main").getByRole("heading",{level:1})).toBeVisible();
+      await p.bringToFront();
+    }
+    async function control(id:string,key:"Tab"|"ShiftTab",target:Locator,label:string,other:string){
+      await act(id,key,buttonSpeech(label,other));r.stage=id+":focus";await expect(target).toBeFocused();
+    }
+    async function finish(key:"ArrowDown"|"Escape"){
+      if(!observer)throw Error("No menu observer");
+      const t=await observer.evaluate(w=>w.end());traces[key]=t;
+      const event=t.window;
+      if(!t.uninterrupted || t.windowCount!==1 || t.duplicate || t.focusOverflow || t.sampleOverflow || !event ||
+        !t.menu || !event.trusted || !t.menu.trusted || event.modified || event.repeat ||
+        (event.target!=="menu" && typeof event.target!=="number"))throw Error("Expected a single unmodified product key");
+      return t;
+    }
+    const phase:{active:"ArrowDown"|"Escape"|null}={active:null};
+    try{
+      if(admin)await loginAdmin(context,locale);
+      else {
+        const response=await context.request.post(origin+"/api/v1/auth/login",{headers:{origin},data:{
+          identifier:"student01",password:process.env.THI360_DEV_PASSWORD??"Thi360@dev"}});
+        expect(response.status()).toBe(200);
+      }
+      await context.addCookies([{name:"thi360_locale",value:locale,url:origin}]);
+      r.stage="reading-page";await visit(page);
+      const targetId=admin?"main":"student-work", skip=page.locator('a[href="#'+targetId+'"]').first();
+      const skipLabel=(await skip.innerText()).trim();expect(skipLabel).toBeTruthy();
+      await act("skip","Tab",line=>contains(skipLabel)(line)&&/\blink\b/i.test(line));
+      await expect(skip).toBeFocused();await native("Enter");
+      await expect(page.locator(":target")).toHaveAttribute("id",targetId);r.skipTarget=true;
+      await native("Home");await act("landmark","D",line=>/landmark|banner|navigation|main/i.test(line));
+      const heading=(await page.getByRole("main").getByRole("heading",{level:1}).innerText()).trim();expect(heading).toBeTruthy();
+      await native("Home");await act("heading","H",line=>contains(heading)(line)&&/heading/i.test(line));
+      if(admin){await native("Home");await act("table","T",line=>/\btable\b/i.test(line));
+        await act("cell","TableRight",line=>/column|row/i.test(line));}
+
+      // Independent start of the keyboard pass. Reach the header by native Tab only.
+      r.stage="keyboard-page";page=await context.newPage();await reading.close();await visit(page);
+      const header=page.getByRole("banner"), theme=header.getByRole("button",{name:vi?/^Chuyển sang chế độ/:/^Switch to .* mode$/});
+      const lang=header.getByRole("button",{name:language,exact:true}), trigger=header.getByRole("button",{name:account,exact:true});
+      await expect(theme).toBeVisible();r.stage="tab-to-theme";
+      for(;r.anchorTabs<32;){await native("Tab");r.anchorTabs++;if(await theme.evaluate(el=>el===document.activeElement))break;}
+      await expect(theme).toBeFocused();
+      await control("language-next","Tab",lang,language,account);
+      await control("account-next","Tab",trigger,account,language);
+      await control("language-back","ShiftTab",lang,language,account);
+      await control("account-return","Tab",trigger,account,language);r.controlProof=true;
+      const original=await trigger.elementHandle(), href=page.url();
+      r.stage="original-trigger";
+      expect(await original.evaluate(el=>el.isConnected&&document.activeElement===el)).toBe(true);
+      await act("open","Enter",line=>contains(account)(line)&&/(?:^|,)\s*menu(?:,|$)/i.test(line)&&!/\bcollapsed\b/i.test(line));
+      r.stage="linked-menu";const menu=page.getByRole("menu");await expect(menu).toBeVisible();
+      const popup=await menu.elementHandle();
+      observer=await page.evaluateHandle(observeMenu,{button:original,popup,url:href});
+      const w=observer;
+      const begin=await w.evaluate(x=>x.state());
+      const allowed=(s:typeof begin)=>s.same&&s.linked&&s.visible&&s.expanded&&!s.itemOverflow&&
+        (s.focus==="menu"||typeof s.focus==="number");
+      expect(allowed(begin)).toBe(true);
+      // No speech-copy or other key may intervene between the supported prefix and the one ordinary Down.
+      await act("item","ArrowDown",line=>/menu item|Đổi mật khẩu|Đăng xuất|Change password|Log out|Sign out/i.test(line),async()=>{
+        r.stage="pass-to-application";const pre=await w.evaluate(x=>x.state());
+        expect(allowed(pre)&&pre.focus===begin.focus).toBe(true);
+        await native("PassKeys");r.prefixReturned=true;
+        const preDown=await w.evaluate(x=>x.arm("ArrowDown"));phase.active="ArrowDown";
+        expect(allowed(preDown)&&preDown.focus===begin.focus).toBe(true);
+      },async()=>{
+        const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===begin.focus).toBe(true);
+      });
+      r.stage="item-focus";const item=menu.getByRole("menuitem").and(page.locator(":focus"));
+      await expect(item).toHaveCount(1);
+      const name=(await item.innerText()).trim();expect(name).toBeTruthy();
+      expect(contains(name)(steps[steps.length-1]!.speech)).toBe(true);
+      const arrow=await finish("ArrowDown");phase.active=null;
+      expect(arrow.window?.target).toBe(begin.focus);
+      expect(allowed(arrow.end)&&typeof arrow.end.focus==="number"&&arrow.end.focus!==begin.focus).toBe(true);
+      r.focusedItem=name;
+      await act("close","Escape",line=>buttonSpeech(account,language)(line)&&/\bcollapsed\b/i.test(line),async()=>{
+        const st=await w.evaluate(x=>x.arm("Escape"));phase.active="Escape";
+        expect(allowed(st)&&st.focus===arrow.end.focus).toBe(true);
+      },async()=>{
+        const st=await w.evaluate(x=>x.state());expect(allowed(st)&&st.focus===arrow.end.focus).toBe(true);
+      });
+      r.stage="restored";await expect(trigger).toBeFocused();await expect(trigger).toHaveAttribute("aria-expanded","false");
+      expect(await original.evaluate(el=>el.isConnected&&el===document.activeElement&&el.getAttribute("aria-expanded")==="false")).toBe(true);
+      const esc=await finish("Escape");phase.active=null;
+      expect(esc.window?.target).toBe(arrow.end.focus);
+      expect(esc.end.same&&!esc.end.expanded&&!esc.end.visible&&esc.end.focus==="trigger").toBe(true);
+      r.restored=r.collapsed=true;r.stage="complete";r.result="passed";
+    } finally {
+      const unfinished=phase.active;
+      if(unfinished&&observer&&!traces[unfinished]){try{traces[unfinished]=await observer.evaluate(w=>w.end());}catch{/* unavailable */}}
+      if(observer)await observer.evaluate(w=>w.close()).catch(()=>{});
+      const out=path.join(dir,"receipts",app+"-"+locale+".json");
+      await mkdir(path.dirname(out),{recursive:true});await writeFile(out+".tmp",JSON.stringify(r,null,2));await rename(out+".tmp",out);
+    }
+  });
+}

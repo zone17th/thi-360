@@ -6,7 +6,7 @@ import base from "../playwright.config";
 const here = path.dirname(fileURLToPath(import.meta.url));
 if (!Array.isArray(base.webServer)) throw new Error("Expected the repository's real service configuration");
 export default defineConfig({
-  testDir: ".", testMatch: "speech.spec.ts", workers: 1, retries: 0, timeout: 150_000, reporter: "list",
+  testDir: ".", testMatch: "flex.spec.ts", workers: 1, retries: 0, timeout: 150_000, reporter: "list",
   use: { browserName: "chromium", channel: "msedge", headless: false, viewport: { width: 1280, height: 800 },
     launchOptions: { args: ["--force-renderer-accessibility"] } },
   globalSetup: path.join(here, "verify-listeners.ts"),
