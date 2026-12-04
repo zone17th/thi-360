@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- UNI-3019 · MONEY R6-2: chỉ bổ sung trường đúng kiểu cho quyết định thanh toán muộn, thu hồi lượt theo khoản hoàn và đảo giao dịch. Giữ thời điểm của chuyển trạng thái tài chính gốc, không lấy thời điểm ghi nhật ký thay thế. Kiểm tra projection riêng; kiểm outbox và audit đã lưu dùng producer MONEY trên composition đăng ký riêng.
+
 - UNI-3019 · Bổ sung cho MONEY: tra UUID sự kiện hoàn tiền đã xác nhận từ khóa chuyển trạng thái chính xác. Khi chưa có bản ghi capture, kết quả rỗng để MONEY giữ đính chính ở trạng thái chờ. Bằng chứng và PR của thay đổi này được tách khỏi các lần nghiệm thu EVENT trước.
 
 ### UNI-3024 · Khóa quyền trong giao dịch thay đổi phiếu
