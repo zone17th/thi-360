@@ -70,7 +70,8 @@ for (const theme of ["light", "dark"] as const) {
     await expect(list.getByRole("button", { name: /^Vật lí .*có lỗi cần xử lý$/ })).toBeVisible();
     await list.scrollIntoViewIfNeeded();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    const [partMeta] = await textLines(list.getByText("40 câu · 60 phút", { exact: true }));
+    const mathPart = list.getByRole("button", { name: /^Tư duy Toán học / });
+    const [partMeta] = await textLines(mathPart.getByText("40 câu · 60 phút", { exact: true }));
     const rows = await Promise.all(["Môn Toán học", "Môn Ngữ văn", "Vật lí", "Hóa học", "Sinh học"].map(async (label) => {
       const title = list.getByText(label, { exact: true });
       const row = title.locator("xpath=ancestor::li[1]");
