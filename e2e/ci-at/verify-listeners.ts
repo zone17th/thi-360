@@ -14,7 +14,7 @@ export default async function verifyListeners() {
     && sockets.every(s => s.LocalAddress === "127.0.0.1" || s.LocalAddress === "::1");
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "receipts");
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, "listeners.json"), JSON.stringify({ candidate: process.env.CANDIDATE, ports,
+  await writeFile(path.join(dir, "listeners.json"), JSON.stringify({ candidate: process.env.CANDIDATE, head: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID, ports,
     loopbackOnly, sockets }, null, 2));
   if (!loopbackOnly) throw Error("Missing or non-loopback application listener; see listeners.json");
 }

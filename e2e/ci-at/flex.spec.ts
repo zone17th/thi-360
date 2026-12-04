@@ -7,6 +7,8 @@ import { ADMIN_URL, WEB_URL, loginAdmin } from "../tests/helpers/editor-qa";
 import { observeMenu } from "./menu-witness";
 import { copied, newUtterance, buttonSpeech, fold } from "./flex-speech";
 
+import { openProbe, type OpenProbe } from "./open-probe";
+
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const candidate = "76011d05e64629e1c01c6c2c63467134631b9965";
 type Command = "Tab"|"ShiftTab"|"Enter"|"Home"|"H"|"D"|"T"|"TableRight"|"ArrowDown"|"Escape"|"PassKeys"|"CopyProductSpeech";
@@ -26,24 +28,35 @@ for (const locale of ["vi","en"] as const) for (const app of ["learner","admin"]
     const steps:Step[] = [], traces: Partial<Record<"ArrowDown"|"Escape",Trace>> = {};
     const r = {method:"D-FLEX-01/product-v1",candidate,head:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,
       app,locale,edge:browser.version(),narrator:live,image:process.env.ImageVersion,source:"Microsoft Narrator / Copy last spoken phrase",
-      result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
+      openBaseline:null as OpenProbe["data"]|null,result:"incomplete",stage:"login",steps,traces,anchorTabs:0,controlProof:false,skipTarget:false,
       prefixReturned:false,focusedItem:"",restored:false,collapsed:false};
     let page = reading, observer:JSHandle<ReturnType<typeof observeMenu>>|undefined;
     const deadline = performance.now()+info.timeout-5000;
     const safe = () => !page.isClosed() && info.status==="passed" && new URL(page.url()).origin===origin &&
       new URL(page.url()).pathname===orders;
-    async function native(key:Command, stop=deadline, guard?:()=>Promise<void>){
+    async function native(key:Command, stop=deadline, guard?:()=>Promise<void>, probe?:OpenProbe){
+      probe?.at("page");
       if(!safe()) throw Error("Product page unavailable");
-      const title=await page.title();
+      probe?.at("title");const title=await page.title();
+      probe?.at("focus");
       if(!title || !safe() || !(await page.evaluate(()=>document.hasFocus() && !document.hidden))) throw Error("Product focus unavailable");
       await guard?.();
-      const ms=Math.min(12000,Math.floor(Math.min(stop,deadline)-performance.now()));
+      probe?.at("admission");const ms=Math.min(12000,Math.floor(Math.min(stop,deadline)-performance.now()));
       if(ms<1 || !safe())throw Error("Input deadline");
+      probe?.helper(ms);
       return execFileSync("python",["-I","-B",path.join(dir,"narrator-keys.py"),title,key],
         {encoding:"utf8",timeout:ms,stdio:["ignore","pipe","pipe"]});
     }
     async function act(id:string,key:Command,match:(s:string)=>boolean,prepare?:()=>Promise<void>, guard?:()=>Promise<void>){
-      r.stage=id+":baseline"; const before=copied(await native("CopyProductSpeech"));
+      r.stage=id+":baseline";
+      const probe=id==="open"?openProbe(deadline):undefined;
+      if(probe)r.openBaseline=probe.data;
+      const before=await (async()=>{
+        try {
+          const raw=await native("CopyProductSpeech",deadline,undefined,probe);
+          probe?.at("parse");const value=copied(raw);probe?.finish();return value;
+        } catch(error){probe?.fail(error);throw error;}
+      })();
       await prepare?.();
       r.stage=id+":input"; await native(key,deadline,guard);
       r.stage=id+":speech"; const stop=Math.min(deadline,performance.now()+8000);
