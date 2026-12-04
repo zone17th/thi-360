@@ -124,8 +124,7 @@ export interface TreeItemsPanelProps {
   onSelectNode: (nodeId: string | null) => void;
   onEditGroup: () => void;
   onDeleteGroup: () => void;
-  onAddRootNode: () => void;
-  onAddChildNode: (parentNode: CatalogTreeNodeResponse) => void;
+  onAddNode: (parent: CatalogTreeNodeResponse | null, onCreated: (node: CatalogItemResponse) => void) => void;
   onEditNode: (node: CatalogItemResponse | CatalogTreeNodeResponse) => void;
   onMoveNode: (node: CatalogTreeNodeResponse) => void;
   onStopNode: (node: CatalogItemResponse | CatalogTreeNodeResponse) => void;
@@ -216,8 +215,7 @@ export function TreeItemsPanel({
   onSelectNode,
   onEditGroup,
   onDeleteGroup,
-  onAddRootNode,
-  onAddChildNode,
+  onAddNode,
   onEditNode,
   onMoveNode,
   onStopNode,
@@ -236,6 +234,7 @@ export function TreeItemsPanel({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [selectedRefByGroup, setSelectedRefByGroup] = useState<Record<string, string[]>>({});
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
+  const [revealItemId, setRevealItemId] = useState<string | null>(null);
   const [expandingScope, setExpandingScope] = useState<ListCatalogTreeQuery | null>(null);
   const expansionAbort = useRef<AbortController | null>(null);
   const cancelExpansion = useCallback(() => expansionAbort.current?.abort(), []);
@@ -641,6 +640,24 @@ export function TreeItemsPanel({
     setSearchQuery("");
     setStatusFilter("ALL");
     setSelectedRefByGroup({});
+  }
+
+  function addNode(parent: CatalogTreeNodeResponse | null) {
+    onAddNode(parent, (created) => {
+      if (isFiltered) {
+        const matches = queryClient.getQueryData<CatalogTreeNodeResponse[]>(rootTreeQueryKey);
+        if (!matches?.some((node) => node.id === created.id)) handleResetFilters();
+      }
+      if (parent) {
+        const ancestors = created.path?.split("/").filter((id) => id && id !== created.id) ?? [];
+        setExpandedOverrides((prev) => {
+          const next = { ...prev, [parent.id]: true };
+          for (const id of ancestors) next[id] = true;
+          return next;
+        });
+      }
+      setRevealItemId(created.id);
+    });
   }
 
   async function handleReorderSiblings(
@@ -1103,7 +1120,7 @@ export function TreeItemsPanel({
                 </span>
               </Tooltip>
             ) : (
-              <Button variant="primary" size="sm" onClick={onAddRootNode}>
+              <Button variant="primary" size="sm" onClick={() => addNode(null)}>
                 <Plus aria-hidden="true" className="size-4" />
                 {t("tree.addNodeAction", { levelName: rootLevelName })}
               </Button>
@@ -1428,7 +1445,7 @@ export function TreeItemsPanel({
                       </span>
                     </Tooltip>
                   ) : (
-                    <Button variant="primary" size="sm" onClick={onAddRootNode}>
+                    <Button variant="primary" size="sm" onClick={() => addNode(null)}>
                       <Plus aria-hidden="true" className="size-4" />
                       {t("tree.addNodeAction", { levelName: rootLevelName })}
                     </Button>
@@ -1445,6 +1462,8 @@ export function TreeItemsPanel({
             >
                 <TreeView
                   windowRows={group.itemCount > 120 || visibleRows.length > 120}
+                  revealItemId={revealItemId}
+                  onItemRevealed={() => setRevealItemId(null)}
                   aria-label={t("tree.treeAriaLabel", { name: pickName(group, locale) })}
                   aria-describedby={treeHintId}
                   onRowMenu={(item) => handleTreeRowMenu(item.id)}
@@ -1559,7 +1578,7 @@ export function TreeItemsPanel({
                             size="md"
                             tabIndex={-1}
                             disabled={childAddDisabled}
-                            onClick={() => onAddChildNode(node)}
+                            onClick={() => addNode(node)}
                             // Cây hẹp hơn 22rem chỉ giữ nút "⋯" (trong menu đã có "Thêm ..."), để tên nút còn chỗ.
                             className="hidden @min-[22rem]:inline-flex"
                           />
@@ -1601,7 +1620,7 @@ export function TreeItemsPanel({
                             {canAddChild && (
                               <DropdownMenuItem
                                 disabled={childAddDisabled}
-                                onSelect={() => onAddChildNode(node)}
+                                onSelect={() => addNode(node)}
                               >
                                 <Plus aria-hidden="true" />
                                 <span>
@@ -2126,7 +2145,7 @@ export function TreeItemsPanel({
                         <Button
                           variant="primary"
                           size="sm"
-                          onClick={() => onAddChildNode(selectedTreeNode)}
+                          onClick={() => addNode(selectedTreeNode)}
                         >
                           <Plus aria-hidden="true" className="size-4" />
                           {t("tree.addNodeAction", { levelName: activeNodeNextLevelName })}

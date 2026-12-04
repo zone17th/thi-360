@@ -422,10 +422,10 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
     await expect(dlg).toBeHidden();
     const tree = page.getByRole("tree");
-    // Chương mới nằm cuối cây; ở cây lớn, dòng đó chỉ được dựng khi cuộn tới.
-    await tree.getByRole("treeitem").first().press("End");
     const chapterName = tree.getByText(chapName, { exact: true });
     await expect(chapterName).toBeVisible();
+    await expect(chapterName).toBeInViewport();
+    await expect(tree.getByRole("treeitem", { name: `${chapCode} ${chapName}`, exact: true })).toBeFocused();
     // V2-1: the name must keep a readable width (it was squeezed to 0px at 1280).
     const chapNameBox = await chapterName.boundingBox();
     expect(chapNameBox?.width ?? 0).toBeGreaterThan(40);
@@ -437,8 +437,10 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     await dlg.getByLabel(/Tên tiếng Việt/).fill(lessonName);
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
 
-    await page.getByRole("button", { name: `Mở ${chapName}`, exact: true }).click();
-    await expect(page.getByText(lessonName)).toBeVisible();
+    await expect(dlg).toBeHidden();
+    await expect(tree.getByText(lessonName, { exact: true })).toBeVisible();
+    await expect(tree.getByText(lessonName, { exact: true })).toBeInViewport();
+    await expect(tree.getByRole("treeitem", { name: `${lessonCode} ${lessonName}`, exact: true })).toBeFocused();
 
     // 3. Add knowledge under lesson
     await page.getByRole("button", { name: `Thêm Kiến thức vào ${lessonName}`, exact: true }).click();
@@ -447,8 +449,10 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     await dlg.getByLabel(/Tên tiếng Việt/).fill(knowName);
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
 
-    await page.getByRole("button", { name: `Mở ${lessonName}`, exact: true }).click();
-    await expect(page.getByText(knowName)).toBeVisible();
+    await expect(dlg).toBeHidden();
+    await expect(tree.getByText(knowName, { exact: true })).toBeVisible();
+    await expect(tree.getByText(knowName, { exact: true })).toBeInViewport();
+    await expect(tree.getByRole("treeitem", { name: `${knowCode} ${knowName}`, exact: true })).toBeFocused();
 
     // 4. Collapse & re-expand
     await page.getByRole("button", { name: "Thu gọn", exact: true }).click();
@@ -503,6 +507,7 @@ test.describe("Cấu hình chung — Danh mục dùng chung, tổ hợp, cây v�
     await importDlg.getByRole("button", { name: "Đóng", exact: true }).first().click();
 
     await expect(importDlg).toBeHidden();
+    // Kết quả nhập chỉ có số lượng, không có ID nút mới để cây tự đưa focus tới.
     await tree.getByRole("treeitem").first().press("End");
     await expect(tree.getByText(impChapName, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Mở ${impChapName}` }).click();

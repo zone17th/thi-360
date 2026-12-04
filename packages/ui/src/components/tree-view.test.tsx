@@ -5,10 +5,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { TreeView, type TreeViewItem } from "./tree-view";
 
-vi.mock(import("@tanstack/react-virtual"), async (importOriginal) => {
-  const actual = await importOriginal();
-  return { ...actual, useVirtualizer: vi.fn(actual.useVirtualizer) };
-});
+vi.mock(import("@tanstack/react-virtual"), { spy: true });
 
 const SAMPLE_ITEMS: TreeViewItem[] = [
   {
@@ -131,6 +128,25 @@ describe("TreeView", () => {
     expect(row).toHaveAttribute("tabindex", "0");
     expect(onRevealed).toHaveBeenCalledTimes(1);
     expect(props.onSelect).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("đánh dấu dòng sau khi chuyển focus, tùy giảm chuyển động: %s", (reduce) => {
+    const media = window.matchMedia.bind(window);
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...media(query), matches: query === "(prefers-reduced-motion: reduce)" && reduce,
+    }));
+    const props = {
+      "aria-label": "Cây", items: SAMPLE_ITEMS, expandedIds: new Set<string>(),
+      labels: { expandNode: (n: string) => n, collapseNode: (n: string) => n },
+      onSelect: vi.fn(), onToggleExpand: vi.fn(),
+    };
+    const view = render(<TreeView {...props} />);
+    const row = screen.getByRole("treeitem", { name: "0D2 Bất phương trình" });
+    row.animate = vi.fn();
+    view.rerender(<TreeView {...props} revealItemId="n-2" />);
+    expect(row).toHaveFocus();
+    expect(row).toHaveAttribute("aria-selected", "false");
+    expect(row.animate).toHaveBeenCalledTimes(reduce ? 0 : 1);
   });
 
   it("tên truy cập của treeitem là mã rồi tên như chữ đang hiện, không gộp chip, số đếm, nút mở/đóng (VIS-10, C-06)", () => {

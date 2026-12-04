@@ -2,7 +2,7 @@
 
 import { ChevronRight, Loader2 } from "lucide-react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import { Fragment, useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/styles";
 import { StatusChip, type StatusTone } from "./status-chip";
@@ -40,6 +40,9 @@ export interface TreeViewProps {
   items: readonly TreeViewItem[];
   /** Window the DOM for large interactive trees; keyboard navigation still covers every row. */
   windowRows?: boolean;
+  /** Đưa dòng vào vùng nhìn và đặt focus sau khi tải. Xóa yêu cầu trong onItemRevealed. */
+  revealItemId?: string | null;
+  onItemRevealed?: () => void;
   expandedIds: ReadonlySet<string>;
   selectedId?: string | null;
   loadingIds?: ReadonlySet<string>;
@@ -83,6 +86,8 @@ interface VisibleTreeRow {
 export function TreeView({
   items,
   windowRows: windowed = false,
+  revealItemId,
+  onItemRevealed,
   expandedIds,
   selectedId,
   loadingIds,
@@ -161,6 +166,7 @@ export function TreeView({
   const viewport = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const focusIndex = activeFocusId ? visibleRows.findIndex((row) => row.item.id === activeFocusId) : -1;
+  const revealIndex = revealItemId ? visibleRows.findIndex((row) => row.item.id === revealItemId) : -1;
   const keyForRow = useCallback((index: number) => visibleRows[index]!.item.id, [visibleRows]);
   const virtualizer = useVirtualizer({
     enabled: windowed,
@@ -173,9 +179,36 @@ export function TreeView({
     rangeExtractor: (range) => {
       const indexes = defaultRangeExtractor(range);
       if (focusIndex >= 0 && !indexes.includes(focusIndex)) indexes.push(focusIndex);
+      if (revealIndex >= 0 && !indexes.includes(revealIndex)) indexes.push(revealIndex);
       return indexes.sort((a, b) => a - b);
     },
   });
+
+  const virtualRows = windowed ? virtualizer.getVirtualItems() : null;
+  const revealMounted = revealIndex >= 0 && (!virtualRows || virtualRows.some((row) => row.index === revealIndex));
+  useEffect(() => {
+    if (!revealItemId || revealIndex < 0) return;
+    if (windowed) {
+      virtualizer.scrollToIndex(revealIndex, { align: "auto", behavior: "instant" });
+    }
+    if (!revealMounted) return;
+    const row = rowRefs.current.get(revealItemId);
+    if (!row) return;
+    // Bản thân cây có thể nằm dưới vùng nhìn của trang hoặc trong một hộp thoại có cuộn.
+    row.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    row.focus({ preventScroll: true });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Dùng màu của dòng đang chọn để đánh dấu ngắn, giữ nguyên aria-selected.
+      row.animate?.(
+        [
+          { backgroundColor: "var(--color-primary-50)" },
+          { backgroundColor: getComputedStyle(row).backgroundColor },
+        ],
+        { delay: 650, duration: 150, fill: "backwards", easing: "ease-out" },
+      );
+    }
+    onItemRevealed?.();
+  }, [revealItemId, revealIndex, revealMounted, windowed, virtualizer, onItemRevealed]);
 
   function focusRow(id: string) {
     if (windowed) {
@@ -278,7 +311,7 @@ export function TreeView({
       className={cn("@container flex flex-col gap-0.5 p-2", windowed && "max-h-[65dvh] overflow-y-auto", className)}
     >
       <div role="none" className={windowed ? "relative shrink-0" : "contents"} style={windowed ? { height: virtualizer.getTotalSize() } : undefined}>
-      {(windowed ? virtualizer.getVirtualItems().map((v) => ({ index: v.index, start: v.start })) : visibleRows.map((_, index) => ({ index, start: 0 }))).map(({ index: rowIndex, start }) => {
+      {(virtualRows ? virtualRows.map((v) => ({ index: v.index, start: v.start })) : visibleRows.map((_, index) => ({ index, start: 0 }))).map(({ index: rowIndex, start }) => {
         const { item, level, setSize, posInSet } = visibleRows[rowIndex]!;
         const isExpanded = expandedIds.has(item.id);
         const isSelected = selectedId === item.id;

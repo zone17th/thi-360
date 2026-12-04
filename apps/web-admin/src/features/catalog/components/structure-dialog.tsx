@@ -39,7 +39,7 @@ export function StructureDialog({
   api: CatalogApi;
   canModify: boolean;
   onClose: () => void;
-  onAdd: (parent: Node) => void;
+  onAdd: (parent: Node, onCreated: (node: CatalogItemResponse) => void) => void;
   onEdit: (node: Node) => void;
   onDelete: (node: Node) => void;
 }) {
@@ -50,6 +50,7 @@ export function StructureDialog({
     () => new Set(root.childCount ? [root.id] : []),
   );
   const [selected, setSelected] = useState(root.id);
+  const [revealItemId, setRevealItemId] = useState<string | null>(null);
   const detail = useQuery({
     queryKey: catalogQueryKeys.item(root.id),
     queryFn: () => api.getItem(root.id),
@@ -129,6 +130,8 @@ export function StructureDialog({
           items={items}
           expandedIds={expanded}
           selectedId={active.id}
+          revealItemId={revealItemId}
+          onItemRevealed={() => setRevealItemId(null)}
           loadingIds={loading}
           windowRows={items.length > 120}
           aria-label={t("tree.viewStructure")}
@@ -164,7 +167,7 @@ export function StructureDialog({
                 disabled={disabledAdd}
                 onClick={() => {
                   setExpanded((prev) => new Set(prev).add(active.id));
-                  onAdd(active);
+                  onAdd(active, (created) => setRevealItemId(created.id));
                 }}
               >
                 <Plus aria-hidden />

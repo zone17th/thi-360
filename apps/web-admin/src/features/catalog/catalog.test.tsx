@@ -2883,13 +2883,16 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
     const newRoot = { ...KNOWLEDGE_CH2, id: "ch3", path: "/ch3/", code: "CH3", nameVi: "Chương mới" };
     const roots = [KNOWLEDGE_CH1, KNOWLEDGE_CH2];
     const api = createTreeMockApi({
-      listTree: async () => [...roots],
+      listTree: async (_group, query) => roots.filter((root) => !query?.q || root.code === query.q),
       createItem: async () => {
         roots.push(newRoot);
         return toTreeItemDetail(newRoot);
       },
     });
     renderCatalog({ api, search: "group=KNOWLEDGE" });
+    const search = await screen.findByLabelText("Tìm nút theo mã hoặc tên");
+    await userEvent.type(search, "CH1");
+    await waitFor(() => expect(screen.queryByRole("treeitem", { name: "CH2 Tích phân" })).toBeNull());
     await userEvent.click(await screen.findByRole("button", { name: "Thêm Chương" }));
     const form = await screen.findByRole("dialog");
     const code = within(form).getByLabelText(/Mã giá trị/);
@@ -2901,6 +2904,7 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
     await userEvent.keyboard("{Escape}");
     const row = await screen.findByRole("treeitem", { name: "CH3 Chương mới" });
     await waitFor(() => expect(row).toHaveFocus());
+    expect(search).toHaveValue("");
   });
 
   it("hỗ trợ thêm nút con, chuyển nhánh và ngừng sử dụng kèm phạm vi nút con", async () => {

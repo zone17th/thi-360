@@ -71,7 +71,14 @@ type ItemDialogState =
 
 type TreeNodeDialogState =
   | { open: false }
-  | { open: true; mode: "create"; parentNode: CatalogTreeNodeResponse | null; node: null }
+  | {
+      open: true;
+      mode: "create";
+      parentNode: CatalogTreeNodeResponse | null;
+      node: null;
+      onCreated: (node: CatalogItemResponse) => void;
+      lastCreated?: CatalogItemResponse;
+    }
   | { open: true; mode: "edit"; parentNode: null; node: CatalogItemResponse | CatalogTreeNodeResponse };
 
 type DeleteTarget =
@@ -225,6 +232,21 @@ function CatalogWorkspace({
     selection.select({ node: nodeId });
   }
 
+  function openCreateTreeNode(
+    parentNode: CatalogTreeNodeResponse | null,
+    onCreated: (node: CatalogItemResponse) => void,
+  ) {
+    setTreeNodeDialog({ open: true, mode: "create", parentNode, node: null, onCreated });
+  }
+
+  function closeTreeNodeDialog(created?: CatalogItemResponse) {
+    if (treeNodeDialog.open && treeNodeDialog.mode === "create") {
+      const target = created ?? treeNodeDialog.lastCreated;
+      if (target) treeNodeDialog.onCreated(target);
+    }
+    setTreeNodeDialog({ open: false });
+  }
+
   function handleSelectGroup(group: CatalogGroupResponse) {
     setStructureRoot(null);
     setSearchQuery("");
@@ -341,7 +363,10 @@ function CatalogWorkspace({
       ]);
       if (!payload.addAnother) {
         setItemDialog({ open: false });
-        setTreeNodeDialog({ open: false });
+        closeTreeNodeDialog(created);
+      } else if (treeNodeDialog.open && treeNodeDialog.mode === "create") {
+        // Giữ focus trong biểu mẫu; khi đóng sẽ tới nút lưu thành công gần nhất.
+        setTreeNodeDialog({ ...treeNodeDialog, lastCreated: created });
       }
       notify.success(t("itemDialog.createSuccess", { code: created.code }));
     } else {
@@ -637,12 +662,7 @@ function CatalogWorkspace({
                 setGroupDialog({ open: true, mode: "edit", group: selectedGroup })
               }
               onDeleteGroup={() => setDeleteTarget({ type: "group", group: selectedGroup })}
-              onAddRootNode={() =>
-                setTreeNodeDialog({ open: true, mode: "create", parentNode: null, node: null })
-              }
-              onAddChildNode={(parentNode) =>
-                setTreeNodeDialog({ open: true, mode: "create", parentNode, node: null })
-              }
+              onAddNode={openCreateTreeNode}
               onEditNode={(node) =>
                 setTreeNodeDialog({ open: true, mode: "edit", parentNode: null, node })
               }
@@ -698,7 +718,7 @@ function CatalogWorkspace({
       {selectedGroup?.id === structureRoot?.groupId && selectedGroup && structureRoot && (
         <StructureDialog key={structureRoot.id} root={structureRoot} group={selectedGroup} api={api}
           canModify={canModify} onClose={() => setStructureRoot(null)}
-          onAdd={(parentNode) => setTreeNodeDialog({ open: true, mode: "create", parentNode, node: null })}
+          onAdd={openCreateTreeNode}
           onEdit={(node) => setTreeNodeDialog({ open: true, mode: "edit", parentNode: null, node })}
           onDelete={(item) => setDeleteTarget({ type: "item", item })} />
       )}
@@ -741,7 +761,7 @@ function CatalogWorkspace({
                   refGroups={selectedGroup.refGroups}
                   api={api}
                   onOpenChange={(open) => {
-                    if (!open) setTreeNodeDialog({ open: false });
+                    if (!open) closeTreeNodeDialog();
                   }}
                   onSubmit={handleSubmitItem}
                 />
