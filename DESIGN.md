@@ -290,6 +290,8 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 
 - Bước 4 «Mở chỗ lỗi» giữ ID dòng và môn trong URL. Khi bước 2 đã vẽ bảng, đặt tiêu điểm và cuộn dòng (hoặc ô chuyên đề, vị trí câu con) vào vùng nhìn dưới thanh dính. Viền `warning` và nền `warning-bg` tắt sau vài giây hoặc khi bấm phím/chạm; cuộn tức thời, không nhấp nháy. Nếu dòng đã mất, báo ngay trong môn.
 
+- Nhãn kiểm nguồn từng môn ở bước 2 có nút riêng cạnh nút chọn môn. `HelpPopover` mở khi rê chuột, đưa tiêu điểm tới hoặc chạm nhãn; trình đọc màn hình đọc mô tả qua `aria-describedby`. Với nhãn cần xử lý, Tab tới liên kết «Mở bước 4»; Esc đóng và trả tiêu điểm về nhãn. Hộp dùng token `surface`, `text`, `border` và tự né mép màn hình.
+
 ### 5.10 Dialog, drawer, thông báo
 
 - **Dialog:** bo góc 24px, `shadow-xl`; nút căn phải, nút chính ở ngoài cùng bên phải. Ba cỡ của `DialogContent`: `md` 480px (biểu mẫu ngắn, xác nhận), `lg` 720px (bảng chọn, biểu mẫu vừa), `xl` 920px (biểu mẫu dài chia hai cột).

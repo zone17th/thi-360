@@ -968,6 +968,7 @@ function StructureEditor({
 
         <div className="grid grid-cols-1 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
           <ExamStructureList
+            examId={exam.id}
             parts={draft}
             combinations={structure.combinations ?? []}
             sectionStates={sectionStates}

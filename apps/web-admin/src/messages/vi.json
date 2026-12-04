@@ -5112,6 +5112,22 @@
           "INCOMPLETE": "Chưa hoàn tất",
           "NEEDS_CHECK": "Cần kiểm tra lại"
         },
+        "hint": {
+          "label": "{state}: {subject}",
+          "open": "Mở bước 4",
+          "checked": "Lần kiểm nguồn gần nhất xác nhận môn này đủ câu để sinh đề theo cấu trúc đã lưu. Bạn có thể tiếp tục.",
+          "errors": "Lần kiểm nguồn gần nhất còn {count, number} lỗi ở môn này. Mở bước 4 để xem lỗi, sửa các dòng được báo rồi kiểm tra lại.",
+          "configuration": "Cấu hình của môn chưa hoàn tất. Bổ sung phần còn thiếu, rồi mở bước 4 để kiểm tra nguồn câu.",
+          "incomplete": "Cấu hình của môn chưa hoàn tất hoặc lần kiểm nguồn gần nhất chưa đạt. Mở bước 4 để xem lỗi, sửa cấu hình rồi kiểm tra lại.",
+          "noCheck": "Bài thi chưa có kết quả kiểm nguồn câu. Nguồn câu của môn này chưa được xác nhận.",
+          "needsCheck": "Nguồn câu của môn chưa được xác nhận: có thể chưa kiểm, lần kiểm chưa có kết luận, hoặc cấu trúc hay ngân hàng câu đã đổi.",
+          "unconfirmed": "Lần kiểm nguồn gần nhất chưa xác nhận được môn này có đủ câu để sinh đề.",
+          "STRUCTURE_CHANGED": "Cấu trúc bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "CONFIG_CHANGED": "Cấu hình bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "SOURCE_CHANGED": "Ngân hàng câu của bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "RULES_CHANGED": "Quy tắc sinh đề của bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "checkAction": "“Kiểm tra cấu trúc” chỉ soát cấu hình, không cập nhật nhãn này. Mở bước 4 và bấm kiểm tra."
+        },
         "summary": "{parts, number} phần · {count, number} câu",
         "title": "Cấu trúc"
       },
