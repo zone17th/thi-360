@@ -1,6 +1,8 @@
 package vn.unicom.thi360.audit.application.capture;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,7 @@ import java.util.Locale;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 
 public final class OperationsEvidence {
+    private static final int MAX_INSTANT_LENGTH = Instant.MAX.toString().length();
     private static final Set<String> REASONS = Set.of("GENERATION_FAILED", "GENERATION_TIMEOUT",
             "GENERATION_BUSY", "STALE_STARTING", "AUDIO_ASSET_MISSING", "AUDIO_ASSET_INVALID",
             "TIME_UP", "PART_CLOSED", "GRADING_FAILED", "SAVE_REJECTED", "CLASS_ASSIGNMENT_REVOKED",
@@ -63,13 +66,20 @@ public final class OperationsEvidence {
                 case "EXAM.PUBLISH" -> key.equals("version") && value instanceof Integer;
                 case "PAYMENT_CONFIRMED", "EXCESS_PAYMENT_CONFIRMED", "LATE_PAYMENT_DECIDED", "ORDER_PAID" ->
                         Set.of("orderId", "paymentId", "sourceResultId", "decisionId").contains(key) && isUuid(value)
-                        || key.equals("amountVnd") && number(value);
+                        || key.equals("amountVnd") && number(value)
+                        || action.equals("LATE_PAYMENT_DECIDED") && key.equals("resolution")
+                                && value instanceof String resolution
+                                && Set.of("ACCEPTED", "REJECTED", "AUTO_EXCESS").contains(resolution);
                 case "GRANT_CREATED", "GRANT_RESTORED", "GRANT_REVOKED" ->
                         Set.of("sourcePaymentId", "orderId", "examId", "sourceResultId").contains(key) && isUuid(value)
-                        || key.equals("attempts") && number(value);
+                        || key.equals("attempts") && number(value)
+                        || action.equals("GRANT_REVOKED") && (key.equals("refundId") && value instanceof UUID
+                                || key.equals("revokedAttempts") && value instanceof Integer count && count >= 0);
                 case "REFUND_REQUESTED", "REFUND_CONFIRMED", "REFUND_REJECTED", "REFUND_REVERSED" ->
                         Set.of("paymentId", "decisionId", "sourceResultId", "orderId").contains(key) && isUuid(value)
-                        || key.equals("amountVnd") && number(value);
+                        || key.equals("amountVnd") && number(value)
+                        || action.equals("REFUND_REVERSED") && (key.equals("originalMoneyTransitionId") && value instanceof UUID
+                                || key.equals("sourceOccurredAt") && canonicalInstant(value));
                 case "ATTEMPT_FAULT_MARKED", "ATTEMPT_COMPENSATED", "ESSAY_GRADED", "ATTEMPT_REGRADED", "SCORE_CORRECTED" ->
                         Set.of("attemptId", "resultId", "versionId", "grantId", "sourceResultId").contains(key) && isUuid(value);
                 case "TICKET_RECEIVED", "TICKET_SUPPLEMENTED", "TICKET_ASSIGNED", "TICKET_TRANSFERRED",
@@ -148,6 +158,17 @@ public final class OperationsEvidence {
             }
         }
         return Map.copyOf(output);
+    }
+
+    private static boolean canonicalInstant(Object value) {
+        if (!(value instanceof String text) || text.length() > MAX_INSTANT_LENGTH) {
+            return false;
+        }
+        try {
+            return Instant.parse(text).toString().equals(text);
+        } catch (DateTimeParseException ignored) {
+            return false;
+        }
     }
 
     private static boolean number(Object value) {
