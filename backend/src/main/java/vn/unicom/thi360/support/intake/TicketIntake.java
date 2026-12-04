@@ -325,7 +325,7 @@ ON CONFLICT(owner_id,request_key) DO NOTHING
         }
         if (t.state() == State.RESOLVED) throw new ConflictException("SUPPORT_TICKET_RESOLVED");
         if (expectedVersion != null && expectedVersion != t.version())
-            throw new VersionConflictException();
+            throw new ConflictException("VERSION_CONFLICT");
         UUID message = insertMessage(t, actor, key, fingerprint, kind, body, ids, clock.instant());
         db.sql("UPDATE support.ticket SET version=version+1 WHERE id=?").param(t.id()).update();
         event(AuditEvent.Operation.TICKET_SUPPLEMENTED, t, message);

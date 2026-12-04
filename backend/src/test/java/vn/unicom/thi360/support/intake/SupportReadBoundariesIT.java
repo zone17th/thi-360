@@ -159,10 +159,12 @@ class SupportReadBoundariesIT extends SupportHttpFixture {
                 QUEUE.toString(),
                 account.getId());
         var before = counts();
-        String reply = desk + "/" + id + "/replies";
-        send(agent, null, reply, Map.of("messageKey", key(), "text", "Stale", "expectedVersion", 1))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+        for (String endpoint : List.of("replies", "notes")) {
+            send(agent, null, desk + "/" + id + "/" + endpoint,
+                            Map.of("messageKey", key(), "text", "Stale", "expectedVersion", 1))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+        }
         assertThat(counts()).isEqualTo(before);
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> cases.startOrTransfer(id, 1, other)))
                 .isInstanceOf(VersionConflictException.class);
