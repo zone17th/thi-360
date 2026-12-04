@@ -72,7 +72,7 @@ class MobileOpenApiExportIT extends AbstractIntegrationTest {
 
         JsonNode exportedRoot = objectMapper.readTree(mobileOpenApiJson);
         JsonNode exportedPaths = exportedRoot.path("paths");
-        assertThat(MOBILE_OPERATIONS).hasSize(49);
+        assertThat(MOBILE_OPERATIONS).hasSize(56);
         assertThat(exportedPaths.size()).isEqualTo(MOBILE_OPERATIONS.size());
         for (Map.Entry<String, List<String>> entry : MOBILE_OPERATIONS.entrySet()) {
             JsonNode pathItem = exportedPaths.path(entry.getKey());
@@ -632,6 +632,13 @@ class MobileOpenApiExportIT extends AbstractIntegrationTest {
         ops.put("/api/v1/auth/change-password", List.of("post"));
         ops.put("/api/v1/me", List.of("get"));
         ops.put("/api/v1/me/profile", List.of("get", "patch"));
+        ops.put("/api/v1/me/support/tickets", List.of("get", "post"));
+        ops.put("/api/v1/me/support/tickets/{id}", List.of("get"));
+        ops.put("/api/v1/me/support/receipts", List.of("get"));
+        ops.put("/api/v1/me/support/receipts/{requestKey}", List.of("get"));
+        ops.put("/api/v1/me/support/tickets/{id}/messages", List.of("get", "post"));
+        ops.put("/api/v1/me/support/tickets/{id}/receipts/{messageKey}", List.of("get"));
+        ops.put("/api/v1/me/support/sources", List.of("get"));
         ops.put("/api/v1/me/avatar", List.of("put", "delete"));
         ops.put("/api/v1/avatars/{assetId}", List.of("get"));
         ops.put("/api/v1/me/email/verification", List.of("post"));

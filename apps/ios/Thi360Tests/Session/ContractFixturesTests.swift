@@ -7,6 +7,15 @@ import XCTest
 @MainActor
 final class ContractFixturesTests: XCTestCase {
     private static let generatedOperationIds: Set<String> = [
+        Operations.createSupportTicket.id,
+        Operations.listMySupportTickets.id,
+        Operations.getMySupportTicket.id,
+        Operations.listMySupportReceipts.id,
+        Operations.getMySupportReceipt.id,
+        Operations.addMySupportMessage.id,
+        Operations.listMySupportMessages.id,
+        Operations.getMySupportMessageReceipt.id,
+        Operations.listMySupportSources.id,
         Operations.changePassword.id,
         Operations.mobileLogin.id,
         Operations.mobileLogout.id,
@@ -393,6 +402,24 @@ final class ContractFixturesTests: XCTestCase {
     ) throws {
         do {
             switch (entry.operationId, entry.status) {
+            case (Operations.createSupportTicket.id, 200):
+                try verifyDecodes(Components.Schemas.TicketReceipt.self, from: data, decoder: decoder)
+            case (Operations.listMySupportTickets.id, 200):
+                try verifyDecodes(Components.Schemas.PageTicketView.self, from: data, decoder: decoder)
+            case (Operations.getMySupportTicket.id, 200):
+                try verifyDecodes(Components.Schemas.TicketView.self, from: data, decoder: decoder)
+            case (Operations.listMySupportReceipts.id, 200):
+                try verifyDecodes(Components.Schemas.PageTicketReceipt.self, from: data, decoder: decoder)
+            case (Operations.getMySupportReceipt.id, 200):
+                try verifyDecodes(Components.Schemas.TicketReceipt.self, from: data, decoder: decoder)
+            case (Operations.addMySupportMessage.id, 200):
+                try verifyDecodes(Components.Schemas.MessageReceipt.self, from: data, decoder: decoder)
+            case (Operations.listMySupportMessages.id, 200):
+                try verifyDecodes(Components.Schemas.PagePublicMessage.self, from: data, decoder: decoder)
+            case (Operations.getMySupportMessageReceipt.id, 200):
+                try verifyDecodes(Components.Schemas.MessageReceipt.self, from: data, decoder: decoder)
+            case (Operations.listMySupportSources.id, 200):
+                try verifyDecodes([Components.Schemas.SourceRef].self, from: data, decoder: decoder)
             case (Operations.mobileLogin.id, 200),
                  (Operations.mobileRefresh.id, 200),
                  (Operations.mobileVerifyRegistration.id, 201):

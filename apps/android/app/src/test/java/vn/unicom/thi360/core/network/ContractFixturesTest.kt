@@ -304,6 +304,18 @@ class ContractFixturesTest {
         val generatedByMethodPath = discoverGeneratedEndpoints().associateBy { it.method to it.path }
         val entries = ContractFixtureIndex.loadAll()
         assertTrue("Expected at least 200 indexed contract fixtures", entries.size >= 200)
+        assertEquals(
+            setOf("createSupportTicket",
+                "listMySupportTickets",
+                "getMySupportTicket",
+                "listMySupportReceipts",
+                "getMySupportReceipt",
+                "addMySupportMessage",
+                "listMySupportMessages",
+                "getMySupportMessageReceipt",
+                "listMySupportSources"),
+            entries.filter { it.path.startsWith("/api/v1/me/support/") }.map { it.operationId }.toSet(),
+        )
 
         for (entry in entries) {
             assertTrue("Indexed fixture file missing on disk: ${entry.fileName}", entry.file.isFile)

@@ -1,4 +1,9 @@
 # PROGRESS — Thi 360
+
+### UNI-3020 · Phiếu và biên nhận (04/12/2026)
+
+Đã thêm migration 1105, API học viên và bàn hỗ trợ trên nhánh SUP. Ở base `8732f73f`, hai ca HTTP tra/tạo phiếu trả 404; cả năm ca hồi quy xem tài sản lời giải và bài thi của tôi đạt. Năm ca liên hệ công khai của web học viên đạt. Đang kiểm chứng giao dịch, giới hạn đọc và hợp đồng mobile trên đầu nhánh; chưa nghiệm thu, nhập nhánh hay phát hành.
+
 ### UNI-3016 · Phạm vi truy cập vận hành (03/12/2026)
 
 Đã thêm cổng máy chủ để lấy nhóm phiếu, kiểm quyền xuất ở request/job và đối chiếu lại phiên khi tải. Phạm vi nhóm và phiên bản quyền gắn với ID và realm; chuyển nhóm phiếu hoặc thu hồi quyền không dựa vào JWT cũ. Lệnh quản trị nội bộ giới hạn nhóm được phép cấp và ghi audit cùng giao dịch. Đang kiểm tra nâng cấp danh mục, sổ ủy nhiệm và các ca PostgreSQL/Keycloak; chưa nghiệm thu hoặc nhập nhánh.
