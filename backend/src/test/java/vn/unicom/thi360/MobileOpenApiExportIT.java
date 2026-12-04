@@ -73,6 +73,7 @@ class MobileOpenApiExportIT extends AbstractIntegrationTest {
         JsonNode exportedRoot = objectMapper.readTree(mobileOpenApiJson);
         JsonNode exportedPaths = exportedRoot.path("paths");
         OpenApiExportIT.assertEvidenceDownload(exportedPaths.required("/api/v1/me/support/files/{id}/content"));
+        OpenApiExportIT.assertEvidenceUpload(exportedPaths);
         assertThat(MOBILE_OPERATIONS).hasSize(58);
         assertThat(exportedPaths.size()).isEqualTo(MOBILE_OPERATIONS.size());
         for (Map.Entry<String, List<String>> entry : MOBILE_OPERATIONS.entrySet()) {

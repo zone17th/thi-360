@@ -44,6 +44,25 @@ class EvidenceController {
                                                         type = "string",
                                                         format = "binary"))
                             }))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "415",
+            description = "Unsupported declared media type",
+            content =
+                    @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = "application/json",
+                            schema =
+                                    @io.swagger.v3.oas.annotations.media.Schema(
+                                            implementation =
+                                                    vn.unicom.thi360.shared.api.ApiError.class)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Upload status",
+            content =
+                    @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = "application/json",
+                            schema =
+                                    @io.swagger.v3.oas.annotations.media.Schema(
+                                            implementation = EvidenceService.Status.class)))
     @PutMapping(
             value = UPLOAD,
             consumes = {"image/png", "image/jpeg", "application/pdf"})

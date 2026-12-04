@@ -181,10 +181,19 @@ class OpenApiExportIT extends AbstractIntegrationTest {
                 "/api/v1/admin/support/files/{id}/content","/api/v1/admin/support/files/{id}/holds/{caseId}/content")) {
             assertEvidenceDownload(root.path("paths").path(path));
         }
+        assertEvidenceUpload(root.path("paths"));
         Path targetOut = Path.of("target", "openapi.json");
         Files.createDirectories(targetOut.getParent());
         Files.writeString(targetOut, openApiJson, StandardCharsets.UTF_8);
         assertThat(Files.readString(targetOut, StandardCharsets.UTF_8)).doesNotContain("\r");
+    }
+
+    static void assertEvidenceUpload(JsonNode paths) {
+        var responses=paths.required("/api/v1/me/support/uploads/{messageKey}/{fileKey}").required("put").required("responses");
+        var error=responses.required("415").required("content");
+        assertThat(error.properties()).hasSize(1);
+        assertThat(error.at("/application~1json/schema/$ref").asText()).isEqualTo("#/components/schemas/ApiError");
+        assertThat(responses.required("200").at("/content/application~1json/schema/$ref").asText()).isEqualTo("#/components/schemas/SupportUploadStatus");
     }
 
     static void assertEvidenceDownload(JsonNode route) {

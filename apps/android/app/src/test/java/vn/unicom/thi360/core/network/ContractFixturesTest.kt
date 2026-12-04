@@ -22,6 +22,7 @@ import org.junit.Test
 import retrofit2.Response
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HEAD
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -71,7 +72,7 @@ class ContractFixturesTest {
         val specText = ContractFixtureLoader.openApiSpecFile().readText(Charsets.UTF_8)
         val specJson = Json.parseToJsonElement(specText).jsonObject
         val pathsObj = specJson["paths"]!!.jsonObject
-        val httpMethods = setOf("get", "post", "put", "patch", "delete")
+        val httpMethods = setOf("get", "head", "post", "put", "patch", "delete")
         val ops = mutableListOf<SpecOperation>()
 
         for ((path, pathItemElement) in pathsObj) {
@@ -127,6 +128,7 @@ class ContractFixturesTest {
         for (apiClass in apiClasses) {
             for (method in apiClass.declaredMethods) {
                 val httpInfo: Pair<String, String>? = when {
+                    method.isAnnotationPresent(HEAD::class.java) -> "HEAD" to method.getAnnotation(HEAD::class.java)!!.value
                     method.isAnnotationPresent(GET::class.java) -> "GET" to method.getAnnotation(GET::class.java)!!.value
                     method.isAnnotationPresent(POST::class.java) -> "POST" to method.getAnnotation(POST::class.java)!!.value
                     method.isAnnotationPresent(PUT::class.java) -> "PUT" to method.getAnnotation(PUT::class.java)!!.value
@@ -313,7 +315,12 @@ class ContractFixturesTest {
                 "addMySupportMessage",
                 "listMySupportMessages",
                 "getMySupportMessageReceipt",
-                "listMySupportSources"),
+                "listMySupportSources",
+                "putMySupportUpload",
+                "getMySupportUpload",
+                "removeMySupportUpload",
+                "headMySupportFile",
+                "getMySupportFile"),
             entries.filter { it.path.startsWith("/api/v1/me/support/") }.map { it.operationId }.toSet(),
         )
 

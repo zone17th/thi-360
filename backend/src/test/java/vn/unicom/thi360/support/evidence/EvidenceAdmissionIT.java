@@ -9,7 +9,67 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import java.util.concurrent.*;
 
-class EvidenceAdmissionIT extends EvidenceHttpFixture {
+public class EvidenceAdmissionIT extends EvidenceHttpFixture {
+    public static final class Fixtures {
+        private Fixtures() {}
+
+        public static final Set<String> SET =
+                Set.of(
+                        "api/evidence-putMySupportUpload-415-unsupported-type.json",
+                        "api/evidence-putMySupportUpload-200.json",
+                        "api/evidence-getMySupportUpload-200.json",
+                        "api/evidence-removeMySupportUpload-204.json",
+                        "api/evidence-headMySupportFile-200.json",
+                        "api/evidence-getMySupportFile-404-unknown.json");
+    }
+
+    @Test
+    void learnerOperationsMatchWireFixturesIncludingUnsupportedMediaAndEmptyBodies()
+            throws Exception {
+        var s = login(false, ANDROID);
+        var fixture = new vn.unicom.thi360.mobilecontract.MobileFixtureCertifier(mapper);
+        String intent = key(), fileKey = key(), path = BASE + "/uploads/" + intent + "/" + fileKey;
+        var declared =
+                upload(s, ANDROID, intent, fileKey, "text/plain", PNG)
+                        .andExpect(status().isUnsupportedMediaType())
+                        .andExpect(jsonPath("$.code").value("FILE_FORMAT"))
+                        .andReturn();
+        fixture.certify(
+                "api/evidence-putMySupportUpload-415-unsupported-type.json",
+                415,
+                declared,
+                Set.of("traceId"));
+        var put = upload(s, ANDROID, intent, fileKey, "image/png", PNG);
+        UUID fileId = accepted(put);
+        fixture.certify(
+                "api/evidence-putMySupportUpload-200.json", 200, put.andReturn(), Set.of("fileId"));
+        fixture.certify(
+                "api/evidence-getMySupportUpload-200.json",
+                200,
+                mockMvc.perform(s.authorize(get(path))).andReturn(),
+                Set.of("fileId"));
+        String unused = key();
+        accepted(upload(s, ANDROID, intent, unused, "image/png", PNG));
+        var drop =
+                mockMvc.perform(s.authorize(delete(BASE + "/uploads/" + intent + "/" + unused)))
+                        .andExpect(content().bytes(new byte[0]))
+                        .andReturn();
+        fixture.certify("api/evidence-removeMySupportUpload-204.json", 204, drop, Set.of());
+        bind(s, ANDROID, intent, "fixture", fileId);
+        var head =
+                mockMvc.perform(s.authorize(head(file(fileId))))
+                        .andExpect(content().bytes(new byte[0]))
+                        .andExpect(header().longValue("Content-Length", PNG.length))
+                        .andReturn();
+        fixture.certify("api/evidence-headMySupportFile-200.json", 200, head, Set.of());
+        fixture.certify(
+                "api/evidence-getMySupportFile-404-unknown.json",
+                404,
+                mockMvc.perform(s.authorize(get(file(UUID.randomUUID())))).andReturn(),
+                Set.of("traceId"));
+        fixture.assertCertifiedExactly(Fixtures.SET);
+    }
+
     @Test
     void downloadRepresentationMatchesSelectedFileWithoutTextEncoding() throws Exception {
         var session = login(false, ANDROID);
@@ -133,7 +193,9 @@ class EvidenceAdmissionIT extends EvidenceHttpFixture {
         String intent = key();
         upload(s, ANDROID, intent, key(), "image/png", Arrays.copyOf(PNG, 10485761))
                 .andExpect(status().is4xxClientError());
-        upload(s, ANDROID, intent, key(), "image/jpeg", PNG).andExpect(status().is4xxClientError());
+        upload(s, ANDROID, intent, key(), "image/jpeg", PNG)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
         for (int value : new int[] {98, 99}) {
             byte[] input = Arrays.copyOf(PNG, PNG.length + 1);
             input[PNG.length] = (byte) value;

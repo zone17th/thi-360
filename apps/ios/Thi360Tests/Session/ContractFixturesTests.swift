@@ -7,6 +7,11 @@ import XCTest
 @MainActor
 final class ContractFixturesTests: XCTestCase {
     private static let generatedOperationIds: Set<String> = [
+        Operations.putMySupportUpload.id,
+        Operations.getMySupportUpload.id,
+        Operations.removeMySupportUpload.id,
+        Operations.headMySupportFile.id,
+        Operations.getMySupportFile.id,
         Operations.createSupportTicket.id,
         Operations.listMySupportTickets.id,
         Operations.getMySupportTicket.id,
@@ -337,7 +342,7 @@ final class ContractFixturesTests: XCTestCase {
         let data = try Data(contentsOf: specURL)
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let paths = try XCTUnwrap(root["paths"] as? [String: [String: Any]])
-        let httpMethods: Set<String> = ["get", "post", "put", "patch", "delete"]
+        let httpMethods: Set<String> = ["get", "head", "post", "put", "patch", "delete"]
 
         var results: [OpenApiOperationInfo] = []
         for (path, pathItem) in paths.sorted(by: { $0.key < $1.key }) {
@@ -402,6 +407,12 @@ final class ContractFixturesTests: XCTestCase {
     ) throws {
         do {
             switch (entry.operationId, entry.status) {
+            case (Operations.putMySupportUpload.id, 200), (Operations.getMySupportUpload.id, 200):
+                try verifyDecodes(Components.Schemas.SupportUploadStatus.self, from: data, decoder: decoder)
+            case (Operations.headMySupportFile.id, 200), (Operations.removeMySupportUpload.id, 204):
+                XCTAssertTrue(data.isEmpty)
+            case (Operations.getMySupportFile.id, 404), (Operations.putMySupportUpload.id, 415):
+                try verifyDecodes(Components.Schemas.ApiError.self, from: data, decoder: decoder)
             case (Operations.createSupportTicket.id, 200):
                 try verifyDecodes(Components.Schemas.TicketReceipt.self, from: data, decoder: decoder)
             case (Operations.listMySupportTickets.id, 200):
