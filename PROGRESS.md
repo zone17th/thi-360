@@ -4,6 +4,8 @@
 
 Đã dựng bản đầu cho tiếp nhận byte theo kênh, kho tệp riêng, kiểm quyền đọc, cách ly và lịch xóa. Trên nền `e63ed0d1`, Failsafe chạy hai ca: đường FILE chưa tồn tại (404 thay vì 403), còn ca SUP kiểm kênh văn bản đạt. Kết quả 404 không chứng minh thu hồi tệp đã đọc. Đang chuẩn bị chạy các ca PostgreSQL/Keycloak/MinIO và xuất schema thật trên bản đóng băng; chưa có kết quả review, XCTest hay nghiệm thu.
 
+R1 `6e23c5b27`: 53/54 ca trong 11 bộ đạt, không bỏ qua. Học viên nhận đúng byte, MinIO chặn người chưa đăng nhập, học viên khác nhận 404. Ca dừng ở lần đọc đầu của nhân viên (403 thay vì 200), chưa chạy lệnh cách ly. Hai bản xuất Springdoc đã sinh thật nhưng khai báo byte tải dưới dạng base64. Trên đúng nền `e63ed0d1`, ba ca đối chứng đạt; ca lịch sử có phiên, biên nhận và liên kết tệp trong PostgreSQL, nhưng GET byte đầu tiên trả 404. Không có phép thu hồi sau đọc ở nền. Bản sửa dành tài khoản web riêng cho nhân viên, khai báo tải nhị phân và bổ sung ca kiểm bảo toàn, thu hồi, hạn xóa và lỗi kho. Chưa xác nhận trên bản sửa hay đóng cổng Swift.
+
 ### UNI-3020 · Phiếu và biên nhận (04/12/2026)
 
 Đã thêm migration 1105, API học viên và bàn hỗ trợ trên nhánh SUP. Ở base `8732f73f`, hai ca HTTP tra/tạo phiếu trả 404; cả năm ca hồi quy xem tài sản lời giải và bài thi của tôi đạt. Năm ca liên hệ công khai của web học viên đạt. Đang kiểm chứng giao dịch, giới hạn đọc và hợp đồng mobile trên đầu nhánh; chưa nghiệm thu, nhập nhánh hay phát hành.

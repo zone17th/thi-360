@@ -82,7 +82,7 @@ class EvidenceService implements SupportFileAccess {
     private final AccountDeletionState accounts;
     private final VerifiedChannelProvider policy;
     private final ObjectProvider<EvidenceInspection> inspection;
-    private final ObjectProvider<EvidenceObjects> objects;
+    private final ObjectProvider<ObjectStorage> objects;
     private final Clock clock;
     private final AuditRecorder audit;
 
@@ -93,7 +93,8 @@ class EvidenceService implements SupportFileAccess {
             AccountDeletionState accounts,
             VerifiedChannelProvider policy,
             ObjectProvider<EvidenceInspection> inspection,
-            ObjectProvider<EvidenceObjects> objects,
+            @org.springframework.beans.factory.annotation.Qualifier("supportEvidenceStore")
+                    ObjectProvider<ObjectStorage> objects,
             Clock clock,
             AuditRecorder audit) {
         this.db = db;
@@ -120,7 +121,7 @@ class EvidenceService implements SupportFileAccess {
     ObjectStorage storage() {
         var adapter = objects.getIfAvailable();
         if (adapter == null) throw new ForbiddenException();
-        return adapter.store();
+        return adapter;
     }
 
     Status upload(String intent, String key, String declared, InputStream stream)

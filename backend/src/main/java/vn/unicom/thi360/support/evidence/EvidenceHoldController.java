@@ -35,7 +35,10 @@ class EvidenceHoldController {
         privacy.release(id, caseId);
     }
 
-    @GetMapping("/{caseId}/content")
+    @EvidenceDownload
+    @GetMapping(
+            value = "/{caseId}/content",
+            produces = {"image/png", "image/jpeg", "application/pdf"})
     @RequirePermission(Permissions.SUPPORT_VIEW)
     public ResponseEntity<byte[]> readHeldSupportEvidence(
             @PathVariable UUID id, @PathVariable UUID caseId, HttpServletRequest request) {

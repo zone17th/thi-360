@@ -11,6 +11,44 @@ import java.util.concurrent.*;
 
 class EvidenceAdmissionIT extends EvidenceHttpFixture {
     @Test
+    void downloadRepresentationMatchesSelectedFileWithoutTextEncoding() throws Exception {
+        var session = login(false, ANDROID);
+        for (var sample :
+                Map.of(
+                                "image/png",
+                                EvidenceSamples.png(1024),
+                                "image/jpeg",
+                                EvidenceSamples.jpeg(),
+                                "application/pdf",
+                                EvidenceSamples.pdf())
+                        .entrySet()) {
+            byte[] original = sample.getValue();
+            String type = sample.getKey(), intent = key();
+            UUID id = accepted(upload(session, ANDROID, intent, key(), type, original));
+            bind(session, ANDROID, intent, "raw fixture", id);
+            var bytes =
+                    mockMvc.perform(session.authorize(get(file(id))).accept(type))
+                            .andExpect(status().isOk())
+                            .andExpect(content().contentType(type))
+                            .andExpect(content().bytes(original))
+                            .andReturn()
+                            .getResponse()
+                            .getContentAsByteArray();
+            if (type.startsWith("image/"))
+                assertThat(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes)))
+                        .isNotNull();
+            else
+                assertThat(new String(bytes, java.nio.charset.StandardCharsets.US_ASCII))
+                        .startsWith("%PDF-1.4")
+                        .endsWith("%%EOF\n");
+            mockMvc.perform(session.authorize(head(file(id))))
+                    .andExpect(status().isOk())
+                    .andExpect(header().longValue("Content-Length", original.length))
+                    .andExpect(content().bytes(new byte[0]));
+        }
+    }
+
+    @Test
     void bothVerifiedNativeChannelsFollowTheirOwnReleaseAndWritesAreObservable() throws Exception {
         var android = login(false, ANDROID);
         var ios = login(false, IOS);
@@ -46,7 +84,7 @@ class EvidenceAdmissionIT extends EvidenceHttpFixture {
     void concurrentPutsEnforceThreeAndReplayBindsOnlyOriginalBytes() throws Exception {
         var s = login(false, ANDROID);
         String intent = key();
-        byte[] bytes = Arrays.copyOf(PNG, 10 * 1024 * 1024);
+        byte[] bytes = EvidenceSamples.png(10 * 1024 * 1024);
         var start = new CyclicBarrier(4);
         var ids = new ArrayList<UUID>();
         String replay = null;

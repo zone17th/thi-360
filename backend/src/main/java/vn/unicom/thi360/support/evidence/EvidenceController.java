@@ -68,6 +68,7 @@ class EvidenceController {
         files.discard(messageKey, fileKey);
     }
 
+    @EvidenceDownload
     @GetMapping(
             value = "/api/v1/me/support/files/{id}/content",
             produces = {"image/png", "image/jpeg", "application/pdf"})
@@ -75,6 +76,7 @@ class EvidenceController {
         return response(files.content(id, false, false));
     }
 
+    @EvidenceDownload(headersOnly = true)
     @RequestMapping(value = "/api/v1/me/support/files/{id}/content", method = RequestMethod.HEAD)
     ResponseEntity<Void> headMySupportFile(@PathVariable UUID id) {
         return ResponseEntity.ok()
@@ -82,7 +84,10 @@ class EvidenceController {
                 .build();
     }
 
-    @GetMapping("/api/v1/admin/support/files/{id}/content")
+    @EvidenceDownload
+    @GetMapping(
+            value = "/api/v1/admin/support/files/{id}/content",
+            produces = {"image/png", "image/jpeg", "application/pdf"})
     @RequirePermission(Permissions.SUPPORT_VIEW)
     public ResponseEntity<byte[]> getDeskSupportFile(
             @PathVariable UUID id, HttpServletRequest request) {
