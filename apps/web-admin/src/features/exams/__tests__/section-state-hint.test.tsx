@@ -5,16 +5,18 @@ import english from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { mapParts } from "../api-mapping";
 import { ExamStructureList } from "../components/exam-structure-list";
+import type { StructureIssue } from "../matrix";
 import type { ExamSectionState } from "../types";
 import { checkResultWire, EXAM_ID, EXAM_PATH, FakeServer } from "./fake-exams-server";
 import { wirePart, wireSection } from "./subject-form-harness";
 
-function list(state: ExamSectionState["state"], check: Record<string, unknown> | null, locale: "vi" | "en" = "vi") {
+function list(state: ExamSectionState["state"], check: Record<string, unknown> | null, locale: "vi" | "en" = "vi", issues: StructureIssue[] = []) {
   new FakeServer().on("GET", `${EXAM_PATH}/check`, { status: 200, body: check }).install();
   const parts = mapParts([wirePart([wireSection("s", "TOAN", []), wireSection("other", "TOAN", [])])] as Parameters<typeof mapParts>[0]);
   const select = vi.fn();
   renderWithProviders(
-    <ExamStructureList examId={EXAM_ID} parts={parts} combinations={[]} issues={[]} selection={null}
+    <ExamStructureList examId={EXAM_ID} parts={parts} combinations={[]} issues={issues}
+      selection={{ kind: "section", sectionId: "s" }}
       names={{ subject: () => "Math", combination: String }} onSelect={select}
       sectionStates={[{ partId: "part-1", sectionId: "s", subjectCode: "TOAN", state }]} />,
     locale === "en" ? { locale, messages: english } : undefined,
@@ -25,6 +27,39 @@ function list(state: ExamSectionState["state"], check: Record<string, unknown> |
 const rowError = (key: string, sectionId: string, severity = "ERROR") => ({ key, sectionId, subjectCode: "TOAN", severity, code: "ROW_SHORTAGE" });
 
 describe("Giải thích trạng thái kiểm nguồn từng môn", () => {
+  it("nền chọn bao cả nhãn; tên, nhãn, số câu và cảnh báo nằm theo thứ tự đọc", () => {
+    list("NEEDS_CHECK", null, "vi", [
+      { code: "BLOCKS_TOTAL", location: { partId: "part-1", optionId: null, sectionId: "s" }, expected: 1, actual: 0 },
+    ]);
+    const subject = screen.getByRole("button", { name: /^Math\s*0 câu\s*có lỗi cần xử lý$/, current: true });
+    const row = subject.closest("li")!;
+    const name = within(row).getByText("Math", { exact: true });
+    const hint = within(row).getByRole("button", { name: "Cần kiểm tra lại: Math" });
+    const count = within(row).getByText("0 câu");
+    const warning = within(row).getByText("có lỗi cần xử lý");
+
+    expect(subject.closest(".bg-primary-100")).toContainElement(hint);
+    expect(row.querySelector("button button")).toBeNull();
+    expect(within(row).getAllByRole("button")).toEqual([subject, hint]);
+    expect(name.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hint.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(count.compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("mũi tên từ nút môn bỏ qua nhãn và vẫn chọn được môn bằng bàn phím", async () => {
+    const select = list("NEEDS_CHECK", null);
+    const user = userEvent.setup();
+    const subject = screen.getByRole("button", { current: true });
+    const next = screen.getByRole("button", { name: /^Math\s*0 câu$/, current: false });
+    subject.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(next).toHaveFocus();
+    await user.keyboard("{ArrowUp}{Enter}");
+    expect(subject).toHaveFocus();
+    expect(select).toHaveBeenCalledWith({ kind: "section", sectionId: "s" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it.each(["vi", "en"] as const)("%s: bàn phím mở nhãn, đọc giải thích, Tab tới bước 4; Escape về nhãn", async (locale) => {
     const select = list("NEEDS_CHECK", null, locale);
     const user = userEvent.setup();
