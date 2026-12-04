@@ -166,6 +166,31 @@ describe("BulkAssignTab & UserRbacTab", () => {
     window.sessionStorage.clear();
   });
 
+  it("chọn và bỏ chọn riêng trang hiện tại, email đi cùng tài khoản", async () => {
+    const user = userEvent.setup();
+    const other = { ...USERS_PAGE.items[0]!, id: "other", username: "page.two" };
+    renderWithProviders(<SessionProvider loadSession={async () => TEST_ADMIN_SESSION}>
+      <BulkAssignTab listUsers={async (params) => ({
+        ...USERS_PAGE, page: params?.page ?? 0, totalItems: 21, totalPages: 2,
+        items: params?.page ? [other] : USERS_PAGE.items.map((account) => ({ ...account, email: account.username + "@example.org" })),
+      })} listRoles={async () => ROLES_PAGE} />
+    </SessionProvider>);
+    const table = await screen.findByRole("table");
+    const header = within(table).getByRole("checkbox", { name: "Chọn trang này" });
+    expect(within(table).getByRole("row", { name: /ops.admin@example.org/ })).toHaveTextContent("ops.admin");
+    await user.click(within(table).getByRole("checkbox", { name: "ops.admin" }));
+    expect(header).toBePartiallyChecked();
+    await user.click(header);
+    expect(header).toBeChecked();
+    await user.click(screen.getByRole("button", { name: /Trang (sau|tiếp)/i }));
+    await user.click(await screen.findByRole("checkbox", { name: "page.two" }));
+    await user.click(screen.getByRole("button", { name: /Trang trước/i }));
+    await screen.findByRole("checkbox", { name: "ops.admin" });
+    await user.click(screen.getByRole("checkbox", { name: "Chọn trang này" }));
+    expect(screen.getByText(/đã chọn 1/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Bỏ chọn" })).toBeNull();
+  });
+
   it("BulkAssignTab: đọc sessionStorage rbac.bulk.userIds, ẩn bộ lọc lớp, debounce 400ms và loại phản hồi cũ", async () => {
     expect(ENABLE_CLASS_FILTER).toBe(false);
     window.sessionStorage.setItem(
@@ -1093,7 +1118,7 @@ describe("BulkAssignTab & UserRbacTab", () => {
 
     expect(await screen.findByText(viMessages.rbac.bulk.errorRolesTitle)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: viMessages.rbac.actions.retry }));
-    expect(await screen.findByText("Học viên")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Học viên/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: viMessages.rbac.bulk.targetPermission }));
     expect(

@@ -1,5 +1,7 @@
 # TASK — Thi 360
 
+- **UNI-3048** · Web admin: mở dần cây danh mục, quản lý cấu trúc một nhánh và chọn tài khoản theo trang khi gán quyền.
+
 - **UNI-3042** · Bước 1 tạo/sửa bài thi: đưa Phạm vi bài thi lên mục 1, Thông tin chung xuống mục 2.
 
 > Cập nhật: 2026-11-29 · Trạng thái sống nằm trên UniAI (project Thi 360). File này là bản chụp để đọc nhanh trong repo; khi lệch thì UniAI đúng.

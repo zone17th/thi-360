@@ -2567,6 +2567,70 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
     await waitFor(() => expect(row).toHaveFocus());
   });
 
+  it("hiện tầng đã tải, Thu gọn hủy phần còn lại kể cả khi API về muộn", async () => {
+    const pending = Promise.withResolvers<CatalogTreeNodeResponse[]>();
+    const base = createTreeMockApi();
+    const listTree: CatalogApi["listTree"] = (group, query) =>
+      query?.depth === 3 ? pending.promise : base.listTree(group, query);
+    renderCatalog({ api: { ...base, listTree }, search: "group=KNOWLEDGE" });
+    await userEvent.click(await screen.findByRole("button", { name: "Mở tất cả" }));
+    const tree = screen.getByRole("tree");
+    expect(await within(tree).findByText("Tính đơn điệu")).toBeVisible();
+    expect(within(tree).queryByText("Cực trị")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Thu gọn" }));
+    await act(async () => pending.resolve([KNOWLEDGE_KT1]));
+    expect(within(tree).queryByText("Tính đơn điệu")).not.toBeInTheDocument();
+    expect(within(tree).queryByText("Cực trị")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mở tất cả" }));
+    expect(await within(tree).findByText("Cực trị")).toBeVisible();
+  });
+
+  it("quản lý đúng nút trong modal cấu trúc, giữ nhánh khi đóng form", async () => {
+    const base = createTreeMockApi();
+    const newLesson = { ...KNOWLEDGE_BAI1, id: "b2", code: "B2", nameVi: "Bài mới", path: "/node-ch1/b2/" };
+    let saved = false;
+    const api = createTreeMockApi({
+      createItem: vi.fn(async () => {
+        saved = true;
+        return toTreeItemDetail(newLesson);
+      }),
+      listTree: (group, query) => saved && query?.parentId === KNOWLEDGE_CH1.id
+        ? Promise.resolve([KNOWLEDGE_BAI1, newLesson]) : base.listTree(group, query),
+    });
+    renderCatalog({ api, search: "group=KNOWLEDGE" });
+    await userEvent.click(await screen.findByRole("button", { name: "Thao tác của Hàm số" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Xem cấu trúc" }));
+    const dialog = await screen.findByRole("dialog", { name: "Cấu trúc: Hàm số" });
+    const tree = within(dialog).getByRole("tree");
+    expect(within(tree).queryByText("Tích phân")).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Xóa" })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole("button", { name: /Thêm Bài/ }));
+    const code = await screen.findByLabelText(/Mã giá trị/);
+    await userEvent.type(code, "B2");
+    await userEvent.type(screen.getByLabelText(/Tên tiếng Việt/), "Bài mới");
+    await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(api.createItem).toHaveBeenCalledWith("grp-knowledge", expect.objectContaining({parentId: "node-ch1", code: "B2"})));
+    const newRow = await within(tree).findByRole("treeitem", { name: "B2 Bài mới" });
+    await waitFor(() => expect(newRow).toHaveFocus());
+    await userEvent.click(await within(tree).findByRole("button", { name: "Mở Tính đơn điệu" }));
+    await userEvent.click(await within(tree).findByText("Cực trị"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Sửa" }));
+    expect(await screen.findByDisplayValue("Cực trị")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+    expect(await screen.findByRole("dialog", { name: viMessages.catalog.deleteItemDialog.title })).toHaveTextContent("Cực trị");
+  });
+
+  it("người chỉ xem mở cấu trúc từ ngăn chi tiết, không có thao tác ghi", async () => {
+    renderCatalog({ api: createTreeMockApi(), search: "group=KNOWLEDGE", permissions: ["CATALOG.VIEW"] });
+    await userEvent.click(await screen.findByRole("button", { name: "Chi tiết Hàm số" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Xem cấu trúc" }));
+    const dialog = await screen.findByRole("dialog", { name: "Cấu trúc: Hàm số" });
+    expect(await within(dialog).findByText("Tính đơn điệu")).toBeVisible();
+    expect(within(dialog).queryByRole("button", { name: "Sửa" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Xóa" })).toBeNull();
+  });
+
   it("Mở tất cả gọi một lần cho mỗi tầng còn thiếu, không gọi lại cha đã tải (C-16)", async () => {
     const api = createTreeMockApi();
     renderCatalog({ api, search: "group=KNOWLEDGE" });
@@ -2815,8 +2879,46 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
     expect(screen.queryByRole("button", { name: "Thao tác của Hàm số" })).not.toBeInTheDocument();
   });
 
+  it("Lưu và thêm tiếp giữ focus trong form; đóng form mới đưa focus đến chương đã lưu", async () => {
+    const newRoot = { ...KNOWLEDGE_CH2, id: "ch3", path: "/ch3/", code: "CH3", nameVi: "Chương mới" };
+    const roots = [KNOWLEDGE_CH1, KNOWLEDGE_CH2];
+    const api = createTreeMockApi({
+      listTree: async (_group, query) => roots.filter((root) => !query?.q || root.code === query.q),
+      createItem: async () => {
+        roots.push(newRoot);
+        return toTreeItemDetail(newRoot);
+      },
+    });
+    renderCatalog({ api, search: "group=KNOWLEDGE" });
+    const search = await screen.findByLabelText("Tìm nút theo mã hoặc tên");
+    await userEvent.type(search, "CH1");
+    await waitFor(() => expect(screen.queryByRole("treeitem", { name: "CH2 Tích phân" })).toBeNull());
+    await userEvent.click(await screen.findByRole("button", { name: "Thêm Chương" }));
+    const form = await screen.findByRole("dialog");
+    const code = within(form).getByLabelText(/Mã giá trị/);
+    await userEvent.type(code, newRoot.code);
+    await userEvent.type(within(form).getByLabelText(/Tên tiếng Việt/), newRoot.nameVi);
+    await userEvent.click(within(form).getByRole("button", { name: "Lưu và thêm tiếp" }));
+    await waitFor(() => expect(code).toHaveValue(""));
+    expect(form).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.keyboard("{Escape}");
+    const row = await screen.findByRole("treeitem", { name: "CH3 Chương mới" });
+    await waitFor(() => expect(row).toHaveFocus());
+    expect(search).toHaveValue("");
+  });
+
   it("hỗ trợ thêm nút con, chuyển nhánh và ngừng sử dụng kèm phạm vi nút con", async () => {
-    const api = createTreeMockApi();
+    const newLesson = {
+      ...KNOWLEDGE_BAI1, id: "node-b2", code: "B2", nameVi: "Cực trị hàm số",
+      path: "/node-ch1/node-b2/", hasChildren: false, childCount: 0,
+    };
+    const children = Promise.withResolvers<CatalogTreeNodeResponse[]>();
+    const base = createTreeMockApi();
+    const api = createTreeMockApi({
+      createItem: vi.fn(async () => toTreeItemDetail(newLesson)),
+      listTree: vi.fn<CatalogApi["listTree"]>((group, query) =>
+        query?.parentId === KNOWLEDGE_CH1.id ? children.promise : base.listTree(group, query)),
+    });
     renderCatalog({ api, search: "group=KNOWLEDGE" });
 
     expect(await screen.findByText("Hàm số")).toBeInTheDocument();
@@ -2841,8 +2943,14 @@ describe("CatalogView Slice 3: danh mục cây nhiều cấp, liên kết và ch
       );
     });
 
-    // Expand CH1 -> Move B1 to CH2 via row dropdown
-    await userEvent.click(screen.getByRole("button", { name: "Mở Hàm số" }));
+    // Lưu phải tự mở cha đang đóng và đợi phản hồi chứa nút mới trước khi chuyển focus.
+    await waitFor(() => expect(api.listTree).toHaveBeenCalledWith("grp-knowledge", { parentId: "node-ch1" }));
+    await act(async () => children.resolve([KNOWLEDGE_BAI1, newLesson]));
+    const added = await screen.findByRole("treeitem", { name: "B2 Cực trị hàm số" });
+    await waitFor(() => expect(added).toHaveFocus());
+    expect(screen.getByRole("treeitem", { name: "CH1 Hàm số" })).toHaveAttribute("aria-expanded", "true");
+
+    // Move B1 to CH2 via row dropdown
     await userEvent.click(await screen.findByRole("button", { name: "Thao tác của Tính đơn điệu" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Chuyển nhánh" }));
     const moveDialog = await screen.findByRole("dialog");
