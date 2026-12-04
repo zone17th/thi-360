@@ -4,7 +4,7 @@ import { Button, Card, cn, ConfirmDialog, EmptyState, LiveStatus, notify, Skelet
 import { ArrowLeft, ArrowRight, ClipboardCheck, Info, LayoutList, Save, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { focusExamQuotaWhenReady } from "../exam-overview";
 import { focusMapidRuleWhenReady, isReferenceStrand, mapidViewMode, recomputeChangedRules } from "../mapid-rules";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
@@ -24,7 +24,8 @@ import { strandTable } from "../reference-distribution";
 import { yearsNeedConfirmation } from "../check";
 import { matchingTemplates } from "../create-exam-schema";
 import { DISPLAY_NUMBER_FORMAT, roundForDisplay } from "../display-number";
-import { examTabFromPathname, examTabHref, isFromReview, reviewReturnHref } from "../editor-tabs";
+import { examTabFromPathname, examTabHref, isFromReview, REVIEW_ROW_PARAM, reviewReturnHref } from "../editor-tabs";
+import { readReviewRow, revealReviewRow } from "../review-row-location";
 import { addPoolSection } from "../coded-part";
 import type { MatrixAxes } from "../matrix";
 import { useExam, useExamKindRules, useExamStructure, useExamStructureSummary, useExamTemplates, useUpdateExamStructure } from "../queries";
@@ -70,7 +71,7 @@ import { ExamStructurePartPanel } from "./exam-structure-part-panel";
 import { buildQuickCheckItems, type QuickCheckItem } from "./exam-structure-quick-check";
 import { ExamStructureSubjectPanel } from "./exam-structure-subject-panel";
 import { ExamStructureAlertsBanner, ExamStructureStatusStrip } from "./exam-structure-summary";
-import { reviewHref, richNodes } from "./exam-review-shared";
+import { ExamName, reviewHref, richNodes } from "./exam-review-shared";
 import { showsStructureVersion, StructureVersionPicker } from "./structure-version-picker";
 import { SubjectChoiceNav } from "./subject-choice-nav";
 import { PracticeReviewSubjectPanel } from "./practice-review-subject-panel";
@@ -92,10 +93,20 @@ import { pinnedForm, selectAllSubjectForms, type SubjectFormPins } from "../subj
 
 const SELECTION_PARAMS = { exam: "exam", part: "part", option: "option", section: "section", block: "block", rule: "rule", quota: "quota", field: "field" } as const;
 
-function readSelectionFromUrl(): StructureSelection | null {
+function readSelectionFromUrl(parts: readonly ExamPart[]): StructureSelection | null {
   if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.search);
   const blockId = params.get(SELECTION_PARAMS.block);
+  const row = readReviewRow(params)?.row;
+  if (row) {
+    const sectionId = params.get("section");
+    if (sectionId && findSection(parts, sectionId)) return { kind: "section", sectionId };
+    const found = findBlock(parts, row);
+    if (found) return { kind: "section", sectionId: found.section.id };
+    const partId = params.get("part");
+    const optionId = params.get("option");
+    if (partId && optionId) return { kind: "option", partId, optionId };
+  }
   if (params.get(SELECTION_PARAMS.exam) === "1" || params.get(SELECTION_PARAMS.quota)) return { kind: "exam" };
   if (blockId) return { kind: "block", blockId };
   const sectionId = params.get(SELECTION_PARAMS.section);
@@ -109,6 +120,8 @@ function readSelectionFromUrl(): StructureSelection | null {
 /** Ghi mục đang mở vào `?block=` / `?section=` / `?option=&part=` / `?part=` (giữ tham số xem trạng thái của màn) để tải lại hoặc gửi đường dẫn vẫn mở đúng chỗ. */
 function writeSelectionToUrl(selection: StructureSelection): void {
   const url = new URL(window.location.href);
+  const leavingRow = readReviewRow(url.searchParams) !== null;
+  url.searchParams.delete(REVIEW_ROW_PARAM);
   url.searchParams.delete(SELECTION_PARAMS.exam);
   url.searchParams.delete(SELECTION_PARAMS.block);
   url.searchParams.delete(SELECTION_PARAMS.section);
@@ -124,13 +137,19 @@ function writeSelectionToUrl(selection: StructureSelection): void {
     url.searchParams.set(SELECTION_PARAMS.part, selection.partId);
     if (selection.kind === "option") url.searchParams.set(SELECTION_PARAMS.option, selection.optionId);
   }
-  window.history.replaceState(window.history.state, "", url);
+  if (leavingRow) window.history.pushState(window.history.state, "", url);
+  else window.history.replaceState(window.history.state, "", url);
 }
 
 export function ExamStructureView({ examId }: { examId: string }) {
   const t = useTranslations("exams.structure");
   const common = useTranslations("common");
   const structureQuery = useExamStructure(examId);
+  // Bước 4 cũng dùng /structure. Nếu bản đệm đang được làm mới lúc mở liên kết, đợi bản mới
+  // trước khi ghim biểu mẫu và định vị. Các lần làm mới sau đó không được gỡ bản nháp đang sửa.
+  const [waitForRowStructure, setWaitForRowStructure] = useState(() => structureQuery.isFetching &&
+    typeof window !== "undefined" && readReviewRow(new URLSearchParams(window.location.search)) !== null);
+  if (waitForRowStructure && !structureQuery.isFetching) setWaitForRowStructure(false);
   const examQuery = useExam(examId);
   const kindRulesQuery = useExamKindRules(examQuery.data?.kind ?? "");
   const referenceQuery = useContentReference();
@@ -138,7 +157,7 @@ export function ExamStructureView({ examId }: { examId: string }) {
   // người dùng sửa số câu bị khóa hoặc thấy màn đầy đủ của bài ôn rồi bị máy chủ từ chối (R1-27).
   const templatesQuery = useExamTemplates();
 
-  if (structureQuery.isPending || referenceQuery.isPending || examQuery.isPending || templatesQuery.isPending || kindRulesQuery.isLoading) {
+  if (waitForRowStructure || structureQuery.isPending || referenceQuery.isPending || examQuery.isPending || templatesQuery.isPending || kindRulesQuery.isLoading) {
     return (
       <div role="status" aria-label={common("loading")} className="grid grid-cols-1 gap-4 lg:grid-cols-[18.75rem_minmax(0,1fr)]">
         <Skeleton className="h-96" />
@@ -259,7 +278,7 @@ function StructureEditor({
   const [saveFailure, setSaveFailure] = useState<{ message: string; retryable: boolean; retryOptions: { onSaved?: () => void; onFailed?: (message: string) => void } } | null>(null);
   const summaryQuery = useExamStructureSummary(exam.id);
   const [quickCheckOpen, setQuickCheckOpen] = useState(false);
-  const [fromReview] = useState(() => (typeof window !== "undefined" ? isFromReview(window.location.search) : false));
+  const [fromReview, setFromReview] = useState(() => typeof window !== "undefined" && isFromReview(window.location.search));
 
   const hsa = isHsaExam(exam.kind);
   const [draft, setDraft] = useState<ExamPart[]>(structure.parts);
@@ -308,6 +327,7 @@ function StructureEditor({
     // `?section=…&field=DIFFICULTY:<mức>` (liên kết của trang Kiểm tra): mở đúng ô. Lỗi TSA: `?section=…&field=topicMatrix:<dòng>`
     // mở dòng bảng chuyên đề, `?block=…&field=childConditions:<n>` mở hàng vị trí n của dòng chùm.
     const params = new URLSearchParams(window.location.search);
+    if (readReviewRow(params)) return null;
     const sectionId = params.get(SELECTION_PARAMS.section);
     const blockId = params.get(SELECTION_PARAMS.block);
     const field = params.get(SELECTION_PARAMS.field);
@@ -322,14 +342,46 @@ function StructureEditor({
     return target && { target, nonce: 0 };
   });
   const formRegionRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [reviewRow, setReviewRow] = useState(() => readReviewRow(new URLSearchParams(window.location.search)));
+  const [rowMissing, setRowMissing] = useState(false);
+  const missingRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (rowMissing) {
+      missingRef.current?.focus({ preventScroll: true });
+      missingRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [rowMissing]);
   const focusNonce = useRef(0);
   /** Đổi mỗi lần bỏ thay đổi hoặc nạp mẫu để màn MT/DS dựng lại, không giữ chữ đang gõ của bản nháp đã bỏ. */
   const [formEpoch, setFormEpoch] = useState(0);
 
   const [selection, setSelection] = useState<StructureSelection | null>(() => {
-    const fromUrl = readSelectionFromUrl();
+    const fromUrl = readSelectionFromUrl(structure.parts);
     return fromUrl && selectionExists(structure.parts, fromUrl) ? fromUrl : defaultSelection(structure.parts);
   });
+  const restoreLocation = useEffectEvent(() => {
+    const params = new URLSearchParams(window.location.search);
+    const next = readSelectionFromUrl(draft);
+    setSelection(next && selectionExists(draft, next) ? next : defaultSelection(draft));
+    setFocusRequest(null);
+    setRowMissing(false);
+    setFromReview(isFromReview(params));
+    setReviewRow(readReviewRow(params));
+  });
+  useEffect(() => {
+    const restore = () => restoreLocation();
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) restore(); };
+    window.addEventListener("popstate", restore);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+  useEffect(() => {
+    if (reviewRow && formRegionRef.current) return revealReviewRow(formRegionRef.current, toolbarRef.current, reviewRow, () => setRowMissing(true));
+  }, [reviewRow]);
   // `?rule=` / `?quota=` (liên kết từ trang Kiểm tra và xem thử): cuộn tới quy tắc MAPID hoặc chỉ tiêu cấp bài khi mở trang.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -367,6 +419,8 @@ function StructureEditor({
   /** Mở mục trong bước 2: đổi môn/phần/nhóm luôn giữ toàn bộ dữ liệu đang chỉnh (UNI-1720). */
   const selectNow = useCallback((next: StructureSelection) => {
     setSelection(next);
+    setReviewRow(null);
+    setRowMissing(false);
     setFocusRequest(null);
     writeSelectionToUrl(next);
   }, []);
@@ -728,6 +782,7 @@ function StructureEditor({
   const selectedPart =
     current?.kind === "part" || current?.kind === "option" ? draft.find((part) => part.id === current.partId) : null;
   const sectionStates = structure.sectionStates ?? null;
+  const directOption = current?.kind === "option" ? selectedPart?.options.find((option) => option.id === current.optionId) : null;
   const savedSection = (sectionId: string): ExamSection | null => findSection(baselineParts, sectionId)?.section ?? null;
   const sourceVerified = (section: ExamSection): boolean => {
     if (sectionStates?.find((item) => item.sectionId === section.id)?.state !== "CHECKED") return false;
@@ -769,6 +824,7 @@ function StructureEditor({
       <div data-testid="structure-workspace" className="overflow-clip rounded-lg border border-border bg-surface shadow-xs">
         <div
           data-testid="structure-toolbar"
+          ref={toolbarRef}
           className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur-xs sm:px-5"
         >
           <ExamStructureStatusStrip
@@ -912,6 +968,7 @@ function StructureEditor({
 
         <div className="grid grid-cols-1 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
           <ExamStructureList
+            examId={exam.id}
             parts={draft}
             combinations={structure.combinations ?? []}
             sectionStates={sectionStates}
@@ -921,7 +978,20 @@ function StructureEditor({
             onSelect={select}
             showOverview={!reviewMode}
           />
-          <div ref={formRegionRef} className="flex min-w-0 flex-col bg-surface">
+          <div ref={formRegionRef} className="flex min-w-0 flex-col bg-surface [&_[data-review-highlight]]:bg-warning-bg [&_[data-review-highlight]]:outline-2 [&_[data-review-highlight]]:-outline-offset-2 [&_[data-review-highlight]]:outline-warning">
+            {rowMissing && <p ref={missingRef} tabIndex={-1} role="status" className="m-4 rounded-md border border-warning/40 bg-warning-bg px-3 py-2 text-body text-text">{t("reviewRowMissing")}</p>}
+            {directOption?.blocks?.length ? (
+              <section className="m-4 flex flex-col gap-2">
+                <h3 className="text-title font-semibold text-text"><ExamName>{optionLabel(directOption, names)}</ExamName></h3>
+                <ol className="divide-y divide-border rounded-md border border-border">
+                  {directOption.blocks.map((block) => (
+                    <li key={block.id} data-form-row={block.id} className="px-3 py-2 text-body text-text">
+                      <ExamName>{block.name || t("subject.groups.untitled")}</ExamName>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
             {sectionContext?.option?.kind === "SUBJECT_CHOICE" && (
               <SubjectChoiceNav
                 option={sectionContext.option}

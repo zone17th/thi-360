@@ -1,9 +1,13 @@
 "use client";
 
-import { cn, focusRingInset, StatusChip } from "@thi360/ui";
+import { Button, cn, focusRingInset, HelpPopover, StatusChip } from "@thi360/ui";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { examTabHref } from "../editor-tabs";
+import { useExamCheck } from "../review-queries";
+import { sectionCheckEvidence, sectionHintKey } from "../section-check-evidence";
 import { sectionGroups, sum, type StructureIssue } from "../matrix";
 import type { ExamPart, ExamSection, ExamSectionState, StructureCombination } from "../types";
 import { findBlock, type StructureSelection } from "./exam-structure-draft";
@@ -11,6 +15,7 @@ import { optionLabel, type StructureNames } from "./exam-structure-issues";
 import { ExamName } from "./exam-review-shared";
 
 interface ExamStructureListProps {
+  examId: string;
   parts: readonly ExamPart[];
   combinations: readonly StructureCombination[];
   sectionStates: readonly ExamSectionState[] | null;
@@ -29,6 +34,7 @@ export const SECTION_STATE_TONES = {
 } as const;
 
 export function ExamStructureList({
+  examId,
   parts,
   combinations,
   sectionStates,
@@ -40,6 +46,9 @@ export function ExamStructureList({
 }: ExamStructureListProps) {
   const t = useTranslations("exams.structure.list");
   const titleId = useId();
+  const [readCheck, setReadCheck] = useState(false);
+  const { data: check } = useExamCheck(examId, readCheck);
+  const evidence = useMemo(() => sectionCheckEvidence(check, parts), [check, parts]);
   const listRef = useRef<HTMLOListElement | null>(null);
 
   // Khối đang mở thì môn chứa khối là mục đang mở của danh sách (nhóm lấy câu soạn trong vùng (c), không có dòng riêng).
@@ -60,6 +69,7 @@ export function ExamStructureList({
   // Điều hướng bằng phím trong vùng danh sách: mũi tên lên/xuống qua các mục, Home/End tới đầu/cuối.
   const onKeyDown = (event: React.KeyboardEvent<HTMLOListElement>) => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    if (!(event.target instanceof HTMLElement) || !event.target.closest("[data-list-item]")) return;
     const items = Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-list-item]") ?? []);
     if (items.length === 0) return;
     event.preventDefault();
@@ -77,27 +87,40 @@ export function ExamStructureList({
   const renderSection = (part: ExamPart, optionId: string | null, section: ExamSection, showSubject: boolean) => {
     const subject = names.subject(section.subjectCode);
     const state = sectionStates?.find((item) => item.sectionId === section.id)?.state ?? null;
+    const fact = evidence.get(section.id);
+    const hasIssue = sectionHasIssue(section.id);
+    const hint = state && t(`hint.${sectionHintKey(state, check, fact, hasIssue)}`, { count: fact?.errors ?? 0 });
     return (
-      <li key={section.id} className="flex flex-col gap-0.5">
+      <li key={section.id} className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
         <ListItemButton
           current={(selection?.kind === "section" && selection.sectionId === section.id) || blockSectionId === section.id}
           onClick={() => onSelect({ kind: "section", sectionId: section.id })}
+          className={state ? "min-w-28 flex-1" : undefined}
           meta={
             section.questionCount === null
               ? t("sectionCountVaries")
               : t("blockCount", { count: section.questionCount })
           }
-          warning={sectionHasIssue(section.id) ? t("hasIssue") : null}
+          warning={hasIssue ? t("hasIssue") : null}
         >
           <span className="text-caption font-semibold">
             {showSubject || section.choiceGroup ? subject : t("sectionOf", { subject })}
           </span>
-          {state && (
-            <StatusChip tone={SECTION_STATE_TONES[state]} className="ml-1.5">
-              {t(`state.${state}`)}
-            </StatusChip>
-          )}
         </ListItemButton>
+        {state && hint && (
+          <HelpPopover
+            label={t("hint.label", { state: t(`state.${state}`), subject })}
+            description={state === "NEEDS_CHECK" ? `${hint} ${t("hint.checkAction")}` : hint}
+            onShow={state === "CHECKED" ? undefined : () => setReadCheck(true)}
+            action={state !== "CHECKED" && (
+              <Button asChild variant="link" size="sm" className="h-auto p-0">
+                <Link href={examTabHref(examId, "review")}>{t("hint.open")}</Link>
+              </Button>
+            )}
+          >
+            <StatusChip tone={SECTION_STATE_TONES[state]}>{t(`state.${state}`)}</StatusChip>
+          </HelpPopover>
+        )}
       </li>
     );
   };
@@ -245,6 +268,7 @@ export function ExamStructureList({
 }
 
 function ListItemButton({
+  className,
   current,
   onClick,
   meta,
@@ -253,6 +277,7 @@ function ListItemButton({
   subtle = false,
   children,
 }: {
+  className?: string;
   current: boolean;
   onClick: () => void;
   meta?: string;
@@ -273,6 +298,7 @@ function ListItemButton({
         "hover:bg-subtle",
         focusRingInset,
         current ? "bg-primary-100 text-primary shadow-[inset_2px_0_0_var(--accent)]" : subtle && "bg-subtle/60",
+        className,
       )}
     >
       <span className={cn("min-w-0 flex-1 break-words", strong ? "font-semibold" : "font-medium")}>{children}</span>

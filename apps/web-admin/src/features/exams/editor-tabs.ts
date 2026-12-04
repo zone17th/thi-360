@@ -6,6 +6,8 @@ export type ExamEditorRoute = ExamEditorTab | "versions";
 export const FROM_REVIEW_PARAM = "from";
 export const FROM_REVIEW_VALUE = "review";
 export const RECHECK_PARAM = "recheck";
+/** Dòng cần nhìn thấy trong danh sách; khác với `block` (mở biểu mẫu sửa nhóm). */
+export const REVIEW_ROW_PARAM = "row";
 
 export function examTabHref(examId: string, tab: ExamEditorRoute): string {
   const base = `/exams/${encodeURIComponent(examId)}`;

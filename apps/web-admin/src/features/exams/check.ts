@@ -58,7 +58,7 @@ export interface BlockContext {
   optionId: string | null;
 }
 
-export function findBlockContext(exam: Pick<ExamDetail, "parts">, blockId: string | null | undefined): BlockContext | null {
+export function findBlockContext(exam: { parts: readonly ExamPart[] }, blockId: string | null | undefined): BlockContext | null {
   if (!blockId) return null;
   for (const part of exam.parts) {
     const groups: Array<{ sections: ExamSection[]; optionId: string | null; blocks?: QuestionBlock[] }> = [

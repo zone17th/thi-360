@@ -5012,6 +5012,7 @@
       "scaleChange": "The exam score scale changes from {from} to {to} when saved.",
       "issueGo": "Go to issue",
       "newBlockName": "{subject} · New group",
+      "reviewRowMissing": "The row from the last check is no longer in the current structure.",
       "blockAdded": "Added group {name}.",
       "blockRemoved": "Removed group {name}. Save to apply.",
       "allocationBlocked": "Not saved: an allocation table still has an error. Fix it in the table and save again.",
@@ -5110,6 +5111,22 @@
           "CHECKED": "Checked",
           "INCOMPLETE": "Incomplete",
           "NEEDS_CHECK": "Needs recheck"
+        },
+        "hint": {
+          "label": "{state}: {subject}",
+          "open": "Open step 4",
+          "checked": "The last question source check confirmed there are enough questions to generate a paper using this subject’s saved structure. You can continue.",
+          "errors": "The last question source check found {count, plural, one {# error} other {# errors}} in this subject. Open step 4 to see the errors, fix the listed rows and check again.",
+          "configuration": "This subject’s configuration is incomplete. Fill in the missing settings, then open step 4 to check the question source.",
+          "incomplete": "This subject’s configuration is incomplete or its last question source check did not pass. Open step 4 to see the errors, fix the configuration and check again.",
+          "noCheck": "This exam has no question source check result yet. The question supply for this subject is unconfirmed.",
+          "needsCheck": "The question supply for this subject is unconfirmed. It may not have been checked, the check may have been inconclusive, or the structure or question bank may have changed.",
+          "unconfirmed": "The last question source check could not confirm that this subject has enough questions to generate a paper.",
+          "STRUCTURE_CHANGED": "The exam structure has changed since the last question source check. This subject needs another check.",
+          "CONFIG_CHANGED": "The exam settings have changed since the last question source check. This subject needs another check.",
+          "SOURCE_CHANGED": "The exam’s question bank has changed since the last question source check. This subject needs another check.",
+          "RULES_CHANGED": "The exam’s paper generation rules have changed since the last question source check. This subject needs another check.",
+          "checkAction": "“Check structure” only checks the configuration and does not update this label. Open step 4 and run the check."
         },
         "summary": "{parts, plural, one {# part} other {# parts}} · {count, plural, one {# question} other {# questions}}",
         "title": "Structure"
