@@ -33,21 +33,27 @@ class OperationsEventMigrationIT extends AbstractIntegrationTest {
         if (upgrade) {
             var prior = java.util.Arrays.stream(settings.load().info().all())
                     .map(info -> info.getVersion()).filter(java.util.Objects::nonNull)
-                    .filter(v -> v.compareTo(org.flywaydb.core.api.MigrationVersion.fromVersion("202612031103")) < 0)
+                    .filter(v -> v.compareTo(org.flywaydb.core.api.MigrationVersion.fromVersion("202612031101")) < 0)
                     .max(org.flywaydb.core.api.MigrationVersion::compareTo).orElseThrow();
             settings.target(prior).load().migrate();
             jdbc.update("""
                     INSERT INTO audit.audit_event(id,module,action,before,outcome,actor_type)
                     VALUES (?,'identity','LEGACY','{"email":"legacy@example.test"}'::jsonb,1,1)
                     """, legacy);
+            settings.target("202612031102").load().migrate();
+            assertThat(jdbc.queryForList("""
+                    SELECT version FROM shared.flyway_schema_history WHERE version >= '202612031101'
+                    AND success ORDER BY installed_rank
+                    """, String.class)).containsExactly("202612031101", "202612031102");
         }
         var flyway = settings.target("latest").load();
         flyway.migrate();
         flyway.validate();
         assertThat(jdbc.queryForList("""
-                SELECT version FROM shared.flyway_schema_history WHERE version IN ('202612031103','202612031104')
+                SELECT version FROM shared.flyway_schema_history WHERE version IN
+                ('202612031101','202612031102','202612031103','202612031104')
                 AND success ORDER BY installed_rank
-                """, String.class)).containsExactly("202612031103", "202612031104");
+                """, String.class)).containsExactly("202612031101", "202612031102", "202612031103", "202612031104");
         if (upgrade) {
             assertThat(jdbc.queryForObject("SELECT before->>'email' FROM audit.audit_event WHERE id=?",
                     String.class, legacy)).isEqualTo("legacy@example.test");

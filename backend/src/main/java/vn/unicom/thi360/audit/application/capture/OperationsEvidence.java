@@ -57,6 +57,9 @@ public final class OperationsEvidence {
                 continue;
             }
             boolean keep = switch (action) {
+                case "LOGIN" -> key.equals("realm") && Set.of("APP", "MASTER").contains(value)
+                        || key.equals("channel") && ("WEB".equals(value)
+                                || "MOBILE".equals(value) && "APP".equals(input.get("realm")));
                 case "EXAM.PUBLISH" -> key.equals("version") && value instanceof Integer;
                 case "PAYMENT_CONFIRMED", "EXCESS_PAYMENT_CONFIRMED", "LATE_PAYMENT_DECIDED", "ORDER_PAID" ->
                         Set.of("orderId", "paymentId", "sourceResultId", "decisionId").contains(key) && isUuid(value)

@@ -3,6 +3,7 @@ package vn.unicom.thi360.identity.application;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.JWTParser;
 import jakarta.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.time.Clock;
 import java.time.Instant;
@@ -371,7 +372,7 @@ public class AuthService {
         if (normalizedIdentifier != null) {
             loginThrottle.reset(normalizedIdentifier);
         }
-        persistAppLoginSuccess(account, now, requestedLocale, LoginChannel.MOBILE);
+        persistAppLoginSuccess(account, now, requestedLocale, LoginChannel.MOBILE, sid);
         return toMobileLoginResult(tokens, account.isMustChangePassword());
     }
 
@@ -491,7 +492,7 @@ public class AuthService {
         SessionAuthzResolver.AuthzSnapshot authz = resolveAuthz(account.getId(), Realm.APP);
         String ctx = ctxCookieSigner.sign(account.getId(), Realm.APP, authz.access(), authz.version());
         String redirectTo = redirectResolver.resolve(authz.access(), account.isMustChangePassword(), callbackUrl);
-        persistAppLoginSuccess(account, now, localeCookieValue, LoginChannel.WEB);
+        persistAppLoginSuccess(account, now, localeCookieValue, LoginChannel.WEB, sid);
 
         authCookieService.setAuthCookies(
                 response,
@@ -508,7 +509,8 @@ public class AuthService {
             UserAccount account,
             Instant now,
             String requestedLocale,
-            LoginChannel channel) {
+            LoginChannel channel,
+            String sid) {
         transactionTemplate.executeWithoutResult(status -> {
             UserAccount fresh = userAccountRepository.findById(account.getId()).orElse(account);
             fresh.markLoggedIn(now);
@@ -516,12 +518,7 @@ public class AuthService {
                 fresh.changePreferredLocale(requestedLocale);
             }
             userAccountRepository.save(fresh);
-            auditRecorder.record(AuditEvent.builder(MODULE, "LOGIN")
-                    .actor(fresh.getId(), fresh.getUsername(), List.of(), AuditActorType.USER)
-                    .target("USER", fresh.getId().toString(), fresh.getUsername())
-                    .after(Map.of("realm", Realm.APP.name(), "channel", channel.name()))
-                    .outcome(AuditOutcome.SUCCESS)
-                    .build());
+            recordSessionLogin(fresh.getId(), Realm.APP, channel, sid);
         });
     }
 
@@ -591,12 +588,7 @@ public class AuthService {
                     })
                     .orElseGet(() -> new PlatformAdmin(userId, username, now));
             platformAdminRepository.save(admin);
-            auditRecorder.record(AuditEvent.builder(MODULE, "LOGIN")
-                    .actor(userId, username, List.of(keycloakProperties.platformRole()), AuditActorType.PLATFORM)
-                    .target("PLATFORM_ADMIN", userId.toString(), username)
-                    .after(Map.of("realm", Realm.MASTER.name(), "channel", LoginChannel.WEB.name()))
-                    .outcome(AuditOutcome.SUCCESS)
-                    .build());
+            recordSessionLogin(userId, Realm.MASTER, LoginChannel.WEB, sid);
         });
 
         SessionAuthzResolver.AuthzSnapshot authz = resolveAuthz(userId, Realm.MASTER);
@@ -979,6 +971,20 @@ public class AuthService {
                 ? keycloakProperties.platformRealm()
                 : keycloakProperties.realm();
         keycloakClient.logout(realmName, refreshToken);
+    }
+
+    private void recordSessionLogin(UUID userId, Realm realm, LoginChannel channel, String sid) {
+        boolean platform = realm == Realm.MASTER;
+        UUID transition = UUID.nameUUIDFromBytes(("thi360:identity:LOGIN:" + realm.name() + ":" + sid)
+                .getBytes(StandardCharsets.UTF_8));
+        auditRecorder.record(AuditEvent.builder(MODULE, "LOGIN")
+                .transition(transition)
+                .actor(userId, null, platform ? List.of(keycloakProperties.platformRole()) : List.of(),
+                        platform ? AuditActorType.PLATFORM : AuditActorType.USER)
+                .target(platform ? "PLATFORM_ADMIN" : "USER", userId.toString(), null)
+                .after(Map.of("realm", realm.name(), "channel", channel.name()))
+                .outcome(AuditOutcome.SUCCESS)
+                .build());
     }
 
     private void recordLogoutAudit(UUID userId, String username, Realm realm) {

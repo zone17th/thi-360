@@ -1,6 +1,7 @@
 package vn.unicom.thi360.audit.application;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -61,6 +62,12 @@ public class AuditRecorderImpl implements AuditRecorder {
         ResolvedActor actor = resolveActor(event);
         HttpServletRequest request = currentRequest();
         String traceId = resolveTraceId(request);
+        boolean sessionLogin = operational && "identity".equals(event.module()) && "LOGIN".equals(event.action());
+        if (sessionLogin && traceId != null) {
+            // Request IDs can contain client-supplied identifiers; keep only an opaque correlation in permanent evidence.
+            traceId = UUID.nameUUIDFromBytes(("thi360:audit:login-trace:" + traceId)
+                    .getBytes(StandardCharsets.UTF_8)).toString();
+        }
         String ip = resolveClientIp(request);
 
         Map<String, Object> maskedBefore = operational ? OperationsEvidence.project(event.action(), event.before())
@@ -88,7 +95,19 @@ public class AuditRecorderImpl implements AuditRecorder {
                 traceId,
                 operational ? null : ip);
 
-        outboxPublisher.publish(operational ? Ids.newId() : eventId, AUDIT_OUTBOX_TOPIC, payload);
+        UUID deliveryId = operational ? Ids.newId() : eventId;
+        if (sessionLogin && traceId != null) {
+            String original = MDC.get(TraceIdFilter.MDC_TRACE_ID);
+            try {
+                MDC.put(TraceIdFilter.MDC_TRACE_ID, traceId);
+                outboxPublisher.publish(deliveryId, AUDIT_OUTBOX_TOPIC, payload);
+            } finally {
+                if (original == null) MDC.remove(TraceIdFilter.MDC_TRACE_ID);
+                else MDC.put(TraceIdFilter.MDC_TRACE_ID, original);
+            }
+        } else {
+            outboxPublisher.publish(deliveryId, AUDIT_OUTBOX_TOPIC, payload);
+        }
     }
 
     private ResolvedActor resolveActor(AuditEvent event) {
