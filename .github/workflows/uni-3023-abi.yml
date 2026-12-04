@@ -1,0 +1,130 @@
+name: FILE producer Swift ABI
+on:
+  push:
+    branches: ['ci/UNI-3023-abi-c46e85f96']
+permissions:
+  contents: read
+jobs:
+  producer:
+    if: github.repository == 'zone17th/thi-360'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      PRODUCT_SHA: c46e85f96cf519f537d9d74f588716e38833ce2f
+      FIXTURE: contracts/mobile/api/evidence-putMySupportUpload-200.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify workflow-only ref and select product commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/uni-3023-abi.yml"
+          git checkout --detach "$PRODUCT_SHA"
+          mkdir -p "$RUNNER_TEMP/file-abi"
+          { git rev-parse HEAD; xcodebuild -version; swift --version; xcrun simctl list runtimes; } | tee "$RUNNER_TEMP/file-abi/versions.log"
+      - name: Prepare simulator and pinned project
+        working-directory: apps/ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
+          xcodegen generate
+          pin=Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          git diff --exit-code -- "$pin"
+          shasum -a 256 "$pin" > "$RUNNER_TEMP/file-abi/package-pin.sha256"
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,re,sys; devices=json.load(sys.stdin)["devices"]; suitable=sorted(((int(m[1]),int(m[2]),d["name"],d["udid"]) for k,v in devices.items() if (m:=re.search(r"SimRuntime\.iOS-(\d+)-(\d+)",k)) and int(m[1])>=18 for d in v if d["isAvailable"] and d["name"].startswith("iPhone")),reverse=True); print(suitable[0][3])')
+          xcrun simctl bootstatus "$udid" -b
+          echo "FILE_SIM=$udid" >> "$GITHUB_ENV"
+          echo "$udid" > "$RUNNER_TEMP/file-abi/simulator.txt"
+      - name: Missing operation, missing decoder, then restored producer suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/file-abi"
+          xargs=(-project Thi360.xcodeproj -scheme Thi360Dev -destination "platform=iOS Simulator,id=$FILE_SIM" -clonedSourcePackagesDirPath .spm-cache -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -parallel-testing-enabled NO)
+          shasum -a 256 "$FIXTURE" > "$out/fixture-original.sha256"
+          cat > "$out/producer-inputs.sha256" <<'PINS'
+          720e1359fb352301185c3863a20da943f4849b05a85d8a7693a64bb9691c2dc8  contracts/mobile/openapi-mobile.json
+          1e75894211ef15e493119f6022512c08dd44eca39ede395c1e067fdd5eb30fe5  contracts/mobile/api/index.json
+          043a0c50d9448d40af1e165805fd195497d8783a437a13b2451187f6d6185585  apps/ios/Thi360Tests/Session/ContractFixturesTests.swift
+          15eada43589c98a1e7d880f35f9e807ed964a76d55fe379d5faee0b1b571eaa6  apps/ios/Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          f8a502cb5d97cfe448818fed2250224bb471594cd4c04252bf8ab1c362d4a0f8  contracts/mobile/api/evidence-getMySupportFile-404-unknown.json
+          99e2f23866cb3691cc460280e0b4e3adb0cc5e3710ec11db9f156c8e8ececdd3  contracts/mobile/api/evidence-getMySupportUpload-200.json
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  contracts/mobile/api/evidence-headMySupportFile-200.json
+          99e2f23866cb3691cc460280e0b4e3adb0cc5e3710ec11db9f156c8e8ececdd3  contracts/mobile/api/evidence-putMySupportUpload-200.json
+          630af94fbd05085c6a324e9ea809a4787d26271351c8f3e5c2cf728bd5974c1c  contracts/mobile/api/evidence-putMySupportUpload-415-unsupported-type.json
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  contracts/mobile/api/evidence-removeMySupportUpload-204.json
+          3ef61bcae67793209abbbb364889ddaae76d1e938f404c705d9bf4e6fb8a961f  contracts/mobile/evidence/sample.jpeg
+          586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d  contracts/mobile/evidence/sample.pdf
+          1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a  contracts/mobile/evidence/sample.png
+          PINS
+          shasum -a 256 --check "$out/producer-inputs.sha256"
+          cmp contracts/mobile/openapi-mobile.json apps/ios/Thi360/Core/Network/OpenAPI/openapi.json
+          src=apps/ios/Thi360Tests/Session/ContractFixturesTests.swift
+          for phase in inventory decoder; do
+            if [[ $phase == inventory ]]; then
+              method=testGeneratedClientCoversEveryContractPath
+              expected='coverage list is missing contract operations: PUT /api/v1/me/support/uploads/{messageKey}/{fileKey} (putMySupportUpload)'
+              python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); s=p.read_text(); a="        Operations.putMySupportUpload.id,\n"; assert s.count(a)==1; p.write_text(s.replace(a,""))' "$src"
+            else
+              method=testEveryIndexedFixtureDecodes
+              expected='Unmapped contract fixture api/evidence-putMySupportUpload-200.json'
+              python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); s=p.read_text(); a="case (Operations.putMySupportUpload.id, 200), (Operations.getMySupportUpload.id, 200):"; assert s.count(a)==1; p.write_text(s.replace(a,"case (Operations.getMySupportUpload.id, 200):"))' "$src"
+            fi
+            git diff -- "$src" > "$out/$phase-control.patch"
+            set +e
+            (cd apps/ios && xcodebuild "${xargs[@]}" -resultBundlePath "$out/$phase.xcresult" test "-only-testing:Thi360Tests/ContractFixturesTests/$method") > "$out/$phase.log" 2>&1
+            red=$?
+            set -e
+            echo "$red" > "$out/$phase.exit"
+            git restore --source="$PRODUCT_SHA" -- "$src"
+            shasum -a 256 --check "$out/fixture-original.sha256"
+            shasum -a 256 --check "$out/producer-inputs.sha256"
+            git diff --exit-code "$PRODUCT_SHA" -- "$src" contracts/mobile
+            test "$red" -ne 0
+            xcrun xcresulttool get test-results summary --path "$out/$phase.xcresult" > "$out/$phase-summary.json"
+            python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["failedTests"]==1 and r["totalTestCount"]==1, r' "$out/$phase-summary.json"
+            grep -F "$expected" "$out/$phase.log"
+          done
+          set +e
+          (cd apps/ios && xcodebuild "${xargs[@]}" -resultBundlePath "$out/restored.xcresult" test -only-testing:Thi360Tests) > "$out/restored.log" 2>&1
+          green=$?
+          set -e
+          echo "$green" > "$out/restored.exit"
+          xcrun xcresulttool get test-results summary --path "$out/restored.xcresult" > "$out/restored-summary.json"
+          xcrun xcresulttool get test-results tests --path "$out/restored.xcresult" > "$out/restored-tests.json"
+          shasum -a 256 --check "$out/producer-inputs.sha256"
+          test "$green" -eq 0
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["failedTests"]==0 and r["totalTestCount"]>0 and r["skippedTests"]==0, r' "$out/restored-summary.json"
+          python3 - "$out/restored-tests.json" <<'PY'
+          import json, sys
+          def nodes(value):
+              if isinstance(value, dict):
+                  yield value
+                  for child in value.values(): yield from nodes(child)
+              elif isinstance(value, list):
+                  for child in value: yield from nodes(child)
+          rows=list(nodes(json.load(open(sys.argv[1]))))
+          for method in ['testGeneratedEvidenceClientTransfersRawBytesInBothDirections', 'testGeneratedClientCoversEveryContractPath', 'testIndexCoversFolder', 'testEveryIndexedFixtureDecodes', 'testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract']:
+              hit=[r for r in rows if r.get("name")==method+"()" and r.get("nodeType")=="Test Case"]
+              assert len(hit)==1 and hit[0].get("result")=="Passed", (method, hit)
+          PY
+          git diff --exit-code -- contracts/mobile apps/ios/Thi360Tests apps/ios/Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+      - name: Hash and retain ABI evidence
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/file-abi"
+          find . -type f ! -name SHA256SUMS -exec shasum -a 256 '{}' + > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: file-abi-c46e85f96
+          path: ${{ runner.temp }}/file-abi
+          if-no-files-found: error
+          retention-days: 7
