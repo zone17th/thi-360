@@ -6,7 +6,7 @@ Plan 1.3 đã duyệt ngày 03/12/2026: 24 task, 7 wave, 129 điểm. Phụ thu�
 | Task | UniAI | Wave | Điểm | Chờ bắt đầu | Chờ bàn giao | Phạm vi |
 |---|---|---:|---:|---|---|---|
 | CONTRACT | UNI-3015 | 1 | 3 | G2, G3 | — | Chốt hợp đồng, bộ dữ liệu đối chiếu và ranh giới module |
-| ACCESS | UNI-3016 | 1 | 5 | G2, G3 | — | Quyền, phạm vi nhóm và thu hồi quyền ở máy chủ |
+| ACCESS | UNI-3016 | 1 | 5 | G2, G3 | — | Quyền, phạm vi nhóm và thu hồi quyền ở máy chủ; xem [tiến độ](PROGRESS.md) |
 | UIBASE | UNI-3017 | 1 | 3 | G2, G3 | CONTRACT, ACCESS | Dùng chung khung điều hướng và thành phần trên cả bốn ứng dụng |
 | POLICY | UNI-3018 | 1 | 3 | G2, G3 | CONTRACT, G-ABI-MAC | Chuẩn bị điều kiện mở kênh và hợp đồng cờ phát hành |
 | EVENT | UNI-3019 | 2 | 5 | CONTRACT | POLICY | Ghi bằng chứng vận hành vào nhật ký vĩnh viễn |

@@ -3,9 +3,15 @@
 
 Đã thêm ba điểm vào quản trị trong nguồn điều hướng chung và mục Hỗ trợ của học viên. Khi chưa có tuyến và phạm vi đọc, quản trị không hiện mục mới; học viên mở liên hệ công khai. Các ca kiểm tra mất phạm vi, mất quyền đọc và menu đang mở đã qua. Chưa nghiệm thu: đang hoàn thiện ma trận màn, kiểm trình duyệt ở dịch vụ riêng, review độc lập và đối chiếu CONTRACT/ACCESS.
 
+### UNI-3016 · Phạm vi truy cập vận hành (03/12/2026)
+
+Đã thêm cổng máy chủ để lấy nhóm phiếu, kiểm quyền xuất ở request/job và đối chiếu lại phiên khi tải. Phạm vi nhóm và phiên bản quyền gắn với ID và realm; chuyển nhóm phiếu hoặc thu hồi quyền không dựa vào JWT cũ. Lệnh quản trị nội bộ giới hạn nhóm được phép cấp và ghi audit cùng giao dịch. Đang kiểm tra nâng cấp danh mục, sổ ủy nhiệm và các ca PostgreSQL/Keycloak; chưa nghiệm thu hoặc nhập nhánh.
+
 ## Vận hành PBI-24–26 · UNI-3010 · 03/12/2026
 
 Đã duyệt G2/G3: plan 1.3, CR-01 và phụ lục EXAM/AC-1. [24 sub-issue triển khai](TASK.md) theo dõi hỗ trợ học viên, báo cáo và nhật ký. Base `14bb27b9`; tổng 129 điểm. Wave 1 gồm CONTRACT, ACCESS, UIBASE và POLICY. Theo D-161 mỗi task chạy test liên quan, QA kiểm xuyên miền, bộ CI đầy đủ nằm trên PR cuối vào develop. Chưa nghiệm thu task hoặc phát hành.
+
+- UNI-3015 · CONTRACT: [giao kèo v1 và fixture tổng hợp](contracts/operations/v1/README.md) cho SUP, FILE, POLICY, FLOW, REPORT và TRACE; đăng ký schema support/reporting cho hai profile. Lệnh đối chiếu: `node --test contracts/operations/v1/fixtures.test.mjs contracts/operations/v1/verified-channel-contract.test.mjs`, `ModularityTest`, `OpsModuleBootstrapIT`. Đã bổ sung các căn cứ xét hoàn, bảo toàn lịch sử bù lượt và tách khoản dư khỏi quyền do khoản chính cấp. Sau review, test khóa cả mốc bắt đầu/lịch làm việc và tập trường từng sự kiện. Chứng cứ, SHA đã kiểm và quyết định nhập theo bình luận UNI-3015; fixture không xác nhận tính năng thật đã phát hành.
 
 
 > Cập nhật mỗi lần dừng việc. Trạng thái issue sống nằm trên UniAI; file này ghi **đã làm gì, vướng gì, làm gì tiếp**.
