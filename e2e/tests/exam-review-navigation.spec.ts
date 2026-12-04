@@ -29,6 +29,35 @@ async function expectLocated(row: Locator) {
   })).toBe(true);
 }
 
+for (const theme of ["light", "dark"] as const) {
+  test(`Nhãn kiểm nguồn: Tab mở giải thích và tới được bước 4 ở 390px (${theme})`, async ({ context, page }) => {
+    await loginAdmin(context, "vi");
+    await context.addCookies([{ name: "thi360_theme", value: theme, url: ADMIN_URL }]);
+    const { id, math } = await createTsa(`HINT-${theme}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route(`**/api/v1/admin/exams/${id}/structure`, async (route) => {
+      const response = await route.fetch();
+      const structure = await response.json();
+      await route.fulfill({ response, json: { ...structure, sectionStates: [{ sectionId: math.id, subjectCode: "TOAN", state: "NEEDS_CHECK" }] } });
+    });
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure`);
+    const trigger = page.getByRole("button", { name: /Cần kiểm tra lại/ });
+    await trigger.locator("xpath=ancestor::li[1]").locator("[data-list-item]").focus();
+    await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    const help = page.getByRole("dialog");
+    await expect(help).toContainText("“Kiểm tra cấu trúc” chỉ soát cấu hình");
+    await expect(trigger).toHaveAccessibleDescription(/kiểm nguồn câu/i);
+    const box = await help.boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    await page.keyboard.press("Tab");
+    await expect(help.getByRole("link", { name: "Mở bước 4" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`/exams/${id}/review$`));
+  });
+}
+
 test("Mở chỗ lỗi cuộn và đặt tiêu điểm đúng dòng lấy câu; tải lại và Back vẫn đúng", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const { id, math } = await createTsa("ROW");
