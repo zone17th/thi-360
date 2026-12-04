@@ -83,6 +83,9 @@ class AuditIntegrationTests extends AbstractIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
+    private Flyway applicationFlyway;
+
+    @Autowired
     private TransactionTemplate transactionTemplate;
 
     @Autowired
@@ -566,7 +569,7 @@ class AuditIntegrationTests extends AbstractIntegrationTest {
             Flyway.configure()
                     .dataSource(isolatedJdbcUrl, migratorRole, migratorPass)
                     .defaultSchema("shared")
-                    .schemas("shared", "identity", "catalog", "audit")
+                    .schemas(applicationFlyway.getConfiguration().getSchemas())
                     .table("flyway_schema_history")
                     .locations("classpath:db/migration")
                     .placeholders(Map.of("auditAppRole", appRole))
@@ -850,7 +853,7 @@ class AuditIntegrationTests extends AbstractIntegrationTest {
                             AbstractIntegrationTest.POSTGRES.getUsername(),
                             AbstractIntegrationTest.POSTGRES.getPassword())
                     .defaultSchema("shared")
-                    .schemas("shared", "identity", "catalog", "audit")
+                    .schemas(applicationFlyway.getConfiguration().getSchemas())
                     .table("flyway_schema_history")
                     .locations("classpath:db/migration")
                     .placeholders(Map.of("auditAppRole", AbstractIntegrationTest.POSTGRES.getUsername()))
