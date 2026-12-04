@@ -110,15 +110,18 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (group == null || group.getStatus() != CatalogStatus.ACTIVE) {
             return List.of();
         }
+        // The inactive items are read once (UNI-3043): a correlated NOT EXISTS in the select list runs per row and reads
+        // the whole group each time, quadratic on a MAPID tree of thousands of nodes.
         String sql =
                 """
+                WITH inactive AS MATERIALIZED (
+                    SELECT anc.path FROM catalog.catalog_item anc
+                    WHERE anc.group_id = ? AND anc.status <> 1
+                )
                 SELECT n.id, n.code, n.code_normalized, n.value, n.name_vi, n.name_en, n.status,
                        n.is_system, n.parent_id, n.depth, n.path,
                        CASE WHEN n.status = 1 AND NOT EXISTS (
-                           SELECT 1 FROM catalog.catalog_item anc
-                           WHERE anc.group_id = n.group_id
-                             AND n.path LIKE anc.path || '%'
-                             AND anc.status <> 1
+                           SELECT 1 FROM inactive anc WHERE n.path LIKE anc.path || '%'
                        ) THEN 1 ELSE 2 END AS effective_status
                 FROM catalog.catalog_item n
                 WHERE n.group_id = ?
@@ -140,6 +143,7 @@ public class CatalogLookupImpl implements CatalogLookup {
                         rs.getObject("parent_id", UUID.class),
                         rs.getShort("depth"),
                         rs.getString("path")),
+                group.getId(),
                 group.getId());
     }
 
