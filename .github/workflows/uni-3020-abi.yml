@@ -1,0 +1,589 @@
+name: SUP saved-child native diagnostic
+on:
+  push:
+    branches: ['ci/UNI-3020-child110-diagnostic-01']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.repository == 'zone17th/thi-360' && github.run_attempt == 1
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      PRODUCT_SHA: e983a236a8254377b1e50ede537d5363971f971c
+      FIXTURE: contracts/mobile/api/support-getMySupportIntakeState-200.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify workflow-only ref and select product commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$PRODUCT_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/uni-3020-abi.yml"
+          git checkout --detach "$PRODUCT_SHA"
+          test "$(readlink apps/ios/Thi360/Core/Network/OpenAPI/openapi.json)" = "../../../../../../contracts/mobile/openapi-mobile.json"
+          test apps/ios/Thi360/Core/Network/OpenAPI/openapi.json -ef contracts/mobile/openapi-mobile.json
+          mkdir -p "$RUNNER_TEMP/sup-abi"
+          cat > "$RUNNER_TEMP/sup-abi/inputs.sha256" <<'INPUTS'
+          fa57b911a48bfc3ae8d6c4648706c14bf82bfbb803299452eb4a6365e20b9ce9  apps/android/app/src/test/java/vn/unicom/thi360/core/network/ContractFixturesTest.kt
+          15eada43589c98a1e7d880f35f9e807ed964a76d55fe379d5faee0b1b571eaa6  apps/ios/Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          1369f335080c58390b35a09daa470b1de2e84ab52d7bdeecd60faa3cc1bafb9f  apps/ios/Thi360Tests/Session/ContractFixturesTests.swift
+          c940a616d557ce3b06bc16390ebb07dcc3e786d313f15cb64538e462df9dff21  contracts/mobile/api/attempts-answers-200-rejected-invalid-answer.json
+          597d4e297297a44ba3d342f1e1643b356512817543381df6f591da10cc6fba54  contracts/mobile/api/attempts-answers-200-rejected-not-in-scope.json
+          527149a2da2029749b84dc83408d672b70f60365bc2d7c2b17134583110837a3  contracts/mobile/api/attempts-answers-200-rejected-part-closed.json
+          e3701b0c67745bb17f51e4aa6006a38c5932191c95a889529a0c707ce74a5fc6  contracts/mobile/api/attempts-answers-200-rejected-time-up.json
+          754171b74808e4bd44465c644aabfa612575e23d19ed6210e490c2985f200648  contracts/mobile/api/attempts-answers-200-saved.json
+          6569f4f1ccfb687557d67433042697093e7671906c9b9bbe8b2298c3ba3de0b1  contracts/mobile/api/attempts-answers-200-stale.json
+          3145df94793accd50be4b01c75ea1b721e44f612e5261a5e8f13ca6523367f9a  contracts/mobile/api/attempts-answers-409-attempt-session-revoked.json
+          d1978cec62a1551b3c60d2034d04c9102f729ff866d097bcb9480bdbacfe24a6  contracts/mobile/api/attempts-answers-429-rate-limited.json
+          8e183e64a4545082bedb70426b04605c236c5a7d4548dae30a8a443418b96bfe  contracts/mobile/api/attempts-asset-401-unauthenticated.json
+          9c73f35e42d693c9c9d6ec1a087f6aaf69451de5611a769e52bd998220d4014a  contracts/mobile/api/attempts-asset-404-not-found.json
+          226265f2299eb41332081e3e83c981f47d656583bca897521e84c89c43e67e04  contracts/mobile/api/attempts-choice-200-replayed.json
+          f7b3e1ca200660cfdb87906c224327d2aef78007a82b4eb68a9e35b8bd825ca8  contracts/mobile/api/attempts-choice-202.json
+          88216040f647f26c4fcd747759f1cb2628732f6ff2ad9628d3ed5fceeaf22882  contracts/mobile/api/attempts-choice-409-choice-locked.json
+          2c82cbfa085246b343948dab8b2cb214180e1508950e07e840df1286a20338d1  contracts/mobile/api/attempts-choice-409-choice-window-closed.json
+          732fa12972b008878382061bdcc9238886e95da8cd2ac5222c2adbe0acec73cc  contracts/mobile/api/attempts-choice-409-part-not-awaiting.json
+          69ecd0f43e6f91c00a1d8e16b219c81ce9ca7464142e69ed7d190ea5cfff4feb  contracts/mobile/api/attempts-choice-422-choice-not-allowed.json
+          f8fb180788448aae445132f2ee0cab2d4152185afba77fb8f764188f79247e67  contracts/mobile/api/attempts-choice-422-subjects-invalid.json
+          247427cbe10f01d54cc8ae950724a05a4f2d396afd14656484cf5a95a8fd88c9  contracts/mobile/api/attempts-detail-200-aborted-generation-busy.json
+          c44c4a668c95b0cfa4de5996a57b1f44c7a21e7af567a430c9d4c673ad5312bf  contracts/mobile/api/attempts-detail-200-aborted.json
+          a9964f57b9bf6d5701c708ace2604bf06acea01b579536e82482a4920e9cdc29  contracts/mobile/api/attempts-detail-200-audio-playing.json
+          dc53881a33a9a25bf9b99747c6fa965eade0cf76313a2740d1e4b8c8fb3b4b6f  contracts/mobile/api/attempts-detail-200-awaiting-choice.json
+          360403dc6ec2f243445404766c4d8b99822cadd0932f4a88d0502f75735f85b2  contracts/mobile/api/attempts-detail-200-closed-choice-timeout.json
+          ec2cf5f170ff98de095d0ceeb560234c653b7164ee8c8329fc45a805464ed6d5  contracts/mobile/api/attempts-detail-200-closed-submitted.json
+          ec2cf5f170ff98de095d0ceeb560234c653b7164ee8c8329fc45a805464ed6d5  contracts/mobile/api/attempts-detail-200-closed-time-up.json
+          52a9ec4dfe4031fc089f0cd636ba1ca233679cbe824756a4a08f5fa02cb4f460  contracts/mobile/api/attempts-detail-200-generating.json
+          6c918705c5d5247ae7f9227c4deaeed1308a42c35e1657625932a31293b7b561  contracts/mobile/api/attempts-detail-200-generation-failed.json
+          9ccbf80bce45193a2f7aa59f24f2cd2714aa82732b08cc0cb6f88c1106ba75e8  contracts/mobile/api/attempts-detail-200-in-progress-per-part.json
+          6d7fdc2dfe792357d8b27afa5229894cdca834fbf6714647396bea98bb9b2be5  contracts/mobile/api/attempts-detail-200-in-progress-shared.json
+          418ac311a007d9e02e4aa088972bbe8bb7c699a091022ceb3e7d3586f852547a  contracts/mobile/api/attempts-detail-200-starting.json
+          9df56c43eeda7366c0718b50ebdbb330c0b1444688494ad66060aaad51bbfc08  contracts/mobile/api/attempts-detail-404-attempt-not-found.json
+          46a8b8f25fef411dfd8a7c66532bb50f245f26c1afc006ba0320b73a3af7e280  contracts/mobile/api/attempts-finish-200.json
+          0c82e66debf85903152973229347a44cf31f07d0c23543d6b43d6faa6e153b9b  contracts/mobile/api/attempts-finish-409-attempt-part-is-last.json
+          3145df94793accd50be4b01c75ea1b721e44f612e5261a5e8f13ca6523367f9a  contracts/mobile/api/attempts-finish-409-attempt-session-revoked.json
+          1460a08f59e06a63d69c367385dcbb8763e6f51820b335da899874a212154271  contracts/mobile/api/attempts-finish-409-part-closed.json
+          adc9ffe434b66edc4cf2471385ca8920cba6cf880d9a0a05edcf48cfd632cc77  contracts/mobile/api/attempts-finish-409-part-finish-not-allowed.json
+          9b7364dd8e29066a227f8254c8d7add353471dbf02251ff19930d4621bc7bb99  contracts/mobile/api/attempts-finish-409-time-up.json
+          0a078318d07e4835eb9791857dd79f7c1ba7851d66085770a184883c731519ef  contracts/mobile/api/attempts-heartbeat-200.json
+          3145df94793accd50be4b01c75ea1b721e44f612e5261a5e8f13ca6523367f9a  contracts/mobile/api/attempts-heartbeat-409-attempt-session-revoked.json
+          be83dae974f7408508d4a0730dcc8dbba0fc310fb712e73a65784f48381ee1e2  contracts/mobile/api/attempts-list-200-empty.json
+          1883f72cbd7d9506712b619077fa2be63bc96e148a4986944c3b0f8a82302c48  contracts/mobile/api/attempts-list-200.json
+          b37d99f52db8f6382d7e3379dd5bd1415a3475fcbf5b5028f32f51cc2c0b4905  contracts/mobile/api/attempts-list-403-attempt-access-forbidden.json
+          c1ba45e4e7624d53aec74a8a6bab313581e9f709c69f432d7cad38fa19a76d58  contracts/mobile/api/attempts-list-422-invalid-date-filter.json
+          d1bff315f711f82560c4b258a9a2ea4929f0bd06672703469da3806b6878825d  contracts/mobile/api/attempts-result-200-compensated.json
+          04265cff216b42474f8bcb29ccf4d5bba7b9cc423d923d85190fd19d06a8a7d5  contracts/mobile/api/attempts-result-200-grading-error.json
+          bfd46ff14f9df53bd964669d0b3832e0d9cbc8d5535e11bd504a25fbbf88f869  contracts/mobile/api/attempts-result-200-grading.json
+          efd5e43f8590585f01ac7ca051d47cab810f84a59d0cdf36d3c68e223dd19f05  contracts/mobile/api/attempts-result-200-pending-review.json
+          d9aa69c5453804dcd0f27b5aae1b2e251dab606461e8be7af552b9dc6941e85f  contracts/mobile/api/attempts-result-200-regrading.json
+          3c460ea62d09eee5b335541ca490879352e66b55df46aec6769b8f6fad5d5ac4  contracts/mobile/api/attempts-result-200-scored.json
+          fa65c6399ab709dd3dd8c1f2fe32a7ae1633250e0777f79857d191298ac49928  contracts/mobile/api/attempts-result-200-system-fault.json
+          3801fbd8b48b965832cc90e5d5f7f6f4342120bf11cc557ea7db603e55d61208  contracts/mobile/api/attempts-result-200-vact.json
+          84e67344d84917dea9a0f89d0f269efe2ac7add917966a4aad9d3542d98f15f5  contracts/mobile/api/attempts-result-200-zero-score.json
+          9df56c43eeda7366c0718b50ebdbb330c0b1444688494ad66060aaad51bbfc08  contracts/mobile/api/attempts-result-404-attempt-not-found.json
+          2a0e0a37d53e0903cc6cc3791189d0667aad2fac04e9f4345ecfe66823f4b3cb  contracts/mobile/api/attempts-result-409-attempt-not-finished.json
+          88cc138bd7846f3e51fa9fbee31f08b7702e9d23dc5f3b71cfcc199283e5416b  contracts/mobile/api/attempts-retry-200-replayed.json
+          02fe11e26d2fd203638531fdd926dda6c6513df8228507b18641c6cc8d50df8b  contracts/mobile/api/attempts-retry-202.json
+          be31c301393ece9fce8f0b8d9f3281955fa14fb42ebd196b54a0c3e421fda340  contracts/mobile/api/attempts-retry-409-part-generating.json
+          732fa12972b008878382061bdcc9238886e95da8cd2ac5222c2adbe0acec73cc  contracts/mobile/api/attempts-retry-409-part-not-awaiting.json
+          59ebcd43e2ee912a5af64465bd1a77d32f744cf7b2f3ab70023515be9af12fba  contracts/mobile/api/attempts-review-200-full-solution.json
+          1454f5bb8ddc25b572b0f1d0e1c8034c6243e7efda42d45c5aa0df077bcfd02a  contracts/mobile/api/attempts-review-200-pending-review.json
+          21a697ccc28ff18a8bf8a5c5b06d0f40c19c4b08916a9b40842c69ec1da6ce3b  contracts/mobile/api/attempts-review-200-score-and-answers.json
+          dd90cf63ec5f7e2983e6a7c9ace96513264c873da1603802e938887c1f716905  contracts/mobile/api/attempts-review-403-review-not-included.json
+          9df56c43eeda7366c0718b50ebdbb330c0b1444688494ad66060aaad51bbfc08  contracts/mobile/api/attempts-review-404-attempt-not-found.json
+          75f5e3645e5c2a64340a36c9a0e5efd72fdc7193e3732a0d375a6aeac2ec3024  contracts/mobile/api/attempts-review-409-review-not-available.json
+          1074408f867c10953752ef171b77b50722212f05b49f6b7bd02abb7f68c99071  contracts/mobile/api/attempts-session-200.json
+          fdd199de6c8e55f6b0a254a92fc44f5976a3d144994a9d9c926faf0f2816ccc4  contracts/mobile/api/attempts-session-409-attempt-not-open.json
+          76b66b2f03d892188412d034de87a456604e130cae09a42d8a214421f6b099c9  contracts/mobile/api/attempts-session-409-attempt-open-elsewhere.json
+          9b7364dd8e29066a227f8254c8d7add353471dbf02251ff19930d4621bc7bb99  contracts/mobile/api/attempts-session-409-time-up.json
+          8e183e64a4545082bedb70426b04605c236c5a7d4548dae30a8a443418b96bfe  contracts/mobile/api/attempts-solution-asset-401-unauthenticated.json
+          9c73f35e42d693c9c9d6ec1a087f6aaf69451de5611a769e52bd998220d4014a  contracts/mobile/api/attempts-solution-asset-404-not-found.json
+          31b8a93d31076d460df6457fe507f2d9dcf95a9ad1a94aefc05a9c7a13ca3988  contracts/mobile/api/attempts-start-200-aborted.json
+          cb7069d65d03c35a7a9ed713d49cd0f71b127a65ac9801147b0267fbb1fbebf9  contracts/mobile/api/attempts-start-200-resumed.json
+          83cef89ff893c0eaaf5aa012c5765009bf125f60151d6dcde6d82d6e279619ce  contracts/mobile/api/attempts-start-202-starting.json
+          018862f3c426208b8b6162529a8624202dd07ae79b34e0e584637b6cdb8445da  contracts/mobile/api/attempts-start-400-idempotency-key-required.json
+          224584d9dd4f9a21919e7914bcf492e6941c598eeb32bb866c3700abaac483ba  contracts/mobile/api/attempts-start-409-no-attempts-left.json
+          525f91e418e4ad1429a03ab85e417d480594427223d8ce9dbf5c96ad21a6d06e  contracts/mobile/api/attempts-start-409-no-serving-option.json
+          69ecd0f43e6f91c00a1d8e16b219c81ce9ca7464142e69ed7d190ea5cfff4feb  contracts/mobile/api/attempts-start-422-choice-not-allowed.json
+          f8fb180788448aae445132f2ee0cab2d4152185afba77fb8f764188f79247e67  contracts/mobile/api/attempts-start-422-subjects-invalid.json
+          f7304542d1fe4989ce0accf40dfc4b2a866fae66f8a9757367e3cd8c15963de3  contracts/mobile/api/attempts-submit-200.json
+          3145df94793accd50be4b01c75ea1b721e44f612e5261a5e8f13ca6523367f9a  contracts/mobile/api/attempts-submit-409-attempt-session-revoked.json
+          f612849e04813cd470ccca58dcecf93e7541b820722d717dfba6d8bb31fa5b22  contracts/mobile/api/attempts-submit-409-part-not-last.json
+          cf964fc05b82f0d774e6a77bbeb49642981bab90f97daf2ba4bd6469e60d5183  contracts/mobile/api/audio-plays-end-200-closed.json
+          b9ea42d14f363053544c65261a4207eaf99c24e9fb15905006704542882af421  contracts/mobile/api/audio-plays-end-200.json
+          3c0130818eeebb9a39f84dbbc1424e3a2fa3db43efde3ec5911b056bea47c9bb  contracts/mobile/api/audio-plays-progress-200.json
+          8334fd25bfdeb279a40f48568a02178c490f2e574721ffc9030f1aa0f9b4fa9d  contracts/mobile/api/audio-plays-progress-409-attempt-session-revoked.json
+          aa0f414ebb8a19bc04ab19969d0d3998a0825cebcd286d4b2239d006143f4d76  contracts/mobile/api/audio-plays-progress-409-audio-play-stale.json
+          dc8520de85cbb0525992a742310ea2313c1a380ff55c319315a4dfeeb779684c  contracts/mobile/api/audio-plays-progress-409-audio-seek-rejected.json
+          3c0130818eeebb9a39f84dbbc1424e3a2fa3db43efde3ec5911b056bea47c9bb  contracts/mobile/api/audio-plays-resume-200.json
+          3f076af57068bc36125f3d192c498ee575e1dc8c3fd0db4e394abf9c53453d9e  contracts/mobile/api/audio-plays-resume-409-part-closed.json
+          976d2d14a279f96e570dc9f4453c01e5b0df848a53d824dd489118774123be8d  contracts/mobile/api/audio-plays-start-200.json
+          0ff68f7e743cc418298a8e5af30905e1067430ef2716b2fc0734c505b6ccd74b  contracts/mobile/api/audio-plays-start-409-audio-play-in-progress.json
+          beb62c58e88653ac844a056a60e39d5142e6f579e6bfad831e26ae009c69050e  contracts/mobile/api/audio-plays-start-409-audio-plays-exhausted.json
+          26f9471b39454e02578e3eae5f4275cbf1b0250d68d81d5b8080615ef9f4a15e  contracts/mobile/api/catalog-options-200-exam.json
+          ccb36eca96ab6bfdf50ec837923cba748bfbada95660eee68f886c83dda62c17  contracts/mobile/api/catalog-options-200-subject.json
+          f21839baf1b8a542a42ec559731d8e0a259eca98dc68b58a2ed03e71a2ae81f1  contracts/mobile/api/change-password-400-password-weak.json
+          89ac52fdc046e638f9868a7018ec1a92a79f7329e2e9e0fba11c47750082b739  contracts/mobile/api/change-password-400-wrong-old-password.json
+          1da34ed9a22e8ae88735e4f56ff38c1acee9b07f8186cc56cd2b2620b4d17eae  contracts/mobile/api/entitlements-prepare-200-class.json
+          91aadbe2e113476a91e9b4953efba5f2341ef61a9a18e3478d44058d60213446  contracts/mobile/api/entitlements-prepare-200-exhausted-class.json
+          91aadbe2e113476a91e9b4953efba5f2341ef61a9a18e3478d44058d60213446  contracts/mobile/api/entitlements-prepare-200-exhausted-compensation.json
+          91aadbe2e113476a91e9b4953efba5f2341ef61a9a18e3478d44058d60213446  contracts/mobile/api/entitlements-prepare-200-exhausted-purchase.json
+          5f9518df093133b11ed07dad94d30499c47473e788b368356112c6ac0ed81129  contracts/mobile/api/entitlements-prepare-200-free-navigation.json
+          0428e6f7bbd1dfd789ef9d2b50c861981afba4729119fe7f4f8b369ba48508de  contracts/mobile/api/entitlements-prepare-200-open-in-progress.json
+          0eac3c99a5056c18254751c47b5b2a76d05fb513625266e86dd0700ec6ae9484  contracts/mobile/api/entitlements-prepare-200-open-starting.json
+          431053ff6f64bd3058c0902039f771a3f30745e0bcd896de76443e0bbf741e1c  contracts/mobile/api/entitlements-prepare-200-per-part.json
+          1772e92c1d71f2a8fabf9a29b5db35bdc52ddbc77f9637b458c5de2802059404  contracts/mobile/api/entitlements-prepare-200-pre-choice.json
+          3f3874dd0c34140add1ac94778d626d1f87fb4746d99ab5204abcd8eefb15f9b  contracts/mobile/api/entitlements-prepare-200-shared.json
+          aa3c6150f8253cbb65fda5c9a637985cf5fcdb8264296292742034d666e12534  contracts/mobile/api/entitlements-prepare-403-attempt-access-forbidden.json
+          9df56c43eeda7366c0718b50ebdbb330c0b1444688494ad66060aaad51bbfc08  contracts/mobile/api/entitlements-prepare-404-not-found.json
+          f8a502cb5d97cfe448818fed2250224bb471594cd4c04252bf8ab1c362d4a0f8  contracts/mobile/api/evidence-getMySupportFile-404-unknown.json
+          99e2f23866cb3691cc460280e0b4e3adb0cc5e3710ec11db9f156c8e8ececdd3  contracts/mobile/api/evidence-getMySupportUpload-200.json
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  contracts/mobile/api/evidence-headMySupportFile-200.json
+          99e2f23866cb3691cc460280e0b4e3adb0cc5e3710ec11db9f156c8e8ececdd3  contracts/mobile/api/evidence-putMySupportUpload-200.json
+          630af94fbd05085c6a324e9ea809a4787d26271351c8f3e5c2cf728bd5974c1c  contracts/mobile/api/evidence-putMySupportUpload-415-unsupported-type.json
+          e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  contracts/mobile/api/evidence-removeMySupportUpload-204.json
+          bec039a09d884fa216f09c32321463792ad28fdc269d5fbaa6c1b4afc71273ae  contracts/mobile/api/exam-access-query-200.json
+          cd217c894dda4925fc9c77270c5148de88636f033c47059a04f9e9edaf141c87  contracts/mobile/api/exam-access-query-400-validation-failed.json
+          62e5ec08cbe42d8bc9cd90870df7ff67e12d21de31cccf3e2d39d8959c5a4726  contracts/mobile/api/index.json
+          1f060b507849b819db4674e514fac902452f7f38b5b24201f3773cf70b111015  contracts/mobile/api/me-200.json
+          1732675c49e174cb71f4ee64e74a4d7d636c68f16adeffd11ff8a7331ff61bc6  contracts/mobile/api/me-401-session-revoked.json
+          4a6e6e95637ec0e336f60a6457ce0c9e706ab71a357f17d17ff14c8eee05e356  contracts/mobile/api/me-401-unauthenticated.json
+          77ce55ceb9f2c5cfdf875cdd9abdcd925d2572185a5eabc940aa3c5435053c36  contracts/mobile/api/me-account-deletion-400-wrong-old-password.json
+          4f670696f5c13a96f49a56c47c947f88cb216194b33c9342ab33e992cebae7c5  contracts/mobile/api/me-account-deletion-403-account-deletion-not-allowed.json
+          77851a5649167b7ae197efa400daf1d608927e1866bcb3769f12eb14bf1bce08  contracts/mobile/api/me-account-deletion-409-account-deletion-blocked.json
+          44f50edb68a71e53d63384017f85161d02edbf336eb5b9b01c48c097d7b69d8b  contracts/mobile/api/me-account-deletion-429-login-throttled.json
+          48ea12979a2632fe78da51e71db8ce305eca3d80fb19e79331483e774996d2ad  contracts/mobile/api/me-account-deletion-check-200-blocked-attempt.json
+          83d89cdfee8800868fc66f61302232566536f25b38c3ddf8e67d0fdcbf886a3f  contracts/mobile/api/me-account-deletion-check-200-blocked-order.json
+          575d510e46f24ae6bd8a34b6c228850cfc6ee4550b8e458aadc01d440a2c0669  contracts/mobile/api/me-account-deletion-check-200-blocked-pending-payment.json
+          d29d00aaf2f7c2dd82fbf6b3f73f83f34270f0e680f6c0cc595f040f3a90ae55  contracts/mobile/api/me-account-deletion-check-200-blocked.json
+          5a50874503a7ce143c91908bdfcfb7b1825af03f58f65ad35223d1a16f2221b2  contracts/mobile/api/me-account-deletion-check-200-pending-grading.json
+          2711d638d37ef6e0d6aebfbf0075769fe09f9acc95e9740cde37253eac15a1fd  contracts/mobile/api/me-account-deletion-check-200-unused-attempts.json
+          cf32aff296611a960f9a7611b3c6d87640a948cefa9e702416009fc47e4a5539  contracts/mobile/api/me-account-deletion-check-200.json
+          4f670696f5c13a96f49a56c47c947f88cb216194b33c9342ab33e992cebae7c5  contracts/mobile/api/me-account-deletion-check-403-account-deletion-not-allowed.json
+          27efde5143450223ab9a47abb3ecc6697383b1ba2f284c686a0cdb478a3e3c22  contracts/mobile/api/me-avatar-put-200.json
+          50ba16f7a111e05054240b5a9ea069ff30443126eeff3889d08ed67dce21e52e  contracts/mobile/api/me-avatar-put-413-avatar-too-large.json
+          cc1513038c50e0a6625c38e3171c5bdc1c448e5a17083352fbdc044253c3fb48  contracts/mobile/api/me-avatar-put-413-upload-too-large.json
+          271de5ff76d7b7e08c9f8400125566f48cc8a401fcf5de4ffc59da9d9557f4df  contracts/mobile/api/me-avatar-put-422-avatar-dimensions-exceeded.json
+          b73ce7bfec1bb1a029fc475e4ee64927ec6a03f4ac93d520bcd05155fe0f04f5  contracts/mobile/api/me-avatar-put-422-avatar-invalid-image.json
+          d274f0462200eda09996306f9ba5f26077fbc5cb0fa1e04010e5cbd8c81e3ce1  contracts/mobile/api/me-email-change-400-new-email.json
+          77ce55ceb9f2c5cfdf875cdd9abdcd925d2572185a5eabc940aa3c5435053c36  contracts/mobile/api/me-email-change-400-wrong-old-password.json
+          e0b8b986b1fa282076de3199a615b1218d4c92c0d19843d3a7dfb6095a2ca271  contracts/mobile/api/me-email-change-409-email-taken.json
+          44f50edb68a71e53d63384017f85161d02edbf336eb5b9b01c48c097d7b69d8b  contracts/mobile/api/me-email-change-429-login-throttled.json
+          78a7a54236f24832ef16142e125450a0723401994bc76a34c824cd8acc743c31  contracts/mobile/api/me-email-change-429-rate-limited.json
+          3ea73c3f86c277a4ffd4f21cd162f6b461f0cd9b13baaf9780f27ce4a78f4ecf  contracts/mobile/api/me-email-change-confirm-422-email-code-invalid.json
+          78a7a54236f24832ef16142e125450a0723401994bc76a34c824cd8acc743c31  contracts/mobile/api/me-email-verification-429-rate-limited.json
+          8d315e2b7bb1a071cdbe86baebfe34e2ea2abc2f4fa2d612240746bf38317fec  contracts/mobile/api/me-email-verify-422-email-code-expired.json
+          3ea73c3f86c277a4ffd4f21cd162f6b461f0cd9b13baaf9780f27ce4a78f4ecf  contracts/mobile/api/me-email-verify-422-email-code-invalid.json
+          cf2fb8e4d5c93dc8919440aa38251e59f586bba7fc8552dbcf5752516234b594  contracts/mobile/api/me-profile-200-avatar-pending-email.json
+          12cdbaa774695a5f88c21e601a06fe7daef680d538c45035837a3839e5b242d3  contracts/mobile/api/me-profile-200-no-email.json
+          30ee9da288ea97d03dddc01843aab975a31a64892ddff14319bdccf187d8c372  contracts/mobile/api/me-profile-200.json
+          49b8418a1c6274bd996b739f8b4d75b262709dce7b818a3b1c5a8c202d54e703  contracts/mobile/api/me-profile-update-200.json
+          d4fb10c525129f9d46db1dada5799fc88d8c6f241f0e1efca9ce87f989c7585d  contracts/mobile/api/me-profile-update-400-phone.json
+          0728420767b092eda2f7669dcf1aeebee98782abd804799ea3ea7d799c98fba4  contracts/mobile/api/my-exams-list-200-empty.json
+          f36b4ac4d2b63d699800361197ab00417c838d7e857b47f9ac11c77cf4d2c968  contracts/mobile/api/my-exams-list-200.json
+          38c8f2ac2526a9fcc5fb80161cafc102d5abcb33a393e5df906e3ef5c2024ece  contracts/mobile/api/my-exams-list-403-forbidden.json
+          2a8585a59435bf5eb508e3fa6509173a3470f7a01a3c75157ca0c7c1cbd9dc68  contracts/mobile/api/orders-cancel-200.json
+          e187b3b780dcb6916e4c4abba2ed10f5c0237293129fa8db931662b790985b0c  contracts/mobile/api/orders-cancel-409-order-not-pending.json
+          f4ea6acd8e700e062c798418bfe993f2c79c17b59c3d765324f885bdd4250702  contracts/mobile/api/orders-create-201-checking.json
+          0045a32f7733410c46f1b391cd3c62053bd855cfceb4d62acb0fd9b86a17ce35  contracts/mobile/api/orders-create-201-fulfilled.json
+          c129a7526cc58b32aa1a2e51135ff281bf00a322f3d64865d9e8b89b75b3bb19  contracts/mobile/api/orders-create-201-redirect.json
+          ebce9d3c425cdcf4d5e04b4e1fffa6b4179b10819d2b3ed9cef250ae7cf6310d  contracts/mobile/api/orders-create-201-reused.json
+          97524119c16d6b0b1103a4decaf309e5b47403a2a30274aa10fce188b1ae001f  contracts/mobile/api/orders-create-409-account-changed.json
+          92c7f20960aa07c961b6b814a0a2fa41c54e47813d4be095a1cbf63b7b5d168e  contracts/mobile/api/orders-create-409-idempotency-key-reused.json
+          9e769a83006e99c2072b3b6f7b3083b7fc9640ecb6992821b7d022cb986f5767  contracts/mobile/api/orders-create-409-price-changed.json
+          45f4787d348b92b45caaafb3cbfb46ea0b0c27ddd3077c38595fe0606a4690fb  contracts/mobile/api/orders-create-409-product-unavailable.json
+          17b7bf6f059c5ca876aa96801115b74cb85df356d9e9c97140e77eacde5a7b6a  contracts/mobile/api/orders-create-410-product-discontinued.json
+          51fc04139c797194b8c8f39c054faeaf62825667e4af9182df421fad8521f0c6  contracts/mobile/api/orders-create-422-payment-attempts-exceeded.json
+          74ec46e3e43ae1919883bce29818674ec6ae63a8a7d74fe5057f3c385c4e50a5  contracts/mobile/api/orders-create-422-voucher-invalid.json
+          a370d365c6b363202e0255b3b7f272e44f56c77d218cd4597bc1d17b4f161511  contracts/mobile/api/orders-detail-200-cancelled.json
+          2e8b81da2744b90f53b3cb4995682f183e4c270f961cb22903944790bae33c9e  contracts/mobile/api/orders-detail-200-duplicate-payment.json
+          1a6cb230c2dca1478b996ddfabc80267232a1a502be79d89b132675de1dc4c91  contracts/mobile/api/orders-detail-200-expired.json
+          6dc36aada7b25b8b42921bece4212d265d672ea77c9a99e7627b42100cd14d18  contracts/mobile/api/orders-detail-200-free-voucher.json
+          c8d5927140c0483ffe088792b405a1c47a06cb5a12cd52eb5a88690d95f9ca12  contracts/mobile/api/orders-detail-200-fulfilled.json
+          f59119089daf6a1c4ff5d36895e4059caa00d5d062b7e33933ff96437a23542a  contracts/mobile/api/orders-detail-200-paid.json
+          f60800b86317e55a5fc133d8937ab66984c5a9220431b6c8d3346cd9190ac023  contracts/mobile/api/orders-detail-200-payment-failed.json
+          76869898df07cdac347e8c274be7ac268c74e4167cb7150d2c9f9a2d74b12ade  contracts/mobile/api/orders-detail-200-pending-payment.json
+          5b9ad2a505fc477579a87fd899a09ed414c9cce6594d5ed5e2deef2dfca5808c  contracts/mobile/api/orders-detail-200-refunded.json
+          f9d1c01b4c704d329072cc0901e8f61d701a3b0e55641505e7d335dd304f3402  contracts/mobile/api/orders-detail-200-replaced.json
+          f0d2e4bcb619727a1b82ee0888d6b9f750f483d3c5294b8c5c0906983682180b  contracts/mobile/api/orders-detail-404-order-not-found.json
+          be83dae974f7408508d4a0730dcc8dbba0fc310fb712e73a65784f48381ee1e2  contracts/mobile/api/orders-list-200-empty.json
+          1eb90e12e8674233d385c2382753bd3b2cdf72df69702f6e8eb43d8f102881b0  contracts/mobile/api/orders-list-200.json
+          84d0f175acd94275b93a7d54d7c34c0b120f5c2ede3a1f0b125187a5cf8de43e  contracts/mobile/api/orders-pay-200.json
+          f0d2e4bcb619727a1b82ee0888d6b9f750f483d3c5294b8c5c0906983682180b  contracts/mobile/api/orders-pay-404-order-not-found.json
+          e15af7aacc7369d97929adf4a1be56a0cd5b74ea809f44f925b2f134c6883a4a  contracts/mobile/api/orders-pay-404-product-not-found.json
+          effbfc6e58c38b93a9b6c2c6e24f89227decb88038e7be2dafa9f8056bcfe1dc  contracts/mobile/api/orders-pay-409-order-expired.json
+          e187b3b780dcb6916e4c4abba2ed10f5c0237293129fa8db931662b790985b0c  contracts/mobile/api/orders-pay-409-order-not-pending.json
+          45f4787d348b92b45caaafb3cbfb46ea0b0c27ddd3077c38595fe0606a4690fb  contracts/mobile/api/orders-pay-409-product-unavailable.json
+          17b7bf6f059c5ca876aa96801115b74cb85df356d9e9c97140e77eacde5a7b6a  contracts/mobile/api/orders-pay-410-product-discontinued.json
+          51fc04139c797194b8c8f39c054faeaf62825667e4af9182df421fad8521f0c6  contracts/mobile/api/orders-pay-422-payment-attempts-exceeded.json
+          e32831c308e75349cf6ea14aabd62a6d4d67789ccc913e415be15e66e5f581d5  contracts/mobile/api/password-forgot-202.json
+          b8c973d5edb0f732aeccfb40ea5f5721a3f2ff8c3e9eef85b25d7056116290bd  contracts/mobile/api/password-forgot-400-validation-failed.json
+          f21839baf1b8a542a42ec559731d8e0a259eca98dc68b58a2ed03e71a2ae81f1  contracts/mobile/api/password-reset-400-password-weak.json
+          77895b11ac8ac39117660fef11161eedbeb9b7a7be6c8362c4ac4eb895b13198  contracts/mobile/api/password-reset-422-reset-token-invalid.json
+          16a9a572051a255672f0bbc613f3f891823be510180f3b110e6fda979517f5b2  contracts/mobile/api/price-quote-200-changed.json
+          c57651527d613e3c34dad7ec082761dc58079791e8be72adf8b66a28a9d351d8  contracts/mobile/api/price-quote-200-voucher.json
+          e9a2bba4c4b2cbeee4849b431a143856e5c9e7638c1aca9980c6acb4f99ec594  contracts/mobile/api/price-quote-200.json
+          e15af7aacc7369d97929adf4a1be56a0cd5b74ea809f44f925b2f134c6883a4a  contracts/mobile/api/price-quote-404-product-not-found.json
+          17b7bf6f059c5ca876aa96801115b74cb85df356d9e9c97140e77eacde5a7b6a  contracts/mobile/api/price-quote-410-product-discontinued.json
+          76554d1abc5baec3db5fec89174d247fe27db24c77786286946a32393a58496e  contracts/mobile/api/price-quote-422-voucher-exhausted.json
+          5e24d9d02e0d203a06ce2b631c71b46417251ce6fbb682dd8b3824b784277a0d  contracts/mobile/api/price-quote-422-voucher-expired.json
+          74ec46e3e43ae1919883bce29818674ec6ae63a8a7d74fe5057f3c385c4e50a5  contracts/mobile/api/price-quote-422-voucher-invalid.json
+          b42f83ac3fc81980045e5975ca33be44a215d6d61df10331e06a209ede8322fa  contracts/mobile/api/price-quote-422-voucher-not-applicable.json
+          46ea4de53b5ec08e9e9b583e37a78dc2af9f5bd4e71c8f2282809c3b4078abcc  contracts/mobile/api/price-quote-422-voucher-not-eligible.json
+          2539acd639f31e8913021ee8c8c0ee4b22c97d6af2c7a5fefe467440cf1cd8ac  contracts/mobile/api/price-quote-422-voucher-user-limit.json
+          e7c76f6a32c6914826ec2f7c69fc1c4eef8435f20f368fd21d15b0904696cb1f  contracts/mobile/api/price-quote-429-rate-limited.json
+          07897f92a1b1d67b40f38ea11c6dd1cc29b19056e36d6956eeeac1ee81d20ea5  contracts/mobile/api/register-200.json
+          7f06352c434b6a74e042b79e77070b5fb76ec200a461fba94cc1f54e83cf3a3c  contracts/mobile/api/register-400-validation-failed.json
+          c50f542f8408ae8f444466bbf487125f698553a456a6916c680c102819730f66  contracts/mobile/api/register-409-email-taken.json
+          2d6e0279581c7677531239e03843316957db390e4b94575f8d73b1310d9bcf92  contracts/mobile/api/register-409-username-taken.json
+          55eb7a2dc0e43716c8938cee34651805cc6651f8a53ab6e73958139895cb1d71  contracts/mobile/api/register-429-otp-rate-limited.json
+          07897f92a1b1d67b40f38ea11c6dd1cc29b19056e36d6956eeeac1ee81d20ea5  contracts/mobile/api/register-resend-200.json
+          de6494db1a8ea8e61e3825a9b1ab3b30a4a40d6c6b25c8497b105420e8597ed8  contracts/mobile/api/register-resend-422-email-code-expired.json
+          55eb7a2dc0e43716c8938cee34651805cc6651f8a53ab6e73958139895cb1d71  contracts/mobile/api/register-resend-429-rate-limited.json
+          9270bace7d2bc0ad4ee4bb67b21108bc4fc132fd411ef41b044d2a3c150e0b53  contracts/mobile/api/storefront-filters-200.json
+          e7c76f6a32c6914826ec2f7c69fc1c4eef8435f20f368fd21d15b0904696cb1f  contracts/mobile/api/storefront-filters-429-rate-limited.json
+          a8d793a3989e2d064c939b5592e8343e0fa5cb2e04828593527aa7f0f322459b  contracts/mobile/api/storefront-products-detail-200-bundle.json
+          213c5bc80e44078038f37a0558a92192d020df35e258b89837e98e6cb4f96cf4  contracts/mobile/api/storefront-products-detail-200-exam.json
+          e15af7aacc7369d97929adf4a1be56a0cd5b74ea809f44f925b2f134c6883a4a  contracts/mobile/api/storefront-products-detail-404-not-found.json
+          ec6640d910a28e691954d588bc5b5012be7351fd3368fb11c33d44a7d1152689  contracts/mobile/api/storefront-products-detail-410-product-discontinued.json
+          a283910557cda70c533ec8d748eda95e46a509b4e6c0886372d515cbae38dc09  contracts/mobile/api/storefront-products-list-200-empty.json
+          d0bd4100fc0d9c69ff215021c70fd619151af9e94a9cd966b9f3c97e24037409  contracts/mobile/api/storefront-products-list-200.json
+          e7c76f6a32c6914826ec2f7c69fc1c4eef8435f20f368fd21d15b0904696cb1f  contracts/mobile/api/storefront-products-list-429-rate-limited.json
+          48cbd23fb43cdf701704250da681ba78e46649e28e700950cc58104b0542b026  contracts/mobile/api/support-addMySupportMessage-200.json
+          fc7a366d0326c47f04c52a7f6ced7141367d55af93d51fd6fb25246cf7d01ad6  contracts/mobile/api/support-createSupportTicket-200.json
+          2cd50dcd077073fc98cb2bd0351b5671382bcdae71bf7e2f1d1addac851877ca  contracts/mobile/api/support-createSupportTicket-403-closed-channel.json
+          de60b2ca6faca59cd66ab3c08cf67b029e198a71de97e3391d1c1ca98120e86a  contracts/mobile/api/support-createSupportTicket-409-intent-conflict.json
+          824cac51b16a9aa6bcc82462db62471a414ff3295302e51b7fbb5f148d6a58b9  contracts/mobile/api/support-getMySupportIntakeState-200-closed.json
+          6988ef61600982464c76f834428bd9611c5236a93bea600ed0970b6758d42891  contracts/mobile/api/support-getMySupportIntakeState-200.json
+          4a6e6e95637ec0e336f60a6457ce0c9e706ab71a357f17d17ff14c8eee05e356  contracts/mobile/api/support-getMySupportIntakeState-401-unauthenticated.json
+          7fc1fead9c0a4aec24f848963ff69598327120802e3eed64ba3a475c89aa90b5  contracts/mobile/api/support-getMySupportMessageReceipt-200-missing.json
+          48cbd23fb43cdf701704250da681ba78e46649e28e700950cc58104b0542b026  contracts/mobile/api/support-getMySupportMessageReceipt-200.json
+          38189280dc1ef2e2d7167d700ee473bdbc65b82e30b7f3305b6d46dbceee05f1  contracts/mobile/api/support-getMySupportReceipt-200-missing.json
+          fc7a366d0326c47f04c52a7f6ced7141367d55af93d51fd6fb25246cf7d01ad6  contracts/mobile/api/support-getMySupportReceipt-200.json
+          6a20d81b84b21553ab03faa885f9dc7d62c2af366a048c310192ad12db5f1750  contracts/mobile/api/support-getMySupportTicket-200.json
+          f8a502cb5d97cfe448818fed2250224bb471594cd4c04252bf8ab1c362d4a0f8  contracts/mobile/api/support-getMySupportTicket-404-unknown.json
+          294f7f5f9e59c671d8771c654d7406876bdb11eec75b27792c4b40f05d2dfb88  contracts/mobile/api/support-listMySupportMessages-200-attached.json
+          773f8562371990de4d3bbfb44dca437f66bd7d047de58016bd67e4f3f3884987  contracts/mobile/api/support-listMySupportMessages-200.json
+          7750128b66cfb7dc696a93ace4ceb4705408bb0bfa5299d6746dc0d7bbf1ffac  contracts/mobile/api/support-listMySupportReceipts-200.json
+          cab194639b293b8db62aa9c8dbd9652c8046557affdd3a959726a88a01130ad1  contracts/mobile/api/support-listMySupportSources-200-owned.json
+          37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  contracts/mobile/api/support-listMySupportSources-200.json
+          e966315801ec025cc1c535a870a94dadf6fd07d79ca098e923f5780523d1e17e  contracts/mobile/api/support-listMySupportTickets-200.json
+          1f31bcf3275416f9b0c105c03367178bb65f024d8413ca9368f1a25a29eeb813  contracts/mobile/api/support-listMySupportTickets-400-invalid-size.json
+          0e9dd81929728e27f6c8c8a7af699150359a36a6c19a588b134882b042d57fae  contracts/mobile/api/vnpay-return-200-failed.json
+          cd2d19fe5a6631c3317c9432cb30a4cea225d36a317701b1b53c79dc8cf36352  contracts/mobile/api/vnpay-return-200-pending.json
+          67e8ff1b62acdcb8b01d776c3f1737883982fe65e2645751230dfbfa6262bf1b  contracts/mobile/api/vnpay-return-200-succeeded.json
+          f0d2e4bcb619727a1b82ee0888d6b9f750f483d3c5294b8c5c0906983682180b  contracts/mobile/api/vnpay-return-404-order-not-found.json
+          5dc91ffbc621ce4398b2be8a39020905365d6f2439aaf548c4b5c458a8c1ff8a  contracts/mobile/api/vnpay-return-422-vnpay-signature-invalid.json
+          a26cc3dbd2b12465461bfbcd01f4c95d3033c3b2d15d546874a3ced31981a6d0  contracts/mobile/auth/login-200-must-change-password.json
+          2c6598524eae8d7948f1cc407a9ac8604723e26ba92dd099570b8114885e15d4  contracts/mobile/auth/login-200.json
+          51a34bb02bf53e7e42a4ab5f096f88b0ef1c52025f1fec3cb5774334deb6a519  contracts/mobile/auth/login-400-validation-failed.json
+          e3550064ce879a126278fd729cf584dd408b724ca4cac15dfcc7d22acf2c0154  contracts/mobile/auth/login-401-invalid-credentials.json
+          47f21d7aee505f2a140c0071a36c77f463f3c785d1a673df293c17620986a677  contracts/mobile/auth/login-403-account-inactive.json
+          4c0be61573e03aea1b391c9e6de965847e7a803c572c2c386e5432763cff9674  contracts/mobile/auth/login-403-app-student-only.json
+          a117c23719937377c6aff31c4eec9e4e317af0017fad558cc46344a62d66fe59  contracts/mobile/auth/login-429-login-throttled.json
+          0ef176a5b08e24f67b24ec76c8b5246d533c83b41a3a9a80312599bbacf0a7de  contracts/mobile/auth/login-429-rate-limited.json
+          2c6598524eae8d7948f1cc407a9ac8604723e26ba92dd099570b8114885e15d4  contracts/mobile/auth/refresh-200.json
+          1732675c49e174cb71f4ee64e74a4d7d636c68f16adeffd11ff8a7331ff61bc6  contracts/mobile/auth/refresh-401-session-revoked.json
+          4c0be61573e03aea1b391c9e6de965847e7a803c572c2c386e5432763cff9674  contracts/mobile/auth/refresh-403-app-student-only.json
+          2c6598524eae8d7948f1cc407a9ac8604723e26ba92dd099570b8114885e15d4  contracts/mobile/auth/register-verify-201.json
+          de6494db1a8ea8e61e3825a9b1ab3b30a4a40d6c6b25c8497b105420e8597ed8  contracts/mobile/auth/register-verify-422-email-code-expired.json
+          91d52862439063f4310324ca2fd53a7d0c4cc1f542439d055a0fc79c9a0940e7  contracts/mobile/auth/register-verify-422-email-code-invalid.json
+          0ef176a5b08e24f67b24ec76c8b5246d533c83b41a3a9a80312599bbacf0a7de  contracts/mobile/auth/register-verify-429-rate-limited.json
+          a9c60029b2076645b79485a9298b85cec1d061e41c71b66917a197af568bcd98  contracts/mobile/openapi-mobile.json
+          d38eff66938e875abf6464a128f4bf76579de9717764ea19ea72f3c0961e7553  packages/api-client/openapi.json
+          5ae523a08dc2962cc2ae29006a4d478b4f78f9f80ff20d7fd77732c46c2b36ca  packages/api-client/src/schema.d.ts
+          INPUTS
+          shasum -a 256 --check "$RUNNER_TEMP/sup-abi/inputs.sha256"
+          cat > "$RUNNER_TEMP/sup-abi/changed-inputs.sha256" <<'CHANGED'
+          98aec9e0d40b2db34cc83d90d31ae6e029e43c19bee12989d25fc72ff3b282da  apps/ios/Thi360/Features/Player/PlayerContent.swift
+          648c199c5a4ba917421c255530bd7d340abced123bdb5270c6f8a8377e761ab9  apps/ios/Thi360/Features/Player/PlayerView.swift
+          bbeac079cdf0abde676d1c603548bd98dfde1ae03c341c431f8ccc058bcda54e  apps/ios/Thi360/Features/Question/View/QuestionSetView.swift
+          d96992e942654d523b84782936814ec6d241ecf282d26ea2ce87f59490da0803  apps/ios/Thi360Tests/Player/PlayerAttachmentSlotTests.swift
+          7c709e13cab1bf1dbff8e58089aa79c717beb0746a5d665155f40443e9e3d5a6  apps/ios/Thi360Tests/Prepare/WaitingPollerTests.swift
+          CHANGED
+          shasum -a 256 --check "$RUNNER_TEMP/sup-abi/changed-inputs.sha256"
+          mkdir -p "$RUNNER_TEMP/sup-abi"
+          { git rev-parse HEAD; xcodebuild -version; swift --version; xcrun simctl list runtimes; } | tee "$RUNNER_TEMP/sup-abi/versions.log"
+      - name: Select one stock simulator using tracked unit-test policy
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/sup-abi"; scratch="$RUNNER_TEMP/stock-abi-tools"; mkdir "$scratch"
+          trap 'rc=$?; echo "$rc" > "$out/selection.exit"' EXIT
+          test "$(uname -m)" = arm64
+          test "$(xcodebuild -version)" = "$(printf 'Xcode 27.1\nBuild version 27A9275')"
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 27.1
+          df -k "$RUNNER_TEMP" "$GITHUB_WORKSPACE" > "$out/disk-before.txt"
+          for path in "$RUNNER_TEMP" "$GITHUB_WORKSPACE" "$DEVELOPER_DIR" /Library/Developer/CoreSimulator; do
+            test "$(df -k "$path" | awk 'END {print $4}')" -ge 12582912
+          done
+          test "$(git rev-parse HEAD:.github/workflows/ios.yml)" = 4d8df012deaa81371b79069b32e2d3d6004f929d
+          xcrun simctl list devices available -j > "$out/devices-before.json"
+          xcrun simctl list runtimes -j > "$out/runtimes-before.json"
+          cat > "$scratch/selector.py" <<'PY'
+          import json, re, sys
+          data = json.load(sys.stdin)["devices"]
+          candidates = []
+          for runtime, devices in data.items():
+              m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", runtime)
+              if not m:
+                  continue
+              major, minor = int(m.group(1)), int(m.group(2))
+              if major < 18:
+                  continue
+              for d in devices:
+                  if d.get("isAvailable") and d.get("name", "").startswith("iPhone"):
+                      candidates.append(((major, minor), d["name"], d["udid"]))
+          preferred = ["iPhone 17", "iPhone 16", "iPhone 16 Pro", "iPhone 15"]
+          for name in preferred:
+              matches = [c for c in candidates if c[1] == name]
+              if matches:
+                  print(sorted(matches, key=lambda c: c[0], reverse=True)[0][2])
+                  sys.exit(0)
+          if not candidates:
+              sys.exit("No available iOS 18+ iPhone simulator found")
+          print(sorted(candidates, key=lambda c: c[0], reverse=True)[0][2])
+          PY
+          cat > "$scratch/bind.py" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          def bind(dev,rt,udid,booted=False):
+              rows=[(k,x) for k,v in dev['devices'].items() for x in v if x['udid']==udid]
+              assert len(rows)==1,rows
+              runtime,x=rows[0]; rr=[z for z in rt['runtimes'] if z['identifier']==runtime]; assert len(rr)==1
+              z=rr[0]; typ=x['deviceTypeIdentifier']
+              assert x['isAvailable'] and z['isAvailable'] and z['platform']=='iOS' and int(z['version'].split('.')[0])>=18
+              assert z['buildversion']!='23F77' and 'arm64' in z['supportedArchitectures']
+              assert any(t['identifier']==typ and t['productFamily']=='iPhone' and t['name']==x['name'] for t in z['supportedDeviceTypes'])
+              assert not booted or x['state']=='Booted',(udid,x['state'])
+              return dict(udid=udid,name=x['name'],deviceType=typ,runtime=runtime,version=z['version'],build=z['buildversion'])
+          if __name__=='__main__':
+              root,phase,udid=sys.argv[1:];p=Path(root); booted=phase=='after'
+              rt=json.loads((p/('runtimes-'+phase+'.json')).read_bytes()); dev=json.loads((p/('devices-'+phase+'.json')).read_bytes())
+              val=bind(dev,rt,udid,booted); r=next(z for z in rt['runtimes'] if z['identifier']==val['runtime'])
+              assert os.path.isdir(r['runtimeRoot']) and os.path.isdir(r['bundlePath'])
+              if booted:assert val==json.loads((p/'selected-before.json').read_bytes())
+              (p/('selected-'+phase+'.json')).write_text(json.dumps(val,indent=2))
+          PY
+          udid=$(python3 "$scratch/selector.py" < "$out/devices-before.json")
+          echo "$udid" > "$out/simulator.txt"
+          python3 "$scratch/bind.py" "$out" before "$udid"
+          grep -Fx 'Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)' "$out/versions.log"
+          python3 - "$out" "$udid" <<'PY'
+          import json,sys,pathlib
+          d=pathlib.Path(sys.argv[1]); u=sys.argv[2]
+          s=json.loads((d/'selected-before.json').read_bytes())
+          assert (s['name'],s['deviceType'],s['runtime'],s['version'],s['build'])==('iPhone 17','com.apple.CoreSimulator.SimDeviceType.iPhone-17','com.apple.CoreSimulator.SimRuntime.iOS-27-2','27.2','24B8117'),s
+          states=[r['state'] for rows in json.loads((d/'devices-before.json').read_bytes())['devices'].values() for r in rows if r['udid']==u]
+          assert states==['Shutdown'],states
+          (d/'owned-boot.txt').write_text(u)
+          PY
+          rc=0
+          xcrun simctl bootstatus "$udid" -b > "$out/bootstatus.log" 2>&1 || rc=$?
+          echo "$rc" > "$out/bootstatus.exit"
+          xcrun simctl list devices -j > "$out/devices-after.json"
+          xcrun simctl list runtimes -j > "$out/runtimes-after.json"
+          test "$rc" -eq 0 || exit "$rc"
+          python3 "$scratch/bind.py" "$out" after "$udid"
+          echo "SUP_SIM=$udid" >> "$GITHUB_ENV"
+          curl --fail --location --silent --show-error --max-time 120 https://github.com/yonaskolb/XcodeGen/releases/download/2.48.0/xcodegen.artifactbundle.zip -o "$scratch/xcodegen.zip"
+          echo "65a53e31c3e965b3d4383c55160af109043e34c4c029ebcf9247b26a6f20f210  $scratch/xcodegen.zip" | shasum -a 256 -c
+          ditto -x -k "$scratch/xcodegen.zip" "$scratch"
+          bin="$scratch/xcodegen.artifactbundle/xcodegen-2.48.0-macosx/bin"
+          test "$("$bin/xcodegen" --version)" = 'Version: 2.48.0'
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Generate pinned project
+        working-directory: apps/ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(xcodegen --version)" = "Version: 2.48.0"
+          xcodegen generate
+          cp Thi360.xcodeproj/project.pbxproj "$RUNNER_TEMP/sup-abi/generated-project.pbxproj"
+          cp Thi360.xcodeproj/xcshareddata/xcschemes/Thi360Dev.xcscheme "$RUNNER_TEMP/sup-abi/generated-Thi360Dev.xcscheme"
+          pin=Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          git diff --exit-code -- "$pin"
+          shasum -a 256 "$pin" > "$RUNNER_TEMP/sup-abi/package-pin.sha256"
+          out="$RUNNER_TEMP/sup-abi"
+          xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -clonedSourcePackagesDirPath .spm-cache -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -showdestinations > "$out/destinations.txt" 2>&1
+          python3 - "$out" "$SUP_SIM" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+          
+          
+          def validate(text, selected, inventory, udid):
+              # Xcode prints model name, not deviceTypeIdentifier. Join through the exact
+              # UDID in the already-attested, unfiltered post-boot CoreSimulator inventory.
+              devices = [(runtime, row) for runtime, rows in inventory['devices'].items()
+                         for row in rows if row['udid'] == udid]
+              if len(devices) != 1 or selected['udid'] != udid:
+                  raise ValueError('Selected UDID is not unique in the boot inventory')
+              runtime, device = devices[0]
+              if not (device['state'] == 'Booted' and device['isAvailable'] is True
+                      and device['deviceTypeIdentifier'] == selected['deviceType']
+                      and device['name'] == selected['name'] and runtime == selected['runtime']):
+                  raise ValueError('Post-boot identity does not match the selected simulator')
+          
+              section = None
+              headings, matches = [], []
+              for raw in text.splitlines():
+                  line = raw.strip()
+                  if line.startswith('Destinations '):
+                      heading = re.fullmatch(r'Destinations (compatible|incompatible) with the "([^"]+)" scheme:', line)
+                      section = heading[1] if heading and heading[2] == 'Thi360Dev' else None
+                      if section:
+                          headings.append(section)
+                      continue
+                  if not section or not line.startswith('{'):
+                      continue
+                  if not line.endswith('}'):
+                      raise ValueError('Incomplete destination row')
+                  # Split at field boundaries, not inside values such as [iPad,iPhone].
+                  fields = {}
+                  for item in re.split(r',\s*(?=[A-Za-z][A-Za-z0-9_]*\s*:)', line[1:-1].strip()):
+                      key, sep, value = item.partition(':')
+                      key = key.strip()
+                      if not sep or key in fields:
+                          raise ValueError('Malformed or duplicate destination field')
+                      fields[key] = value.strip()
+                  if fields.get('id', '').casefold() == udid.casefold():
+                      matches.append((section, fields))
+              if headings not in (['compatible'], ['compatible', 'incompatible']) or len(matches) != 1:
+                  raise ValueError(f'Thi360Dev sections={headings}; selected destination rows={len(matches)}')
+              section, row = matches[0]
+              if not (section == 'compatible' and row.get('platform') == 'iOS Simulator'
+                      and row.get('arch') == 'arm64' and row.get('OS') == selected['version']
+                      and row.get('name') == selected['name'] and 'error' not in row):
+                  raise ValueError('Selected row is not the compatible, attested iOS Simulator')
+          
+          
+          if __name__ == '__main__':
+              directory = Path(sys.argv[1])
+              validate((directory / 'destinations.txt').read_text(),
+                       json.loads((directory / 'selected-after.json').read_bytes()),
+                       json.loads((directory / 'devices-after.json').read_bytes()), sys.argv[2])
+          PY
+      - name: Single diagnostic test invocation
+        working-directory: apps/ios
+        timeout-minutes: 50
+        shell: bash
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/sup-abi"
+          set +e
+          xcodebuild -derivedDataPath DerivedData -project Thi360.xcodeproj -scheme Thi360Dev -configuration DevDebug -destination "platform=iOS Simulator,id=$SUP_SIM" -clonedSourcePackagesDirPath .spm-cache -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -parallel-testing-enabled NO -resultBundlePath "$out/diagnostic.xcresult" test -only-testing:Thi360Tests/PlayerAttachmentSlotTests/testLivePlayerAttachmentHostAndAttemptRoutesWireAudioPdfAndCleanup > "$out/diagnostic.log" 2>&1
+          rc=$?
+          echo "$rc" > "$out/diagnostic.exit"
+          exit "$rc"
+      - name: Capture original results and attachments
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/sup-abi"
+          mkdir -p "$out"
+          set +e
+          for kind in summary tests; do
+            xcrun xcresulttool get test-results "$kind" --path "$out/diagnostic.xcresult" > "$out/$kind.json" 2> "$out/$kind.stderr"
+            echo "$?" > "$out/$kind.exit"
+          done
+          xcrun xcresulttool export attachments --path "$out/diagnostic.xcresult" --output-path "$out/attachments" > "$out/export.log" 2>&1
+          echo "$?" > "$out/export.exit"
+          set -e
+          python3 - "$out" <<'PY'
+          """Classify original evidence, never reinterpret a failed assertion as an export failure."""
+          import json,sys,hashlib
+          from pathlib import Path
+          d=Path(sys.argv[1]);d.mkdir(parents=True,exist_ok=True)
+          player='PlayerAttachmentSlotTests/testLivePlayerAttachmentHostAndAttemptRoutesWireAudioPdfAndCleanup()'
+          errors=[];rows=[];traces={};summary={}
+          def read(p,fn):
+           try:return fn((d/p).read_bytes())
+           except Exception as e:errors.append(f'{p}: {e}');return None
+          def walk(o):
+           if isinstance(o,dict):
+            if o.get('nodeType')=='Test Case':yield [o['nodeIdentifier'],o['result']]
+            for v in o.values():yield from walk(v)
+           elif isinstance(o,list):
+            for v in o:yield from walk(v)
+          rc=read('diagnostic.exit',int)
+          exits={k:read(k+'.exit',int) for k in ['summary','tests','export']}
+          if not (d/'diagnostic.xcresult/Info.plist').is_file():errors.append('no raw result bundle')
+          if any(v!=0 for v in exits.values()):errors.append('native export incomplete')
+          tree=read('tests.json',json.loads)
+          try:rows=sorted(walk(tree))
+          except Exception as e:errors.append(str(e))
+          (d/'observed-identities.json').write_text(json.dumps(rows))
+          summary=read('summary.json',json.loads) or {}
+          if summary.get('totalTestCount')!=len(rows):errors.append('summary/tree count mismatch')
+          if not rows:errors.append('no native cases')
+          manifest=read('attachments/manifest.json',json.loads)
+          try:
+           for group in manifest or []:
+            if group['testIdentifier']!=player:continue
+            for a in group['attachments']:
+             for layout in ['compact','duoOpen']:
+              if not a['suggestedHumanReadableName'].startswith('player.layout.'+layout+' in ObjectIdentifier('):continue
+              f=a['exportedFileName'];assert Path(f).name==f
+              if layout in traces:raise ValueError('duplicate trace: '+layout)
+              data=(d/'attachments'/f).read_bytes()
+              if not data.strip():raise ValueError('empty trace: '+layout)
+              traces[layout]=dict(owner=player,name=a['suggestedHumanReadableName'],file=f,sha256=hashlib.sha256(data).hexdigest())
+          except Exception as e:errors.append(str(e))
+          if set(traces)!={'compact','duoOpen'}:errors.append('missing one or both player trace exports')
+          if len({v['file'] for v in traces.values()})!=len(traces):errors.append('trace exports alias')
+          report=dict(capture='incomplete' if errors else 'complete',errors=errors,xcodeExit=rc,exportExits=exits,observed=rows,playerResult=[v for k,v in rows if k==player],scopeExact=[k for k,v in rows]==[player],traces=traces)
+          (d/'capture.json').write_text(json.dumps(report,indent=2))
+          sys.exit(1 if errors else 0)
+          PY
+      - name: Check single selected identity
+        if: always()
+        shell: bash
+        run: |
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["scopeExact"], r["observed"]' "$RUNNER_TEMP/sup-abi/capture.json"
+      - name: Verify final integrity
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/sup-abi"
+          shasum -a 256 --check "$out/inputs.sha256" > "$out/final-inputs.log"
+          shasum -a 256 --check "$out/changed-inputs.sha256" > "$out/final-changed.log"
+          (cd apps/ios && shasum -a 256 --check "$out/package-pin.sha256")
+          git diff --exit-code "$PRODUCT_SHA" -- contracts/mobile apps/ios/Thi360 apps/ios/Thi360Tests apps/ios/Thi360.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+      - name: Release selected simulator and record post-state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/sup-abi"
+          test -f "$out/owned-boot.txt" || exit 0
+          udid=$(cat "$out/owned-boot.txt")
+          rc=0
+          xcrun simctl shutdown "$udid" > "$out/shutdown.log" 2>&1 || rc=$?
+          echo "$rc" > "$out/shutdown.exit"
+          xcrun simctl list devices -j > "$out/devices-release.json"
+          python3 - "$out/devices-release.json" "$udid" <<'PY'
+          import sys,json
+          assert [d['state'] for rows in json.load(open(sys.argv[1]))['devices'].values() for d in rows if d['udid']==sys.argv[2]]==['Shutdown']
+          PY
+          exit "$rc"
+      - name: Hash and retain ABI evidence
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/sup-abi"
+          find . -type f ! -name SHA256SUMS -exec shasum -a 256 '{}' + > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sup-child110-diagnostic-01
+          path: ${{ runner.temp }}/sup-abi
+          if-no-files-found: error
+          retention-days: 7
