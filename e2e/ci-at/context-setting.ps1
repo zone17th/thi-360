@@ -2,7 +2,7 @@
 param([switch]$ReadbackOnly)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$evidence=[ordered]@{status='unavailable';phase='actor';before=$null;verbosityBefore=$null;selectionIssued=$false}
+$evidence=[ordered]@{status='unavailable';phase='runner-scope';before=$null;verbosityBefore=$null;selectionIssued=$false}
 try {
   if ($env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:GITHUB_REPOSITORY -cne 'zone17th/thi-360' -or
       $env:GITHUB_REF -cne 'refs/heads/ci/UNI-3017-at-6e93aefc' -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'scope' }
@@ -10,16 +10,28 @@ try {
   $npath=Join-Path $env:windir 'System32/Narrator.exe'
   $spath=Join-Path $env:windir 'ImmersiveControlPanel/SystemSettings.exe'
   foreach($file in @($npath,$spath)){
-    $sig=Get-AuthenticodeSignature $file
+    $kind=if ($file -eq $npath){'narrator'}else{'settings'}
+    $evidence.phase="$kind-installed"
+    if (!(Test-Path -LiteralPath $file -PathType Leaf)) {throw 'binary absent'}
+    $evidence.phase="$kind-signature"
+    $sig=Get-AuthenticodeSignature -LiteralPath $file
     if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?:^|, )O=Microsoft Corporation(?:,|$)'){throw 'signature'}
   }
   function ReaderGuard {
+    $savedPhase=$evidence.phase
+    $evidence.phase='reader-session'
     $np=@(Get-Process -Name Narrator -ErrorAction SilentlyContinue | Where-Object SessionId -eq $sid)
-    if($sid -le 0 -or $np.Count -ne 1 -or $np[0].Id -ne [int]$env:UIBASE_NARRATOR_PID -or $np[0].Path -ne $npath -or
-       $np[0].StartTime.ToUniversalTime().Ticks.ToString() -cne $env:UIBASE_NARRATOR_START){throw 'actor'}
+    if($sid -le 0 -or $np.Count -ne 1){throw 'actor'}
+    $evidence.phase='reader-identity'
+    if($np[0].Id -ne [int]$env:UIBASE_NARRATOR_PID -or $np[0].Path -ne $npath){throw 'actor'}
+    $evidence.phase='reader-generation'
+    if($np[0].StartTime.ToUniversalTime().Ticks.ToString() -cne $env:UIBASE_NARRATOR_START){throw 'actor'}
+    $evidence.phase=$savedPhase
   }
   ReaderGuard
+  $evidence.phase='automation-types'
   Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,WindowsBase
+  $evidence.phase='window-api'
   Add-Type 'using System; using System.Runtime.InteropServices; public static class ContextWindow { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid); }'
   $prior=[ContextWindow]::GetForegroundWindow()
   $evidence.phase='settings-window'
