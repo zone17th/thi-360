@@ -389,7 +389,39 @@ struct PlayerHostView: View {
     }
 }
 
+#if DEBUG
+extension EnvironmentValues {
+    @Entry var observePlayerLayout = false
+}
+
+private struct PlayerLayoutWitness: UIViewRepresentable {
+    enum Branch: String { case compact, duoOpen, iPad }
+    let branch: Branch
+
+    func makeUIView(context: Context) -> PlayerLayoutWitnessView {
+        let view = PlayerLayoutWitnessView()
+        view.branchID = "player.layout." + branch.rawValue
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: PlayerLayoutWitnessView, context: Context) {
+        view.branchID = "player.layout." + branch.rawValue
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: PlayerLayoutWitnessView, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions()
+    }
+}
+
+final class PlayerLayoutWitnessView: UIView {
+    fileprivate(set) var branchID = ""
+}
+#endif
 struct PlayerView: View {
+#if DEBUG
+    @Environment(\.observePlayerLayout) private var observeLayout
+#endif
     let attemptId: String
     let engineState: EngineState
     let localUI: PlayerLocalUI
@@ -1081,6 +1113,11 @@ struct PlayerView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityIdentifier("player.layout.iPad")
+#if DEBUG
+                    .background {
+                        if observeLayout { PlayerLayoutWitness(branch: .iPad) }
+                    }
+#endif
                 } else {
                     VStack(spacing: 0) {
                         PlayerContent(
@@ -1112,6 +1149,11 @@ struct PlayerView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityIdentifier("player.layout.compact")
+#if DEBUG
+                    .background {
+                        if observeLayout { PlayerLayoutWitness(branch: .compact) }
+                    }
+#endif
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1192,6 +1234,11 @@ struct PlayerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
         .playerProbe("player.layout.duoOpen")
+#if DEBUG
+        .background {
+            if observeLayout { PlayerLayoutWitness(branch: .duoOpen) }
+        }
+#endif
     }
 
     private func hasQuestionSetInCurrentPosition(ui: PlayerUI) -> Bool {

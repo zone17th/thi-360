@@ -156,6 +156,7 @@ final class WaitingPollerTests: XCTestCase {
             }
             defer { PrepareTestStackFactory.cleanup(stack) }
 
+            let terminal = expectation(description: "terminal callback for \(variant)")
             var readyIds: [String] = []
             var abortedReasons: [String?] = []
 
@@ -163,13 +164,19 @@ final class WaitingPollerTests: XCTestCase {
                 attemptId: "att-\(variant)",
                 clock: clock,
                 api: stack.api,
-                onReady: { readyIds.append($0) },
-                onAborted: { abortedReasons.append($0) }
+                onReady: { readyIds.append($0); terminal.fulfill() },
+                onAborted: { abortedReasons.append($0); terminal.fulfill() }
             )
             defer { poller.stop() }
 
             poller.start(initiallyForeground: true)
+            // Both virtual timers must exist before advancing to the first poll.
+            let armed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                clock.activeSleeperCount == 2
+            }, object: nil)
+            await fulfillment(of: [armed], timeout: 10)
             await clock.advance(by: 1.0)
+            await fulfillment(of: [terminal], timeout: 10)
 
             let callsAfterTerminal = stack.transport.requests(method: .get, path: "/api/v1/me/attempts/att-\(variant)").count
             XCTAssertEqual(callsAfterTerminal, 1)

@@ -1,5 +1,18 @@
 import SwiftUI
 
+#if DEBUG
+struct RestoredChildInspection {
+    enum Request: String { case queued, retry }
+    let childId: ItemID
+    let marker: AnyView
+    let didRequest: @MainActor (Request) -> Void
+}
+
+extension EnvironmentValues {
+    @Entry var restoredChildInspection: RestoredChildInspection? = nil
+}
+
+#endif
 struct ScrollToItemRequest: Equatable, Sendable {
     let itemId: ItemID
     let nonce: UInt64
@@ -47,6 +60,9 @@ struct PlayerContent: View {
     let onUnitMaterialized: ((String) -> Void)?
 
     @Environment(\.brandPalette) private var palette
+#if DEBUG
+    @Environment(\.restoredChildInspection) private var inspection
+#endif
     @Environment(\.playerAttachmentHost) private var attachmentHost
 
     @State private var lastInitialScrolledPartKey: String?
@@ -261,6 +277,11 @@ struct PlayerContent: View {
             if outerTarget != itemId {
                 DispatchQueue.main.async {
                     scrollToLeaf()
+#if DEBUG
+                    if !animated, inspection?.childId == itemId {
+                        inspection?.didRequest(.queued)
+                    }
+#endif
                 }
             }
         }
@@ -270,6 +291,11 @@ struct PlayerContent: View {
             if outerTarget != itemId {
                 try? await Task.sleep(for: .milliseconds(40))
                 scrollToLeaf()
+#if DEBUG
+                if !animated, inspection?.childId == itemId {
+                    inspection?.didRequest(.retry)
+                }
+#endif
             }
         }
     }

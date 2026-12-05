@@ -17,6 +17,9 @@ struct QuestionSetView<Attachments: View>: View {
     let forceTwoColumn: Bool?
     @ViewBuilder let attachments: () -> Attachments
 
+#if DEBUG
+    @Environment(\.restoredChildInspection) private var inspection
+#endif
     @Environment(\.brandPalette) private var brandPalette
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -246,6 +249,13 @@ struct QuestionSetView<Attachments: View>: View {
                     locale: locale,
                     fixedWidth: contentWidth
                 )
+#if DEBUG
+                .background {
+                    if let inspection, inspection.childId == child.id {
+                        inspection.marker
+                    }
+                }
+#endif
                 .id(child.id)
             }
         }

@@ -3,6 +3,68 @@ import SwiftUI
 import XCTest
 @testable import Thi360
 
+#if DEBUG
+private struct ChildScrollMarker: UIViewRepresentable {
+    let mounted: (UIView) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        mounted(view)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {}
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions()
+    }
+}
+
+@MainActor
+private func accessibilityLayoutReport(in root: UIView, window: UIWindow) -> String {
+    let ids: Set<String> = ["player.layout.compact", "player.layout.duoOpen", "player.layout.iPad"]
+    let elements = QuestionViewTestHelper.findAccessibilityElements(in: root)
+    var exposed = Set<String>()
+    let attributed: Set<String> = Set(elements.compactMap { element in
+        guard let id = (element as? UIAccessibilityIdentification)?.accessibilityIdentifier,
+              ids.contains(id) else { return nil }
+        exposed.insert(id)
+        var container: NSObject? = element
+        var seen = Set<ObjectIdentifier>()
+        while let current = container, seen.insert(ObjectIdentifier(current)).inserted {
+            if let view = current as? UIView {
+                return view.window === window && view.isDescendant(of: root) ? id : nil
+            }
+            container = (current as? UIAccessibilityElement)?.accessibilityContainer as? NSObject
+        }
+        return nil
+    })
+    return "objects=\(elements.count) axIDs=\(exposed.sorted()) axOwned=\(attributed.sorted())"
+}
+
+@MainActor
+private func visibleInHost(_ view: UIView, root: UIView, window: UIWindow) -> Bool {
+    guard window.rootViewController?.view === root, root.window === window,
+          view.window === window, view.isDescendant(of: root), !view.bounds.isEmpty else { return false }
+    var rectangle = view.convert(view.bounds, to: window)
+    var ancestor: UIView? = view
+    while let current = ancestor {
+        if current.isHidden || current.alpha <= 0.01 { return false }
+        if current.clipsToBounds { rectangle = rectangle.intersection(current.convert(current.bounds, to: window)) }
+        if current === window { return !rectangle.intersection(window.bounds).isEmpty }
+        ancestor = current.superview
+    }
+    return false
+}
+
+@MainActor
+private func renderedPlayerLayouts(in root: UIView, window: UIWindow) -> Set<String> {
+    let witnesses = RecoveryViewTestHelper.findViews(ofType: PlayerLayoutWitnessView.self, in: root)
+    return Set(witnesses.filter { visibleInHost($0, root: root, window: window) }.map(\.branchID))
+}
+
+#endif
 @MainActor
 private final class SpyAttachmentHost: PlayerAttachmentHost {
     private(set) var receivedContexts: [PlayerAttachmentContext] = []
@@ -230,11 +292,27 @@ final class PlayerAttachmentSlotTests: XCTestCase {
             parentItem.attachments?.first(where: { ($0.mime ?? "").lowercased().hasPrefix("audio/") })?.assetId
         )
 
+#if DEBUG
+        let parentId = try XCTUnwrap(parentItem.itemId)
+        let items = try XCTUnwrap(engine.state.attempt?.parts?.first?.items)
+        let childId = try XCTUnwrap(items.first(where: { $0.parentItemId == parentId })?.itemId)
+        XCTAssertEqual(engine.state.position?.itemId, childId)
+
+#endif
         let layouts: [(name: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass)] = [
             ("compact", CGSize(width: 390, height: 844), .compact),
             ("duoOpen", CGSize(width: 951, height: 669), .regular)
         ]
         for layout in layouts {
+#if DEBUG
+            weak var marker: UIView?
+            var requests: Set<RestoredChildInspection.Request> = []
+            let inspection = RestoredChildInspection(
+                childId: childId,
+                marker: AnyView(ChildScrollMarker { marker = $0 }),
+                didRequest: { requests.insert($0) }
+            )
+#endif
             let routeView = AttemptRoutes.attempt(
                 attemptId: attemptId,
                 destination: .myExams,
@@ -243,15 +321,95 @@ final class PlayerAttachmentSlotTests: XCTestCase {
             )
             .environment(\.sessionStore, sessionStore)
             .environment(\.connectivityMonitor, harness.connectivity)
+#if DEBUG
+            .environment(\.observePlayerLayout, true)
+            .environment(\.restoredChildInspection, layout.sizeClass == .compact ? inspection : nil)
+#endif
 
+#if DEBUG
+            let (win, vc) = PlayerViewTestHost.host(
+                routeView,
+                size: layout.size,
+                sizeClass: layout.sizeClass,
+                settleSeconds: layout.sizeClass == .compact ? 0 : 0.3
+            )
+#else
             let (win, vc) = PlayerViewTestHost.host(
                 routeView,
                 size: layout.size,
                 sizeClass: layout.sizeClass,
                 settleSeconds: 0.3
             )
+#endif
             defer { win.isHidden = true }
 
+#if DEBUG
+            let expected = "player.layout.\(layout.name)"
+            let ids = ["attachments.container", "attachments.label", "audio.player.\(audioAssetId)",
+                       "attachments.file.\(pdfAssetId)"]
+            let clock = ContinuousClock()
+            let deadline = clock.now.advanced(by: .seconds(10))
+            var trace: [String] = []
+            var previous: String?
+            func record(_ sample: String) {
+                let witnesses = RecoveryViewTestHelper.findViews(ofType: PlayerLayoutWitnessView.self, in: vc.view)
+                let scene = win.windowScene.map { String(describing: $0.activationState) } ?? "none"
+                let host = "rootOwned=\(win.rootViewController === vc && vc.view.window === win) hidden=\(win.isHidden) key=\(win.isKeyWindow) scene=\(scene) mounted=\(witnesses.map(\.branchID).sorted())"
+                let state = "\(sample) \(host)"
+                if state != previous {
+                    trace.append("\(state) \(accessibilityLayoutReport(in: vc.view, window: win))")
+                    previous = state
+                }
+            }
+            var matchedLayout = false
+            var atChild = false
+            repeat {
+                win.layoutIfNeeded()
+                let actual = renderedPlayerLayouts(in: vc.view, window: win)
+                matchedLayout = actual == [expected]
+                if matchedLayout {
+                    if actual == ["player.layout.duoOpen"] {
+                        record("layout=\(actual.sorted())")
+                        break
+                    }
+                    var ancestor = marker?.superview
+                    while ancestor != nil && !(ancestor is UIScrollView) { ancestor = ancestor?.superview }
+                    var distance: CGFloat?
+                    if let marker, marker.window === win, visibleInHost(marker, root: vc.view, window: win),
+                       let scroll = ancestor as? UIScrollView, !scroll.bounds.isEmpty {
+                        let childTop = marker.convert(marker.bounds, to: scroll).minY
+                        distance = childTop - scroll.bounds.minY - scroll.adjustedContentInset.top
+                    }
+                    atChild = requests == [.queued, .retry] &&
+                        distance.map { abs($0) <= 1 / win.traitCollection.displayScale } == true
+                    let present = ids.map { PlayerViewTestHost.findNode(id: $0, in: vc.view, window: win) != nil }
+                    let sample = "layout=\(actual.sorted()) requests=\(requests.map(\.rawValue).sorted()) childTopDelta=\(String(describing: distance)) nodes=\(present)"
+                    record(sample)
+                    if atChild {
+                        XCTAssertTrue(present.allSatisfy { $0 }, "Missing live attachments at the saved child: \(sample)")
+                        break
+                    }
+                } else {
+                    let sample = "expected=\(expected) layout=\(actual.sorted())"
+                    record(sample)
+                    if !actual.isEmpty { break }
+                }
+                try await Task.sleep(for: .milliseconds(16))
+            } while clock.now < deadline
+            let attachment = XCTAttachment(string: trace.joined(separator: "\n"))
+            attachment.name = "\(expected) in \(ObjectIdentifier(win)), saved child \(childId): layout, requests, top offset, container/label/audio/pdf"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let finalLayouts = renderedPlayerLayouts(in: vc.view, window: win)
+            guard finalLayouts == [expected], matchedLayout else {
+                XCTFail("Expected \(expected) in hosted window, observed \(finalLayouts.sorted()); last sample: \(trace.last ?? "none")")
+                continue
+            }
+            if finalLayouts == ["player.layout.compact"] {
+                XCTAssertTrue(atChild, "Saved child did not reach the requested top anchor: \(trace.last ?? "no samples")")
+            }
+
+#endif
             XCTAssertNotNil(
                 PlayerViewTestHost.findNode(id: "attachments.container", in: vc.view, window: win),
                 "\(layout.name): live AttemptRoutes must render IOS-AUDIO AttachmentsView container"
