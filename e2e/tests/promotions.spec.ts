@@ -1,3 +1,4 @@
+import { expandedAdminNavigation } from "./helpers/admin-navigation";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 import { adminApi, ADMIN_URL, loginAdmin, RUN_ID, WEB_URL, type AdminApi } from "./helpers/editor-qa";
@@ -74,7 +75,7 @@ test.describe("FA-2: Web admin Khuyen mai", () => {
       await page.goto(`${ADMIN_URL}/promotions`);
 
       // Menu chính của platform admin hiện đầy đủ các mục Thương mại (Khuyến mãi, Bộ đề, Đơn hàng) và Lượt thi.
-      const menu = page.getByRole("navigation", { name: "Menu chính" });
+      const menu = await expandedAdminNavigation(page);
       for (const visible of ["Khuyến mãi", "Bộ đề", "Đơn hàng", "Lượt thi"]) {
         await expect(menu.getByRole("link", { name: visible })).toBeVisible();
       }
@@ -162,7 +163,7 @@ test.describe("FA-2: Web admin Khuyen mai", () => {
       await page.getByRole("button", { name: "Đăng nhập" }).click();
       await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-      const menu = page.getByRole("navigation", { name: "Menu chính" });
+      const menu = await expandedAdminNavigation(page);
       await expect(menu.getByRole("link", { name: "Khuyến mãi" })).toBeVisible();
 
       await page.goto(`${ADMIN_URL}/promotions`);
@@ -235,7 +236,7 @@ test.describe("FA-2: Web admin Khuyen mai", () => {
       await page.getByRole("button", { name: "Đăng nhập" }).click();
       await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-      const menu = page.getByRole("navigation", { name: "Menu chính" });
+      const menu = await expandedAdminNavigation(page);
       await expect(menu.getByRole("link", { name: "Khuyến mãi" })).toHaveCount(0);
 
       await page.goto(`${ADMIN_URL}/promotions`);
