@@ -47,12 +47,14 @@ test("dashboard: responsive report, day drilldown and real order detail entry po
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
       .toBe(true);
   }
-  await period.selectOption("30");
+  await period.click();
+  await page.getByRole("option", { name: "30 ngày qua" }).click();
   await expect(starts).toContainText("40");
   const receipts = page.getByRole("button", { name: /^Giá trị đơn đã thu/ });
   await receipts.click();
   await expect(receipts).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("combobox", { name: "Ngày", exact: true }).selectOption({ index: 30 });
+  await page.getByRole("combobox", { name: "Ngày", exact: true }).click();
+  await page.getByRole("option").last().click();
   const sale = page.getByRole("link", { name: "Đề HSA", exact: true });
   await expect(sale).toHaveAttribute("href", /collected=true/);
   await sale.click();

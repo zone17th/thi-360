@@ -1,5 +1,5 @@
 "use client";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@thi360/ui";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, FormField, Select } from "@thi360/ui";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -97,19 +97,14 @@ export function ExamActivity({
             <h2>{t("byExam")}</h2>
             <p className={s.sub}>{t("examIntro")}</p>
           </div>
-          <select
-            aria-label={t("filterKind")}
-            value={kind}
-            onChange={(e) => {
-              setKind(e.target.value);
-              setLimit(10);
-            }}
-          >
-            <option value="">{t("allKinds")}</option>
-            {report.kinds.map(([k]) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
+          <FormField label={t("filterKind")} className="min-w-40 max-w-full">
+            {(field) => (
+              <Select {...field} value={kind || "all"} onValueChange={(value) => {
+                setKind(value === "all" ? "" : value);
+                setLimit(10);
+              }} options={[{ value: "all", label: t("allKinds") }, ...report.kinds.map(([k]) => ({ value: k, label: k }))]} />
+            )}
+          </FormField>
         </div>
         {!rows.length ? (
           <p>{t("empty")}</p>

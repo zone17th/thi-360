@@ -2828,6 +2828,10 @@
     }
   },
   "shell": {
+    "collapseMenu": "Thu gọn thanh menu",
+    "expandMenu": "Mở rộng thanh menu",
+    "collapseGroups": "Thu gọn tất cả nhóm",
+    "expandGroups": "Mở rộng tất cả nhóm",
     "brand": "Thi360 · Quản trị",
     "breadcrumbLabel": "Vị trí hiện tại",
     "logoMark": "360",

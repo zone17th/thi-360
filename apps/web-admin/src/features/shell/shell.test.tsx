@@ -109,6 +109,45 @@ describe("AppShell", () => {
     await waitFor(() => expect(mocks.logout).toHaveBeenCalledTimes(1));
   });
 
+  it("folds each group or all groups and shows only permitted links in the compact rail", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <SessionProvider loadSession={async () => TEST_ADMIN_SESSION}>
+        <AppShell skipLabel="main">Content</AppShell>
+      </SessionProvider>,
+    );
+    const nav = within(screen.getByRole("navigation", { name: "Menu chính" }));
+    const users = await nav.findByRole("button", { name: "Người dùng" });
+    await user.click(users);
+    expect(nav.queryByRole("list", { name: "Người dùng" })).toBeNull();
+    expect(nav.getByRole("list", { name: "Tổng quan" })).toBeVisible();
+    await user.click(nav.getByRole("button", { name: "Mở rộng tất cả nhóm" }));
+    expect(nav.getAllByRole("list")).toHaveLength(4);
+    await user.click(nav.getByRole("button", { name: "Thu gọn tất cả nhóm" }));
+    expect(nav.queryAllByRole("list")).toHaveLength(0);
+    await user.click(nav.getByRole("button", { name: "Mở rộng tất cả nhóm" }));
+    await user.click(nav.getByRole("button", { name: "Thu gọn thanh menu" }));
+    expect(nav.queryAllByRole("list")).toHaveLength(0);
+    const railUsers = nav.getByRole("button", { name: "Người dùng" });
+    await user.hover(railUsers);
+    const accounts = nav.getByRole("link", { name: "Tài khoản" });
+    await user.hover(accounts);
+    expect(accounts).toBeVisible();
+    expect(nav.queryByRole("link", { name: "Bảng điều khiển" })).toBeNull();
+    await user.unhover(accounts);
+    await waitFor(() => expect(nav.queryAllByRole("list")).toHaveLength(0));
+    railUsers.focus();
+    await user.keyboard("{Enter}{Tab}");
+    expect(nav.getByRole("link", { name: "Tài khoản" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(railUsers).toHaveFocus();
+    expect(nav.queryAllByRole("list")).toHaveLength(0);
+    await user.click(nav.getByRole("button", { name: "Mở rộng thanh menu" }));
+    expect(nav.queryAllByRole("list")).toHaveLength(0);
+    await user.click(nav.getByRole("button", { name: "Mở rộng tất cả nhóm" }));
+    expect(nav.getAllByRole("list")).toHaveLength(4);
+  });
+
   it("dưới lg: sidebar ẩn, cột nội dung co theo cửa sổ, không bề rộng tối thiểu, không tự cuộn ngang; lề hẹp dưới sm", async () => {
     // jsdom không dàn trang và không áp media query: kiểm lớp quyết định bố cục ở 360px (e2e admin-responsive đo thật).
     renderWithProviders(
