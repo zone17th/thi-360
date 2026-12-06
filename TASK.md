@@ -1,5 +1,7 @@
 # TASK — Thi 360
 
+- **UNI-3051** · Dashboard vận hành: thống nhất bộ lọc theo UI kit; thanh menu có nhóm đóng/mở độc lập, thao tác cho tất cả nhóm và chế độ biểu tượng có danh sách nổi.
+
 - **UNI-3050** · Landing: đọc giá mới khi mở danh mục/chi tiết ngay sau khi bật hoặc dừng khuyến mãi; làm gọn phần giá và giữ thứ tự thao tác trên thẻ.
 
 - **UNI-3049** · Canvas “Xem cấu trúc” dùng chung cho danh mục TREE: cột theo cấp đã cấu hình, chỉ xếp con của nhánh mở, căn giữa từng cột và quản lý từng nút.

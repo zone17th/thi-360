@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox, FormField, Select } from "@thi360/ui";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -90,7 +91,7 @@ export function TrendPanel({
       <div className={styles.legend}>
         <strong>{t("current")}</strong>
         <label>
-          <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+          <Checkbox checked={compare} onCheckedChange={(value) => setCompare(value === true)} />
           {t("previous")}
         </label>
       </div>
@@ -148,17 +149,12 @@ export function TrendPanel({
         <small>{shortDay(report.end, locale)}</small>
       </div>
       <div className={styles.actionRow}>
-        <label>
-          {t("chooseDay")}{" "}
-          <select aria-label={t("chooseDay")} value={day} onChange={(e) => select(e.target.value)}>
-            <option value="">{t("allDays")}</option>
-            {report.dates.map((d) => (
-              <option key={d} value={d}>
-                {shortDay(d, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FormField label={t("chooseDay")} className="min-w-36">
+          {(field) => (
+            <Select {...field} value={day || "all"} onValueChange={(value) => select(value === "all" ? "" : value)}
+              options={[{ value: "all", label: t("allDays") }, ...report.dates.map((d) => ({ value: d, label: shortDay(d, locale) }))]} />
+          )}
+        </FormField>
         <Link href={link(day || report.first, day || report.end)}>
           {t(metric === "receipts" ? "seeOrders" : "seeAttempts")} →
         </Link>

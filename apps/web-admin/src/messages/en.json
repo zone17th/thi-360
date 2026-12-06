@@ -2828,6 +2828,10 @@
     }
   },
   "shell": {
+    "collapseMenu": "Collapse sidebar",
+    "expandMenu": "Expand sidebar",
+    "collapseGroups": "Collapse all groups",
+    "expandGroups": "Expand all groups",
     "brand": "Thi360 · Admin",
     "breadcrumbLabel": "Current location",
     "logoMark": "360",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { getGradingItemCounts, GRADING_QUERY_KEYS } from "@/features/grading/api";
@@ -112,7 +113,8 @@ export function OperationsQueue({
             {t(r.k)}
             <small>{t((r.k + "Hint") as "grantHint" | "reconcileHint" | "gradeHint")}</small>
           </span>
-          <b>{r.n?.toLocaleString(locale) ?? "—"} ›</b>
+          <b>{r.n?.toLocaleString(locale) ?? "—"}</b>
+          <ChevronRight aria-hidden className="size-4 text-text-muted" />
         </Link>
       ))}
       {((orders && attention.isError) || (grading && grades.isError)) && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader } from "@thi360/ui";
+import { FormField, PageHeader, Select } from "@thi360/ui";
 import { BadgePercent, Banknote, CheckCheck, Timer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import { OperationsQueue, PriorityOrder, useOperationsQueue } from "./operations
 import { buildReport, metricValue, shiftDay, vnDay, type Metric, type Period } from "./report";
 import { attemptReport, receiptReport } from "./report-api";
 import { ShiftJournal } from "./shift-journal";
-import { formatMetric, shortDay, TrendPanel } from "./trend-panel";
+import { formatMetric, TrendPanel } from "./trend-panel";
 import s from "./dashboard.module.css";
 
 const icons = { starts: Timer, submitted: CheckCheck, rate: BadgePercent, receipts: Banknote };
@@ -78,6 +78,10 @@ export function OperationsDashboard({ permissions }: { permissions: ReadonlySet<
   ];
   const metric = metrics.includes(choice) ? choice : metrics[0];
   const q = metric === "receipts" ? receipts : attempts;
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
+  });
+  const reportDate = (day: string) => dateFormat.format(new Date(day + "T12:00:00Z"));
   const queueBlock =
     canViewOrders || canGrade ? (
       <OperationsQueue queue={queue} orders={canViewOrders} grading={canGrade} />
@@ -87,20 +91,16 @@ export function OperationsDashboard({ permissions }: { permissions: ReadonlySet<
       <PageHeader
         title={t("title")}
         description={
-          metrics.length ? t("range", { from: shortDay(report.first, locale), to: report.end }) : t("queue")
+          metrics.length ? t("range", { from: reportDate(report.first), to: reportDate(report.end) }) : t("queue")
         }
         actions={
           metrics.length ? (
-            <label>
-              {t("period")}{" "}
-              <select value={days} onChange={(e) => setDays(Number(e.target.value) as Period)}>
-                {[7, 30].map((n) => (
-                  <option key={n} value={n}>
-                    {t("days", { n })}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <FormField label={t("period")} className="min-w-40">
+              {(field) => (
+                <Select {...field} value={String(days)} onValueChange={(v) => setDays(v === "30" ? 30 : 7)}
+                  options={[7, 30].map((n) => ({ value: String(n), label: t("days", { n }) }))} />
+              )}
+            </FormField>
           ) : undefined
         }
       />

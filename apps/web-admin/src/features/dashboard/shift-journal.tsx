@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { Select } from "@thi360/ui";
+import { Button, FormField, Select } from "@thi360/ui";
 import { useLocale, useTranslations, type AbstractIntlMessages } from "next-intl";
 import { useMemo, useState } from "react";
 import { createBrowserApiClient } from "@/lib/api/client";
@@ -60,7 +60,7 @@ export function ShiftJournal({ today, permissions }: { today: string; permission
           <h2>{t("journal")}</h2>
           <p className={s.sub}>{t("journalDesc")}</p>
         </div>
-        <form
+        <form className="flex max-w-full items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             const selected = String(new FormData(e.currentTarget).get("action"));
@@ -68,11 +68,10 @@ export function ShiftJournal({ today, permissions }: { today: string; permission
             setPage(0);
           }}
         >
-          <label htmlFor="audit-action" className={s.muted}>{t("actionFilter")}</label>
-          <div className="flex items-center gap-2">
-            <Select id="audit-action" name="action" defaultValue="all" options={options} />
-            <button type="submit" className={s.link}>{t("filter")}</button>
-          </div>
+          <FormField label={t("actionFilter")} className="min-w-0 max-w-64">
+            {(field) => <Select {...field} name="action" defaultValue="all" options={options} />}
+          </FormField>
+          <Button type="submit" variant="secondary">{t("filter")}</Button>
         </form>
       </div>
       {query.isPending ? (
@@ -92,15 +91,15 @@ export function ShiftJournal({ today, permissions }: { today: string; permission
           </ol>
           {(page > 0 || page + 1 < query.data.totalPages) && (
             <div className={s.actionRow}>
-              <button disabled={!page} onClick={() => setPage(page - 1)}>
+              <Button size="sm" variant="secondary" disabled={!page} onClick={() => setPage(page - 1)}>
                 {t("prevPage")}
-              </button>
+              </Button>
               <span>
                 {page + 1} / {query.data.totalPages}
               </span>
-              <button disabled={page + 1 >= query.data.totalPages} onClick={() => setPage(page + 1)}>
+              <Button size="sm" variant="secondary" disabled={page + 1 >= query.data.totalPages} onClick={() => setPage(page + 1)}>
                 {t("nextPage")}
-              </button>
+              </Button>
             </div>
           )}
         </>

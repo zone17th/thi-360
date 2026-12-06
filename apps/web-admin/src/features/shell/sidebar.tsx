@@ -1,14 +1,37 @@
 "use client";
 
-import { BrandWordmark, cn, focusRing } from "@thi360/ui";
+import { BrandLogo, BrandWordmark, cn, focusRing, IconButton } from "@thi360/ui";
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  GraduationCap,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+  ShoppingBag,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId } from "react";
-import { filterNavigation, isActivePath, NAVIGATION } from "@/lib/navigation";
+import { useId, useState } from "react";
+import { filterNavigation, isActivePath, NAVIGATION, type NavGroup } from "@/lib/navigation";
 import { usePermissions } from "@/features/session/session-provider";
+import { RailGroup, type RailSelection } from "./rail-group";
 
-/** Logo và tên sản phẩm ở đầu menu, dùng chung cho sidebar và ngăn menu trên màn hẹp. */
+const groupIcons: Record<string, LucideIcon> = {
+  overview: LayoutDashboard,
+  users: Users,
+  content: BookOpen,
+  commerce: ShoppingBag,
+  learners: GraduationCap,
+  system: Settings2,
+};
+
 export function BrandMark({ className }: { className?: string }) {
   const t = useTranslations("shell");
   return (
@@ -19,79 +42,180 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-/**
- * Danh sách nhóm menu theo quyền. Một nguồn cho cả sidebar (từ `lg`) và ngăn menu (dưới `lg`); `onNavigate` chạy khi
- * bấm một mục, để ngăn menu đóng lại kể cả khi bấm vào chính trang đang mở.
- */
-export function NavigationGroups({ onNavigate }: { onNavigate?: () => void }) {
+function GroupLinks({
+  group,
+  label,
+  pathname,
+  onNavigate,
+}: {
+  group: NavGroup;
+  label: string;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations("nav.items");
+  return (
+    <ul aria-label={label} className="grid gap-0.5 py-1">
+      {group.items.map((item) => {
+        const active = isActivePath(item, pathname),
+          Icon = item.icon;
+        return (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              onClick={onNavigate}
+              className={cn(
+                "relative flex min-h-10 items-center gap-2.5 rounded-sm px-3 py-1 text-label pointer-coarse:min-h-11",
+                focusRing,
+                active
+                  ? "bg-primary-50 font-semibold text-primary-text before:absolute before:inset-y-2 before:left-0 before:border-l-2 before:border-primary-text"
+                  : "font-medium text-text-secondary hover:bg-subtle",
+              )}
+            >
+              <Icon aria-hidden className="size-4 shrink-0" />
+              {t(`${item.id}.label`)}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function NavigationGroups({
+  onNavigate,
+  compact = false,
+  initiallyFolded = false,
+}: {
+  onNavigate?: () => void;
+  compact?: boolean;
+  initiallyFolded?: boolean;
+}) {
   const t = useTranslations();
   const pathname = usePathname();
   const { isLoading, permissions } = usePermissions();
   const groups = filterNavigation(NAVIGATION, permissions);
-  const groupIdPrefix = useId();
+  const prefix = useId();
+  const [closed, setClosed] = useState(() => new Set(initiallyFolded ? NAVIGATION.map((g) => g.id) : []));
+  const [flyout, setFlyout] = useState<RailSelection>(null);
+  const allOpen = groups.every((g) => !closed.has(g.id));
 
-  if (isLoading) {
+  if (isLoading)
     return (
-      <p role="status" className="px-3 py-2 text-caption text-text-muted">
+      <p role="status" className="px-1 py-2 text-caption text-text-muted">
         {t("shell.menuLoading")}
       </p>
     );
-  }
-
-  // Mỗi nhóm là một danh sách mang tên của nhóm, để trình đọc màn hình đọc "Người dùng, danh sách 2 mục".
-  return groups.map((group) => (
-    <div key={group.id} className="flex flex-col gap-0.5">
-      <div
-        id={`${groupIdPrefix}-${group.id}`}
-        className="px-3 pt-3.5 pb-1.5 text-overline font-semibold tracking-[0.08em] text-text-muted uppercase"
-      >
-        {t(`nav.groups.${group.id}`)}
-      </div>
-      <ul aria-labelledby={`${groupIdPrefix}-${group.id}`} className="flex flex-col gap-0.5">
-        {group.items.map((item) => {
-          const active = isActivePath(item, pathname);
-          const Icon = item.icon;
+  return (
+    <>
+      {!compact && (
+        <button
+          type="button"
+          onClick={() => setClosed(new Set(allOpen ? groups.map((g) => g.id) : []))}
+          className={cn(
+            "mb-2 flex min-h-9 items-center justify-between gap-2 rounded-sm px-3 text-caption font-medium text-text-muted hover:bg-subtle hover:text-text pointer-coarse:min-h-11",
+            focusRing,
+          )}
+        >
+          {t(allOpen ? "shell.collapseGroups" : "shell.expandGroups")}
+          {allOpen ? (
+            <ChevronsDownUp aria-hidden className="size-4" />
+          ) : (
+            <ChevronsUpDown aria-hidden className="size-4" />
+          )}
+        </button>
+      )}
+      {groups.map((group) => {
+        const label = t(`nav.groups.${group.id}`);
+        const open = !closed.has(group.id);
+        const Icon = groupIcons[group.id] ?? group.items[0]!.icon;
+        const active = group.items.some((i) => isActivePath(i, pathname));
+        const listId = prefix + group.id;
+        if (compact)
           return (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                onClick={onNavigate}
-                className={cn(
-                  // Màn cảm ứng: mục cao 44px (DESIGN mục 8).
-                  "relative flex h-10 items-center gap-2.5 rounded-sm px-3 text-label transition-colors duration-150 pointer-coarse:h-11 motion-reduce:transition-none",
-                  focusRing,
-                  // Thanh dọc của mục đang mở vẽ bằng `border` (không phải nền): chế độ tương phản cao của hệ
-                  // điều hành bỏ nền và bóng nhưng tô lại viền, nên mục đang mở vẫn phân biệt được (DESIGN 5.13).
-                  active
-                    ? "bg-primary-50 font-semibold text-primary-text before:absolute before:top-2 before:bottom-2 before:left-0 before:border-l-2 before:border-primary-text"
-                    : "font-medium text-text-secondary hover:bg-subtle",
-                )}
-              >
-                <Icon aria-hidden className="size-[18px] shrink-0" />
-                <span>{t(`nav.items.${item.id}.label`)}</span>
-              </Link>
-            </li>
+            <RailGroup
+              key={group.id}
+              id={group.id}
+              label={label}
+              icon={Icon}
+              active={active}
+              selection={flyout}
+              onChange={setFlyout}
+            >
+              <GroupLinks
+                group={group}
+                label={label}
+                pathname={pathname}
+                onNavigate={() => setFlyout(null)}
+              />
+            </RailGroup>
           );
-        })}
-      </ul>
-    </div>
-  ));
+        return (
+          <div key={group.id} className="border-t border-border py-1">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={() =>
+                setClosed((previous) => {
+                  const next = new Set(previous);
+                  if (next.has(group.id)) next.delete(group.id);
+                  else next.add(group.id);
+                  return next;
+                })
+              }
+              className={cn(
+                "flex min-h-9 w-full items-center gap-2 rounded-sm px-2 text-field-label font-semibold text-text-muted hover:bg-subtle pointer-coarse:min-h-11",
+                focusRing,
+                active && !open && "text-primary-text",
+              )}
+            >
+              <Icon aria-hidden className="size-4" />
+              {label}
+              <ChevronDown aria-hidden className={cn("ml-auto size-4", !open && "-rotate-90")} />
+            </button>
+            <div id={listId} hidden={!open} className="pl-2">
+              <GroupLinks group={group} label={label} pathname={pathname} onNavigate={onNavigate} />
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
 }
 
-/**
- * Thanh menu trái 248px, chỉ hiện từ `lg` (1024px); dưới `lg` menu nằm trong ngăn kéo mở từ nút ở thanh trên
- * (`NavDrawer`, DESIGN 5.8). Chỉ hiện mục người dùng có quyền.
- */
 export function Sidebar() {
   const t = useTranslations("shell");
+  const [mode, setMode] = useState<"initial" | "rail" | "folded">("initial");
+  const compact = mode === "rail";
+  const pathname = usePathname();
   return (
     <nav
       aria-label={t("menuLabel")}
-      className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border bg-surface px-3 py-4 lg:flex"
+      className={cn(
+        "sticky top-0 z-20 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-border bg-surface lg:flex",
+        compact ? "w-16 items-center gap-1.5 px-1.5" : "w-62 px-3",
+      )}
     >
-      <BrandMark className="pb-4" />
-      <NavigationGroups />
+      <div
+        className={cn(
+          "sticky top-0 z-10 mb-2 flex shrink-0 items-center border-b border-border bg-surface py-3",
+          compact ? "w-full flex-col gap-2" : "justify-between",
+        )}
+      >
+        {compact ? <BrandLogo label={t("brand")} /> : <BrandMark />}
+        <IconButton
+          icon={compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          aria-label={t(compact ? "expandMenu" : "collapseMenu")}
+          onClick={() => setMode(compact ? "folded" : "rail")}
+        />
+      </div>
+      <NavigationGroups
+        key={compact ? pathname + mode : mode}
+        compact={compact}
+        initiallyFolded={mode === "folded"}
+      />
     </nav>
   );
 }
