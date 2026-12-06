@@ -2828,7 +2828,7 @@
     }
   },
   "shell": {
-    "waitingGrading": "{count, plural, one {# essay awaiting grading} other {# essays awaiting grading}}",
+    "waitingGrading": "Awaiting essay grading: {count}",
     "collapseLabel": "Collapse menu",
     "closeLabel": "Close menu",
     "collapseMenu": "Collapse sidebar",
