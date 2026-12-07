@@ -107,7 +107,7 @@ class ScoreCorrectionApprovalBrowserIT extends ScoreCorrectionFixture {
         authority.install(mandate);
         var root = Path.of(System.getenv("EXAM_PRIVATE_STAGE")).toRealPath();
         var box = Files.createTempDirectory(root.resolve("backend/target"), "correction-approved-");
-        var cmd = new ProcessBuilder("node", "e2e/prepare-runner.cjs", "correction-approval").directory(root.toFile())
+        var cmd = new ProcessBuilder("node", "e2e/prepare-runner.mjs", "correction-approval").directory(root.toFile())
                 .redirectErrorStream(true).redirectOutput(box.resolve("browser.log").toFile());
         var env = cmd.environment();
         var allowed = Set.of("PATH","SYSTEMROOT","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA",

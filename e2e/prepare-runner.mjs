@@ -1,4 +1,7 @@
-const {spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path"),net=require("node:net");
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import net from "node:net";
 const box=process.env.EXAM_BOX,root=process.cwd(),uis=[],urls=[process.env.THI360_WEB_URL,process.env.THI360_ADMIN_URL].map(u=>new URL(u));let browserExit=null,cleanupExit=1;
 const correction = process.argv[2] === "correction-denial";
 const approval = process.argv[2] === "correction-approval";

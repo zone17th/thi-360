@@ -81,7 +81,7 @@ class EligibleGrantBrowserIT extends AbstractKeycloakIntegrationTest {
         var last=purchase(buyer,cardExam,"ICT");
         assertThat(last.entitlement()).isEqualTo(first.entitlement());
         assertThat(last.grant()).isNotEqualTo(first.grant());
-        var pb=new ProcessBuilder("node","e2e/prepare-runner.cjs").directory(root.toFile())
+        var pb=new ProcessBuilder("node","e2e/prepare-runner.mjs").directory(root.toFile())
             .redirectErrorStream(true).redirectOutput(box.resolve("runner.log").toFile());
         var env=pb.environment();env.keySet().removeIf(k->!Set.of("PATH","SYSTEMROOT","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA","COMSPEC","PATHEXT","PLAYWRIGHT_BROWSERS_PATH").contains(k.toUpperCase(java.util.Locale.ROOT)));
         env.put("EXAM_BOX",box.toString());env.put("THI360_WEB_URL",origin("WEB"));

@@ -66,7 +66,7 @@ class FaultAttemptsBrowserIT extends ExhaustedGenerationFixture {
         var box = Files.createTempDirectory(root.resolve("backend/target"), "fault-browser-");
         Files.write(box.resolve("fault.json"), objectMapper.writeValueAsBytes(Map.of("a", a, "b", b,
                 "payment", payment, "document", document)));
-        var command = new ProcessBuilder("node", "e2e/prepare-runner.cjs", "fault").directory(root.toFile())
+        var command = new ProcessBuilder("node", "e2e/prepare-runner.mjs", "fault").directory(root.toFile())
                 .redirectErrorStream(true).redirectOutput(box.resolve("browser.log").toFile());
         var env = command.environment();
         var inherit = Set.of("PATH","SYSTEMROOT","WINDIR","COMSPEC","PATHEXT","USERPROFILE","LOCALAPPDATA",

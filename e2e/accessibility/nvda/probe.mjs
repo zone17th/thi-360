@@ -1,3 +1,4 @@
+import {adminCases} from './admin.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ const out=smoke?dir:process.env.NVDA_CHECK_DIR,app=path.join(repo,'apps/web-stud
 const modules=path.join(repo,'node_modules/.pnpm'),ebPackage=fs.readdirSync(modules).filter(n=>/^esbuild@[0-9.]+$/.test(n));assert.equal(ebPackage.length,1);
 const req=createRequire(path.join(repo,'e2e/package.json')),eb=req(path.join(modules,ebPackage[0],'node_modules/esbuild'));
 const sleep=n=>new Promise(r=>setTimeout(r,n)),hash=b=>createHash('sha256').update(b).digest('hex');
-const result={scope:'SupportList component; in-memory list API and fixture router; no server or physical audio claim',mode:smoke?'DOM-only':'NVDA-speech-output',commit:process.env.GITHUB_SHA??null,runId:process.env.GITHUB_RUN_ID??null,calibrated:false,passed:false,tests:[]};
+const result={scope:'Student support filters and admin desk, journal and reports; real components, fixture services; no physical audio measurement',mode:smoke?'DOM-only':'NVDA-speech-output',commit:process.env.GITHUB_SHA??null,runId:process.env.GITHUB_RUN_ID??null,calibrated:false,passed:false,tests:[]};
 const log=path.join(out,'speech.log');
 const cursor=()=>smoke?0:fs.statSync(log).size;
 const text=start=>fs.readFileSync(log).subarray(start).toString('utf8').split(/\r?\n/).filter(l=>l.startsWith('Speaking '));
@@ -65,6 +66,7 @@ try {
  await page.keyboard.press('Space');await page.waitForFunction(()=>window.fixtureReads.join(',')==='all,NEW');assert.equal(await next.getAttribute('aria-pressed'),'true');assert.equal(await all.getAttribute('aria-pressed'),'false');
  assert.equal(new URL(page.url()).searchParams.get('state'),'NEW');
  result.tests.push({case:'Tab to New and apply support filter',expectedLabel:vi.NEW,focusMatched:true,labelSpoken:smoke?null:true,selected:true,reads:['all','NEW']});
+ await adminCases({browser,repo,eb,smoke,result,spoken,cursor,sleep,hash});
  result.passed=true;result.phase='complete';
 } finally {
  if(browser)await browser.close();

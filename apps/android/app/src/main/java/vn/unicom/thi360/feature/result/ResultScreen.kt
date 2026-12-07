@@ -1,6 +1,5 @@
 package vn.unicom.thi360.feature.result
 
-import vn.unicom.thi360.feature.support.SupportEntry
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +56,8 @@ import vn.unicom.thi360.core.ui.LoadStateView
 import vn.unicom.thi360.core.ui.LocalShellWidth
 import vn.unicom.thi360.core.ui.ShellWidth
 import vn.unicom.thi360.core.ui.StaleBanner
+import vn.unicom.thi360.feature.support.SupportEntry
+import vn.unicom.thi360.shell.routes.LocalAppNavigator
 
 @Composable
 fun ResultScreen(
@@ -158,6 +159,7 @@ fun ResultScreen(
 
             is LoadState.Loaded -> {
                 val result = load.value
+                val canOpenSupport = LocalAppNavigator.current != null
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -249,7 +251,9 @@ fun ResultScreen(
                             else -> Unit
                         }
 
-                        item(key = "support") { SupportEntry("RESULT", result.officialRevisionId?.toString()) }
+                        if (canOpenSupport) {
+                            item(key = "support") { SupportEntry("RESULT", result.officialRevisionId?.toString()) }
+                        }
                         item(key = "info_card") {
                             ResultInfoCard(
                                 result = result,

@@ -48,7 +48,7 @@ class ScoreCorrectionDenialBrowserIT extends ScoreCorrectionFixture {
         var before = attempts.stream().map(this::score).toList();
         var root = Path.of(System.getenv("EXAM_PRIVATE_STAGE")).toRealPath();
         var box = Files.createTempDirectory(root.resolve("backend/target"), "correction-denied-");
-        var command = new ProcessBuilder("node", "e2e/prepare-runner.cjs", "correction-denial")
+        var command = new ProcessBuilder("node", "e2e/prepare-runner.mjs", "correction-denial")
                 .directory(root.toFile()).redirectErrorStream(true).redirectOutput(box.resolve("browser.log").toFile());
         var env = command.environment();
         var allowed = Set.of("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA",

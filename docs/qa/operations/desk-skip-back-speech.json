@@ -1,0 +1,177 @@
+{
+  "scope": "Orca Vietnamese, Chromium 320px, real AppShell, Topbar, Sidebar, detail/incident and header components. In-memory session/router and loopback API fixtures. No hosted CI, NVDA or production server claim.",
+  "source": "apps/web-admin/src/features/shell/app-shell.tsx",
+  "priorSha": "2cf59745cd6e3e4a7dacc46b0a11143fb9d1f1da1a8e35201d78eef8dd7fc979",
+  "candidateSha": "193769667aac707a5c97cf64aa90c4006510cc96b8f3c3a8e3010a04a9d59174",
+  "baseline": {
+    "rows": [
+      {
+        "screen": "VH-02",
+        "mode": "skip",
+        "skipActivationSpeech": [
+          "xuống dòng",
+          "main content.",
+          "clickable."
+        ],
+        "actualSpeech": [
+          "tab"
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": false
+      },
+      {
+        "screen": "VH-03",
+        "mode": "skip",
+        "skipActivationSpeech": [
+          "xuống dòng",
+          "main content.",
+          "clickable."
+        ],
+        "actualSpeech": [
+          "tab"
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": false
+      },
+      {
+        "screen": "VH-02",
+        "mode": "traverse",
+        "skipActivationSpeech": [],
+        "actualSpeech": [
+          "tab",
+          "Về hàng chờ liên kết."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Mở menu điều hướng",
+          "Chuyển sang chế độ tối",
+          "Chọn ngôn ngữ",
+          "Menu tài khoản",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": true
+      },
+      {
+        "screen": "VH-03",
+        "mode": "traverse",
+        "skipActivationSpeech": [],
+        "actualSpeech": [
+          "tab",
+          "Về hàng chờ liên kết."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Mở menu điều hướng",
+          "Chuyển sang chế độ tối",
+          "Chọn ngôn ngữ",
+          "Menu tài khoản",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": true
+      }
+    ],
+    "logSha": "b8b3db276e4a066357d8e307a30f4c12e7ee6eb95b3b298c7cae387fcbe75782",
+    "tree": "68969528f367648e9c5082732783f54d1b26584f"
+  },
+  "candidate": {
+    "rows": [
+      {
+        "screen": "VH-02",
+        "mode": "skip",
+        "skipActivationSpeech": [
+          "xuống dòng",
+          "Về hàng chờ liên kết.",
+          "Về hàng chờ."
+        ],
+        "actualSpeech": [
+          "xuống dòng",
+          "Về hàng chờ liên kết.",
+          "Về hàng chờ."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính"
+        ],
+        "firstReturnSpoken": true,
+        "nextFocus": "Mở đơn hàng liên quan",
+        "destination": "/support?state=NEW#ticket-6188c126-d962-4ce0-a492-abc000000100"
+      },
+      {
+        "screen": "VH-03",
+        "mode": "skip",
+        "skipActivationSpeech": [
+          "xuống dòng",
+          "Về hàng chờ liên kết.",
+          "Về hàng chờ."
+        ],
+        "actualSpeech": [
+          "xuống dòng",
+          "Về hàng chờ liên kết.",
+          "Về hàng chờ."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính"
+        ],
+        "firstReturnSpoken": true,
+        "nextFocus": "6188c126-d962-4ce0-a492-abc000000100",
+        "destination": "/support"
+      },
+      {
+        "screen": "VH-02",
+        "mode": "traverse",
+        "skipActivationSpeech": [],
+        "actualSpeech": [
+          "tab",
+          "Về hàng chờ liên kết."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Mở menu điều hướng",
+          "Chuyển sang chế độ tối",
+          "Chọn ngôn ngữ",
+          "Menu tài khoản",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": true,
+        "nextFocus": "Mở đơn hàng liên quan",
+        "destination": "/support?state=NEW#ticket-6188c126-d962-4ce0-a492-abc000000100"
+      },
+      {
+        "screen": "VH-03",
+        "mode": "traverse",
+        "skipActivationSpeech": [],
+        "actualSpeech": [
+          "tab",
+          "Về hàng chờ liên kết."
+        ],
+        "name": "Về hàng chờ",
+        "tabSequence": [
+          "Chuyển tới nội dung chính",
+          "Mở menu điều hướng",
+          "Chuyển sang chế độ tối",
+          "Chọn ngôn ngữ",
+          "Menu tài khoản",
+          "Về hàng chờ"
+        ],
+        "firstReturnSpoken": true,
+        "nextFocus": "6188c126-d962-4ce0-a492-abc000000100",
+        "destination": "/support"
+      }
+    ],
+    "nonDetailNativeMain": true,
+    "logSha": "890609ccd5207276dfd2cdb4ed35bdb6ec0a1fc3bf7bb8047645a91ee3251232",
+    "tree": "68969528f367648e9c5082732783f54d1b26584f"
+  }
+}

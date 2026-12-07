@@ -39,7 +39,9 @@
     "desk-ci-scope": "56da42e4c43a0647eefbff8397a8d00dcedf790b74a848a6cda34f542f60826e",
     "desk-current-roundtrip": "28042cfe6103ea51edf70c966e47ffe443bd462dcfc66f77142f3a9075d42165",
     "desk-reader-components": "a0a9e88409ea47d3e6e282dd642f3e6c2e42ab29c6c5a8791a6127c320fc9389",
-    "report-orca-final": "114f96ec2e553b385826b4fd74a54dbc609181cf45a20eedb2a1070890f39368"
+    "report-orca-final": "114f96ec2e553b385826b4fd74a54dbc609181cf45a20eedb2a1070890f39368",
+    "ht01-hosted-nvda-filter": "8f99a5916e4e66845030f2f601b27966e946ccbf9bce205f1a178a5b0478c5f2",
+    "desk-skip-back-speech": "0d0b779525724d85eb456818bade77fac33d9601c8d16ddbea1485089765d8be"
   },
   "rows": {
     "HT-01": {
@@ -214,10 +216,11 @@
       ],
       "state": "30 phiếu → lọc đúng một → rỗng → xóa lọc. Đã giữ và thử lại sau lỗi 503.",
       "keyboard": "Tab + Space/Enter; Back về đúng phiếu.",
-      "reader": "Orca đọc tên cả bốn nút và trạng thái sau Space, trên trang tiếng Việt và tiếng Anh.",
+      "reader": "Orca đọc tên cả bốn nút và trạng thái sau Space, trên trang tiếng Việt và tiếng Anh. NVDA trên Windows (tiếng Việt, 320 px) đọc “Mới” khi Tab từ “Tất cả”; nhấn Space chọn “Mới” và đọc dữ liệu mẫu thêm đúng một lần. Chỉ kiểm danh sách HT-01.",
       "receipts": [
         "learner-header-keyboard",
-        "learner-card-form-speech"
+        "learner-card-form-speech",
+        "ht01-hosted-nvda-filter"
       ]
     },
     "HT-02": {
@@ -914,12 +917,13 @@
       ],
       "state": "Giữ lần đọc tin đầu, trả lỗi 503 rồi tải lại: một tin công khai, ghi chú nội bộ rỗng. Hai hộp thoại giữ riêng bản nháp; không có lệnh ghi.",
       "keyboard": "Tab + Enter thử lại. Mở từng hộp thoại, nhập nháp, Escape trả focus đúng nút; mở lại vẫn đúng nội dung riêng.",
-      "reader": "Orca tiếng Việt trên Chromium 320 px, component thật dùng dữ liệu mẫu. Tab tới “Về hàng chờ”: không ghi được tên tự đọc, đọc tên khi hỏi.",
+      "reader": "Orca tiếng Việt, Chromium 320 px với khung quản trị: Tab qua thanh điều hướng đọc “Về hàng chờ”; sau khi sửa, kích hoạt “Chuyển tới nội dung chính” cũng đọc ngay tên liên kết. Tab kế tiếp tới đúng liên kết kế tiếp. Dữ liệu mẫu; không phải NVDA.",
       "receipts": [
         "desk-filter-browser",
         "desk-card-details",
         "casefile-fetch-states",
-        "desk-reader-components"
+        "desk-reader-components",
+        "desk-skip-back-speech"
       ]
     },
     "VH-03": {
@@ -1057,13 +1061,14 @@
       ],
       "state": "Giữ lần đọc đầu, trả lỗi 503, tải lại từ máy chủ: đúng sự cố và 0 hồ sơ liên kết. Lượt trước gỡ phiếu cuối và từ chối đồng nghiệp mất quyền. Ca thành viên sự cố ở 320 px đạt trên Chromium và fixture Java riêng.",
       "keyboard": "Tab tới Tải lại, Enter khôi phục chi tiết tại cả hai kích thước; không phát lệnh ghi trong lúc tải lại.",
-      "reader": "Orca tiếng Việt trên Chromium 320 px, component thật dùng dữ liệu mẫu. Tab tới “Về hàng chờ”: không ghi được tên tự đọc, đọc tên khi hỏi.",
+      "reader": "Orca tiếng Việt, Chromium 320 px với khung quản trị: Tab qua thanh điều hướng đọc “Về hàng chờ”; sau khi sửa, kích hoạt “Chuyển tới nội dung chính” cũng đọc ngay tên liên kết. Tab kế tiếp tới đúng liên kết kế tiếp. Dữ liệu mẫu; không phải NVDA.",
       "receipts": [
         "last-incident-removal",
         "desk-card-details",
         "incident-retry",
         "desk-ci-scope",
-        "desk-reader-components"
+        "desk-reader-components",
+        "desk-skip-back-speech"
       ]
     },
     "VH-04": {

@@ -313,3 +313,5 @@ Bàn hỗ trợ VH-01–04: [lời đọc Orca sau phím điều hướng và kh
 Cập nhật [gói QA](qa-packet.pre-pr.json) theo các lượt kiểm vùng ảnh hưởng (final-live-qa). Không thay đổi điều kiện nghiệm thu trên thiết bị và PR.
 
 Hai bộ công cụ trạm Mac ở trên là bản chia sẻ công khai; tham số kết nối thay địa chỉ của trạm thật. [Đối chiếu bản gốc và bản chia sẻ](public-station-archives.json).
+
+[Kiểm trên PR #35](https://github.com/zone17th/thi-360/pull/35): [NVDA đọc tên bộ lọc HT-01](ht01-hosted-nvda-filter.json) trên Windows; [kiểm ba bản sửa CI theo vùng](pr35-scoped-fixes.json); [sửa focus của liên kết quay lại](desk-skip-back-speech.json) sau khi bỏ qua thanh điều hướng quản trị. Các kết quả được ghi theo bản đã chạy.
