@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import {
   Button,
   Card,
+  Chip,
   cn,
   DetailHeader,
   EmptyState,
@@ -272,7 +273,11 @@ function AttemptDetailContent({
               </StatusChip>
             )}
             {attempt.regrading && <StatusChip tone="info">{t("list.regrading")}</StatusChip>}
-            {kindLabel && <ListCardTag>{kindLabel}</ListCardTag>}
+            {kindLabel && (
+              <Chip variant="tag" className="h-auto min-h-6 max-w-full border-border bg-surface px-2.5 whitespace-normal wrap-anywhere text-text-secondary">
+                {kindLabel}
+              </Chip>
+            )}
             {scopeLabel && <ListCardTag>{scopeLabel}</ListCardTag>}
             {attempt.partCode && <ListCardTag>{attempt.partCode}</ListCardTag>}
           </>
