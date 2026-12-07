@@ -632,7 +632,8 @@ public class SolverInputBuilder {
                     topics(section.topicQuotas(), mapid), examQuotas,
                     caps.stream().map(cap -> new TopicCap(cap.ruleId(),
                             cap.scope() == CompiledMapidRules.Cap.Scope.GROUP ? cap.groupId() : null,
-                            withDescendants(cap.nodeIds()).stream().map(UUID::toString).toList(), cap.max())).toList(),
+                            withDescendants(cap.nodeIds()).stream().map(UUID::toString).toList(), cap.max(),
+                            cap.groupIds())).toList(),
                     mapid, topicCells(section));
         }
 

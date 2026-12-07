@@ -656,7 +656,7 @@ final class ExamCheckPathPresenter {
     private static boolean hasSourceRule(ExamSection section, QuestionBlock block) {
         return section.mapidMode() == vn.unicom.thi360.exam.domain.MapidMode.MATRIX
                 && section.mapidRules().stream().anyMatch(rule -> rule.type() == vn.unicom.thi360.exam.domain.MapidRuleType.SOURCE
-                        && (rule.groupId() == null || rule.groupId().equals(block.id())));
+                        && rule.covers(block));
     }
 
     private static void add(Map<String, ObjectNode> issues, ObjectNode issue) { issues.putIfAbsent(issue.path("key").asText(), issue); }

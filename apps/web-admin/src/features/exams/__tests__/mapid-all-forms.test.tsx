@@ -237,6 +237,37 @@ describe("AC-C3 Ngữ văn và Tiếng Anh: quy tắc riêng từng dòng", () =
     expect(scope).toHaveTextContent("Toàn môn");
   });
 
+  it("uniworkos UNI-1770: môn có câu đơn và câu chùm chọn được Áp dụng cho từng loại câu, quy tắc lưu theo loại", async () => {
+    const user = userEvent.setup();
+    const set = row("r3", { questionType: "QUESTION_SET", childAnswerType: "SINGLE_CHOICE", setCount: 2, setSize: 5, questionCount: 10 });
+    const { server } = await open("QDA", parts("VAN", [...rows(), set], matrix(rule("ms"))));
+    await user.click(screen.getByTestId("mapid-rule-add"));
+    const box = await dialog();
+    await user.click(within(within(box).getByTestId("mapid-rule-scope")).getByRole("combobox"));
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Toàn môn · 30 câu", "Các câu đơn · 20 câu", "Các câu chùm · 10 câu"]);
+    await user.click(screen.getByRole("option", { name: "Các câu chùm · 10 câu" }));
+    expect(within(box).getByTestId("mapid-rule-scope")).toHaveTextContent("Gồm các dòng: Dong r3");
+    await user.click(within(box).getByTestId("mapid-rule-type-COUNT"));
+    await pickInDialog(user, box, /2V1 Đọc hiểu văn bản/);
+    const count = within(box).getByTestId("mapid-rule-count");
+    await user.clear(count);
+    await user.type(count, "11");
+    expect(within(box).getByText(/Số câu vượt số câu của các câu chùm \(10\)/)).toBeInTheDocument();
+    await user.clear(count);
+    await user.type(count, "4");
+    expect(within(box).getByText(/Trong 10 câu của các câu chùm, lấy ít nhất 4 câu thuộc/)).toBeInTheDocument();
+    await user.click(within(box).getByTestId("mapid-rule-save"));
+    const added = screen.getAllByTestId(/^mapid-rule-row-/).at(-1)!;
+    expect(added).toHaveTextContent(/^Các câu chùm · Ít nhất 4\/10 câu thuộc/);
+    await user.click(within(added).getByRole("button", { name: /^Sửa quy tắc/ }));
+    expect(within(within(await dialog("Sửa quy tắc")).getByTestId("mapid-rule-scope")).getByRole("combobox")).toHaveTextContent("Các câu chùm · 10 câu");
+    await user.keyboard("{Escape}");
+    await save(user);
+    const section = await saved(server);
+    expect((section.mapidRules as Wire[])[1]).toEqual(expect.objectContaining({ type: "COUNT", questionKind: "SET", comparator: "AT_LEAST", count: 4, nodeIds: ["kn-2V1"] }));
+    expect((section.mapidRules as Wire[])[1]!.groupId ?? null).toBeNull();
+  });
+
   it("ngân sách lồng: dòng vượt số của môn bị cảnh báo tại bảng của dòng", async () => {
     const user = userEvent.setup();
     const count = (id: string, groupId: string | null, n: number) => rule(id, { groupId, type: "COUNT", comparator: "EXACT", count: n });

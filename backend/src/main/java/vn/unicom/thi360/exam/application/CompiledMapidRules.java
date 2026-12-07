@@ -42,15 +42,24 @@ public record CompiledMapidRules(ExamSection effectiveSection, List<Cap> caps, M
         return List.copyOf(all);
     }
 
-    /** An upper bound over a whole section ({@code SUBJECT}) or over one block ({@code GROUP}, then {@code groupId} is set). */
-    public record Cap(String ruleId, Scope scope, String groupId, List<UUID> nodeIds, int max) {
+    /**
+     * An upper bound over a whole section ({@code SUBJECT}), over one block ({@code GROUP}, then {@code groupId} is
+     * set) or over the blocks of one question kind ({@code GROUPS}, then {@code groupIds} lists them).
+     */
+    public record Cap(String ruleId, Scope scope, String groupId, List<String> groupIds, List<UUID> nodeIds, int max) {
         public Cap {
+            groupIds = List.copyOf(groupIds);
             nodeIds = List.copyOf(nodeIds);
+        }
+
+        public Cap(String ruleId, Scope scope, String groupId, List<UUID> nodeIds, int max) {
+            this(ruleId, scope, groupId, List.of(), nodeIds, max);
         }
 
         public enum Scope {
             SUBJECT,
-            GROUP
+            GROUP,
+            GROUPS
         }
     }
 }
