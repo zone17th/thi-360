@@ -1,0 +1,47 @@
+{
+  "previousPrHead": "8c9ca3a2385b8ecb7945d53606b00b6ff84b564f",
+  "reviewedFileBlobs": {
+    "apps/android/ci/test-scope.mjs": "5f65cd7aa76203883760bd8d62d4a0b24847814d",
+    ".github/workflows/android.yml": "549cc1e7a2edbab8fe866c46fc3ec4db0833a881",
+    "apps/android/app/src/test/java/vn/unicom/thi360/feature/history/HistoryFilterTest.kt": "1800d299e3c7734a4651e42fe980756cbe3cd4f2",
+    "apps/android/app/src/main/res/values/strings_support.xml": "ea193af5605be841f5c1f4a9ae21b9dbd30266d0",
+    "apps/android/app/src/main/res/values-en/strings_support.xml": "0f10a074b00234bb67d93c13e7ad515f8caf4a0e",
+    ".github/scripts/ios-test-scope.mjs": "1b3e32a5f848e54fbcb99766f3d2e624e4661a51",
+    ".github/scripts/ios-test-scope.test.mjs": "552308ef42655d6e57cde2595bb4f2980bad6dbd"
+  },
+  "android": {
+    "run": "https://github.com/zone17th/thi-360/actions/runs/47931349366",
+    "unit": {
+      "job": "https://github.com/zone17th/thi-360/actions/runs/47931349366/job/147020298955",
+      "conclusion": "success",
+      "expectedClasses": 6,
+      "actualClasses": 6,
+      "actual": 23,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "allSelected": true,
+      "summarySha256": "06f1e8f237addf200220179009741490606e263f0ad1dac1ab19224610056b8a"
+    },
+    "emulator": {
+      "job": "https://github.com/zone17th/thi-360/actions/runs/47931349366/job/147020299234",
+      "conclusion": "success",
+      "expectedClasses": 6,
+      "actualClasses": 6,
+      "actual": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "allSelected": true,
+      "summarySha256": "1f570256cb9e9122f1e771db0a83cbb82099070519925172fca2c31d1a285bbb"
+    },
+    "privateFixtureMethods": 9,
+    "privateMethodsInGenericCount": 0
+  },
+  "iosSelector": {
+    "passed": 2,
+    "failed": 0,
+    "command": "node --test .github/scripts/ios-test-scope.test.mjs",
+    "scope": "Result, history and contract classes; selectors verified separately from actual XCTest runs."
+  }
+}
