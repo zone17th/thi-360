@@ -1,13 +1,26 @@
 """Capture only the account support editor and keyboard on an actual open Duo."""
 from pathlib import Path
-import hashlib,json,os,plistlib,shutil,ssl,struct,subprocess as sp,sys,time,uuid
+import hashlib,json,os,plistlib,shutil,ssl,struct,subprocess as sp,sys,tempfile,time,uuid
 A=Path(__file__).resolve().parent;ROOT=Path(os.environ['GITHUB_WORKSPACE']).resolve()
 P=Path(os.environ['RUNNER_TEMP']).resolve()/'duo-private';PUB=A/'evidence'
 api='http://127.0.0.1:24106';issuer='https://127.0.0.1:24842/presentation';name='UNI3032 Private Inner Display'
 loc=os.environ['POSE_LOCALE'];assert loc in ('vi','en');theme={'vi':'light','en':'dark'}[loc]
 cat='accessibility-extra-extra-extra-large'
 def call(*args,cwd=None,timeout=100):
- return sp.check_output(list(map(str,args)),cwd=cwd,stderr=sp.PIPE,timeout=timeout)
+ # Xcode tools start background services. A pipe inherited by one of these
+ # services must not keep a completed query waiting for EOF.
+ argv=list(map(str,args))
+ with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+  p=sp.run(argv,cwd=cwd,stdin=sp.DEVNULL,stdout=out,stderr=err,timeout=timeout)
+  if p.returncode:
+   err.seek(0);raise sp.CalledProcessError(p.returncode,argv,stderr=err.read(6000))
+  out.seek(0);return out.read()
+def result_query(*args):
+ for n in range(3):
+  try:return call('xcrun','xcresulttool',*args,timeout=180)
+  except (sp.TimeoutExpired,sp.CalledProcessError):
+   if n==2:raise
+   time.sleep(2)
 def sim(*v):
  if v[0]!='get_app_container':return call('xcrun','simctl',*v).decode().strip()
  for attempt in range(3):
@@ -26,10 +39,10 @@ def private_log(argv,label,*,cwd=A,env=None,timeout=900):
  if p.returncode:raise RuntimeError(label+' exited '+str(p.returncode)+'; see encrypted diagnostic')
  print('Completed '+label,flush=True)
 def counts(path,case,device=None):
- v=json.loads(call('xcrun','xcresulttool','get','test-results','summary','--path',path))
+ v=json.loads(result_query('get','test-results','summary','--path',path))
  assert [v.get(k) for k in ('totalTestCount','passedTests','failedTests','skippedTests')]==[1,1,0,0],case
  if device:assert v['devicesAndConfigurations'][0]['device']['deviceId'].lower()==device.lower()
- tests=call('xcrun','xcresulttool','get','test-results','tests','--path',path)
+ tests=result_query('get','test-results','tests','--path',path)
  assert case.encode() in tests
  return {'case':case,'passed':1,'failed':0,'skipped':0,'testListSha256':hashlib.sha256(tests).hexdigest()}
 def xc(proj,scheme,dest,dd):
@@ -61,7 +74,7 @@ def enroll(dev):
  provision_result=counts(provision,provision_case,dev)
  # This is the public DER read inside the passing, UDID-bound enrollment test.
  # The real product still must find the private key on that same simulator and sign.
- export=P/'provision-export';call('xcrun','xcresulttool','export','attachments','--path',provision,'--output-path',export)
+ export=P/'provision-export';call('xcrun','xcresulttool','export','attachments','--path',provision,'--output-path',export,timeout=300)
  candidates=[a for row in json.loads((export/'manifest.json').read_bytes()) for a in row['attachments']
              if a.get('suggestedHumanReadableName','').startswith('duo-public-holder') and a.get('deviceId','').lower()==dev.lower()]
  assert len(candidates)==1,'Expected exactly one public leaf in the device-bound enrollment test'
