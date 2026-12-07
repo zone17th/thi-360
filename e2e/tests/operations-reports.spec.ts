@@ -12,12 +12,16 @@ type Fixture = {
   cases: {
     name: string;
     group: string;
-    mode: string;
+    mode: "cash" | "received" | "resolved";
     day: string;
     csv: string;
   }[];
 };
 const caseNames = ["payment", "refund", "reversal", "ticket", "resolved"] as const;
+const detailLabels = {
+  vi: { cash: "Các khoản tiền gốc", received: "Yêu cầu đã nhận", resolved: "Yêu cầu đã xử lý" },
+  en: { cash: "Original cash fields", received: "Received tickets", resolved: "Resolved tickets" },
+} as const;
 async function fixture(): Promise<Fixture> {
   const path = process.env.BOARD_BROWSER_FIXTURE;
   if (!path)
@@ -137,9 +141,11 @@ if (process.env.BOARD_BROWSER_TURN !== "registered") {
           await expect(groupLink).toHaveAttribute("aria-current","page");
           await page.getByLabel(/From date|Từ ngày/).fill(c.day);
           await page.getByLabel(/Through date|Đến ngày/).fill(c.day);
-          await page
-            .getByLabel(/Report detail|Mức dữ liệu/)
-            .selectOption(c.mode);
+          const detail = page.getByRole("combobox", { name: /Report detail|Mức dữ liệu/ });
+          const option = detailLabels[locale][c.mode];
+          await detail.click();
+          await page.getByRole("option", { name: option, exact: true }).click();
+          await expect(detail).toHaveText(option);
           const route = "/api/v1/admin/reports/snapshots/" +
             (c.mode === "cash" ? "cash-source-fields" : "tickets");
           const [issued] = await Promise.all([

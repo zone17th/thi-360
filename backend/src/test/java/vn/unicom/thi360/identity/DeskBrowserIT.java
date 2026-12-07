@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -176,6 +177,24 @@ class DeskBrowserIT extends SupportHttpFixture {
         return new PendingGrant(order.id(),UUID.fromString(ticket));
     }
 
+    private void runBrowser(ProcessBuilder builder, int minutes) throws Exception {
+        var dir = Files.createDirectories(Path.of(System.getenv("DESK_BROWSER_RESULTS")));
+        var log = Files.createTempFile(dir, "browser-process-", ".log");
+        // Failsafe owns the forked JVM's native streams. Keep Chromium and Next.js on private streams.
+        var child = builder.redirectInput(ProcessBuilder.Redirect.PIPE)
+                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            child.getOutputStream().close();
+            assertThat(child.waitFor(minutes, TimeUnit.MINUTES)).as("browser timeout; see %s", log).isTrue();
+            assertThat(child.exitValue()).as("browser exit; see %s", log).isZero();
+        } finally {
+            if (child.isAlive()) {
+                child.descendants().toList().reversed().forEach(ProcessHandle::destroyForcibly);
+                child.destroyForcibly();
+            }
+        }
+    }
+
     @Test
     @EnabledIfEnvironmentVariable(named="DESK_BROWSER_SCOPE", matches="header-filter")
     void supportAndAuditFiltersOnRealPages() throws Exception {
@@ -183,12 +202,10 @@ class DeskBrowserIT extends SupportHttpFixture {
         var operator=agent(QUEUE,"SUPPORT.VIEW","SUPPORT.MODIFY","AUDIT.VIEW");
         ok(send(login(true,null),null,"/api/v1/admin/support/tickets/"+ticket+"/assignments",Map.of("expectedVersion",0)));
         var e2e=Path.of(System.getenv("DESK_BROWSER_STAGE")).toRealPath().resolve("e2e");
-        var process=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","--config","tests/helpers/desk-browser.config.ts","support-audit-layout.spec.ts").directory(e2e.toFile()).inheritIO();
+        var process=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","--config","tests/helpers/desk-browser.config.ts","support-audit-layout.spec.ts").directory(e2e.toFile());
         var env=process.environment();env.put("THI360_ADMIN_URL",ORIGIN);env.put("THI360_API_URL","http://localhost:"+apiPort);
         env.put("DESK_FILTER_LAYOUT_CASE",mapper.writeValueAsString(Map.of("operator",operator,"password",PASSWORD,"ticket",ticket)));
-        var child=process.start();
-        try { assertThat(child.waitFor(4,TimeUnit.MINUTES)).as("support/audit layout browser").isTrue();assertThat(child.exitValue()).isZero(); }
-        finally { if(child.isAlive()){child.descendants().toList().reversed().forEach(ProcessHandle::destroyForcibly);child.destroyForcibly();} }
+        runBrowser(process, 4);
     }
 
     @Test
@@ -202,18 +219,12 @@ class DeskBrowserIT extends SupportHttpFixture {
         assertThat(jdbc.update("INSERT INTO identity.user_permission(user_id,permission_id,reason) SELECT ?,id,'Journal browser fixture' FROM identity.permission WHERE code='ATTEMPT.VIEW'",account.getId())).isOne();
         var e2e=Path.of(System.getenv("DESK_BROWSER_STAGE")).toRealPath().resolve("e2e");
         var process=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","--config","tests/helpers/desk-browser.config.ts","operations/desk-journal-roundtrip.spec.ts")
-                .directory(e2e.toFile()).inheritIO();
+                .directory(e2e.toFile());
         var env=process.environment();
         env.put("THI360_ADMIN_URL",ORIGIN);env.put("THI360_WEB_URL",ORIGIN);env.put("THI360_API_URL","http://localhost:"+apiPort);
         env.put("THI360_DEV_PLATFORM_PASSWORD",TEST_PLATFORM_PASSWORD);
         env.put("DESK_BROWSER_CASE",mapper.writeValueAsString(Map.of("supervisor",supervisor,"ticket",ticket,"orderCode",attempt.orderCode(),"password",PASSWORD,"attempt",attempt)));
-        var child=process.start();
-        try {
-            assertThat(child.waitFor(5,TimeUnit.MINUTES)).as("bounded journal browser").isTrue();
-            assertThat(child.exitValue()).isZero();
-        } finally {
-            if(child.isAlive()){child.descendants().toList().reversed().forEach(ProcessHandle::destroyForcibly);child.destroyForcibly();}
-        }
+        runBrowser(process, 5);
     }
 
     @Test
@@ -230,18 +241,12 @@ class DeskBrowserIT extends SupportHttpFixture {
         var outside=agent(UUID.randomUUID(),"SUPPORT.VIEW","SUPPORT.MODIFY");
         var e2e=Path.of(System.getenv("DESK_BROWSER_STAGE")).toRealPath().resolve("e2e");
         var process=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","--config","tests/helpers/desk-browser.config.ts","operations/desk-incident-membership.spec.ts")
-                .directory(e2e.toFile()).inheritIO();
+                .directory(e2e.toFile());
         var env=process.environment();
         env.put("THI360_ADMIN_URL",ORIGIN);env.put("THI360_API_URL","http://localhost:"+apiPort);
         env.put("DESK_BROWSER_CASE",mapper.writeValueAsString(Map.of("supervisor",supervisor,"first",colleague,"second",outside,"password",PASSWORD,
                 "incident",Map.of("first",ticketA,"second",ticketB,"ownerA",ownerA,"ownerB",ownerB))));
-        var child=process.start();
-        try {
-            assertThat(child.waitFor(4,TimeUnit.MINUTES)).as("bounded incident browser").isTrue();
-            assertThat(child.exitValue()).isZero();
-        } finally {
-            if(child.isAlive()){child.descendants().toList().reversed().forEach(ProcessHandle::destroyForcibly);child.destroyForcibly();}
-        }
+        runBrowser(process, 4);
     }
 
     @Test void transferChangesTwoOpenDesks() throws Exception {
@@ -278,23 +283,17 @@ class DeskBrowserIT extends SupportHttpFixture {
         jdbc.update("INSERT INTO identity.ops_group_grant(realm,principal_id,kind,group_key) VALUES ('APP',?,'QUEUE',?)",account.getId(),destination.toString());
         var e2e=Path.of(System.getenv("DESK_BROWSER_STAGE")).toRealPath().resolve("e2e");
         var process=new ProcessBuilder("node","node_modules/@playwright/test/cli.js","test","--config","tests/helpers/desk-browser.config.ts")
-            .directory(e2e.toFile()).inheritIO();
+            .directory(e2e.toFile());
         var env=process.environment();
         env.put("THI360_ADMIN_URL",ORIGIN);env.put("THI360_WEB_URL",ORIGIN);env.put("THI360_API_URL","http://localhost:"+apiPort);
         env.put("THI360_DEV_PLATFORM_PASSWORD",TEST_PLATFORM_PASSWORD);
         if ("transfer".equals(System.getenv("DESK_BROWSER_SCOPE"))) process.command().add("admin-support-desk.spec.ts");
         env.put("DESK_BROWSER_CASE",mapper.writeValueAsString(Map.of("first",first,"second",second,
             "supervisor",supervisor,"ticket",ticket,"password",PASSWORD,"destination",destination,"orderCode",orderCode,"attempt",attempt,"incident",incidentCase,"grantTicket",pending.ticket())));
-        var child=process.start();
-        try{
-            assertThat(child.waitFor(4,TimeUnit.MINUTES)).as("bounded desk browser").isTrue();
-            assertThat(child.exitValue()).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM commerce.entitlement_grant WHERE order_id=?",Integer.class,pending.order())).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM commerce.refund WHERE order_id=?",Integer.class,pending.order())).isZero();
-            assertThat(jdbc.queryForObject("SELECT queue_id FROM support.ticket WHERE id=?",UUID.class,ticket)).isEqualTo(destination);
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM support.workflow_change WHERE ticket_id=? AND action='ASSIGN'",Integer.class,ticket)).isOne();
-        }finally{
-            if(child.isAlive()){child.descendants().toList().reversed().forEach(ProcessHandle::destroyForcibly);child.destroyForcibly();}
-        }
+        runBrowser(process, 4);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM commerce.entitlement_grant WHERE order_id=?",Integer.class,pending.order())).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM commerce.refund WHERE order_id=?",Integer.class,pending.order())).isZero();
+        assertThat(jdbc.queryForObject("SELECT queue_id FROM support.ticket WHERE id=?",UUID.class,ticket)).isEqualTo(destination);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM support.workflow_change WHERE ticket_id=? AND action='ASSIGN'",Integer.class,ticket)).isOne();
     }
 }

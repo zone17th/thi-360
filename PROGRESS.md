@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+**08/12 · UNI-3010/3032/3038.** [PR chính #399 vào develop](https://github.com/UNIAI-TEAM/thi-360/pull/399): [hai ca biên nhận của bản iPhone mới](docs/qa/operations/pr399-signed-receipts.json) đạt, gồm cả web → Android → iPhone và từ chối tài khoản khác. [Các lượt Chromium trong vùng sửa](docs/qa/operations/pr399-scoped-browser.json): 10 ca dashboard/quyền/lượt thi, 13 ca bộ lọc báo cáo, ca bàn giao phiếu và ca về đúng hồ sơ/hàng Nhật ký đều đạt. Còn xác minh màn trong Duo; nghiệm thu 22/24.
+
 **08/12 · UNI-3010/3032/3038.** [PR #35](https://github.com/zone17th/thi-360/pull/35): sau review đã sửa việc PDF tải chậm mở đè PNG, giữ đúng nguồn khi quay về từ Nhật ký, và phân trang theo quyền. 3/3 đối chứng iOS, 25/25 ca web ở vùng sửa và 15/15 ca Nhật ký đạt. [Bằng chứng vùng ảnh hưởng](docs/qa/operations/pr35-reviewed-fixes.json). Đang kiểm bản ký mới và màn trong Duo. Chưa nghiệm thu cuối/merge.
 
 **08/12 · UNI-3032/3038.** W5 iOS đạt 7/7, VoiceOver có tin mới đạt ở cả tiếng Việt và tiếng Anh. Biên nhận mới tạo trên web khớp đủ chín mã trên Android và iPhone; tài khoản khác bị từ chối. [Kết quả gốc theo nền tảng](docs/qa/operations/current-three-client-receipt.json). Còn nghiệm thu màn trong Duo và kiểm tra trên PR; tổng 22/24.
@@ -1138,3 +1140,4 @@ Danh sách đầy đủ ở `PRD.md` mục 6 (P1–P12) và spec mục 14. Tóm 
 - Chưa có SRS-HSA-QDA-001 bản đầy đủ trong repo; mới có nội dung trích trong các PBI.
 
 [agent] UNI-3032, 02:10 ngày 08/12: đã kiểm cú pháp và đối chiếu nguồn iPhone của bản sửa PDF trả chậm mở đè PNG. PR #35 vào develop đang mở; đầu PR hiện chưa chứa bản sửa này. Bộ chờ dựng đang chạy. Chưa có bản ký mới hay kết quả mới cho hai luồng biên nhận.
+[agent] UNI-3032, 08/12 02:17: Đã đối chiếu đầu PR #35 vào develop (f53c4052). Ba vấn đề trong phạm vi review native đã được xử lý. Ba XCTest cho thao tác đổi/đóng tệp đều thất bại trên bản cũ và đều đạt trên bản sửa; bộ chọn test iOS qua node --check. Chưa có kết quả mới cho hai luồng biên nhận iPhone trên bản này: chủ phiếu/tài khoản khác và đọc biên nhận web sau Android. Không cộng task hay chạy lại picker/Back.

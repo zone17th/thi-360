@@ -1,0 +1,56 @@
+{
+  "testedCommit": "064542914f475e3a00b9866fc732190dd8feabfa",
+  "iOSSourceTree": "bdceecde338a3e12778e0a1004c073caeaa35a60",
+  "androidSourceTree": "4a70115a42c3d27b88bf825505510f1a99d1815c",
+  "phone": {
+    "apple": {
+      "case": "testCrossDeviceReceipt",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "summarySha256": "93c11a538b76ae7e1af6aaee9ea759c6e9b52c31ca471862ec8476fcf324753c",
+      "testsSha256": "5e8f7a6af11193c4622cd8e0c497b4e54e34781d3d4847eb3a26702470971437",
+      "originalArchiveSha256": "a29c22717262e66104f873143b56936783778bbedae615e0aebaf02ebb425b9f"
+    },
+    "accountSequence": [
+      "owner: PDF and PNG readable",
+      "second account: both denied",
+      "owner: both readable again"
+    ],
+    "fixtureReleased": true
+  },
+  "webToAndroidToIPhone": {
+    "webCase": "create a web receipt and two readable files for the native readers",
+    "webJUnitSha256": "6984fe2fbec0c89b499a702aa1882401aac43765f35c22ecf69707d08a53aafa",
+    "androidBinaries": {
+      "app-dev-debug.apk": "510510614497718e634fda1b1120e1a464394ffc5b25efa359878b759d4dfb9d",
+      "app-dev-debug-androidTest.apk": "9f9248542b9339443b9912864430d1ea39fee12af1f49458181ff208eadf9099"
+    },
+    "androidOwnerAndDenialLogs": {
+      "readWebReceipt": "1b7599be6cfe5a1b165b0db5f4d9f085dbea3dd6853b29886d466ac014dc58ed",
+      "secondOwnerCannotReadWebReceipt": "62334398c585a913334418bf2c58aaa37716f648d80810de118b7d3263f01253"
+    },
+    "matchedFields": [
+      "runId",
+      "ownerId",
+      "secondOwnerId",
+      "receiptId",
+      "ticketId",
+      "messageId",
+      "messageKey",
+      "file1Id",
+      "file2Id"
+    ],
+    "apple": {
+      "case": "testReadsWebReceipt",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "summarySha256": "7e4545b9324ab2482b102c21c36da9f15dbd47f74123915f2b97b88e22a6eee9",
+      "testsSha256": "69c84a4c1aa5332f2c80be1ee5fd092103823e91d89adb715dc0958f6c3e980b",
+      "originalArchiveSha256": "ed280bd154945dd56655729be7edcc7d5a03f8f8ef9c72d7ddd80c35bdeac713"
+    },
+    "fixtureReleased": true
+  },
+  "excluded": "Duo inner display and unrelated tests."
+}

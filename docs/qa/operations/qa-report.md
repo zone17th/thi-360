@@ -1,5 +1,7 @@
 # Nghiệm thu vận hành UNI-3010 — kết quả local trước PR
 
+**[PR #399 vào develop](https://github.com/UNIAI-TEAM/thi-360/pull/399).** [Hai ca biên nhận trên bản iPhone đã ký](pr399-signed-receipts.json) đều đạt. Chủ phiếu đọc được PDF/PNG, tài khoản khác bị từ chối; biên nhận mới tạo trên web khớp đúng chín trường khi đọc trên Android rồi iPhone. Đã lưu hai XCResult gốc và trả hai fixture. Màn trong Duo vẫn chưa có kết quả; không dùng ảnh màn ngoài để nghiệm thu.
+
 **22/24 task đạt trong phạm vi triển khai.** Còn iOS và nghiệm thu QA cuối. [Diễn tập quay lui cục bộ đã đạt](roll-local-acceptance.json); chưa phê duyệt quay lui hoặc mở ghi trên production. iOS W5 đạt 7/7: Back trên iPhone/iPad, chọn và gỡ PDF trên iPhone, [chọn và gỡ PDF trên iPad](ios-current-tablet-live.json), [biên nhận và hai tệp trên iPhone](ios-current-phone-live.json), [quay về đúng đơn, lịch sử và kết quả trên Duo](ios-current-duo-origin-live.json), [chọn và gỡ PDF trên Duo](ios-current-duo-picker-live.json). [Bản kiểm Duo mới](ios-duo-visible-text.json) đã chạy trên máy đã ký; [VoiceOver tiếng Việt và Anh đều đạt](ios-current-incoming-voiceover.json); [biên nhận chung web → Android → iPhone đã đạt](current-three-client-receipt.json); còn nghiệm thu ảnh màn trong Duo.
 
 **Sau thay đổi giờ liên kết NK-03:** C4 và toàn bộ lớp hồi quy Maven ghi trong plan đã chạy trên cây `71199f6c3f382cb74ab2927af4cf83ee6dc6a09d`. Các kết quả web và native giữ SHA của từng biên nhận.

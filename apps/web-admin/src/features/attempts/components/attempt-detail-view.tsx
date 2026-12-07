@@ -1136,13 +1136,23 @@ function AttemptAnswersSection({
 
   useEffect(() => {
     if (!returnItem || location.hash !== "#essay-" + returnItem) return;
-    const node = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-essay-item]"))
-      .find(link => link.dataset.essayItem === returnItem && link.getClientRects().length);
-    if (!node) return;
-    node.focus();
-    // Consume the return point so a background refresh does not steal focus or change pages.
-    history.replaceState(history.state, "", location.pathname + (location.search || position.context));
-    try { sessionStorage.removeItem("attempts:essay-return"); } catch { /* optional */ }
+    // Notify the router so the ticket link rechecks the restored query and its permissions.
+    if (!location.search && position.context) {
+      history.replaceState(null, "", location.pathname + position.context + location.hash);
+    }
+    // Table measures its container on mount. On narrow screens it replaces the first table
+    // with cards; focusing that first table would consume the marker on a detached link.
+    const frame = requestAnimationFrame(() => {
+      if (location.hash !== "#essay-" + returnItem) return;
+      const node = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-essay-item]"))
+        .find(link => link.dataset.essayItem === returnItem && link.getClientRects().length);
+      if (!node) return;
+      node.focus();
+      if (document.activeElement !== node) return;
+      history.replaceState(history.state, "", location.pathname + location.search);
+      try { sessionStorage.removeItem("attempts:essay-return"); } catch { /* optional */ }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [returnItem, position]);
 
   const essayLink = useCallback((item: AdminAttemptItemView) => {

@@ -18,7 +18,8 @@ test(title, async ({page}, info) => {
     const log = await open(resolve(out,"fixture.log"), "wx");
     try {
       const windows = process.platform === "win32";
-      const args = ["-B","-ntp","-Dtest=DeskBrowserIT#journalReturnsToFilteredSource","test"];
+      const args = ["-B","-ntp","-Dit.test=DeskBrowserIT#journalReturnsToFilteredSource",
+        "test-compile","failsafe:integration-test","failsafe:verify"];
       const child = spawn(windows ? "cmd.exe" : "./mvnw",
         windows ? ["/d","/c",".\\mvnw.cmd " + args.join(" ")] : args, {
           cwd:resolve(root,"backend"), windowsHide:true, stdio:["ignore",log.fd,log.fd],
