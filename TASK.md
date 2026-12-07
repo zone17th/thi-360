@@ -1,5 +1,7 @@
 # TASK — Thi 360
 
+- **UNI-3054** · Triển khai dashboard bản 02 với báo cáo thật, hồ sơ đang chờ, bảng tỷ lệ nộp và sổ thu theo ngày; cập nhật menu, header và lề chung của web quản trị.
+
 - **UNI-3051** · Dashboard vận hành: thống nhất bộ lọc theo UI kit; thanh menu có nhóm đóng/mở độc lập, thao tác cho tất cả nhóm và chế độ biểu tượng có danh sách nổi.
 
 - **UNI-3050** · Landing: đọc giá mới khi mở danh mục/chi tiết ngay sau khi bật hoặc dừng khuyến mãi; làm gọn phần giá và giữ thứ tự thao tác trên thẻ.
