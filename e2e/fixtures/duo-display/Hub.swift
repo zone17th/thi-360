@@ -102,13 +102,23 @@ final class HubAction: XCTestCase {
         let expected=opening ? 0 : 2, target=opening ? 2 : 0
         guard before.selected==expected && front() else {return XCTFail("Unexpected pose or changed foreground; no click")}
         let point=CGPoint(x:bounds.minX+before.point.x+CGFloat((target-1)*34),y:bounds.minY+before.point.y)
-        guard CGPreflightPostEventAccess() else {return XCTFail("This process has no public post-event authorization; no click")}
-        let source=CGEventSource(stateID:.combinedSessionState)
-        for type in [CGEventType.leftMouseDown,.leftMouseUp] {
-            guard front(),let e=CGEvent(mouseEventSource:source,mouseType:type,mouseCursorPosition:point,mouseButton:.left) else {return XCTFail("Cannot deliver one verified pose-button click")}
-            e.post(tap:.cghidEventTap)
-            Thread.sleep(forTimeInterval:0.09)
-        }
+        // Resolve against the actual Device Hub, not against our test host or
+        // another desktop application. XCTest performs the sole button click.
+        let ui=XCUIApplication(bundleIdentifier:hubID)
+        guard ui.state == .runningForeground && front() else {return XCTFail("Device Hub is not the foreground XCTest application; no click")}
+        let origin=ui.coordinate(withNormalizedOffset:CGVector(dx:0,dy:0))
+        let base=origin.screenPoint
+        guard base.x.isFinite && base.y.isFinite && bounds.contains(point) else {return XCTFail("Cannot bind the verified location to Device Hub; no click")}
+        let hit=origin.withOffset(CGVector(dx:point.x-base.x,dy:point.y-base.y))
+        let resolved=hit.screenPoint
+        guard abs(resolved.x-point.x)<=1 && abs(resolved.y-point.y)<=1 && front() else {return XCTFail("Resolved Device Hub coordinate changed; no click")}
+        // Resolving coordinates can take time. Confirm the same titled canvas,
+        // same three controls, selected pose and location immediately before use.
+        let current=XCUIScreen.main.screenshot()
+        let latest=try XCTUnwrap(current.image.cgImage(forProposedRect:nil,context:nil,hints:nil))
+        let confirmed=try XCTUnwrap(try identify(latest,size:bounds.size),"Target canvas changed before click")
+        guard confirmed.selected==expected && abs(confirmed.point.x-before.point.x)<=1 && abs(confirmed.point.y-before.point.y)<=1 && front() else {return XCTFail("Foreground or pose changed; no click")}
+        hit.click()
         print("Clicked verified Device Hub pose icon \(target); CoreDevice checks the native screen.")
     }
     @MainActor func testOpen() throws {try press(true)}
