@@ -36,8 +36,12 @@ jobs:
             | sed -nE 's#^backend/src/(main|test)/java/vn/unicom/thi360/([a-z0-9_]+)/.*#\2#p; s#^backend/src/main/resources/db/migration/([a-z0-9_]+)/.*#\1#p' \
             | sort -u)"
           pattern="vn/unicom/thi360/*"
-          for c in $ctxs; do pattern="$pattern,vn/unicom/thi360/$c/**/*"; done
-          echo "pattern=$pattern" >> "$GITHUB_OUTPUT"
+          it="vn/unicom/thi360/*IT"
+          for c in $ctxs; do pattern="$pattern,vn/unicom/thi360/$c/**/*"; it="$it,vn/unicom/thi360/$c/**/*IT"; done
+          # -Dtest replaces surefire's default includes, so without the exclusion surefire also runs every *IT
+          # class, and failsafe then runs them again (and the unit tests too). Keep each plugin to its own kind.
+          echo "unit=$pattern,!**/*IT" >> "$GITHUB_OUTPUT"
+          echo "it=$it" >> "$GITHUB_OUTPUT"
           echo "Backend tests: $pattern" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
         with:
@@ -46,8 +50,8 @@ jobs:
           cache: maven
       - run: >-
           ./mvnw -B -ntp verify
-          "-Dtest=${{ steps.sel.outputs.pattern }}"
-          "-Dit.test=${{ steps.sel.outputs.pattern }}"
+          "-Dtest=${{ steps.sel.outputs.unit }}"
+          "-Dit.test=${{ steps.sel.outputs.it }}"
           -Dsurefire.failIfNoSpecifiedTests=false
           -Dfailsafe.failIfNoSpecifiedTests=false
       - run: diff -u ../packages/api-client/openapi.json target/openapi.json
