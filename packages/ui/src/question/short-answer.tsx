@@ -44,6 +44,8 @@ export function ShortAnswerQuestion({
   const hints = [body.inputHint, formatHint(body.answerFormat)].filter(
     (hint): hint is string => hint != null && hint !== "",
   );
+  // Câu không có hướng dẫn nhập thì ẩn cả đoạn, kể cả câu nhắc "viết theo hướng dẫn nhập ở trên" (UNI-3065, uniworkos 1774).
+  const showNote = mode === "answer" && hints.length > 0;
   const displaySymbolBar =
     mode === "answer" && (showSymbolBar ?? shouldShowSymbolInput(body.answerFormat, body.inputHint));
   return (
@@ -79,7 +81,7 @@ export function ShortAnswerQuestion({
                 ? "decimal"
                 : undefined
             }
-            aria-describedby={mode === "answer" ? noteId : undefined}
+            aria-describedby={showNote ? noteId : undefined}
             onChange={(event) => onChange?.({ text: event.target.value })}
             className={cn("font-semibold tabular-nums", touchFieldText)}
           />
@@ -96,17 +98,13 @@ export function ShortAnswerQuestion({
             onChange={(nextText) => onChange?.({ text: nextText })}
           />
         )}
-        {mode === "answer" && (
+        {showNote && (
           <p id={noteId} className="text-caption text-text-secondary">
-            {hints.length > 0 && (
-              <>
-                {strings.hintPrefix}{" "}
-                <strong data-exam-content className="font-semibold text-text">
-                  {hints.join(" · ")}
-                </strong>
-                {". "}
-              </>
-            )}
+            {strings.hintPrefix}{" "}
+            <strong data-exam-content className="font-semibold text-text">
+              {hints.join(" · ")}
+            </strong>
+            {". "}
             {strings.shortAnswerNote}
           </p>
         )}
