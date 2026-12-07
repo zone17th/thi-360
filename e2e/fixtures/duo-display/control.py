@@ -5,17 +5,21 @@ d=Path('evidence');d.mkdir()
 def call(*args,timeout=90):return sp.check_output(list(map(str,args)),timeout=timeout)
 def store(n,j):(d/n).write_text(json.dumps(j,indent=2)+'\n')
 def cli(*a):return call('xcrun','simctl',*a).decode().strip()
+def display_rows():
+ return json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
 assert '27A9275' in call('xcodebuild','-version').decode()
 dev=cli('create','UNI3032 Private Inner Display','com.apple.CoreSimulator.SimDeviceType.iPhone-Duo','com.apple.CoreSimulator.SimRuntime.iOS-27-1')
 assert str(uuid.UUID(dev))==dev.lower()
 def check(tag,i):
  end=time.monotonic()+26;v=None
  while time.monotonic()<end:
-  v=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+  v=display_rows()
   primary=[row for row in v if row['primary']]
   if len(primary)==1 and primary[0]['displayId']==i and primary[0]['active'] and primary[0]['backlightState']=='activeOn':break
   time.sleep(1)
- else:raise RuntimeError('Incorrect active display: '+tag)
+ else:
+  store(tag+'-unmatched.json',v)
+  raise RuntimeError('Incorrect active display: '+tag)
  store(tag+'-before.json',v)
  path=d/(tag+'.png');cli('io',dev,'screenshot','--display='+str(i),'--type=png','--mask=ignored',str(path))
  after=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
@@ -25,12 +29,20 @@ def check(tag,i):
  assert raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[-8:-4]==b'IEND' and size==primary[0]['nativeSize']=={1:[1398,2034],3:[2007,2853]}[i]
  return {'display':i,'size':size,'imageSha256':hashlib.sha256(raw).hexdigest()}
 try:
- cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=270)
- library=Path(os.environ['DEVELOPER_DIR']).parent/'Applications'
- call('open','-a',library/'DeviceHub.app')
  store('station.json',{'platform':'isolated GitHub-hosted runner','xcode':'27.1','udid':dev,'automation':call('/usr/bin/automationmodetool').decode().splitlines()})
  xc=['xcodebuild','-project','HostedDuo.xcodeproj','-scheme','MacPose','-destination','platform=macOS','-derivedDataPath','dd','-parallel-testing-enabled','NO','-jobs','1']
  sp.run([*xc,'build-for-testing'],check=True)
+ cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=270)
+ store('boot-displays.json',display_rows())
+ library=Path(os.environ['DEVELOPER_DIR']).parent/'Applications'
+ call('open','-a',library/'DeviceHub.app')
+ # Keep the real foreground screen awake for the control after host compilation.
+ # This job uses Settings; product acceptance uses the signed editor instead.
+ cli('launch',dev,'com.apple.Preferences')
+ initial=display_rows();store('foreground-displays.json',initial)
+ active=[x for x in initial if x['primary'] and x['active']]
+ if len(active)==1 and active[0]['displayId']==3:
+  sp.run([*xc,'-only-testing:MacPose/HubAction/testClose','-resultBundlePath',str(d/'InitialClose.xcresult'),'test-without-building'],check=True,timeout=180)
  result={'cover':check('cover',1)}
  for name,i in [('Open',3),('Close',1)]:
   path=d/(name+'.xcresult')
@@ -40,5 +52,5 @@ try:
   store(name.lower()+'-xctest.json',summary)
   result[name]=check(name.lower(),i)
 finally:
- sp.run(['xcrun','simctl','shutdown',dev],check=True);sp.run(['xcrun','simctl','delete',dev],check=True)
+ sp.run(['xcrun','simctl','shutdown',dev],check=False);sp.run(['xcrun','simctl','delete',dev],check=True)
 store('result.json',{'verified':True,'released':True,'applicationAcceptance':False,**result})
