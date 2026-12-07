@@ -1,42 +1,85 @@
 name: E2E
 
+# UNI-3063 (2026-12-07): the full e2e suite is paused until the user turns it
+# back on (revert this change to restore). Each PR runs only the affected specs:
+# the e2e/tests/*.spec.ts files the PR changes, plus the specs named on an
+# `e2e: a.spec.ts b.spec.ts` line in the PR body. No specs -> e2e is skipped.
+# Manual run: workflow_dispatch with `specs`, or `full: true` for the whole suite.
 on:
-  push:
-    branches: [develop]
-    paths:
-      - "backend/**"
-      - "apps/**"
-      - "packages/**"
-      - "e2e/**"
-      - "infra/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/e2e.yml"
   pull_request:
     branches: [develop]
-    paths:
-      - "backend/**"
-      - "apps/**"
-      - "packages/**"
-      - "e2e/**"
-      - "infra/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/e2e.yml"
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: "Space-separated spec files under e2e/tests (e.g. exams.spec.ts)"
+        required: false
+        default: ""
+      full:
+        description: "Run the whole suite"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  e2e:
+  select:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+    outputs:
+      run: ${{ steps.sel.outputs.run }}
+      args: ${{ steps.sel.outputs.args }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select affected specs
+        id: sel
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          IN_SPECS: ${{ inputs.specs }}
+          IN_FULL: ${{ inputs.full }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_FULL" = "true" ]; then
+            { echo "run=true"; echo "args="; } >> "$GITHUB_OUTPUT"
+            echo "Full suite (manual run)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$EVENT" = "pull_request" ]; then
+            changed="$(git diff --name-only --diff-filter=AMR "$BASE_SHA" "$HEAD_SHA" -- 'e2e/tests/*.spec.ts' | tr '\n' ' ')"
+            listed="$(printf '%s\n' "$PR_BODY" | tr -d '\r' | sed -n 's/^[[:space:]]*[Ee]2[Ee]:[[:space:]]*//p' | tr ',\n' '  ')"
+            names="$changed $listed"
+          else
+            names="$IN_SPECS"
+          fi
+          args=""
+          for n in $names; do
+            n="$(basename "$n")"
+            if [ -f "e2e/tests/$n" ]; then
+              case " $args " in *" tests/$n "*) ;; *) args="$args tests/$n" ;; esac
+            else
+              echo "::warning::e2e spec not found: $n"
+            fi
+          done
+          args="${args# }"
+          if [ -z "$args" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No affected e2e specs; skipped (full suite paused, UNI-3063)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Specs: $args" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    needs: select
+    if: needs.select.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -87,11 +130,11 @@ jobs:
           # (thi360.security.session.max-per-user, default 5): the suite logs
           # `platform` in more times than that and the oldest session is evicted.
           THI360_SECURITY_SESSION_MAXPERUSER: "50"
-        run: pnpm --filter @thi360/e2e test --shard=${{ matrix.shard }}/6
+        run: pnpm --filter @thi360/e2e test ${{ needs.select.outputs.args }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report
           path: e2e/playwright-report/
           retention-days: 7
       - name: Stop Compose dev services
