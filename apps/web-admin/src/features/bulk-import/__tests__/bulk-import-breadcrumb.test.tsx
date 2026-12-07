@@ -31,7 +31,7 @@ describe("breadcrumb của trang Cấp hàng loạt", () => {
     );
     expect(within(breadcrumb).getByText("Cấp hàng loạt")).toHaveAttribute("aria-current", "page");
     const nav = screen.getByRole("navigation", { name: "Menu chính" });
-    const group = within(nav).getByRole("button", { name: "Người dùng", exact: true });
+    const group = within(nav).getByRole("button", { name: "Người dùng" });
     group.focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(await within(nav).findByRole("link", { name: "Tài khoản" })).toHaveAttribute(

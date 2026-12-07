@@ -70,6 +70,12 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem var(--gutter) 2rem;
+  /* The scrollport is here, not on the page: keep the gutter so rows appearing or disappearing never shift content sideways. */
+  scrollbar-gutter: stable;
+}
+/* The document no longer scrolls inside the shell, so the page-level gutter from globals.css would reserve a second, empty one. */
+:global(html):has(.shell) {
+  scrollbar-gutter: auto;
 }
 .main > * {
   flex-shrink: 0;
