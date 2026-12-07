@@ -1,75 +1,109 @@
 import XCTest
+import AppKit
+import Vision
+import CoreGraphics
+
+// Pixel references for only the three documented pose icons, in points. These
+// were cropped from the original Device Hub capture, run 47921283389.
+private let reference = Array(Data(base64Encoded: "/////////////////////////////////////////////////////////////////////5x5eXl5eXl+qPz/////////////////DDxPT09PT0oRTv////////////////8LoMDAwMDAgKYA4////////////////wugwMDAwLYrtQbI////////////////DKDAwMDAwMDACMf///////////////8MoMDAwMDAwMAIx////////////////wygwMDAwMDAwAjH////////////////DKDAwMDAwMDACMf///////////////8MoMDAwMDAwMAIx////////////////wygwMDAwMDAwAjH////////////////DKDAwMDAwMDACMf///////////////8LoMCBXFxnwLwC0////////////////wt/n4x9fYSbVBf4////////////////NQwMDAwMDBE6xv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////4XFoirPb/P///dy0i2hv3v////////86HFU8GAAGKisHABc8VR40/////////wyQwMDAuaKLi6G4wMDAlQb/////////CZvAwMDAwMDAwMDAwMCfAv////////8Jm8DAwMDAwMDAwMDAwJ8C/////////wmbwMDAwMDAwMDAwMDAnwL/////////CZvAwMDAwMDAwMDAwMCfAv////////8Jm8DAwMDAwMDAwMDAwJ8C/////////wmbwMDAwMDAwMDAwMDAnwL/////////CZvAwMDAwMDAwMDAwMCfAv////////8Jm8DAwMDAwMDAwMDAwJ8C/////////wqWwMDAwMCysb/AwMDAmwP/////////JzyEb1AtCQAACSxPboRAIP////////+7MypMdZ3F7O3GnnZNKjG3////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wYV5eXl5eXl5eXl5eY3Y/////////5IDQk9PT09PT09PT09PNAbH////////J33AwMDAwMDAwMDAwMDAT2P///////8Mn8DAwMDAwMDAwMDAwMB2SP///////wygwMDAwMDAwMDAwMDAwHhH////////DKDAwMDAwMDAwMDAwMDAeEf///////8MoMDAwMDAwMDAwMDAwMB4R////////wygwMDAwMDAwMDAwMDAwHhH////////DKDAwMDAwMDAwMDAwMDAeEf///////8MoMDAwMDAwMDAwMDAwMB4R////////wygwMDAwMDAwMDAwMDAwHhH////////F5bAwMC/X1xcXHTAwMDAbFP///////9UMJWfn5+BfX19iJ+fn4oVj////////+ZUGAwMDAwMDAwMDAwMIHH6////////////////////////////////////////////////////////////////////////////////////////////////")!)
+private let hubID = "com.apple.dt.Devices"
+
+private struct PoseTarget {
+    let point: CGPoint
+    let selected: Int
+}
+private func normalized(_ s: String) -> String {
+    s.lowercased().filter { $0.isLetter || $0.isNumber }
+}
+private func identify(_ image: CGImage, size: CGSize) throws -> PoseTarget? {
+    let req=VNRecognizeTextRequest()
+    req.recognitionLevel = .accurate
+    req.usesLanguageCorrection = false
+    req.recognitionLanguages = ["en-US"]
+    // Title of the selected canvas. The sidebar truncates this name.
+    req.regionOfInterest = CGRect(x:0.12,y:0.80,width:0.85,height:0.19)
+    try VNImageRequestHandler(cgImage:image,options:[:]).perform([req])
+    let names=(req.results ?? []).filter { row in
+        row.topCandidates(3).contains { normalized($0.string)=="uni3032privateinnerdisplay" }
+    }
+    guard names.count==1 else { print("Canvas title matches: \(names.count)");return nil }
+    let w=Int(size.width),h=Int(size.height)
+    guard w>=800 && h>=600 && w<=3000 && h<=2200 && reference.count==3*23*19 else {return nil}
+    var pixels=[UInt8](repeating:0,count:w*h*4)
+    guard pixels.withUnsafeMutableBytes({ buf -> Bool in
+        guard let cg=CGContext(data:buf.baseAddress,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else {return false}
+        cg.interpolationQuality = .high
+        cg.draw(image,in:CGRect(x:0,y:0,width:CGFloat(w),height:CGFloat(h)));return true
+    }) else {return nil}
+    var matches=[(Int,Int,Int,Int)]()
+    for flipped in [false,true] {
+        func offset(_ x:Int,_ y:Int)->Int { ((flipped ? h-1-y : y)*w+x)*4 }
+        func ink(_ x:Int,_ y:Int)->Int {let k=offset(x,y);return Int(min(pixels[k],min(pixels[k+1],pixels[k+2])))}
+        // Match the complete cluster at any position in the lower canvas.
+        // A selected icon is blue; templates compare min(R,G,B), so the same
+        // outlines are recognised in both the selected and neutral state.
+        for y in (h/2)..<(h-9) {
+            for x in (w/4+46)..<(w-46) {
+                if ink(x-34,y-6)>180 || ink(x+34,y-6)>170 || ink(x+34,y+6)>190 || ink(x-17,y)<225 {continue}
+                var score=0, active=[Int](),ok=true
+                for k in 0..<3 {
+                    let cx=x+(k-1)*34
+                    var sum=0,blue=0
+                    for yy in -9...9 {
+                        for xx in -11...11 {
+                            let ix=offset(cx+xx,y+yy)
+                            let rv=Int(pixels[ix]),gv=Int(pixels[ix+1]),bv=Int(pixels[ix+2])
+                            sum += abs(min(rv,min(gv,bv))-Int(reference[k*437+(yy+9)*23+xx+11]))
+                            if bv-rv>44 && bv-gv>16 {blue+=1}
+                        }
+                    }
+                    if sum>437*20 {ok=false;break}
+                    score+=sum
+                    if blue>=55 {active.append(k)}
+                }
+                if ok && active.count==1 {matches.append((score,x,y,active[0]))}
+            }
+        }
+    }
+    matches.sort{$0.0<$1.0}
+    guard let b=matches.first,!matches.contains(where:{abs($0.1-b.1)>2 || abs($0.2-b.2)>2 || $0.3 != b.3}) else {
+        print("No unique pose cluster; candidate count \(matches.count)");return nil
+    }
+    return PoseTarget(point:CGPoint(x:CGFloat(b.1),y:CGFloat(b.2)),selected:b.3)
+}
 
 final class HubAction: XCTestCase {
-    @MainActor private func press(_ opening: Bool) throws {
-        continueAfterFailure = false
-        let hub = XCUIApplication(bundleIdentifier: "com.apple.dt.Devices")
-        guard hub.state == .runningForeground || hub.state == .runningBackground else { return XCTFail("Device Hub must run in the authorized console") }
-        hub.activate()
-        func record(_ tag: String) {
-            let tree = XCTAttachment(string: hub.debugDescription)
-            tree.name = "Device Hub " + tag
-            tree.lifetime = .keepAlways
-            add(tree)
-            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            picture.name = "Dedicated runner desktop " + tag
-            picture.lifetime = .keepAlways
-            add(picture)
+    @MainActor private func press(_ opening:Bool) throws {
+        continueAfterFailure=false
+        let instances=NSRunningApplication.runningApplications(withBundleIdentifier:hubID)
+        guard instances.count==1, let app=instances.first, app.bundleURL?.lastPathComponent=="DeviceHub.app" else {return XCTFail("Expected one Device Hub")}
+        guard CGDisplayIsMain(CGMainDisplayID()) != 0 && NSScreen.screens.count==1 else {return XCTFail("Expected one dedicated display")}
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier {
+            _=app.activate(options:[.activateAllWindows])
         }
-        record("before")
-        let name = "UNI3032 Private Inner Display"
-        func targets() -> [XCUIElement] {
-            hub.windows.allElementsBoundByIndex.filter { w in [w.title,w.label].contains { $0 == name || $0.hasPrefix(name + " – ") || $0.hasPrefix(name + " — ") || $0.hasPrefix(name + " (") } }
+        let timeout=Date().addingTimeInterval(8)
+        while NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier && Date()<timeout {
+            RunLoop.current.run(until:Date().addingTimeInterval(0.12))
         }
-        // Apple's Device Hub guide documents both the compact device window and the
-        // canvas of a device selected in the sidebar. Never act on an unbound canvas.
-        func namedRows(_ win: XCUIElement) -> [XCUIElement] {
-            win.descendants(matching: .outlineRow).allElementsBoundByIndex.filter { row in
-                row.label == name || row.title == name || row.descendants(matching: .staticText).matching(
-                    NSPredicate(format:"label == %@ OR value == %@ OR title == %@",name,name,name)
-                ).count > 0
-            }
+        func front()->Bool { NSWorkspace.shared.frontmostApplication?.processIdentifier==app.processIdentifier }
+        guard front() else {return XCTFail("Device Hub is not foreground; no click")}
+        let screen=XCUIScreen.main.screenshot()
+        let att=XCTAttachment(screenshot:screen);att.name="Dedicated Device Hub before";att.lifetime = .keepAlways;add(att)
+        let bounds=CGDisplayBounds(CGMainDisplayID())
+        let bitmap=try XCTUnwrap(screen.image.cgImage(forProposedRect:nil,context:nil,hints:nil))
+        let before=try XCTUnwrap(try identify(bitmap,size:bounds.size),"Selected Duo and three pose icons were not verified")
+        let expected=opening ? 0 : 2, target=opening ? 2 : 0
+        guard before.selected==expected && front() else {return XCTFail("Unexpected pose or changed foreground; no click")}
+        let point=CGPoint(x:bounds.minX+before.point.x+CGFloat((target-1)*34),y:bounds.minY+before.point.y)
+        guard CGPreflightPostEventAccess() else {return XCTFail("This process has no public post-event authorization; no click")}
+        let source=CGEventSource(stateID:.combinedSessionState)
+        for type in [CGEventType.leftMouseDown,.leftMouseUp] {
+            guard front(),let e=CGEvent(mouseEventSource:source,mouseType:type,mouseCursorPosition:point,mouseButton:.left) else {return XCTFail("Cannot deliver one verified pose-button click")}
+            e.post(tap:.cghidEventTap)
+            Thread.sleep(forTimeInterval:0.09)
         }
-        var sidebarWindow: XCUIElement?
-        if targets().isEmpty {
-            let matches=hub.windows.allElementsBoundByIndex.flatMap { window in
-                namedRows(window).filter { $0.isHittable }.map { (window,$0) }
-            }
-            if matches.count == 1 {
-                let (win,row)=matches[0]; row.click()
-                if row.isSelected {
-                    sidebarWindow=win
-                    let view=win.buttons.matching(NSPredicate(format:"label == %@ OR title == %@","View Screen","View Screen"))
-                    if view.count == 1 && view.firstMatch.isHittable {view.firstMatch.click()}
-                }
-            }
-        }
-        func matchedWindow() -> XCUIElement? {
-            let wins=targets()
-            if wins.count==1 {return wins[0]}
-            if wins.isEmpty,let win=sidebarWindow,win.exists,namedRows(win).filter({$0.isSelected}).count==1 {return win}
-            return nil
-        }
-        let found = NSPredicate { _,_ in matchedWindow() != nil }
-        guard XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:found,object:hub)], timeout:10) == .completed, let window = matchedWindow() else {
-            record("no compact window")
-            return XCTFail("Device Hub has no unique compact window named for the allocated Duo; open that device from the Devices list.")
-        }
-        let all = [.button, XCUIElement.ElementType.radioButton].flatMap { kind in window.descendants(matching:kind).allElementsBoundByIndex }
-        func pick(_ terms: Set<String>) -> [XCUIElement] {
-            all.filter { el in [el.title,el.label,el.identifier,el.value as? String ?? ""].contains { terms.contains($0.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()) } && !el.frame.isEmpty }
-        }
-        let openers = pick(["open","open device","fully open","open iphone duo","mở","mở hoàn toàn"])
-        let closers = pick(["closed","close","close device","fully closed","fully close","close iphone duo","đóng"]).filter { $0.identifier != "_XCUI:CloseWindow" }
-        let pairs = openers.flatMap { o in closers.compactMap { c -> (XCUIElement,XCUIElement)? in
-            let distance=o.frame.midX - c.frame.midX
-            return distance>0 && distance<240 && abs(o.frame.midY-c.frame.midY)<5 && c.frame.midY > window.frame.midY ? (o,c) : nil
-        }}
-        guard pairs.count==1,let pair=pairs.first else { record("no matching hinge"); return XCTFail("Cannot identify the labeled Open and Close bezel controls; no click sent.") }
-        let target=opening ? pair.0 : pair.1
-        guard target.isEnabled && target.isHittable else { return XCTFail("Selected hinge control is not actionable.") }
-        target.click()
+        print("Clicked verified Device Hub pose icon \(target); CoreDevice checks the native screen.")
     }
-    @MainActor func testOpen() throws { try press(true) }
-    @MainActor func testClose() throws { try press(false) }
+    @MainActor func testOpen() throws {try press(true)}
+    @MainActor func testClose() throws {try press(false)}
 }
