@@ -41,7 +41,9 @@ jobs:
           # -Dtest replaces surefire's default includes, so without the exclusion surefire also runs every *IT
           # class, and failsafe then runs them again (and the unit tests too). Keep each plugin to its own kind.
           echo "unit=$pattern,!**/*IT" >> "$GITHUB_OUTPUT"
-          echo "it=$it" >> "$GITHUB_OUTPUT"
+          # -Dit.test also replaces failsafe's <excludes>: keep AttemptAssetMemoryIT out, it needs its own -Xmx256m JVM
+          # (profile asset-memory-it in pom.xml).
+          echo "it=$it,!**/AttemptAssetMemoryIT" >> "$GITHUB_OUTPUT"
           echo "Backend tests: $pattern" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
         with:
