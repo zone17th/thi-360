@@ -22,6 +22,7 @@ const kindSlots: Record<string, { slot: MatrixKindSlot; options: MatrixKindSlotO
   VACT: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   SPT: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   SP2E: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
+  TSA: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
 };
 
 export function registerMatrixKindSlot(kindCode: string, slot: MatrixKindSlot, options: MatrixKindSlotOptionsResolver = {}): () => void {

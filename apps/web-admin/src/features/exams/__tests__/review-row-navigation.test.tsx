@@ -51,13 +51,11 @@ describe("Mở chỗ lỗi từ bước 4", () => {
     expect(anchor("remaining")).toBeInTheDocument();
   });
 
-  it.each(["POSITION", "CUSTOM"] as const)("đợi dữ liệu, cuộn đúng một lần và đặt tiêu điểm ở đúng dòng Toán TSA (%s)", async (layoutMode) => {
+  it("đợi dữ liệu, cuộn đúng một lần và đặt tiêu điểm ở đúng dòng Đọc hiểu TSA", async () => {
     const scrolled = recordScrollTargets("[data-form-row]");
-    const rows = Array.from({ length: 20 }, (_, i) =>
-      wireBlock(`r-${i}`, { name: `Câu ${i + 1}`, positionRow: layoutMode === "POSITION", questionCount: 1 }),
-    );
-    bootTsa({ parts: [wirePart([wireSection("toan", "TOAN", rows, { layoutMode })])] });
-    openStructure(rowLink("toan", "r-17"));
+    const rows = Array.from({ length: 20 }, (_, i) => wireBlock(`r-${i}`, { name: `Câu ${i + 1}`, questionCount: 1 }));
+    bootTsa({ parts: [wirePart([wireSection("van", "VAN", rows)])] });
+    openStructure(rowLink("van", "r-17"));
 
     await waitFor(() => expect(anchor("r-17")?.contains(document.activeElement)).toBe(true));
     expect(scrolled).toHaveLength(1);
@@ -66,24 +64,6 @@ describe("Mở chỗ lỗi từ bước 4", () => {
     expect(anchor("r-0")).not.toHaveAttribute("data-review-highlight");
     fireEvent.keyDown(document.activeElement!, { key: "Tab" });
     expect(anchor("r-17")).not.toHaveAttribute("data-review-highlight");
-  });
-
-  it("chỉ cuộn một lần tới ô nhập đúng chuyên đề và độ khó", async () => {
-    const scrolled = recordScrollTargets("[data-tsa-topic-matrix]");
-    const { template } = bootTsa({ templateCode: "TSA_SUBJECT_HOA" });
-    const section = template.structure.parts?.[0]?.sections?.[0];
-    const topicId = section?.topicMatrix?.find((topic) => topic.cells?.some((cell) => cell.difficultyCode === "TH"))?.id;
-    if (!section?.id || !topicId) throw new Error("Mẫu TSA môn Hóa thiếu ô Thông hiểu.");
-    const field = `topicMatrix:${topicId}:TH`;
-    openStructure(`?section=${section.id}&field=${encodeURIComponent(field)}&from=review`);
-
-    const input = await waitFor(() => {
-      const target = document.querySelector(`[data-form-field="${field}"] input`);
-      expect(target).toHaveFocus();
-      return target;
-    });
-    expect(scrolled).toHaveLength(1);
-    expect(scrolled[0]).toBe(input);
   });
 
   it("dùng sectionId và blockId trong nhánh, kể cả sau popstate", async () => {

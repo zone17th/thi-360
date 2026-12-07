@@ -2,22 +2,31 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, adminApi, loginAdmin, RUN_ID } from "./helpers/editor-qa";
 import { allSections, getStructure, type Structure } from "./helpers/wave-2b";
 
-async function createTsa(suffix: string) {
+async function createExamWithSection(suffix: string, data: Record<string, unknown>, subjectCode: string) {
   const admin = await adminApi();
   try {
     const response = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams`, {
       headers: { ...admin.headers, "idempotency-key": crypto.randomUUID() },
-      data: { code: `UX-${suffix}-${RUN_ID}`.toUpperCase(), name: `TSA UX ${suffix}`, kind: "TSA",
-        scope: "FULL", buildMode: "STANDARD", maxScore: 100, durationMinutes: null },
+      data: { code: `UX-${suffix}-${RUN_ID}`.toUpperCase(), name: `UX ${suffix}`, buildMode: "STANDARD", ...data },
     });
     expect(response.status(), await response.text()).toBe(201);
     const { id } = (await response.json()) as { id: string };
-    const math = allSections(await getStructure(admin, id)).find((section) => section.subjectCode === "TOAN");
-    expect(math?.blocks?.length).toBeGreaterThan(20);
-    return { id, math: math! };
+    const section = allSections(await getStructure(admin, id)).find((item) => item.subjectCode === subjectCode);
+    expect(section).toBeDefined();
+    return { id, section: section! };
   } finally {
     await admin.api.dispose();
   }
+}
+
+async function createTsa(suffix: string) {
+  const { id, section } = await createExamWithSection(suffix, { kind: "TSA", scope: "FULL", maxScore: 100, durationMinutes: null }, "TOAN");
+  return { id, math: section };
+}
+
+/** Bài Tiếng Anh HSA theo môn: bảng dòng lấy câu dài nhất (11 dòng), dòng cuối nằm dưới mép màn hình. */
+function createLongRowList(suffix: string) {
+  return createExamWithSection(suffix, { kind: "HSA", scope: "SUBJECT", subjectCode: "ANH" }, "ANH");
 }
 
 async function expectLocated(row: Locator) {
@@ -134,18 +143,18 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
   test(`Mở chỗ lỗi cuộn và đặt tiêu điểm đúng dòng lấy câu; tải lại và Back vẫn đúng (${viewport.width}px)`, async ({ context, page }) => {
     await loginAdmin(context, "vi");
     await page.setViewportSize(viewport);
-    const { id, math } = await createTsa(`ROW-${viewport.width}`);
-    const block = math.blocks![20]!;
+    const { id, section } = await createLongRowList(`ROW-${viewport.width}`);
+    const block = section.blocks!.at(-1)!;
     // Cố định kết quả kiểm nguồn; cấu trúc và ID dòng lấy từ bài mới trên máy chủ.
     await page.route(`**/api/v1/admin/exams/${id}/check`, (route) => route.fulfill({ json: {
       examId: id, status: "INVALID", checkedAt: new Date().toISOString(), stale: false, issueCount: 1,
       groups: [{ group: "SOURCE", status: "FAIL", issues: [{ key: "row", code: "ROW_SHORTAGE", severity: "ERROR",
-        subjectCode: "TOAN", target: { sectionId: math.id, blockId: block.id },
+        subjectCode: "ANH", target: { sectionId: section.id, blockId: block.id },
         message: { vi: "Không đủ nguồn cho dòng được chọn.", en: "Not enough questions for this row." } }] }],
       paths: [], listingCheck: { status: "PASS", issues: [] },
     } }));
     // Ở bước 4 không có DOM của dòng: đo đúng dòng ở bước 2 khi chưa mở liên kết định vị.
-    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${math.id}`);
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${section.id}`);
     const row = page.locator(`[data-form-row="${block.id}"]`);
     await expect(row).toBeVisible();
     await expect.poll(() => row.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(viewport.height);

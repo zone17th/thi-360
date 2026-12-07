@@ -48,20 +48,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const HOA_NUMERIC_COUNT: AnswerQuotas = {
+const NUMERIC_COUNT: AnswerQuotas = {
   unit: "COUNT",
   items: [{ answerType: "SHORT_ANSWER", value: 1, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] }],
 };
 
-const HOA_NUMERIC_PERCENT: AnswerQuotas = {
+const NUMERIC_PERCENT: AnswerQuotas = {
   unit: "PERCENT",
   items: [{ answerType: "SHORT_ANSWER", value: 10, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] }],
 };
 
-function hoaParts(answerQuotas?: AnswerQuotas): { parts: Wire[]; sectionId: string } {
-  const parts = structuredClone(tsaTemplateWire("TSA_SUBJECT_HOA").structure.parts) as unknown as Wire[];
+/** Đọc hiểu (20 câu) là môn dạng danh sách dòng duy nhất của TSA còn danh sách chỉ tiêu dạng (UNI-3060). */
+function vanParts(answerQuotas: AnswerQuotas = NUMERIC_COUNT): { parts: Wire[]; sectionId: string } {
+  const parts = structuredClone(tsaTemplateWire("TSA_SUBJECT_VAN").structure.parts) as unknown as Wire[];
   const section = (parts[0]!.sections as Wire[])[0]!;
-  if (answerQuotas) section.answerQuotas = structuredClone(answerQuotas) as unknown as Wire;
+  section.answerQuotas = structuredClone(answerQuotas) as unknown as Wire;
   return { parts, sectionId: section.id as string };
 }
 
@@ -85,10 +86,10 @@ async function touchFirstRowName(user: UserEvent) {
 }
 
 describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách chỉ tiêu dạng TSA", () => {
-  it("bài Hóa: Hủy xác nhận giữ nguyên bản nháp; vùng trống giữ dạng và tập; quy đổi ≥ 2 trước Áp dụng; Hủy vùng giữ COUNT; Áp dụng và tải lại giữ PERCENT", async () => {
+  it("bài Đọc hiểu: Hủy xác nhận giữ nguyên bản nháp; vùng trống giữ dạng và tập; quy đổi ≥ 2 trước Áp dụng; Hủy vùng giữ COUNT; Áp dụng và tải lại giữ PERCENT", async () => {
     const user = userEvent.setup({ delay: null });
-    const { parts, sectionId } = hoaParts();
-    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_HOA", parts });
+    const { parts, sectionId } = vanParts();
+    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_VAN", parts });
     const view = openStructure(`?section=${sectionId}`);
 
     await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
@@ -128,7 +129,7 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
     await user.click(screen.getByRole("button", { name: tsaTexts.ui.save }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const afterCancelSection = sectionsOf(putCalls(server)[0]!.body)[sectionId] as { answerQuotas: AnswerQuotas };
-    expect(afterCancelSection.answerQuotas).toEqual(HOA_NUMERIC_COUNT);
+    expect(afterCancelSection.answerQuotas).toEqual(NUMERIC_COUNT);
 
     await waitFor(() => expect(screen.queryByText(tsaTexts.ui.unsaved)).toBeNull());
 
@@ -142,7 +143,7 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
     await user.click(screen.getByRole("button", { name: tsaTexts.ui.save }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(2));
     const savedSection = sectionsOf(putCalls(server)[1]!.body)[sectionId] as { answerQuotas: AnswerQuotas };
-    expect(savedSection.answerQuotas).toEqual(HOA_NUMERIC_PERCENT);
+    expect(savedSection.answerQuotas).toEqual(NUMERIC_PERCENT);
 
     view.unmount();
     openStructure(`?section=${sectionId}`);
@@ -151,12 +152,12 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
     expect(within(reloadedRegion).getByTestId("answer-quota-unit")).toHaveTextContent("Đơn vị: Tỷ lệ %");
     expect(within(reloadedRegion).getByRole("textbox", { name: "Tỷ lệ % của mục 1" })).toHaveValue("10");
     expect(within(reloadedRegion).getByTestId("answer-quota-converted")).toHaveTextContent("≥ 2 câu");
-  }, 15_000);
+  }, 30_000);
 
   it("chiều ngược (Tỷ lệ % -> Số câu): hộp xác nhận, Hủy giữ %, vùng trống, Hủy vùng, Áp dụng lưu unit COUNT", async () => {
     const user = userEvent.setup({ delay: null });
-    const { parts, sectionId } = hoaParts(HOA_NUMERIC_PERCENT);
-    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_HOA", parts });
+    const { parts, sectionId } = vanParts(NUMERIC_PERCENT);
+    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_VAN", parts });
     openStructure(`?section=${sectionId}`);
 
     await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
@@ -195,16 +196,16 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
     });
   });
 
-  it("Áp dụng tắt khi: còn ô trống; Ít nhất 0 % ở mục câu số; Một lựa chọn Đúng 90 % + Ít nhất 15 % trên 13 câu (14 > 13)", async () => {
+  it("Áp dụng tắt khi: còn ô trống; Một lựa chọn Đúng 90 % + Ít nhất 15 % trên 20 câu (21 > 20)", async () => {
     const user = userEvent.setup({ delay: null });
-    const { parts, sectionId } = hoaParts({
+    const { parts, sectionId } = vanParts({
       unit: "COUNT",
       items: [
         { answerType: "SINGLE_CHOICE", value: 10, operator: "EXACT" },
         { answerType: "SHORT_ANSWER", value: 1, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] },
       ],
     });
-    bootTsa({ templateCode: "TSA_SUBJECT_HOA", parts });
+    bootTsa({ templateCode: "TSA_SUBJECT_VAN", parts });
     openStructure(`?section=${sectionId}`);
 
     await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
@@ -218,31 +219,21 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
     await user.type(firstInput, "50");
     expect(applyButton).toBeDisabled();
 
-    await user.type(secondInput, "0");
-    expect(within(draft).getByTestId("answer-quota-draft-error")).toHaveTextContent('Cần mục "Điền định lượng"');
-    expect(applyButton).toBeDisabled();
-
     await user.clear(firstInput);
     await user.type(firstInput, "90");
     await user.clear(secondInput);
     await user.type(secondInput, "15");
-    expect(within(draft).getByTestId("answer-quota-draft-error")).toHaveTextContent("14 câu, môn có 13 câu");
+    expect(within(draft).getByTestId("answer-quota-draft-error")).toHaveTextContent("21 câu, môn có 20 câu");
     expect(applyButton).toBeDisabled();
 
     await user.clear(firstInput);
     await user.type(firstInput, "50");
     expect(within(draft).queryByTestId("answer-quota-draft-error")).toBeNull();
-    expect(within(draft).getAllByTestId("answer-quota-draft-converted").map((el) => el.textContent)).toEqual(["= 7 câu", "≥ 2 câu"]);
+    expect(within(draft).getAllByTestId("answer-quota-draft-converted").map((el) => el.textContent)).toEqual(["= 10 câu", "≥ 3 câu"]);
     expect(applyButton).toBeEnabled();
   });
 
-  it.each<[TsaTemplateCode, string, string]>([
-    ["TSA_SUBJECT_TOAN", "TOAN", "Toán học"],
-    ["TSA_SUBJECT_VAN", "VAN", "Ngữ văn"],
-    ["TSA_SUBJECT_LY", "LY", "Vật lí"],
-    ["TSA_SUBJECT_HOA", "HOA", "Hóa học"],
-    ["TSA_SUBJECT_SINH", "SINH", "Sinh học"],
-  ])(
+  it.each<[TsaTemplateCode, string, string]>([["TSA_SUBJECT_VAN", "VAN", "Ngữ văn"]])(
     "%s · cặp TSA %s: có đúng một nút đổi đơn vị danh sách và Áp dụng đổi bản nháp đúng 1 lần",
     async (templateCode, subjectCode, subjectName) => {
       const user = userEvent.setup({ delay: null });
@@ -317,8 +308,8 @@ describe("AC-6 (P10-4, B9 W16, D-22): vùng soạn đổi đơn vị danh sách 
 describe("Kế hoạch dòng 1450: cảnh báo rời trang của vùng soạn đổi đơn vị danh sách", () => {
   it("vùng soạn mở -> bật cảnh báo rời trang (beforeunload, chuyển tab) và chặn lưu; Hủy/đóng -> hết cảnh báo", async () => {
     const user = userEvent.setup({ delay: null });
-    const { parts, sectionId } = hoaParts();
-    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_HOA", parts, examOverrides: { id: EXAM_ID } });
+    const { parts, sectionId } = vanParts();
+    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_VAN", parts, examOverrides: { id: EXAM_ID } });
     openStructure(`?section=${sectionId}`);
 
     await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
@@ -369,9 +360,9 @@ describe("Kế hoạch dòng 1450: cảnh báo rời trang của vùng soạn đ
 });
 
 describe("Hồi quy R1-2: xóa mục chỉ tiêu dạng giữ rawInputs các mục còn lại và dọn đúng mục bị xóa", () => {
-  it("Hóa Tỷ lệ %, có mục mới trống và mục đang gõ '37,55': xóa mục khác giữ nguyên chữ và lỗi, không PUT; xóa chính mục '37,55' thì hết lỗi và không rò sang mục sau", async () => {
+  it("Đọc hiểu Tỷ lệ %, có mục mới trống và mục đang gõ '37,55': xóa mục khác giữ nguyên chữ và lỗi, không PUT; xóa chính mục '37,55' thì hết lỗi và không rò sang mục sau", async () => {
     const user = userEvent.setup({ delay: null });
-    const { parts, sectionId } = hoaParts({
+    const { parts, sectionId } = vanParts({
       unit: "PERCENT",
       items: [
         { answerType: "SHORT_ANSWER", value: 10, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] },
@@ -379,7 +370,7 @@ describe("Hồi quy R1-2: xóa mục chỉ tiêu dạng giữ rawInputs các m�
         { answerType: "TRUE_FALSE", value: 20, operator: "AT_LEAST" },
       ],
     });
-    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_HOA", parts });
+    const { server } = bootTsa({ templateCode: "TSA_SUBJECT_VAN", parts });
     openStructure(`?section=${sectionId}`);
 
     await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });

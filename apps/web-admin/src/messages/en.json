@@ -7315,6 +7315,12 @@
         "SOURCE": "Source only from {topics}"
       },
       "title": "MAPID rules",
+      "pending": {
+        "badge": "Awaiting mapping ({count, number} codes)",
+        "hint": "The rule has MAPID codes that do not exist on this system yet. Edit the rule to pick replacement nodes, or drop the pending code.",
+        "code": "{code} – {name}",
+        "drop": "Drop code {code}"
+      },
       "topicsPending": "(loading MAPID)",
       "untitledGroup": "Untitled group",
       "warning": {
@@ -7631,6 +7637,7 @@
           "required": "Required"
         },
         "fullFormNotice": "This subject uses the full setup because it has settings the compact form cannot show.",
+        "fullFormNoticeKindLayout": "This subject was saved with the earlier TSA setup (questions by position, rows by percent, sets in a range or a topic table), so it uses the full setup to keep its data. New exams use the matrix of HSA Math.",
         "lock": {
           "rowHasMapidRules": "This row has its own MAPID rules; delete them before splitting",
           "answerType": "The question type is set by the template and cannot change",
@@ -8255,73 +8262,11 @@
         "conversionRemainderUnknown": "Give the missing questions to the items with the largest fractions (—); ties go by display order."
       },
       "math": {
-        "pendingMapping": "Awaiting mapping ({pending, number}/{total, number} codes)",
-        "layout": {
-          "legend": "Setup",
-          "POSITION": "By template position",
-          "CUSTOM": "Custom allocation"
-        },
-        "switch": {
-          "toCustomTitle": "Switch to custom allocation?",
-          "toPositionTitle": "Switch back to template positions?",
-          "toCustomLead": "{positions, number} position rows and their conditions will be replaced by {rows, number} rows by answer type. Subject-level grade and difficulty take the row totals as Required; the subject's MAPID rules and question target stay.",
-          "toPositionLead": "{rows, number} current rows will be replaced by the template's {positions, number} position rows with their own rules. Subject-level grade and difficulty are removed; the subject's MAPID rules and question target stay.",
-          "replacedRows": "Rows that will be lost:",
-          "droppedRules": "{count, plural, one {# row MAPID rule will be removed:} other {# row MAPID rules will be removed:}}",
-          "noDroppedRules": "No row MAPID rules will be removed.",
-          "ruleWithCodes": "{rule} (unresolved codes: {codes})",
-          "confirm": "Switch",
-          "cancel": "Cancel",
-          "loading": "Loading the template's position rows…",
-          "loadError": "Could not load the template's position rows. Try again later.",
-          "missing": "No TSA template has Math position rows."
-        },
-        "totals": {
-          "title": "Totals from the rows (read-only)",
-          "types": "Type",
-          "grades": "Grade",
-          "difficulties": "Difficulty"
-        },
-        "rowUnit": {
-          "legend": "Row question count",
-          "COUNT": "Questions",
-          "PERCENT": "Percent"
-        },
-        "rowPercent": {
-          "total": "Row percentages {total} / 100%",
-          "under": "{gap}% short",
-          "over": "{gap}% over",
-          "label": "Percent of the subject target",
-          "converted": "= {count, number} questions of target {target, number}",
-          "convertedUnknown": "— questions (row percentages do not add up to 100%)",
-          "zero": "Row gets 0 questions with target {count, number}",
-          "mixed": "All rows of the subject must use Percent. Enter a percentage for this row.",
-          "problem": {
-            "empty": "Enter a percentage from 0 to 100.",
-            "format": "Enter a number from 0 to 100, for example 42.5.",
-            "decimals": "Percentages allow at most one decimal place.",
-            "range": "Percentages cannot exceed 100."
-          }
-        },
-        "pending": {
-          "title": "MAPID codes awaiting mapping",
-          "hint": "These codes have no node in the catalogue. Pick a replacement node or remove the code from the row's rule; other rules stay.",
-          "replace": "Pick replacement node",
-          "replaceAria": "Pick a replacement node for code {code}",
-          "remove": "Remove code",
-          "removeAria": "Remove code {code} from the row's rule",
-          "pickerDescription": "Pick a replacement node for code {code}"
-        },
         "issues": {
-          "rowFormMixed": "All Math rows must use the same count unit: this row has no percentage.",
-          "percentTotal": "Row percentages add up to {sum}%; they must total 100%.",
-          "rowZero": "Row gets 0 questions with target {count, number}.",
-          "rowZeroPercent": "A 0% row gets 0 questions.",
           "percentDecimals": "Percentages allow at most one decimal place."
         },
         "matrixUnit": {
           "legendSubject": "Unit for Grade and Difficulty",
-          "legendRow": "Row matrix unit",
           "unitCount": "Questions",
           "unitPercent": "Percent",
           "confirmTitle": "Switch the matrix to {unit}?",
@@ -8349,40 +8294,6 @@
         }
       },
       "science": {
-        "header": {
-          "limits": "Subject limits: {sets} sets in total, {size} sub-questions per set, at least {numeric, number} numeric-answer question.",
-          "span": "The set rows give {sets} sets.",
-          "spanUnknown": "The number of sets cannot be worked out yet: a set row is incomplete."
-        },
-        "row": {
-          "title": "Science sets",
-          "limits": "Subject limits: {sets} sets in total, {size} sub-questions per set.",
-          "setForm": {
-            "legend": "Set layout",
-            "FIXED": "Fixed size",
-            "RANGED": "Sets in a range",
-            "FLEXIBLE": "Total sub-questions only"
-          },
-          "fixed": {
-            "setCount": "Number of sets",
-            "setSize": "Sub-questions per set",
-            "total": "{count, number} sub-questions in total"
-          },
-          "flexible": {
-            "total": "Total sub-questions"
-          },
-          "conditions": "The row still has {count, number} sub-question position conditions; science subjects do not use them."
-        },
-        "errors": {
-          "SET_SHAPE_MIXED": "The row declares both a fixed set count and a set range",
-          "SET_RANGE_INVALID": "A range needs a lower bound of at least 1, not above the upper bound",
-          "SET_TOTAL_UNSPLITTABLE": "{total, number} questions cannot be split into {sets} sets of size {size}",
-          "KIND_SECTION_COUNT_LOCKED": "The subject is fixed at {count, number} questions",
-          "SET_SHAPE_REQUIRED": "Science subjects need a set count and a set size, not only a total of sub-questions",
-          "KIND_SET_COUNT": "The subject must have {sets} sets in total",
-          "KIND_SET_SIZE": "Each set must have {size} sub-questions",
-          "TOPIC_MATRIX_LIMIT": "The topic table takes at most {limit, number} rows"
-        },
         "quotas": {
           "title": "Answer type quotas",
           "numericTerm": "Numeric answer",
@@ -8433,43 +8344,6 @@
             "ANSWER_QUOTA_TOTAL_MISMATCH": "The items come to {available, number} questions after conversion; the subject has {required, number}",
             "NUMERIC_ANSWER_REQUIRED": "A numeric-answer item is needed: Short answer, at least {minimum, number} after conversion, formats only Integer, Decimal, Fraction"
           }
-        },
-        "topics": {
-          "title": "Topic × difficulty table",
-          "hint": "A number is the minimum of a Required row; an empty cell (–) sets no limit. Moving a row to Reference only never blocks saving.",
-          "empty": "The subject has no topic rows yet.",
-          "caption": "Topic table of the subject by difficulty",
-          "columns": {
-            "name": "Topic",
-            "grade": "Grade",
-            "mapid": "MAPID",
-            "enforcement": "Level",
-            "actions": "Actions"
-          },
-          "untitled": "Row {position, number}",
-          "nameAria": "Topic name in row {position, number}",
-          "gradeAria": "Grade of {name}",
-          "gradePlaceholder": "Choose a grade",
-          "pending": "Awaiting mapping ({pending, number}/{total, number} codes)",
-          "replace": "Choose a node",
-          "replaceAria": "Choose a node for code {code}",
-          "drop": "Remove code",
-          "dropAria": "Remove code {code} from the topic row",
-          "pick": "Choose MAPID",
-          "pickAria": "Choose MAPID for {name}",
-          "cellAria": "{level} of {name}",
-          "cellInvalid": "Enter a whole number from 0",
-          "enforcementAria": "Level of {name}",
-          "enforcement": {
-            "REQUIRED": "Required",
-            "REFERENCE": "Reference only"
-          },
-          "removeAria": "Remove row {name}",
-          "add": "Add topic row",
-          "count": "{count, number}/{limit, number} rows",
-          "newRow": "New topic {index, number}",
-          "conflict": "No code of this row overlaps the subject's MAPID source",
-          "noMapid": "A topic row needs at least one MAPID"
         }
       }
     }

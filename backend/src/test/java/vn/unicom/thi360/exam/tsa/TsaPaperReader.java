@@ -15,14 +15,12 @@ import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.core.io.ClassPathResource;
@@ -63,28 +61,11 @@ final class TsaPaperReader {
             String questionPrefix) {
     }
 
-    record MathPosition(
-            int position,
-            String topic,
-            String gradeCode,
-            QuestionType answerType,
-            String difficultyCode,
-            Set<String> mapidCodes) {
-    }
-
     record ReadingPosition(
             int position,
             String skill,
             QuestionType answerType,
             String difficultyCode) {
-    }
-
-    record ScienceTopicRow(
-            String subjectCode,
-            String gradeCode,
-            String topic,
-            Map<String, Integer> cells,
-            Set<String> mapidCodes) {
     }
 
     record Pick(UUID questionId, int versionNo) {
@@ -176,22 +157,40 @@ final class TsaPaperReader {
         }
     }
 
-    static List<MathPosition> loadAppendixA(ObjectMapper mapper) {
-        JsonNode root = readJson(mapper, "tsa/appendix-a.json");
-        List<MathPosition> result = new ArrayList<>();
-        for (JsonNode pos : root.path("positions")) {
-            Set<String> codes = new LinkedHashSet<>();
-            pos.path("mapid").forEach(code -> codes.add(code.asText()));
-            result.add(new MathPosition(
-                    pos.path("position").asInt(),
-                    pos.path("topic").asText(),
-                    "G" + pos.path("grade").asInt(),
-                    QuestionType.valueOf(pos.path("answerType").asText()),
-                    pos.path("difficulty").asText(),
-                    Set.copyOf(codes)));
+    /**
+     * The 40 questions of TSA Math (UNI-3060: a matrix like HSA Math): the answer types, grades and levels of the
+     * TSA_FULL template, every question inside one of the Appendix A MAPID codes (the codes of the Math SOURCE rule).
+     */
+    static final Map<QuestionType, Integer> MATH_TYPES = Map.of(QuestionType.SINGLE_CHOICE, 20,
+            QuestionType.SHORT_ANSWER, 11, QuestionType.TRUE_FALSE, 7, QuestionType.MATCHING, 2);
+    static final Map<String, Integer> MATH_GRADES = Map.of("G10", 6, "G11", 15, "G12", 19);
+    static final Map<String, Integer> MATH_LEVELS = Map.of("NB", 4, "TH", 17, "VD", 14, "VDC", 5);
+
+    static Set<String> loadAppendixAMapids(ObjectMapper mapper) {
+        Set<String> codes = new LinkedHashSet<>();
+        readJson(mapper, "tsa/appendix-a.json").path("positions")
+                .forEach(pos -> pos.path("mapid").forEach(code -> codes.add(code.asText())));
+        assertThat(codes).as("appendix-a.json MAPID codes").isNotEmpty();
+        return Set.copyOf(codes);
+    }
+
+    static void assertMathMatrix(List<NumberedQuestion> mathUnits, Set<String> mapidCodes, long seed) {
+        assertThat(mathUnits).as("seed %d math units", seed).hasSize(40);
+        Map<QuestionType, Integer> types = new HashMap<>();
+        Map<String, Integer> grades = new HashMap<>();
+        Map<String, Integer> levels = new HashMap<>();
+        for (NumberedQuestion unit : mathUnits) {
+            assertThat(unit.subjectCode()).isEqualTo("TOAN");
+            assertThat(unit.rootType()).isNotEqualTo(QuestionType.QUESTION_SET);
+            assertThat(unit.matchesAnyKnowledgeCode(mapidCodes))
+                    .as("seed %d math question %d MAPID %s", seed, unit.number(), unit.ancestorNodeCodes()).isTrue();
+            types.merge(unit.type(), 1, Integer::sum);
+            grades.merge(unit.ownGradeCode(), 1, Integer::sum);
+            levels.merge(unit.ownLevelCode(), 1, Integer::sum);
         }
-        assertThat(result).as("appendix-a.json positions").hasSize(40);
-        return List.copyOf(result);
+        assertThat(types).as("seed %d math answer types", seed).isEqualTo(MATH_TYPES);
+        assertThat(grades).as("seed %d math grades", seed).isEqualTo(MATH_GRADES);
+        assertThat(levels).as("seed %d math levels", seed).isEqualTo(MATH_LEVELS);
     }
 
     static List<ReadingPosition> loadReadingPositions(ObjectMapper mapper) {
@@ -214,31 +213,16 @@ final class TsaPaperReader {
         return code;
     }
 
-    static List<ScienceTopicRow> loadAppendixBForSubject(ObjectMapper mapper, String subjectCode) {
-        JsonNode root = readJson(mapper, "tsa/appendix-b.json");
-        List<ScienceTopicRow> rows = new ArrayList<>();
-        for (JsonNode row : root.path("rows")) {
-            if (!subjectCode.equals(row.path("subject").asText())) {
-                continue;
+    /** The MAPID codes of a science subject in Appendix B: the codes of the subject's SOURCE rule (UNI-3060). */
+    static Set<String> loadAppendixBMapids(ObjectMapper mapper, String subjectCode) {
+        Set<String> codes = new LinkedHashSet<>();
+        for (JsonNode row : readJson(mapper, "tsa/appendix-b.json").path("rows")) {
+            if (subjectCode.equals(row.path("subject").asText())) {
+                row.path("mapid").forEach(code -> codes.add(code.asText()));
             }
-            Map<String, Integer> cells = new LinkedHashMap<>();
-            for (String level : List.of("NB", "TH", "VD")) {
-                int count = row.path(level).asInt(0);
-                if (count > 0) {
-                    cells.put(level, count);
-                }
-            }
-            Set<String> codes = new LinkedHashSet<>();
-            row.path("mapid").forEach(code -> codes.add(code.asText()));
-            rows.add(new ScienceTopicRow(
-                    subjectCode,
-                    "G" + row.path("grade").asInt(),
-                    row.path("topic").asText(),
-                    Map.copyOf(cells),
-                    Set.copyOf(codes)));
         }
-        assertThat(rows).as("appendix-b.json rows for %s", subjectCode).isNotEmpty();
-        return List.copyOf(rows);
+        assertThat(codes).as("appendix-b.json MAPID codes for %s", subjectCode).isNotEmpty();
+        return Set.copyOf(codes);
     }
 
     static List<NumberedQuestion> readPaper(
@@ -300,65 +284,18 @@ final class TsaPaperReader {
     }
 
     /** Verifies D-16: there exists a 1-to-1 assignment of subject units to every non-zero cell in appendix B. */
-    static void assertTopicMatrixSatisfied(
-            String subjectCode, List<ScienceTopicRow> rows, List<NumberedQuestion> subjectUnits) {
-        assertThat(rows).as("topic rows for %s", subjectCode).isNotEmpty();
+    /** Every question of a science set sits on one code of the subject's SOURCE rule (BA 5). */
+    static void assertScienceSetCodes(String subjectCode, Set<String> mapidCodes, List<NumberedQuestion> subjectUnits) {
         assertThat(subjectUnits).as("subject units for %s", subjectCode).isNotEmpty();
-
-        record DemandSlot(String topic, String gradeCode, String difficultyCode, Set<String> mapidCodes) {
+        Map<UUID, Set<Set<String>>> codesBySet = new HashMap<>();
+        for (NumberedQuestion unit : subjectUnits) {
+            assertThat(unit.matchesAnyKnowledgeCode(mapidCodes))
+                    .as("%s question %d MAPID %s", subjectCode, unit.number(), unit.ancestorNodeCodes()).isTrue();
+            codesBySet.computeIfAbsent(unit.rootQuestionId(), ignored -> new HashSet<>())
+                    .add(unit.ancestorNodeCodes());
         }
-        List<DemandSlot> slots = new ArrayList<>();
-        for (ScienceTopicRow row : rows) {
-            for (var entry : row.cells().entrySet()) {
-                for (int i = 0; i < entry.getValue(); i++) {
-                    slots.add(new DemandSlot(row.topic(), row.gradeCode(), entry.getKey(), row.mapidCodes()));
-                }
-            }
-        }
-        assertThat(slots).as("non-zero topic demand slots for %s", subjectCode).isNotEmpty();
-
-        int slotCount = slots.size();
-        int unitCount = subjectUnits.size();
-        List<List<Integer>> adj = new ArrayList<>(slotCount);
-        for (DemandSlot slot : slots) {
-            List<Integer> edges = new ArrayList<>();
-            for (int u = 0; u < unitCount; u++) {
-                NumberedQuestion q = subjectUnits.get(u);
-                if (Objects.equals(slot.gradeCode(), q.effectiveGradeCode())
-                        && Objects.equals(slot.difficultyCode(), q.effectiveLevelCode())
-                        && q.matchesAnyKnowledgeCode(slot.mapidCodes())) {
-                    edges.add(u);
-                }
-            }
-            adj.add(edges);
-        }
-
-        int[] matchUnitToSlot = new int[unitCount];
-        Arrays.fill(matchUnitToSlot, -1);
-        int matched = 0;
-        for (int s = 0; s < slotCount; s++) {
-            boolean[] visited = new boolean[unitCount];
-            if (tryAugment(s, adj, visited, matchUnitToSlot)) {
-                matched++;
-            }
-        }
-        assertThat(matched)
-                .as("bipartite topic matrix assignment count for %s (slots=%d)", subjectCode, slotCount)
-                .isEqualTo(slotCount);
-    }
-
-    private static boolean tryAugment(int slot, List<List<Integer>> adj, boolean[] visited, int[] matchUnitToSlot) {
-        for (int unit : adj.get(slot)) {
-            if (visited[unit]) {
-                continue;
-            }
-            visited[unit] = true;
-            if (matchUnitToSlot[unit] == -1 || tryAugment(matchUnitToSlot[unit], adj, visited, matchUnitToSlot)) {
-                matchUnitToSlot[unit] = slot;
-                return true;
-            }
-        }
-        return false;
+        assertThat(codesBySet.values()).as("%s children of one set share one code", subjectCode)
+                .allSatisfy(codes -> assertThat(codes).hasSize(1));
     }
 
     private static List<NumberedQuestion> expandContexts(

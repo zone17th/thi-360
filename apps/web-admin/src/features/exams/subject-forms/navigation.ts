@@ -29,15 +29,12 @@ export const MATRIX_DEFAULT_FIELD = "STRUCTURE";
 
 export const MATRIX_MAPID_RULES_FIELD = "MAPID_RULES";
 
-/** Ô của dòng bảng chuyên đề (TSA R-5) ở màn môn: `data-form-field` và `?field=` của liên kết lỗi có `rowId`. */
-export const topicMatrixField = (rowId: string) => `topicMatrix:${rowId}`;
-
 /** Hàng vị trí câu con `position` của dòng chùm (TSA R-4) ở màn sửa dòng: `data-form-field` và `?field=` của lỗi có vị trí. */
 export const childPositionField = (position: number) => `childConditions:${position}`;
 
-/** Ô đích mà liên kết lỗi TSA (`?field=`) được mở tới: dòng bảng chuyên đề hoặc vị trí câu con. */
+/** Ô đích mà liên kết lỗi TSA (`?field=`) được mở tới: vị trí câu con của dòng chùm Đọc hiểu. */
 export function isTsaTargetField(field: string | null): field is string {
-  return field !== null && /^(topicMatrix:.+|childConditions:[1-9]\d*)$/.test(field);
+  return field !== null && /^childConditions:[1-9]\d*$/.test(field);
 }
 
 const MAPID_RULE_ISSUE_CODES = new Set(["MAPID_RULE_CONFLICT", "MAPID_RULE_GROUP_MISSING"]);

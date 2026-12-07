@@ -194,12 +194,13 @@ describe("Thay đổi chưa lưu gồm nhập thô (FTM R-15)", () => {
   });
 });
 
-function bootTsaMath() {
+/** Đọc hiểu là cặp TSA duy nhất còn vùng soạn đơn vị ma trận (UNI-3060: Toán và Khoa học dùng MT như Toán HSA). */
+function bootTsaReading() {
   const parts = [
     wirePart([
       wireSection(
-        "sec-tsa-toan",
-        "TOAN",
+        "sec-tsa-van",
+        "VAN",
         [
           wireBlock("toan-sc", { name: "Một lựa chọn", questionType: "SINGLE_CHOICE", questionCount: 20 }),
           wireBlock("toan-sa", { name: "Điền đáp án", questionType: "SHORT_ANSWER", questionCount: 11 }),
@@ -208,7 +209,6 @@ function bootTsaMath() {
         ],
         {
           questionCount: 40,
-          layoutMode: "CUSTOM",
           matrix: {
             mode: "SEPARATE",
             unit: "COUNT",
@@ -235,7 +235,7 @@ function bootTsaMath() {
   const booted = boot({
     kind: "TSA",
     parts,
-    examOverrides: { id: EXAM_ID, scope: "SUBJECT", subjectCode: "TOAN" },
+    examOverrides: { id: EXAM_ID, scope: "SUBJECT", subjectCode: "VAN" },
   });
   booted.server.on("GET", EXAM_KINDS_PATH, { status: 200, body: examKindsWire("vi") });
   return booted;
@@ -253,8 +253,8 @@ async function openSubjectMatrixDraft(user: UserEvent) {
 describe("Vùng soạn đơn vị ma trận TSA (FTM R-15, AC-4)", () => {
   it("vùng soạn đơn vị đang mở -> cảnh báo rời trang và chặn lưu; Hủy -> hết cảnh báo và giữ số cũ", async () => {
     const user = userEvent.setup();
-    const { server } = bootTsaMath();
-    openStructure("?section=sec-tsa-toan");
+    const { server } = bootTsaReading();
+    openStructure("?section=sec-tsa-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
 
     const cleanUnload = new Event("beforeunload", { cancelable: true });
@@ -296,8 +296,8 @@ describe("Vùng soạn đơn vị ma trận TSA (FTM R-15, AC-4)", () => {
 
   it("Áp dụng vùng soạn đơn vị -> hết chặn lưu, lưu gửi PUT với đơn vị PERCENT", async () => {
     const user = userEvent.setup();
-    const { server } = bootTsaMath();
-    openStructure("?section=sec-tsa-toan");
+    const { server } = bootTsaReading();
+    openStructure("?section=sec-tsa-van");
     const draft = await openSubjectMatrixDraft(user);
 
     await user.type(within(draft).getByRole("textbox", { name: /Khối lớp Lớp 10/ }), "15");
@@ -316,7 +316,7 @@ describe("Vùng soạn đơn vị ma trận TSA (FTM R-15, AC-4)", () => {
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
-    const saved = sectionsOf(putCalls(server)[0]!.body)["sec-tsa-toan"] as { matrix: { unit: string } };
+    const saved = sectionsOf(putCalls(server)[0]!.body)["sec-tsa-van"] as { matrix: { unit: string } };
     expect(saved.matrix.unit).toBe("PERCENT");
   });
 });

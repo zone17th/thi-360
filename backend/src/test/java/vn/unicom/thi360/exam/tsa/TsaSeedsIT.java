@@ -42,7 +42,6 @@ import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedPaper;
 import vn.unicom.thi360.exam.spi.PublishedExamPort;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingExam;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.DevTsaContract;
-import vn.unicom.thi360.exam.tsa.TsaPaperReader.MathPosition;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.NumberedQuestion;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.ReadingPosition;
 import vn.unicom.thi360.identity.spi.Permissions;
@@ -70,30 +69,14 @@ class TsaSeedsIT extends AbstractIntegrationTest {
         PublishedExamSetSupport.ensureBuilt(context);
     }
 
+    /** UNI-3060: Math is a matrix like HSA Math, so the paper meets the matrix, not 40 fixed positions. */
     @Test
-    void tsaAc10MathPositionsMatchConditionsStayDeterministicAndVaryAtPosition1() {
+    void tsaAc10MathMatrixHoldsStaysDeterministicAndVariesAtQuestion1() {
         DevTsaContract contract = TsaPaperReader.loadDevTsaContract(mapper);
         UUID fullExamId = TsaPaperReader.lookupExamId(jdbc, contract.fullExam());
         ServingExam serving = publishedExams.findServing(fullExamId).orElseThrow();
         String mathPartId = serving.version().parts().getFirst().id();
-        List<MathPosition> appendixA = TsaPaperReader.loadAppendixA(mapper);
-        MathPosition pos1 = appendixA.getFirst();
-
-        UUID pos1NodeId = TsaPaperReader.lookupKnowledgeId(jdbc, pos1.mapidCodes().iterator().next());
-        String pos1NodePath = TsaPaperReader.lookupKnowledgePath(jdbc, pos1NodeId);
-        Integer pos1Candidates = jdbc.queryForObject("""
-                SELECT count(DISTINCT q.id)
-                FROM questionbank.question q
-                JOIN catalog.catalog_item s ON s.id = q.subject_item_id AND s.code = 'TOAN'
-                JOIN catalog.catalog_item g ON g.id = q.grade_item_id AND g.code = ?
-                JOIN catalog.catalog_item l ON l.id = q.level_item_id AND l.code = ?
-                JOIN questionbank.question_knowledge qk ON qk.question_id = q.id
-                JOIN catalog.catalog_item ci ON ci.id = qk.knowledge_item_id
-                WHERE q.parent_id IS NULL AND q.deleted_at IS NULL AND q.status = 'READY'
-                  AND q.type = ? AND ci.path LIKE ?
-                """, Integer.class, pos1.gradeCode(), pos1.difficultyCode(), pos1.answerType().name(),
-                pos1NodePath + "%");
-        assertThat(pos1Candidates).as("READY candidates for Math position 1").isGreaterThanOrEqualTo(2);
+        Set<String> mathMapids = TsaPaperReader.loadAppendixAMapids(mapper);
 
         List<Long> seeds = TsaPaperReader.loadSeeds();
         Set<UUID> pos1Picks = new LinkedHashSet<>();
@@ -103,19 +86,14 @@ class TsaSeedsIT extends AbstractIntegrationTest {
             GeneratedPaper paper = solver.generate(
                     fullExamId, serving.version().versionNo(), List.of(mathPartId), List.of(), seed, Set.of());
             List<NumberedQuestion> units = TsaPaperReader.readPaper(jdbc, mapper, paper);
-            assertThat(units).as("seed %d math units", seed).hasSize(40);
+            TsaPaperReader.assertMathMatrix(units, mathMapids, seed);
 
             Set<UUID> seen = new LinkedHashSet<>();
-            for (int p = 0; p < 40; p++) {
+            for (int p = 0; p < units.size(); p++) {
                 NumberedQuestion unit = units.get(p);
-                MathPosition expected = appendixA.get(p);
                 assertThat(unit.number()).isEqualTo(p + 1);
-                assertThat(seen.add(unit.questionId())).as("duplicate question at pos %d", expected.position()).isTrue();
+                assertThat(seen.add(unit.questionId())).as("seed %d duplicate question %d", seed, p + 1).isTrue();
                 unit.assertValidTsaShape();
-                assertThat(unit.type()).isEqualTo(expected.answerType());
-                assertThat(unit.ownGradeCode()).isEqualTo(expected.gradeCode());
-                assertThat(unit.ownLevelCode()).isEqualTo(expected.difficultyCode());
-                assertThat(unit.matchesAnyKnowledgeCode(expected.mapidCodes())).isTrue();
             }
             pos1Picks.add(units.getFirst().questionId());
 
@@ -125,7 +103,7 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                 assertThat(repeated).as("deterministic replay for seed %d", seed).isEqualTo(paper);
             }
         }
-        assertThat(pos1Picks).as("at least 2 distinct questions chosen at position 1 across 20 seeds")
+        assertThat(pos1Picks).as("at least 2 distinct questions chosen at question 1 across 20 seeds")
                 .hasSizeGreaterThanOrEqualTo(2);
     }
 

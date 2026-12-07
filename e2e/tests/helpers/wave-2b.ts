@@ -622,6 +622,8 @@ const MATRIX_SUBJECTS_BY_KIND: Readonly<Record<string, ReadonlySet<string>>> = {
   // UNI-2876: Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID).
   SP2E: new Set(["TOAN"]),
   SPT: new Set(["TOAN"]),
+  // UNI-3060: Toán và Khoa học của TSA thiết lập như Toán HSA.
+  TSA: new Set(["TOAN", "LY", "HOA", "SINH"]),
 };
 
 function isEditableBlockSection(kindCode: string | undefined, section: StructureSection): boolean {

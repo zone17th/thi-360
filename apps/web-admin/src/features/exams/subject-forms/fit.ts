@@ -30,7 +30,9 @@ export type FitReason =
   | "SET_SIZE_MISMATCH"
   | "LIMITS_VIOLATED"
   /** DS: nhóm có điều kiện mà màn sửa dòng không có mục tương ứng. */
-  | "ROW_CONDITION_UNSUPPORTED";
+  | "ROW_CONDITION_UNSUPPORTED"
+  /** MT: bản lưu theo cách khai riêng của TSA trước UNI-3060 (dòng theo vị trí hoặc theo tỷ lệ, chùm trong khoảng, bảng chuyên đề × mức độ). */
+  | "KIND_LAYOUT";
 
 export type FitResult = { fits: true } | { fits: false; reason: FitReason };
 
@@ -115,7 +117,16 @@ function answerQuotasFit(section: ExamSection): boolean {
   return types.every((type) => ANSWER_QUOTA_TYPES.includes(type)) && new Set(types).size === types.length;
 }
 
+/** Các trường MT không có ô: giữ nguyên khi mở bằng màn đầy đủ để không mất dữ liệu. */
+function kindLayoutOf(section: ExamSection): boolean {
+  if (section.layoutMode === "POSITION" || (section.topicMatrix?.length ?? 0) > 0) return true;
+  return section.blocks.some(
+    (block) => block.positionRow === true || (block.questionPercent ?? null) !== null || block.setCountRange != null || block.setSizeRange != null,
+  );
+}
+
 function matrixFormReason(section: ExamSection, entry: SubjectFormEntry, context: FitContext): FitReason | null {
+  if (kindLayoutOf(section)) return "KIND_LAYOUT";
   // Chỉ bỏ qua phạm vi/chỉ tiêu riêng cấp nhóm khi môn thực sự ở chế độ quy tắc MAPID (mapidViewMode !== null);
   // dữ liệu cũ chưa chuyển đổi hoặc có tag nguồn khi không có khung Nguồn chùm phải rơi về MD để xem/sửa được.
   const inMapidMode = mapidViewMode(section) !== null;

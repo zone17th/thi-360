@@ -32,11 +32,9 @@ import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedPaper;
 import vn.unicom.thi360.exam.spi.PublishedExamPort;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingExam;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.DevTsaContract;
-import vn.unicom.thi360.exam.tsa.TsaPaperReader.MathPosition;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.NumberedQuestion;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.Pick;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.ReadingPosition;
-import vn.unicom.thi360.exam.tsa.TsaPaperReader.ScienceTopicRow;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 import vn.unicom.thi360.support.PublishedExamSetSupport;
@@ -119,12 +117,12 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
             jdbc.update("UPDATE exam.exam_check_run SET id = ? WHERE exam_id = ?", servingCheckRunId, examId);
         }
 
-        List<MathPosition> appendixA = TsaPaperReader.loadAppendixA(mapper);
+        Set<String> mathMapids = TsaPaperReader.loadAppendixAMapids(mapper);
         List<ReadingPosition> readingPositions = TsaPaperReader.loadReadingPositions(mapper);
         String readingRootCode = TsaPaperReader.readingSourceRootCode(mapper);
-        Map<String, List<ScienceTopicRow>> appendixBBySubject = new HashMap<>();
+        Map<String, Set<String>> scienceMapids = new HashMap<>();
         for (String subject : SCIENCE_SUBJECTS) {
-            appendixBBySubject.put(subject, TsaPaperReader.loadAppendixBForSubject(mapper, subject));
+            scienceMapids.put(subject, TsaPaperReader.loadAppendixBMapids(mapper, subject));
         }
 
         List<String> partIds = serving.version().parts().stream().map(PublishedExamPort.Part::id).toList();
@@ -152,9 +150,9 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
             units.forEach(u -> uniqueQuestionIds.add(u.questionId()));
             assertThat(uniqueQuestionIds).as("seed %d distinct question IDs", seed).hasSize(100);
 
-            assertMathUnits(units.subList(0, 40), appendixA, seed);
+            TsaPaperReader.assertMathMatrix(units.subList(0, 40), mathMapids, seed);
             assertReadingUnits(units.subList(40, 60), readingPositions, readingRootCode, seed);
-            assertScienceUnits(units.subList(60, 100), appendixBBySubject, seed);
+            assertScienceUnits(units.subList(60, 100), scienceMapids, seed);
         }
 
         long[] sorted = Arrays.copyOf(genMs, genMs.length);
@@ -164,8 +162,9 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
         assertThat(maxGenMs).isLessThan(10_000L);
     }
 
+    /** UNI-3060: Math is a matrix like HSA Math; with no Matching question left, the shortage is on the Matching row. */
     @Test
-    void retiringAllQuestionsOfOneMathPositionReportsShortageAtThatExactPosition() throws Exception {
+    void retiringAllMathMatchingQuestionsReportsShortageAtTheMatchingRow() throws Exception {
         DevTsaContract contract = TsaPaperReader.loadDevTsaContract(mapper);
         UUID examId = TsaPaperReader.lookupExamId(jdbc, contract.fullExam());
         UUID servingCheckRunId = jdbc.queryForObject(
@@ -175,28 +174,23 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
         JsonNode structureParts = mapper.readTree(jdbc.queryForObject(
                 "SELECT parts::text FROM exam.exam_structure WHERE exam_id = ?", String.class, examId)).path("parts");
         JsonNode mathSection = findSectionBySubject(structureParts, "TOAN");
-        assertThat(mathSection.path("blocks")).hasSize(40);
-        JsonNode pos26Block = mathSection.path("blocks").get(25);
-        String pos26BlockId = pos26Block.path("id").asText();
-        assertThat(pos26Block.path("questionType").asText()).isEqualTo(QuestionType.MATCHING.name());
-
-        List<UUID> ruleNodeIds = new ArrayList<>();
-        for (JsonNode rule : mathSection.path("mapidRules")) {
-            if ("SOURCE".equals(rule.path("type").asText())
-                    && pos26BlockId.equals(rule.path("groupId").asText())) {
-                rule.path("nodeIds").forEach(id -> ruleNodeIds.add(UUID.fromString(id.asText())));
+        String matchingBlockId = null;
+        for (JsonNode block : mathSection.path("blocks")) {
+            if (QuestionType.MATCHING.name().equals(block.path("questionType").asText())) {
+                matchingBlockId = block.path("id").asText();
             }
         }
-        assertThat(ruleNodeIds).as("position 26 SOURCE nodeIds").isNotEmpty();
+        assertThat(matchingBlockId).as("Math Matching row").isNotNull();
+        String matchingRowId = matchingBlockId;
 
         NamedParameterJdbcTemplate named = new NamedParameterJdbcTemplate(jdbc);
-        List<String> nodePaths = named.queryForList(
-                "SELECT path FROM catalog.catalog_item WHERE id IN (:ids)",
-                new MapSqlParameterSource("ids", ruleNodeIds), String.class);
-        assertThat(nodePaths).isNotEmpty();
-
-        List<UUID> toRetire = findMatchingPositionQuestions(named, "TOAN", QuestionType.MATCHING, "G12", "TH", nodePaths);
-        assertThat(toRetire).as("READY questions matching Math position 26").isNotEmpty();
+        List<UUID> toRetire = named.queryForList("""
+                SELECT q.id
+                FROM questionbank.question q
+                JOIN catalog.catalog_item s ON s.id = q.subject_item_id AND s.code = 'TOAN'
+                WHERE q.parent_id IS NULL AND q.deleted_at IS NULL AND q.status = 'READY' AND q.type = :type
+                """, new MapSqlParameterSource("type", QuestionType.MATCHING.name()), UUID.class);
+        assertThat(toRetire).as("READY Math Matching questions").isNotEmpty();
 
         try {
             named.update("UPDATE questionbank.question SET status = 'RETIRED' WHERE id IN (:ids)",
@@ -207,16 +201,13 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
             assertThat(invalidCheck.path("status").asText()).as(invalidCheck.toPrettyString()).isEqualTo("INVALID");
 
             List<JsonNode> errorList = errors(invalidCheck);
-            assertThat(errorList).as("errors after retiring position 26").isNotEmpty();
+            assertThat(errorList).as("errors after retiring every Math Matching question").isNotEmpty();
             assertThat(errorList).anySatisfy(err -> {
                 assertThat(err.path("code").asText()).isEqualTo("ROW_SHORTAGE");
                 assertThat(err.path("subjectCode").asText()).isEqualTo("TOAN");
-                assertThat(err.path("target").path("blockId").asText()).isEqualTo(pos26BlockId);
+                assertThat(err.path("target").path("blockId").asText()).isEqualTo(matchingRowId);
             });
-            assertThat(errorList).allSatisfy(err -> {
-                assertThat(err.path("subjectCode").asText()).isEqualTo("TOAN");
-                assertThat(err.path("target").path("blockId").asText()).isEqualTo(pos26BlockId);
-            });
+            assertThat(errorList).allSatisfy(err -> assertThat(err.path("subjectCode").asText()).isEqualTo("TOAN"));
         } finally {
             named.update("UPDATE questionbank.question SET status = 'READY' WHERE id IN (:ids)",
                     new MapSqlParameterSource("ids", toRetire));
@@ -273,28 +264,6 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
         }
     }
 
-    private static void assertMathUnits(
-            List<NumberedQuestion> mathUnits, List<MathPosition> appendixA, long seed) {
-        assertThat(mathUnits).hasSize(40);
-        assertThat(appendixA).hasSize(40);
-        for (int i = 0; i < 40; i++) {
-            NumberedQuestion actual = mathUnits.get(i);
-            MathPosition expected = appendixA.get(i);
-            assertThat(actual.subjectCode()).isEqualTo("TOAN");
-            assertThat(actual.rootType()).isNotEqualTo(QuestionType.QUESTION_SET);
-            assertThat(actual.type()).as("seed %d pos %d type", seed, expected.position())
-                    .isEqualTo(expected.answerType());
-            assertThat(actual.ownGradeCode()).as("seed %d pos %d grade", seed, expected.position())
-                    .isEqualTo(expected.gradeCode());
-            assertThat(actual.ownLevelCode()).as("seed %d pos %d difficulty", seed, expected.position())
-                    .isEqualTo(expected.difficultyCode());
-            assertThat(actual.matchesAnyKnowledgeCode(expected.mapidCodes()))
-                    .as("seed %d pos %d MAPID %s vs %s", seed, expected.position(),
-                            actual.ancestorNodeCodes(), expected.mapidCodes())
-                    .isTrue();
-        }
-    }
-
     private static void assertReadingUnits(
             List<NumberedQuestion> readingUnits,
             List<ReadingPosition> readingPositions,
@@ -333,7 +302,7 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
 
     private static void assertScienceUnits(
             List<NumberedQuestion> scienceUnits,
-            Map<String, List<ScienceTopicRow>> appendixBBySubject,
+            Map<String, Set<String>> scienceMapids,
             long seed) {
         assertThat(scienceUnits).hasSize(40);
         Map<String, List<NumberedQuestion>> bySubject = new LinkedHashMap<>();
@@ -368,7 +337,7 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
             assertThat(TsaPaperReader.countNumericShortAnswers(units))
                     .as("seed %d %s numeric short answer count", seed, subject)
                     .isGreaterThanOrEqualTo(1);
-            TsaPaperReader.assertTopicMatrixSatisfied(subject, appendixBBySubject.get(subject), units);
+            TsaPaperReader.assertScienceSetCodes(subject, scienceMapids.get(subject), units);
         }
     }
 
@@ -396,39 +365,5 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
             }
         }
         throw new AssertionError("No answerQuota row " + key + " for subject " + subjectCode);
-    }
-
-    private static List<UUID> findMatchingPositionQuestions(
-            NamedParameterJdbcTemplate named,
-            String subjectCode,
-            QuestionType type,
-            String gradeCode,
-            String levelCode,
-            List<String> nodePaths) {
-        List<String> likeClauses = new ArrayList<>();
-        var params = new MapSqlParameterSource()
-                .addValue("subjectCode", subjectCode)
-                .addValue("type", type.name())
-                .addValue("gradeCode", gradeCode)
-                .addValue("levelCode", levelCode);
-        for (int i = 0; i < nodePaths.size(); i++) {
-            String key = "pathPrefix" + i;
-            params.addValue(key, nodePaths.get(i) + "%");
-            likeClauses.add("ci.path LIKE :" + key);
-        }
-        return named.queryForList("""
-                SELECT DISTINCT q.id
-                FROM questionbank.question q
-                JOIN catalog.catalog_item s ON s.id = q.subject_item_id AND s.code = :subjectCode
-                JOIN catalog.catalog_item g ON g.id = q.grade_item_id AND g.code = :gradeCode
-                JOIN catalog.catalog_item l ON l.id = q.level_item_id AND l.code = :levelCode
-                JOIN questionbank.question_knowledge qk ON qk.question_id = q.id
-                JOIN catalog.catalog_item ci ON ci.id = qk.knowledge_item_id
-                WHERE q.parent_id IS NULL
-                  AND q.deleted_at IS NULL
-                  AND q.status = 'READY'
-                  AND q.type = :type
-                  AND (""" + String.join(" OR ", likeClauses) + ")",
-                params, UUID.class);
     }
 }

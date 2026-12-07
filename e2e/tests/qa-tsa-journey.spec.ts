@@ -615,12 +615,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       hoaPartName = (await getStructure(admin, hoaId)).parts[0]?.name ?? "";
       expect(hoaPartName).toBe("Hóa học");
 
-      const firstTopicInput = page
-        .locator("[data-tsa-topic-matrix] tr[data-topic-row]")
-        .first()
-        .getByRole("textbox", { name: "Tên chuyên đề ở dòng 1" });
-      await expect(firstTopicInput).toBeVisible({ timeout: 20_000 });
-      await firstTopicInput.fill(`${await firstTopicInput.inputValue()} QA1`);
+      await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 20_000 });
+      const firstRowName = page.getByRole("textbox", { name: "Tên hiển thị dòng 1", exact: true });
+      await firstRowName.fill(`${await firstRowName.inputValue()} QA1`);
 
       const [putStructureRes] = await Promise.all([
         page.waitForResponse(
@@ -781,7 +778,6 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       mismatchedPart.maxPoints = 10;
       const mismatchedSection: StructureSection = mismatchedPart.sections![0]!;
       mismatchedSection.questionCount = 10;
-      mismatchedSection.layoutMode = "CUSTOM";
       mismatchedSection.blocks = structuredClone(customBlocks);
 
       await putStructureApi(admin, math10Id, mismatched);

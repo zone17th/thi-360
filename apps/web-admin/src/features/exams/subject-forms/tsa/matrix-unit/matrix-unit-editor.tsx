@@ -8,29 +8,24 @@ import { OVER_BUDGET } from "../../../difficulty-budget";
 import type { MatrixUnit } from "../../../types";
 import type { KindPanelProps } from "../../kind-panel-types";
 import { TARGET_FIELD } from "../../subject-target-field";
-import { applyDraft, currentMatrix, type DraftCell, type DraftDimension, type MatrixTarget, type MatrixUnitDraft, openDraft, readDraft, targetDenominator, typeCell } from "./draft";
+import { applyDraft, type DraftCell, type DraftDimension, type MatrixUnitDraft, openDraft, readDraft, typeCell } from "./draft";
 
 /** Mã nhập dở của vùng soạn: chặn lưu và cảnh báo rời trang khi vùng soạn còn mở (R-15). */
 export const MATRIX_UNIT_RAW_CODE = "MATRIX_UNIT";
 export const MATRIX_UNIT_FIELD = "matrixUnit";
 
-export interface MatrixUnitEditorProps extends KindPanelProps {
-  target: MatrixTarget;
-}
-
 /**
- * Công tắc đơn vị của một ma trận lớp × độ khó ở cặp TSA và vùng soạn của nó (R-3 "Nhập theo tỷ lệ", D-22, B9 W12):
+ * Công tắc đơn vị của ma trận lớp × độ khó của môn ở cặp TSA và vùng soạn của nó (R-3 "Nhập theo tỷ lệ", D-22, B9 W12):
  * đổi đơn vị qua hộp xác nhận, nhập lại trong bản nháp riêng, chỉ Áp dụng khi mọi ô hợp lệ và R-16 đạt.
  */
-export function MatrixUnitEditor({ target, section, count, axes, labels, rawInputs, onChange }: MatrixUnitEditorProps) {
+export function MatrixUnitEditor({ section, count, axes, labels, rawInputs, onChange }: KindPanelProps) {
   const t = useTranslations("exams.tsa.math.matrixUnit");
   const format = useFormatter();
   const groupId = useId();
   const [confirming, setConfirming] = useState(false);
   const [draft, setDraft] = useState<MatrixUnitDraft | null>(null);
   const [draftHadMatrix, setDraftHadMatrix] = useState(false);
-  const blockId = target.kind === "ROW" ? target.blockId : null;
-  const matrix = currentMatrix(section, target);
+  const matrix = section.matrix;
   const unit: MatrixUnit = matrix?.unit ?? "COUNT";
   const targetInvalid = useSyncExternalStore(
     rawInputs.subscribe,
@@ -38,17 +33,13 @@ export function MatrixUnitEditor({ target, section, count, axes, labels, rawInpu
     () => false,
   );
   const effectiveCount = targetInvalid ? null : count;
-  const denominator = targetDenominator(section, target, effectiveCount);
-  const invalidDenominator = denominator === null || denominator <= 0;
-  // Vùng soạn ma trận môn chỉ tồn tại ở bố cục CUSTOM (chuyển sang POSITION hoặc mất ma trận phải tự đóng và dọn MATRIX_UNIT).
-  const isPositionLayout =
-    target.kind === "SUBJECT" &&
-    (section.layoutMode === "POSITION" || (section.layoutMode === undefined && section.blocks.some((block) => block.positionRow === true)));
-  if (draft !== null && target.kind === "SUBJECT" && (isPositionLayout || (draftHadMatrix && matrix === null))) {
+  const invalidDenominator = effectiveCount === null || effectiveCount <= 0;
+  // Mất ma trận khi vùng soạn đang mở: tự đóng và dọn MATRIX_UNIT.
+  if (draft !== null && draftHadMatrix && matrix === null) {
     setDraft(null);
     setDraftHadMatrix(false);
   }
-  if (confirming && (invalidDenominator || isPositionLayout)) {
+  if (confirming && invalidDenominator) {
     setConfirming(false);
   }
   const reading = useMemo(() => (draft ? readDraft(draft, section, effectiveCount, axes) : null), [draft, section, effectiveCount, axes]);
@@ -56,9 +47,9 @@ export function MatrixUnitEditor({ target, section, count, axes, labels, rawInpu
 
   useEffect(() => {
     if (!open) return;
-    rawInputs.set({ sectionId: section.id, blockId, field: MATRIX_UNIT_FIELD, text: "", code: MATRIX_UNIT_RAW_CODE });
-    return () => rawInputs.clear(section.id, blockId, MATRIX_UNIT_FIELD);
-  }, [open, rawInputs, section.id, blockId]);
+    rawInputs.set({ sectionId: section.id, blockId: null, field: MATRIX_UNIT_FIELD, text: "", code: MATRIX_UNIT_RAW_CODE });
+    return () => rawInputs.clear(section.id, null, MATRIX_UNIT_FIELD);
+  }, [open, rawInputs, section.id]);
 
   const unitName = (value: MatrixUnit) => t(value === "PERCENT" ? "unitPercent" : "unitCount");
   const number = (value: number) => format.number(value, { maximumFractionDigits: 1 });
@@ -68,7 +59,7 @@ export function MatrixUnitEditor({ target, section, count, axes, labels, rawInpu
   };
   const clearOverBudget = () => {
     for (const entry of rawInputs.list()) {
-      if (entry.sectionId === section.id && entry.blockId === blockId && entry.code === OVER_BUDGET) {
+      if (entry.sectionId === section.id && entry.blockId === null && entry.code === OVER_BUDGET) {
         rawInputs.clear(entry.sectionId, entry.blockId, entry.field);
       }
     }
@@ -89,15 +80,15 @@ export function MatrixUnitEditor({ target, section, count, axes, labels, rawInpu
   const blockName = (id: string) => section.blocks.find((block) => block.id === id)?.name ?? "";
 
   return (
-    <div className="flex min-w-0 flex-col gap-3" data-matrix-unit={target.kind === "SUBJECT" ? "SUBJECT" : "ROW"}>
+    <div className="flex min-w-0 flex-col gap-3" data-matrix-unit="SUBJECT">
       <ChoiceCardGroup
         variant="pill"
-        legend={target.kind === "SUBJECT" ? t("legendSubject") : t("legendRow")}
+        legend={t("legendSubject")}
         name={`${groupId}-unit`}
         value={unit}
-        disabled={open || invalidDenominator || isPositionLayout}
+        disabled={open || invalidDenominator}
         onChange={(next: MatrixUnit) => {
-          if (invalidDenominator || isPositionLayout) return;
+          if (invalidDenominator) return;
           if (next !== unit) setConfirming(true);
         }}
         options={[
@@ -114,9 +105,9 @@ export function MatrixUnitEditor({ target, section, count, axes, labels, rawInpu
         cancelLabel={t("cancel")}
         onConfirm={() => {
           setConfirming(false);
-          if (invalidDenominator || isPositionLayout) return;
+          if (invalidDenominator) return;
           setDraftHadMatrix(matrix !== null);
-          setDraft(openDraft(section, target));
+          setDraft(openDraft(section));
         }}
       />
       {draft && reading && (

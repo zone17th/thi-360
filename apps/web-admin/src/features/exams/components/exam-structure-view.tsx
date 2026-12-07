@@ -324,8 +324,8 @@ function StructureEditor({
   const pinForms = (parts: readonly ExamPart[]): SubjectFormPins => selectAllSubjectForms(selectionExam, hsa ? normalizeHsaParts(parts) : parts);
   const [pinnedForms, setPinnedForms] = useState<SubjectFormPins>(() => pinForms(structure.parts));
   const [focusRequest, setFocusRequest] = useState<{ target: FormTarget; nonce: number } | null>(() => {
-    // `?section=…&field=DIFFICULTY:<mức>` (liên kết của trang Kiểm tra): mở đúng ô. Lỗi TSA: `?section=…&field=topicMatrix:<dòng>`
-    // mở dòng bảng chuyên đề, `?block=…&field=childConditions:<n>` mở hàng vị trí n của dòng chùm.
+    // `?section=…&field=DIFFICULTY:<mức>` (liên kết của trang Kiểm tra): mở đúng ô. Lỗi TSA: `?block=…&field=childConditions:<n>`
+    // mở hàng vị trí n của dòng chùm.
     const params = new URLSearchParams(window.location.search);
     if (readReviewRow(params)) return null;
     const sectionId = params.get(SELECTION_PARAMS.section);
@@ -336,8 +336,7 @@ function StructureEditor({
       const target = found && formTarget(pinnedForm(pinnedForms, found.section.id), { sectionId: found.section.id, blockId, field });
       return target ? { target, nonce: 0 } : null;
     }
-    const sectionField = field?.startsWith(DIFFICULTY_FIELD) || isTsaTargetField(field);
-    if (!sectionId || !field || !sectionField || !findSection(structure.parts, sectionId)) return null;
+    if (!sectionId || !field?.startsWith(DIFFICULTY_FIELD) || !findSection(structure.parts, sectionId)) return null;
     const target = formTarget(pinnedForm(pinnedForms, sectionId), { sectionId, field });
     return target && { target, nonce: 0 };
   });

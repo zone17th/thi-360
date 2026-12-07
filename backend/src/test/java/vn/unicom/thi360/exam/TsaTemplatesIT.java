@@ -91,52 +91,40 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
         }
     }
 
+    /** UNI-3060 (uniworkos 1764): Toán là ma trận như Toán HSA; dạng, lớp, mức độ và nguồn MAPID cộng từ phụ lục A. */
     @ParameterizedTest
-    @ValueSource(strings = {"TSA_FULL", "TSA_PART_MATH"})
-    void mathRowsMatchEveryCellOfAppendixA(String code) throws Exception {
+    @ValueSource(strings = {"TSA_FULL", "TSA_PART_MATH", "TSA_SUBJECT_TOAN"})
+    void mathIsTheMatrixOfAppendixA(String code) throws Exception {
         JsonNode section = section(code, "TOAN");
-        assertThat(section.path("layoutMode").asText()).isEqualTo("POSITION");
-        assertThat(section.path("mapidMode").asText()).isEqualTo("MATRIX");
-        assertThat(section.hasNonNull("matrix")).isFalse();
-        Map<String, JsonNode> rules = new LinkedHashMap<>();
-        section.path("mapidRules").forEach(rule -> rules.put(rule.path("groupId").asText(), rule));
-        JsonNode positions = resource("appendix-a.json").path("positions");
+        List<JsonNode> positions = list(resource("appendix-a.json").path("positions"));
         assertThat(positions).hasSize(40);
-        assertThat(section.path("blocks")).hasSize(40);
-        assertThat(section.path("mapidRules")).hasSize(40);
-        for (int i = 0; i < 40; i++) {
-            JsonNode expected = positions.get(i);
-            JsonNode block = section.path("blocks").get(i);
-            JsonNode rule = rules.get(block.path("id").asText());
-            String at = code + " vị trí " + expected.path("position").asInt();
-            assertThat(expected.path("position").asInt()).isEqualTo(i + 1);
-            assertThat(block.path("name").asText()).as(at).isEqualTo(expected.path("content").asText());
-            assertThat(block.path("topicLabel").asText()).as(at).isEqualTo(expected.hasNonNull("group")
-                    ? expected.path("group").asText() : expected.path("topic").asText());
-            assertThat(block.path("questionType").asText()).as(at).isEqualTo(expected.path("answerType").asText());
-            assertThat(block.path("questionCount").asInt()).as(at).isEqualTo(1);
-            assertThat(block.path("positionRow").asBoolean()).as(at).isTrue();
-            assertThat(quota(block, "byGrade")).as(at).isEqualTo(Map.of("G" + expected.path("grade").asInt(), 1));
-            assertThat(quota(block, "byDifficulty")).as(at)
-                    .isEqualTo(Map.of(expected.path("difficulty").asText(), 1));
-            assertThat(rule).as(at).isNotNull();
-            assertThat(rule.path("type").asText()).as(at).isEqualTo("SOURCE");
-            assertThat(codes(rule)).as(at).isEqualTo(texts(expected.path("mapid")));
-        }
-    }
-
-    @Test
-    void mathSubjectIsTheCustomLayout() throws Exception {
-        JsonNode section = section("TSA_SUBJECT_TOAN", "TOAN");
-        assertThat(section.path("layoutMode").asText()).isEqualTo("CUSTOM");
-        assertThat(section.path("mapidRules")).isEmpty();
+        assertThat(section.has("layoutMode")).isFalse();
+        assertThat(section.has("topicMatrix")).isFalse();
+        assertThat(section.path("mapidMode").asText()).isEqualTo("MATRIX");
+        assertThat(section.path("questionCount").asInt()).isEqualTo(40);
         assertThat(list(section.path("blocks"))).extracting(b -> b.path("name").asText(),
                         b -> b.path("questionType").asText(), b -> b.path("questionCount").asInt())
-                .containsExactly(tuple("Một lựa chọn", "SINGLE_CHOICE", 20), tuple("Điền đáp án", "SHORT_ANSWER", 11),
-                        tuple("Đúng/Sai", "TRUE_FALSE", 7), tuple("Kéo thả", "MATCHING", 2));
-        assertThat(quota(section, "byGrade")).isEqualTo(Map.of("G10", 6, "G11", 15, "G12", 19));
-        assertThat(quota(section, "byDifficulty")).isEqualTo(Map.of("NB", 4, "TH", 17, "VD", 14, "VDC", 5));
+                .containsExactly(tuple("Một lựa chọn", "SINGLE_CHOICE", count(positions, "answerType", "SINGLE_CHOICE")),
+                        tuple("Điền đáp án", "SHORT_ANSWER", count(positions, "answerType", "SHORT_ANSWER")),
+                        tuple("Đúng/Sai", "TRUE_FALSE", count(positions, "answerType", "TRUE_FALSE")),
+                        tuple("Kéo thả", "MATCHING", count(positions, "answerType", "MATCHING")));
+        assertThat(list(section.path("blocks"))).extracting(b -> b.path("questionCount").asInt())
+                .containsExactly(20, 11, 7, 2);
+        for (JsonNode block : section.path("blocks")) {
+            assertThat(block.has("positionRow")).as(code).isFalse();
+            assertThat(block.hasNonNull("matrix")).as(code).isFalse();
+        }
+        Map<String, Integer> grades = new LinkedHashMap<>();
+        Map<String, Integer> levels = new LinkedHashMap<>();
+        for (JsonNode position : positions) {
+            grades.merge("G" + position.path("grade").asInt(), 1, Integer::sum);
+            levels.merge(position.path("difficulty").asText(), 1, Integer::sum);
+        }
+        assertThat(quota(section, "byGrade")).isEqualTo(grades).isEqualTo(Map.of("G10", 6, "G11", 15, "G12", 19));
+        assertThat(quota(section, "byDifficulty")).isEqualTo(levels)
+                .isEqualTo(Map.of("NB", 4, "TH", 17, "VD", 14, "VDC", 5));
         assertRequired(section);
+        assertSource(section, positions.stream().flatMap(p -> texts(p.path("mapid")).stream()).distinct().toList());
     }
 
     @ParameterizedTest
@@ -164,23 +152,32 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
         assertThat(codes(rule)).containsExactly(resource("appendix-b.json").path("readingSource").asText());
     }
 
+    /** UNI-3060 (uniworkos 1764): mỗi môn khoa học là ma trận như Toán HSA, ba chùm cỡ cố định; nguồn MAPID là các chuyên đề của phụ lục B. */
     @ParameterizedTest(name = "{0} {1}")
     @CsvSource({
-            "TSA_FULL,LY,11,14,5/5/4,3/5/6", "TSA_FULL,HOA,13,13,3/5/5,3/6/4", "TSA_FULL,SINH,11,13,3/3/7,3/6/4",
-            "TSA_PART_SCIENCE,LY,11,14,5/5/4,3/5/6", "TSA_PART_SCIENCE,HOA,13,13,3/5/5,3/6/4",
-            "TSA_PART_SCIENCE,SINH,11,13,3/3/7,3/6/4", "TSA_SUBJECT_LY,LY,11,14,5/5/4,3/5/6",
-            "TSA_SUBJECT_HOA,HOA,13,13,3/5/5,3/6/4", "TSA_SUBJECT_SINH,SINH,11,13,3/3/7,3/6/4"})
-    void scienceMatchesEveryCellOfAppendixB(String code, String subject, int rowCount, int questions, String grades,
-            String levels) throws Exception {
+            "TSA_FULL,LY,14,5/5/4,3/5/6", "TSA_FULL,HOA,13,3/5/5,3/6/4", "TSA_FULL,SINH,13,3/3/7,3/6/4",
+            "TSA_PART_SCIENCE,LY,14,5/5/4,3/5/6", "TSA_PART_SCIENCE,HOA,13,3/5/5,3/6/4",
+            "TSA_PART_SCIENCE,SINH,13,3/3/7,3/6/4", "TSA_SUBJECT_LY,LY,14,5/5/4,3/5/6",
+            "TSA_SUBJECT_HOA,HOA,13,3/5/5,3/6/4", "TSA_SUBJECT_SINH,SINH,13,3/3/7,3/6/4"})
+    void scienceIsTheMatrixOfAppendixB(String code, String subject, int questions, String grades, String levels)
+            throws Exception {
         JsonNode section = section(code, subject);
-        assertThat(section.path("mapidMode").asText()).isEqualTo("ALL");
-        assertThat(section.path("mapidRules")).isEmpty();
-        assertThat(section.path("blocks")).hasSize(1);
-        JsonNode block = section.path("blocks").get(0);
-        assertThat(block.path("questionType").asText()).isEqualTo("QUESTION_SET");
-        assertThat(block.path("questionCount").asInt()).isEqualTo(questions);
-        assertThat(block.path("setCountRange")).isEqualTo(mapper.readTree("{\"min\":3,\"max\":3}"));
-        assertThat(block.path("setSizeRange")).isEqualTo(mapper.readTree("{\"min\":4,\"max\":5}"));
+        assertThat(section.path("mapidMode").asText()).isEqualTo("MATRIX");
+        assertThat(section.has("topicMatrix")).isFalse();
+        int sets = 0;
+        int total = 0;
+        for (JsonNode block : section.path("blocks")) {
+            assertThat(block.path("questionType").asText()).isEqualTo("QUESTION_SET");
+            assertThat(block.has("setCountRange") || block.has("setSizeRange")).isFalse();
+            assertThat(block.path("setSize").asInt()).isBetween(3, 5);
+            assertThat(block.path("questionCount").asInt())
+                    .isEqualTo(block.path("setCount").asInt() * block.path("setSize").asInt());
+            assertThat(block.hasNonNull("childAnswerType")).isFalse();
+            sets += block.path("setCount").asInt();
+            total += block.path("questionCount").asInt();
+        }
+        assertThat(sets).isEqualTo(3);
+        assertThat(total).isEqualTo(questions).isEqualTo(section.path("questionCount").asInt());
         assertThat(quota(section, "byGrade")).isEqualTo(split(grades, "G10", "G11", "G12"));
         assertThat(quota(section, "byDifficulty")).isEqualTo(split(levels, "NB", "TH", "VD"));
         assertRequired(section);
@@ -191,27 +188,9 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
         assertThat(numeric.path("operator").asText()).isEqualTo("AT_LEAST");
         assertThat(numeric.path("value").asInt()).isEqualTo(1);
         assertThat(texts(numeric.path("answerFormats"))).containsExactlyInAnyOrder("INTEGER", "DECIMAL", "FRACTION");
-
-        List<JsonNode> expected = list(resource("appendix-b.json").path("rows")).stream()
-                .filter(row -> subject.equals(row.path("subject").asText())).toList();
-        assertThat(expected).hasSize(rowCount);
-        assertThat(section.path("topicMatrix")).hasSize(rowCount);
-        for (int i = 0; i < rowCount; i++) {
-            JsonNode want = expected.get(i);
-            JsonNode row = section.path("topicMatrix").get(i);
-            String at = code + " " + want.path("topic").asText();
-            assertThat(row.path("name").asText()).as(at).isEqualTo(want.path("topic").asText());
-            assertThat(row.path("gradeCode").asText()).as(at).isEqualTo("G" + want.path("grade").asInt());
-            assertThat(row.path("enforcement").asText()).as(at).isEqualTo("REQUIRED");
-            assertThat(codes(row)).as(at).isEqualTo(texts(want.path("mapid")));
-            Map<String, Integer> cells = new LinkedHashMap<>();
-            row.path("cells").forEach(cell ->
-                    cells.put(cell.path("difficultyCode").asText(), cell.path("count").asInt()));
-            for (String level : List.of("NB", "TH", "VD")) {
-                assertThat(cells.getOrDefault(level, 0)).as(at + " " + level).isEqualTo(want.path(level).asInt());
-            }
-            assertThat(cells.keySet()).as(at).isSubsetOf("NB", "TH", "VD");
-        }
+        assertSource(section, list(resource("appendix-b.json").path("rows")).stream()
+                .filter(row -> subject.equals(row.path("subject").asText()))
+                .flatMap(row -> texts(row.path("mapid")).stream()).distinct().toList());
     }
 
     @Test
@@ -231,8 +210,8 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
                 }
             }
         }
-        // 27 dòng Một lựa chọn, Đúng/Sai mỗi mẫu Toán theo vị trí, 2 ở mẫu tùy chỉnh, 9 vị trí mỗi mẫu Đọc hiểu.
-        assertThat(shaped).isEqualTo(2 * 27 + 2 + 3 * 9);
+        // Dòng Một lựa chọn và Đúng/Sai của ba mẫu có Toán, 9 vị trí mỗi mẫu Đọc hiểu.
+        assertThat(shaped).isEqualTo(3 * 2 + 3 * 9);
     }
 
     @Test
@@ -273,6 +252,19 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
             return 1;
         }
         return 0;
+    }
+
+    /** Một quy tắc nguồn của môn (không gắn dòng) gồm đúng các mã, theo thứ tự xuất hiện. */
+    private static void assertSource(JsonNode section, List<String> codes) {
+        assertThat(section.path("mapidRules")).hasSize(1);
+        JsonNode rule = section.path("mapidRules").get(0);
+        assertThat(rule.path("type").asText()).isEqualTo("SOURCE");
+        assertThat(rule.hasNonNull("groupId")).isFalse();
+        assertThat(codes(rule)).isEqualTo(codes);
+    }
+
+    private static int count(List<JsonNode> items, String field, String value) {
+        return (int) items.stream().filter(item -> value.equals(item.path(field).asText())).count();
     }
 
     private void assertRequired(JsonNode section) {
