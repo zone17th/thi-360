@@ -86,7 +86,7 @@ export function ExamStructureList({
   };
 
   const renderSection = (part: ExamPart, optionId: string | null, section: ExamSection, showSubject: boolean) => {
-    const subject = names.subject(section.subjectCode);
+    const subject = names.section?.(section) ?? names.subject(section.subjectCode);
     const state = sectionStates?.find((item) => item.sectionId === section.id)?.state ?? null;
     const fact = evidence.get(section.id);
     const hasIssue = sectionHasIssue(section.id);

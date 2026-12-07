@@ -21,8 +21,11 @@ public record ExamDetailResponse(
         String kindName,
         @Schema(description = "FULL | PART | SUBJECT", requiredMode = Schema.RequiredMode.REQUIRED)
         String scope,
-        @Schema(description = "Mã phần khi scope = PART")
+        @Schema(description = "Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes")
         String partCode,
+        @Schema(description = "Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        List<String> partCodes,
         @Schema(description = "Mã môn khi bài theo môn")
         String subjectCode,
         @Schema(description = "DRAFT | PUBLISHED | DISCONTINUED",

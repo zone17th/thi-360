@@ -408,8 +408,9 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
                 assertThat(count("SELECT count(*) FROM exam.exam WHERE code = '" + exam.code() + "-MINI'")).isZero();
                 continue;
             }
-            boolean locked = jdbc.queryForObject("SELECT fixed_counts OR fixed_block_counts FROM exam.exam_template "
-                    + "WHERE code = ?", Boolean.class, exam.template());
+            // The set was built while some templates fixed their counts; it keeps those exams without a mini copy
+            // after uniworkos 1765/1769 unlocked every template, so the definition (miniCode) decides.
+            boolean locked = exam.miniCode() == null;
             if (locked) {
                 assertThat(exam.miniCode()).as("locked template of %s has no mini", exam.code()).isNull();
                 assertThat(count("SELECT count(*) FROM exam.exam WHERE code = '" + exam.code() + "-MINI'")).isZero();

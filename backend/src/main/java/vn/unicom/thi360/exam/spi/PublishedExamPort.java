@@ -65,13 +65,32 @@ public interface PublishedExamPort {
      * @param buildMode {@code STANDARD} or {@code REVIEW} (a review exam is sold with a label, BS 2)
      * @param kindCode code of the exam kind of the catalog (HSA, QDA, HSCA, ...)
      * @param listing the sale listing frozen at publish; null for a version published before the listing existed
+     * @param partCodes the parts of a PART exam in structure order (UNI-3060); {@code partCode} is the first. A version
+     *                  published with one part carries that part only
      */
     record PublishedVersion(UUID examId, int versionNo, String state, String status, Instant publishedAt,
                             String code, String name, UUID kindItemId, String kindCode, String scope, String partCode,
                             UUID subjectItemId, String buildMode, String timing, Integer durationMinutes,
                             BigDecimal maxScore, BigDecimal referenceMax, String practiceScoring, Listing listing,
                             List<Part> parts, List<Combination> combinations, List<OmittedGroup> omittedGroups,
-                            List<String> publishedPathIds, List<String> servingPathIds, String instructions) {
+                            List<String> publishedPathIds, List<String> servingPathIds, String instructions,
+                            List<String> partCodes) {
+        public PublishedVersion {
+            partCodes = partCodes == null || partCodes.isEmpty()
+                    ? partCode == null ? List.of() : List.of(partCode) : List.copyOf(partCodes);
+        }
+
+        public PublishedVersion(UUID examId, int versionNo, String state, String status, Instant publishedAt,
+                                String code, String name, UUID kindItemId, String kindCode, String scope, String partCode,
+                                UUID subjectItemId, String buildMode, String timing, Integer durationMinutes,
+                                BigDecimal maxScore, BigDecimal referenceMax, String practiceScoring, Listing listing,
+                                List<Part> parts, List<Combination> combinations, List<OmittedGroup> omittedGroups,
+                                List<String> publishedPathIds, List<String> servingPathIds, String instructions) {
+            this(examId, versionNo, state, status, publishedAt, code, name, kindItemId, kindCode, scope, partCode,
+                    subjectItemId, buildMode, timing, durationMinutes, maxScore, referenceMax, practiceScoring, listing,
+                    parts, combinations, omittedGroups, publishedPathIds, servingPathIds, instructions, null);
+        }
+
         public PublishedVersion(UUID examId, int versionNo, String state, String status, Instant publishedAt,
                                 String code, String name, UUID kindItemId, String kindCode, String scope, String partCode,
                                 UUID subjectItemId, String buildMode, String timing, Integer durationMinutes,

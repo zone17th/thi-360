@@ -326,9 +326,10 @@ public class MyExamsService {
     private LocalizedName resolveScopeLabel(PublishedVersion version) {
         if ("PART".equals(version.scope())) {
             List<Part> parts = version.parts();
-            String name = (parts == null || parts.isEmpty() || parts.getFirst().name() == null)
-                    ? version.partCode()
-                    : parts.getFirst().name();
+            // A PART exam may hold several parts (UNI-3060): the label names each frozen part.
+            String name = parts == null ? null : parts.stream().map(Part::name).filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            if (name == null || name.isEmpty()) name = version.partCode();
             return name == null ? null : new LocalizedName(name, name);
         }
         if (catalog != null && "SUBJECT".equals(version.scope()) && version.subjectItemId() != null) {

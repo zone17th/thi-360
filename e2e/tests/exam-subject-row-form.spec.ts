@@ -121,7 +121,7 @@ for (const kind of ["HSCA", "VSAT"] as const) {
     expect(collectIssues(await check.json()).map((issue) => issue.code)).toContain("OMITTED_BLOCK_LOCKED");
   });
 
-  test(`lockedCountViaApi: ${kind} Toán SUBJECT báo khóa số lượng`, async ({ context }) => {
+  test(`lockedCountViaApi: ${kind} Toán SUBJECT sửa số câu dòng không còn báo khóa (uniworkos 1769)`, async ({ context }) => {
     await loginAdmin(context, "vi");
     const admin = await adminApi();
     const id = await createExam(admin, { code: `${kind}-LOCK-${RUN_ID}`.toUpperCase(), name: `${kind} Toán ${RUN_ID}`, kind, scope: "SUBJECT", subjectCode: "TOAN" });
@@ -136,7 +136,8 @@ for (const kind of ["HSCA", "VSAT"] as const) {
     expect(response.status(), await response.text()).toBe(200);
     const check = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${id}/check`, { headers: admin.headers, data: { scope: "EXAM" } });
     expect(check.status(), await check.text()).toBeLessThan(300);
-    expect(collectIssues(await check.json()).map((issue) => issue.code)).toContain("BLOCK_COUNT_LOCKED");
+    // uniworkos 1769: mẫu Theo môn không còn khóa số câu từng dòng.
+    expect(collectIssues(await check.json()).map((issue) => issue.code)).not.toContain("BLOCK_COUNT_LOCKED");
   });
 }
 

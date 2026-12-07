@@ -56,7 +56,7 @@ const source = [];
 function add(code, scope, partCode, subjectCode, parts, questions, {full=false}={}) {
   const maxScore = questions*10;
   const template = {code, kindCode:'VACT', scope, partCode, subjectCode, structureYear:null, matrixYear:null,
-    timing:'SHARED', durationMinutes:full?150:null, maxScore, fixedCounts:full,
+    timing:'SHARED', durationMinutes:full?150:null, maxScore, fixedCounts:false, // uniworkos 1765: Toàn bài không khóa số câu
     expertNote:full?'Điểm luyện tập tạm tính 10 điểm mỗi câu; kỳ thi thật dùng IRT.':null,
     label:full?'V-ACT – Đầy đủ cấu trúc':`V-ACT – ${parts[0].name}`, summary:`${questions} câu, thang ${maxScore} điểm.`,
     buildMode:'STANDARD', isDefault:true, existing:full, expected:{questions, maxPoints:maxScore},
@@ -66,7 +66,11 @@ function add(code, scope, partCode, subjectCode, parts, questions, {full=false}=
 }
 add('VACT_FULL', 'FULL', null, null, [languagePart, mathPart, thinkingPart], 120, {full:true});
 add('VACT_PART_LANGUAGE', 'PART', 'LANGUAGE', null, [languagePart], 60);
+// uniworkos 1768: Theo phần của V-ACT có bốn phần: Sử dụng ngôn ngữ, Toán học, Logic và phân tích số liệu, Suy luận
+// khoa học. VACT_PART_THINKING ở lại làm nguồn gốc của bài cũ nhưng đã ngừng dùng (active = false,
+// V202612071510__vact_part_math.sql); Tư duy khoa học đầy đủ là Logic cùng Suy luận chọn nhiều phần.
 add('VACT_PART_THINKING', 'PART', 'THINKING', null, [thinkingPart], 30);
+add('VACT_PART_TOAN', 'PART', 'TOAN', null, [mathPart], 30);
 add('VACT_PART_LOGIC', 'PART', 'LOGIC', null, [part('Logic và phân tích số liệu', [logic])], 12);
 add('VACT_PART_REASONING', 'PART', 'REASONING', null, [part('Suy luận khoa học', [reasoning])], 18);
 add('VACT_SUBJECT_VIETNAMESE', 'SUBJECT', null, 'VIETNAMESE', [part('Tiếng Việt', [vietnamese])], 30);

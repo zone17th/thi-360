@@ -31,7 +31,7 @@ test("H-SCA Toán cả môn: tạo, dòng khóa, kiểm tra, sinh thử, công b
   const id = await createExamInUi(page, {
     kind: "HSCA",
     scope: "SUBJECT",
-    scopeLabel: /^Cả môn/,
+    scopeLabel: /^Theo môn/,
     subject: "TOAN",
     code: examCode("W2B-HSCA-TOAN"),
     name: "H-SCA Toán cả môn nghiệm thu 2B",

@@ -162,7 +162,7 @@ export function ExamListView() {
       },
       updatedText: (exam: ExamSummary) => format.dateTime(new Date(exam.updatedAt), "dateTime"),
       choiceText: (exam: ExamSummary): string | null => {
-        if (exam.scope === "PART") return exam.partCode ? partNameFor(exam.kind)(exam.partCode) : null;
+        if (exam.scope === "PART") return exam.partCodes.length > 0 ? exam.partCodes.map(partNameFor(exam.kind)).join(", ") : null;
         const options = [
           ...(exam.englishOption ? [t("list.choice.english")] : []),
           ...(exam.combinationCount > 0 ? [t("list.choice.combinations", { count: exam.combinationCount })] : []),

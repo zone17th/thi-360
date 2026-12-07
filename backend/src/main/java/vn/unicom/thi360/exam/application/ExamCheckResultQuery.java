@@ -31,7 +31,8 @@ public class ExamCheckResultQuery {
                         + "LEFT JOIN exam.exam_check_run r ON r.exam_id = e.id WHERE e.id = ?",
                 (rs, row) -> rs.getString(1), examId);
         if (rows.isEmpty()) throw new NotFoundException("Exam not found");
-        if (rows.getFirst() == null) return null;
+        // A run of another Step 1 setup belongs to an earlier flow (uniworkos 1772): Step 4 starts without it.
+        if (rows.getFirst() == null || validity.setupChanged(examId)) return null;
         try {
             var value = mapper.readTree(rows.getFirst());
             if (!(value instanceof ObjectNode result)) {

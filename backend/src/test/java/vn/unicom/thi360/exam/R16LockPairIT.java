@@ -19,13 +19,16 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.spi.Permissions;
 
-/** BE-21 row 14 (BE-18 R1-6 pair): the same Phần II edit locks on the SUBJECT exam, not on the PART one. */
+/**
+ * BE-21 row 14 (BE-18 R1-6 pair): the same Phần II edit on the SUBJECT exam and on the PART one. Since uniworkos 1769
+ * the subject template no longer fixes its rows, so neither exam reports a lock.
+ */
 @Transactional
 class R16LockPairIT extends AbstractIntegrationTest {
     @Autowired private ObjectMapper mapper;
 
     @Test
-    void aSubjectEditReportsBlockCountLockedAndTheSameEditOnThePartExamDoesNot() throws Exception {
+    void theSamePartTwoEditLocksNeitherTheSubjectNorThePartExam() throws Exception {
         JsonNode subject = created(create("SUBJECT", null, 90));
         String subjectId = subject.path("id").asText();
         JsonNode stored = structure(subjectId);
@@ -43,7 +46,8 @@ class R16LockPairIT extends AbstractIntegrationTest {
         save(subjectId, stored, parts).andExpect(status().isOk());
         JsonNode subjectCheck = check(subjectId);
         System.out.println("R16 SUBJECT codes=" + subjectCheck.path("groups").findValuesAsText("code"));
-        assertThat(subjectCheck.path("groups").findValuesAsText("code")).contains("BLOCK_COUNT_LOCKED");
+        // uniworkos 1769: the subject template no longer fixes its row counts, so the SUBJECT exam is free too.
+        assertThat(subjectCheck.path("groups").findValuesAsText("code")).doesNotContain("BLOCK_COUNT_LOCKED");
 
         JsonNode exam = created(create("PART", "P2", 30));
         String id = exam.path("id").asText();

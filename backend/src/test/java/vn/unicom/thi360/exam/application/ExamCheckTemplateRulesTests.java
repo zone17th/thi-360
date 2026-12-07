@@ -710,7 +710,7 @@ class ExamCheckTemplateRulesTests {
 
     private Exam subjectExam(String scope, String buildMode) {
         Exam exam = exam(1);
-        exam.changeScope(KIND, scope, "PART".equals(scope) ? "P3" : null, SUBJECT_ITEM, null, null, true, null,
+        exam.changeScope(KIND, scope, "PART".equals(scope) ? java.util.List.of("P3") : java.util.List.of(), SUBJECT_ITEM, null, null, true, null,
                 "SHARED", 60, null, UUID.randomUUID(), clock.instant());
         exam.setBuildMode(buildMode);
         return exam;

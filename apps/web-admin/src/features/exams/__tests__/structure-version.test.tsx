@@ -114,13 +114,13 @@ describe("Cấu trúc: phiên bản năm", () => {
     await screen.findByRole("navigation", { name: "Cấu trúc" });
     expect(screen.queryByRole("combobox", { name: /Phiên bản cấu trúc/ })).not.toBeInTheDocument();
     unmount();
-    const math = await createExam({ name: "HSA Toán", code: "HSA-P-902", kind: "HSA", scope: "PART", partCode: "MATH", maxScore: 50, description: null });
+    const math = await createExam({ name: "HSA Toán", code: "HSA-P-902", kind: "HSA", scope: "PART", partCodes: ["MATH"], maxScore: 50, description: null });
     expect(math.templateCode).toBe("HSA_SINGLE");
     const view = openStructure(math.id, `?part=${backend.app(math.id).parts[0]!.id}`);
     await screen.findByRole("textbox", { name: /Số câu phải làm/ });
     expect(screen.queryByRole("combobox", { name: /Phiên bản cấu trúc/ })).not.toBeInTheDocument();
     view.unmount();
-    const literature = await createExam({ name: "HSA Văn", code: "HSA-P-903", kind: "HSA", scope: "PART", partCode: "LITERATURE", maxScore: 50, description: null });
+    const literature = await createExam({ name: "HSA Văn", code: "HSA-P-903", kind: "HSA", scope: "PART", partCodes: ["LITERATURE"], maxScore: 50, description: null });
     openStructure(literature.id, `?part=${backend.app(literature.id).parts[0]!.id}`);
     await screen.findByRole("textbox", { name: /Số câu phải làm/ });
     expect(screen.queryByRole("combobox", { name: /Phiên bản cấu trúc/ })).not.toBeInTheDocument();

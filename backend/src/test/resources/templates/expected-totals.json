@@ -1088,6 +1088,17 @@
     "buildMode": "STANDARD",
     "isDefault": true
   },
+  "VACT_PART_TOAN": {
+    "questions": 30,
+    "maxPoints": 300,
+    "durationMinutes": null,
+    "examKind": "VACT",
+    "scope": "PART",
+    "partCode": "TOAN",
+    "subjectCode": null,
+    "buildMode": "STANDARD",
+    "isDefault": true
+  },
   "VACT_PART_LOGIC": {
     "questions": 12,
     "maxPoints": 120,

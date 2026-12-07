@@ -266,21 +266,26 @@ public class StorefrontProjector {
     }
 
     /**
-     * Part code and name for the "Phần" filter (AD-78): only a PART exam has one, the code of its scope. A FULL exam has
-     * no single part and is found through the format filter; a subject exam through the subject filter.
+     * Part codes and names for the "Phần" filter (AD-78): only a PART exam has them, the codes of its scope (one or
+     * several, UNI-3060) with the names of the frozen parts, which follow the same order. A FULL exam has no single
+     * part and is found through the format filter; a subject exam through the subject filter.
      */
     private static void parts(PublishedVersion version, List<String> codes, List<String> names) {
+        if (!"PART".equals(version.scope())) return;
         List<Part> parts = version.parts();
-        if ("PART".equals(version.scope()) && version.partCode() != null && !codes.contains(version.partCode())) {
-            codes.add(version.partCode());
-            names.add(parts.isEmpty() || parts.getFirst().name() == null ? version.partCode() : parts.getFirst().name());
+        List<String> scopeCodes = version.partCodes();
+        for (int i = 0; i < scopeCodes.size(); i++) {
+            String code = scopeCodes.get(i);
+            if (code == null || codes.contains(code)) continue;
+            codes.add(code);
+            names.add(i >= parts.size() || parts.get(i).name() == null ? code : parts.get(i).name());
         }
     }
 
     private static LocalizedName scopeLabel(PublishedVersion version, Map<String, CatalogItemView> subjectsByCode,
             List<String> partNames) {
         if ("PART".equals(version.scope())) {
-            String name = partNames.isEmpty() ? version.partCode() : partNames.getFirst();
+            String name = partNames.isEmpty() ? version.partCode() : String.join(", ", partNames);
             return name == null ? null : new LocalizedName(name, name);
         }
         if ("SUBJECT".equals(version.scope()) && version.subjectItemId() != null) {

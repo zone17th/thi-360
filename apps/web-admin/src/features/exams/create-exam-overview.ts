@@ -162,7 +162,7 @@ export function isAllOmittedTemplatePart(part: ExamTemplate["parts"][number]): b
 export function overviewRowsFromTemplate(
   template: ExamTemplate | undefined | null,
   scope: "FULL" | "PART" | "SUBJECT",
-  partCode = "",
+  partCodes: readonly string[] = [],
 ): OverviewRow[] {
   if (!template) return [];
   const fixedCounts = template.fixedCounts === true;
@@ -176,7 +176,8 @@ export function overviewRowsFromTemplate(
       return;
     }
     const row = partRow(part, index);
-    if (scope === "PART") row.partCode = partCode || undefined;
+    // Bài nhiều phần (UNI-3060): phần thứ i của mẫu ghép là phần thứ i đã chọn.
+    if (scope === "PART") row.partCode = partCodes[index] || undefined;
     const sections = part.mode === "FIXED" ? (part.sections ?? []) : [];
     const literature = (section: { subjectCode: string }) => isLiteratureSection(template.kind, section.subjectCode);
     row.lockedCount = locked && !(sections.length > 0 && sections.every(literature));
@@ -207,23 +208,27 @@ export function overviewRowsFromTemplate(
   return rows;
 }
 
-export function overviewRowsEmpty(scope: "FULL" | "PART" | "SUBJECT", subjectCode: string, partCode = ""): OverviewRow[] {
-  return [
-    {
-      key: "p:new",
-      kind: "part",
-      label: "",
-      subjectCode: scope === "SUBJECT" ? subjectCode : "",
-      partCode: scope === "PART" ? partCode : undefined,
-      questionCount: "",
-      durationMinutes: "",
-      maxPoints: "",
-      base: { questionCount: null, durationMinutes: null, maxPoints: null },
-      choice: false,
-      group: false,
-      lockedCount: false,
-    },
-  ];
+/** Bảng trống khi phạm vi chưa có mẫu: một dòng, hoặc một dòng cho mỗi phần đã chọn của bài Theo phần (UNI-3060). */
+export function overviewRowsEmpty(
+  scope: "FULL" | "PART" | "SUBJECT",
+  subjectCode: string,
+  partCodes: readonly string[] = [],
+): OverviewRow[] {
+  const codes: ReadonlyArray<string | undefined> = scope === "PART" && partCodes.length > 0 ? partCodes : [undefined];
+  return codes.map((partCode, index) => ({
+    key: index === 0 ? "p:new" : `p:new:${index}`,
+    kind: "part",
+    label: "",
+    subjectCode: scope === "SUBJECT" ? subjectCode : "",
+    partCode: scope === "PART" ? (partCode ?? "") : undefined,
+    questionCount: "",
+    durationMinutes: "",
+    maxPoints: "",
+    base: { questionCount: null, durationMinutes: null, maxPoints: null },
+    choice: false,
+    group: false,
+    lockedCount: false,
+  }));
 }
 
 export function updateRowCell(rows: readonly OverviewRow[], key: string, field: "questionCount" | "durationMinutes" | "maxPoints", text: string): OverviewRow[] {

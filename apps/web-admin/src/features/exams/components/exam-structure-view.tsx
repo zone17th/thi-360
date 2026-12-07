@@ -74,6 +74,8 @@ import { ExamStructureAlertsBanner, ExamStructureStatusStrip } from "./exam-stru
 import { ExamName, reviewHref, richNodes } from "./exam-review-shared";
 import { showsStructureVersion, StructureVersionPicker } from "./structure-version-picker";
 import { SubjectChoiceNav } from "./subject-choice-nav";
+import { usePartNames } from "./create-exam-fields";
+import { vactSectionPartCode } from "../create-exam-row-label";
 import { PracticeReviewSubjectPanel } from "./practice-review-subject-panel";
 import { ReferenceStrands } from "./reference-strands";
 import { ScoringExamples, StrandReference } from "./scoring-examples";
@@ -272,6 +274,7 @@ function StructureEditor({
   const examsT = useTranslations("exams");
   const format = useFormatter();
   const lookup = useReferenceLookup(reference);
+  const partNames = usePartNames();
   const mapidText = useMapidRuleText(reference);
   const save = useUpdateExamStructure(exam.id);
   const savingRef = useRef(false);
@@ -435,15 +438,23 @@ function StructureEditor({
     }),
     [reference],
   );
+  const sectionName = useCallback(
+    (section: ExamSection) => {
+      const partCode = vactSectionPartCode(exam.kind, section);
+      return partCode ? partNames.partName(partCode) : lookup.subject(section.subjectCode);
+    },
+    [exam.kind, partNames, lookup],
+  );
   const names = useMemo<StructureNames>(
     () => ({
       subject: lookup.subject,
+      section: sectionName,
       difficulty: lookup.difficulty,
       combination: (code) =>
         reference.combinations.find((combination) => combination.code === code)?.subjectCodes.map(lookup.subject).join(" – ") ??
         code,
     }),
-    [lookup, reference],
+    [lookup, reference, sectionName],
   );
   const shared = exam.timing === "SHARED";
   const issues = useMemo(() => validateDraft(draft, axes, { timing: exam.timing }), [draft, axes, exam.timing]);
@@ -754,11 +765,11 @@ function StructureEditor({
     }
     if (target.kind === "section") {
       const found = findSection(parts, target.sectionId);
-      return found ? lookup.subject(found.section.subjectCode) : null;
+      return found ? sectionName(found.section) : null;
     }
     const found = findBlock(parts, target.blockId);
     if (!found) return null;
-    return scope ? lookup.subject(found.section.subjectCode) : found.block.name || t("block.untitled");
+    return scope ? sectionName(found.section) : found.block.name || t("block.untitled");
   };
   const leaveItemName = leaveOpen && current ? selectionName(draft, current, true) : null;
   const leaveDestination: LeaveDestination = (() => {
@@ -1029,7 +1040,7 @@ function StructureEditor({
               <PracticeReviewSubjectPanel
                 key={sectionContext.section.id}
                 context={sectionContext}
-                subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                subjectName={sectionName(sectionContext.section)}
                 axes={axes}
                 labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                 reference={reference}
@@ -1046,7 +1057,7 @@ function StructureEditor({
                 kind={formKind}
                 key={`${sectionContext.section.id}:${formEpoch}`}
                 context={sectionContext}
-                subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                subjectName={sectionName(sectionContext.section)}
                 axes={axes}
                 labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                 reference={reference}
@@ -1082,7 +1093,7 @@ function StructureEditor({
                   key={`${sectionContext.section.id}:${formEpoch}`}
                   rawInputs={rawInputs}
                   context={sectionContext}
-                  subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                  subjectName={sectionName(sectionContext.section)}
                   axes={axes}
                   labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                   reference={reference}
@@ -1231,7 +1242,7 @@ function StructureEditor({
               <div className="border-t border-border px-4 py-5 sm:px-6">
                 <StrandReference
                   table={sectionStrandTable}
-                  subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                  subjectName={sectionName(sectionContext.section)}
                   difficultyName={lookup.difficulty}
                 />
               </div>
