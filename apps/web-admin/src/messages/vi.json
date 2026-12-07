@@ -9875,7 +9875,7 @@
         "EXAM": "Bài thi chỉ định",
         "EXAM_KIND": "Theo loại bài thi"
       },
-      "searchAria": "Tìm khuyến mãi theo tên hoặc mã",
+      "searchLabel": "Tìm kiếm",
       "searchPlaceholder": "Tìm theo tên hoặc mã ưu đãi...",
       "stateFilters": {
         "ALL": "Tất cả",
@@ -9887,7 +9887,6 @@
       "stateGroupAria": "Lọc theo trạng thái hiệu lực",
       "summaryCount": "{total, plural, other {# khuyến mãi}}",
       "title": "Khuyến mãi",
-      "kindGroupAria": "Lọc theo loại khuyến mãi",
       "kindFilters": {
         "ALL": "Tất cả loại",
         "AUTO": "Tự động",
@@ -9937,7 +9936,6 @@
         "RELEASED": "Đã hoàn trả",
         "RESERVED": "Đang giữ chỗ"
       },
-      "searchAria": "Tìm lượt sử dụng theo học viên hoặc mã đơn",
       "searchPlaceholder": "Tìm theo mã đơn hoặc tài khoản",
       "statusLabels": {
         "CONFIRMED": "Đã xác nhận",
@@ -10222,7 +10220,7 @@
         "examKind": "Kỳ thi",
         "examKindAll": "Tất cả",
         "examKindsError": "Không tải được danh sách kỳ thi để lọc.",
-        "searchAria": "Tìm theo tên hoặc mã bộ đề",
+        "searchLabel": "Tìm kiếm",
         "searchPlaceholder": "Tìm theo tên hoặc mã bộ đề",
         "statusGroupAria": "Lọc theo trạng thái bộ đề",
         "statusOptions": {

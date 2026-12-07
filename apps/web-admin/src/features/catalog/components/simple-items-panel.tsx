@@ -476,7 +476,7 @@ export function SimpleItemsPanel({
         // 300px). Rộng hơn thì giữ hàng flex như cũ (thẻ ở cửa sổ 1024px rộng khoảng 431px).
         className="grid grid-cols-1 gap-2.5 px-5 pb-3.5 @min-[300px]:grid-cols-2 @min-[416px]:flex @min-[416px]:flex-wrap @min-[416px]:items-center"
       >
-        <div className="col-span-full @min-[416px]:min-w-56 @min-[416px]:flex-1">
+        <div className="col-span-full @min-[416px]:max-w-[300px] @min-[416px]:min-w-56 @min-[416px]:flex-1">
           <Input
             type="search"
             aria-label={t("searchItemsPlaceholder")}

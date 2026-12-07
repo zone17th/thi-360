@@ -9871,7 +9871,7 @@
         "EXAM": "Specific exams",
         "EXAM_KIND": "By exam kind"
       },
-      "searchAria": "Search promotions by name or code",
+      "searchLabel": "Search",
       "searchPlaceholder": "Search by name or voucher code...",
       "stateFilters": {
         "ALL": "All",
@@ -9883,7 +9883,6 @@
       "stateGroupAria": "Filter by status",
       "summaryCount": "{total, plural, one {# promotion} other {# promotions}}",
       "title": "Promotions",
-      "kindGroupAria": "Filter by promotion type",
       "kindFilters": {
         "ALL": "All types",
         "AUTO": "Automatic",
@@ -9933,7 +9932,6 @@
         "RELEASED": "Released",
         "RESERVED": "Reserved"
       },
-      "searchAria": "Search redemptions by student or order code",
       "searchPlaceholder": "Search by order code or account",
       "statusLabels": {
         "CONFIRMED": "Confirmed",
@@ -10218,7 +10216,7 @@
         "examKind": "Exam kind",
         "examKindAll": "All",
         "examKindsError": "Could not load exam kinds for filtering.",
-        "searchAria": "Search by bundle name or code",
+        "searchLabel": "Search",
         "searchPlaceholder": "Search by bundle name or code",
         "statusGroupAria": "Filter by bundle status",
         "statusOptions": {
