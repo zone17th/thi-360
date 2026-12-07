@@ -591,7 +591,7 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
     }
   });
 
-  test("AC-5 (TSA AC 89): bài TSA FULL Toán 39 câu -> bước 4 và xem trước hiện 99 câu, 145 phút, dải 1–39, 40–59, 60–73/74–86/87–99", async ({
+  test("AC-5 (TSA AC 89): bài TSA FULL Toán 39 câu -> bước 4 và xem trước hiện 99 câu, 145 phút, dải 1–39, 40–59, 60–99 theo ma trận", async ({
     context,
     page,
   }) => {
@@ -662,8 +662,9 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
       ["SINH", 87, 94],
       ["SINH", 95, 99],
     ]);
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(60, 73)}`) })).toBeVisible();
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(74, 86)}`) })).toBeVisible();
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(87, 99)}`) })).toBeVisible();
+    // Mỗi dòng ma trận là một khối có tiêu đề riêng, như HSA.
+    for (const [first, last] of [[60, 69], [70, 73], [74, 81], [82, 86], [87, 94], [95, 99]]) {
+      await expect(panel.getByRole("heading", { name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
+    }
   });
 });

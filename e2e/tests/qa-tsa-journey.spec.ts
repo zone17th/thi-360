@@ -738,9 +738,10 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await expect(
         previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(fullPartNames[2]!)}.*câu 60–99.*60 phút`) }),
       ).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 60–73/ })).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 74–86/ })).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 87–99/ })).toBeVisible();
+      // Khoa học theo ma trận: mỗi dòng (Lý, Hóa, Sinh, hai dòng mỗi môn) là một khối.
+      for (const [first, last] of [[60, 69], [70, 73], [74, 81], [82, 86], [87, 94], [95, 99]]) {
+        await expect(previewPanel.getByRole("heading", { name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
+      }
 
       await publishInUi(page, fullId);
     });
