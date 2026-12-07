@@ -22,16 +22,16 @@ import {
 test.setTimeout(SCENARIO_TIMEOUT_MS);
 
 /**
- * Nghiệm thu bổ sung H-SCA/V-SAT (QA addendum mục 1): H-SCA Toán cả môn. Tạo ở bước 1, các dòng lấy câu của mẫu khóa
- * (`fixedBlockCounts`, H42) ở bước 2, kiểm tra, sinh thử và công bố được. Mọi bước đi qua giao diện.
+ * Nghiệm thu bổ sung H-SCA/V-SAT (QA addendum mục 1): H-SCA Toán cả môn. Tạo ở bước 1, dòng lấy câu theo mẫu,
+ * số câu sửa được (uniworkos 1769) ở bước 2, kiểm tra, sinh thử và công bố được. Mọi bước đi qua giao diện.
  */
-test("H-SCA Toán cả môn: tạo, dòng khóa, kiểm tra, sinh thử, công bố", async ({ context, page }) => {
+test("H-SCA Toán cả môn: tạo, dòng theo mẫu, kiểm tra, sinh thử, công bố", async ({ context, page }) => {
   await loginAdmin(context, "vi");
 
   const id = await createExamInUi(page, {
     kind: "HSCA",
     scope: "SUBJECT",
-    scopeLabel: /^Cả môn/,
+    scopeLabel: /^Theo môn/,
     subject: "TOAN",
     code: examCode("W2B-HSCA-TOAN"),
     name: "H-SCA Toán cả môn nghiệm thu 2B",
@@ -60,23 +60,22 @@ test("H-SCA Toán cả môn: tạo, dòng khóa, kiểm tra, sinh thử, công b
   expect(blocks[2]!.map((block) => [block.questionType, block.questionCount])).toEqual([["SHORT_ANSWER", 10]]);
   await expectStructureQuestions(page, /40/);
 
-  // Dòng lấy câu bị mẫu khóa trên Danh sách dòng (FTM R-7, H42): lý do khóa chữ, ô số câu chỉ đọc,
-  // cách lấy khóa, dạng câu chỉ đọc ở [data-template-facts], không có nút xóa nhóm.
+  // Dòng lấy câu theo mẫu trên Danh sách dòng: dạng câu chỉ đọc ở [data-template-facts], không có nút xóa nhóm.
   const firstBlock = allSections(structure).flatMap((section) => section.blocks ?? [])[0]!;
   await openBlockInUi(page, id, firstBlock.id!, firstBlock.name);
   const rowEditor = page.locator(`[data-form-row-editor="${firstBlock.id}"]`);
   await expect(rowEditor).toBeVisible();
-  await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveText("Theo mẫu đề chuẩn, không đổi số lượng");
+  // uniworkos 1769: số câu của dòng H-SCA Toán theo môn sửa được, không còn lý do khóa số lượng.
+  await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveCount(0);
   const countCell = blockCountCell(page);
-  await expect(countCell).toHaveJSProperty("readOnly", true);
+  await expect(countCell).toHaveJSProperty("readOnly", false);
   await expect(countCell).toHaveValue("20");
-  await expect(countCell).toHaveAccessibleDescription(/Theo mẫu đề chuẩn, không đổi số lượng/);
   await expect(rowEditor.locator("[data-template-facts]")).toContainText("Một đáp án");
   await expect(page.getByRole("button", { name: /^Xóa nhóm / })).toHaveCount(0);
-  // Nhóm do mẫu khóa không cho đổi cách lấy câu.
-  await expect(page.getByRole("radio", { name: /^Câu chùm/ })).toBeDisabled();
+  // uniworkos 1769: mẫu không còn khóa dòng, nên cách lấy câu cũng đổi được.
+  await expect(page.getByRole("radio", { name: /^Câu chùm/ })).toBeEnabled();
 
-  // Lưu qua giao diện (đổi tên nhóm: giá trị sửa được vô hại khi dòng bị khóa).
+  // Lưu qua giao diện (đổi tên nhóm).
   await renameFirstBlockAndSaveInUi(page, admin, id);
 
   const check = await continueToReviewInUi(page, id);

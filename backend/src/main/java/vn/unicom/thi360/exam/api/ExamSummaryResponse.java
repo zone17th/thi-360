@@ -3,6 +3,7 @@ package vn.unicom.thi360.exam.api;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Schema(description = "Bài thi trong danh sách (spec 9.2 listExam)")
@@ -19,8 +20,11 @@ public record ExamSummaryResponse(
         String kindName,
         @Schema(description = "FULL | PART | SUBJECT", requiredMode = Schema.RequiredMode.REQUIRED)
         String scope,
-        @Schema(description = "Mã phần khi scope = PART")
+        @Schema(description = "Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes")
         String partCode,
+        @Schema(description = "Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        List<String> partCodes,
         @Schema(description = "Mã môn khi bài theo môn")
         String subjectCode,
         @Schema(description = "DRAFT | PUBLISHED | DISCONTINUED",

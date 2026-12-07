@@ -111,15 +111,46 @@ public class ExamCheckValidity {
 
     /** SQL boolean: the saved config of run {@code r} still equals the exam's config and template policy. */
     String configMatches(String r, String e) {
-        return "((" + r + ".config_snapshot - 'templatePolicy') = jsonb_build_object("
+        return "((" + r + ".config_snapshot - 'templatePolicy') = (jsonb_build_object("
                 + "'kindItemId', " + e + ".kind_item_id, 'scope', " + e + ".scope, 'partCode', " + e + ".part_code, "
                 + "'subjectItemId', " + e + ".subject_item_id, 'templateCode', " + e + ".template_code, "
                 + "'structureYear', " + e + ".structure_year, 'matrixYear', " + e + ".matrix_year, "
                 + "'yearsConfirmed', " + e + ".years_confirmed, "
                 + "'timing', " + e + ".timing, 'durationMinutes', " + e + ".duration_minutes, "
                 + "'maxScore', " + e + ".max_score, 'referenceMax', " + e + ".reference_max, "
-                + "'practiceScoring', " + e + ".practice_scoring) "
+                + "'practiceScoring', " + e + ".practice_scoring) || " + partCodes(e) + ") "
                 + "AND COALESCE(" + r + ".config_snapshot -> 'templatePolicy', '{}'::jsonb) = " + currentPolicy(e) + ")";
+    }
+
+    /**
+     * SQL boolean (uniworkos 1772): run {@code r} was made for the Step 1 setup the exam has now: the same kind, scope,
+     * parts, subject, template and years. A run of another setup belongs to an earlier flow and is not shown or reused.
+     */
+    String setupMatches(String r, String e) {
+        String saved = r + ".config_snapshot";
+        return "(" + saved + " ->> 'kindItemId' IS NOT DISTINCT FROM " + e + ".kind_item_id::text "
+                + "AND " + saved + " ->> 'scope' IS NOT DISTINCT FROM " + e + ".scope "
+                + "AND " + saved + " ->> 'partCode' IS NOT DISTINCT FROM " + e + ".part_code "
+                + "AND COALESCE(" + saved + " -> 'partCodes', '[]'::jsonb) = COALESCE(" + partCodes(e)
+                + " -> 'partCodes', '[]'::jsonb) "
+                + "AND " + saved + " ->> 'subjectItemId' IS NOT DISTINCT FROM " + e + ".subject_item_id::text "
+                + "AND " + saved + " ->> 'templateCode' IS NOT DISTINCT FROM " + e + ".template_code "
+                + "AND (" + saved + " ->> 'structureYear')::int IS NOT DISTINCT FROM " + e + ".structure_year "
+                + "AND (" + saved + " ->> 'matrixYear')::int IS NOT DISTINCT FROM " + e + ".matrix_year)";
+    }
+
+    /** SQL jsonb: {@code {"partCodes": [...]}} for an exam of several parts, as {@link ExamCheckFingerprint.Config} writes. */
+    private static String partCodes(String e) {
+        return "(CASE WHEN cardinality(" + e + ".part_codes) > 1 THEN jsonb_build_object('partCodes', to_jsonb("
+                + e + ".part_codes)) ELSE '{}'::jsonb END)";
+    }
+
+    /** True when the exam's latest check run was made for another Step 1 setup (uniworkos 1772). */
+    @Transactional(readOnly = true)
+    public boolean setupChanged(UUID examId) {
+        List<Boolean> rows = jdbc.queryForList("SELECT NOT " + setupMatches("r", "e") + " FROM exam.exam e "
+                + "JOIN exam.exam_check_run r ON r.exam_id = e.id WHERE e.id = ?", Boolean.class, examId);
+        return !rows.isEmpty() && Boolean.TRUE.equals(rows.getFirst());
     }
 
     /**
@@ -171,12 +202,16 @@ public class ExamCheckValidity {
                 + "s.structure_hash AS current_hash, r.structure_hash AS saved_hash, "
                 + "r.profile_revision, p.revision AS current_profile_revision, "
                 + "r.catalog_revision, r.source_revisions::text AS source_revisions, "
-                + configMatches("r", "e") + " AS config_matches, " + rulesChanged("r", "e", "s") + " AS rules_changed "
+                + configMatches("r", "e") + " AS config_matches, " + rulesChanged("r", "e", "s") + " AS rules_changed, "
+                + setupMatches("r", "e") + " AS setup_matches "
                 + "FROM exam.exam e LEFT JOIN exam.exam_structure s ON s.exam_id = e.id "
                 + "LEFT JOIN exam.exam_kind_profile p ON p.exam_item_id = e.kind_item_id "
                 + "LEFT JOIN exam.exam_check_run r ON r.exam_id = e.id WHERE e.id IN (" + placeholders + ")";
+        // A run of another Step 1 setup belongs to an earlier flow (uniworkos 1772): the exam reads as never checked.
         List<Row> rows = jdbc.query(sql, (rs, row) -> new Row(rs.getObject("id", UUID.class),
-                rs.getString("check_status"), rs.getObject("run_id", UUID.class), rs.getString("checked_status"),
+                rs.getString("check_status"),
+                rs.getBoolean("setup_matches") ? rs.getObject("run_id", UUID.class) : null,
+                rs.getString("checked_status"),
                 rs.getString("current_hash"),
                 rs.getString("saved_hash"), (Long) rs.getObject("profile_revision"),
                 (Long) rs.getObject("current_profile_revision"), (Long) rs.getObject("catalog_revision"),

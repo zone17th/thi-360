@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -54,6 +55,7 @@ import vn.unicom.thi360.exam.domain.ExamContext;
 import vn.unicom.thi360.exam.domain.ExamKindStructureRules;
 import vn.unicom.thi360.exam.domain.ExamKindProfile;
 import vn.unicom.thi360.exam.domain.ExamPart;
+import vn.unicom.thi360.exam.domain.ExamQuota;
 import vn.unicom.thi360.exam.domain.ExamPartOption;
 import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.ExamStatus;
@@ -119,6 +121,7 @@ public class ExamService {
     private final ObjectMapper objectMapper;
     private final AppMessages messages;
     private final ExamCheckValidity checkValidity;
+    private final ExamCheckJobStore checkJobs;
     private final ExamStructureProperties structureProperties;
     private final CombinationLookup combinationLookup;
     private final Clock clock;
@@ -143,6 +146,7 @@ public class ExamService {
             ObjectMapper objectMapper,
             AppMessages messages,
             ExamCheckValidity checkValidity,
+            ExamCheckJobStore checkJobs,
             ExamStructureProperties structureProperties,
             CombinationLookup combinationLookup,
             Clock clock,
@@ -166,6 +170,7 @@ public class ExamService {
         this.objectMapper = objectMapper;
         this.messages = messages;
         this.checkValidity = checkValidity;
+        this.checkJobs = checkJobs;
         this.structureProperties = structureProperties;
         this.combinationLookup = combinationLookup;
         this.clock = clock;
@@ -248,7 +253,7 @@ public class ExamService {
             joins += " LEFT JOIN exam.exam_structure es ON es.exam_id = e.id"
                     + " LEFT JOIN exam.exam_kind_profile kp ON kp.exam_item_id = e.kind_item_id"
                     + " LEFT JOIN exam.exam_check_run cr ON cr.exam_id = e.id";
-            where.append(" AND (CASE WHEN cr.id IS NULL"
+            where.append(" AND (CASE WHEN cr.id IS NULL OR NOT " + checkValidity.setupMatches("cr", "e")
                     + " THEN CASE WHEN e.check_status = 'UNCHECKED' THEN 'UNCHECKED'"
                     + " ELSE 'NEEDS_RECHECK' END"
                     + " WHEN es.structure_hash IS NULL"
@@ -281,7 +286,7 @@ public class ExamService {
                         + " e.has_unpublished_changes, e.question_count, e.has_essay,"
                         + " e.has_english_option, e.combination_count, e.duration_minutes,"
                         + " e.max_score, e.check_status, e.check_issue_count, e.checked_at,"
-                        + " e.updated_at, e.updated_by, e.part_code, s.code AS subject_code,"
+                        + " e.updated_at, e.updated_by, e.part_code, e.part_codes, s.code AS subject_code,"
                         + " e.timing, e.reference_max, e.practice_scoring, e.revision,"
                         + " k.code AS kind_code,"
                         + " k.name_vi AS kind_vi, k.name_en AS kind_en" + base + orderBy
@@ -342,6 +347,18 @@ public class ExamService {
         return people;
     }
 
+    private static List<String> listedPartCodes(Object column, String partCode) {
+        try {
+            if (column instanceof java.sql.Array array && array.getArray() instanceof String[] codes
+                    && codes.length > 0) {
+                return List.of(codes);
+            }
+        } catch (java.sql.SQLException ex) {
+            throw new IllegalStateException("part_codes is not readable", ex);
+        }
+        return partCode == null ? List.of() : List.of(partCode);
+    }
+
     private ExamSummaryResponse toSummary(Map<String, Object> r, Map<UUID, PersonRef> people,
             boolean english, String checkStatus) {
         String kindName = english && r.get("kind_en") != null && !((String) r.get("kind_en")).isBlank()
@@ -355,6 +372,7 @@ public class ExamService {
                 kindName,
                 (String) r.get("scope"),
                 (String) r.get("part_code"),
+                listedPartCodes(r.get("part_codes"), (String) r.get("part_code")),
                 (String) r.get("subject_code"),
                 (String) r.get("status"),
                 (Integer) r.get("serving_version"),
@@ -427,13 +445,16 @@ public class ExamService {
 
     /** Mã gợi ý <KIND>-<F|P|S>-[PHẦN|MÔN-]<seq:03d>: số tiếp theo chưa dùng trong cùng tiền tố. */
     @Transactional(readOnly = true)
-    public SuggestExamCodeResponse suggestExamCode(String kindCode, String scope, String partCode,
+    public SuggestExamCodeResponse suggestExamCode(String kindCode, String scope, List<String> partCodes,
             String subjectCode) {
         StringBuilder prefix = new StringBuilder();
         prefix.append(normalizeCode(kindCode).toUpperCase(Locale.ROOT)).append('-')
                 .append(scopeLetter(scope)).append('-');
-        if ("PART".equalsIgnoreCase(scope) && partCode != null && !partCode.isBlank()) {
-            prefix.append(cleanSegment(partCode)).append('-');
+        if ("PART".equalsIgnoreCase(scope) && partCodes != null) {
+            // Một đoạn cho mỗi phần đã chọn (UNI-3060): HSA-P-TOAN-VAN-001.
+            for (String partCode : partCodes) {
+                if (partCode != null && !partCode.isBlank()) prefix.append(cleanSegment(partCode)).append('-');
+            }
         }
         if ("SUBJECT".equalsIgnoreCase(scope) && subjectCode != null && !subjectCode.isBlank()) {
             prefix.append(cleanSegment(subjectCode)).append('-');
@@ -485,47 +506,21 @@ public class ExamService {
         CatalogItemView kindItem = requireKindItem(request.kind());
         ExamKindProfile profile = profileRepository.findById(kindItem.id()).orElse(null);
         ScopeChoice scopeChoice = resolveScope(kindItem, profile, request.scope(),
-                request.partCode(), request.subjectCode());
+                requestedPartCodes(request.partCodes(), request.partCode()), request.subjectCode());
 
         String buildMode = requireBuildMode(
                 request.buildMode() == null ? "STANDARD" : request.buildMode(), scopeChoice.scope());
-        boolean subjectPart = "PART".equals(scopeChoice.scope())
-                && "SUBJECT".equals(profile.getTemplateBy());
-        // H41 (BE-21): a dedicated PART template of the subject comes first; a subject that has
-        // any is never cut from the subject template, so its missing part code is EXAM_PART_NOT_FOUND.
-        boolean cutFromSubject = false;
-        ExamTemplate template = null;
-        if (subjectPart) {
-            template = templateService.findDefault(kindItem.code(), "PART", scopeChoice.partCode(),
-                    scopeChoice.subjectCode(), buildMode);
-            if (template == null && !templateService.hasPartTemplates(kindItem.code(),
-                    scopeChoice.subjectCode())) {
-                template = templateService.findDefault(kindItem.code(), "SUBJECT", null,
-                        scopeChoice.subjectCode(), buildMode);
-                cutFromSubject = true;
-            }
-        } else {
-            template = templateService.findDefault(kindItem.code(), scopeChoice.scope(),
-                    scopeChoice.partCode(), scopeChoice.subjectCode(), buildMode);
-        }
+        ScopeStructure loaded = loadScopeStructure(kindItem.code(), profile, scopeChoice, buildMode);
+        boolean subjectPart = loaded.subjectPart();
+        ExamTemplate template = loaded.template();
         ExamStructureDocument doc;
         String templateCode = null;
         if (template != null) {
-            doc = ExamStructureOps.assignMissingIds(templateService.templateDocument(template));
-            if ("REVIEW".equals(buildMode)) {
-                doc = reviewSubject(doc, scopeChoice.subjectCode());
-            }
-            if (cutFromSubject) {
-                doc = selectSubjectPart(doc, scopeChoice.partCode(), template);
-            }
+            doc = loaded.doc();
             ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas(), rulesOf(profile));
             templateCode = template.getCode();
         } else {
             doc = emptyOverviewStructure(request.overview(), scopeChoice.subjectCode());
-            if (subjectPart) {
-                throw new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND,
-                        messages.get(ExamErrorCodes.PART_NOT_FOUND));
-            }
         }
         String timing = template != null && template.getTiming() != null
                 ? template.getTiming() : profile != null ? profile.getTiming() : "PER_PART";
@@ -554,8 +549,8 @@ public class ExamService {
 
         Integer duration = request.durationMinutes() != null ? request.durationMinutes()
                 : overviewDuration != null ? overviewDuration
-                : subjectPart ? doc.parts().getFirst().durationMinutes()
-                : template != null ? template.getDurationMinutes() : null;
+                : subjectPart ? loaded.partDuration()
+                : template != null ? loaded.templateDuration() : null;
         boolean review = "REVIEW".equals(buildMode);
         // A review exam sets its question count, duration and scale on the structure screen (uniworkos 1771): it is
         // created without them, and the check (INFO_MISSING) blocks publishing until a SHARED one has a duration.
@@ -563,8 +558,8 @@ public class ExamService {
         // A review exam scores LINEAR (BE spec D11) with no profile scale: no scale entered gives no maximum.
         BigDecimal maxScore = review ? request.maxScore()
                 : request.maxScore() != null ? request.maxScore()
-                : subjectPart ? doc.parts().getFirst().maxPoints()
-                : template != null && template.getMaxScore() != null ? template.getMaxScore()
+                : subjectPart ? loaded.partMaxPoints()
+                : template != null && loaded.templateMaxScore() != null ? loaded.templateMaxScore()
                 : profile != null ? profile.getMaxScore() : null;
         if (maxScore != null && maxScore.signum() <= 0) {
             throw new BusinessRuleException(ExamErrorCodes.MAX_SCORE_INVALID,
@@ -585,7 +580,7 @@ public class ExamService {
         exam.updateInfo(code, request.name().trim(),
                 blankToNull(request.description()), instructionsPolicy.check(request.instructions()),
                 duration, maxScore, actor, now);
-        exam.changeScope(kindItem.id(), scopeChoice.scope(), scopeChoice.partCode(),
+        exam.changeScope(kindItem.id(), scopeChoice.scope(), scopeChoice.partCodes(),
                 scopeChoice.subjectItemId(), structureYear, matrixYear, yearsConfirmed,
                 templateCode, timing, duration, maxScore, actor, now);
         exam.markStructureChanged(actor, now);
@@ -606,6 +601,7 @@ public class ExamService {
                 .target("EXAM", exam.getId().toString(), exam.getCode())
                 .after(Map.of("kind", kindItem.code(),
                         "scope", scopeChoice.scope(),
+                        "partCodes", scopeChoice.partCodes(),
                         "templateCode", templateCode == null ? "" : templateCode))
                 .build());
         return toDetail(examRepository.findById(exam.getId()).orElse(exam), doc);
@@ -626,16 +622,16 @@ public class ExamService {
     }
 
     /**
-     * Chọn một phần của mẫu môn. Chỉ tiêu theo lệnh ({@code PROMPT}) là tổng của cả môn nên không đi theo
-     * phần: bỏ khỏi mọi section của phần được chọn, còn chỉ tiêu các basis khác giữ nguyên (UNI-2690; số lệnh
+     * Chọn một hoặc nhiều phần của mẫu môn (UNI-3060), giữ thứ tự của mẫu. Chỉ tiêu theo lệnh ({@code PROMPT}) là
+     * tổng của cả môn nên không đi theo phần: bỏ khỏi mọi section của các phần được chọn, còn chỉ tiêu các basis khác giữ nguyên (UNI-2690; số lệnh
      * theo mạch sẽ có phần khi FU-VSAT-STRAND-SCOPE xong bản đồ). Cắt bên ngoài và đường so mẫu cùng đi qua
      * phương thức hai tham số này nên hai phía luôn giống nhau.
      */
-    private ExamStructureDocument selectSubjectPart(ExamStructureDocument doc, String partCode) {
+    private ExamStructureDocument selectSubjectParts(ExamStructureDocument doc, List<String> partCodes) {
         List<ExamPart> parts = doc.parts().stream()
-                .filter(p -> p.order() != null && ("P" + p.order()).equals(partCode))
+                .filter(p -> p.order() != null && partCodes.contains("P" + p.order()))
                 .toList();
-        if (parts.size() != 1) {
+        if (parts.size() != partCodes.size()) {
             throw new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND,
                     messages.get(ExamErrorCodes.PART_NOT_FOUND));
         }
@@ -684,13 +680,14 @@ public class ExamService {
     }
 
     /**
-     * Cuts one part from a subject template. A template with {@code omitted_locked} (H43, H49) has no part exam
-     * for a part made only of omitted groups: the writing parts of H-SCA and V-SAT Ngữ văn are stored for reference.
+     * Cuts one or several parts from a subject template. A template with {@code omitted_locked} (H43, H49) has no
+     * part exam for a part made only of omitted groups: the writing parts of H-SCA and V-SAT Ngữ văn are stored for
+     * reference.
      */
-    private ExamStructureDocument selectSubjectPart(ExamStructureDocument doc, String partCode,
+    private ExamStructureDocument selectSubjectParts(ExamStructureDocument doc, List<String> partCodes,
             ExamTemplate template) {
-        ExamStructureDocument selected = selectSubjectPart(doc, partCode);
-        if (template.isOmittedLocked() && onlyOmittedBlocks(selected.parts().getFirst())) {
+        ExamStructureDocument selected = selectSubjectParts(doc, partCodes);
+        if (template.isOmittedLocked() && selected.parts().stream().anyMatch(ExamService::onlyOmittedBlocks)) {
             throw new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND,
                     messages.get(ExamErrorCodes.PART_NOT_FOUND));
         }
@@ -739,7 +736,7 @@ public class ExamService {
         UUID actor = actorId();
 
         boolean scopeRequested = request.kind() != null || request.scope() != null
-                || request.partCode() != null || request.subjectCode() != null
+                || request.partCode() != null || request.partCodes() != null || request.subjectCode() != null
                 || request.structureYear() != null || request.matrixYear() != null;
         // A buildMode change replaces the working structure like a scope change (UNI-2751): same
         // template-load path, same confirmReplace / EXAM_SCOPE_LOCKED rules; unchanged buildMode
@@ -753,7 +750,8 @@ public class ExamService {
                             .orElseThrow(() -> examNotFound(examId));
             String scope = request.scope() != null ? request.scope().trim().toUpperCase(Locale.ROOT)
                     : exam.getScope();
-            String partCode = request.partCode() != null ? request.partCode().trim() : exam.getPartCode();
+            List<String> requestedParts = requestedPartCodes(request.partCodes(), request.partCode());
+            List<String> partCodes = requestedParts.isEmpty() ? exam.getPartCodes() : requestedParts;
             String subjectCode = request.subjectCode() != null ? request.subjectCode().trim()
                     : subjectCodeOf(exam.getSubjectItemId());
             Integer structureYear = request.structureYear() != null ? request.structureYear()
@@ -763,7 +761,7 @@ public class ExamService {
             scopeChanged = requestedModeChanged
                     || !Objects.equals(kindItem.id(), exam.getKindItemId())
                     || !Objects.equals(scope, exam.getScope())
-                    || !Objects.equals(partCode, exam.getPartCode())
+                    || ("PART".equals(scope) && !Objects.equals(partCodes, exam.getPartCodes()))
                     || !Objects.equals(subjectItemOf(subjectCode), exam.getSubjectItemId())
                     || !Objects.equals(structureYear, exam.getStructureYear())
                     || !Objects.equals(matrixYear, exam.getMatrixYear());
@@ -773,7 +771,7 @@ public class ExamService {
                             messages.get(ExamErrorCodes.SCOPE_LOCKED));
                 }
                 ExamKindProfile profile = profileRepository.findById(kindItem.id()).orElse(null);
-                ScopeChoice choice = resolveScope(kindItem, profile, scope, partCode, subjectCode);
+                ScopeChoice choice = resolveScope(kindItem, profile, scope, partCodes, subjectCode);
                 String mode = requireBuildMode(
                         modeRequested ? request.buildMode()
                                 : "SUBJECT".equals(choice.scope()) ? exam.getBuildMode() : "STANDARD",
@@ -785,43 +783,22 @@ public class ExamService {
                     throw new ConflictException(ExamErrorCodes.REPLACE_CONFIRM,
                             messages.get(ExamErrorCodes.REPLACE_CONFIRM));
                 }
-                boolean subjectPart = "PART".equals(choice.scope()) && "SUBJECT".equals(profile.getTemplateBy());
                 // H41 (BE-21): same dedicated PART lookup as doCreate.
-                boolean cutFromSubject = false;
-                ExamTemplate template = null;
-                if (subjectPart) {
-                    template = templateService.findDefault(kindItem.code(), "PART", choice.partCode(),
-                            choice.subjectCode(), mode);
-                    if (template == null && !templateService.hasPartTemplates(kindItem.code(),
-                            choice.subjectCode())) {
-                        template = templateService.findDefault(kindItem.code(), "SUBJECT", null,
-                                choice.subjectCode(), mode);
-                        cutFromSubject = true;
-                    }
-                } else {
-                    template = templateService.findDefault(kindItem.code(), choice.scope(),
-                            choice.partCode(), choice.subjectCode(), mode);
-                }
-                if (subjectPart && template == null) {
-                    throw new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND,
-                            messages.get(ExamErrorCodes.PART_NOT_FOUND));
-                }
-                ExamStructureDocument doc = template != null
-                        ? ExamStructureOps.assignMissingIds(templateService.templateDocument(template))
-                        : new ExamStructureDocument(List.of());
-                if (template != null && "REVIEW".equals(mode)) doc = reviewSubject(doc, choice.subjectCode());
-                if (cutFromSubject) doc = selectSubjectPart(doc, choice.partCode(), template);
+                ScopeStructure loaded = loadScopeStructure(kindItem.code(), profile, choice, mode);
+                boolean subjectPart = loaded.subjectPart();
+                ExamTemplate template = loaded.template();
+                ExamStructureDocument doc = template != null ? loaded.doc() : new ExamStructureDocument(List.of());
                 ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas(), rulesOf(profile));
                 String timing = template != null && template.getTiming() != null
                         ? template.getTiming() : profile.getTiming();
                 Integer duration = request.durationMinutes() != null ? request.durationMinutes()
-                        : subjectPart ? doc.parts().getFirst().durationMinutes()
-                        : template != null && template.getDurationMinutes() != null
-                                ? template.getDurationMinutes() : null;
+                        : subjectPart ? loaded.partDuration()
+                        : template != null ? loaded.templateDuration() : null;
                 boolean review = "REVIEW".equals(mode);
                 BigDecimal maxScore = review ? request.maxScore()
-                        : subjectPart ? doc.parts().getFirst().maxPoints()
-                        : template != null && template.getMaxScore() != null ? template.getMaxScore() : profile.getMaxScore();
+                        : subjectPart ? loaded.partMaxPoints()
+                        : template != null && loaded.templateMaxScore() != null ? loaded.templateMaxScore()
+                        : profile.getMaxScore();
                 if (!review) requireSharedDuration(timing, duration);
                 String rebuiltScoring = review ? "LINEAR" : subjectPart ? "RAW" : profile.getPracticeScoring();
                 requireScoringConfirmation(request, rebuiltScoring);
@@ -830,7 +807,7 @@ public class ExamService {
                                         request.maxScore() != null ? request.maxScore() : maxScore),
                         rebuiltScoring);
                 exam.setBuildMode(mode);
-                exam.changeScope(kindItem.id(), choice.scope(), choice.partCode(),
+                exam.changeScope(kindItem.id(), choice.scope(), choice.partCodes(),
                         choice.subjectItemId(),
                         template != null ? template.getStructureYear() : structureYear,
                         template != null ? template.getMatrixYear() : matrixYear,
@@ -840,6 +817,8 @@ public class ExamService {
                         timing, duration, maxScore,
                         actor, now);
                 writeStructure(exam, doc, false, actor, now);
+                // A check still running for the old setup must not finish into the new flow (uniworkos 1772).
+                checkJobs.abandonRunning(examId, now);
             }
         }
         if (!scopeChanged) {
@@ -976,7 +955,14 @@ public class ExamService {
                     messages.get(ExamErrorCodes.PART_NOT_FOUND));
         }
         if (subjectPart) {
-            doc = selectSubjectPart(doc, exam.getPartCode(), template);
+            doc = selectSubjectParts(doc, exam.getPartCodes(), template);
+        }
+        // UNI-3060: a PART exam of several dedicated part templates reloads every part; the template asked for
+        // replaces its own part, the other parts come from their default templates.
+        List<ExamTemplate> partTemplates = partTemplatesOf(exam, template);
+        if (partTemplates.size() > 1) {
+            doc = ExamStructureOps.assignMissingIds(joinedDocument(partTemplates.stream()
+                    .map(templateService::templateDocument).toList()));
         }
         if ("REVIEW".equals(template.getBuildMode())) {
             doc = reviewSubject(doc, subjectCodeOf(exam.getSubjectItemId()));
@@ -995,7 +981,15 @@ public class ExamService {
                 baseline = reviewSubject(baseline, subjectCodeOf(exam.getSubjectItemId()));
             }
             if (subjectPart) {
-                baseline = selectSubjectPart(baseline, exam.getPartCode());
+                baseline = selectSubjectParts(baseline, exam.getPartCodes());
+            }
+            if (partTemplates.size() > 1) {
+                List<ExamStructureDocument> previousParts = new ArrayList<>();
+                for (ExamTemplate partTemplate : partTemplates) {
+                    previousParts.add(codec().read(Objects.equals(partTemplate.getPartCode(), previous.getPartCode())
+                            ? previous.getStructure() : partTemplate.getStructure()));
+                }
+                baseline = joinedDocument(previousParts);
             }
             ExamStructureDocument current = readStoredStructure(structure);
             topologyReplaced = hasIncompatibleTopology(current, baseline);
@@ -1025,14 +1019,14 @@ public class ExamService {
             throw new BusinessRuleException(ExamErrorCodes.SCOPE_NOT_ALLOWED,
                     messages.get(ExamErrorCodes.SCOPE_NOT_ALLOWED));
         }
-        Integer loadDuration = dedicated ? firstNonNull(template.getDurationMinutes(), exam.getDurationMinutes())
-                : !subjectPart ? template.getDurationMinutes()
+        Integer loadDuration = dedicated ? firstNonNull(templateMinutes(partTemplates), exam.getDurationMinutes())
+                : !subjectPart ? templateMinutes(partTemplates)
                 : "SHARED".equals(firstNonNull(template.getTiming(), exam.getTiming())) ? null
-                : positivePart(doc.parts().getFirst().durationMinutes());
+                : positivePart(partMinutes(doc));
         boolean rawScoring = "RAW".equals(exam.getPracticeScoring());
         BigDecimal loadScale = !rawScoring ? null
-                : dedicated ? firstNonNull(doc.parts().getFirst().maxPoints(), template.getMaxScore())
-                : subjectPart ? doc.parts().getFirst().maxPoints() : template.getMaxScore();
+                : dedicated ? firstNonNull(partPoints(doc), templatePoints(partTemplates))
+                : subjectPart ? partPoints(doc) : templatePoints(partTemplates);
         exam.applyTemplate(template.getCode(), template.getStructureYear(), template.getMatrixYear(),
                 template.getTiming(), loadDuration, loadScale, actor, now);
         if (loadScale == null && !modeChanged && scaleChange.signum() != 0) {
@@ -1056,8 +1050,8 @@ public class ExamService {
                     scoringReset = true;
                 }
             } else {
-                BigDecimal base = subjectPart ? doc.parts().getFirst().maxPoints()
-                        : template.getMaxScore() != null ? template.getMaxScore() : profile.getMaxScore();
+                BigDecimal base = subjectPart ? partPoints(doc)
+                        : templatePoints(partTemplates) != null ? templatePoints(partTemplates) : profile.getMaxScore();
                 exam.applyScoringProfile(subjectPart ? null : scopedReferenceMax(profile, exam.getScope(), base),
                         subjectPart ? "RAW" : profile.getPracticeScoring());
                 exam.updateInfo(exam.getCode(), exam.getName(), exam.getDescription(), exam.getInstructions(),
@@ -1074,6 +1068,155 @@ public class ExamService {
                 .build());
         return structureResponse(examId, doc, examRepository.findById(examId)
                 .map(Exam::getRevision).orElse(0L));
+    }
+
+    /**
+     * The template and working document of a scope (UNI-3060). A PART exam takes one or several parts: from the
+     * dedicated PART template of each part, joined in the order of the parts, or cut from the subject template of a
+     * kind whose templates go by subject (H41: a subject that has dedicated PART templates is never cut, so a part
+     * without one is {@code EXAM_PART_NOT_FOUND}). {@code template} is the first template, the exam's provenance;
+     * {@code templates} are every template the parts came from; both are empty when the scope has no default template.
+     */
+    private record ScopeStructure(ExamTemplate template, List<ExamTemplate> templates, ExamStructureDocument doc,
+            boolean subjectPart) {
+        Integer templateDuration() {
+            return templateMinutes(templates);
+        }
+
+        BigDecimal templateMaxScore() {
+            return templatePoints(templates);
+        }
+
+        Integer partDuration() {
+            return partMinutes(doc);
+        }
+
+        BigDecimal partMaxPoints() {
+            return partPoints(doc);
+        }
+    }
+
+    private ScopeStructure loadScopeStructure(String kindCode, ExamKindProfile profile, ScopeChoice choice,
+            String buildMode) {
+        boolean part = "PART".equals(choice.scope());
+        if (part) {
+            List<ExamTemplate> dedicated = new ArrayList<>();
+            for (String partCode : choice.partCodes()) {
+                ExamTemplate found = templateService.findDefault(kindCode, "PART", partCode, choice.subjectCode(),
+                        buildMode);
+                if (found != null) dedicated.add(found);
+            }
+            boolean subjectPart = "SUBJECT".equals(profile.getTemplateBy());
+            if (dedicated.size() == choice.partCodes().size()) {
+                List<ExamStructureDocument> docs = dedicated.stream().map(templateService::templateDocument).toList();
+                ExamStructureDocument doc = docs.size() == 1 ? docs.getFirst() : joinedDocument(docs);
+                return new ScopeStructure(dedicated.getFirst(), List.copyOf(dedicated),
+                        ExamStructureOps.assignMissingIds(doc), subjectPart);
+            }
+            if (!subjectPart && dedicated.isEmpty()) return new ScopeStructure(null, List.of(), null, false);
+            if (!subjectPart || !dedicated.isEmpty()
+                    || templateService.hasPartTemplates(kindCode, choice.subjectCode())) {
+                throw partNotFound();
+            }
+            ExamTemplate subjectTemplate = templateService.findDefault(kindCode, "SUBJECT", null,
+                    choice.subjectCode(), buildMode);
+            if (subjectTemplate == null) throw partNotFound();
+            ExamStructureDocument doc = ExamStructureOps.assignMissingIds(
+                    templateService.templateDocument(subjectTemplate));
+            if ("REVIEW".equals(buildMode)) doc = reviewSubject(doc, choice.subjectCode());
+            return new ScopeStructure(subjectTemplate, List.of(subjectTemplate),
+                    selectSubjectParts(doc, choice.partCodes(), subjectTemplate), true);
+        }
+        ExamTemplate template = templateService.findDefault(kindCode, choice.scope(), null, choice.subjectCode(),
+                buildMode);
+        if (template == null) return new ScopeStructure(null, List.of(), null, false);
+        ExamStructureDocument doc = ExamStructureOps.assignMissingIds(templateService.templateDocument(template));
+        if ("REVIEW".equals(buildMode)) doc = reviewSubject(doc, choice.subjectCode());
+        return new ScopeStructure(template, List.of(template), doc, false);
+    }
+
+    /**
+     * The dedicated PART templates a reload of {@code template} gives a PART exam of several parts, in the exam's part
+     * order: the template itself for its part, the default template of every other part. A single template otherwise.
+     */
+    private List<ExamTemplate> partTemplatesOf(Exam exam, ExamTemplate template) {
+        List<String> partCodes = exam.getPartCodes();
+        if (!"PART".equals(exam.getScope()) || !"PART".equals(template.getScope()) || partCodes.size() < 2) {
+            return List.of(template);
+        }
+        List<ExamTemplate> out = new ArrayList<>();
+        for (String partCode : partCodes) {
+            ExamTemplate partTemplate = Objects.equals(partCode, template.getPartCode()) ? template
+                    : templateService.findDefault(template.getKindCode(), "PART", partCode,
+                            template.getSubjectCode(), template.getBuildMode());
+            if (partTemplate == null) throw partNotFound();
+            out.add(partTemplate);
+        }
+        return List.copyOf(out);
+    }
+
+    /** The parts of several one-part templates in a row, numbered 1..n, with all their exam quotas. */
+    private static ExamStructureDocument joinedDocument(List<ExamStructureDocument> docs) {
+        List<ExamPart> parts = new ArrayList<>();
+        List<ExamQuota> quotas = new ArrayList<>();
+        for (ExamStructureDocument doc : docs) {
+            for (ExamPart part : doc.parts()) {
+                parts.add(new ExamPart(part.id(), parts.size() + 1, part.name(), part.durationMinutes(),
+                        part.questionCount(), part.questionCountOnPaper(), part.questionCountRequired(),
+                        part.participation(), part.maxPoints(), part.sections(), part.options(), part.subjectPool(),
+                        part.codeSource(), part.displaySegments()));
+            }
+            quotas.addAll(doc.examQuotas());
+        }
+        return new ExamStructureDocument(parts, quotas);
+    }
+
+    /** Minutes of the parts added up; null when a part has none. */
+    private static Integer partMinutes(ExamStructureDocument doc) {
+        if (doc == null || doc.parts().isEmpty()) return null;
+        int total = 0;
+        for (ExamPart part : doc.parts()) {
+            if (part.durationMinutes() == null) return null;
+            total += part.durationMinutes();
+        }
+        return total;
+    }
+
+    /** Points of the parts added up; null when a part has none. */
+    private static BigDecimal partPoints(ExamStructureDocument doc) {
+        if (doc == null || doc.parts().isEmpty()) return null;
+        BigDecimal total = BigDecimal.ZERO;
+        for (ExamPart part : doc.parts()) {
+            if (part.maxPoints() == null) return null;
+            total = total.add(part.maxPoints());
+        }
+        return total;
+    }
+
+    /** Minutes the templates declare added up; null when one declares none. */
+    private static Integer templateMinutes(List<ExamTemplate> templates) {
+        if (templates.isEmpty()) return null;
+        int total = 0;
+        for (ExamTemplate template : templates) {
+            if (template.getDurationMinutes() == null) return null;
+            total += template.getDurationMinutes();
+        }
+        return total;
+    }
+
+    /** Scales the templates declare added up; null when one declares none. */
+    private static BigDecimal templatePoints(List<ExamTemplate> templates) {
+        if (templates.isEmpty()) return null;
+        BigDecimal total = BigDecimal.ZERO;
+        for (ExamTemplate template : templates) {
+            if (template.getMaxScore() == null) return null;
+            total = total.add(template.getMaxScore());
+        }
+        return total;
+    }
+
+    private BusinessRuleException partNotFound() {
+        return new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND, messages.get(ExamErrorCodes.PART_NOT_FOUND));
     }
 
     /**
@@ -1247,7 +1390,7 @@ public class ExamService {
         String kindCode = catalogLookup.findItem(source.getKindItemId())
                 .map(CatalogItemView::code)
                 .orElseThrow(() -> new BusinessRuleException(ExamErrorCodes.KIND_UNKNOWN));
-        String code = requireCode(suggestExamCode(kindCode, source.getScope(), source.getPartCode(),
+        String code = requireCode(suggestExamCode(kindCode, source.getScope(), source.getPartCodes(),
                 subjectCodeOf(source.getSubjectItemId())).code());
 
         Exam copy = new Exam(Ids.newId(), code, request.name().trim(), source.getKindItemId(),
@@ -1477,6 +1620,7 @@ public class ExamService {
         values.put("kindItemId", exam.getKindItemId());
         values.put("scope", exam.getScope());
         values.put("partCode", exam.getPartCode());
+        values.put("partCodes", exam.getPartCodes());
         values.put("subjectItemId", exam.getSubjectItemId());
         values.put("buildMode", exam.getBuildMode());
         values.put("templateCode", exam.getTemplateCode());
@@ -1523,13 +1667,24 @@ public class ExamService {
         }
     }
 
-    private record ScopeChoice(String scope, String partCode, String subjectCode,
+    private record ScopeChoice(String scope, List<String> partCodes, String subjectCode,
             UUID subjectItemId) {
+    }
+
+    /** The parts a request names: {@code partCodes}, else the legacy single {@code partCode}; trimmed, once each. */
+    private static List<String> requestedPartCodes(List<String> partCodes, String partCode) {
+        List<String> raw = partCodes != null && !partCodes.isEmpty() ? partCodes
+                : partCode == null ? List.of() : List.of(partCode);
+        LinkedHashSet<String> codes = new LinkedHashSet<>();
+        for (String code : raw) {
+            if (code != null && !code.isBlank()) codes.add(code.trim());
+        }
+        return List.copyOf(codes);
     }
 
     /** Validates the scope and resolves its active part or subject. */
     private ScopeChoice resolveScope(CatalogItemView kindItem, ExamKindProfile profile,
-            String rawScope, String partCode, String subjectCode) {
+            String rawScope, List<String> partCodes, String subjectCode) {
         if (profile == null || profile.getScopes().isEmpty()) {
             throw new BusinessRuleException(ExamErrorCodes.SCOPE_NOT_ALLOWED,
                     messages.get(ExamErrorCodes.SCOPE_NOT_ALLOWED));
@@ -1539,17 +1694,24 @@ public class ExamService {
             throw new BusinessRuleException(ExamErrorCodes.SCOPE_NOT_ALLOWED,
                     messages.get(ExamErrorCodes.SCOPE_NOT_ALLOWED));
         }
-        String part = null;
+        List<String> parts = List.of();
         if ("PART".equals(scope)) {
-            if (partCode == null || partCode.isBlank()) {
+            parts = requestedPartCodes(partCodes, null);
+            if (parts.isEmpty()) {
                 throw new BusinessRuleException(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED,
                         messages.get(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED));
             }
-            part = partCode.trim();
-            if (!"SUBJECT".equals(profile.getTemplateBy())
-                    && templateService.findBestMatch(kindItem.code(), "PART", part, null, null) == null) {
-                throw new BusinessRuleException(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED,
-                        messages.get(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED));
+            if ("SUBJECT".equals(profile.getTemplateBy())) {
+                // Parts of a subject are P<order>: structure order is the order of the subject's parts.
+                parts = parts.stream().sorted(Comparator.comparing(ExamService::partOrder)
+                        .thenComparing(Comparator.naturalOrder())).toList();
+            } else {
+                for (String part : parts) {
+                    if (templateService.findBestMatch(kindItem.code(), "PART", part, null, null) == null) {
+                        throw new BusinessRuleException(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED,
+                                messages.get(ExamErrorCodes.PART_OR_SUBJECT_REQUIRED));
+                    }
+                }
             }
         }
         String subject = null;
@@ -1568,7 +1730,16 @@ public class ExamService {
             subject = item.code();
             subjectItemId = item.id();
         }
-        return new ScopeChoice(scope, part, subject, subjectItemId);
+        return new ScopeChoice(scope, parts, subject, subjectItemId);
+    }
+
+    /** The order in a part code {@code P<n>}; a code of another shape sorts last. */
+    private static int partOrder(String partCode) {
+        if (partCode.length() > 1 && (partCode.charAt(0) == 'P' || partCode.charAt(0) == 'p')
+                && partCode.substring(1).chars().allMatch(Character::isDigit) && partCode.length() < 10) {
+            return Integer.parseInt(partCode.substring(1));
+        }
+        return Integer.MAX_VALUE;
     }
 
 
@@ -1580,7 +1751,7 @@ public class ExamService {
                 || (!Objects.equals(exam.getScope(), template.getScope())
                         && !partOfSubjectTemplate(exam, template))
                 || (template.getPartCode() != null
-                        && !Objects.equals(exam.getPartCode(), template.getPartCode()))
+                        && !exam.getPartCodes().contains(template.getPartCode()))
                 || (template.getSubjectCode() != null
                         && !Objects.equals(subjectCode, template.getSubjectCode()))) {
             throw new BusinessRuleException(ExamErrorCodes.TEMPLATE_MISMATCH,
@@ -1622,6 +1793,7 @@ public class ExamService {
                 kindName,
                 exam.getScope(),
                 exam.getPartCode(),
+                exam.getPartCodes(),
                 subjectCodeOf(exam.getSubjectItemId()),
                 exam.getStatus(),
                 exam.getServingVersion(),

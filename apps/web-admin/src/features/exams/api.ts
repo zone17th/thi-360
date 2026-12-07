@@ -125,7 +125,7 @@ export async function suggestExamCode(query: SuggestExamCodeQuery): Promise<stri
       query: {
         kind: query.kind,
         scope: query.scope,
-        partCode: query.partCode ?? undefined,
+        partCodes: query.partCodes?.length ? query.partCodes : undefined,
         subjectCode: query.subjectCode ?? undefined,
       },
     },
@@ -157,7 +157,7 @@ export async function createExam(request: CreateExamRequest): Promise<ExamDetail
       name: request.name,
       kind: request.kind,
       scope: request.scope,
-      partCode: request.partCode ?? undefined,
+      partCodes: request.partCodes?.length ? request.partCodes : undefined,
       subjectCode: request.subjectCode ?? undefined,
       buildMode: request.buildMode ?? undefined,
       description: request.description ?? undefined,
@@ -182,7 +182,7 @@ export async function updateExamInfo(id: string, request: UpdateExamInfoRequest)
       code: request.code as string,
       kind: request.kind as string,
       scope: request.scope as NonNullable<UpdateExamInfoRequest["scope"]>,
-      partCode: request.partCode ?? undefined,
+      partCodes: request.partCodes?.length ? request.partCodes : undefined,
       subjectCode: request.subjectCode ?? undefined,
       buildMode: request.buildMode ?? undefined,
       // Chuỗi trống hoặc `null` xóa mô tả và hướng dẫn; `undefined` giữ nguyên giá trị đang lưu.

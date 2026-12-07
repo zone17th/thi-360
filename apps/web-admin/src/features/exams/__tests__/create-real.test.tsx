@@ -146,21 +146,24 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
     await pickKind(user, "SP2E");
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
     expect(screen.queryByRole("radio", { name: /Tự thiết lập bài ôn/ })).toBeNull();
-    expect(screen.getByText("Chọn môn trước, rồi chọn phần của môn đó")).toBeInTheDocument();
+    expect(screen.getByText("Chọn môn trước, rồi chọn một hoặc nhiều phần của môn đó")).toBeInTheDocument();
     await user.click(screen.getByRole("combobox", { name: /^Môn/ }));
     await user.click(await screen.findByRole("option", { name: "Địa lí" }));
-    const parts = within(await screen.findByRole("group", { name: /^Phần thi/ })).getAllByRole("radio");
-    expect(parts.map((radio) => radio.closest("label")?.textContent)).toEqual(["Phần I", "Phần II", "Phần III"]);
+    const parts = within(await screen.findByRole("group", { name: /^Phần thi/ })).getAllByRole("checkbox");
+    expect(parts.map((box) => box.closest("label")?.textContent)).toEqual(["Phần I", "Phần II", "Phần III"]);
     expect(parts[0]).toBeChecked();
     expect(screen.getByRole("textbox", { name: /^Số câu của/ })).toHaveValue("16");
+    // UNI-3060: phần là ô chọn nhiều; thêm Phần II rồi bỏ Phần I để còn một phần.
     await user.click(parts[1]!);
     await waitFor(() => expect(parts[1]).toBeChecked());
+    await user.click(parts[0]!);
+    await waitFor(() => expect(parts[0]).not.toBeChecked());
     expect(screen.getByRole("textbox", { name: "Số câu của Phần II" })).toHaveValue("4");
     await user.type(name(), "SP2E Địa lí Phần II");
     await user.click(submit());
     await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/structure`));
     const body = server.calls("POST", EXAMS_PATH)[0]!.body as Wire;
-    expect(body).toMatchObject({ kind: "SP2E", scope: "PART", partCode: "P2", subjectCode: "GEOGRAPHY" });
+    expect(body).toMatchObject({ kind: "SP2E", scope: "PART", partCodes: ["P2"], subjectCode: "GEOGRAPHY" });
     expect(body).not.toHaveProperty("buildMode");
     expect(body).not.toHaveProperty("overview");
   }, 20_000);
@@ -178,12 +181,13 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
     await pickKind(user, "SPT");
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
     const group = await screen.findByRole("group", { name: /^Phần thi/ });
-    expect(within(group).getAllByRole("radio").map((radio) => radio.closest("label")?.textContent)).toEqual([
+    expect(within(group).getAllByRole("checkbox").map((box) => box.closest("label")?.textContent)).toEqual([
       "Phần I · Trắc nghiệm",
       "Phần II · Đúng/Sai",
       "Phần III · Trả lời ngắn",
     ]);
-    await user.click(within(group).getByRole("radio", { name: "Phần II · Đúng/Sai" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Phần II · Đúng/Sai" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Phần I · Trắc nghiệm" }));
     expect(await screen.findByRole("textbox", { name: "Số câu của Phần II · Đúng/Sai" })).toHaveValue("2");
     expect(screen.getAllByRole("textbox", { name: /^Số câu của/ })).toHaveLength(1);
     await user.type(screen.getByRole("textbox", { name: /^Thời lượng chung/ }), "30");
@@ -194,7 +198,7 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
       kind: "SPT",
       scope: "PART",
       subjectCode: "MATH",
-      partCode: "P2",
+      partCodes: ["P2"],
       maxScore: 2,
     });
   }, 20_000);
@@ -309,12 +313,12 @@ describe("trang Tạo bài thi, nhánh thật: đổi lựa chọn sau khi sửa
   // [nhãn, ô chọn đổi]: cả hai đi qua `requestScope`, bảng đã sửa thì hỏi trước khi nạp lại.
   it.each([
     ["kỳ thi", (user: UserEvent) => pickKind(user, "QDA")],
-    ["phần", (user: UserEvent) => user.click(screen.getByRole("radio", { name: "Văn" }))],
+    ["phần", (user: UserEvent) => user.click(screen.getByRole("checkbox", { name: "Văn" }))],
   ])("đổi %s sau khi sửa bảng: hỏi xác nhận, Giữ lựa chọn cũ không mất số đã sửa", async (_label, change) => {
     createServer([...ALL_TEMPLATES, HSA_PART_MATH, HSA_PART_LIT]).install();
     const user = await renderPage();
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
-    expect(await screen.findByRole("radio", { name: "Toán" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Toán" })).toBeChecked();
     const count = screen.getByRole("textbox", { name: /^Số câu của/ });
     await user.clear(count);
     await user.type(count, "7");
@@ -323,7 +327,7 @@ describe("trang Tạo bài thi, nhánh thật: đổi lựa chọn sau khi sửa
     expect(within(dialog).getByText(/Đổi sang/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Giữ lựa chọn cũ" }));
     expect(kindSelect()).toHaveTextContent(/\(HSA\)/);
-    expect(screen.getByRole("radio", { name: "Toán" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Toán" })).toBeChecked();
     expect(screen.getByRole("textbox", { name: /^Số câu của/ })).toHaveValue("7");
   }, 20_000);
 });

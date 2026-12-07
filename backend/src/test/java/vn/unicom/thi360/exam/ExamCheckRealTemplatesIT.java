@@ -27,6 +27,9 @@ import vn.unicom.thi360.identity.spi.Permissions;
  * R1-6 acceptance on the real seeded templates (BE-13): the unpublishable THPTQG Ngữ văn under every
  * build scope and the fixed-count locks of VACT_FULL, exercised through create, duplicate, PUT structure
  * and check/publish over HTTP. Plan section 2 rows 1-6 plus ADV:BE-15:2/3 (BE-15).
+ *
+ * <p>Since uniworkos 1765 the seeded VACT_FULL no longer fixes its counts. The lock rows turn the flag back on
+ * inside their own transaction ({@link #lockVactFull()}), so the lock still runs on the real V-ACT structure.
  */
 @Transactional
 class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
@@ -85,7 +88,22 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
     // ---- rows 4-6: real VACT_FULL / VACT_PART_LOGIC -----------------------------------------------------
 
     @Test
+    void vactFullLogicResizeIsSavedWithoutALockSinceTheTemplateNoLongerFixesCounts() throws Exception {
+        // uniworkos 1765: a full V-ACT exam is edited like a part exam.
+        String base = createVact("FULL", null, null, "VACT_FULL");
+        JsonNode structure = structure(base);
+        ObjectNode edited = structure.deepCopy();
+        String logicId = logicSection(edited).path("id").asText();
+        resize(logicSection(edited), 10, 5, 2);
+
+        ObjectNode saved = putAndReadBack(base, structure, edited);
+        assertResized(sectionById(saved, logicId), 10);
+        assertThat(codes(check(base))).doesNotContain("STRUCTURE_COUNT_LOCKED");
+    }
+
+    @Test
     void vactFullLogicResizeIsSavedAndLockedAtTheLogicSection() throws Exception {
+        lockVactFull();
         String base = createVact("FULL", null, null, "VACT_FULL");
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -135,6 +153,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
 
     @Test
     void duplicatedVactFullReorderedWithSwappedCountsLocksTheCopiedLogic() throws Exception {
+        lockVactFull();
         String base = duplicate(createVact("FULL", null, null, "VACT_FULL"));
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -196,6 +215,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
 
     @Test
     void duplicatedVactFullWithoutTheLogicCompetencyFilterLocksAtThatSection() throws Exception {
+        lockVactFull();
         String base = duplicate(createVact("FULL", null, null, "VACT_FULL"));
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -235,6 +255,11 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body.formatted("T-" + UUID.randomUUID().toString().substring(0, 8))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+    }
+
+    /** Turns the count lock of VACT_FULL back on for this test only; the class transaction rolls it back. */
+    private void lockVactFull() {
+        jdbc.update("UPDATE exam.exam_template SET fixed_counts = true WHERE code = 'VACT_FULL'");
     }
 
     /** Creates an exam whose default template is {@code expectedTemplate} and asserts the provenance. */

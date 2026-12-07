@@ -184,7 +184,7 @@ describe("lỗi soạn đề 2B", () => {
   });
 
   describe("vùng thông báo của Ngữ văn (FU-FE5-R2-01)", () => {
-    const selection = { kind: "THPTQG", scope: "SUBJECT", partCode: "", subjectCode: "", buildMode: "STANDARD" } as const;
+    const selection = { kind: "THPTQG", scope: "SUBJECT", partCodes: [] as string[], subjectCode: "", buildMode: "STANDARD" } as const;
 
     async function renderFields(subjectCode: string) {
       const reference: ContentReference = await getContentReferenceFixture("vi");
@@ -232,7 +232,7 @@ describe("lỗi soạn đề 2B", () => {
           // Danh mục dev: Toán hai lần cùng mã, Vật lí không có mẫu.
           subjects={[math, { ...math }, history, physics]}
           templates={[template({ code: "THPTQG_MATH", subjectCode: "MATH" }), template({ code: "THPTQG_HISTORY", subjectCode: "HISTORY" })]}
-          selection={{ kind: "THPTQG", scope: "SUBJECT", partCode: "", subjectCode: "", buildMode: "STANDARD" }}
+          selection={{ kind: "THPTQG", scope: "SUBJECT", partCodes: [], subjectCode: "", buildMode: "STANDARD" }}
           errors={{}}
           onChange={() => undefined}
         />,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CatalogOption, CombinationOption, ExamKindOption } from "@/features/content/types";
 import { questionHtmlText } from "@thi360/ui/rich-text";
-import { isAllOmittedTemplatePart } from "./create-exam-overview";
+import { isAllOmittedTemplatePart, sectionCompetency } from "./create-exam-overview";
 import type {
   CreateExamRequest,
   ExamBuildMode,
@@ -45,28 +45,42 @@ export function kindOptionFor(kinds: readonly ExamKindOption[], kind: ExamKind):
 export interface ScopeSelection {
   kind: ExamKind;
   scope: ApiExamScope;
-  /** Phần của bài Theo phần (`partCode` của mẫu); phạm vi khác để trống. */
-  partCode: string;
+  /** Các phần của bài Theo phần (một hoặc nhiều `partCode` của mẫu, UNI-3060) theo thứ tự cấu trúc; phạm vi khác để trống. */
+  partCodes: string[];
   /** Môn của bài Theo môn hoặc môn chọn trước phần (SP2E, SPT Theo phần); phạm vi khác để trống. */
   subjectCode: string;
   buildMode?: ExamBuildMode;
+}
+
+/** Tra một mẫu: kỳ thi, phạm vi, một phần (mẫu Theo phần mang đúng một phần) hoặc môn. */
+export interface TemplateQuery {
+  kind: ExamKind;
+  scope: ApiExamScope;
+  partCode: string;
+  subjectCode: string;
+  buildMode?: ExamBuildMode;
+}
+
+function samePartCodes(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((code, index) => code === b[index]);
 }
 
 export function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {
   return (
     a.kind === b.kind &&
     a.scope === b.scope &&
-    a.partCode === b.partCode &&
+    samePartCodes(a.partCodes, b.partCodes) &&
     a.subjectCode === b.subjectCode &&
     (a.buildMode ?? "STANDARD") === (b.buildMode ?? "STANDARD")
   );
 }
 
-export function matchingTemplates(templates: readonly ExamTemplate[], selection: ScopeSelection): ExamTemplate[] {
+export function matchingTemplates(templates: readonly ExamTemplate[], selection: TemplateQuery): ExamTemplate[] {
   const buildMode = selection.scope === "SUBJECT" ? (selection.buildMode ?? "STANDARD") : null;
   return templates
     .filter(
       (template) =>
+        template.active !== false &&
         template.kind === selection.kind &&
         template.scope === selection.scope &&
         (selection.scope !== "PART" || template.partCode === selection.partCode) &&
@@ -77,35 +91,66 @@ export function matchingTemplates(templates: readonly ExamTemplate[], selection:
     .sort((a, b) => (b.structureYear ?? 0) - (a.structureYear ?? 0));
 }
 
-export function latestTemplate(templates: readonly ExamTemplate[], selection: ScopeSelection): ExamTemplate | undefined {
+export function latestTemplate(templates: readonly ExamTemplate[], selection: TemplateQuery): ExamTemplate | undefined {
   const matches = matchingTemplates(templates, selection);
   return matches.find((template) => template.isDefault) ?? matches[0];
 }
 
 const subjectPartCode = (order: number): string => `P${order}`;
 
+/** Cộng các số; `null` khi một số vắng. */
+function total(values: ReadonlyArray<number | null | undefined>): number | null {
+  let sum = 0;
+  for (const value of values) {
+    if (value === null || value === undefined) return null;
+    sum += value;
+  }
+  return values.length === 0 ? null : sum;
+}
+
+/**
+ * Mẫu của phạm vi đang chọn. Bài Theo phần nhiều phần (UNI-3060) ghép phần của từng mẫu Theo phần theo thứ tự đã chọn,
+ * hoặc cắt các phần từ mẫu Theo môn; thời lượng và thang điểm là tổng các phần, như máy chủ dựng.
+ */
 export function scopeTemplate(
   templates: readonly ExamTemplate[],
   kinds: readonly ExamKindOption[],
   selection: ScopeSelection,
 ): ExamTemplate | undefined {
-  if (selection.scope !== "PART" || kindOptionFor(kinds, selection.kind)?.templateBy !== "SUBJECT") {
-    return latestTemplate(templates, selection);
+  const query = (partCode: string): TemplateQuery => ({
+    kind: selection.kind,
+    scope: selection.scope,
+    partCode,
+    subjectCode: selection.subjectCode,
+    buildMode: selection.buildMode,
+  });
+  if (selection.scope !== "PART") return latestTemplate(templates, query(""));
+  const codes = selection.partCodes;
+  const dedicated = codes.flatMap((code) => latestTemplate(templates, query(code)) ?? []);
+  if (codes.length > 0 && dedicated.length === codes.length) {
+    if (dedicated.length === 1) return dedicated[0];
+    const first = dedicated[0] as ExamTemplate;
+    return {
+      ...first,
+      parts: dedicated.flatMap((template) => template.parts).map((part, index) => ({ ...part, order: index + 1 })),
+      durationMinutes: total(dedicated.map((template) => template.durationMinutes)),
+      maxScore: total(dedicated.map((template) => template.maxScore)),
+    };
   }
-  const dedicated = latestTemplate(templates, selection);
-  if (dedicated) return dedicated;
-  const base = latestTemplate(templates, { ...selection, scope: "SUBJECT", partCode: "", buildMode: "STANDARD" });
+  if (kindOptionFor(kinds, selection.kind)?.templateBy !== "SUBJECT" || dedicated.length > 0) return undefined;
+  const base = latestTemplate(templates, { ...query(""), scope: "SUBJECT", buildMode: "STANDARD" });
   if (!base) return undefined;
   // Phần cắt từ mẫu Theo môn không mang phân đoạn hiển thị (H40: chỉ bài Toàn bài/Theo môn giữ displaySegments).
   const parts = base.parts
-    .filter((part, index) => subjectPartCode(part.order ?? index + 1) === selection.partCode)
+    .filter((part, index) => codes.includes(subjectPartCode(part.order ?? index + 1)))
     .map((part) => {
       const cut = { ...part };
       delete cut.displaySegments;
       return cut;
     });
-  const shape = { parts, maxScore: parts[0]?.maxPoints ?? parts[0]?.points ?? base.maxScore };
-  if (base.timing === "SHARED") return { ...base, ...shape, durationMinutes: parts[0]?.durationMinutes ?? null };
+  if (parts.length === 0) return undefined;
+  const shape = { parts, maxScore: total(parts.map((part) => part.maxPoints ?? part.points)) ?? base.maxScore };
+  if (base.timing === "SHARED") return { ...base, ...shape, durationMinutes: total(parts.map((part) => part.durationMinutes)) };
   return { ...base, ...shape };
 }
 
@@ -230,10 +275,43 @@ export function partCodesForKind(
   }
   const codes: string[] = [];
   for (const template of templates) {
-    if (template.kind !== kind || template.scope !== "PART" || !template.partCode) continue;
+    if (template.kind !== kind || template.scope !== "PART" || !template.partCode || template.active === false) continue;
     if (!codes.includes(template.partCode)) codes.push(template.partCode);
   }
-  return codes.length === 0 ? [...PART_CODES] : codes;
+  // Thứ tự của bài đầy đủ (V-ACT: Sử dụng ngôn ngữ, Toán học, Logic và phân tích số liệu, Suy luận khoa học), không theo mã.
+  return codes.length === 0 ? [...PART_CODES] : structureOrder(templates, kind, codes);
+}
+
+/**
+ * Xếp các phần đã chọn theo thứ tự cấu trúc (UNI-3060). Phần của mẫu Theo môn là `P<thứ tự>`. Mẫu Theo phần của kỳ thi
+ * không ghi vị trí trong bài đầy đủ, nên lấy vị trí của phần cùng tên trong mẫu Toàn bài (HSA: Toán, Văn, rồi Khoa học
+ * hoặc Tiếng Anh); phần không khớp tên đứng sau, giữ thứ tự đã có.
+ */
+export function structureOrder(templates: readonly ExamTemplate[], kind: ExamKind, codes: readonly string[]): string[] {
+  const numbered = (code: string) => (/^P\d+$/.test(code) ? Number(code.slice(1)) : null);
+  if (codes.every((code) => numbered(code) !== null)) {
+    return [...codes].sort((a, b) => (numbered(a) ?? 0) - (numbered(b) ?? 0));
+  }
+  const full = latestTemplate(templates, { kind, scope: "FULL", partCode: "", subjectCode: "" });
+  const fullNames = (full?.parts ?? []).map((part) => part.name.toLocaleLowerCase("vi"));
+  // Mục của bài đầy đủ theo thứ tự (môn, năng lực): phần con như Logic và Suy luận của Tư duy khoa học V-ACT không có
+  // phần cùng tên trong bài đầy đủ, nhưng mục đầu của chúng nằm đúng chỗ trong phần cha.
+  const fullSections = (full?.parts ?? []).flatMap((part, partIndex) =>
+    (part.sections ?? []).map((section, sectionIndex) => ({
+      key: `${section.subjectCode ?? ""}|${sectionCompetency(section) ?? ""}`,
+      rank: partIndex + sectionIndex / 100,
+    })),
+  );
+  const rank = (code: string) => {
+    const part = latestTemplate(templates, { kind, scope: "PART", partCode: code, subjectCode: "" })?.parts[0];
+    const name = part?.name;
+    const index = name ? fullNames.findIndex((fullName) => fullName.includes(name.toLocaleLowerCase("vi"))) : -1;
+    if (index >= 0) return index;
+    const first = part?.sections?.[0];
+    const key = first ? `${first.subjectCode ?? ""}|${sectionCompetency(first) ?? ""}` : null;
+    return fullSections.find((section) => section.key === key)?.rank ?? Number.MAX_SAFE_INTEGER;
+  };
+  return [...codes].sort((a, b) => rank(a) - rank(b));
 }
 
 /** Kỳ thi `templateBy = SUBJECT` chọn môn trước phần (SP2E, SPT Theo phần); `subjectCode` bắt buộc khi `scope = PART`. */
@@ -265,14 +343,19 @@ export function resolveScope(
           : templateCountBySubject(templates, kind).has(subjectCode)));
     if (!keep) subjectCode = defaultSubjectFor(templates, subjects, kind, needsSubject && scope === "PART");
   }
-  let partCode = "";
+  let partCodes: string[] = [];
   if (scope === "PART") {
     const codes = partCodesForKind(templates, kinds, kind, subjectCode);
-    const wanted = change.partCode ?? current.partCode;
-    partCode = codes.includes(wanted) ? wanted : (codes[0] ?? wanted ?? "");
+    const wanted = change.partCodes ?? current.partCodes;
+    // Giữ các phần còn có trong danh sách, theo thứ tự cấu trúc; không còn phần nào thì lấy phần đầu.
+    partCodes = structureOrder(templates, kind, codes.filter((code) => wanted.includes(code)));
+    if (partCodes.length === 0) {
+      const first = codes[0] ?? wanted[0];
+      partCodes = first ? [first] : [];
+    }
   }
   const buildMode = scope === "SUBJECT" ? (change.buildMode ?? current.buildMode ?? "STANDARD") : undefined;
-  return { kind, scope, partCode, subjectCode, buildMode };
+  return { kind, scope, partCodes, subjectCode, buildMode };
 }
 
 interface ScopeDefaults {
@@ -314,7 +397,7 @@ export interface ExamInfoFormValues {
   code: string;
   kind: ExamKind;
   scope: ApiExamScope;
-  partCode: string;
+  partCodes: string[];
   subjectCode: string;
   timing: ExamTiming;
   sharedDuration: number;
@@ -355,7 +438,7 @@ const infoShape = (messages: ExamInfoSchemaMessages, takenCodes: TakenCodes) => 
     .refine((value) => !takenCodes.has(value), messages.codeTaken),
   kind: z.string().min(1, messages.kindRequired),
   scope: z.enum(["FULL", "PART", "SUBJECT"]),
-  partCode: z.string(),
+  partCodes: z.array(z.string()),
   subjectCode: z.string(),
   timing: z.enum(["PER_PART", "SHARED"]),
   sharedDuration: z.number(),
@@ -366,7 +449,7 @@ const infoShape = (messages: ExamInfoSchemaMessages, takenCodes: TakenCodes) => 
   instructions: z.string(),
 });
 
-type InfoValues = Pick<ExamInfoFormValues, "kind" | "scope" | "partCode" | "subjectCode" | "timing" | "sharedDuration" | "maxScore" | "buildMode">;
+type InfoValues = Pick<ExamInfoFormValues, "kind" | "scope" | "partCodes" | "subjectCode" | "timing" | "sharedDuration" | "maxScore" | "buildMode">;
 
 function refineInfo(
   values: InfoValues,
@@ -375,8 +458,8 @@ function refineInfo(
   kinds: readonly ExamKindOption[],
 ) {
   const kind = kindOptionFor(kinds, values.kind);
-  if (values.scope === "PART" && !values.partCode) {
-    context.addIssue({ code: "custom", path: ["partCode"], message: messages.subjectRequired });
+  if (values.scope === "PART" && values.partCodes.length === 0) {
+    context.addIssue({ code: "custom", path: ["partCodes"], message: messages.subjectRequired });
   }
   if (values.scope === "SUBJECT" && !values.subjectCode) {
     context.addIssue({ code: "custom", path: ["subjectCode"], message: messages.kindSubjectRequired });
@@ -427,7 +510,7 @@ export function toCreateExamRequest(input: Step1RequestInput): CreateExamRequest
     code: input.code.trim().toUpperCase(),
     kind: selection.kind,
     scope: selection.scope,
-    partCode: selection.scope === "PART" ? selection.partCode : null,
+    partCodes: selection.scope === "PART" ? selection.partCodes : null,
     subjectCode: selection.subjectCode || null,
     buildMode: selection.scope === "SUBJECT" ? (selection.buildMode ?? "STANDARD") : null,
     durationMinutes: input.timing === "SHARED" && !review ? input.sharedDuration : null,

@@ -25,7 +25,7 @@ class ExamCheckUnitFingerprintTests {
     private final ExamCheckUnitFingerprint fingerprint = new ExamCheckUnitFingerprint(mapper, new ExamCheckFingerprint(mapper));
     private final ExamCheckUnitCatalogSlice catalog = new ExamCheckUnitCatalogSlice(mock(CatalogLookup.class), mapper);
     private final ExamCheckFingerprint.Config config = new ExamCheckFingerprint.Config(null, "SUBJECT", null, null,
-            null, null, null, false, null, null, null, null, null);
+            null, null, null, null, false, null, null, null, null, null);
 
     @Test
     void sectionsAreOrderIndependentAndDisplayNamesDoNotInvalidate() throws Exception {
@@ -235,7 +235,7 @@ class ExamCheckUnitFingerprintTests {
 
         var fixedConfig = new ExamCheckFingerprint.Config(
                 UUID.fromString("00000000-0000-7000-8100-000000000010"),
-                "FULL", null, null, "HSA_FULL", 2026, 2026, true, "PER_PART", 60,
+                "FULL", null, null, null, "HSA_FULL", 2026, 2026, true, "PER_PART", 60,
                 BigDecimal.valueOf(50), null, "RAW");
         var emptyCatalog = new ExamCheckUnitCatalogSlice(mock(CatalogLookup.class), mapper);
         var identity = fingerprint.calculate(
@@ -326,7 +326,7 @@ class ExamCheckUnitFingerprintTests {
     }
 
     private static ExamCheckFingerprint.Config kindConfig(UUID kind) {
-        return new ExamCheckFingerprint.Config(kind, "SUBJECT", null, null, null, null, null, false, null, null, null,
+        return new ExamCheckFingerprint.Config(kind, "SUBJECT", null, null, null, null, null, null, false, null, null, null,
                 null, null);
     }
 }

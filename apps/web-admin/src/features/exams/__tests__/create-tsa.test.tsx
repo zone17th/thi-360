@@ -174,7 +174,7 @@ describe("TSA bước 1 và danh mục tên kỳ (AC-1, AC-9)", () => {
     await screen.findByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" });
 
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
-    await user.click(screen.getByRole("radio", { name: "Tư duy Toán học" }));
+    await user.click(screen.getByRole("checkbox", { name: "Tư duy Toán học" }));
 
     await user.click(screen.getAllByRole("button", { name: "Tiếp tục: Cấu trúc và ma trận" })[0]!);
 
@@ -249,7 +249,7 @@ describe("TSA bước 1 và danh mục tên kỳ (AC-1, AC-9)", () => {
 
     await screen.findByRole("form", { name: "Exam information" });
     await user.click(screen.getByRole("radio", { name: /^By part/ }));
-    await user.click(screen.getByRole("radio", { name: "Mathematical Thinking" }));
+    await user.click(screen.getByRole("checkbox", { name: "Mathematical Thinking" }));
     await user.click(screen.getAllByRole("button", { name: "Continue: Structure and matrix" })[0]!);
 
     const dialog = await screen.findByRole("dialog");

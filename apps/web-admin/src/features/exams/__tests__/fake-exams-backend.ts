@@ -99,6 +99,7 @@ export function toWireExam(exam: ExamDetail): WireDetail {
     hasEnglishOption: exam.englishOption,
     combinationCount: exam.combinationCount,
     partCode: exam.partCode ?? undefined,
+    partCodes: exam.partCodes ?? (exam.partCode ? [exam.partCode] : []),
     subjectCode: exam.subjectCode ?? undefined,
     timing: exam.timing,
     maxScore: exam.maxScore ?? undefined,
@@ -315,9 +316,22 @@ function subjectName(code: string): string {
 interface ScopeRequest {
   kind: ExamKind;
   scope: ExamScope;
+  /** Phần đầu tiên của `partCodes` (máy chủ thật giữ cùng giá trị ở `partCode`). */
   partCode: string | null;
+  partCodes?: string[];
   subjectCode: string | null;
   buildMode?: ExamBuildMode;
+}
+
+/** Các phần của yêu cầu: `partCodes`, rồi `partCode` cũ, rồi các phần đang lưu; `partCode` là phần đầu. */
+function requestedParts(
+  body: Record<string, unknown>,
+  exam: { partCodes?: string[] | null; partCode?: string | null } | null,
+): Pick<ScopeRequest, "partCode" | "partCodes"> {
+  const sent = body.partCodes as string[] | undefined;
+  const legacy = body.partCode as string | undefined;
+  const partCodes = sent?.length ? sent : legacy ? [legacy] : (exam?.partCodes ?? (exam?.partCode ? [exam.partCode] : []));
+  return { partCode: partCodes[0] ?? null, partCodes };
 }
 
 const err = (status: number, code: string): Reply => ({ status, body: { code, message: code } });
@@ -577,41 +591,45 @@ export class ExamsBackend {
     if (request.scope === "PART") {
       const full = FIXTURE_TEMPLATES.find((item) => item.kind === request.kind && item.scope === "FULL");
       const choiceSource = full?.parts.find((part) => part.mode === "CHOICE");
-      const partCode = request.partCode ?? "";
-      const science = partCode === "SCIENCE";
-      const english = partCode === "ENGLISH";
-      const source =
-        science || english ? choiceSource : full?.parts.find((part) => part.mode === "FIXED" && part.subjectCode === partCode);
-      const fallback = FIXTURE_TEMPLATES.find((item) => item.kind === request.kind && item.scope === "PART")?.parts[0];
-      const questionCount = source?.questionCount ?? fallback?.questionCount ?? 0;
-      const durationMinutes = timing === "SHARED" ? undefined : (source?.durationMinutes ?? fallback?.durationMinutes ?? 0);
-      const name = partCode ? (PART_NAMES[partCode] ?? subjectName(partCode)) : "";
-      const wirePart: WirePart = science
-        ? ({
-            id: "part-1",
-            order: 1,
-            name,
-            durationMinutes,
-            questionCount,
-            questionCountOnPaper: questionCount,
-            questionCountRequired: questionCount,
-            participation: { mode: "CHOICE", choose: 1 },
-            sections: [],
-            options: combinations.map((comb) => wireCombinationOption(comb.code, comb.subjectCodes, questionCount)),
-          } as WirePart)
-        : ({
-            id: "part-1",
-            order: 1,
-            name,
-            durationMinutes,
-            questionCount,
-            questionCountOnPaper: questionCount,
-            questionCountRequired: questionCount,
-            participation: { mode: "ALL" },
-            sections: partCode ? [{ subjectCode: partCode, questionCount, blocks: [] }] : [],
-            options: [],
-          } as WirePart);
-      return mapParts([wirePart]);
+      const codes = request.partCodes?.length ? request.partCodes : [request.partCode ?? ""];
+      // Bài nhiều phần (UNI-3060): một phần cho mỗi mã đã chọn, đánh số theo thứ tự.
+      return mapParts(codes.map((partCode, index) => {
+        const partId = `part-${index + 1}`;
+        const science = partCode === "SCIENCE";
+        const english = partCode === "ENGLISH";
+        const source =
+          science || english ? choiceSource : full?.parts.find((part) => part.mode === "FIXED" && part.subjectCode === partCode);
+        const fallback = FIXTURE_TEMPLATES.find((item) => item.kind === request.kind && item.scope === "PART")?.parts[0];
+        const questionCount = source?.questionCount ?? fallback?.questionCount ?? 0;
+        const durationMinutes = timing === "SHARED" ? undefined : (source?.durationMinutes ?? fallback?.durationMinutes ?? 0);
+        const name = partCode ? (PART_NAMES[partCode] ?? subjectName(partCode)) : "";
+        const wirePart: WirePart = science
+          ? ({
+              id: partId,
+              order: index + 1,
+              name,
+              durationMinutes,
+              questionCount,
+              questionCountOnPaper: questionCount,
+              questionCountRequired: questionCount,
+              participation: { mode: "CHOICE", choose: 1 },
+              sections: [],
+              options: combinations.map((comb) => wireCombinationOption(comb.code, comb.subjectCodes, questionCount)),
+            } as WirePart)
+          : ({
+              id: partId,
+              order: index + 1,
+              name,
+              durationMinutes,
+              questionCount,
+              questionCountOnPaper: questionCount,
+              questionCountRequired: questionCount,
+              participation: { mode: "ALL" },
+              sections: partCode ? [{ subjectCode: partCode, questionCount, blocks: [] }] : [],
+              options: [],
+            } as WirePart);
+        return wirePart;
+      }));
     }
     if (!template) {
       if (!request.subjectCode) return [];
@@ -690,7 +708,7 @@ export class ExamsBackend {
     if (this.suggestCode) return this.suggestCode(request, used);
     const kind = request.get("kind") ?? "HSA";
     const scope = request.get("scope") ?? "FULL";
-    const subject = request.get(scope === "PART" ? "partCode" : "subjectCode") ?? "";
+    const subject = scope === "PART" ? request.getAll("partCodes").join("-") || (request.get("partCode") ?? "") : (request.get("subjectCode") ?? "");
     const slugMap: Record<string, string> = { MATH: "TOAN", LITERATURE: "VAN", SCIENCE: "KH", ENGLISH: "TA", PHYSICS: "LI", CHEMISTRY: "HOA", BIOLOGY: "SINH", HISTORY: "SU", GEOGRAPHY: "DIA", VIETNAMESE: "TV", ECON_LAW: "KTPL", INFORMATICS: "TIN", TECH_INDUSTRY: "CNCN", TECH_AGRICULTURE: "CNNN", SCIENTIFIC_THINKING: "TDKH" };
     const sub = slugMap[subject] ?? subject.replace(/[^A-Z0-9]/gi, "").toUpperCase();
     const prefix = `${kind}-${scope === "FULL" ? "F" : scope === "PART" ? "P" : "S"}-${sub ? `${sub}-` : ""}`;
@@ -720,7 +738,7 @@ export class ExamsBackend {
     const request: ScopeRequest = {
       kind: (body.kind ?? "") as ExamKind,
       scope: (body.scope ?? "") as ExamScope,
-      partCode: (body.partCode as string | undefined) ?? null,
+      ...requestedParts(body, null),
       subjectCode: (body.subjectCode as string | undefined) ?? null,
       ...(body.kind === "TSA" && body.buildMode ? { buildMode: body.buildMode as ExamBuildMode } : {}),
     };
@@ -758,6 +776,7 @@ export class ExamsBackend {
         };
       })(),
       partCode: request.partCode ?? undefined,
+      partCodes: request.partCodes ?? [],
       subjectCode: request.subjectCode ?? undefined,
       timing,
       maxScore,
@@ -806,6 +825,7 @@ export class ExamsBackend {
         status: exam.status,
         revision: exam.revision,
         partCode: exam.partCode,
+        partCodes: exam.partCodes,
         subjectCode: exam.subjectCode,
         timing: exam.timing,
         referenceMax: exam.referenceMax,
@@ -835,7 +855,7 @@ export class ExamsBackend {
     const request: ScopeRequest = {
       kind: (body.kind ?? exam.kind) as ExamKind,
       scope: (body.scope ?? exam.scope) as ExamScope,
-      partCode: (body.partCode as string | undefined) ?? exam.partCode ?? null,
+      ...requestedParts(body, exam),
       subjectCode: (body.subjectCode as string | undefined) ?? exam.subjectCode ?? null,
       buildMode: (body.buildMode as ExamBuildMode | null | undefined) ?? storedMode,
     };
@@ -843,7 +863,7 @@ export class ExamsBackend {
     const scopeChanged =
       exam.kind !== request.kind ||
       exam.scope !== request.scope ||
-      (exam.partCode ?? null) !== request.partCode ||
+      (exam.partCodes ?? (exam.partCode ? [exam.partCode] : [])).join(",") !== (request.partCodes ?? []).join(",") ||
       (exam.subjectCode ?? null) !== request.subjectCode ||
       storedMode !== request.buildMode;
     if (scopeChanged) {
@@ -872,6 +892,7 @@ export class ExamsBackend {
       templateCode: scopeChanged ? template?.code : exam.templateCode,
       buildMode: request.buildMode,
       partCode: request.partCode ?? undefined,
+      partCodes: request.scope === "PART" ? (request.partCodes ?? []) : [],
       subjectCode: request.subjectCode ?? undefined,
       timing,
       maxScore: bodyScore ?? (scopeChanged ? (template?.maxScore ?? kindOption(request.kind)?.maxScore ?? null) : exam.maxScore) ?? undefined,
@@ -930,7 +951,7 @@ export class ExamsBackend {
     }
     if (this.edits.has(exam.id) && body.confirmReplace !== true) return err(409, "EXAM_STRUCTURE_REPLACE_CONFIRM");
     this.edits.delete(exam.id);
-    const request: ScopeRequest = { kind: exam.kind as ExamKind, scope: exam.scope as ExamScope, partCode: exam.partCode ?? null, subjectCode: exam.subjectCode ?? null };
+    const request: ScopeRequest = { kind: exam.kind as ExamKind, scope: exam.scope as ExamScope, ...requestedParts({}, exam), subjectCode: exam.subjectCode ?? null };
     const parts = this.buildParts(request, template, template.timing);
     const shared = template.timing === "SHARED" ? (template.durationMinutes ?? exam.durationMinutes ?? null) : null;
     const summary = summaryFromParts(parts, shared);

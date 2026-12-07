@@ -152,7 +152,7 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
     @Test
     void vactFullContainsFiveSectionsAndReferenceDistributions() throws Exception {
         var row = jdbc.queryForMap("SELECT fixed_counts, timing, duration_minutes, max_score, structure::text AS doc FROM exam.exam_template WHERE code='VACT_FULL'");
-        assertThat(row.get("fixed_counts")).isEqualTo(true);
+        assertThat(row.get("fixed_counts")).as("unlocked by uniworkos 1765").isEqualTo(false);
         assertThat(row.get("timing")).isEqualTo("SHARED");
         assertThat(row.get("duration_minutes")).isEqualTo(150);
         assertThat((BigDecimal) row.get("max_score")).isEqualByComparingTo("1200");
