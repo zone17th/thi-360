@@ -14,9 +14,11 @@ def h(p):
 def put(file,obj):
  with file.open('x',encoding='utf8') as f:json.dump(obj,f,indent=2)
 def private_log(argv,label,*,cwd=A,env=None,timeout=900):
+ print('Starting '+label,flush=True)
  with (P/(label+'.log')).open('xb') as f:
   p=sp.run(list(map(str,argv)),cwd=cwd,env=env,stdout=f,stderr=sp.STDOUT,timeout=timeout)
  if p.returncode:raise RuntimeError(label+' exited '+str(p.returncode)+'; see encrypted diagnostic')
+ print('Completed '+label,flush=True)
 def counts(path,case,device=None):
  v=json.loads(call('xcrun','xcresulttool','get','test-results','summary','--path',path))
  assert [v.get(k) for k in ('totalTestCount','passedTests','failedTests','skippedTests')]==[1,1,0,0],case
@@ -33,20 +35,17 @@ def displays(dev,i):
   prim=[x for x in rows if x['primary']]
   if len(prim)==1 and prim[0]['active'] and prim[0]['displayId']==i and prim[0]['backlightState']=='activeOn' and prim[0]['nativeSize']=={1:[1398,2034],3:[2007,2853]}[i]:return rows
   time.sleep(1)
+ put(P/('unexpected-display-'+str(i)+'.json'),rows)
  raise RuntimeError('Expected original primary display '+str(i))
 def enroll(dev):
  ios=ROOT/'apps/ios'; destination='platform=iOS Simulator,id='+dev
- install=P/'holder-dd/Build/Products/Debug-iphonesimulator/Holder.app'
  private_log(['xcodegen','generate'],'holder-project',cwd=A/'enroll')
- private_log(xc(A/'enroll/Holder.xcodeproj','Holder',destination,P/'holder-dd')+['build'],'holder-build')
- assert install.exists();sim('install',dev,install);sim('launch',dev,'vn.unicom.thi360')
- folder=Path(sim('get_app_container',dev,'vn.unicom.thi360','data'));der=folder/'Documents/holder.der'
- for _ in range(100):
-  if der.exists():break
-  time.sleep(.3)
- assert dev.lower() in str(folder).lower() and 0<der.stat().st_size<4096
+ provision=P/'provision.xcresult';provision_case='HolderEnrollmentTests/testEnrollInThisAppContainer'
+ private_log(xc(A/'enroll/Holder.xcodeproj','Holder',destination,P/'holder-dd')+['-only-testing:HolderTests/'+provision_case,'-resultBundlePath',provision,'test'],'holder-enrollment')
+ provision_result=counts(provision,provision_case,dev)
+ folder=Path(sim('get_app_container',dev,'vn.unicom.thi360','data')).resolve();der=folder/'Documents/holder.der'
+ assert dev.lower() in str(folder).lower() and der.resolve()==der and der.is_file() and 0<der.stat().st_size<4096,'No bound public certificate in the enrolled app container'
  public=P/'holder.der';shutil.copyfile(der,public);call('openssl','x509','-in',public,'-inform','DER','-noout','-checkend','3600')
- sim('terminate',dev,'vn.unicom.thi360')
  test=ios/'Thi360Tests/Support/HolderPreflightTests.swift';config=ios/'Thi360/Resources/NativeEnrollment.plist'
  assert not test.exists() and not config.exists()
  test.write_text((A/'enroll/HolderPreflightTests.swift').read_text().replace('http://127.0.0.1:23106',api))
@@ -58,7 +57,7 @@ def enroll(dev):
  installed=Path(sim('get_app_container',dev,'vn.unicom.thi360','app'));call('codesign','--verify','--strict','--deep',installed)
  product,=(P/'app-dd/Build/Products').rglob('Thi360.app');files=['Thi360','Thi360.debug.dylib','NativeEnrollment.plist']
  assert dev.lower() in str(installed).lower() and all(h(installed/n)==h(product/n) for n in files)
- return dict(holder=h(public),productFiles={n:h(product/n) for n in files},test=counts(holder,sel,dev))
+ return dict(holder=h(public),productFiles={n:h(product/n) for n in files},test=counts(holder,sel,dev),provisionTest=provision_result)
 def capture(dev,rid):
  ident=json.loads((P/'enrollment.json').read_bytes());assert ident['device']==dev and ident['run']==rid
  PROJECT=A/'PoseChecks.xcodeproj';dest='platform=iOS Simulator,id='+dev
@@ -70,11 +69,19 @@ def capture(dev,rid):
  sim('keychain',dev,'add-root-cert',ca);sim('ui',dev,'content_size',cat);sim('ui',dev,'appearance',theme)
  assert sim('ui',dev,'content_size')==cat and sim('ui',dev,'appearance')==theme
  call('open','-a',Path(os.environ['DEVELOPER_DIR']).parent/'Applications/DeviceHub.app')
- def hinge(n):
-  path=P/(n+'.xcresult');case='HubAction/test'+n
-  private_log(xc(PROJECT,'MacPose','platform=macOS',P/'mac-dd')+['-only-testing:MacPose/'+case,'-resultBundlePath',path,'test-without-building'],n,timeout=180)
+ def hinge(n,tag=None):
+  label=tag or n;path=P/(label+'.xcresult');case='HubAction/test'+n
+  private_log(xc(PROJECT,'MacPose','platform=macOS',P/'mac-dd')+['-only-testing:MacPose/'+case,'-resultBundlePath',path,'test-without-building'],label,timeout=180)
   return counts(path,case)
  editor=P/'editor.xcresult';out={};test='EditorCapture/testAccountEditor'
+ # Public foreground launch wakes a destination that idled during compilation.
+ # If a fresh Duo starts open, fold it with the same genuine bezel control.
+ sim('launch',dev,'com.apple.Preferences')
+ initial=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+ put(P/'starting-displays.json',initial)
+ primary=[x for x in initial if x['primary'] and x['active']]
+ if len(primary)==1 and primary[0]['displayId']==3:out['initialCloseTest']=hinge('Close','InitialClose')
+ displays(dev,1)
  with (P/'editor.log').open('xb') as f:
   ui=sp.Popen(xc(PROJECT,'IOSPose',dest,P/'ios-dd')+['-only-testing:IOSPose/'+test,'-resultBundlePath',str(editor),'test-without-building'],cwd=A,env=env,stdout=f,stderr=sp.STDOUT)
   try:

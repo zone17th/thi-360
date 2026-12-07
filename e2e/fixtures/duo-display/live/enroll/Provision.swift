@@ -1,5 +1,7 @@
 import UIKit
 import Security
+#if HOLDER_ENROLLMENT_TEST
+import XCTest
 
 // This one-use development app has the target's bundle identifier on the disposable simulator.
 // Only the self-signed leaf is exported. The permanent private key is created by Security.framework.
@@ -37,11 +39,23 @@ func provision() throws {
     guard match==errSecSuccess, let identities=ref as? [SecIdentity], identities.contains(where: { id in
         var c:SecCertificate?; return SecIdentityCopyCertificate(id,&c)==errSecSuccess && c==cert
     }) else {throw NSError(domain:"identity",code:Int(match))}
-    try leaf.write(to:URL.documentsDirectory.appendingPathComponent("holder.der"))
+    try leaf.write(to:URL.documentsDirectory.appendingPathComponent("holder.der"), options: .atomic)
 }
-@main class App:UIResponder,UIApplicationDelegate {
-    func application(_ app:UIApplication,didFinishLaunchingWithOptions options:[UIApplication.LaunchOptionsKey:Any]?=nil)->Bool {
-        do {try provision()} catch {try? "\(error)".write(to:URL.documentsDirectory.appendingPathComponent("provision-error2"),atomically:true,encoding:.utf8)}
-        return true
+final class HolderEnrollmentTests: XCTestCase {
+    func testEnrollInThisAppContainer() throws {
+        let file = URL.documentsDirectory.appendingPathComponent("holder.der")
+        XCTAssertEqual(Bundle.main.bundleIdentifier,"vn.unicom.thi360")
+        XCTAssertFalse(FileManager.default.fileExists(atPath:file.path))
+        try FileManager.default.createDirectory(at:URL.documentsDirectory,withIntermediateDirectories:true)
+        try provision()
+        let data = try Data(contentsOf:file)
+        XCTAssertTrue((1..<4096).contains(data.count))
+        XCTAssertNotNil(SecCertificateCreateWithData(nil,data as CFData))
     }
 }
+#else
+import SwiftUI
+@main struct HolderApp: App {
+    var body: some Scene { WindowGroup { Color.clear } }
+}
+#endif
