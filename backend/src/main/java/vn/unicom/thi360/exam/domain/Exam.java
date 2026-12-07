@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -28,6 +29,9 @@ public class Exam {
     private String scope;
     @Column(name = "part_code")
     private String partCode;
+    /** Các phần của bài Theo phần, theo thứ tự cấu trúc (UNI-3060); {@code partCode} là phần đầu tiên. */
+    @Column(name = "part_codes", nullable = false, columnDefinition = "text[]")
+    private String[] partCodes = new String[0];
     @Column(name = "subject_item_id")
     private UUID subjectItemId;
     @Column(name = "template_code")
@@ -115,7 +119,13 @@ public class Exam {
     public String getInstructions() { return instructions; }
     public UUID getKindItemId() { return kindItemId; }
     public String getScope() { return scope; }
+    /** Phần đầu tiên của bài Theo phần; các nơi chỉ đọc một mã (bản chụp cũ, lượt thi) dùng giá trị này. */
     public String getPartCode() { return partCode; }
+    /** Các phần đã chọn theo thứ tự cấu trúc; dòng cũ chỉ có {@code part_code} đọc như một phần. */
+    public List<String> getPartCodes() {
+        if (partCodes != null && partCodes.length > 0) return List.of(partCodes);
+        return partCode == null ? List.of() : List.of(partCode);
+    }
     public UUID getSubjectItemId() { return subjectItemId; }
     public String getTemplateCode() { return templateCode; }
     public String getBuildMode() { return buildMode; }
@@ -176,13 +186,15 @@ public class Exam {
     }
 
     /** Đổi phạm vi (kỳ thi/phạm vi/phần/môn/năm) sau khi dịch vụ đã nạp lại mẫu tương ứng. */
-    public void changeScope(UUID kindItemId, String scope, String partCode, UUID subjectItemId,
+    public void changeScope(UUID kindItemId, String scope, List<String> partCodes, UUID subjectItemId,
             Integer structureYear, Integer matrixYear, boolean yearsConfirmed,
             String templateCode, String timing, Integer durationMinutes, BigDecimal maxScore,
             UUID actorId, Instant now) {
         this.kindItemId = kindItemId;
         this.scope = scope;
-        this.partCode = partCode;
+        List<String> parts = partCodes == null ? List.of() : List.copyOf(partCodes);
+        this.partCodes = parts.toArray(new String[0]);
+        this.partCode = parts.isEmpty() ? null : parts.getFirst();
         this.subjectItemId = subjectItemId;
         this.structureYear = structureYear;
         this.matrixYear = matrixYear;
@@ -191,6 +203,10 @@ public class Exam {
         this.timing = timing;
         this.durationMinutes = durationMinutes;
         this.maxScore = maxScore;
+        // Cấu hình bước 1 mới là một luồng mới (uniworkos 1772): kết quả kiểm của cấu hình cũ không còn áp dụng.
+        this.checkStatus = ExamCheckStatus.UNCHECKED.name();
+        this.checkIssueCount = 0;
+        this.checkedAt = null;
         touch(actorId, now);
     }
 
@@ -201,6 +217,7 @@ public class Exam {
         this.kindItemId = source.kindItemId;
         this.scope = source.scope;
         this.partCode = source.partCode;
+        this.partCodes = source.partCodes == null ? new String[0] : source.partCodes.clone();
         this.subjectItemId = source.subjectItemId;
         this.templateCode = source.templateCode;
         this.buildMode = source.buildMode;

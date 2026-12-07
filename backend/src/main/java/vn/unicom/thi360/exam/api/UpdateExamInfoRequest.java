@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Schema(description = "Sửa thông tin chung của bài thi (PATCH /exams/{id}, spec 9.2); trường null = giữ nguyên")
 public record UpdateExamInfoRequest(
@@ -20,7 +21,8 @@ public record UpdateExamInfoRequest(
         @Schema(description = "FULL | PART | SUBJECT; đổi khi đã phát hành → 409 EXAM_SCOPE_LOCKED")
         @Size(max = 30)
         String scope,
-        @Schema(description = "Mã phần khi scope = PART")
+        @Schema(description = "Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị",
+                deprecated = true)
         @Size(max = 30)
         String partCode,
         @Schema(description = "Mã môn")
@@ -62,8 +64,22 @@ public record UpdateExamInfoRequest(
         @Schema(description = "Revision đang xem; lệch → 412 EXAM_REVISION_CONFLICT",
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull
-        Long expectedRevision
+        Long expectedRevision,
+        @Schema(description = "Các phần khi scope = PART (một hoặc nhiều, UNI-3060); null = giữ nguyên")
+        @Size(max = 20)
+        List<@Size(max = 30) String> partCodes
 ) {
+    /** Callers that name one part only. */
+    public UpdateExamInfoRequest(String code, String name, String kind, String scope, String partCode,
+            String subjectCode, Integer structureYear, Integer matrixYear, Boolean yearsConfirmed,
+            Boolean confirmReplace, String buildMode, Integer durationMinutes, BigDecimal maxScore,
+            String practiceScoring, BigDecimal referenceMax, Boolean confirmScoring, String description,
+            String instructions, Long expectedRevision) {
+        this(code, name, kind, scope, partCode, subjectCode, structureYear, matrixYear, yearsConfirmed,
+                confirmReplace, buildMode, durationMinutes, maxScore, practiceScoring, referenceMax,
+                confirmScoring, description, instructions, expectedRevision, null);
+    }
+
     /** Callers that only patch info/scoring and never the build mode (devdata builders) use this arity. */
     public UpdateExamInfoRequest(String code, String name, String kind, String scope, String partCode,
             String subjectCode, Integer structureYear, Integer matrixYear, Boolean yearsConfirmed,

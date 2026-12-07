@@ -19,10 +19,10 @@ import {
   yearsDiffer,
 } from "../create-exam-schema";
 import type { ExamKind, ExamScope, ExamTemplate } from "../types";
-import { ChoiceCardGroup, type ChoiceCardGroupProps, type ChoiceCardOption } from "./choice-card-group";
+import { ChoiceCardGroup, type ChoiceCardGroupProps, ChoiceCardMultiGroup, type ChoiceCardOption } from "./choice-card-group";
 import { type BudgetCell, useAcceptWhenAllowed } from "./difficulty-budget-cells";
 
-export { ChoiceCardGroup, type ChoiceCardGroupProps, type ChoiceCardOption };
+export { ChoiceCardGroup, type ChoiceCardGroupProps, ChoiceCardMultiGroup, type ChoiceCardOption };
 
 function useExamInfoMessages(): ExamInfoSchemaMessages {
   const t = useTranslations("exams.create.validation");

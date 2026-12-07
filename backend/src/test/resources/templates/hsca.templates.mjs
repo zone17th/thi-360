@@ -76,7 +76,7 @@ for (const [subject, name] of Object.entries(SUBJECTS)) {
     ];
     const entry = template(sample ? `HSCA_SUBJECT_${subject}_SAMPLE` : `HSCA_SUBJECT_${subject}`, subject,
       `H-SCA – ${name}${sample ? ' – Sát đề minh họa' : ''}`, 90, 10, 40, parts,
-      {fixedBlockCounts: true, isDefault: !sample, expertNote: QUOTA_NOTE});
+      {fixedBlockCounts: false, isDefault: !sample, expertNote: QUOTA_NOTE}); // uniworkos 1769: mẫu không khóa dòng
     entry.structure.examQuotas = [
       quota(subject, 'GRADE', ['G10', 'G11', 'G12'], GRADES[subject]),
       quota(subject, 'DIFFICULTY', ['NB', 'TH', 'VD'], LEVELS[subject])

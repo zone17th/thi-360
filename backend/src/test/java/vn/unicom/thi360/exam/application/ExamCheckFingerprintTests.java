@@ -14,7 +14,7 @@ class ExamCheckFingerprintTests {
     @Test
     void canonicalObjectsMatchButInputAndReferenceChangesInvalidate() throws Exception {
         var config = new ExamCheckFingerprint.Config(UUID.fromString("00000000-0000-0000-0000-000000000001"),
-                "FULL", null, null, "HSA", 2026, 2026, true, "SHARED", 120,
+                "FULL", null, null, null, "HSA", 2026, 2026, true, "SHARED", 120,
                 BigDecimal.TEN, BigDecimal.valueOf(100), "RAW");
         var structure = mapper.readTree("{\"parts\":[{\"id\":\"p\",\"x\":1}]}");
         var reordered = mapper.readTree("{\"parts\":[{\"x\":1,\"id\":\"p\"}]}");
@@ -25,10 +25,22 @@ class ExamCheckFingerprintTests {
         assertThat(fingerprint.calculate(structure, config, 5L, 5L)).isNotEqualTo(original);
         assertThat(fingerprint.calculate(structure, config, 4L, 6L)).isNotEqualTo(original);
         var changedConfig = new ExamCheckFingerprint.Config(config.kindItemId(), config.scope(),
-                config.partCode(), config.subjectItemId(), config.templateCode(), config.structureYear(),
+                config.partCode(), config.partCodes(), config.subjectItemId(), config.templateCode(), config.structureYear(),
                 config.matrixYear(), config.yearsConfirmed(), config.timing(), 121,
                 config.maxScore(), config.referenceMax(), config.practiceScoring());
         assertThat(fingerprint.calculate(structure, changedConfig, 4L, 5L)).isNotEqualTo(original);
+        var severalParts = new ExamCheckFingerprint.Config(config.kindItemId(), "PART", "TOAN",
+                java.util.List.of("TOAN", "SCIENCE"), null, config.templateCode(), config.structureYear(),
+                config.matrixYear(), config.yearsConfirmed(), config.timing(), config.durationMinutes(),
+                config.maxScore(), config.referenceMax(), config.practiceScoring());
+        var firstPartOnly = new ExamCheckFingerprint.Config(config.kindItemId(), "PART", "TOAN", null, null,
+                config.templateCode(), config.structureYear(), config.matrixYear(), config.yearsConfirmed(),
+                config.timing(), config.durationMinutes(), config.maxScore(), config.referenceMax(),
+                config.practiceScoring());
+        // uniworkos 1772: adding a part is a new setup even when the first part stays.
+        assertThat(fingerprint.calculate(structure, severalParts, 4L, 5L))
+                .isNotEqualTo(fingerprint.calculate(structure, firstPartOnly, 4L, 5L));
+        assertThat(mapper.valueToTree(firstPartOnly).has("partCodes")).isFalse();
         var withQuota = mapper.readTree("""
                 {"parts":[{"id":"p","x":1}],
                  "examQuotas":[{"id":"q","enforcement":"REQUIRED","subjectCodes":["TOAN"]}]}

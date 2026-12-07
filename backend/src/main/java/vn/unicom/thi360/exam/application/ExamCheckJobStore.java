@@ -87,6 +87,13 @@ public class ExamCheckJobStore {
                 Timestamp.from(clock.instant()), errorCode, runId) == 1;
     }
 
+    /** Ends every running check of the exam, whatever its age: its input belongs to a Step 1 setup that is gone. */
+    @Transactional
+    public void abandonRunning(UUID examId, Instant now) {
+        jdbc.update("UPDATE exam.exam_check_job SET state = 'FAILED', finished_at = ?, "
+                + "error_code = 'CHECK_RUN_ABANDONED' WHERE exam_id = ? AND state = 'RUNNING'", Timestamp.from(now), examId);
+    }
+
     private List<UUID> abandon(UUID examId, UUID runId, Instant now) {
         String sql = "UPDATE exam.exam_check_job SET state = 'FAILED', finished_at = ?, "
                 + "error_code = 'CHECK_RUN_ABANDONED' WHERE exam_id = ? AND state = 'RUNNING' AND started_at <= ?";

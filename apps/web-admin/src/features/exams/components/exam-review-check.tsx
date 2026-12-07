@@ -25,7 +25,7 @@ import { createContext, Fragment, type RefObject, useCallback, useContext, useEf
 import { flushSync } from "react-dom";
 import { EXTENDED_CHECK_TIME_LIMIT_SECONDS } from "../check";
 import { withFromReview } from "../editor-tabs";
-import { type DeepCheck, useDeepCheck, useExamCheck, useRunExamCheck } from "../review-queries";
+import { type DeepCheck, examSetupFingerprint, useDeepCheck, useExamCheck, useRunExamCheck } from "../review-queries";
 import type {
   BlockCheck,
   CheckGroupResult,
@@ -91,7 +91,7 @@ export function ExamReviewCheck({
       t("live.done", { valid: count("VALID"), invalid: count("INVALID"), unconfirmed: count("UNCONFIRMED") }),
     );
   };
-  const deep = useDeepCheck(exam.id, { active, onDone: announceDone });
+  const deep = useDeepCheck(exam.id, examSetupFingerprint(exam), { active, onDone: announceDone });
   // Kiểm tra kỹ đang chạy hay vừa lỗi thì thông báo theo trạng thái; còn lại là câu của lần chạy gần nhất.
   const announcement =
     deep.phase === "running" ? t("deep.live.running") : deep.phase === "failed" ? t("deep.live.failed") : liveMessage;

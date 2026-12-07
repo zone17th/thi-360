@@ -245,7 +245,7 @@ describe("trang Tạo bài thi, bước 1: đổi lựa chọn nạp lại bản
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("radio", { name: /^Theo phần/ })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Toán" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Toán" })).toBeInTheDocument();
   });
 
   it("đã sửa bảng thì hỏi: Giữ lựa chọn cũ giữ nguyên số đã sửa, Đổi và nạp lại thay bằng mẫu mới", async () => {
@@ -456,7 +456,8 @@ const LOGIC = section("SCIENTIFIC_THINKING", 12, competency("VACT-TD-LOGIC"));
 const REASONING = section("SCIENTIFIC_THINKING", 18, competency("VACT-TD-SL"));
 const PRIVATE = { timing: "SHARED", durationMinutes: null, fixedCounts: false };
 const VACT_TEMPLATES = [
-  wireTemplate("VACT_FULL", { kindCode: "VACT", scope: "FULL", durationMinutes: 150, maxScore: 1200, fixedCounts: true }, [
+  // uniworkos 1765: mẫu Toàn bài V-ACT không còn khóa số câu (V202612071511__exam_templates_not_locked.sql).
+  wireTemplate("VACT_FULL", { kindCode: "VACT", scope: "FULL", durationMinutes: 150, maxScore: 1200, fixedCounts: false }, [
     part(1, "Sử dụng ngôn ngữ", 60, null, [VIETNAMESE, ENGLISH], { maxPoints: 600 }),
     part(2, "Toán học", 30, null, [MATH], { maxPoints: 300 }),
     part(3, "Tư duy khoa học", 30, null, [LOGIC, REASONING], { maxPoints: 300 }),
@@ -464,8 +465,12 @@ const VACT_TEMPLATES = [
   wireTemplate("VACT_PART_LANGUAGE", { kindCode: "VACT", scope: "PART", partCode: "LANGUAGE", maxScore: 600, ...PRIVATE }, [
     part(1, "Sử dụng ngôn ngữ", 60, null, [VIETNAMESE, ENGLISH], { maxPoints: 600 }),
   ]),
-  wireTemplate("VACT_PART_THINKING", { kindCode: "VACT", scope: "PART", partCode: "THINKING", maxScore: 300, ...PRIVATE }, [
+  // uniworkos 1768: Tư duy khoa học ngừng là phần chọn riêng; Toán học có mẫu Theo phần (V202612071510__vact_part_math.sql).
+  wireTemplate("VACT_PART_THINKING", { kindCode: "VACT", scope: "PART", partCode: "THINKING", maxScore: 300, ...PRIVATE, active: false }, [
     part(1, "Tư duy khoa học", 30, null, [LOGIC, REASONING], { maxPoints: 300 }),
+  ]),
+  wireTemplate("VACT_PART_TOAN", { kindCode: "VACT", scope: "PART", partCode: "TOAN", maxScore: 300, ...PRIVATE }, [
+    part(1, "Toán học", 30, null, [MATH], { maxPoints: 300 }),
   ]),
   wireTemplate("VACT_PART_LOGIC", { kindCode: "VACT", scope: "PART", partCode: "LOGIC", maxScore: 120, ...PRIVATE }, [
     part(1, "Logic và phân tích số liệu", 12, null, [LOGIC], { maxPoints: 120 }),
@@ -542,23 +547,58 @@ async function renderWithTemplates(templates: Wire[], locale: "vi" | "en" = "vi"
 const chooseScope = (name: RegExp) => screen.getByRole("radio", { name });
 const partLabels = async () =>
   within(await screen.findByRole("group", { name: /^Phần thi/ }))
-    .getAllByRole("radio")
-    .map((radio) => radio.closest("label")?.textContent);
+    .getAllByRole("checkbox")
+    .map((box) => box.closest("label")?.textContent);
 const pickSubject = async (user: UserEvent, label: string) => {
   await user.click(screen.getByRole("combobox", { name: /^Môn/ }));
   await user.click(await screen.findByRole("option", { name: label }));
 };
 
 describe("trang Tạo bài thi, bước 1: V-ACT và THPTQG (UNI-2677)", () => {
-  it("V-ACT Theo phần: bốn phần có tên, không hiện mã thô; cột tỷ lệ là \"Tỷ lệ trong bài\"", async () => {
+  it("V-ACT Theo phần (uniworkos 1768): bốn phần theo thứ tự bài đầy đủ, Tư duy khoa học tách thành Logic và Suy luận, không hiện mã thô; cột tỷ lệ là \"Tỷ lệ trong bài\"", async () => {
     const user = await renderWithTemplates(VACT_TEMPLATES);
     await pickKind(user, "V-ACT");
     await user.click(chooseScope(/^Theo phần/));
-    expect(await partLabels()).toEqual(["Sử dụng ngôn ngữ", "Tư duy khoa học", "Logic và phân tích số liệu", "Suy luận khoa học"]);
-    for (const code of ["LANGUAGE", "THINKING", "LOGIC", "REASONING"]) expect(screen.queryByText(code)).toBeNull();
+    expect(await partLabels()).toEqual(["Sử dụng ngôn ngữ", "Toán học", "Logic và phân tích số liệu", "Suy luận khoa học"]);
+    for (const code of ["LANGUAGE", "THINKING", "TOAN", "LOGIC", "REASONING"]) expect(screen.queryByText(code)).toBeNull();
     expect(await screen.findByRole("columnheader", { name: "Tỷ lệ trong bài" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Tỷ lệ toàn bài" })).toBeNull();
   }, 20_000);
+
+  it("UNI-3060 · V-ACT Theo phần chọn nhiều phần: bảng có từng phần, gửi partCodes theo thứ tự cấu trúc, cần ít nhất một phần", async () => {
+    const user = await renderWithTemplates(VACT_TEMPLATES);
+    await pickKind(user, "V-ACT");
+    await user.click(chooseScope(/^Theo phần/));
+    const group = await screen.findByRole("group", { name: /^Phần thi/ });
+    expect(within(group).getByRole("checkbox", { name: "Sử dụng ngôn ngữ" })).toBeChecked();
+    expect(screen.getByText(/Chọn một hoặc nhiều phần/)).toBeInTheDocument();
+    await user.click(within(group).getByRole("checkbox", { name: "Suy luận khoa học" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Logic và phân tích số liệu" }));
+    // Mỗi phần đã chọn là một dòng phần có ô điểm riêng, theo thứ tự cấu trúc.
+    await screen.findByRole("textbox", { name: "Điểm của Suy luận khoa học" });
+    const [language, logic, reasoning] = ["Sử dụng ngôn ngữ", "Logic và phân tích số liệu", "Suy luận khoa học"].map((name) =>
+      screen.getByRole("textbox", { name: `Điểm của ${name}` }),
+    );
+    expect(language!.compareDocumentPosition(logic!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(logic!.compareDocumentPosition(reasoning!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Bỏ hết thì giữ phần cuối cùng: luôn có ít nhất một phần.
+    await user.click(within(group).getByRole("checkbox", { name: "Sử dụng ngôn ngữ" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Suy luận khoa học" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Logic và phân tích số liệu" }));
+    expect(within(group).getByRole("checkbox", { name: "Logic và phân tích số liệu" })).toBeChecked();
+    await user.click(within(group).getByRole("checkbox", { name: "Suy luận khoa học" }));
+    await user.click(within(group).getByRole("checkbox", { name: "Sử dụng ngôn ngữ" }));
+
+    await user.type(screen.getByRole("textbox", { name: /Tên bài thi/ }), "V-ACT ba phần");
+    await user.type(screen.getByRole("textbox", { name: "Thời lượng chung" }), "90");
+    await user.click(submitButton());
+    await waitFor(() => expect(backend.calls("POST", EXAMS_PATH)).toHaveLength(1));
+    expect(backend.calls("POST", EXAMS_PATH)[0]!.body).toMatchObject({
+      kind: "VACT",
+      scope: "PART",
+      partCodes: ["LANGUAGE", "LOGIC", "REASONING"],
+    });
+  }, 30_000);
 
   it("V-ACT Theo môn: Tiếng Việt, Tiếng Anh, Toán học", async () => {
     const user = await renderWithTemplates(VACT_TEMPLATES);
@@ -569,13 +609,14 @@ describe("trang Tạo bài thi, bước 1: V-ACT và THPTQG (UNI-2677)", () => {
     expect(names).toEqual(["Tiếng Việt", "Tiếng Anh", "Toán học"]);
   }, 20_000);
 
-  it("V-ACT toàn bài: ô số câu của 5 tiểu mục chỉ đọc; tỷ lệ trong phần 50/50/100/40/60%, toàn bài 25/25/25/10/15%", async () => {
+  it("V-ACT toàn bài (uniworkos 1765): ô số câu sửa được như Theo phần; tỷ lệ trong phần 50/50/—/40/60%, toàn bài 25/25/25/10/15%", async () => {
     const user = await renderWithTemplates(VACT_TEMPLATES);
     await pickKind(user, "V-ACT");
     const EXPECTED: Array<[name: string, inPart: string, inExam: string]> = [
       ["Tiếng Việt", "50%", "25%"],
       ["Tiếng Anh", "50%", "25%"],
-      ["Toán học", "100%", "25%"],
+      // Toán học chỉ có một mục: không khóa số câu thì là dòng phần, không có tỷ lệ trong phần.
+      ["Toán học", "—", "25%"],
       ["Logic và phân tích số liệu", "40%", "10%"],
       ["Suy luận khoa học", "60%", "15%"],
     ];
@@ -583,7 +624,7 @@ describe("trang Tạo bài thi, bước 1: V-ACT và THPTQG (UNI-2677)", () => {
     expect(screen.getByRole("columnheader", { name: "Tỷ lệ toàn bài" })).toBeInTheDocument();
     for (const [label, inPart, inExam] of EXPECTED) {
       const input = await screen.findByRole("textbox", { name: `Số câu của ${label}` });
-      expect(input).toHaveAttribute("readonly");
+      expect(input).not.toHaveAttribute("readonly");
       const cells = within(input.closest("tr")!).getAllByRole("cell");
       expect([cells[2]!.textContent, cells[3]!.textContent]).toEqual([inPart, inExam]);
     }
@@ -661,12 +702,12 @@ describe("trang Tạo bài thi, bước 1: V-ACT và THPTQG (UNI-2677)", () => {
       const user = await renderWithTemplates(VACT_TEMPLATES, "en");
       await pickKindEn(user);
       await user.click(screen.getByRole("radio", { name: /^By part/ }));
-      const cards = within(await screen.findByRole("group", { name: /^Part/ })).getAllByRole("radio").map((radio) => radio.closest("label")?.textContent);
-      expect(cards).toEqual(["Language use", "Scientific thinking", "Logic and data analysis", "Scientific reasoning"]);
+      const cards = within(await screen.findByRole("group", { name: /^Part/ })).getAllByRole("checkbox").map((box) => box.closest("label")?.textContent);
+      expect(cards).toEqual(["Language use", "Mathematics", "Logic and data analysis", "Scientific reasoning"]);
       const table = screen.getByRole("region", { name: "Exam structure overview table" }).querySelector("table")!;
       await within(table).findByRole("textbox", { name: "Points of Language use" });
       expect(tableText(table).filter((entry) => VI_NAMES.test(entry))).toEqual([]);
-      await user.click(screen.getByRole("radio", { name: "Logic and data analysis" }));
+      await user.click(screen.getByRole("checkbox", { name: "Logic and data analysis" }));
       await within(table).findByRole("textbox", { name: "Points of Logic and data analysis" });
       expect(tableText(table).filter((entry) => VI_NAMES.test(entry))).toEqual([]);
     }, 20_000);
@@ -762,7 +803,9 @@ describe("trang Tạo bài thi, bước 1: bỏ ghi chú nạp mẫu, năm và c
   }, 20_000);
 
   it("mẫu khóa số câu: vẫn hiện chip khóa", async () => {
-    const user = await renderWithTemplates(VACT_TEMPLATES);
+    // Mẫu thật của V-ACT đã hết khóa (uniworkos 1765); cơ chế khóa vẫn thử trên một bản có fixedCounts.
+    const locked = VACT_TEMPLATES.map((template) => (template.code === "VACT_FULL" ? { ...template, fixedCounts: true } : template));
+    const user = await renderWithTemplates(locked);
     await pickKind(user, "V-ACT");
     await screen.findByRole("textbox", { name: /^Điểm của Sử dụng ngôn ngữ/ });
     expect(screen.getByText("Mẫu đã khóa số câu")).toBeInTheDocument();

@@ -75,7 +75,7 @@ function add(code, subject, label, duration, extra = {}) {
   const questions = writing ? 20 : 25;
   const maxScore = writing ? 120 : 150;
   const entry = {code, kindCode: 'VSAT', scope: 'SUBJECT', partCode: null, subjectCode: subject, structureYear: null,
-    matrixYear: null, timing: 'SHARED', durationMinutes: duration, maxScore, fixedCounts: false, fixedBlockCounts: true,
+    matrixYear: null, timing: 'SHARED', durationMinutes: duration, maxScore, fixedCounts: false, fixedBlockCounts: false, // uniworkos 1769
     omittedLocked: writing, expertNote: NOTE, label,
     summary: `${questions} câu, ${writing ? 62 : 67} lệnh${duration ? `, ${duration} phút` : ''}, thang ${maxScore} điểm.`,
     buildMode: 'STANDARD', isDefault: true, expected: {questions, maxPoints: maxScore},

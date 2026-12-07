@@ -194,6 +194,7 @@ export function examDetailWire(overrides: Partial<ExamDetailWire> = {}): ExamDet
     name: "HSA exam 1",
     kind: "HSA",
     scope: "FULL",
+    partCodes: [],
     status: "DRAFT",
     revision: 7,
     hasUnpublishedChanges: true,

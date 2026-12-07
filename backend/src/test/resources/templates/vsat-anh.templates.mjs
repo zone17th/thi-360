@@ -37,7 +37,7 @@ const source = [];
 
 source.push({code: 'VSAT_SUBJECT_ANH', kindCode: 'VSAT', scope: 'SUBJECT', partCode: null, subjectCode: ANH,
   structureYear: null, matrixYear: null, timing: 'SHARED', durationMinutes: 60, maxScore: 150,
-  fixedCounts: false, fixedBlockCounts: true, omittedLocked: false,
+  fixedCounts: false, fixedBlockCounts: false, omittedLocked: false, // uniworkos 1769: mẫu không khóa dòng
   expertNote: 'Phần I-IV là phân đoạn hiển thị của một phần duy nhất (D17); câu 8-15 dùng chung một bài đọc (Q-36, chờ BA).',
   label: 'V-SAT – Tiếng Anh', summary: '25 câu, 67 lệnh, 60 phút, thang 150 điểm.',
   buildMode: 'STANDARD', isDefault: true, expected: {questions: 25, maxPoints: 150},
