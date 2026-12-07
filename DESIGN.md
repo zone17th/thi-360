@@ -107,7 +107,7 @@ Tiêu đề trang ở web admin dùng 22 / 30, đậm 700.
 ## 4. Khoảng cách, bo góc, viền, bóng
 
 - **Lưới khoảng cách:** bội số của 4px. Khoảng đệm trong thẻ 16–24px. Khoảng cách giữa các khối 24–32px (admin), 48–64px (web học viên).
-- **Chiều rộng nội dung:** web học viên tối đa 1440px (thanh đầu trang, chân trang và nội dung các trang cùng một bề rộng; lưới thẻ dùng `auto-fill` để thẻ giữ bề rộng khi ít thẻ, không kéo giãn hết hàng); admin giãn theo màn hình, lề 24px (16px dưới 640px, mục 5.8).
+- **Chiều rộng nội dung:** web học viên tối đa 1440px (thanh đầu trang, chân trang và nội dung các trang cùng một bề rộng; landing dùng khung `--landing-width` = 90% bề rộng, tối đa 1500px; lưới thẻ dùng `auto-fill` để thẻ giữ bề rộng khi ít thẻ, không kéo giãn hết hàng); admin giãn theo màn hình, lề 24px (16px dưới 640px, mục 5.8).
 - **Viền:** 1px, màu `border`.
 
 | Bo góc | Giá trị | Dùng cho |
