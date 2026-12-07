@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-15",
+    "key":  "UNI-1644",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G1X61RMDQ8P0RFHG0JVY6",
+    "title":  "PBI-15 AI đánh giá điểm mạnh và điểm yếu",
+    "description":  "Theo SRS-HSA-QDA-001 mục 7.2.\n\nĐầu vào: các lượt đã chấm hợp lệ, đúng/sai/bỏ trống, điểm, phân loại môn/lớp/độ khó/MAPID, ngày làm; không coi lỗi kỹ thuật là sai; loại lượt xem trước và dữ liệu thử.\n\nChỉ số tính bằng quy tắc xác định; AI chỉ diễn giải và đề xuất hướng học.\n\nPhân tích theo môn, chủ đề, mức độ; hiển thị số câu quan sát, số lượt, khoảng thời gian, tỷ lệ đúng, nhãn đủ/chưa đủ dữ liệu.\n\nNhãn: Thế mạnh, Cần củng cố, Chưa đủ dữ liệu; không kết luận yếu từ một câu sai; không dùng thời gian dài làm bằng chứng nếu bị ảnh hưởng bởi chạy nền/mất mạng.\n\nCâu nhiều MAPID đóng góp theo quy tắc công bố nhưng tổng câu vẫn đếm một; lưu phiên bản phân loại và quy tắc tính.\n\nLuồng: sau chấm cập nhật chỉ số, đánh dấu đang xử lý, tạo đánh giá mới; bản cũ vẫn xem được kèm nhãn thời điểm.\n\nĐiểm cần chốt: D10.\n\nAC-15: mỗi nhận xét truy được số liệu nguồn; thiếu mẫu không gán yếu/mạnh; điểm không đổi theo AI; lượt lỗi không kéo giảm năng lực; nhiều MAPID không làm sai tổng câu.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

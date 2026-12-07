@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.result
 
+import vn.unicom.thi360.feature.support.SupportEntry
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -248,6 +249,7 @@ fun ResultScreen(
                             else -> Unit
                         }
 
+                        item(key = "support") { SupportEntry("RESULT", result.officialRevisionId?.toString()) }
                         item(key = "info_card") {
                             ResultInfoCard(
                                 result = result,

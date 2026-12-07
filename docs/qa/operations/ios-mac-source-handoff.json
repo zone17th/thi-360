@@ -1,0 +1,27 @@
+{
+  "issue": "UNI-3032",
+  "sourcePatch": "mac-all-f220bb206dd6.patch",
+  "sha256": "f220bb206dd6839f7691b6c687ba7dd3ff490a14f21f391485884b8a8137c774",
+  "macBase": "08d5546b3046ebf9ad7135ddca54452ab33605a7",
+  "macTree": "a53c20507e43b2b371a5db4e2f7fdce63a7dbf81",
+  "windowsCandidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "commonFiles": 25,
+  "collectorOnly": {
+    "files": [
+      "e2e/fixtures/android-intake/README.md",
+      "e2e/fixtures/android-intake/ios-speech/test_validation.py",
+      "e2e/fixtures/android-intake/ios-speech/validation.py"
+    ],
+    "patchSha256": "027670fb65c4b65a7cd7b51b67b3a0e5af75755b4c6b11d5c9e758e479e3d22e",
+    "privateReplayTree": "47f1426a408ea0571358b111aa1d712b04cfc2dc",
+    "matchingFilesAfterReplay": 28,
+    "integrationIndexChanged": false
+  },
+  "diagnosticTree": "4b725eb811299b269344dd7e5c9492472af51e62",
+  "failedBuild": "duo-send-4b725eb8-build-e79c64",
+  "buildLogSha256": "09af64ea6682a2b26b2450e4d5083378546c161b688ec2ddb5ffdce5f2e7cfd6",
+  "error": "POSIX ENOSPC (28) writing Xcode build log and XCResult",
+  "xcresultFromThisAttempt": false,
+  "liveDuoRunFromThisAttempt": false,
+  "requiredNext": "Build and sign the full app and tests on the latest candidate; run fresh backend fixtures."
+}

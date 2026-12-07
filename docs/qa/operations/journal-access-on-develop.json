@@ -1,0 +1,144 @@
+{
+  "runtimeSourceTree": "c8a6a8af8a3d303468e05b2312606950061f8e0c",
+  "testTree": "008a8b438c7e65497a06d8b69446d6f359342d86",
+  "developTarget": "ee6b875531522520dc3c9e43884425b919943c67",
+  "deskRun": "desk-revocation-01",
+  "terminalRun": "journal-scope-on-develop-01",
+  "webAdminBuildId": "dTarBOHoDzKdCiqiXJKRS",
+  "deskOuter": 1,
+  "deskInner": [
+    "dashboard: responsive report, day drilldown and real order detail entry points",
+    "transfer removes the open ticket from the old queue and preserves its history for the destination",
+    "return from order and attempt journals to their own support tickets and filtered rows"
+  ],
+  "scopeChange": {
+    "viewer": "ef7aeb1b-c246-4517-8e79-aa8c250097c8",
+    "event": "01a247cf-d177-724f-a44b-6a2e5fb1b172",
+    "attempt": "01a247cf-d243-7db3-9c36-5133a8240a30",
+    "order": "01a247cf-d106-7af0-adc5-f3abf9bb5714",
+    "beforeChain": 200,
+    "afterChain": 200,
+    "afterAttempt": 403,
+    "afterOrder": 200,
+    "removed": "ATTEMPT.VIEW",
+    "retained": [
+      "AUDIT.VIEW",
+      "ORDER.VIEW"
+    ],
+    "liveAndReopenedRestricted": true
+  },
+  "boundedAccessLog": [
+    {
+      "action": "updateDirectPermissions",
+      "status": 200
+    },
+    {
+      "action": "chain",
+      "status": 200
+    },
+    {
+      "action": "chain",
+      "status": 200
+    },
+    {
+      "action": "chain",
+      "status": 200
+    },
+    {
+      "action": "attempt",
+      "status": 403
+    },
+    {
+      "action": "order",
+      "status": 200
+    },
+    {
+      "action": "updateDirectPermissions",
+      "status": 200
+    }
+  ],
+  "roundTrips": {
+    "order-roundtrip": {
+      "ticket": "01a247d0-1d43-7b46-94ad-214d1356e248",
+      "key": "DH261121667ED8",
+      "path": "/orders/DH261121667ED8?supportTicket=01a247d0-1d43-7b46-94ad-214d1356e248&queue=code%3D01a247d0-1d43-7b46-94ad-214d1356e248",
+      "journal": "?orderCode=DH261121667ED8&returnTo=%2Forders%2FDH261121667ED8%3FsupportTicket%3D01a247d0-1d43-7b46-94ad-214d1356e248%26queue%3Dcode%253D01a247d0-1d43-7b46-94ad-214d1356e248",
+      "returnedRow": "#ticket-01a247d0-1d43-7b46-94ad-214d1356e248"
+    },
+    "attempt-roundtrip": {
+      "ticket": "01a247cf-d3e4-779c-aa5d-2a1003eb9f7e",
+      "key": "01a247cf-d243-7db3-9c36-5133a8240a30",
+      "path": "/attempts/01a247cf-d243-7db3-9c36-5133a8240a30?supportTicket=01a247cf-d3e4-779c-aa5d-2a1003eb9f7e&queue=code%3D01a247cf-d3e4-779c-aa5d-2a1003eb9f7e",
+      "journal": "?targetType=ATTEMPT&targetId=01a247cf-d243-7db3-9c36-5133a8240a30&returnTo=%2Fattempts%2F01a247cf-d243-7db3-9c36-5133a8240a30%3FsupportTicket%3D01a247cf-d3e4-779c-aa5d-2a1003eb9f7e%26queue%3Dcode%253D01a247cf-d3e4-779c-aa5d-2a1003eb9f7e",
+      "returnedRow": "#ticket-01a247cf-d3e4-779c-aa5d-2a1003eb9f7e",
+      "grant": "01a247cf-d172-7714-8ff1-87bb078c0481"
+    },
+    "order-chain": {
+      "eventId": "01a247cf-d115-79d6-9b82-4c8571f06dcf",
+      "targetId": "01a247cf-d106-7af0-adc5-f3abf9bb5714",
+      "path": "/orders/DH261121667ED8",
+      "returnedRow": "#event-01a247cf-d115-79d6-9b82-4c8571f06dcf",
+      "filters": "targetType=PAYMENT&targetId=01a247cf-d10b-754d-8a4e-9b3d3f6119df"
+    },
+    "attempt-chain": {
+      "eventId": "01a247cf-d177-724f-a44b-6a2e5fb1b172",
+      "targetId": "01a247cf-d243-7db3-9c36-5133a8240a30",
+      "path": "/attempts/01a247cf-d243-7db3-9c36-5133a8240a30",
+      "returnedRow": "#event-01a247cf-d177-724f-a44b-6a2e5fb1b172",
+      "filters": "targetType=GRANT&targetId=01a247cf-d172-7714-8ff1-87bb078c0481"
+    }
+  },
+  "terminalBranches": [
+    {
+      "eventId": "01a247d3-cb29-7e3a-ac7c-b24f9d83a9b9",
+      "direction": "REVERSE",
+      "label": "Không áp dụng",
+      "concealed": "01a247d3-cd9f-7227-8348-c25a6701e418",
+      "status": 200,
+      "state": "NOT_APPLICABLE"
+    },
+    {
+      "eventId": "01a247d3-cdc3-7ab9-8e46-a3ca1adc9258",
+      "direction": "FORWARD",
+      "label": "Chưa phát sinh",
+      "concealed": "01a247d3-cb24-7cf8-baf7-cbc12ddbfa9b",
+      "status": 200,
+      "state": "NOT_YET"
+    },
+    {
+      "eventId": "01a247d3-cddc-7b36-bb9a-80ec1a0310a9",
+      "direction": "REVERSE",
+      "label": "Thiếu nguồn liên kết",
+      "concealed": "01a247d3-cb24-7cf8-baf7-cbc12ddbfa9b",
+      "status": 200,
+      "state": "MISSING_SOURCE"
+    },
+    {
+      "eventId": "01a247d3-cb29-7e3a-ac7c-b24f9d83a9b9",
+      "direction": "FORWARD",
+      "label": "Bị giới hạn",
+      "concealed": "01a247d3-cb85-7dba-ba46-da6c9f90d657",
+      "status": 200,
+      "state": "RESTRICTED"
+    }
+  ],
+  "backendSuites": {
+    "vn.unicom.thi360.attempt.JournalCutsBrowserIT": [
+      "distinctTerminalBranchesHideUnavailableIdentifiers"
+    ],
+    "vn.unicom.thi360.audit.trace.EvidenceGraphScopeIT": [
+      "revokedLiveAuditDeniesPublishedLegacyListAndCount",
+      "publishedVersionMatchesOnlyTheAuthorizedDirectExam",
+      "revokedIntermediateDestinationStopsTheBranchAndPreviousContinuation"
+    ]
+  },
+  "observedDockerPullEvents": 0,
+  "hashes": {
+    "outer.json": "212ceebc3673cb0045943c8f8c1e5ac1cc76de9c67da01885413cd94f3ee207f",
+    "browser.json": "ffa35502a2fb711529bb9ee40a4955ab8901c77dc7c5e139e0be7b190d13aee0",
+    "cuts-browser.json": "17a7eaaf439689c20f93650bbc0bf0714832de0e2b860145eafbc3f136fa1560",
+    "cuts.json": "bd24e750c0c0ec3d7759a0aed4dba75d834481c54f5b32f5b136b7db21d3df62",
+    "TEST-vn.unicom.thi360.attempt.JournalCutsBrowserIT.xml": "5fae4d1fbe43063ba44f9fcd39ac7e4047ecaca789bfbba7f9823d9f5b7cb0ad",
+    "TEST-vn.unicom.thi360.audit.trace.EvidenceGraphScopeIT.xml": "42bae5f2ef8f359de409e2215d2b4fb1a92b77749a95b52405a3b98c63cded00"
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "feature_id": "UNI-3038",
+  "base_sha": "ae9b4ae6760e896f68978dd1d950a711a7599727",
+  "tested_sha": "5728e4a16b16b653d36ddbf7aef6ca802bddd386",
+  "currentEvidenceBase": "ae9b4ae6760e896f68978dd1d950a711a7599727",
+  "review_verdict": "pending",
+  "reviewed_sha": null,
+  "required_acs": [
+    "QA/AC-1",
+    "QA/AC-2",
+    "QA/AC-3"
+  ],
+  "criteria": [
+    {
+      "id": "impact-evidence-consistency-partial",
+      "sha": "5728e4a16b16b653d36ddbf7aef6ca802bddd386",
+      "command": "python -B docs/qa/operations/check-impact-evidence.py --tree 5728e4a16b16b653d36ddbf7aef6ca802bddd386",
+      "exit_code": 0,
+      "log_path": "qa-impact-pre-pr.log",
+      "sha256": "1796718864e5c5924f2a4ec41dd6edd927d22cd30ebac8ded896c5a4c9e20bc4"
+    }
+  ],
+  "regression_scope": [],
+  "no_regression_reason": "The 56-row register is checked for consistency (33 JUnit-backed, 23 reference-only); no final row sign-off is claimed.",
+  "suites": [],
+  "suite_count_note": "No final CI execution counts. Historic suite totals and discovery counts are listed separately with their original inputs.",
+  "subject": {
+    "kind": "pre-PR Git tree, not a commit or reviewed PR head",
+    "evidenceTree": "5728e4a16b16b653d36ddbf7aef6ca802bddd386",
+    "productTree": "633d84b04c7e2a9a66d6d35c19e1d02d292921fb",
+    "baseCommit": "ae9b4ae6760e896f68978dd1d950a711a7599727",
+    "finalVerified": false
+  },
+  "previousPacket": {
+    "sourceEvidenceTree": "5728e4a16b16b653d36ddbf7aef6ca802bddd386",
+    "path": "docs/qa/operations/qa-packet.pre-pr.json",
+    "blob": "5908a845a4485cf47cbb54e6667e291a656052e7",
+    "sha256": "5de7ddb5740b92415458b6ed95c3a73d57e35fb5d7529b5e5e1a0cf1a3871732",
+    "testedSnapshot": "8edd97febc050dd09d6780b6a2fda3f25699a4d4"
+  },
+  "local_evidence": {
+    "integratedDeskJournal": {
+      "log_path": "desk-journal-focused.json",
+      "sha256": "9ef8c70a62923a0a078dfa60254aac1b61aacd2f0fb714467943fd732508ddeb",
+      "sourceTree": "ed3e58677720312b0e8aca348faaf672be916595",
+      "scope": "One Java fixture and one Chromium test, including both origins and permission revocation, on their recorded fixture tree."
+    },
+    "studentFilter": {
+      "log_path": "learner-header-keyboard.json",
+      "sha256": "f240dce4819fefa999959cf9af483c2bc9e8518fc3f3fec0d5c575086738d607",
+      "sourceTree": "3c0f245def521b3f051764889fbaf07890cce658",
+      "scope": "One isolated Java/Chromium fixture, keyboard selection, back, empty and clear at VI 320 and EN 1280."
+    },
+    "playwrightInventory": {
+      "log_path": "exam-review-inventory.json",
+      "sha256": "26010d802e41ecb0bea66f81b0d62ed4e64b1c83e9c422b426981c6b35ea0755",
+      "scope": "List only the four changed browser specs; counts are registrations.",
+      "base": "42d80af0c4edf3dca817e5f0e7a49262c95bf9a2",
+      "registered": {
+        "base": 539,
+        "candidate": 566
+      },
+      "executed": false
+    },
+    "examForms": {
+      "log_path": "develop-exam-forms.json",
+      "sha256": "fd0dfe34fb4ac5186712b4e9e84b9d964704be10d13d3b97cfc45693c78d27b8",
+      "sourceTree": "bc0b9be6d86619d7dcaed00a236ad51a98512bf0",
+      "scope": "82 targeted form tests; not an iOS or final CI suite."
+    },
+    "examMigration": {
+      "log_path": "develop-exam-migration.json",
+      "sha256": "3627bd9ef909f72a2bc22d4d9ed5c430ad9bfcb2b15326858a98704bc9bc887c",
+      "sourceTree": "d021528a830e458c44312775b476853448d90717",
+      "scope": "One PostgreSQL fixture; original inputs and JUnit retained."
+    },
+    "orderPermissions": {
+      "log_path": "order-permission-current.json",
+      "sha256": "3586b81bd78af42bf79f98f1154b91415b2f4d5eb79689abaf5dc863ed055c37",
+      "sourceTree": "6be588b895d28d640c5cf5f2ee951c0a09e44c24",
+      "scope": "Single eleven-endpoint permission matrix, including both changed order reads."
+    },
+    "orderAttention": {
+      "log_path": "order-attention-integration.json",
+      "sha256": "811c2cc707641807dcc1e6ba117e9598e98a06145a9864331311a63c263bc491",
+      "sourceTree": "0053323b45166f6a017c586688cf5bbc15665520",
+      "scope": "Single six-bucket, exact-24-hour check."
+    },
+    "orderInputDelta": {
+      "log_path": "impact-order-delta.json",
+      "sha256": "5709bceccb76bc72c14a07f115f8a2bf211b05f44ed19c4631ff2626901600fc",
+      "scope": "Exact four-file delta and links to the original order-run inputs."
+    },
+    "localRollback": {
+      "log_path": "roll-local-acceptance.json",
+      "sha256": "2c4200ffd2af5e8c0017083190162a5a3955487bcd6e2bf8fa783b769cf10db4",
+      "scope": "Local rehearsal complete; not approval for production writes or for the historical cold JAR."
+    },
+    "phoneReturn": {
+      "log_path": "ios-w5-phone-return.json",
+      "sha256": "be456b5f627d5425bbd0143e7097310c8a468f0ff3fbb4fa0439e36ab80aa666",
+      "sourceTree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "scope": "Prior enrolled-device result only; not a new pass on the changed app."
+    },
+    "tabletReturn": {
+      "log_path": "ios-w5-tablet-return-captures.json",
+      "sha256": "76707f4bbb8d49fff0a09c08258a5b393880af528661732643dd52b4b6b5dc32",
+      "sourceTree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "scope": "Prior enrolled-device result only; not a new pass on the changed app."
+    },
+    "phonePicker": {
+      "log_path": "ios-w5-phone-picker-live.json",
+      "sha256": "0f507fe531ce681aebeae5f1ec543e15733ba06a2bcf53097f244411fbdbe888",
+      "sourceTree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "scope": "Prior enrolled-device result only; not a new pass on the changed app."
+    },
+    "voiceOverVI": {
+      "log_path": "ios-ht03-final-vi.json",
+      "sha256": "8e8cefffbe5b5ad201035e2764d0e9617e86dd04bd1e5a0c88fbef519b8afb84",
+      "sourceTree": "41a6a56c07d27c24df11b8d7c4fc7bbcd340cd65",
+      "scope": "Vietnamese speech on the recorded pre-attachment-fix build, not a signed EN/VI pair on the final app."
+    },
+    "duoReference": {
+      "log_path": "ios-duo-native-pixels.json",
+      "sha256": "c9119c89255ca1e3de8b7bb4f28d318fa87f92267d8f0811dbd3784643b0c742",
+      "scope": "Native macOS pixel readback, not an iOS device run."
+    },
+    "c4History": {
+      "log_path": "c4/backend-c4.json",
+      "sha256": "2eb254296fecf6cd8cd83e1777fafd796847f53d59096135f7042df4445620bf",
+      "scope": "Historical measured backend; not re-executed on the packet tree."
+    },
+    "mapidBackend": {
+      "log_path": "mapid-scoped-backend.json",
+      "sha256": "65deff70b57ede56feb4850c3428f0d751d56f80a139d7ee50a412792a8c6b9c",
+      "scope": "Six rule examples and a separate frozen MAPID read, not a generator-to-audit end-to-end test.",
+      "sourceTree": "e165183374c74cea2a8b5e66f1ac8bd466b0eac3"
+    },
+    "mapidWeb": {
+      "log_path": "mapid-scoped-web.json",
+      "sha256": "4ae908201d9722f84bf26f29cae4daf6644bb5333b89e3377e6a14a8b503338f",
+      "scope": "Seven affected Vitest files and TypeScript regeneration from the merged OpenAPI.",
+      "sourceTree": "87835fbd1482d7dba159bebd4d3d9c3adc476bc1"
+    },
+    "webC5": {
+      "log_path": "c5-web-matrix.json",
+      "sha256": "418ad72da3001fe8fa7b5a6fbfc8b1f2c45152690a9e11860ddc2da391c117fd",
+      "scope": "Per-screen states, keyboard and speech observations on their original tested inputs."
+    },
+    "studentFilterSpeech": {
+      "log_path": "learner-filter-speech.json",
+      "sha256": "2312941dcda4d18e831ab0b9992141f52e52cc1fa5944c5dd6486eaf5f8e2581",
+      "scope": "New isolated Orca observations for keyboard focus and selection on the real student page; no NVDA or iOS claim.",
+      "sourceTree": "87835fbd1482d7dba159bebd4d3d9c3adc476bc1"
+    },
+    "queueStates": {
+      "log_path": "queue-fetch-states.json",
+      "sha256": "5b57242cba61548e49d6cacc5ea766477cef3dae0a073818c1118161d5304949",
+      "scope": "Keyboard retry with a real row, followed by a zero-match query."
+    },
+    "casefileStates": {
+      "log_path": "casefile-fetch-states.json",
+      "sha256": "120ce2089e9269f44d91a88eb1581f641750fc4da537c4bd2c3463312f5765a7",
+      "scope": "Real public message, empty notes, two independent unsaved drafts."
+    },
+    "reportStates": {
+      "log_path": "report-apply-states.json",
+      "sha256": "72e7844437ce36de19220fd733095f3b0768e7f993b7146105394f00510ea0dd",
+      "scope": "Failed snapshot creation and keyboard re-apply using the same filters."
+    },
+    "auditStates": {
+      "log_path": "audit-fetch-states.json",
+      "sha256": "759aee85cae6c4005ad1802ab410e5316c8fde54bcf8f2d7adff43f8506536fc",
+      "scope": "Real journal query and missing-source trace branch before changing the direction selector."
+    },
+    "traceDirection": {
+      "log_path": "trace-direction-browser.json",
+      "sha256": "9992b42a98d3e76faa2a5c5ac1dc143c8275057b86693d902ead585fc15c8189",
+      "scope": "Six real same-event reads across two viewports; separate two-hop navigation control."
+    },
+    "backendCiScope": {
+      "log_path": "backend-ci-profile-proof.json",
+      "sha256": "8c96502fd60502fbf723fcdd0af03e82103d76ea98937cc1e4867eddd6dbf1ac",
+      "scope": "Maven profile and selector controls with synthetic classes on the real POM; no hosted run."
+    },
+    "duoSource": {
+      "log_path": "duo-source-proof.json",
+      "sha256": "6d85aff4f5d6b3280b1783e989b50aec6e1e6d9af386efc17d11ed71a92d1423",
+      "scope": "Only private source change and offline verification."
+    },
+    "nativeStation": {
+      "log_path": "ios-station-recovered.json",
+      "sha256": "cb9dbe27ceafbe2d2762c8f19572f491079b233ebc2abbe53527bdd97a1dfa0d",
+      "scope": "Registered Mac is reachable. Space insufficient. No exclusive device run started."
+    },
+    "examPartsWeb": {
+      "log_path": "exam-parts-ui.json",
+      "sha256": "7c71a121d9361a5752b4fa3e5eb281af6f69397786a394a0625404f477427ac3",
+      "scope": "77 affected Vitest cases, admin production build and a regenerated contract. Each result names its source."
+    },
+    "examPartsBackend": {
+      "log_path": "exam-parts-backend.json",
+      "sha256": "30116dfaeaa5d7368f46e8254ad2e0d79955747de7b939bd23219633e4c292de",
+      "scope": "Ten isolated Maven cases: multiple exam parts, template changes, step-one revalidation and grants on the learner card."
+    },
+    "examReview": {
+      "log_path": "exam-review-ui.json",
+      "sha256": "ea4138065ba9674d080d9e6d1612bbbbee5463437841d34bc43d0985ad138e4a",
+      "scope": "104 affected tests and scoped admin build."
+    },
+    "examReviewHeader": {
+      "log_path": "exam-review-header.json",
+      "sha256": "0144044af6428ebcd1aca5ab477c3c893e78c6e19ae36f1d47c4b5b63e2d7254",
+      "scope": "Chromium header component at VI 320 and EN 1280; no full page claim."
+    },
+    "eligibleGrant": {
+      "log_path": "eligible-grant-current.json",
+      "sha256": "38307f57a4b8bb968fbe688807befc71105a6c8c67d67659c065ba7d4a706429",
+      "scope": "P3-1 real UI, API and database on the joined product; unrelated still-eligible purchase as positive control."
+    },
+    "examReviewBackend": {
+      "log_path": "exam-review-backend.json",
+      "sha256": "f42fdcca1c66925ab479c4e07d7322c5c8e71910a793c19bc0a1ca619b924c6f",
+      "scope": "Two Java methods and one Chromium case, original JUnit archived."
+    },
+    "incidentRetry": {
+      "log_path": "incident-retry.json",
+      "sha256": "74ad827b266e93aaf26ef6320dcb8f19945beb78c32aeaa7c2e6e80df40126a7",
+      "scope": "Deliberate first-read failure and real empty membership on retry."
+    },
+    "reportsReadExport": {
+      "log_path": "report-details-export.json",
+      "sha256": "2facb632c14978a114ca6865bad81929046d7bd04fdfc95c49d6a333e9d0eef4",
+      "scope": "Two views, real saved snapshots and CSV; deliberate admission failure before processing."
+    },
+    "auditSpeech": {
+      "log_path": "trace-reader-words.json",
+      "sha256": "49f2856d3343530786ea33ad76ec6bd614d8ed8c9bf71343912b58f95fb050de",
+      "scope": "Observed role and state spoken in English on arrow navigation; only names confirmed in Vietnamese."
+    },
+    "learnerUpload": {
+      "log_path": "learner-upload-states.json",
+      "sha256": "587ab69610d2dc42ca57bdbd8239a6e3e88d22984244e8e7154a5c419a33322f",
+      "scope": "Held upload with 503, real per-file retry and verified removal at two widths."
+    },
+    "vietnameseTraceSpeech": {
+      "log_path": "trace-reader-vi.json",
+      "sha256": "43279f12c9ede7f3c6184c076b0e9be373b575b01e19880d1122f9b6678cc8e2",
+      "scope": "Vietnamese Orca and Chromium; HTML control and actual trace direction checked with three keys."
+    },
+    "webReceiptCi": {
+      "log_path": "web-receipt-ci.json",
+      "sha256": "371d26a66d75a8193ec6397dcdb235e75eaa95cf7c518a9a45499f02a89fac3f",
+      "scope": "Isolated web-only receipt job and bounded selection; native and hosted status remain separate."
+    },
+    "caseDestinationStates": {
+      "log_path": "case-destination-states.json",
+      "sha256": "32dae74dce76d981a9257c85e55cb6b1b5ac11456588f12347d2f84ba02c4cac",
+      "scope": "Order, attempt and grading item: keyboard retry after a browser-injected 503, actual API recovery at two widths."
+    },
+    "journalReceiptBrowse": {
+      "log_path": "journal-receipt-speech.json",
+      "sha256": "70a74839cd626abbe57ec1f4c8fc04ba47fd74ae68ed34f4c7cd6e73d3fe8df8",
+      "scope": "Original Vietnamese Orca browse observation; action and outcome present, timestamp value incomplete."
+    },
+    "deskCiSelection": {
+      "log_path": "desk-ci-scope.json",
+      "sha256": "56da42e4c43a0647eefbff8397a8d00dcedf790b74a848a6cda34f542f60826e",
+      "scope": "Two dedicated fixtures; individual Playwright and JUnit results. No hosted CI claim."
+    },
+    "journalTimestamp": {
+      "log_path": "journal-time-speech.json",
+      "sha256": "79b74655070f7b1da767b11e8ee75a6cfdfa1ec0bc1d1bfc49afc43114e4d503",
+      "scope": "Vietnamese reader navigation on the current timestamp component; see receipt for actual observed values."
+    },
+    "phoneStationRuntime": {
+      "log_path": "iphone-receipt-runtime.json",
+      "sha256": "4514f9e3d92950962dcbe2384885e768dc4a5e4a498f7aed36ffc4bf1d1e35d2",
+      "scope": "Local Windows inputs for the next iPhone run; not a native result."
+    },
+    "iosNativeContracts": {
+      "log_path": "ios-native-contracts.json",
+      "sha256": "85899d5ca1f75004dc78907fb2f3502c8b9d166a667d140c3fde5c4e7667011b",
+      "scope": "Windows service startup, Mac signed-product checks and actual lease parsers; no XCTest or joint run."
+    },
+    "iphoneReceiptLive": {
+      "log_path": "ios-current-phone-live.json",
+      "sha256": "bc7691ed3cd103ab8f2b1088bb11e4dfb5a324c75c64a4d85e337bbdcc03eedf",
+      "scope": "Signed iPhone receipt, Apple result plus owner/non-owner server evidence."
+    },
+    "nativePickerDiagnostic": {
+      "log_path": "ios-current-tablet-picker-failure.json",
+      "sha256": "3f576539d8a48afc5b70eb0bfbe45e33fa9ff5d45d1158db3c313cd67ce997b8",
+      "scope": "Failed iPad picker: original result, final Files frame and zero server mutations. Not a pass."
+    },
+    "iosSignedLineage": {
+      "log_path": "ios-current-device-lineage.json",
+      "sha256": "9b0ef69627fbb50c81ef4002e3024ceb562fd1f936ef777692843a5f42b43fd8",
+      "scope": "Exact app, UI bundle and test plan used in the iPhone and iPad runs."
+    },
+    "duoOriginLive": {
+      "log_path": "ios-current-duo-origin-live.json",
+      "sha256": "2b4a86ceb531cc25d8a58f6dcd53489206102a4925eb9f11e8efc07fdad13492",
+      "scope": "Released Duo return-to-origin case, if separately admitted."
+    },
+    "ipadPickerLive": {
+      "log_path": "ios-current-tablet-live.json",
+      "sha256": "4daf701c215b9af28b5a66689ebac3c4c8bb1af1c76740921333103646115bd7",
+      "scope": "Released iPad picker case, if separately admitted."
+    },
+    "duoPickerLive": {
+      "log_path": "ios-current-duo-picker-live.json",
+      "sha256": "11010cabe8755512ec0861170724dd183a5385ae2d58dce31ffd14c4ac6931f7",
+      "scope": "Released Duo picker case, if separately admitted."
+    },
+    "incomingVoiceOver": {
+      "log_path": "ios-current-incoming-voiceover.json",
+      "sha256": "5f98473b21faf614441d54746ff464b1cf323988a4057c84cd9820077362a1ff",
+      "scope": "Original VI/EN onboarding, signed iPhone message completion and verified pair."
+    },
+    "sharedCurrent": {
+      "log_path": "current-three-client-receipt.json",
+      "sha256": "7243f3e5de2e112e9590d9cb469b45b679ad4b5d71cab50b6281317ef2cacb7f",
+      "scope": "Fresh nine-ID Chromium producer, Android owner and non-owner, and signed iPhone reader on one fixture."
+    }
+  },
+  "pending": [
+    "Signed iOS W5: 7/7 verified. VoiceOver VI/EN verified; inner Duo display requires separate evidence.",
+    "Complete the final impact/visual evidence, reviewed PR head, and required CI run/count comparison. Discovery is not executed test coverage."
+  ]
+}

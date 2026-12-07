@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-17",
+    "key":  "UNI-1646",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G1X700YQ5G6Y2T3MQ9NMC",
+    "title":  "PBI-17 Theo dõi tiến bộ học tập",
+    "description":  "Theo SRS-HSA-QDA-001 mục 7.4.\n\nMàn tiến bộ: lọc thời gian/kỳ thi/môn, lịch sử điểm và tỷ lệ đúng, chủ đề đã luyện, thay đổi điểm mạnh/yếu, đề xuất tiếp theo; hiển thị số lượt và lượng dữ liệu căn cứ.\n\nPhân biệt FULL, bài lẻ, luyện chuyên đề; chỉ so sánh kết quả cùng cấu trúc/thang điểm, khác phiên bản hoặc phân bố độ khó phải có nhãn; không cộng bài 10 câu vào đồ thị FULL 150.\n\nCâu đã gặp: tính hoặc hiển thị theo quy tắc đã chốt; phân biệt câu mới và câu đã gặp khi đủ thông tin; loại bài bỏ do lỗi hệ thống.\n\nKhông có lịch sử thì hướng dẫn bắt đầu bài đầu tiên; AI lỗi vẫn hiển thị chỉ số xác định.\n\nAC-17: bộ lọc trả đúng dữ liệu; thang điểm khác không so sánh sai; lượt mới cập nhật một lần; thống kê dùng được khi AI không khả dụng.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

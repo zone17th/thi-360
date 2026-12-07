@@ -1,0 +1,92 @@
+{
+  "scope": "closed contact fallback only. Does not prove positive intake UI or speech.",
+  "deviceSetup": "ordinary Dev, direct account/support/new, no enrollment, isolated debug session; accessibility-extra-extra-extra-large",
+  "duo": "LCD primary active (1398x2034); inner LCD-1 not active in this capture",
+  "images": [
+    {
+      "file": "phone-vi-light.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "b9fe0cc466671827023d69eca88b0a4bad73b52847791355ecfaf1c8c5cd8639",
+      "observedContact": true
+    },
+    {
+      "file": "phone-vi-dark.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "3db8a9ad912673eeb0416f43bdf967eb78b2897017fa3966bbef1f8f316aa829",
+      "observedContact": true
+    },
+    {
+      "file": "phone-en-light.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "7bc4b9e782738fc28b34c3d1e3ab83ea8d18aa296082b52c9f8bdc2e16edb0d7",
+      "observedContact": true
+    },
+    {
+      "file": "phone-en-dark.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "e4e7eb58788f878df7b0394cc731cf64b4b7779f8e22a74abea992cb1608a43a",
+      "observedContact": true
+    },
+    {
+      "file": "tablet-vi-light.png",
+      "width": 1640,
+      "height": 2360,
+      "sha256": "454cb64e5a89c3510ee7f3e61eb33edf542b5f90b786ecd4afc2be65d3d3d0f6",
+      "observedContact": true
+    },
+    {
+      "file": "tablet-vi-dark.png",
+      "width": 1640,
+      "height": 2360,
+      "sha256": "75637eb213a82965d59a6a4ec8f3b9f47731fc1407a0de7064eef16a714b24a6",
+      "observedContact": true
+    },
+    {
+      "file": "tablet-en-light.png",
+      "width": 1640,
+      "height": 2360,
+      "sha256": "284c2bd868f6dcda26cd14135fa9c8d8c24caf9d02316864f384f700306e8a5b",
+      "observedContact": true
+    },
+    {
+      "file": "tablet-en-dark.png",
+      "width": 1640,
+      "height": 2360,
+      "sha256": "0914363de6b87e0375de235177eb2292136d25ae084fc84d4fbfb67a748b5aa1",
+      "observedContact": true
+    },
+    {
+      "file": "duo-primary-vi-light.png",
+      "width": 1398,
+      "height": 2034,
+      "sha256": "fd547d4ff5b4c631b3099c8341c1d3f4f17aa22bdfc3ab48454180179c77ad21",
+      "observedContact": true
+    },
+    {
+      "file": "duo-primary-vi-dark.png",
+      "width": 1398,
+      "height": 2034,
+      "sha256": "7c48c553b22008d556f2d165098f9856f9a39573f3778d2e4c27439fd2c3458c",
+      "observedContact": true
+    },
+    {
+      "file": "duo-primary-en-light.png",
+      "width": 1398,
+      "height": 2034,
+      "sha256": "fa3fdf54bb1c2fd395e728f2e09178f03e4d8e5327121602672b7fae46e6f120",
+      "observedContact": true
+    },
+    {
+      "file": "duo-primary-en-dark.png",
+      "width": 1398,
+      "height": 2034,
+      "sha256": "aad7e5c9ae2a3efd5672282e617016ad915a0a61f064f255a160913eca26795e",
+      "observedContact": true
+    }
+  ],
+  "zipSha256": "876435109243eb66a2037342a22515206490cefb2d9e71fa2d9eade21d365b83"
+}

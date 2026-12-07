@@ -1,0 +1,140 @@
+{
+  "sourceTree": "0f0bbee90581dd5b315f325cc4d3e9b10aee69f6",
+  "packagedSource": "190ab838041d7dad1de8ed2d5fe86e4599b0d6b0",
+  "buildId": "R0cJg0ecCquFi-TLDOU_2",
+  "vitest": {
+    "passed": 18,
+    "red": "e1630bd9ea97ef4a13e3d94d80442f570e173f35e1ade873fb7c04839965300f",
+    "green": "7ccea450dd3ff9c3c491b88c553d891317f08a57d463e6dce6ef9b3754d29383"
+  },
+  "chromium": {
+    "paths": {
+      "run": "grant-clock-20261206-202720",
+      "suite": "JournalPathsBrowserIT",
+      "junit": "290e765397bc0646cfae89b6336dbacd38bcf64507adfedcf873b6498d92733a",
+      "log": "5e137204202f01c8461893e4e1e72d6f7f196c2c4202d868e5cbdc6c0453a9a7",
+      "command": [
+        "-o",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+        "-Dit.test=JournalPathsBrowserIT",
+        "test-compile",
+        "failsafe:integration-test",
+        "failsafe:verify"
+      ],
+      "started": "2026-12-06T20:27:20.035710+07:00",
+      "ended": "2026-12-06T20:37:39.005970+07:00",
+      "browser": "91203dfed61625b8305becc2ecf37128f53ef2636e57016149b617730dce9159",
+      "cases": [
+        {
+          "width": 320,
+          "locale": "vi",
+          "direction": "FORWARD",
+          "event": "01a24b92-598f-7fd5-92bd-0b261e4bc8ff",
+          "steps": 1
+        },
+        {
+          "width": 1280,
+          "locale": "en",
+          "direction": "REVERSE",
+          "event": "01a24b92-5d8d-7914-9d92-43bff2d48e5c",
+          "steps": 1
+        },
+        {
+          "width": 320,
+          "locale": "vi",
+          "direction": "FORWARD",
+          "event": "01a24b92-3bbc-702e-bdce-c86ca177ccee",
+          "steps": 2
+        },
+        {
+          "width": 1280,
+          "locale": "en",
+          "direction": "REVERSE",
+          "event": "01a24b92-463e-738b-9623-f155efb0948c",
+          "steps": 3
+        }
+      ],
+      "javaCases": [
+        "readRetainedCorrectionsAndCompensation",
+        "verifiedFaultLinksOnlyTheReplacementGrant"
+      ],
+      "containersCleaned": 4,
+      "pullEvents": 0
+    },
+    "cuts": {
+      "run": "grant-clock-20261206-203904",
+      "suite": "JournalCutsBrowserIT",
+      "junit": "f9b0b59850350dc3a1a5f69370951d0133f90c05feb5e9b748bc2336c3df2e60",
+      "log": "553f72bab223cf96e6d04aa6abf2b69aec1bd27f8755d8346093aed76239e03d",
+      "command": [
+        "-o",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+        "-Dit.test=JournalCutsBrowserIT",
+        "test-compile",
+        "failsafe:integration-test",
+        "failsafe:verify"
+      ],
+      "started": "2026-12-06T20:39:04.030437+07:00",
+      "ended": "2026-12-06T20:49:05.595765+07:00",
+      "browser": "e859cc722b59645df5f6a3508389bab5c3bf65c5e6a9e629ea27193854d12b26",
+      "cases": [
+        {
+          "eventId": "01a24b9c-d520-7a74-b53d-dfbef6f82bec",
+          "direction": "REVERSE",
+          "label": "Không áp dụng",
+          "visibleLabel": "Không áp dụng",
+          "width": 320,
+          "locale": "vi",
+          "concealed": "01a24b9c-d94c-706f-9d60-242887dd5e3c",
+          "status": 200
+        },
+        {
+          "eventId": "01a24b9c-d995-7267-932f-98cad81f9c5b",
+          "direction": "FORWARD",
+          "label": "Chưa phát sinh",
+          "visibleLabel": "Not yet available",
+          "width": 1280,
+          "locale": "en",
+          "concealed": "01a24b9c-d518-732f-ba80-df122537f224",
+          "status": 200
+        },
+        {
+          "eventId": "01a24b9c-d9af-708c-8340-e903b3d49fa7",
+          "direction": "REVERSE",
+          "label": "Thiếu nguồn liên kết",
+          "visibleLabel": "Thiếu nguồn liên kết",
+          "width": 320,
+          "locale": "vi",
+          "concealed": "01a24b9c-d518-732f-ba80-df122537f224",
+          "status": 200
+        },
+        {
+          "eventId": "01a24b9c-d520-7a74-b53d-dfbef6f82bec",
+          "direction": "FORWARD",
+          "label": "Bị giới hạn",
+          "visibleLabel": "Restricted",
+          "width": 1280,
+          "locale": "en",
+          "concealed": "01a24b9c-d595-7cda-84e3-54bd2a805b9d",
+          "status": 200
+        }
+      ],
+      "javaCases": [
+        "distinctTerminalBranchesHideUnavailableIdentifiers"
+      ],
+      "containersCleaned": 4,
+      "pullEvents": 0
+    }
+  },
+  "images": {
+    "journal-states/NK-03-path-320.png": "3649efb8f1e93bbb56fbf7c56d3fe1b41460ccdab6cd684da482a4ed4c039645",
+    "journal-states/NK-03-path-1280.png": "8dde4cb8bf9c263f84c98a8dfd8ec899d61d5af81dec925d9a0e6bc03691ebf8",
+    "journal-states/NK-03-terminal-320.png": "9d2b105a809e4d3df4ac08fd5ba0feee454707e31c36950fe32e8b93a7340511",
+    "journal-states/NK-03-terminal-1280.png": "286f7d0732cb740ab96c936dec039a46add0b99b72af36ab77ecc8646c8d54bc"
+  },
+  "scope": "Local NK-03 rendering and keyboard on real authorized API paths. The trace API exposes no per-edge time; no timestamp is inferred. C5 and final QA remain open."
+}

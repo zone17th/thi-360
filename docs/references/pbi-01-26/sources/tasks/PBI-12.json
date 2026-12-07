@@ -1,0 +1,42 @@
+{
+    "pbi":  "PBI-12",
+    "key":  "UNI-1641",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77FAHHGW2SP7SS6Z9GPRH2H",
+    "title":  "PBI-12 Chấm điểm và hiển thị kết quả",
+    "description":  "Theo SRS-HSA-QDA-001 mục 6.3.\n\nNộp thủ công hiển thị số đã trả lời/bỏ trống và yêu cầu xác nhận; hết giờ tự nộp; hai sự kiện cùng lúc chỉ kết thúc lượt một lần.\n\nChấm từ đáp án, ánh xạ thứ tự và quy tắc trong snapshot; HSA đúng 1 điểm, sai/bỏ trống 0; QDA đề xuất cùng cách chấm (tổng 150); câu con của chùm chấm độc lập.\n\nTrả lời ngắn khớp 100% với đáp án chuẩn; không tự đổi dấu, rút gọn phân số hay dùng AI suy ra tương đương.\n\nHiển thị trực tiếp kết quả: tên bài, lượt, ngày làm, hình thức/tổ hợp, điểm tổng và từng phần/môn, đúng/sai/bỏ trống, thời lượng; bài lẻ/chuyên đề chỉ hiển thị thang của bài đó; không gửi email kết quả.\n\nChưa chấm xong hiển thị Đang chấm; lỗi chấm lưu lỗi, xử lý lại an toàn, không hiển thị 0 điểm giả; AI lỗi không làm chậm công bố điểm.\n\nĐiểm cần chốt: D03.\n\nAC-12: cùng snapshot và đáp án cho cùng điểm; chấm lại không nhân bản kết quả; cập nhật ngân hàng không sửa điểm cũ; web/app hiển thị kết quả sau chấm; không có email bảng điểm.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nChấm điểm tự động và hiển thị kết quả bài thi\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Chấm điểm tự động và hiển thị kết quả bài thi",
+                        "href":  null,
+                        "name":  "Chấm điểm tự động và hiển thị kết quả bài thi",
+                        "title":  "Chấm điểm tự động và hiển thị kết quả bài thi"
+                    },
+                    {
+                        "aria":  "Remove Chấm điểm tự động và hiển thị kết quả bài thi",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Chấm điểm tự động và hiển thị kết quả bài thi",
+                            "kind":  "note",
+                            "id":  "01M7HVQS4Z55SYD87Z0JECWBXK",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7HVQS4Z55SYD87Z0JECWBXK",
+                            "chars":  9772,
+                            "tables":  7,
+                            "media":  0
+                        }
+                    ]
+}

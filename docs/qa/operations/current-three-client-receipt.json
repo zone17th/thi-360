@@ -1,0 +1,89 @@
+{
+  "fixture": "web-run-180243",
+  "ids": {
+    "runId": "a057e556-6bb3-415f-b25c-73e4dcf0aa1f",
+    "ownerId": "00661ec3-6de5-4681-89cb-2da4816ba7d7",
+    "secondOwnerId": "2703eafd-088b-4d7f-92f1-b7d896aede0c",
+    "receiptId": "c3c8cb9f-8565-4904-b1b8-eb7e8d1c3089",
+    "ticketId": "01a251b0-2a4d-70d5-a236-fc76f0110b0d",
+    "messageId": "01a251b0-33a3-7722-a445-203f5b02b7c2",
+    "messageKey": "8e8ff808-5c1d-42d4-a1cf-10b1bc4e2e01",
+    "file1Id": "01a251b0-2dba-72e5-871b-07ebf52d8ad6",
+    "file2Id": "01a251b0-30b4-7307-ae24-fec6351ef266"
+  },
+  "webCase": "create a web receipt and two readable files for the native readers",
+  "webJUnitSha256": "7899fd505e7709b43f129a89c5c609d0b0994cd073e2e7e4af627cf0635691aa",
+  "android": {
+    "app-dev-debug.apk": "7632651e7ac52f313bcaac7271dc5dda7bea936c095b126e7fa5339e48a13c3e",
+    "app-dev-debug-androidTest.apk": "fcecd4ba6850d57c2af4ce8939e1380fde44b98f463831e5af36d1e9c215daae"
+  },
+  "androidLogs": {
+    "readWebReceipt": "9f0b102cdd1ae91fd3cf0642b4e1be43e81dcbeb9b9ff88398da15c9e7b92a92",
+    "secondOwnerCannotReadWebReceipt": "02522568e51d05cdbb522b101fe26a8f08d718f655d7314ee561b2123b6538cc"
+  },
+  "androidOwnerRead": true,
+  "androidOtherOwnerDenied": true,
+  "ios": {
+    "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+    "runId": "a057e556-6bb3-415f-b25c-73e4dcf0aa1f",
+    "receiptSha256": "d2b1594dcea08f05199de7e1a03533d807f0e75357566cb16a269f094c14df98",
+    "lease": {
+      "runId": "a057e556-6bb3-415f-b25c-73e4dcf0aa1f",
+      "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+      "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+      "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+      "selector": "Thi360UITests/SupportFlowUITests/testReadsWebReceipt",
+      "issuer": "https://127.0.0.1:23842/presentation",
+      "apiOrigin": "http://127.0.0.1:23106",
+      "webOrigin": "http://127.0.0.1:23104",
+      "exclusiveDevice": true,
+      "freshFixture": true,
+      "androidPassedCases": [
+        "readWebReceipt",
+        "secondOwnerCannotReadWebReceipt"
+      ],
+      "webReceiptSha256": "d2b1594dcea08f05199de7e1a03533d807f0e75357566cb16a269f094c14df98",
+      "dbIdentitySha256": "3f93a52769616f2a145198228e80a88d34b424eea4786da1ce446ae8b9e21742",
+      "bucketIdentitySha256": "f6a19889630aed999ffee035f3d7854fd15e3b228117427dab110c36faa49b1d",
+      "w5SevenOfSeven": true
+    },
+    "original": {
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/iphone-29db/web-reader/runs/a057e556-6bb3-415f-b25c-73e4dcf0aa1f/reader.xcresult",
+      "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+      "cases": [
+        "Thi360UITests/SupportFlowUITests/testReadsWebReceipt"
+      ],
+      "summarySha256": "d9c70715cd98ac1d530816ee5cb6f51211c1241555d231a4859058f3d5fab436",
+      "testsSha256": "8fe83293c20e8fcfe14bea21b945f6887b93d067bb0bca9f13acedc8eaa99023",
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "passed": 1,
+    "installedVerified": true,
+    "readerResultSha256": "2b9087ea213787a29cfc344cc663bdf8bb17da4dfb1d17922806cd17c72fcf8c",
+    "storedLeaseSha256": "de619098495eab91fd6c470a3d4c89816a4dacd4d52f046810b99bfb946b0403"
+  },
+  "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+  "runtime": {
+    "manifest": "c190cd071da641aabad3c50b0b13f1eb807beac4c3b44b47984cc47a9df82905",
+    "product": "9b6328cb2ee7d808b3d950bbde9352a8160ad543",
+    "studentBuild": "H8xuUF_PJmhodX-r0LWze",
+    "backendSha256": "0c34b1b2ebff44ddea67e5fdf72f13f86cfc085c85661b256f348488aa783a76",
+    "providerSha256": "4edbaee4670927374e754f90b3b0fa8ce0cd7f3d27f338ba46b56bc7c439655b",
+    "peerManifest": "377cb010490b9244041aa2eb40e6513a9d3c83e11d75bc49b3d34617fa757a15"
+  },
+  "storage": {
+    "dbSha256": "3f93a52769616f2a145198228e80a88d34b424eea4786da1ce446ae8b9e21742",
+    "bucketInstanceSha256": "f6a19889630aed999ffee035f3d7854fd15e3b228117427dab110c36faa49b1d"
+  },
+  "verifiedFiles": {
+    "web-results\\web-native-receipt-create--c1204-iles-for-the-native-readers\\web-receipt.json": "d2b1594dcea08f05199de7e1a03533d807f0e75357566cb16a269f094c14df98",
+    "web.xml": "7899fd505e7709b43f129a89c5c609d0b0994cd073e2e7e4af627cf0635691aa",
+    "readWebReceipt-1796666860357290700.log": "9f0b102cdd1ae91fd3cf0642b4e1be43e81dcbeb9b9ff88398da15c9e7b92a92",
+    "secondOwnerCannotReadWebReceipt-1796666875073974000.log": "02522568e51d05cdbb522b101fe26a8f08d718f655d7314ee561b2123b6538cc"
+  },
+  "released": true
+}

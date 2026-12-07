@@ -1,0 +1,63 @@
+{
+  "observations": 6,
+  "fixturePassing": true,
+  "spokenName": 4,
+  "spokenRadioRole": 2,
+  "spokenSelected": 2,
+  "allSixSpeakNameRoleState": false,
+  "observedSpeech": {
+    "vi": [
+      {
+        "key": "Tab",
+        "name": "Chiều xuôi",
+        "speech": [
+          "Chiều truy vết panel."
+        ]
+      },
+      {
+        "key": "Right",
+        "name": "Chiều ngược",
+        "speech": [
+          "Chiều ngược."
+        ]
+      },
+      {
+        "key": "Left",
+        "name": "Chiều xuôi",
+        "speech": [
+          "Chiều xuôi."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "key": "Tab",
+        "name": "Forward",
+        "speech": [
+          "Trace direction panel."
+        ]
+      },
+      {
+        "key": "Right",
+        "name": "Reverse",
+        "speech": [
+          "Reverse.",
+          "selected radio button"
+        ]
+      },
+      {
+        "key": "Left",
+        "name": "Forward",
+        "speech": [
+          "Forward.",
+          "selected radio button"
+        ]
+      }
+    ]
+  },
+  "selector": "trace-direction only",
+  "priorRuns": [
+    "Ordinary browser login from the admin login URL did not authenticate; no product speech observed.",
+    "At VI Tab the strict collector retained group and label only. A separate complete observation then recorded each field without inferring speech from DOM state."
+  ]
+}

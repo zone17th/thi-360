@@ -1,0 +1,1674 @@
+{
+  "planPath": "docs/plans/kiem-tra-van-hanh-pbi-24-26/kiem-hoi-quy.md",
+  "sourceHash": "c5d476173d657b35903360a40ca6c461b717a1a940d81a6d049e74e02ce5517b",
+  "rows": [
+    {
+      "id": "CONTRACT-I1",
+      "subject": "Các web/native dùng lỗi chung",
+      "owner": "CLIENT",
+      "requiredTaskACs": [
+        "CONTRACT/AC-1",
+        "CLIENT/AC-1",
+        "CLIENT/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "local-evidence/ios-windows-draft.json",
+          "label": "XCTest Linux"
+        },
+        {
+          "artifact": "local-evidence/native-peer-rehearsal.json",
+          "label": "backend hai kênh"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "CONTRACT-I2",
+      "subject": "Chuỗi báo cáo/thu hồi",
+      "owner": "CONTRACT",
+      "requiredTaskACs": [
+        "CONTRACT/AC-2",
+        "CONTRACT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "ReportAsOfMutationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.query.ReportAsOfMutationIT.xml",
+          "suiteCases": 4
+        },
+        {
+          "suite": "ReportExportFourChecksIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportExportFourChecksIT.xml",
+          "suiteCases": 8
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ACCESS-I1",
+      "subject": "RBAC hiện hữu",
+      "owner": "ACCESS",
+      "requiredTaskACs": [
+        "ACCESS/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "DirectAuditLookupArchiveIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml",
+          "suiteCases": 7
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ACCESS-I2",
+      "subject": "Các consumer FILE/EXPORT/TRACE",
+      "owner": "QA",
+      "requiredTaskACs": [
+        "ACCESS/AC-2",
+        "ACCESS/AC-3",
+        "FILE/AC-2",
+        "EXPORT/AC-2",
+        "TRACE/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "EvidenceReadRevocationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceReadRevocationIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "suite": "ReportExportFourChecksIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportExportFourChecksIT.xml",
+          "suiteCases": 8
+        },
+        {
+          "suite": "EvidenceGraphScopeIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.EvidenceGraphScopeIT.xml",
+          "suiteCases": 3
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "UIBASE-I1",
+      "subject": "Menu/breadcrumb và dashboard ca",
+      "owner": "UIBASE",
+      "requiredTaskACs": [
+        "UIBASE/AC-2",
+        "UIBASE/AC-3",
+        "BOARD/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "báo cáo & CSV"
+        },
+        {
+          "artifact": "incident-browser.json",
+          "label": "liên kết sự cố"
+        },
+        {
+          "artifact": "desk-deadlines.json",
+          "label": "kết quả Vitest theo từng tệp của plan"
+        },
+        {
+          "artifact": "desk-current-roundtrip.json",
+          "label": "18 ca shell/dashboard/báo cáo, bản dựng và điều hướng từ hồ sơ thật"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "UIBASE-I2",
+      "subject": "Menu học viên và ba tab native",
+      "owner": "UIBASE",
+      "requiredTaskACs": [
+        "UIBASE/AC-2",
+        "WEB/AC-3",
+        "ANDROID/AC-3",
+        "IOS/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        },
+        {
+          "artifact": "local-evidence/ios-windows-draft.json",
+          "label": "XCTest Linux"
+        },
+        {
+          "artifact": "desk-deadlines.json",
+          "label": "kết quả Vitest theo từng tệp của plan"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "POLICY-I1",
+      "subject": "Văn bản công khai hiện dùng bởi web/Android/iOS",
+      "owner": "POLICY",
+      "requiredTaskACs": [
+        "POLICY/AC-2",
+        "POLICY/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "policy-public.json",
+          "label": "bốn văn bản công bố và ca thời hạn/lưu giữ"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "POLICY-I2",
+      "subject": "Luồng hiện có",
+      "owner": "ANDROID, IOS, WEB",
+      "requiredTaskACs": [
+        "POLICY/AC-1",
+        "WEB/AC-2",
+        "ANDROID/AC-1",
+        "IOS/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        },
+        {
+          "artifact": "ios-phone-picker.json",
+          "label": "iPhone: kênh đóng giữ liên hệ, bật mới mở bộ chọn PDF"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "POLICY-I3",
+      "subject": "Phiên đăng nhập web/native hiện hữu",
+      "owner": "POLICY",
+      "requiredTaskACs": [
+        "POLICY/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "local-evidence/native-peer-rehearsal.json",
+          "label": "backend hai kênh"
+        },
+        {
+          "artifact": "web-android-ios-receipt.json",
+          "label": "đăng nhập độc lập A/B ở hai app; API trả 404 cho B"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EVENT-I1",
+      "subject": "Đăng nhập và công bố",
+      "owner": "EVENT",
+      "requiredTaskACs": [
+        "EVENT/AC-1",
+        "EVENT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "OperationsEventProducerIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.capture.OperationsEventProducerIT.xml",
+          "suiteCases": 33
+        },
+        {
+          "suite": "AuditAppLoginIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditAppLoginIT.xml",
+          "suiteCases": 4
+        },
+        {
+          "suite": "AuditPlatformLoginIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditPlatformLoginIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "ExamEventsOutboxIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.exam.ExamEventsOutboxIT.xml",
+          "suiteCases": 4
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EVENT-I2",
+      "subject": "Giao lại và chuyển kho",
+      "owner": "EVENT",
+      "requiredTaskACs": [
+        "EVENT/AC-2",
+        "TRACE/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "DirectAuditLookupArchiveIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "suite": "OutboxRelayTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.shared.outbox.OutboxRelayTests.xml",
+          "suiteCases": 8
+        },
+        {
+          "suite": "AuditIntegrationTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditIntegrationTests.xml",
+          "suiteCases": 14
+        },
+        {
+          "suite": "AuditSharedRoleIntegrationTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditSharedRoleIntegrationTests.xml",
+          "suiteCases": 2
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EVENT-I3",
+      "subject": "Miền tài chính và lượt",
+      "owner": "QA",
+      "requiredTaskACs": [
+        "MONEY/AC-3",
+        "EXAM/AC-1",
+        "EVENT/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "OperationsEventProducerIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.capture.OperationsEventProducerIT.xml",
+          "suiteCases": 33
+        },
+        {
+          "suite": "CashLedgerRefundReversalIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.ledger.CashLedgerRefundReversalIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "EntitlementCompensationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.commerce.entitlement.EntitlementCompensationIT.xml",
+          "suiteCases": 6
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "SUP-I1",
+      "subject": "Khóa lặp HTTP",
+      "owner": "SUP",
+      "requiredTaskACs": [
+        "SUP/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "SupportReceiptReplayIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.SupportReceiptReplayIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "EvidenceAdmissionIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceAdmissionIT.xml",
+          "suiteCases": 6
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "SUP-I2",
+      "subject": "Mức xem nguồn",
+      "owner": "SUP",
+      "requiredTaskACs": [
+        "SUP/AC-2",
+        "EXAM/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "SupportOwnedReferenceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.SupportOwnedReferenceIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "ExamSupportReferenceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.ExamSupportReferenceIT.xml",
+          "suiteCases": 1
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "SUP-I3",
+      "subject": "Kênh liên hệ gốc",
+      "owner": "SUP",
+      "requiredTaskACs": [
+        "SUP/AC-3",
+        "POLICY/AC-1",
+        "WEB/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "ios-phone-picker.json",
+          "label": "link trực tiếp khi đóng kênh không mở bộ chọn tệp"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "MONEY-I1",
+      "subject": "Tác vụ cấp nền",
+      "owner": "MONEY",
+      "requiredTaskACs": [
+        "MONEY/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "PartialRecoveryRaceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.commerce.refund.PartialRecoveryRaceIT.xml",
+          "suiteCases": 1
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "MONEY-I2",
+      "subject": "Kết quả cấp và quyền đang dùng",
+      "owner": "MONEY",
+      "requiredTaskACs": [
+        "MONEY/AC-1",
+        "MONEY/AC-2",
+        "MONEY/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "GrantAndAttemptFactsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.GrantAndAttemptFactsIT.xml",
+          "suiteCases": 6
+        },
+        {
+          "suite": "PartialRecoveryRaceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.commerce.refund.PartialRecoveryRaceIT.xml",
+          "suiteCases": 1
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "MONEY-I3",
+      "subject": "Hộp thoại và gọi trực tiếp, gồm orders-refund.spec.ts với helper căn cứ",
+      "owner": "MONEY",
+      "requiredTaskACs": [
+        "MONEY/AC-2",
+        "MONEY/AC-3",
+        "DESK/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "money-source.json",
+          "label": "hai phiếu → một quyết định hoàn; hồi quy đơn hàng"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "MONEY-I4",
+      "subject": "Sự kiện thanh toán/đối chiếu",
+      "owner": "MONEY",
+      "requiredTaskACs": [
+        "MONEY/AC-3",
+        "LEDGER/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "CashLedgerRefundReversalIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.ledger.CashLedgerRefundReversalIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "artifact": "psp-reconciliation-on-develop.json",
+          "label": "đối soát PSP"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXAM-I1",
+      "subject": "Cấp bù thực tế",
+      "owner": "EXAM",
+      "requiredTaskACs": [
+        "EXAM/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "VerifiedFaultCompensationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.VerifiedFaultCompensationIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "artifact": "grade-on-develop.json",
+          "label": "duyệt và công bố"
+        },
+        {
+          "artifact": "purchase-card.json",
+          "label": "P3-1: thẻ hai lần mua trước/sau khi hết lượt"
+        },
+        {
+          "suite": "RefundApiIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.commerce.refund.RefundApiIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "RefundDecisionLegacyCallerIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.commerce.refund.RefundDecisionLegacyCallerIT.xml",
+          "suiteCases": 1
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXAM-I2",
+      "subject": "Học viên xem lại kết quả/ảnh",
+      "owner": "EXAM",
+      "requiredTaskACs": [
+        "EXAM/AC-2",
+        "EXAM/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "web-android-sources-on-develop.json",
+          "label": "nguồn web/Android"
+        },
+        {
+          "artifact": "grade-current-decisions.json",
+          "label": "bác hiệu chỉnh giữ nguyên điểm và lịch sử; công bố chỉ đúng hai lượt"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXAM-I3",
+      "subject": "Màn chấm hiện hành",
+      "owner": "EXAM",
+      "requiredTaskACs": [
+        "EXAM/AC-2",
+        "DESK/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "grade-on-develop.json",
+          "label": "duyệt và công bố"
+        },
+        {
+          "artifact": "grade-lost-reply.json",
+          "label": "công bố điểm khi mất phản hồi"
+        },
+        {
+          "artifact": "score-review-decisions.json",
+          "label": "hai quyết định duyệt/bác qua Chromium và PostgreSQL"
+        },
+        {
+          "artifact": "desk-essay-navigation.json",
+          "label": "phiếu → lượt → đúng câu tự luận → về hàng"
+        },
+        {
+          "suite": "PublishedScoreCorrectionIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.PublishedScoreCorrectionIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "artifact": "grade-current-decisions.json",
+          "label": "hai quyết định độc lập trên Chromium; tab cũ, mất phản hồi và PostgreSQL"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXAM-I4",
+      "subject": "Quyền tin AI của chủ",
+      "owner": "EXAM",
+      "requiredTaskACs": [
+        "EXAM/AC-3",
+        "METRIC/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "AiSupportSourceContractIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.AiSupportSourceContractIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "artifact": "ai-source-outage.json",
+          "label": "phiếu đang gắn AI vẫn đọc được khi nguồn lỗi"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FILE-I1",
+      "subject": "Kho S3 thật",
+      "owner": "FILE",
+      "requiredTaskACs": [
+        "FILE/AC-1",
+        "FILE/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "EvidenceAdmissionIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceAdmissionIT.xml",
+          "suiteCases": 6
+        },
+        {
+          "suite": "EvidenceRetentionIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceRetentionIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "artifact": "ios-phone-picker.json",
+          "label": "tải lên và gỡ đúng một PDF trước khi gửi"
+        },
+        {
+          "artifact": "web-android-ios-receipt.json",
+          "label": "hai tệp kiểm byte trên hai app trong môi trường riêng"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FILE-I2",
+      "subject": "Xóa tài khoản",
+      "owner": "FILE",
+      "requiredTaskACs": [
+        "FILE/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "EvidenceReadRevocationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceReadRevocationIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "suite": "EvidenceRetentionIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceRetentionIT.xml",
+          "suiteCases": 7
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FILE-I3",
+      "subject": "Bằng chứng tối thiểu",
+      "owner": "FILE",
+      "requiredTaskACs": [
+        "FILE/AC-2",
+        "FILE/AC-3",
+        "EVENT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "OperationsEventAllowlistIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.capture.OperationsEventAllowlistIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "EvidenceReadRevocationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceReadRevocationIT.xml",
+          "suiteCases": 7
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FLOW-I1",
+      "subject": "Quyền nhận tin/tải tệp",
+      "owner": "FLOW",
+      "requiredTaskACs": [
+        "FLOW/AC-1",
+        "FILE/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "EvidenceReadRevocationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.EvidenceReadRevocationIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "artifact": "web-android-ios-receipt.json",
+          "label": "đối chiếu quyền đọc của chủ và tài khoản B theo từng tệp"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FLOW-I2",
+      "subject": "Nguồn quyền thật",
+      "owner": "FLOW",
+      "requiredTaskACs": [
+        "FLOW/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "SupportQueueTransferIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.SupportQueueTransferIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "artifact": "incident-browser.json",
+          "label": "liên kết sự cố"
+        },
+        {
+          "artifact": "purchase-grant-clock.json",
+          "label": "hạn cấp bài từ khoản thu chính đến quyền mua thật"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "FLOW-I3",
+      "subject": "Đối soát hoàn",
+      "owner": "FLOW",
+      "requiredTaskACs": [
+        "FLOW/AC-3",
+        "MONEY/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "RefundCreditEvidenceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.identity.RefundCreditEvidenceIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "artifact": "psp-reconciliation-on-develop.json",
+          "label": "đối soát PSP"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "LEDGER-I1",
+      "subject": "Thu muộn",
+      "owner": "LEDGER",
+      "requiredTaskACs": [
+        "LEDGER/AC-1",
+        "LEDGER/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "CashLedgerCalendarIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.ledger.CashLedgerCalendarIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "suite": "CashLedgerClassificationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.ledger.CashLedgerClassificationIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "LateSuccessReviewIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.admin.LateSuccessReviewIT.xml",
+          "suiteCases": 8
+        },
+        {
+          "suite": "LateSuccessConcurrencyIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.admin.LateSuccessConcurrencyIT.xml",
+          "suiteCases": 4
+        },
+        {
+          "artifact": "regression/ledger-metric.json",
+          "label": "bộ đã chạy và lệnh Maven"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "LEDGER-I2",
+      "subject": "Hoàn và bộ đề",
+      "owner": "LEDGER",
+      "requiredTaskACs": [
+        "LEDGER/AC-2",
+        "LEDGER/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "CashLedgerRefundReversalIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.ledger.CashLedgerRefundReversalIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "RefundQueryIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.refund.RefundQueryIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "RefundConcurrencyIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.refund.RefundConcurrencyIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "BundleRefundIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.bundle.BundleRefundIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "artifact": "regression/ledger-metric.json",
+          "label": "bộ đã chạy và lệnh Maven"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "METRIC-I1",
+      "subject": "Quyền, lượt và điểm",
+      "owner": "METRIC",
+      "requiredTaskACs": [
+        "METRIC/AC-1",
+        "METRIC/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "GrantAndAttemptFactsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.GrantAndAttemptFactsIT.xml",
+          "suiteCases": 6
+        },
+        {
+          "suite": "OfficialScoreAndKnowledgeFactsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.OfficialScoreAndKnowledgeFactsIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "EntitlementGrantServiceIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.entitlement.EntitlementGrantServiceIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "ClassExamAssignmentIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.commerce.classassignment.ClassExamAssignmentIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "AttemptHistoryIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.attempt.AttemptHistoryIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "suite": "AttemptResultIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/ledger-metric.json",
+          "log": "regression/ledger-metric-junit.zip#TEST-vn.unicom.thi360.attempt.AttemptResultIT.xml",
+          "suiteCases": 9
+        },
+        {
+          "artifact": "regression/ledger-metric.json",
+          "label": "bộ đã chạy và lệnh Maven"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "METRIC-I2",
+      "subject": "Quy tắc kiến thức và AI",
+      "owner": "METRIC",
+      "requiredTaskACs": [
+        "METRIC/AC-2",
+        "METRIC/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "OptionalSourceAndSupportFactsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.metric.OptionalSourceAndSupportFactsIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "suite": "OfficialScoreAndKnowledgeFactsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.OfficialScoreAndKnowledgeFactsIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "artifact": "regression/ledger-metric.json",
+          "label": "bộ đã chạy và lệnh Maven"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "TRACE-I1",
+      "subject": "Nhật ký đã có",
+      "owner": "TRACE",
+      "requiredTaskACs": [
+        "TRACE/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "DirectAuditLookupArchiveIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "suite": "AuditIntegrationTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditIntegrationTests.xml",
+          "suiteCases": 14
+        },
+        {
+          "suite": "AuditQueryServiceTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.application.AuditQueryServiceTests.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "AuditSharedRoleIntegrationTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditSharedRoleIntegrationTests.xml",
+          "suiteCases": 2
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "TRACE-I2",
+      "subject": "Kết quả/lượt và tài nguyên nguồn",
+      "owner": "TRACE",
+      "requiredTaskACs": [
+        "TRACE/AC-2",
+        "TRACE/AC-3",
+        "EXAM/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "EvidenceGraphRoundTripIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT.xml",
+          "suiteCases": 4
+        },
+        {
+          "suite": "EvidenceGraphScopeIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.EvidenceGraphScopeIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "artifact": "web-android-sources-on-develop.json",
+          "label": "nguồn web/Android"
+        },
+        {
+          "suite": "AdminAttemptPermissionsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.attempt.AdminAttemptPermissionsIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "AttemptSolutionAssetIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.attempt.AttemptSolutionAssetIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "PublishedExamSnapshotConsistencyIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.exam.PublishedExamSnapshotConsistencyIT.xml",
+          "suiteCases": 1
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "CLIENT-I1",
+      "subject": "Web hiện hữu",
+      "owner": "CLIENT",
+      "requiredTaskACs": [
+        "CLIENT/AC-2",
+        "CLIENT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "ui-observations.json",
+          "label": "báo cáo & CSV"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "CLIENT-I2",
+      "subject": "ABI hai app",
+      "owner": "CLIENT",
+      "requiredTaskACs": [
+        "CLIENT/AC-1",
+        "CLIENT/AC-2",
+        "ANDROID/AC-1",
+        "IOS/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        },
+        {
+          "artifact": "local-evidence/ios-windows-draft.json",
+          "label": "XCTest Linux"
+        },
+        {
+          "artifact": "mac-abi-local.json",
+          "label": "Swift XCTest theo từng lần nhập SUP, FILE, EXAM và CLIENT"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "CLIENT-I3",
+      "subject": "ABI báo cáo sau mốc W4",
+      "owner": "QA",
+      "requiredTaskACs": [
+        "CLIENT/AC-3",
+        "REPORT/AC-3",
+        "EXPORT/AC-2",
+        "BOARD/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "báo cáo & CSV"
+        },
+        {
+          "suite": "ReportAsOfMutationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.query.ReportAsOfMutationIT.xml",
+          "suiteCases": 4
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "REPORT-I1",
+      "subject": "Dashboard ca cũ",
+      "owner": "REPORT",
+      "requiredTaskACs": [
+        "REPORT/AC-1",
+        "BOARD/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "báo cáo & CSV"
+        },
+        {
+          "artifact": "desk-deadlines.json",
+          "label": "kết quả Vitest theo từng tệp của plan"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "REPORT-I2",
+      "subject": "Đối chiếu đơn/lượt",
+      "owner": "REPORT",
+      "requiredTaskACs": [
+        "REPORT/AC-2",
+        "REPORT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "ReportCsvContentIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportCsvContentIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "suite": "ReportAsOfMutationIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.query.ReportAsOfMutationIT.xml",
+          "suiteCases": 4
+        },
+        {
+          "suite": "AdminOrderDetailIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.commerce.admin.AdminOrderDetailIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "AdminAttemptPermissionsIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.attempt.AdminAttemptPermissionsIT.xml",
+          "suiteCases": 5
+        },
+        {
+          "suite": "ReportScopeMatrixIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.reporting.query.ReportScopeMatrixIT.xml",
+          "suiteCases": 2
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "WEB-I1",
+      "subject": "Đơn, kết quả, lịch sử và thi hiện tại",
+      "owner": "WEB",
+      "requiredTaskACs": [
+        "WEB/AC-1",
+        "WEB/AC-2",
+        "WEB/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "web-android-sources-on-develop.json",
+          "label": "nguồn web/Android"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ANDROID-I1",
+      "subject": "Điều hướng cũ và bàn phím",
+      "owner": "ANDROID",
+      "requiredTaskACs": [
+        "ANDROID/AC-1",
+        "ANDROID/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        },
+        {
+          "artifact": "web-android-sources-on-develop.json",
+          "label": "nguồn web/Android"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ANDROID-I2",
+      "subject": "Dọn phiên",
+      "owner": "ANDROID",
+      "requiredTaskACs": [
+        "ANDROID/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "IOS-I1",
+      "subject": "Điều hướng sau đăng nhập",
+      "owner": "IOS",
+      "requiredTaskACs": [
+        "IOS/AC-1",
+        "IOS/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ios-shell-local.json",
+          "label": "XCTest điều hướng và màn khóa theo thiết bị, gồm cả kết quả chưa đạt"
+        },
+        {
+          "artifact": "ios-receipt-resource.json",
+          "label": "Màn khóa trên iPhone đã cấu hình chứng thực; lượt chạy riêng"
+        },
+        {
+          "artifact": "ios-phone-picker.json",
+          "label": "đường dẫn trực tiếp, picker hệ thống và gửi sau khi bỏ tệp"
+        },
+        {
+          "artifact": "ios-editor-keyboard-controls.json",
+          "label": "iPad quay về ba nguồn; iPhone/Duo còn lỗi trước form ở build này"
+        },
+        {
+          "artifact": "ios-shell-phone-regression.json",
+          "label": "17/17 ca trên iPhone, gồm chuyển tab và che màn thi"
+        },
+        {
+          "artifact": "ios-shell-tablet-duo-regression.json",
+          "label": "6/6 ca điều hướng, khóa và chuỗi vi/en trên iPad/Duo"
+        },
+        {
+          "artifact": "ios-ht02-final-vi.json",
+          "label": "Đơn, lịch sử và kết quả → biểu mẫu → Back; VoiceOver vi/sáng trên iPhone"
+        },
+        {
+          "artifact": "ios-ht02-final-en.json",
+          "label": "Cùng ba nguồn en/tối trên fixture riêng, ở AX XXXL"
+        },
+        {
+          "artifact": "ios-duo-inside-control.json",
+          "label": "Duo control chỉ bật màn ngoài, chưa đạt tư thế mở"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "IOS-I2",
+      "subject": "Dữ liệu theo người dùng",
+      "owner": "IOS",
+      "requiredTaskACs": [
+        "IOS/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "local-evidence/ios-windows-draft.json",
+          "label": "XCTest Linux"
+        },
+        {
+          "artifact": "ios-api-seeded-receipt.json",
+          "label": "API learner tạo phiếu: đăng nhập lại, kiểm hai tệp và thử link cũ sau đổi chủ"
+        },
+        {
+          "artifact": "web-android-ios-receipt.json",
+          "label": "phiếu khác do web tạo: Android và iOS kiểm A/B"
+        },
+        {
+          "artifact": "ios-shell-phone-regression.json",
+          "label": "Tài khoản B không thấy hồ sơ, avatar, bài thi, lịch sử và nháp của A; XCTest trên iPhone"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "DESK-I1",
+      "subject": "Miền đơn/lượt/chấm",
+      "owner": "DESK",
+      "requiredTaskACs": [
+        "DESK/AC-2",
+        "MONEY/AC-1",
+        "EXAM/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "desk-on-develop.json",
+          "label": "đi/về đơn và lượt"
+        },
+        {
+          "artifact": "grade-on-develop.json",
+          "label": "duyệt và công bố"
+        },
+        {
+          "artifact": "desk-essay-navigation.json",
+          "label": "phiếu → lượt → đúng câu tự luận → về hàng"
+        },
+        {
+          "artifact": "desk-deadlines.json",
+          "label": "hạn email, tiếp nhận kỹ thuật và thu hồi quyền đọc"
+        },
+        {
+          "artifact": "purchase-grant-clock.json",
+          "label": "hạn cấp bài từ khoản thu chính đến quyền mua thật"
+        },
+        {
+          "artifact": "desk-current-roundtrip.json",
+          "label": "hai phiếu qua đơn/lượt, Nhật ký rồi về đúng dòng"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "DESK-I2",
+      "subject": "Hồ sơ học tập",
+      "owner": "DESK",
+      "requiredTaskACs": [
+        "DESK/AC-1",
+        "DESK/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "desk-on-develop.json",
+          "label": "đi/về đơn và lượt"
+        },
+        {
+          "artifact": "learning-profile-regression.json",
+          "label": "hồ sơ học tập trống với quyền xem; thiếu quyền thì không có tab hay request"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "JOURNAL-I1",
+      "subject": "Danh sách audit cũ",
+      "owner": "JOURNAL",
+      "requiredTaskACs": [
+        "JOURNAL/AC-1",
+        "TRACE/AC-1"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "DirectAuditLookupArchiveIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml",
+          "suiteCases": 7
+        },
+        {
+          "artifact": "journal-access-on-develop.json",
+          "label": "thu hồi giữa phiên"
+        },
+        {
+          "artifact": "journal-receipt-states.json",
+          "label": "biên nhận trang hai và bốn trạng thái Nhật ký"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "JOURNAL-I2",
+      "subject": "Trang phiên bản câu và chi tiết lượt",
+      "owner": "JOURNAL, QA",
+      "requiredTaskACs": [
+        "JOURNAL/AC-2",
+        "JOURNAL/AC-3",
+        "QA/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "desk-on-develop.json",
+          "label": "đi/về đơn và lượt"
+        },
+        {
+          "artifact": "journal-access-on-develop.json",
+          "label": "thu hồi giữa phiên"
+        },
+        {
+          "artifact": "desk-current-roundtrip.json",
+          "label": "dòng nguồn của lượt; rút ATTEMPT.VIEW trả 403 trong khi đơn còn quyền"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXPORT-I1",
+      "subject": "Kho tệp",
+      "owner": "EXPORT",
+      "requiredTaskACs": [
+        "EXPORT/AC-1",
+        "EXPORT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "ReportExportExpiryRecoveryIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportExportExpiryRecoveryIT.xml",
+          "suiteCases": 3
+        },
+        {
+          "artifact": "detail-export-cuts.json",
+          "label": "mốc và phạm vi của tệp chi tiết đã tải"
+        },
+        {
+          "suite": "S3ObjectStorageStreamTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.shared.storage.S3ObjectStorageStreamTests.xml",
+          "suiteCases": 2
+        },
+        {
+          "suite": "QuestionAssetDownloadIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.questionbank.QuestionAssetDownloadIT.xml",
+          "suiteCases": 8
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "EXPORT-I2",
+      "subject": "Quyền nguồn và audit",
+      "owner": "EXPORT",
+      "requiredTaskACs": [
+        "EXPORT/AC-2",
+        "EVENT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "suite": "ReportExportFourChecksIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportExportFourChecksIT.xml",
+          "suiteCases": 8
+        },
+        {
+          "suite": "OperationsEventAllowlistIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.capture.OperationsEventAllowlistIT.xml",
+          "suiteCases": 2
+        },
+        {
+          "artifact": "detail-export-cuts.json",
+          "label": "mốc và phạm vi của tệp chi tiết đã tải"
+        },
+        {
+          "suite": "OrderPermissionMatrixIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.commerce.admin.OrderPermissionMatrixIT.xml",
+          "suiteCases": 1
+        },
+        {
+          "suite": "AuditIntegrationTests",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "catalog": "regression/explicit-backend.json",
+          "log": "regression/explicit-backend-junit.zip#TEST-vn.unicom.thi360.audit.AuditIntegrationTests.xml",
+          "suiteCases": 14
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "BOARD-I1",
+      "subject": "Dashboard và thẻ đối soát gốc",
+      "owner": "BOARD",
+      "requiredTaskACs": [
+        "BOARD/AC-1",
+        "BOARD/AC-2"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "báo cáo & CSV"
+        },
+        {
+          "artifact": "retained-report-cuts.json",
+          "label": "hai mốc cùng kỳ trước và sau khi đảo hoàn"
+        },
+        {
+          "artifact": "regression/board-dashboard.json",
+          "label": "công thức dashboard, thẻ đối soát và đường dẫn tới đơn"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ROLL-I1",
+      "subject": "`commerce`, `attempt`, `audit`",
+      "owner": "ROLL",
+      "requiredTaskACs": [
+        "ROLL/AC-1",
+        "ROLL/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "roll-on-develop.json",
+          "label": "kết quả quay lui"
+        },
+        {
+          "artifact": "roll-stock-catalog.json",
+          "label": "lệnh khởi động trong JAR nền"
+        },
+        {
+          "artifact": "psp-reconciliation-on-develop.json",
+          "label": "đối soát PSP"
+        },
+        {
+          "artifact": "grade-lost-reply.json",
+          "label": "công bố điểm khi mất phản hồi"
+        },
+        {
+          "artifact": "frozen-clock-restore.json",
+          "label": "khôi phục sang cụm trống, kiểm chủ audit và hạn cấp bài"
+        },
+        {
+          "artifact": "pre-restore-refund-queue.json",
+          "label": "lệnh PSP đã gửi sau mốc backup"
+        },
+        {
+          "artifact": "roll-staged-predecessor.json",
+          "label": "quay lui với JAR tiền nhiệm đã vá; JAR lịch sử vẫn trượt, giữ đóng hai lệnh hoàn"
+        },
+        {
+          "artifact": "roll-window-diagnosis.json",
+          "label": "ba JAR trên cùng DB, API đọc sau restore; lượt worker cũ đã quá cửa sổ retry"
+        },
+        {
+          "suite": "OperationsUpgradeReplayIT",
+          "log": "roll-replay-junit.zip#TEST-vn.unicom.thi360.operations.OperationsUpgradeReplayIT.xml",
+          "suiteCases": 1,
+          "tree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+          "catalog": "roll-lost-ack-current.json"
+        },
+        {
+          "suite": "PublishedScoreCorrectionIT",
+          "suiteCases": 2,
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.attempt.PublishedScoreCorrectionIT.xml"
+        },
+        {
+          "suite": "DirectAuditLookupArchiveIT",
+          "suiteCases": 7,
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml"
+        },
+        {
+          "artifact": "roll-pre-upgrade-handover.json",
+          "label": "hai tiến trình thật trước nâng cấp và sau restore"
+        },
+        {
+          "artifact": "roll-lost-ack-current.json",
+          "label": "một lệnh hoàn dù gọi API ba lần"
+        },
+        {
+          "artifact": "roll-lost-ack-control.json",
+          "label": "bộ nhận lưu hai lệnh cùng mã phải làm đối soát trượt"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "ROLL-I2",
+      "subject": "Các kênh HT, file xuất",
+      "owner": "ROLL",
+      "requiredTaskACs": [
+        "ROLL/AC-2",
+        "EXPORT/AC-2",
+        "EXPORT/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "roll-on-develop.json",
+          "label": "kết quả quay lui"
+        },
+        {
+          "artifact": "roll-erasure.json",
+          "label": "khôi phục phiếu có tệp đã thu hồi và việc xóa còn chờ"
+        },
+        {
+          "artifact": "ai-source-outage.json",
+          "label": "phiếu đang gắn AI vẫn đọc được khi nguồn lỗi"
+        },
+        {
+          "suite": "ReportExportExpiryRecoveryIT",
+          "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+          "log": "c4/junit.zip#TEST-vn.unicom.thi360.reporting.export.ReportExportExpiryRecoveryIT.xml",
+          "suiteCases": 3
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "QA-I1",
+      "subject": "Tất cả miền/màn nêu trong `Impact outside the task`",
+      "owner": "QA",
+      "requiredTaskACs": [
+        "QA/AC-1",
+        "QA/AC-2",
+        "QA/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "regression/ledger-metric.json",
+          "label": "hồi quy thu muộn, hoàn tiền, cấp bài và kết quả thi"
+        },
+        {
+          "artifact": "regression/explicit-backend.json",
+          "label": "các lớp hồi quy Maven còn lại trong plan"
+        },
+        {
+          "artifact": "web-android-ios-receipt.json",
+          "label": "hành trình web → Android/iOS trên một biên nhận, gồm log máy chủ"
+        },
+        {
+          "artifact": "desk-current-roundtrip.json",
+          "label": "hành trình hai chiều hồ sơ ↔ Nhật ký và rút riêng quyền xem lượt"
+        }
+      ],
+      "finalVerified": false
+    },
+    {
+      "id": "QA-I2",
+      "subject": "Luồng cũ: mua/thi/xem điểm, người học, role, shell",
+      "owner": "QA",
+      "requiredTaskACs": [
+        "QA/AC-2",
+        "QA/AC-3"
+      ],
+      "partialEvidence": [
+        {
+          "artifact": "ui-observations.json",
+          "label": "web: HT, luồng cũ"
+        },
+        {
+          "artifact": "grade-on-develop.json",
+          "label": "duyệt và công bố"
+        },
+        {
+          "artifact": "score-review-decisions.json",
+          "label": "hai quyết định duyệt/bác qua Chromium và PostgreSQL"
+        },
+        {
+          "artifact": "android-local.md",
+          "label": "Android local"
+        },
+        {
+          "artifact": "ios-api-seeded-receipt.json",
+          "label": "chuyển người dùng trên iPhone, so đúng phiếu và hai tệp"
+        },
+        {
+          "artifact": "ios-phone-picker.json",
+          "label": "37 ca hồi quy Swift; bộ chọn tệp trên iPhone có XCResult riêng"
+        },
+        {
+          "artifact": "grade-current-decisions.json",
+          "label": "duyệt/bác, giữ nguyên lượt ngoài phạm vi và lịch sử điểm"
+        },
+        {
+          "artifact": "learning-profile-regression.json",
+          "label": "hai phiên quản trị, có và thiếu quyền đọc hồ sơ học tập"
+        },
+        {
+          "artifact": "grade-queue-regression.json",
+          "label": "6 ca hàng chờ chấm và 24 ảnh trên bản admin đã ghép"
+        }
+      ],
+      "finalVerified": false
+    }
+  ],
+  "additionalRegressionCatalog": "regression/explicit-backend.json",
+  "rollReplayCatalog": "roll-lost-ack-current.json"
+}

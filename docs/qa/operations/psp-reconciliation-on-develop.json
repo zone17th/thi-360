@@ -1,0 +1,122 @@
+{
+  "runtimeSourceTree": "c8a6a8af8a3d303468e05b2312606950061f8e0c",
+  "harnessSourceTree": "305f5389b35b9df71392647646861204093d5fa7",
+  "targetDevelop": "ee6b875531522520dc3c9e43884425b919943c67",
+  "inputsSha256": {
+    "old": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1",
+    "new": "f91b4bd6866af003585dcfea3b8ce5becbeb0e0369b4a6440aaf66d651a84837",
+    "rollbackReader": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e"
+  },
+  "project": "uni3037-rehearsal-359f42150027",
+  "preFenceControl": {
+    "sendBeforeFence": 403,
+    "lookupBeforeReceipt": 404,
+    "commandsBeforeSeed": 0
+  },
+  "byDatabase": {
+    "restored": {
+      "refundId": "10800000-0000-4000-8000-000000000006",
+      "requestId": "10800000000040008000000000000006",
+      "amountVnd": 10000,
+      "dbState": "UNKNOWN",
+      "providerState": "RECEIVED",
+      "decision": "KEEP_CLOSED"
+    },
+    "candidate_copy": {
+      "refundId": "10800000-0000-4000-8000-000000000006",
+      "requestId": "10800000000040008000000000000006",
+      "amountVnd": 10000,
+      "dbState": "UNKNOWN",
+      "providerState": "RECEIVED",
+      "decision": "KEEP_CLOSED"
+    }
+  },
+  "providerLog": [
+    "ledger-1  | {\"lookup\":\"10800000000040008000000000000006\",\"matches\":0,\"amountVnd\":null}",
+    "ledger-1  | {\"lookup\":\"10800000000040008000000000000006\",\"matches\":1,\"amountVnd\":10000}",
+    "ledger-1  | {\"lookup\":\"10800000000040008000000000000006\",\"matches\":1,\"amountVnd\":10000}"
+  ],
+  "pspLedgerAfter": "200 10800000000040008000000000000006 10000",
+  "releaseDecision": "KEEP_CLOSED",
+  "lostAcknowledgementCase": {
+    "test": "signedRefundLosesAckAndCashRestartPreservesSourceIds",
+    "passed": 1,
+    "skipped": 0,
+    "refundVnd": 80000,
+    "externalCommands": 1,
+    "providerRecord": {
+      "txnRef": "DH261121ABC49C02",
+      "requestId": "01a247c89f8972d991780ef3358e9224",
+      "scaledAmount": "8000000",
+      "valid": true
+    },
+    "stateAfterRetry": "UNKNOWN",
+    "restoredSourceTransitions": [
+      {
+        "id": "8dc49ad4-2a45-4985-8653-28ccd99135d4",
+        "payment_id": "01a247c8-9cee-7e7b-a774-7c2037362ff7",
+        "amount_vnd": 200000
+      },
+      {
+        "id": "c99c5dae-b028-49c2-8e66-a42e1873d14c",
+        "payment_id": "01a247c8-9ead-75e3-9fc8-69e9a60cce86",
+        "amount_vnd": 200000
+      }
+    ],
+    "checkpointBefore": "0:0:0",
+    "checkpointAfter": "985:2:3",
+    "sourceReplayRunsAfterRestart": 2,
+    "ids": {
+      "orderId": "01a247c8-9ce7-7660-86c1-7ab8e2a1d1b2",
+      "paymentId": "01a247c8-9cee-7e7b-a774-7c2037362ff7",
+      "excessPaymentId": "01a247c8-9ead-75e3-9fc8-69e9a60cce86",
+      "refundId": "01a247c8-9f89-72d9-9177-8d216d200d30",
+      "decisionId": "01a247c8-9f35-75ae-be82-8996b8c3541e"
+    },
+    "junitSha256": "e7b6e4e7a0b29d572d9df21654f7b4f28fcf8c417dc39dce017a0225e923e457",
+    "wireSha256": "0a55acf3b5d8cdcf621edeff4a229c74a6bf5080fdf042e493ebdac779decfe2",
+    "mavenLogSha256": "66d9e4a1b1bc604154b03ab117fd1d8f0ccc9cf761274ea4b08f5399169f0c49",
+    "matchingApplicationClassFiles": 2920
+  },
+  "stockColdApi": false,
+  "stockColdWorker": false,
+  "patchedReader": {
+    "coldApiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "coldWorkerDeniedOrder": "10800000-0000-4000-8000-000000000001",
+    "ledger": "200 10800000000040008000000000000006 10000",
+    "releaseDecision": "KEEP_CLOSED"
+  },
+  "candidateRead": {
+    "database": "candidate_copy",
+    "dbRole": "roll_api",
+    "api": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "sourcesUnchanged": true,
+    "ledger": "200 10800000000040008000000000000006 10000"
+  },
+  "projectClean": true,
+  "cachedImages": {
+    "pg": "postgres:16-alpine",
+    "redis": "redis:7-alpine",
+    "minio": "minio/minio:RELEASE.2025-09-07T16-13-09Z",
+    "java": "quay.io/keycloak/keycloak:26.4",
+    "probe": "node:22-bookworm-slim"
+  },
+  "observedPullEvents": 0,
+  "negativeControl": "Prior packet rejected: no ledger lookup log",
+  "hashes": {
+    "artifacts.json": "4c9fc5cb22dd98111416fc1370613f42a1f95309e92d6146d6ca3b515b97b045",
+    "measurement.json": "2a42bc6f1d4dad19bd49d8168ecde6920fdaaed2b3297dd152567a5192ed8faf",
+    "ledger.log": "b25ae6e6fe3731fe8c407f650536e347395109a81b04007222afa20378110faf",
+    "old.dump": "73cdf2704a0446f0dceb9d704ea88ee526408aba45f46d0874bc38c32ce52d94",
+    "candidate.dump": "6de1955b510a20f07a38a2ea5fdfe5c14997c11e12c35bd6d4a585396c56dc34",
+    "candidate-objects.zip": "c6623b27a49b76e1c12d1f7adccc75920ef4f2a09337e9a40b98ae5943e952fa"
+  }
+}

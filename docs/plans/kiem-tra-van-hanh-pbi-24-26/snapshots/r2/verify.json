@@ -1,0 +1,111 @@
+{
+  "plan_sha256": "99d30dc22e32c4971ef53f983079d82ac686341a3233d5800e74d63d579832ba",
+  "spec_sha256": "5dc44e16f549bba1596fd473f7d6c5370a7ea187df952519022aa6964021f941",
+  "design_sha256": "91418f951c183a21431d9cf81880133e7fbbb40eaa150ec02f3131872cdf04d4",
+  "links": 440,
+  "broken_links": [],
+  "spec_acceptance": 18,
+  "decisions": 8,
+  "screens": 13,
+  "task_acceptance": 72,
+  "impact_rows": 55,
+  "tasks": {
+    "CONTRACT": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "ACCESS": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "UIBASE": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "POLICY": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "EVENT": {
+      "criteria": 3,
+      "impact": 3
+    },
+    "SUP": {
+      "criteria": 3,
+      "impact": 3
+    },
+    "MONEY": {
+      "criteria": 3,
+      "impact": 4
+    },
+    "EXAM": {
+      "criteria": 3,
+      "impact": 4
+    },
+    "FILE": {
+      "criteria": 3,
+      "impact": 3
+    },
+    "FLOW": {
+      "criteria": 3,
+      "impact": 3
+    },
+    "LEDGER": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "METRIC": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "TRACE": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "CLIENT": {
+      "criteria": 3,
+      "impact": 3
+    },
+    "REPORT": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "WEB": {
+      "criteria": 3,
+      "impact": 1
+    },
+    "ANDROID": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "IOS": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "DESK": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "JOURNAL": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "EXPORT": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "BOARD": {
+      "criteria": 3,
+      "impact": 1
+    },
+    "ROLL": {
+      "criteria": 3,
+      "impact": 2
+    },
+    "QA": {
+      "criteria": 3,
+      "impact": 2
+    }
+  },
+  "strict_lint_exit": 0
+}

@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.account
 
+import vn.unicom.thi360.feature.support.SupportEntry
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -778,6 +779,8 @@ private fun AccountListColumn(
             onClick = onOrdersClick,
             testTag = AccountTestTags.ORDERS_ROW,
         )
+
+        SupportEntry()
 
         AccountSectionHeader(
             title = stringResource(R.string.account_section_security),

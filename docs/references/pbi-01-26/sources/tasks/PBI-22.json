@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-22",
+    "key":  "UNI-1651",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G32N98FY21Z7KFFCMCCZR",
+    "title":  "PBI-22 Kết quả AI và ôn luyện trên ứng dụng",
+    "description":  "Theo SRS-HSA-QDA-001 mục 8.4 (FR-22).\n\nApp cung cấp màn kết quả tổng, chi tiết câu, lịch sử, giải thích AI, điểm mạnh/yếu, đề xuất luyện và tiến bộ theo FR-12 đến FR-17. Kết quả xuất hiện sau khi chấm, không cần email hay tài khoản LMS riêng.\n\nCác trạng thái Đang chấm, Đang phân tích, Chưa đủ dữ liệu, Hết quyền AI, Lỗi dịch vụ hiển thị riêng; điểm xem được khi AI đang xử lý. Công thức và lời giải AI dễ đọc, không chạy mã hoặc liên kết không kiểm soát do AI tạo.\n\nChọn chủ đề, bắt đầu bài luyện và xem tiến bộ ngay trong app. Quyền, hạn mức, phạm vi nguồn, kết quả dùng chung với web, không có hạn mức riêng chỉ vì đổi nền tảng. Phản hồi AI trên app vào cùng hàng xử lý admin.\n\nAC-22: kết quả và nhận xét đúng tài khoản/lượt; hết quyền bị chặn cả API; AI lỗi vẫn xem được điểm; luyện từ đề xuất trong app lưu lịch sử chung với web.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

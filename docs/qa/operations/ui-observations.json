@@ -1,0 +1,106 @@
+{
+  "web": {
+    "tree": "cf0cf74ef173824029f99d3c169a2bfc6466a54a",
+    "junit": {
+      "web-run-113046/support1.xml": {
+        "rawSha256": "0ba61257a9b88fbc445f35fba1ac1645f16619bc51dafbd8078494abbd46ea6d",
+        "cases": [
+          {
+            "case": "@open order submission recovers one receipt in two sessions; other learners cannot recover it or the files",
+            "state": "passed"
+          },
+          {
+            "case": "@legacy account keeps public help and never opens the file picker",
+            "state": "passed"
+          }
+        ]
+      },
+      "web-run-113046/lifecycle1.xml": {
+        "rawSha256": "43f7ed6b294fe0ad615afee18ae54424b7231b346f84eca829f8160932f56e44",
+        "cases": [
+          {
+            "case": "@positive-intake order submission recovers one receipt in two sessions; other learners cannot recover it or the files",
+            "state": "passed"
+          }
+        ]
+      },
+      "web-run-113046/reader1.xml": {
+        "rawSha256": "71b7fc92968a95ebc013fb5112926407b95f0241b167624f104007e65171ca39",
+        "cases": [
+          {
+            "case": "real screen reader announces required fields and a new public message once",
+            "state": "passed"
+          }
+        ]
+      },
+      "web-run-113046/regression1.xml": {
+        "rawSha256": "61d582cb63e8e4b0e42121623919af26f86fcf5b9776a76cee6e4a997ab2522b",
+        "cases": [
+          {
+            "case": "Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33) › AC-1: màn chuẩn bị DS-HSA-FULL-MINI (và 404 khác tài khoản) -> bắt đầu lượt -> làm Phần 1 -> trạng thái Đã lưu",
+            "state": "passed"
+          },
+          {
+            "case": "Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33) › AC-9: tuần tự 3 phần DS-HSA-FULL-MINI -> chọn 3 môn Khoa học Phần 3 -> Nộp bài -> Lượt thi đã đóng -> Xem kết quả",
+            "state": "passed"
+          },
+          {
+            "case": "Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33) › AC-13: hết giờ theo TestClock trên DS-BCA-FULL-MINI SHARED -> máy chủ tự đóng lượt, không cho sửa sau hạn",
+            "state": "passed"
+          },
+          {
+            "case": "Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33) › AC-33: đề THPTQG Toán 3 phần điều hướng tự do (FREE) -> nhảy tab Phần 3 <-> 2 <-> 1, lưu & khôi phục sau reload",
+            "state": "passed"
+          },
+          {
+            "case": "FS-6 Kết quả, Xem lại & Lịch sử › AC-10, AC-13, AC-16, AC-17: SCORE ẩn xem lại, 403/404/409, và Lịch sử 2 dòng + lọc + Back giữ query",
+            "state": "passed"
+          },
+          {
+            "case": "FS-6 Kết quả, Xem lại & Lịch sử › AC-23: ảnh lời giải (/solution-assets/) ẩn hoàn toàn ở SCORE_AND_ANSWERS và tải 200 ở FULL_SOLUTION",
+            "state": "failure"
+          },
+          {
+            "case": "Bài thi của tôi & Đơn của tôi › AC-19: mua xong thấy thẻ bài thi trên /home và nút Bắt đầu trỏ /prepare/<uuid>",
+            "state": "failure"
+          },
+          {
+            "case": "Bài thi của tôi & Đơn của tôi › AC-20: Đơn của tôi — hủy đơn chờ và xem chi tiết đơn",
+            "state": "failure"
+          }
+        ]
+      },
+      "web-run-113949/regression1.xml": {
+        "rawSha256": "921c1b5e364ca0cfe33b55828de9d15fb38a55f8589f3c0385e008ec184b1fbf",
+        "cases": [
+          {
+            "case": "FS-6 Kết quả, Xem lại & Lịch sử › AC-23: ảnh lời giải (/solution-assets/) ẩn hoàn toàn ở SCORE_AND_ANSWERS và tải 200 ở FULL_SOLUTION",
+            "state": "passed"
+          },
+          {
+            "case": "Bài thi của tôi & Đơn của tôi › AC-19: mua xong thấy thẻ bài thi trên /home và nút Bắt đầu trỏ /prepare/<uuid>",
+            "state": "passed"
+          },
+          {
+            "case": "Bài thi của tôi & Đơn của tôi › AC-20: Đơn của tôi — hủy đơn chờ và xem chi tiết đơn",
+            "state": "passed"
+          }
+        ]
+      }
+    },
+    "allEightRegressionsEventuallyPassed": true,
+    "firstRegressionFailures": 3
+  },
+  "board": {
+    "tree": "9c8997d4bdb7ce665ab8a09c0c871b8892264c65",
+    "commandSource": "e2e/tests/operations-reports.spec.ts",
+    "reporterSha256": "f0df85cedce059fab085a6f32542c8b5dd9dae0e934222267cb8b82237db708f",
+    "reporter": [
+      "  ok 1 tests\\operations-reports.spec.ts:35:5 › retained reports, owner exports and foreign denial at 320 (26.5s)",
+      "  ok 2 tests\\operations-reports.spec.ts:35:5 › retained reports, owner exports and foreign denial at 1280 (23.2s)",
+      "",
+      "  2 passed (50.6s)"
+    ]
+  },
+  "scope": "Local test logs only; rechecking them does not establish the final PR SHA."
+}

@@ -1,0 +1,154 @@
+{
+  "product": "e69d2c297cc575c8af73e5cf2ed91a50cd7145fd",
+  "admin": "fb412a2353a1f64f6862ed5ddcb1c2005c6f1842",
+  "backend": "ebfab93b35b7a5db93f3133d2662f35a2f94f35d",
+  "compiledBackendSource": "2466ffd2539b20459878d9b40a1d7a664523257b",
+  "build": "oIaqXjrEjrr0l4K1gFKTa",
+  "driver": "6d12b6cce952947957a89bf6a5df4f78700c2bcd876fd7653719b116a737cc84",
+  "fixture": "8ad503f7f8116f431e33f1522562914d2f45e3a73b9222f01782f7c6e0d5cc77",
+  "case": "ReportStatesIT#inspectReportStates",
+  "command": [
+    "mvn",
+    "-o",
+    "-Dit.test=ReportStatesIT#inspectReportStates",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "issue": "UNI-3038",
+  "counts": {
+    "tests": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0
+  },
+  "exit": 0,
+  "run": "run-5im1t6ps",
+  "observed": {
+    "browser": "158.0.8127.18",
+    "views": [
+      {
+        "locale": "vi",
+        "width": 320,
+        "empty": {
+          "snapshot": "b79109db-4c46-4345-b90b-73444938ecb7",
+          "read": 200,
+          "rows": 0,
+          "closedWithEscape": true,
+          "returnedToExport": true,
+          "createCalls": 0
+        },
+        "reconcile": {
+          "snapshot": "1f2106ce-3330-4f79-9925-f37cc7e8f0e7",
+          "sameSnapshotOnReturn": true,
+          "heldFailure": 503,
+          "reportRead": 200,
+          "detailRead": 200,
+          "rows": 1,
+          "metric": "RECEIVED",
+          "businessDate": "2018-07-02"
+        },
+        "export": {
+          "heldFailure": 503,
+          "create": 202,
+          "job": "69efaf25-e29c-4da6-92f5-072dfd0f2ebf",
+          "sameIdempotencyKey": true,
+          "jobState": "QUEUED",
+          "fetchedState": "READY",
+          "statusRead": 200,
+          "posted": 2,
+          "headers": [
+            "metric",
+            "businessDate"
+          ],
+          "rowCount": 1,
+          "csvSha256": "079fdca2bd65b70dbd52081145d515a597f0795418d48db44fb44ddf7798a0fc",
+          "returnedFocus": true
+        },
+        "images": [
+          "BC-02-empty-320.png",
+          "BC-03-empty-320.png",
+          "BC-02-loading-320.png",
+          "BC-02-error-320.png",
+          "BC-02-one-row-320.png",
+          "BC-03-creating-320.png",
+          "BC-03-error-320.png",
+          "BC-03-queued-320.png",
+          "BC-03-ready-320.png"
+        ]
+      },
+      {
+        "locale": "en",
+        "width": 1280,
+        "empty": {
+          "snapshot": "dc5e60a9-b0fc-479a-9c1c-203bbfaa9789",
+          "read": 200,
+          "rows": 0,
+          "closedWithEscape": true,
+          "returnedToExport": true,
+          "createCalls": 0
+        },
+        "reconcile": {
+          "snapshot": "8fd3bc6c-4351-4287-8e8d-b936adaecd48",
+          "sameSnapshotOnReturn": true,
+          "heldFailure": 503,
+          "reportRead": 200,
+          "detailRead": 200,
+          "rows": 1,
+          "metric": "RECEIVED",
+          "businessDate": "2018-07-02"
+        },
+        "export": {
+          "heldFailure": 503,
+          "create": 202,
+          "job": "c2da99a8-b47f-4a32-adc3-c6939b675d17",
+          "sameIdempotencyKey": true,
+          "jobState": "QUEUED",
+          "fetchedState": "READY",
+          "statusRead": 200,
+          "posted": 2,
+          "headers": [
+            "metric",
+            "businessDate"
+          ],
+          "rowCount": 1,
+          "csvSha256": "079fdca2bd65b70dbd52081145d515a597f0795418d48db44fb44ddf7798a0fc",
+          "returnedFocus": true
+        },
+        "images": [
+          "BC-02-empty-1280.png",
+          "BC-03-empty-1280.png",
+          "BC-02-loading-1280.png",
+          "BC-02-error-1280.png",
+          "BC-02-one-row-1280.png",
+          "BC-03-creating-1280.png",
+          "BC-03-error-1280.png",
+          "BC-03-queued-1280.png",
+          "BC-03-ready-1280.png"
+        ]
+      }
+    ]
+  },
+  "images": {
+    "BC-02-empty-1280.png": "2f3e231f69f0c037dada097d99bc358f05c69b20585f3004be195f60f69ffc1e",
+    "BC-02-empty-320.png": "dc80f50a11e6ae6f565cb7ca7c29e7388f986b48003d7bda295d9b01c1ec816c",
+    "BC-02-error-1280.png": "d6e1826a42c67d1bf82916d43012bedd64f647ee2c9530f33eb67502ef84c00b",
+    "BC-02-error-320.png": "ae32f192d1f1f73604b9e570f30beef26ddfc3f6a3ca055d25c7a2470253e710",
+    "BC-02-loading-1280.png": "94354938a99f49ab1486fd6d8b3d471f099ed2750eea7c3ead9c4c5198162e62",
+    "BC-02-loading-320.png": "ee68c2022eff8b2b6faf357ca41ccde56db023a88ff4db04fd9457e85363b2bd",
+    "BC-02-one-row-1280.png": "6d49c8650bff31a9f946f375fb5817afbedf36c23c255acdb10b7242c6ca0dc0",
+    "BC-02-one-row-320.png": "4dfab82545d28291920932bd6e195c032ed78828c5bf5b1370d672e26aa58d6c",
+    "BC-03-creating-1280.png": "a7cc5cf77dd767d0618fad2c6ff1dc207601596107809a9c71e27076d4e063f5",
+    "BC-03-creating-320.png": "fabdb848db3f79c4e43950d535e6cdb918e42fa7d6e2c44a195a8a60cce0f87f",
+    "BC-03-empty-1280.png": "9013b24d25bd481b9430532a3996f62e89e267c0126f0090ac2d696f0ec36efc",
+    "BC-03-empty-320.png": "75510085b6d805c863ddb2b3a33e191ac93520fe91df30e6974750ca198a2c0f",
+    "BC-03-error-1280.png": "bb0f8a7474cdb56b20d995005b295724aaa839924d3414464f3818eb9ea99ccc",
+    "BC-03-error-320.png": "98802977b3f5700078e0040618a315ae2f1d6152684b9696d05e3964673f7b1f",
+    "BC-03-queued-1280.png": "55b99ee6a83e69195422f03f79bed82eb02ab8a877c84e06ad2b96e1c8a2c161",
+    "BC-03-queued-320.png": "575ee9a23940198bdba5bb4e800c8ad78f8600cefa62abe385567c3ebb87ea1c",
+    "BC-03-ready-1280.png": "eae98251f8e782e9265d9f9ce971e3cec6a0b6a6f24870bd6041f49b9feaba28",
+    "BC-03-ready-320.png": "ea58ef6a062641a3ff7c1e7b3e172e437ae0245b236da315897b618c633c9304"
+  },
+  "originalJunitSha256": "b0004e4ec319a2ce89227b71a3848d6a40a73e063c0f1b6e0d86bac76fb20773",
+  "publicJunitSha256": "6c0f3ef5b2295b7c951cacff50ef6d45cfaf030c3b51eaa83e8ff1f70402db9e",
+  "scope": "BC-02/03 only. Fresh private snapshots seeded through service. Controlled 503 for a saved detail GET and retained scope export POST before processing; reopen the same cut via keyboard, retry same idempotency key and download actual private CSV after job worker. No BC-01/production/native claim."
+}

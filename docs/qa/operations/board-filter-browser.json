@@ -1,0 +1,78 @@
+{
+  "issue": "UNI-3038",
+  "area": "board",
+  "fixture": "qa-board-cuts-20261207-170052",
+  "productSource": "0053323b45166f6a017c586688cf5bbc15665520",
+  "started": "2026-12-07T17:00:52.877264+07:00",
+  "finished": "2026-12-07T17:07:15.266401+07:00",
+  "build": "g-EJmrI3sQdzK3I8y9FKt",
+  "test": "retains M1 across reversal, M2, draft edit, reconciliation, export and invalidation",
+  "file": "operations/report-cuts.spec.ts",
+  "stats": {
+    "startTime": "2026-12-07T10:06:22.890Z",
+    "duration": 49334.576,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "xmlSha256": "3d49b5e960e0d70b319e518b5ef2839b07a48f3e672d6760edbeb8036f85d248",
+  "browserSha256": "c9f5bf6d31787aef4e1f3c7da9753f2a9430ccfd47252814d9b1efb9e9c49fda",
+  "images": {
+    "current-reports-header-320.png": "fdc62437de5d1af46f50d26b0084d82c5d374fb1cdb8551819ca143d753a7bc5",
+    "current-reports-header-1280.png": "fde9898ca9f24517818401c77a88620303e7385b365c1ba4b9bb2987bbe4ceb0"
+  },
+  "savedCuts": {
+    "start": "2019-04-08",
+    "end": "2019-04-10",
+    "headers": "people,paidOrders,primary,excess,gross,refund,reversed,netRefund,net",
+    "m1": {
+      "snapshotId": "993d2383-568c-4f9b-ba69-3bf7e630983a",
+      "asOf": "2026-12-07T10:06:33.675845Z",
+      "watermarks": {
+        "commerce": {
+          "asOf": "2026-12-07T10:06:33.677178Z",
+          "watermark": 7
+        }
+      },
+      "csvSha256": "aaf4eb3e8d9011545eaa9db6b3bef7350b9cadefa53a9e3861f22c5900e7d9e6",
+      "values": [
+        1,
+        1,
+        120000,
+        0,
+        120000,
+        50000,
+        0,
+        50000,
+        70000
+      ],
+      "returnedFocus": "metric-net"
+    },
+    "m2": {
+      "snapshotId": "22c14cdc-0f6c-4764-855d-71e503909790",
+      "asOf": "2026-12-07T10:06:35.354269Z",
+      "watermarks": {
+        "commerce": {
+          "asOf": "2026-12-07T10:06:35.354526Z",
+          "watermark": 8
+        }
+      },
+      "csvSha256": "e60904c7d595a91b8bce6ba4f29ad0af5e8594f868602d95995d061c39838510",
+      "values": [
+        1,
+        1,
+        120000,
+        0,
+        120000,
+        50000,
+        50000,
+        0,
+        120000
+      ],
+      "returnedFocus": "metric-net"
+    },
+    "expiredStatus": 410
+  },
+  "executedSpecSha256": "ec64fbd2198e59c90983bae9535ac2ca22eaff4442f2a3dacb5a53935f884c42"
+}

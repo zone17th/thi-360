@@ -1,0 +1,60 @@
+{
+  "check": {
+    "candidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+    "app": "fa6fe674c78986d2dc20a09120bcf656fe541a81",
+    "ui": "e5595eb8b0129e038ec1e0123983b84408fabb91",
+    "contract": "16f3204264c0611d229156057d2c1e9e6803e1b9",
+    "xcode": "Xcode 27.1\nBuild version 27A9275",
+    "pinnedPackages": 12,
+    "readyAlready": false,
+    "rootFree": 120127488,
+    "buildFree": 120127488,
+    "sameVolume": true,
+    "buildSpaceRequired": 5368709120,
+    "rootReserve": 597688320,
+    "buildDestination": "/Users/devin/ios/uni3010-run/editor-final-DD",
+    "mode": "check",
+    "simulatorUsed": false,
+    "verifiedArchiveFiles": 2863,
+    "archiveSha256": "3fab184c5697c83de23f31e76972d2cd0162b0cd21fe31fcab110e02094f6d1b"
+  },
+  "stationControls": {
+    "candidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+    "componentControls": {
+      "vi": [
+        99.67,
+        99.67
+      ],
+      "en": [
+        68.67,
+        68.67
+      ]
+    },
+    "rejected": {
+      "historical-build": "wrong candidate",
+      "unbuilt-final": "signed build not present",
+      "vi-clipped": "outside visible bounds",
+      "vi-early": "not bracketed",
+      "vi-mixed-run": "different run",
+      "en-clipped": "outside visible bounds",
+      "en-early": "not bracketed",
+      "en-mixed-run": "different run",
+      "old-live-xcresult-with-speech-only": "Missing active error frame or geometry"
+    },
+    "finalBuildPresent": false,
+    "liveProductRuns": 0,
+    "readOnly": true
+  },
+  "buildToolSha256": "9c53051cc46e1d34e5f5f8a7493da444f9e4074e8d4a5186bcf9ed5772567900",
+  "packetSha256": "75a3c85958c7ee1da62c540e0ea911d16bfb6ed39324d4085afd32c549d284a3",
+  "archiveSha256": "8e5d83cb90641f9dca5e849a75fd52785a4d559045ddb7de993e026ee6e78564",
+  "windowsStation": {
+    "ht02_simulator.py": "d42e7af6d079921326fca11365021a4a4df856c32ad6959b2edd7ee8b0a181dd",
+    "ht02-station.py": "82861feaf712f7db038d8f15fcfaa31206768f6b23e31440815a94281d2fdaf2",
+    "ht02_final_frames.py": "271008579f708f7cff476d5349fa65aa156c62a6af957aa838ebcab59ae488f6",
+    "run-final-ht02.py": "27084e14b5ea1818706b5c60a50184d3f5bdb9bcad4208f3740d89d8e792c7a2"
+  },
+  "checkedOriginFixture": "prepare the W5 learner's own order and scored attempt",
+  "buildRun": false,
+  "liveRun": false
+}

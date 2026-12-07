@@ -1,0 +1,108 @@
+{
+  "issue": "UNI-3032",
+  "check": {
+    "candidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+    "fullArchiveSha256": "fa6ab7f5444baeffc017e480af0690409c16af3177e2539397ba0b37ae21b36b",
+    "verifiedFiles": 2864,
+    "roots": {
+      "apps/ios": "ee5f3be62ae96379ea7ccf0426c4e9b11af144d0",
+      "contracts/mobile": "16f3204264c0611d229156057d2c1e9e6803e1b9",
+      "docs/specs/fixtures/rich-text-samples.json": "4e4cd15e6dc2be6844ad9be90a92d969374eb122",
+      "e2e/fixtures/android-intake/ios-speech/SpeechReceiptProbe.m": "62f250c279fb3721ddb15e77f972693ab72eb2af"
+    },
+    "xcode": "Xcode 27.1\nBuild version 27A9275",
+    "pins": 12,
+    "deviceInputs": {
+      "phone": {
+        "simulator": "14430519-F1C2-411C-8A7A-52228A7AFB77",
+        "holderSha256": "b5a76d2f9e5ce261fe643264d55d347f2b0b67b676e80bac4001ad623ac83130",
+        "configSha256": "e126fff9203e5f968e5598769003ae23db52f30c1965747ddb411d3567081f5b",
+        "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-holder.der"
+      },
+      "tablet": {
+        "simulator": "EF4C014D-717E-441F-84AC-745AC4A58721",
+        "holderSha256": "50dae34169cdfcd157da47b6609805b465f4ecae37bc964d1e0d9b539f458a95",
+        "configSha256": "6067aa24876031b50a1fa6b8862a1f9263962f2f2e76b04c8465dde5fa2081f1",
+        "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/tablet-holder.der"
+      },
+      "duo": {
+        "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+        "holderSha256": "70fde66b68a5e67c25544759c82f427bd72b154469fa87c9c5b368b167a6d162",
+        "configSha256": "7a19e2495d0231b7873c1ba24ac87df57f4a14d1835f2a652bf90882cebced77",
+        "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/duo-holder.der"
+      }
+    },
+    "privateTests": {
+      "Thi360Tests/Support/HolderPreflightTests.swift": "69a7959d8cbe619aaabba26863785e44bb698d730cab9f9b0af5522c6219a075",
+      "Thi360UITests/Support/RawFixturePreflightTests.swift": "84ffbbe567c507b44a2fca82d4153cfa2ae74da53e9f60139048f86f52640ca6"
+    },
+    "availableBuildBytes": 134361088,
+    "availableRootBytes": 134361088,
+    "minimumBuildBytes": 5368709120,
+    "minimumRootBytes": 597688320,
+    "mode": "check",
+    "buildCompleted": false,
+    "simulatorUsed": false,
+    "deviceTests": 0,
+    "livePassed": false,
+    "builderSha256": "9ea0c2eb618859c49959eb8b98655b3e64c2cf636c3cff5e69bcc6780c6a3cb8"
+  },
+  "portableBuildAdmission": {
+    "exit": 1,
+    "reason": "insufficient workspace storage; no changes made",
+    "inputs": {
+      "candidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "fullArchiveSha256": "fa6ab7f5444baeffc017e480af0690409c16af3177e2539397ba0b37ae21b36b",
+      "verifiedFiles": 2864,
+      "roots": {
+        "apps/ios": "ee5f3be62ae96379ea7ccf0426c4e9b11af144d0",
+        "contracts/mobile": "16f3204264c0611d229156057d2c1e9e6803e1b9",
+        "docs/specs/fixtures/rich-text-samples.json": "4e4cd15e6dc2be6844ad9be90a92d969374eb122",
+        "e2e/fixtures/android-intake/ios-speech/SpeechReceiptProbe.m": "62f250c279fb3721ddb15e77f972693ab72eb2af"
+      },
+      "xcode": "Xcode 27.1\nBuild version 27A9275",
+      "pins": 12,
+      "deviceInputs": {
+        "phone": {
+          "simulator": "14430519-F1C2-411C-8A7A-52228A7AFB77",
+          "holderSha256": "b5a76d2f9e5ce261fe643264d55d347f2b0b67b676e80bac4001ad623ac83130",
+          "configSha256": "e126fff9203e5f968e5598769003ae23db52f30c1965747ddb411d3567081f5b",
+          "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-holder.der"
+        },
+        "tablet": {
+          "simulator": "EF4C014D-717E-441F-84AC-745AC4A58721",
+          "holderSha256": "50dae34169cdfcd157da47b6609805b465f4ecae37bc964d1e0d9b539f458a95",
+          "configSha256": "6067aa24876031b50a1fa6b8862a1f9263962f2f2e76b04c8465dde5fa2081f1",
+          "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/tablet-holder.der"
+        },
+        "duo": {
+          "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+          "holderSha256": "70fde66b68a5e67c25544759c82f427bd72b154469fa87c9c5b368b167a6d162",
+          "configSha256": "7a19e2495d0231b7873c1ba24ac87df57f4a14d1835f2a652bf90882cebced77",
+          "publicDer": "/Users/devin/ios/uni3010-handoff/mac-results/duo-holder.der"
+        }
+      },
+      "privateTests": {
+        "Thi360Tests/Support/HolderPreflightTests.swift": "69a7959d8cbe619aaabba26863785e44bb698d730cab9f9b0af5522c6219a075",
+        "Thi360UITests/Support/RawFixturePreflightTests.swift": "84ffbbe567c507b44a2fca82d4153cfa2ae74da53e9f60139048f86f52640ca6"
+      },
+      "availableBuildBytes": 128102400,
+      "availableRootBytes": 128102400,
+      "minimumBuildBytes": 5368709120,
+      "minimumRootBytes": 597688320,
+      "mode": "build",
+      "buildCompleted": false,
+      "simulatorUsed": false,
+      "deviceTests": 0,
+      "livePassed": false
+    }
+  },
+  "wrongHolderControl": {
+    "exit": 1,
+    "mode": "check",
+    "reason": "holder mismatch",
+    "simulatorUsed": false
+  },
+  "packetSha256": "59da7f4ca26707873773bf30c0c2a3ba426cb6164bc775d17d369c2ba3a09b4b",
+  "simulatorCountExercised": 0
+}

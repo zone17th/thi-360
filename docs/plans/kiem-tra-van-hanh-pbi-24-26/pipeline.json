@@ -1,0 +1,537 @@
+{
+  "tasks": [
+    {
+      "id": "CONTRACT",
+      "wave": 1,
+      "hard": [
+        "G2",
+        "G3"
+      ],
+      "soft": [],
+      "weight": 3,
+      "risk": "high",
+      "blocks": [
+        "EVENT",
+        "SUP",
+        "MONEY",
+        "EXAM"
+      ],
+      "waits": [
+        "UIBASE",
+        "POLICY"
+      ],
+      "downstreamWeight": 115
+    },
+    {
+      "id": "ACCESS",
+      "wave": 1,
+      "hard": [
+        "G2",
+        "G3"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "SUP",
+        "MONEY",
+        "EXAM",
+        "FILE",
+        "TRACE",
+        "REPORT",
+        "EXPORT"
+      ],
+      "waits": [
+        "UIBASE"
+      ],
+      "downstreamWeight": 110
+    },
+    {
+      "id": "UIBASE",
+      "wave": 1,
+      "hard": [
+        "G2",
+        "G3"
+      ],
+      "soft": [
+        "CONTRACT",
+        "ACCESS"
+      ],
+      "weight": 3,
+      "risk": "standard",
+      "blocks": [
+        "MONEY",
+        "EXAM",
+        "WEB",
+        "ANDROID",
+        "IOS",
+        "DESK",
+        "JOURNAL",
+        "BOARD"
+      ],
+      "waits": [],
+      "downstreamWeight": 100
+    },
+    {
+      "id": "POLICY",
+      "wave": 1,
+      "hard": [
+        "G2",
+        "G3"
+      ],
+      "soft": [
+        "CONTRACT",
+        "G-ABI-MAC"
+      ],
+      "weight": 3,
+      "risk": "high",
+      "blocks": [
+        "SUP",
+        "FILE",
+        "FLOW",
+        "WEB",
+        "ANDROID",
+        "IOS",
+        "ROLL"
+      ],
+      "waits": [
+        "EVENT"
+      ],
+      "downstreamWeight": 89
+    },
+    {
+      "id": "EVENT",
+      "wave": 2,
+      "hard": [
+        "CONTRACT"
+      ],
+      "soft": [
+        "POLICY"
+      ],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "FILE",
+        "FLOW",
+        "LEDGER",
+        "METRIC",
+        "TRACE",
+        "EXPORT"
+      ],
+      "waits": [
+        "SUP",
+        "MONEY",
+        "EXAM"
+      ],
+      "downstreamWeight": 89
+    },
+    {
+      "id": "SUP",
+      "wave": 2,
+      "hard": [
+        "CONTRACT",
+        "ACCESS",
+        "POLICY"
+      ],
+      "soft": [
+        "EVENT",
+        "G-ABI-MAC"
+      ],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "FILE",
+        "FLOW",
+        "METRIC",
+        "TRACE"
+      ],
+      "waits": [
+        "MONEY"
+      ],
+      "downstreamWeight": 84
+    },
+    {
+      "id": "MONEY",
+      "wave": 2,
+      "hard": [
+        "CONTRACT",
+        "ACCESS",
+        "UIBASE"
+      ],
+      "soft": [
+        "EVENT",
+        "SUP"
+      ],
+      "weight": 8,
+      "risk": "high",
+      "blocks": [
+        "FLOW",
+        "LEDGER",
+        "METRIC",
+        "TRACE",
+        "DESK"
+      ],
+      "waits": [
+        "EXAM"
+      ],
+      "downstreamWeight": 84
+    },
+    {
+      "id": "EXAM",
+      "wave": 2,
+      "hard": [
+        "CONTRACT",
+        "ACCESS",
+        "UIBASE"
+      ],
+      "soft": [
+        "EVENT",
+        "MONEY",
+        "G-ABI-MAC"
+      ],
+      "weight": 8,
+      "risk": "high",
+      "blocks": [
+        "FLOW",
+        "METRIC",
+        "TRACE",
+        "DESK"
+      ],
+      "waits": [],
+      "downstreamWeight": 79
+    },
+    {
+      "id": "FILE",
+      "wave": 3,
+      "hard": [
+        "SUP",
+        "POLICY",
+        "ACCESS",
+        "EVENT"
+      ],
+      "soft": [
+        "G-ABI-MAC"
+      ],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "CLIENT"
+      ],
+      "waits": [
+        "FLOW",
+        "TRACE"
+      ],
+      "downstreamWeight": 48
+    },
+    {
+      "id": "FLOW",
+      "wave": 3,
+      "hard": [
+        "SUP",
+        "MONEY",
+        "EXAM",
+        "EVENT",
+        "POLICY"
+      ],
+      "soft": [
+        "FILE"
+      ],
+      "weight": 8,
+      "risk": "high",
+      "blocks": [
+        "CLIENT",
+        "DESK"
+      ],
+      "waits": [
+        "METRIC",
+        "TRACE"
+      ],
+      "downstreamWeight": 48
+    },
+    {
+      "id": "LEDGER",
+      "wave": 3,
+      "hard": [
+        "MONEY",
+        "EVENT"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "REPORT"
+      ],
+      "waits": [],
+      "downstreamWeight": 28
+    },
+    {
+      "id": "METRIC",
+      "wave": 3,
+      "hard": [
+        "SUP",
+        "EXAM",
+        "MONEY",
+        "EVENT"
+      ],
+      "soft": [
+        "FLOW"
+      ],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "REPORT"
+      ],
+      "waits": [],
+      "downstreamWeight": 28
+    },
+    {
+      "id": "TRACE",
+      "wave": 3,
+      "hard": [
+        "EVENT",
+        "ACCESS",
+        "MONEY",
+        "EXAM",
+        "SUP"
+      ],
+      "soft": [
+        "FLOW",
+        "FILE"
+      ],
+      "weight": 8,
+      "risk": "high",
+      "blocks": [
+        "CLIENT",
+        "JOURNAL"
+      ],
+      "waits": [],
+      "downstreamWeight": 48
+    },
+    {
+      "id": "CLIENT",
+      "wave": 4,
+      "hard": [
+        "FILE",
+        "FLOW",
+        "TRACE"
+      ],
+      "soft": [
+        "G-ABI-MAC"
+      ],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "WEB",
+        "ANDROID",
+        "IOS",
+        "DESK",
+        "JOURNAL",
+        "BOARD"
+      ],
+      "waits": [],
+      "downstreamWeight": 43
+    },
+    {
+      "id": "REPORT",
+      "wave": 4,
+      "hard": [
+        "LEDGER",
+        "METRIC",
+        "ACCESS"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "EXPORT",
+        "BOARD"
+      ],
+      "waits": [],
+      "downstreamWeight": 23
+    },
+    {
+      "id": "WEB",
+      "wave": 5,
+      "hard": [
+        "CLIENT",
+        "UIBASE",
+        "POLICY"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "standard",
+      "blocks": [
+        "ROLL"
+      ],
+      "waits": [],
+      "downstreamWeight": 13
+    },
+    {
+      "id": "ANDROID",
+      "wave": 5,
+      "hard": [
+        "CLIENT",
+        "UIBASE",
+        "POLICY"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "standard",
+      "blocks": [
+        "QA"
+      ],
+      "waits": [],
+      "downstreamWeight": 8
+    },
+    {
+      "id": "IOS",
+      "wave": 5,
+      "hard": [
+        "CLIENT",
+        "UIBASE",
+        "POLICY",
+        "G-MAC"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "standard",
+      "blocks": [
+        "QA"
+      ],
+      "waits": [],
+      "downstreamWeight": 8
+    },
+    {
+      "id": "DESK",
+      "wave": 5,
+      "hard": [
+        "CLIENT",
+        "UIBASE",
+        "FLOW",
+        "MONEY",
+        "EXAM"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "ROLL"
+      ],
+      "waits": [],
+      "downstreamWeight": 13
+    },
+    {
+      "id": "JOURNAL",
+      "wave": 5,
+      "hard": [
+        "CLIENT",
+        "UIBASE",
+        "TRACE"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "standard",
+      "blocks": [
+        "QA"
+      ],
+      "waits": [],
+      "downstreamWeight": 8
+    },
+    {
+      "id": "EXPORT",
+      "wave": 5,
+      "hard": [
+        "REPORT",
+        "EVENT",
+        "ACCESS"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "BOARD",
+        "ROLL"
+      ],
+      "waits": [],
+      "downstreamWeight": 18
+    },
+    {
+      "id": "BOARD",
+      "wave": 6,
+      "hard": [
+        "REPORT",
+        "EXPORT",
+        "CLIENT",
+        "UIBASE"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "standard",
+      "blocks": [
+        "QA"
+      ],
+      "waits": [],
+      "downstreamWeight": 8
+    },
+    {
+      "id": "ROLL",
+      "wave": 6,
+      "hard": [
+        "EXPORT",
+        "DESK",
+        "WEB",
+        "POLICY"
+      ],
+      "soft": [],
+      "weight": 5,
+      "risk": "high",
+      "blocks": [
+        "QA"
+      ],
+      "waits": [],
+      "downstreamWeight": 8
+    },
+    {
+      "id": "QA",
+      "wave": 7,
+      "hard": [
+        "BOARD",
+        "ROLL",
+        "ANDROID",
+        "IOS",
+        "JOURNAL"
+      ],
+      "soft": [],
+      "weight": 8,
+      "risk": "high",
+      "blocks": [],
+      "waits": [],
+      "downstreamWeight": 0
+    }
+  ],
+  "criticalPath": [
+    "ACCESS",
+    "MONEY",
+    "FLOW",
+    "CLIENT",
+    "DESK",
+    "ROLL",
+    "QA"
+  ],
+  "criticalWeight": 44,
+  "totalWeight": 129,
+  "handoffPath": [
+    "CONTRACT",
+    "POLICY",
+    "EVENT",
+    "SUP",
+    "MONEY",
+    "EXAM",
+    "FLOW",
+    "TRACE",
+    "CLIENT",
+    "DESK",
+    "ROLL",
+    "QA"
+  ]
+}

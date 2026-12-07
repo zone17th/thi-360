@@ -1,0 +1,146 @@
+{
+  "executed": 0,
+  "ciVerified": false,
+  "base": {
+    "source": "42d80af0c4edf3dca817e5f0e7a49262c95bf9a2",
+    "previous": "d97126a8f7c6082715b0091902043be55a0b8f7c",
+    "namesSha256": "afaa4c6dfb4e57e06dbb2b3f2fd75bda1e0593cc3bb4c93884cf410ac087eb3f",
+    "registered": 539,
+    "priorRegistered": 539,
+    "added": [
+      [
+        "chromium",
+        "exam-allocation.spec.ts",
+        "bài ôn theo môn (uniworkos 1771): bước 1 không khai số, bước 2 đặt số câu, thời lượng, thang điểm trên màn ma trận như Toán HSA"
+      ],
+      [
+        "chromium",
+        "exam-hsa-step1-back.spec.ts",
+        "HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, không có bảng tổng quan (uniworkos 1771)"
+      ],
+      [
+        "chromium",
+        "exam-hsa-structure.spec.ts",
+        "HSA Tự thiết lập (uniworkos 1771): bước 2 đặt số câu, thời lượng, thang điểm và dòng như Toán HSA rồi 'Tiếp tục'"
+      ],
+      [
+        "chromium",
+        "wave-2b-hsa-subject-review.spec.ts",
+        "HSA theo môn và bài ôn",
+        "Bài ôn HSA Toán: đặt số câu, thời lượng ở bước 2, lưu, kiểm tra và sinh thử đúng số câu"
+      ]
+    ],
+    "removed": [
+      [
+        "chromium",
+        "exam-allocation.spec.ts",
+        "bài ôn HSA 10 câu: màn rút gọn ba trường"
+      ],
+      [
+        "chromium",
+        "exam-hsa-step1-back.spec.ts",
+        "HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, sửa số câu rồi về bước 2"
+      ],
+      [
+        "chromium",
+        "exam-hsa-structure.spec.ts",
+        "HSA Tự thiết lập: chỉ số câu, thời lượng, thang điểm ở bước 1 là đủ để bước 2 'Tiếp tục' sang tab Kiểm tra"
+      ],
+      [
+        "chromium",
+        "wave-2b-hsa-subject-review.spec.ts",
+        "HSA theo môn và bài ôn",
+        "Bài ôn HSA Toán: chọn dạng câu, lưu, kiểm tra và sinh thử đúng số câu"
+      ]
+    ],
+    "files": [
+      "exam-allocation.spec.ts",
+      "exam-hsa-step1-back.spec.ts",
+      "exam-hsa-structure.spec.ts",
+      "wave-2b-hsa-subject-review.spec.ts"
+    ],
+    "scoped": 17,
+    "command": [
+      "test",
+      "--list",
+      "--project=chromium",
+      "--reporter=json",
+      "exam-allocation.spec.ts",
+      "exam-hsa-step1-back.spec.ts",
+      "exam-hsa-structure.spec.ts",
+      "wave-2b-hsa-subject-review.spec.ts"
+    ],
+    "rawSha256": "5eaba682dea996716bb4e051bdb1d960ec9f0f9b8a4a95ff92b303829d33c76d"
+  },
+  "candidate": {
+    "source": "9fa034022d1f272e788b83179e0da40dd57144cd",
+    "previous": "2466ffd2539b20459878d9b40a1d7a664523257b",
+    "namesSha256": "b3588fc3cf3b21af3b1f4f3c4af374bec4c4419bce8a2142f46cb1d10eec1371",
+    "registered": 566,
+    "priorRegistered": 566,
+    "added": [
+      [
+        "chromium",
+        "exam-allocation.spec.ts",
+        "bài ôn theo môn (uniworkos 1771): bước 1 không khai số, bước 2 đặt số câu, thời lượng, thang điểm trên màn ma trận như Toán HSA"
+      ],
+      [
+        "chromium",
+        "exam-hsa-step1-back.spec.ts",
+        "HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, không có bảng tổng quan (uniworkos 1771)"
+      ],
+      [
+        "chromium",
+        "exam-hsa-structure.spec.ts",
+        "HSA Tự thiết lập (uniworkos 1771): bước 2 đặt số câu, thời lượng, thang điểm và dòng như Toán HSA rồi 'Tiếp tục'"
+      ],
+      [
+        "chromium",
+        "wave-2b-hsa-subject-review.spec.ts",
+        "HSA theo môn và bài ôn",
+        "Bài ôn HSA Toán: đặt số câu, thời lượng ở bước 2, lưu, kiểm tra và sinh thử đúng số câu"
+      ]
+    ],
+    "removed": [
+      [
+        "chromium",
+        "exam-allocation.spec.ts",
+        "bài ôn HSA 10 câu: màn rút gọn ba trường"
+      ],
+      [
+        "chromium",
+        "exam-hsa-step1-back.spec.ts",
+        "HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, sửa số câu rồi về bước 2"
+      ],
+      [
+        "chromium",
+        "exam-hsa-structure.spec.ts",
+        "HSA Tự thiết lập: chỉ số câu, thời lượng, thang điểm ở bước 1 là đủ để bước 2 'Tiếp tục' sang tab Kiểm tra"
+      ],
+      [
+        "chromium",
+        "wave-2b-hsa-subject-review.spec.ts",
+        "HSA theo môn và bài ôn",
+        "Bài ôn HSA Toán: chọn dạng câu, lưu, kiểm tra và sinh thử đúng số câu"
+      ]
+    ],
+    "files": [
+      "exam-allocation.spec.ts",
+      "exam-hsa-step1-back.spec.ts",
+      "exam-hsa-structure.spec.ts",
+      "wave-2b-hsa-subject-review.spec.ts"
+    ],
+    "scoped": 17,
+    "command": [
+      "test",
+      "--list",
+      "--project=chromium",
+      "--reporter=json",
+      "exam-allocation.spec.ts",
+      "exam-hsa-step1-back.spec.ts",
+      "exam-hsa-structure.spec.ts",
+      "wave-2b-hsa-subject-review.spec.ts"
+    ],
+    "rawSha256": "1e533c1ae03bbad0d92040d1afa8ef1bdb87364f4b62adf9e52513b9a3055b05"
+  }
+}

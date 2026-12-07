@@ -5,6 +5,8 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { loadSession as defaultLoadSession, SESSION_QUERY_KEY, type SessionLoader } from "./api";
 import { hasPermission, type PermissionRequirement } from "./permissions";
 import type { Session } from "./types";
+import type { OperationId } from "@/lib/navigation";
+import { createBrowserApiClient } from "@/lib/api/client";
 
 export type SessionState =
   | { status: "loading" }
@@ -14,6 +16,7 @@ export type SessionState =
 interface SessionContextValue {
   state: SessionState;
   permissions: ReadonlySet<string>;
+  entries?: ReadonlySet<OperationId>;
 }
 
 const EMPTY_PERMISSIONS: ReadonlySet<string> = new Set<string>();
@@ -32,10 +35,23 @@ export function SessionProvider({
 }) {
   const query = useQuery({ queryKey: SESSION_QUERY_KEY, queryFn: loadSession, staleTime: 60_000 });
   const { data, error, refetch } = query;
+  const mayOpen = data?.permissions.some(code => ["SUPPORT.VIEW","REPORT.VIEW","AUDIT.VIEW"].includes(code));
+  const navigation = useQuery({
+    queryKey: ["operation-entries",data?.realm,data?.id,data?.permissions],
+    enabled: !!mayOpen && !error,
+    queryFn: async () => {
+      const r = await createBrowserApiClient().GET("/api/v1/admin/operations/entries",{cache:"no-store"});
+      if (!r.response.ok || !r.data) throw new Error("Navigation unavailable");
+      return (["desk","reports","journal"] as const).filter(entry=>r.data?.[entry]===true);
+    },
+    retry:false, gcTime:0, refetchInterval:15000, refetchOnWindowFocus:"always",
+  });
+  const entries = useMemo(()=>mayOpen && !error && !navigation.isError && navigation.data
+    ? new Set(navigation.data) : undefined,[mayOpen,error,navigation.isError,navigation.data]);
 
   const value = useMemo<SessionContextValue>(() => {
     if (data) {
-      return { state: { status: "ready", session: data }, permissions: new Set(data.permissions) };
+      return { state: { status: "ready", session: data }, permissions: new Set(data.permissions), entries };
     }
     if (error) {
       return {
@@ -44,7 +60,7 @@ export function SessionProvider({
       };
     }
     return { state: { status: "loading" }, permissions: EMPTY_PERMISSIONS };
-  }, [data, error, refetch]);
+  }, [data, error, refetch, entries]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
@@ -61,6 +77,7 @@ export function useSession(): SessionState {
 
 export interface PermissionsApi {
   isLoading: boolean;
+  entries?: ReadonlySet<OperationId>;
   /** Mã quyền hiệu lực của tài khoản đang đăng nhập. */
   permissions: ReadonlySet<string>;
   /** `true` khi có mã (hoặc một trong các mã) được yêu cầu. Luôn `false` khi chưa có phiên. */
@@ -69,14 +86,15 @@ export interface PermissionsApi {
 
 /** Chỉ để ẩn/hiện giao diện cho tiện; backend mới là nơi chặn (RULES mục 5). */
 export function usePermissions(): PermissionsApi {
-  const { state, permissions } = useSessionContext();
+  const { state, permissions, entries } = useSessionContext();
   return useMemo(
     () => ({
       isLoading: state.status === "loading",
+      entries,
       permissions,
       can: (required) => hasPermission(permissions, required),
     }),
-    [state.status, permissions],
+    [state.status, permissions, entries],
   );
 }
 

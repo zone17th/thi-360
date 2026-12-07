@@ -1,0 +1,28 @@
+{
+  "iphone": {
+    "selector": "Thi360UITests/SupportFlowUITests/testCrossDeviceReceipt",
+    "signedAppSourceTree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+    "uiTestSourceTree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+    "xctestrunSha256": "a58c49cc4e5644843dad280c7d3a8e1fbab0e3a879b6b23648741cdbff6b9a11",
+    "uiTestsBinarySha256": "a35c519298bd3738a549704480813beccd23ba8ec5fad5847e51f3dc715b0960",
+    "appBinarySha256": "23b65afe853d8d89452b8c2be84f0966ae1a05c5510b1ce95c68bc5360969830",
+    "appDebugDylibSha256": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+    "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+    "readySha256": "0912fa186b63fc56baa35dcb52c7e9243f6ab6c4cb12741f4e0002c520017774",
+    "run": "a385dedd-ed54-44b1-b856-08f2da4882bd",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/receipt-phone-3e55/runs/a385dedd-ed54-44b1-b856-08f2da4882bd/receipt.xcresult"
+  },
+  "ipad": {
+    "selector": "Thi360UITests/SupportFlowUITests/testChannelAndPicker",
+    "signedAppSourceTree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+    "uiTestSourceTree": "1e6de131089bd0cd4bbacd37d6f7c487f61292d5",
+    "xctestrunSha256": "f1a46f6b2cdcdb4e07a5cce478154f880728c7fc5ff950517f6e6160e2b54095",
+    "uiTestsBinarySha256": "0957496dcf8711fd1c5ca6e6e220427eaefb7dce0a0600a013ae603f4e6295a9",
+    "appBinarySha256": "243bb31c0e85bb11940f841e5159ce3df55abb370ade08487c1085337eeb45d8",
+    "appDebugDylibSha256": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+    "holderSha256": "be06eedde260796a2a50a8128f2605c4cc1a14be68b0ab0015c2639e4bd2734f",
+    "readySha256": "c0b364417e553af3ea378aac2052bf56846ebe7b310485d86f6dc28375dc7d69",
+    "run": "9e98b533-ef86-41d3-a916-65cd36978c9e",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ipad-picker-29db/runs/9e98b533-ef86-41d3-a916-65cd36978c9e/picker.xcresult"
+  }
+}

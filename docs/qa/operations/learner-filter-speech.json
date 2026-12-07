@@ -1,0 +1,84 @@
+{
+  "source": "87835fbd1482d7dba159bebd4d3d9c3adc476bc1",
+  "student": "36f173080c9438004b2d809c7e590eaaf0487c23",
+  "backend": "7c2f21dd87eab5bb3d3c7bc301ceb42452101332",
+  "readerImage": "sha256:64504e3e2a33a46623660d93c9ba8b5009ac9b146c53d66d6d9c97e5708354fb",
+  "driver": "fe22b2977ae485f2b689c634c48cd762cfb8565935b5e5673a1dc2faedb2753d",
+  "reader": "52016f0a7bf9532ca74475e74749fa4ea723852c6d6cb8eebb186e6d16f4d350",
+  "boot": "1310bc6f0fdb75ada842c53f6f019dbe8a71f06a49b371e8d9308e4736b1f1f6",
+  "case": "vn.unicom.thi360.identity.LearnerTicketFilterBrowserIT#learnerFindsAnOlderResolvedTicketFromTheFirstPage",
+  "exit": 0,
+  "logSha256": "fb2a1de8a41fe089a2f73ba421d971b0b0e083d53a5858bfa5141407c33bcc29",
+  "originalXmlSha256": "e563a649903a11a854e967710402e80690b61b29c7bb3f71c0556b50ef88135b",
+  "observed": {
+    "ticket": "01a2505c-dcf9-7eb4-b932-b260c99a1e56",
+    "other": "01a2505c-dec1-7a4a-a2c6-8c8553b0ed26",
+    "reader": "Orca",
+    "browser": "156.0.8078.129",
+    "viewports": [
+      {
+        "locale": "vi",
+        "width": 320,
+        "buttons": [
+          {
+            "name": "Tất cả",
+            "utterance": "Tất cả toggle button pressed.",
+            "initiallySelected": true
+          },
+          {
+            "name": "Mới",
+            "utterance": "Mới toggle button not pressed.",
+            "initiallySelected": false
+          },
+          {
+            "name": "Đang xử lý",
+            "utterance": "Đang xử lý toggle button not pressed.",
+            "initiallySelected": false
+          },
+          {
+            "name": "Đã xử lý",
+            "utterance": "Đã xử lý toggle button not pressed.",
+            "initiallySelected": false
+          }
+        ],
+        "activationSpeech": "pressed",
+        "oneSelected": true,
+        "firstPage": 30,
+        "resolvedCount": 1
+      },
+      {
+        "locale": "en",
+        "width": 1280,
+        "buttons": [
+          {
+            "name": "All statuses",
+            "utterance": "All statuses toggle button pressed.",
+            "initiallySelected": true
+          },
+          {
+            "name": "New",
+            "utterance": "New toggle button not pressed.",
+            "initiallySelected": false
+          },
+          {
+            "name": "In progress",
+            "utterance": "In progress toggle button not pressed.",
+            "initiallySelected": false
+          },
+          {
+            "name": "Resolved",
+            "utterance": "Resolved toggle button not pressed.",
+            "initiallySelected": false
+          }
+        ],
+        "activationSpeech": "pressed",
+        "oneSelected": true,
+        "firstPage": 30,
+        "resolvedCount": 1
+      }
+    ],
+    "buildId": "hblWzrbBr0N5SJehbPY5_"
+  },
+  "archiveSha256": "f36dd30a3cbb717c804f5e38b8030477f978ca8cec4c26f329bd3800ece0da69",
+  "scope": "Actual Orca/Speech Dispatcher output after physical Tab and Space in Chromium. The fixture used a fresh backend session and an unchanged student build. No NVDA or iOS sign-off."
+}

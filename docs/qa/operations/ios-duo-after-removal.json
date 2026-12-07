@@ -1,0 +1,230 @@
+{
+  "failures": [
+    "failed - Control not reachable"
+  ],
+  "locations": [
+    [
+      "SupportFlowUITests.swift",
+      38
+    ]
+  ],
+  "taps": [
+    "Tap \"Browse\" Button",
+    "Tap \"UNI3010 Files\" StaticText",
+    "Tap \"UNI3010-proof, pdf\" Cell",
+    "Tap \"support.attachment.remove\" Button",
+    "Tap \"support.editor.text\" TextView"
+  ],
+  "removeTime": 1796591785.87,
+  "editTime": 1796591793.658,
+  "hierarchyScope": "All four Account hierarchies precede removal; none identifies the screen after entering the message.",
+  "finalLookups": [
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'",
+    "Checking existence of `\"support.editor.send\" Button`",
+    "Swipe up Target Application 'vn.unicom.thi360'"
+  ],
+  "panels": [
+    {
+      "attachment": "App UI hierarchy for vn.unicom_0_E7A56FC0-BA80-419C-AF3A-534587DE871F.thi360",
+      "timestamp": 1796591699.869,
+      "sha256": "be5c6391558f31997bf574f743a4c9cec9d4adf83c9664b3add42b2b87d8c11f",
+      "elements": [
+        {
+          "kind": "Other",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.layout.compactTabBar"
+        },
+        {
+          "kind": "ScrollView",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.account.view"
+        },
+        {
+          "kind": "StaticText",
+          "frame": "{{20.0, 20.0}, {151.3, 40.7}}",
+          "id": "shell.account.heading"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{190.0, 644.3}, {84.0, 44.0}}",
+          "id": "shell.account.locale.vi"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{278.0, 644.3}, {65.0, 44.0}}",
+          "id": "shell.account.locale.en"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{243.3, 712.7}, {51.7, 44.0}}",
+          "id": "shell.account.theme.light"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{299.0, 712.7}, {44.0, 44.0}}",
+          "id": "shell.account.theme.dark"
+        }
+      ]
+    },
+    {
+      "attachment": "App UI hierarchy for vn.unicom_0_9ACC08E8-A423-444F-A536-3FD17F4A7D8D.thi360",
+      "timestamp": 1796591722.098,
+      "sha256": "49ccade99845f0ad8b2adae6b676ec92bda5ccec192d3de3d01cbd680c6d06be",
+      "elements": [
+        {
+          "kind": "Other",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.layout.compactTabBar"
+        },
+        {
+          "kind": "ScrollView",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.account.view"
+        },
+        {
+          "kind": "StaticText",
+          "frame": "{{20.0, 20.0}, {151.3, 40.7}}",
+          "id": "shell.account.heading"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{190.0, 644.3}, {84.0, 44.0}}",
+          "id": "shell.account.locale.vi"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{278.0, 644.3}, {65.0, 44.0}}",
+          "id": "shell.account.locale.en"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{243.3, 712.7}, {51.7, 44.0}}",
+          "id": "shell.account.theme.light"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{299.0, 712.7}, {44.0, 44.0}}",
+          "id": "shell.account.theme.dark"
+        }
+      ]
+    },
+    {
+      "attachment": "App UI hierarchy for vn.unicom_0_2A8DC209-45B5-4921-9D2F-8B4C3326E3BE.thi360",
+      "timestamp": 1796591724.324,
+      "sha256": "571083aeadd3f20cbfff2182e3ec266ca48badb38c66f6ce0684fac9f9fe60b4",
+      "elements": [
+        {
+          "kind": "Other",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.layout.compactTabBar"
+        },
+        {
+          "kind": "ScrollView",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.account.view"
+        },
+        {
+          "kind": "StaticText",
+          "frame": "{{20.0, 20.0}, {151.3, 40.7}}",
+          "id": "shell.account.heading"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{190.0, 644.3}, {84.0, 44.0}}",
+          "id": "shell.account.locale.vi"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{278.0, 644.3}, {65.0, 44.0}}",
+          "id": "shell.account.locale.en"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{243.3, 712.7}, {51.7, 44.0}}",
+          "id": "shell.account.theme.light"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{299.0, 712.7}, {44.0, 44.0}}",
+          "id": "shell.account.theme.dark"
+        }
+      ]
+    },
+    {
+      "attachment": "App UI hierarchy for vn.unicom_0_A938CBAC-4C25-4AD4-B034-C238205D7BF4.thi360",
+      "timestamp": 1796591726.668,
+      "sha256": "fb2a689861bea1325f1622aad019733f54699d1cfa50cca8f368763a48186990",
+      "elements": [
+        {
+          "kind": "Other",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.layout.compactTabBar"
+        },
+        {
+          "kind": "ScrollView",
+          "frame": "{{0.0, 0.0}, {466.0, 678.0}}",
+          "id": "shell.account.view"
+        },
+        {
+          "kind": "StaticText",
+          "frame": "{{20.0, 20.0}, {151.3, 40.7}}",
+          "id": "shell.account.heading"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{190.0, 644.3}, {84.0, 44.0}}",
+          "id": "shell.account.locale.vi"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{278.0, 644.3}, {65.0, 44.0}}",
+          "id": "shell.account.locale.en"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{243.3, 712.7}, {51.7, 44.0}}",
+          "id": "shell.account.theme.light"
+        },
+        {
+          "kind": "Button",
+          "frame": "{{299.0, 712.7}, {44.0, 44.0}}",
+          "id": "shell.account.theme.dark"
+        }
+      ]
+    }
+  ],
+  "activitiesSha256": "1d303e12cbc168b2caaf423850fdfbf1093b729ebac4270ede132c22f683cb27",
+  "detailsSha256": "34f3a2e341b9c7d39635b39ad822341d16b3305d256d9ada7bd7102991c0678a",
+  "run": "web-run-210942",
+  "tree": "eebb0b70069f6caa9259fd462eb03439aeb2a0d2",
+  "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-channelandpicker-9bed2485ab9b.xcresult",
+  "events": [
+    [
+      "f2d8ad54-62eb-42df-9080-74b61d1c7126",
+      "PUT",
+      "/api/v1/me/support/uploads/583857ff-4519-4778-803f-b39c9144f86c/6c69f343-905c-4fb1-94e1-d7a497e5fecd",
+      200
+    ],
+    [
+      "f2d8ad54-62eb-42df-9080-74b61d1c7126",
+      "DELETE",
+      "/api/v1/me/support/uploads/583857ff-4519-4778-803f-b39c9144f86c/6c69f343-905c-4fb1-94e1-d7a497e5fecd",
+      204
+    ]
+  ],
+  "apiLogSha256": "e50797069f931dac90607df611bfd438a8fd785c7324049cc64945461bbecd92",
+  "released": true
+}

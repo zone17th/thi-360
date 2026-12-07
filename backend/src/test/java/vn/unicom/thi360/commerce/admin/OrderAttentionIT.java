@@ -187,8 +187,9 @@ class OrderAttentionIT extends AbstractIntegrationTest {
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
                      reason, verified_system_error, requested_by, requested_by_id, requested_at,
-                     created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, 'API', ?, 'Test attention refund', true, 'ops', ?, now(), now(), now(), 0)
+                     created_at, updated_at, finished_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, 'API', ?, 'Test attention refund', true, 'ops', ?, now(), now(), now(),
+                        CASE WHEN ? THEN now() END, 0)
                 """,
                 UUID.randomUUID(),
                 UUID.randomUUID().toString().replace("-", ""),
@@ -197,6 +198,7 @@ class OrderAttentionIT extends AbstractIntegrationTest {
                 orderId,
                 amountVnd,
                 state,
-                UUID.randomUUID());
+                UUID.randomUUID(),
+                "SUCCEEDED".equals(state));
     }
 }

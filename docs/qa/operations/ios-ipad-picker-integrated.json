@@ -1,0 +1,44 @@
+{
+  "parent": "ipad-picker-current-qa",
+  "mergedSourceSha256": "ad894c3915451bc680e94413dfbe5e0b3a8e36e4f9f6ecd7f95d2ea7b8301a5a",
+  "ipadCompiledSourceSha256": "e0e6c9b6bc1c8882cc5d2035942e6a4806631954aa694e6eab7ff48a94637def",
+  "nonPadSourceSha256": "4f71bdf268571335a56123acf8c23d089f0205a10f59e22322042796b3b9bcfb",
+  "unchangedApp": true,
+  "compiledUIBundleSha256": "a33678a130783ffd1f2ad8a7067f7e4dbe11978b72f6d3257d02312d686de988",
+  "sourceProjection": "iPad: signed selection; non-iPad: integration source before change; byte-exact after constant specialization",
+  "signedIPadOriginal": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ipad-hit-164050/runs/094e664d-42a2-4ebb-867f-7fbf902e1701/picker.xcresult",
+    "simulator": "2F9F4547-41DD-41FA-87C0-01BB1603D2A4",
+    "cases": [
+      "Thi360UITests/SupportFlowUITests/testChannelAndPicker"
+    ],
+    "summarySha256": "4bae0f28eae4303d426c35f74c80fbc20299fdb472c811b59c03855691a49409",
+    "testsSha256": "28571c4892f6bdcca4b8e3af9f3cbb53fdc57788689da1aae70bd454279bcb01",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "signedIPadTestTree": "84e0090bd62f34bfccf7211f4c91fe595faaf6c2",
+  "signedIPadReadySha256": "d2e2952b7bbf6f8ec953f4135c4dc753863d14223d2ef0f059ed25ba359ba3bb",
+  "selectedFileActivity": "Tap visible filename of the unique local PDF row",
+  "mergedPrivateControl": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "sourceSha256": "ad894c3915451bc680e94413dfbe5e0b3a8e36e4f9f6ecd7f95d2ea7b8301a5a",
+    "filenameActivity": true,
+    "readMatched": true,
+    "originalXCResult": "/Users/devin/ios/uni3010-handoff/mac-results/ipad-164050-control/mergedAccepted1796663946/result.xcresult",
+    "device": "7F7BABEB-CC1D-4E49-BF21-EAC31DB44752",
+    "selector": "ControlUITests/PickerControls/testRealFilesReturnsExactlyTheGitPDF()",
+    "artifactDigests": {
+      "summary.json": "593ec14c9edba62cfc9f327307fe1e7ad7c5131b1a247fd8550e5840a5ebe106",
+      "tests.json": "06d063746c879fde143dd1d97bbc39fa272dccc41b8a6a3ab96360b889cd216c",
+      "activities.json": "8bd629a081a6f95a1bd0a91d69e32a3821f084f26bfa77cd4520d4ef2c8fed4e",
+      "Tests.swift": "f6b2a9983c3543df57631a1486ba86c80c8dcbc8edad1f4f8c6da64e63dbb892"
+    }
+  },
+  "fullStackPassOnMergedHost": false
+}

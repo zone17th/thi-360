@@ -1,0 +1,102 @@
+{
+  "issue": "UNI-3032",
+  "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "devices": {
+    "tablet": {
+      "label": "w5-28ec-tablet-regression-e981bad896",
+      "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "device": "2F9F4547-41DD-41FA-87C0-01BB1603D2A4",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4",
+      "runtime": "26.5",
+      "readySha256": "01fe7540bf3c3ffacd38355ebc86d8d6348723b6e0ad5284762026e2da26fcab",
+      "exit": 0,
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-28ec/tablet/w5-28ec-tablet-regression-e981bad896.xcresult",
+      "selectors": [
+        "Thi360UITests/TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs",
+        "Thi360UITests/PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield",
+        "Thi360Tests/StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity"
+      ],
+      "contentSize": {
+        "before": "large",
+        "during": "accessibility-extra-extra-extra-large",
+        "after": "large"
+      },
+      "summarySha256": "53b98f5300539744d8b0b51e357e482d14efe59b2c0e458faae918c7afac0388",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failures": [],
+      "original": {
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-28ec/tablet/w5-28ec-tablet-regression-e981bad896.xcresult",
+        "simulator": "2F9F4547-41DD-41FA-87C0-01BB1603D2A4",
+        "cases": [
+          "Thi360Tests/StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity",
+          "Thi360UITests/PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield",
+          "Thi360UITests/TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs"
+        ],
+        "summarySha256": "53b98f5300539744d8b0b51e357e482d14efe59b2c0e458faae918c7afac0388",
+        "testsSha256": "8ffd6c9a3443a0908eeb7ac276d2fa352cfc9bb2a2a368c45087f35175e0aa76",
+        "counts": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "installed": {
+        "Thi360": "ca52ec63744b6ea4bfaffa428d40e90a85df8b078603297a8f1e7d4301269766",
+        "Thi360.debug.dylib": "7f695def17cd7ee4d1dad39905debbdd545aae09dbf91f543a2e022cd4a43c0b",
+        "NativeEnrollment.plist": "4dcbb1f711a5d59b8fca5281d138ce2086d2ce8532519b917c33bb839ff8a0af"
+      }
+    },
+    "duo": {
+      "label": "w5-28ec-duo-regression-76711ef824",
+      "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "device": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+      "runtime": "27.1",
+      "readySha256": "6f30569c96581076c33218e82bd882bacefc374ee764e17ac50bea255e4f072d",
+      "exit": 0,
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-28ec/duo/w5-28ec-duo-regression-76711ef824.xcresult",
+      "selectors": [
+        "Thi360UITests/TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs",
+        "Thi360UITests/PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield",
+        "Thi360Tests/StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity"
+      ],
+      "contentSize": {
+        "before": "large",
+        "during": "accessibility-extra-extra-extra-large",
+        "after": "large"
+      },
+      "summarySha256": "0ca944fb2523d91a9231e1291c33cb8203d563d63d7be4d1b7304e5f07e572e9",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failures": [],
+      "original": {
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-28ec/duo/w5-28ec-duo-regression-76711ef824.xcresult",
+        "simulator": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF",
+        "cases": [
+          "Thi360Tests/StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity",
+          "Thi360UITests/PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield",
+          "Thi360UITests/TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs"
+        ],
+        "summarySha256": "0ca944fb2523d91a9231e1291c33cb8203d563d63d7be4d1b7304e5f07e572e9",
+        "testsSha256": "0d970e119c641dd30faad878e9c2a89fa88001a26add1d2047b47ad870a6a563",
+        "counts": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "installed": {
+        "Thi360": "485ef52dc5216a715045fe411ef38dd019961093cd844d0f991035c6665bceef",
+        "Thi360.debug.dylib": "7f695def17cd7ee4d1dad39905debbdd545aae09dbf91f543a2e022cd4a43c0b",
+        "NativeEnrollment.plist": "294993f24682b18e1a9ea5d31b2816730a3224b4acea338ea9e1051c2f9aa0a4"
+      }
+    }
+  }
+}

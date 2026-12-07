@@ -86,6 +86,7 @@ class WaitingRetry(
         val outcome = startCommand.start(
             entitlementId = resolvedEntitlementId,
             preChoice = preChoicePayload,
+            preparationToken = inMemoryContext?.preparationToken ?: savedContext?.preparationToken ?: prepareResponse?.preparationToken,
         ) ?: return WaitingRetryOutcome.AlreadyInFlight
 
         return when (outcome) {
@@ -107,6 +108,7 @@ class WaitingRetry(
                 )
             }
 
+            StartOutcome.ReloadPreparation -> WaitingRetryOutcome.ReloadPrepare
             is StartOutcome.Refused -> WaitingRetryOutcome.Refused(outcome.refusal)
         }
     }
@@ -123,6 +125,7 @@ class WaitingRetry(
         val outcome = startCommand.start(
             entitlementId = entitlementUuid,
             preChoice = context.preChoice,
+            preparationToken = context.preparationToken,
         ) ?: return WaitingRetryOutcome.AlreadyInFlight
 
         return when (outcome) {
@@ -140,6 +143,7 @@ class WaitingRetry(
                 )
             }
 
+            StartOutcome.ReloadPreparation -> WaitingRetryOutcome.OpenPrepare(context.entitlementId)
             is StartOutcome.Refused -> when (outcome.refusal) {
                 StartRefusal.ChoiceNotAllowed,
                 StartRefusal.SubjectsInvalid,

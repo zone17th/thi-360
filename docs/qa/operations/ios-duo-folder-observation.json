@@ -1,0 +1,22 @@
+{
+  "issue": "UNI-3032",
+  "scope": "Failure-only observations at the local-container folder boundary; no new selector representation or fallback.",
+  "originalRun": "web-run-081708",
+  "folderQueryAttempts": 51,
+  "queryWindowSeconds": 19.883,
+  "earlyAppSnapshots": 4,
+  "postTapPlists": 4,
+  "postTapFolderNodes": 0,
+  "providerRecheck": {
+    "exists": true,
+    "bytes": 327,
+    "mtime": 1796575515.8055859,
+    "predates": true,
+    "gitMatch": true
+  },
+  "otherPhoneActionsMenuIsNotProvenFolderRow": true,
+  "baseSha256": "98012da2aab30191c9c2a3a5b62f64d6ac7a1726bd3c089e376a26c3946d4f08",
+  "patchSha256": "e2b2a4fb242853afd6d5ac98e32089c509f712e595401f9938d8cc2a8b35ad29",
+  "candidateSha256": "4f71bdf268571335a56123acf8c23d089f0205a10f59e22322042796b3b9bcfb",
+  "nativeExecuted": false
+}

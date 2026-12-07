@@ -1,0 +1,73 @@
+{
+  "issue": "UNI-3032",
+  "tree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "selector": "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+  "manifestSha256": "af0b9fd69288c61d452df980aa8d0534daf226d48ddfab43d4fae1f7bcd86009",
+  "setupRunnerSha256": "3b7ebafa6c16be1b51204eae8e41b353d634dfbe8a555551c2db159b303ff30a",
+  "baseRunnerSha256": "1e86cf6e1d1ae9864c446bd6a863ff5262c90a1e71957cfdacfbbdce8649eb4d",
+  "controlDevice": "6962B137-0DB8-4D3D-85CD-F86C8D97CCC8",
+  "setup": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ht03-refresh-28ec/system-control-a2e34b/onboarding.xcresult",
+    "simulator": "6962B137-0DB8-4D3D-85CD-F86C8D97CCC8",
+    "cases": [
+      "VOSetupUITests/Onboarding/testAcknowledgeVoiceOverGestures"
+    ],
+    "summarySha256": "54b7310777e98cfc5db625340764c5b579b75d5e33c402ee5f0349105734710f",
+    "testsSha256": "223478ff5ff6f44ece588ecb4a23cd69a36c22b65b29b24eaf7ef34ef2e46186",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "ok": [
+    "Tap \"OK\" Button[0.50, 0.50]"
+  ],
+  "localeControls": {
+    "vi": {
+      "original": {
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ht03-refresh-28ec/ht03-refresh-control-vi-ee8bef.xcresult",
+        "simulator": "6962B137-0DB8-4D3D-85CD-F86C8D97CCC8",
+        "cases": [
+          "ControlUITests/RefreshChecks/testVietnamese"
+        ],
+        "summarySha256": "b009685d01e35a3cc1ae9659ef0f101733ec792fe6bf07e07e4acfbb0a015706",
+        "testsSha256": "0e532fd9c7f199dd438071e356454f9ecf6534737307b4b35f1720f76e80aec6",
+        "counts": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "refresh": [
+        1796617195.211,
+        1796617206.605
+      ],
+      "completedAt": 1796617195.438373
+    },
+    "en": {
+      "original": {
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ht03-refresh-28ec/ht03-refresh-control-en-bcb1d2.xcresult",
+        "simulator": "6962B137-0DB8-4D3D-85CD-F86C8D97CCC8",
+        "cases": [
+          "ControlUITests/RefreshChecks/testEnglish"
+        ],
+        "summarySha256": "03ad1a2ec99c9caf24b08ff094dfe77753ec1526ee807bd224e9e0a293935ae8",
+        "testsSha256": "df8b32be032d6525a0c2a428d3d607a7a27284ac4447f85e5c301c448dd80faa",
+        "counts": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "refresh": [
+        1796617228.767,
+        1796617240.167
+      ],
+      "completedAt": 1796617228.975843
+    }
+  },
+  "controlRestored": true,
+  "liveAccepted": false,
+  "scope": "Controls on a different phone with local messages. Two new real backend fixtures are required for HT-03."
+}

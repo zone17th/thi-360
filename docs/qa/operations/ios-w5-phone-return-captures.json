@@ -1,0 +1,95 @@
+{
+  "issue": "UNI-3032",
+  "tree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "device": "phone",
+  "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+  "runId": "2356ca3a-5517-489c-a55f-cd10670201e0",
+  "fixture": "web-run-041607",
+  "original": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-accessiblereturntoorigin-4e748b3a0e42.xcresult",
+    "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+    "cases": [
+      "Thi360UITests/SupportFlowUITests/testAccessibleReturnToOrigin"
+    ],
+    "summarySha256": "ad338d2480483e55c4d6961f5e7ede0fbf1b0b4bf3d7de8c5538dafe14d3381d",
+    "testsSha256": "0a7be235a90315ef754d9162e533cb3e15908bf400734e1b63b3141a5446c204",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "activitiesSha256": "7de81e854b49cc9dda48b0865fa0a0bb770e1c08e12ec725afc2dd3f2ef1d2d3",
+  "locale": "en",
+  "theme": "dark",
+  "contentSize": {
+    "before": "large",
+    "during": "accessibility-extra-extra-extra-large",
+    "after": "large"
+  },
+  "screenshots": {
+    "history-error": {
+      "file": "history-error.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "b4f67cb1575fb988d1338f6d58afff870fb979f23b1f80d07f2290c883d502ff",
+      "timestamp": 1796617559.075,
+      "payload": "0~YyPoVHQCcNOjG8hcCYNKaw0j_kJ_QdzfGE1B64pGbHOwIGvDucZrs97aCAuahp190JkbP2j5DJICNNfzy32LZQ=="
+    },
+    "history-keyboard": {
+      "file": "history-keyboard.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "ad636e00719fc68123a92511c482012b69a5a534bc6015a1d2686e5ab1b7f317",
+      "timestamp": 1796617552.988,
+      "payload": "0~GsV--MN79w80Oql6Dn5_zz8_vqUegD31FGpLWVFgGTRfyglQUdQy87hFzOkN1-6sy7ID_99HqkaWFbQmmEPpZg=="
+    },
+    "order-error": {
+      "file": "order-error.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "b5e4afb0270a72a2c735bd2b088f76bc727c7a0a2e6fb2b3cd7b77a3f6f65660",
+      "timestamp": 1796617536.261,
+      "payload": "0~Oh6ia2a7bAQloUWuFzMtY7m_VXtwwrifREQmVCBfVb-RG3KQIsFdZS3-PimkvBVn2xq2lnjMVuc7qYzqC39ndA=="
+    },
+    "order-keyboard": {
+      "file": "order-keyboard.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "a69856c63ae5bf692caed18818bd5a4e682b0d1d591e7b3c4268297e3d5a219f",
+      "timestamp": 1796617530.25,
+      "payload": "0~8e1EaUZ7ttmnNb9bg7XDPxEGsH2_kaOypRQAmgPBMvrKVSwn5_-YNDyLQsKAZL0wXrKKMxkMSmUNf92j33_Zzw=="
+    },
+    "result-error": {
+      "file": "result-error.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "5eca5150bf76e6e5929f345ed4881a377b162cf1964e79d88c754a113622be71",
+      "timestamp": 1796617581.962,
+      "payload": "0~6UVyV9LgAur1nDjecJPcHedXDH7VPwnG-oAM1KTNQeHR0kovrLd4KlkOBPPIT8OxFtNzFlEryAwxldAoyVM3sQ=="
+    },
+    "result-keyboard": {
+      "file": "result-keyboard.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "sha256": "639e6120afda0464fa115db4d4ec556fda9e87b61122df71d105fdd6d49ac66e",
+      "timestamp": 1796617576.195,
+      "payload": "0~hFNQNGJVxDDZQDKzWRWUkTjYCGkICQUFOupbbccOFv5tZ05Co2UHpHNq2tEvzmlb5Kdh0e0qXLhMNZQq2Mi2nQ=="
+    }
+  },
+  "archiveSha256": "b935cfbd645d14bd3d60c395aa827c3e07bfeb21bd88946bce7b25ce3f6bb190",
+  "voiceOverVerified": false,
+  "scope": "Original keyboard and empty-submit validation attachments, plus return-to-origin XCTest. Separate from active VoiceOver and open inner Duo."
+}

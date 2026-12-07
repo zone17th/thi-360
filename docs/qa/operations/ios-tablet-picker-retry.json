@@ -1,0 +1,118 @@
+{
+  "diagnostic": {
+    "case": "tablet",
+    "run": "29d9847e-8cf0-4993-934a-acc330aef281",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ipad-folder-154301/runs/29d9847e-8cf0-4993-934a-acc330aef281/picker.xcresult",
+    "selector": "Thi360UITests/SupportFlowUITests/testChannelAndPicker",
+    "counts": {
+      "totalTestCount": 1,
+      "passedTests": 0,
+      "failedTests": 1,
+      "skippedTests": 0
+    },
+    "summarySha256": "4b94c97a07f1138182d146363c2791762e729f4b606bf1efeebc490acf641e9b",
+    "activitySha256": "5364336f4a20fa84329e895303bddf9662edab5618f90e524b54d6648f335ae9",
+    "failureSources": [
+      {
+        "file": "SupportFixturePicker.swift",
+        "line": 169
+      },
+      {
+        "file": "SupportFixturePicker.swift",
+        "line": 169
+      }
+    ],
+    "lastControls": [
+      {
+        "at": 1796659506.578,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659506.832,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659507.653,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659507.905,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659508.738,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659508.991,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659509.791,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659510.037,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659510.88,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      },
+      {
+        "at": 1796659511.728,
+        "controls": [
+          "UNI3010 Files"
+        ],
+        "tap": false
+      }
+    ],
+    "failureFlags": [
+      "UNI3010 Files",
+      "local storage",
+      "collection"
+    ],
+    "folderDiagnostics": []
+  },
+  "fixture": "web-run-160113",
+  "source": "d0ea8c8c8f14149e1c0b9f7d3f4a779a1aca0b89",
+  "signedApp": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+  "signedHost": {
+    "appBinarySha256": "243bb31c0e85bb11940f841e5159ce3df55abb370ade08487c1085337eeb45d8",
+    "appDebugDylibSha256": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+    "uiTestsBinarySha256": "037719192f703c1b81034f748911ae622aa858b2300801ea6af491e590243240",
+    "xctestrunSha256": "f1a46f6b2cdcdb4e07a5cce478154f880728c7fc5ff950517f6e6160e2b54095",
+    "holderSha256": "be06eedde260796a2a50a8128f2605c4cc1a14be68b0ab0015c2639e4bd2734f",
+    "simulator": "2F9F4547-41DD-41FA-87C0-01BB1603D2A4"
+  },
+  "released": true,
+  "uploadCount": 0,
+  "ticketCount": 0
+}

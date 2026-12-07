@@ -1,0 +1,374 @@
+{
+  "run": "grade-it-a06c2f99ccc1",
+  "testCandidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "adminBuild": "svZGTzxudzKEm1WeQXTrP",
+  "studentBuild": "1TnjcOkrxJTVIZ6kS6Td3",
+  "backendSha256": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111",
+  "sources": {
+    "backend": "2da89dad3964c10a48fb225bb74b577c3f10a4e8",
+    "apps/web-admin": "4664840bfd32136c9d8fffe0a4080c5df7cc0ffe",
+    "apps/web-student": "13640387716330375e388f46c55ca9fe17cd9dee",
+    "packages": "6083b6059a121b6262d48eddf5f30232631d6cbe",
+    "e2e/tests/grading-attempts.spec.ts": "b5ca1410ed9eea64523246a46da6b5e65a1c56f3",
+    "e2e/tests/helpers": "ec0a585486f71e8ffcec5442376753ff42a404b2",
+    "pnpm-lock.yaml": "58d4b74e7d55adf8691b39b88bf4718d427784d8"
+  },
+  "junitSha256": "24eab6a95295bfbd506f7c9697a88ea39b498bf3d6cd63cdd9fa87e207e7e32b",
+  "chromium": [
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › chấm ẩn danh: hàng chờ chấm, bộ lọc và chi tiết không lộ thông tin học viên (AC-1, AC-2)",
+      "status": "passed"
+    },
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › hai người chấm tranh khóa và nhận lại sau 30 phút (AC-3, AC-4)",
+      "status": "passed"
+    },
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › tự luận tới điểm tổng và chấm lại tới kết quả học viên (AC-5, AC-10)",
+      "status": "passed"
+    },
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › vai trò tùy chỉnh chấm: chỉ xem vs không có quyền (AC-9, AC-31)",
+      "status": "passed"
+    },
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › vai trò tùy chỉnh vận hành: chỉ ATTEMPT.VIEW ẩn khu vực xử lý và chặn 403 API (AC-14, AC-31)",
+      "status": "passed"
+    },
+    {
+      "name": "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi › ảnh màn 8 ô chuẩn cho hàng chờ chấm và vận hành lượt (AC-29)",
+      "status": "passed"
+    }
+  ],
+  "visual": {
+    "fa4-grading-item-390-light-vi.png": {
+      "sha256": "c722a4b777509bb3f5bbcee279f952793dc58335ee8c82dd558af6ea2de38860",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1276
+      ]
+    },
+    "fa4-grading-item-390-light-en.png": {
+      "sha256": "d7f0c85dbf539bcdf87e2bf1a5fa1fe7198f97e76041d6ba6da35ee47fed65a0",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1257
+      ]
+    },
+    "fa4-grading-item-390-dark-vi.png": {
+      "sha256": "36959c371c12972afc326cacaa22afbc29550ac1b12a9bb3b321dce23bc49a4f",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1276
+      ]
+    },
+    "fa4-grading-item-390-dark-en.png": {
+      "sha256": "9dac3a034f14de2b26e5d866e198d03a83905ffa4777010150773145511be0fc",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1257
+      ]
+    },
+    "fa4-grading-item-1280-light-vi.png": {
+      "sha256": "11df1dac0c6a0fdce724d74833fbc987d6f605072af6d71a6e465bf1082175f1",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-item-1280-light-en.png": {
+      "sha256": "5737da0de57eca4a3a43208c0f759e1ae40bbb7e20d85c760f9b3fdff2e97230",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-item-1280-dark-vi.png": {
+      "sha256": "9e934a94e704a77005c76605142c95a0d7a74ab990810495a55b6aa6c887c774",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-item-1280-dark-en.png": {
+      "sha256": "bbb0bd95ef0a2efdfebb2fb22c001baee84bec016d251915daeb3808a2206dbd",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-list-390-light-vi.png": {
+      "sha256": "ec52ec0b623afdbf0c060ea14f3332aeaec4131fb20ccde3ccd939bb17aadc9d",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1867
+      ]
+    },
+    "fa4-grading-list-390-light-en.png": {
+      "sha256": "1de0e7a0367af7e232c5c864cccdb985ff0d8b71ae192825de45453c1475dac9",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1965
+      ]
+    },
+    "fa4-grading-list-390-dark-vi.png": {
+      "sha256": "cd6324e238775dee38c31ee08539b68dd78114d11044b14886720673c58e7858",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1867
+      ]
+    },
+    "fa4-grading-list-390-dark-en.png": {
+      "sha256": "b66c9019f4b23c63e6f822ef29fd236dd9f4c81ee4d239d633dd059bd3e19c6d",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        1965
+      ]
+    },
+    "fa4-grading-list-1280-light-vi.png": {
+      "sha256": "9de2e481296d8b2f49b28d997a1c813876a646554af866c2411ae8ffc6527988",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-list-1280-light-en.png": {
+      "sha256": "db8313fa24acce1c471d23aacf86680a21178a038da98375b0727d364653dab4",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-list-1280-dark-vi.png": {
+      "sha256": "25707e91f645bc080d429c8b4342f7ba08ca506e63adfbbe08bacb02812101af",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-grading-list-1280-dark-en.png": {
+      "sha256": "2d7b2a005e557ac4cef1bed83a74e23dce8c63fada92b65d32d9851b817d6446",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-attempts-list-390-light-vi.png": {
+      "sha256": "af940bec5167bff71ed3969809a093d3b716b6897b28dc5e0dad2be03c4c8963",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        2204
+      ]
+    },
+    "fa4-attempts-list-390-light-en.png": {
+      "sha256": "9b6ce5afa17ff1d60c047ca302ab204ac0e93d28c964bea97da65a2a8d927c1f",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        2329
+      ]
+    },
+    "fa4-attempts-list-390-dark-vi.png": {
+      "sha256": "c7321f614b61c1841b95795b3ed2fb11fd0880aa5e06bb18e06948a8e82f5b7b",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        2204
+      ]
+    },
+    "fa4-attempts-list-390-dark-en.png": {
+      "sha256": "67eb8ad24e9b618fc0cd00f864074ca26d84b4b0097f143a25effd99ee034284",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        375,
+        2329
+      ]
+    },
+    "fa4-attempts-list-1280-light-vi.png": {
+      "sha256": "cb50acc3b610b46f0faa33053e69dcf4d07292c31f7cd40b6dab3f0697b4e3b2",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-attempts-list-1280-light-en.png": {
+      "sha256": "dd4cb4e3c2a33f35a7d852c2a1393ff4bb1ed845c12ccf6035ae0055b20a6a0e",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1265,
+        1001
+      ]
+    },
+    "fa4-attempts-list-1280-dark-vi.png": {
+      "sha256": "eb2669628030bfdedc86e1d29a1da5c8ded4e1bc72ed4e79ab3e15c52c28d1c0",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1280,
+        900
+      ]
+    },
+    "fa4-attempts-list-1280-dark-en.png": {
+      "sha256": "68f98d7846f5143fdb51c16980653d9ac89a71f472d85bdd67d255378d37a8fe",
+      "viewport": [
+        1280,
+        900
+      ],
+      "imageSize": [
+        1265,
+        1001
+      ]
+    }
+  },
+  "fullPageCaptureControl": {
+    "version": "158.0.8127.18",
+    "rows": [
+      {
+        "viewport": 390,
+        "height": 844,
+        "tall": false,
+        "clientWidth": 390,
+        "pngWidth": 390,
+        "pngHeight": 844
+      },
+      {
+        "viewport": 390,
+        "height": 844,
+        "tall": true,
+        "clientWidth": 375,
+        "pngWidth": 375,
+        "pngHeight": 1800
+      },
+      {
+        "viewport": 1280,
+        "height": 900,
+        "tall": false,
+        "clientWidth": 1280,
+        "pngWidth": 1280,
+        "pngHeight": 900
+      },
+      {
+        "viewport": 1280,
+        "height": 900,
+        "tall": true,
+        "clientWidth": 1265,
+        "pngWidth": 1265,
+        "pngHeight": 1800
+      }
+    ]
+  },
+  "reruns": 0,
+  "skipped": 0,
+  "imageIds": {
+    "keycloak": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "keycloak-init": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "mailpit": "sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68",
+    "minio": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+    "postgres": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+    "redis": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2"
+  },
+  "observedPulls": 0,
+  "isolatedProjectRemoved": true,
+  "coldFixtureSeconds": 900,
+  "attemptsBeforeSeedingWasSeparated": [
+    {
+      "run": "grade-it-e56ca9d61878",
+      "startedTests": 0,
+      "readinessTimeoutSeconds": 180,
+      "released": true
+    },
+    {
+      "run": "grade-it-4fa1b097bb58",
+      "startedTests": 0,
+      "readinessTimeoutSeconds": 480,
+      "released": true
+    }
+  ],
+  "scope": "Ordinary FA-4 grading tests only. The exhausted-generation fault test and score-correction decision tests have separate fixtures."
+}

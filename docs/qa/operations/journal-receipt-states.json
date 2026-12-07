@@ -1,0 +1,128 @@
+{
+  "testedTree": "672f0ed26602c7f1e5d55733572876c2e40a653e",
+  "run": "qa-journal-receipt-20261206-053723",
+  "buildId": "xTnDBwNCcxzDYUQbS6uFj",
+  "fixture": "registeredPhase",
+  "mavenArgs": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dit.test=JournalBrowserIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "javaPassed": 1,
+  "chromiumPassed": 2,
+  "retries": 0,
+  "skipped": 0,
+  "journalUnitPassed": 17,
+  "cases": [
+    {
+      "id": "7065c5f89eee0130bd48-870fa9347a614c7b178e",
+      "event": "01a2485c-6b35-71af-91b8-bccfb759deec",
+      "question": "bf19e8fb-1b15-4197-b514-874942ff490f",
+      "before": "01a2485c-6a65-76cb-8991-d66bb318c685",
+      "after": "01a2485c-6b33-72cd-a89b-38f84f8f73bd",
+      "serverTime": "2026-12-05T22:39:06.037035Z",
+      "display": "05:39:06 GMT+07:00 06/12/2026",
+      "totalItems": 104,
+      "receiptPage": 1,
+      "fieldPages": [
+        0,
+        1
+      ],
+      "lang": "vi",
+      "theme": "dark",
+      "width": 320,
+      "statuses": {
+        "injectedRead": 503,
+        "realRetry": 200,
+        "emptySearch": 200
+      },
+      "escapeFocus": true,
+      "screenshots": [
+        {
+          "path": "journal-states/journal-loading-320.png",
+          "sha256": "1e8488e1b9050880932c961ee903beae5d00fb80d30bfeee888ab5d21490966b"
+        },
+        {
+          "path": "journal-states/journal-error-320.png",
+          "sha256": "52c93863d2f935afff753a1be2568d6bcddfab42ee0f4cf007099bbc8e593475"
+        },
+        {
+          "path": "journal-states/journal-detail-320.png",
+          "sha256": "3979b17a85cf06935d1baf65445fb7101a81dc3262867f3ff997bd952ff92805"
+        },
+        {
+          "path": "journal-states/journal-empty-320.png",
+          "sha256": "a2b09cf0cc4aafe5e6c06cc482c8de5face0172a8b060c815fe896696a6b70d3"
+        }
+      ]
+    },
+    {
+      "id": "7065c5f89eee0130bd48-d44f5116bf2d52759e31",
+      "event": "01a2485c-6b35-71af-91b8-bccfb759deec",
+      "question": "bf19e8fb-1b15-4197-b514-874942ff490f",
+      "before": "01a2485c-6a65-76cb-8991-d66bb318c685",
+      "after": "01a2485c-6b33-72cd-a89b-38f84f8f73bd",
+      "serverTime": "2026-12-05T22:39:06.037035Z",
+      "display": "12/06/2026, 05:39:06 GMT+07:00",
+      "totalItems": 104,
+      "receiptPage": 1,
+      "fieldPages": [
+        0,
+        1
+      ],
+      "lang": "en",
+      "theme": "light",
+      "width": 1280,
+      "statuses": {
+        "injectedRead": 503,
+        "realRetry": 200,
+        "emptySearch": 200
+      },
+      "escapeFocus": true,
+      "screenshots": [
+        {
+          "path": "journal-states/journal-loading-1280.png",
+          "sha256": "3f255a7fc74978b016cc1fe01b605c6f138246efa82cf210291e2467b5e44d1d"
+        },
+        {
+          "path": "journal-states/journal-error-1280.png",
+          "sha256": "5bacbfeda0fb35c90c97d4386652bf53840c37ccda880821c9c2648e3337e760"
+        },
+        {
+          "path": "journal-states/journal-detail-1280.png",
+          "sha256": "d4e43fba7acb1a81cd6ed8e1d4c600c60673cb95c09c4253c38df76301b72c62"
+        },
+        {
+          "path": "journal-states/journal-empty-1280.png",
+          "sha256": "c554e8d12c82036d900cdf3c46881e7591d9ff4a2898210644f0600d6a251c75"
+        }
+      ]
+    }
+  ],
+  "details": "The first detail response (503) was injected in Chromium; retry, page 0/1 and empty search used the real API. Before and after are version IDs from two edits; 103 synthetic neighbors exercise the page boundary.",
+  "limits": "Two Chromium viewport/locale/theme combinations. No NVDA, VoiceOver, iOS or final CI claim.",
+  "docker": [
+    {
+      "run": "qa-journal-receipt-20261206-053408",
+      "observedPulls": 0,
+      "cleanedTestContainers": 4
+    },
+    {
+      "run": "qa-journal-receipt-20261206-053723",
+      "observedPulls": 0,
+      "cleanedTestContainers": 4
+    }
+  ],
+  "digests": {
+    "fixture.xml": "32ed3383d6dd920c7c167ddbe29063c00cb71a080b2d313e18226a5f090668f6",
+    "detail-browser.json": "dda5f8518f66f1237ca83acb720a8d1f70ad45187045ba4fd3eacc09b5426792",
+    "maven.log": "33c3d8a930adb0648977746d69e68ef5129e0264e516e21fd6cdd91428cfb861",
+    "journal-receipt-build.log": "c8d72d9a7f2273271b698b43a70a71b4eea56480ebeb0af89582cd2dd12c4fe7",
+    "journal-receipt-red.log": "c1b312df2002e6e3e3a21dc09926432c0d20ff843a9308b69c6be5aa687ae1a5",
+    "journal-receipt-unit.log": "fcc050b74e03824eac8bc51524481f6891f766a0b7202c3a23ee0e0d656095ee"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "runId": "c918a28e-dcf0-48fe-8807-693e025671cb",
+  "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "locale": "vi",
+  "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ht02-live-c918a28e-dcf0-48fe-8807-693e025671cb/validation.xcresult",
+  "xcresultSha256": {
+    "summary": "0dc647ebde5f5a643a15edd930d241d0ff89b73e15d0d0da09514d2a5f4333ba",
+    "tests": "87f7c39d56a1e878af3abd2c74144915f80cd046ca7daec317153628753ed6c9",
+    "activities": "ed034012200a8a61f4f8e89310d4369e1a2bb05dd29f3c7e795203c764767105"
+  },
+  "sources": {
+    "order.support": {
+      "clearancePt": [
+        99.83,
+        99.83
+      ],
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "imageSha256": "3c950c3c75b6a966cb56bc54820c7395f1fab9481e65e06714a91df14c8d7b43",
+      "geometrySha256": "89c12f17776a824812f73aab4959ff326ca7a3490a29daefb241603db744d228"
+    },
+    "history.support": {
+      "clearancePt": [
+        99.83,
+        99.83
+      ],
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "imageSha256": "93786816fe5cb429925104013d55e4b53b3c801753324561471cf4b9bd7720ea",
+      "geometrySha256": "aab550099b721deb78eae94ac0be164f3d27cc3b33c35a99386599803c0c0424"
+    },
+    "result.support": {
+      "clearancePt": [
+        99.83,
+        99.83
+      ],
+      "dimensions": [
+        1206,
+        2622
+      ],
+      "imageSha256": "44e1ff9575196d560d045ab34f6a50e69c58fc90154b67454f76754cd28b7bae",
+      "geometrySha256": "1b0aa8f3de5bac0cacb5af9384fcdf86befbe29023c2931c131c26a9afb38fef"
+    }
+  },
+  "archiveSha256": "549a7ff1ce2784441ba83653d06efa2115f20b831ba237ef21cef5a2260e764f",
+  "db": "f96167d844cff9b056485b20aa0b26e838bcb869598b84cbdc1be839fcdd43d7",
+  "bucket": "2f62e26c9c5422409e699869ee8c33aec278eeb7498fd8ee4f091b60bbe7f59f",
+  "owner": "1cdb138d-d469-4e26-8004-cca440f1e85a",
+  "uiTestsBinarySha256": "0b3dfe5084737a7b1bd1d0f30bcdc358775a9145a3e95e85dca7e3faf0412721",
+  "appDebugDylibSha256": "682105ba5a0b3146c1fc9da8c384be7851e1a7fbbb3a94b609066aab848eef2e",
+  "issue": "UNI-3032",
+  "theme": "light",
+  "counts": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  },
+  "selector": "SupportFlowUITests/testAccessibleReturnToOrigin",
+  "originalResultSha256": "5696c739a989d95834973d8c542b017dc1e03e8e03caf8e43954a9087b7a7d28",
+  "voiceOverRestored": true,
+  "observed": {
+    "order.support": {
+      "countBefore": 3,
+      "countAfter": 4,
+      "finished": 1796614230.622947,
+      "captureConfirmed": 1796614236.341116
+    },
+    "history.support": {
+      "countBefore": 4,
+      "countAfter": 5,
+      "finished": 1796614258.7872381,
+      "captureConfirmed": 1796614263.941674
+    },
+    "result.support": {
+      "countBefore": 5,
+      "countAfter": 6,
+      "finished": 1796614284.1928139,
+      "captureConfirmed": 1796614289.634961
+    }
+  },
+  "sendToBack": {
+    "order.support": [
+      1796614230.134,
+      1796614237.007
+    ],
+    "history.support": [
+      1796614257.457,
+      1796614264.815
+    ],
+    "result.support": [
+      1796614283.712,
+      1796614290.53
+    ]
+  },
+  "backendReleased": true,
+  "storageStatus": 403,
+  "controls": "ios-ht02-order-control.json"
+}

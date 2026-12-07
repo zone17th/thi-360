@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-21",
+    "key":  "UNI-1650",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G32MS2FPQKPV4TVGX802F",
+    "title":  "PBI-21 Làm bài thi trên điện thoại",
+    "description":  "Theo SRS-HSA-QDA-001 mục 8.3 (FR-21).\n\nTái sử dụng quy tắc nghiệp vụ FR-10 và FR-11; thiết kế giao diện riêng cho điện thoại. Màn chuẩn bị nêu thời lượng FULL, quy tắc chạy nền/mất mạng, tổ hợp và điều kiện sử dụng.\n\nMàn thi: thời gian, tiến độ, vùng nội dung, đáp án, chuyển câu, đánh dấu, điều hướng câu dạng bảng/khay. Bàn phím không che câu hoặc nút lưu; ô trả lời ngắn nhập được dấu âm, dấu phẩy, dấu gạch phân số.\n\nNgữ liệu dài, chùm, công thức, ảnh, bảng hỗ trợ cuộn/phóng to; đáp án hiện tại không mất khi phóng ảnh hoặc chuyển câu con; cuộn không kích hoạt chọn đáp án ngoài ý muốn.\n\nXuống nền, cuộc gọi, khóa màn hình hoặc HĐH đóng app không tạm dừng đồng hồ; quay lại tải đúng trạng thái máy chủ; hết giờ ở nền thì máy chủ đóng/nộp.\n\nNgăn mở đồng thời lượt ghi trên web và điện thoại theo FR-23; hiển thị trạng thái lưu trung thực; không đưa thi offline vào phạm vi.\n\nAC-21: cùng đề chấm đúng trên web/Android/iOS; đọc được công thức/chùm/bảng trên thiết bị thử nghiệm; nhập được 0,5 và 1/2; chạy nền không dừng thời gian; mở lại không sinh đề mới; không gửi đáp án/lời giải chưa công bố xuống app.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

@@ -1,0 +1,196 @@
+{
+  "issue": "UNI-3038",
+  "requirement": "QA/AC-3 Playwright default Chromium discovery",
+  "base": {
+    "ref": "8520fe41d1d6d4d3f7ce31b25fe346adbf87fb97",
+    "tree": "99bed7a3c11cc9591967d922d870ea27cd4d31dd",
+    "e2e": "21f16a56776d956611d34c9dd10934bdf8ebd221",
+    "lock": "58d4b74e7d55adf8691b39b88bf4718d427784d8",
+    "registered": 540,
+    "files": 102,
+    "namesSha256": "4d2b0df34efa2b65228fe0fc48cc45dfc55583508d1dff9706c51dbe4a9f897e",
+    "jsonSha256": "faaa17ca4df12d0352f7c53251d82b501875557f94f4b2026d025af9708b02ac",
+    "version": "1.65.0"
+  },
+  "candidate": {
+    "ref": "0b4bfa9faecca0fb24438bad8fcc793ea7f345fe",
+    "tree": "0b4bfa9faecca0fb24438bad8fcc793ea7f345fe",
+    "e2e": "5f1dad1ef9ceef0867225c5c0c42696b8dd399ef",
+    "lock": "58d4b74e7d55adf8691b39b88bf4718d427784d8",
+    "registered": 567,
+    "files": 110,
+    "namesSha256": "efa93e26580344db30598f231d223c36ccb73aece8017530f467f22efa5aafd3",
+    "jsonSha256": "7f0a59aac20bd03f4fe11fe94fba5430ca54d6861908eabeb0dcc32e36092b01",
+    "version": "1.65.0"
+  },
+  "retained": 539,
+  "added": [
+    [
+      "chromium",
+      "grading-attempts.spec.ts",
+      "đánh dấu hỏng rồi cấp bù, giữ lũy đẳng và chặn 409 khi đã hoàn tiền (AC-14, AC-15); giao diện lượt đã bù (AC-29)"
+    ],
+    [
+      "chromium",
+      "operations-audit.spec.ts",
+      "invalid page size leaves the direct filters editable"
+    ],
+    [
+      "chromium",
+      "operations-reports.spec.ts",
+      "provision the retained reports and verify their exports"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "learner denied admin dashboard; signing out removes private account entries"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "restricted content editor · no operations shortcuts, hints or order metrics"
+    ],
+    [
+      "chromium",
+      "operations/desk-journal-roundtrip.spec.ts",
+      "return from order and attempt journals to their own support tickets and filtered rows"
+    ],
+    [
+      "chromium",
+      "operations/eligible-grant-prepare.spec.ts",
+      "learner starts with the eligible option returned by preparation"
+    ],
+    [
+      "chromium",
+      "operations/web-native-receipt.spec.ts",
+      "create a web receipt and two readable files for the native readers"
+    ],
+    [
+      "chromium",
+      "published-score-correction.spec.ts",
+      "independent rejection preserves all official scores when a stale reviewer tab confirms"
+    ],
+    [
+      "chromium",
+      "published-score-correction.spec.ts",
+      "published correction requires independent approval and updates only the issued version"
+    ],
+    [
+      "chromium",
+      "student-support.spec.ts",
+      "@legacy account keeps public help and never opens the file picker"
+    ],
+    [
+      "chromium",
+      "student-support.spec.ts",
+      "@open order submission recovers one receipt in two sessions; other learners cannot recover it or the files"
+    ]
+  ],
+  "removed": [
+    [
+      "chromium",
+      "grading-attempts.spec.ts",
+      "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi",
+      "đánh dấu hỏng rồi cấp bù, giữ lũy đẳng và chặn 409 khi đã hoàn tiền (AC-14, AC-15)"
+    ]
+  ],
+  "executed": 0,
+  "ciVerified": false,
+  "scope": "Current local Git source; counts are registrations, not passes. Dedicated private fixture selections are outside the default project."
+}

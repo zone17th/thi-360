@@ -1,0 +1,151 @@
+{
+  "candidate": "9b6328cb2ee7d808b3d950bbde9352a8160ad543",
+  "web": "5ae009da17974b736133f0bf072189ead36e6131",
+  "backend": "52f6097134227fec24e8482445011aaf43bf4358",
+  "build": "efmzOMl4eKR48PaOoV4P3",
+  "method": "journalReturnsToFilteredSource",
+  "javaPassed": 1,
+  "chromiumPassed": 1,
+  "views": [
+    {
+      "kind": "orders",
+      "locale": "vi",
+      "width": 320,
+      "path": "/orders/DH261121B0AE97",
+      "source": "01a250cb-12bb-7768-b9f5-b7bee4c77274",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "orderId": "01a250ca-b66f-7362-a066-2e155af41a17",
+        "code": "DH261121B0AE97"
+      },
+      "images": [
+        "orders-vi-loading.png",
+        "orders-vi-error.png",
+        "orders-vi-recovered.png"
+      ]
+    },
+    {
+      "kind": "attempts",
+      "locale": "vi",
+      "width": 320,
+      "path": "/attempts/01a250ca-b7ef-7fe6-a4e1-e208a381c036",
+      "source": "01a250ca-bbae-773d-ae2e-6e30f44ecdde",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "attemptId": "01a250ca-b7ef-7fe6-a4e1-e208a381c036",
+        "grantId": "01a250ca-b75f-7ebc-ae2d-49539022e92f"
+      },
+      "images": [
+        "attempts-vi-loading.png",
+        "attempts-vi-error.png",
+        "attempts-vi-recovered.png"
+      ]
+    },
+    {
+      "kind": "grading",
+      "locale": "vi",
+      "width": 320,
+      "path": "/grading/01a250ca-ba4d-7536-a8ec-b3e38accecdd",
+      "source": "01a250ca-bbae-773d-ae2e-6e30f44ecdde",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "itemId": "01a250ca-ba4d-7536-a8ec-b3e38accecdd",
+        "attemptId": "01a250ca-b7ef-7fe6-a4e1-e208a381c036"
+      },
+      "images": [
+        "grading-vi-loading.png",
+        "grading-vi-error.png",
+        "grading-vi-recovered.png"
+      ]
+    },
+    {
+      "kind": "orders",
+      "locale": "en",
+      "width": 1280,
+      "path": "/orders/DH261121B0AE97",
+      "source": "01a250cb-12bb-7768-b9f5-b7bee4c77274",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "orderId": "01a250ca-b66f-7362-a066-2e155af41a17",
+        "code": "DH261121B0AE97"
+      },
+      "images": [
+        "orders-en-loading.png",
+        "orders-en-error.png",
+        "orders-en-recovered.png"
+      ]
+    },
+    {
+      "kind": "attempts",
+      "locale": "en",
+      "width": 1280,
+      "path": "/attempts/01a250ca-b7ef-7fe6-a4e1-e208a381c036",
+      "source": "01a250ca-bbae-773d-ae2e-6e30f44ecdde",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "attemptId": "01a250ca-b7ef-7fe6-a4e1-e208a381c036",
+        "grantId": "01a250ca-b75f-7ebc-ae2d-49539022e92f"
+      },
+      "images": [
+        "attempts-en-loading.png",
+        "attempts-en-error.png",
+        "attempts-en-recovered.png"
+      ]
+    },
+    {
+      "kind": "grading",
+      "locale": "en",
+      "width": 1280,
+      "path": "/grading/01a250ca-ba4d-7536-a8ec-b3e38accecdd",
+      "source": "01a250ca-bbae-773d-ae2e-6e30f44ecdde",
+      "statuses": [
+        503,
+        503,
+        503,
+        200
+      ],
+      "keyboardRetry": true,
+      "model": {
+        "itemId": "01a250ca-ba4d-7536-a8ec-b3e38accecdd",
+        "attemptId": "01a250ca-b7ef-7fe6-a4e1-e208a381c036"
+      },
+      "images": [
+        "grading-en-loading.png",
+        "grading-en-error.png",
+        "grading-en-recovered.png"
+      ]
+    }
+  ],
+  "scope": "503 injected in Chromium; retry reached actual local backend. No full suite.",
+  "archiveSha256": "26a20868a84d2a1c044e668f9e598bcb8b99c15030bb693d746c3e8749cb3484"
+}

@@ -1,0 +1,148 @@
+{
+  "issues": [
+    "UNI-3032",
+    "UNI-3038"
+  ],
+  "run": {
+    "device": "phone",
+    "run": "web-run-194830",
+    "case": "testChannelAndPicker",
+    "label": "w5-phone-channelandpicker-b7d007f6e2b4",
+    "tree": "e3c5bd18d4a511d99d244456ad9385b75f9a35b8",
+    "simulator": "14430519-F1C2-411C-8A7A-52228A7AFB77",
+    "holderSha256": "b5a76d2f9e5ce261fe643264d55d347f2b0b67b676e80bac4001ad623ac83130",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-channelandpicker-b7d007f6e2b4.xcresult",
+    "testsSha256": "3435e2ac3209322162abce31d24965ff9f6a264ef362ca2eec2a71ea3f3654c2",
+    "locale": "vi",
+    "theme": "light",
+    "passed": 1,
+    "speech": [],
+    "origins": null,
+    "closedApi": {
+      "origin": "http://127.0.0.1:23114",
+      "owner": "cb1fc28c-d609-4fd1-bcb0-79c711551dc8",
+      "intakeAllowed": false
+    },
+    "ticketsAfter": 1,
+    "transportReleased": true
+  },
+  "results": {
+    "live": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bundle": "w5-phone-channelandpicker-b7d007f6e2b4.xcresult",
+      "cases": [
+        "SupportFlowUITests/testChannelAndPicker()"
+      ],
+      "testsSha256": "3435e2ac3209322162abce31d24965ff9f6a264ef362ca2eec2a71ea3f3654c2",
+      "summarySha256": "2affe27f396d84747d7bb146f5b2dde18c6915b91839edd5a3fff659f63a8ed8"
+    },
+    "filesControl": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "bundle": "files-picker-native-control-staged.xcresult",
+      "cases": [
+        "PickerControls/testRealFilesReturnsExactlyTheGitPDF()",
+        "PickerControls/testRepresentationsAndAmbiguity()"
+      ],
+      "testsSha256": "3533cb698f830b3181122a0a9866825f70cc4a8898ff295ecc3bfceb4d233b25",
+      "summarySha256": "e86f1a59e2406ff8acb180ede9a27450b6a524481370fedc5c5756726accab5f"
+    },
+    "swift": {
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "bundle": "picker-fbcf8e83-swift-regression.xcresult",
+      "cases": [
+        "AccountScopedStoreTests/testAccountsAreIsolated()",
+        "AccountScopedStoreTests/testAtomicWriteExcludedFromBackupAndDeleteNamespace()",
+        "AccountScopedStoreTests/testConcurrentWriteAndWipe()",
+        "AccountScopedStoreTests/testNilAccountIdReturnsNilAndNoOpsWrite()",
+        "AccountScopedStoreTests/testWipedHandleCannotEraseDraftAfterNewLogin()",
+        "PrepareViewTests/testAfterStartChoices()",
+        "PrepareViewTests/testExhausted()",
+        "PrepareViewTests/testHeader()",
+        "PrepareViewTests/testInstructions()",
+        "PrepareViewTests/testLoadErrorRetriesOnce()",
+        "PrepareViewTests/testLoadingAndNotFound()",
+        "PrepareViewTests/testOpenAttemptStates()",
+        "PrepareViewTests/testReadyColumn()",
+        "PrepareViewTests/testReenterStarting()",
+        "PrepareViewTests/testStalePreparationReloadsWithoutSpendingAnotherAttempt()",
+        "PrepareViewTests/testStartBlockedHints()",
+        "PrepareViewTests/testStartRefused()",
+        "PrepareViewTests/testStructureBlock()",
+        "PrepareViewTests/testSubjectPicking()",
+        "StartCommandTests/testKeyBodyAndSingleFlight()",
+        "StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity()",
+        "SupportChannelTests/testEnrollmentReadsLiteralPlistURLsAndRequiresTLSAndAHexPin()",
+        "SupportChannelTests/testEvidenceTypeSizeAndCount()",
+        "SupportChannelTests/testPresentationUsesOnlyTheSessionIdentifier()",
+        "SupportReceiptTests/testAnotherAccountCannotRecoverSavedIntent()",
+        "SupportReceiptTests/testDiscardRemovesOnlyUnsentDraftAndItsOwnUpload()",
+        "SupportReceiptTests/testDistinctOriginsKeepIndependentDraftsAndFileKeys()",
+        "SupportReceiptTests/testLateReceiptBetweenRecoveryAndRetryDoesNotPost()",
+        "SupportReceiptTests/testLostAcknowledgementSurvivesRelaunchAndNeverReposts()",
+        "SupportReceiptTests/testMessageUpdatesAreSilentForHistoryPaginationAndRepeatedRefresh()",
+        "SupportReceiptTests/testMessageUpdatesResetAtAnOwnerOrTicketBoundary()",
+        "SupportReceiptTests/testMismatchedMessageReceiptRemainsUnconfirmed()",
+        "SupportReceiptTests/testMissingReceiptRequiresExplicitRetryOfOriginalIntent()",
+        "SupportReceiptTests/testOfflineAndClosedDoNotDispatch()",
+        "WaitingRetryTests/testPlayerOriginRetryMissingContextGoesToMyExamsAndInvalidChoiceOpensPrepareAndStopsOldPoller()",
+        "WaitingRetryTests/testPreChoiceResolutionPriorityOrderCoversAllFiveCases()",
+        "WaitingRetryTests/testPrepareRetryUsesFreshIdempotencyKeyMovesStartContextAndHandlesUnresolvableReload()"
+      ],
+      "testsSha256": "4440ea029a135dfd74c7441258bfa0410148f2f892eddf5e70bb0cfda7a5d75b",
+      "summarySha256": "313b126ac5fa06ae236e2a30b51af22c93cee7a89d580a5367cf6e63d3d3f724"
+    }
+  },
+  "uploads": {
+    "owner": "cb1fc28c-d609-4fd1-bcb0-79c711551dc8",
+    "intentKey": "3832f113-f53c-4543-9afd-42a262742281",
+    "fileKey": "97533c56-8ea6-45fa-9888-0c890ec8d0d5",
+    "methods": [
+      [
+        "PUT",
+        "/api/v1/me/support/uploads/3832f113-f53c-4543-9afd-42a262742281/97533c56-8ea6-45fa-9888-0c890ec8d0d5",
+        "200"
+      ],
+      [
+        "DELETE",
+        "/api/v1/me/support/uploads/3832f113-f53c-4543-9afd-42a262742281/97533c56-8ea6-45fa-9888-0c890ec8d0d5",
+        "204"
+      ],
+      [
+        "POST",
+        "/api/v1/me/support/tickets",
+        "200"
+      ]
+    ],
+    "ticketsAfter": 1,
+    "apiLogSha256": "f0337090303e1326030c52b994ad18d45b4ee1aaedeae826284df05148207243"
+  },
+  "closedServerLogSha256": "6fd058ffb082e5b139fd2c9545c2068474c6f86c5c84b321bb92f63fb0c83282",
+  "released": true,
+  "initialFailure": {
+    "run": "web-run-192928",
+    "tree": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+    "label": "w5-phone-channelandpicker-226bfaa74423",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-channelandpicker-226bfaa74423.xcresult",
+    "failedLine": 198,
+    "hierarchySha256": "cc317d076e8b8bada6396a2f497516a692428c6fdec9f379dc845cf6ba6c1454",
+    "pickerLabels": [
+      "text.document.fill",
+      "On My iPhone",
+      "UNI3010 Files, Actions Menu",
+      "UNI3010-proof, pdf, 8:45 AM, 327 bytes",
+      "UNI3010-proof",
+      "Recents",
+      "Shared Folder",
+      "Browse"
+    ],
+    "exact": false,
+    "stackReleased": true
+  },
+  "scope": "Real iPhone vi/light: closed deep link, system Files picker, one permitted PDF selected, removed, then ticket created. Other devices, origin routes, VoiceOver and Duo posture have independent gates."
+}

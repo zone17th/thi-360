@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="vn.unicom.thi360.operations.OperationsUpgradeReplayIT" tests="1" failures="0" errors="0" skipped="0" time="189.843"><testcase classname="vn.unicom.thi360.operations.OperationsUpgradeReplayIT" name="signedRefundLosesAckAndCashRestartPreservesSourceIds" time="20.029" /></testsuite>

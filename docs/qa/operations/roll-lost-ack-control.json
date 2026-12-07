@@ -1,0 +1,37 @@
+{
+  "run": "uni3037-ack-0158d8f0-4889-45c9-b8e7-a59c9dd36cf7",
+  "sourceProject": "uni3037-rehearsal-ca98de2d3a1d",
+  "image": "sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392",
+  "providerSha256": "19ae76962ca4e6c502cc4825356f0ccd390193c97fa2e8f12c2f641e18f1fa9f",
+  "queueSha256": "992ff07674715c4b75329a8e33cc076acf9ffa8b94999ab3b589072ee63d7c2b",
+  "measurementSha256": "36e36e19ab53982809e2fada7d34c0ab84c549b0d392160eabd5646d5feeda20",
+  "observed": {
+    "red": {
+      "providerStatus": 201,
+      "clientError": "ECONNRESET",
+      "originalReceipts": 2,
+      "lookupStatus": [
+        409,
+        200,
+        409,
+        200
+      ],
+      "accepted": false
+    },
+    "green": {
+      "providerStatus": 201,
+      "clientError": "ECONNRESET",
+      "originalReceipts": 1,
+      "lookupStatus": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "accepted": true
+    }
+  },
+  "containersRemoved": true,
+  "checkerTree": "f5aa0f0aae544498a1e2eed3b80dd874332a00b2",
+  "scope": "Repeat-submission control for the independent PSP receipt verifier. Backend retry behavior is covered by the separate Java result."
+}

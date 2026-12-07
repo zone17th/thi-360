@@ -1,13 +1,12 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, AlertTriangle, Check, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import {
   Button,
-  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -24,6 +23,9 @@ import {
 
 import { ApiStatusError } from "@/lib/api/query-client";
 
+import { approveRefundDecision, readRefundDecisions } from "../api";
+import { useSearchParams } from "next/navigation";
+
 import { orderErrorCode, orderFieldErrors, resolveOrderErrorMessage } from "../errors";
 import { formatVnd, parseDigits } from "../format";
 import { orderKeys } from "../keys";
@@ -39,7 +41,7 @@ import type {
 } from "../types";
 import { handleRadioGroupKeyDown } from "./radio-group-key";
 
-type Step1FieldName = "amount" | "externalRef" | "verifiedSystemError" | "reason";
+type Step1FieldName = "amount" | "externalRef" | "source" | "reason";
 type AmountErrorKey = "amountInvalid" | "amountExceeded";
 
 export interface RefundDialogProps {
@@ -67,13 +69,33 @@ function RefundDialogBody({
   const tErrors = useTranslations("orders.errors");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const verifiedErrorId = useId();
+  const search = useSearchParams();
+  const ticketId = (search?.get("supportTicket") ?? search?.get("ticketId")) || undefined;
+  const sourceKey = [...orderKeys.detail(order.code), "refund-decisions", payment.id] as const;
+  const sourceQuery = useQuery({
+    queryKey: sourceKey, queryFn: ({ signal }) => readRefundDecisions(order.code, payment.id, signal),
+    staleTime: 0, retry: false,
+  });
+  const summary = sourceQuery.data?.paymentId === payment.id && !sourceQuery.isError ? sourceQuery.data : undefined;
+  const decisions = summary?.decisions ?? [];
+  const claims = summary?.claims ?? [];
+  const [claimId, setClaimId] = useState("");
+  const [documentId, setDocumentId] = useState("");
+  const [previousId, setPreviousId] = useState("");
+  const [approvedId, setApprovedId] = useState("");
+  const [linkReason, setLinkReason] = useState("");
+  const [linkedId, setLinkedId] = useState("");
+  const existing = decisions.find((d) => d.verifiedClaimId === claimId);
+  const chosenClaim = claims.find((c) => c.id === claimId);
+  const approve = useMutation({ mutationFn: (data: Parameters<typeof approveRefundDecision>[2]) =>
+    approveRefundDecision(order.code, payment.id, data) });
 
   const unknownRefund = payment.refunds.find((r) => r.state === "UNKNOWN");
   const processingRefund = payment.refunds.find((r) => r.state === "PROCESSING");
   const activeRefund = unknownRefund ?? processingRefund;
   const hasFailedApiRefund = payment.refunds.some(
-    (r) => r.kind === "API" && r.state === "FAILED",
+    (r) => r.kind === "API" && r.state === "FAILED" && r.decisionId === existing?.id && Boolean(existing?.id) &&
+      "verifiedGatewayDecline" in r && r.verifiedGatewayDecline === true && !r.requiresReconciliation,
   );
   const canManual = hasFailedApiRefund && !activeRefund;
   const isExcessPayment = payment.duplicate || Boolean(payment.excessReason);
@@ -85,7 +107,7 @@ function RefundDialogBody({
   );
   const [externalRef, setExternalRef] = useState("");
   const [reason, setReason] = useState("");
-  const [verifiedSystemError, setVerifiedSystemError] = useState(false);
+
   const [step, setStep] = useState<1 | 2>(1);
 
   const [showMarkFailedForm, setShowMarkFailedForm] = useState(false);
@@ -102,15 +124,13 @@ function RefundDialogBody({
   const [externalRefErrorKey, setExternalRefErrorKey] = useState<"externalRefRequired" | null>(
     null,
   );
-  const [verifiedErrorKey, setVerifiedErrorKey] = useState<"verifiedSystemErrorRequired" | null>(
-    null,
-  );
+  const [sourceInvalid, setSourceInvalid] = useState(false);
   const [reasonErrorKey, setReasonErrorKey] = useState<"reasonRequired" | null>(null);
   const [submitError, setSubmitError] = useState<unknown>(null);
 
   const amountRef = useRef<HTMLInputElement>(null);
   const externalRefInputRef = useRef<HTMLInputElement>(null);
-  const verifiedCheckboxRef = useRef<HTMLButtonElement>(null);
+  const sourceRef = useRef<HTMLSelectElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   const markEvidenceRef = useRef<HTMLInputElement>(null);
   const markReasonRef = useRef<HTMLTextAreaElement>(null);
@@ -130,7 +150,28 @@ function RefundDialogBody({
   const markFailedMutation = useMarkRefundFailedMutation(order.code);
 
   const isBusy =
-    createMutation.isPending || queryMutation.isPending || markFailedMutation.isPending;
+    approve.isPending || createMutation.isPending || queryMutation.isPending || markFailedMutation.isPending;
+
+  async function linkRecorded(id: string) {
+    const decision = decisions.find((d) => d.id === id);
+    if (!decision?.verifiedClaimId || !decision.amountVnd || !ticketId || !linkReason.trim() ||
+        isBusy || submittingRef.current || !summary || summary.requiresReconciliation) return;
+    submittingRef.current = true;
+    onBusyChange(true);
+    setSubmitError(null);
+    try {
+      const linked = await approve.mutateAsync({
+        verifiedClaimId: decision.verifiedClaimId, amountVnd: decision.amountVnd,
+        previousDecisionId: decision.previousId, ticketId, reason: linkReason.trim(),
+      });
+      if (linked.id === id) setLinkedId(id);
+    } catch (error) {
+      setSubmitError(error);
+    } finally {
+      submittingRef.current = false;
+      onBusyChange(false);
+    }
+  }
 
   useEffect(() => {
     const hadActive = prevHasActiveRef.current;
@@ -150,14 +191,14 @@ function RefundDialogBody({
   const focusStep1Field = (field: Step1FieldName) => {
     if (field === "amount") amountRef.current?.focus();
     else if (field === "externalRef") externalRefInputRef.current?.focus();
-    else if (field === "verifiedSystemError") verifiedCheckboxRef.current?.focus();
+    else if (field === "source") sourceRef.current?.focus();
     else reasonRef.current?.focus();
   };
 
   useEffect(() => {
     const prevStep = prevStepRef.current;
     prevStepRef.current = step;
-    if (step === 2 && kind === "MANUAL" && prevStep === 1) {
+    if (step === 2 && prevStep === 1) {
       step2HeadingRef.current?.focus();
     } else if (step === 1 && prevStep === 2) {
       const target = pendingFocusFieldRef.current ?? "amount";
@@ -274,7 +315,7 @@ function RefundDialogBody({
       amountRef.current?.focus();
       return null;
     }
-    if (parsedAmount > payment.refundableAmountVnd) {
+    if (parsedAmount > Math.min(payment.refundableAmountVnd, summary?.availableAmountVnd ?? 0, chosenClaim?.ceilingVnd ?? Infinity) || (existing && existing.amountVnd !== parsedAmount)) {
       setAmountErrorKey("amountExceeded");
       amountRef.current?.focus();
       return null;
@@ -287,9 +328,9 @@ function RefundDialogBody({
       return null;
     }
 
-    if (!verifiedSystemError) {
-      setVerifiedErrorKey("verifiedSystemErrorRequired");
-      verifiedCheckboxRef.current?.focus();
+    if (!summary || summary.requiresReconciliation || (!chosenClaim && !documentId.trim())) {
+      setSourceInvalid(true);
+      sourceRef.current?.focus();
       return null;
     }
 
@@ -302,7 +343,7 @@ function RefundDialogBody({
 
     setAmountErrorKey(null);
     setExternalRefErrorKey(null);
-    setVerifiedErrorKey(null);
+    setSourceInvalid(false);
     setReasonErrorKey(null);
     return { amountVnd: parsedAmount, trimmedReason, trimmedExternalRef };
   };
@@ -310,9 +351,9 @@ function RefundDialogBody({
   const submitRefund = async () => {
     if (submittingRef.current || isBusy) return;
     const valid = validateStep1();
-    if (!valid) return;
+    if (!valid || !approvedId) return;
 
-    const fingerprint = `${payment.id}|${kind}|${valid.amountVnd}|${valid.trimmedExternalRef}|${valid.trimmedReason}|${verifiedSystemError}`;
+    const fingerprint = `${payment.id}|${kind}|${valid.amountVnd}|${valid.trimmedExternalRef}|${valid.trimmedReason}|${approvedId}`;
     if (idempotencyRef.current?.fingerprint !== fingerprint) {
       idempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
     }
@@ -328,7 +369,8 @@ function RefundDialogBody({
           amountVnd: valid.amountVnd,
           kind,
           reason: valid.trimmedReason,
-          verifiedSystemError,
+          decisionId: approvedId,
+          confirmManualSettlement: kind === "MANUAL",
           ...(kind === "MANUAL" ? { externalRef: valid.trimmedExternalRef } : {}),
         },
         idempotencyKey: idempotencyRef.current.key,
@@ -356,12 +398,9 @@ function RefundDialogBody({
         setExternalRefErrorKey("externalRefRequired");
         markInvalid("externalRef");
       }
-      if (
-        code === "REFUND_SYSTEM_ERROR_NOT_VERIFIED" ||
-        fields.some((f) => f.field === "verifiedSystemError")
-      ) {
-        setVerifiedErrorKey("verifiedSystemErrorRequired");
-        markInvalid("verifiedSystemError");
+      if (code === "REFUND_CLAIM_NOT_VERIFIED") {
+        setSourceInvalid(true);
+        markInvalid("source");
       }
       if (fields.some((f) => f.field === "reason")) {
         setReasonErrorKey("reasonRequired");
@@ -393,22 +432,36 @@ function RefundDialogBody({
     }
   };
 
-  const handleFormSubmit = (event: FormEvent) => {
+  const prepareDecision = async (event: FormEvent) => {
     event.preventDefault();
-    if (kind === "MANUAL" && step === 1) {
-      if (validateStep1()) {
-        setSubmitError(null);
-        setStep(2);
-      }
-      return;
+    if (submittingRef.current || isBusy) return;
+    const valid = validateStep1();
+    if (!valid) return;
+    setSubmitError(null);
+    submittingRef.current = true;
+    onBusyChange(true);
+    try {
+      const result = await approve.mutateAsync({
+        ...(chosenClaim ? { verifiedClaimId: chosenClaim.id } : { sourceCaseId: documentId.trim() }),
+        previousDecisionId: existing?.previousId ?? (previousId || undefined),
+        ticketId, amountVnd: valid.amountVnd, reason: valid.trimmedReason,
+      });
+      if (!result.id || result.amountVnd !== valid.amountVnd) throw new Error(t("sourceUnavailable"));
+      setApprovedId(result.id);
+      setStep(2);
+    } catch (error) {
+      setSubmitError(error);
+      void sourceQuery.refetch();
+    } finally {
+      submittingRef.current = false;
+      onBusyChange(false);
     }
-    void submitRefund();
   };
 
   const parsedPreviewAmount = parseDigits(amountInput) ?? 0;
   const amountError = amountErrorKey ? t(amountErrorKey) : undefined;
   const externalRefError = externalRefErrorKey ? t(externalRefErrorKey) : undefined;
-  const verifiedError = verifiedErrorKey ? t(verifiedErrorKey) : undefined;
+
   const reasonError = reasonErrorKey ? t(reasonErrorKey) : undefined;
   const markFailedEvidenceError = markFailedEvidenceErrorKey
     ? tLate(markFailedEvidenceErrorKey)
@@ -444,9 +497,9 @@ function RefundDialogBody({
       <div className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-subtle p-3 text-xs sm:grid-cols-4">
           <div className="min-w-0">
-            <dt className="text-text-secondary">{t("summaryTxnRef")}</dt>
+            <dt className="text-text-secondary">{t("lookupCode")}</dt>
             <dd className="mt-0.5 font-mono font-semibold wrap-anywhere text-text">
-              {payment.txnRef}
+              {payment.lookupCode ?? t("lookupUnavailable")}
             </dd>
           </div>
           <div className="min-w-0">
@@ -469,6 +522,22 @@ function RefundDialogBody({
           </div>
         </dl>
 
+        <p className="text-sm text-text-secondary">{t("gatewayNotCredit")}</p>
+        {summary && <p className="text-sm">{t("heldAmount", {amount: formatVnd(summary.heldAmountVnd ?? 0, locale)})}</p>}
+        {decisions.length > 0 && <section aria-label={t("recordedDecisions")}>
+          <h3 className="font-semibold">{t("recordedDecisions")}</h3>
+          {ticketId && !summary?.requiresReconciliation && <FormField label={t("linkReason")}>
+            {({id, ...a11y}) => <Input {...a11y} id={id} value={linkReason} maxLength={1000}
+              onChange={(e) => setLinkReason(e.target.value)} />}
+          </FormField>}
+          <ul className="text-sm">{decisions.map((d) => <li key={d.id}>{d.id} · {formatVnd(d.amountVnd ?? 0, locale)}
+            {payment.refunds.filter((r) => r.decisionId === d.id).map((r) => <span key={r.id}> · {r.id} ({r.state})</span>)}
+            {ticketId && d.id && !summary?.requiresReconciliation && <Button type="button" variant="secondary"
+              disabled={isBusy || !linkReason.trim() || linkedId === d.id}
+              onClick={() => void linkRecorded(d.id!)}>{t("linkTicket")}</Button>}
+            {linkedId && linkedId === d.id && <span role="status">{t("linkedTicket")}</span>}
+          </li>)}</ul>
+        </section>}
         {isExcessPayment ? (
           <div className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2.5 text-sm text-text">
             <p className="font-semibold">{t("excessNoticeTitle")}</p>
@@ -631,14 +700,14 @@ function RefundDialogBody({
               ) : null}
             </DialogFooter>
           </div>
-        ) : payment.refundableAmountVnd <= 0 ? (
+        ) : !summary || summary.requiresReconciliation || payment.refundableAmountVnd <= 0 ? (
           <div className="flex flex-col gap-4">
             <div
               role="status"
               className="flex flex-col gap-1.5 rounded-lg border border-border bg-subtle px-3 py-3 text-sm text-text"
             >
-              <p className="font-semibold">{t("noRemainingTitle")}</p>
-              <p className="text-xs text-text-secondary">{t("noRemainingBody")}</p>
+              <p className="font-semibold">{!summary ? t("sourceUnavailable") : summary.requiresReconciliation ? t("sourceReconciliation") : t("noRemainingTitle")}</p>
+              {summary && !summary.requiresReconciliation && <p className="text-xs text-text-secondary">{t("noRemainingBody")}</p>}
             </div>
 
             <DialogFooter>
@@ -647,7 +716,7 @@ function RefundDialogBody({
               </Button>
             </DialogFooter>
           </div>
-        ) : step === 2 && kind === "MANUAL" ? (
+        ) : step === 2 ? (
           <div className="flex flex-col gap-4">
             <div
               role="alert"
@@ -658,14 +727,14 @@ function RefundDialogBody({
                 tabIndex={-1}
                 className="font-semibold focus:outline-hidden"
               >
-                {t("manualStep2Title")}
+                {kind === "MANUAL" ? t("manualStep2Title") : t("confirmApiTitle")}
               </p>
-              <p className="text-xs text-text-secondary">{t("manualStep2Warning")}</p>
+              <p className="text-xs text-text-secondary">{kind === "MANUAL" ? t("manualStep2Warning") : t("gatewayNotCredit")}</p>
               <p className="font-mono text-xs font-medium wrap-anywhere">
-                {t("manualStep2Summary", {
+                {kind === "MANUAL" ? t("manualStep2Summary", {
                   amount: formatVnd(parsedPreviewAmount, locale),
                   externalRef: externalRef.trim(),
-                })}
+                }) : formatVnd(parsedPreviewAmount, locale)} · {approvedId}
               </p>
             </div>
 
@@ -687,12 +756,12 @@ function RefundDialogBody({
                 loading={createMutation.isPending}
                 onClick={() => void submitRefund()}
               >
-                {t("manualStep2Confirm")}
+                {kind === "MANUAL" ? t("manualStep2Confirm") : t("submitApi")}
               </Button>
             </DialogFooter>
           </div>
         ) : (
-          <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-4">
+          <form onSubmit={(event) => void prepareDecision(event)} noValidate className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
               <legend className="text-sm font-medium text-text">{t("kindLabel")}</legend>
               <div role="radiogroup" aria-label={t("kindLabel")} className="grid gap-2.5 sm:grid-cols-2">
@@ -762,6 +831,7 @@ function RefundDialogBody({
                   {...a11y}
                   id={id}
                   ref={amountRef}
+                  readOnly={Boolean(existing)}
                   inputMode="numeric"
                   value={amountInput}
                   onChange={(e) => {
@@ -792,40 +862,37 @@ function RefundDialogBody({
               </FormField>
             ) : null}
 
-            <div
-              className={cn(
-                "flex flex-col gap-1.5 rounded-lg border p-3",
-                verifiedError ? "border-danger bg-danger-bg/40" : "border-border bg-subtle",
+            <FormField label={t("verifiedClaim")} error={sourceInvalid ? t("sourceRequired") : undefined}>
+              {({ id, ...a11y }) => (
+                <select {...a11y} id={id} ref={sourceRef} className="rounded border p-2" value={claimId}
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    setClaimId(id); setDocumentId(""); setSourceInvalid(false);
+                    const same = decisions.find((d) => d.verifiedClaimId === id);
+                    const claim = claims.find((c) => c.id === id);
+                    if (claim) {
+                      amountEditedRef.current = true;
+                      setAmountInput(String(same?.amountVnd ?? Math.min(claim.ceilingVnd ?? 0, summary.availableAmountVnd ?? 0)));
+                    }
+                  }}>
+                  <option value="">{t("chooseSource")}</option>
+                  {claims.filter((c) => c.id).map((c) => <option key={c.id} value={c.id}>
+                    {c.sourceCaseId} · {formatVnd(c.ceilingVnd ?? 0, locale)}
+                  </option>)}
+                </select>
               )}
-            >
-              <div className="flex items-start gap-2.5">
-                <Checkbox
-                  ref={verifiedCheckboxRef}
-                  id={`refund-verified-${payment.id}`}
-                  checked={verifiedSystemError}
-                  aria-invalid={verifiedError ? true : undefined}
-                  aria-describedby={verifiedError ? verifiedErrorId : undefined}
-                  onCheckedChange={(checked) => {
-                    setVerifiedSystemError(checked === true);
-                    if (checked === true && verifiedErrorKey) setVerifiedErrorKey(null);
-                  }}
-                />
-                <div className="flex flex-col gap-0.5 text-xs">
-                  <label
-                    htmlFor={`refund-verified-${payment.id}`}
-                    className="cursor-pointer font-medium text-text"
-                  >
-                    {t("verifiedSystemErrorLabel")}
-                  </label>
-                  <p className="text-text-secondary">{t("verifiedSystemErrorHint")}</p>
-                </div>
-              </div>
-              {verifiedError ? (
-                <p id={verifiedErrorId} role="alert" className="text-caption text-danger">
-                  {verifiedError}
-                </p>
-              ) : null}
-            </div>
+            </FormField>
+            {!claimId && <FormField label={t("documentId")} hint={t("documentHint")}>
+              {({ id, ...a11y }) => <Input {...a11y} id={id} value={documentId}
+                onChange={(e) => { setDocumentId(e.target.value); setSourceInvalid(false); }} />}
+            </FormField>}
+            {!existing && decisions.length > 0 && <FormField label={t("previousDecision")}>
+              {({ id, ...a11y }) => <select {...a11y} id={id} value={previousId} className="rounded border p-2"
+                onChange={(e) => setPreviousId(e.target.value)}>
+                <option value="">{t("chooseSource")}</option>
+                {decisions.map((d) => <option key={d.id} value={d.id}>{d.id} · {formatVnd(d.amountVnd ?? 0, locale)}</option>)}
+              </select>}
+            </FormField>}
 
             <FormField label={t("reasonLabel")} required error={reasonError}>
               {({ id, ...a11y }) => (
@@ -850,7 +917,7 @@ function RefundDialogBody({
                 {tDialogs("cancel")}
               </Button>
               <Button type="submit" variant="primary" loading={createMutation.isPending}>
-                {kind === "MANUAL" ? t("submitManualNext") : t("submitApi")}
+                {t("reviewDecision")}
               </Button>
             </DialogFooter>
           </form>

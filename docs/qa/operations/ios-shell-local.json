@@ -1,0 +1,222 @@
+{
+  "host": "devin-mac",
+  "xcode": "27.1",
+  "scope": "Selected shell and privacy regression. Each row is a separate invocation. Prior runs and base controls are not results on the incoming-message patch. No live support flow or speech outcome is inferred.",
+  "selectedSource": {
+    "mac": "8eb34fe726ca2575a6611ccf3d844ba0269689e5",
+    "windows": "a2aec456bdfac51ae9b52a698a65f9c82c12ad77",
+    "iosTree": "46bc0e17c1171b0802fd1b7e3a9a474f811934eb"
+  },
+  "runs": [
+    {
+      "label": "shell-phone",
+      "reportedTree": "08d5546b3046ebf9ad7135ddca54452ab33605a7",
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=14430519-F1C2-411C-8A7A-52228A7AFB77' -derivedDataPath /Users/devin/ios/uni3010/apps/ios/DerivedData -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-phone.xcresult -quiet test -only-testing:Thi360UITests/AccountIsolationSmokeTest -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 0,
+      "device": "iPhone 17",
+      "runtime": "26.5",
+      "simulator": "14430519-F1C2-411C-8A7A-52228A7AFB77",
+      "xcresult": "shell-phone.xcresult",
+      "summarySha256": "552c1b6bf9d9dad94d7a79c9f14ce9493d944da09d8b4d3be26ae3de9fc02a38",
+      "testsSha256": "7ae12e32bf8586b90186f5f2316fb41d515298db9bfca2a92f19cc2dc233410d",
+      "cases": [
+        [
+          "AccountIsolationSmokeTest/testAccountBSeesZeroCachedProfileAvatarExamsHistoryOrDraftsFromAccountA()",
+          "Passed"
+        ],
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Passed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Passed"
+        ]
+      ]
+    },
+    {
+      "label": "shell-tablet",
+      "reportedTree": "b485c4fa4a4c9244a027516bf02c074763178fdb",
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -derivedDataPath /Users/devin/ios/uni3010-run/w5-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -skipPackagePluginValidation -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-tablet.xcresult -quiet test-without-building -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 0,
+      "device": "iPad Air 11-inch (M4)",
+      "runtime": "26.5",
+      "simulator": "EF4C014D-717E-441F-84AC-745AC4A58721",
+      "xcresult": "shell-tablet.xcresult",
+      "summarySha256": "c7f9f622d0c59f690d6ddcfeb143af132a05f364a3c630160606d1a2ece1d8f3",
+      "testsSha256": "a888c4ad93f53d8cd753f9d04b290eb083ca14e521c20935ce694e04a00a65bf",
+      "cases": [
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Passed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Passed"
+        ]
+      ]
+    },
+    {
+      "label": "shell-duo",
+      "reportedTree": "b485c4fa4a4c9244a027516bf02c074763178fdb",
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -derivedDataPath /Users/devin/ios/uni3010-run/w5-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -skipPackagePluginValidation -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-duo.xcresult -quiet test-without-building -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 65,
+      "device": "iPhone",
+      "runtime": "27.1",
+      "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+      "xcresult": "shell-duo.xcresult",
+      "summarySha256": "04f23dd5fbd79583403f1cd6da3b0f4089ea63c2db0cc09ace0f3d93034edb9e",
+      "testsSha256": "eaea8440f7346f396cc8536d8dcc45a930d784623eb202355ff50e752e71bd39",
+      "cases": [
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Failed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Failed"
+        ]
+      ]
+    },
+    {
+      "label": "shell-duo-standard",
+      "reportedTree": "b485c4fa4a4c9244a027516bf02c074763178fdb",
+      "command": "xcodebuild -xctestrun /Users/devin/ios/uni3010-run/shell-products/Thi360Dev_iphonesimulator27.1-arm64.xctestrun -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-duo-standard.xcresult -quiet test-without-building -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 65,
+      "device": "iPhone",
+      "runtime": "27.1",
+      "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+      "xcresult": "shell-duo-standard.xcresult",
+      "summarySha256": "dc20d20e0b8fb2bc59ec164485ae3fa1c9ab611b48c3a4c8bdac4eca11dce6c4",
+      "testsSha256": "25d60de163e8e046aca3754941e7dadbfc190670533fed900b802c42459b570b",
+      "cases": [
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Failed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Failed"
+        ]
+      ]
+    },
+    {
+      "label": "shell-duo-base",
+      "reportedTree": "0565965a9895933a604989b6cedd9a479b267d5d",
+      "command": "xcodebuild -jobs 3 -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -derivedDataPath /Users/devin/ios/uni3010-run/base-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-duo-base.xcresult -quiet COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES test -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 65,
+      "device": "iPhone",
+      "runtime": "27.1",
+      "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+      "xcresult": "shell-duo-base.xcresult",
+      "summarySha256": "97edf81600a9838cfb5a1c8eb128503fcd8ff88e6c19fa5bd2e36a82501c7638",
+      "testsSha256": "9d94811376cdc1fb0dc4353bb0e25da7f13a5ba1aec60aab1cd6d7d8227d9226",
+      "cases": [
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Failed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Failed"
+        ]
+      ]
+    },
+    {
+      "label": "shell-duo-base-controls",
+      "reportedTree": "0565965a9895933a604989b6cedd9a479b267d5d",
+      "command": "xcodebuild -jobs 3 -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -derivedDataPath /Users/devin/ios/uni3010-run/base-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/shell-duo-base-controls.xcresult -quiet COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES test -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 65,
+      "device": "iPhone",
+      "runtime": "27.1",
+      "simulator": "D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0",
+      "xcresult": "shell-duo-base-controls.xcresult",
+      "summarySha256": "c4df875edb47d0b529ba00bd19ae43257e400346a209e9446a25a37bf81b5c0c",
+      "testsSha256": "0475165ab5efbd438fd3d8f5b5728575c2e31908fb19ff21b0ee56f2aa6e55a6",
+      "cases": [
+        [
+          "Thi360UITests-Runner encountered an error",
+          "Failed"
+        ]
+      ]
+    },
+    {
+      "label": "ac3-selected",
+      "reportedTree": "8eb34fe726ca2575a6611ccf3d844ba0269689e5",
+      "command": "xcodebuild -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/ac3-selected.xcresult -xctestrun /Users/devin/ios/uni3010-run/ac3-DD/Build/Products/Thi360Dev_iphonesimulator27.1-arm64.xctestrun -destination 'platform=iOS Simulator,id=246F3B76-2E0C-4B83-B095-96A06BE9EB56' -parallel-testing-enabled NO -collect-test-diagnostics never -quiet test-without-building -only-testing:Thi360Tests/SupportReceiptTests -only-testing:Thi360Tests/SupportChannelTests -only-testing:Thi360Tests/StringCatalogParityTests -only-testing:Thi360UITests/TabBackStackUITests -only-testing:Thi360UITests/PrivacyShieldPortalRoutesUITests",
+      "exit": 65,
+      "device": "iPhone 17",
+      "runtime": "26.5",
+      "simulator": "246F3B76-2E0C-4B83-B095-96A06BE9EB56",
+      "xcresult": "ac3-selected.xcresult",
+      "summarySha256": "1f4731fc8000bb91fc1ddf7e3af4638b06c099dce9e0dcc08c9e637402897d9f",
+      "testsSha256": "866026693ba91f67aec7a796457ac08c41e86921a6b188a5563b1870fde7b680",
+      "cases": [
+        [
+          "StringCatalogParityTests/testAllStringCatalogsHaveCompleteVietnameseAndEnglishParity()",
+          "Passed"
+        ],
+        [
+          "SupportChannelTests/testEnrollmentReadsLiteralPlistURLsAndRequiresTLSAndAHexPin()",
+          "Passed"
+        ],
+        [
+          "SupportChannelTests/testEvidenceTypeSizeAndCount()",
+          "Passed"
+        ],
+        [
+          "SupportChannelTests/testPresentationUsesOnlyTheSessionIdentifier()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testAnotherAccountCannotRecoverSavedIntent()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testDiscardRemovesOnlyUnsentDraftAndItsOwnUpload()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testDistinctOriginsKeepIndependentDraftsAndFileKeys()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testLateReceiptBetweenRecoveryAndRetryDoesNotPost()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testLostAcknowledgementSurvivesRelaunchAndNeverReposts()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testMessageUpdatesAreSilentForHistoryPaginationAndRepeatedRefresh()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testMessageUpdatesResetAtAnOwnerOrTicketBoundary()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testMismatchedMessageReceiptRemainsUnconfirmed()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testMissingReceiptRequiresExplicitRetryOfOriginalIntent()",
+          "Passed"
+        ],
+        [
+          "SupportReceiptTests/testOfflineAndClosedDoNotDispatch()",
+          "Passed"
+        ],
+        [
+          "PrivacyShieldPortalRoutesUITests/testChromelessAttemptRouteIsHiddenBehindLockAndPrivacyShield()",
+          "Failed"
+        ],
+        [
+          "TabBackStackUITests/testSubRouteDraftAndScrollSurviveSwitchingTabs()",
+          "Passed"
+        ]
+      ]
+    }
+  ]
+}

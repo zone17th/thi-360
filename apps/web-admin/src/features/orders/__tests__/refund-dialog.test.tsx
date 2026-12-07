@@ -23,9 +23,24 @@ vi.mock("next/navigation", async () => {
 });
 withRealApi();
 
+const decisionPath = "/api/v1/admin/orders/{code}/payments/{paymentId}/refund-decisions";
+const source = { id: "claim-1", sourceCaseId: "source-1", ceilingVnd: 299000 };
+const recorded = { id: "decision-1", verifiedClaimId: source.id, amountVnd: 299000 };
+function verifiedSources(withDecision = false) {
+  fakeApi.get(decisionPath, () => ok({
+    paymentId: makePayment().id, collectedAmountVnd: 299000, availableAmountVnd: 299000,
+    heldAmountVnd: 0, refundedAmountVnd: 0, requiresReconciliation: false,
+    claims: [source], decisions: withDecision ? [recorded] : [],
+  }));
+  fakeApi.post(decisionPath, (call) => ok({
+    ...recorded, amountVnd: (call.options?.body as {amountVnd: number}).amountVnd,
+  }));
+}
+
 describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
   beforeEach(() => {
     fakeApi.reset();
+    verifiedSources();
     resetMockNavigation("/orders/DH-261121-0001", "");
   });
 
@@ -46,9 +61,9 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     const amountInput = await screen.findByLabelText(/Số tiền hoàn/);
     await user.clear(amountInput);
     await user.type(amountInput, "250000");
-    await user.click(screen.getByRole("checkbox"));
+    await user.type(screen.getByLabelText("Mã chứng từ nguồn"), "verified-source");
     await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Hoan vuot muc");
-    await user.click(screen.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" }));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
 
     expect(
       await screen.findByText("Số tiền hoàn vượt quá số tiền còn có thể hoàn trên giao dịch này."),
@@ -61,6 +76,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     );
     await user.clear(amountInput);
     await user.type(amountInput, "200000");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     await user.click(screen.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" }));
 
     expect(
@@ -183,9 +199,10 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
 
     // Simulate invalidated query returning payment with FAILED API refund and unlocked refundableAmountVnd (R1-20, R1-21)
     const paymentAfterMarkFailed = makePayment({
-      refunds: [makeRefund({ id: "ref-unk-2", kind: "API", state: "FAILED" })],
+      refunds: [Object.assign(makeRefund({ id: "ref-unk-2", kind: "API", state: "FAILED", decisionId: recorded.id }), { verifiedGatewayDecline: true })],
       refundableAmountVnd: 299000,
     });
+    verifiedSources(true);
     rerender(
       <RefundDialog
         open
@@ -199,20 +216,21 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     expect(amountInput).toHaveValue("299000");
 
     const manualRadio = await screen.findByRole("radio", { name: /Ghi nhận hoàn tiền thủ công/ });
+    expect(manualRadio).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("Căn cứ đã đối chiếu"), source.id);
     expect(manualRadio).toBeEnabled();
     await user.click(manualRadio);
 
     // Negative AC-14: blank externalRef blocks Step 2 (R1-53)
-    await user.click(screen.getByRole("checkbox"));
     await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Chuyen khoan thu cong cho khach");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục xác nhận" }));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     expect(
       screen.getByText("Vui lòng nhập mã chứng từ hoặc mã tham chiếu chuyển khoản."),
     ).toBeInTheDocument();
     expect(screen.queryByText("Xác nhận lại thao tác ghi nhận hoàn thủ công")).toBeNull();
 
     await user.type(screen.getByLabelText(/Mã tham chiếu giao dịch hoàn ngoài hệ thống/), "VCB-889900");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục xác nhận" }));
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
 
     const step2Heading = await screen.findByText("Xác nhận lại thao tác ghi nhận hoàn thủ công");
     expect(step2Heading).toBeInTheDocument();
@@ -224,18 +242,19 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
       expect(createPayload).toMatchObject({
         amountVnd: 299000,
         kind: "MANUAL",
-        verifiedSystemError: true,
+        decisionId: recorded.id,
+        confirmManualSettlement: true,
         externalRef: "VCB-889900",
         reason: "Chuyen khoan thu cong cho khach",
       });
     });
   });
 
-  it("chặn cả API và MANUAL bước 1->2 khi chưa tick verifiedSystemError với 0 API calls, và quay lại Step 1 khi Step 2 trả 422 (R1-8, R1-9, R1-37, R1-40, R1-53, R1-66)", async () => {
+  it("chặn API khi chưa có căn cứ xác minh với 0 lệnh hoàn, và quay lại Step 1 khi Step 2 trả 422 (R1-8, R1-9, R1-37, R1-40, R1-53, R1-66)", async () => {
     const user = userEvent.setup();
     let postCalls = 0;
     const paymentWithFailedApi = makePayment({
-      refunds: [makeRefund({ id: "ref-fail-1", kind: "API", state: "FAILED" })],
+      refunds: [Object.assign(makeRefund({ id: "ref-fail-1", kind: "API", state: "FAILED", decisionId: recorded.id }), { verifiedGatewayDecline: true })],
       refundableAmountVnd: 299000,
     });
 
@@ -244,6 +263,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
       return fail(422, { code: "REFUND_SYSTEM_ERROR_NOT_VERIFIED", message: "not verified" });
     });
 
+    verifiedSources(true);
     // First verify manual radio is disabled when no FAILED API refund exists (AC-14 negative)
     const { unmount } = renderOrdersUi(
       <RefundDialog
@@ -270,14 +290,15 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     const dialog = await screen.findByRole("dialog");
     expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
 
-    // API submit blocked when checkbox unchecked
-    await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Loi he thong");
-    await user.click(screen.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" }));
+    // An operator confirmation alone cannot replace a verified source.
+    await user.type(await screen.findByLabelText(/Lý do hoàn tiền/), "Loi he thong");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     expect(
-      screen.getByText("Cần xác nhận lỗi hệ thống đã kiểm chứng trước khi tạo yêu cầu hoàn tiền."),
+      screen.getByText("Chọn căn cứ hoặc nhập mã chứng từ đã đối chiếu."),
     ).toBeInTheDocument();
     expect(postCalls).toBe(0);
-    expect(document.activeElement).toBe(screen.getByRole("checkbox"));
+    expect(document.activeElement).toBe(screen.getByLabelText("Căn cứ đã đối chiếu"));
+    await user.selectOptions(screen.getByLabelText("Căn cứ đã đối chiếu"), source.id);
 
     // ArrowRight radio keyboard navigation moves focus to MANUAL radio (R1-37, R1-38, R1-40)
     const apiRadio = screen.getByRole("radio", { name: /Hoàn tiền tự động qua VNPAY/ });
@@ -289,15 +310,12 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     expect(manualRadio).toHaveAttribute("aria-checked", "true");
     expect(manualRadio.querySelector("svg")).not.toBeNull();
 
-    // MANUAL Step 1 -> Step 2 blocked when checkbox unchecked
-    await user.type(screen.getByLabelText(/Mã tham chiếu giao dịch hoàn ngoài hệ thống/), "VCB-01");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục xác nhận" }));
+    // The selected decision still needs an external reference for MANUAL.
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     expect(screen.queryByText("Xác nhận lại thao tác ghi nhận hoàn thủ công")).toBeNull();
     expect(postCalls).toBe(0);
-
-    // Check box -> Step 2 -> server 422 returns to Step 1 (R1-9)
-    await user.click(screen.getByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục xác nhận" }));
+    await user.type(screen.getByLabelText(/Mã tham chiếu giao dịch hoàn ngoài hệ thống/), "VCB-01");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     expect(
       await screen.findByText("Xác nhận lại thao tác ghi nhận hoàn thủ công"),
     ).toBeInTheDocument();
@@ -306,7 +324,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     expect(
       await screen.findByText("Phải xác nhận lỗi hệ thống đã kiểm chứng trước khi hoàn tiền."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tiếp tục xác nhận" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Kiểm tra quyết định" })).toBeInTheDocument();
     expect(postCalls).toBe(1);
   });
 
@@ -383,8 +401,9 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
       />,
     );
 
-    await user.click(screen.getByRole("checkbox"));
+    await user.type(await screen.findByLabelText("Mã chứng từ nguồn"), "verified-source");
     await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Hoan do loi he thong");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     const submitBtn = screen.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" });
 
     // Rapid double click while first request is still in-flight must only send once

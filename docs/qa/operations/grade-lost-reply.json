@@ -1,0 +1,60 @@
+{
+  "run": "grade-ack-20261206-050531",
+  "testTree": "ea35004ea3a3711b0799b7708d14ed5118737aa2",
+  "command": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dit.test=ScoreCorrectionApprovalBrowserIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "chromiumPassed": 1,
+  "fixturePassed": 1,
+  "maker": {
+    "realm": "APP",
+    "id": "6b1d55ff-15fa-4d4d-b1fc-1e4f27f186fe"
+  },
+  "reviewer": {
+    "realm": "APP",
+    "id": "e6f04a76-20a9-4108-8b33-849382255903"
+  },
+  "caseId": "01a2483f-bbbe-7396-947a-a504bbbd0283",
+  "reviewVersion": 1,
+  "issuerReceiptId": "96b29de0-7b3c-423f-98a6-fd9dc3779fee",
+  "reviewerId": "e6f04a76-20a9-4108-8b33-849382255903",
+  "excluded": "7c3c2831-fd7f-4092-98c7-daa426a5d97a",
+  "lostPublicationReply": {
+    "upstream": 200,
+    "browser": "failed",
+    "reload": 200,
+    "replay": 200,
+    "replayedFrom": "open-reviewer-tab"
+  },
+  "publications": [
+    {
+      "attemptId": "ab0c5fdb-d656-4279-b77b-14118030bd36",
+      "publicationId": "01a2483f-ce97-72dc-96e2-430bc4d0d594",
+      "resultVersion": 4
+    },
+    {
+      "attemptId": "ecdd37dd-851d-425f-a26d-5f8e6f4b5bf7",
+      "publicationId": "01a2483f-ced2-73d6-bf90-1c7451ef0214",
+      "resultVersion": 4
+    }
+  ],
+  "dbChecks": {
+    "publicationRows": 2,
+    "officialCorrectionRevisions": 2,
+    "excludedScore": 0
+  },
+  "observedImagePulls": 0,
+  "testContainersCleaned": 4,
+  "logSha256": {
+    "maven": "86a6d3dd048d96f36b872a125adfb2a8765ee34529dba9eab38cab4b7efbc48c",
+    "junit": "51f38b1a7d1a13fe482ca154900473ab9b707af82372690f60f121fc1b1e489a",
+    "browser": "15116e199a7f92397c2e27e6640fb0fd67e620cc47076cb583048d258a70bcce"
+  }
+}

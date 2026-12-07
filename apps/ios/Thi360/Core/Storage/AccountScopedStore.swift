@@ -51,6 +51,7 @@ actor AccountScopedStore {
     }
 
     func delete(namespace: String, key: String) throws {
+        guard !isWiped else { throw AccountScopedStoreError.storeWiped }
         let fileURL = try resolvedFileURL(namespace: namespace, key: key)
         let fileManager = FileManager.default
         if fileManager.fileExists(atPath: fileURL.path) {

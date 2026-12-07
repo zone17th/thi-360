@@ -1,0 +1,36 @@
+{
+  "source": "2466ffd2539b20459878d9b40a1d7a664523257b",
+  "tests": 77,
+  "files": {
+    "create-edit-step1.test.tsx": 24,
+    "create-hsca-vsat.test.tsx": 23,
+    "list-create-api.test.ts": 9,
+    "list-create-schema.test.ts": 20,
+    "structure-vact-section-names.test.tsx": 1
+  },
+  "reportSha256": "a741dc8a712adb2adab2fd2fee28c9167f3bae7de91d1953940beb3c63238d24",
+  "scope": "Changed exam creation/edit, known exam scopes, API mapping and section names.",
+  "build": {
+    "tree": "e69d2c297cc575c8af73e5cf2ed91a50cd7145fd",
+    "admin": "fb412a2353a1f64f6862ed5ddcb1c2005c6f1842",
+    "build": "oIaqXjrEjrr0l4K1gFKTa",
+    "exit": 0,
+    "typescriptChecked": true,
+    "logSha256": "2175d98b5805a105b58552b14e87511b7254c01eb3f481a09d3f50e93fe989ba"
+  },
+  "semantic": {
+    "apps/web-admin/src/messages/en.json": {
+      "local": 97,
+      "incoming": 6
+    },
+    "apps/web-admin/src/messages/vi.json": {
+      "local": 97,
+      "incoming": 6
+    },
+    "packages/api-client/openapi.json": {
+      "local": 2771,
+      "incoming": 29
+    }
+  },
+  "contractRegenerated": true
+}

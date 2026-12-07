@@ -4,6 +4,7 @@ import { expect, test, type APIRequestContext, type Browser, type BrowserContext
 import { adminApi, ADMIN_URL, loginAdmin, RUN_ID, WEB_URL } from "./helpers/editor-qa";
 import { ACCOUNT_PASSWORD, createVerifiedAccount } from "./helpers/mail";
 import { createPlatformApiContext } from "./helpers/platform";
+import { seedRefundDocument } from "./helpers/verified-refund-claim";
 import { allExams, publishedExamSet, waitForPublishedExamSet, type PublishedExam } from "./helpers/published-exam-set";
 import { applyMatrixCookies, expectMatrixClean, launchMatrixBrowser, matrixCells, openMatrixContext } from "./helpers/visual-matrix";
 
@@ -300,15 +301,24 @@ test.describe("Web Admin Orders, Buyers & Refund (FA-3)", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
 
-      await dialog.getByRole("checkbox").check();
+      const read = await adminCtx.request.get(`${ADMIN_URL}/api/v1/admin/orders/${encodeURIComponent(orderCode)}`);
+      expect(read.status()).toBe(200);
+      const snapshot = await read.json() as { payments: Array<{ id: string; state: string; duplicate: boolean; refundableAmountVnd: number }> };
+      const paid = snapshot.payments.find(p => p.state === "SUCCEEDED" && !p.duplicate);
+      expect(paid).toBeDefined();
+      const documentId = seedRefundDocument(orderCode, paid!.id, paid!.refundableAmountVnd);
+      await dialog.getByLabel("Mã chứng từ nguồn").fill(documentId);
       await dialog.getByLabel(/Lý do hoàn tiền/).fill("FA3-E2E hoan tien qua API");
 
+      await dialog.getByRole("button", { name: "Kiểm tra quyết định" }).click();
+      await expect(dialog.getByText("Xác nhận gửi lệnh hoàn tới cổng")).toBeVisible();
       const submitBtn = dialog.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" });
       await submitBtn.dblclick();
 
       await expect(dialog).toHaveCount(0);
       expect(refundRequests).toHaveLength(1);
       expect(refundRequests[0]!.headers()["idempotency-key"]).toBeTruthy();
+      expect(refundRequests[0]!.postDataJSON().decisionId).toBeTruthy();
 
       await expect(page.getByText("Đã hoàn toàn bộ").first()).toBeVisible();
     } finally {

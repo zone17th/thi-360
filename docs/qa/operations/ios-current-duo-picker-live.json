@@ -1,0 +1,85 @@
+{
+  "case": "duo-picker-vi-dark",
+  "run": "6775172b-5f25-4856-a557-df5fd6f6a3d5",
+  "fixture": "web-run-173943",
+  "native": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/duo-picker-86f663a6cea7/picker/runs/6775172b-5f25-4856-a557-df5fd6f6a3d5/case.xcresult",
+    "simulator": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF",
+    "cases": [
+      "Thi360UITests/SupportFlowUITests/testChannelAndPicker"
+    ],
+    "summarySha256": "fb599051b5af9546c9ef0dd09d8e6591423982a918b69033f28486eeb2b3c57b",
+    "testsSha256": "97650cdc2faee6b7d652832d27983293d740f91d5d6f04fd01503784c07bcc23",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "source": "90e941ee7ec4ce6fec80125138e7cc571961e58f",
+  "appIos": "cbe8d9ab08d99766483af80d5affbb9761ac4954",
+  "signed": {
+    "appBinarySha256": "ff299cc0e97c168c790ba9fa56efea1167d46759ef661d83c62c1b03251bc951",
+    "appDebugDylibSha256": "75caecb38230f1080206bcf4c644b5086a8aed2ffadf5ab6af869a3e905e0989",
+    "uiTestsBinarySha256": "54f449f45f2cfc113dc084792554a91757c80d93bf26efcba933a408b5000ae7",
+    "xctestrunSha256": "844e7636a11c3e9d79ca3824f3f9969339f32f6f251e2e31fe0a2c70ca5c0360",
+    "holderSha256": "7a21822b1294b3933e490a69a7272de4ea2e9f0f86af1bbe69d9aa20e8ae92b1",
+    "simulator": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF"
+  },
+  "installed": {
+    "appBinarySha256": "ff299cc0e97c168c790ba9fa56efea1167d46759ef661d83c62c1b03251bc951",
+    "appDebugDylibSha256": "75caecb38230f1080206bcf4c644b5086a8aed2ffadf5ab6af869a3e905e0989",
+    "pinnedPlistSha256": "294993f24682b18e1a9ea5d31b2816730a3224b4acea338ea9e1051c2f9aa0a4",
+    "uiTestsBinarySha256": "54f449f45f2cfc113dc084792554a91757c80d93bf26efcba933a408b5000ae7"
+  },
+  "size": {
+    "before": "large",
+    "during": "accessibility-extra-extra-extra-large",
+    "after": "large"
+  },
+  "locale": "vi",
+  "theme": "dark",
+  "server": {
+    "lease": "6775172b-5f25-4856-a557-df5fd6f6a3d5",
+    "owner": "b547b944-5900-4396-b773-1cebf58f1bb5",
+    "case": "picker",
+    "ticketCounts": "1|1",
+    "initial": [
+      [
+        "01a2519c-fe58-798c-83b5-6909e7c21c8f",
+        "b547b944-5900-4396-b773-1cebf58f1bb5",
+        "01a2519c-fe5d-714a-ad10-8e561676ce9e",
+        "IOS",
+        "t"
+      ]
+    ],
+    "messageFileLinks": 0,
+    "uploadRows": [
+      [
+        "b547b944-5900-4396-b773-1cebf58f1bb5",
+        "46a6f562-4499-4418-87ee-5829612d312c",
+        "f5f1fc77-7a22-42ad-a668-eaca437604e5",
+        "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+        "application/pdf",
+        "327",
+        "REVOKED",
+        "t"
+      ]
+    ]
+  },
+  "origins": null,
+  "released": true,
+  "platformGate": {
+    "passed": [
+      "phone-receipt-vi-light",
+      "phone-picker-vi-light",
+      "phone-origin-en-dark",
+      "tablet-picker-en-dark",
+      "tablet-origin-vi-light",
+      "duo-picker-vi-dark",
+      "duo-origin-en-light"
+    ],
+    "missing": []
+  },
+  "actualUITestSource": "777109a8874744aa66c47d545d563afb8cf7fc82"
+}

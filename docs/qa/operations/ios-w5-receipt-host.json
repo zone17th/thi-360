@@ -1,0 +1,39 @@
+{
+  "issue": "UNI-3032",
+  "base": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "receiptTestTree": "0d9396696fbd3bdd48f6e1df8f268c6ab16dc81f",
+  "fixturePatchSha256": "cf3773d8b7abe4fb580d7f82d29edd012c9d9881b1240d015227d00700d8c2ae",
+  "changedFiles": [
+    "apps/ios/Thi360UITests/Support/SupportEvidenceSamplesTests.swift",
+    "apps/ios/Thi360UITests/Support/SupportTestLearner.swift"
+  ],
+  "signedAppCompiledFrom": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "appSha256": "b31e35bdf34313c90e791aaa404f228f926ddedd4068c496b3e21e1ba9f700e9",
+  "appDebugSha256": "7f695def17cd7ee4d1dad39905debbdd545aae09dbf91f543a2e022cd4a43c0b",
+  "control": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/receipt-restaging-28ec/w5-restaging-snapshot-pair-09b059.xcresult",
+    "simulator": "6962B137-0DB8-4D3D-85CD-F86C8D97CCC8",
+    "cases": [
+      "Thi360UITests/RawFixturePreflightTests/testSameBytesAsGitBlobs",
+      "Thi360UITests/SupportEvidenceSamplesTests/testRejectsDamagedPNGWhilePreparingThePair",
+      "Thi360UITests/SupportEvidenceSamplesTests/testSeedAndLaterComparisonsKeepGitBytesAfterResourceDirectoryMoves"
+    ],
+    "summarySha256": "be4913a18f89f0a9577f3c74ad16bec390b5e6794d76d854f968e3a04d586f30",
+    "testsSha256": "a285c718bc42c74b21e76acd2460a9e3ce722864cd3ad51f48629a4d63c4827c",
+    "counts": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "sourceBytes": {
+    "pdf": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+    "png": "1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a"
+  },
+  "uiBefore": "21385e1abe235f2a84ece0dbd4cfa634f7cae8f04a65685a560544955a73bc79",
+  "uiAfter": "20ac657b2e74c1bdbcbeb0bc8f24f7202022c5287293035ae7035a35658adb85",
+  "readySha256": "ffa34b44eeb9c4000c4484c23bf5df36e28fdc2bd7abcdb532b85f2c673c384a",
+  "runnerSha256": "49d8187457ff49c6fc5dfebcc329b3dc109beabe2c447e178a905e9879cbcd6d",
+  "livePassed": false,
+  "scope": "Offline resource-retirement control, corrupt PNG rejection and comparison with Git on a separate simulator; A/B needs a fresh live fixture."
+}

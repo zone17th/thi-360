@@ -1,0 +1,62 @@
+{
+  "issue": "UNI-3032",
+  "key": "phone-picker-vi-light",
+  "runId": "5dc20bb3-b138-4850-a96f-2a4c4be85e18",
+  "fixture": "web-run-052144",
+  "locale": "vi",
+  "theme": "light",
+  "appCompiledAt": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "host": "41a6a56c07d27c24df11b8d7c4fc7bbcd340cd65",
+  "hostBinarySha256": "241449717ead7f32edbd5bbc075261c1ed0e22f91dc203896328c6be9fbcf234",
+  "readySha256": "9f3d0314d921082eaaddae8d4a4e2dc1356b6cdcbe65dfc4480a65f3ba8807a4",
+  "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+  "original": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-channelandpicker-7674ee2951db.xcresult",
+    "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+    "cases": [
+      "Thi360UITests/SupportFlowUITests/testChannelAndPicker"
+    ],
+    "summarySha256": "f65e1e5da3f1ff38969ba25e6511571e6c489fa88cecbf53545d0ac9b56666c4",
+    "testsSha256": "9ed10743b15642d5062a1efe5fb22b10a5a0350d96112bc9c679032c3380397f",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "installed": {
+    "Thi360": "b31e35bdf34313c90e791aaa404f228f926ddedd4068c496b3e21e1ba9f700e9",
+    "Thi360.debug.dylib": "7f695def17cd7ee4d1dad39905debbdd545aae09dbf91f543a2e022cd4a43c0b",
+    "NativeEnrollment.plist": "36636448044005fe57701bb3dcffe50b0ffdb17b1c99272c11b219e8c4ae05f3"
+  },
+  "storage": {
+    "postgresContainer": "f811a7ceb6166611c49f3e16dbbedee4778bdaebac86461ed7926ccc74181f25",
+    "dbSha256": "02e5f984d5c6b20c8d98ec59db095d9afa3b8e3d6a59b307dcc062ee305e978a",
+    "objectContainer": "b0d25bfcdd7249c832b9250fe41fdafce6affc8c087586af2aa0008273df0fa6",
+    "bucketInstanceSha256": "f0d37a4f93d4a5b8029e68b3c768c8ec23aeece512bf2da35928117c128e63e5"
+  },
+  "serverOwner": "062a29c6-eeb3-4575-b292-c53587021a34",
+  "size": {
+    "before": "large",
+    "during": "accessibility-extra-extra-extra-large",
+    "after": "large"
+  },
+  "originalRunSha256": "524c8df08f3eec02a2e69a015d7537dd58aa54bac87f43cae5c167d6861111bc",
+  "released": true,
+  "apiLogSha256": "0611c2a8c0f3a3e07cc59d713a7c4b41ae36c9f6973828eee68074820527614a",
+  "apiWrites": [
+    "PUT 200",
+    "DELETE 204",
+    "POST 200"
+  ],
+  "intent": "8a33a283-aa80-45f5-956c-0a90e5183b72",
+  "fileKey": "b57649d4-16ea-4a9d-add0-663731881481",
+  "ticket": "01a24f01-bbc6-7683-9e7d-b0e268c4a372",
+  "initialMessage": "01a24f01-bc14-7ec8-a707-a4f98c2d265a",
+  "resourceSha256": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+  "mediaType": "application/pdf",
+  "sizeBytes": 327,
+  "status": "REVOKED",
+  "messageFileLinks": 0,
+  "channel": "IOS"
+}

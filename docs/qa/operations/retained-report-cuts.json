@@ -1,0 +1,119 @@
+{
+  "testedTree": "d141de68eb5a39f451fb985385a9c4e0337099b0",
+  "baseCandidate": "26c69f5afd20a112c4e282681041279fb63a35cb",
+  "run": "qa-board-cuts-20261206-075009",
+  "build": "-UE3skfUecg4LfVXCb0PB",
+  "start": "2026-12-06T07:50:09.304689+07:00",
+  "end": "2026-12-06T07:52:56.110056+07:00",
+  "evidence": {
+    "start": "2019-04-08",
+    "end": "2019-04-10",
+    "headers": "people,paidOrders,primary,excess,gross,refund,reversed,netRefund,net",
+    "m1": {
+      "snapshotId": "94af2558-3fd7-4809-be63-c0071cdcb868",
+      "asOf": "2026-12-06T00:52:02.111386Z",
+      "watermarks": {
+        "commerce": {
+          "asOf": "2026-12-06T00:52:02.112637Z",
+          "watermark": 7
+        }
+      },
+      "csvSha256": "aaf4eb3e8d9011545eaa9db6b3bef7350b9cadefa53a9e3861f22c5900e7d9e6",
+      "values": [
+        1,
+        1,
+        120000,
+        0,
+        120000,
+        50000,
+        0,
+        50000,
+        70000
+      ],
+      "returnedFocus": "metric-net"
+    },
+    "m2": {
+      "snapshotId": "ac6f20a0-3331-4198-92b5-658a5f0b40bc",
+      "asOf": "2026-12-06T00:52:02.982781Z",
+      "watermarks": {
+        "commerce": {
+          "asOf": "2026-12-06T00:52:02.982920Z",
+          "watermark": 8
+        }
+      },
+      "csvSha256": "e60904c7d595a91b8bce6ba4f29ad0af5e8594f868602d95995d061c39838510",
+      "values": [
+        1,
+        1,
+        120000,
+        0,
+        120000,
+        50000,
+        50000,
+        0,
+        120000
+      ],
+      "returnedFocus": "metric-net"
+    },
+    "expiredStatus": 410
+  },
+  "cases": {
+    "retains M1 across reversal, M2, draft edit, reconciliation, export and invalidation": {
+      "durationMs": 9054,
+      "file": "operations/report-cuts.spec.ts"
+    },
+    "retained reports, owner exports and foreign denial at 320": {
+      "durationMs": 23027,
+      "file": "operations-reports.spec.ts"
+    },
+    "retained reports, owner exports and foreign denial at 1280": {
+      "durationMs": 22046,
+      "file": "operations-reports.spec.ts"
+    }
+  },
+  "mavenFixture": "vn.unicom.thi360.reporting.export.BoardJourneyIT",
+  "vitestPassed": 12,
+  "regression": "Opening saved November 1 period displayed the current date in the editable filter. The retained group, dates, dimensions and mode now initialize each draft; editing the draft does not create a new cut.",
+  "commands": [
+    "vitest run src/features/reports",
+    "next build",
+    "tsc --noEmit (e2e)",
+    "mvn -o -Dit.test=BoardJourneyIT test-compile failsafe:integration-test failsafe:verify"
+  ],
+  "docker": {
+    "cachedImages": {
+      "postgres:16-alpine": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+      "redis:7-alpine": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2",
+      "quay.io/keycloak/keycloak:26.4": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+      "cgr.dev/chainguard/minio:latest": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+      "testcontainers/ryuk:0.12.0": "sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298"
+    },
+    "observedPulls": 0,
+    "cleanedContainers": 5,
+    "sameFiveCachedImagesInAllThreeRuns": true
+  },
+  "checksums": {
+    "board-cut-red.log": "6980fd618d731bf148de8d584b63b48457d126b81c2070d50d7ef2408c187219",
+    "board-cut-vitest.log": "66523abc5b1da4973e37a10b633474695bf84c6fa0b5b5ecdd595f79b267f382",
+    "board-cut-build.log": "b72a9aa0d04bb810c079c63906fa2b82c2d526607b7c0aff6aa1257394ada5ee",
+    "fixture.xml": "c8b9197ef0f8085df3f2f38736e4ee10e803183c1996903c1c7a5bb052f867a1",
+    "maven.log": "78671848312c9d7edfb7907d39d94285f7fd661699279a5dc49894d7480dd770",
+    "browser.json": "e4ad61f8e9f2ab2fa0492e2c82aec303e852694605c991d375d030b1df8e4f75",
+    "first-reporter.log": "a33198b7e3537d20032a3313b420beccafa9871607a8cd7024d644f583bf46ad"
+  },
+  "scope": "Local Windows Chromium only. Same period before and after the 09 reversal; fixture invalidates M1 after both exports. No Xcode, production traffic or hosted CI.",
+  "focusRegression": {
+    "tree": "3abea7f15870c625e658f04aa57c5762352bdacf",
+    "run": "qa-board-cuts-20261206-074319",
+    "passed": 2,
+    "failed": 1,
+    "check": "After returning from the retained M1 reconciliation and export, the net link existed but was not focused.",
+    "reporterSha256": "fa3d6a8e6209b1dae84b310a89d6462c2ce8ab50deb7cf9a7860be8f0a153bbc"
+  },
+  "intermediateRun": {
+    "tree": "5810c8bff5b2bd41de7652b8a9180c8e77a1e4e7",
+    "run": "qa-board-cuts-20261206-074717",
+    "observation": "Both exports and both keyboard returns passed. M1 returned 410, but the alert locator also matched the Next route announcer. Final test scopes the same assertion to the report; unchanged web build.",
+    "reporterSha256": "6c6413772ed8f6cc0f9fc8c04f3162b440eaa7ebe02ae1ef45e9b1cd73cd789f"
+  }
+}

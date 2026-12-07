@@ -1,0 +1,116 @@
+{
+  "controlSource": "3e55f3c81c5bf9cc0b099914401506351a7fbae1",
+  "originalArchiveSha256": "b8484042009720c4a04d4716481a12fdaa2a5824163abc9ff8b93b3114e9fdc1",
+  "cases": {
+    "testHistory": {
+      "imageSha256": "2e860457ddcb8ba911d87f851f07d82da6e769c48bd892b4be6d82608bebfe6f",
+      "redTextMaskSha256": "ea6fdb6289842928c9a977da7df8aaadcf243c77d950cb30b554333a40c5082d",
+      "bounds": [
+        50,
+        76,
+        1037,
+        1120
+      ],
+      "bands": [
+        [
+          76,
+          214
+        ],
+        [
+          260,
+          395
+        ],
+        [
+          448,
+          561
+        ],
+        [
+          632,
+          747
+        ],
+        [
+          820,
+          958
+        ],
+        [
+          1006,
+          1119
+        ]
+      ]
+    },
+    "testOrder": {
+      "imageSha256": "beb9dd8971762bf78b29e57c0ccd8b677efcd868ef72bae0eddad6d76ae86d91",
+      "redTextMaskSha256": "ea6fdb6289842928c9a977da7df8aaadcf243c77d950cb30b554333a40c5082d",
+      "bounds": [
+        50,
+        76,
+        1037,
+        1120
+      ],
+      "bands": [
+        [
+          76,
+          214
+        ],
+        [
+          260,
+          395
+        ],
+        [
+          448,
+          561
+        ],
+        [
+          632,
+          747
+        ],
+        [
+          820,
+          958
+        ],
+        [
+          1006,
+          1119
+        ]
+      ]
+    },
+    "testResult": {
+      "imageSha256": "beb9dd8971762bf78b29e57c0ccd8b677efcd868ef72bae0eddad6d76ae86d91",
+      "redTextMaskSha256": "ea6fdb6289842928c9a977da7df8aaadcf243c77d950cb30b554333a40c5082d",
+      "bounds": [
+        50,
+        76,
+        1037,
+        1120
+      ],
+      "bands": [
+        [
+          76,
+          214
+        ],
+        [
+          260,
+          395
+        ],
+        [
+          448,
+          561
+        ],
+        [
+          632,
+          747
+        ],
+        [
+          820,
+          958
+        ],
+        [
+          1006,
+          1119
+        ]
+      ]
+    }
+  },
+  "fullBoundsVerdict": "Failed, all three",
+  "visualObservation": "The full English error can be read in the archived Order screenshot; the red-pixel text bands are identical in the other two. A navigation-bar accessibility rectangle alone does not prove glyph occlusion. No live acceptance."
+}

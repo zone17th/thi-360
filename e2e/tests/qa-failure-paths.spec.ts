@@ -1,3 +1,4 @@
+import { seedFullPrincipalDocument } from "./helpers/verified-refund-claim";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
@@ -528,8 +529,10 @@ test.describe("AC-18 QA failure paths (IPN replay, late expiry, timeout submit, 
         await adminPage.getByRole("button", { name: "Hoàn tiền" }).first().click();
         const dialog = adminPage.getByRole("dialog");
         await expect(dialog).toBeVisible();
-        await dialog.getByLabel(/Xác nhận đây là lỗi hệ thống/).check();
+        await dialog.getByLabel("Mã chứng từ nguồn").fill(await seedFullPrincipalDocument(adminCtx.request, orderCode));
         await dialog.getByLabel(/Lý do hoàn tiền/).fill("Hoan tien toan bo khi dang lam bai QA E2E");
+        await dialog.getByRole("button", { name: "Kiểm tra quyết định" }).click();
+        await expect(dialog.getByText("Xác nhận gửi lệnh hoàn tới cổng")).toBeVisible();
         await dialog.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" }).click();
         await expect(dialog).toBeHidden({ timeout: 25_000 });
         await expect(adminPage.getByText("Đã hoàn toàn bộ").first()).toBeVisible({ timeout: 15_000 });

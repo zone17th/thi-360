@@ -1,0 +1,202 @@
+{
+  "pair": {
+    "verified": true,
+    "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+    "confirmedByLocale": {
+      "vi": 1,
+      "en": 1
+    },
+    "runs": [
+      "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9",
+      "2f9bff06-3074-47a7-a847-767cd2174316"
+    ],
+    "officialPair": {
+      "verified": true,
+      "members": {
+        "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9": "9472f2963fa51119e4618fa2d4e8bf4fc6209a0e7f4458482537342596a5b1be",
+        "2f9bff06-3074-47a7-a847-767cd2174316": "427809036a05256f529ac45cbf0a74824e7d7332a71a2f7403137f8965ea92dd"
+      },
+      "onboarding": {
+        "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9": "8707c1ceeb79d0f3edd5a806e10f66ef26565f97fb67521fb6b89d18424d94de",
+        "2f9bff06-3074-47a7-a847-767cd2174316": "b9dc6eaeead2e5068e28c8c2e7dbf6fb5d9f4391b02b63eadb9ebaf5ee801b5e"
+      }
+    }
+  },
+  "cases": {
+    "vi": {
+      "fixture": "web-run-175111",
+      "lease": {
+        "runId": "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9",
+        "ownerID": "b7d6f191-9fe4-4f31-a2ea-cdd45473bb42",
+        "locale": "vi",
+        "theme": "light",
+        "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+        "selector": "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+        "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+        "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+        "freshFixture": true,
+        "exclusiveDevice": true,
+        "dbIdentitySha256": "ff4f8aecba7652a736b36ecf6e4e13d9df9e213aa6f9585132b46e6661124396",
+        "bucketIdentitySha256": "7b03f544449517ad1a2d5b579086479fe17e646878d2db4c9c8e36118d064a8f",
+        "webOrigin": "http://127.0.0.1:23104",
+        "apiOrigin": "http://127.0.0.1:23106",
+        "issuer": "https://127.0.0.1:23842/presentation"
+      },
+      "native": {
+        "original": {
+          "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/iphone-29db/ht03/runs/dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9/incoming.xcresult",
+          "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+          "cases": [
+            "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh"
+          ],
+          "summarySha256": "5b0ea8bc0b18d960b8400fdccc4aeacaa3769595bbbf48f0c8f8051cc88a8d88",
+          "testsSha256": "344175049f712cea020cb426d403593088917e21ca2ba67840b864ba02252e72",
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        "onboarding": {
+          "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/iphone-29db/ht03/preparations/dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9/onboarding.xcresult",
+          "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+          "cases": [
+            "VOSetupUITests/Onboarding/testAcknowledgeVoiceOverGestures"
+          ],
+          "summarySha256": "004f16d163f07a12ad868c08da7c29ffa882196bd97d15cd67e45fbe1eb23645",
+          "testsSha256": "b9de7b6670279fa9b190483c8a43e9af1955054b9855ca981fa91488d4a7d454",
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        "originalReportSha256": "9472f2963fa51119e4618fa2d4e8bf4fc6209a0e7f4458482537342596a5b1be",
+        "onboardingReportSha256": "8707c1ceeb79d0f3edd5a806e10f66ef26565f97fb67521fb6b89d18424d94de",
+        "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+        "runId": "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9",
+        "locale": "vi",
+        "timing": {
+          "firstRefresh": 1796666130.792,
+          "completedAt": 1796666133.312766,
+          "repeatRefresh": 1796666143.248,
+          "refreshDoubleTaps": [
+            1796666144.474
+          ],
+          "accountAndTicketMatched": true,
+          "newMessageID": "01a251a5-7de2-7956-8849-2e72185d1c68",
+          "postRepeatMatchingRows": 1
+        },
+        "fixtureIDs": {
+          "messageID": "01a251a5-7de2-7956-8849-2e72185d1c68",
+          "run": "dc5a9f4a-bb4e-4e3f-a037-bfe21517e0c9",
+          "ticketID": "01a251a5-052d-7f7c-88c4-b0e74fcbc607",
+          "messageKey": "15f35d95-a128-4c59-a7d6-dea137f2bbc2",
+          "ownerID": "b7d6f191-9fe4-4f31-a2ea-cdd45473bb42"
+        },
+        "confirmed": 1,
+        "voiceOverDuring": true,
+        "voiceOverRestored": true,
+        "otherLocaleUnchanged": true,
+        "contentSize": {
+          "before": "large",
+          "during": "accessibility-extra-extra-extra-large",
+          "after": "large"
+        },
+        "installedProductVerified": true,
+        "appDebugDylibSha256": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+        "uiTestsBinarySha256": "a35c519298bd3738a549704480813beccd23ba8ec5fad5847e51f3dc715b0960"
+      },
+      "station": "c190cd071da641aabad3c50b0b13f1eb807beac4c3b44b47984cc47a9df82905",
+      "released": true
+    },
+    "en": {
+      "fixture": "web-run-175623",
+      "lease": {
+        "runId": "2f9bff06-3074-47a7-a847-767cd2174316",
+        "ownerID": "07f6c485-5b81-4806-9d94-12f1a5e6988e",
+        "locale": "en",
+        "theme": "dark",
+        "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+        "selector": "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+        "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+        "holderSha256": "060e47cb2a3d47e97441e7276d630c9c0d5c3cb730c29ab25315009d219fcf84",
+        "freshFixture": true,
+        "exclusiveDevice": true,
+        "dbIdentitySha256": "838652072756930644a75e2b5e319d8ffd2a711907acbac527c134b154c711a7",
+        "bucketIdentitySha256": "b06b8662f0750e549ebc8b9c7c6238d9bedb826d4364a5a895a7c2c039897c66",
+        "webOrigin": "http://127.0.0.1:23104",
+        "apiOrigin": "http://127.0.0.1:23106",
+        "issuer": "https://127.0.0.1:23842/presentation"
+      },
+      "native": {
+        "original": {
+          "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/iphone-29db/ht03/runs/2f9bff06-3074-47a7-a847-767cd2174316/incoming.xcresult",
+          "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+          "cases": [
+            "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh"
+          ],
+          "summarySha256": "9c09bd2f23af07e0b1dc5cc4ec8883403058bbcea3b6b2cd2024b12498c2248a",
+          "testsSha256": "db9e9dafd8495fd50ac7476cb6f94337b177670db2034217bb7705319ba4bead",
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        "onboarding": {
+          "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/iphone-29db/ht03/preparations/2f9bff06-3074-47a7-a847-767cd2174316/onboarding.xcresult",
+          "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+          "cases": [
+            "VOSetupUITests/Onboarding/testAcknowledgeVoiceOverGestures"
+          ],
+          "summarySha256": "3313ac83fcd341f6080c23126bae91988891de6517388cf2137dcebddfd3f993",
+          "testsSha256": "db51e0aaf4ba4b23a5e64adbf38c141702a1a7f234d9d6d7576e228aa17854d1",
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          }
+        },
+        "originalReportSha256": "427809036a05256f529ac45cbf0a74824e7d7332a71a2f7403137f8965ea92dd",
+        "onboardingReportSha256": "b9dc6eaeead2e5068e28c8c2e7dbf6fb5d9f4391b02b63eadb9ebaf5ee801b5e",
+        "tree": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+        "runId": "2f9bff06-3074-47a7-a847-767cd2174316",
+        "locale": "en",
+        "timing": {
+          "firstRefresh": 1796666386.843,
+          "completedAt": 1796666389.287127,
+          "repeatRefresh": 1796666399.327,
+          "refreshDoubleTaps": [
+            1796666400.559
+          ],
+          "accountAndTicketMatched": true,
+          "newMessageID": "01a251a9-6650-7e9e-94c5-99cd78d8e470",
+          "postRepeatMatchingRows": 1
+        },
+        "fixtureIDs": {
+          "run": "2f9bff06-3074-47a7-a847-767cd2174316",
+          "ticketID": "01a251a8-eb1e-7281-9173-01d00b0ddea4",
+          "messageID": "01a251a9-6650-7e9e-94c5-99cd78d8e470",
+          "ownerID": "07f6c485-5b81-4806-9d94-12f1a5e6988e",
+          "messageKey": "531759fd-198c-4072-8f07-77d0c55c421c"
+        },
+        "confirmed": 1,
+        "voiceOverDuring": true,
+        "voiceOverRestored": true,
+        "otherLocaleUnchanged": true,
+        "contentSize": {
+          "before": "large",
+          "during": "accessibility-extra-extra-extra-large",
+          "after": "large"
+        },
+        "installedProductVerified": true,
+        "appDebugDylibSha256": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+        "uiTestsBinarySha256": "a35c519298bd3738a549704480813beccd23ba8ec5fad5847e51f3dc715b0960"
+      },
+      "station": "c190cd071da641aabad3c50b0b13f1eb807beac4c3b44b47984cc47a9df82905",
+      "released": true
+    }
+  },
+  "note": "Each locale used a new isolated fixture and original onboarding. One completion between primary refreshes, no duplicate on repeat."
+}

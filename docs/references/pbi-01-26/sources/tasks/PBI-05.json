@@ -1,0 +1,42 @@
+{
+    "pbi":  "PBI-05",
+    "key":  "UNI-1634",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77F6TR338XVT0A4MEBG0HE8",
+    "title":  "PBI-05 Trang giới thiệu và danh mục bài thi",
+    "description":  "Theo SRS-HSA-QDA-001 mục 5.1.\n\nLanding: giới thiệu, danh mục, lợi ích, hướng dẫn mua–thi–xem kết quả, FAQ, thông tin hỗ trợ.\n\nThẻ bài thi: ảnh, tên, nhãn HSA/QDA, FULL/bài lẻ, phần/môn, số câu, thời gian, lượt, thời hạn, một giá bán; nút Xem chi tiết, Mua bài thi, Vào bài thi (nếu đã có quyền).\n\nBộ lọc kỳ thi, hình thức, phần/môn; tìm theo tên/mã; phân trang. Không hiển thị bản nháp hoặc đã ngừng bán.\n\nChi tiết: mô tả, cấu trúc từng phần, tổ hợp, cách làm/chấm, quyền AI/ôn luyện, chính sách kết quả và hoàn tiền. Chưa đăng nhập vẫn xem được; nhấn mua thì chuyển đăng nhập và giữ sản phẩm đã chọn.\n\nKhông công khai đáp án hoặc bộ đề thực tế; có trạng thái rỗng, lỗi tải thử lại.\n\nAC-05: phân biệt FULL/bài lẻ trước mua; giá và quyền nhất quán với xác nhận mua; nháp/đáp án không bị lộ; đăng nhập xong quay lại đúng sản phẩm.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nTrang giới thiệu và danh mục bài thi\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Trang giới thiệu và danh mục bài thi",
+                        "href":  null,
+                        "name":  "Trang giới thiệu và danh mục bài thi",
+                        "title":  "Trang giới thiệu và danh mục bài thi"
+                    },
+                    {
+                        "aria":  "Remove Trang giới thiệu và danh mục bài thi",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Trang giới thiệu và danh mục bài thi",
+                            "kind":  "note",
+                            "id":  "01M7H9E6BSMAZ2TEGX0KX7HFVE",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7H9E6BSMAZ2TEGX0KX7HFVE",
+                            "chars":  11008,
+                            "tables":  8,
+                            "media":  0
+                        }
+                    ]
+}

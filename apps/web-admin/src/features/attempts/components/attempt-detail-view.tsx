@@ -31,9 +31,12 @@ import {
 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DISPLAY_NUMBER_FORMAT } from "@/features/exams/display-number";
-import { usePermissions } from "@/features/session/session-provider";
+import { usePermissions, useSession } from "@/features/session/session-provider";
+import { ticketContext } from "@/features/support/filters";
+import { gradingItemHref } from "@/features/grading/status";
+import { SourceJournalEntry } from "@/features/support/journal-entry";
 import { useSetBreadcrumbLeaf } from "@/features/shell/breadcrumb-leaf";
 import { getErrorStatus } from "@/lib/api/query-client";
 import { defaultAttemptApiDeps, resolveAttemptErrorMessage, type AttemptApiDeps } from "../api";
@@ -280,6 +283,7 @@ function AttemptDetailContent({
         }
       />
 
+      <SourceJournalEntry source={{kind:"attempt",id:attempt.attemptId}}/>
       {attempt.state === "GRADING_ERROR" && (
         <div
           role="alert"
@@ -368,6 +372,7 @@ function AttemptDetailContent({
 
       <AttemptTimelineSection events={events} partNameById={partNameById} />
       <AttemptAnswersSection
+        gradingAttempt={can("GRADING.VIEW") && (state==="PENDING_REVIEW" || state==="SCORED") ? attempt.attemptId : undefined}
         items={items}
         parts={parts}
         partNameById={partNameById}
@@ -784,16 +789,23 @@ function AttemptActionsAside({
 
   const regradeMutation = useRegradeAttempt(attemptId, api);
   const [regradeError, setRegradeError] = useState<string | null>(null);
-  const [faultOpen, setFaultOpen] = useState(false);
+  const [selectedEvidence, setSelectedEvidence] = useState<string | null>(null);
   const [compensateOpen, setCompensateOpen] = useState(false);
 
   const canRunRegrade = canRegrade && attempt.state === "GRADING_ERROR";
   const canMarkFault =
     canCompensate &&
+    Boolean(attempt.faultEvidenceId) &&
     !attempt.faultFlag &&
     attempt.state !== "STARTING" &&
     attempt.state !== "ABORTED";
-  const canRunCompensate = canCompensate && Boolean(attempt.faultFlag) && !attempt.compensated;
+  const canRunCompensate =
+    canCompensate &&
+    attempt.faultFlag === "SYSTEM_FAULT" &&
+    Boolean(attempt.faultEvidenceId && attempt.startedAt && attempt.finishedAt && attempt.endReason) &&
+    (attempt.state === "SCORED" || attempt.state === "PENDING_REVIEW" ||
+      attempt.state === "GRADING" || attempt.state === "GRADING_ERROR") &&
+    !attempt.compensated;
 
   async function handleRegrade() {
     setRegradeError(null);
@@ -859,13 +871,13 @@ function AttemptActionsAside({
               ? t("faultAlreadyMarked")
               : attempt.state === "STARTING" || attempt.state === "ABORTED"
                 ? t("faultNotAllowed")
-                : t("faultDescription")}
+                : attempt.faultEvidenceId ? t("faultDescription") : t("faultEvidenceMissing")}
           </p>
           {canMarkFault && (
             <Button
               type="button"
               variant="danger"
-              onClick={() => setFaultOpen(true)}
+              onClick={() => setSelectedEvidence(attempt.faultEvidenceId ?? null)}
               className="self-start"
             >
               <Flag />
@@ -908,15 +920,15 @@ function AttemptActionsAside({
       </p>
 
       <FaultAttemptDialog
-        open={faultOpen}
-        onOpenChange={setFaultOpen}
+        open={canMarkFault && selectedEvidence !== null && selectedEvidence === attempt.faultEvidenceId}
+        onOpenChange={(open) => { if (!open) setSelectedEvidence(null); }}
         attempt={attempt}
         deps={api}
         onSuccess={() => announce(t("faultSuccess", { code: attemptCode }))}
       />
 
       <CompensateAttemptDialog
-        open={compensateOpen}
+        open={compensateOpen && canRunCompensate}
         onOpenChange={setCompensateOpen}
         attempt={attempt}
         deps={api}
@@ -1054,12 +1066,14 @@ function AttemptTimelineSection({
 }
 
 function AttemptAnswersSection({
+  gradingAttempt,
   items,
   parts,
   partNameById,
   attemptCode,
   tContent,
 }: {
+  gradingAttempt?: string;
   items: readonly AdminAttemptItemView[];
   parts: readonly AdminAttemptPartView[];
   partNameById: ReadonlyMap<string, string>;
@@ -1070,11 +1084,67 @@ function AttemptAnswersSection({
   const format = useFormatter();
   const [selectedPartId, setSelectedPartId] = useState<string>(ALL_PARTS);
   const [page, setPage] = useState(1);
+  const session = useSession();
+  const actor = session.status === "ready" ? session.session.realm + ":" + session.session.id : "";
+  const { can } = usePermissions();
+  const canReadTicket = can("SUPPORT.VIEW");
+  const [returnItem, setReturnItem] = useState("");
 
   const leafItems = useMemo(
     () => items.filter((item) => item.questionType !== "QUESTION_SET"),
     [items],
   );
+
+  useEffect(() => {
+    if (!gradingAttempt || !actor) return;
+    const match = /^#essay-([\da-f-]{36})$/i.exec(location.hash);
+    const item = match && leafItems.find(row => row.itemId === match[1]);
+    if (!item?.itemId) return;
+    let part = ALL_PARTS;
+    try {
+      const entry = JSON.parse(sessionStorage.getItem("attempts:essay-return") || "null");
+      if (entry?.actor === actor && entry.attempt === gradingAttempt && entry.item === item.itemId) {
+        if (entry.part === item.partId) part = entry.part;
+        const context = canReadTicket ? ticketContext(new URLSearchParams(entry.context)) : "";
+        // Let Next update useSearchParams in the sibling ticket link as well as the address bar.
+        if (context && !location.search) history.replaceState(null, "", location.pathname + context + location.hash);
+      }
+    } catch { /* The item remains addressable without browser storage. */ }
+    const rows = part === ALL_PARTS ? leafItems : leafItems.filter(row => row.partId === part);
+    setSelectedPartId(part);
+    setPage(1 + Math.floor(rows.indexOf(item) / ITEMS_PAGE_SIZE));
+    setReturnItem(item.itemId);
+  }, [gradingAttempt, actor, canReadTicket, leafItems]);
+
+  useEffect(() => {
+    if (!returnItem) return;
+    const node = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-essay-item]"))
+      .find(link => link.dataset.essayItem === returnItem && link.getClientRects().length);
+    if (!node) return;
+    node.focus();
+    // Consume the return point so a background refresh does not steal focus or change pages.
+    history.replaceState(null, "", location.pathname + location.search);
+    try { sessionStorage.removeItem("attempts:essay-return"); } catch { /* optional */ }
+    setReturnItem("");
+  }, [returnItem, page, selectedPartId]);
+
+  const essayLink = useCallback((item: AdminAttemptItemView) => {
+    if (!gradingAttempt || !item.itemId || item.questionType !== "ESSAY" || !item.inScope ||
+        !item.outcome || item.outcome === "BLANK") return null;
+    return <a className="underline" referrerPolicy="no-referrer" data-essay-item={item.itemId}
+      href={gradingItemHref(item.itemId) + "?from=attempt"}
+      onClick={event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        // Queue filters belong to the operator's tab, never to the anonymous grading URL.
+        try {
+          sessionStorage.setItem("attempts:essay-return", JSON.stringify({
+            actor, attempt: gradingAttempt, item: item.itemId, part: selectedPartId,
+            context: canReadTicket ? ticketContext(new URLSearchParams(location.search)) : "",
+          }));
+        } catch { /* Native Back still preserves this page's URL. */ }
+        history.replaceState(history.state, "", location.pathname + location.search + "#essay-" + item.itemId);
+      }}>{t("detail.answers.openEssay", { number: item.displayNo ?? item.ord ?? 0 })}</a>;
+  }, [actor, canReadTicket, gradingAttempt, selectedPartId, t]);
 
   const filteredItems = useMemo(
     () =>
@@ -1128,6 +1198,7 @@ function AttemptAnswersSection({
           return (
             <span className="font-semibold whitespace-nowrap text-text tabular-nums">
               {t("detail.answers.questionLabel", { number: no })}
+              <span className="block whitespace-normal">{essayLink(item)}</span>
             </span>
           );
         },
@@ -1188,7 +1259,7 @@ function AttemptAnswersSection({
         ),
       },
     ],
-    [t, tContent, format, partNameById],
+    [t, tContent, format, partNameById, essayLink],
   );
 
   const cards = useMemo<TableCards<AdminAttemptItemView>>(
@@ -1198,7 +1269,7 @@ function AttemptAnswersSection({
         const partName = item.partId ? partNameById.get(item.partId) : undefined;
         return (
           <ListCard
-            title={t("detail.answers.questionLabel", { number: no })}
+            title={essayLink(item) ?? t("detail.answers.questionLabel", { number: no })}
             caption={item.questionType ? tContent(item.questionType) : undefined}
             tags={partName ? <ListCardTag><span data-exam-content>{partName}</span></ListCardTag> : undefined}
             meta={[
@@ -1218,7 +1289,7 @@ function AttemptAnswersSection({
         );
       },
     }),
-    [t, tContent, format, partNameById],
+    [t, tContent, format, partNameById, essayLink],
   );
 
   return (

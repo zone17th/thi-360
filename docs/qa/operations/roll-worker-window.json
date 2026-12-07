@@ -1,0 +1,70 @@
+{
+  "issue": "UNI-3037",
+  "collectorTree": "77623eefe11aa604013c69626839efb877a17554",
+  "project": "uni3037-rehearsal-89a522369c24",
+  "retryWindows": {
+    "restored": {
+      "paidAt": "2026-12-06T23:32:07.054771+00:00",
+      "sampledAt": "2026-12-06T23:43:54.907166+00:00",
+      "ageSeconds": 707.852395,
+      "order": "10800000-0000-4000-8000-000000000001"
+    },
+    "warm_cycle": {
+      "paidAt": "2026-12-06T23:32:07.054771+00:00",
+      "sampledAt": "2026-12-06T23:46:48.189099+00:00",
+      "ageSeconds": 881.134328,
+      "order": "10800000-0000-4000-8000-000000000001"
+    }
+  },
+  "cold": {
+    "ready": true,
+    "mountedJar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+    "coldWorkerDeniedOrder": "10800000-0000-4000-8000-000000000001",
+    "railProbe": "ENETUNREACH"
+  },
+  "warm": {
+    "order": "10800000-0000-4000-8000-000000000001",
+    "scheduler": "FulfillmentRetryWorker.retryPendingFulfillments",
+    "deniedTable": "commerce.purchase_order",
+    "coldWorkerReady": true,
+    "restoredRowsUnchanged": true,
+    "ledger": "200 10800000000040008000000000000006 10000\n10800000000040008000000000000036 6000"
+  },
+  "api": {
+    "ready": true,
+    "mountedJar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+    "coldApiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "railProbe": "ENETUNREACH"
+  },
+  "independentRestore": {
+    "project": "uni3037-rehearsal-89a522369c24",
+    "observedAt": "2026-12-06T23:44:04.392958+00:00",
+    "physicalRestoredDatabase": "7716336606279372834|19136",
+    "sourceDatabase": "7716336606279372834|16384",
+    "comparableCheckpoint": "a8c6664957014d9d09a15ea5382dbc815391c43bc08965d866dfca487484958b",
+    "originalLedger": "200 10800000000040008000000000000006 10000",
+    "observedLedger": "200 10800000000040008000000000000006 10000\n10800000000040008000000000000036 6000",
+    "migrations": 84,
+    "grants": [
+      "0",
+      "0"
+    ],
+    "lateRequestMissingFromOldDB": "10800000000040008000000000000036",
+    "normalization": "For checkpoint comparison only, substitute the original physical DB ID and pre-upgrade ledger view. The actual later ledger and restored DB identity are reported separately."
+  },
+  "measurementSha256": "0f47838c585f8fe3e0128a5ea0d16e1ab1441cc9edd624fca936ab8c3fd759d1",
+  "logSha256": {
+    "restored-api": "279db1506fa49ecd31c773d3ca7a16fc428b26dbd4146ee7528c960603b830e4",
+    "restored-worker": "66e26c6b30afd28ab623f73d2cd98fed1e41531d5a23d56cd158467072a785b0",
+    "warm-worker": "5edcfff385f315cdc38ff3c48eb11b5af33d5880bf3c29a0807d447f79efa2d0"
+  },
+  "firstFailure": "cannot access local variable 'result' where it is not associated with a value",
+  "fullRehearsalPassed": false,
+  "inventoryReleased": true,
+  "observedPulls": 0,
+  "failedStage": "Collector referenced the local appearance result before initializing it; candidate-read and reconciliation were not reached."
+}

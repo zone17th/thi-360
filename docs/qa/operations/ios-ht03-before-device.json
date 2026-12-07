@@ -1,0 +1,42 @@
+{
+  "vi": {
+    "runId": "9de89227-edc3-4a28-80f8-a482c3bc74da",
+    "locale": "vi",
+    "source": "41a6a56c07d27c24df11b8d7c4fc7bbcd340cd65",
+    "fixture": "web-run-061604",
+    "exit": 1,
+    "released": true,
+    "stage": "before-device",
+    "passed": false,
+    "observedOnMac": "2026-12-07T06:49:19.606898+00:00",
+    "macVerdict": "PENDING",
+    "macReportSha256": "1a608b0fb7636d74c6d2eab04090a0870725cd115edee9a07933a4709efa3889",
+    "windowsLogSha256": "871cf95d9ecf199438a26ffd07dfc51800b2392abfbd5e1b4f55fde723ffe5a0",
+    "windowsResultSha256": "153b03cb1a9df0639a8409102254ce6ba84688159d749b614041ad7f6492af69",
+    "deviceTests": 0,
+    "reason": "Compose up --wait exited before lease; service cause unconfirmed."
+  },
+  "en": {
+    "runId": "4e845e27-1b67-43e8-870b-e5f449ce0b92",
+    "locale": "en",
+    "source": "41a6a56c07d27c24df11b8d7c4fc7bbcd340cd65",
+    "fixture": "web-run-062641",
+    "exit": 1,
+    "released": true,
+    "stage": "before-device",
+    "passed": false,
+    "observedOnMac": "2026-12-07T06:49:19.606895+00:00",
+    "macVerdict": "PENDING",
+    "macReportSha256": "de6ec60a028c72145cd7ca38f4d3179e9eb4919dc026360a44fdcc6725bb61d1",
+    "windowsLogSha256": "49939bd0809aa9d558211b35fb2386798dd0508afdac449bab613cded7b6994f",
+    "windowsResultSha256": "cb973aee5b0e81718b46a0aca647f755bd0585f7a84a60287250a0eb5ae626d0",
+    "deviceTests": 0,
+    "reason": "Mac setup manifest unavailable before device lease."
+  },
+  "negative": {
+    "runId": "266b342f-a63d-49a7-adfa-c363c7dd24db",
+    "archiveOnly": true,
+    "verdict": "NEGATIVE_CONFIRMED",
+    "sha256": "d7d1ba5fa5a6957c6e40b284a16c15aa4010d5f98fdf0b39100299a520810dd7"
+  }
+}

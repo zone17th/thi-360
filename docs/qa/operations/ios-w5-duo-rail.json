@@ -1,0 +1,110 @@
+{
+  "issues": [
+    "UNI-3032",
+    "UNI-3038"
+  ],
+  "tree": "4179e84fbd10e7afbc388e6a94ba3fa58b0a6dc6",
+  "appCompilation": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "patch": "3a2c343031fbb3916d27cfc093aa1686124610eb59af133edcc2cdeba128955d",
+  "proofSha256": [
+    "4fe0ada27517fa557164aae81ab19f32c9036f1a829971cb5b277368586b427d",
+    "8c1e223b059ae0f300f61b4bf5bf7b2f3e0d58673b5cb9204fb4692a32815942"
+  ],
+  "host": "146fe856d04de314aa7e2a4f536bdc4d196fcf6b5b3459c372e7cdafa9f282d4",
+  "manifests": {
+    "picker": "b0022479519f6d032a0460f241b1c2956650d1bc5cb054eb023680053a307efa",
+    "back": "e558d215cc46a0d9fe35075c27e5dc9b31b32106d3f998bca1c4f36930fb35b2"
+  },
+  "originalFailures": [
+    {
+      "case": "picker",
+      "fixture": "web-run-044720",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-channelandpicker-d7bcbf735fc4.xcresult",
+      "runId": "deb14a7a-ea75-4d7f-bd4a-3ba6d908f196",
+      "tickets": 0,
+      "supportWrites": 0,
+      "released": true
+    },
+    {
+      "case": "back",
+      "fixture": "web-run-045522",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-accessiblereturntoorigin-3270175cb2d2.xcresult",
+      "runId": "0a05b231-e1e3-4736-ac45-6504b991e052",
+      "tickets": 0,
+      "supportWrites": 0,
+      "released": true
+    }
+  ],
+  "xcresults": [
+    {
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-channelandpicker-d7bcbf735fc4.xcresult",
+      "tests": [
+        [
+          "SupportFlowUITests/testChannelAndPicker()",
+          "Failed"
+        ]
+      ],
+      "summarySha256": "85284d76ee250f9dec20f19abbc6f49b9a6d99d1c0622ca49d709bd94f8232fe",
+      "testsSha256": "629a534861053b8def4d663da52bf114f5f9b80ba65f761f458e7b72d107750a"
+    },
+    {
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-accessiblereturntoorigin-3270175cb2d2.xcresult",
+      "tests": [
+        [
+          "SupportFlowUITests/testAccessibleReturnToOrigin()",
+          "Failed"
+        ]
+      ],
+      "summarySha256": "ece28ebba140b86c3f3eecbfcc58c50c9a177a3c45823040a96ac97ccafd90e8",
+      "testsSha256": "92f25f206420c6b1ab5574888c8a01a9e7fc081f3373bbff06853e4373f50fde"
+    },
+    {
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/duo-picker-d7bcbf73/duo-file-fixedexternal-df8aa1a4.xcresult",
+      "tests": [
+        [
+          "PickerControls/testRealFilesReturnsExactlyTheGitPDF()",
+          "Passed"
+        ]
+      ],
+      "summarySha256": "922888b06907c3a7eb953119f78c119832dab5d39c7c789f1f54de43c79e33db",
+      "testsSha256": "fc6e8593cf36c6d84d6a11d6613799c92ae6f129a213cbe9a6c0914f79241cc8"
+    },
+    {
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/duo-back-3270175c/duo-back-control-1388f9b4.xcresult",
+      "tests": [
+        [
+          "BackControl/testBackWithKeyboard()",
+          "Passed"
+        ],
+        [
+          "BackControl/testInspectBack()",
+          "Passed"
+        ],
+        [
+          "BackControl/testKeyboardBack()",
+          "Passed"
+        ]
+      ],
+      "summarySha256": "6d582d31af62371fd06dca0cdae914b8fb288144072d52fdbc36c40be69d3353",
+      "testsSha256": "770dc242f01df4b1655a1e0bb66ffe0e152919571b8f0568931df882a9a29749"
+    }
+  ],
+  "controlPdf": {
+    "bytes": 327,
+    "sha256": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+    "oldControlAlsoPassed": true
+  },
+  "controlDevice": "Duo cover; AX XXXL",
+  "backControlOnly": true,
+  "originalFailureFrameAvailable": false,
+  "duoLivePassed": false,
+  "tabletRetry": {
+    "fixture": "web-run-050707",
+    "status": 502,
+    "request": "/api/v1/auth/register/verify",
+    "accountCommitted": true,
+    "xcresult": null,
+    "logSha256": "db9252e052248c398fbc86adcaa5ed52c401cd0ba0d990998763235371f134b4",
+    "released": true
+  }
+}

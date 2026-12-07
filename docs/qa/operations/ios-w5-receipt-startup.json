@@ -1,0 +1,14 @@
+{
+  "issue": "UNI-3032",
+  "fixture": "web-run-053949",
+  "case": "phone-receipt-vi-light",
+  "runId": "53d6cde4-6ac9-4918-a4a8-595750801d7f",
+  "migrations": 116,
+  "springStartSeconds": 397.767,
+  "waitSeconds": 420,
+  "missingReadyMarker": true,
+  "nativeTests": 0,
+  "fixtureReleased": true,
+  "backendLogSha256": "c8c97e919f977f661bac6ea8eca5ba1285d14f59be89b969a7d6ccc5097ed9b6",
+  "runnerLogSha256": "ff058f803b28e4325f646754ff35eccb2c8ab92953cb06e0c6a941fc8217c51a"
+}

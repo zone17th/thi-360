@@ -1,0 +1,75 @@
+{
+  "targetDevelop": "ee6b875531522520dc3c9e43884425b919943c67",
+  "mergedSourceTree": "c8a6a8af8a3d303468e05b2312606950061f8e0c",
+  "project": "uni3037-rehearsal-55e245cd84dc",
+  "inputsSha256": {
+    "old": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1",
+    "new": "f91b4bd6866af003585dcfea3b8ce5becbeb0e0369b4a6440aaf66d651a84837",
+    "rollbackReader": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e"
+  },
+  "migrationRows": {
+    "before": 84,
+    "after": 110,
+    "prefixIdentical": true
+  },
+  "oldColdRead": false,
+  "alternativeReader": {
+    "coldApiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "coldWorkerDeniedOrder": "10800000-0000-4000-8000-000000000001",
+    "ledger": "200 10800000000040008000000000000006 10000",
+    "releaseDecision": "KEEP_CLOSED"
+  },
+  "candidateRead": {
+    "database": "candidate_copy",
+    "dbRole": "roll_api",
+    "api": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "sourcesUnchanged": true,
+    "ledger": "200 10800000000040008000000000000006 10000"
+  },
+  "objectRecovery": {
+    "archiveSha256": "1d118a5c7c1775df845bd2101b5ded3dd8a0859e626621a591c78b253359c76d",
+    "dumpSha256": "8df7d693c7d1e897c6afbf629e13fca96f47fe4313422293f657669eb16978d9",
+    "sourceStopped": true,
+    "sourceVolume": "uni3037-rehearsal-55e245cd84dc_objects",
+    "restoredVolume": "uni3037-rehearsal-55e245cd84dc_restored-objects",
+    "initialBuckets": 0,
+    "objects": [
+      {
+        "key": "support/10800000-0000-4000-8000-000000000018",
+        "bytes": 68,
+        "sha256": "39ccafe3335d5b2a20c518d5a03925ad20ebee8a4ccc3db64bb62e80162ab484"
+      }
+    ]
+  },
+  "replays": 2,
+  "unresolvedRefundVnd": 10000,
+  "pspCommands": 1,
+  "projectClean": true,
+  "observedPullEvents": 0,
+  "imageSources": {
+    "pg": "postgres:16-alpine",
+    "redis": "redis:7-alpine",
+    "minio": "minio/minio:RELEASE.2025-09-07T16-13-09Z",
+    "java": "quay.io/keycloak/keycloak:26.4",
+    "probe": "node:22-bookworm-slim"
+  },
+  "releaseDecision": "KEEP_CLOSED",
+  "scope": "Rebuilt release source and patched read-only alternative tested separately. This does not mark the unmodified release safe.",
+  "hashes": {
+    "artifacts.json": "fc2d5a2e700dd16e7550c0817a3afe0fbe3870704d391036d2a90eabd28ca962",
+    "measurement.json": "a5f5de5f1deb77b117973c110f235e1305f89c64f1f343f8e9937c4284ec2ae0",
+    "old.dump": "3423631ad5be6b884dd4eb2bc90acce251b57bb5610982b3665008420d362025",
+    "candidate.dump": "8df7d693c7d1e897c6afbf629e13fca96f47fe4313422293f657669eb16978d9",
+    "candidate-objects.zip": "1d118a5c7c1775df845bd2101b5ded3dd8a0859e626621a591c78b253359c76d",
+    "candidate-read-api.log": "34f19d636a83ec35669b6df345d0249de99909b8df911a2aebf93baba5e0f066",
+    "reader-worker.log": "9fafb1100d95fab022d3687669c2c7f4ca7e338e76e29513187901f6689a0995"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "issue": "UNI-3038",
+  "designSource": "21257a02e4997658465b780f71bf81ce113b9676",
+  "productSource": "6f09490a0a0d6eb0aeab1136482df649516d8bec",
+  "sharedInputs": {
+    "apps/web-admin/src/components/list-filter/status-filter-tabs.tsx": "f3d9b1aa283af71c46a7582473d7d3371e68b804",
+    "apps/web-admin/src/features/users/components/list-filters.ts": "501ecbb5984409d68b9e685b131261a54983d5ff",
+    "apps/web-admin/src/features/shell/app-shell.tsx": "bb8626f9b385a11b2528ec708e10d641ca4c5061",
+    "apps/web-admin/src/features/shell/shell.module.css": "b2555e24880996b42175deb6e0de57aa4c0679a0"
+  },
+  "tests": {
+    "common-filter-admin-tests": {
+      "passed": 56,
+      "failed": 3,
+      "sha256": "20314bdcb39b30234e18cd8420030c7cc8e59f011d969b45d07dc7c3f966f38a"
+    },
+    "common-filter-journal-tests": {
+      "passed": 3,
+      "failed": 0,
+      "sha256": "581dff92fe965aeb16bce296933b54582e87beb29c9e0632d32b6e0a6f8bd6cb"
+    },
+    "common-filter-shell-final": {
+      "passed": 42,
+      "failed": 0,
+      "sha256": "ac268c0c5d0f03150f441c58db1bbda420f5eadbc83a5fd31af0fe9cd995eb70"
+    },
+    "common-filter-student-tests": {
+      "passed": 10,
+      "failed": 0,
+      "sha256": "1e3af43297de669c432f8b5831b1356c854aa259815a122387a645b908455645"
+    }
+  },
+  "distinctPassingTests": 85,
+  "productionAdmin": {
+    "buildId": "SL2d7oR61NOelYMXyvzBF",
+    "logSha256": "fc641eaa396964d5ed8adab97652344ea890e39b91f88a2684e332c812b028a1"
+  },
+  "browserJob": "filters-browser-20261207-145223",
+  "liveBrowserAccepted": false,
+  "coverage": "New page headers, operator queue and outcome filters, retained report drafts, learner status control, and role-filtered expanded/collapsed navigation. Full browser run is tracked separately."
+}

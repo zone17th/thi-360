@@ -33,6 +33,11 @@ const webEnv: Record<string, string> = {
 };
 export default defineConfig({
   testDir: "./tests",
+  // This spec is registered through its own Java-provisioned Playwright config.
+  testIgnore: [
+    "**/orders-refund-decision.spec.ts",
+    ...(process.env.E2E_RECEIPT_SEPARATE_JOB === "1" ? ["**/operations/web-native-receipt.spec.ts"] : []),
+  ],
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

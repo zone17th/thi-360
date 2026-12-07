@@ -1,0 +1,242 @@
+{
+  "tree": "f8cc8ec7fbdf52f6872d73bf079d30835660616e",
+  "run": "qa-trace-time-20261206-223915",
+  "unit": {
+    "TraceEvidenceTimeTests": {
+      "suite": "vn.unicom.thi360.audit.trace.TraceEvidenceTimeTests",
+      "methods": [
+        "structuralPaymentAttemptHasNoBorrowedTimestamp",
+        "recordedPurchaseUsesTheGrantReceiptTimeInsteadOfTheOrderOrigin"
+      ],
+      "sha256": "abf550f52be136b8f08e95118b0121d6c5e06945568b22f30429c4668e359a97"
+    },
+    "GrantIssuanceEvidenceTests": {
+      "suite": "vn.unicom.thi360.audit.trace.GrantIssuanceEvidenceTests",
+      "methods": [
+        "anOldGrantDoesNotDiscoverACandidateThroughItsCurrentOrder",
+        "bothAuthorizedBindingsMustMatchTheRecordedIssuance",
+        "restoreIsNotIssuanceEvidence",
+        "anInvisibleGrantOrderStopsBeforeReadingThePayment"
+      ],
+      "sha256": "da69a724228759c3ccffb718c629f16fbb7f25304ad755126d79a11373b2e83a"
+    },
+    "WorkflowEvidenceReaderTests": {
+      "suite": "vn.unicom.thi360.audit.trace.WorkflowEvidenceReaderTests",
+      "methods": [
+        "paginationUsesOnlyVisibleContinuationAndChecksIncidentVisibilityInReverse",
+        "eventBindingUsesTheExactActionAndHandlesIncidentCreationSeparately",
+        "receiptIsNotAnIncidentEdgeAndMissingUnlinkIdCannotBeReconstructed",
+        "ticketMembershipAloneDoesNotReadOrDiscloseAnIncident",
+        "timesAreSeparateAndUnsupportedChannelsHaveNoInternalDeadline",
+        "unlinkUsesTheAffectedIncidentOnTheExactChangeAfterDestinationAuthorization",
+        "changedQueueStopsBeforeTheWorkflowSourceAndOtherTicketsCannotSupplyTheEdge"
+      ],
+      "sha256": "dd87b06692e7d8908abe263f179c6aa3bf5fbb2ff504a23adb9b0cf4b809119b"
+    }
+  },
+  "java": {
+    "RefundReversalTraceIT": {
+      "suite": "vn.unicom.thi360.commerce.refund.RefundReversalTraceIT",
+      "methods": [
+        "rejectedRefundKeepsBothRecordedMovements"
+      ],
+      "sha256": "c261c5ee4a42176e18726c2f4571a5bf2a644a06bab77421ab1cc2ef9da24763"
+    },
+    "DirectAuditLookupArchiveIT": {
+      "suite": "vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT",
+      "methods": [
+        "activeDomainPermissionFiltersRowsBeforeCountAndDetailWhileLegacyEventRemainsVisible",
+        "orderDestinationRequiresTheCurrentSessionAndExactPersistedOrder",
+        "operatorCodesFromOrderDetailSelectOnlyTheirOwnPaymentBeforeAndAfterArchive",
+        "grantIssuanceReadsOnlyItsClaimedTransitionAndStoredPaymentAcrossArchive",
+        "directKeyRemainsIndependentOfCorrelationActorNameAndStorageTier",
+        "workflowAuditUsesCurrentIncidentMembershipInBothDirectionsAndRetainsTheUnlinkedTarget",
+        "ticketVisibilityFollowsTheCurrentQueueAndExactOwnerAcrossRequests"
+      ],
+      "sha256": "bd5167808e3ec20c9abd880658e3fc5563e1368d1ea59ed03fc45737529e2120"
+    },
+    "OpenApiExportIT": {
+      "suite": "vn.unicom.thi360.OpenApiExportIT",
+      "methods": [
+        "exportsOpenApiJsonToTarget"
+      ],
+      "sha256": "0cf9daaa7692af5fe50e95137e12233fd2d8aeaca7b90783958363664d9031a9"
+    },
+    "MobileOpenApiExportIT": {
+      "suite": "vn.unicom.thi360.MobileOpenApiExportIT",
+      "methods": [
+        "committedContractHasNoObjectTypedAdditionalProperties",
+        "committedContractReferencesAnswerValueSchema",
+        "committedContractMakesOrderPriceChangedQuoteOptionalWithLfEndings",
+        "exportsFilteredMobileOpenApiJsonToTarget",
+        "committedContractNormalizesAttemptQuestionBodyDiscriminator"
+      ],
+      "sha256": "c561b83449c63f4e468d90a64c21f21126ad2299759ac3bc338755f96231a75b"
+    }
+  },
+  "maven": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dit.test=RefundReversalTraceIT,DirectAuditLookupArchiveIT,OpenApiExportIT,MobileOpenApiExportIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "infra": {
+    "cleaned": 3,
+    "pulls": 0,
+    "log": "7e403cf27430681afd131ac08d343a138cb6a9df271d5edfa9fc4669a5049855"
+  },
+  "before": {
+    "java": "d9416ba7ed5408efcbc15839461a39d2f1ea7c07ef92a6008167353cdc25214b",
+    "ui": "b457cc14c8bbccdb6b871701f7868e219876bf2cca3b4de3ab724bedb296ea16"
+  },
+  "mobileContractUnchanged": true,
+  "adminField": {
+    "description": "Thời điểm của chứng từ ghi nhận liên kết; bỏ trống nếu nguồn không lưu mốc.",
+    "format": "date-time",
+    "type": "string"
+  },
+  "web": {
+    "tests": 21,
+    "vitest": "a71e5f89bad5d606ef9c1a3ccc59f832aab2d86e22867b31bab5d306c60b586b",
+    "build": "IydgiBEeeRQ-6DOqoXFZf",
+    "buildLog": "600d8bd9de33d4c882f431e404dce431fc924dec44f49bb84e5300db133eb834"
+  },
+  "chromium": {
+    "paths": {
+      "run": "grant-clock-20261206-224752",
+      "fixture": {
+        "suite": "vn.unicom.thi360.attempt.JournalPathsBrowserIT",
+        "methods": [
+          "verifiedFaultLinksOnlyTheReplacementGrant",
+          "readRetainedCorrectionsAndCompensation"
+        ],
+        "sha256": "7cbd699dc2e445d5c5ed616a39ca693f8615006dc5c70c5bfc904655b7005312"
+      },
+      "build": "IydgiBEeeRQ-6DOqoXFZf",
+      "browser": "82e8ebb5aeee22c7dd43335d919baee1e4c6c1ad7c38cfed83a6d40756b60fb7",
+      "cleanup": {
+        "cleaned": 4,
+        "pulls": 0,
+        "log": "40e3f711f861e7d6d5c77476cbed576d1d571e27ed2edeb8705a87e6c0c06bb3"
+      },
+      "cases": [
+        {
+          "width": 320,
+          "locale": "vi",
+          "direction": "FORWARD",
+          "event": "01a24c16-71ee-78f3-a2c4-ffd3ef403c0b",
+          "steps": 1,
+          "receipts": [
+            {
+              "relation": "CORRECTED_BY",
+              "time": "2026-11-20T17:00:01Z"
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "locale": "en",
+          "direction": "REVERSE",
+          "event": "01a24c16-74b9-7cb7-b8a5-aceecae39398",
+          "steps": 1,
+          "receipts": [
+            {
+              "relation": "CORRECTS",
+              "time": "2026-11-20T17:00:01Z"
+            }
+          ]
+        },
+        {
+          "width": 320,
+          "locale": "vi",
+          "direction": "FORWARD",
+          "event": "01a24c16-6016-7133-b664-0629d50f480c",
+          "steps": 2,
+          "receipts": [
+            {
+              "relation": "COMPENSATED_ATTEMPT",
+              "time": "2026-11-20T10:07:30Z"
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "locale": "en",
+          "direction": "REVERSE",
+          "event": "01a24c16-685e-77c7-8667-03d378b59e10",
+          "steps": 3,
+          "receipts": [
+            {
+              "relation": "COMPENSATED_ATTEMPT",
+              "time": "2026-11-20T10:07:30Z"
+            }
+          ]
+        }
+      ]
+    },
+    "cuts": {
+      "run": "grant-clock-20261206-230206",
+      "fixture": {
+        "suite": "vn.unicom.thi360.attempt.JournalCutsBrowserIT",
+        "methods": [
+          "distinctTerminalBranchesHideUnavailableIdentifiers"
+        ],
+        "sha256": "584cf81a3792ec12e161f77b9aac5faa706bfe6cd805b0dace75b0a94a1bf246"
+      },
+      "build": "IydgiBEeeRQ-6DOqoXFZf",
+      "browser": "b8252f4a0ca94c6640adaa56008eebe2870fb28753e5cce4ffe2f1c40ab85b4c",
+      "cleanup": {
+        "cleaned": 4,
+        "pulls": 0,
+        "log": "4a0dfad1ad84f93b197f59674841f2bfa5f4fd88c26ae07c47a0c74a6f12d186"
+      },
+      "cases": [
+        {
+          "eventId": "01a24c22-4b36-7764-bc4f-20297371d833",
+          "direction": "REVERSE",
+          "label": "Không áp dụng",
+          "visibleLabel": "Không áp dụng",
+          "width": 320,
+          "locale": "vi",
+          "concealed": "01a24c22-51e1-7b66-b9d0-20d4179446dc",
+          "status": 200
+        },
+        {
+          "eventId": "01a24c22-524c-70d1-8782-7267c4493378",
+          "direction": "FORWARD",
+          "label": "Chưa phát sinh",
+          "visibleLabel": "Not yet available",
+          "width": 1280,
+          "locale": "en",
+          "concealed": "01a24c22-4b2a-793c-ae1a-b9956dc24c00",
+          "status": 200
+        },
+        {
+          "eventId": "01a24c22-528c-72ae-9fd3-78825a478b64",
+          "direction": "REVERSE",
+          "label": "Thiếu nguồn liên kết",
+          "visibleLabel": "Thiếu nguồn liên kết",
+          "width": 320,
+          "locale": "vi",
+          "concealed": "01a24c22-4b2a-793c-ae1a-b9956dc24c00",
+          "status": 200
+        },
+        {
+          "eventId": "01a24c22-4b36-7764-bc4f-20297371d833",
+          "direction": "FORWARD",
+          "label": "Bị giới hạn",
+          "visibleLabel": "Restricted",
+          "width": 1280,
+          "locale": "en",
+          "concealed": "01a24c22-4c20-7d13-b5c2-6062dfedfeeb",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "limits": "The optional time belongs to the exact authorized evidence for the link. Structural references without a recorded time do not acquire one. The narrow journeys are not final QA."
+}

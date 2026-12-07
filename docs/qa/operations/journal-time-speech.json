@@ -1,0 +1,59 @@
+{
+  "surface": "NK-02 Vietnamese timestamp in the receipt description list",
+  "reader": "Orca 43.1",
+  "browser": "Chromium 156.0.8078.129",
+  "locale": "vi_VN.UTF-8",
+  "ownerStatus": 200,
+  "apiMatchesRenderedTime": true,
+  "source": {
+    "baseProduct": "9b6328cb2ee7d808b3d950bbde9352a8160ad543",
+    "baseAdmin": "5ae009da17974b736133f0bf072189ead36e6131",
+    "files": {
+      "apps/web-admin/src/features/audit/detail.tsx": {
+        "baseSha256": "32b922e3586972b35543a6d61678333a0eee32d63cefbc8c6f92c986492472ce",
+        "testedSha256": "f9e4da66d8aa4c120fada4d3a313355ef303b8d9d24dea0cddae5b6cc58f6e91"
+      },
+      "apps/web-admin/src/features/audit/event-time.tsx": {
+        "baseSha256": "0fb9dfd000420757cf28a1eaa9b743ec612a03ddd1e8d7eca68d54c8c5b8c9de",
+        "testedSha256": "42c711d9cd95c567349408884959d0dfe42771af9fcf428b3d42dbfbc78846c5"
+      }
+    },
+    "build": "nmffaOPAK4xFZ5GdQsYts",
+    "route": ".next/server/app/(shell)/audit/events/[id]/page.js",
+    "pageSha256": "7788812e9e24891ba0fa6789895d286f5deffa17b620f25b6c5d562b623b5c7d"
+  },
+  "before": {
+    "build": "efmzOMl4eKR48PaOoV4P3",
+    "readTimeLabel": true,
+    "completeTimestamp": false,
+    "timeElementAccessibility": [
+      {
+        "role": "time",
+        "timeInName": false
+      },
+      {
+        "role": "StaticText",
+        "timeInName": true
+      }
+    ]
+  },
+  "after": {
+    "build": "nmffaOPAK4xFZ5GdQsYts",
+    "display": "21:10:47 GMT+07:00 07/12/2026",
+    "spoken": "21 hai chấm 10 hai chấm 47 gmt cộng 07 hai chấm 00 07 trên 12 trên 2026",
+    "negativeChecks": [
+      "wrong seconds rejected",
+      "wrong date rejected",
+      "wrong timezone rejected"
+    ],
+    "spokenAfterSingleDownFromTimeLabel": true
+  },
+  "staticControl": {
+    "original": "giá trị mô tả.",
+    "withPresentationalTime": "21 hai chấm 23 hai chấm 45 GMT cộng 07 hai chấm 00 07 trên 12 trên 2026 giá trị mô tả.",
+    "plainText": "21 hai chấm 23 hai chấm 45 GMT cộng 07 hai chấm 00 07 trên 12 trên 2026 giá trị mô tả."
+  },
+  "scope": "One authenticated receipt read from the local backend per build. Actual Orca requested line with original Speech Dispatcher output. No automatic read-on-load or other assistive technology claimed.",
+  "integratedProduct": "90e941ee7ec4ce6fec80125138e7cc571961e58f",
+  "archiveSha256": "a2f31bb6c24a4d105f3acedd558f5a657e19fb4f7fdeac6898e8b3cf4289676f"
+}

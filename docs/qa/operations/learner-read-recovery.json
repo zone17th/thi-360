@@ -1,0 +1,150 @@
+{
+  "sourceTree": "ee076779ca37c796624f1c1c329c07fb4617f0bb",
+  "buildInputComparison": "bdccbfa72bfd3553ce06a55049d130828a341261",
+  "buildId": "OoNmilxzIdp-3gqw9hts1",
+  "role": "authenticated learner",
+  "fixture": "LearnerTicketFilterBrowserIT",
+  "screens": [
+    "HT-01",
+    "HT-03"
+  ],
+  "command": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dit.test=LearnerTicketFilterBrowserIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "run": "grant-clock-20261206-181347",
+  "junitSha256": "f1ecd1648a7ff4d7bef30a3ee68b69429e9f58e713e17f3df679e4c7fa00320a",
+  "mavenLogSha256": "b0b34f346c8b10c07c4e889dc449f5a98813a5a13548d9a4d045b9767288ad55",
+  "browser": "158.0.8127.18",
+  "viewports": [
+    {
+      "width": 320,
+      "locale": "vi",
+      "firstPage": 30,
+      "filtered": 1,
+      "empty": 0,
+      "cleared": 30,
+      "focusRestored": true,
+      "recovery": [
+        {
+          "screen": "HT-01",
+          "firstRead": "held, then fixture 503",
+          "retry": "Tab + Enter",
+          "retryStatus": 200,
+          "ticketMatched": true,
+          "images": {
+            "loading": {
+              "file": "learner-recovery/HT-01-loading-320.png",
+              "sha256": "e85ae0da6c188d746768f6d560264c28a53cbb408406917aed67fefad52a1dd4"
+            },
+            "error": {
+              "file": "learner-recovery/HT-01-error-320.png",
+              "sha256": "190cd49a1e6633281698797f161c426e9565b3c28ba1cc97c5ee1fe19ef21313"
+            },
+            "recovered": {
+              "file": "learner-recovery/HT-01-recovered-320.png",
+              "sha256": "d6c8f6d19c3e3b3f53e6caff7ee9935d7e6bc0331825599d8d73ff4e9dc69443"
+            }
+          }
+        },
+        {
+          "screen": "HT-03",
+          "firstRead": "held, then fixture 503",
+          "retry": "Tab + Enter",
+          "retryStatus": 200,
+          "ticketMatched": true,
+          "images": {
+            "loading": {
+              "file": "learner-recovery/HT-03-loading-320.png",
+              "sha256": "f5746f988a14d32958f2248e35971d7a87ace26c2fae34989735fe2000609241"
+            },
+            "error": {
+              "file": "learner-recovery/HT-03-error-320.png",
+              "sha256": "4969fe480e060d2db541298500b49f478b47e4418be716d453409cf1eab6359d"
+            },
+            "recovered": {
+              "file": "learner-recovery/HT-03-recovered-320.png",
+              "sha256": "580b54f041d42925eee5e86ecd4a33440b6b81e1cd7b8f02dbef45847f12a4d2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "locale": "en",
+      "firstPage": 30,
+      "filtered": 1,
+      "empty": 0,
+      "cleared": 30,
+      "focusRestored": true,
+      "recovery": [
+        {
+          "screen": "HT-01",
+          "firstRead": "held, then fixture 503",
+          "retry": "Tab + Enter",
+          "retryStatus": 200,
+          "ticketMatched": true,
+          "images": {
+            "loading": {
+              "file": "learner-recovery/HT-01-loading-1280.png",
+              "sha256": "d6521c15d2a4b123cc3a14b7845b14d8874e7f602d4ca566605364ff88ef57c3"
+            },
+            "error": {
+              "file": "learner-recovery/HT-01-error-1280.png",
+              "sha256": "8418d63083f5320dca7a73502f20cb2e7c2a77b97cfbdebe77bd66664ce9408b"
+            },
+            "recovered": {
+              "file": "learner-recovery/HT-01-recovered-1280.png",
+              "sha256": "09c1076259a700f31551174674ccfdfa6db27f850c5348878a06af89869a5482"
+            }
+          }
+        },
+        {
+          "screen": "HT-03",
+          "firstRead": "held, then fixture 503",
+          "retry": "Tab + Enter",
+          "retryStatus": 200,
+          "ticketMatched": true,
+          "images": {
+            "loading": {
+              "file": "learner-recovery/HT-03-loading-1280.png",
+              "sha256": "73033082b633d0b2cfb8f3bdeb6314a89a54f7123a975d554ec30eabda9c9d4e"
+            },
+            "error": {
+              "file": "learner-recovery/HT-03-error-1280.png",
+              "sha256": "1ab0ce27a343b38d5189c3f1fc2d4c1d543d3786df6bb059ad7eb68d88a695a7"
+            },
+            "recovered": {
+              "file": "learner-recovery/HT-03-recovered-1280.png",
+              "sha256": "2c5c3cb6f2279a2facf38add59f58a437421dbfad9c6c5434f28aae25d75153d"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "testContainersCleaned": 4,
+  "imagePulls": 0,
+  "limits": "First reads are delayed then return fixture 503. Subsequent GETs use the real student proxy and Spring backend. Workspace-only screenshots. Keyboard traversal and return focus observed; no screen-reader or native run.",
+  "setupFailure": {
+    "run": "grant-clock-20261206-180120",
+    "mavenLogSha256": "8b73b96222b31e79697cee1a1c06e05a1a0e944346f012ae127bb1765f3196c3",
+    "observation": "With no shared session signing key, /me via the API succeeded but browser navigation repeatedly refreshed and never reached the ticket list. No recovery assertion ran.",
+    "rerun": "One disposable THI360_CTX_SECRET shared by Spring and Next; value not recorded."
+  },
+  "fixtureChange": {
+    "path": "backend/src/test/java/vn/unicom/thi360/support/intake/LearnerTicketFilterBrowserIT.java",
+    "before": "6e10bd732b9bd9b7ec1dd231ee4c3a4835bee1cd",
+    "after": "777eb1bf9f7006eb35787621360daab5065ff777",
+    "failedRun": "grant-clock-20261206-180858",
+    "browserLogSha256": "e0b949abda9eec259580a9ce72c91d2e5f9ec2dfe56df6345a90e7fac901bfc4",
+    "observation": "The first page had 30 rows but included the resolved ticket. Place the 30 newer rows after its greatest stored ticket/message timestamp, independent of host/DB wall clocks."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "issue": "UNI-3038",
+  "upstream": "a35887792fb256fdb956d0d4c676aca9cdcac3fd",
+  "previousProduct": "6bde58ce4f426cf8e17823e68820a99727cb12bf",
+  "candidate": "c705bae9786f30a04f3d5a9cc7ae5483db71b96a",
+  "previousBackend": "17ad96308e9bc990bb5174573dc3306b06c1c584",
+  "mergedBackend": "1a1c08caedd48f915a846bfb851a8b861134a2e5",
+  "mergedFiles": [
+    ".github/workflows/e2e.yml",
+    "PROGRESS.md",
+    "TASK.md",
+    "apps/web-admin/src/features/dashboard/dashboard-view.tsx",
+    "apps/web-admin/src/features/dashboard/operations-dashboard.test.tsx",
+    "apps/web-admin/src/features/dashboard/operations-dashboard.tsx",
+    "apps/web-admin/src/features/shell/shell.module.css",
+    "apps/web-admin/src/features/shell/sidebar.tsx",
+    "apps/web-admin/src/features/shell/topbar.tsx",
+    "apps/web-admin/src/messages/en.json",
+    "apps/web-admin/src/messages/vi.json",
+    "backend/src/main/java/vn/unicom/thi360/audit/api/AuditController.java",
+    "backend/src/main/java/vn/unicom/thi360/commerce/admin/infrastructure/AdminOrderQueryRepository.java",
+    "e2e/tests/grading-attempts.spec.ts",
+    "e2e/tests/orders-refund.spec.ts",
+    "packages/api-client/openapi.json",
+    "packages/api-client/src/schema.d.ts"
+  ],
+  "effectiveChangesFromPrevious": 99,
+  "testLogSha256": "897a7b60cc209e6f6e76c7f81deafbc49ea1e9cfa2347c513bf93bc6361de6b3",
+  "targetedTests": {
+    "shell, dashboard, report form": 30
+  },
+  "ciSelection": {
+    "cases": 4,
+    "selected": [
+      "tests/admin-support-desk.spec.ts",
+      "tests/attempt-result.spec.ts",
+      "tests/grading-attempts.spec.ts",
+      "tests/operations-audit.spec.ts",
+      "tests/operations-reports.spec.ts",
+      "tests/operations-shell.spec.ts",
+      "tests/operations/desk-incident-membership.spec.ts",
+      "tests/operations/desk-journal-roundtrip.spec.ts",
+      "tests/operations/eligible-grant-prepare.spec.ts",
+      "tests/operations/report-cuts.spec.ts",
+      "tests/operations/support-audit-layout.spec.ts",
+      "tests/operations/web-native-receipt.spec.ts",
+      "tests/orders-refund-decision.spec.ts",
+      "tests/orders-refund.spec.ts",
+      "tests/published-score-correction.spec.ts",
+      "tests/qa-failure-paths.spec.ts",
+      "tests/qa-payment-rules.spec.ts",
+      "tests/qa-refund-revoke.spec.ts",
+      "tests/student-support.spec.ts"
+    ],
+    "unknown": {
+      "run": "false",
+      "args": ""
+    },
+    "noDiff": {
+      "run": "false",
+      "args": ""
+    },
+    "named": {
+      "run": "true",
+      "args": "tests/operations/report-cuts.spec.ts tests/grading-attempts.spec.ts"
+    },
+    "product": "8cbb3347f8ecf48abb5a1d6448dc882421c8bef7",
+    "realTestRuns": 0
+  },
+  "previousReportFilter": {
+    "accepted": false,
+    "fixture": "qa-board-cuts-20261207-154159",
+    "browserSha256": "0d29d0a001767678dfd35ea8be4d1c8ece6b83da99b14d08ad8e5f1b39cbf4eb",
+    "failure": "First apply did not navigate to a saved report before the assertion expired."
+  },
+  "nativeUnchanged": true,
+  "releaseApproved": false
+}

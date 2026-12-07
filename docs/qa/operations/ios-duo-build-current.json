@@ -1,0 +1,59 @@
+{
+  "product": "0fec5f2cad2fda8964e975d2af87dac6fd0ca48b",
+  "compiledProduct": "90e941ee7ec4ce6fec80125138e7cc571961e58f",
+  "ios": "cbe8d9ab08d99766483af80d5affbb9761ac4954",
+  "device": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF",
+  "buildResult": "/Users/devin/ios/uni3010-run/duo-storage-uni3032/mounted/duo-current-9jylitd2/build.xcresult",
+  "signedInputs": {
+    "source": "cbe8d9ab08d99766483af80d5affbb9761ac4954",
+    "app": "ff299cc0e97c168c790ba9fa56efea1167d46759ef661d83c62c1b03251bc951",
+    "dylib": "75caecb38230f1080206bcf4c644b5086a8aed2ffadf5ab6af869a3e905e0989",
+    "ui": "1fc8b888ea434249a969ed4788f385e302a4926c3b08700eee7c72cd271d0330",
+    "plan": "c3296459e680d4a6b03b2839b341cf44eae541c7397f208c2ddce3457fc2f3c3",
+    "holder": "7a21822b1294b3933e490a69a7272de4ea2e9f0f86af1bbe69d9aa20e8ae92b1",
+    "device": "9AF5A5F6-9432-4293-A6A9-91323EBB81CF",
+    "selectors": [
+      "Thi360UITests/SupportFlowUITests/testAccessibleReturnToOrigin",
+      "Thi360UITests/SupportFlowUITests/testChannelAndPicker"
+    ],
+    "deviceRun": false,
+    "ready": false
+  },
+  "cases": {
+    "back": {
+      "selector": "Thi360UITests/SupportFlowUITests/testAccessibleReturnToOrigin",
+      "locale": "en",
+      "theme": "light",
+      "planSha256": "aa78dc0454e4cc03e51d7017e81c171392a938b4f1fc8011883ad55833d25daa",
+      "readySha256": "77fbd8c22b27156c27a188dee55c117dd692a46999b07299ad3bbcd5983fa521",
+      "checked": true
+    },
+    "picker": {
+      "selector": "Thi360UITests/SupportFlowUITests/testChannelAndPicker",
+      "locale": "vi",
+      "theme": "dark",
+      "planSha256": "844e7636a11c3e9d79ca3824f3f9969339f32f6f251e2e31fe0a2c70ca5c0360",
+      "readySha256": "4c85f5ab5dcd5d6722eba862ce972794ed37f7c2e362043d13c642bbdef4827b",
+      "checked": true
+    }
+  },
+  "archive": {
+    "archive": "signed-products.tgz",
+    "archiveSha256": "7b430d571a7155a1aeef0adf6ac38ab237c6af25113f1abc4b46170d5af75464",
+    "verified": {
+      "duo-current-9jylitd2/DD/Build/Products/DevDebug-iphonesimulator/Thi360.app/Thi360": "ff299cc0e97c168c790ba9fa56efea1167d46759ef661d83c62c1b03251bc951",
+      "duo-current-9jylitd2/DD/Build/Products/DevDebug-iphonesimulator/Thi360.app/Thi360.debug.dylib": "75caecb38230f1080206bcf4c644b5086a8aed2ffadf5ab6af869a3e905e0989",
+      "duo-current-9jylitd2/DD/Build/Products/DevDebug-iphonesimulator/Thi360UITests-Runner.app/PlugIns/Thi360UITests.xctest/Thi360UITests": "1fc8b888ea434249a969ed4788f385e302a4926c3b08700eee7c72cd271d0330",
+      "duo-current-9jylitd2/DD/Build/Products/DevDebug-iphonesimulator/Thi360.app/NativeEnrollment.plist": "294993f24682b18e1a9ea5d31b2816730a3224b4acea338ea9e1051c2f9aa0a4",
+      "duo-current-9jylitd2/DD/Build/Products/Duo-back.xctestrun": "aa78dc0454e4cc03e51d7017e81c171392a938b4f1fc8011883ad55833d25daa",
+      "duo-current-9jylitd2/DD/Build/Products/Duo-picker.xctestrun": "844e7636a11c3e9d79ca3824f3f9969339f32f6f251e2e31fe0a2c70ca5c0360"
+    },
+    "roots": [
+      "duo-current-9jylitd2/DD/Build/Products",
+      "duo-current-9jylitd2/build.log",
+      "duo-current-9jylitd2/build.xcresult"
+    ],
+    "volumeUUID": "E8BF2002-4DBA-4C74-96C1-C464175BC4EE"
+  },
+  "nativePassClaimed": false
+}

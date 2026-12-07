@@ -1,0 +1,106 @@
+{
+  "auditedTree": "3d2e969a0fa4aa22ee474a93ad1ee62364301872",
+  "ledgerSha256": "4795ba8cfd6e39f236f2594c98bb2c40c31ec29b9de00499f1dd7cb8e061461d",
+  "counts": {
+    "JUNIT_CHECKED": 32,
+    "REFERENCES_ONLY": 23,
+    "NO_REFERENCE": 1
+  },
+  "noReference": [
+    "IOS-I1"
+  ],
+  "explicitBackendRegressions": {
+    "EVENT": {
+      "verifiedClasses": [
+        "AuditAppLoginIT",
+        "AuditIntegrationTests",
+        "AuditPlatformLoginIT",
+        "AuditSharedRoleIntegrationTests",
+        "EntitlementCompensationIT",
+        "ExamEventsOutboxIT",
+        "OperationsEventProducerIT",
+        "OutboxRelayTests",
+        "RefundQueryIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "EXAM": {
+      "verifiedClasses": [
+        "RefundApiIT",
+        "RefundDecisionLegacyCallerIT",
+        "VerifiedFaultCompensationIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "LEDGER": {
+      "verifiedClasses": [
+        "BundleRefundIT",
+        "CashLedgerCalendarIT",
+        "LateSuccessConcurrencyIT",
+        "LateSuccessReviewIT",
+        "RefundConcurrencyIT",
+        "RefundQueryIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "METRIC": {
+      "verifiedClasses": [
+        "AttemptHistoryIT",
+        "AttemptResultIT",
+        "ClassExamAssignmentIT",
+        "EntitlementGrantServiceIT",
+        "OfficialScoreAndKnowledgeFactsIT",
+        "OptionalSourceAndSupportFactsIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "TRACE": {
+      "verifiedClasses": [
+        "AdminAttemptPermissionsIT",
+        "AttemptResultIT",
+        "AttemptSolutionAssetIT",
+        "AuditIntegrationTests",
+        "AuditQueryServiceTests",
+        "AuditSharedRoleIntegrationTests",
+        "EvidenceGraphScopeIT",
+        "PublishedExamSnapshotConsistencyIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "REPORT": {
+      "verifiedClasses": [
+        "AdminAttemptPermissionsIT",
+        "AdminOrderDetailIT",
+        "ReportScopeMatrixIT"
+      ],
+      "notInTheseArchives": []
+    },
+    "EXPORT": {
+      "verifiedClasses": [
+        "AuditIntegrationTests",
+        "OrderPermissionMatrixIT",
+        "QuestionAssetDownloadIT",
+        "ReportCsvContentIT",
+        "ReportExportFourChecksIT",
+        "S3ObjectStorageStreamTests"
+      ],
+      "notInTheseArchives": []
+    }
+  },
+  "negativeControls": [
+    "missing register row rejected",
+    "missing planned regression suite rejected",
+    "wrong JUnit case count rejected",
+    "changed backend rejected",
+    "changed contracts/mobile rejected",
+    "changed infra/keycloak/thi-360-realm.json rejected",
+    "misattributed C4 criterion rejected"
+  ],
+  "check": "python -B docs/qa/operations/check-impact-evidence.py --tree <candidateTree> --json",
+  "scope": "Local evidence consistency; linked receipts alone do not prove a row, and no row is signed on a final PR.",
+  "explicitBackendTotals": {
+    "classes": 35,
+    "tests": 173,
+    "scope": "Count each named class once across all contracts."
+  }
+}

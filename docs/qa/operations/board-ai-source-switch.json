@@ -1,0 +1,51 @@
+{
+  "tree": "e4e4a0fb3c6dd6992106e3e8b383f44ddfe8be84",
+  "build": "knDIUbUi6BUbCshkeTCGK",
+  "run": "qa-board-standard-20261206-232046",
+  "images": {
+    "postgres:16-alpine": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+    "redis:7-alpine": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2",
+    "quay.io/keycloak/keycloak:26.4": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "cgr.dev/chainguard/minio:latest": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+    "testcontainers/ryuk:0.12.0": "sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298"
+  },
+  "containersRemoved": 5,
+  "pulls": 0,
+  "chromium": 13,
+  "journeys": [
+    {
+      "width": 320,
+      "locale": "vi",
+      "day": "2018-07-02",
+      "ai": "3209304c-ebb4-450a-92cc-f03cb720fd8a",
+      "missing": "SOURCE_UNAVAILABLE",
+      "support": "2179dda6-5318-43ba-91cd-e80bc5ce797d",
+      "received": 1,
+      "resolved": 0,
+      "back": "3209304c-ebb4-450a-92cc-f03cb720fd8a",
+      "exam": "e157baed-0fc7-49d3-8c8b-a41ea7ca99a6"
+    },
+    {
+      "width": 1280,
+      "locale": "en",
+      "day": "2018-07-02",
+      "ai": "1e00de46-59d6-40f6-a5c0-f1ba9f67ccf5",
+      "missing": "SOURCE_UNAVAILABLE",
+      "support": "fe5031f9-463c-4f41-99c0-35ff317fb21f",
+      "received": 1,
+      "resolved": 0,
+      "back": "1e00de46-59d6-40f6-a5c0-f1ba9f67ccf5",
+      "exam": "0282c971-58cf-437e-bb7a-2422f35267d3"
+    }
+  ],
+  "webUnit": 18,
+  "redTests": 2,
+  "hashes": {
+    "browser.json": "f3ce52aa6c1d5a7b18e1e852b390f50ad8a48be37c8f06b8accf32fcfff3f98d",
+    "maven.log": "6193ef593ba4428005f3d3026eecb68fd464661b11ca24e42d622122447ae29a",
+    "fixture.xml": "5a6754097bc550d5a0cde35ae9bb8ec643c0ed4ef7aea6f8a5f5dd8d5690c675",
+    "integrated-unit.json": "3778f34bee2721ca8746462a9d431c946f4a1e3cc4d4715611e6265e526b67df",
+    "build.log": "cb143d3d4a4528051934c4453430fb37451943e1a043451e2a3294225627187c"
+  },
+  "limits": "Local BOARD only. The two AI tests are included in the thirteen browser tests. NVDA and final QA are separate."
+}

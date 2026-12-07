@@ -1,0 +1,57 @@
+{
+  "issue": "UNI-3032",
+  "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "locale": "vi",
+  "runId": "266b342f-a63d-49a7-adfa-c363c7dd24db",
+  "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ht03-28ec-phone/runs/266b342f-a63d-49a7-adfa-c363c7dd24db/incoming.xcresult",
+  "selector": "Thi360UITests/SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+  "counts": {
+    "pass": 0,
+    "fail": 1,
+    "skip": 0
+  },
+  "summarySha256": "ed6f147e562b74a726c05cde776c1b9993a5ddaec56779f794cc6731cd45b9eb",
+  "activitiesSha256": "40fc83772fd8eb80f905ff51ff695904c747eb566cb248f3bba8a2a6aa515ba3",
+  "waitRefresh": 1796616309.015,
+  "failedAt": 1796616329.107,
+  "refreshTaps": 0,
+  "confirmed": null,
+  "voiceOverRestored": true,
+  "released": true,
+  "accessLogSha256": "b9549b3113bae39367fd67484b7b38f16777e65512dff5977a8569285ba16865",
+  "requests": [
+    {
+      "localTime": "11:04:55.480",
+      "method": "GET",
+      "path": "/api/v1/me/support/intake-state",
+      "status": 200
+    },
+    {
+      "localTime": "11:05:01.010",
+      "method": "GET",
+      "path": "/api/v1/me/support/intake-state",
+      "status": 200
+    },
+    {
+      "localTime": "11:05:02.711",
+      "method": "GET",
+      "path": "/api/v1/me/support/tickets/01A24EAC-B364-7836-8820-97FDFCB8D17C",
+      "status": 200
+    },
+    {
+      "localTime": "11:05:04.559",
+      "method": "GET",
+      "path": "/api/v1/me/support/tickets/01A24EAC-B364-7836-8820-97FDFCB8D17C/messages",
+      "status": 200
+    },
+    {
+      "localTime": "11:05:08.318",
+      "method": "POST",
+      "path": "/api/v1/me/support/tickets/{id}/messages",
+      "status": 200
+    }
+  ],
+  "timezone": "Asia/Saigon",
+  "limits": "The API log records HTTP status, not response body or the app-side intake decision. No message announcement proven.",
+  "observationFromMac": "Recording frame 1177 (PTS 35.951667–39.965 s) shows the SpringBoard VoiceOver Gestures alert covering the app while XCTest first waits for Refresh."
+}

@@ -70,6 +70,7 @@ import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Version;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.VersionKey;
 import vn.unicom.thi360.questionbank.spi.QuestionUsageKind;
+import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.idempotency.IdempotentCommand;
 import vn.unicom.thi360.shared.ids.Ids;
@@ -422,17 +423,16 @@ public class AttemptStartService {
                 publishedExamPort
                         .findServing(desc.examId())
                         .orElseThrow(() -> new NotFoundException("EXAM_NOT_FOUND", null));
-        ResolvedStartPlan plan =
-                pathResolver.resolveStartPlan(serving, desc.optionCodes(), request.preChoice());
-
         UUID attemptId = Ids.newId();
         UUID generationToken = Ids.newId();
         long seed = secureRandom.nextLong();
 
-        EntitlementBenefits benefits =
-                entitlementPort.reserve(userId, request.entitlementId(), attemptId);
-        if (!Objects.equals(benefits.optionCodes(), desc.optionCodes())) {
-            plan = pathResolver.resolveStartPlan(serving, benefits.optionCodes(), request.preChoice());
+        var reservation = entitlementPort.reservePrepared(userId, request.entitlementId(), attemptId, request.preparationToken());
+        EntitlementBenefits benefits = reservation.benefits();
+        ResolvedStartPlan plan =
+                pathResolver.resolveStartPlan(serving, benefits.optionCodes(), request.preChoice());
+        if (request.preparationToken() == null && reservation.preparationRequired()) {
+            throw new ConflictException("PREPARATION_STALE");
         }
         PublishedVersion version = plan.version();
         AttemptTiming timing = AttemptTiming.valueOf(version.timing());
@@ -872,7 +872,7 @@ public class AttemptStartService {
             AssembledItem src = assembled.get(i);
             UUID parentId = src.parentIndex() == null ? null : ids[src.parentIndex()];
             AttemptItem entity =
-                    AttemptItem.create(
+                    AttemptItem.issued(
                             ids[i],
                             attemptId,
                             partId,
@@ -888,7 +888,7 @@ public class AttemptStartService {
                             src.questionVersionNo(),
                             src.questionType(),
                             src.pointsMax(),
-                            src.optionOrder());
+                            src.optionOrder(), src.issuedMapids());
             if (parentId == null) {
                 rootItems.add(entity);
             } else {

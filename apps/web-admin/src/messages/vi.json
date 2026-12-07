@@ -142,6 +142,7 @@
         "faultAlreadyMarked": "Lượt này đã được đánh dấu lỗi hệ thống.",
         "faultButton": "Đánh dấu hỏng",
         "faultDescription": "Đóng lượt nếu đang mở với lý do lỗi hệ thống, phần chưa hoàn thành thành bỏ qua. Cần nhập lý do.",
+        "faultEvidenceMissing": "Máy chủ chưa xác minh lỗi hệ thống cho lượt thi này.",
         "faultHeading": "Đánh dấu lượt hỏng",
         "faultNotAllowed": "Không thể đánh dấu hỏng khi lượt đang khởi tạo hoặc đã hủy.",
         "faultSuccess": "Đã đánh dấu hỏng cho lượt {code}.",
@@ -161,6 +162,7 @@
         "partFailedTitle": "Phần <part>{names}</part> sinh đề lỗi ({tries} lần)."
       },
       "answers": {
+        "openEssay": "Mở mục chấm câu {number}",
         "allParts": "Tất cả phần",
         "answer": "Câu trả lời",
         "blank": "Bỏ trống",
@@ -301,6 +303,7 @@
         "descriptionClosed": "Đánh dấu lượt bị lỗi hệ thống. Học viên thấy ghi chú lượt kết thúc do lỗi hệ thống và có thể xem xét cấp bù 1 lượt.",
         "descriptionOpen": "Lượt đang mở sẽ đóng ngay với lý do lỗi hệ thống. Phần chưa hoàn thành thành bỏ qua (0 điểm); phần đã làm vẫn được chấm.",
         "examLabel": "Bài thi",
+        "evidenceLabel": "Mã sự cố trên máy chủ",
         "failedPartLabel": "Phần lỗi",
         "learnerLabel": "Học viên",
         "reasonLabel": "Lý do",
@@ -319,6 +322,7 @@
     "errors": {
       "ALREADY_COMPENSATED": "Lượt thi này đã được cấp bù trước đó.",
       "ATTEMPT_ALREADY_FAULTED": "Lượt thi này đã được đánh dấu lỗi hệ thống.",
+      "ATTEMPT_FAULT_UNVERIFIED": "Không xác minh được sự cố. Hãy tải lại lượt thi trước khi thử lại.",
       "ATTEMPT_FAULT_NOT_ALLOWED": "Không thể đánh dấu hỏng cho lượt ở trạng thái hiện tại.",
       "ATTEMPT_NOT_FAULTED": "Chỉ có thể cấp bù cho lượt đã được đánh dấu lỗi hệ thống.",
       "ATTEMPT_NOT_GRADING_ERROR": "Chỉ có thể chấm lại lượt đang ở trạng thái Lỗi chấm.",
@@ -1564,6 +1568,7 @@
   "common": {
     "backHome": "Về trang chủ",
     "backTo": {
+      "attemptDetail": "Quay lại chi tiết lượt thi",
       "attempts": "Danh sách lượt thi",
       "bundles": "Danh sách bộ đề",
       "classes": "Danh sách lớp học",
@@ -1772,7 +1777,8 @@
       "learners": "Học viên",
       "overview": "Tổng quan",
       "system": "Hệ thống",
-      "users": "Người dùng"
+      "users": "Người dùng",
+      "operations": "Vận hành"
     },
     "items": {
       "accounts": {
@@ -1826,6 +1832,18 @@
       "promotions": {
         "description": "Khuyến mãi và voucher theo bài thi, kỳ thi",
         "label": "Khuyến mãi"
+      },
+      "desk": {
+        "label": "Hỗ trợ",
+        "description": "Xem hàng chờ và hồ sơ hỗ trợ."
+      },
+      "reports": {
+        "label": "Báo cáo",
+        "description": "Xem báo cáo theo nhóm được cấp."
+      },
+      "journal": {
+        "label": "Nhật ký",
+        "description": "Tra cứu các sự kiện hệ thống."
       }
     }
   },
@@ -1835,6 +1853,34 @@
     "title": "Không tìm thấy trang"
   },
   "orders": {
+    "credit": {
+      "title": "Ghi Có về phương thức gốc · {refund}",
+      "loading": "Đang tra chứng từ ghi Có…",
+      "unavailable": "Không thể xem xác nhận ghi Có của khoản hoàn này.",
+      "loadError": "Chưa tải được trạng thái ghi Có.",
+      "reload": "Tải lại",
+      "unknown": "Chưa xác định",
+      "approvedAt": "Chấp thuận hoàn",
+      "dueAt": "Hạn ghi Có",
+      "recordedAt": "Hệ thống ghi sổ",
+      "effectiveAt": "Tiền về phương thức gốc",
+      "verifiedAt": "Xác minh chứng từ",
+      "document": "Mã chứng từ đối soát",
+      "verifier": "Mã người xác minh",
+      "hint": "Dùng mã UUID của chứng từ ngân hàng hoặc cổng thanh toán đã xác nhận tiền về.",
+      "invalid": "Nhập mã chứng từ UUID đủ 36 ký tự, gồm cả dấu gạch ngang.",
+      "confirm": "Xác nhận đã ghi Có",
+      "mismatch": "Chứng từ không khớp với khoản hoàn. Kiểm tra lại mã chứng từ.",
+      "saveError": "Chưa xác nhận được ghi Có. Kiểm tra trạng thái và chứng từ trước khi thử lại.",
+      "noEvidence": "Chưa đủ căn cứ để xác nhận tiền đã về phương thức gốc.",
+      "states": {
+        "AWAITING_CREDIT": "Đang chờ xác nhận ghi Có",
+        "DUE_UNCONFIRMED": "Đến hạn, chưa có xác nhận",
+        "DEADLINE_UNAVAILABLE": "Chưa xác định được hạn ghi Có",
+        "VERIFIED": "Đã xác minh ghi Có",
+        "RECONCILIATION_REQUIRED": "Khoản hoàn đã mở lại đối soát"
+      }
+    },
     "attention": {
       "activeFilter": "Đang lọc theo nhóm cần chú ý",
       "clearFilter": "Bỏ lọc nhóm chú ý",
@@ -2099,20 +2145,31 @@
         "amountHint": "Tối đa có thể hoàn: {remaining}",
         "amountInvalid": "Số tiền hoàn phải là số nguyên dương lớn hơn hoặc bằng 1.",
         "amountLabel": "Số tiền hoàn (VNĐ)",
+        "chooseSource": "Chọn căn cứ",
+        "confirmApiTitle": "Xác nhận gửi lệnh hoàn tới cổng",
         "description": "Chỉ hoàn tiền khi đã xác minh lỗi hệ thống hoặc khoản thu thừa hợp lệ.",
         "descriptionProcessing": "Yêu cầu hoàn tiền đang được xử lý tại VNPAY. Bạn có thể tra cứu lại trạng thái từ cổng thanh toán.",
         "descriptionUnknown": "Yêu cầu hoàn tiền chưa nhận được kết quả cuối cùng từ VNPAY. Hãy tra cứu lại hoặc đánh dấu thất bại sau khi đối chiếu.",
+        "documentHint": "Nhập mã của chứng từ đã được đối chiếu cho lần thu này.",
+        "documentId": "Mã chứng từ nguồn",
         "excessNoticeBody": "Đây là giao dịch thu thừa hoặc trùng lặp trên cùng một đơn hàng. Giao dịch này không cộng thêm lượt thi; khi hoàn khoản dư, người mua vẫn giữ quyền truy cập bài thi và không bị thu hồi các lượt thi hiện có.",
         "excessNoticeTitle": "Khoản thu thừa cần hoàn trả",
         "externalRefLabel": "Mã tham chiếu giao dịch hoàn ngoài hệ thống",
         "externalRefPlaceholder": "Ví dụ: VNPAY-CHUYENKHOAN-20261121-01",
         "externalRefRequired": "Vui lòng nhập mã chứng từ hoặc mã tham chiếu chuyển khoản.",
+        "gatewayNotCredit": "Kết quả lệnh tại cổng không xác nhận tiền đã về phương thức gốc.",
+        "heldAmount": "Đang giữ: {amount}",
         "kindApi": "Hoàn tiền tự động qua VNPAY",
         "kindApiHint": "Gửi yêu cầu hoàn tiền trực tiếp sang cổng thanh toán VNPAY.",
         "kindLabel": "Hình thức hoàn tiền",
         "kindManual": "Ghi nhận hoàn tiền thủ công",
         "kindManualDisabledHint": "Chỉ bật khi đã có ít nhất một lần hoàn tự động thất bại và không còn yêu cầu đang chờ.",
         "kindManualHint": "Dùng sau khi đã hoàn tự động thất bại và kế toán đã chuyển khoản bù cho khách.",
+        "linkReason": "Lý do nối phiếu",
+        "linkTicket": "Nối phiếu với quyết định đã ghi",
+        "linkedTicket": "Đã nối phiếu với quyết định.",
+        "lookupCode": "Mã tra cứu thanh toán",
+        "lookupUnavailable": "Chưa có mã tra cứu",
         "manualStep2Confirm": "Xác nhận ghi nhận hoàn thủ công",
         "manualStep2Summary": "Số tiền {amount} · Mã chứng từ {externalRef}",
         "manualStep2Title": "Xác nhận lại thao tác ghi nhận hoàn thủ công",
@@ -2125,6 +2182,7 @@
         "noRemainingBody": "Số tiền còn có thể hoàn trên giao dịch này bằng 0. Không thể tạo thêm yêu cầu hoàn tiền.",
         "noRemainingTitle": "Giao dịch không còn số dư để hoàn",
         "openMarkFailed": "Đánh dấu thất bại thủ công",
+        "previousDecision": "Quyết định trước của lần thu",
         "processingNoticeBody": "Yêu cầu hoàn tiền qua VNPAY đang trong quá trình xử lý. Hãy tra cứu lại để cập nhật kết quả mới nhất từ cổng thanh toán.",
         "processingNoticeTitle": "Yêu cầu hoàn tiền đang xử lý",
         "processingRefundId": "Mã yêu cầu hoàn tiền: {id}",
@@ -2133,6 +2191,15 @@
         "reasonLabel": "Lý do hoàn tiền",
         "reasonPlaceholder": "Ghi rõ lý do hoàn tiền cho giao dịch này...",
         "reasonRequired": "Vui lòng nhập lý do hoàn tiền.",
+        "recordedDecisions": "Quyết định và lệnh đã ghi nhận",
+        "reviewDecision": "Kiểm tra quyết định",
+        "readReversed": "Tra lệnh hoàn gốc",
+        "readingReversed": "Đang tra lệnh hoàn gốc…",
+        "reversedRecord": "Lệnh {command} · quyết định {decision} · đã đảo {amount}. Dòng đảo không xác nhận ngân hàng đã ghi Có.",
+        "originalUnavailable": "Không thể tra lệnh hoàn gốc.",
+        "sourceReconciliation": "Đang đối soát lần thu. Chỉ tra các lệnh đã có.",
+        "sourceRequired": "Chọn căn cứ hoặc nhập mã chứng từ đã đối chiếu.",
+        "sourceUnavailable": "Chưa đọc được căn cứ. Không thể tạo lệnh hoàn.",
         "submitApi": "Gửi yêu cầu hoàn tiền",
         "submitManualNext": "Tiếp tục xác nhận",
         "successToast": "Đã xử lý yêu cầu hoàn tiền cho giao dịch {txnRef}.",
@@ -2147,6 +2214,7 @@
         "unknownNoticeBody": "Yêu cầu hoàn tiền đang ở trạng thái chưa rõ kết quả. Hãy tra cứu lại với VNPAY hoặc đánh dấu thất bại nếu đã đối chiếu trên cổng quản trị ngân hàng.",
         "unknownNoticeTitle": "Có yêu cầu hoàn tiền chưa rõ kết quả",
         "unknownRefundId": "Mã yêu cầu hoàn tiền: {id}",
+        "verifiedClaim": "Căn cứ đã đối chiếu",
         "verifiedSystemErrorHint": "Chỉ đánh dấu khi nguyên nhân hoàn tiền xuất phát từ lỗi hệ thống hoặc thu thừa đã kiểm chứng.",
         "verifiedSystemErrorLabel": "Xác nhận đây là lỗi hệ thống hoặc khoản thu thừa đã kiểm chứng",
         "verifiedSystemErrorRequired": "Cần xác nhận lỗi hệ thống đã kiểm chứng trước khi tạo yêu cầu hoàn tiền."
@@ -8324,6 +8392,37 @@
     }
   },
   "grading": {
+    "correction": {
+      "title": "Hiệu chỉnh điểm đã công bố",
+      "intro": "Tính thử ảnh hưởng của quy tắc đã chốt. Điểm chính thức của học viên chỉ đổi khi công bố.",
+      "caseId": "Mã hồ sơ hiệu chỉnh",
+      "open": "Mở hoặc tải lại hồ sơ",
+      "create": "Lập hồ sơ hiệu chỉnh",
+      "questionId": "Mã câu hỏi đã ra",
+      "evidenceId": "Mã căn cứ",
+      "issuedVersion": "Phiên bản câu đã ra",
+      "ruleVersion": "Phiên bản thay thế đã chốt",
+      "makerId": "Mã tài khoản người lập",
+      "scope": "Lượt chịu tác động và đối chiếu điểm",
+      "caseVersion": "Hồ sơ {id}, phiên bản {version}",
+      "reload": "Hãy tải lại hồ sơ trước khi gửi quyết định khác.",
+      "DRAFT": "Bản nháp",
+      "IN_REVIEW": "Đang chờ thẩm định độc lập",
+      "APPROVED": "Đã duyệt để công bố",
+      "REJECTED": "Đã bác",
+      "attemptId": "Mã lượt thi",
+      "before": "Điểm chính thức trước hiệu chỉnh",
+      "previewScore": "Điểm tính thử",
+      "publication": "Công bố",
+      "published": "Đã công bố · phiên bản {version}",
+      "unpublished": "Chưa công bố",
+      "preview": "Tính thử và trình duyệt",
+      "approve": "Duyệt phạm vi này",
+      "reject": "Bác phạm vi này",
+      "publish": "Công bố các kết quả còn lại",
+      "confirm": "Xác nhận thao tác trên hồ sơ {id}, phiên bản {version}. Phạm vi hiện có {count} lượt.",
+      "cancel": "Hủy"
+    },
     "detail": {
       "backToList": "Quay lại danh sách chấm",
       "claim": {
@@ -10323,5 +10422,21 @@
     "noEvents": "Không có sự kiện phù hợp.",
     "prevPage": "‹ Trước",
     "nextPage": "Sau ›"
+  },
+  "desk": {
+    "queue": "Hàng chờ hỗ trợ",
+    "case": "Hồ sơ hỗ trợ {code}",
+    "incident": "Sự cố {code}",
+    "action": "Xử lý nghiệp vụ"
+  },
+  "reports": {
+    "overview": "Báo cáo theo nhóm",
+    "reconcile": "Đối chiếu",
+    "export": "Xuất báo cáo"
+  },
+  "journal": {
+    "search": "Tra cứu nhật ký",
+    "event": "Bản ghi {code}",
+    "trace": "Chuỗi liên quan"
   }
 }

@@ -119,7 +119,8 @@ final class WaitingRetry: Sendable {
 
         guard let outcome = await startCommand.start(
             entitlementId: resolvedEntitlementId,
-            preChoice: preChoicePayload
+            preChoice: preChoicePayload,
+            preparationToken: inMemoryContext?.preparationToken ?? savedContext?.preparationToken ?? prepareResponse?.preparationToken
         ) else {
             return .alreadyInFlight
         }
@@ -142,6 +143,8 @@ final class WaitingRetry: Sendable {
                 context: updatedContext
             )
 
+        case .reloadPreparation:
+            return .reloadPrepare
         case let .refused(refusal):
             return .refused(refusal)
         }
@@ -160,7 +163,8 @@ final class WaitingRetry: Sendable {
 
         guard let outcome = await startCommand.start(
             entitlementId: resolvedEntitlementId,
-            preChoice: context.preChoice
+            preChoice: context.preChoice,
+            preparationToken: context.preparationToken
         ) else {
             return .alreadyInFlight
         }
@@ -179,6 +183,8 @@ final class WaitingRetry: Sendable {
                 context: context
             )
 
+        case .reloadPreparation:
+            return .openPrepare(entitlementId: resolvedEntitlementId)
         case let .refused(refusal):
             switch refusal {
             case .choiceNotAllowed, .subjectsInvalid:

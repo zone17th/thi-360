@@ -1,0 +1,178 @@
+{
+  "base": "2d848e42836a93a6eb8babe7eccb61509b93c692",
+  "candidate": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+  "playwright": "1.65.0",
+  "command": "playwright test --list --reporter=json",
+  "registeredBase": 537,
+  "registeredCandidate": 564,
+  "unchanged": 536,
+  "baseNamesSha256": "4162565790fcd5c442113415187662f1386bd9907d7d8ad7694fbff7b195cb55",
+  "candidateNamesSha256": "0968e85647eecb43725c1742430226ca03291c749accdae957c58fd9e867a74f",
+  "removed": [
+    [
+      "chromium",
+      "grading-attempts.spec.ts",
+      "FA-4 Hàng chờ chấm tự luận & vận hành lượt thi",
+      "đánh dấu hỏng rồi cấp bù, giữ lũy đẳng và chặn 409 khi đã hoàn tiền (AC-14, AC-15)"
+    ]
+  ],
+  "added": [
+    [
+      "chromium",
+      "grading-attempts.spec.ts",
+      "đánh dấu hỏng rồi cấp bù, giữ lũy đẳng và chặn 409 khi đã hoàn tiền (AC-14, AC-15); giao diện lượt đã bù (AC-29)"
+    ],
+    [
+      "chromium",
+      "operations-audit.spec.ts",
+      "invalid page size leaves the direct filters editable"
+    ],
+    [
+      "chromium",
+      "operations-reports.spec.ts",
+      "provision the retained reports and verify their exports"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "admin dashboard → orders · 1440-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 1440px",
+      "learner orders → account → public contact · 1440-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "admin dashboard → orders · 320-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-en-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-en-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-vi-dark"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "W1 · 320px",
+      "learner orders → account → public contact · 320-vi-light"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "learner denied admin dashboard; signing out removes private account entries"
+    ],
+    [
+      "chromium",
+      "operations-shell.spec.ts",
+      "restricted content editor · no operations shortcuts, hints or order metrics"
+    ],
+    [
+      "chromium",
+      "operations/desk-journal-roundtrip.spec.ts",
+      "return from order and attempt journals to their own support tickets and filtered rows"
+    ],
+    [
+      "chromium",
+      "operations/eligible-grant-prepare.spec.ts",
+      "learner starts with the eligible option returned by preparation"
+    ],
+    [
+      "chromium",
+      "operations/web-native-receipt.spec.ts",
+      "create a web receipt and two readable files for the native readers"
+    ],
+    [
+      "chromium",
+      "published-score-correction.spec.ts",
+      "independent rejection preserves all official scores when a stale reviewer tab confirms"
+    ],
+    [
+      "chromium",
+      "published-score-correction.spec.ts",
+      "published correction requires independent approval and updates only the issued version"
+    ],
+    [
+      "chromium",
+      "student-support.spec.ts",
+      "@legacy account keeps public help and never opens the file picker"
+    ],
+    [
+      "chromium",
+      "student-support.spec.ts",
+      "@open order submission recovers one receipt in two sessions; other learners cannot recover it or the files"
+    ]
+  ],
+  "scope": "Default Chromium project; no private fixture phases, backend, browser launch or CI. Registration counts are not pass counts."
+}

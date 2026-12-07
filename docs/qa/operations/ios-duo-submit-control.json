@@ -1,0 +1,74 @@
+{
+  "controls": [
+    {
+      "source": "eebb0b70069f6caa9259fd462eb03439aeb2a0d2",
+      "editorSha256": "dba082a2771e76275b723f66dd7e00c3076f38da34921cbfc504b321bdc563d1",
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "scope": "Separate Tabs/NavigationStack fixture, production editor/outbox and one already-staged PDF reference. In-memory remove/post/receipt. No W5 app data or holder, no live backend; isolates the interaction after removal.",
+      "case": "SubmitControl/testOriginal()",
+      "bundle": "/Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-old.xcresult",
+      "command": "xcodebuild -project SubmitShell.xcodeproj -scheme EditorBounds -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -derivedDataPath /Users/devin/ios/uni3010-run/duo-submit/DD -jobs 1 COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-old.xcresult -quiet test -only-testing:ControlUITests/SubmitControl/testOriginal",
+      "testsSha256": "febb5e9c1093b0d3305c2ec37998c93ab49f61432f6658e8af57018084a491e6",
+      "summarySha256": "0588062c51a35757c05a1f8165982727118a5415afa646a2a8f177247398d74e",
+      "activitiesSha256": "6a026d98576054a8f30ed7f41af43263ba707c5c149cbff135c2c84fa134d04d",
+      "sendTop": 892.3333333333334,
+      "keyboardTop": 418,
+      "hasDraft": true
+    },
+    {
+      "source": "eebb0b70069f6caa9259fd462eb03439aeb2a0d2",
+      "editorSha256": "dba082a2771e76275b723f66dd7e00c3076f38da34921cbfc504b321bdc563d1",
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "scope": "Separate Tabs/NavigationStack fixture, production editor/outbox and one already-staged PDF reference. In-memory remove/post/receipt. No W5 app data or holder, no live backend; isolates the interaction after removal.",
+      "case": "SubmitControl/testScoped()",
+      "bundle": "/Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-old-scoped-receipt.xcresult",
+      "command": "xcodebuild -project SubmitShell.xcodeproj -scheme EditorBounds -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -derivedDataPath /Users/devin/ios/uni3010-run/duo-submit/DD -jobs 1 COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-old-scoped-receipt.xcresult -quiet test -only-testing:ControlUITests/SubmitControl/testScoped",
+      "testsSha256": "8215e688a04c145d60d15abac91f8d84a324e1185ffa7ac8e9d2e81eb18f3370",
+      "summarySha256": "161f5fa54d423d3f7d0c5cd1463661776a1bbf34093219be1091ab39a0540707",
+      "activitiesSha256": "f4677ccc9994f88d5cbbc625eacc047e687dceb593884a8f2545526302dc4579",
+      "sendTop": 954.3333333333334,
+      "keyboardTop": 418,
+      "hasDraft": true
+    },
+    {
+      "source": "b577c8a549235753389224c30519597cf082a7b3",
+      "editorSha256": "211c581ecd1e89dd4475b4b84eaa71dd79bafaa4f90a780a20a8661d1752ff13",
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "scope": "Separate Tabs/NavigationStack fixture, production editor/outbox and one already-staged PDF reference. In-memory remove/post/receipt. No W5 app data or holder, no live backend; isolates the interaction after removal.",
+      "case": "SubmitControl/testScoped()",
+      "bundle": "/Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-latest-scoped-frozen.xcresult",
+      "command": "xcodebuild -xctestrun /Users/devin/ios/uni3010-run/duo-submit/DD/Build/Products/SubmitDiagnostic.xctestrun -destination 'platform=iOS Simulator,id=D5321A0A-EE02-4EF9-A24B-5F5EAEF57FE0' -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/duo-submit-control-latest-scoped-frozen.xcresult -quiet test-without-building -only-testing:ControlUITests/SubmitControl/testScoped",
+      "testsSha256": "59efabc434792e51de5d4c2c6137d485e8d454f3252acf81336ecc257ede7d7b",
+      "summarySha256": "49cffa559dab028f1170e58eb7028748cfffdb88db0d28035b5dff30b81f11c5",
+      "activitiesSha256": "48f1212d531d73e1c4e10c74f452237e2f9fb744c32d812d7032d40bf3392ca7",
+      "sendTop": 954.3333333333334,
+      "keyboardTop": 418,
+      "hasDraft": true
+    }
+  ],
+  "priorLiveGestures": {
+    "count": 8,
+    "fromY": 439.0,
+    "toY": 239.0,
+    "sourceSha256": "83ca2af23132859399f424c1eec6a37756e6273821d2367c38bf5a0059887ee8"
+  },
+  "issues": [
+    "UNI-3032",
+    "UNI-3038"
+  ],
+  "testCandidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "diagnosticTree": "4b725eb811299b269344dd7e5c9492472af51e62",
+  "liveDuoPickerOnNewTestNotYetQualified": true
+}

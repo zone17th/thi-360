@@ -1,0 +1,50 @@
+{
+  "parent": "9b6328cb2ee7d808b3d950bbde9352a8160ad543",
+  "product": "e0e50ce03454aa0d845ca63d63a71bba90ee5e42",
+  "backend": "952169600f012b8693bc077d4dd55af5c427b54b",
+  "parentBackend": "52f6097134227fec24e8482445011aaf43bf4358",
+  "fixtureSha256": "d382d7d06020b244486078f6998e2b4a9501fffb885d1cfe983e2faf74a05c01",
+  "workflowSha256": "7c8ab7247fa00004c3e10a5f90006f16eb14c921dd61a5d96d83f8410316006e",
+  "specSha256": {
+    "admin-support-desk.spec.ts": "6d3aca49f2d4c09c031f08578037cb4176b119446e6850e26e9c6770d027684f",
+    "operations/desk-incident-membership.spec.ts": "51fac56d8dae771a276a7b016e947ebc185e6a76a0875b2af06b6a1865459e74"
+  },
+  "sharedWithoutFixture": {
+    "files": 2,
+    "registered": 0,
+    "exit": 1
+  },
+  "run": [
+    {
+      "scope": "incident",
+      "method": "incidentMembershipAt320",
+      "spec": "desk-incident-membership.spec.ts",
+      "browserPassed": 1,
+      "junitPassed": 1,
+      "junitSha256": "caa157094676234ec04cdb5258bfa1c0ec119cee1be425243e4fe074c081aa9f"
+    },
+    {
+      "scope": "transfer",
+      "method": "transferChangesTwoOpenDesks",
+      "spec": "admin-support-desk.spec.ts",
+      "browserPassed": 1,
+      "junitPassed": 1,
+      "junitSha256": "9bd5772b92b9ff096ed8db8b56cae05a4cd3bca43bafea418c9af5971bd40778"
+    }
+  ],
+  "selectors": [
+    "transfer",
+    "incident",
+    "both",
+    "dedup",
+    "mixed",
+    "journal",
+    "layout",
+    "receipt",
+    "none",
+    "full",
+    "pr"
+  ],
+  "hostedCi": false,
+  "archiveSha256": "a4eae3606a074244fdd636b509138b5f54e58f06aecc31e0915ca3833a120d6b"
+}

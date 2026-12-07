@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-19",
+    "key":  "UNI-1648",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G1X7Y7GMN03FH3WHDH4ZD",
+    "title":  "PBI-19 Tài khoản học viên trên Android và iOS",
+    "description":  "Theo SRS-HSA-QDA-001 mục 8.1.\n\nỨng dụng học viên trên Android và iOS dùng chung định danh với web; đăng ký tên tự chọn, đăng nhập mật khẩu/Google, quên mật khẩu, hồ sơ, đăng xuất tương đương FR-06, tối ưu cho điện thoại.\n\nĐăng nhập tải quyền và dữ liệu từ máy chủ; không tạo tài khoản độc lập theo thiết bị; phiên và thông tin nhạy cảm lưu bằng cơ chế bảo vệ của nền tảng; đăng xuất/đổi tài khoản không lộ dữ liệu tạm của người trước.\n\nMở liên kết kết quả/bài thi trong app: kiểm tra xác thực và quyền trước điều hướng; mất phiên khi làm bài không xóa lượt; khóa tài khoản có hiệu lực trên app.\n\nWeb responsive không thay thế mặc định cho hai app.\n\nĐiểm cần chốt: D13.\n\nAC-19: cùng tài khoản thấy cùng lịch sử web/app; Google không tạo trùng người dùng; đổi tài khoản không lộ bài đang lưu của người trước; khóa/đăng xuất có hiệu lực theo chính sách phiên.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

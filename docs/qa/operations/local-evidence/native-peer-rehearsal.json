@@ -1,0 +1,152 @@
+{
+  "scope": "Test backend and real Chromium. Both native clients in this run are software test holders on Windows; no iOS or Android app ran.",
+  "baseTree": "ca0949fa4c7e2bfc096ddf6c2f199fece1dfd0fa",
+  "qaFixtureTree": "e91573c9aa6d11fab566e4092c4735b8e54234e1",
+  "iosDraftTree": "9bf3d172f3e7a002eb63a45cd832b3c48d5a9a86",
+  "combinedDraftTree": "d69241422a6fa4a551608c038e4a5a4eec23d673",
+  "combinedDeviceResult": false,
+  "paths": [
+    "e2e/fixtures/android-intake/NativeFixture.java",
+    "e2e/fixtures/android-intake/README.md",
+    "e2e/tests/operations/ios_receipt.py",
+    "e2e/tests/operations/read_web_on_devices.py"
+  ],
+  "qaPatchSHA256": "67b99ed1a19b6701ed160ad7b99b81d1558f5d0a0c1e34cf80fb4c5c9febdf3f",
+  "run": "web-run-210029",
+  "previousIndependentControlRun": "web-run-205454",
+  "webJUnitSHA256": "37b4aa147ccbc2b8b3d51035bb12e3f4703124ff29019ea42b0eec6bdeaaeb8f",
+  "webCase": "create a web receipt and two readable files for the native readers",
+  "webReceipt": {
+    "runId": "05ba6dec-3897-4815-affd-0afc3e4b5fb4",
+    "ownerId": "229325a7-5fc0-4e7b-b973-c173b91acc01",
+    "secondOwnerId": "69d6830d-4553-479d-97e3-88878122f975",
+    "receiptId": "f0677826-0e92-4909-a403-9191462da1ab",
+    "ticketId": "01a24803-a8c6-7113-b429-53f73671f863",
+    "messageId": "01a24803-abfa-708a-add6-78a67e32280a",
+    "messageKey": "b44604d7-83a0-4a1d-992c-1fdbede15e93",
+    "file1Id": "01a24803-aa65-726f-93ca-cba59e361482",
+    "file2Id": "01a24803-ab14-7b8e-9908-42b6ea33bd56"
+  },
+  "wire": {
+    "runId": "05ba6dec-3897-4815-affd-0afc3e4b5fb4",
+    "ticket": "01a24803-a8c6-7113-b429-53f73671f863",
+    "message": "01a24803-abfa-708a-add6-78a67e32280a",
+    "peers": {
+      "ANDROID": [
+        {
+          "actor": "A",
+          "refresh": true,
+          "receipt": "f0677826-0e92-4909-a403-9191462da1ab",
+          "verifiedBytes": {
+            "pdf": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+            "png": "1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a"
+          }
+        },
+        {
+          "actor": "B",
+          "refresh": true,
+          "foreignReceipt": "NOT_RECORDED",
+          "protectedReads404": 5
+        }
+      ],
+      "IOS": [
+        {
+          "actor": "A",
+          "refresh": true,
+          "receipt": "f0677826-0e92-4909-a403-9191462da1ab",
+          "verifiedBytes": {
+            "pdf": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+            "png": "1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a"
+          }
+        },
+        {
+          "actor": "B",
+          "refresh": true,
+          "foreignReceipt": "NOT_RECORDED",
+          "protectedReads404": 5
+        }
+      ]
+    },
+    "appleOrAndroidRuntime": false,
+    "distinctSessions": 4,
+    "distinctNativeIssuers": 2
+  },
+  "configuration": {
+    "iosClosedWhenAbsent": true,
+    "sameHolderRefused": true,
+    "distinctHoldersEnabled": true
+  },
+  "backendJarSHA256": "f91b4bd6866af003585dcfea3b8ce5becbeb0e0369b4a6440aaf66d651a84837",
+  "backendFixtureSourceSHA256": "7ecd3e3951438a46daab3bd623af61fec4996dd05acd1362277955e805f11826",
+  "webBuildId": "K83XYIldYim29QB9Gv5Hq",
+  "inputChecks": {
+    "requiresNewWriterDirectory": true,
+    "checksBothOwnerIDs": true,
+    "rejectsStaleReceipt": true,
+    "rejectsSameFile": true,
+    "existingAndroidLogsCheckedForParserOnly": "web-run-193508",
+    "xcresultParser": "synthetic only; requires Mac validation"
+  },
+  "priorPreflight": {
+    "fromActualBrowserReceipt": true,
+    "staleRunRefused": true,
+    "duplicateFilesRefused": true,
+    "sameActorRefused": true,
+    "plistPemDerParity": true,
+    "plistAcceptsOnlyPublicCert": true,
+    "refusesOverwrite": true,
+    "syntheticXcresultCases": [
+      "one-pass",
+      "one-skip",
+      "absent",
+      "duplicate"
+    ],
+    "xcodebuildInvoked": false,
+    "previousAndroidRunParsedOnly": "web-run-193508",
+    "actualAndroidLogsParsed": [
+      "signInToLeasedRealm",
+      "readWebReceipt",
+      "secondOwnerCannotReadWebReceipt"
+    ],
+    "wrongAndroidMethodOrCountRefused": true,
+    "actualWebJUnitChecked": true
+  },
+  "composeImageSources": {
+    "keycloak": "quay.io/keycloak/keycloak:26.4",
+    "keycloak-init": "quay.io/keycloak/keycloak:26.4",
+    "mailpit": "axllent/mailpit:v1.27",
+    "minio": "cgr.dev/chainguard/minio:latest",
+    "postgres": "postgres:16-alpine",
+    "redis": "redis:7-alpine"
+  },
+  "cachedImages": {
+    "keycloak": {
+      "image": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+      "pull_policy": "never"
+    },
+    "keycloak-init": {
+      "image": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+      "pull_policy": "never"
+    },
+    "mailpit": {
+      "image": "sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68",
+      "pull_policy": "never"
+    },
+    "minio": {
+      "image": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+      "pull_policy": "never"
+    },
+    "postgres": {
+      "image": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+      "pull_policy": "never"
+    },
+    "redis": {
+      "image": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2",
+      "pull_policy": "never"
+    }
+  },
+  "composePullPolicy": "never",
+  "build": false,
+  "observedPullEvents": 0,
+  "remainingProjectResources": 0
+}

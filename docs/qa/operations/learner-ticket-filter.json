@@ -1,0 +1,164 @@
+{
+  "sourceTree": "bdccbfa72bfd3553ce06a55049d130828a341261",
+  "baseCandidate": "69781e27d48109a284c408bfe4ce480edcb1b01e",
+  "api": {
+    "run": "grant-clock-20261206-101211",
+    "suites": {
+      "SupportReadBoundariesIT": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "learnerStateFilterPrecedesPageLimitAndKeepsOwnerAndCursorScope",
+          "tiedRowsPaginateOnceAndCursorsAreBoundToOwnerGroupAndTicket",
+          "deadlineAndErasureApplyToEveryReaderWithoutResurrectingContent"
+        ],
+        "sha256": "b3130b813ef97f5abbe4cc37bc2b309edb520ab1cb043c9141bb5f53647ef10c"
+      },
+      "OpenApiExportIT": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "exportsOpenApiJsonToTarget"
+        ],
+        "sha256": "aebc85321482f7f2bdbfffbe7583c8bdad4db61dec8b50ce5cbc9fbb88ecbfc3"
+      },
+      "MobileOpenApiExportIT": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "committedContractHasNoObjectTypedAdditionalProperties",
+          "committedContractReferencesAnswerValueSchema",
+          "committedContractMakesOrderPriceChangedQuoteOptionalWithLfEndings",
+          "exportsFilteredMobileOpenApiJsonToTarget",
+          "committedContractNormalizesAttemptQuestionBodyDiscriminator"
+        ],
+        "sha256": "4073019f6041f5627b53ac4b9afe29c443c8f1e3d3cb0b61a318990d1a7c4dd5"
+      }
+    },
+    "logSha256": "fb4e954fd6d87f964d30a155ef27692bfb9ddc594a45a802bfda35f846ba2bb6",
+    "cleanedContainers": 4,
+    "observedPulls": 0
+  },
+  "chromium": {
+    "run": "grant-clock-20261206-101724",
+    "suites": {
+      "LearnerTicketFilterBrowserIT": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "learnerFindsAnOlderResolvedTicketFromTheFirstPage"
+        ],
+        "sha256": "98d2ab9c4ffc8b58c0198dba97bcf4aa5213a41b9df9175b5faca96e20c4c567"
+      }
+    },
+    "logSha256": "9e6e88f448e01f9be5e46adf3fedc18bc3f81b718de8b6aa143be81cd503ac22",
+    "cleanedContainers": 4,
+    "observedPulls": 0,
+    "buildId": "OoNmilxzIdp-3gqw9hts1",
+    "browser": "158.0.8127.18",
+    "ticket": "01a2495c-e88a-7c80-933f-86d935767fa7",
+    "other": "01a2495c-e9c8-745e-ace2-289270e80d72",
+    "viewports": [
+      {
+        "width": 320,
+        "locale": "vi",
+        "firstPage": 30,
+        "filtered": 1,
+        "empty": 0,
+        "cleared": 30,
+        "focusRestored": true,
+        "image": "learner-filter/empty-320.png",
+        "imageSha256": "ee8034a3dc38bd12421f61307f089c02c2e64574b2d29045eef1cccdb902112e"
+      },
+      {
+        "width": 1280,
+        "locale": "en",
+        "firstPage": 30,
+        "filtered": 1,
+        "empty": 0,
+        "cleared": 30,
+        "focusRestored": true,
+        "image": "learner-filter/empty-1280.png",
+        "imageSha256": "8c1ad66cf0040de11d6622896cac070cfdf864671ca5b435b037522f0a1292dd"
+      }
+    ]
+  },
+  "contract": {
+    "openapi.json": {
+      "sha256": "d0d5f29b998f9efd6d51e5cf51fadcfae2c2f376caf367a239c07fdbff9b2307",
+      "onlyChange": {
+        "in": "query",
+        "name": "state",
+        "required": false,
+        "schema": {
+          "enum": [
+            "NEW",
+            "IN_PROGRESS",
+            "RESOLVED"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "openapi-mobile.json": {
+      "sha256": "3aba3a513f458f771e281802ec26fdbed3038a492c31366c83a2cdc8923b4165",
+      "onlyChange": {
+        "in": "query",
+        "name": "state",
+        "required": false,
+        "schema": {
+          "enum": [
+            "NEW",
+            "IN_PROGRESS",
+            "RESOLVED"
+          ],
+          "type": "string"
+        }
+      }
+    }
+  },
+  "android": {
+    "vn.unicom.thi360.core.network.ContractFixturesTest": {
+      "tests": 6,
+      "sha256": "b8d58777393743d70ecc8c279126cb5061f6b46a44cbf0901071f521ec38f842"
+    },
+    "vn.unicom.thi360.feature.account.ProfileContractFixturesTest": {
+      "tests": 2,
+      "sha256": "63428323f5a356432327d276c4cd7b0421126cec32aa215bd29ac6ccf6dda9f0"
+    },
+    "vn.unicom.thi360.feature.support.SupportReceiptTest": {
+      "tests": 1,
+      "sha256": "6040f736eb36750addc51296a9e66dcbb34601ae71c232e879e20dc41286fc4c"
+    }
+  },
+  "student": {
+    "passed": 11,
+    "files": {
+      "intake.test.tsx": 9,
+      "list.test.tsx": 1,
+      "workspace.test.tsx": 1
+    },
+    "sha256": "f5071b56a499c9412202f116a8b6763529a122ed129791a14b292eb0fcc81882"
+  },
+  "client": {
+    "passed": 63,
+    "files": {
+      "admin-reports.test.ts": 14,
+      "learner-support.test.ts": 49
+    },
+    "sha256": "fb49af40cc415e1256647a3e8df6cdb6332fb1cf1d83d5bfa817681ed75d95b5"
+  },
+  "red": {
+    "observation": "Previous list filtered already-loaded pages; the regression could not find the older resolved ticket.",
+    "reportSha256": "cc5ac60211ba54000f4409c1424011a38c508f6e1ff50ea7d65a69ba55678d70"
+  },
+  "limits": "Windows local: API, browser and Android JVM. No Xcode build, iOS runtime, hosted CI, or rollback qualification."
+}

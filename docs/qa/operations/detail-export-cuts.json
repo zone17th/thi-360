@@ -1,0 +1,466 @@
+{
+  "testedTree": "c39f36a216f66e26876f5683e6ca3edc1ed577e1",
+  "previousCandidate": "1ff98e58bce2fa89e7d1eb9527190763a023f0d6",
+  "scope": "Downloaded descriptions for original cash rows and support-ticket rows, on the private owner session. An exported ticket carries only the selected feed with ordinal cut names; no queue IDs or ticket IDs. Files already issued are not rewritten.",
+  "red": {
+    "run": "grant-clock-20261206-075903",
+    "failures": {
+      "CashFieldsExportIT": {
+        "permissionLossAfterBufferWithholdsOwnerBytes": "No value for property 'filter' of `ObjectNode`"
+      },
+      "TicketEpochExportIT": {
+        "roundTripAfterPrivateWriteDeniesLockedReady": "No value for property 'filter' of `ObjectNode`",
+        "roundTripAfterReadyRefusesOldDownloadAndReplay": "No value for property 'filter' of `ObjectNode`"
+      }
+    },
+    "mavenSha256": "be2ca790b7b92424c77e8d124520858add048e9c3b34dd0d85d3d8e2e3532235",
+    "docker": {
+      "observedPulls": 0,
+      "cleanedContainers": 5
+    }
+  },
+  "green": {
+    "run": "grant-clock-20261206-080348",
+    "tree": "a51dac4875f311fea580080fe8ebf862c53f57f6",
+    "suites": {
+      "CashFieldsExportIT": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "permissionLossAfterBufferWithholdsOwnerBytes",
+          "legacyNetReceiptCannotOpenQualifiedJobFile",
+          "permissionLossAfterPrivatePutPreventsReady"
+        ],
+        "sha256": "230c19b1d14cb129465eb2a562bfb8c843cbe7babc872e575cf9653dfae140d1"
+      },
+      "TicketEpochExportIT": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "roundTripAfterPrivateWriteDeniesLockedReady",
+          "roundTripAfterReadyRefusesOldDownloadAndReplay"
+        ],
+        "sha256": "92543bfa08b41f2f10788ffe2b1ba2d3e4528d5b8abcb9413806ea012dc3047b"
+      },
+      "ReportCsvContentIT": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "dailyWindowsAndLateClassificationsUseOriginalVietnameseDates",
+          "noMatchingCashHasHeadersAndNoInventedZeros",
+          "authorizedAggregateIsOneParsedRecordAtOriginalCutAfterRefundReversal"
+        ],
+        "sha256": "aa837e663dfed42da8fe7e040d42617b2724cc97628a74822ef401bc477a8971"
+      },
+      "ReportExportFourChecksIT": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "createNeedsBothPermissionsAndNeverBindsClientAuthority",
+          "reusedUrlRejectsStrangerAndLostThenRestoredGrantWithoutReadingStorage",
+          "viewOnlyCannotCreateExportFromOwnCurrentScopeSnapshot",
+          "scopeChangeDuringPhysicalReadDiscardsBufferedBytes",
+          "simultaneousRetriesShareOnePersistedSelectionAndPrivateObject",
+          "invalidationAfterPhysicalWritePreventsReadyAndCleansTemporaryObject",
+          "changeAndRestoreBeforeReadyDiscardsEntirePrivateObject",
+          "typedSnapshotExpiryBlocksCreationRetiresQueuedAndReadyJobsAndRequiresReapply"
+        ],
+        "sha256": "e5a976ed71eb3f6a9f1ff4cd85faf168f3593b32eca13d20cbe711900091a8e5"
+      }
+    },
+    "mavenSha256": "725cd06e3cf42847ba648a0655c709ed171a49d850b7f054ca0046c603f7ebe0",
+    "docker": {
+      "observedPulls": 0,
+      "cleanedContainers": 5
+    }
+  },
+  "chromium": {
+    "run": "qa-board-standard-20261206-093805",
+    "buildId": "-UE3skfUecg4LfVXCb0PB",
+    "tests": 11,
+    "skipped": 0,
+    "retries": 0,
+    "descriptions": {
+      "payment-description-320": {
+        "snapshotId": "e0b6a179-ff52-4f6a-829c-853a6f90fe9d",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-03",
+          "toDate": "2026-12-03",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:52:32.921436Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:52:32.921775Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "80c599384ab446c05438adbe22d4918cb8d5acde8a66dd402f49337d2749b48e"
+      },
+      "refund-description-320": {
+        "snapshotId": "8f84747f-ce24-441b-8040-bedfbdde5f79",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-04",
+          "toDate": "2026-12-04",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:52:39.394405Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:52:39.394568Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "0a38b53adf4798ffcdc6447cd36bac943c9c34dc49e9a8510a2f188ce5d35b9f"
+      },
+      "reversal-description-320": {
+        "snapshotId": "238a44b4-897d-40b3-90ac-e45e3c953556",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-05",
+          "toDate": "2026-12-05",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:52:45.521244Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:52:45.521442Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "22af342a9ddf08d9ffbd08f182a8c2b5ba3fbf35d92b96d701ba6e7c6e1964fa"
+      },
+      "ticket-description-320": {
+        "snapshotId": "71a61465-c7a9-439b-973b-56a5b6801608",
+        "filter": {
+          "group": "SUPPORT",
+          "fromDate": "2018-07-02",
+          "toDate": "2018-07-02",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:52:51.104988Z",
+        "watermarks": {
+          "TICKET_RECEIVED:1": {
+            "asOf": null,
+            "watermark": 1
+          },
+          "TICKET_RECEIVED:2": {
+            "asOf": null,
+            "watermark": 2
+          }
+        },
+        "level": "TICKET_DETAILS",
+        "columns": [
+          "metric",
+          "businessDate"
+        ],
+        "rowCount": 1,
+        "sha256": "20a875a4a109572d23e4af445336008ab9aabf2a0df0b5870cff30654c855099"
+      },
+      "resolved-description-320": {
+        "snapshotId": "7b790c9a-10e2-4c4a-9012-b25687c11af5",
+        "filter": {
+          "group": "SUPPORT",
+          "fromDate": "2018-07-02",
+          "toDate": "2018-07-02",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:52:57.916085Z",
+        "watermarks": {
+          "TICKET_RESOLVED:1": {
+            "asOf": null,
+            "watermark": 1
+          },
+          "TICKET_RESOLVED:2": {
+            "asOf": null,
+            "watermark": 1
+          }
+        },
+        "level": "TICKET_DETAILS",
+        "columns": [
+          "metric",
+          "businessDate"
+        ],
+        "rowCount": 0,
+        "sha256": "4ec732427345ba6104e042387cfe8e43894bb0b6fbc2c4900da1670434ec80de"
+      },
+      "payment-description-1280": {
+        "snapshotId": "3217114e-e606-4dfe-a180-e15c1e11303b",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-03",
+          "toDate": "2026-12-03",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:53:03.216864Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:53:03.217034Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "c64bd2c264c2602cc549972eeea852d6daabc33914dffee163f7743a8f785059"
+      },
+      "refund-description-1280": {
+        "snapshotId": "89627f93-4d6c-4795-bd1f-5434386efb86",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-04",
+          "toDate": "2026-12-04",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:53:09.201994Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:53:09.202167Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "2f01ddd5179819dde8669418da37861de812b45b867d6e4487571e2efc3cf052"
+      },
+      "reversal-description-1280": {
+        "snapshotId": "6d02a5ae-5c90-421f-b3a0-4ffe932556f9",
+        "filter": {
+          "group": "COMMERCE",
+          "fromDate": "2026-12-05",
+          "toDate": "2026-12-05",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:53:15.079852Z",
+        "watermarks": {
+          "commerce": {
+            "asOf": "2026-12-06T02:53:15.080013Z",
+            "watermark": 8
+          }
+        },
+        "level": "ORDER_DETAILS",
+        "columns": [
+          "paymentAmountVnd",
+          "refundAmountVnd",
+          "reversalAmountVnd"
+        ],
+        "rowCount": 1,
+        "sha256": "87735e6370f9a9920f8b68e243f0a982b2d7b8a8d9df778caa73f1306311fd16"
+      },
+      "ticket-description-1280": {
+        "snapshotId": "bb5ccdb8-5ed9-4a8b-9453-81ec3cdf09fb",
+        "filter": {
+          "group": "SUPPORT",
+          "fromDate": "2018-07-02",
+          "toDate": "2018-07-02",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:53:20.304722Z",
+        "watermarks": {
+          "TICKET_RECEIVED:1": {
+            "asOf": null,
+            "watermark": 1
+          },
+          "TICKET_RECEIVED:2": {
+            "asOf": null,
+            "watermark": 2
+          }
+        },
+        "level": "TICKET_DETAILS",
+        "columns": [
+          "metric",
+          "businessDate"
+        ],
+        "rowCount": 1,
+        "sha256": "f848a6b29d0a472f2df0afeff28a61e280489b47a04df403b21eab26cfce1732"
+      },
+      "resolved-description-1280": {
+        "snapshotId": "47bc6386-c687-4d30-8ad2-53dc77894429",
+        "filter": {
+          "group": "SUPPORT",
+          "fromDate": "2018-07-02",
+          "toDate": "2018-07-02",
+          "zone": "Asia/Ho_Chi_Minh",
+          "platform": null,
+          "product": null,
+          "voucherId": null,
+          "feature": null,
+          "teamId": null,
+          "dimensions": null
+        },
+        "asOf": "2026-12-06T02:53:26.289004Z",
+        "watermarks": {
+          "TICKET_RESOLVED:1": {
+            "asOf": null,
+            "watermark": 1
+          },
+          "TICKET_RESOLVED:2": {
+            "asOf": null,
+            "watermark": 1
+          }
+        },
+        "level": "TICKET_DETAILS",
+        "columns": [
+          "metric",
+          "businessDate"
+        ],
+        "rowCount": 0,
+        "sha256": "19f124b829bf7839bb58661b3380dbe259ca9fbf3ae500f64dd85c75b5e97fff"
+      }
+    },
+    "fixtureSha256": "cc42bc5c990b94729007e90b22a9466a1b81db3b5d43925dd644b759745f307b",
+    "browserSha256": "fbdbc1dc711e4efd5b007139a578374236eb47e0b27fda4459e5b952e23ba6a3",
+    "docker": {
+      "observedPulls": 0,
+      "cleanedContainers": 5
+    }
+  },
+  "commands": [
+    "mvn -o -Dit.test=CashFieldsExportIT,TicketEpochExportIT,ReportCsvContentIT,ReportExportFourChecksIT test-compile failsafe:integration-test failsafe:verify",
+    "playwright test --config tests/helpers/board-browser/host.config.ts",
+    "playwright test --list tests/operations-reports.spec.ts",
+    "tsc --noEmit (e2e)"
+  ],
+  "firstBrowserRun": {
+    "run": "qa-board-cuts-20261206-082820",
+    "tree": "77b98574a689c586940c51f09653a03cfe74cc87",
+    "browserSha256": "687d6c78e9fdc0d5e422fc33b2331e9b7456a45cc854ac4be0a8974458cefe72",
+    "applicationStatuses": [
+      200,
+      200
+    ],
+    "snapshotCreationMs": [
+      7131,
+      6520
+    ],
+    "uiAssertionMs": 5000,
+    "observation": "The table assertion ran before the applied snapshot response; both browsers still displayed Loading. The final test waits for the successful POST, checks its actual snapshot ID, then checks the rendered result."
+  },
+  "secondBrowserRun": {
+    "run": "qa-board-cuts-20261206-083908",
+    "tree": "a906114d6815809c671a8f7f3d1078821853259e",
+    "browserSha256": "9f0de0fbd89c0d320cd4e4bf97a275672842e7a4f1f053485a7161aba40cdf2e",
+    "observation": "The cut journey and all five 1280px scenarios passed. The combined 320px test hit the shared 180 second deadline. The final matrix keeps 180 seconds per independent scenario, with no retries."
+  },
+  "fixtureStartup": {
+    "firstStandardRun": "qa-board-standard-20261206-090424",
+    "firstMavenSha256": "3027e8c635bf7ab5016f0bd175c1b571ef029227408db756b416a103833ab532",
+    "observation": "Keycloak was initializing its schema when the default five-minute readiness wait ended. No browser case ran.",
+    "finalLocalReadinessMinutes": 12,
+    "repositoryDefaultMinutes": 5,
+    "sameImageIds": true
+  },
+  "reporterCollision": {
+    "firstRun": "qa-board-standard-20261206-091907",
+    "innerPassed": 11,
+    "outerPassed": false,
+    "firstReporterSha256": "ab749225dde0d853e81cd3b4dca6d6c990d7b923c75c69055c0fb543fa4900b6",
+    "outerSha256": "1188aabd66de8f970b848c68dff5f4ca387aa75d7e7a93cbe0efadf5480c191c",
+    "isolatedProbeOuterSha256": "1655288bd5659dcc9a386b5360df893e9fc6199a36c1c8fa5a2c7dcedf706e50",
+    "isolatedProbeInnerSha256": "42fc2de1b108bc9c5dc3b3ed5498b1ee3e6d2f5114927fcf0c64216a660a19d8",
+    "result": "The outer JSON environment path overrode the inner reporter configuration. The child now sets its private report path explicitly. The passing run verifies the forwarded attachment bytes."
+  },
+  "standardEntrypoint": {
+    "discoveryBefore": 0,
+    "discoveryAfter": 1,
+    "oldListSha256": "fde62dbf8f806cb2f1cd15a7fa73222ed099f7972a1c41aac9d3c50bc2fc119f",
+    "newListSha256": "5658d286b531537e08142db46f6153b7370e7dfefebe2322321c70c60f06b157",
+    "outerSha256": "d104e29c7dc2368d60d363ba53439b0e5e07eadab932c5e0cf4e2357f58f3f92",
+    "forwardedAttachments": 21,
+    "innerTests": 11
+  }
+}

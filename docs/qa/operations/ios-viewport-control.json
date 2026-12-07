@@ -1,0 +1,147 @@
+{
+  "sourceTree": "b577c8a549235753389224c30519597cf082a7b3",
+  "macTree": "d7063eb66f95118134e15826e17c3e8eba519d3d",
+  "appSource": "apps/ios/Thi360/Features/Support/SupportEditor.swift",
+  "sourceSha256": "211c581ecd1e89dd4475b4b84eaa71dd79bafaa4f90a780a20a8661d1752ff13",
+  "scope": "Actual production SwiftUI editor/outbox/catalog; independent app on D080, local fixture service. Not live QA on a signed Thi360 build.",
+  "baseline": "editor-native-layout.json",
+  "regression": "editor-layout-voice2-captures/manifest.json",
+  "results": {
+    "en": {
+      "observed": {
+        "countBefore": 1,
+        "countAfter": 2,
+        "finished": 1796590980.2817101,
+        "armed": 1796590959.654917
+      },
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "run": "8064ff32-4412-4b46-83a9-8d082dac9ce5",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/editor-layout-voice-start-verified-en.xcresult",
+      "sourceSha256": "211c581ecd1e89dd4475b4b84eaa71dd79bafaa4f90a780a20a8661d1752ff13",
+      "sendTime": 1796590979.48,
+      "backTime": 1796590992.005,
+      "screens": {
+        "bounds-en": {
+          "file": "/Users/devin/ios/uni3010-handoff/mac-results/editor-final-captures/bounds-en.json",
+          "size": 331,
+          "sha256": "a07e3065a28b8568b597b04eaabf193e661e4844514b4a9c2e6982f50b89fd75",
+          "attachment": "editor-bounds-en_0_A92EBF73-B6A7-4DE1-A7F6-98DF69A2D414.json",
+          "measure": {
+            "keyboardVisible": true,
+            "navBottom": 116,
+            "text": "Enter up to 8,000 characters and wait for files to be ready, or remove them.",
+            "sendHeight": 63.33333333333326,
+            "locale": "en",
+            "errorMaxY": 514.330851236979,
+            "theme": "dark",
+            "errorWidth": 344.3333333333333,
+            "errorHeight": 373.3333333333333,
+            "errorMinY": 140.9975179036457,
+            "keyboardTop": 583
+          }
+        },
+        "error-en": {
+          "file": "/Users/devin/ios/uni3010-handoff/mac-results/editor-final-captures/error-en.png",
+          "size": 404861,
+          "sha256": "f966358af40dec3c41f5d1696de60dcadbdd07098e33a39125f9a55f3d4c3f97",
+          "attachment": "editor-error-en_0_31D7CA6A-7516-4FFF-BB38-FFEDCD27304D.png",
+          "pixelDimensions": [
+            1206,
+            2622
+          ]
+        }
+      },
+      "host": "editor-component-speech-verified-en.json",
+      "mode": "Actual system VoiceOver enabled before component app launch. One successful localized completion after Send and before Back. Bounds measured after completion and release of VoiceOver. No backend in this control.",
+      "independentReadback": {
+        "testsSha256": "69d303e9cd2ae15ad5f8ecc031ff839bd6040e7d67f78948984c6e6f493bab86",
+        "summarySha256": "af4f64e6e1f268fbed5467ae1dfbf0565a38b3b228f4b1589f12cf63f5017210",
+        "activitiesSha256": "86d24991de283f40551eb0007e580f51dc825911b3fe700f2e6cc372655e653c",
+        "case": "EditorBounds/testEnglishDark()",
+        "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+        "send": 1796590979.48,
+        "back": 1796590992.005,
+        "observed": {
+          "countBefore": 1,
+          "countAfter": 2,
+          "finished": 1796590980.2817101,
+          "armed": 1796590959.654917
+        },
+        "restored": true
+      }
+    },
+    "vi": {
+      "observed": {
+        "countBefore": 1,
+        "countAfter": 2,
+        "finished": 1796590925.778501,
+        "armed": 1796590925.506044
+      },
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "run": "4209f8af-6280-4974-8beb-65a31e1c0094",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/editor-layout-voice-start-vi.xcresult",
+      "sourceSha256": "211c581ecd1e89dd4475b4b84eaa71dd79bafaa4f90a780a20a8661d1752ff13",
+      "sendTime": 1796590925.166,
+      "backTime": 1796590937.251,
+      "screens": {
+        "bounds-vi": {
+          "file": "/Users/devin/ios/uni3010-handoff/mac-results/editor-final-captures/bounds-vi.json",
+          "size": 345,
+          "sha256": "abbbdc8daf541e68b35aa497ded740d7c5a8101b8c592cc6c4822c38a5d9a462",
+          "attachment": "editor-bounds-vi_0_A62C95D6-B557-4415-8DEE-D57E0AED6A82.json",
+          "measure": {
+            "text": "Nhập mô tả tối đa 8.000 ký tự và chờ tệp sẵn sàng, hoặc bỏ tệp.",
+            "keyboardVisible": true,
+            "sendHeight": 63.33333333333337,
+            "keyboardTop": 583,
+            "theme": "light",
+            "errorWidth": 340.6666666666667,
+            "errorHeight": 311.33333333333337,
+            "locale": "vi",
+            "navBottom": 116,
+            "errorMinY": 171.99751790364567,
+            "errorMaxY": 483.330851236979
+          }
+        },
+        "error-vi": {
+          "file": "/Users/devin/ios/uni3010-handoff/mac-results/editor-final-captures/error-vi.png",
+          "size": 394499,
+          "sha256": "8eba2f3a3f13b8f0074640685e3c32f636ca488d1e75422448dd085f1485ce5b",
+          "attachment": "editor-error-vi_0_4A62DB4E-B5BC-4BC8-A0B9-B3EA935177D9.png",
+          "pixelDimensions": [
+            1206,
+            2622
+          ]
+        }
+      },
+      "host": "editor-component-speech-start-vi.json",
+      "mode": "Actual system VoiceOver enabled before component app launch. One successful localized completion after Send and before Back. Bounds measured after completion and release of VoiceOver. No backend in this control.",
+      "independentReadback": {
+        "testsSha256": "bdb59f6509ff3fedba9ed6febe6265f01b3d1eafd465ecc0a8d16397cec9abc0",
+        "summarySha256": "7ade433b70373fb5b967e0bb39537b5fbe95dfb75df1ea2fa0301c72fb359eec",
+        "activitiesSha256": "81f807777ac1b9f3a71d0e54aa484032d03d43d7c20ab5b22a3f0c49df2f84be",
+        "case": "EditorBounds/testVietnameseLight()",
+        "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+        "send": 1796590925.166,
+        "back": 1796590937.251,
+        "observed": {
+          "countBefore": 1,
+          "countAfter": 2,
+          "finished": 1796590925.778501,
+          "armed": 1796590925.506044
+        },
+        "restored": true
+      }
+    }
+  },
+  "imagesSha256": "1212ed6168b1726f917829ad768252fce800c5c77419bccf7c9d086cb6607424",
+  "liveBackend": false
+}

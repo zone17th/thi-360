@@ -1,0 +1,117 @@
+{
+  "product": "8fa9c62acccd3042804a5e384d74729050971ca5",
+  "admin": "ff0237acb9cf755550b3d906717ff30e92d18ea1",
+  "backend": "7c2f21dd87eab5bb3d3c7bc301ceb42452101332",
+  "packages": "884e579da3cf949cd8f5556001ded287ce683f5b",
+  "build": "Q2u6spc0MmeX3VTuA8mpM",
+  "case": "ReportStatesIT#inspectReportStates",
+  "driver": "74e129a60cbea60731a7d505ee0103a2188fa6f4077b95dc74931f0e964c0ee5",
+  "fixture": "8ac9ca28c55116229edc33b47895a057059b552cf713658612fb8825ee7f3eae",
+  "sourceBoardFixture": "f7b1f5f3df1ec4295f048ca6e6580326a808df458f20a85c0b6fda124a4861f0",
+  "run": "run-vqjidloc",
+  "counts": {
+    "tests": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0
+  },
+  "xmlSha256": "00f3ab9968141d1f148dcdee316eceb820b50363d0822c31a1d764ff1e079127",
+  "observations": {
+    "browser": "158.0.8127.18",
+    "views": [
+      {
+        "width": 320,
+        "locale": "vi",
+        "heading": "Báo cáo vận hành",
+        "group": "Hỗ trợ",
+        "from": "2018-07-02",
+        "to": "2018-07-02",
+        "interaction": "Tab/Enter for group and Apply; Space, Home/End, ArrowDown and Enter for detail; dates filled through labelled native inputs.",
+        "states": {
+          "loading": "Đang tải…",
+          "error": "Không đọc được báo cáo. Vui lòng thử lại.",
+          "empty": "Không có dòng phù hợp."
+        },
+        "applyFailure": {
+          "http": 503,
+          "injected": true
+        },
+        "retry": {
+          "http": 200,
+          "sameDraft": true,
+          "cell": "RESOLVED",
+          "snapshot": "7783a3a9-ece4-426f-b9a4-145e9cfdd413",
+          "read": 200,
+          "rows": 0
+        },
+        "loaded": {
+          "http": 200,
+          "cell": "RECEIVED",
+          "snapshot": "fa48a271-7999-4755-91bb-9d0efd3b86c2",
+          "read": 200,
+          "rows": 1
+        },
+        "images": [
+          "loading-320.png",
+          "error-320.png",
+          "empty-320.png",
+          "one-row-320.png"
+        ]
+      },
+      {
+        "width": 1280,
+        "locale": "en",
+        "heading": "Operations reports",
+        "group": "Support",
+        "from": "2018-07-02",
+        "to": "2018-07-02",
+        "interaction": "Tab/Enter for group and Apply; Space, Home/End, ArrowDown and Enter for detail; dates filled through labelled native inputs.",
+        "states": {
+          "loading": "Loading…",
+          "error": "Could not read this report. Try again.",
+          "empty": "No matching rows."
+        },
+        "applyFailure": {
+          "http": 503,
+          "injected": true
+        },
+        "retry": {
+          "http": 200,
+          "sameDraft": true,
+          "cell": "RESOLVED",
+          "snapshot": "1eff6d76-ec02-4ceb-b63f-07c26bb2885d",
+          "read": 200,
+          "rows": 0
+        },
+        "loaded": {
+          "http": 200,
+          "cell": "RECEIVED",
+          "snapshot": "2e9da750-6d81-4813-aead-7ce7c7d6d559",
+          "read": 200,
+          "rows": 1
+        },
+        "images": [
+          "loading-1280.png",
+          "error-1280.png",
+          "empty-1280.png",
+          "one-row-1280.png"
+        ]
+      }
+    ]
+  },
+  "images": {
+    "empty-1280.png": "959796a4ab22cf2385c5c54e454e605c5ebc5c6cc83e165654cf76c635b83f2b",
+    "empty-320.png": "3d779c19ddd5ea68b8ac69a9aa7c1aa9db0b4d7e4498230e5d5f3a5f862d3b2a",
+    "error-1280.png": "79e0b920b9d4f7f6a96e2445515cd2657f8d13492e5124883bd01ffe0438c58c",
+    "error-320.png": "b3e81b23d68c73b4ef33a719956f363f16946c398c7ebf2fc0ecfd1b9a9eaa85",
+    "loading-1280.png": "030e57512ace1cdabe5efe5e0ee9e9fe19f3068c9593c73fc4b88f2fae52b2a2",
+    "loading-320.png": "70e4d327d1c27e17ca341c86ae298cd7f56ba5b6aa33bc7f31f511e287ec6139",
+    "one-row-1280.png": "13f967a245e35a3296d7ca90911f726411709d0f7c0de39af220ba18ffc90551",
+    "one-row-320.png": "050a45283f836da1595bc5227c27d969e7728f5577a5c60c06c5f829a9909385"
+  },
+  "scope": "The first Apply POST is held and fails with a controlled HTTP 503. The retry uses the real server and the same draft; it is a fresh Apply, not another fetch of a saved snapshot.",
+  "archiveSha256": "608ba8a9491204dc56885529ab87e7f79094b93b79e68f6369b963e56f3a5db2",
+  "selector": "vn.unicom.thi360.reporting.export.ReportStatesIT#inspectReportStates",
+  "browserCount": 1,
+  "archiveFile": "report-states.zip"
+}

@@ -1,0 +1,123 @@
+import { render as renderDOM, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { it, expect, vi } from "vitest";
+import { Search } from "./search";
+import { SESSION_QUERY_KEY } from "@/features/session/api";
+import { act } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
+const mocks = vi.hoisted(() => ({ list: vi.fn(), session: vi.fn() }));
+vi.mock("@thi360/api-client", async (importActual) => ({
+  ...(await importActual<typeof import("@thi360/api-client")>()),
+  listAuditEvents: mocks.list,
+}));
+vi.mock("@/features/session/api", () => ({
+  SESSION_QUERY_KEY: ["session", "me"],
+  loadSession: mocks.session,
+}));
+function render(view:ReactElement) {
+  return renderDOM(<NextIntlClientProvider locale="en" messages={{}} timeZone="Asia/Ho_Chi_Minh">{view}</NextIntlClientProvider>);
+}
+it("keeps a rejected account filter editable", async () => {
+  mocks.session.mockResolvedValue({
+    id: "viewer",
+    permissions: ["AUDIT.VIEW"],
+  });
+  mocks.list.mockRejectedValue({ status: 400 });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Search search="actorId=typo" />
+    </QueryClientProvider>,
+  );
+  await screen.findByRole("alert");
+  const field = screen.getByLabelText("Actor ID");
+  expect(field).toHaveValue("typo");
+  fireEvent.change(field, { target: { value: "corrected" } });
+  expect(field).toHaveValue("corrected");
+  expect(screen.getByRole("button", { name: "Search" })).toBeEnabled();
+});
+it("carries a verified source through pagination and GET form submission", async () => {
+  const source = "/questions/q1/versions",
+    search = new URLSearchParams({
+      targetType: "QUESTION",
+      targetId: "q1",
+      returnTo: source,
+    });
+  const ref = vi
+    .spyOn(document, "referrer", "get")
+    .mockReturnValue(location.origin + source);
+  mocks.session.mockResolvedValue({
+    id: "viewer",
+    permissions: ["AUDIT.VIEW"],
+  });
+  mocks.list.mockResolvedValue({
+    items: [],
+    totalItems: 45,
+    size: 20,
+    page: 0,
+  });
+  const draw = (s: string) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Search search={s} />
+      </QueryClientProvider>,
+    );
+  const first = draw(search.toString());
+  const next = new URL(
+    (await screen.findByRole("link", { name: "Next page" })).getAttribute(
+      "href",
+    )!,
+    location.origin,
+  );
+  expect(next.searchParams.get("returnTo")).toBe(source);
+  first.unmount();
+  history.replaceState(null, "", next.pathname + next.search);
+  ref.mockReturnValue(location.origin + "/audit?" + search);
+  const second = draw(next.searchParams.toString());
+  expect(await screen.findByRole("link", { name: "Back" })).toHaveAttribute(
+    "href",
+    source,
+  );
+  expect(
+    new FormData(second.container.querySelector("form")!).get("returnTo"),
+  ).toBe(source);
+  ref.mockRestore();
+  history.replaceState(null, "", "/");
+  sessionStorage.clear();
+});
+it("opens exact DESK filters and discards visible rows and total on live permission loss", async () => {
+  const client = new QueryClient(),
+    user = { id: "viewer", permissions: ["AUDIT.VIEW"] };
+  mocks.session.mockResolvedValue(user);
+  mocks.list.mockResolvedValue({
+    items: [
+      {
+        id: "permitted",
+        action: "REQUEST_SENT",
+        actorType: "SYSTEM",
+        outcome: "SUCCESS",
+      },
+    ],
+    page: 0,
+    size: 20,
+    totalItems: 1,
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <Search search="targetType=ATTEMPT&targetId=attempt" />
+    </QueryClientProvider>,
+  );
+  const link = await screen.findByRole("link", { name: "REQUEST_SENT" });
+  expect(link.getAttribute("href")).toContain("targetId=attempt");
+  expect(mocks.list.mock.calls[0]?.[1]).toMatchObject({
+    targetType: "ATTEMPT",
+    targetId: "attempt",
+  });
+  act(() => {
+    client.setQueryData(SESSION_QUERY_KEY, { ...user, permissions: [] });
+  });
+  await screen.findByText("Unavailable with current access");
+  expect(document.body.innerHTML).not.toContain("permitted");
+  expect(screen.queryByText(/Direct events:/)).toBeNull();
+});

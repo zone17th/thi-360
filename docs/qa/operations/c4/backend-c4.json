@@ -1,0 +1,670 @@
+{
+  "run": "qa-c4-20261206-163521",
+  "testedTree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+  "backendTree": "2da89dad3964c10a48fb225bb74b577c3f10a4e8",
+  "baseCommit": "ee6b875531522520dc3c9e43884425b919943c67",
+  "planSha256": "5b713ab668942b1070cb4bc622be62c0693f5fb60e09eb99e8b0dfa1065407f3",
+  "started": "2026-12-06T16:35:21.611396+00:00",
+  "finished": "2026-12-06T16:49:19.066552+00:00",
+  "mavenLogSha256": "1f67bb230918167ae4620d82ed6f7b7bca9e89755a22aecc75ab8be16484ff9c",
+  "exportedGitBlobs": 5147,
+  "command": [
+    "mvn",
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dtest=SupportSlaCalendarTest",
+    "-Dit.test=AiSupportSourceContractIT,CashLedgerCalendarIT,CashLedgerClassificationIT,CashLedgerRefundReversalIT,CrossTicketRefundDecisionIT,DirectAuditLookupArchiveIT,EvidenceAdmissionIT,EvidenceGraphRoundTripIT,EvidenceGraphScopeIT,EvidenceReadRevocationIT,EvidenceRetentionIT,ExamSupportReferenceIT,GrantAndAttemptFactsIT,OfficialScoreAndKnowledgeFactsIT,OperationsEventAllowlistIT,OperationsEventProducerIT,OptionalSourceAndSupportFactsIT,PartialRecoveryRaceIT,PublishedScoreCorrectionIT,RefundCreditEvidenceIT,ReportAsOfMutationIT,ReportCsvContentIT,ReportExportExpiryRecoveryIT,ReportExportFourChecksIT,SupportOwnedReferenceIT,SupportQueueTransferIT,SupportReceiptReplayIT,VerifiedFaultCompensationIT,AdminAttemptOpsIT#compensateOnlyFaultedOnce+compensateReplay+faultClosesOpenAttempt,AttemptGenerationFailureIT#solverErrorAbortsAndReleases",
+    "test-compile",
+    "surefire:test",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "javaSuites": 29,
+  "uniqueTestsExecuted": 124,
+  "skipped": 0,
+  "failed": 0,
+  "errors": 0,
+  "baseScope": "File presence only; not an executed baseline test count.",
+  "existingSuitePathsAtBase": 0,
+  "criteria": [
+    {
+      "spec": "R-1 / AC-1",
+      "owner": "SUP",
+      "requirement": "Mất mạng trước/sau ghi, cùng ID từ hai thiết bị",
+      "suites": [
+        "SupportReceiptReplayIT"
+      ],
+      "namedTestsExecuted": 2
+    },
+    {
+      "spec": "R-1 / AC-2",
+      "owner": "SUP",
+      "requirement": "Sai chủ = mã không tồn tại; quyền lớp, SCORE và ảnh nguồn",
+      "suites": [
+        "SupportOwnedReferenceIT",
+        "ExamSupportReferenceIT"
+      ],
+      "namedTestsExecuted": 2
+    },
+    {
+      "spec": "R-2 / AC-3",
+      "owner": "FILE",
+      "requirement": "Cổng riêng mỗi kênh, bộ chọn hệ điều hành, 3×10 MiB, chữ ký/đuôi sai",
+      "suites": [
+        "EvidenceAdmissionIT"
+      ],
+      "namedTestsExecuted": 6
+    },
+    {
+      "spec": "R-2 / AC-4",
+      "owner": "FILE",
+      "requirement": "Tin/tệp công khai và nội bộ; 24 giờ, 90 ngày, phiếu mở/đóng, xóa chủ, giữ rồi bỏ giữ",
+      "suites": [
+        "EvidenceReadRevocationIT",
+        "EvidenceRetentionIT"
+      ],
+      "namedTestsExecuted": 14
+    },
+    {
+      "spec": "R-3 / AC-5",
+      "owner": "FLOW",
+      "requirement": "Nhận đồng thời, hai phiếu cùng sự cố; thu hồi scope giữa hai request",
+      "suites": [
+        "SupportQueueTransferIT"
+      ],
+      "namedTestsExecuted": 1
+    },
+    {
+      "spec": "R-3 / AC-6",
+      "owner": "FLOW",
+      "requirement": "Lịch có lễ, ngưỡng 48/72 giờ, email và SLA phiếu, bằng chứng ghi Có; ngoại lệ sau xóa",
+      "suites": [
+        "SupportSlaCalendarTest",
+        "RefundCreditEvidenceIT"
+      ],
+      "namedTestsExecuted": 4
+    },
+    {
+      "spec": "R-4 / AC-7",
+      "owner": "MONEY",
+      "requirement": "Hai người + worker; chặn cấp lại sau hoàn chính một phần, giữ quyền đã cấp, hoàn dư không chặn cấp chính",
+      "suites": [
+        "PartialRecoveryRaceIT"
+      ],
+      "namedTestsExecuted": 1
+    },
+    {
+      "spec": "R-4 / AC-8",
+      "owner": "MONEY",
+      "requirement": "Một căn cứ 30.000 xuyên tác nhân/phiếu; lần mới 90.000; UNKNOWN và chi tay",
+      "suites": [
+        "CrossTicketRefundDecisionIT"
+      ],
+      "namedTestsExecuted": 1
+    },
+    {
+      "spec": "R-5 / AC-9",
+      "owner": "EXAM",
+      "requirement": "Đóng lỗi có SYSTEM_FAULT rồi +1 một lần; STARTING chưa mở nhả chỗ",
+      "suites": [
+        "VerifiedFaultCompensationIT"
+      ],
+      "namedTestsExecuted": 2
+    },
+    {
+      "spec": "R-5 / AC-10",
+      "owner": "EXAM",
+      "requirement": "Retry, mở tự luận, sửa điểm tự động cần người duyệt khác; ràng phiên bản; AI có/thiếu nguồn",
+      "suites": [
+        "PublishedScoreCorrectionIT",
+        "ExamSupportReferenceIT",
+        "AiSupportSourceContractIT"
+      ],
+      "namedTestsExecuted": 5
+    },
+    {
+      "spec": "R-6 / AC-11",
+      "owner": "LEDGER",
+      "requirement": "Ngày mua, ngày cấp, chính/dư, phân loại muộn, M1/M2 và đảo 09 cùng mốc",
+      "suites": [
+        "CashLedgerCalendarIT",
+        "CashLedgerClassificationIT",
+        "CashLedgerRefundReversalIT"
+      ],
+      "namedTestsExecuted": 6
+    },
+    {
+      "spec": "R-6 / AC-12",
+      "owner": "METRIC",
+      "requirement": "FULL khác phần; điểm 0 khác chưa chấm; MAPID, mẫu, AI và phiếu/sự cố",
+      "suites": [
+        "GrantAndAttemptFactsIT",
+        "OfficialScoreAndKnowledgeFactsIT",
+        "OptionalSourceAndSupportFactsIT"
+      ],
+      "namedTestsExecuted": 14
+    },
+    {
+      "spec": "R-7 / AC-13",
+      "owner": "REPORT",
+      "requirement": "Filter nháp khác đã áp dụng; số và dòng bất biến khi chuyển trang, xem sâu hoặc tải",
+      "suites": [
+        "ReportAsOfMutationIT",
+        "ReportCsvContentIT"
+      ],
+      "namedTestsExecuted": 7
+    },
+    {
+      "spec": "R-7 / AC-14",
+      "owner": "EXPORT",
+      "requirement": "Hai quyền bắt buộc, quyền chi tiết riêng; gate lúc tạo/chạy/READY/mỗi lần tải; 24 giờ",
+      "suites": [
+        "ReportExportFourChecksIT",
+        "ReportExportExpiryRecoveryIT"
+      ],
+      "namedTestsExecuted": 11
+    },
+    {
+      "spec": "R-8 / AC-15",
+      "owner": "EVENT",
+      "requirement": "Sự kiện trực tiếp, before/after tại thời điểm đó, tác nhân và archive",
+      "suites": [
+        "OperationsEventProducerIT",
+        "DirectAuditLookupArchiveIT"
+      ],
+      "namedTestsExecuted": 40
+    },
+    {
+      "spec": "R-8 / AC-16",
+      "owner": "EVENT",
+      "requirement": "Không chép bí mật/nonce/tệp; phân biệt dữ liệu cũ được phép; tra theo phạm vi",
+      "suites": [
+        "OperationsEventAllowlistIT",
+        "EvidenceGraphScopeIT"
+      ],
+      "namedTestsExecuted": 5
+    },
+    {
+      "spec": "R-9 / AC-17",
+      "owner": "TRACE",
+      "requirement": "Hai giao dịch độc lập; lượt về đúng lần cấp, phiên bản/snapshot bất biến",
+      "suites": [
+        "EvidenceGraphRoundTripIT"
+      ],
+      "namedTestsExecuted": 4
+    },
+    {
+      "spec": "R-9 / AC-18",
+      "owner": "TRACE",
+      "requirement": "Kiểm quyền theo từng cạnh ở cả hai chiều, bốn trạng thái tách riêng",
+      "suites": [
+        "EvidenceGraphScopeIT"
+      ],
+      "namedTestsExecuted": 3
+    }
+  ],
+  "summaries": {
+    "AiSupportSourceContractIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/aireference/AiSupportSourceContractIT.java",
+      "sourceBlob": "9d5b8cd4bd538431b13ebd533e97446f880f66cc",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.AiSupportSourceContractIT.xml",
+      "logSha256": "714d00bddd7ac239e62215a17de2bbe7630e275940b994d95178043092571376",
+      "rawXmlSha256": "21041c227f4489432ee65a64a65f8e1bbf8872144bfde527e5f2a3d58dc11278",
+      "cases": [
+        "outageHidesOnlyTheAiLinkAndPreservesBothTicketsWhenFeedbackReturns",
+        "ticketCarriesOnlyThePublishedSnapshotAndRechecksSourceAccess"
+      ]
+    },
+    "CashLedgerCalendarIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/ledger/CashLedgerCalendarIT.java",
+      "sourceBlob": "5853755a6e57c436300300c4ee7ea5f9102a388e",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.ledger.CashLedgerCalendarIT.xml",
+      "logSha256": "0d36192199e8c41604a0320ce55a12f088472aaf3ee5f635887ca98552b82c19",
+      "rawXmlSha256": "42ba6f20389e730a3b00724b831c9711cca8b607edf9f57b2451d156c08712d4",
+      "cases": [
+        "distinctBuyersOrdersFreeVouchersAndBundlesKeepTheirOriginalIds",
+        "mobileAndHistoricalNullStaySeparateInCashAndPinnedOrderRelations",
+        "calendarUsesPaidAtForPurchaseAndEachConfirmedTransitionForCash"
+      ]
+    },
+    "CashLedgerClassificationIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/ledger/CashLedgerClassificationIT.java",
+      "sourceBlob": "a2d2d49281fd6e7b6c2f47336550e9013c378a3c",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.ledger.CashLedgerClassificationIT.xml",
+      "logSha256": "4f986deacd5d7306fdc487e8670c9dd91fb3b0d607937f0a38c5e0aaf35bf66a",
+      "rawXmlSha256": "a78e4a846171f073d30b892a76aad950eb6c8627aeb1ea5bec1c1a8b4b7110c5",
+      "cases": [
+        "incompletePreFeedOrdersAndMissingPaidAtAreNotBackfilledFromTheOrderPrice",
+        "classificationAppearsAtDecisionAndLaterImportCannotChangePendingCut"
+      ]
+    },
+    "CashLedgerRefundReversalIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/ledger/CashLedgerRefundReversalIT.java",
+      "sourceBlob": "992074803efadf94b431efac0c19868ee17c9d9d",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.ledger.CashLedgerRefundReversalIT.xml",
+      "logSha256": "653ded8513fd27fdf4df9d6cd3b969a6bb3b2c4b7e2ad63fc8d7a99250590410",
+      "rawXmlSha256": "6e9a8eb9a31548217e09741cabcaee892ed455aa13a8e72496975a7c95ab17ae",
+      "cases": [
+        "reversalUsesItsOwnDateAndRetainsSourceLinksAtM2ButNotM1"
+      ]
+    },
+    "CrossTicketRefundDecisionIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/refund/CrossTicketRefundDecisionIT.java",
+      "sourceBlob": "8de2c55cdcd1aa231b0e281d186969e6d56e88c9",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.CrossTicketRefundDecisionIT.xml",
+      "logSha256": "bd530e912c6c32c1026f77b6dee6eaf100271ccfa3297cd9ff4ebade9fb57357",
+      "rawXmlSha256": "ef2eda474c56c50c3402631fc2df9345666223c7e2ed48660345adecc4498c40",
+      "cases": [
+        "independentStaffSessionsJoinTwoTicketsBeforeEitherHasADecision"
+      ]
+    },
+    "DirectAuditLookupArchiveIT": {
+      "executed": 7,
+      "source": "backend/src/test/java/vn/unicom/thi360/audit/trace/DirectAuditLookupArchiveIT.java",
+      "sourceBlob": "d18fc0c405fc8cea5208f4ff95c90d246815a4ac",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.audit.trace.DirectAuditLookupArchiveIT.xml",
+      "logSha256": "244330ca7a33d3544f2145b469601f38524bf49592dec6c1d3493c8263295796",
+      "rawXmlSha256": "7230ca3b5f2b6373a5ea2cad5a58e6f1efa440a5b31c3513b4657602f9a218af",
+      "cases": [
+        "activeDomainPermissionFiltersRowsBeforeCountAndDetailWhileLegacyEventRemainsVisible",
+        "orderDestinationRequiresTheCurrentSessionAndExactPersistedOrder",
+        "operatorCodesFromOrderDetailSelectOnlyTheirOwnPaymentBeforeAndAfterArchive",
+        "grantIssuanceReadsOnlyItsClaimedTransitionAndStoredPaymentAcrossArchive",
+        "directKeyRemainsIndependentOfCorrelationActorNameAndStorageTier",
+        "workflowAuditUsesCurrentIncidentMembershipInBothDirectionsAndRetainsTheUnlinkedTarget",
+        "ticketVisibilityFollowsTheCurrentQueueAndExactOwnerAcrossRequests"
+      ]
+    },
+    "EvidenceAdmissionIT": {
+      "executed": 6,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/evidence/EvidenceAdmissionIT.java",
+      "sourceBlob": "eff3c028424e61ee490b2625fd119614eac538e3",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.EvidenceAdmissionIT.xml",
+      "logSha256": "3053b97cb6d71759dbd1bd4c4ba875b67ce07f23ba643359b4af38c15e78ec9e",
+      "rawXmlSha256": "c4ab6e43677ab20f75fc58d5d362d60b8b6ef9c1ecd2fee55c25e15e50761041",
+      "cases": [
+        "downloadRepresentationMatchesSelectedFileWithoutTextEncoding",
+        "concurrentTwoObjectSubmissionAndLostResponseReplayKeepOneReceiptAndOriginalObjects",
+        "rejectsSizeAndTypeAndNeverServesPendingOrRejectedBytes",
+        "learnerOperationsMatchWireFixturesIncludingUnsupportedMediaAndEmptyBodies",
+        "concurrentPutsEnforceThreeAndReplayBindsOnlyOriginalBytes",
+        "bothVerifiedNativeChannelsFollowTheirOwnReleaseAndWritesAreObservable"
+      ]
+    },
+    "EvidenceGraphRoundTripIT": {
+      "executed": 4,
+      "source": "backend/src/test/java/vn/unicom/thi360/audit/trace/EvidenceGraphRoundTripIT.java",
+      "sourceBlob": "bb4479ff0650dc40ee4a09f4a618c0583ab868de",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT.xml",
+      "logSha256": "0e23149c300d192cc3315f868897cbe96b6380896dd725aaa2f4c7bc69ddd631",
+      "rawXmlSha256": "d30a289b220e3e9ac1f5f32b637f2284581c1ec4ed6bc6603ffc36233fce696a",
+      "cases": [
+        "freeClassCompensationAndMissingHistoryRemainDistinct",
+        "witnessedPaymentReachesOnlyItsGrantAndReverseUsesTheDebitedGrant",
+        "paymentOrderLinkCarriesTheCodeOfTheBoundOrder",
+        "confirmedOptionalPartUsesOnlyTheIssuedItemAndItsFrozenMapids"
+      ]
+    },
+    "EvidenceGraphScopeIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/audit/trace/EvidenceGraphScopeIT.java",
+      "sourceBlob": "5914c6ad0fa66b258bf8240bcbe18d13ded5d5d9",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.audit.trace.EvidenceGraphScopeIT.xml",
+      "logSha256": "75a19b777c0bb351cd1db6757fceaaad39052db77195412914aeed578d75d61b",
+      "rawXmlSha256": "e260f65fd0dd5104484daa3a8bf750f69fc5796a6be5143277b9b2d42b93a04a",
+      "cases": [
+        "revokedLiveAuditDeniesPublishedLegacyListAndCount",
+        "publishedVersionMatchesOnlyTheAuthorizedDirectExam",
+        "revokedIntermediateDestinationStopsTheBranchAndPreviousContinuation"
+      ]
+    },
+    "EvidenceReadRevocationIT": {
+      "executed": 7,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/evidence/EvidenceReadRevocationIT.java",
+      "sourceBlob": "2f40da3c7dd8a3b98bef2609a4a83df923155fe1",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.EvidenceReadRevocationIT.xml",
+      "logSha256": "97c7ee3750d6ed0d3ba1214913fe1b767b5e13f9e8927c71fd1af55ad2a69179",
+      "rawXmlSha256": "febbb90f5626bf8ed6aeb6fa756351d4a96ee179b8697b51e76e87d9a9d31a69",
+      "cases": [
+        "internalNoteAttachmentStaysVisibleOnlyToItsCurrentQueue",
+        "readsWaitForBindingHoldReleaseQuarantineAndExpiryToCommit",
+        "currentMandateIsRequiredAndReleaseErasesIfExpiredOrOwnerDeleted(boolean)[1]",
+        "currentMandateIsRequiredAndReleaseErasesIfExpiredOrOwnerDeleted(boolean)[2]",
+        "applicationReturnsBytesThenQuarantineRevokesTheSameLinkAndMessage(CapturedOutput)",
+        "exactFileDestinationsRequireCurrentGrantAndLiveCaller",
+        "exactFileDestinationsSuppressUnavailableOrDetachedItemsWithoutStorage"
+      ]
+    },
+    "EvidenceRetentionIT": {
+      "executed": 7,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/evidence/EvidenceRetentionIT.java",
+      "sourceBlob": "c4fa7dac3d69676387405d620341f8cd1b54b95e",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.EvidenceRetentionIT.xml",
+      "logSha256": "f0346a5d4e7f95036aba6254e717c16c4a91f597589452fe5afb0b630b0af86e",
+      "rawXmlSha256": "f0bde323a9c3f037624216aee61ea5ae55a03970459264049d97324c355f311b",
+      "cases": [
+        "originalDeadlinesDoNotRestartAtLateClosure",
+        "failedPhysicalDeletionLeavesDurableReferenceAndNextSweepErasesBytes",
+        "expiredOrphanAndDeletedOwnerLeaveNoReadableContentOrStorageObject",
+        "sweepRemovesOnlyAtOriginalDeadline(String)[1]",
+        "sweepRemovesOnlyAtOriginalDeadline(String)[2]",
+        "sweepRemovesOnlyAtOriginalDeadline(String)[3]",
+        "sweepRemovesOnlyAtOriginalDeadline(String)[4]"
+      ]
+    },
+    "ExamSupportReferenceIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/attempt/ExamSupportReferenceIT.java",
+      "sourceBlob": "454f284bae6cefb5223a84f523b0c70f07677160",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.attempt.ExamSupportReferenceIT.xml",
+      "logSha256": "81a4361875dca02c68feae7a629a4707aa29d232b938f5cd6fe2c16137da23b8",
+      "rawXmlSha256": "7faa5fda38370171227a5b6c5fa91b392f17cd04cc130cf03ea1fd0544472876",
+      "cases": [
+        "genuineProvidersUseIssuedGrantAndPublishedScoreWithoutRevealingThePaper"
+      ]
+    },
+    "GrantAndAttemptFactsIT": {
+      "executed": 6,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/metric/GrantAndAttemptFactsIT.java",
+      "sourceBlob": "3d7947a77084ff58c6daa01a3240ab3782b8a6fd",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.attempt.GrantAndAttemptFactsIT.xml",
+      "logSha256": "cb184e02e753cdb68469f196e9d2010287f9f09f00d0352892fdf3d7cd5b4c33",
+      "rawXmlSha256": "d5e5e0444f04fa3d8704c4b962295b95340a25e3a33cd744a993b9fa5194de9d",
+      "cases": [
+        "issuedQuestionKeysComeFromTheAttemptAndUsageAppearsOnlyAfterCommit",
+        "repeatedFulfillmentKeepsTwoGrantIdsAndTheirOwnAllowances",
+        "delayedTimeoutUsesEffectiveClosureAndSeparatesUseAndObservedFailures",
+        "preopenFailureAndFaultCloseNeverInflateCompletion",
+        "fullParentCountsOnceAndSavedOpenCutDoesNotGainACompletion",
+        "retainedClassAssignmentKeepsItsOriginWithoutAnOrder"
+      ]
+    },
+    "OfficialScoreAndKnowledgeFactsIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/metric/OfficialScoreAndKnowledgeFactsIT.java",
+      "sourceBlob": "64edc41d6ac3d3411441069e69541570c0dc2c9f",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.attempt.OfficialScoreAndKnowledgeFactsIT.xml",
+      "logSha256": "855a866dde8ead6aa9680fe301251b96bffd56fc970bb651b2d52d9d11155196",
+      "rawXmlSha256": "f6b16074e897f97428e29ad8b84b2c1d25c49dc68d97a6d4f2a1ee471c4013b2",
+      "cases": [
+        "savedZeroAndIssuedObservationsSurviveReopeningAndSecondOfficialDecision"
+      ]
+    },
+    "OperationsEventAllowlistIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/audit/capture/OperationsEventAllowlistIT.java",
+      "sourceBlob": "dab1f7e6a1ef70109f0f5b1e38e35f8ec3e4b323",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.audit.capture.OperationsEventAllowlistIT.xml",
+      "logSha256": "cda213bae7841e5bf5662ed09e6be72387a6557d3aa520914533d6c51670dea3",
+      "rawXmlSha256": "7459c0ae6f7f355b0424010c2d634732d283cbc43b1151d29c22acb0470148fe",
+      "cases": [
+        "publicationOnlySerializesApprovedEvidence",
+        "failedDeliveryInsertRollsBackTheListingAndHidesPrivateTextInThePublicError"
+      ]
+    },
+    "OperationsEventProducerIT": {
+      "executed": 33,
+      "source": "backend/src/test/java/vn/unicom/thi360/audit/capture/OperationsEventProducerIT.java",
+      "sourceBlob": "51bfe1463c5da792cae0e27ca43dc2e4bf4c5299",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.audit.capture.OperationsEventProducerIT.xml",
+      "logSha256": "5f3e6656a20d9be749a59f6ee5348b8b2aba4ce13854088cb182f81c343299ee",
+      "rawXmlSha256": "971541a2cce0f338a1dd854bef201aeb34f751e67ce34a425567b32435234e9b",
+      "cases": [
+        "batchStartAndAutomaticGradeWriteOneEventEachAndOmitHumanGradeDuplicates",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[1]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[2]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[3]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[4]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[5]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[6]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[7]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[8]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[9]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[10]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[11]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[12]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[13]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[14]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[15]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[16]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[17]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[18]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[19]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[20]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[21]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[22]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[23]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[24]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[25]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[26]",
+        "producerContractPreservesOnlyTheSourceReference(Operation)[27]",
+        "restoreAuditRevisionsStillOpenAfterTheNextDraftEdit",
+        "firstDraftEditStillIdentifiesBothVersionsAfterAnotherEdit",
+        "syntheticAiSourceSeparatesQueuedWorkFromConfirmedFailure",
+        "removingAChildImageFromADraftPreservesItsFirstRevisionReference",
+        "changingTheListingWritesBothPricesButNoMarketingCopy"
+      ]
+    },
+    "OptionalSourceAndSupportFactsIT": {
+      "executed": 7,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/metric/OptionalSourceAndSupportFactsIT.java",
+      "sourceBlob": "01646beb4e3e465755dffa3d3afba1df131fb31a",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.metric.OptionalSourceAndSupportFactsIT.xml",
+      "logSha256": "e8e31fc8ea59fcac2dbb69add74f2a7ded475a1504a293fb9c5fba4f000a9c13",
+      "rawXmlSha256": "005c639f85d1437abdc9270c80208fea8bf709f7184fe6b56416b87fc9fce6a1",
+      "cases": [
+        "invalidScopedBatchRollsBackIncludingThePartialTicketAndCoverage",
+        "repeatDeliveryCountsOnlyTheLatestMeasuredChargeOfEachTask",
+        "reportPinsOnlyCommittedBatchesAndCanReopenM1AfterM2",
+        "reopeningAStoredCheckpointKeepsHistoricalStatesAndCoverage",
+        "officialMemberPagesReconcileOriginalFactsAcrossQueuesAndLaterImports",
+        "pinNeverFallsBackToOlderCoverageOrRoundsARequestedPeriodInwards",
+        "multiTeamSupportUnionsCanonicalTicketsAtEachSavedCut"
+      ]
+    },
+    "PartialRecoveryRaceIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/refund/PartialRecoveryRaceIT.java",
+      "sourceBlob": "b201dc06b6bc1bb7efa0c4af4b15af37c14eeea3",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.commerce.refund.PartialRecoveryRaceIT.xml",
+      "logSha256": "51fd94c2211aef8706dc73b74f53afecabaa533bdb41a249812c8b36feb1773e",
+      "rawXmlSha256": "6ac59261e31708e51011153828e9c40dd87155f7cd92924f5572e580124c6e57",
+      "cases": [
+        "committedPartialRefundBlocksBothRecoveryOperatorsAndTheWorker"
+      ]
+    },
+    "PublishedScoreCorrectionIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/attempt/PublishedScoreCorrectionIT.java",
+      "sourceBlob": "d7be22c08eef3ddc87f99b275b8429b530252b2e",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.attempt.PublishedScoreCorrectionIT.xml",
+      "logSha256": "b9e7df8a3de2b710ea5a1c1db8b131f6d0e9f2f8ecf9fcdd078b1104da9598d3",
+      "rawXmlSha256": "273ce0655b6890c04f8ab354c08d4f73fdce6c40bbd90ccf6d2cfd5edc10e041",
+      "cases": [
+        "independentApprovalPublishesOnlyIssuedVersionAndReplayRetainsOriginals",
+        "rejectedScopeCannotBePublishedAndARevokedReviewerCannotDecide"
+      ]
+    },
+    "RefundCreditEvidenceIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/workflow/RefundCreditEvidenceIT.java",
+      "sourceBlob": "2dd3c955090e0a5d0f775bf9340135e16fef3dd4",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.RefundCreditEvidenceIT.xml",
+      "logSha256": "f33b0e770595976048bf0080733f806da30e2d35ab7bb631e4cf451080a411cd",
+      "rawXmlSha256": "efc001cf171dd98ba734432155e242c2ee00d4e60bcb6c76a1fe544f7cafe36a",
+      "cases": [
+        "ledgerSuccessWithoutBankEvidenceRemainsDue"
+      ]
+    },
+    "ReportAsOfMutationIT": {
+      "executed": 4,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/query/ReportAsOfMutationIT.java",
+      "sourceBlob": "1ea2046c2abaef4a35e50d76ca5a642c54b415bb",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.query.ReportAsOfMutationIT.xml",
+      "logSha256": "2113326292681d2f072cee68bb32c5e8d7475133176ee10f9586e8ffa26a8544",
+      "rawXmlSha256": "89ba1c1694a6dca940fdd01666e08bb261cb5a277e381d269c5593c1cb552cc8",
+      "cases": [
+        "lateCashAndReversalDoNotChangeEitherPageOrExportOfM1",
+        "alreadyEstablishedReportTransactionSeesExactlyTheLaterPinnedImport",
+        "measuredAiTotalsUseTheSavedCutAndOmitUnobservedUsage",
+        "coverageIsPartitionSpecificAndAStoredZeroStaysZeroAfterLossOfProof"
+      ]
+    },
+    "ReportCsvContentIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/export/ReportCsvContentIT.java",
+      "sourceBlob": "8967eb6bcd1cb65d11fe23a46689b4cc9252b6b5",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.export.ReportCsvContentIT.xml",
+      "logSha256": "92a7f50c9baa7bc6bf4c8572dd5188bcb34f58a1eb9de67956eb620d74aac550",
+      "rawXmlSha256": "96b9dea9daa3896aa9b6d95c2ef89bf015b180bc2083f159fda1a145e1fe7f27",
+      "cases": [
+        "dailyWindowsAndLateClassificationsUseOriginalVietnameseDates",
+        "noMatchingCashHasHeadersAndNoInventedZeros",
+        "authorizedAggregateIsOneParsedRecordAtOriginalCutAfterRefundReversal"
+      ]
+    },
+    "ReportExportExpiryRecoveryIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/export/ReportExportExpiryRecoveryIT.java",
+      "sourceBlob": "ad901184c3f23192809d46d49b8f1b066adb45f0",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.export.ReportExportExpiryRecoveryIT.xml",
+      "logSha256": "10ffa689383dc4ef4e9c5464b319308d73134bcd1502e8afa6b9a388aa66c6b1",
+      "rawXmlSha256": "4b0d73989ed2cac2b9314a27f6421a955c8c27ea2a672351935faec52d54faa8",
+      "cases": [
+        "stoppedIntakeCannotRestorePriorUrlAfterScopeChanges",
+        "crashWithStagedObjectRecoversOnceAndExactDeadlineClosesEveryPath",
+        "physicalReadThatEndsAtExpiryReturnsNoFileOrLength"
+      ]
+    },
+    "ReportExportFourChecksIT": {
+      "executed": 8,
+      "source": "backend/src/test/java/vn/unicom/thi360/reporting/export/ReportExportFourChecksIT.java",
+      "sourceBlob": "29d3272377b3c3a6eb3745338f9d20731baed6fd",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.reporting.export.ReportExportFourChecksIT.xml",
+      "logSha256": "780fff7f19afdf6f8b4911bf60138b04dbfad20c5595f2bc85e5ca9050c10000",
+      "rawXmlSha256": "9137b8ccaf2b45f98f92963040d8e482e2457ba7e9cddb30ac670590d6e4fdc8",
+      "cases": [
+        "createNeedsBothPermissionsAndNeverBindsClientAuthority",
+        "reusedUrlRejectsStrangerAndLostThenRestoredGrantWithoutReadingStorage",
+        "viewOnlyCannotCreateExportFromOwnCurrentScopeSnapshot",
+        "scopeChangeDuringPhysicalReadDiscardsBufferedBytes",
+        "simultaneousRetriesShareOnePersistedSelectionAndPrivateObject",
+        "invalidationAfterPhysicalWritePreventsReadyAndCleansTemporaryObject",
+        "changeAndRestoreBeforeReadyDiscardsEntirePrivateObject",
+        "typedSnapshotExpiryBlocksCreationRetiresQueuedAndReadyJobsAndRequiresReapply"
+      ]
+    },
+    "SupportOwnedReferenceIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/intake/SupportOwnedReferenceIT.java",
+      "sourceBlob": "dc7c77933d152c094b8b74fcc35be909df341634",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.SupportOwnedReferenceIT.xml",
+      "logSha256": "bf14ef8f9700be209668d97785975d4200365dcd27da67ede3e4e2330721b462",
+      "rawXmlSha256": "d0f076ba7b1c1feb8b7abdc9ff371d4ce26ac62c2fa6025210158219d38aeb08",
+      "cases": [
+        "sourceLinksUseTheCurrentOwnerAndNeverCopyResultContent"
+      ]
+    },
+    "SupportQueueTransferIT": {
+      "executed": 1,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/workflow/SupportQueueTransferIT.java",
+      "sourceBlob": "314e1aa1a611c0fad6f0087c4301c6508c52bb3e",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.SupportQueueTransferIT.xml",
+      "logSha256": "264ea41aced3579ebfec24b93b3fc939ff81322a7add5baa453fc2795e706baf",
+      "rawXmlSha256": "43cf6ce9f48d087aa18749a3c615065d5f91d80cbd4c09000f691596158290de",
+      "cases": [
+        "concurrentClaimAndClosureEachCommitExactlyOneTransition"
+      ]
+    },
+    "SupportReceiptReplayIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/intake/SupportReceiptReplayIT.java",
+      "sourceBlob": "5e97c19a76118708f0246c4b23d3dbfe688e650f",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.identity.SupportReceiptReplayIT.xml",
+      "logSha256": "578491729db058f9f19c3be14c16f2819b74efdbcbc16d45596690fa5b48bebd",
+      "rawXmlSha256": "8c75523ebf48057f7fc2b1a619ae7442673b38b292dc4d0ba952627bbf285b0b",
+      "cases": [
+        "secondSessionCanDiscoverAnEmptyReceiptListWithoutPosting",
+        "simultaneousSubmissionsAndLostResponseProduceOneDurableTicket"
+      ]
+    },
+    "SupportSlaCalendarTest": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/support/workflow/SupportSlaCalendarTest.java",
+      "sourceBlob": "a6101dd23108f33e06a71417aec23b0609628bbc",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.support.workflow.SupportSlaCalendarTest.xml",
+      "logSha256": "968759354dae7801103c249cda4be1f74d490b874dbdc96fc8d05cc92d6ce29e",
+      "rawXmlSha256": "934951a0a0fa6b96c1dfd8716c7920137520fd0635ceccb84edfee15a876f294",
+      "cases": [
+        "responseAndCreditCountTheNextWorkingDayAsOne",
+        "fulfillmentRequiresEveryContributingCalendarYear",
+        "technicalClockCountsWeekdaysAcrossWeekendAndPublicHoliday"
+      ]
+    },
+    "VerifiedFaultCompensationIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/attempt/VerifiedFaultCompensationIT.java",
+      "sourceBlob": "6c1fc7a4812ea1cf5ff4330c76a20ac9dd8ba657",
+      "presentAtBasePath": false,
+      "log": "TEST-vn.unicom.thi360.attempt.VerifiedFaultCompensationIT.xml",
+      "logSha256": "38a6255da1b9c414bfb68562a249ecb62fdc7408f927a5ed01e3c7dcaa96831b",
+      "rawXmlSha256": "c4bf1cf5433bc8ee92dd4bcf0a9bd78b7822e3d6c53366a97ea953bd170b19f2",
+      "cases": [
+        "operatorReasonAloneCannotCloseWorkingAttempt",
+        "openAttemptWithFaultFlagCannotMintCompensation"
+      ]
+    }
+  },
+  "cachedImages": {
+    "postgres:16-alpine": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+    "redis:7-alpine": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2",
+    "quay.io/keycloak/keycloak:26.4": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "cgr.dev/chainguard/minio:latest": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+    "testcontainers/ryuk:0.12.0": "sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298"
+  },
+  "observedPullEvents": 0,
+  "finalAcceptance": false,
+  "scope": "Named backend portion of C4 only. Criteria can share suites; do not sum per-criterion counts.",
+  "supplementalTests": 4,
+  "cleanedContainers": 11,
+  "inputs": {
+    "backend": "2da89dad3964c10a48fb225bb74b577c3f10a4e8",
+    "contracts/mobile": "16f3204264c0611d229156057d2c1e9e6803e1b9",
+    "infra/keycloak/thi-360-realm.json": "523553ae48d8d50c8bf255134065fcae7a3c9d1b"
+  }
+}

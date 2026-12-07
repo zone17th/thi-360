@@ -238,6 +238,13 @@ struct HistoryScreen: View {
                                     Task { await feed.loadNextPageIfNeeded() }
                                 }
                             }
+                            if let id = UUID(uuidString: item.attemptId) {
+                                Button(SupportStrings.text("support.attempt",locale)) {
+                                    router.openSupport(.compose(.init(kind:.attempt,id:id),nil))
+                                }
+                                .frame(minHeight:44)
+                                .accessibilityIdentifier("history.support." + item.attemptId)
+                            }
                         }
 
                         if page.hasMore && !page.isLoadingMore {

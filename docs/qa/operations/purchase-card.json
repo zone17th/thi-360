@@ -1,0 +1,134 @@
+{
+  "candidateTree": "81a61a7662d55c1cf0c77c99f63892845dcb504e",
+  "run": "p31-card-20261206-051920",
+  "command": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dit.test=EligibleGrantBrowserIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "observations": {
+    "entitlement": "01a2484c-d024-7a0b-9950-a002abd9c6a4",
+    "before": {
+      "questions": 48,
+      "minutes": 60,
+      "left": 2,
+      "state": "CAN_START"
+    },
+    "after": {
+      "questions": 50,
+      "minutes": 75,
+      "left": 0,
+      "state": "EXHAUSTED"
+    },
+    "prepare": 200,
+    "start": 409,
+    "code": "NO_ATTEMPTS_LEFT",
+    "width": 320
+  },
+  "db": {
+    "usageIds": [
+      "01a2484d-6d2b-797e-8a4a-1dbebc812009",
+      "01a2484d-6d50-7238-8500-a5316f609712"
+    ],
+    "owner": "c9506eab-6076-4f65-8439-7b02cdd37d07",
+    "entitlement": "01a2484c-d024-7a0b-9950-a002abd9c6a4",
+    "exam": "eda6be0b-ee06-4026-a20e-2ea4e3023a2a",
+    "last": "01a2484c-d082-772c-838d-d553ef26f4b7",
+    "attempts": 0,
+    "first": "01a2484c-d02a-7953-99bd-cf7e78190b5c"
+  },
+  "prerequisiteStart": {
+    "entitlement": "01a2484c-cf06-7fd8-9dc5-f2dff3e717b0",
+    "option": "ICT",
+    "attempt": "01a2484d-3c65-7a2a-8f04-1eee879c78d9",
+    "grant": "01a2484c-cfbb-74b8-8557-5d5fca0c7708",
+    "prepareStatus": 200,
+    "startStatus": 202
+  },
+  "suites": {
+    "AttemptPrepareStartEligibleGrantIT": {
+      "count": 2,
+      "cases": [
+        "changedGrantWithIdenticalOptionsRequiresFreshPreparation",
+        "prepareAndStartSkipCompensationWhoseOriginalSourceWasRevoked"
+      ],
+      "junitSha256": "955dfacd99a67c30fe630fe12a16cedf72e05d4461ca8d46f145b0cf8ef93f83",
+      "run": "p31-card-20261206-051500",
+      "tree": "faddf3ccc15698fd6d2d39ba052d5661adcb5760"
+    },
+    "MyExamsApiIT": {
+      "count": 22,
+      "cases": [
+        "worksWithDefaultAttemptStatusProvider",
+        "resultActionsAreAdded",
+        "emptyListIsOk",
+        "paidOrderOnExhaustedExamIsTheOnlyCheckingCard",
+        "attemptsComeFromGrantedEntitlement",
+        "everyStuckTopUpGetsItsOwnCheckingCardBesideTheEntitlementCard",
+        "cardsAreOrderedCheckingFirstThenNewestEntitlement",
+        "exhaustedOnSaleCanRebuy",
+        "fullyRevokedUnusedDiscontinuedKeepsHistory",
+        "onSaleWithAttemptsCanBuyMore",
+        "cardCarriesSpecFields",
+        "rangeIsOverTheGrantsWithUsableAttemptsOnly",
+        "fifoGrantWithoutServingPathGivesNoRange",
+        "exhaustedDiscontinuedKeepsHistory",
+        "lastRemainingAttemptShowsStart",
+        "continueComesFirst",
+        "fullyRevokedOnSaleIsExhaustedAndCanRebuy",
+        "discontinuedWithAttemptsCanStartOnly",
+        "rangeFollowsTheOldestUsableGrantOnly",
+        "questionCountFollowsPaths",
+        "noEligibleServingPathGivesNoRangeNotTheCatalogOne",
+        "paidOrderShowsCheckingCard"
+      ],
+      "junitSha256": "a5ca0d2820153b4bdc5cbc83682e15814ef76b4acb22b2bf28e2e40b436bb4ed",
+      "run": "p31-card-20261206-051500",
+      "tree": "faddf3ccc15698fd6d2d39ba052d5661adcb5760"
+    },
+    "DepletedPurchasePrepareIT": {
+      "count": 1,
+      "cases": [
+        "lastPurchaseKeepsItsCardRangeButCannotPrepareOrCreateUsage"
+      ],
+      "junitSha256": "cbdcad078a4da7cca36674780c056d8a30fa3a70393283bc3b0f59ddc0b45cfc",
+      "run": "p31-card-20261206-051500",
+      "tree": "faddf3ccc15698fd6d2d39ba052d5661adcb5760"
+    },
+    "EligibleGrantBrowserIT": {
+      "count": 1,
+      "cases": [
+        "eligibleGrantPreparation"
+      ],
+      "junitSha256": "3a5c2173d0f7746c4c98e0f44dbe0d193fec0834b174d2c21a64a41a971e0958",
+      "run": "p31-card-20261206-051920",
+      "tree": "81a61a7662d55c1cf0c77c99f63892845dcb504e"
+    }
+  },
+  "actualTests": 26,
+  "earlierRun": {
+    "tree": "faddf3ccc15698fd6d2d39ba052d5661adcb5760",
+    "command": [
+      "-o",
+      "-B",
+      "-ntp",
+      "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+      "-Dit.test=EligibleGrantBrowserIT,MyExamsApiIT,AttemptPrepareStartEligibleGrantIT,DepletedPurchasePrepareIT",
+      "test-compile",
+      "failsafe:integration-test",
+      "failsafe:verify"
+    ],
+    "fullOutcome": "25 passed; browser setup failed before the learner UI. Browser fixture rerun separately.",
+    "logSha256": "d4577aaa54fcca35c4faa5df8ad104694b6244cc6eabb339da0be0bd43c47c0c"
+  },
+  "mavenSha256": "0e9e3db3dad98213606b77790d9eed5500291825abbc94954378aaff7bf0669b",
+  "browserLogSha256": "91f186059ca71abe763a8ee7c62243769a0715df49bcbfd13bb45954a7f8400b",
+  "observedPulls": 0,
+  "testContainersCleaned": 4,
+  "scope": "Chromium + real API/Postgres. Two synthetic purchase orders for a copied serving snapshot. No PR or CI."
+}

@@ -1,0 +1,1402 @@
+{
+  "issue": "UNI-3038",
+  "scope": "Offline audit of archived web fixtures and present web components. No visual approval, new device run, final SHA or hosted CI inferred.",
+  "shells": [
+    {
+      "file": "apps/web-admin/src/app/(shell)/layout.tsx",
+      "sha256": "693f795113a837f2ce445c19d41e7f3db254b2640aa3993b8bf02f8e41bc8a96"
+    },
+    {
+      "file": "apps/web-student/src/features/support/workspace.tsx",
+      "sha256": "25edf3c22ac48a8e494539a98565f0dfe8e17e9888406b54fd8be7ae63e5b896"
+    }
+  ],
+  "report": {
+    "HT-01": {
+      "src": [
+        {
+          "p": "apps/web-student/src/features/support/list.tsx",
+          "previous": "b5fb1bc4e00beca548df220219cf2e6194579f49",
+          "current": "b5fb1bc4e00beca548df220219cf2e6194579f49",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/list-card.tsx",
+          "uses": [
+            {
+              "symbol": "CardList",
+              "file": "apps/web-student/src/features/support/list.tsx",
+              "line": 46
+            },
+            {
+              "symbol": "CardListItem",
+              "file": "apps/web-student/src/features/support/list.tsx",
+              "line": 47
+            },
+            {
+              "symbol": "ListCard",
+              "file": "apps/web-student/src/features/support/list.tsx",
+              "line": 48
+            },
+            {
+              "symbol": "ListCardTag",
+              "file": "apps/web-student/src/features/support/list.tsx",
+              "line": 55
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/status-chip.tsx",
+          "uses": [
+            {
+              "symbol": "StatusChip",
+              "file": "apps/web-student/src/features/support/list.tsx",
+              "line": 54
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/grant-clock-20261206-181347/TEST-vn.unicom.thi360.identity.LearnerTicketFilterBrowserIT.xml",
+          "sha256": "f1ecd1648a7ff4d7bef30a3ee68b69429e9f58e713e17f3df679e4c7fa00320a",
+          "tests": [
+            "learnerFindsAnOlderResolvedTicketFromTheFirstPage"
+          ]
+        },
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/web-run-140544/reader-browser.json",
+          "sha256": "c22efdd1d3fed4f958b0cf5223e030a3c747f7bd02cf513e455a48f4443124e7",
+          "cases": [
+            {
+              "title": "Orca reads the invalid field and each new reply, preserving the originating ticket",
+              "caseId": "8f422198de9e1b8beeda-f41774f22b7f8c009af8",
+              "attachments": [
+                "learner-support-speech"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "learner-recovery/HT-01-loading-320.png",
+          "sha256": "e85ae0da6c188d746768f6d560264c28a53cbb408406917aed67fefad52a1dd4",
+          "width": 275,
+          "height": 528
+        },
+        {
+          "file": "learner-recovery/HT-01-error-320.png",
+          "sha256": "190cd49a1e6633281698797f161c426e9565b3c28ba1cc97c5ee1fe19ef21313",
+          "width": 275,
+          "height": 597
+        },
+        {
+          "file": "learner-recovery/HT-01-recovered-320.png",
+          "sha256": "d6c8f6d19c3e3b3f53e6caff7ee9935d7e6bc0331825599d8d73ff4e9dc69443",
+          "width": 275,
+          "height": 724
+        },
+        {
+          "file": "learner-recovery/HT-01-loading-1280.png",
+          "sha256": "d6521c15d2a4b123cc3a14b7845b14d8874e7f602d4ca566605364ff88ef57c3",
+          "width": 1139,
+          "height": 478
+        },
+        {
+          "file": "learner-recovery/HT-01-error-1280.png",
+          "sha256": "8418d63083f5320dca7a73502f20cb2e7c2a77b97cfbdebe77bd66664ce9408b",
+          "width": 1139,
+          "height": 526
+        },
+        {
+          "file": "learner-recovery/HT-01-recovered-1280.png",
+          "sha256": "09c1076259a700f31551174674ccfdfa6db27f850c5348878a06af89869a5482",
+          "width": 1139,
+          "height": 633
+        }
+      ]
+    },
+    "HT-02": {
+      "src": [
+        {
+          "p": "apps/web-student/src/features/support/support-form.tsx",
+          "previous": "2c82514d456fcde1b4fbf5dfc09bef86127447c1",
+          "current": "2c82514d456fcde1b4fbf5dfc09bef86127447c1",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-student/src/features/support/attachments.tsx",
+          "previous": "1f07ddf902fe1f536f80b3efba767676bce49091",
+          "current": "1f07ddf902fe1f536f80b3efba767676bce49091",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/form-field.tsx",
+          "uses": [
+            {
+              "symbol": "FormField",
+              "file": "apps/web-student/src/features/support/support-form.tsx",
+              "line": 148
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/button.tsx",
+          "uses": [
+            {
+              "symbol": "Button",
+              "file": "apps/web-student/src/features/support/support-form.tsx",
+              "line": 145
+            },
+            {
+              "symbol": "Button",
+              "file": "apps/web-student/src/features/support/attachments.tsx",
+              "line": 63
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/grant-clock-20261206-182003/TEST-vn.unicom.thi360.identity.LearnerTicketFilterBrowserIT.xml",
+          "sha256": "7b81e8eacc7e6dc8cc2ab58140c7820930f69b6e93e7d8903a021082c8e1e14e",
+          "tests": [
+            "learnerFindsAnOlderResolvedTicketFromTheFirstPage"
+          ]
+        },
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/web-run-140544/reader-browser.json",
+          "sha256": "c22efdd1d3fed4f958b0cf5223e030a3c747f7bd02cf513e455a48f4443124e7",
+          "cases": [
+            {
+              "title": "Orca reads the invalid field and each new reply, preserving the originating ticket",
+              "caseId": "8f422198de9e1b8beeda-f41774f22b7f8c009af8",
+              "attachments": [
+                "learner-support-speech"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "learner-recovery/HT-02-loading-320.png",
+          "sha256": "aa5087b8431b4ce92858b8ba08176447c2a3ab7261d504bb43ba9419769d460f",
+          "width": 275,
+          "height": 278
+        },
+        {
+          "file": "learner-recovery/HT-02-error-320.png",
+          "sha256": "0c16b466e8232686553e978c4fedd4f4a9b8f3ecd31f9bef9e426a111c0b82f2",
+          "width": 275,
+          "height": 411
+        },
+        {
+          "file": "learner-recovery/HT-02-recovered-320.png",
+          "sha256": "e31d54c14dc827d88fb422f5429db677db5e54dfde2d8841c9911a5933c9a15d",
+          "width": 275,
+          "height": 398
+        },
+        {
+          "file": "learner-recovery/HT-02-loading-1280.png",
+          "sha256": "7b0251d4c445289cbdca15363757bf1d47d9704d1863dea5777ce4df834b5b5b",
+          "width": 1139,
+          "height": 262
+        },
+        {
+          "file": "learner-recovery/HT-02-error-1280.png",
+          "sha256": "4eefab2a969f48235aaec1ec2efc6e158c618018a65ca1a4fa164f4ee0da3358",
+          "width": 1139,
+          "height": 378
+        },
+        {
+          "file": "learner-recovery/HT-02-recovered-1280.png",
+          "sha256": "b5e4fa8164e5996843d33afe3b1ac56d9244ec5d967d14c8aee0d7043074d346",
+          "width": 1139,
+          "height": 340
+        }
+      ]
+    },
+    "HT-03": {
+      "src": [
+        {
+          "p": "apps/web-student/src/features/support/thread.tsx",
+          "previous": "63f23aaaa46005977fe1cbfd74ffe5bd9315c030",
+          "current": "63f23aaaa46005977fe1cbfd74ffe5bd9315c030",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-student/src/features/support/thread.tsx",
+              "line": 79
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/live-status.tsx",
+          "uses": [
+            {
+              "symbol": "LiveStatus",
+              "file": "apps/web-student/src/features/support/thread.tsx",
+              "line": 41
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/grant-clock-20261206-181347/TEST-vn.unicom.thi360.identity.LearnerTicketFilterBrowserIT.xml",
+          "sha256": "f1ecd1648a7ff4d7bef30a3ee68b69429e9f58e713e17f3df679e4c7fa00320a",
+          "tests": [
+            "learnerFindsAnOlderResolvedTicketFromTheFirstPage"
+          ]
+        },
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/web-run-140544/reader-browser.json",
+          "sha256": "c22efdd1d3fed4f958b0cf5223e030a3c747f7bd02cf513e455a48f4443124e7",
+          "cases": [
+            {
+              "title": "Orca reads the invalid field and each new reply, preserving the originating ticket",
+              "caseId": "8f422198de9e1b8beeda-f41774f22b7f8c009af8",
+              "attachments": [
+                "learner-support-speech"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "learner-recovery/HT-03-loading-320.png",
+          "sha256": "f5746f988a14d32958f2248e35971d7a87ace26c2fae34989735fe2000609241",
+          "width": 275,
+          "height": 160
+        },
+        {
+          "file": "learner-recovery/HT-03-error-320.png",
+          "sha256": "4969fe480e060d2db541298500b49f478b47e4418be716d453409cf1eab6359d",
+          "width": 275,
+          "height": 229
+        },
+        {
+          "file": "learner-recovery/HT-03-recovered-320.png",
+          "sha256": "580b54f041d42925eee5e86ecd4a33440b6b81e1cd7b8f02dbef45847f12a4d2",
+          "width": 275,
+          "height": 693
+        },
+        {
+          "file": "learner-recovery/HT-03-loading-1280.png",
+          "sha256": "73033082b633d0b2cfb8f3bdeb6314a89a54f7123a975d554ec30eabda9c9d4e",
+          "width": 1139,
+          "height": 120
+        },
+        {
+          "file": "learner-recovery/HT-03-error-1280.png",
+          "sha256": "1ab0ce27a343b38d5189c3f1fc2d4c1d543d3786df6bb059ad7eb68d88a695a7",
+          "width": 1139,
+          "height": 168
+        },
+        {
+          "file": "learner-recovery/HT-03-recovered-1280.png",
+          "sha256": "2c5c3cb6f2279a2facf38add59f58a437421dbfad9c6c5434f28aae25d75153d",
+          "width": 1139,
+          "height": 709
+        }
+      ]
+    },
+    "VH-01": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/support/queue.tsx",
+          "previous": "c21db6f61148b662b3554be7b142e42cd5d8739c",
+          "current": "c21db6f61148b662b3554be7b142e42cd5d8739c",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/page-header.tsx",
+          "uses": [
+            {
+              "symbol": "PageHeader",
+              "file": "apps/web-admin/src/features/support/queue.tsx",
+              "line": 56
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/table.tsx",
+          "uses": [
+            {
+              "symbol": "Table",
+              "file": "apps/web-admin/src/features/support/queue.tsx",
+              "line": 42
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/browser.json",
+          "sha256": "1104c6192b8930f87b64f7f742a0686b617e9741d919e5eb3ad2db8b7f0a1c1b",
+          "cases": [
+            {
+              "title": "transfer removes the open ticket from the old queue and preserves its history for the destination",
+              "caseId": "adf9a9fdb53faae391d2-2055299c45d4e02b6e2a",
+              "attachments": [
+                "reply-before-grant",
+                "purchase-grant-clock",
+                "refund-clock",
+                "queue-clear-320",
+                "queue-clear-1280"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/fixture.xml",
+          "sha256": "72419d828db924ce35318c09d448f8219fd18bb8dd3c86eb8148e9947a79487e",
+          "tests": [
+            "transferChangesTwoOpenDesks"
+          ]
+        }
+      ],
+      "images": []
+    },
+    "VH-02": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/support/detail.tsx",
+          "previous": "8c21df4fcdd22d07dc1a3db37b7ff1acb8f92922",
+          "current": "8c21df4fcdd22d07dc1a3db37b7ff1acb8f92922",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/support/detail.tsx",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/status-chip.tsx",
+          "uses": [
+            {
+              "symbol": "StatusChip",
+              "file": "apps/web-admin/src/features/support/detail.tsx",
+              "line": 41
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/browser.json",
+          "sha256": "1104c6192b8930f87b64f7f742a0686b617e9741d919e5eb3ad2db8b7f0a1c1b",
+          "cases": [
+            {
+              "title": "transfer removes the open ticket from the old queue and preserves its history for the destination",
+              "caseId": "adf9a9fdb53faae391d2-2055299c45d4e02b6e2a",
+              "attachments": [
+                "reply-before-grant",
+                "purchase-grant-clock",
+                "refund-clock",
+                "queue-clear-320",
+                "queue-clear-1280"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/fixture.xml",
+          "sha256": "72419d828db924ce35318c09d448f8219fd18bb8dd3c86eb8148e9947a79487e",
+          "tests": [
+            "transferChangesTwoOpenDesks"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "vh-02-en-dark-320.png",
+          "sha256": "7eb6a3902029e1fcb5077a114018f20e59d03ec1f78820c107f369aef709932b",
+          "width": 320,
+          "height": 800,
+          "locale": "en",
+          "theme": "dark",
+          "original": "artifacts/admin-support-desk-transfe-359e1-history-for-the-destination/desk-en-dark-320.png",
+          "caseId": "adf9a9fdb53faae391d2-2055299c45d4e02b6e2a",
+          "observed": "Detail with refund correspondence",
+          "beforeHistoryLabelFix": true
+        },
+        {
+          "file": "vh-02-vi-light-1280.png",
+          "sha256": "07f5298df9a52c07430cfeefd71ca7e0bd87177fc78a9e7a3c6aca2e22c868dd",
+          "width": 1280,
+          "height": 800,
+          "locale": "vi",
+          "theme": "light",
+          "original": "artifacts/admin-support-desk-transfe-359e1-history-for-the-destination/desk-vi-light-1280.png",
+          "caseId": "adf9a9fdb53faae391d2-2055299c45d4e02b6e2a",
+          "observed": "Detail with public and internal threads; refund correspondence still loading",
+          "beforeHistoryLabelFix": true
+        }
+      ],
+      "currentDeskSource": {
+        "candidate": "e1485db94b5da52ae75c986deea80baa35c1d49c",
+        "file": "apps/web-admin/src/features/support/detail.tsx",
+        "blob": "51b5d8a9fb914c8d0952a8e5a7098ff1d5947c3a",
+        "requiresFreshBrowserRun": true
+      }
+    },
+    "VH-03": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/support/incident.tsx",
+          "previous": "d3d6c06809d36af2e9df6a3e1dd9cd943e4c7493",
+          "current": "d3d6c06809d36af2e9df6a3e1dd9cd943e4c7493",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/support/incident.tsx",
+              "line": 12
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/list-card.tsx",
+          "uses": [
+            {
+              "symbol": "CardList",
+              "file": "apps/web-admin/src/features/support/incident.tsx",
+              "line": 14
+            },
+            {
+              "symbol": "CardListItem",
+              "file": "apps/web-admin/src/features/support/incident.tsx",
+              "line": 14
+            },
+            {
+              "symbol": "ListCard",
+              "file": "apps/web-admin/src/features/support/incident.tsx",
+              "line": 15
+            },
+            {
+              "symbol": "ListCardTitleLink",
+              "file": "apps/web-admin/src/features/support/incident.tsx",
+              "line": 15
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/browser.json",
+          "sha256": "1104c6192b8930f87b64f7f742a0686b617e9741d919e5eb3ad2db8b7f0a1c1b",
+          "cases": [
+            {
+              "title": "group two learners' tickets, then remove only the second at 320px",
+              "caseId": "3b83e7bd48ebc8757297-73e5679e17b90d981588",
+              "attachments": [
+                "incident-membership",
+                "last-incident-removal"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/fixture.xml",
+          "sha256": "72419d828db924ce35318c09d448f8219fd18bb8dd3c86eb8148e9947a79487e",
+          "tests": [
+            "transferChangesTwoOpenDesks"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "incident-membership/last-link-loading-320.png",
+          "sha256": "8b92028e437249400b8bbc6b2c8bfd6bfc7c215a990c17fb42db37918e492aa5",
+          "width": 305,
+          "height": 53
+        },
+        {
+          "file": "incident-membership/last-link-empty-320.png",
+          "sha256": "9f9eb7c38d7f5237945aceb401d809a781bb28a76e02cb4c0968af0de6f6a81d",
+          "width": 305,
+          "height": 203
+        },
+        {
+          "file": "incident-membership/last-link-denied-1280.png",
+          "sha256": "819a726f17cb68930ae7ef8b906c31ab76e062b5711031d546d2ea8c1733b111",
+          "width": 1017,
+          "height": 88
+        }
+      ]
+    },
+    "VH-04": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/support/detail.tsx",
+          "previous": "8c21df4fcdd22d07dc1a3db37b7ff1acb8f92922",
+          "current": "8c21df4fcdd22d07dc1a3db37b7ff1acb8f92922",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/orders/components/order-detail-view.tsx",
+          "previous": "1bc82b7c284afece5d41d9b2cc0b5d338ca8fe31",
+          "current": "1bc82b7c284afece5d41d9b2cc0b5d338ca8fe31",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/orders/components/refund-dialog.tsx",
+          "previous": "e5c6f488623600f3e9be4adec34aa3c2f257b37a",
+          "current": "e5c6f488623600f3e9be4adec34aa3c2f257b37a",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/attempts/components/attempt-detail-view.tsx",
+          "previous": "535e25b4d46a85e311a7755206bfdc88506f9681",
+          "current": "535e25b4d46a85e311a7755206bfdc88506f9681",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/grading/components/grading-item-view.tsx",
+          "previous": "136b8edc18df7ad1edd045f930ef5208ce5a2aae",
+          "current": "136b8edc18df7ad1edd045f930ef5208ce5a2aae",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/grading/components/score-correction-panel.tsx",
+          "previous": "619a2f623095b9b2bd3398a3c2f37028e8ae8998",
+          "current": "619a2f623095b9b2bd3398a3c2f37028e8ae8998",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/support/detail.tsx",
+              "line": 40
+            },
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/orders/components/order-detail-view.tsx",
+              "line": 650
+            },
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/attempts/components/attempt-detail-view.tsx",
+              "line": 205
+            },
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/grading/components/grading-item-view.tsx",
+              "line": 226
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/confirm-dialog.tsx",
+          "uses": [
+            {
+              "symbol": "ConfirmDialog",
+              "file": "apps/web-admin/src/features/grading/components/grading-item-view.tsx",
+              "line": 509
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/browser.json",
+          "sha256": "1104c6192b8930f87b64f7f742a0686b617e9741d919e5eb3ad2db8b7f0a1c1b",
+          "cases": [
+            {
+              "title": "return from order and attempt journals to their own support tickets and filtered rows",
+              "caseId": "c1366876bdbb5c5a47ae-d15570daf96f499076d2",
+              "attachments": [
+                "order-roundtrip",
+                "essay-return-320",
+                "essay-return-1280",
+                "attempt-roundtrip",
+                "order-chain",
+                "attempt-chain",
+                "attempt-access-change"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/qa-desk-essay-20261207-034416/fixture.xml",
+          "sha256": "72419d828db924ce35318c09d448f8219fd18bb8dd3c86eb8148e9947a79487e",
+          "tests": [
+            "transferChangesTwoOpenDesks"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "desk-essay/essay-grading-320.png",
+          "sha256": "a8ad6cc390de6176dff8cfbef8aa2e6ec60419158b7b3422b4233815a30fa513",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "desk-essay/essay-grading-1280.png",
+          "sha256": "7b56608570a2a16800df848b07a97990d1e8f64ee7f7982e197da90e0b419cf0",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "BC-01": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/reports/board.tsx",
+          "previous": "e2ef54ceb46845ea0a7a2e0aae69deb227dbf8f4",
+          "current": "e2ef54ceb46845ea0a7a2e0aae69deb227dbf8f4",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/page-header.tsx",
+          "uses": [
+            {
+              "symbol": "PageHeader",
+              "file": "apps/web-admin/src/features/reports/board.tsx",
+              "line": 233
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/nav-tabs.tsx",
+          "uses": [
+            {
+              "symbol": "NavTabs",
+              "file": "apps/web-admin/src/features/reports/board.tsx",
+              "line": 234
+            },
+            {
+              "symbol": "NavTab",
+              "file": "apps/web-admin/src/features/reports/board.tsx",
+              "line": 235
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-board-standard-20261206-221659/results/operations-reports-provisi-87fa0-ts-and-verify-their-exports/board-fixture/browser.json",
+          "sha256": "c7c952f62befdc2f1e44b8ede70ff909490608e544c153869665b8f3e8b4a6f7",
+          "cases": [
+            {
+              "title": "retains M1 across reversal, M2, draft edit, reconciliation, export and invalidation",
+              "caseId": "972284b9ca9d971e38bd-af7f355270c7742fe75a",
+              "attachments": [
+                "retained-cuts.json"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-732baa78f5c47fdd777e",
+              "attachments": [
+                "payment-description-320",
+                "payment-320"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-9024b0286b6e7ece6b9f",
+              "attachments": [
+                "refund-description-320",
+                "refund-320"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-755f41115ced9fb2d976",
+              "attachments": [
+                "reversal-description-320",
+                "reversal-320"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-abb00d167209e7d7e7d5",
+              "attachments": [
+                "ticket-description-320",
+                "ticket-320"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-527fa5b70e49164480de",
+              "attachments": [
+                "resolved-description-320",
+                "resolved-320"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-0873598cae6967c3b1de",
+              "attachments": [
+                "payment-description-1280",
+                "payment-1280"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-cfcec4c9160a11340aba",
+              "attachments": [
+                "refund-description-1280",
+                "refund-1280"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-e77dc6b4670bcb89727d",
+              "attachments": [
+                "reversal-description-1280",
+                "reversal-1280"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-6998bc17a9e63c6f8642",
+              "attachments": [
+                "ticket-description-1280",
+                "ticket-1280"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-31c3a3e05ea59608c237",
+              "attachments": [
+                "resolved-description-1280",
+                "resolved-1280"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "report-layout/BC-01-320.png",
+          "sha256": "76002c5dc065ee5d17445e06874a79f9ad1e6b8268c6bf37743ff85fcdb43e7b",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "report-layout/BC-01-1280.png",
+          "sha256": "499fc6cc9376dd798b60e4f079e3533606b8cbf500e7079dbdb2c1ad6b200675",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "BC-02": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/reports/board.tsx",
+          "previous": "e2ef54ceb46845ea0a7a2e0aae69deb227dbf8f4",
+          "current": "e2ef54ceb46845ea0a7a2e0aae69deb227dbf8f4",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/reports/metric-table.tsx",
+          "previous": "56beb793ebb3b84129a8bac1209a8f1c57ed080a",
+          "current": "7166296973cf6d4da6ac770b08b776981cf9e183",
+          "unchanged": false
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/reports/board.tsx",
+              "line": 231
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/table.tsx",
+          "uses": [
+            {
+              "symbol": "Table",
+              "file": "apps/web-admin/src/features/reports/metric-table.tsx",
+              "line": 21
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-board-standard-20261206-221659/results/operations-reports-provisi-87fa0-ts-and-verify-their-exports/board-fixture/browser.json",
+          "sha256": "c7c952f62befdc2f1e44b8ede70ff909490608e544c153869665b8f3e8b4a6f7",
+          "cases": [
+            {
+              "title": "retains M1 across reversal, M2, draft edit, reconciliation, export and invalidation",
+              "caseId": "972284b9ca9d971e38bd-af7f355270c7742fe75a",
+              "attachments": [
+                "retained-cuts.json"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-732baa78f5c47fdd777e",
+              "attachments": [
+                "payment-description-320",
+                "payment-320"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-9024b0286b6e7ece6b9f",
+              "attachments": [
+                "refund-description-320",
+                "refund-320"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-755f41115ced9fb2d976",
+              "attachments": [
+                "reversal-description-320",
+                "reversal-320"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-abb00d167209e7d7e7d5",
+              "attachments": [
+                "ticket-description-320",
+                "ticket-320"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-527fa5b70e49164480de",
+              "attachments": [
+                "resolved-description-320",
+                "resolved-320"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-0873598cae6967c3b1de",
+              "attachments": [
+                "payment-description-1280",
+                "payment-1280"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-cfcec4c9160a11340aba",
+              "attachments": [
+                "refund-description-1280",
+                "refund-1280"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-e77dc6b4670bcb89727d",
+              "attachments": [
+                "reversal-description-1280",
+                "reversal-1280"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-6998bc17a9e63c6f8642",
+              "attachments": [
+                "ticket-description-1280",
+                "ticket-1280"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-31c3a3e05ea59608c237",
+              "attachments": [
+                "resolved-description-1280",
+                "resolved-1280"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "report-layout/BC-02-320.png",
+          "sha256": "2b74925f73d460b3acd149aa41e7171a3663d3a9675263705fa9d38f1e82d513",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "report-layout/BC-02-1280.png",
+          "sha256": "201edde084e83ca8bbc1f79303d5c1507f80c8ac55cb5ea33373250dda296483",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "BC-03": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/reports/export-dialog.tsx",
+          "previous": "c2593f9cb40076b093357864378f2384969f3bb8",
+          "current": "c2593f9cb40076b093357864378f2384969f3bb8",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/dialog.tsx",
+          "uses": [
+            {
+              "symbol": "Dialog",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 123
+            },
+            {
+              "symbol": "DialogContent",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 127
+            },
+            {
+              "symbol": "DialogDescription",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 129
+            },
+            {
+              "symbol": "DialogTitle",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 128
+            },
+            {
+              "symbol": "DialogTrigger",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 124
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/live-status.tsx",
+          "uses": [
+            {
+              "symbol": "LiveStatus",
+              "file": "apps/web-admin/src/features/reports/export-dialog.tsx",
+              "line": 140
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-board-standard-20261206-221659/results/operations-reports-provisi-87fa0-ts-and-verify-their-exports/board-fixture/browser.json",
+          "sha256": "c7c952f62befdc2f1e44b8ede70ff909490608e544c153869665b8f3e8b4a6f7",
+          "cases": [
+            {
+              "title": "retains M1 across reversal, M2, draft edit, reconciliation, export and invalidation",
+              "caseId": "972284b9ca9d971e38bd-af7f355270c7742fe75a",
+              "attachments": [
+                "retained-cuts.json"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-732baa78f5c47fdd777e",
+              "attachments": [
+                "payment-description-320",
+                "payment-320"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-9024b0286b6e7ece6b9f",
+              "attachments": [
+                "refund-description-320",
+                "refund-320"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-755f41115ced9fb2d976",
+              "attachments": [
+                "reversal-description-320",
+                "reversal-320"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-abb00d167209e7d7e7d5",
+              "attachments": [
+                "ticket-description-320",
+                "ticket-320"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 320",
+              "caseId": "f268fdd0c0355ee8c380-527fa5b70e49164480de",
+              "attachments": [
+                "resolved-description-320",
+                "resolved-320"
+              ]
+            },
+            {
+              "title": "payment: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-0873598cae6967c3b1de",
+              "attachments": [
+                "payment-description-1280",
+                "payment-1280"
+              ]
+            },
+            {
+              "title": "refund: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-cfcec4c9160a11340aba",
+              "attachments": [
+                "refund-description-1280",
+                "refund-1280"
+              ]
+            },
+            {
+              "title": "reversal: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-e77dc6b4670bcb89727d",
+              "attachments": [
+                "reversal-description-1280",
+                "reversal-1280"
+              ]
+            },
+            {
+              "title": "ticket: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-6998bc17a9e63c6f8642",
+              "attachments": [
+                "ticket-description-1280",
+                "ticket-1280"
+              ]
+            },
+            {
+              "title": "resolved: retained report, owner export and foreign denial at 1280",
+              "caseId": "f268fdd0c0355ee8c380-31c3a3e05ea59608c237",
+              "attachments": [
+                "resolved-description-1280",
+                "resolved-1280"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "report-layout/BC-03-320.png",
+          "sha256": "85a64b965f56184e256637b7cc1fd00da15f9ed4893e2a9bb6dfa378218c54a8",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "report-layout/BC-03-1280.png",
+          "sha256": "6bee4635fbaf5b4871deb942f7bae433789b0f05a013a79d5c97194b5cc4c119",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "NK-01": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/audit/search.tsx",
+          "previous": "eb6597f60b98ecb027629227389a5325d75957a3",
+          "current": "eb6597f60b98ecb027629227389a5325d75957a3",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/page-header.tsx",
+          "uses": [
+            {
+              "symbol": "PageHeader",
+              "file": "apps/web-admin/src/features/audit/search.tsx",
+              "line": 67
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/table.tsx",
+          "uses": [
+            {
+              "symbol": "Table",
+              "file": "apps/web-admin/src/features/audit/search.tsx",
+              "line": 38
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-journal-receipt-20261206-053723/detail-browser.json",
+          "sha256": "dda5f8518f66f1237ca83acb720a8d1f70ad45187045ba4fd3eacc09b5426792",
+          "cases": [
+            {
+              "title": "historical receipt survives retry at 320",
+              "caseId": "7065c5f89eee0130bd48-870fa9347a614c7b178e",
+              "attachments": [
+                "historical-receipt"
+              ]
+            },
+            {
+              "title": "historical receipt survives retry at 1280",
+              "caseId": "7065c5f89eee0130bd48-d44f5116bf2d52759e31",
+              "attachments": [
+                "historical-receipt"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "journal-layout/journal-empty-320.png",
+          "sha256": "a2b09cf0cc4aafe5e6c06cc482c8de5face0172a8b060c815fe896696a6b70d3",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-empty-1280.png",
+          "sha256": "642e99e9de23bf3a621b69d6106f9c5c935b1bb0633bef7ec6d1fda792bd2506",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "NK-02": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/audit/detail.tsx",
+          "previous": "9022238967cd72d7c0181a7e323f88104f270e33",
+          "current": "9022238967cd72d7c0181a7e323f88104f270e33",
+          "unchanged": true
+        },
+        {
+          "p": "apps/web-admin/src/features/audit/event-fields.tsx",
+          "previous": "febbc13796eb9892b83d9637aaf4ac540bf75ece",
+          "current": "febbc13796eb9892b83d9637aaf4ac540bf75ece",
+          "unchanged": true
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/detail-header.tsx",
+          "uses": [
+            {
+              "symbol": "DetailHeader",
+              "file": "apps/web-admin/src/features/audit/detail.tsx",
+              "line": 42
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/status-chip.tsx",
+          "uses": [
+            {
+              "symbol": "StatusChip",
+              "file": "apps/web-admin/src/features/audit/detail.tsx",
+              "line": 66
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "Playwright",
+          "file": "UNI-3010-sequential/qa-journal-receipt-20261206-053723/detail-browser.json",
+          "sha256": "dda5f8518f66f1237ca83acb720a8d1f70ad45187045ba4fd3eacc09b5426792",
+          "cases": [
+            {
+              "title": "historical receipt survives retry at 320",
+              "caseId": "7065c5f89eee0130bd48-870fa9347a614c7b178e",
+              "attachments": [
+                "historical-receipt"
+              ]
+            },
+            {
+              "title": "historical receipt survives retry at 1280",
+              "caseId": "7065c5f89eee0130bd48-d44f5116bf2d52759e31",
+              "attachments": [
+                "historical-receipt"
+              ]
+            }
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "journal-layout/journal-loading-320.png",
+          "sha256": "1e8488e1b9050880932c961ee903beae5d00fb80d30bfeee888ab5d21490966b",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-error-320.png",
+          "sha256": "52c93863d2f935afff753a1be2568d6bcddfab42ee0f4cf007099bbc8e593475",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-detail-320.png",
+          "sha256": "552a48aeabc39d9f7c56828452af1f6934c580007b19826f13b5527b20af9c51",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-loading-1280.png",
+          "sha256": "3f47dacf7dfe4cdb096e0f133d117b4c8e8f1db2bdb46c541354ba25198ee9a1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-error-1280.png",
+          "sha256": "5858407f6b7d0f0738868d244ba97ffbd6165a54e1e9e0c40a9807a417c33ac1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "journal-layout/journal-detail-1280.png",
+          "sha256": "6f4c85774d6c3f58faf94886db916af7cfaeac522044ba2a84eb4ca6d30bc871",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    "NK-03": {
+      "src": [
+        {
+          "p": "apps/web-admin/src/features/audit/trace.tsx",
+          "previous": "014dd41190ac68a2b56bef4715ace87dfb03d323",
+          "current": "dfd30d7d2bd0017d5b40347515ff8ed11067e562",
+          "unchanged": false
+        }
+      ],
+      "currentUses": [
+        {
+          "component": "packages/ui/src/components/list-card.tsx",
+          "uses": [
+            {
+              "symbol": "ListCard",
+              "file": "apps/web-admin/src/features/audit/trace.tsx",
+              "line": 65
+            }
+          ]
+        },
+        {
+          "component": "packages/ui/src/components/status-chip.tsx",
+          "uses": [
+            {
+              "symbol": "StatusChip",
+              "file": "apps/web-admin/src/features/audit/trace.tsx",
+              "line": 41
+            }
+          ]
+        }
+      ],
+      "primary": [
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/grant-clock-20261206-224752/TEST-vn.unicom.thi360.attempt.JournalPathsBrowserIT.xml",
+          "sha256": "7cbd699dc2e445d5c5ed616a39ca693f8615006dc5c70c5bfc904655b7005312",
+          "tests": [
+            "verifiedFaultLinksOnlyTheReplacementGrant",
+            "readRetainedCorrectionsAndCompensation"
+          ]
+        },
+        {
+          "kind": "JUnit fixture",
+          "file": "UNI-3010-sequential/grant-clock-20261206-230206/TEST-vn.unicom.thi360.attempt.JournalCutsBrowserIT.xml",
+          "sha256": "584cf81a3792ec12e161f77b9aac5faa706bfe6cd805b0dace75b0a94a1bf246",
+          "tests": [
+            "distinctTerminalBranchesHideUnavailableIdentifiers"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "journal-states/NK-03-path-320.png",
+          "sha256": "3649efb8f1e93bbb56fbf7c56d3fe1b41460ccdab6cd684da482a4ed4c039645",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-states/NK-03-path-1280.png",
+          "sha256": "8dde4cb8bf9c263f84c98a8dfd8ec899d61d5af81dec925d9a0e6bc03691ebf8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "journal-states/NK-03-terminal-320.png",
+          "sha256": "9d2b105a809e4d3df4ac08fd5ba0feee454707e31c36950fe32e8b93a7340511",
+          "width": 320,
+          "height": 800
+        },
+        {
+          "file": "journal-states/NK-03-terminal-1280.png",
+          "sha256": "286f7d0732cb740ab96c936dec039a46add0b99b72af36ab77ecc8646c8d54bc",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  },
+  "unresolved": [
+    "NVDA product speech is unproven: the separate desktop calibration got focus and initialized NVDA but observed no expected speech; Orca evidence applies only to the exercised flows.",
+    "Final PR SHA, 13-screen design approval, native and three-platform signoffs are separate.",
+    "Rows without PNGs still have browser-backed functional evidence; do not present those tests as image verification."
+  ],
+  "calibration": {
+    "file": "UNI-3010-sequential/qa-nvda/calibration-result.json",
+    "sha256": "b7fe18d571299dd68c263ac45e3ebd417769536c28229d6a718f1d98469a1849",
+    "expectedFocusSpeech": false
+  }
+}

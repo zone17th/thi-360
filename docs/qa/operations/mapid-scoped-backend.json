@@ -1,0 +1,158 @@
+{
+  "base": "bb1bba3388d7af165baa102821f3d7c70c474080",
+  "upstream": "3f2303a78a87f2a4b1fa1f9c4983110c61707563",
+  "parent": "3c0f245def521b3f051764889fbaf07890cce658",
+  "evidenceParent": "a198c6725b7c04bafbecb42145aee3e85899c41e",
+  "scopedTree": "e165183374c74cea2a8b5e66f1ac8bd466b0eac3",
+  "previousBackend": "a809be05ca4ea15f9fa771e984166788ab61bf5f",
+  "mergedBackend": "7c2f21dd87eab5bb3d3c7bc301ceb42452101332",
+  "changed": [
+    "backend/src/main/java/vn/unicom/thi360/exam/application/CompiledMapidRules.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/ExamCheckPathPresenter.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/MapidRuleCompiler.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/MapidRuleConflicts.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/PreviewCompliance.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/SolverInputBuilder.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/TemplateMapidResolver.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/application/structure/KindStructureRuleSet.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/ExamStructureOps.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/ExamStructureValidator.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/MapidQuestionKind.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/MapidRule.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/solver/Prep.java",
+    "backend/src/main/java/vn/unicom/thi360/exam/domain/solver/TopicCap.java",
+    "backend/src/test/java/vn/unicom/thi360/exam/application/MapidCapSolverTest.java",
+    "backend/src/test/java/vn/unicom/thi360/exam/application/MapidRuleCompilerTest.java",
+    "backend/src/test/java/vn/unicom/thi360/exam/domain/MapidRuleValidatorTest.java"
+  ],
+  "upstreamRawSha256": "2ae9a1feda4a89a85bcf4a680cf086c7ffaf5be3216d503ba490e1f302fab61d",
+  "operationsSourceIntersection": [],
+  "catalogIntersections": {
+    "c4/backend-c4.json": [],
+    "regression/ledger-metric.json": [],
+    "regression/explicit-backend.json": []
+  },
+  "testSources": {
+    "vn.unicom.thi360.exam.application.MapidCapSolverTest": "7ab8993f40d00e5eabbaed7c48b6f1db1acfce48ccac91cc2cd0899f5d9bd781",
+    "vn.unicom.thi360.exam.application.MapidRuleCompilerTest": "ad5eef45f43026069bf62c9a5a2feb0e7733bc62c75291334e16ab5d1bd11c2d",
+    "vn.unicom.thi360.exam.domain.MapidRuleValidatorTest": "9d84d589efb6a46c20ec4f0b0d86bd34eb578f9dbe904739d88ab69e76cededd",
+    "vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT": "372a73ffed4923337c8177a3f76d1019d7b2f2b23c7bc8ec1c08e7a2f55fd52c"
+  },
+  "selectedTypes": [
+    "SINGLE",
+    "SET"
+  ],
+  "scope": "Question kind in exam rules; one separate read-side C4 trace checks the issued frozen MAPID and denied access. The trace seeds its own issued item; it does not run the exam solver end-to-end.",
+  "exit": 0,
+  "counts": {
+    "tests": 7,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "archiveSha256": "b41abf2f32d2fb38822633684d2623dc25fafa64644e5cb226cf7a9d23844f40",
+  "invocations": [
+    {
+      "commands": [
+        "mvn",
+        "-o",
+        "-Dtest=vn.unicom.thi360.exam.application.MapidCapSolverTest#questionKindRulesBoundOnlyTheBlocksOfTheirKind,vn.unicom.thi360.exam.application.MapidRuleCompilerTest#questionKindRulesActOnEveryBlockOfTheKind+questionKindWithoutBlocksCompilesToNothing,vn.unicom.thi360.exam.domain.MapidRuleValidatorTest#aRuleTargetsAGroupOrAQuestionKindNotBoth,vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT#confirmedOptionalPartUsesOnlyTheIssuedItemAndItsFrozenMapids",
+        "test"
+      ],
+      "exit": 0,
+      "testedMethods": {
+        "vn.unicom.thi360.exam.application.MapidCapSolverTest": [
+          "questionKindRulesBoundOnlyTheBlocksOfTheirKind"
+        ],
+        "vn.unicom.thi360.exam.application.MapidRuleCompilerTest": [
+          "questionKindRulesActOnEveryBlockOfTheKind",
+          "questionKindWithoutBlocksCompilesToNothing"
+        ],
+        "vn.unicom.thi360.exam.domain.MapidRuleValidatorTest": [
+          "aRuleTargetsAGroupOrAQuestionKindNotBoth"
+        ],
+        "vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT": [
+          "confirmedOptionalPartUsesOnlyTheIssuedItemAndItsFrozenMapids"
+        ]
+      },
+      "reports": {
+        "vn.unicom.thi360.exam.application.MapidCapSolverTest": {
+          "file": "TEST-vn.unicom.thi360.exam.application.MapidCapSolverTest.xml",
+          "counts": {
+            "tests": 1,
+            "skipped": 0,
+            "errors": 0,
+            "failures": 0
+          },
+          "originalXmlSha256": "574f524f79296928799afd9203eda83a1cfe9acee4926f5778b0600d605ecacc",
+          "publicXmlSha256": "faf1306ba8ca9160cd45c4d4eba1cdcabdc351e1bde346848eb91cca4699c128"
+        },
+        "vn.unicom.thi360.exam.application.MapidRuleCompilerTest": {
+          "file": "TEST-vn.unicom.thi360.exam.application.MapidRuleCompilerTest.xml",
+          "counts": {
+            "tests": 2,
+            "skipped": 0,
+            "errors": 0,
+            "failures": 0
+          },
+          "originalXmlSha256": "e1856ec3732159cc2baf360c4143439dd57635c8aefb19fcb23f033e28300b81",
+          "publicXmlSha256": "46e82b61a653baaacedc7967b36d556479c2f1668c7857e51beb2bb9cc4d7329"
+        },
+        "vn.unicom.thi360.exam.domain.MapidRuleValidatorTest": {
+          "file": "TEST-vn.unicom.thi360.exam.domain.MapidRuleValidatorTest.xml",
+          "counts": {
+            "tests": 1,
+            "skipped": 0,
+            "errors": 0,
+            "failures": 0
+          },
+          "originalXmlSha256": "1b9245c22352798e22da94575d2d052119e2dfb7b8ba917c6e72e46a7f8c0420",
+          "publicXmlSha256": "e58b72affddf357fa3926497d97ae3fa52d4c8aad9099de21e6f8bff88f2d42e"
+        },
+        "vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT": {
+          "file": "TEST-vn.unicom.thi360.audit.trace.EvidenceGraphRoundTripIT.xml",
+          "counts": {
+            "tests": 1,
+            "skipped": 0,
+            "errors": 0,
+            "failures": 0
+          },
+          "originalXmlSha256": "93b72a9071c87dbdf3801ed149c1f16fb4e22f6fb58b0320e2ce179b212e8f0b",
+          "publicXmlSha256": "08cd4a950e9e3d2ce6693fd669be16f9b78630e5c121391fb6e517f095db8d4e"
+        }
+      },
+      "logSha256": "fee6a337931d6b720ca6a04971eae2d36b30e8c8fdf0b9b67b2f044429c2a0cd",
+      "directory": "new-and-reader"
+    },
+    {
+      "directory": "updated",
+      "exit": 0,
+      "commands": [
+        "mvn",
+        "-o",
+        "-Dtest=vn.unicom.thi360.exam.domain.MapidRuleValidatorTest#onlyInGroupNeedsATargetGroup+jsonRoundTripKeepsModeAndRulesAndLegacySectionsStayUnchanged",
+        "surefire:test"
+      ],
+      "testedMethods": {
+        "vn.unicom.thi360.exam.domain.MapidRuleValidatorTest": [
+          "onlyInGroupNeedsATargetGroup",
+          "jsonRoundTripKeepsModeAndRulesAndLegacySectionsStayUnchanged"
+        ]
+      },
+      "reports": {
+        "vn.unicom.thi360.exam.domain.MapidRuleValidatorTest": {
+          "file": "TEST-vn.unicom.thi360.exam.domain.MapidRuleValidatorTest.xml",
+          "counts": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "originalXmlSha256": "1cd769c8da380924029eb61af6503d991454d6dc714938840db2aae1f2cacd2c",
+          "publicXmlSha256": "55a75d7675898b837230824ee2aeee1651b963ae0ce92e10f7cea61e9709a097"
+        }
+      },
+      "logSha256": "15172921310dbe9839b36525c1abee5b3ac8e42ce27c4db41b8160755bcd690b"
+    }
+  ]
+}

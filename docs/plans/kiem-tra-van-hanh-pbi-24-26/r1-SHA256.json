@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-03T13:59:19.070582+07:00",
+  "sha256": {
+    "plan.md": "84c31ad6eae9c3cf7257e38a6fd1c6f9f55572795d0be260f52edc6de5cefd5b",
+    "spec.md": "5dc44e16f549bba1596fd473f7d6c5370a7ea187df952519022aa6964021f941",
+    "design.md": "91418f951c183a21431d9cf81880133e7fbbb40eaa150ec02f3131872cdf04d4",
+    "pipeline.json": "28c33b89606c583831a9380d182f1010993e3a8a2b0c09d4598b3cc37113adca",
+    "verify.json": "8535e11fce3bb169bdada68eabcc98033b516b0027532c0b5ca718e08f088b18",
+    "plan-lint.json": "66be9b31493ed93f0a27c6c04acab019bc9ff50a1644ee24e1c904faf5f9166c"
+  }
+}

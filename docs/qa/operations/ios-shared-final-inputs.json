@@ -1,0 +1,58 @@
+{
+  "local": {
+    "source": {
+      "candidate": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+      "inputs": {
+        "apps/web-student": "13640387716330375e388f46c55ca9fe17cd9dee",
+        "packages": "6083b6059a121b6262d48eddf5f30232631d6cbe",
+        "pnpm-lock.yaml": "58d4b74e7d55adf8691b39b88bf4718d427784d8",
+        "backend": "2da89dad3964c10a48fb225bb74b577c3f10a4e8",
+        "infra": "7539a86a882564c64645d7b007195de35fc32a39",
+        "e2e/tests/helpers": "ec0a585486f71e8ffcec5442376753ff42a404b2",
+        "e2e/fixtures/android-intake/filefixture": "d1d4b28671e18ab44cb9557f970746541d3f6681"
+      },
+      "fixtureInputs": {
+        "e2e/fixtures/android-intake/NativeFixture.java": "7ecd3e3951438a46daab3bd623af61fec4996dd05acd1362277955e805f11826",
+        "e2e/fixtures/android-intake/NativeWebPeer.java": "1822a420267955a1f8c3cd916786915c1e84ec21da9bb78196181c7bc9bac4a3",
+        "e2e/fixtures/ios-support/playwright.config.ts": "8694ebde89c2cf5ac3ec12dcbdd49f14e4de905e6e311981284a568a0482b6e5",
+        "e2e/fixtures/ios-support/prepare-return-origins.spec.ts": "72b1e4f0d9810a5cb9fa48239301c88a827e02f3ae1284ea0b5192486fc3c432",
+        "backend/src/test/resources/ops-policy/fixture-publications.json": "0cceaead2d2fa6b586187b564dc58d1654fe01f4a20eec5cd540b2647f1f1c73",
+        "backend/src/main/resources/devdata/published-exam-set.json": "0b3f4c3887e37dc86a88107bc7053dc87e80ba53fdfdad66045419d571702e77"
+      },
+      "backendJar": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111",
+      "studentBuild": "1TnjcOkrxJTVIZ6kS6Td3",
+      "android": "0c3f438765b9fdd05b7f97b19987e423b57b667b",
+      "webTest": "29a25c69756782470bbbf3a749bf5c9b392955aec3c7786bb04ed1903001a499",
+      "receiptHelperSha256": "6244f733a99ed95c8044f0a51893efae134c13035bfac0f4cce1b6defcea8d26"
+    },
+    "previous": "web-run-190851",
+    "refused": 5,
+    "deviceTests": 0
+  },
+  "mac": {
+    "currentTree": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+    "originalTree": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+    "originalRun": "90aac9ee-5787-4fc7-a0cf-b6d96f0d2d5c",
+    "originalTestsSha256": "44c5a2feb7aa9345ee84f6c036542d3702cda27096df95b53052f9ce90726495",
+    "originalResult": "/Users/devin/ios/uni3010-handoff/mac-results/three-client-90aac9ee-5787-4fc7-a0cf-b6d96f0d2d5c/reader.xcresult",
+    "device": "iPhone 17 UNI-3010",
+    "expectedSelector": "SupportFlowUITests/testReadsWebReceipt",
+    "idsVerified": 9,
+    "otherDevicePreflightRefused": true,
+    "newDeviceTests": 0,
+    "finalBuildPresent": false,
+    "rootFreeBytes": 122073088
+  },
+  "deviceTests": 0,
+  "fixtureStarted": false,
+  "liveResult": null,
+  "stationSha256": "9257782e1603be938f49c12ff6461a5efdf239190f0c786e49a51654ab66307f",
+  "stationFileSha256": {
+    "shared_final28.py": "1c2c0e6801059eef3c8f60a2f2a10663ded1b5c92b2a86fb94e399b16c49f1f9",
+    "shared_windows.py": "8b40bef09b70a5255aa530902ba58b25eb9b7dd8be96c9a43a4078cb890732f5",
+    "run-private-native-peers.py": "eae30c73bcd43068655f8a5187dccce21161ec0fc9ccba59b0ef9473c81186b3",
+    "mac-dispatch/shared-reader-28ec.py": "bf0c4c38d6bb8f69d2ec94d5d13f8b8ce191843c49061dc429cc6c86e4485498",
+    "mac-dispatch/check-shared-final28.py": "f2d03626314cd4a554c9a94dd2f790bb1e8a636453d1a080d946bee03924f824",
+    "README.txt": "f845738021ca3e4bd93440f20f0d81559b195a4c42613c05c7d57a122bd28d1b"
+  }
+}

@@ -1,0 +1,42 @@
+{
+    "pbi":  "PBI-10",
+    "key":  "UNI-1639",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77FAHGFT9VM3KAWVYGJHBZT",
+    "title":  "PBI-10 Thực hiện bài thi trực tuyến",
+    "description":  "Theo SRS-HSA-QDA-001 mục 6.1.\n\nĐiều kiện: tài khoản có quyền, còn lượt. Màn chuẩn bị hiển thị cấu trúc, thời gian, quy tắc chuyển phần, định dạng đáp án, quyền sẽ dùng, bộ chọn tổ hợp (chọn tổ hợp chưa tiêu hao lượt; HSA chọn đúng số môn, QDA chọn mã).\n\nBắt đầu: máy chủ kiểm tra lại quyền, khóa yêu cầu trùng, sinh snapshot, mở lượt; giữ chỗ một lượt khi bắt đầu, tiêu hao khi nộp/hết giờ.\n\nMàn làm bài: thời gian còn lại, tiến độ, điều hướng câu, đánh dấu xem lại, trạng thái lưu, chuyển phần, nộp bài; hướng dẫn nhập thập phân dấu phẩy và phân số.\n\nVăn giữ câu cùng nhóm liền nhau; Tiếng Anh giữ thứ tự khối; không gửi đáp án/lời giải xuống thiết bị trước khi công bố.\n\nFULL thực hiện liên tục; từng phần có thời gian riêng, hết giờ phần tự đóng và chuyển phần; thời gian máy chủ là căn cứ.\n\nĐiểm cần chốt: D04, D05.\n\nAC-10: không bắt đầu nếu thiếu tổ hợp/quyền; Bắt đầu nhiều lần chỉ một lượt; câu nhóm và khối đúng thứ tự; hết giờ khóa phần; chỉnh giờ máy không kéo dài lượt; FULL không tách thành ba lượt mua.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nThực hiện bài thi trực tuyến\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thực hiện bài thi trực tuyến",
+                        "href":  null,
+                        "name":  "Thực hiện bài thi trực tuyến",
+                        "title":  "Thực hiện bài thi trực tuyến"
+                    },
+                    {
+                        "aria":  "Remove Thực hiện bài thi trực tuyến",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Thực hiện bài thi trực tuyến",
+                            "kind":  "note",
+                            "id":  "01M7HQVDB9G8N0MNFYYAGJBJXD",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7HQVDB9G8N0MNFYYAGJBJXD",
+                            "chars":  27649,
+                            "tables":  19,
+                            "media":  0
+                        }
+                    ]
+}

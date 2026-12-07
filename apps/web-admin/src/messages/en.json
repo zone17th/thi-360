@@ -142,6 +142,7 @@
         "faultAlreadyMarked": "This attempt has already been marked as a system fault.",
         "faultButton": "Mark fault",
         "faultDescription": "Closes the attempt if still open due to a system fault, marking unfinished parts as skipped. Requires a reason.",
+        "faultEvidenceMissing": "The server has not verified a system fault for this attempt.",
         "faultHeading": "Mark system fault",
         "faultNotAllowed": "Cannot mark fault while attempt is starting or aborted.",
         "faultSuccess": "Marked attempt {code} as system fault.",
@@ -161,6 +162,7 @@
         "partFailedTitle": "Part <part>{names}</part> failed to generate ({tries} attempts)."
       },
       "answers": {
+        "openEssay": "Open grading for question {number}",
         "allParts": "All parts",
         "answer": "Answer",
         "blank": "Blank",
@@ -301,6 +303,7 @@
         "descriptionClosed": "Marks the attempt as a system fault. The learner sees a system fault notice and becomes eligible for 1 compensated attempt.",
         "descriptionOpen": "If still open, the attempt closes immediately as a system fault. Unfinished parts are skipped (0 points); finished parts are still graded.",
         "examLabel": "Exam",
+        "evidenceLabel": "Server incident reference",
         "failedPartLabel": "Failed part",
         "learnerLabel": "Learner",
         "reasonLabel": "Reason",
@@ -319,6 +322,7 @@
     "errors": {
       "ALREADY_COMPENSATED": "This attempt has already been compensated.",
       "ATTEMPT_ALREADY_FAULTED": "This attempt is already marked as a system fault.",
+      "ATTEMPT_FAULT_UNVERIFIED": "This incident could not be verified. Reload the attempt before trying again.",
       "ATTEMPT_FAULT_NOT_ALLOWED": "Cannot mark a system fault for an attempt in its current state.",
       "ATTEMPT_NOT_FAULTED": "Only fault-marked attempts can be compensated.",
       "ATTEMPT_NOT_GRADING_ERROR": "Only attempts in Grading error state can be regraded.",
@@ -1564,6 +1568,7 @@
   "common": {
     "backHome": "Back to home",
     "backTo": {
+      "attemptDetail": "Back to attempt details",
       "attempts": "Attempt list",
       "bundles": "Bundle list",
       "classes": "Class list",
@@ -1772,7 +1777,8 @@
       "learners": "Students",
       "overview": "Overview",
       "system": "System",
-      "users": "Users"
+      "users": "Users",
+      "operations": "Operations"
     },
     "items": {
       "accounts": {
@@ -1826,6 +1832,18 @@
       "promotions": {
         "description": "Promotions and vouchers by exam or exam kind",
         "label": "Promotions"
+      },
+      "desk": {
+        "label": "Support",
+        "description": "View the support queue and cases."
+      },
+      "reports": {
+        "label": "Reports",
+        "description": "View reports for your assigned groups."
+      },
+      "journal": {
+        "label": "Audit log",
+        "description": "Look up system events."
       }
     }
   },
@@ -1835,6 +1853,34 @@
     "title": "Page not found"
   },
   "orders": {
+    "credit": {
+      "title": "Credit to the original payment method · {refund}",
+      "loading": "Checking credit evidence…",
+      "unavailable": "Credit confirmation is unavailable for this refund.",
+      "loadError": "Could not load the credit status.",
+      "reload": "Reload",
+      "unknown": "Not yet known",
+      "approvedAt": "Refund approved",
+      "dueAt": "Credit due",
+      "recordedAt": "Recorded in the ledger",
+      "effectiveAt": "Credited to the original payment method",
+      "verifiedAt": "Evidence verified",
+      "document": "Reconciliation document ID",
+      "verifier": "Verifier ID",
+      "hint": "Enter the UUID of the bank or gateway document confirming receipt.",
+      "invalid": "Enter a 36-character document UUID, including hyphens.",
+      "confirm": "Confirm credit",
+      "mismatch": "The document does not match this refund. Check the document ID.",
+      "saveError": "Credit could not be confirmed. Check the status and evidence before retrying.",
+      "noEvidence": "There is not enough evidence to confirm receipt on the original payment method.",
+      "states": {
+        "AWAITING_CREDIT": "Awaiting credit confirmation",
+        "DUE_UNCONFIRMED": "Due, with no credit confirmation",
+        "DEADLINE_UNAVAILABLE": "Credit deadline not yet known",
+        "VERIFIED": "Credit verified",
+        "RECONCILIATION_REQUIRED": "Refund reopened for reconciliation"
+      }
+    },
     "attention": {
       "activeFilter": "Filtering by attention bucket",
       "clearFilter": "Clear attention filter",
@@ -2099,20 +2145,31 @@
         "amountHint": "Maximum refundable: {remaining}",
         "amountInvalid": "Refund amount must be a positive integer of at least 1 VND.",
         "amountLabel": "Refund amount (VND)",
+        "chooseSource": "Select a source",
+        "confirmApiTitle": "Confirm the gateway refund request",
         "description": "Issue a refund only after verifying a system error or valid excess payment.",
         "descriptionProcessing": "This refund request is currently processing at VNPAY. You can query the gateway for an updated status.",
         "descriptionUnknown": "This refund request has not received a final status from VNPAY. Query VNPAY first, or mark it failed after verifying.",
+        "documentHint": "Enter the ID of a document already verified for this payment.",
+        "documentId": "Source document ID",
         "excessNoticeBody": "This is an excess or duplicate payment on the same order. It did not grant extra attempts; refunding this excess amount keeps the buyer's exam access active and existing granted attempts are not revoked.",
         "excessNoticeTitle": "Excess payment requiring refund",
         "externalRefLabel": "External transfer / receipt reference",
         "externalRefPlaceholder": "For example: VNPAY-TRANSFER-20261121-01",
         "externalRefRequired": "Please enter an external bank transfer or receipt reference.",
+        "gatewayNotCredit": "A gateway result does not confirm credit to the original payment method.",
+        "heldAmount": "Held: {amount}",
         "kindApi": "Automatic refund via VNPAY",
         "kindApiHint": "Submit a refund request directly through the VNPAY gateway.",
         "kindLabel": "Refund method",
         "kindManual": "Record manual refund",
         "kindManualDisabledHint": "Available only after at least one API refund has failed and no active refund exists.",
         "kindManualHint": "Use only after an API refund failed and finance transferred money manually.",
+        "linkReason": "Reason for linking the ticket",
+        "linkTicket": "Link ticket to the recorded decision",
+        "linkedTicket": "Ticket linked to the decision.",
+        "lookupCode": "Payment lookup code",
+        "lookupUnavailable": "No lookup code available",
         "manualStep2Confirm": "Confirm manual refund record",
         "manualStep2Summary": "Amount {amount} · External ref {externalRef}",
         "manualStep2Title": "Confirm manual refund recording",
@@ -2125,6 +2182,7 @@
         "noRemainingBody": "The remaining refundable amount on this payment is 0. No further refund requests can be submitted.",
         "noRemainingTitle": "No refundable balance remaining",
         "openMarkFailed": "Mark failed manually",
+        "previousDecision": "Previous decision for this payment",
         "processingNoticeBody": "An API refund request is currently in progress. Query VNPAY to check for the latest gateway result.",
         "processingNoticeTitle": "Refund request in progress",
         "processingRefundId": "Refund request ID: {id}",
@@ -2133,6 +2191,15 @@
         "reasonLabel": "Refund reason",
         "reasonPlaceholder": "Document why this payment is being refunded...",
         "reasonRequired": "Please enter a refund reason.",
+        "recordedDecisions": "Recorded decisions and commands",
+        "reviewDecision": "Review decision",
+        "readReversed": "Read original refund",
+        "readingReversed": "Reading original refund…",
+        "reversedRecord": "Command {command} · decision {decision} · reversed {amount}. This correction does not confirm bank credit.",
+        "originalUnavailable": "The original refund record is unavailable.",
+        "sourceReconciliation": "This payment needs reconciliation. Only existing commands can be reviewed.",
+        "sourceRequired": "Choose a verified claim or enter its source document ID.",
+        "sourceUnavailable": "The verified source is unavailable. You cannot create a refund.",
         "submitApi": "Submit refund request",
         "submitManualNext": "Continue to confirmation",
         "successToast": "Refund request processed for payment {txnRef}.",
@@ -2147,6 +2214,7 @@
         "unknownNoticeBody": "This refund request is in an unknown state. Query VNPAY first, or mark it failed after verifying on the merchant portal.",
         "unknownNoticeTitle": "Refund status is unknown",
         "unknownRefundId": "Refund request ID: {id}",
+        "verifiedClaim": "Verified claim",
         "verifiedSystemErrorHint": "Confirm only when the refund is caused by a verified system error or excess payment.",
         "verifiedSystemErrorLabel": "Confirm this is a verified system error or excess payment",
         "verifiedSystemErrorRequired": "You must verify this is a system error before requesting a refund."
@@ -8322,6 +8390,37 @@
     }
   },
   "grading": {
+    "correction": {
+      "title": "Published score corrections",
+      "intro": "Preview a published rule change. Learners retain their official scores until publication.",
+      "caseId": "Correction case ID",
+      "open": "Open or reload case",
+      "create": "Create correction case",
+      "questionId": "Issued question ID",
+      "evidenceId": "Evidence reference",
+      "issuedVersion": "Issued question version",
+      "ruleVersion": "Published replacement version",
+      "makerId": "Prepared by (account ID)",
+      "scope": "Affected attempts and score comparison",
+      "caseVersion": "Case {id}, revision {version}",
+      "reload": "Reload the case before submitting another decision.",
+      "DRAFT": "Draft",
+      "IN_REVIEW": "Awaiting independent review",
+      "APPROVED": "Approved for publication",
+      "REJECTED": "Rejected",
+      "attemptId": "Attempt ID",
+      "before": "Official score before correction",
+      "previewScore": "Proposed score",
+      "publication": "Publication",
+      "published": "Published · revision {version}",
+      "unpublished": "Not published",
+      "preview": "Preview and submit for review",
+      "approve": "Approve this scope",
+      "reject": "Reject this scope",
+      "publish": "Publish remaining results",
+      "confirm": "Confirm the action for case {id}, revision {version}. Attempts in scope: {count}.",
+      "cancel": "Cancel"
+    },
     "detail": {
       "backToList": "Back to grading list",
       "claim": {
@@ -10321,5 +10420,21 @@
     "noEvents": "No matching events.",
     "prevPage": "‹ Previous",
     "nextPage": "Next ›"
+  },
+  "desk": {
+    "queue": "Support queue",
+    "case": "Support case {code}",
+    "incident": "Incident {code}",
+    "action": "Case action"
+  },
+  "reports": {
+    "overview": "Reports by group",
+    "reconcile": "Reconciliation",
+    "export": "Export report"
+  },
+  "journal": {
+    "search": "Search audit log",
+    "event": "Event {code}",
+    "trace": "Related events"
   }
 }

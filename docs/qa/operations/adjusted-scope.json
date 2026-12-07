@@ -1,0 +1,119 @@
+{
+  "issue": "UNI-3038",
+  "base": "a35887792fb256fdb956d0d4c676aca9cdcac3fd",
+  "previousProduct": "c705bae9786f30a04f3d5a9cc7ae5483db71b96a",
+  "candidate": "0053323b45166f6a017c586688cf5bbc15665520",
+  "inputs": {
+    ".github/workflows/e2e.yml": "5ed0fff58eb746395bd8658d1de2d1133b96c94ea85cb58c17c2c9822121053d",
+    "backend/src/test/java/vn/unicom/thi360/commerce/admin/OrderAttentionIT.java": "b527277cf62ddf07d67db6fdda0ecb233cb5c08cc12117c87c4b9c918579413e",
+    "e2e/tests/operations/report-cuts.spec.ts": "ec64fbd2198e59c90983bae9535ac2ca22eaff4442f2a3dacb5a53935f884c42",
+    "e2e/tests/helpers/board-browser/host.ts": "3faf9e66497a6ff840f8cc30eeedae83a98381e8cb874225c19ecb2f18d7ec5c",
+    "e2e/tests/helpers/board-browser/README.md": "90010cec43e415de0a4d92ca565c5c4c86c5760212dbf20c63dc92557b03f8f1"
+  },
+  "selector": {
+    "cases": [
+      {
+        "tag": "only-cut",
+        "result": {
+          "board_scope": "header-filter",
+          "run": "true",
+          "args": "tests/operations-reports.spec.ts"
+        }
+      },
+      {
+        "tag": "only-desk",
+        "result": {
+          "desk_layout": "true",
+          "run": "true",
+          "args": ""
+        }
+      },
+      {
+        "tag": "two-on-own",
+        "result": {
+          "board_scope": "header-filter",
+          "desk_layout": "true",
+          "run": "true",
+          "args": "tests/operations-reports.spec.ts"
+        }
+      },
+      {
+        "tag": "parent-and-cut",
+        "result": {
+          "run": "true",
+          "args": "tests/operations-reports.spec.ts"
+        }
+      },
+      {
+        "tag": "cut-and-unrelated-selected",
+        "result": {
+          "board_scope": "header-filter",
+          "shared": "true",
+          "run": "true",
+          "args": "tests/operations-reports.spec.ts tests/grading-attempts.spec.ts"
+        }
+      },
+      {
+        "tag": "unknown",
+        "result": {
+          "run": "false",
+          "args": ""
+        }
+      },
+      {
+        "tag": "manual-full-selector-only",
+        "result": {
+          "run": "true",
+          "args": "",
+          "shared": "true"
+        }
+      },
+      {
+        "tag": "whole-pr-selector-only",
+        "result": {
+          "desk_layout": "true",
+          "shared": "true",
+          "run": "true",
+          "args": "tests/admin-support-desk.spec.ts tests/attempt-result.spec.ts tests/grading-attempts.spec.ts tests/operations-audit.spec.ts tests/operations-reports.spec.ts tests/operations-shell.spec.ts tests/operations/desk-incident-membership.spec.ts tests/operations/desk-journal-roundtrip.spec.ts tests/operations/eligible-grant-prepare.spec.ts tests/operations/web-native-receipt.spec.ts tests/orders-refund-decision.spec.ts tests/orders-refund.spec.ts tests/published-score-correction.spec.ts tests/qa-failure-paths.spec.ts tests/qa-payment-rules.spec.ts tests/qa-refund-revoke.spec.ts tests/student-support.spec.ts"
+        }
+      }
+    ],
+    "workflowSha256": "5ed0fff58eb746395bd8658d1de2d1133b96c94ea85cb58c17c2c9822121053d",
+    "suiteRuns": 0
+  },
+  "board": {
+    "fixture": "qa-board-cuts-20261207-162400",
+    "build": "g-EJmrI3sQdzK3I8y9FKt",
+    "stats": {
+      "startTime": "2026-12-07T09:39:55.426Z",
+      "duration": 190272.92799999999,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "createdSnapshots": 2,
+    "secondReconciliationInProgress": true,
+    "serverDurationMs": 7153,
+    "oldAssertionTimeoutMs": 5000,
+    "completed": false,
+    "executedSpecSha256": "0c2759d18f2ecb74669e1c4ddbdd2ef125a46d756d4dcfc8f1b002ef665bb357",
+    "reportSha256": "fd2e8a3b4ed775cd94b717c7c2baf46380ec7f694aea93ab10463b16586ee237"
+  },
+  "order": {
+    "completed": false,
+    "reason": "Test inserted a successful refund without its completion timestamp; the real ledger requires it.",
+    "xmlSha256": "8bfe38ade6848912bf7f092a83d6b07f33872a3baa795b42e0200d70c674dddb"
+  },
+  "duo": {
+    "run": "web-run-081708",
+    "line": "SupportFixturePicker.swift:89",
+    "accountHierarchies": 4,
+    "videoFrames": 1,
+    "videoSeconds": "0.066667",
+    "serverUploads": 0,
+    "serverTickets": 0,
+    "folderVisibilityEstablished": false
+  },
+  "releaseApproved": false
+}

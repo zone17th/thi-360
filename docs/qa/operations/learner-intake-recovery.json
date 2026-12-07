@@ -1,0 +1,81 @@
+{
+  "sourceTree": "69ede9bc1b5e016884687ada5bed877104a7a840",
+  "buildInputsUnchangedSince": "ee076779ca37c796624f1c1c329c07fb4617f0bb",
+  "buildId": "OoNmilxzIdp-3gqw9hts1",
+  "browser": "158.0.8127.18",
+  "role": "authenticated learner",
+  "fixture": "LearnerTicketFilterBrowserIT",
+  "viewports": [
+    {
+      "width": 320,
+      "locale": "vi",
+      "screen": "HT-02",
+      "firstRead": "held, then fixture 503",
+      "retry": "Tab + Enter",
+      "retryStatus": 200,
+      "intakeAllowed": false,
+      "supportWrites": 0,
+      "publicContactReached": true,
+      "images": {
+        "loading": {
+          "file": "learner-recovery/HT-02-loading-320.png",
+          "sha256": "aa5087b8431b4ce92858b8ba08176447c2a3ab7261d504bb43ba9419769d460f"
+        },
+        "error": {
+          "file": "learner-recovery/HT-02-error-320.png",
+          "sha256": "0c16b466e8232686553e978c4fedd4f4a9b8f3ecd31f9bef9e426a111c0b82f2"
+        },
+        "recovered": {
+          "file": "learner-recovery/HT-02-recovered-320.png",
+          "sha256": "e31d54c14dc827d88fb422f5429db677db5e54dfde2d8841c9911a5933c9a15d"
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "locale": "en",
+      "screen": "HT-02",
+      "firstRead": "held, then fixture 503",
+      "retry": "Tab + Enter",
+      "retryStatus": 200,
+      "intakeAllowed": false,
+      "supportWrites": 0,
+      "publicContactReached": true,
+      "images": {
+        "loading": {
+          "file": "learner-recovery/HT-02-loading-1280.png",
+          "sha256": "7b0251d4c445289cbdca15363757bf1d47d9704d1863dea5777ce4df834b5b5b"
+        },
+        "error": {
+          "file": "learner-recovery/HT-02-error-1280.png",
+          "sha256": "4eefab2a969f48235aaec1ec2efc6e158c618018a65ca1a4fa164f4ee0da3358"
+        },
+        "recovered": {
+          "file": "learner-recovery/HT-02-recovered-1280.png",
+          "sha256": "b5e4fa8164e5996843d33afe3b1ac56d9244ec5d967d14c8aee0d7043074d346"
+        }
+      }
+    }
+  ],
+  "assertions": [
+    "No form, description field, file input, or submit button at any of the three sampled states.",
+    "While unavailable: error, keyboard access to Retry and public contact, no claim that intake is closed.",
+    "After Retry: backend confirms closed; Retry disappears. Keyboard opens the actual public support section in the viewport."
+  ],
+  "command": [
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dit.test=LearnerTicketFilterBrowserIT",
+    "test-compile",
+    "failsafe:integration-test",
+    "failsafe:verify"
+  ],
+  "run": "grant-clock-20261206-182003",
+  "junitSha256": "7b81e8eacc7e6dc8cc2ab58140c7820930f69b6e93e7d8903a021082c8e1e14e",
+  "mavenLogSha256": "93f8b76a74712df983673063931fd218cbeceb7b031da3d882fc2db1479962ca",
+  "testContainersCleaned": 4,
+  "imagePulls": 0,
+  "limits": "503 from the browser fixture. Closed decision from real local Spring via the student proxy. No message submitted or contact address activated. No claim about open intake, screen readers, or native apps in this run."
+}

@@ -1,0 +1,42 @@
+{
+    "pbi":  "PBI-01",
+    "key":  "UNI-1630",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77F0Z8GYTQ0YFHCN96TQTT5",
+    "title":  "PBI-01 Quản lý tài khoản và phân quyền",
+    "description":  "Theo SRS-HSA-QDA-001 mục 4.1.\n\nDanh sách tài khoản: tìm kiếm, lọc nhóm quyền/trạng thái, phân trang.\n\nTạo tài khoản, gán nhóm quyền, khóa/mở khóa, thu hồi phiên.\n\nPhân biệt quyền: xem/sửa ngân hàng, xuất bản, thay giá, xem đơn, hoàn tiền, phục hồi quyền, xem dữ liệu học viên, xuất báo cáo; kiểm tra ở máy chủ.\n\nTài khoản Google dùng định danh nhà cung cấp; không tự gộp tài khoản theo email.\n\nAC-01: tài khoản nội dung không có quyền hoàn tiền không thể hoàn kể cả gọi API trực tiếp; khóa tài khoản ngăn phiên mới; lịch sử vẫn truy vết được.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nQuản lý User\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Quản lý User",
+                        "href":  null,
+                        "name":  "Quản lý User",
+                        "title":  "Quản lý User"
+                    },
+                    {
+                        "aria":  "Remove Quản lý User",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Quản lý User",
+                            "kind":  "note",
+                            "id":  "01M77A1FE65AWTQ5J5C1WPZ8QV",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M77A1FE65AWTQ5J5C1WPZ8QV",
+                            "chars":  8841,
+                            "tables":  5,
+                            "media":  0
+                        }
+                    ]
+}

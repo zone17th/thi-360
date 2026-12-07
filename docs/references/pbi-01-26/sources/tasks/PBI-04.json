@@ -1,0 +1,210 @@
+{
+    "pbi":  "PBI-04",
+    "key":  "UNI-1633",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77F0ZA3BZ0DD944YC117DDA",
+    "title":  "PBI-04 Quản lý và thiết lập bài thi",
+    "description":  "Theo SRS-HSA-QDA-001 mục 4.4.\n\nVòng đời bài thi: tạo, sao chép, chỉnh nháp, kiểm tra, xem trước, xuất bản, ngừng bán, mở lại.\n\nThông tin chung, cấu trúc (phần, môn, tổ hợp, số câu, thời lượng, thang điểm), mẫu HSA/QDA FULL (150 câu, 195 phút).\n\nThiết lập ma trận ngay trong tab Cấu trúc và ma trận: MAPID, lớp, mức độ, dạng trả lời, câu đơn/chùm; quy đổi tỷ lệ sang số nguyên.\n\nKiểm tra khả thi toàn đề cho mọi tổ hợp bán; xem trước dùng cùng bộ sinh với lượt thật.\n\nSinh đề thật + snapshot; lỗi không mất lượt, không chạy đồng hồ.\n\nThông tin giới thiệu, một giá VND, quyền sử dụng; giá/quyền đã mua giữ theo đơn.\n\nAC-04: ma trận tạo/sửa trong bài thi; lỗi ở một tổ hợp chặn xuất bản tổ hợp đó; đề sinh đủ số câu và ràng buộc; cập nhật không sửa lượt cũ.\n\nĐiểm cần chốt: D01, D02, D07.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nThiết lập bài thi và ma trận đề\n\nUniNote\n\nThiết lập cấu trúc chi tiết đề HSA\n\nUniNote\n\nThiết lập cấu trúc chi tiết đề QDA\n\nUniNote\n\nThiết lập cấu trúc chi tiết đề BCA\n\nUniNote\n\nThiết lập cấu trúc và ma trận đề thi SP2E và SPT\n\nUniNote\n\nThiết lập bài thi và ma trận đề thi tốt nghiệp THPT\n\nUniNote\n\nThiết lập cấu trúc và ma trận bài thi V-ACT\n\nUniNote\n\nThiết lập cấu trúc đề thì H-SCA\n\nUniNote\n\nThiết lập cấu trúc đề động V-SAT\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập bài thi và ma trận đề",
+                        "href":  null,
+                        "name":  "Thiết lập bài thi và ma trận đề",
+                        "title":  "Thiết lập bài thi và ma trận đề"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập bài thi và ma trận đề",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc chi tiết đề HSA",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc chi tiết đề HSA",
+                        "title":  "Thiết lập cấu trúc chi tiết đề HSA"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc chi tiết đề HSA",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc chi tiết đề QDA",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc chi tiết đề QDA",
+                        "title":  "Thiết lập cấu trúc chi tiết đề QDA"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc chi tiết đề QDA",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc chi tiết đề BCA",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc chi tiết đề BCA",
+                        "title":  "Thiết lập cấu trúc chi tiết đề BCA"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc chi tiết đề BCA",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc và ma trận đề thi SP2E và SPT",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc và ma trận đề thi SP2E và SPT",
+                        "title":  "Thiết lập cấu trúc và ma trận đề thi SP2E và SPT"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc và ma trận đề thi SP2E và SPT",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập bài thi và ma trận đề thi tốt nghiệp THPT",
+                        "href":  null,
+                        "name":  "Thiết lập bài thi và ma trận đề thi tốt nghiệp THPT",
+                        "title":  "Thiết lập bài thi và ma trận đề thi tốt nghiệp THPT"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập bài thi và ma trận đề thi tốt nghiệp THPT",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc và ma trận bài thi V-ACT",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc và ma trận bài thi V-ACT",
+                        "title":  "Thiết lập cấu trúc và ma trận bài thi V-ACT"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc và ma trận bài thi V-ACT",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc đề thì H-SCA",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc đề thì H-SCA",
+                        "title":  "Thiết lập cấu trúc đề thì H-SCA"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc đề thì H-SCA",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Thiết lập cấu trúc đề động V-SAT",
+                        "href":  null,
+                        "name":  "Thiết lập cấu trúc đề động V-SAT",
+                        "title":  "Thiết lập cấu trúc đề động V-SAT"
+                    },
+                    {
+                        "aria":  "Remove Thiết lập cấu trúc đề động V-SAT",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Thiết lập bài thi và ma trận đề",
+                            "kind":  "note",
+                            "id":  "01M79WZHZQPKMS35QZHZM5WWCE",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M79WZHZQPKMS35QZHZM5WWCE",
+                            "chars":  23029,
+                            "tables":  11,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc chi tiết đề HSA",
+                            "kind":  "note",
+                            "id":  "01M7HXJHQ4C22HKEBP4SMTDYZ2",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7HXJHQ4C22HKEBP4SMTDYZ2",
+                            "chars":  17055,
+                            "tables":  11,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc chi tiết đề QDA",
+                            "kind":  "note",
+                            "id":  "01M7KR186YCP6DZVGM1H38557J",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7KR186YCP6DZVGM1H38557J",
+                            "chars":  14914,
+                            "tables":  14,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc chi tiết đề BCA",
+                            "kind":  "note",
+                            "id":  "01M7KT0X521G0EP584SY4BCBND",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7KT0X521G0EP584SY4BCBND",
+                            "chars":  14818,
+                            "tables":  11,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc và ma trận đề thi SP2E và SPT",
+                            "kind":  "note",
+                            "id":  "01M7KX97BXHDM9H1S2VX47SWPB",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7KX97BXHDM9H1S2VX47SWPB",
+                            "chars":  32158,
+                            "tables":  22,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập bài thi và ma trận đề thi tốt nghiệp THPT",
+                            "kind":  "note",
+                            "id":  "01M7M8EXWPZN7NDH484GJRXDD6",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7M8EXWPZN7NDH484GJRXDD6",
+                            "chars":  10039,
+                            "tables":  8,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc và ma trận bài thi V-ACT",
+                            "kind":  "note",
+                            "id":  "01M7M9949WMCV57HW8Y65RGWQV",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7M9949WMCV57HW8Y65RGWQV",
+                            "chars":  20081,
+                            "tables":  18,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc đề thì H-SCA",
+                            "kind":  "note",
+                            "id":  "01M7MEFX0EC1B1BH6FBAY4N982",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7MEFX0EC1B1BH6FBAY4N982",
+                            "chars":  16251,
+                            "tables":  16,
+                            "media":  0
+                        },
+                        {
+                            "name":  "Thiết lập cấu trúc đề động V-SAT",
+                            "kind":  "note",
+                            "id":  "01M7PD12Q8PQNWM4W9MFB71738",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7PD12Q8PQNWM4W9MFB71738",
+                            "chars":  11640,
+                            "tables":  10,
+                            "media":  0
+                        }
+                    ]
+}

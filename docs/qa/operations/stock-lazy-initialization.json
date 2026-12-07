@@ -1,0 +1,14 @@
+{
+  "classification": "Static inspection of the already failed stock JAR, not an additional startup run",
+  "develop": "ee6b875531522520dc3c9e43884425b919943c67",
+  "stockJarSha256": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1",
+  "springBootEntry": "BOOT-INF/lib/spring-boot-3.5.16.jar",
+  "springBootSha256": "2d5b16632402b840b0425ed52610071890bf8cb24c6c49af343bbde574123265",
+  "catalogClassSha256": "1d49b7eb1e32e31e4fc1854371d9e0951920698f4568ccf0b23cef716d996016",
+  "interface": "org.springframework.beans.factory.SmartInitializingSingleton",
+  "lazyInitializerBytecode": [
+    "30: ldc           #48                 // class org/springframework/beans/factory/SmartInitializingSingleton",
+    "33: invokestatic  #50                 // InterfaceMethod org/springframework/boot/LazyInitializationExcludeFilter.forBeanTypes:([Ljava/lang/Class;)Lorg/springframework/boot/LazyInitializationExcludeFilter;"
+  ],
+  "implication": "spring.main.lazy-initialization excludes this initializer; it cannot postpone its unconditional catalog INSERT. No DB privileges changed. Default stock cold-start runtime evidence is in roll-on-develop.json."
+}

@@ -1,0 +1,76 @@
+{
+  "mergedSourceTree": "c8a6a8af8a3d303468e05b2312606950061f8e0c",
+  "develop": "ee6b875531522520dc3c9e43884425b919943c67",
+  "run": "web-run-193508",
+  "webToAndroid": {
+    "ids": {
+      "runId": "a164b65d-2c95-4ce0-ad03-f4b1ec4629f1",
+      "ownerId": "86c654cd-ca26-4720-b3ac-afa60e7e715c",
+      "secondOwnerId": "3b77fca9-cc5a-469d-a8dc-2698239abe48",
+      "receiptId": "46b7ed5f-03c4-4594-9a52-21d42878eb0c",
+      "ticketId": "01a247b8-d4cd-7ac2-9fd9-4a69ec046009",
+      "messageId": "01a247b8-d810-75f0-8917-e1df75b68dfb",
+      "messageKey": "d4e642c3-d263-4fee-9ee9-de05a134e553",
+      "file1Id": "01a247b8-d67f-7929-b149-00a7bb0aba86",
+      "file2Id": "01a247b8-d731-7394-a4d8-e99aab699059"
+    },
+    "android": "passed",
+    "ios": "not verified by this run",
+    "apk": {
+      "app-dev-debug.apk": "5f67c949d4fbbf1a695dd915cb322f1315135d7b4cb2e503b61b697450996b94",
+      "app-dev-debug-androidTest.apk": "fcecd4ba6850d57c2af4ce8939e1380fde44b98f463831e5af36d1e9c215daae"
+    },
+    "evidenceSha256": {
+      "web-results\\web-native-receipt-create--c1204-iles-for-the-native-readers\\web-receipt.json": "3665f9ffc31bbf5f5cd5e96b78c837a6555b39d5c3e4d8f46fcab7ffb52ccec4",
+      "web.xml": "3e1ef402401043884bf84629b009edc427fc0f4d530fa792d57318d28f30d5b0",
+      "readWebReceipt-1796499639564957600.log": "9a33453990620f3e10f814eaeeae76ce7ff6f11d85b8561c10d420d1f9d6525e",
+      "secondOwnerCannotReadWebReceipt-1796499649513294200.log": "3738a85633d610c37ccd296c4d51d8792df2456e02ac8c227210204f3f72ad38"
+    }
+  },
+  "emulatorApi": 34,
+  "webBuildId": "K83XYIldYim29QB9Gv5Hq",
+  "backendAndFixture": {
+    "backendSha256": "f91b4bd6866af003585dcfea3b8ce5becbeb0e0369b4a6440aaf66d651a84837",
+    "fixtureSha256": "4edbaee4670927374e754f90b3b0fa8ce0cd7f3d27f338ba46b56bc7c439655b",
+    "sources": {
+      "CheckSamples.java": "ea97636c8f3eb5a30d5d72d8732f0634d9db2f2805e690ee8f198d6621084e05",
+      "PositiveFileConfiguration.java": "5b52c7317441b2cd2ac2232b30acedaa07a7b33e28b7b2a73863edc52e5bccbb",
+      "PrivateBucket.java": "cd3343ab2cdd80c1e8352033de296bf11382f7774393f47ea4e6112e57921b39"
+    }
+  },
+  "cachedImageIds": {
+    "quay.io/keycloak/keycloak:26.4": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "axllent/mailpit:v1.27": "sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68",
+    "cgr.dev/chainguard/minio:latest": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+    "postgres:16-alpine": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+    "redis:7-alpine": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2"
+  },
+  "services": {
+    "keycloak": "quay.io/keycloak/keycloak:26.4",
+    "keycloak-init": "quay.io/keycloak/keycloak:26.4",
+    "mailpit": "axllent/mailpit:v1.27",
+    "minio": "cgr.dev/chainguard/minio:latest",
+    "postgres": "postgres:16-alpine",
+    "redis": "redis:7-alpine"
+  },
+  "composePullPolicy": "never",
+  "observedPullEvents": 0,
+  "remainingProjectResources": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "nativeCounts": [
+    1,
+    1,
+    2
+  ],
+  "interruptionCounts": {
+    "beforeForward": 1,
+    "afterCommit": 1
+  },
+  "webBuildLogSha256": "92cd34eab288aa8041149ee2865ad76765b1ab7cfc0df424660aa8e2ff6969cc",
+  "serverLogSha256": "3c04a4df2e215abbeebccb053cd0ca11674e07c377dae68147e5927e9b8e99c3",
+  "command": "python web-support-run.py --native-interop --android-open --built-file-provider",
+  "scope": "Local Chromium and Android on one backend. iOS was not run. No CI or production."
+}

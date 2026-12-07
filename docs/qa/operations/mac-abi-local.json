@@ -1,0 +1,352 @@
+{
+  "source": "devin-mac / Xcode 27.1",
+  "runs": {
+    "abi-SUP": {
+      "tree": "c72d39c06bc4ea3bafcedc1e3c5609efd6579e6b",
+      "exit": 0,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-SUP.xcresult -quiet test -only-testing:Thi360Tests",
+      "xcresult": "abi-SUP.xcresult",
+      "counts": {
+        "passedTests": 741,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 741
+      },
+      "summarySha256": "702d508c6a8461158f7463765c3faaea009d3b292e9f420d479712d9f5291b20",
+      "testsSha256": "705db1e3de8d4d242c0bbb9731e61db45894a9d5079088508678148480a2fd99",
+      "cases": [
+        [
+          "ContractFixturesTests/testAllAuthContractFixturesDecodeIntoGeneratedOpenApiSchemas()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testAppearanceContractFixtureDecodesAndMatchesBuiltInDefaultPalette()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientEndToEndAgainstContractFixtureFiles()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testIndexCoversFolder()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract()",
+          "Passed"
+        ],
+        [
+          "ProfileContractFixturesTests/testOpenAPIContractExposesAllProfileAndDeletionOperationsAndDecodesEveryFixture()",
+          "Passed"
+        ]
+      ],
+      "fixtureCount": 2185,
+      "fixtureInventorySha256": "ee43b1e1b41c5c09740a6a40287d06f7a530b60b034ce038046a72d6cf4405af",
+      "fixtureBytesMatchGit": true,
+      "schemaLink": "../../../../../../contracts/mobile/openapi-mobile.json"
+    },
+    "abi-FILE": {
+      "tree": "567d07ebc37376acf5848f73aadbd0cb041b7739",
+      "exit": 0,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-FILE.xcresult -quiet test -only-testing:Thi360Tests",
+      "xcresult": "abi-FILE.xcresult",
+      "counts": {
+        "passedTests": 742,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 742
+      },
+      "summarySha256": "e19950d6fd159ec495cede1e85096a6691c5a3711e242cd9da9ebd1fae5fb379",
+      "testsSha256": "e7ef5afc7c92a2f1c7d2c6addc7e37f9043ed460fb03121b024a6175f6a03ce0",
+      "cases": [
+        [
+          "ContractFixturesTests/testAllAuthContractFixturesDecodeIntoGeneratedOpenApiSchemas()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testAppearanceContractFixtureDecodesAndMatchesBuiltInDefaultPalette()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientEndToEndAgainstContractFixtureFiles()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedEvidenceClientTransfersRawBytesInBothDirections()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testIndexCoversFolder()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract()",
+          "Passed"
+        ],
+        [
+          "ProfileContractFixturesTests/testOpenAPIContractExposesAllProfileAndDeletionOperationsAndDecodesEveryFixture()",
+          "Passed"
+        ]
+      ],
+      "fixtureCount": 2195,
+      "fixtureInventorySha256": "b134d3d546304c8c12175415cc0361837f9f3dd1cf11c5e2446548f2d1d56bc7",
+      "fixtureBytesMatchGit": true,
+      "schemaLink": "../../../../../../contracts/mobile/openapi-mobile.json"
+    },
+    "abi-EXAM": {
+      "tree": "08949f0b69dd19733b4ff708c06c44999700e0cf",
+      "exit": 0,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-EXAM.xcresult -quiet test -only-testing:Thi360Tests",
+      "xcresult": "abi-EXAM.xcresult",
+      "counts": {
+        "passedTests": 743,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 743
+      },
+      "summarySha256": "0c729aa84686aa65bea884c79817c5a8719454f59aa1ef6ab3fa7269272ecc5c",
+      "testsSha256": "9137a10aa94e42dc2a98953793ee645aabfc0ac50900b24418683b1492a59813",
+      "cases": [
+        [
+          "ContractFixturesTests/testAllAuthContractFixturesDecodeIntoGeneratedOpenApiSchemas()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testAppearanceContractFixtureDecodesAndMatchesBuiltInDefaultPalette()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientEndToEndAgainstContractFixtureFiles()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedEvidenceClientTransfersRawBytesInBothDirections()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testIndexCoversFolder()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract()",
+          "Passed"
+        ],
+        [
+          "ProfileContractFixturesTests/testOpenAPIContractExposesAllProfileAndDeletionOperationsAndDecodesEveryFixture()",
+          "Passed"
+        ]
+      ],
+      "fixtureCount": 2196,
+      "fixtureInventorySha256": "93468ffddcc326e3a61e512b9417afbdadbc73f72486d9b7f7d0d5aebcc782b7",
+      "fixtureBytesMatchGit": true,
+      "schemaLink": "../../../../../../contracts/mobile/openapi-mobile.json"
+    },
+    "abi-CLIENT": {
+      "tree": "8072a71b41c06942465cf4967e62606a8729873b",
+      "exit": 0,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=D08043E7-B3EA-4BF3-9301-2446CFA8E0E0' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-CLIENT.xcresult -quiet test -only-testing:Thi360Tests",
+      "xcresult": "abi-CLIENT.xcresult",
+      "counts": {
+        "passedTests": 743,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 743
+      },
+      "summarySha256": "585601877e0893b69576095376c8d92b4e1d05ba15bf9d0ca18e3cc6589bcd88",
+      "testsSha256": "a5db9f331bbe287962efccd182741239cddf12b912a8f75a1fcabc6ea72c8edc",
+      "cases": [
+        [
+          "ContractFixturesTests/testAllAuthContractFixturesDecodeIntoGeneratedOpenApiSchemas()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testAppearanceContractFixtureDecodesAndMatchesBuiltInDefaultPalette()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientEndToEndAgainstContractFixtureFiles()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedEvidenceClientTransfersRawBytesInBothDirections()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testIndexCoversFolder()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract()",
+          "Passed"
+        ],
+        [
+          "ProfileContractFixturesTests/testOpenAPIContractExposesAllProfileAndDeletionOperationsAndDecodesEveryFixture()",
+          "Passed"
+        ]
+      ],
+      "fixtureCount": 2199,
+      "fixtureInventorySha256": "90bad2bdd67e71301db2b0a9375cf24093d289b223991154471a427cabed7889",
+      "fixtureBytesMatchGit": true,
+      "schemaLink": "../../../../../../contracts/mobile/openapi-mobile.json"
+    },
+    "final-int-unit": {
+      "tree": "08d5546b3046ebf9ad7135ddca54452ab33605a7",
+      "exit": 0,
+      "command": "xcodebuild -jobs 4 -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=14430519-F1C2-411C-8A7A-52228A7AFB77' -derivedDataPath /Users/devin/ios/uni3010/apps/ios/DerivedData -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/final-int-unit.xcresult -quiet test -only-testing:Thi360Tests",
+      "xcresult": "final-int-unit.xcresult",
+      "counts": {
+        "passedTests": 755,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 755
+      },
+      "summarySha256": "ca4b6bf666a80dbcc642c8f77718e95e2160c4f56b80d0360bd7aa283fb005c9",
+      "testsSha256": "e462a911f69e798b0ea58845e6519cdcf139d0b90eeccdbcc8229f1f3efe395d",
+      "cases": [
+        [
+          "ContractFixturesTests/testAllAuthContractFixturesDecodeIntoGeneratedOpenApiSchemas()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testAppearanceContractFixtureDecodesAndMatchesBuiltInDefaultPalette()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientEndToEndAgainstContractFixtureFiles()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedEvidenceClientTransfersRawBytesInBothDirections()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testIndexCoversFolder()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testOpenApiSpecLinkMatchesCommittedMobileOpenApiContract()",
+          "Passed"
+        ],
+        [
+          "ProfileContractFixturesTests/testOpenAPIContractExposesAllProfileAndDeletionOperationsAndDecodesEveryFixture()",
+          "Passed"
+        ]
+      ]
+    },
+    "abi-CLIENT-index": {
+      "tree": "8072a71b41c06942465cf4967e62606a8729873b",
+      "exit": 65,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-CLIENT-index.xcresult -quiet test -only-testing:Thi360Tests/ContractFixturesTests/testGeneratedClientCoversEveryContractPath",
+      "xcresult": "abi-CLIENT-index.xcresult",
+      "counts": {
+        "passedTests": 0,
+        "failedTests": 1,
+        "skippedTests": 0,
+        "totalTestCount": 1
+      },
+      "summarySha256": "fb786e919fbcbf8d79e5358fb8b802a82dee4dbbe1ad0f7cdf1c5efc91754c66",
+      "testsSha256": "53d46c6ddb0fb635018c840dbb96b5e833de9c332728b854184a6f3c1f611a15",
+      "cases": [
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Failed"
+        ]
+      ]
+    },
+    "abi-CLIENT-decoder": {
+      "tree": "8072a71b41c06942465cf4967e62606a8729873b",
+      "exit": 65,
+      "command": "xcodebuild -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-CLIENT-decoder.xcresult -quiet test -only-testing:Thi360Tests/ContractFixturesTests/testEveryIndexedFixtureDecodes",
+      "xcresult": "abi-CLIENT-decoder.xcresult",
+      "counts": {
+        "passedTests": 0,
+        "failedTests": 1,
+        "skippedTests": 0,
+        "totalTestCount": 1
+      },
+      "summarySha256": "369621195773caaef7955205fec5c41a61fabcba6d3110202c00040d32bb621c",
+      "testsSha256": "4fad6d2822780521b41e7162254a3682ebd4659d449f77150b446d1daa3e2967",
+      "cases": [
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Failed"
+        ]
+      ]
+    },
+    "abi-CLIENT-restored": {
+      "tree": "8072a71b41c06942465cf4967e62606a8729873b",
+      "exit": 0,
+      "command": "xcodebuild -jobs 4 -project Thi360.xcodeproj -scheme Thi360Dev -destination 'platform=iOS Simulator,id=EF4C014D-717E-441F-84AC-745AC4A58721' -derivedDataPath /Users/devin/ios/uni3010-run/producer-DD -clonedSourcePackagesDirPath /Users/devin/ios/uni3010/apps/ios/DerivedData/SourcePackages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -skipPackagePluginValidation -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/devin/ios/uni3010-handoff/mac-results/abi-CLIENT-restored.xcresult -quiet test -only-testing:Thi360Tests/ContractFixturesTests/testGeneratedClientCoversEveryContractPath -only-testing:Thi360Tests/ContractFixturesTests/testEveryIndexedFixtureDecodes",
+      "xcresult": "abi-CLIENT-restored.xcresult",
+      "counts": {
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 2
+      },
+      "summarySha256": "033b608a73be9892a024c56157bdfa934086503a77bedcd8ad933b3dd5077d32",
+      "testsSha256": "04dbbec9dc23e49c3f9018cbece6885d29c6e4fa3239401e2bcf82de56c5cf18",
+      "cases": [
+        [
+          "ContractFixturesTests/testEveryIndexedFixtureDecodes()",
+          "Passed"
+        ],
+        [
+          "ContractFixturesTests/testGeneratedClientCoversEveryContractPath()",
+          "Passed"
+        ]
+      ]
+    }
+  },
+  "unchangedInputs": [
+    "CONTRACT:zero",
+    "POLICY:zero",
+    "FLOW:zero",
+    "TRACE:zero",
+    "MONEY:zero",
+    "METRIC:zero",
+    "REPORT:zero",
+    "EXPORT:zero"
+  ],
+  "scope": "Producer-specific local XCTest. The integration run includes working changes over its recorded tree. No VoiceOver, W5, joint receipt, hosted CI or final QA claim."
+}

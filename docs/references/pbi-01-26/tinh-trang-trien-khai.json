@@ -1,0 +1,1905 @@
+{
+  "updated": "03/12/2026",
+  "note": "Mã được đối chiếu ở develop 6fded378 (02/12/2026), cộng các thay đổi ngày 03/12/2026: trang giới thiệu bản mới đã vào develop (PR #343, UNI-3008) và đang sửa hai lỗi theo UNI-3011; dạng đề TSA (UNI-2921) đã làm xong trên nhánh tích hợp nhưng chưa vào develop; phần iOS của TSA đang tạm dừng. Không chạy lại build hay kiểm thử cho lần rà soát này. Mục ghi “Chưa làm” kèm lý do “bỏ theo quyết định” là phần đã được quyết định không làm, không phải việc bị sót.",
+  "pbis": {
+    "PBI-01": {
+      "overall": "mostly_done",
+      "summary": "Quản lý tài khoản, vai trò/quyền, lớp học, cấp hàng loạt, khóa/mở khóa kèm thu hồi phiên và nhật ký đã vào develop từ đợt 1 (in_review, chưa nghiệm thu). Đăng nhập Google chưa làm (UNI-2554 ở backlog) và quyết định dự án (gộp theo email) đang ngược với câu chữ PBI. Chưa có quyền riêng cho 'xuất báo cáo' và 'thay giá'.",
+      "items": [
+        {
+          "requirement": "Danh sách tài khoản: tìm kiếm, lọc nhóm quyền/trạng thái, phân trang",
+          "state": "done",
+          "evidence": "UNI-2544 PR #12, UNI-2546 PR #16; identity/api/AdminUserController.java (GET /admin/users); web-admin (shell)/users; e2e/tests/users.spec.ts"
+        },
+        {
+          "requirement": "Tạo tài khoản, gán nhóm quyền (vai trò, quyền trực tiếp, gán hàng loạt)",
+          "state": "done",
+          "evidence": "UNI-2541 PR #9, UNI-2545 PR #19, UNI-2892 PR #252; AdminRoleController, AdminUserAuthzController, AdminBulkAuthzController; web-admin /rbac/*"
+        },
+        {
+          "requirement": "Khóa/mở khóa tài khoản; khóa thì ngăn phiên mới",
+          "state": "done",
+          "evidence": "AdminUserController POST /{id}/deactivate, /activate; UserAccountAdminIT, SessionIT"
+        },
+        {
+          "requirement": "Thu hồi phiên",
+          "state": "done",
+          "evidence": "UserAdminService.revokeAllSessionsFailClosed (SessionStore + Keycloak logoutAllSessions) chạy khi khóa/đặt lại mật khẩu; không có endpoint thu hồi phiên riêng"
+        },
+        {
+          "requirement": "Phân biệt quyền xem/sửa ngân hàng, xuất bản, xem đơn, hoàn tiền, phục hồi quyền, xem dữ liệu học viên; kiểm tra ở máy chủ",
+          "state": "done",
+          "evidence": "identity/spi/Permissions.java (QUESTION.*, EXAM.PUBLISH, ORDER.VIEW/REFUND/RECOVER, USER.LEARNING_VIEW); @RequirePermission trên controller"
+        },
+        {
+          "requirement": "Quyền riêng cho 'thay giá' và 'xuất báo cáo'",
+          "state": "not_started",
+          "evidence": "Permissions.java không có mã quyền giá/xuất báo cáo riêng (đã tìm EXPORT, PRICE, REPORT); xuất đang đi theo quyền xem của từng màn"
+        },
+        {
+          "requirement": "Tài khoản Google dùng định danh nhà cung cấp; không tự gộp theo email",
+          "state": "not_started",
+          "evidence": "UNI-2554 (backlog); chỉ có enum IdentityProvider.GOOGLE, UserSource.GOOGLE; login-view.test.tsx khẳng định không có nút Google"
+        },
+        {
+          "requirement": "AC-01: tài khoản không có quyền hoàn tiền không hoàn được kể cả gọi API trực tiếp",
+          "state": "done",
+          "evidence": "RefundAdminController @RequirePermission(ORDER_REFUND); OrderPermissionMatrixIT, RefundApiIT; UNI-2553 PR #24, UNI-2744 PR #184"
+        },
+        {
+          "requirement": "AC-01: lịch sử thay đổi tài khoản/quyền vẫn truy vết được",
+          "state": "done",
+          "evidence": "UNI-2542 PR #8 (nhật ký chỉ ghi thêm, outbox); audit/api/AuditController.java"
+        },
+        {
+          "requirement": "Lớp học, cấp tài khoản hàng loạt (xem trước, lỗi theo dòng), hồ sơ học viên (theo UniNote)",
+          "state": "done",
+          "evidence": "UNI-2547 PR #15/#21, UNI-2548 PR #17/#22, UNI-2549 PR #18, UNI-2743 PR #175; AdminClassController, AdminImportBatchController"
+        }
+      ],
+      "open_points": [
+        "Đăng nhập Google chưa làm (UNI-2554); quyết định dự án 'gộp theo email' ngược với PBI 'không tự gộp', cần BA chốt",
+        "Chưa có quyền riêng 'thay giá' và 'xuất báo cáo'",
+        "Không có thao tác 'thu hồi phiên' độc lập; chỉ thu hồi kèm khóa tài khoản/đặt lại mật khẩu",
+        "Mọi issue ở in_review (đã gộp), chưa được người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2537",
+        "UNI-2541",
+        "UNI-2544",
+        "UNI-2545",
+        "UNI-2546",
+        "UNI-2547",
+        "UNI-2548",
+        "UNI-2549",
+        "UNI-2553",
+        "UNI-2554",
+        "UNI-2598",
+        "UNI-2892"
+      ],
+      "prs": [
+        "#9",
+        "#12",
+        "#15",
+        "#16",
+        "#17",
+        "#18",
+        "#19",
+        "#21",
+        "#22",
+        "#24",
+        "#38",
+        "#39",
+        "#252"
+      ],
+      "title": "Quản lý tài khoản và phân quyền"
+    },
+    "PBI-02": {
+      "overall": "mostly_done",
+      "summary": "API và màn Cấu hình chung đã vào develop: nhóm/giá trị, đổi thứ tự, ngừng dùng, chặn mã trùng, nơi đang dùng, quy tắc xóa, mã tổ hợp có phiên bản, nhập/xuất Excel. 52 giá trị của 6 nhóm cố định được nạp bằng migration; riêng mã tổ hợp QĐ01–QĐ05 chỉ nạp ở dữ liệu dev/test, môi trường thật phải nhập trên web.",
+      "items": [
+        {
+          "requirement": "Nạp Global List mặc định: kỳ thi, môn, lớp, mức độ, dạng câu, dạng bài",
+          "state": "done",
+          "evidence": "UNI-2550 PR #10, UNI-2759 PR #135; db/migration/catalog/V202611191822__catalog_system_values.sql (52 giá trị hệ thống)"
+        },
+        {
+          "requirement": "Nạp mặc định mã tổ hợp QĐ01–QĐ05 cho QDA",
+          "state": "unverified",
+          "evidence": "Chỉ thấy trong db/devdata/R__seed_catalog_dev_data.sql (dev/test); migration catalog thật không chèn QD01–05 (quyết định: giá trị thật nhập trên web)"
+        },
+        {
+          "requirement": "Admin thêm, sửa tên/mô tả, đổi thứ tự giá trị danh mục",
+          "state": "done",
+          "evidence": "catalog/api/AdminCatalogController.java (POST/PATCH items, PUT items/order); UNI-2552 PR #23; web-admin (shell)/catalog; e2e/tests/catalog.spec.ts"
+        },
+        {
+          "requirement": "Ngừng sử dụng; giá trị ngừng dùng không được chọn mới",
+          "state": "done",
+          "evidence": "CatalogStatus + CatalogUsageAndRulesIT, CatalogRefsAndLookupIT; UNI-2551 PR #14"
+        },
+        {
+          "requirement": "Chặn mã trùng (không phân biệt hoa thường, bỏ khoảng trắng)",
+          "state": "done",
+          "evidence": "catalog/domain/CatalogNormalizer.java, CatalogConflictException; CatalogBasicApiIT"
+        },
+        {
+          "requirement": "Xem nơi đang dùng",
+          "state": "done",
+          "evidence": "GET /admin/catalog/items/{id}/usages, /groups/{id}/usages; CombinationUsageProvider, TreeRefUsageProvider"
+        },
+        {
+          "requirement": "Chỉ xóa bản ghi chưa được tham chiếu",
+          "state": "done",
+          "evidence": "CatalogUsageAndRulesIT; UNI-2551 PR #14; CatalogSystemValuesIT (giá trị hệ thống không xóa được)"
+        },
+        {
+          "requirement": "Đổi quan hệ môn của tổ hợp đã công bố tạo phiên bản mới; lịch sử hiện đúng phiên bản đã dùng",
+          "state": "done",
+          "evidence": "CombinationVersion, GET items/{id}/versions, /combination-versions/{id}; CatalogCombinationApiIT; V202611140240__create_combination_tables.sql"
+        },
+        {
+          "requirement": "AC-02: thêm tổ hợp hợp lệ không cần sửa mã nguồn",
+          "state": "done",
+          "evidence": "Tổ hợp là giá trị danh mục tạo qua API/web (CatalogCombinationApiIT); V202611180316__combination_branch.sql"
+        },
+        {
+          "requirement": "Cây kiến thức MAPID 5 cấp và nạp bộ MAPID chủ (theo UniNote)",
+          "state": "done",
+          "evidence": "V202611301000__knowledge_five_levels.sql; UNI-2913 PR #296 (bộ MAPID đã nạp trên demo, production chưa)"
+        }
+      ],
+      "open_points": [
+        "Mã tổ hợp QĐ01–QĐ05 và giá trị thật chưa có trong migration production; cần Admin/BA nhập trên web",
+        "Bộ MAPID chủ mới nạp ở demo, chưa nạp production",
+        "Issue ở in_review, chưa nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2550",
+        "UNI-2551",
+        "UNI-2552",
+        "UNI-2759",
+        "UNI-2913"
+      ],
+      "prs": [
+        "#10",
+        "#14",
+        "#23",
+        "#135",
+        "#296"
+      ],
+      "title": "Quản lý danh mục dùng chung"
+    },
+    "PBI-03": {
+      "overall": "mostly_done",
+      "summary": "Ngân hàng câu hỏi (8 dạng, trạng thái Nháp/Sẵn sàng/Ngừng, phiên bản, nơi đang dùng, tìm/lọc, xem trước), nhập từ tệp bốn bước và trình soạn nội dung đầy đủ đã vào develop. Hiển thị công thức, bảng, hình có trên web và app native (app đợt 2 gộp 02/12). Tất cả ở in_review, chưa nghiệm thu; iOS đang tạm dừng.",
+      "items": [
+        {
+          "requirement": "Quản lý câu hỏi, đáp án, lời giải, nhóm/chùm; trạng thái Nháp/Sẵn sàng/Ngừng sử dụng",
+          "state": "done",
+          "evidence": "UNI-2609 PR #48/#51; questionbank/api/AdminQuestionController.java (/ready, /retire, bulk); QuestionStatusIT"
+        },
+        {
+          "requirement": "Gắn MAPID (cây kiến thức) cho câu hỏi và câu con",
+          "state": "done",
+          "evidence": "QuestionChildKnowledgeIT; UNI-2913 PR #296; web-admin features/questions (ChonKienThuc)"
+        },
+        {
+          "requirement": "Phiên bản câu hỏi; sửa câu đã dùng tạo phiên bản mới, không đổi snapshot/kết quả cũ",
+          "state": "done",
+          "evidence": "GET /{id}/versions, POST /{id}/versions/{n}/restore, /usage; ExamQuestionUsageIT, PublishedExamSnapshotConsistencyIT"
+        },
+        {
+          "requirement": "Danh sách có tìm kiếm, lọc kết hợp, phân trang, xem trước",
+          "state": "done",
+          "evidence": "QuestionSearchIT; web-admin (shell)/questions, /questions/[id]/(detail)/preview; UNI-2619 PR #60"
+        },
+        {
+          "requirement": "Import theo mẫu: ánh xạ cột, kiểm tra, lỗi theo dòng, xem trước, xác nhận",
+          "state": "done",
+          "evidence": "UNI-2615 PR #55; QuestionImportController (template, uploads, validate, commit); domain/importing/ColumnMapping.java; QuestionImportValidationIT"
+        },
+        {
+          "requirement": "Import lặp không tạo bản sao",
+          "state": "done",
+          "evidence": "QuestionImportDuplicateIT, QuestionIdempotencyIT"
+        },
+        {
+          "requirement": "Chùm chọn nguyên chùm, không đếm trùng câu; nhóm Văn/Tiếng Anh",
+          "state": "done",
+          "evidence": "UNI-2611 PR #50 (PaperSolver), UNI-2673 PR #98; FlexibleSetTest, ExamAnswerQuotaQuestionSetIT, ExamLiteratureRowsIT"
+        },
+        {
+          "requirement": "Quy tắc đảo đáp án (cờ giữ thứ tự phương án)",
+          "state": "done",
+          "evidence": "UNI-2648 PR #79; docs/specs/2026-11-17-giu-thu-tu-phuong-an.md"
+        },
+        {
+          "requirement": "AC-03: không cho câu thiếu đáp án vào Sẵn sàng",
+          "state": "done",
+          "evidence": "QuestionReadinessTests, GET /{id}/readiness; UNI-2639 PR #69"
+        },
+        {
+          "requirement": "AC-03: công thức, bảng, hình xem được trên web",
+          "state": "done",
+          "evidence": "UNI-2638 (PR #68–#77), UNI-2733 PR #122 (RichTextView, KaTeX, mhchem trong packages/ui); e2e/tests/rich-text-editor.spec.ts"
+        },
+        {
+          "requirement": "AC-03: công thức, bảng, hình xem được trên app",
+          "state": "done",
+          "evidence": "UNI-2820 PR #334; apps/android/.../feature/player/PlayerContent.kt; apps/ios/Thi360; follow-up UNI-2986/2989; iOS đang tạm dừng"
+        }
+      ],
+      "open_points": [
+        "Quy tắc 'chọn đủ tập đáp án mới đủ điểm' trong phụ lục là đề xuất, chờ BA xác nhận",
+        "Việc tồn của app (UNI-2986, UNI-2989, UNI-2978, UNI-2980, UNI-2985) và iOS tạm dừng",
+        "Issue ở in_review, chưa nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2606",
+        "UNI-2609",
+        "UNI-2614",
+        "UNI-2615",
+        "UNI-2619",
+        "UNI-2638",
+        "UNI-2648",
+        "UNI-2733",
+        "UNI-2820"
+      ],
+      "prs": [
+        "#48",
+        "#51",
+        "#53",
+        "#55",
+        "#60",
+        "#63",
+        "#68",
+        "#69",
+        "#72",
+        "#73",
+        "#74",
+        "#75",
+        "#76",
+        "#77",
+        "#79",
+        "#122",
+        "#334"
+      ],
+      "title": "Quản lý ngân hàng câu hỏi"
+    },
+    "PBI-04": {
+      "overall": "mostly_done",
+      "summary": "Vòng đời bài thi, cấu trúc và ma trận trong tab Cấu trúc, kiểm tra khả thi theo tổ hợp, xem trước dùng cùng bộ sinh, công bố/ngừng bán, sinh đề thật kèm snapshot, thông tin bán và giá đã vào develop cho 9 kỳ thi. Kỳ thi thứ 10 (TSA, UNI-2921) xong trên integration/tsa nhưng chưa gộp develop. Thao tác 'mở lại' sau ngừng bán chưa xác minh được trong mã.",
+      "items": [
+        {
+          "requirement": "Vòng đời: tạo, sao chép, chỉnh nháp, kiểm tra, xem trước, xuất bản, ngừng bán",
+          "state": "done",
+          "evidence": "exam/api/ExamAdminController (POST /exams, /duplicate), ExamCheckController, ExamPreviewController, ExamVersionController (/publish), /discontinue; UNI-2618 PR #59"
+        },
+        {
+          "requirement": "Mở lại bài thi sau khi ngừng bán",
+          "state": "unverified",
+          "evidence": "Không thấy endpoint reopen/mở bán lại (đã tìm reopen, resume, 'mở lại' trong backend/exam); ExamVersionLifecycleIT chỉ kiểm discontinue"
+        },
+        {
+          "requirement": "Thông tin chung, cấu trúc (phần, môn, tổ hợp, số câu, thời lượng, thang điểm); mẫu HSA/QDA FULL 150 câu/195 phút",
+          "state": "done",
+          "evidence": "UNI-2610 PR #52; db/migration/exam/V202611161801__seed_exam_templates.sql; ExamTemplateIT; e2e wave-2b-qda-full.spec.ts"
+        },
+        {
+          "requirement": "Ma trận ngay trong tab Cấu trúc và ma trận: MAPID, lớp, mức độ, dạng trả lời, câu đơn/chùm",
+          "state": "done",
+          "evidence": "UNI-2649 (PR #120), form theo môn UNI-2761..2766 (PR #143–#162); web-admin exams/[id]/(editor)/structure; ExamMapidRulesIT"
+        },
+        {
+          "requirement": "Quy đổi tỷ lệ sang số câu nguyên",
+          "state": "done",
+          "evidence": "exam solver QuotaApportionerTest, GroupPercentRemainderTest; UNI-2672 PR #94"
+        },
+        {
+          "requirement": "Kiểm tra khả thi toàn đề cho mọi tổ hợp bán; lỗi một tổ hợp chặn xuất bản tổ hợp đó",
+          "state": "done",
+          "evidence": "ExamCheckUnitCombinationIT, ExamPublishAllPathsIT, ExamUnpublishedCombinationPathsIT; UNI-2616 PR #57, UNI-2676 PR #104"
+        },
+        {
+          "requirement": "Xem trước/sinh thử dùng cùng bộ sinh với lượt thật",
+          "state": "done",
+          "evidence": "UNI-2707 PR #138 (PaperSolverPort, PreviewPaperPort); PreviewPaperPortIT; UNI-2742 PR #183"
+        },
+        {
+          "requirement": "Sinh đề thật + snapshot; lỗi sinh không mất lượt, không chạy đồng hồ",
+          "state": "done",
+          "evidence": "UNI-2721 PR #157, UNI-2723 PR #164; PaperGenerationIT, PublishedExamSnapshotConsistencyIT; e2e qa-failure-paths.spec.ts"
+        },
+        {
+          "requirement": "Thông tin giới thiệu, một giá VND, quyền sử dụng; giá/quyền đã mua giữ theo đơn",
+          "state": "done",
+          "evidence": "UNI-2706 PR #140, UNI-2738 PR #144; ExamListingController, ExamListingPublishIT; web-admin exams/[id]/(editor)/listing"
+        },
+        {
+          "requirement": "AC-04: cập nhật bài thi không sửa lượt cũ (phiên bản công bố bất biến)",
+          "state": "done",
+          "evidence": "ExamVersionSnapshotTest, ExamPublishRulesChangedIT, PublishedExamPortIT"
+        },
+        {
+          "requirement": "Mẫu và quy tắc theo kỳ thi trong phụ lục: HSA, QDA, BCA, SP2E, SPT, THPT, V-ACT, H-SCA, V-SAT",
+          "state": "done",
+          "evidence": "UNI-2649 PR #120 (đợt 2B), UNI-2671, UNI-2687; e2e exam-preview-nine-kinds.spec.ts, qa-nine-kinds.spec.ts"
+        },
+        {
+          "requirement": "Kỳ thi thứ 10 TSA (ngoài câu chữ PBI-04, bổ sung sau)",
+          "state": "in_progress",
+          "evidence": "UNI-2921: xong trên nhánh integration/tsa, PR vào develop đang chạy CI, chưa gộp"
+        }
+      ],
+      "open_points": [
+        "TSA (UNI-2921) chưa gộp vào develop",
+        "Chưa xác minh được thao tác 'mở lại' sau ngừng bán",
+        "Điểm cần chốt D01, D02, D07 còn mở phía BA",
+        "Issue ở in_review, chưa nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2606",
+        "UNI-2610",
+        "UNI-2611",
+        "UNI-2616",
+        "UNI-2618",
+        "UNI-2620",
+        "UNI-2649",
+        "UNI-2671",
+        "UNI-2687",
+        "UNI-2706",
+        "UNI-2707",
+        "UNI-2721",
+        "UNI-2749",
+        "UNI-2921"
+      ],
+      "prs": [
+        "#50",
+        "#52",
+        "#57",
+        "#59",
+        "#61",
+        "#63",
+        "#120",
+        "#138",
+        "#140",
+        "#144",
+        "#157",
+        "#164",
+        "#183"
+      ],
+      "title": "Quản lý và thiết lập bài thi"
+    },
+    "PBI-05": {
+      "overall": "mostly_done",
+      "summary": "Trang giới thiệu, danh mục có lọc/tìm/phân trang, thẻ bài thi, trang chi tiết công khai, FAQ, khối hỗ trợ và luồng mua qua đăng nhập đã vào develop; bản landing mới 'landing A' gộp hôm 03/12 (PR #343) và lên demo. Đang sửa hai lỗi landing ở UNI-3011. Chính sách hoàn tiền trên trang mới là câu chung, chưa có nội dung chính thức.",
+      "items": [
+        {
+          "requirement": "Landing: giới thiệu, danh mục, lợi ích, hướng dẫn mua–thi–xem kết quả, FAQ, thông tin hỗ trợ",
+          "state": "done",
+          "evidence": "UNI-2730 PR #149; UNI-3008 PR #343 (ab6e62a1, đã lên demo); web-student features/storefront/landing-sections.tsx, support-section"
+        },
+        {
+          "requirement": "Hai lỗi landing sau PR #343: nền section, kéo chuột trên danh sách bài thi",
+          "state": "in_progress",
+          "evidence": "UNI-3011 (đang sửa, chưa gộp)"
+        },
+        {
+          "requirement": "Thẻ bài thi: ảnh, tên, nhãn kỳ thi, FULL/bài lẻ, phần/môn, số câu, thời gian, lượt, thời hạn, một giá",
+          "state": "done",
+          "evidence": "features/storefront/product-card.tsx + product-card.test.tsx; UNI-2888 PR #245/#250; StorefrontProjectionIT"
+        },
+        {
+          "requirement": "Nút Xem chi tiết, Mua bài thi, Vào bài thi (nếu đã có quyền)",
+          "state": "done",
+          "evidence": "features/storefront/access-action.tsx, buy-panel.tsx; UNI-2715 PR #146 (exam-access, /me/exams)"
+        },
+        {
+          "requirement": "Bộ lọc kỳ thi, hình thức, phần/môn; tìm theo tên/mã; phân trang",
+          "state": "done",
+          "evidence": "StorefrontPublicController GET /public/storefront/products (q, kind, format, subject, part, page, size), /filters; UNI-2712 PR #141"
+        },
+        {
+          "requirement": "Không hiển thị bản nháp hoặc đã ngừng bán; đường dẫn ngừng bán báo ngừng bán",
+          "state": "done",
+          "evidence": "StorefrontProjectionIT, StorefrontPublicApiIT; features/storefront/exam-status-views.tsx"
+        },
+        {
+          "requirement": "Chi tiết: mô tả, cấu trúc từng phần, tổ hợp, cách làm/chấm, quyền AI/ôn luyện, chính sách kết quả",
+          "state": "done",
+          "evidence": "features/storefront/exam-detail-view.tsx (rights.practice, rights.ai); web-student exams/[code]/page.tsx; e2e storefront.spec.ts"
+        },
+        {
+          "requirement": "Chính sách hoàn tiền trên trang chi tiết",
+          "state": "unverified",
+          "evidence": "exam-detail-view.tsx dùng khóa policy.refundPending: câu chung 'theo chính sách do đơn vị vận hành công bố', chưa có nội dung chính thức"
+        },
+        {
+          "requirement": "Chưa đăng nhập vẫn xem được; nhấn mua chuyển đăng nhập và quay lại đúng sản phẩm",
+          "state": "done",
+          "evidence": "e2e/tests/qa-guest-purchase-hsa.spec.ts; features/account/account-links.ts (withCallbackUrl); optional-session.test.tsx"
+        },
+        {
+          "requirement": "Không công khai đáp án/bộ đề thực tế",
+          "state": "done",
+          "evidence": "StorefrontPublicApiIT dùng ForbiddenKeysAssert; StorefrontFrozenShapeIT"
+        },
+        {
+          "requirement": "Trạng thái rỗng, lỗi tải có thử lại",
+          "state": "done",
+          "evidence": "features/storefront/catalog-section.tsx (EmptyState, loadMoreRetry, onRetry) + catalog-section.test.tsx"
+        },
+        {
+          "requirement": "Danh mục trên app native Android/iOS",
+          "state": "done",
+          "evidence": "UNI-2820 PR #334 (port cổng học viên); iOS đang tạm dừng, việc tồn UNI-2986/2989"
+        }
+      ],
+      "open_points": [
+        "UNI-3011: nền section và kéo chuột trên danh sách bài thi của landing đang sửa",
+        "Nội dung chính sách hoàn tiền chính thức chưa có (đang là câu chung)",
+        "Logo Thi 360 chính thức chưa có người nhận",
+        "UNI-3008 và các issue khác ở in_review, chưa nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2702",
+        "UNI-2712",
+        "UNI-2715",
+        "UNI-2730",
+        "UNI-2737",
+        "UNI-2888",
+        "UNI-3008",
+        "UNI-3011"
+      ],
+      "prs": [
+        "#141",
+        "#146",
+        "#149",
+        "#178",
+        "#245",
+        "#250",
+        "#343"
+      ],
+      "title": "Trang giới thiệu và danh mục bài thi"
+    },
+    "PBI-06": {
+      "overall": "partial",
+      "summary": "Đăng ký, xác minh email, đăng nhập mật khẩu, chặn đăng nhập sai, quên/đặt lại mật khẩu, hồ sơ, đổi email và khôi phục phiên giữa lượt thi đã vào develop trên web và app. Toàn bộ phần Google (đăng nhập, liên kết tài khoản) chưa làm, nằm ở backlog UNI-2554. Điểm D11 còn mở.",
+      "items": [
+        {
+          "requirement": "Đăng ký: tên đăng nhập không trùng (chuẩn hóa hoa/thường), họ tên, email, mật khẩu, điều khoản; kiểm tra ở máy chủ",
+          "state": "done",
+          "evidence": "UNI-2710 PR #137, UNI-2731 PR #142; AuthController POST /auth/register; SelfRegistrationIT; e2e account-register.spec.ts"
+        },
+        {
+          "requirement": "Xác minh email khi đăng ký",
+          "state": "done",
+          "evidence": "POST /auth/register/verify, /resend; EmailVerificationIT; web-student verify-email/page.tsx"
+        },
+        {
+          "requirement": "Đăng nhập bằng mật khẩu",
+          "state": "done",
+          "evidence": "UNI-2540 PR #6, UNI-2556 PR #13; AuthFlowIT; e2e sso.spec.ts"
+        },
+        {
+          "requirement": "Đăng nhập Google (định danh đã xác minh, không cấp mật khẩu mặc định)",
+          "state": "not_started",
+          "evidence": "UNI-2554 backlog; không có luồng Google trong backend/web/app (chỉ enum); login-view.test.tsx kiểm không có nút Google"
+        },
+        {
+          "requirement": "Quên mật khẩu: liên kết/mã có thời hạn, dùng một lần; phản hồi không lộ email có tài khoản",
+          "state": "done",
+          "evidence": "UNI-2711 PR #139; PasswordForgotIT, PasswordResetIT, PasswordResetRateLimitIT; e2e account-password-reset.spec.ts"
+        },
+        {
+          "requirement": "Hạn chế đăng nhập sai nhiều lần",
+          "state": "done",
+          "evidence": "LoginThrottleIT; identity/application/AuthService.java"
+        },
+        {
+          "requirement": "Hồ sơ: định danh, họ tên, email, phương thức đăng nhập",
+          "state": "done",
+          "evidence": "MeProfileController, UserLoginMethodResponse; MeProfileIT; web-student account/profile/page.tsx"
+        },
+        {
+          "requirement": "Đổi email cần xác minh lại",
+          "state": "done",
+          "evidence": "MeEmailController (/me/email/change, /change/confirm); EmailChangeIT; e2e account-email-change.spec.ts"
+        },
+        {
+          "requirement": "Liên kết Google phải chứng minh sở hữu, không gộp theo email",
+          "state": "not_started",
+          "evidence": "Không có endpoint/màn liên kết Google (đã tìm 'google' trong backend, web, android, ios); thuộc UNI-2554"
+        },
+        {
+          "requirement": "Mất phiên giữa lượt: xác thực lại, giữ snapshot và thời gian máy chủ",
+          "state": "done",
+          "evidence": "UNI-2724 PR #166, UNI-2734 PR #179; e2e attempt-resilience.spec.ts, session-refresh.spec.ts; attempt-player/takeover-dialog.tsx"
+        },
+        {
+          "requirement": "AC-06: tài khoản A không xem/tiếp tục lượt của B; đăng nhập lại khôi phục đúng quyền đã mua",
+          "state": "done",
+          "evidence": "AttemptAnswerIT, AttemptAssetIT (kiểm chủ sở hữu), MyExamsAccessIT, OrderAccessIT"
+        },
+        {
+          "requirement": "Đăng ký/đăng nhập/quên mật khẩu trên app native",
+          "state": "done",
+          "evidence": "UNI-2785 PR #216 (UNI-2798 PR #208, UNI-2803..2808); MobileAuthController; MobileAuthIT, MobileRegisterIT"
+        }
+      ],
+      "open_points": [
+        "Đăng nhập Google và liên kết Google chưa làm (UNI-2554); quy tắc gộp theo email của dự án ngược với PBI, cần BA chốt",
+        "Điểm cần chốt D11 còn mở",
+        "iOS đang tạm dừng",
+        "Issue ở in_review, chưa nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2540",
+        "UNI-2554",
+        "UNI-2556",
+        "UNI-2710",
+        "UNI-2711",
+        "UNI-2724",
+        "UNI-2731",
+        "UNI-2734",
+        "UNI-2785",
+        "UNI-2798"
+      ],
+      "prs": [
+        "#6",
+        "#13",
+        "#137",
+        "#139",
+        "#142",
+        "#166",
+        "#179",
+        "#208",
+        "#216"
+      ],
+      "title": "Đăng ký đăng nhập và thông tin cá nhân"
+    },
+    "PBI-07": {
+      "overall": "mostly_done",
+      "summary": "Màn xác nhận mua, tạo đơn, cổng VNPAY (giả lập và thật ở sandbox), IPN, trang quay lại không cấp quyền, chống cấp trùng, đổi giá tạo đơn thay thế, chặn khi ngừng bán, tiền về muộn vào đối soát và phục hồi cấp quyền đã vào develop. VNPAY mới chạy ở sandbox (SIT khóa querydr/refund, hoàn tiền thủ công); điểm D08 còn mở.",
+      "items": [
+        {
+          "requirement": "Chỉ mua cho tài khoản đang đăng nhập; người nhận lấy từ phiên",
+          "state": "done",
+          "evidence": "commerce/order/api/OrderController.java (/api/v1/me/orders); OrderCreateIT, OrderAccessIT"
+        },
+        {
+          "requirement": "Màn xác nhận mua: bài thi, cấu trúc/tổ hợp, quyền, tài khoản mua (chỉ đọc), một giá VND, chính sách hoàn tiền",
+          "state": "done",
+          "evidence": "UNI-2732 PR #167; web-student features/checkout/checkout-view.tsx (accountChanged, refund.title); e2e checkout.spec.ts"
+        },
+        {
+          "requirement": "Máy chủ kiểm tra giá/tình trạng/quyền, tạo đơn, tạo yêu cầu thanh toán, chuyển VNPAY",
+          "state": "done",
+          "evidence": "UNI-2716 PR #163, UNI-2717 PR #165; OrderService, commerce/payment/vnpay; VnpayPayUrlTest, VnpaySignatureVectorTest"
+        },
+        {
+          "requirement": "Máy chủ xác minh kết quả (chữ ký, đơn, số tiền, tiền tệ, mã giao dịch) rồi tự cấp quyền",
+          "state": "done",
+          "evidence": "VnpayIpnController; VnpayIpnIT, FulfillmentServiceIT, OrderAmountBoundaryIT"
+        },
+        {
+          "requirement": "Trang quay lại không là bằng chứng cấp quyền (giả mạo không cấp quyền)",
+          "state": "done",
+          "evidence": "VnpayReturnController; VnpayReturnIT; e2e qa-payment-rules.spec.ts"
+        },
+        {
+          "requirement": "Callback lặp chỉ tạo một quyền",
+          "state": "done",
+          "evidence": "VnpayIpnConcurrencyIT, EntitlementGrantConcurrencyIT, FulfillmentConcurrencyIT, PaymentCountingRulesIT"
+        },
+        {
+          "requirement": "Không biến Chưa xác định thành Thất bại; tra soát trước khi thu lại",
+          "state": "done",
+          "evidence": "QueryDrWorkerIT, QueryDrMappingIT, ReconciliationWorkerIT; UNI-2717 PR #165"
+        },
+        {
+          "requirement": "Đổi giá khi đơn chờ: hiện giá cũ/mới, xác nhận, tạo đơn mới, đơn cũ đánh dấu đã thay thế",
+          "state": "done",
+          "evidence": "OrderPriceChangedException, OrderReplaceIT; checkout-view.tsx (showPriceChangedBanner)"
+        },
+        {
+          "requirement": "Ngừng bán thì chặn phiên thanh toán mới",
+          "state": "done",
+          "evidence": "OrderService + OrderExceptionAdvice; OrderPayCancelIT, OrderCreateIT; e2e qa-payment-rules.spec.ts"
+        },
+        {
+          "requirement": "Giao dịch đến muộn vào đối soát",
+          "state": "done",
+          "evidence": "LatePaymentIT, LatePaymentAfterExpiryIT, LateSuccessReviewIT; AdminOrderController POST .../late-success; UNI-2718 PR #168"
+        },
+        {
+          "requirement": "Đã thu tiền nhưng cấp quyền lỗi: thử lại/phục hồi, không thu thêm",
+          "state": "done",
+          "evidence": "FulfillmentRetryWorkerIT, OrderRecoverIT; AdminOrderController POST /orders/{code}/fulfill (quyền ORDER.RECOVER)"
+        },
+        {
+          "requirement": "Voucher giảm đủ thì cấp quyền không qua VNPAY; một quyền mỗi đơn (theo UniNote)",
+          "state": "done",
+          "evidence": "FreeOrderIT, OrderVoucherConcurrencyIT; e2e qa-voucher-100.spec.ts; UNI-2713 PR #156"
+        },
+        {
+          "requirement": "Chạy VNPAY thật ngoài sandbox (merchant production, querydr/refund tự động)",
+          "state": "unverified",
+          "evidence": "UNI-2709 PR #121, UNI-2719 PR #173 chỉ kiểm sandbox qua demo; SIT khóa querydr/refund nên hoàn thủ công (AD-116)"
+        }
+      ],
+      "open_points": [
+        "VNPAY mới kiểm ở sandbox; chưa có merchant production, querydr/refund tự động chưa kiểm được trên cổng thật",
+        "Điểm cần chốt D08 còn mở",
+        "Issue ở trạng thái đã gộp, chưa được người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2702",
+        "UNI-2709",
+        "UNI-2713",
+        "UNI-2714",
+        "UNI-2716",
+        "UNI-2717",
+        "UNI-2718",
+        "UNI-2719",
+        "UNI-2720",
+        "UNI-2732",
+        "UNI-2744"
+      ],
+      "prs": [
+        "#121",
+        "#128",
+        "#156",
+        "#163",
+        "#165",
+        "#167",
+        "#168",
+        "#173",
+        "#174",
+        "#184"
+      ],
+      "title": "Mua bài thi và thanh toán"
+    },
+    "PBI-08": {
+      "overall": "mostly_done",
+      "summary": "Quản lý đơn hàng, người mua, chi tiết đơn, cấp quyền lại và hoàn tiền đã có đủ ở backend và web quản trị, đã vào develop qua PR #185 (đợt 3), đang chờ người nghiệm thu. Phần còn hở là hoàn tiền qua API VNPAY thật: sandbox khóa refund/querydr nên chưa kiểm chứng được với cổng, hai câu hỏi gửi VNPAY chưa có trả lời. Cột \"hạn\" bị bỏ theo quyết định C8 (không có thời hạn sử dụng).",
+      "items": [
+        {
+          "requirement": "Danh sách đơn: mã đơn, tài khoản, bài thi, số tiền, thời điểm, kết quả thanh toán (Thành công/Thất bại/Chưa có kết quả), trạng thái hoàn tiền",
+          "state": "done",
+          "evidence": "PR #168 (CM-5), #170 (FA-3); backend commerce/admin/api/AdminOrderSummary.java; apps/web-admin/src/app/(shell)/orders"
+        },
+        {
+          "requirement": "Bộ lọc đơn: thời gian, mã đơn/mã giao dịch, tài khoản, bài thi, kết quả thanh toán, hoàn tiền",
+          "state": "done",
+          "evidence": "AdminOrderController GET /api/v1/admin/orders (q, examId, from, to, paymentStatus, refundStatus); AdminOrderQueryRepository tìm txn_ref"
+        },
+        {
+          "requirement": "Danh sách người mua theo bài thi: số lần mua, đơn liên quan, ngày thanh toán, lượt được cấp/đã dùng/còn lại",
+          "state": "done",
+          "evidence": "GET /api/v1/admin/exams/{id}/buyers; ExamBuyerRow.java; web-admin /orders/buyers; BuyersIT"
+        },
+        {
+          "requirement": "Cột \"hạn\" của quyền trong danh sách người mua",
+          "state": "not_started",
+          "evidence": "Không làm theo quyết định C8 (BA xác nhận không có thời hạn sử dụng), docs/specs/2026-11-16-thuong-mai-pbi-05-09.md; ExamBuyerRow không có trường hạn"
+        },
+        {
+          "requirement": "Tổng người mua đếm theo tài khoản, không nhầm thành tổng đơn (AC-08)",
+          "state": "done",
+          "evidence": "ExamBuyersResponse.totalBuyers; BuyersIT.groupsByDistinctBuyerUserExcludesUnpaidOrdersAndIncludesEntitlementCounters"
+        },
+        {
+          "requirement": "Chi tiết đơn: thông tin đã chốt, từng lần thanh toán, mã giao dịch, thực thu, đã hoàn, quyền liên quan, lịch sử xử lý",
+          "state": "done",
+          "evidence": "AdminOrderDetailResponse (payments, refunds, grants, orderHistory, auditEvents); web-admin /orders/[code]; AdminOrderDetailIT"
+        },
+        {
+          "requirement": "Tiếp tục cấp quyền cho đơn đã thu tiền nhưng cấp quyền lỗi: idempotent, không mở lại VNPAY, không cộng lượt hai lần",
+          "state": "done",
+          "evidence": "POST /api/v1/admin/orders/{code}/fulfill (Idempotency-Key); OrderRecoverIT.concurrentAdminsAndRetryWorkerGrantExactlyOnce"
+        },
+        {
+          "requirement": "Hoàn tiền: cần quyền riêng, phải xác nhận lỗi hệ thống đã xác minh, chỉ trên giao dịch đã thu thành công",
+          "state": "done",
+          "evidence": "RefundAdminController (ORDER_REFUND); RefundService: REFUND_SYSTEM_ERROR_NOT_VERIFIED, REFUND_PAYMENT_NOT_SUCCEEDED; refund-dialog.tsx"
+        },
+        {
+          "requirement": "Hoàn tiền không vượt số còn lại; yêu cầu lặp không tạo khoản mới",
+          "state": "done",
+          "evidence": "RefundService REFUND_AMOUNT_EXCEEDED, REFUND_ACTIVE_EXISTS; RefundConcurrencyIT.tenConcurrentRefundRequestsCreateAtMostOneAndNeverExceedPaidAmount"
+        },
+        {
+          "requirement": "Lưu người thực hiện, lý do, thời gian, kết quả hoàn tiền",
+          "state": "done",
+          "evidence": "CreateRefundRequest.reason bắt buộc; audit REFUND_REQUESTED/REFUND_FAILED/REFUND_RECORDED_MANUALLY; e2e/tests/orders-refund.spec.ts"
+        },
+        {
+          "requirement": "Hoàn tiền chạy thật qua API refund của VNPAY",
+          "state": "unverified",
+          "evidence": "Mã đã viết theo tài liệu 2.1.0 (PR #168) nhưng sandbox trả HTTP 500/khóa refund (VP-1 PR #121); Q9, Q14 chờ VNPAY; đang dùng hoàn thủ công"
+        },
+        {
+          "requirement": "Điểm cần chốt D09",
+          "state": "not_started",
+          "evidence": "D09 không có nội dung trong task; đặc tả ghi Q8 chờ BA, tạm làm theo đặc tả thương mại"
+        }
+      ],
+      "open_points": [
+        "VNPAY chưa trả lời Q9, Q14 về API refund/querydr; hoàn tiền qua cổng thật chưa kiểm chứng, hiện ghi nhận hoàn thủ công khi API lỗi",
+        "D09 chưa có nội dung từ BA",
+        "Cột \"hạn\" không làm do quyết định C8; cần BA sửa UniNote cho khớp",
+        "Các task đợt 3 đã merge nhưng chưa được người nghiệm thu (in_review)"
+      ],
+      "issues": [
+        "UNI-2702",
+        "UNI-2718",
+        "UNI-2740",
+        "UNI-2709",
+        "UNI-2719",
+        "UNI-2744"
+      ],
+      "prs": [
+        "#168",
+        "#170",
+        "#121",
+        "#173",
+        "#184",
+        "#185"
+      ],
+      "title": "Quản lý đơn hàng và người mua"
+    },
+    "PBI-09": {
+      "overall": "mostly_done",
+      "summary": "\"Bài thi của tôi\" đã có trên web học viên và app Android/iOS, lấy trạng thái và nút từ máy chủ, có nguồn quyền mua và quyền theo lớp, đã vào develop (PR #185, #190, #334). Mọi nội dung về \"hạn\" của quyền bị bỏ theo quyết định C8; bài theo lớp hiện bằng nhãn trên thẻ chứ không tách thành nhóm riêng. Trên app không có mua lại trong app, chỉ dẫn sang web (quyết định P2-D-133).",
+      "items": [
+        {
+          "requirement": "Trang chủ sau đăng nhập hiển thị Bài thi đã mua",
+          "state": "done",
+          "evidence": "PR #167 (FS-3), #146 (CM-4b); GET /api/v1/me/exams; apps/web-student/src/app/home/page.tsx; e2e/tests/my-exams.spec.ts"
+        },
+        {
+          "requirement": "Phân biệt nguồn quyền: bài theo lớp và bài đã mua",
+          "state": "done",
+          "evidence": "PR #190 (UNI-2774); MyExamCard.entitlementSource/classId/className; my-exam-card.tsx nhãn \"Bài theo lớp · tên lớp\""
+        },
+        {
+          "requirement": "Tách thành hai nhóm riêng \"Bài theo lớp\" và \"Bài đã mua\"",
+          "state": "unverified",
+          "evidence": "group-my-exams.ts chỉ nhóm theo bộ đề; bài theo lớp phân biệt bằng nhãn trên thẻ, không thấy nhóm riêng"
+        },
+        {
+          "requirement": "Thẻ: tên, kỳ thi, FULL/bài lẻ, phần/môn, số câu, thời gian, lượt còn lại, trạng thái",
+          "state": "done",
+          "evidence": "commerce/entitlement/access/api/MyExamCard.java (examKind, format, scopeLabel, questionCount, durationMinutes, attemptsLeft, state)"
+        },
+        {
+          "requirement": "Thẻ hiển thị \"hạn\" của quyền; mua lại khi hết hạn; hết hạn vẫn tiếp tục lượt hợp lệ",
+          "state": "not_started",
+          "evidence": "Không làm theo quyết định C8 (không có thời hạn sử dụng); bảng entitlement không có cột hạn"
+        },
+        {
+          "requirement": "Nút Bắt đầu, Tiếp tục, Xem kết quả/Lịch sử, Mua lại (hết lượt và còn bán), Mua thêm lượt",
+          "state": "done",
+          "evidence": "MyExamAction: CONTINUE, START, VIEW_RESULT, HISTORY, REBUY, BUY_MORE; my-exam-card.tsx; PR #245, #250 (UNI-2888)"
+        },
+        {
+          "requirement": "Luôn có nút Khám phá bài thi",
+          "state": "done",
+          "evidence": "apps/web-student/src/messages/vi.json \"exploreExams\"; my-exams-view.tsx; app dùng lối \"Xem thêm bài thi\" mở web"
+        },
+        {
+          "requirement": "Quyền đang phục hồi hiển thị \"Đang kiểm tra\" kèm mã đơn, không đòi trả tiền lại",
+          "state": "done",
+          "evidence": "ExamAccessState.CHECKING; MyExamCard.hasPendingFulfillment/pendingOrderCode; PendingOrderLookup.java"
+        },
+        {
+          "requirement": "Nhiều lần cấp cùng bài: dùng lần cấp cũ nhất còn lượt (thay cho \"hết hạn sớm nhất\"), hiện nguồn quyền trước khi bắt đầu",
+          "state": "done",
+          "evidence": "Quy tắc E21 FIFO (EntitlementPortImpl); prepare-view.tsx grantSource; AttemptPrepareIT"
+        },
+        {
+          "requirement": "Quyền lớp không trừ vào quyền mua (AC-09)",
+          "state": "done",
+          "evidence": "entitlement duy nhất theo (user, exam, source, source_ref): hai quyền, hai thẻ; e2e/tests/class-exam-assignment.spec.ts"
+        },
+        {
+          "requirement": "Nút phản ánh quyền thật tại máy chủ; mua lại không mất lịch sử cũ",
+          "state": "done",
+          "evidence": "MyExamsService tính actions phía máy chủ; POST /api/v1/me/exam-access/query; AttemptHistoryIT.twoAttemptsOpenOwnResults"
+        },
+        {
+          "requirement": "Quyền mới hiển thị trên app Android và iOS",
+          "state": "done",
+          "evidence": "PR #334 (UNI-2820); apps/android/.../feature/myexams; apps/ios/Thi360/Features/MyExams. iOS đang tạm dừng phát triển tiếp"
+        }
+      ],
+      "open_points": [
+        "Chưa tách nhóm \"Bài theo lớp\" riêng trên trang chủ (mới có nhãn trên thẻ); cần BA xác nhận có đủ không",
+        "Nội dung về \"hạn\" bị bỏ theo C8; BA cần sửa UniNote PBI-09 (Q5)",
+        "App không bán trong app (P2-D-133): Mua lại/Mua thêm dẫn sang web",
+        "Việc tồn của app: UNI-2986 (AC-5 Android hoãn), UNI-2978, UNI-2989; iOS tạm dừng",
+        "Đã merge, chưa được người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2715",
+        "UNI-2732",
+        "UNI-2774",
+        "UNI-2888",
+        "UNI-2820",
+        "UNI-2937",
+        "UNI-2986"
+      ],
+      "prs": [
+        "#146",
+        "#167",
+        "#190",
+        "#245",
+        "#250",
+        "#334",
+        "#185"
+      ],
+      "title": "Quản lý bài thi đã mua"
+    },
+    "PBI-10": {
+      "overall": "mostly_done",
+      "summary": "Luồng làm bài trực tuyến cho 9 kỳ thi đã chạy đầu cuối trên web học viên và app (chuẩn bị, bắt đầu, sinh đề nền, làm bài, chuyển phần, nộp), có test tích hợp và E2E, đã vào develop. Kỳ thi thứ 10 (TSA) đã làm xong trên nhánh integration/tsa nhưng chưa vào develop. Một số quy tắc khác nguyên văn PBI theo quyết định đã chốt (HSA/QDA FULL chọn phần 3 sau khi bắt đầu, chờ tối đa 15 phút; mọi đề làm tuần tự).",
+      "items": [
+        {
+          "requirement": "Màn chuẩn bị: cấu trúc, thời gian, quy tắc chuyển phần, dạng câu hỏi, quyền sẽ dùng",
+          "state": "done",
+          "evidence": "PR #157 (AT-1), #179 (FS-5); GET /api/v1/me/entitlements/{id}/prepare; attempt-prepare/prepare-view.tsx; AttemptPrepareIT"
+        },
+        {
+          "requirement": "Bộ chọn tổ hợp/mã ở bước chuẩn bị, chưa tiêu hao lượt; không bắt đầu nếu thiếu lựa chọn hoặc quyền",
+          "state": "done",
+          "evidence": "AttemptStartIT.preChoiceOutsideScopeIsRejected, noAttemptsLeftIsRejected; PR #164 (AT-2b) chọn phần 3 HSA/QDA FULL sau khi bắt đầu (L4)"
+        },
+        {
+          "requirement": "Bắt đầu: máy chủ kiểm tra lại quyền, khóa yêu cầu trùng, sinh snapshot, mở lượt; bấm nhiều lần chỉ một lượt",
+          "state": "done",
+          "evidence": "POST /api/v1/me/attempts (Idempotency-Key); AttemptStartIT.concurrentStartsCreateOneAttempt, replaySameKeyReturnsCurrentState"
+        },
+        {
+          "requirement": "Giữ chỗ một lượt khi bắt đầu, tính đã dùng khi nộp/hết giờ (D05)",
+          "state": "done",
+          "evidence": "Quyết định L6; EntitlementPort reserve/consume/release; AttemptGenerationFailureIT.solverErrorAbortsAndReleases"
+        },
+        {
+          "requirement": "Màn làm bài: thời gian còn lại, tiến độ, điều hướng câu, đánh dấu xem lại, trạng thái lưu, chuyển phần, nộp bài",
+          "state": "done",
+          "evidence": "apps/web-student/src/features/attempt-player (question-nav, part-navigation, submit-confirm-dialog); e2e/tests/attempt-flow.spec.ts"
+        },
+        {
+          "requirement": "Hướng dẫn nhập số thập phân dấu phẩy và phân số ở câu trả lời ngắn",
+          "state": "unverified",
+          "evidence": "packages/ui/src/question/short-answer.tsx hiện inputHint và gợi ý theo answerFormat; chưa đối chiếu câu chữ cụ thể với PBI"
+        },
+        {
+          "requirement": "Giữ câu cùng nhóm liền nhau (Văn), giữ thứ tự khối (Tiếng Anh)",
+          "state": "done",
+          "evidence": "AttemptShuffleUnitsIT; AttemptPaperAssemblerTest; quy tắc đảo chùm như một khối (BE spec mục 12)"
+        },
+        {
+          "requirement": "Không gửi đáp án/lời giải xuống thiết bị trước khi công bố",
+          "state": "done",
+          "evidence": "AttemptQuestionSanitizer.java; AttemptAnswerIT.forbiddenKeysAbsent; ForbiddenKeysAssert (C-0b)"
+        },
+        {
+          "requirement": "FULL là một lượt liên tục; phần có thời gian riêng, hết giờ tự đóng và chuyển phần",
+          "state": "done",
+          "evidence": "PR #160 (AT-2a); AttemptDeadlineWorker; AttemptTimingIT.sharedDeadlineSkipsUnopenedParts; AttemptCloseConcurrencyIT"
+        },
+        {
+          "requirement": "Thời gian máy chủ là căn cứ; chỉnh giờ máy không kéo dài lượt",
+          "state": "done",
+          "evidence": "attempt-player/server-clock.ts; AttemptTimingIT.deadlineBoundaryOneSecondBeforeAtAndAfter; AttemptAnswerIT.afterDeadlineRejected"
+        },
+        {
+          "requirement": "Làm bài trên app Android và iOS",
+          "state": "done",
+          "evidence": "PR #334 (UNI-2820); apps/android/.../feature/prepare, player, attemptengine; apps/ios/Thi360/Features/Prepare, Player. iOS đang tạm dừng"
+        },
+        {
+          "requirement": "Làm bài cho kỳ thi thứ 10 (TSA)",
+          "state": "in_progress",
+          "evidence": "UNI-2921 xong trên nhánh integration/tsa, PR vào develop đang chạy CI, chưa merge"
+        }
+      ],
+      "open_points": [
+        "TSA (UNI-2921) chưa vào develop",
+        "Khác nguyên văn PBI theo quyết định: HSA/QDA FULL chọn phần 3 sau khi bắt đầu (L4), mọi đề làm tuần tự (L7); BA cần ghi lại vào UniNote (R4)",
+        "Các dòng về \"hết hạn quyền trong lúc thi\" không áp dụng (C8)",
+        "Câu chữ hướng dẫn nhập thập phân/phân số cần người kiểm lại",
+        "UNI-2985: ca E2E attempt-resilience chập chờn; iOS tạm dừng; đợt 3 chờ người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2721",
+        "UNI-2722",
+        "UNI-2723",
+        "UNI-2727",
+        "UNI-2729",
+        "UNI-2734",
+        "UNI-2736",
+        "UNI-2820",
+        "UNI-2921",
+        "UNI-2985"
+      ],
+      "prs": [
+        "#157",
+        "#160",
+        "#164",
+        "#169",
+        "#171",
+        "#179",
+        "#181",
+        "#185",
+        "#334"
+      ],
+      "title": "Thực hiện bài thi trực tuyến"
+    },
+    "PBI-11": {
+      "overall": "done",
+      "summary": "Lưu bài theo thứ tự cập nhật, phiên sửa duy nhất, tiếp quản thiết bị, khôi phục lượt và xử lý mất mạng đã có ở backend, web học viên và app, kèm test tích hợp cho từng tiêu chí AC-11; đã vào develop qua PR #185 và #334. Chưa thấy yêu cầu nào của PBI-11 còn thiếu; phần còn lại là người nghiệm thu.",
+      "items": [
+        {
+          "requirement": "Mỗi thay đổi đáp án lưu lên máy chủ kèm mã lượt, câu, phiên sửa, thứ tự cập nhật",
+          "state": "done",
+          "evidence": "PR #166 (AT-3); PUT /api/v1/me/attempts/{id}/answers; attempt_item.answer_seq; AnswerService.java"
+        },
+        {
+          "requirement": "Giao diện phân biệt Đang lưu/Đã lưu/Chưa lưu; chỉ báo Đã lưu khi máy chủ xác nhận",
+          "state": "done",
+          "evidence": "attempt-player/save-queue.ts + save-queue.test.ts; messages/vi.json saving/saved/unsaved; PR #179"
+        },
+        {
+          "requirement": "Máy chủ kiểm tra quyền sở hữu, câu thuộc lượt, phần đang mở, thời hạn",
+          "state": "done",
+          "evidence": "AttemptAnswerIT: ownershipAndAccess, outOfScopeRejectedPerChange, closedPartRejected, afterDeadlineRejected"
+        },
+        {
+          "requirement": "Cập nhật cũ đến muộn không ghi đè; yêu cầu lặp không tạo dữ liệu trùng",
+          "state": "done",
+          "evidence": "AttemptAnswerIT.outOfOrderSeqKeepsLatest, resendSameSeqIsIdempotent; AttemptFinalAnswersIT.staleSeqInFinalAnswersIgnored"
+        },
+        {
+          "requirement": "Khôi phục dùng snapshot, đáp án đã xác nhận, phần hiện tại, giờ máy chủ; không random lại, không trừ thêm lượt",
+          "state": "done",
+          "evidence": "AttemptStartIT.openAttemptIsResumed, runningAttemptKeepsIssuedPaper; GET /api/v1/me/attempts/{id}; e2e/tests/attempt-resilience.spec.ts"
+        },
+        {
+          "requirement": "Chỉ một phiên được sửa; tiếp quản phải xác nhận và thu hồi phiên cũ",
+          "state": "done",
+          "evidence": "POST /{id}/session, /heartbeat; AttemptSessionIT.takeoverRevokesOldSession, concurrentTakeoversLeaveSingleActiveSession; takeover-dialog.tsx"
+        },
+        {
+          "requirement": "Mất mạng hiển thị rõ rủi ro chưa lưu; không thi ngoại tuyến đầy đủ",
+          "state": "done",
+          "evidence": "messages/vi.json attempt offlineBanner; save-queue.ts giữ thay đổi và gửi lại khi có mạng; PR #179 (FS-5)"
+        },
+        {
+          "requirement": "Sự cố máy chủ có nhật ký",
+          "state": "done",
+          "evidence": "Bảng attempt.attempt_event; AdminAttemptOpsIT.detailShowsEventsAndAudit; web-admin /attempts/[id] (PR #182)"
+        },
+        {
+          "requirement": "Nộp/hết giờ khóa cập nhật muộn",
+          "state": "done",
+          "evidence": "AttemptFinalAnswersIT.afterDeadlineNotWritten, submitFinalAnswersRacingPutAnswersKeepsHigherSeqOrRejectsClosed"
+        },
+        {
+          "requirement": "Lỗi sinh đề trước khi bắt đầu không giữ chỗ vĩnh viễn",
+          "state": "done",
+          "evidence": "AttemptGenerationFailureIT.solverErrorAbortsAndReleases, solverTimeoutAbortsAndReleases; AttemptStaleWorker.java"
+        },
+        {
+          "requirement": "Lưu và khôi phục trên app Android và iOS",
+          "state": "done",
+          "evidence": "PR #334 (UNI-2820); apps/android/.../feature/attemptengine, player; apps/ios/Thi360/Features/AttemptEngine. iOS đang tạm dừng"
+        }
+      ],
+      "open_points": [
+        "UNI-2985: ca E2E attempt-resilience (dòng 92) chập chờn, chưa xử lý",
+        "Đã merge, chưa được người nghiệm thu; iOS tạm dừng phát triển tiếp"
+      ],
+      "issues": [
+        "UNI-2724",
+        "UNI-2722",
+        "UNI-2734",
+        "UNI-2741",
+        "UNI-2820",
+        "UNI-2985"
+      ],
+      "prs": [
+        "#166",
+        "#160",
+        "#179",
+        "#182",
+        "#185",
+        "#334"
+      ],
+      "title": "Lưu bài và khôi phục lượt thi"
+    },
+    "PBI-12": {
+      "overall": "mostly_done",
+      "summary": "Nộp bài, chấm tự động từ snapshot, chấm lại, hàng chờ chấm tự luận, màn kết quả và trạng thái Đang chấm/lỗi chấm đã có ở backend, web và app, đã vào develop. Cách tính điểm theo quyết định L5 (điểm nằm ở câu, không có band điểm) và L2 (tự luận chấm tay) nên khác một số chỗ trong UniNote; chấm cho TSA còn nằm trên nhánh integration/tsa. D03 và thang IRT chưa có: V-ACT chỉ hiện điểm luyện tập.",
+      "items": [
+        {
+          "requirement": "Nộp thủ công hiển thị số đã trả lời/bỏ trống và yêu cầu xác nhận",
+          "state": "done",
+          "evidence": "attempt-player/submit-confirm-dialog.tsx + submit-confirm.test.tsx; messages/vi.json blankCount, flaggedCount"
+        },
+        {
+          "requirement": "Hết giờ tự nộp; hai sự kiện cùng lúc chỉ kết thúc lượt một lần",
+          "state": "done",
+          "evidence": "AttemptDeadlineWorker; AttemptCloseConcurrencyIT.submitRacingWorkerClosesOnce, twoConcurrentSubmitsWithDifferentKeysCloseOnce"
+        },
+        {
+          "requirement": "Chấm từ đáp án, thứ tự phương án và quy tắc trong snapshot; câu con của chùm chấm độc lập",
+          "state": "done",
+          "evidence": "PR #172 (AT-4); attempt/grading ItemGraderTest, ScoreAggregatorTest; AttemptGradingIT.reaggregateLockedAttemptRollsUpQuestionSet..."
+        },
+        {
+          "requirement": "HSA đúng 1 điểm, sai/bỏ trống 0; QDA cùng cách chấm, tổng 150",
+          "state": "unverified",
+          "evidence": "Điểm nằm ở từng câu trong ngân hàng (B5, L5), không cố định 1 điểm trong mã; tổng 150 phụ thuộc cấu hình đề, chưa đối chiếu"
+        },
+        {
+          "requirement": "Trả lời ngắn khớp 100%, không tự đổi dấu, rút gọn phân số hay dùng AI",
+          "state": "done",
+          "evidence": "Quyết định B7; backend attempt/grading ItemGrader + ItemGraderTest"
+        },
+        {
+          "requirement": "Màn kết quả: tên bài, lượt, ngày, hình thức/tổ hợp, điểm tổng và từng phần/môn, đúng/sai/bỏ trống, thời lượng",
+          "state": "done",
+          "evidence": "GET /api/v1/me/attempts/{id}/result; attempt-result/result-view.tsx (PR #177); e2e/tests/attempt-result.spec.ts; AttemptResultIT"
+        },
+        {
+          "requirement": "Bài lẻ chỉ hiển thị thang của bài đó",
+          "state": "done",
+          "evidence": "AttemptResultIT.vactPartialScopesShowPathScale, unchosenSubjectsExcluded"
+        },
+        {
+          "requirement": "Chưa chấm xong hiện Đang chấm; lỗi chấm lưu lỗi, xử lý lại an toàn, không hiện 0 điểm giả",
+          "state": "done",
+          "evidence": "AttemptGradingFailureIT.exhaustedRetriesSetGradingError, gradingErrorShowsNoScore; AttemptResultIT.pendingReviewShowsLabelNoTotal"
+        },
+        {
+          "requirement": "Chấm lại không nhân bản kết quả; cập nhật ngân hàng câu hỏi không sửa điểm cũ",
+          "state": "done",
+          "evidence": "POST /api/v1/admin/attempts/{id}/regrade (PR #176); AttemptGradingIT.regradeIgnoresSourceEdits, redeliveryIsIdempotent"
+        },
+        {
+          "requirement": "Không gửi email kết quả/bảng điểm",
+          "state": "done",
+          "evidence": "backend/src/main/resources/mail/templates chỉ có thư tài khoản, order_fulfilled, refund_done; không có mẫu thư điểm"
+        },
+        {
+          "requirement": "Web và app hiển thị kết quả sau chấm",
+          "state": "done",
+          "evidence": "web-student /attempts/[id]/result; apps/android/.../feature/result (GradingPoller); apps/ios/Thi360/Features/Result; PR #334"
+        },
+        {
+          "requirement": "Chấm và kết quả cho kỳ thi TSA; điểm IRT/thang chuẩn (D03)",
+          "state": "in_progress",
+          "evidence": "TSA: UNI-2921 trên integration/tsa, chưa vào develop. IRT chưa làm: V-ACT hiện \"Điểm luyện tập\" (D11, R6 chờ BA)"
+        }
+      ],
+      "open_points": [
+        "TSA (UNI-2921) chưa vào develop",
+        "D03 chưa chốt; IRT và 4 thành phần × 300 của V-ACT chưa làm, đang hiện điểm luyện tập (R6)",
+        "Khác UniNote theo quyết định: không có band điểm (L5), đề FULL có tự luận vẫn mở và chấm tay (L2); BA cần sửa (R1, R2)",
+        "\"AI lỗi không làm chậm công bố điểm\": chưa có AI (PBI-14), điểm công bố không phụ thuộc AI",
+        "Đã merge, chưa được người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2725",
+        "UNI-2726",
+        "UNI-2728",
+        "UNI-2735",
+        "UNI-2736",
+        "UNI-2741",
+        "UNI-2820",
+        "UNI-2921"
+      ],
+      "prs": [
+        "#172",
+        "#176",
+        "#180",
+        "#177",
+        "#181",
+        "#182",
+        "#185",
+        "#334"
+      ],
+      "title": "Chấm điểm và hiển thị kết quả"
+    },
+    "PBI-13": {
+      "overall": "partial",
+      "summary": "Lịch sử lượt thi, bộ lọc, chi tiết kết quả và xem lại bài làm theo mức công bố đã có trên web, app và tab Hồ sơ học tập của quản trị, đã vào develop. Ba phần của PBI chưa có: hạn xem kết quả (bỏ theo quyết định L3, xem được mãi), nút AI giải thích/Ôn luyện thêm và luyện chuyên đề (thuộc PBI-14, PBI-16), quy trình duyệt sửa điểm do sai đáp án (mới có chấm lại, chưa có bước duyệt và bản trước/sau).",
+      "items": [
+        {
+          "requirement": "Danh sách lịch sử: bài, hình thức, lựa chọn/tổ hợp, lần làm, ngày, điểm, trạng thái, nút xem chi tiết",
+          "state": "done",
+          "evidence": "PR #172 (AT-4), #177 (FS-6); GET /api/v1/me/attempts; apps/web-student/src/app/history; attempt-history/history-view.tsx"
+        },
+        {
+          "requirement": "Lọc theo bài, kỳ thi, thời gian; phân biệt FULL và bài lẻ",
+          "state": "done",
+          "evidence": "AttemptResultController (q, kind, scope, examId, from, to); AttemptHistoryIT.fullAttemptIsOneRowAndFiltersByScopeSearchOffsetAndMidnightBoundary"
+        },
+        {
+          "requirement": "Phân biệt lịch sử luyện chuyên đề, không gộp nhầm với FULL",
+          "state": "not_started",
+          "evidence": "Chưa có luyện chuyên đề (PBI-16 ngoài phạm vi đợt 3); phạm vi lượt chỉ có FULL, PART, SUBJECT"
+        },
+        {
+          "requirement": "Lượt lỗi/chưa hoàn thành không coi là 0 điểm",
+          "state": "done",
+          "evidence": "AttemptHistoryIT.excludesStartingAndAbortedAndMasksUnscoredTotals; AttemptResultIT.gradingErrorShowsStatusNoZero"
+        },
+        {
+          "requirement": "Chi tiết: tổng hợp theo phần/môn, từng câu với đáp án đã chọn, đúng/sai/bỏ trống, đáp án chuẩn và lời giải theo chính sách",
+          "state": "done",
+          "evidence": "GET /{id}/review; attempt-review/review-view.tsx; AttemptReviewIT.fullSolutionIncludesSolution..., answersViewHasNoSolution"
+        },
+        {
+          "requirement": "Chưa cho xem đáp án thì API cũng không trả",
+          "state": "done",
+          "evidence": "AttemptReviewIT.scoreViewForbidden; AttemptResultIT.scoreViewDoesNotLeakAnswers (theo result_view của lần cấp, C16)"
+        },
+        {
+          "requirement": "Nút AI giải thích và Ôn luyện thêm chỉ hiện khi có quyền",
+          "state": "not_started",
+          "evidence": "Thuộc PBI-14, PBI-16 (ngoài phạm vi đặc tả lượt thi); tìm \"AI giải thích\", \"Ôn luyện thêm\" trong web-student/android/ios không thấy"
+        },
+        {
+          "requirement": "Lưu snapshot đề, đáp án, điểm, phiên bản; nội dung admin cập nhật sau không tác động lịch sử",
+          "state": "done",
+          "evidence": "attempt_item (question_version_no, option_order, earned_points), attempt.exam_version_no; AttemptGradingIT.regradeIgnoresSourceEdits"
+        },
+        {
+          "requirement": "Lưu phân loại MAPID/độ khó/lớp của câu trong lịch sử",
+          "state": "unverified",
+          "evidence": "attempt_item không có cột MAPID/độ khó; chỉ ghim phiên bản câu hỏi, chưa xác minh phân loại lấy lại được nguyên vẹn"
+        },
+        {
+          "requirement": "Hạn xem kết quả tách với hạn bắt đầu lượt; thông báo khi hết hạn; kiểm tra tại API",
+          "state": "not_started",
+          "evidence": "Bỏ theo quyết định L3 (D06: kết quả và lịch sử xem được mãi); R3 chờ BA sửa UniNote"
+        },
+        {
+          "requirement": "Sửa điểm do sai đáp án cần quy trình duyệt, lưu trước/sau",
+          "state": "not_started",
+          "evidence": "Chỉ có chấm lại của admin và mở lại bản chấm tự luận có lý do (PR #176); tìm \"sửa điểm\", score correction trong backend/web-admin không thấy"
+        },
+        {
+          "requirement": "Chỉ chủ tài khoản hoặc admin được xem (AC-13)",
+          "state": "done",
+          "evidence": "AttemptReviewIT, AttemptResultIT (người lạ nhận 404); AdminAttemptPermissionsIT; tab Hồ sơ học tập PR #175 (LP); web-admin /attempts/[id]"
+        },
+        {
+          "requirement": "Lịch sử và xem lại trên app Android và iOS",
+          "state": "done",
+          "evidence": "PR #334 (UNI-2820); apps/android/.../feature/history, result/review; apps/ios/Thi360/Features/History. iOS đang tạm dừng"
+        }
+      ],
+      "open_points": [
+        "Hạn xem kết quả không làm theo L3; cần BA chốt D06 và sửa UniNote (R3)",
+        "Quy trình duyệt sửa điểm khi đáp án sai (lưu trước/sau) chưa có issue, chưa làm",
+        "Nút AI giải thích, Ôn luyện thêm và lịch sử luyện chuyên đề chờ PBI-14, PBI-16",
+        "Chưa xác minh việc lưu phân loại MAPID/độ khó/lớp theo lượt",
+        "Lịch sử cho kỳ thi TSA (UNI-2921) chưa vào develop; đợt 3 chờ người nghiệm thu"
+      ],
+      "issues": [
+        "UNI-2725",
+        "UNI-2726",
+        "UNI-2735",
+        "UNI-2743",
+        "UNI-2741",
+        "UNI-2820",
+        "UNI-2921"
+      ],
+      "prs": [
+        "#172",
+        "#176",
+        "#177",
+        "#175",
+        "#182",
+        "#185",
+        "#334"
+      ],
+      "title": "Lịch sử luyện thi"
+    },
+    "PBI-14": {
+      "overall": "not_started",
+      "summary": "Chưa có dòng mã nào gọi AI hay lưu yêu cầu/kết quả giải thích AI trên develop (6fded378). Chỉ có các phần nền từ đợt trước: cờ quyền lợi \"Giải thích bằng AI\" trên sản phẩm và quyền, trường \"Lỗi sai thường gặp\" của câu hỏi, màn xem lại bài có lời giải chuẩn. Đặc tả app ghi rõ tính năng AI (PBI 14–18) nằm ngoài phạm vi; TASK.md xếp vào \"Đợt 5 · AI — Làm mới\", chưa tạo issue.",
+      "items": [
+        {
+          "requirement": "Điều kiện gọi AI: kết quả đã công bố, chính sách cho xem đáp án/lời giải, tài khoản có quyền AI",
+          "state": "not_started",
+          "evidence": "Không có endpoint AI trong backend (liệt kê toàn bộ @RequestMapping); chỉ có cờ benefit_ai_explanation và benefits jsonb của entitlement"
+        },
+        {
+          "requirement": "Cờ quyền lợi \"Giải thích bằng AI\" trên bài bán/bộ đề, chép vào đơn và quyền (dữ liệu nền cho quyền AI)",
+          "state": "done",
+          "evidence": "db/migration/commerce/V202611210600__create_bundle_tables.sql; EntitlementGrant.benefits; web-student exam-detail-view.tsx rights.ai"
+        },
+        {
+          "requirement": "Đầu vào tối thiểu: snapshot câu, đáp án chuẩn, lời giải, đáp án học viên, MAPID; không gửi hồ sơ cá nhân",
+          "state": "not_started",
+          "evidence": "Chưa có lớp gom đầu vào cho AI; dữ liệu nguồn đã có (AttemptReviewResponse.solution, commonMistakes ở questionbank)"
+        },
+        {
+          "requirement": "Đầu ra có nhãn AI: kiến thức, cách giải, lý do đúng, nhận xét lỗi; không trình bày như lời giải đã duyệt",
+          "state": "not_started",
+          "evidence": "grep \"AI|openai|anthropic|gemini|llm\" trong backend, hai web, hai app: không có màn hay API giải thích"
+        },
+        {
+          "requirement": "Nghi đáp án chuẩn mâu thuẫn thì ghi nhận cho quản trị nội dung, không tự đổi đáp án/điểm; thiếu ngữ liệu thì báo",
+          "state": "not_started",
+          "evidence": "Không tìm thấy bảng, API hay màn nào cho việc này"
+        },
+        {
+          "requirement": "Không hỗ trợ khi đang thi; nội dung ngân hàng và lời học viên là dữ liệu, không điều khiển AI",
+          "state": "not_started",
+          "evidence": "Chưa có lời gọi AI nào nên chưa có lớp chặn"
+        },
+        {
+          "requirement": "Lưu yêu cầu, phiên bản câu, phiên bản cấu hình AI, kết quả, phản hồi; khóa dùng lại theo phiên bản câu/ngữ cảnh/tài khoản",
+          "state": "not_started",
+          "evidence": "Không có migration nào chứa bảng ai_*; grep ai_usage|AiConfig|AiQuota không ra"
+        },
+        {
+          "requirement": "Hết hạn mức/quyền, dịch vụ lỗi, quá thời gian: có thông báo, thử lại; gửi lặp không tính nhiều lần",
+          "state": "not_started",
+          "evidence": "Chưa có; cơ chế Idempotency-Key chung (shared/idempotency/IdempotentCommand.java) có thể dùng lại"
+        },
+        {
+          "requirement": "Lời giải chuyên môn hiện cho học viên sau chấm theo mức result_view (nền cho AC \"gắn đúng snapshot và câu trả lời\")",
+          "state": "done",
+          "evidence": "AttemptReviewResponse.java (FULL_SOLUTION), AttemptSolutionAssetController.java; web /attempts/[id]/review"
+        }
+      ],
+      "open_points": [
+        "Toàn bộ luồng AI giải thích: API, lưu vết, nhãn AI, khóa dùng lại, xử lý lỗi và hạn mức",
+        "Điểm cần chốt D10 chưa thấy ghi nhận trong repo",
+        "Chưa có đặc tả, kế hoạch hay issue UniAI cho PBI-14"
+      ],
+      "issues": [],
+      "prs": [],
+      "title": "AI giải thích câu hỏi và đáp án"
+    },
+    "PBI-15": {
+      "overall": "not_started",
+      "summary": "Chưa có phần tính chỉ số theo môn/chủ đề/MAPID, chưa có nhãn Thế mạnh/Cần củng cố/Chưa đủ dữ liệu và chưa có AI diễn giải. Chỉ có cờ quyền lợi \"strengthWeakness\" trên sản phẩm và điểm theo môn trong kết quả một lượt.",
+      "items": [
+        {
+          "requirement": "Đầu vào: các lượt đã chấm hợp lệ, đúng/sai/bỏ trống, phân loại môn/lớp/độ khó/MAPID; loại lượt xem trước, lượt lỗi kỹ thuật",
+          "state": "not_started",
+          "evidence": "Không có dịch vụ tổng hợp qua nhiều lượt; AttemptLearningProvider.java chỉ liệt kê lượt, đã bỏ STARTING/ABORTED"
+        },
+        {
+          "requirement": "Chỉ số tính bằng quy tắc xác định; AI chỉ diễn giải và đề xuất hướng học",
+          "state": "not_started",
+          "evidence": "grep strength|weakness|mastery trong backend: chỉ ra cờ quyền lợi, không có phép tính"
+        },
+        {
+          "requirement": "Phân tích theo môn, chủ đề, mức độ; hiện số câu, số lượt, khoảng thời gian, tỷ lệ đúng, nhãn đủ/chưa đủ dữ liệu",
+          "state": "not_started",
+          "evidence": "Chỉ có điểm theo môn của một lượt (AttemptResultResponse.SubjectResultView); không có số liệu theo MAPID"
+        },
+        {
+          "requirement": "Nhãn Thế mạnh / Cần củng cố / Chưa đủ dữ liệu; không kết luận yếu từ một câu sai",
+          "state": "not_started",
+          "evidence": "Không có trong mã hay tệp câu chữ của hai web và hai app"
+        },
+        {
+          "requirement": "Câu nhiều MAPID đóng góp theo quy tắc công bố, tổng câu vẫn đếm một; lưu phiên bản phân loại và quy tắc tính",
+          "state": "not_started",
+          "evidence": "Không tìm thấy bảng hay lớp lưu phiên bản quy tắc"
+        },
+        {
+          "requirement": "Luồng sau chấm: cập nhật chỉ số, đánh dấu đang xử lý, tạo đánh giá mới; bản cũ vẫn xem được kèm thời điểm",
+          "state": "not_started",
+          "evidence": "AttemptGradingService không phát sinh việc phân tích nào sau chấm"
+        },
+        {
+          "requirement": "Cờ quyền lợi \"Điểm mạnh, điểm yếu\" trên sản phẩm (dữ liệu nền)",
+          "state": "done",
+          "evidence": "benefit_strength_weakness trong V202611210600__create_bundle_tables.sql; DetailBenefits.java"
+        }
+      ],
+      "open_points": [
+        "Toàn bộ phần tính chỉ số, gắn nhãn và AI diễn giải",
+        "Điểm cần chốt D10; quy tắc đóng góp của câu nhiều MAPID chưa có trong repo",
+        "Chưa có đặc tả, kế hoạch hay issue UniAI"
+      ],
+      "issues": [],
+      "prs": [],
+      "title": "AI đánh giá điểm mạnh và điểm yếu"
+    },
+    "PBI-16": {
+      "overall": "not_started",
+      "summary": "Chưa có đề xuất ôn luyện, chưa có lượt luyện chuyên đề theo MAPID, chưa có cấu hình ôn luyện của admin hay hạn mức ôn luyện riêng. Phần dùng lại được là cơ chế tạo lượt, snapshot và chấm của lượt thi (PBI-10–13) và cờ quyền lợi \"practice\".",
+      "items": [
+        {
+          "requirement": "Danh sách đề xuất: môn/chủ đề/MAPID, lý do ưu tiên, số câu/thời lượng, mức độ, quyền, nút Luyện ngay",
+          "state": "not_started",
+          "evidence": "Không có trang hay API; web-student chỉ có /home, /history, /attempts, /prepare, /exams, /account"
+        },
+        {
+          "requirement": "Luồng theo đề xuất và tự chọn kiến thức dùng chung cơ chế tạo lượt: lấy câu theo MAPID, snapshot, làm bài, chấm",
+          "state": "not_started",
+          "evidence": "POST /api/v1/me/attempts chỉ nhận entitlementId của bài thi (AttemptController.java); không có lượt luyện theo MAPID"
+        },
+        {
+          "requirement": "Admin cấu hình số câu, mức độ, thời gian, số lượt ôn luyện, phạm vi nguồn; chùm lấy nguyên chùm",
+          "state": "not_started",
+          "evidence": "Không có màn hay endpoint admin tương ứng; practice-review-subject-panel.tsx là phần cấu trúc đề, không phải ôn luyện"
+        },
+        {
+          "requirement": "Bài luyện chuyên đề không giả danh đề chuẩn; tái sử dụng kiểm tra và snapshot của FR-04",
+          "state": "not_started",
+          "evidence": "Chưa có loại lượt luyện; Attempt.scope chỉ có FULL/PART/SUBJECT"
+        },
+        {
+          "requirement": "Hạn mức ôn luyện tách khỏi lượt FULL/bài lẻ; không mặc định miễn phí hay vô hạn",
+          "state": "not_started",
+          "evidence": "Chỉ có cờ benefit_practice (boolean), không có bộ đếm lượt ôn luyện"
+        },
+        {
+          "requirement": "Không đủ câu: báo và đề xuất đổi phạm vi, không tự hạ độ khó; mặc định không hiện đáp án khi làm",
+          "state": "not_started",
+          "evidence": "Chưa có"
+        },
+        {
+          "requirement": "Kết quả luyện cập nhật hồ sơ học tập",
+          "state": "not_started",
+          "evidence": "StudentLearningData.practice là List<Object> luôn rỗng (StudentLearningProvider.java)"
+        }
+      ],
+      "open_points": [
+        "Toàn bộ PBI; phụ thuộc chỉ số của PBI-15",
+        "Điểm cần chốt D12 (hạn mức ôn luyện)",
+        "Chưa có đặc tả, kế hoạch hay issue UniAI"
+      ],
+      "issues": [],
+      "prs": [],
+      "title": "Đề xuất và thực hiện ôn luyện bổ sung"
+    },
+    "PBI-17": {
+      "overall": "partial",
+      "summary": "Chưa có màn Tiến bộ riêng. Trang Lịch sử của web học viên (đợt 3) đã có bộ lọc và biểu đồ xu hướng điểm chỉ so các lượt cùng bài, cùng phiên bản, cùng thang điểm, nên đáp ứng một phần yêu cầu và AC \"thang điểm khác không so sánh sai\". Phần chủ đề đã luyện, thay đổi điểm mạnh/yếu, đề xuất tiếp theo và câu đã gặp chưa làm.",
+      "items": [
+        {
+          "requirement": "Bộ lọc thời gian/kỳ thi/phạm vi trên lịch sử điểm",
+          "state": "done",
+          "evidence": "apps/web-student/src/features/attempt-history/history-query.ts (q, kind, scope, examId, from, to); AttemptHistoryService.java; app: feature/history"
+        },
+        {
+          "requirement": "Lọc theo môn; hiện tỷ lệ đúng theo thời gian",
+          "state": "not_started",
+          "evidence": "Bộ lọc lịch sử không có môn; không có chuỗi tỷ lệ đúng"
+        },
+        {
+          "requirement": "Lịch sử điểm dạng đồ thị, chỉ so kết quả cùng cấu trúc/thang điểm",
+          "state": "done",
+          "evidence": "attempt-history/score-trend.tsx: nhóm theo examId + examVersionNo + thang điểm; chỉ lượt SCORED, bỏ lượt đang chấm lại"
+        },
+        {
+          "requirement": "Đồ thị xu hướng điểm trên app",
+          "state": "not_started",
+          "evidence": "grep trend|chart trong android feature/history và ios Features/History: không có"
+        },
+        {
+          "requirement": "Phân biệt FULL, bài lẻ, luyện chuyên đề; không cộng bài 10 câu vào đồ thị FULL",
+          "state": "in_progress",
+          "evidence": "Đã phân biệt FULL/PART/SUBJECT (history-query.ts); chưa có loại luyện chuyên đề vì PBI-16 chưa làm"
+        },
+        {
+          "requirement": "Chủ đề đã luyện, thay đổi điểm mạnh/yếu, đề xuất tiếp theo; số lượt và lượng dữ liệu căn cứ",
+          "state": "not_started",
+          "evidence": "Phụ thuộc PBI-15, PBI-16; không có mã"
+        },
+        {
+          "requirement": "Câu đã gặp: phân biệt câu mới và câu đã gặp",
+          "state": "not_started",
+          "evidence": "Không tìm thấy thống kê câu đã gặp cho học viên"
+        },
+        {
+          "requirement": "Loại bài bỏ do lỗi hệ thống khỏi thống kê",
+          "state": "unverified",
+          "evidence": "AttemptLearningProvider.java bỏ STARTING/ABORTED cho hồ sơ admin; chưa kiểm cách trang Lịch sử xử lý lượt lỗi"
+        },
+        {
+          "requirement": "Không có lịch sử thì hướng dẫn bắt đầu bài đầu tiên",
+          "state": "unverified",
+          "evidence": "history-view.tsx có trạng thái rỗng nhưng tôi chưa đọc nội dung câu hướng dẫn"
+        },
+        {
+          "requirement": "Thống kê dùng được khi AI không khả dụng",
+          "state": "done",
+          "evidence": "Lịch sử và xu hướng điểm hiện không phụ thuộc AI (chưa có AI trong hệ thống)"
+        }
+      ],
+      "open_points": [
+        "Màn Tiến bộ riêng với lọc theo môn, tỷ lệ đúng, chủ đề đã luyện, thay đổi điểm mạnh/yếu, đề xuất",
+        "Quy tắc và thống kê câu đã gặp",
+        "Đồ thị xu hướng trên hai app",
+        "Chưa có đặc tả, kế hoạch hay issue UniAI cho PBI-17"
+      ],
+      "issues": [],
+      "prs": [],
+      "title": "Theo dõi tiến bộ học tập"
+    },
+    "PBI-18": {
+      "overall": "not_started",
+      "summary": "Chưa có cấu hình AI của admin, hạn mức, thống kê sử dụng, phản hồi Hữu ích/Chưa phù hợp hay công tắc tạm tắt AI. Admin mới chỉ bật/tắt được ba cờ quyền lợi AI trên từng bài bán và bộ đề.",
+      "items": [
+        {
+          "requirement": "Admin cấu hình chức năng AI được bật, đối tượng/quyền, hạn mức theo kỳ, giới hạn đồng thời, thời gian chờ, chính sách lỗi",
+          "state": "not_started",
+          "evidence": "Không có endpoint /admin nào về AI; application.yml không có khóa cấu hình AI"
+        },
+        {
+          "requirement": "Cờ quyền lợi AI theo sản phẩm (bài bán, bộ đề) do admin đặt",
+          "state": "done",
+          "evidence": "web-admin features/exams/listing/listing-form.tsx, features/bundles/components/bundle-form.tsx; ExamListing.java, Bundle.java"
+        },
+        {
+          "requirement": "Khóa và mô hình chỉ dành người có quyền hệ thống, không đưa ra app",
+          "state": "not_started",
+          "evidence": "Chưa có khóa hay cấu hình mô hình trong repo"
+        },
+        {
+          "requirement": "Theo dõi số yêu cầu theo chức năng/tài khoản/thời gian, thành công/thất bại, mức tiêu thụ",
+          "state": "not_started",
+          "evidence": "Không có bảng hay báo cáo sử dụng AI"
+        },
+        {
+          "requirement": "Hạn mức kiểm ở máy chủ; thử lại cùng tác vụ không tính nhiều lần",
+          "state": "not_started",
+          "evidence": "Chưa có bộ đếm hạn mức AI"
+        },
+        {
+          "requirement": "Học viên đánh dấu Hữu ích/Chưa phù hợp hoặc báo lỗi kèm lý do",
+          "state": "not_started",
+          "evidence": "Không có trong web-student và hai app"
+        },
+        {
+          "requirement": "Quản trị xem câu, snapshot, nội dung AI, phản hồi; cập nhật trạng thái, ẩn nội dung sai, chuyển sang lời giải chuẩn",
+          "state": "not_started",
+          "evidence": "Không có màn trong web-admin"
+        },
+        {
+          "requirement": "Tạm tắt riêng AI khi sự cố mà thi/chấm/xem kết quả vẫn bình thường",
+          "state": "not_started",
+          "evidence": "Chưa có công tắc; thi và chấm hiện không phụ thuộc AI"
+        }
+      ],
+      "open_points": [
+        "Toàn bộ PBI",
+        "Điểm cần chốt D10",
+        "Chưa có đặc tả, kế hoạch hay issue UniAI"
+      ],
+      "issues": [],
+      "prs": [],
+      "title": "Quản lý sử dụng và phản hồi AI"
+    },
+    "PBI-19": {
+      "overall": "mostly_done",
+      "summary": "Hai app native đã có đăng ký (OTP), đăng nhập mật khẩu, quên/đặt lại mật khẩu, hồ sơ, đăng xuất, lưu token an toàn và dọn dữ liệu theo tài khoản; đã vào develop qua PR #216 (UNI-2785) và PR #334 (UNI-2820). Còn thiếu đăng nhập Google (UNI-2554 ở backlog, chưa làm cả trên web) và mở liên kết kết quả/bài thi trong app (app chỉ nhận liên kết đặt lại mật khẩu).",
+      "items": [
+        {
+          "requirement": "App Android và iOS dùng chung định danh với web, không tạo tài khoản theo thiết bị",
+          "state": "done",
+          "evidence": "backend identity/api/MobileAuthController.java (/api/v1/auth/mobile/*), PR #208 UNI-2798; cùng realm Keycloak"
+        },
+        {
+          "requirement": "Đăng ký tên tự chọn (có OTP), đăng nhập mật khẩu",
+          "state": "done",
+          "evidence": "android feature/register, feature/login; ios Features/Register, Features/Login; PR #209–#212"
+        },
+        {
+          "requirement": "Đăng nhập Google, không tạo trùng người dùng",
+          "state": "not_started",
+          "evidence": "grep google trong mã hai app: không có; đặc tả app ghi ngoài phạm vi; UNI-2554 ở Backlog của TASK.md"
+        },
+        {
+          "requirement": "Quên mật khẩu, đặt lại qua liên kết mở app, đổi mật khẩu",
+          "state": "done",
+          "evidence": "android feature/recovery, feature/password; AndroidManifest path /reset-password; PR #211, #212"
+        },
+        {
+          "requirement": "Hồ sơ (họ tên, số điện thoại, ảnh đại diện, email), đăng xuất, tự xóa tài khoản",
+          "state": "done",
+          "evidence": "android feature/account/ProfileScreen.kt, DeleteAccountScreen.kt; ios Features/Account; PR #334"
+        },
+        {
+          "requirement": "Phiên và thông tin nhạy cảm lưu bằng cơ chế bảo vệ của nền tảng",
+          "state": "done",
+          "evidence": "android core/storage/KeystoreTokenStore.kt, AndroidKeystoreTokenCipher.kt; ios Core/Storage/TokenStore.swift, BiometricKeychainStore.swift"
+        },
+        {
+          "requirement": "Đăng xuất/đổi tài khoản không lộ dữ liệu tạm của người trước",
+          "state": "done",
+          "evidence": "android core/session/SessionCleanup.kt + core/storage/AccountScopedStore.kt; ios Core/Session/SessionCleanup.swift"
+        },
+        {
+          "requirement": "Mở liên kết kết quả/bài thi trong app: kiểm xác thực và quyền trước khi điều hướng",
+          "state": "not_started",
+          "evidence": "AndroidManifest chỉ khai /reset-password; web deep-links.ts chỉ có /reset-password và /checkout/result/app"
+        },
+        {
+          "requirement": "Mất phiên khi làm bài không xóa lượt",
+          "state": "done",
+          "evidence": "Lượt nằm ở máy chủ; android feature/attemptengine/DraftStore.kt, DraftReconciler.kt giữ nháp và đối chiếu khi vào lại"
+        },
+        {
+          "requirement": "Khóa tài khoản có hiệu lực trên app",
+          "state": "unverified",
+          "evidence": "UserAdminService.revokeAllSessionsFailClosed + SessionFilter kiểm phiên trong Redis; chưa tìm ca kiểm thử riêng cho app"
+        }
+      ],
+      "open_points": [
+        "Đăng nhập Google trên app và web (UNI-2554, backlog)",
+        "Liên kết mở thẳng màn kết quả/bài thi trong app",
+        "Điểm cần chốt D13",
+        "App chưa phát hành lên kho ứng dụng (ngoài phạm vi đợt UNI-2820)"
+      ],
+      "issues": [
+        "UNI-2785",
+        "UNI-2798",
+        "UNI-2801",
+        "UNI-2802",
+        "UNI-2803",
+        "UNI-2804",
+        "UNI-2805",
+        "UNI-2806",
+        "UNI-2807",
+        "UNI-2808",
+        "UNI-2809",
+        "UNI-2820",
+        "UNI-2554"
+      ],
+      "prs": [
+        "#204",
+        "#205",
+        "#206",
+        "#207",
+        "#208",
+        "#209",
+        "#210",
+        "#211",
+        "#212",
+        "#213",
+        "#214",
+        "#216",
+        "#334"
+      ],
+      "title": "Tài khoản học viên trên Android và iOS"
+    },
+    "PBI-20": {
+      "overall": "partial",
+      "summary": "\"Bài thi của tôi\" trên hai app đã xong và đã vào develop (PR #334): quyền đang có, lượt, Bắt đầu/Tiếp tục/Xem kết quả, nhóm bài theo lớp, nhãn dữ liệu chưa cập nhật. Phần Danh mục trên app đã bị gỡ theo quyết định P2-D-133 ngày 2026-12-01 (UNI-2937, PR #311): app không bán gì, \"Xem thêm bài thi\" mở danh mục web bằng trình duyệt ngoài. Vì vậy các yêu cầu về danh mục, tìm kiếm, lọc trong app hiện không có trong mã.",
+      "items": [
+        {
+          "requirement": "Danh mục trên app: tên/ảnh, kỳ thi, FULL/bài lẻ, phần/môn, số câu, thời gian, giá",
+          "state": "not_started",
+          "evidence": "Đã gỡ theo D-36 (docs/specs/2026-12-01-app-hoc-vien-khong-ban-phu-luc.md); android/ios không có feature catalog/storefront"
+        },
+        {
+          "requirement": "Tìm kiếm/lọc danh mục tương đương web",
+          "state": "not_started",
+          "evidence": "R-9 đến R-31 của đặc tả app bị bỏ hẳn (phụ lục mục 3.1); chỉ còn trên web-student"
+        },
+        {
+          "requirement": "Chi tiết lấy từ bản công bố, không dùng bộ nội dung riêng cho app",
+          "state": "done",
+          "evidence": "App dùng chung API /api/v1/me/* qua contracts/mobile/openapi-mobile.json; không có nguồn nội dung riêng"
+        },
+        {
+          "requirement": "Bài thi của tôi: quyền đang có, lượt/hạn, lượt đang làm; Bắt đầu, Tiếp tục, Xem kết quả",
+          "state": "done",
+          "evidence": "android feature/myexams/MyExamsScreen.kt, MyExamsDomain.kt; ios Features/MyExams; PR #334"
+        },
+        {
+          "requirement": "Lịch sử trên app",
+          "state": "done",
+          "evidence": "android feature/history/HistoryScreen.kt; ios Features/History; PR #334"
+        },
+        {
+          "requirement": "Bài theo lớp được phân nhóm và đánh dấu nguồn",
+          "state": "done",
+          "evidence": "MyExamsDomain.kt ENTITLEMENT_SOURCE_CLASS, ghi chú CLASS_EXHAUSTED; ios MyExamsDomain.swift"
+        },
+        {
+          "requirement": "Không có thanh toán trong app; không để nút mua dẫn vào luồng chưa triển khai (D14)",
+          "state": "done",
+          "evidence": "UNI-2937 / PR #311: bỏ nút REBUY, BUY_MORE (AC-790); MoreExamsLink.kt mở {WEB_BASE_URL}/#exams ở trình duyệt ngoài"
+        },
+        {
+          "requirement": "Quyền mua qua web đồng bộ cho app, không cần admin kích hoạt lại",
+          "state": "done",
+          "evidence": "App đọc quyền từ máy chủ mỗi lần tải (MyExamsFeed.kt); không có bộ quyền riêng"
+        },
+        {
+          "requirement": "Lỗi mạng: hiện dữ liệu đã tải kèm ghi rõ chưa cập nhật",
+          "state": "done",
+          "evidence": "MyExamsFeed.kt LoadState.Loaded(stale=true); MyExamsScreen.kt home_staleTitle/home_staleDescription; ios MyExamsFeed.swift"
+        },
+        {
+          "requirement": "Quyền hiển thị cũ không đủ để bắt đầu khi chưa kiểm tra máy chủ",
+          "state": "unverified",
+          "evidence": "Bắt đầu đi qua GET …/prepare và POST /me/attempts ở máy chủ (feature/prepare/StartCommand.kt); chưa đọc ca kiểm thử ngoại tuyến"
+        },
+        {
+          "requirement": "Màn rỗng và nút khám phá phù hợp điện thoại",
+          "state": "done",
+          "evidence": "AC-203' của phụ lục: \"Bạn chưa có bài thi nào\" + nút \"Xem thêm bài thi\" (MoreExamsLink.kt, MoreExamsButton.swift)"
+        }
+      ],
+      "open_points": [
+        "Danh mục trong app đã chủ động gỡ (P2-D-133); cần báo BA vì khác lời PBI-20 và cần chốt D14 chính thức",
+        "Người yêu cầu đã chấp nhận rủi ro duyệt kho khi app dẫn sang trang web có nút mua (UNI-2936)",
+        "Demo chưa chắc đã chạy bản app mới nhất: PROGRESS ghi \"chưa triển khai demo\" lúc gộp PR #334"
+      ],
+      "issues": [
+        "UNI-2820",
+        "UNI-2937",
+        "UNI-2936"
+      ],
+      "prs": [
+        "#302",
+        "#311",
+        "#334"
+      ],
+      "title": "Danh mục và bài thi của tôi trên ứng dụng"
+    },
+    "PBI-21": {
+      "overall": "mostly_done",
+      "summary": "Màn chuẩn bị, màn làm bài native, bảng câu, nhập trả lời ngắn có dấu âm/phẩy/gạch phân số, vẽ công thức và bảng native, một phiên ghi và tiếp quản thiết bị đã có trên cả Android và iOS, vào develop qua PR #334 (UNI-2820). Còn mở: dạng đề TSA trên app (Android xong trên integration/tsa-app, iOS đang dừng, chưa gộp develop) và việc đo hiệu năng Android hoãn sang UNI-2986.",
+      "items": [
+        {
+          "requirement": "Tái sử dụng quy tắc nghiệp vụ FR-10, FR-11; giao diện riêng cho điện thoại",
+          "state": "done",
+          "evidence": "App gọi cùng API /api/v1/me/attempts; android feature/player, feature/attemptengine; ios Features/Player, Features/AttemptEngine"
+        },
+        {
+          "requirement": "Màn chuẩn bị nêu thời lượng, quy tắc chạy nền/mất mạng, tổ hợp và điều kiện",
+          "state": "done",
+          "evidence": "android feature/prepare/PrepareScreen.kt; res/values/strings_prepare.xml (prepare_instructions_noteOffline, prepare_sidebar_duration)"
+        },
+        {
+          "requirement": "Màn thi: thời gian, tiến độ, đáp án, chuyển câu, đánh dấu, bảng/khay điều hướng câu",
+          "state": "done",
+          "evidence": "android feature/player/PlayerScreen.kt, QuestionGrid.kt, TimerText.kt, PlayerTopBar.kt; ios PlayerView.swift, QuestionGrid.swift"
+        },
+        {
+          "requirement": "Ô trả lời ngắn nhập được dấu âm, dấu phẩy, gạch phân số (0,5 và 1/2)",
+          "state": "done",
+          "evidence": "android feature/question/logic/SymbolInputRules.kt NUMERIC_EXTRA_KEYS (minus, slash, comma, dot); ios Question/Logic/SymbolInputRules.swift"
+        },
+        {
+          "requirement": "Bàn phím không che câu hoặc nút lưu",
+          "state": "unverified",
+          "evidence": "Chỉ thấy xử lý bàn phím ở ClozeQuestionView.kt; chưa xác nhận bằng mã hay ảnh kiểm cho ô trả lời ngắn và tự luận"
+        },
+        {
+          "requirement": "Ngữ liệu dài, chùm, công thức, ảnh, bảng: cuộn/phóng to, đọc được",
+          "state": "done",
+          "evidence": "android feature/richcontent (RichImageView.kt, formula/), QuestionSetView.kt; docs/acceptance/app-hoc-vien-cong-thi.md (216 cặp mẫu, 226 tờ công thức mỗi nền tảng)"
+        },
+        {
+          "requirement": "Xuống nền/khóa màn hình không dừng đồng hồ; quay lại tải đúng trạng thái máy chủ; hết giờ thì máy chủ đóng/nộp",
+          "state": "done",
+          "evidence": "backend AttemptDeadlineWorker.java, AttemptOverdueCloser.java; android attemptengine/ServerClock.kt, EngineLifecycle.kt, HeartbeatLoop.kt"
+        },
+        {
+          "requirement": "Ngăn mở đồng thời lượt ghi trên web và điện thoại; trạng thái lưu trung thực",
+          "state": "done",
+          "evidence": "backend EditSessionService.java (ATTEMPT_SESSION_REVOKED, takeover); android attemptengine/EditSession.kt, SaveQueue.kt"
+        },
+        {
+          "requirement": "Mở lại không sinh đề mới; không gửi đáp án/lời giải chưa công bố xuống app",
+          "state": "done",
+          "evidence": "Idempotency-Key ở AttemptController.java; lời giải chỉ có ở /{attemptId}/review theo result_view (AttemptReviewResponse.java)"
+        },
+        {
+          "requirement": "Cùng đề chấm đúng trên web/Android/iOS, gồm mọi dạng đề đang có",
+          "state": "in_progress",
+          "evidence": "9 dạng đề đã ở develop; dạng TSA (UNI-2921): Android trên integration/tsa-app (PR #338, #340), iOS dừng, chưa gộp develop"
+        }
+      ],
+      "open_points": [
+        "TSA trên app: iOS đang dừng, hai nhánh integration/tsa và integration/tsa-app chưa gộp develop",
+        "Đo hiệu năng Android (AC-5 của QA) hoãn sang UNI-2986",
+        "Ca vuốt quay lại UNI-2978 và e2e chập chờn UNI-2985 là việc theo sau",
+        "Chưa xác nhận yêu cầu bàn phím không che ô nhập trên thiết bị thật"
+      ],
+      "issues": [
+        "UNI-2820",
+        "UNI-2873",
+        "UNI-2921",
+        "UNI-2961",
+        "UNI-2962",
+        "UNI-2986",
+        "UNI-2978",
+        "UNI-2985"
+      ],
+      "prs": [
+        "#334",
+        "#338",
+        "#340"
+      ],
+      "title": "Làm bài thi trên điện thoại"
+    },
+    "PBI-22": {
+      "overall": "partial",
+      "summary": "Kết quả tổng, chi tiết câu (xem lại bài), lịch sử và trạng thái Đang chấm đã có trên hai app (PR #334). Mọi phần AI và ôn luyện của PBI này (giải thích AI, điểm mạnh/yếu, đề xuất luyện, tiến bộ, phản hồi AI) chưa làm vì PBI-14–18 chưa bắt đầu; đặc tả app ghi rõ AI ngoài phạm vi.",
+      "items": [
+        {
+          "requirement": "Màn kết quả tổng trên app, hiện sau khi chấm, không cần email hay tài khoản LMS riêng",
+          "state": "done",
+          "evidence": "android feature/result/ResultScreen.kt, ResultBreakdownSections.kt; ios Features/Result; PR #334"
+        },
+        {
+          "requirement": "Chi tiết câu (xem lại bài, đáp án/lời giải theo mức được phép)",
+          "state": "done",
+          "evidence": "android feature/result/review, feature/question/ui/ReviewTable.kt; ios Features/Result/Review"
+        },
+        {
+          "requirement": "Lịch sử trên app",
+          "state": "done",
+          "evidence": "android feature/history/HistoryScreen.kt, HistoryFeed.kt; ios Features/History"
+        },
+        {
+          "requirement": "Trạng thái Đang chấm hiển thị riêng, tự cập nhật khi có điểm",
+          "state": "done",
+          "evidence": "android feature/result/GradingPoller.kt; ios Features/Result/State"
+        },
+        {
+          "requirement": "Trạng thái Đang phân tích, Chưa đủ dữ liệu, Hết quyền AI, Lỗi dịch vụ; điểm xem được khi AI đang xử lý",
+          "state": "not_started",
+          "evidence": "Không có chuỗi hay màn AI trong hai app (grep AI trong android/ios: không có)"
+        },
+        {
+          "requirement": "Giải thích AI trên app; công thức và lời giải AI dễ đọc, không chạy mã hay liên kết do AI tạo",
+          "state": "not_started",
+          "evidence": "Chưa có; bộ vẽ nội dung native (feature/richcontent) có danh sách thẻ cho phép, dùng lại được"
+        },
+        {
+          "requirement": "Điểm mạnh/yếu, đề xuất luyện, tiến bộ trên app",
+          "state": "not_started",
+          "evidence": "Phụ thuộc PBI-15, 16, 17; không có mã"
+        },
+        {
+          "requirement": "Chọn chủ đề, bắt đầu bài luyện trong app; quyền/hạn mức dùng chung với web",
+          "state": "not_started",
+          "evidence": "Phụ thuộc PBI-16"
+        },
+        {
+          "requirement": "Phản hồi AI trên app vào cùng hàng xử lý admin",
+          "state": "not_started",
+          "evidence": "Phụ thuộc PBI-18"
+        }
+      ],
+      "open_points": [
+        "Toàn bộ phần AI, ôn luyện và tiến bộ trên app, làm sau PBI-14–18",
+        "Đồ thị xu hướng điểm của trang Lịch sử web chưa có trên app"
+      ],
+      "issues": [
+        "UNI-2820"
+      ],
+      "prs": [
+        "#334"
+      ],
+      "title": "Kết quả AI và ôn luyện trên ứng dụng"
+    },
+    "PBI-23": {
+      "overall": "mostly_done",
+      "summary": "Máy chủ là nguồn dữ liệu duy nhất cho web và app; một phiên ghi cho một lượt, tiếp quản thiết bị, khóa gửi lặp cho Bắt đầu/Nộp, cache thiết bị chia theo tài khoản và xóa khi đăng xuất đã có trong develop. Chưa có tín hiệu cập nhật đẩy xuống app, chưa thấy số đo mức trễ 10 giây, và các ý về hạn mức AI chưa áp dụng được vì chưa có AI.",
+      "items": [
+        {
+          "requirement": "Máy chủ là nguồn chính; web/app dùng chung định danh nghiệp vụ, không có hai bộ quyền",
+          "state": "done",
+          "evidence": "App chỉ gọi /api/v1/me/* trong contracts/mobile/openapi-mobile.json; không có kho quyền cục bộ"
+        },
+        {
+          "requirement": "Tải lại khi đăng nhập, mở màn; có thời điểm cập nhật và thao tác tải lại",
+          "state": "done",
+          "evidence": "android MyExamsFeed.kt + MyExamsScreen.kt (home_staleDescription có giờ); web my-exams-view.tsx staleDescription"
+        },
+        {
+          "requirement": "Tải lại khi nhận tín hiệu cập nhật",
+          "state": "not_started",
+          "evidence": "Thông báo đẩy ngoài phạm vi đặc tả app (mục 3); không có kênh đẩy trong hai app"
+        },
+        {
+          "requirement": "Mức trễ đồng bộ theo NFR (đề xuất không quá 10 giây sau cấp quyền)",
+          "state": "unverified",
+          "evidence": "Không tìm thấy phép đo hay ca kiểm thử cho mức trễ này"
+        },
+        {
+          "requirement": "Một phiên ghi cho một lượt; chuyển thiết bị phải tiếp quản; yêu cầu từ phiên cũ bị từ chối rõ ràng",
+          "state": "done",
+          "evidence": "backend attempt/application/EditSessionService.java (claimSession, takeoverSession, ATTEMPT_SESSION_REVOKED); AttemptSessionController.java"
+        },
+        {
+          "requirement": "Đáp án cũ lưu cục bộ không ghi đè đáp án mới",
+          "state": "done",
+          "evidence": "android attemptengine/DraftReconciler.kt (localSeq so với serverConfirmedSeq); ios AttemptEngine/DraftReconciler.swift"
+        },
+        {
+          "requirement": "Hai yêu cầu Bắt đầu chỉ tạo một lượt; nộp từ hai thiết bị chỉ đóng một lần",
+          "state": "done",
+          "evidence": "Idempotency-Key ở AttemptController.java và AttemptLifecycleController.java; shared/idempotency/IdempotentCommand.java"
+        },
+        {
+          "requirement": "Hai yêu cầu AI cùng định danh tác vụ không trừ hai lần; hạn mức AI nhất quán",
+          "state": "not_started",
+          "evidence": "Chưa có AI (PBI-14, PBI-18)"
+        },
+        {
+          "requirement": "Cache thiết bị phân vùng theo tài khoản; đăng xuất xóa hoặc khóa cache cá nhân",
+          "state": "done",
+          "evidence": "android core/storage/AccountScopedStore.kt, core/session/SessionCleanup.kt; ios Core/Storage/AccountScopedStore.swift"
+        },
+        {
+          "requirement": "Bài mua trên web dùng được trên app; quyền mới không bị cache cũ che vĩnh viễn",
+          "state": "done",
+          "evidence": "MyExamsFeed.kt tải lại từ máy chủ, dữ liệu cũ gắn stale=true; bắt đầu lượt luôn qua máy chủ (prepare/StartCommand.kt)"
+        }
+      ],
+      "open_points": [
+        "Tín hiệu cập nhật (đẩy) cho app",
+        "Đo và ghi nhận mức trễ đồng bộ 10 giây",
+        "Phần hạn mức AI và tiến bộ của PBI-23 chờ PBI-14–18"
+      ],
+      "issues": [
+        "UNI-2820",
+        "UNI-2785"
+      ],
+      "prs": [
+        "#216",
+        "#334"
+      ],
+      "title": "Đồng bộ dữ liệu web và ứng dụng"
+    },
+    "PBI-24": {
+      "title": "Tiếp nhận và xử lý yêu cầu hỗ trợ",
+      "overall": "spec",
+      "summary": "Nhóm vận hành: đang viết đặc tả và kế hoạch (UNI-3010, docs/specs/2026-12-03-van-hanh-pbi-24-26.md). Chưa bắt đầu viết mã.",
+      "items": [],
+      "open_points": [],
+      "issues": [
+        "UNI-3010"
+      ],
+      "prs": []
+    },
+    "PBI-25": {
+      "title": "Báo cáo và thống kê quản trị",
+      "overall": "spec",
+      "summary": "Nhóm vận hành: đang viết đặc tả và kế hoạch (UNI-3010, docs/specs/2026-12-03-van-hanh-pbi-24-26.md). Chưa bắt đầu viết mã.",
+      "items": [],
+      "open_points": [],
+      "issues": [
+        "UNI-3010"
+      ],
+      "prs": []
+    },
+    "PBI-26": {
+      "title": "Nhật ký và tra cứu vận hành",
+      "overall": "spec",
+      "summary": "Nhóm vận hành: đang viết đặc tả và kế hoạch (UNI-3010, docs/specs/2026-12-03-van-hanh-pbi-24-26.md). Chưa bắt đầu viết mã.",
+      "items": [],
+      "open_points": [],
+      "issues": [
+        "UNI-3010"
+      ],
+      "prs": []
+    }
+  }
+}

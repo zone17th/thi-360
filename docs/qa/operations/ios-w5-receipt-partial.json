@@ -1,0 +1,59 @@
+{
+  "issue": "UNI-3032",
+  "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "accepted": false,
+  "selector": "Thi360UITests/SupportFlowUITests/testCrossDeviceReceipt",
+  "attempts": [
+    {
+      "fixture": "web-run-033215",
+      "native": {
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-crossdevicereceipt-6fa9e69c5654.xcresult",
+        "simulator": "F34D1F88-2554-4830-83D4-E0859A4CC033",
+        "cases": [
+          "Thi360UITests/SupportFlowUITests/testCrossDeviceReceipt"
+        ],
+        "summarySha256": "99dbea8d5402bbd02cf59a1d8a0ad624175adce4de8e81e3f13f82d844d92be0",
+        "testsSha256": "ab8c6029847f9de9b44b4dc33e8638d9c5aebbd3c86bed561eeb4f9ba9b5e920",
+        "counts": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "scope": "Native XCTest result only. Windows transport stopped before DB postchecks; fresh fixture required for full acceptance."
+      },
+      "backendIdsCaptured": false,
+      "released": true,
+      "db": "ee4c5ca3b16e0822dc3779d0229eb35905dd9c8271cf30fba55c0a0d9713666a"
+    },
+    {
+      "fixture": "web-run-035023",
+      "lease": "f68d957f-f922-4791-a755-5df15ccb5f86",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/w5-phone-crossdevicereceipt-d1b6316255e8.xcresult",
+      "testsSha256": "9102c285a3b6b58b7d2c348753b4467c3ca2fbd8e80ac7ef7822eee095581e5c",
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "db": "377f0d169e3eb8b0d7d30b4f58e4d9c6107f3a53be02d9b0346184928861ad9a",
+      "serverFileSha256": "ae6387f546cb3aa5202a77e70e789d23de5759f534b5f4534b0eeef07636fab2",
+      "ticket": "01a24ea4-ba23-7b22-be5f-3ce88865b6f3",
+      "owner": "7a1215ba-5d28-41f7-b6fd-f67f284bf802",
+      "message": "01a24ea4-bf91-79e6-83a1-f934a918e530",
+      "files": [
+        "01a24ea4-bc55-7690-bc0b-e94332c3589d",
+        "01a24ea4-be0a-7a03-899e-c34b6965f4eb"
+      ],
+      "released": true
+    }
+  ],
+  "failureFromMacActionLog": {
+    "source": "SupportTestLearner.swift:131",
+    "resource": "sample.pdf",
+    "phase": "reading fixture bytes for comparison with downloaded content",
+    "secondsFromStart": 13.908,
+    "secondRunnerInstallSeconds": 14.776,
+    "launchReached": false
+  },
+  "next": "Require a fresh live run with both the original XCTest and owner-scoped backing records."
+}

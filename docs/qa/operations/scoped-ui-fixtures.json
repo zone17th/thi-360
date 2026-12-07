@@ -1,0 +1,86 @@
+{
+  "scope": "Only the changed desktop browser fixture, one report-filter journey, iPhone receipt and iPad picker.",
+  "inputs": {
+    "backend/src/test/java/vn/unicom/thi360/identity/DeskBrowserIT.java": "32d67024a3b9f056aaa0db2ad07ece1e5d7f45fc300779e39bfacb73f86d6ca0",
+    "e2e/tests/operations/support-audit-layout.spec.ts": "6a0bf02dbbdef5df86d775cb216a4c884692108700315db36df2ab8a4af4b5a4",
+    "e2e/tests/helpers/desk-browser.config.ts": "50fccc79afa4c42ae489177969fe317b22c7dfd11c8c51ddbe14a0a5c746de66",
+    "e2e/tests/helpers/board-browser/playwright.config.mjs": "5e49500bd4d957b5d80658a425342f06dce23367e41c7b7c3a7a74adce58b26e"
+  },
+  "product": "6bde58ce4f426cf8e17823e68820a99727cb12bf",
+  "previousAttempts": [
+    {
+      "fixture": "qa-desk-essay-20261207-145403",
+      "browserStarted": false,
+      "reason": "Learner login expired during exam seeding",
+      "sha256": "34ea836341c99daf22c1fdbeab26a6b15f74f22b1116f4a1419a0d9e0baadceb"
+    },
+    {
+      "fixture": "qa-board-cuts-20261207-152531",
+      "browserStarted": false,
+      "reason": "Compiled fixture class unavailable at application startup",
+      "sha256": "e88b38f09b623cd31f82a704a253ac3b03ee8547531ac1e9896f4e78245d1908"
+    }
+  ],
+  "signedApp": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+  "signedIPadTest": "1e6de131089bd0cd4bbacd37d6f7c487f61292d5",
+  "duo": {
+    "lines": [
+      "SupportFixturePicker.swift:89"
+    ],
+    "controls": [
+      [
+        "Checking existence of",
+        "login.password"
+      ],
+      [
+        "Checking existence of",
+        "support.contact"
+      ],
+      [
+        "Checking existence of",
+        "support.editor.attach"
+      ],
+      [
+        "Checking existence of",
+        "support.editor.send"
+      ],
+      [
+        "Checking existence of",
+        "login.password"
+      ],
+      [
+        "Checking existence of",
+        "support.new"
+      ],
+      [
+        "Checking existence of",
+        "support.new"
+      ],
+      [
+        "Tap",
+        "support.new"
+      ],
+      [
+        "Checking existence of",
+        "support.editor.attach"
+      ],
+      [
+        "Checking existence of",
+        "support.editor.attach"
+      ],
+      [
+        "Tap",
+        "support.editor.attach"
+      ]
+    ],
+    "detailsSha256": "c0426b11b61f67fa83f8112837e74456dbf0d9dac751058b574f66a9bd92e0d8",
+    "activitiesSha256": "3d7002dea05bd6d5f21446cc1e5460ba855494546119820f3e960d0bf65a77b5",
+    "source": "4179e84fbd10e7afbc388e6a94ba3fa58b0a6dc6",
+    "run": "web-run-081708",
+    "result": "/Users/devin/ios/uni3010-handoff/mac-results/w5-duo-channelandpicker-73982934b515.xcresult",
+    "released": true,
+    "ticketCounts": "0|0",
+    "uploadCount": 0
+  },
+  "acceptance": false
+}

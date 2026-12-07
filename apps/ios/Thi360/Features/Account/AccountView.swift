@@ -315,6 +315,13 @@ struct AccountView: View {
 
     private var accountQuickLinksSection: some View {
         VStack(spacing: 0) {
+            Button { router.openSupport() } label: {
+                Label(SupportStrings.text("support.title", locale), systemImage: "questionmark.circle")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.horizontal)
+            }
+            .accessibilityIdentifier("account.support")
+            Divider()
             navigationRow(
                 icon: "person.crop.circle",
                 title: ProfileStrings.text("header.nav.profile", locale: locale),

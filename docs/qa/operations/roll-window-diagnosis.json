@@ -1,0 +1,161 @@
+{
+  "issue": "UNI-3037",
+  "project": "uni3037-rehearsal-24610a191d3e",
+  "collectorTree": "33f221fe9b6fb914906718b6852a426d47f15433",
+  "verifierTree": "360564ff699294697932a19640367fafd3d910d0",
+  "retry": {
+    "project": "uni3037-rehearsal-24610a191d3e",
+    "oldDumpSha256": "97a0ddab4a135041785e412406b5ed55de9d1be2f615ed42637a6728e6790343",
+    "paidAt": "2026-12-06T22:47:08.003455+00:00",
+    "retryWindowSeconds": 1800,
+    "preUpgradeDeniedAt": "2026-12-06T22:56:14.079236788Z",
+    "ageAtPreUpgradeDenial": 546.075781,
+    "restoredWorkerStartedAt": "2026-12-06T23:17:18.000190044Z",
+    "ageAtRestoredWorkerStart": 1809.996735,
+    "anotherScheduledTaskReachedDbAt": "2026-12-06T23:17:19.319794913Z",
+    "observedTargetDenialsAfterRestore": 0,
+    "apiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "sameOldAndRestoredRows": true,
+    "result": "Incomplete: the order had aged out of the ordinary retry query before the restored worker started.",
+    "cleanup": true
+  },
+  "bridge": {
+    "stockJar": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1",
+    "stockRoleClosed": true,
+    "sourceDatabase": "7716325630340128802|16384",
+    "before": "179c00a90882876e8e145b7a599b83b0a2125e85e9bb48d13ab651c97ef39547",
+    "ledger": "200 10800000000040008000000000000006 10000",
+    "apiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "api": {
+      "jar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+      "after": "179c00a90882876e8e145b7a599b83b0a2125e85e9bb48d13ab651c97ef39547",
+      "dbRole": "roll_api",
+      "drained": true
+    },
+    "workerDeniedOrder": "10800000-0000-4000-8000-000000000001",
+    "worker": {
+      "jar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+      "after": "179c00a90882876e8e145b7a599b83b0a2125e85e9bb48d13ab651c97ef39547",
+      "dbRole": "roll_worker",
+      "drained": true
+    },
+    "newJar": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111"
+  },
+  "independentSamples": [
+    {
+      "project": "uni3037-rehearsal-24610a191d3e",
+      "when": "2026-12-06T22:48:49.130136+00:00",
+      "role": "old",
+      "container": "cf5c6aa8989d",
+      "jar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+      "database": "7716325630340128802|16384",
+      "checkpoint": "179c00a90882876e8e145b7a599b83b0a2125e85e9bb48d13ab651c97ef39547",
+      "catalogSha256": "ea2b0aeb86947efeb58b1c9e247cb1faec860c924158ec4365ba5ef19983a3b0",
+      "migrations": 84,
+      "refunds": [
+        {
+          "id": "10800000-0000-4000-8000-000000000005",
+          "state": "SUCCEEDED",
+          "amount_vnd": 20000,
+          "payment_id": "10800000-0000-4000-8000-000000000004",
+          "vnp_request_id": "10800000000040008000000000000005"
+        },
+        {
+          "id": "10800000-0000-4000-8000-000000000006",
+          "state": "UNKNOWN",
+          "amount_vnd": 10000,
+          "payment_id": "10800000-0000-4000-8000-000000000004",
+          "vnp_request_id": "10800000000040008000000000000006"
+        }
+      ],
+      "grants": [
+        "0",
+        "0"
+      ],
+      "ledger": "200 10800000000040008000000000000006 10000",
+      "stockRoleClosed": true
+    },
+    {
+      "project": "uni3037-rehearsal-24610a191d3e",
+      "when": "2026-12-06T22:52:40.157722+00:00",
+      "role": "prestage-worker",
+      "container": "5ff05dd7635f",
+      "jar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+      "database": "7716325630340128802|16384",
+      "checkpoint": "179c00a90882876e8e145b7a599b83b0a2125e85e9bb48d13ab651c97ef39547",
+      "catalogSha256": "ea2b0aeb86947efeb58b1c9e247cb1faec860c924158ec4365ba5ef19983a3b0",
+      "migrations": 84,
+      "refunds": [
+        {
+          "id": "10800000-0000-4000-8000-000000000005",
+          "state": "SUCCEEDED",
+          "amount_vnd": 20000,
+          "payment_id": "10800000-0000-4000-8000-000000000004",
+          "vnp_request_id": "10800000000040008000000000000005"
+        },
+        {
+          "id": "10800000-0000-4000-8000-000000000006",
+          "state": "UNKNOWN",
+          "amount_vnd": 10000,
+          "payment_id": "10800000-0000-4000-8000-000000000004",
+          "vnp_request_id": "10800000000040008000000000000006"
+        }
+      ],
+      "grants": [
+        "0",
+        "0"
+      ],
+      "ledger": "200 10800000000040008000000000000006 10000",
+      "stockRoleClosed": true
+    }
+  ],
+  "jars": {
+    "old": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+    "new": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111",
+    "bootstrapStock": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1"
+  },
+  "migrationCounts": {
+    "old": 84,
+    "new": 111
+  },
+  "apiRead": {
+    "ready": true,
+    "mountedJar": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+    "coldApiRead": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "railProbe": "ENETUNREACH"
+  },
+  "candidateRead": {
+    "database": "candidate_copy",
+    "dbRole": "roll_api",
+    "api": {
+      "status": 200,
+      "version": 37,
+      "mode": "dark"
+    },
+    "sourcesUnchanged": true,
+    "ledger": "200 10800000000040008000000000000006 10000\n10800000000040008000000000000036 6000"
+  },
+  "checksCompleted": false,
+  "firstFailure": "restored-worker has no scheduled retry on the protected order",
+  "releaseDecision": "KEEP_CLOSED",
+  "digests": {
+    "measurement.json": "ce42cb66718f44cb7aba41512174f5ea73fe9d4098ef269aecc47e594f69b83d",
+    "old.dump": "97a0ddab4a135041785e412406b5ed55de9d1be2f615ed42637a6728e6790343",
+    "restored-api.log": "c0241ea221e0918c4c7909f08867ad9ef28ea6041c1695a02e99e37fddb3c6bb",
+    "restored-worker.log": "b0bf0d175be34cfb3bf8e13af7e5228dab0c93b414448d9a4d5aa8cc6a681e05",
+    "pending-refunds.json": "75183a5a93931746674d562038ead340e368d495573a4da00498d4f25548e7a0",
+    "ledger.log": "73bc445e9f3174be6edccf77e49e48eb7960375f731a911705c5888afa58101e"
+  }
+}

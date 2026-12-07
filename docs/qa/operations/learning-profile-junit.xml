@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="16.671195">
+<testsuite name="learning-profile.spec.ts" timestamp="2026-12-06T23:24:02.066Z" hostname="chromium" tests="2" failures="0" skipped="0" time="10.158" errors="0">
+<testcase name="Hồ sơ học tập của học viên (UNI-2549) › người dùng có quyền USER.LEARNING_VIEW mở tab Hồ sơ học tập và thấy 5 khối Chưa có dữ liệu" classname="learning-profile.spec.ts" time="7.499">
+</testcase>
+<testcase name="Hồ sơ học tập của học viên (UNI-2549) › người dùng thiếu quyền USER.LEARNING_VIEW không thấy tab Hồ sơ học tập và không gọi API learning" classname="learning-profile.spec.ts" time="2.659">
+</testcase>
+</testsuite>
+</testsuites>

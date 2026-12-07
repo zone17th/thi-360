@@ -1,0 +1,257 @@
+{
+  "issue": "UNI-3034 / UNI-3038",
+  "source": "9fa034022d1f272e788b83179e0da40dd57144cd",
+  "reader": "Orca 43.1",
+  "browser": "Chromium 156.0.8078.129",
+  "pageLocale": "vi",
+  "browserLocale": "vi",
+  "readerLocale": "vi_VN.UTF-8",
+  "width": 320,
+  "http": [
+    200,
+    200,
+    200
+  ],
+  "observed": {
+    "native": {
+      "automatic": [
+        {
+          "key": "Tab",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": true,
+          "fragments": [
+            [
+              "Chiều truy vết",
+              "bảng điều khiển",
+              "bảng"
+            ],
+            [
+              "Chiều xuôi"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Right",
+          "expectedName": "Chiều ngược",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều ngược"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Left",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều xuôi"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        }
+      ],
+      "whereAmI": [
+        {
+          "key": "Tab",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": true,
+          "fragments": [
+            [
+              "Chiều truy vết"
+            ],
+            [
+              "Chiều xuôi",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Right",
+          "expectedName": "Chiều ngược",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": true,
+          "fragments": [
+            [
+              "Chiều truy vết"
+            ],
+            [
+              "Chiều ngược",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Left",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": true,
+          "fragments": [
+            [
+              "Chiều truy vết"
+            ],
+            [
+              "Chiều xuôi",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        }
+      ]
+    },
+    "product": {
+      "automatic": [
+        {
+          "key": "Tab",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": true,
+          "fragments": [
+            [
+              "Chiều truy vết",
+              "bảng điều khiển",
+              "bảng"
+            ],
+            [
+              "Chiều xuôi"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Right",
+          "expectedName": "Chiều ngược",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều ngược"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Left",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều xuôi"
+            ],
+            [
+              "nút chọn",
+              "được chọn"
+            ]
+          ]
+        }
+      ],
+      "whereAmI": [
+        {
+          "key": "Tab",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều xuôi",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Right",
+          "expectedName": "Chiều ngược",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều ngược",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        },
+        {
+          "key": "Left",
+          "expectedName": "Chiều xuôi",
+          "name": true,
+          "radioRole": true,
+          "positiveSelected": true,
+          "group": false,
+          "fragments": [
+            [
+              "Chiều xuôi",
+              "nút chọn"
+            ],
+            [
+              "được chọn"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "bothArrowPressesSpeakSelected": true,
+  "bothArrowPressesSpeakNameAndSelected": true,
+  "bothArrowPressesSpeakSelectedInVietnamese": true,
+  "archiveSha256": "69171e96c6a7ecf34bed81bb2290eaaeb05ad074ac21aefbdc9ca353bdc620d9",
+  "scope": "Local Orca/espeak-ng speech requests, not captured audio. Native HTML calibration and unchanged authenticated trace use the same reader, Vietnamese catalogs, viewport and physical keys. Current-item readback via numeric keypad Enter is reported separately from spontaneous speech. No iOS VoiceOver or NVDA claim."
+}

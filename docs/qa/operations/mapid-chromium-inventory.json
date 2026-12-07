@@ -1,0 +1,100 @@
+{
+  "issue": "UNI-3038",
+  "base": {
+    "source": "3f2303a78a87f2a4b1fa1f9c4983110c61707563",
+    "previousSource": "bb1bba3388d7af165baa102821f3d7c70c474080",
+    "registered": 539,
+    "namesSha256": "085a80707f7f97f5304e9bf159871f33b7c4942dab75b889e4486a15ef1021fc",
+    "identicalDiscoveryInputs": {
+      "e2e": "4274e6eb4f23c948602baba150310deb0bb40cfc",
+      "e2e/playwright.config.ts": "1fda079b6e85b5991e56e0bf58b8ad8ba3c213e6",
+      "e2e/package.json": "0b7be91e9a668657c066e3efb5b3eac4ded00abc",
+      "package.json": "e71258e5a3dbd9ab9c8b3afd08057838e20fecff",
+      "pnpm-lock.yaml": "58d4b74e7d55adf8691b39b88bf4718d427784d8",
+      "pnpm-workspace.yaml": "0fd112ba0201580867e15f86ac27b2a29d82bc31",
+      "packages/config": "05a2090b7d93a51c84e1c1c136161ce97b1ab5e6",
+      "packages/ui/src/messages/ui-strings.ts": "5e7239dd9d57f0b441cef6883a103f6eeaa9d47c",
+      "apps/web-admin/src/features/exams/__tests__/fixtures": "2b5d774664ed8119b1589482171d8da917677484",
+      "apps/web-student/src/features/attempt-prepare/__fixtures__": "a7f7ff158fc945231972fd39bf7d0a5093a75ec4",
+      "apps/web-student/src/messages": "43b661c97c515a18623d844c835af6a36da5623b",
+      "docs/specs/fixtures": "91e75e9c6476962994731170cb4cd7d95f00b26a",
+      "backend/src/main/resources/devdata": "41cb7274b7e8b522c658bce1e8ea0976212d1697"
+    },
+    "addedDictionaryKeys": {
+      "vi": [
+        "/exams/mapidRules/dialog/issues/COUNT_ABOVE_KIND",
+        "/exams/mapidRules/dialog/scope/kind",
+        "/exams/mapidRules/dialog/scope/kindHint",
+        "/exams/mapidRules/dialog/scope/kindUnknown",
+        "/exams/mapidRules/dialog/summary/SOURCE_KIND",
+        "/exams/mapidRules/dialog/summary/scopeKind",
+        "/exams/mapidRules/dialog/summary/scopeKindUnknown",
+        "/exams/mapidRules/scopeKind",
+        "/exams/mapidRules/warning/ABOVE_UNITS_KIND",
+        "/exams/mapidRules/warning/fixKind"
+      ],
+      "en": [
+        "/exams/mapidRules/dialog/issues/COUNT_ABOVE_KIND",
+        "/exams/mapidRules/dialog/scope/kind",
+        "/exams/mapidRules/dialog/scope/kindHint",
+        "/exams/mapidRules/dialog/scope/kindUnknown",
+        "/exams/mapidRules/dialog/summary/SOURCE_KIND",
+        "/exams/mapidRules/dialog/summary/scopeKind",
+        "/exams/mapidRules/dialog/summary/scopeKindUnknown",
+        "/exams/mapidRules/scopeKind",
+        "/exams/mapidRules/warning/ABOVE_UNITS_KIND",
+        "/exams/mapidRules/warning/fixKind"
+      ]
+    }
+  },
+  "candidate": {
+    "source": "87835fbd1482d7dba159bebd4d3d9c3adc476bc1",
+    "previousSource": "3c0f245def521b3f051764889fbaf07890cce658",
+    "registered": 566,
+    "namesSha256": "31e7e131819cdf4975a7c582b9cfb74907e1ebea143b9819656a509599bcf72f",
+    "identicalDiscoveryInputs": {
+      "e2e": "ff4b3c59c3d832a8a44497604d4c23d431d2a21e",
+      "e2e/playwright.config.ts": "8ab596d6880258a44bcbe4d14c7ef1b0baf5ffee",
+      "e2e/package.json": "0b7be91e9a668657c066e3efb5b3eac4ded00abc",
+      "package.json": "e71258e5a3dbd9ab9c8b3afd08057838e20fecff",
+      "pnpm-lock.yaml": "58d4b74e7d55adf8691b39b88bf4718d427784d8",
+      "pnpm-workspace.yaml": "0fd112ba0201580867e15f86ac27b2a29d82bc31",
+      "packages/config": "05a2090b7d93a51c84e1c1c136161ce97b1ab5e6",
+      "packages/ui/src/messages/ui-strings.ts": "5e7239dd9d57f0b441cef6883a103f6eeaa9d47c",
+      "apps/web-admin/src/features/exams/__tests__/fixtures": "2b5d774664ed8119b1589482171d8da917677484",
+      "apps/web-student/src/features/attempt-prepare/__fixtures__": "a7f7ff158fc945231972fd39bf7d0a5093a75ec4",
+      "apps/web-student/src/messages": "df69eb59c69f3c78d9104879c66d06981ddab76c",
+      "docs/specs/fixtures": "91e75e9c6476962994731170cb4cd7d95f00b26a",
+      "backend/src/main/resources/devdata": "41cb7274b7e8b522c658bce1e8ea0976212d1697"
+    },
+    "addedDictionaryKeys": {
+      "vi": [
+        "/exams/mapidRules/dialog/issues/COUNT_ABOVE_KIND",
+        "/exams/mapidRules/dialog/scope/kind",
+        "/exams/mapidRules/dialog/scope/kindHint",
+        "/exams/mapidRules/dialog/scope/kindUnknown",
+        "/exams/mapidRules/dialog/summary/SOURCE_KIND",
+        "/exams/mapidRules/dialog/summary/scopeKind",
+        "/exams/mapidRules/dialog/summary/scopeKindUnknown",
+        "/exams/mapidRules/scopeKind",
+        "/exams/mapidRules/warning/ABOVE_UNITS_KIND",
+        "/exams/mapidRules/warning/fixKind"
+      ],
+      "en": [
+        "/exams/mapidRules/dialog/issues/COUNT_ABOVE_KIND",
+        "/exams/mapidRules/dialog/scope/kind",
+        "/exams/mapidRules/dialog/scope/kindHint",
+        "/exams/mapidRules/dialog/scope/kindUnknown",
+        "/exams/mapidRules/dialog/summary/SOURCE_KIND",
+        "/exams/mapidRules/dialog/summary/scopeKind",
+        "/exams/mapidRules/dialog/summary/scopeKindUnknown",
+        "/exams/mapidRules/scopeKind",
+        "/exams/mapidRules/warning/ABOVE_UNITS_KIND",
+        "/exams/mapidRules/warning/fixKind"
+      ]
+    }
+  },
+  "scope": "Unchanged Chromium registrations. Literal titles in published-exam-set and tsa-preview; visual-matrix uses dictionary leaves only for runtime assertions. Schema import in operations-audit is type-only. No browser/test/list rerun.",
+  "executed": 0,
+  "ciVerified": false
+}

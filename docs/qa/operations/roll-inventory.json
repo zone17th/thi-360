@@ -1,0 +1,42 @@
+{
+  "issue": "UNI-3037",
+  "offline": true,
+  "productionInventoryChecked": false,
+  "project": "uni3037-rehearsal-58fda5ec304e",
+  "jars": {
+    "stagedOld": "d6e57dc1e7c08b59ebd56e927801c069f84bd318446cd32851ee2ce3e906f63e",
+    "stock": "907eccca80e4e3902c4384bdf82fad60153e2207344923125deb092c2c10cfa1",
+    "candidate": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111"
+  },
+  "measurementSha256": "fadedd7d0b46d2438a83c5aaf08629b8a790520c233db0bdbca6cb290bc818c1",
+  "verifierSHA256": "88b1d67a1a95c815d3371c8b8ef43af628a0b008d539e1d210c3235b0e841501",
+  "cases": {
+    "known-pair": {
+      "exit": 0,
+      "reason": "Read-only rollback verified",
+      "outputSha256": "2ad20f23e7fe748ac681091d2553d8c92702c828d7c393451950b8b65b75e9f1"
+    },
+    "worker-not-updated": {
+      "exit": 1,
+      "reason": "worker JAR does not match",
+      "outputSha256": "0e7c8ddc5194d3a77b87137f4adc21cefcda552f100bb8ba2248906f0eb4e9d4"
+    },
+    "historical-pair": {
+      "exit": 1,
+      "reason": "api JAR does not match",
+      "outputSha256": "346bf24bc9517ebc926b068b03d7cc8f0bbbdf3658240b63c619546d10418e78"
+    },
+    "wrong-candidate": {
+      "exit": 1,
+      "reason": "candidate JAR does not match",
+      "outputSha256": "5c3b1e9479111e48bf10277d27f784d4f165b78713121503c946e1d280354265"
+    },
+    "missing-measurement": {
+      "exit": 1,
+      "reason": "Saved evidence did not pass both rollback checks",
+      "outputSha256": "433f5814467326b66bd99268135acd0de9a508e55026068adc0639c05079f283"
+    }
+  },
+  "scope": "Inventory selection using the actual local rehearsal artifacts. Two role paths model the release inventory. No containers, database or PSP operations. No stock cold-start qualification.",
+  "releaseDecision": "KEEP_CLOSED"
+}

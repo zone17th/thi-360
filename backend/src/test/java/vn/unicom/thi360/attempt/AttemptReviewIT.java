@@ -267,9 +267,7 @@ class AttemptReviewIT extends AbstractAttemptDsIT {
                     .isEqualTo("/api/v1/me/attempts/" + attempt.getId() + "/assets/" + attAssetId);
         } finally {
             AttemptTestFixtures.cleanupSyntheticQuestions(jdbc, createdQuestions);
-            for (UUID assetId : createdAssets) {
-                jdbc.update("DELETE FROM questionbank.question_asset WHERE id = ?", assetId);
-            }
+            createdAssets.forEach(id -> AttemptTestFixtures.cleanupSyntheticAsset(jdbc, objectStorage, id));
         }
     }
 

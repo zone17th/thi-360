@@ -1,0 +1,126 @@
+{
+  "issue": "UNI-3032",
+  "source": "28ec1a1ec6a0357e9e1757675c79efb47c710c5e",
+  "emptyControl": true,
+  "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+  "device": "9A7FC328-A03E-4A94-B70D-22E5E8B3958B",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-1",
+  "build": "24A94425",
+  "before": [
+    {
+      "name": "LCD",
+      "displayId": 1,
+      "active": true,
+      "primary": true,
+      "backlightState": "activeOn",
+      "nativeSize": [
+        1398,
+        2034
+      ],
+      "bounds": [
+        [
+          0,
+          0
+        ],
+        [
+          1398,
+          2034
+        ]
+      ],
+      "currentOrientation": "rot0",
+      "pointScale": 3
+    },
+    {
+      "name": "LCD-1",
+      "displayId": 3,
+      "active": false,
+      "primary": false,
+      "backlightState": "off",
+      "nativeSize": [
+        2007,
+        2853
+      ],
+      "bounds": [
+        [
+          0,
+          0
+        ],
+        [
+          2007,
+          2853
+        ]
+      ],
+      "currentOrientation": "rot90",
+      "pointScale": 3
+    }
+  ],
+  "after": [
+    {
+      "name": "LCD",
+      "displayId": 1,
+      "active": true,
+      "primary": true,
+      "backlightState": "activeOn",
+      "nativeSize": [
+        1398,
+        2034
+      ],
+      "bounds": [
+        [
+          0,
+          0
+        ],
+        [
+          1398,
+          2034
+        ]
+      ],
+      "currentOrientation": "rot0",
+      "pointScale": 3
+    },
+    {
+      "name": "LCD-1",
+      "displayId": 3,
+      "active": false,
+      "primary": false,
+      "backlightState": "off",
+      "nativeSize": [
+        2007,
+        2853
+      ],
+      "bounds": [
+        [
+          0,
+          0
+        ],
+        [
+          2007,
+          2853
+        ]
+      ],
+      "currentOrientation": "rot90",
+      "pointScale": 3
+    }
+  ],
+  "cover": {
+    "file": "/Users/devin/ios/uni3010-handoff/mac-results/duo-open-28ec-control/control-cover.png",
+    "sha256": "b2ed553e22720b8f3c49ec114af7155b5649242ee266c9f4c6266e7f691fbb9d",
+    "displayId": 1,
+    "pixels": [
+      1398,
+      2034
+    ],
+    "scope": "Raw framebuffer of the empty control only; not HT UI."
+  },
+  "verifiedOpen": false,
+  "htFormShown": false,
+  "shutdownExit": 0,
+  "observedGuiPermissions": {
+    "AXIsProcessTrusted": false,
+    "CGPreflightPostEventAccess": false,
+    "CGPreflightScreenCaptureAccess": false
+  },
+  "nativeOrcaProviderAvailable": false,
+  "next": "Interactive authorized DeviceHub window for this exact control: identify the Duo and its posture control, open it, check LCD-1 active=true, primary=true, backlightState=activeOn, capture the unmodified display ID 3 and query again. If DeviceHub exposes no hinge action for this profile, use a supported Duo device/host. A real HT form also requires the correct app, fixture, locale/theme, AX XXXL and route.",
+  "archiveSha256": "cd63d6e73b377dbae1486f03bbd663700433951c160f1967dbcc0e916efac759"
+}

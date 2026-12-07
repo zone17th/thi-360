@@ -1,0 +1,125 @@
+{
+  "scope": "Mounted production SupportThread with in-memory ticket and empty-page fixture, actual DOM and Chromium. Not an authenticated full route, server result or speech check.",
+  "sourceTree": "4308991a712a57ff606216150ca674bf8e861f9f",
+  "buildId": "1TnjcOkrxJTVIZ6kS6Td3",
+  "inputs": {
+    "packages/ui/src/lib/cn.ts": "707babeaacc5223ecddaf76e676d095ec95f7cbdb036f92da01092615e7a5bb5",
+    "packages/ui/src/lib/styles.ts": "645c3ea234a0fc899c57471647500ea7884900a45b47f50a5e7c933be50ac70d",
+    "packages/ui/src/components/badge.tsx": "71c06cc826914a5dcdc57a89ba1ff3646ad29ee6fa2b547b185bd27535ebc788",
+    "packages/ui/src/components/brand-logo.tsx": "3eb12e63629aa4efc156a583ab32379daff3312445aab0cab3c2f35e2c89640e",
+    "packages/ui/src/components/breadcrumb.tsx": "d477a5a47a375145192a62eca99c30bbca773486b9e1696d25dda02f3d4fa312",
+    "packages/ui/src/components/button.tsx": "d9e89757d0e1185d7bb3be2f46030116bd1ed55b38618b025b51901eb8fb4917",
+    "packages/ui/src/components/card.tsx": "e3163ec24a6c46c9eb56912f22e1f9f8c7611e1c9050ee06d7e2265b0b54f39e",
+    "packages/ui/src/components/checkbox.tsx": "a37fe41f9aa8c22d8db27036603f1e07eaf065d732fbf09c23b3dbf45db6165a",
+    "packages/ui/src/components/chip.tsx": "153d62b45b6e1dc11636f53f42adb24ab80eb3f7fffec8f30962d06b9ff0a890",
+    "packages/ui/src/components/confirm-dialog.tsx": "66857f9ba7b59cee335155542ddd1afaf01c937da32b31fa6c8fda1bf1308602",
+    "packages/ui/src/lib/return-focus.ts": "41642e9aec49d8146a660a3766990df2cbef26f178d19404fc31e5fccc77aa39",
+    "packages/ui/src/components/ui-strings.tsx": "aa97cc52250d02eff41eff421a1664131f0ba1cdccc5a0fc3a8f295f78e10c5f",
+    "packages/ui/src/messages/ui-strings.ts": "a10337914dea5bf7484892eb8cdf9711367ef4ca213e1e31ba19c646d31b7a93",
+    "packages/ui/src/components/dialog.tsx": "2817bf0ac4166c41da89914b7d5765da55f3226888ebe30c418b1097331a8083",
+    "packages/ui/src/components/form-field.tsx": "eb14c6177e5228a16f8c51cb4c752040af5406fa9804bccc70ee7e33ee3f932f",
+    "packages/ui/src/components/label.tsx": "5607cb402ea45689fc6ebc03180666f877e446d96fbf481682e7a8418f2805f1",
+    "packages/ui/src/components/textarea.tsx": "857c1a37b31a3f04d0c86f526462cddc6da1543e93b3e28d498818357dc30e1f",
+    "packages/ui/src/components/drawer.tsx": "1a83325c0c89b555518cc51013851923be3c9c7fcc36774aec930e1f0c9b2929",
+    "packages/ui/src/components/dropdown-menu.tsx": "fed71669e0c743d39e7d486b661c7205bd82a83f867e85fab294209823313b16",
+    "packages/ui/src/components/empty-state.tsx": "5a34e884caee02ad77ae921ad00cb7e7b47dadda80c0a89b23d3d8200c0376f4",
+    "packages/ui/src/components/live-status.tsx": "01573e45db0d7b53b15af8e08678f00fafd2474dcd2ffc2e636b2717fa4c1d1f",
+    "packages/ui/src/components/tooltip.tsx": "64c0b25b6e356e8849df5ed9bc7119190f7e51ecda5d6ebde0def6b4507db122",
+    "packages/ui/src/components/icon-button.tsx": "d853fb1970b2c32d00965a59534343910a8143f71d0358edd6c20fb8a71980f9",
+    "packages/ui/src/components/input.tsx": "3b2bccdc02249175ef7179353854af415924615f931e7bfd2caf00c33b9cbe15",
+    "packages/ui/src/components/detail-header.tsx": "d332f77d34af5a8b9647b1be14c29c31101b3cf20ffb442f76f4342b95f23702",
+    "packages/ui/src/components/page-header.tsx": "97f07d15746b5eb304fefd5d134f53cf47b7c2084be767d02e127d30be487846",
+    "packages/ui/src/components/combobox.tsx": "b5c2ea138c0a6938eb9f5cbe52c7de16261678f4a5785e9074268e37d14a21c2",
+    "packages/ui/src/lib/filter-text.ts": "335f07649f2d568a188cdc1b23c2a406e3a088eb4fc7302587c7335ecd41a1b4",
+    "packages/ui/src/components/select.tsx": "55a82f94e3c11c517288f5954f4dcd558c9d2b910208b4de7a19175689f8de73",
+    "packages/ui/src/components/pagination.tsx": "55213dda7a4be1fe6f45c4774b6308d2daaca3c7eb6f8241cd261dd5963ec0cf",
+    "packages/ui/src/components/password-field.tsx": "3a6b5e9f6c37d6361ed7e2e5000ecc38b1fe6e691f9bc1a7d83b32f7d8199d1b",
+    "packages/ui/src/components/section-title.tsx": "e758872ea4ec6d3808629f0a774cfd32a8771fbbf786a14bff8fa6e30b90128e",
+    "packages/ui/src/components/skeleton.tsx": "5fed4c234cdc6307a36def580a88e19c0490ffdd8cebf9e8292eed9a450fc96a",
+    "packages/ui/src/components/status-chip.tsx": "ea51301d6ada0c26bfe91eafaa706270be478c9a792813129d4c329fb8e5b66b",
+    "packages/ui/src/components/status-page.tsx": "7b03a0c53f76c4f0ba00f1a63f2d435709b3a00b065862bc1c1ce3cda2fde7f9",
+    "packages/ui/src/components/switch.tsx": "a782b6db268dd595dc9011cb181f8469beab51f437dcb1f9af0cb989a10fd1e6",
+    "packages/ui/src/components/tabs.tsx": "1bee287e4baa1fc1967113e0120000617938df69083e9d4f2319113b953db96b",
+    "packages/ui/src/components/nav-tabs.tsx": "e669a4a7759f24116ae05458e5057e9bda76b682398fa73350561bbe9a907b81",
+    "packages/ui/src/components/table.tsx": "2199a02c6bd2d33d469ae3714ffe86c8321eaba07bd1fa7c3532b5e41beecdfb",
+    "packages/ui/src/components/list-card.tsx": "e25f180d83f99bb871bed240270f5b7026a43c3d9b0e5c43af3f6f31221041cd",
+    "packages/ui/src/components/toaster.tsx": "f09f90d88ae288a7eba0670a822ee148fcc8c82eefc6f7566a8bed19942dd8b4",
+    "packages/ui/src/components/help-popover.tsx": "72c64f15aab8e09f08c4ec7b7e1572536e45133b4d085b31e5e98e602757c7ff",
+    "packages/ui/src/components/locale-switcher.tsx": "f7edf9934e94dd198c10f0e9bc205b3f6e256bba575737bbc229a8773680731f",
+    "packages/ui/src/components/ui-preferences.tsx": "0a6cf1f4aa80cdf897e444eb53266edee58800e7171c888298f2b464fb644e86",
+    "packages/ui/src/components/theme-toggle.tsx": "a59f755017a674587869556fbc9c00812ca9dc8d8198cf64b3fcb173089d088e",
+    "packages/ui/src/components/tree-view.tsx": "34de9c9c9d97efdd3950bc80be3dcf325d34264919ddb8edcf89fc5226e04179",
+    "packages/ui/src/theme/palettes.ts": "a9b554eb4decbae2725cc9176da8548300d1b80e04212dc8a896dd795d387200",
+    "packages/ui/src/theme/scale.ts": "6c1557768aea19036f1d219bfcaebe9b4345d5f783b96bf915397848e945b85f",
+    "apps/web-student/src/features/support/thread.tsx": "d505ed453cff1a3150cb90667656440d3416efac1c5f492f60b5cd87d84a4886",
+    "packages/api-client/src/index.ts": "83576a071e42d88f4ecc02f7359689fd5fe6b4c7ecf95b4689eb357ce8064199",
+    "packages/api-client/src/admin-desk.ts": "4dbf3d1876e879364842518e05c96345350f178330648bfe60ccdec6255a4803",
+    "packages/api-client/src/admin-reports.ts": "b9f13180f6f0255488996c98de20512477ee68b67d544650d8ebef015e50aede",
+    "packages/web-kit/src/client.ts": "e26ea9483ffe8da43c5d671710e8efdca728e38496b98d590b9685b8afb9870e",
+    "apps/web-student/src/lib/api/client.ts": "390f99a40e175841d4cc140ef84c1fb3e089dc38fb45ae83f21d12d974441e02",
+    "apps/web-student/src/features/attempt-result/api.ts": "387989fa6df5cb356390ad4bacc7e56436deecbd3f7a4fe2805329cc83968f5a",
+    "apps/web-student/src/features/support/submission.ts": "cfa22c08fe880082d56881fc929390fca73dd2d92be85e92a54a4c5397488c27",
+    "apps/web-student/src/messages/vi.json": "75b369183c1568348892f5f5c2ed9ba6803316a0860098552749a9573be877a5",
+    "apps/web-student/src/messages/en.json": "4d68bece2019f59b390f52e6826ed5147aa5ebdc5e3c7b01e62b23e8da4f32ba",
+    "packages/web-kit/src/preferences.ts": "96df1dd0a6b98c093a5c857f4d4d39d05ad74dc1d1f3b288d88a686a36dcba31"
+  },
+  "routeCss": [
+    {
+      "path": "static/chunks/00e2pqk_sw4sk.css",
+      "sha256": "5555601b1c6d00652807b2c03b6f6f8a0ce590a86d0ae0fd41350ca31db1a31c"
+    },
+    {
+      "path": "static/chunks/0t3cswcuymlyz.css",
+      "sha256": "8427f5b76da078e99d4cf80100bf7df36187de383a08b88bf9b48e900f4aaa43"
+    }
+  ],
+  "bundleSha256": "3b9d62270ffb14d812057fc12a4b9631dca97fd141ab52c89a0b382349a2292f",
+  "cases": [
+    {
+      "locale": "vi",
+      "width": 320,
+      "height": 800,
+      "text": "Chưa có tin nhắn công khai.",
+      "role": "status",
+      "emptyList": true,
+      "keyboardRefresh": true,
+      "reads": {
+        "ticketReads": 2,
+        "messageReads": 2
+      },
+      "image": "HT-03-empty-vi-320.png",
+      "imageSha256": "cc7e638f0f178b7494ca622cb191d8e8fb5bd8c7d60c6d646d5c2dd28666b7ef",
+      "bounds": {
+        "x": 16,
+        "y": 282,
+        "width": 273,
+        "height": 21
+      },
+      "externalHttp": false
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "height": 800,
+      "text": "No public messages yet.",
+      "role": "status",
+      "emptyList": true,
+      "keyboardRefresh": true,
+      "reads": {
+        "ticketReads": 2,
+        "messageReads": 2
+      },
+      "image": "HT-03-empty-en-1280.png",
+      "imageSha256": "238e8a56484db9e0bb8953aff6341c63e76f971b9e1010f303baef1fdfc0ba30",
+      "bounds": {
+        "x": 16,
+        "y": 232,
+        "width": 1233,
+        "height": 21
+      },
+      "externalHttp": false
+    }
+  ],
+  "archive": "c5-empty-thread.zip",
+  "archiveSha256": "3cdb19bc37778252fc9a767f737d259f67344c45d5af559176e0b01d563266a0"
+}

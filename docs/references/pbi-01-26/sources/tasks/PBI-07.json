@@ -1,0 +1,42 @@
+{
+    "pbi":  "PBI-07",
+    "key":  "UNI-1636",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77F6TSMY8BAXB9J44QP2EA9",
+    "title":  "PBI-07 Mua bài thi và thanh toán",
+    "description":  "Theo SRS-HSA-QDA-001 mục 5.3.\n\nChỉ mua cho tài khoản đang đăng nhập; màn xác nhận mua: bài thi, cấu trúc/tổ hợp, quyền sử dụng, tài khoản mua (chỉ đọc), một giá VND đã gồm thuế/phí, chính sách hoàn tiền.\n\nLuồng: máy chủ kiểm tra giá/tình trạng/quyền, tạo đơn, tạo yêu cầu thanh toán, chuyển VNPAY; máy chủ xác minh kết quả (xác thực, đơn, số tiền, đơn vị tiền, mã giao dịch), đối soát và tự cấp quyền; trang quay lại không là bằng chứng cấp quyền.\n\nCallback lặp chỉ tạo một quyền; không biến Chưa xác định thành Thất bại.\n\nĐổi giá khi đơn chờ: hiển thị giá cũ/mới, xác nhận, tạo đơn mới và liên kết đơn cũ là đã thay thế; ngừng bán thì chặn; phiên chưa rõ kết quả phải tra soát trước.\n\nGiao dịch đến muộn vào đối soát; đã thu tiền nhưng cấp quyền lỗi thì có thử lại/phục hồi, không thu thêm.\n\nĐiểm cần chốt: D08.\n\nAC-07: giả mạo trang trả về không cấp quyền; thông báo lặp không cấp trùng; đổi giá yêu cầu xác nhận đơn mới; ngừng bán chặn phiên mới; người nhận luôn là tài khoản đăng nhập; lỗi cấp quyền phục hồi được.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nMua bài thi, thanh toán và Cấp quyền sử dụng\n\nUniNote",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    },
+                    {
+                        "aria":  "Open in Documents: Mua bài thi, thanh toán  và Cấp quyền sử dụng",
+                        "href":  null,
+                        "name":  "Mua bài thi, thanh toán và Cấp quyền sử dụng",
+                        "title":  "Mua bài thi, thanh toán  và Cấp quyền sử dụng"
+                    },
+                    {
+                        "aria":  "Remove Mua bài thi, thanh toán  và Cấp quyền sử dụng",
+                        "href":  null,
+                        "name":  "",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+                        {
+                            "name":  "Mua bài thi, thanh toán và Cấp quyền sử dụng",
+                            "kind":  "note",
+                            "id":  "01M7HPA85YVXQRQ41RYN452YMN",
+                            "url":  "https://uniworkos.com/unicom-technology/uniai-team/documents/01M7HPA85YVXQRQ41RYN452YMN",
+                            "chars":  10372,
+                            "tables":  5,
+                            "media":  0
+                        }
+                    ]
+}

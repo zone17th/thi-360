@@ -1,0 +1,22 @@
+{
+    "pbi":  "PBI-23",
+    "key":  "UNI-1652",
+    "url":  "https://uniworkos.com/unicom-technology/uniai-team/tasks/01M77G32NQZBQDK0V6N3GBMF37",
+    "title":  "PBI-23 Đồng bộ dữ liệu web và ứng dụng",
+    "description":  "Theo SRS-HSA-QDA-001 mục 8.5 (FR-23).\n\nMáy chủ là nguồn dữ liệu chính cho tài khoản, quyền, đơn, lượt, đáp án đã lưu, điểm, hạn mức AI và tiến bộ; web/app dùng chung định danh nghiệp vụ, không có hai bộ quyền độc lập.\n\nThay đổi quan trọng được tải lại khi đăng nhập, mở màn hoặc nhận tín hiệu cập nhật; giao diện có thời điểm cập nhật và thao tác tải lại. Mức trễ đồng bộ theo NFR (đề xuất không quá 10 giây sau cấp quyền); không dùng từ \"thời gian thực\" nếu hạ tầng chưa đảm bảo.\n\nMỗi tài khoản một phiên ghi cho một lượt; chuyển thiết bị phải tiếp quản, máy chủ thu hồi phiên ghi trước và trả dữ liệu mới nhất; yêu cầu từ phiên cũ bị từ chối rõ ràng; đáp án cũ lưu cục bộ không ghi đè đáp án mới.\n\nĐồng thời: hai yêu cầu Bắt đầu chỉ tạo một lượt; nộp từ hai thiết bị chỉ đóng một lần; hai yêu cầu AI cùng định danh tác vụ không trừ hai lần; quyền mới không bị cache cũ che vĩnh viễn; cache thiết bị phân vùng theo tài khoản.\n\nAC-23: bài mua trên web dùng được trên app; chuyển thiết bị không mất đáp án đã xác nhận; hai thiết bị không cùng sửa một lượt sau tiếp quản; số lượt/AI dùng nhất quán; đăng xuất xóa hoặc khóa cache cá nhân.",
+    "links":  [
+
+              ],
+    "attachmentRegion":  "Attachments\nAdd file\nNo attachments yet. Drop files here or use Add file.",
+    "buttons":  [
+                    {
+                        "aria":  null,
+                        "href":  null,
+                        "name":  "Add file",
+                        "title":  null
+                    }
+                ],
+    "attachments":  [
+
+                    ]
+}

@@ -1,0 +1,71 @@
+{
+  "tree": "1e29543896bdaf11891060df463ee6476f2c6070",
+  "admin": "ff0237acb9cf755550b3d906717ff30e92d18ea1",
+  "backend": "7c2f21dd87eab5bb3d3c7bc301ceb42452101332",
+  "build": "QWloYE9Y2tMZNnzhri11T",
+  "case": "vn.unicom.thi360.identity.DeskBrowserIT#supportAndAuditFiltersOnRealPages",
+  "selector": "-Dit.test=vn.unicom.thi360.identity.DeskBrowserIT#supportAndAuditFiltersOnRealPages",
+  "scriptSha256": "0216428ce700b20e2601a5bb414e51ba7d0517c692ee7faec50e202d79391350",
+  "exit": 0,
+  "logSha256": "3dc6d81496b24232a676a0f7acfaba6c93fad4c0953887ed2a837fd9a296ede5",
+  "views": [
+    {
+      "locale": "vi",
+      "width": 320,
+      "images": {
+        "loading": "case-loading-320.png",
+        "error": "case-error-320.png",
+        "streams": "case-streams-320.png",
+        "reply-draft": "case-reply-draft-320.png",
+        "note-draft": "case-note-draft-320.png"
+      },
+      "publicMessages": 1,
+      "emptyInternalNotes": true,
+      "retryStatus": 200,
+      "messageGets": 2,
+      "beforeRetry": 0,
+      "escapedToBothTriggers": true,
+      "draftsIsolated": true,
+      "writes": 0
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "images": {
+        "loading": "case-loading-1280.png",
+        "error": "case-error-1280.png",
+        "streams": "case-streams-1280.png",
+        "reply-draft": "case-reply-draft-1280.png",
+        "note-draft": "case-note-draft-1280.png"
+      },
+      "publicMessages": 1,
+      "emptyInternalNotes": true,
+      "retryStatus": 200,
+      "messageGets": 2,
+      "beforeRetry": 0,
+      "escapedToBothTriggers": true,
+      "draftsIsolated": true,
+      "writes": 0
+    }
+  ],
+  "javaPassed": 1,
+  "browserPassed": 1,
+  "originalXmlSha256": "b7ee1d4df616f540f861326328ed830a1798d498ae6f799c4030aa280cfffedb",
+  "browserSha256": "d13f61fd6db62f9e47f2847d0fc266e4b3c807c434a50b76a3c055efec76b2b0",
+  "images": {
+    "case-loading-320.png": "236676d8153edfd74465c326fb595d34d4fd8243d0cb22fdfffd4016a498bbb1",
+    "case-error-320.png": "87ee50bdb1ee59fed54b8e615da2217ba8e7ce70978b5c31817685b34e676f7b",
+    "case-streams-320.png": "d27c6918e1a1ffecbc699f649c46893187f6e5710d151548f52afc6210086b3e",
+    "case-reply-draft-320.png": "c69d7f58e9d362a54a318478e90d64e8cfa75def8762d31432a46d2539bf6121",
+    "case-note-draft-320.png": "59ec1c20ddce5315eb5e6f4e602cc0df8264b2497862292833dcc9683c0f2091",
+    "case-loading-1280.png": "a20335eafd47afc8097e947670ea38cd5944c3e74528caae323a32d0fc3d5054",
+    "case-error-1280.png": "11c3752a013a8ce66ba0c05a555bb570a9fdf1af85dfe1ada8e2451fb19031ef",
+    "case-streams-1280.png": "607ef22eb4915542519a19dea0a9ab29495fa30734150c5bb1585a455f68621b",
+    "case-reply-draft-1280.png": "b150fedcb99db2f9a2caa073b742d41ffc2966a7e5ca795e852962a3c2ea9922",
+    "case-note-draft-1280.png": "da4fb827dc15d27a3d42aa571cc34d2c8d896d566f838776056f82895428a598"
+  },
+  "archiveFile": "casefile-fetch-states.zip",
+  "archiveSha256": "45050ad2cad62fff79315726e6e93f765441de21ff6fc1c8b43ad130ca792254",
+  "publicJunitSha256": "166f29fefcbfb7100ed50efc8ea84034bcacfee173022549bca709ea56c1b4da",
+  "originalReceiptSha256": "893b5c967a45492f9c7f563257785461ac689e1f799528a4808ad92092abe6ee"
+}

@@ -1,0 +1,190 @@
+{
+  "tree": "b577c8a549235753389224c30519597cf082a7b3",
+  "simulator": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+  "runtime": "iOS 26.5, iPhone 17",
+  "scope": "Existing signed native editor control only. Accessibility XXXL. Independent locale runs on D080; app binary and signed resources compared before and after. No rebuild of product, no backend action.",
+  "sourceSHA256": "211c581ecd1e89dd4475b4b84eaa71dd79bafaa4f90a780a20a8661d1752ff13",
+  "observerBuild": "runs/active-vo-observer-build.json",
+  "locales": {
+    "vi": {
+      "verified": true,
+      "locale": "vi",
+      "theme": "light",
+      "run": "5e5567f4-eff8-4dcc-b02e-e96a99ba7c5d",
+      "case": "ActiveFrame/testVietnameseLight",
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "contentSize": "accessibility-extra-extra-extra-large",
+      "boundsBefore": {
+        "errorTop": 171.99751790364567,
+        "errorBottom": 483.330851236979,
+        "keyboardTop": 583,
+        "navBottom": 116,
+        "keyboardClearance": 99.66914876302098
+      },
+      "boundsAfter": {
+        "errorTop": 171.99751790364567,
+        "errorBottom": 483.330851236979,
+        "keyboardTop": 583,
+        "navBottom": 116,
+        "keyboardClearance": 99.66914876302098
+      },
+      "completed": 1796591741.7133632,
+      "shotStart": 1796591745.335016,
+      "shotEnd": 1796591745.524451,
+      "back": 1796591746.208,
+      "state": {
+        "before": {
+          "queryStart": 1796591744.832491,
+          "queryEnd": 1796591745.177299,
+          "enabled": true,
+          "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+          "count": 3,
+          "finished": 1796591741.7133632,
+          "key": "support.invalid",
+          "locale": "vi"
+        },
+        "after": {
+          "queryStart": 1796591745.736309,
+          "queryEnd": 1796591746.1077728,
+          "enabled": true,
+          "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+          "count": 3,
+          "finished": 1796591741.7133632,
+          "key": "support.invalid",
+          "locale": "vi"
+        }
+      },
+      "image": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-vi-5e5567f4/raw/frame.png",
+      "imageSHA256": "35853ff4eb469508113d245a3cab8dce9ece84c36a2f14740672b08c790d0f40",
+      "geometry": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-vi-5e5567f4/raw/geometry.json",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-vi-5e5567f4/observer.xcresult",
+      "evidence": "active-vo-vi-5e5567f4/evidence.json",
+      "log": "/Users/devin/ios/uni3010-handoff/mac-results/logs/active-vo-vi-5e5567f4.log",
+      "appHash": "a94aa5bd1327b7cb0a9c60a9f64a49d5dc20dd890aff6f4efbf4e7b34d00b042",
+      "readback": {
+        "summarySha256": "3802f628a91a26033a80b130a745df12fa56167997ab21fe7aa1fadf9a4cc473",
+        "testsSha256": "2250fca153c0d36148209b933cd60f7f12dbdcf018b1823727ea193e8a11e556",
+        "activitiesSha256": "03ea2574c070c49713ba7bbe00d756313492efc581d43f589b56d765e2c5b0de",
+        "sourceReceiptSha256": "a0bf092e78272637ae802f6f63815aa54424913684d1ecd7560ec28c5ca4ade6",
+        "marker": {
+          "count": 3,
+          "finished": 1796591741.7133632,
+          "key": "support.invalid",
+          "locale": "vi"
+        },
+        "baselineCount": 2
+      }
+    },
+    "en": {
+      "verified": true,
+      "locale": "en",
+      "theme": "dark",
+      "run": "944759f6-d6a9-4a1b-a531-a2fea0cfc8c8",
+      "case": "ActiveFrame/testEnglishDark",
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "contentSize": "accessibility-extra-extra-extra-large",
+      "boundsBefore": {
+        "errorTop": 140.9975179036457,
+        "errorBottom": 514.330851236979,
+        "keyboardTop": 583,
+        "navBottom": 116,
+        "keyboardClearance": 68.66914876302098
+      },
+      "boundsAfter": {
+        "errorTop": 140.9975179036457,
+        "errorBottom": 514.330851236979,
+        "keyboardTop": 583,
+        "navBottom": 116,
+        "keyboardClearance": 68.66914876302098
+      },
+      "completed": 1796591927.939155,
+      "shotStart": 1796591931.558024,
+      "shotEnd": 1796591931.688587,
+      "back": 1796591932.078,
+      "state": {
+        "before": {
+          "queryStart": 1796591931.118476,
+          "queryEnd": 1796591931.431092,
+          "enabled": true,
+          "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+          "count": 4,
+          "finished": 1796591927.939155,
+          "key": "support.invalid",
+          "locale": "en"
+        },
+        "after": {
+          "queryStart": 1796591931.845048,
+          "queryEnd": 1796591932.018413,
+          "enabled": true,
+          "device": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+          "count": 4,
+          "finished": 1796591927.939155,
+          "key": "support.invalid",
+          "locale": "en"
+        }
+      },
+      "image": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-en-944759f6/raw/frame.png",
+      "imageSHA256": "5fd0bc11acd13c736b9cb251ec486e8063ea348928e5410293357187396834bd",
+      "geometry": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-en-944759f6/raw/geometry.json",
+      "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/active-vo-en-944759f6/observer.xcresult",
+      "evidence": "active-vo-en-944759f6/evidence.json",
+      "log": "/Users/devin/ios/uni3010-handoff/mac-results/logs/active-vo-en-944759f6.log",
+      "appHash": "a94aa5bd1327b7cb0a9c60a9f64a49d5dc20dd890aff6f4efbf4e7b34d00b042",
+      "readback": {
+        "summarySha256": "4d689f2d4e1cc212cae42c93e532f08e6be72660ed53a19b37ce4301459bfe33",
+        "testsSha256": "46d8d5af493b63a711fa0ec3dc7b220b12a28e862fa34524ece2c98cb3e1d268",
+        "activitiesSha256": "5d7fb9dbbe8f47bc9d2d62a7d5db58f50d9aca500a95e0af089a6ad49f9e4e60",
+        "sourceReceiptSha256": "4c3f61d02a8a334e016bbc764291b31671de226a2c0df4bcf8556f7ab7e8d21f",
+        "marker": {
+          "count": 4,
+          "finished": 1796591927.939155,
+          "key": "support.invalid",
+          "locale": "en"
+        },
+        "baselineCount": 3
+      }
+    }
+  },
+  "priorFailedAttempts": [
+    {
+      "run": "53e36d15-9b5a-4017-a47a-3df4cfad0b9e",
+      "locale": "en",
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "reason": "missing native state or callback",
+      "hostErrors": [
+        "Command '['xcrun', 'devicectl', 'device', 'info', 'voiceover', '--device', 'D08043E7-B3EA-4BF3-9301-2446CFA8E0E0', '--timeout', '8', '--json-output', '-']' returned non-zero exit status 2."
+      ],
+      "evidence": "active-vo-en-53e36d15/evidence.json"
+    }
+  ],
+  "deviceRelease": {
+    "simulator": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+    "busy": false,
+    "activeXcodebuilds": 0,
+    "voiceOverEnabled": false,
+    "contentSize": "large",
+    "releasedAt": "2026-12-06T21:19:29Z"
+  },
+  "release": {
+    "simulator": "D08043E7-B3EA-4BF3-9301-2446CFA8E0E0",
+    "busy": false,
+    "activeXcodebuilds": 0,
+    "voiceOverEnabled": false,
+    "contentSize": "large",
+    "releasedAt": "2026-12-06T21:19:29Z"
+  },
+  "archiveSha256": "1746dd4efeaea91f825d9f41fb3319112c0143687f57656adefe9de7f9261f44",
+  "liveBackend": false
+}

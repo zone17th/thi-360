@@ -1,0 +1,123 @@
+{
+  "windowsSource": "e4e4a0fb3c6dd6992106e3e8b383f44ddfe8be84",
+  "macSource": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+  "macWorkingDiff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finalWindows": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+  "run": "web-run-190851",
+  "studentBuild": "1TnjcOkrxJTVIZ6kS6Td3",
+  "androidApks": {
+    "app-dev-debug.apk": "9d4b27036aca6f254d1d9b997f9e763f4a7a49bc119e30e1f59b82ee961320c3",
+    "app-dev-debug-androidTest.apk": "fcecd4ba6850d57c2af4ce8939e1380fde44b98f463831e5af36d1e9c215daae"
+  },
+  "backend": "3183bbf2a6ac419673e0e854983f4fedaeda3927437bad0c0019bdaaf7379111",
+  "ids": {
+    "runId": "90aac9ee-5787-4fc7-a0cf-b6d96f0d2d5c",
+    "ownerId": "2add8430-927e-4b0f-b25b-9e910c6facea",
+    "secondOwnerId": "38101418-4f97-4f87-a9ba-cded31c4ed2d",
+    "receiptId": "e68a0425-5ff9-4965-9338-4e3326a24a86",
+    "ticketId": "01a24cc7-c0a7-776b-bb55-2562b5f8b88a",
+    "messageId": "01a24cc7-c561-7360-bd6a-621db984f2f8",
+    "messageKey": "2bb52cab-182f-4d55-94f6-0354129e4cca",
+    "file1Id": "01a24cc7-c2b6-70fe-84fb-e565aa7647fb",
+    "file2Id": "01a24cc7-c3e5-7680-9a49-c7ea75858e9b"
+  },
+  "web": "create a web receipt and two readable files for the native readers",
+  "webAndAndroidHashes": {
+    "web-results\\web-native-receipt-create--c1204-iles-for-the-native-readers\\web-receipt.json": "022a6875d9e49b5be89b8ec3a3b88ee628d1ee3db7292407028884285a68fe5a",
+    "web.xml": "15df11846c26b6c53431ec458679406fbafec1c6e38dfa5f1679c168ca17dd4b",
+    "readWebReceipt-1796584514603955500.log": "1ed8d51984bd28f053877a63e0beea374c2c4816f80f572defcd2574fbd595f2",
+    "secondOwnerCannotReadWebReceipt-1796584536146040200.log": "35168877bda8f9fc29b6f836845502de465c13399335a808870824df31d83ad1"
+  },
+  "android": {
+    "apk": {
+      "app-dev-debug.apk": "9d4b27036aca6f254d1d9b997f9e763f4a7a49bc119e30e1f59b82ee961320c3",
+      "app-dev-debug-androidTest.apk": "fcecd4ba6850d57c2af4ce8939e1380fde44b98f463831e5af36d1e9c215daae"
+    },
+    "A": "readWebReceipt",
+    "B": "secondOwnerCannotReadWebReceipt"
+  },
+  "ios": {
+    "runId": "90aac9ee-5787-4fc7-a0cf-b6d96f0d2d5c",
+    "simulator": "d08043e7-b3ea-4bf3-9301-2446cfa8e0e0",
+    "tree": "6e31b60edbec9984e09e71ba2b3e9b8e0f74c24b",
+    "iosWorkingDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test": "SupportFlowUITests/testReadsWebReceipt",
+    "xcode": "Xcode 27.1\nBuild version 27A9275",
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/three-client-90aac9ee-5787-4fc7-a0cf-b6d96f0d2d5c/reader.xcresult",
+    "started": "2026-12-06T19:15:45.570061+00:00",
+    "exit": 0,
+    "timedOut": false,
+    "ended": "2026-12-06T19:17:02.776598+00:00",
+    "testsSha256": "44c5a2feb7aa9345ee84f6c036542d3702cda27096df95b53052f9ce90726495",
+    "passed": 1,
+    "preflightExecutableSha256": "556080b1d92aa00e2422411ae3e491e315a114d947ef23de4b8b87caad0257b4",
+    "runnerSha256": "6244f733a99ed95c8044f0a51893efae134c13035bfac0f4cce1b6defcea8d26"
+  },
+  "imagePulls": 0,
+  "resourcesReleased": true,
+  "publicHolderSha256": "63db603ef27ec5465ac395b1827cd727f7c502adcee5c1ea0e8a899873a22395",
+  "serverDerSha256": "ebd7f3ce91fffc876c7402df9775385f1687a036cc10492a03bd9cefcd9a62a9",
+  "scope": "Same isolated database, fixture bucket and receipt; independent real Chromium, Android and iOS sessions. Does not sign other QA or rollout requirements.",
+  "nativeCrossCheck": {
+    "model": "iPhone 17",
+    "runtime": "26.5",
+    "summarySha256": "18c7ea304bc61859ec0164599c7bbf57c09538390d78e0f3fcd3f084772d373c",
+    "testsSha256": "44c5a2feb7aa9345ee84f6c036542d3702cda27096df95b53052f9ce90726495",
+    "namedCases": 1,
+    "passed": 1,
+    "skipped": 0,
+    "apiLogSha256": "cb4883be39684e638545b2ca6ec0e5e383b085ad73602adb41e87b2064ada2b4",
+    "serverChecksDuringIOS": {
+      "ticket/ownerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 200
+      },
+      "ticket/secondOwnerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 404
+      },
+      "receipt/ownerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 200
+      },
+      "receipt/secondOwnerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 404
+      },
+      "file1Id/ownerId": {
+        "methods": [
+          "get",
+          "head"
+        ],
+        "status": 200
+      },
+      "file1Id/secondOwnerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 404
+      },
+      "file2Id/ownerId": {
+        "methods": [
+          "get",
+          "head"
+        ],
+        "status": 200
+      },
+      "file2Id/secondOwnerId": {
+        "methods": [
+          "get"
+        ],
+        "status": 404
+      }
+    }
+  }
+}

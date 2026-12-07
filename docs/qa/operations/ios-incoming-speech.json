@@ -1,0 +1,85 @@
+{
+  "issues": [
+    "UNI-3032",
+    "UNI-3038"
+  ],
+  "scope": "iPhone: one completed VoiceOver announcement for a new public message across two refreshes. Separate vi/en accounts and fixtures; does not certify form errors, other devices, or the full iOS gate.",
+  "sameProductAndMobileContractAs": "0e9f8b352f9a028aae60a1eb725164df602e4288",
+  "runnerSource": "e2e/fixtures/android-intake/ios-speech/read.py",
+  "runs": [
+    {
+      "source": "web-run-184520",
+      "tree": "9d8dec36c8e2bbfd831ec8d5e3040da75f737cbd",
+      "evidence": {
+        "fixtureIDs": {
+          "messageKey": "5df7166a-588c-4122-a0a5-d4be1d7d59dc",
+          "run": "77ee9b04-bd94-4167-af4b-50f303a2140a",
+          "ownerID": "3f19bb7e-f44a-454c-8c08-5ad329c3a2c0",
+          "messageID": "01a24cb1-88c3-7e31-8cbb-103991208687",
+          "ticketID": "01a24cb1-0e1c-7351-93e8-ac1d45642192"
+        },
+        "test": "SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+        "simulator": "9331B796-0CB9-4E2C-83DA-8DAC131D55D0",
+        "locale": "vi",
+        "confirmed": 1,
+        "run": "77ee9b04-bd94-4167-af4b-50f303a2140a",
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/incoming-vi-d6ea69c002d9.xcresult",
+        "holderSHA256": "804ddf2119ec80888e570e064593c60ebde30d20c4727097ca422ad6384d58ba",
+        "completedAt": 1796583035.9844599
+      },
+      "serverMatch": true,
+      "label": "incoming-vi-d6ea69c002d9",
+      "transportReleased": true,
+      "buildExecutableSha256": "e08fcc493cfc60cb9c84ca2a2d4a9e6692580c6f8d64d1aedfe056cdff333b45",
+      "xctestrunSha256": "f6857d4d38215ca74f1e4c38b239f21224cbb7190e95f2f3fb0a9c369a17d8b7",
+      "signedAppTree": "8eb34fe726ca2575a6611ccf3d844ba0269689e5",
+      "uiTestsBinarySha256": "9f5f565f3de21e69509d76e29310235b6db7c832fba3314c60e0fb1f735981f8",
+      "samples": {
+        "pdf": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+        "png": "1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a"
+      },
+      "device": "iPhone 17",
+      "runtime": "26.5",
+      "testsSha256": "e4cebdb9b67ae6480116bfafff2161ec424a3de08d39737099147f9144d1647c",
+      "summarySha256": "1fd7f64be42e70b833b846f9fc751a91700952002dc0043376ea9af2c0857e77",
+      "serverLogSha256": "7699ec00fffbaf78561295c65167f172ab37e5ab08e648a89c6fe96d4e5bc480"
+    },
+    {
+      "source": "web-run-185109",
+      "tree": "9d8dec36c8e2bbfd831ec8d5e3040da75f737cbd",
+      "evidence": {
+        "fixtureIDs": {
+          "run": "177776f6-58f3-4ece-9a70-c717b1aacc2a",
+          "messageKey": "c8347eb2-a9df-49d8-afd5-7795673cb04e",
+          "ticketID": "01a24cb6-0c48-7713-b83e-764485d301ad",
+          "messageID": "01a24cb6-8559-79e8-a206-f62dacc8f776",
+          "ownerID": "dca0db52-c78b-4524-b9cf-bf838c0c7ea2"
+        },
+        "test": "SupportFlowUITests/testReceivesNewPublicMessageAfterRefresh",
+        "simulator": "9331B796-0CB9-4E2C-83DA-8DAC131D55D0",
+        "locale": "en",
+        "confirmed": 1,
+        "run": "177776f6-58f3-4ece-9a70-c717b1aacc2a",
+        "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/incoming-en-2f852ffe5c56.xcresult",
+        "holderSHA256": "804ddf2119ec80888e570e064593c60ebde30d20c4727097ca422ad6384d58ba",
+        "completedAt": 1796583363.0194721
+      },
+      "serverMatch": true,
+      "label": "incoming-en-2f852ffe5c56",
+      "transportReleased": true,
+      "buildExecutableSha256": "e08fcc493cfc60cb9c84ca2a2d4a9e6692580c6f8d64d1aedfe056cdff333b45",
+      "xctestrunSha256": "f6857d4d38215ca74f1e4c38b239f21224cbb7190e95f2f3fb0a9c369a17d8b7",
+      "signedAppTree": "8eb34fe726ca2575a6611ccf3d844ba0269689e5",
+      "uiTestsBinarySha256": "9f5f565f3de21e69509d76e29310235b6db7c832fba3314c60e0fb1f735981f8",
+      "samples": {
+        "pdf": "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+        "png": "1310f9fe292ea6162a311c0a9e18e7423541dae1ebf52107647792ae7a23851a"
+      },
+      "device": "iPhone 17",
+      "runtime": "26.5",
+      "testsSha256": "4d6e797f9d4c40c04d7cd1255964179f0e05bd179b865aae92300990ba9bb27a",
+      "summarySha256": "fab4331f10c8708df4ce515251a959ade4b2df7f081a985d533585840a054ff7",
+      "serverLogSha256": "1ed7020756c1c715966b822419b3ab03382674162c058bd4384e0f06b6c87612"
+    }
+  ]
+}

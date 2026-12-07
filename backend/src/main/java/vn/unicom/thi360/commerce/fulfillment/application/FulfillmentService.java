@@ -24,6 +24,7 @@ import vn.unicom.thi360.commerce.entitlement.application.GrantLine;
 import vn.unicom.thi360.commerce.entitlement.application.GrantOrderCommand;
 import vn.unicom.thi360.commerce.order.domain.OrderHistory;
 import vn.unicom.thi360.commerce.order.domain.OrderState;
+import vn.unicom.thi360.commerce.order.domain.PaymentMethod;
 import vn.unicom.thi360.commerce.order.domain.PurchaseOrder;
 import vn.unicom.thi360.commerce.order.domain.PurchaseOrderItem;
 import vn.unicom.thi360.commerce.order.infrastructure.OrderHistoryRepository;
@@ -116,6 +117,16 @@ public class FulfillmentService {
 
     private boolean fulfillInNewTx(UUID orderId) {
         PurchaseOrder order = purchaseOrderRepository.lockById(orderId).orElse(null);
+        return fulfillLockedPaidOrder(order, "SYSTEM", "FULFILLED");
+    }
+
+    /**
+     * Cấp quyền trên đơn {@code PAID} đã được khóa dòng trong transaction hiện tại của bên gọi
+     * (dùng chung cho {@link #fulfill(UUID)} và {@code OrderRecoverService} để tránh tự deadlock
+     * {@code REQUIRES_NEW}).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean fulfillLockedPaidOrder(PurchaseOrder order, String actorName, String historyReason) {
         if (order == null) {
             return false;
         }
@@ -125,11 +136,10 @@ public class FulfillmentService {
         if (order.getState() != OrderState.PAID) {
             return false;
         }
-        if (refundProgress.hasNonRejectedRefund(orderId)) {
-            log.info("Skipping fulfillment for order {} because a non-rejected refund exists", order.getCode());
-            return false;
-        }
-        if (refundProgress.isFullyRefunded(orderId)) {
+        boolean free = order.getPaymentMethod() == PaymentMethod.FREE;
+        var principal = free ? java.util.Optional.<UUID>empty() : refundProgress.reconciledPrincipal(order.getId());
+        boolean paymentEligible = free ? order.getAmountDueVnd() == 0 : principal.isPresent();
+        if (refundProgress.isFullyRefunded(order.getId())) {
             Instant now = clock.instant();
             order.markRefunded(now);
             purchaseOrderRepository.save(order);
@@ -152,27 +162,14 @@ public class FulfillmentService {
                     .build());
             return false;
         }
-        return fulfillLockedPaidOrder(order, "SYSTEM", "FULFILLED");
-    }
-
-    /**
-     * Cấp quyền trên đơn {@code PAID} đã được khóa dòng trong transaction hiện tại của bên gọi
-     * (dùng chung cho {@link #fulfill(UUID)} và {@code OrderRecoverService} để tránh tự deadlock
-     * {@code REQUIRES_NEW}).
-     */
-    @Transactional(propagation = Propagation.MANDATORY)
-    public boolean fulfillLockedPaidOrder(PurchaseOrder order, String actorName, String historyReason) {
-        if (order == null) {
-            return false;
-        }
-        if (order.getState() == OrderState.FULFILLED) {
-            return true;
-        }
-        if (order.getState() != OrderState.PAID) {
+        if (refundProgress.hasNonRejectedRefund(order.getId())) {
             return false;
         }
         if (accountDeletionState.lockAndIsDeleted(order.getUserId())) {
             recordSkippedDeletedAccount(order, actorName);
+            return false;
+        }
+        if (!paymentEligible) {
             return false;
         }
 
@@ -195,8 +192,17 @@ public class FulfillmentService {
                         item.getBenefits(),
                         item.getResultView()))
                 .toList();
-        entitlementGrantService.grantForOrder(
+        var granted = entitlementGrantService.grantForOrder(
                 new GrantOrderCommand(order.getId(), order.getCode(), order.getUserId(), lines));
+
+        granted.lines().stream().filter(line -> line.created()).forEach(line -> {
+            Map<String,Object> evidence = new java.util.LinkedHashMap<>();
+            evidence.put("orderId", order.getId());
+            evidence.put("examId", line.examId());
+            principal.ifPresent(id -> evidence.put("sourcePaymentId", id));
+            auditRecorder.record(AuditEvent.Operation.GRANT_CREATED.on(line.grantId(), line.grantId())
+                    .after(evidence).build());
+        });
 
         Instant now = clock.instant();
         order.markFulfilled(now);

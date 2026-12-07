@@ -1,0 +1,101 @@
+{
+  "case": "tablet-picker-en-dark",
+  "run": "094e664d-42a2-4ebb-867f-7fbf902e1701",
+  "signedNative": "29db0499937fd6d19cc2bb0eaa6e643e0fc30fea",
+  "integratedTree": "0fec5f2cad2fda8964e975d2af87dac6fd0ca48b",
+  "native": {
+    "xcresult": "/Users/devin/ios/uni3010-handoff/mac-results/ipad-hit-164050/runs/094e664d-42a2-4ebb-867f-7fbf902e1701/picker.xcresult",
+    "simulator": "2F9F4547-41DD-41FA-87C0-01BB1603D2A4",
+    "cases": [
+      "Thi360UITests/SupportFlowUITests/testChannelAndPicker"
+    ],
+    "summarySha256": "4bae0f28eae4303d426c35f74c80fbc20299fdb472c811b59c03855691a49409",
+    "testsSha256": "28571c4892f6bdcca4b8e3af9f3cbb53fdc57788689da1aae70bd454279bcb01",
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "installed": {
+    "Thi360": "243bb31c0e85bb11940f841e5159ce3df55abb370ade08487c1085337eeb45d8",
+    "Thi360.debug.dylib": "d88266d581b06038e8c550fbb3f2060a518ef81b575942fff063f771f313f6e4",
+    "NativeEnrollment.plist": "4dcbb1f711a5d59b8fca5281d138ce2086d2ce8532519b917c33bb839ff8a0af"
+  },
+  "size": {
+    "before": "large",
+    "during": "accessibility-extra-extra-extra-large",
+    "after": "large"
+  },
+  "locale": "en",
+  "theme": "dark",
+  "device": "tablet",
+  "storage": {
+    "postgresContainer": "3371fb62caeba2f77a07a22dfa1e81737024a3ef37c6b830cf5aca023dcd265d",
+    "dbSha256": "0774c6c6e2f3fff1455e8f349efe04b51c98947bb29f804c258723de90049218",
+    "objectContainer": "5466728d2e3dce716edd96846d43379b0701597a1404fa5050715d9da4815979",
+    "bucketInstanceSha256": "62bc697aaf553c2aa5a6ae79bd75d4f2d40c6d44d6c9be7502ab384b56216db5"
+  },
+  "server": {
+    "owner": "18712a8b-7276-4ed5-869a-1f65c7c260a3",
+    "removedFile": "6cfdd14a-98f2-4e14-936e-e94bab5188e5",
+    "ticket": "01a2517e-aefe-786b-8f68-738559cab69d",
+    "windowsRuntime": {
+      "manifest": "c190cd071da641aabad3c50b0b13f1eb807beac4c3b44b47984cc47a9df82905",
+      "product": "9b6328cb2ee7d808b3d950bbde9352a8160ad543",
+      "studentBuild": "H8xuUF_PJmhodX-r0LWze",
+      "backendSha256": "0c34b1b2ebff44ddea67e5fdf72f13f86cfc085c85661b256f348488aa783a76",
+      "providerSha256": "4edbaee4670927374e754f90b3b0fa8ce0cd7f3d27f338ba46b56bc7c439655b",
+      "peerManifest": "377cb010490b9244041aa2eb40e6513a9d3c83e11d75bc49b3d34617fa757a15"
+    }
+  },
+  "fixture": "web-run-170852",
+  "nativeOriginalSha256": "4962eb20d397d3a0a1d115a5b8da2d77c86973ec61a9b0d8da922d22761ec180",
+  "verifiedCaseFileSha256": "fc4f65bc83d6d920597c9506429eeeb470cc2db94534ea6e0c96ff710c3d9c8c",
+  "released": true,
+  "platformGate": {
+    "total": 7,
+    "passed": [
+      "duo-origin-en-light",
+      "phone-origin-en-dark",
+      "phone-picker-vi-light",
+      "phone-receipt-vi-light",
+      "tablet-origin-vi-light",
+      "tablet-picker-en-dark"
+    ],
+    "missing": [
+      "duo-picker-vi-dark"
+    ]
+  },
+  "serverRows": {
+    "lease": "094e664d-42a2-4ebb-867f-7fbf902e1701",
+    "owner": "18712a8b-7276-4ed5-869a-1f65c7c260a3",
+    "case": "picker",
+    "ticketCounts": "1|1",
+    "initial": [
+      [
+        "01a2517e-aefe-786b-8f68-738559cab69d",
+        "18712a8b-7276-4ed5-869a-1f65c7c260a3",
+        "01a2517e-af04-7b00-86c7-1b571310587c",
+        "IOS",
+        "t"
+      ]
+    ],
+    "messageFileLinks": 0,
+    "uploadRows": [
+      [
+        "18712a8b-7276-4ed5-869a-1f65c7c260a3",
+        "0d4b603a-fccb-4290-8140-621639912cce",
+        "6cfdd14a-98f2-4e14-936e-e94bab5188e5",
+        "586f1d2bd480d48e42b385658e437499add33dd2cac02495c800e26f6e22b74d",
+        "application/pdf",
+        "327",
+        "REVOKED",
+        "t"
+      ]
+    ]
+  },
+  "actualUITestSource": "84e0090bd62f34bfccf7211f4c91fe595faaf6c2",
+  "actualUIBundleSHA256": "a33678a130783ffd1f2ad8a7067f7e4dbe11978b72f6d3257d02312d686de988",
+  "signedPlanSHA256": "f1a46f6b2cdcdb4e07a5cce478154f880728c7fc5ff950517f6e6160e2b54095"
+}

@@ -1,0 +1,32 @@
+{
+  "issue": "UNI-3038",
+  "develop": "8520fe41d1d6d4d3f7ce31b25fe346adbf87fb97",
+  "previousBase": "a35887792fb256fdb956d0d4c676aca9cdcac3fd",
+  "candidate": "0b4bfa9faecca0fb24438bad8fcc793ea7f345fe",
+  "upstreamCommits": 3,
+  "paths": 31,
+  "independentTests": {
+    "student": {
+      "files": 2,
+      "passed": 13,
+      "logSha256": "80b22f45892f8f38cc6aaebee53f39e560f628947ea25213cfee6108bc34672d"
+    },
+    "admin": {
+      "files": 2,
+      "passed": 54,
+      "logSha256": "63f6f21730c736743542d1c674579d88a4142b617e8b7591c5198a257d14e00c"
+    },
+    "ui": {
+      "files": 2,
+      "passed": 18,
+      "logSha256": "66e50126bb4fe9750eb33b2299538704279afe9bc1b9a017f995d7ab8fd60d12"
+    }
+  },
+  "orderFileAfterAddingSupportLinkCheck": {
+    "files": 1,
+    "passed": 11,
+    "logSha256": "3e3cf0051117bc48237ff9346c887b84ed391fb9429fde89fa704374d4bf481e"
+  },
+  "nativeAndBackendUnchanged": true,
+  "oldBrowserBuildNotResigned": true
+}

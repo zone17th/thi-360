@@ -29,6 +29,12 @@ jobs:
     outputs:
       run: ${{ steps.sel.outputs.run }}
       args: ${{ steps.sel.outputs.args }}
+      board_scope: ${{ steps.sel.outputs.board_scope }}
+      desk_layout: ${{ steps.sel.outputs.desk_layout }}
+      desk_transfer: ${{ steps.sel.outputs.desk_transfer }}
+      desk_incident: ${{ steps.sel.outputs.desk_incident }}
+      shared: ${{ steps.sel.outputs.shared }}
+      receipt: ${{ steps.sel.outputs.receipt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_FULL" = "true" ]; then
-            { echo "run=true"; echo "args="; } >> "$GITHUB_OUTPUT"
+            { echo "run=true"; echo "args="; echo "shared=true"; echo "receipt=true"; echo "desk_layout=true"; echo "desk_transfer=true"; echo "desk_incident=true"; } >> "$GITHUB_OUTPUT"
             echo "Full suite (manual run)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -57,27 +63,105 @@ jobs:
             names="$IN_SPECS"
           fi
           args=""
+          desk_layout=false
+          desk_transfer=false
+          desk_incident=false
+          receipt=false
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/fixtures/web-receipt/; then
+            receipt=true
+          fi
+          set -f
           for n in $names; do
-            n="$(basename "$n")"
+            n="${n#e2e/tests/}"
+            n="${n#tests/}"
+            [[ "$n" =~ ^([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.spec\.ts$ ]] || continue
             if [ -f "e2e/tests/$n" ]; then
+              if [ "$n" = "operations/web-native-receipt.spec.ts" ]; then
+                receipt=true
+                continue
+              fi
+              case "$n" in
+                admin-support-desk.spec.ts) desk_transfer=true; continue ;;
+                operations/desk-incident-membership.spec.ts) desk_incident=true; continue ;;
+              esac
+              if [ "$n" = "operations/support-audit-layout.spec.ts" ]; then
+                desk_layout=true
+                continue
+              fi
               case " $args " in *" tests/$n "*) ;; *) args="$args tests/$n" ;; esac
             else
               echo "::warning::e2e spec not found: $n"
             fi
           done
           args="${args# }"
-          if [ -z "$args" ]; then
+          echo "desk_transfer=$desk_transfer" >> "$GITHUB_OUTPUT"
+          echo "desk_incident=$desk_incident" >> "$GITHUB_OUTPUT"
+          echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
+          # The nested report spec needs a database provisioned by the outer fixture.
+          # If the outer spec was also selected, it already includes the nested case.
+          board_case=tests/operations/report-cuts.spec.ts
+          board_host=tests/operations-reports.spec.ts
+          if [[ " $args " == *" $board_case "* ]]; then
+            rest=" $args "
+            if [[ "$rest" == *" $board_host "* ]]; then
+              rest="${rest/ $board_case / }"
+            else
+              rest="${rest/ $board_case / $board_host }"
+              echo "board_scope=header-filter" >> "$GITHUB_OUTPUT"
+            fi
+            args="${rest# }"
+            args="${args% }"
+          fi
+          if [ "$desk_layout" = true ]; then
+            echo "desk_layout=true" >> "$GITHUB_OUTPUT"
+            echo "Support and audit filters: one isolated browser test" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "$args" ] && [ "$args" != "$board_host" ]; then
+            echo "shared=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "$args" ] && [ "$desk_layout" != true ] && [ "$desk_transfer" != true ] && [ "$desk_incident" != true ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "No affected e2e specs; skipped (full suite paused, UNI-3063)." >> "$GITHUB_STEP_SUMMARY"
+            echo "No shared or desk E2E specs selected." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "Specs: $args" >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "args=$args" >> "$GITHUB_OUTPUT"
 
+  receipt:
+    if: needs.select.outputs.receipt == 'true'
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @thi360/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @thi360/web-student build
+      - name: Verify web receipt on a fresh realm, database and bucket
+        working-directory: backend
+        run: |
+          # Test classpath only. The ordinary API and shared E2E policy stay closed.
+          test ! -e src/test/java/vn/unicom/thi360/identity/WebReceiptBrowserIT.java
+          cp ../e2e/fixtures/web-receipt/WebReceiptBrowserIT.java src/test/java/vn/unicom/thi360/identity/
+          ./mvnw -B -ntp '-Dtest=WebReceiptBrowserIT#webWriter' test
+          python3 -c 'from xml.etree import ElementTree as E; x=E.parse("target/surefire-reports/TEST-vn.unicom.thi360.identity.WebReceiptBrowserIT.xml").getroot(); assert [x.get(k) for k in ("tests","errors","failures","skipped")]==["1","0","0","0"] and x.find("testcase").get("name")=="webWriter"'
+
   e2e:
     needs: select
     if: needs.select.outputs.run == 'true'
+    env:
+      COMPOSE_PROJECT_NAME: money-e2e-ci-${{ github.run_id }}-${{ github.run_attempt }}-1
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -95,8 +179,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @thi360/e2e exec playwright install --with-deps chromium
       - name: Start Compose dev services
+        if: needs.select.outputs.shared == 'true'
         run: |
           docker compose -f infra/docker-compose.yml up -d
+          postgres_id="$(docker compose -f infra/docker-compose.yml ps -q postgres)"
+          test -n "$postgres_id"
+          echo "MONEY_E2E_POSTGRES_CONTAINER=$postgres_id" >> "$GITHUB_ENV"
+          echo "MONEY_E2E_POSTGRES_DATABASE=${THI360_DB_NAME:-thi360}" >> "$GITHUB_ENV"
+          echo "MONEY_E2E_POSTGRES_USER=${THI360_DB_USER:-thi360}" >> "$GITHUB_ENV"
           init_cid="$(docker compose -f infra/docker-compose.yml ps -a -q keycloak-init)"
           if [ -z "$init_cid" ] || [ "$(docker wait "$init_cid")" != "0" ]; then
             docker compose -f infra/docker-compose.yml logs keycloak-init || true
@@ -105,14 +195,22 @@ jobs:
           fi
           docker compose -f infra/docker-compose.yml ps
       - name: Build backend
+        if: needs.select.outputs.shared == 'true'
         working-directory: backend
         run: |
           ./mvnw -B -ntp package -DskipTests
           test -s target/thi360-backend-0.1.0-SNAPSHOT.jar
       - name: Build webs
+        if: needs.select.outputs.shared == 'true'
         run: pnpm --filter @thi360/web-student --filter @thi360/web-admin build
+      - name: Build admin for isolated browser tests
+        if: needs.select.outputs.shared != 'true'
+        run: pnpm --filter @thi360/web-admin build
       - name: Run Playwright E2E
+        if: needs.select.outputs.shared == 'true'
         env:
+          E2E_RECEIPT_SEPARATE_JOB: "1"
+          BOARD_BROWSER_SCOPE: ${{ needs.select.outputs.board_scope }}
           E2E_BACKEND_CMD: java -jar target/thi360-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=api,worker,dev,e2e
           E2E_USE_BUILT: "1"
           THI360_S3_ENDPOINT: "http://localhost:9360"
@@ -131,6 +229,47 @@ jobs:
           # `platform` in more times than that and the oldest session is evicted.
           THI360_SECURITY_SESSION_MAXPERUSER: "50"
         run: pnpm --filter @thi360/e2e test ${{ needs.select.outputs.args }}
+      - name: Verify selected report journeys
+        if: needs.select.outputs.args == 'tests/operations-reports.spec.ts'
+        env:
+          BOARD_BROWSER_SCOPE: ${{ needs.select.outputs.board_scope }}
+          PLAYWRIGHT_HTML_OPEN: never
+        run: pnpm --filter @thi360/e2e test --config tests/helpers/board-browser/host.config.ts --reporter=list,html
+      - name: Verify selected support journeys with their own fixtures
+        if: needs.select.outputs.desk_layout == 'true' || needs.select.outputs.desk_transfer == 'true' || needs.select.outputs.desk_incident == 'true'
+        working-directory: backend
+        env:
+          DESK_BROWSER_STAGE: ${{ github.workspace }}
+          LAYOUT: ${{ needs.select.outputs.desk_layout }}
+          TRANSFER: ${{ needs.select.outputs.desk_transfer }}
+          INCIDENT: ${{ needs.select.outputs.desk_incident }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          export THI360_CTX_SECRET="$(openssl rand -hex 32)"
+          verify_desk() {
+            export DESK_BROWSER_SCOPE="$1" DESK_BROWSER_RESULTS="$RUNNER_TEMP/desk-results/$1"
+            mkdir -p "$DESK_BROWSER_RESULTS"
+            ./mvnw -B -ntp "-Dit.test=DeskBrowserIT#$2" test-compile failsafe:integration-test failsafe:verify
+            python3 - "$2" "$3" <<'PY'
+          import json, os, pathlib, sys, xml.etree.ElementTree as ET
+          browser = json.loads((pathlib.Path(os.environ["DESK_BROWSER_RESULTS"]) / "browser.json").read_bytes())
+          assert [browser["stats"][k] for k in ("expected","unexpected","skipped","flaky")] == [1,0,0,0]
+          assert [pathlib.Path(s["file"]).name for s in browser["suites"]] == [sys.argv[2]]
+          fixture = ET.parse("target/failsafe-reports/TEST-vn.unicom.thi360.identity.DeskBrowserIT.xml").getroot()
+          assert [fixture.get(k) for k in ("tests","errors","failures","skipped")] == ["1","0","0","0"]
+          assert fixture.find("testcase").get("name") == sys.argv[1]
+          PY
+          }
+          if [ "$LAYOUT" = true ]; then verify_desk header-filter supportAndAuditFiltersOnRealPages support-audit-layout.spec.ts; fi
+          if [ "$TRANSFER" = true ]; then verify_desk transfer transferChangesTwoOpenDesks admin-support-desk.spec.ts; fi
+          if [ "$INCIDENT" = true ]; then verify_desk incident incidentMembershipAt320 desk-incident-membership.spec.ts; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && (needs.select.outputs.desk_layout == 'true' || needs.select.outputs.desk_transfer == 'true' || needs.select.outputs.desk_incident == 'true')
+        with:
+          name: support-browser-evidence
+          path: |
+            ${{ runner.temp }}/desk-results/*/artifacts/**/*.png
+            ${{ runner.temp }}/desk-results/*/browser.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -138,5 +277,5 @@ jobs:
           path: e2e/playwright-report/
           retention-days: 7
       - name: Stop Compose dev services
-        if: always()
+        if: always() && needs.select.outputs.shared == 'true'
         run: docker compose -f infra/docker-compose.yml down

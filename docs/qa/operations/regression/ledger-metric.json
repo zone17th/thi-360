@@ -1,0 +1,227 @@
+{
+  "testedTree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+  "inputs": {
+    "backend": "2da89dad3964c10a48fb225bb74b577c3f10a4e8",
+    "contracts/mobile": "16f3204264c0611d229156057d2c1e9e6803e1b9",
+    "infra/keycloak/thi-360-realm.json": "523553ae48d8d50c8bf255134065fcae7a3c9d1b"
+  },
+  "planSha256": "5b713ab668942b1070cb4bc622be62c0693f5fb60e09eb99e8b0dfa1065407f3",
+  "run": "qa-impact-20261206-173404",
+  "command": [
+    "mvn",
+    "-o",
+    "-B",
+    "-ntp",
+    "-Dmaven.repo.local=D:\\.Vietants_Project\\cong-thi-360\\.tmp-uniai\\UNI-3010-cook\\tools-cache\\qa-export-m2\\repository",
+    "-Dtest=AdminAttemptPermissionsIT,AdminOrderDetailIT,AttemptHistoryIT,AttemptResultIT,AttemptSolutionAssetIT,AuditAppLoginIT,AuditIntegrationTests,AuditPlatformLoginIT,AuditQueryServiceTests,AuditSharedRoleIntegrationTests,BundleRefundIT,ClassExamAssignmentIT,EntitlementCompensationIT,EntitlementGrantServiceIT,ExamEventsOutboxIT,LateSuccessConcurrencyIT,LateSuccessReviewIT,OrderPermissionMatrixIT,OutboxRelayTests,PublishedExamSnapshotConsistencyIT,QuestionAssetDownloadIT,RefundApiIT,RefundConcurrencyIT,RefundDecisionLegacyCallerIT,RefundQueryIT,ReportScopeMatrixIT,S3ObjectStorageStreamTests",
+    "-Dspring.datasource.hikari.maximum-pool-size=8",
+    "test"
+  ],
+  "byImpact": {
+    "LEDGER-I1": [
+      "LateSuccessReviewIT",
+      "LateSuccessConcurrencyIT",
+      "CashLedgerCalendarIT"
+    ],
+    "LEDGER-I2": [
+      "RefundQueryIT",
+      "RefundConcurrencyIT",
+      "BundleRefundIT"
+    ],
+    "METRIC-I1": [
+      "EntitlementGrantServiceIT",
+      "ClassExamAssignmentIT",
+      "AttemptHistoryIT",
+      "AttemptResultIT",
+      "OfficialScoreAndKnowledgeFactsIT"
+    ],
+    "METRIC-I2": [
+      "OfficialScoreAndKnowledgeFactsIT",
+      "OptionalSourceAndSupportFactsIT"
+    ]
+  },
+  "cleanedContainers": 7,
+  "observedPullEvents": 0,
+  "images": {
+    "postgres:16-alpine": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+    "redis:7-alpine": "sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2",
+    "quay.io/keycloak/keycloak:26.4": "sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007",
+    "cgr.dev/chainguard/minio:latest": "sha256:96b6cf3e14084d3427ec46de10c2873af61b945ad9272eec266cfc8df551cba5",
+    "testcontainers/ryuk:0.12.0": "sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298"
+  },
+  "usedImages": [
+    "postgres:16-alpine",
+    "quay.io/keycloak/keycloak:26.4",
+    "redis:7-alpine",
+    "testcontainers/ryuk:0.12.0"
+  ],
+  "started": "2026-12-06T17:34:04.498909+00:00",
+  "finished": "2026-12-06T17:54:52.007343+00:00",
+  "logSha256": "8a922ffc5deff752ca809fe777879112283addcedec654801ffd9e9bd7928493",
+  "scope": "Named regression classes from one shared invocation; no hosted CI or final QA acceptance.",
+  "planned": {
+    "LEDGER": [
+      "LateSuccessReviewIT",
+      "LateSuccessConcurrencyIT",
+      "RefundQueryIT",
+      "RefundConcurrencyIT",
+      "BundleRefundIT",
+      "CashLedgerCalendarIT"
+    ],
+    "METRIC": [
+      "EntitlementGrantServiceIT",
+      "ClassExamAssignmentIT",
+      "AttemptHistoryIT",
+      "AttemptResultIT",
+      "OfficialScoreAndKnowledgeFactsIT",
+      "OptionalSourceAndSupportFactsIT"
+    ]
+  },
+  "reused": {
+    "catalog": "c4/backend-c4.json",
+    "tree": "71199f6c3f382cb74ab2927af4cf83ee6dc6a09d",
+    "suites": [
+      "CashLedgerCalendarIT",
+      "OfficialScoreAndKnowledgeFactsIT",
+      "OptionalSourceAndSupportFactsIT"
+    ]
+  },
+  "reusedTests": 11,
+  "summaries": {
+    "AttemptHistoryIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/attempt/AttemptHistoryIT.java",
+      "sourceBlob": "bdc7798b6fac4013ee6a651ac4aef5a6e5fa0e2d",
+      "log": "TEST-vn.unicom.thi360.attempt.AttemptHistoryIT.xml",
+      "logSha256": "a29480a2af448e9b4a6607991c6566c7db48840aa4977c655df9e8744f079130",
+      "rawXmlSha256": "e344b8c847d9cc8f0164b5aeb80fda28a0a45c93c8c662ff35b8ea203751c8c2",
+      "cases": [
+        "excludesStartingAndAbortedAndMasksUnscoredTotals",
+        "fullAttemptIsOneRowAndFiltersByScopeSearchOffsetAndMidnightBoundary",
+        "twoAttemptsOpenOwnResults"
+      ]
+    },
+    "AttemptResultIT": {
+      "executed": 9,
+      "source": "backend/src/test/java/vn/unicom/thi360/attempt/AttemptResultIT.java",
+      "sourceBlob": "fcfd6e9055368128faf31e6dc08100f7f58196d1",
+      "log": "TEST-vn.unicom.thi360.attempt.AttemptResultIT.xml",
+      "logSha256": "a92508fa77723d56c816b0c3beadf7ce39df483f2e5b4c8a3f39a02e738cb575",
+      "rawXmlSha256": "cd3a8c603c11074fe46449c8813df37f43a8a496d703a23b8bcf350ff4aad931",
+      "cases": [
+        "gradingErrorShowsStatusNoZero",
+        "overdueInProgressGetReviewPersistsLazyCloseAndReturns409",
+        "pendingReviewShowsLabelNoTotal",
+        "compensatedFaultNoticeVisible",
+        "unchosenSubjectsExcluded",
+        "scoreViewDoesNotLeakAnswers",
+        "vactResultShowsPracticeLabelFourComponentsAndSubsections",
+        "regradingShowsOldScoreAndLabel",
+        "vactPartialScopesShowPathScale"
+      ]
+    },
+    "BundleRefundIT": {
+      "executed": 3,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/bundle/BundleRefundIT.java",
+      "sourceBlob": "cd50790a41f4e7af601f0b24ad273a37e392952a",
+      "log": "TEST-vn.unicom.thi360.commerce.bundle.BundleRefundIT.xml",
+      "logSha256": "64aca09e0884dcff04c9716cca226770afb5552e32f0bc2f7946fa65cf33b20b",
+      "rawXmlSha256": "d6c02208cb55b47dba211f2f9a53e0be00979b7da2d7ebcadad3161f981266f7",
+      "cases": [
+        "refundAfterPartialUseOnOneExamRevokesRemainingAttemptsAcrossBundle",
+        "fullRefundRevokesAllThreeMemberGrantsAndQueuesMailWithoutNpe",
+        "partialRefundDoesNotRevokeUntilFullRefundCompletes"
+      ]
+    },
+    "ClassExamAssignmentIT": {
+      "executed": 2,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/classassignment/ClassExamAssignmentIT.java",
+      "sourceBlob": "6630767012876f7c44cce0262a38076aa5a4c438",
+      "log": "TEST-vn.unicom.thi360.commerce.classassignment.ClassExamAssignmentIT.xml",
+      "logSha256": "ac514d770c342416bcdca407145fb289a10070e7bf3144d07e367971d1ee6be5",
+      "rawXmlSha256": "8996e12bb0b1ccb42e650d52a8f93d16e55fac96afd3973941bc7fde9ca75e26",
+      "cases": [
+        "assignAutoGrantTransferAndRevokePreserveUsedAttemptsUnderC15",
+        "permissionAndIdempotencyAndValidationRulesAreEnforced"
+      ]
+    },
+    "EntitlementGrantServiceIT": {
+      "executed": 5,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/entitlement/EntitlementGrantServiceIT.java",
+      "sourceBlob": "708d550a5948a7ddd0080e0a206a736f32ba13f3",
+      "log": "TEST-vn.unicom.thi360.commerce.entitlement.EntitlementGrantServiceIT.xml",
+      "logSha256": "5d2737d927f3c485addefb64e8298aed62c3c31a47fd8065de3d67a40618117c",
+      "rawXmlSha256": "9de1e3d7ef6e357071e50925b35b5f32d9936223af67e77e392fe58ea5d484aa",
+      "cases": [
+        "replayedOrderGrantsOnce",
+        "singleAttemptGrantIsValid",
+        "replayGrantsOnlyTheMissingLines",
+        "repurchaseAddsAttemptsAndKeepsSnapshots",
+        "replayWithAnotherBuyerFailsAndCommitsNothing"
+      ]
+    },
+    "LateSuccessConcurrencyIT": {
+      "executed": 4,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/admin/LateSuccessConcurrencyIT.java",
+      "sourceBlob": "d1877c27c24b48af5e8494ec8cc130b5e485a15f",
+      "log": "TEST-vn.unicom.thi360.commerce.admin.LateSuccessConcurrencyIT.xml",
+      "logSha256": "e60849448d6a446060d3c3ec85dd082644af3c396c8870d23cc0acf891ff383c",
+      "rawXmlSha256": "9426ee62948ba98f5d3d73a8287a0a6b2b52f8d59aa6c209c36f6ecbe877fd06",
+      "cases": [
+        "ipnFirstThenAcceptIs409",
+        "queryPathMatchesIpnPath",
+        "acceptFirstThenOtherIpnIsExcess",
+        "acceptRacingRefundHasOneWinner"
+      ]
+    },
+    "LateSuccessReviewIT": {
+      "executed": 8,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/admin/LateSuccessReviewIT.java",
+      "sourceBlob": "b7e85ada8dac042ade2d7997d111ebed7e1fa427",
+      "log": "TEST-vn.unicom.thi360.commerce.admin.LateSuccessReviewIT.xml",
+      "logSha256": "5bd63b455c841c74ae46139bfd817fcfc9d6745c6068144c37aa4af062847074",
+      "rawXmlSha256": "8c72c38160955b06cf2f4c5beaa99e070470787c6db7b5994b4275e8291a07ee",
+      "cases": [
+        "reasonAndEvidenceRequired",
+        "resolvedReviewIsRejected",
+        "acceptCountsPaymentAndFulfills",
+        "acceptOnReplacedOrderFlagsDoubleChargeOnlyWhenReplacementAlreadyPaid",
+        "acceptReplayGrantsOnce",
+        "acceptWithSiblingPendingConvertsSiblingToAutoExcessAndFlagsPaidPredecessorDoubleCharge",
+        "onlyOrderRecoverMayDecide",
+        "refundDecisionMakesExcess"
+      ]
+    },
+    "RefundConcurrencyIT": {
+      "executed": 5,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/refund/RefundConcurrencyIT.java",
+      "sourceBlob": "4970906dfe3197ada9ab34dbc792a74fc3af401b",
+      "log": "TEST-vn.unicom.thi360.commerce.refund.RefundConcurrencyIT.xml",
+      "logSha256": "253389b5116c8be104c75dc7f95f125086ebeb9a047fea8cd41c948ac3d2990a",
+      "rawXmlSha256": "f6d97473d4c844a66f3ae0824afba3513a06325fde2e6611423ecb44cd6418dc",
+      "cases": [
+        "concurrentMarkFailedWhileQueryDrInFlightPreservesForensicEventAndFlagsNeedsReviewOn00",
+        "gatewayCallExecutesOutsideDbTransactionAndTimeoutLeavesUnknownUnlocked",
+        "concurrentQueryMarkingFailedWhileRefundGatewayInFlightReturns00FlagsNeedsReviewAndPersistsEvent",
+        "markFailedReturns409Not412WhenConcurrentTxTransitionsUnknownToSucceededBeforeLock",
+        "tenConcurrentRefundRequestsCreateAtMostOneAndNeverExceedPaidAmount"
+      ]
+    },
+    "RefundQueryIT": {
+      "executed": 5,
+      "source": "backend/src/test/java/vn/unicom/thi360/commerce/refund/RefundQueryIT.java",
+      "sourceBlob": "e4d598cb08f93d6af38a584da7ce6eb25af6ad87",
+      "log": "TEST-vn.unicom.thi360.commerce.refund.RefundQueryIT.xml",
+      "logSha256": "97df5d0f65fb105389f572d79477c0224a174cced51f65bf50e268bffda0cf40",
+      "rawXmlSha256": "5e7b52403dad932bbc8eb4ea4064c2cf565c3aaf9a025e54e35183a798350873",
+      "cases": [
+        "queryOnUnknownHandles91FailedWithAudit99KeepAndGatewayTimeoutOutcome",
+        "queryOnUnknownResolvesSucceededRevokesOnceAndRepeat06IsIdempotent",
+        "queryOnSucceededKeepsSucceededOnNon09FailuresFlagsReviewAndSupports0009DowngradeWithoutRegrant",
+        "queryWorksOnProcessingAndRejectsManualRefund",
+        "query0009MarksFailedFlagsOrderNeedsReviewWithoutRegrantAndBlocksFurtherQuery"
+      ]
+    }
+  },
+  "newTests": 44
+}
