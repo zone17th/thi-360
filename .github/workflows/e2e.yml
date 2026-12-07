@@ -6,6 +6,8 @@ name: E2E
 # `e2e: a.spec.ts b.spec.ts` line in the PR body. No specs -> e2e is skipped.
 # Manual run: workflow_dispatch with `specs`, or `full: true` for the whole suite.
 on:
+  push:
+    branches: [ci/UNI-3038-private-refund-check]
   pull_request:
     branches: [develop]
     types: [opened, synchronize, reopened, edited]
@@ -28,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       args: ${{ steps.sel.outputs.args }}
+      refund: ${{ steps.sel.outputs.refund }}
       board: ${{ steps.sel.outputs.board }}
       desk_journal: ${{ steps.sel.outputs.desk_journal }}
       student_order: ${{ steps.sel.outputs.student_order }}
@@ -48,12 +51,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
-          IN_SPECS: ${{ inputs.specs }}
+          IN_SPECS: ${{ github.event_name == 'push' && 'orders-refund-decision.spec.ts' || inputs.specs }}
           IN_FULL: ${{ inputs.full }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_FULL" = "true" ]; then
-            { echo "args="; echo "shared=true"; echo "board=true"; echo "desk_journal=true"; echo "student_order=true"; echo "receipt=true"; echo "desk_layout=true"; echo "desk_transfer=true"; echo "desk_incident=true"; } >> "$GITHUB_OUTPUT"
+            { echo "args="; echo "refund=true"; echo "shared=true"; echo "board=true"; echo "desk_journal=true"; echo "student_order=true"; echo "receipt=true"; echo "desk_layout=true"; echo "desk_transfer=true"; echo "desk_incident=true"; } >> "$GITHUB_OUTPUT"
             echo "Full suite (manual run)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -65,6 +68,7 @@ jobs:
             names="$IN_SPECS"
           fi
           args=""
+          refund=false
           board=false
           board_host=false
           desk_journal=false
@@ -79,6 +83,9 @@ jobs:
           if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/fixtures/web-order/ e2e/fixtures/web-receipt/WebReceiptBrowserIT.java e2e/fixtures/web-receipt/web-peer.cjs; then
             student_order=true
           fi
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/tests/helpers/money-browser/ backend/src/test/java/vn/unicom/thi360/commerce/refund/OrdersDecisionBrowserIT.java backend/src/test/java/vn/unicom/thi360/commerce/refund/VerifiedRefundClaimFixture.java; then
+            refund=true
+          fi
           set -f
           for n in $names; do
             n="${n#e2e/tests/}"
@@ -90,6 +97,7 @@ jobs:
                 continue
               fi
               case "$n" in
+                orders-refund-decision.spec.ts) refund=true; continue ;;
                 operations/report-cuts.spec.ts) board=true; continue ;;
                 operations-reports.spec.ts) board=true; board_host=true; continue ;;
                 operations/desk-journal-roundtrip.spec.ts) desk_journal=true; continue ;;
@@ -109,6 +117,7 @@ jobs:
           args="${args# }"
           echo "desk_transfer=$desk_transfer" >> "$GITHUB_OUTPUT"
           echo "desk_incident=$desk_incident" >> "$GITHUB_OUTPUT"
+          echo "refund=$refund" >> "$GITHUB_OUTPUT"
           echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
           echo "board=$board" >> "$GITHUB_OUTPUT"
           echo "desk_journal=$desk_journal" >> "$GITHUB_OUTPUT"
@@ -125,6 +134,37 @@ jobs:
             echo "Shared specs: $args" >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "args=$args" >> "$GITHUB_OUTPUT"
+
+  refund:
+    needs: select
+    if: needs.select.outputs.refund == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @thi360/e2e exec playwright install --with-deps chromium
+      - name: Verify the five refund journeys with their private fixture
+        working-directory: backend
+        env:
+          MONEY_BROWSER_STAGE: ${{ github.workspace }}
+          MONEY_BROWSER_RESULTS: ${{ runner.temp }}/refund-browser.json
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          export THI360_CTX_SECRET="$(openssl rand -hex 32)"
+          ./mvnw -B -ntp '-Dit.test=OrdersDecisionBrowserIT#scopedBrowserJourneysUseTheRealPrivateProducer' test-compile failsafe:integration-test failsafe:verify
+          python3 -c 'from xml.etree import ElementTree as E; x=E.parse("target/failsafe-reports/TEST-vn.unicom.thi360.identity.OrdersDecisionBrowserIT.xml").getroot(); assert [x.get(k) for k in ("tests","errors","failures","skipped")]==["1","0","0","0"] and x.find("testcase").get("name")=="scopedBrowserJourneysUseTheRealPrivateProducer"'
+          node ../e2e/tests/helpers/money-browser/verify.mjs "$MONEY_BROWSER_RESULTS" >> "$GITHUB_STEP_SUMMARY"
 
   receipt:
     if: needs.select.outputs.receipt == 'true' || needs.select.outputs.student_order == 'true'
