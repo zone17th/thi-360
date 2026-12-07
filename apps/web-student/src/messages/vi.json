@@ -1308,14 +1308,6 @@
     },
     "detail": {
       "attemptsValue": "{count, plural, other {# lượt}}",
-      "benefits": {
-        "ai": "Giải thích bằng AI",
-        "no": "Không",
-        "practice": "Ôn luyện bổ sung",
-        "resultView": "Xem kết quả",
-        "strengths": "Đánh giá điểm mạnh, điểm yếu",
-        "yes": "Có"
-      },
       "errorTitle": "Không tải được chi tiết đơn hàng",
       "fields": {
         "amountDue": "Số tiền phải trả",
