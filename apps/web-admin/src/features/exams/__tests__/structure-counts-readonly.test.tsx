@@ -7,7 +7,7 @@ import { ExamStructureView } from "../components/exam-structure-view";
 import { EXAM_ID, EXAM_PATH, examDetailWire, FakeServer, FIXED_PART } from "./fake-exams-server";
 
 /**
- * UNI-2753 (AC-5, AC-6): ở bước 2 mọi ô sửa số câu (phần, mục, bài ôn) chỉ đọc cho mọi bài; số câu chỉ sửa ở thông tin tổng quan.
+ * UNI-2753 (AC-5, AC-6): ở bước 2 mọi ô sửa số câu (phần, mục) chỉ đọc cho mọi bài; số câu chỉ sửa ở thông tin tổng quan.
  * Số câu của nhóm, phương án phải chọn và ma trận vẫn sửa được.
  */
 
@@ -22,21 +22,6 @@ const STRUCTURE = `${EXAM_PATH}/structure`;
 const OVERVIEW_HREF = `/exams/${EXAM_ID}`;
 const LINK = "Sửa thông tin tổng quan";
 
-const reviewTemplate = {
-  code: "T_REVIEW",
-  kindCode: "HSA",
-  scope: "FULL",
-  timing: "PER_PART",
-  label: "Bài ôn",
-  active: true,
-  isDefault: true,
-  buildMode: "REVIEW",
-  publishable: true,
-  fixedCounts: false,
-  structure: { parts: [] },
-  parts: [],
-};
-
 const block = (id: string, questionCount: number) => ({ id, name: id, questionType: "SINGLE_CHOICE", questionCount, requiredPointsPerQuestion: 1 });
 const section = (id: string, subjectCode: string, questionCount: number) => ({ id, subjectCode, questionCount, blocks: [block(`blk-${id}`, questionCount)] });
 
@@ -46,15 +31,6 @@ function bootStandard() {
   return new FakeServer()
     .on("GET", EXAM_PATH, { status: 200, body: examDetailWire({ questionCount: 10 }) })
     .on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [] })
-    .on("GET", STRUCTURE, { status: 200, body: { examId: EXAM_ID, revision: 7, parts: [part] } })
-    .install();
-}
-
-function bootReview() {
-  const part = { ...FIXED_PART, questionCount: 10, sections: [section("sec-1", "MATH", 10)] };
-  return new FakeServer()
-    .on("GET", EXAM_PATH, { status: 200, body: examDetailWire({ questionCount: 10, templateCode: "T_REVIEW", buildMode: "REVIEW" }) })
-    .on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [reviewTemplate] })
     .on("GET", STRUCTURE, { status: 200, body: { examId: EXAM_ID, revision: 7, parts: [part] } })
     .install();
 }
@@ -112,13 +88,5 @@ describe("Bước 2, bài thường: số câu chỉ đọc", () => {
 
     open("?block=blk-sec-1");
     expect(await screen.findByRole("textbox", { name: /^Số câu cần lấy/ })).not.toHaveAttribute("readonly");
-  });
-});
-
-describe("Bước 2, bài ôn: Số lượng chỉ đọc", () => {
-  it("Số lượng chỉ đọc kèm đường dẫn sửa ở tổng quan", async () => {
-    bootReview();
-    open("?section=sec-1");
-    expectReadOnlyWithLink(await screen.findByRole("textbox", { name: /^Số lượng/ }));
   });
 });

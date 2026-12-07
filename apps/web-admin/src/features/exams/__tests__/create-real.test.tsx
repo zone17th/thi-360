@@ -203,19 +203,16 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
     });
   }, 20_000);
 
-  it("bài ôn có mẫu <KỲ>_REVIEW: nạp mẫu bài ôn, gửi build_mode REVIEW", async () => {
+  it("bài ôn có mẫu <KỲ>_REVIEW: nạp mẫu bài ôn, gửi build_mode REVIEW, không khai số câu ở bước 1 (uniworkos 1771)", async () => {
     const server = createServer().on("POST", EXAMS_PATH, { status: 201, body: examDetailWire() }).install();
     const user = await renderPage();
     await pickKind(user, "SPT");
     expect(await screen.findByRole("radio", { name: /Dùng cấu trúc môn SPT/ })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: /Tự thiết lập bài ôn/ }));
-    // UNI-2752: dòng duy nhất của bài ôn mang tên môn đã chọn, không phải tên phần "Bài ôn" của mẫu.
-    expect(await screen.findByRole("textbox", { name: "Số câu của Toán" })).toBeInTheDocument();
-    // Mẫu bài ôn khớp môn bất kỳ: không báo "không có mẫu", dòng phần mang partId của mẫu.
+    // Mẫu bài ôn khớp môn bất kỳ: không báo "không có mẫu"; số câu đặt ở bước 2 nên không có ô số câu.
+    expect(await screen.findByText(/Bài ôn không khai cấu trúc ở bước này/)).toBeInTheDocument();
     expect(screen.queryByText(/Không có mẫu/)).toBeNull();
-    const count = screen.getByRole("textbox", { name: /^Số câu của/ });
-    await user.clear(count);
-    await user.type(count, "8");
+    expect(screen.queryByRole("textbox", { name: /^Số câu của/ })).toBeNull();
     await user.type(name(), "SPT ôn Toán");
     await user.click(submit());
     await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
@@ -224,39 +221,12 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
       scope: "SUBJECT",
       subjectCode: "MATH",
       buildMode: "REVIEW",
-      overview: [{ partId: "SPT_REVIEW_PART", questionCount: 8 }],
     });
+    // Bài ôn không gửi bảng tổng quan; số câu, thời lượng, thang đặt ở bước 2.
+    expect(server.calls("POST", EXAMS_PATH)[0]!.body).not.toHaveProperty("overview");
   }, 20_000);
 
-  it("bài ôn HSA: số câu, thời lượng và thang người dùng nhập đi cùng partId của mẫu HSA_REVIEW", async () => {
-    const HSA_MATH = template("HSA_MATH", { kindCode: "HSA", subjectCode: "MATH", structureYear: 2025, maxScore: 150 }, [part(1, "Toán", 50, 75, [section("MATH", 50)])]);
-    const HSA_REVIEW = template("HSA_REVIEW", { kindCode: "HSA", subjectCode: null, buildMode: "REVIEW", maxScore: null }, [
-      part(1, "Bài ôn", null as unknown as number, null, [section("MATH", 0)], { id: "HSA_REVIEW_PART" }),
-    ]);
-    const server = createServer([...ALL_TEMPLATES, HSA_MATH, HSA_REVIEW]).on("POST", EXAMS_PATH, { status: 201, body: examDetailWire() }).install();
-    const user = await renderPage();
-    await user.click(screen.getByRole("radio", { name: /^Theo môn/ }));
-    await user.click(await screen.findByRole("radio", { name: /Tự thiết lập bài ôn/ }));
-    expect(screen.queryByText(/Không có mẫu/)).toBeNull();
-    await user.type(await screen.findByRole("textbox", { name: /^Số câu của/ }), "10");
-    await user.type(screen.getByRole("textbox", { name: /^Thời lượng của/ }), "20");
-    const scale = screen.getByRole("textbox", { name: /^Điểm tối đa/ });
-    await user.clear(scale);
-    await user.type(scale, "100");
-    await user.type(name(), "HSA ôn Toán");
-    await user.click(submit());
-    await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
-    expect(server.calls("POST", EXAMS_PATH)[0]!.body).toMatchObject({
-      kind: "HSA",
-      scope: "SUBJECT",
-      subjectCode: "MATH",
-      buildMode: "REVIEW",
-      maxScore: 100,
-      overview: [{ partId: "HSA_REVIEW_PART", questionCount: 10, durationMinutes: 20 }],
-    });
-  }, 20_000);
-
-  describe("bài ôn: thang chỉ có khi người dùng nhập (F2, ADV:FIX-QA:3)", () => {
+  describe("bài ôn: số câu, thời lượng, thang đặt ở bước 2 (uniworkos 1771)", () => {
     const HSA_MATH = template("HSA_MATH", { kindCode: "HSA", subjectCode: "MATH", structureYear: 2025, maxScore: 150 }, [part(1, "Toán", 50, 75, [section("MATH", 50)])]);
     const HSA_REVIEW = template("HSA_REVIEW", { kindCode: "HSA", subjectCode: null, buildMode: "REVIEW", maxScore: null }, [
       part(1, "Bài ôn", null as unknown as number, null, [section("MATH", 0)], { id: "HSA_REVIEW_PART" }),
@@ -267,61 +237,46 @@ describe("trang Tạo bài thi, nhánh thật: mẫu mặc định và phạm vi
     ]);
     const SERVER_TEMPLATES = [HSA_MATH, HSA_REVIEW, VACT_MATH, VACT_REVIEW];
 
-    async function fillReview(user: UserEvent, scale: string | null) {
+    async function submitReview(user: UserEvent) {
       await user.click(screen.getByRole("radio", { name: /^Theo môn/ }));
       await user.click(await screen.findByRole("radio", { name: /Tự thiết lập bài ôn/ }));
-      await user.type(await screen.findByRole("textbox", { name: /^Số câu của/ }), "10");
-      // Mẫu SHARED (V-ACT) chỉ có thời lượng chung; mẫu PER_PART có thời lượng từng dòng.
-      const shared = screen.queryByRole("textbox", { name: /^Thời lượng chung/ });
-      await user.type(shared ?? screen.getByRole("textbox", { name: /^Thời lượng của/ }), "20");
-      const field = screen.getByRole("textbox", { name: /^Điểm tối đa/ });
-      expect(field).toHaveValue("");
-      if (scale !== null) await user.type(field, scale);
+      expect(screen.queryByRole("textbox", { name: /^Điểm tối đa/ })).toBeNull();
+      expect(screen.queryByRole("textbox", { name: /^Thời lượng/ })).toBeNull();
       await user.type(name(), "Bài ôn");
       await user.click(submit());
       await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
     }
 
-    it("HSA không nhập thang: ô thang để trống, bài ôn gửi không maxScore, không điểm mỗi câu; về lại Dùng cấu trúc môn thì thang 150", async () => {
+    it("HSA: bài ôn không có ô thang, gửi không maxScore, không thời lượng, không điểm mỗi câu; về lại Dùng cấu trúc môn thì thang 150", async () => {
       const server = createServer(SERVER_TEMPLATES).on("POST", EXAMS_PATH, { status: 201, body: examDetailWire() }).install();
       const user = await renderPage();
       await user.click(screen.getByRole("radio", { name: /^Theo môn/ }));
       expect(await screen.findByRole("textbox", { name: /^Điểm tối đa/ })).toHaveValue("150");
-      // Qua bài ôn thang để trống, về lại Dùng cấu trúc môn thì thang 150 của mẫu môn (ADV:BE-13:5).
       await user.click(await screen.findByRole("radio", { name: /Tự thiết lập bài ôn/ }));
-      expect(screen.getByRole("textbox", { name: /^Điểm tối đa/ })).toHaveValue("");
+      expect(screen.queryByRole("textbox", { name: /^Điểm tối đa/ })).toBeNull();
       await user.click(screen.getByRole("radio", { name: /Dùng cấu trúc môn/ }));
-      expect(screen.getByRole("textbox", { name: /^Điểm tối đa/ })).toHaveValue("150");
-      await fillReview(user, null);
+      expect(await screen.findByRole("textbox", { name: /^Điểm tối đa/ })).toHaveValue("150");
+      await submitReview(user);
       const body = server.calls("POST", EXAMS_PATH)[0]!.body as Wire;
-      expect(body).toMatchObject({ kind: "HSA", scope: "SUBJECT", buildMode: "REVIEW", overview: [{ partId: "HSA_REVIEW_PART", questionCount: 10, durationMinutes: 20 }] });
+      expect(body).toMatchObject({ kind: "HSA", scope: "SUBJECT", buildMode: "REVIEW" });
+      expect(body).not.toHaveProperty("overview");
       expect(body.maxScore ?? null).toBeNull();
+      expect(body.durationMinutes ?? null).toBeNull();
       expect(JSON.stringify(body)).not.toContain("requiredPointsPerQuestion");
     }, 30_000);
 
-    it("HSA nhập thang 100: gửi maxScore 100, không điểm mỗi câu", async () => {
-      const server = createServer(SERVER_TEMPLATES).on("POST", EXAMS_PATH, { status: 201, body: examDetailWire() }).install();
-      const user = await renderPage();
-      await fillReview(user, "100");
-      const body = server.calls("POST", EXAMS_PATH)[0]!.body as Wire;
-      expect(body).toMatchObject({ buildMode: "REVIEW", maxScore: 100, overview: [{ partId: "HSA_REVIEW_PART", questionCount: 10, durationMinutes: 20 }] });
-      expect(JSON.stringify(body)).not.toContain("requiredPointsPerQuestion");
-    }, 30_000);
-
-    it.each([
-      ["không nhập thang", null],
-      ["nhập thang 300", "300"],
-    ])("V-ACT %s: không lấy thang tối đa của kỳ thi, chỉ gửi thang đã nhập", async (_label, scale) => {
+    it("V-ACT (thời lượng chung): bài ôn tạo được khi chưa có thời lượng, không lấy thang của kỳ thi", async () => {
       catalogue.vactScopes = ["FULL", "PART", "SUBJECT"];
       try {
         const server = createServer(SERVER_TEMPLATES).on("POST", EXAMS_PATH, { status: 201, body: examDetailWire() }).install();
         const user = await renderPage();
         await pickKind(user, "V-ACT");
-        await fillReview(user, scale);
+        await submitReview(user);
         const body = server.calls("POST", EXAMS_PATH)[0]!.body as Wire;
-        expect(body).toMatchObject({ kind: "VACT", buildMode: "REVIEW", durationMinutes: 20 });
-        expect(body.maxScore ?? null).toBe(scale === null ? null : Number(scale));
-        expect(JSON.stringify(body)).not.toContain("requiredPointsPerQuestion");
+        expect(body).toMatchObject({ kind: "VACT", buildMode: "REVIEW" });
+      expect(body).not.toHaveProperty("overview");
+        expect(body.durationMinutes ?? null).toBeNull();
+        expect(body.maxScore ?? null).toBeNull();
       } finally {
         catalogue.vactScopes = null;
       }

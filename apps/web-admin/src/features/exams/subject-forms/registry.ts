@@ -188,10 +188,24 @@ const REGISTRY: ReadonlyMap<string, SubjectFormEntry> = (() => {
   return map;
 })();
 
+/**
+ * Mã kỳ của biểu mẫu khi bài là bài ôn theo môn (uniworkos 1771): mọi môn khai từng dòng và ma trận như Toán HSA,
+ * không theo cặp kỳ – môn của bài. Không phải mã kỳ thật.
+ */
+export const REVIEW_FORM_KIND = "REVIEW";
+
+const REVIEW_ENTRY: SubjectFormEntry = buildEntry("HSA", "TOAN", "MATRIX");
+
+/** Mã kỳ dùng để tra biểu mẫu, giới hạn và luật chặn lưu của môn: bài ôn dùng `REVIEW_FORM_KIND`. */
+export function formKindCode(exam: { kind: string; buildMode?: string | null }): string {
+  return exam.buildMode === "REVIEW" ? REVIEW_FORM_KIND : exam.kind;
+}
+
 /** Cặp theo luật cấu trúc của kỳ (TSA): mục tiêu nhập riêng, danh sách dạng theo kỳ, ma trận chia dư theo thứ tự lưu. */
 export const followsKindRules = (entry: Pick<SubjectFormEntry, "rowsEditable">): boolean => entry.rowsEditable === "FULL";
 
 export function subjectFormFor(kindCode: string, subjectCode: string): SubjectFormEntry | null {
+  if (kindCode === REVIEW_FORM_KIND) return REVIEW_ENTRY;
   return REGISTRY.get(pairKey(kindCode, subjectCode)) ?? null;
 }
 
