@@ -103,28 +103,14 @@ def capture(dev,rid):
  ca=P/'fixture-root.pem';ca.write_text(ssl.DER_cert_to_PEM_cert(Path(os.environ['DUO_TLS_CA_DER']).read_bytes()))
  sim('keychain',dev,'add-root-cert',ca);sim('ui',dev,'content_size',cat);sim('ui',dev,'appearance',theme)
  assert sim('ui',dev,'content_size')==cat and sim('ui',dev,'appearance')==theme
- call('open','-a',Path(os.environ['DEVELOPER_DIR']).parent/'Applications/DeviceHub.app')
- def hinge(n,tag=None):
-  label=tag or n;path=P/(label+'.xcresult');case='HubAction/test'+n
-  private_log(xc(PROJECT,'MacPose','platform=macOS',P/'mac-dd')+['-only-testing:MacPose/'+case,'-resultBundlePath',path,'test-without-building'],label,timeout=180)
-  return counts(path,case)
  editor=P/'editor.xcresult';out={};test='EditorCapture/testAccountEditor'
- # Public foreground launch wakes a destination that idled during compilation.
- # If a fresh Duo starts open, fold it with the same genuine bezel control.
- sim('launch',dev,'com.apple.Preferences')
- initial=display_rows(dev)
- put(P/'starting-displays.json',initial)
- primary=[x for x in initial if x['primary'] and x['active']]
- if len(primary)==1 and primary[0]['displayId']==3:out['initialCloseTest']=hinge('Close','InitialClose')
- displays(dev,1)
  with (P/'editor.log').open('xb') as f:
   ui=sp.Popen(xc(PROJECT,'IOSPose',dest,P/'ios-dd')+['-only-testing:IOSPose/'+test,'-resultBundlePath',str(editor),'test-without-building'],cwd=A,env=env,stdout=f,stderr=sp.STDOUT)
   try:
    runner=None
-   for phase,i in [('cover',1),('inner',3)]:
-    if phase=='inner':out['openTest']=hinge('Open');displays(dev,3);(job/'inner-active').touch(exist_ok=False)
+   for phase,i in [('cover',1),('inner',3),('restored',1)]:
     expect=dict(run=rid,phase=phase,editor='support.editor.text',keyboard='visible',locale=loc,theme=theme)
-    end=time.monotonic()+(200 if phase=='cover' else 45)
+    end=time.monotonic()+(260 if phase=='cover' else 75)
     while time.monotonic()<end:
      if ui.poll() is not None:raise RuntimeError('Editor exited before '+phase)
      try:
@@ -138,13 +124,18 @@ def capture(dev,rid):
     app=Path(sim('get_app_container',dev,'vn.unicom.thi360','app'));assert all(h(app/n)==v for n,v in ident['product']['productFiles'].items())
     before=displays(dev,i);png=PUB/(loc+'-'+phase+'.png')
     sim('io',dev,'screenshot','--display='+str(i),'--type=png','--mask=ignored',png)
-    assert displays(dev,i)==before and sim('ui',dev,'content_size')==cat
+    after=displays(dev,i);assert after==before and sim('ui',dev,'content_size')==cat and sim('ui',dev,'appearance')==theme
+    put(P/(phase+'-before.json'),before);put(P/(phase+'-after.json'),after)
     raw=png.read_bytes();dims=list(struct.unpack('>II',raw[16:24]))
     assert raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[-8:-4]==b'IEND' and dims=={1:[1398,2034],3:[2007,2853]}[i]
     out[phase]={'beforeAndAfter':before,'pixels':dims,'pngSha256':h(png),'editorAndKeyboard':True}
     (job/(phase+'-captured')).touch(exist_ok=False)
    assert ui.wait(timeout=60)==0;out['editorTest']=counts(editor,test,dev)
-   out['closeTest']=hinge('Close');displays(dev,1)
+   proof=json.loads((job/'hinge-actions.json').read_bytes());assert proof['run']==rid and proof['locale']==loc
+   actions=proof['hingeActions'];assert [act['phase'] for act in actions]==['cover','inner','restored']
+   for act,target in zip(actions,[0,3.141592653589793,0]):assert abs(act['angleAfter']-target)<=0.035 and abs(act['targetAngle']-target)<1e-6
+   assert abs(actions[1]['angleBefore'])<=0.035 and abs(actions[2]['angleBefore']-3.141592653589793)<=0.035
+   out['hingeActions']=actions;displays(dev,1)
   finally:
    if ui.poll() is None:ui.terminate();ui.wait(timeout=25)
  out['ownerSha256']=hashlib.sha256(str(uuid.UUID(os.environ['DUO_OWNER_ID'])).encode()).hexdigest()
@@ -159,10 +150,10 @@ def main():
   src=call('git','rev-parse','HEAD:apps/ios',cwd=ROOT).decode().strip();ident=dict(device=device,locale=loc,theme=theme,contentSize=cat,run=rid,iOSSourceTree=src,product=enroll(device))
   put(P/'enrollment.json',ident)
   private_log(['xcodegen','generate'],'drivers-project')
-  for scheme,dest,dd in [('MacPose','platform=macOS','mac-dd'),('IOSPose','platform=iOS Simulator,id='+device,'ios-dd')]:
+  for scheme,dest,dd in [('IOSPose','platform=iOS Simulator,id='+device,'ios-dd')]:
    private_log(xc(A/'PoseChecks.xcodeproj',scheme,dest,P/dd)+['build-for-testing'],'build-'+scheme)
   private_log([sys.executable,A/'services/run.py','--repo',ROOT,'--jar',os.environ['DUO_BACKEND_JAR'],'--holder',P/'holder.der','--run',rid,'--locale',loc,'--output',P/'services','--',sys.executable,__file__,'capture',device,rid],'fixture-and-capture',timeout=2100)
-  captured=json.loads((P/'capture.json').read_bytes());assert 'closeTest' in captured and 'inner' in captured
+  captured=json.loads((P/'capture.json').read_bytes());assert {'editorTest','hingeActions','cover','inner','restored'}<=captured.keys()
   svc=json.loads((P/'services/service-result.json').read_bytes());assert all(svc.get(k) is True for k in ('serviceReady','callbackPassed','released','ownerMatched','ordinaryIntakeClosed','emptyEvidenceBucketPrivate')) and svc['locale']==loc and svc['runId']==rid and svc['holderSha256']==ident['product']['holder']
  finally:
   sp.run(['xcrun','simctl','shutdown',device],check=True);sp.run(['xcrun','simctl','delete',device],check=True)

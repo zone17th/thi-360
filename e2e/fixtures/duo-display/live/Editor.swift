@@ -1,6 +1,9 @@
 import XCTest
 import Foundation
 
+private struct HingeAction: Codable { let phase:String; let angleBefore:Double; let angleAfter:Double; let targetAngle:Double }
+private struct HingeProof: Codable { let run:String; let locale:String; let hingeActions:[HingeAction] }
+
 final class EditorCapture: XCTestCase {
     @MainActor func testAccountEditor() throws {
         continueAfterFailure=false
@@ -11,6 +14,23 @@ final class EditorCapture: XCTestCase {
         let a=XCUIApplication(bundleIdentifier:"vn.unicom.thi360")
         a.launchArguments=["-uitest-defaults-suite","pose."+run,"-uitest-keychain-service","pose."+run+".kc","-uitest-api-base-url","http://127.0.0.1:24106","-uitest-destination","account","-uitest-locale",loc,"-uitest-theme",theme,"-uitest-reset-preferences","-uitest-reset-session","-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"]
         a.launch()
+        guard #available(iOS 27.1, *) else { return XCTFail("An iOS 27.1 Duo simulator is required") }
+        #if !targetEnvironment(simulator)
+        return XCTFail("This check is for an enrolled simulator only")
+        #endif
+        let hinge=try XCTUnwrap(XCUIDevice.shared.hinge,"No native Duo hinge on the destination")
+        var actions=[HingeAction]()
+        func moveHinge(_ phase:String,_ target:CGFloat) {
+            let before=hinge.angle
+            XCTAssertTrue(before.isFinite)
+            hinge.angle=target
+            let moved=XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in abs(hinge.angle-target)<=0.035 },object:nil)
+            XCTAssertEqual(XCTWaiter.wait(for:[moved],timeout:20),.completed,"Native hinge angle did not settle: "+phase)
+            let after=hinge.angle
+            XCTAssertEqual(after,target,accuracy:0.035)
+            actions.append(HingeAction(phase:phase,angleBefore:Double(before),angleAfter:Double(after),targetAngle:Double(target)))
+        }
+        moveHinge("cover",0)
         let name=a.textFields["login.identifierField"], password=a.secureTextFields["login.passwordField"]
         XCTAssertTrue(name.waitForExistence(timeout:30)); name.tap(); name.typeText(user+"\n")
         XCTAssertTrue(password.waitForExistence(timeout:20));password.typeText(pw+"\n")
@@ -43,11 +63,11 @@ final class EditorCapture: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout:20));editor.tap();XCTAssertTrue(keyboard.waitForExistence(timeout:10))
         let job=FileManager.default.urls(for:.cachesDirectory,in:.userDomainMask)[0].appendingPathComponent("pose-"+run)
         try FileManager.default.createDirectory(at:job,withIntermediateDirectories:false)
-        for phase in ["cover","inner"] {
-            if phase=="inner" {
-                let gate=job.appendingPathComponent("inner-active")
-                XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in FileManager.default.fileExists(atPath:gate.path) },object:nil)],timeout:160),.completed)
-                XCTAssertTrue(editor.waitForExistence(timeout:15));if !keyboard.exists {editor.tap()}
+        for phase in ["cover","inner","restored"] {
+            if phase != "cover" {
+                moveHinge(phase,phase=="inner" ? .pi : 0)
+                XCTAssertTrue(a.wait(for:.runningForeground,timeout:20));XCTAssertTrue(editor.waitForExistence(timeout:20))
+                if !keyboard.waitForExistence(timeout:3) {editor.tap()}
             }
             XCTAssertEqual(a.state,.runningForeground);XCTAssertTrue(editor.exists);XCTAssertTrue(keyboard.waitForExistence(timeout:10))
             let record=["run":run,"phase":phase,"editor":"support.editor.text","keyboard":"visible","locale":loc,"theme":theme]
@@ -56,6 +76,10 @@ final class EditorCapture: XCTestCase {
             XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate{ _,_ in FileManager.default.fileExists(atPath:ack.path) },object:nil)],timeout:120),.completed)
             XCTAssertEqual(a.state,.runningForeground);XCTAssertTrue(editor.exists);XCTAssertTrue(keyboard.exists)
         }
+        let proof=try JSONEncoder().encode(HingeProof(run:run,locale:loc,hingeActions:actions))
+        let attachment=XCTAttachment(data:proof,uniformTypeIdentifier:"public.json")
+        attachment.name="native-hinge-transitions";attachment.lifetime = .keepAlways;add(attachment)
+        try proof.write(to:job.appendingPathComponent("hinge-actions.json"),options:.atomic)
         a.terminate()
     }
 }
