@@ -116,8 +116,8 @@ def capture(dev,rid):
  sim('launch',dev,'com.apple.Preferences')
  initial=display_rows(dev)
  put(P/'starting-displays.json',initial)
- primary=[x for x in initial if x['primary'] and x['active']]
- if len(primary)==1 and primary[0]['displayId']==3:out['initialCloseTest']=hinge('Close','InitialClose')
+ active_screens=[x for x in initial if x['primary'] and x['active']]
+ if len(active_screens)==1 and active_screens[0]['displayId']==3:out['initialCloseTest']=hinge('Close','InitialClose')
  displays(dev,1)
  with (P/'editor.log').open('xb') as f:
   ui=sp.Popen(xc(PROJECT,'IOSPose',dest,P/'ios-dd')+['-only-testing:IOSPose/'+test,'-resultBundlePath',str(editor),'test-without-building'],cwd=A,env=env,stdout=f,stderr=sp.STDOUT)
