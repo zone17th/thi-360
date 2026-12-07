@@ -19,11 +19,36 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # UNI-3063 (2026-12-07): tests run only for the affected area. A changed
+      # file under a bounded context (src/{main,test}/java/vn/unicom/thi360/<ctx>/,
+      # db/migration/<ctx>/) selects that context's tests; the root-level tests
+      # (modularity, OpenAPI export, permission coverage, mobile contract) always
+      # run because the openapi diffs below need their output.
+      - name: Select affected tests
+        id: sel
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          ctxs="$(git diff --name-only "$BASE_SHA" HEAD -- . \
+            | sed -nE 's#^backend/src/(main|test)/java/vn/unicom/thi360/([a-z0-9_]+)/.*#\2#p; s#^backend/src/main/resources/db/migration/([a-z0-9_]+)/.*#\1#p' \
+            | sort -u)"
+          pattern="vn/unicom/thi360/*"
+          for c in $ctxs; do pattern="$pattern,vn/unicom/thi360/$c/**/*"; done
+          echo "pattern=$pattern" >> "$GITHUB_OUTPUT"
+          echo "Backend tests: $pattern" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: ./mvnw -B -ntp verify
+      - run: >-
+          ./mvnw -B -ntp verify
+          "-Dtest=${{ steps.sel.outputs.pattern }}"
+          "-Dit.test=${{ steps.sel.outputs.pattern }}"
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dfailsafe.failIfNoSpecifiedTests=false
       - run: diff -u ../packages/api-client/openapi.json target/openapi.json
       - run: diff -u ../contracts/mobile/openapi-mobile.json target/openapi-mobile.json
