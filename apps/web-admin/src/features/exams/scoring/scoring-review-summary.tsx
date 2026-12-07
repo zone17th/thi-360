@@ -3,6 +3,7 @@
 import { Card, Skeleton, StatusChip } from "@thi360/ui";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { ExamName, richNodes } from "../components/exam-review-shared";
 import { examTabHref, withFromReview } from "../editor-tabs";
 import { useExamScoring } from "./queries";
 
@@ -53,13 +54,15 @@ export function ScoringReviewSummary({ examId }: { examId: string }) {
         </div>
         {parts.map(([partId, name]) => (
           <div key={partId} className="flex flex-col gap-0.5">
-            <dt className="text-caption text-text-muted">{name}</dt>
+            <dt className="text-caption text-text-muted">
+              <ExamName>{name}</ExamName>
+            </dt>
             <dd className="tabular-nums">{scoring.totals.parts[partId] === undefined ? t("notSet") : n(scoring.totals.parts[partId])}</dd>
           </div>
         ))}
         {options.map(([optionId, name]) => (
           <div key={optionId} className="flex flex-col gap-0.5">
-            <dt className="text-caption text-text-muted">{t("option", { name })}</dt>
+            <dt className="text-caption text-text-muted">{richNodes(t, "option", { name: <ExamName>{name}</ExamName> })}</dt>
             <dd className="tabular-nums">{scoring.totals.options[optionId] === undefined ? t("notSet") : n(scoring.totals.options[optionId])}</dd>
           </div>
         ))}

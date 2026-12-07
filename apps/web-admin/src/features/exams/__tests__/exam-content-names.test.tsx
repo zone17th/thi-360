@@ -207,6 +207,32 @@ describe("tab Kiểm tra bản en: ô Đường lựa chọn của Đề xem tr�
   });
 });
 
+describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
+  it("tên phần và tên lựa chọn nằm trong vùng nội dung, nhãn giao diện ở ngoài", async () => {
+    const row = { blockId: "b1", blockName: "Trả lời ngắn", partId: "p1", partName: "Tư duy Toán học", issues: [] };
+    new FakeServer()
+      .on("GET", EXAM_PATH, { status: 200, body: examDetailWire() })
+      .on("GET", CHECK_PATH, { status: 200, body: HSA_001_CHECK })
+      .on("GET", `${EXAM_PATH}/scoring`, {
+        status: 200,
+        body: {
+          examId: EXAM_ID,
+          revision: 1,
+          rows: [row, { ...row, blockId: "b2", partId: "p2", partName: "Tư duy Khoa học", optionId: "o1", optionName: "Hóa học" }],
+          totals: { parts: { p1: 50, p2: 50 }, options: { o1: 50 } },
+        },
+      })
+      .install();
+    renderWithProviders(<ExamReviewView examId={EXAM_ID} />, { locale: "en", messages: en });
+    const summary = await screen.findByTestId("scoring-review-summary");
+    await within(summary).findByText("Tư duy Toán học");
+
+    expect(vietnameseOutsideExamContent(summary)).toEqual([]);
+    expect(examContentTexts(summary)).toEqual(["Tư duy Toán học", "Tư duy Khoa học", "Hóa học"]);
+    expect(within(summary).getByText(/^Option/)).toHaveTextContent("Option Hóa học");
+  });
+});
+
 describe("hộp thoại công bố bản en", () => {
   it("tên đường lựa chọn và tên bài nằm trong vùng nội dung đề", async () => {
     const paths = (HSA_001_CHECK.paths ?? []).map((path) => ({ pathId: path.pathId, choices: path.choices }));

@@ -40,7 +40,7 @@ describe("T13 AC-6 (TSA AC 31, 85): mã MAPID chờ mapping ở bảng quy tắc
     await waitFor(() => expect(screen.getByTestId(`mapid-rule-pending-${ruleId}`)).toHaveTextContent("Chờ mapping (1 mã)"));
     expect(screen.getByTestId(`mapid-rule-pending-${ruleId}`)).not.toHaveTextContent("0H9");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const saved = sectionsOf(putCalls(server)[0]!.body)[sectionId]!;
     const savedRule = (saved.mapidRules as Wire[]).find((item) => item.id === ruleId)!;
@@ -61,7 +61,7 @@ describe("T13 AC-6 (TSA AC 31, 85): mã MAPID chờ mapping ở bảng quy tắc
     await user.click(within(pending).getByRole("button", { name: "Bỏ mã 2H5" }));
     await waitFor(() => expect(screen.queryByTestId(`mapid-rule-row-${ruleId}`)).toBeNull());
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const saved = sectionsOf(putCalls(server)[0]!.body)[sectionId]!;
     expect(((saved.mapidRules as Wire[] | undefined) ?? []).some((item) => item.id === ruleId)).toBe(false);

@@ -553,23 +553,27 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
         // The collector reads the stored snapshot as the runtime does and finds every declared image.
         assertThat(QuestionAssetRefCollector.assetIdsOf(mapper.readValue(snapshot.toString(), QuestionSnapshot.class)))
                 .as("asset refs of %s", image.path("questionCode").asText()).containsAll(expectedIds);
-        // Ask the real solver input builder for candidates from the serving snapshot, not a hand-built filter.
+        assertThat(candidates(examCode, "TOAN")).as("%s is eligible for a real serving block of %s",
+                image.path("questionCode").asText(), examCode).contains(question.toString());
+    }
+
+    /** Ask the real solver input builder for candidates from the serving snapshot, not a hand-built filter. */
+    private Set<String> candidates(String examCode, String subjectCode) {
         String parts = jdbc.queryForObject("SELECT v.parts::text FROM exam.exam_version v "
                 + "JOIN exam.exam e ON e.id = v.exam_id WHERE e.code = ? AND v.state = 'SERVING'",
                 String.class, examCode);
         var document = new vn.unicom.thi360.exam.domain.ExamStructureCodec(mapper).read(parts);
         var input = context.getBean(vn.unicom.thi360.exam.application.SolverInputBuilder.class)
                 .build(serving(examCode).version().kindItemId(), document);
-        boolean reachable = input.parts().stream()
+        return input.parts().stream()
                 .filter(vn.unicom.thi360.exam.domain.solver.SolvePart.Fixed.class::isInstance)
                 .map(vn.unicom.thi360.exam.domain.solver.SolvePart.Fixed.class::cast)
                 .flatMap(part -> part.sections().stream())
-                .filter(section -> "TOAN".equals(section.subjectCode()))
+                .filter(section -> subjectCode.equals(section.subjectCode()))
                 .flatMap(section -> section.groups().stream())
                 .flatMap(group -> input.candidates().candidatesFor(group).stream())
-                .anyMatch(candidate -> candidate.questionId().equals(question.toString()));
-        assertThat(reachable).as("%s is eligible for a real serving block of %s",
-                image.path("questionCode").asText(), examCode).isTrue();
+                .map(candidate -> candidate.questionId())
+                .collect(Collectors.toSet());
     }
 
 
@@ -595,6 +599,12 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
                     .isEqualTo(chemistry.path("answerFormat").asText());
         }
         assertThat(index).isPositive();
+        // UNI-3061: points no longer choose the questions of a group; the tag keeps every short answer the paper can
+        // draw on the listed ions and symbols.
+        List<String> drawable = jdbc.queryForList("SELECT source_code FROM questionbank.question "
+                + "WHERE type = 'SHORT_ANSWER' AND id::text = ANY (?) ORDER BY source_code", String.class,
+                (Object) candidates(chemistry.path("examCode").asText(), "HOA").toArray(String[]::new));
+        assertThat(drawable).containsExactlyElementsOf(codes);
     }
 
     private ServingExam serving(String code) {

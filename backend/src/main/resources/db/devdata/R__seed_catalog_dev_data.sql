@@ -437,7 +437,9 @@ WITH seed(ordinal, code, name_vi, name_en) AS (
       (48, 'DIA_BIEU_DO', 'Địa lí · Biểu đồ', 'Geography · Chart'),
       -- Item 12 (UNI-2700, UNI-1706 Q3): hai nhãn tư liệu Địa lí, cùng khối với hai nhãn trên.
       (49, 'DIA_BAN_DO', 'Địa lí · Bản đồ', 'Geography · Map'),
-      (50, 'DIA_ATLAT', 'Địa lí · Atlat', 'Geography · Atlat')
+      (50, 'DIA_ATLAT', 'Địa lí · Atlat', 'Geography · Atlat'),
+      -- UNI-3061: điểm không còn chọn câu của nhóm; nhãn này giữ nhóm Trả lời ngắn của DS-HSCA-HOA ở các câu ion, ký hiệu.
+      (51, 'HOA_ION_KY_HIEU', 'Hóa học · Ion và ký hiệu', 'Chemistry · Ions and symbols')
 ), missing AS (
     SELECT s.*, row_number() OVER (ORDER BY ordinal) AS allocation,
            ('00000000-0000-7000-8601-' || lpad(s.ordinal::text, 12, '0'))::uuid AS id

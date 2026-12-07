@@ -150,6 +150,7 @@ public class PublishedExamSetBuilder {
         try {
             UUID id = found.isEmpty() ? create(def) : found.getFirst();
             fill(def, id);
+            scopeChemistry(definition.hscaChemistry(), def, id);
             fillListing(def, id);
             confirmScoring(id);
             publish(def, id, actor);
@@ -226,6 +227,27 @@ public class PublishedExamSetBuilder {
                 shared ? (def.durationMinutes() == null ? MINI_MINUTES : def.durationMinutes()) : mini.minutes(),
                 linear ? null : mini.maxPoints(), null, linear ? mini.maxPoints() : null, null, null, null, detail.revision()));
         sync();
+    }
+
+    /** The short-answer group of the H-SCA chemistry exam draws only the tagged ion and symbol questions. */
+    private void scopeChemistry(PublishedExamSetDefinition.HscaChemistry chemistry, PublishedExamSetDefinition.Exam def,
+            UUID id) {
+        if (chemistry == null || !def.code().equals(chemistry.examCode())) {
+            return;
+        }
+        ExamStructureResponse structure = exams.getExamStructure(id);
+        ObjectNode root = mapper.valueToTree(new UpdateExamStructureRequest(structure.parts(), structure.examQuotas(),
+                structure.revision()));
+        for (JsonNode part : root.path("parts")) {
+            for (JsonNode section : part.path("sections")) {
+                for (JsonNode block : section.path("blocks")) {
+                    if ("SHORT_ANSWER".equals(block.path("questionType").asText())) {
+                        ((ObjectNode) block).putArray("tagCodes").add(chemistry.tagCode());
+                    }
+                }
+            }
+        }
+        write(id, mapper.convertValue(root, UpdateExamStructureRequest.class));
     }
 
     private void write(UUID id, UpdateExamStructureRequest request) {
