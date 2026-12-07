@@ -8,7 +8,13 @@ loc=os.environ['POSE_LOCALE'];assert loc in ('vi','en');theme={'vi':'light','en'
 cat='accessibility-extra-extra-extra-large'
 def call(*args,cwd=None,timeout=100):
  return sp.check_output(list(map(str,args)),cwd=cwd,stderr=sp.PIPE,timeout=timeout)
-def sim(*v):return call('xcrun','simctl',*v).decode().strip()
+def sim(*v):
+ if v[0]!='get_app_container':return call('xcrun','simctl',*v).decode().strip()
+ for attempt in range(3):
+  try:return call('xcrun','simctl',*v,timeout=85).decode().strip()
+  except sp.TimeoutExpired:
+   if attempt==2:raise
+   time.sleep(2)
 def h(p):
  with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def put(file,obj):
@@ -28,10 +34,20 @@ def counts(path,case,device=None):
  return {'case':case,'passed':1,'failed':0,'skipped':0,'testListSha256':hashlib.sha256(tests).hexdigest()}
 def xc(proj,scheme,dest,dd):
  return ['xcodebuild','-project',str(proj),'-scheme',scheme,'-destination',dest,'-derivedDataPath',str(dd),'-parallel-testing-enabled','NO','-jobs','2','COMPILER_INDEX_STORE_ENABLE=NO']
+def display_rows(dev):
+ file=P/'current-display-state.json'
+ for n in range(3):
+  try:
+   file.unlink(missing_ok=True)
+   call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','15','--json-output',file,timeout=32)
+   return json.loads(file.read_bytes())['result']['displays']
+  except (sp.TimeoutExpired,sp.CalledProcessError,OSError,KeyError,ValueError):
+   if n==2:raise
+   time.sleep(1)
 def displays(dev,i):
  end=time.monotonic()+32
  while time.monotonic()<end:
-  rows=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+  rows=display_rows(dev)
   prim=[x for x in rows if x['primary']]
   if len(prim)==1 and prim[0]['active'] and prim[0]['displayId']==i and prim[0]['backlightState']=='activeOn' and prim[0]['nativeSize']=={1:[1398,2034],3:[2007,2853]}[i]:return rows
   time.sleep(1)
@@ -43,8 +59,14 @@ def enroll(dev):
  provision=P/'provision.xcresult';provision_case='HolderEnrollmentTests/testEnrollInThisAppContainer'
  private_log(xc(A/'enroll/Holder.xcodeproj','Holder',destination,P/'holder-dd')+['-only-testing:HolderTests/'+provision_case,'-resultBundlePath',provision,'test'],'holder-enrollment')
  provision_result=counts(provision,provision_case,dev)
- folder=Path(sim('get_app_container',dev,'vn.unicom.thi360','data')).resolve();der=folder/'Documents/holder.der'
- assert dev.lower() in str(folder).lower() and der.resolve()==der and der.is_file() and 0<der.stat().st_size<4096,'No bound public certificate in the enrolled app container'
+ # This is the public DER read inside the passing, UDID-bound enrollment test.
+ # The real product still must find the private key on that same simulator and sign.
+ export=P/'provision-export';call('xcrun','xcresulttool','export','attachments','--path',provision,'--output-path',export)
+ candidates=[a for row in json.loads((export/'manifest.json').read_bytes()) for a in row['attachments']
+             if a.get('suggestedHumanReadableName','').startswith('duo-public-holder') and a.get('deviceId','').lower()==dev.lower()]
+ assert len(candidates)==1,'Expected exactly one public leaf in the device-bound enrollment test'
+ der=export/candidates[0]['exportedFileName']
+ assert der.resolve().parent==export.resolve() and der.is_file() and 0<der.stat().st_size<4096
  public=P/'holder.der';shutil.copyfile(der,public);call('openssl','x509','-in',public,'-inform','DER','-noout','-checkend','3600')
  test=ios/'Thi360Tests/Support/HolderPreflightTests.swift';config=ios/'Thi360/Resources/NativeEnrollment.plist'
  assert not test.exists() and not config.exists()
@@ -77,7 +99,7 @@ def capture(dev,rid):
  # Public foreground launch wakes a destination that idled during compilation.
  # If a fresh Duo starts open, fold it with the same genuine bezel control.
  sim('launch',dev,'com.apple.Preferences')
- initial=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+ initial=display_rows(dev)
  put(P/'starting-displays.json',initial)
  primary=[x for x in initial if x['primary'] and x['active']]
  if len(primary)==1 and primary[0]['displayId']==3:out['initialCloseTest']=hinge('Close','InitialClose')
@@ -85,6 +107,7 @@ def capture(dev,rid):
  with (P/'editor.log').open('xb') as f:
   ui=sp.Popen(xc(PROJECT,'IOSPose',dest,P/'ios-dd')+['-only-testing:IOSPose/'+test,'-resultBundlePath',str(editor),'test-without-building'],cwd=A,env=env,stdout=f,stderr=sp.STDOUT)
   try:
+   runner=None
    for phase,i in [('cover',1),('inner',3)]:
     if phase=='inner':out['openTest']=hinge('Open');displays(dev,3);(job/'inner-active').touch(exist_ok=False)
     expect=dict(run=rid,phase=phase,editor='support.editor.text',keyboard='visible',locale=loc,theme=theme)
@@ -92,7 +115,7 @@ def capture(dev,rid):
     while time.monotonic()<end:
      if ui.poll() is not None:raise RuntimeError('Editor exited before '+phase)
      try:
-      runner=Path(sim('get_app_container',dev,'vn.unicom.pose.ios.tests.xctrunner','data'))
+      if runner is None:runner=Path(sim('get_app_container',dev,'vn.unicom.pose.ios.tests.xctrunner','data'))
       job=runner/'Library/Caches'/('pose-'+rid);marker=job/(phase+'.json')
       if marker.exists() and json.loads(marker.read_bytes())==expect:break
      except sp.CalledProcessError:pass

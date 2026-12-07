@@ -51,6 +51,10 @@ final class HolderEnrollmentTests: XCTestCase {
         let data = try Data(contentsOf:file)
         XCTAssertTrue((1..<4096).contains(data.count))
         XCTAssertNotNil(SecCertificateCreateWithData(nil,data as CFData))
+        let publicLeaf = XCTAttachment(data:data,uniformTypeIdentifier:"public.data")
+        publicLeaf.name = "duo-public-holder.der"
+        publicLeaf.lifetime = .keepAlways
+        add(publicLeaf)
     }
 }
 #else

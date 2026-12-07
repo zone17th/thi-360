@@ -323,6 +323,12 @@ public class CommerceTestFixtures {
         return new StubOrder(orderId, orderCode);
     }
 
+    public StubOrder insertPaidOrder(LearnerAccount buyer, StoredTestProduct product, long amountVnd, Instant paidAt) {
+        StubOrder order = insertStubOrder(buyer, product, OrderState.PAID, PaymentMethod.VNPAY, amountVnd, null, paidAt);
+        insertStubPayment(order, 1, amountVnd, PaymentState.SUCCEEDED);
+        return order;
+    }
+
     public StubPayment insertStubPayment(StubOrder order, int attemptSeq, long amountVnd, PaymentState state) {
         UUID paymentId = Ids.newId();
         String txnRef = order.code() + String.format("%02d", attemptSeq);

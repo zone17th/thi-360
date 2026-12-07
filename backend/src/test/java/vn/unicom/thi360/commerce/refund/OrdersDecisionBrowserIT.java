@@ -147,15 +147,22 @@ class OrdersDecisionBrowserIT extends SupportHttpFixture {
                             "documentA", docsA, "documentB", docsB, "ticketA", ticketA, "ticketB", ticketB),
                     "manual", Map.of("order", manual.code(), "payment", separate.id(), "decision", id,
                             "claim", decision.required("verifiedClaimId").asText(), "externalRef", external));
+            // Failsafe uses the fork's standard streams for its control protocol.
+            // Playwright owns its own input/output, independent of the test JVM.
+            Path browserLog = Files.createTempFile("refund-browser-", ".log");
             var pb = new ProcessBuilder("node", launcher.toString(), "test", "--config",
-                    "tests/helpers/money-browser/playwright.config.ts").directory(web.resolve("e2e").toFile()).inheritIO();
+                    "tests/helpers/money-browser/playwright.config.ts").directory(web.resolve("e2e").toFile())
+                    .redirectInput(ProcessBuilder.Redirect.PIPE)
+                    .redirectErrorStream(true).redirectOutput(browserLog.toFile());
             pb.environment().put("MONEY_BROWSER_FIXTURE", mapper.writeValueAsString(payload));
             pb.environment().put("THI360_ADMIN_URL", ORIGIN);
             pb.environment().put("THI360_API_URL", "http://127.0.0.1:" + apiPort);
             var process = pb.start();
             try {
+                process.getOutputStream().close();
                 assertThat(process.waitFor(6, TimeUnit.MINUTES)).isTrue();
-                assertThat(process.exitValue()).isZero();
+                assertThat(process.exitValue()).as("Playwright result; see %s", browserLog).isZero();
+                Files.deleteIfExists(browserLog);
             } finally {
                 if (process.isAlive()) {
                     process.toHandle().descendants().forEach(ProcessHandle::destroyForcibly);

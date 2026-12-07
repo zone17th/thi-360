@@ -28,7 +28,9 @@ def install(dest):
         rev='07c3a429bfed433e49018cb0f78a52145d4bedeb'
         run('git','init','-q',td);run('git','-C',td,'fetch','--depth=1','https://github.com/minio/minio.git',rev);run('git','-C',td,'checkout','-q','--detach','FETCH_HEAD')
         assert sp.check_output(['git','-C',td,'rev-parse','HEAD'],text=True).strip()==rev
-        run(brew('go')/'go','build','-p','2','-mod=readonly','-o',dest/'minio','.',cwd=td,env={**os.environ,'GOWORK':'off','CGO_ENABLED':'0','GOMAXPROCS':'2'})
+        # Retain the service binary only; the ephemeral build and module caches
+        # must not compete for disk with simulator containers and Xcode products.
+        run(brew('go')/'go','build','-p','2','-mod=readonly','-o',dest/'minio','.',cwd=td,env={**os.environ,'GOWORK':'off','CGO_ENABLED':'0','GOMAXPROCS':'2','GOMODCACHE':str(Path(td)/'.modules'),'GOCACHE':str(Path(td)/'.build-cache'),'GOFLAGS':'-modcacherw'})
     tools=dict(pg=str(brew('postgresql@16')),redis=str(brew('redis')/'redis-server'),ssl=str(brew('openssl@3')/'openssl'),
                kc=str(dest/'keycloak-26.4.7'),mailpit=str(mail),minio=str(dest/'minio'))
     for v in tools.values():assert Path(v).exists()

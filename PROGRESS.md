@@ -1,5 +1,9 @@
 # PROGRESS — Thi 360
 
+**08/12 · UNI-3032/3038.** [Bản sửa và kết quả theo vùng](docs/qa/operations/pr399/scoped-results.json): 37/37 ca backend từng lỗi đạt cả cục bộ và CI; đúng 5/5 ca hoàn tiền đạt với fixture riêng. Tiêu đề lượt thi tiếng Việt ở 320 px không còn tràn; ở 1280 px nhãn tiếng Anh vẫn một dòng. Bốn ảnh Nhật ký/truy vết và hai lời đọc bộ lọc đã được đối chiếu. Còn nghiệm thu màn trong Duo và tổng hợp trên bản cuối; 22/24.
+
+**08/12 04:20 · UNI-3032/3038.** [CI E2E trên bản của PR #399](https://github.com/zone17th/thi-360/actions/runs/47912742411) đạt 43 ca Chromium chung và ca báo cáo riêng, gồm ca hết lượt vẫn giữ đúng 50 câu/75 phút và không mở bài mới. Năm ca quyết định hoàn tiền thuộc fixture riêng bị bộ chọn bỏ sót; [lượt chỉ chạy năm ca đó](https://github.com/zone17th/thi-360/actions/runs/47921088204) đang được xác minh. [Cấp chứng thư trên chính Duo](https://github.com/zone17th/thi-360/actions/runs/47918283778) đạt; [kiểm editor ở màn trong](https://github.com/zone17th/thi-360/actions/runs/47920931211) còn chờ. PR nháp, 22/24.
+
 **08/12 · UNI-3010/3032/3038.** [PR chính #399 vào develop](https://github.com/UNIAI-TEAM/thi-360/pull/399): [hai ca biên nhận của bản iPhone mới](docs/qa/operations/pr399-signed-receipts.json) đạt, gồm cả web → Android → iPhone và từ chối tài khoản khác. [Các lượt Chromium trong vùng sửa](docs/qa/operations/pr399-scoped-browser.json): 10 ca dashboard/quyền/lượt thi, 13 ca bộ lọc báo cáo, ca bàn giao phiếu và ca về đúng hồ sơ/hàng Nhật ký đều đạt. Còn xác minh màn trong Duo; nghiệm thu 22/24.
 
 **08/12 · UNI-3010/3032/3038.** [PR #35](https://github.com/zone17th/thi-360/pull/35): sau review đã sửa việc PDF tải chậm mở đè PNG, giữ đúng nguồn khi quay về từ Nhật ký, và phân trang theo quyền. 3/3 đối chứng iOS, 25/25 ca web ở vùng sửa và 15/15 ca Nhật ký đạt. [Bằng chứng vùng ảnh hưởng](docs/qa/operations/pr35-reviewed-fixes.json). Đang kiểm bản ký mới và màn trong Duo. Chưa nghiệm thu cuối/merge.

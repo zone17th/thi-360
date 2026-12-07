@@ -46,7 +46,9 @@ class OperationsDeliveryRoleIT extends AbstractIntegrationTest {
         admin.execute("CREATE ROLE " + app + " LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '" + password + "'");
         String url = PublishedExamSetSupport.createDatabase(POSTGRES, "event_roles_" + suffix);
         var migrator = new SimpleDriverDataSource(new org.postgresql.Driver(), url, POSTGRES.getUsername(), POSTGRES.getPassword());
-        Flyway.configure().dataSource(migrator).defaultSchema("shared").schemas("shared","identity","catalog","audit")
+        Flyway.configure().dataSource(migrator).defaultSchema("shared").schemas(
+                "shared", "identity", "catalog", "audit", "classroom", "questionbank", "exam",
+                "commerce", "attempt", "support", "reporting")
                 .locations("classpath:db/migration").placeholders(Map.of("auditAppRole", app)).outOfOrder(false)
                 .load().migrate();
         var seed = new JdbcTemplate(migrator);

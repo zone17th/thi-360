@@ -95,7 +95,7 @@ public class MobileResultFixturesIT extends AbstractIntegrationTest {
     public static final Set<String> FIXTURES = Fixtures.SET;
 
     private static final Set<String> RESULT_DYNAMIC_FIELDS = Set.of(
-            "attemptId", "examId", "partId", "startedAt", "finishedAt", "gradedAt");
+            "attemptId", "officialRevisionId", "examId", "partId", "startedAt", "finishedAt", "gradedAt");
 
     private static final Set<String> REVIEW_DYNAMIC_FIELDS = Set.of(
             "attemptId",

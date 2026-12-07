@@ -62,6 +62,8 @@ class OpsScopeUpgradeIT extends AbstractIntegrationTest {
     @Test
     @Transactional
     void upgradeKeepsExistingGrantSetsAndRegistersFourUnassignedPermissions() {
+        jdbc.update("DELETE FROM identity.user_permission WHERE permission_id IN "
+                + "(SELECT id FROM identity.permission WHERE bit_index BETWEEN 27 AND 30)");
         jdbc.update("DELETE FROM identity.role_permission WHERE permission_id IN "
                 + "(SELECT id FROM identity.permission WHERE bit_index BETWEEN 27 AND 30)");
         jdbc.update("DELETE FROM identity.permission WHERE bit_index BETWEEN 27 AND 30");
