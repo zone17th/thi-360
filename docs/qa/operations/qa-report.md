@@ -1,5 +1,7 @@
 # Nghiệm thu vận hành UNI-3010 — kết quả local trước PR
 
+[Biên bản mobile](pr399/mobile-scope.json): Android đạt 23 ca JVM và 7 ca thiết bị trên phần thay đổi. Chín ca hỗ trợ cần tài khoản và máy chủ riêng không được tính vào lượt emulator chung. Bộ chọn iOS đã được đối chiếu để năm mẫu kết quả thi không kích hoạt toàn bộ XCTest.
+
 **Bổ sung cho PR #399.** [37 ca backend từng lỗi và 5 ca Chromium hoàn tiền](pr399/scoped-results.json) đều đã đạt trên CI; job hoàn tiền dùng cơ sở dữ liệu riêng và kiểm đúng số ca. [Ảnh gốc hàng chờ/đơn/lượt](pr399/queue-order-attempt-before.zip) ghi nhận nhãn BCA tràn ở 320 px; [ảnh và số đo sau sửa](pr399/attempt-after.zip) xác nhận nhãn xuống hai dòng, nội dung vừa 305 px, và focus quay về đúng câu. [Nhật ký/truy vết](pr399/journal-trace.zip) giữ bộ lọc và dòng nguồn ở cả hai kích thước. [Bản ghi Orca của bộ lọc Nhật ký](pr399/journal-filter-speech.zip) xác nhận hai giá trị và trạng thái được chọn. Các bằng chứng này độc lập với màn trong Duo.
 
 **[PR #399 vào develop](https://github.com/UNIAI-TEAM/thi-360/pull/399).** [Hai ca biên nhận trên bản iPhone đã ký](pr399-signed-receipts.json) đều đạt. Chủ phiếu đọc được PDF/PNG, tài khoản khác bị từ chối; biên nhận mới tạo trên web khớp đúng chín trường khi đọc trên Android rồi iPhone. Đã lưu hai XCResult gốc và trả hai fixture. Màn trong Duo vẫn chưa có kết quả; không dùng ảnh màn ngoài để nghiệm thu.
