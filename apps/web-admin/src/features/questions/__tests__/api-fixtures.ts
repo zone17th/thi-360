@@ -292,6 +292,7 @@ const apiExam = (ref: ExamRef): ApiExam =>
     id: ref.id,
     kind: "HSA",
     name: ref.name,
+    partCodes: [],
     parts: [],
     practiceScoring: "RAW",
     questionCount: 0,

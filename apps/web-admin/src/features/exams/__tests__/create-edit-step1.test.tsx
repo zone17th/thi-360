@@ -179,7 +179,7 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
   it("V1: chế độ sửa giữ mã bài thi đã lưu ngay cả khi QueryClient đã lưu mã gợi ý từ lượt tạo bài trước", async () => {
     setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(EXAMS_QUERY_KEYS.suggestedCode({ kind: "HSA", scope: "FULL", partCode: null, subjectCode: null }), "HSA-F-001");
+    client.setQueryData(EXAMS_QUERY_KEYS.suggestedCode({ kind: "HSA", scope: "FULL", partCodes: null, subjectCode: null }), "HSA-F-001");
     await open(client);
     expect(screen.getByRole("textbox", { name: /Mã bài thi/ })).toHaveValue("HSA-EDIT-001");
     expect(screen.getByRole("textbox", { name: /Mã bài thi/ })).not.toHaveValue("HSA-F-001");

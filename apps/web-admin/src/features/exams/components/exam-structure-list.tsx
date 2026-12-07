@@ -77,7 +77,7 @@ export function ExamStructureList({
   };
 
   const renderSection = (part: ExamPart, optionId: string | null, section: ExamSection, showSubject: boolean) => {
-    const subject = names.subject(section.subjectCode);
+    const subject = names.section?.(section) ?? names.subject(section.subjectCode);
     const state = checkStatus(section.id)?.state ?? null;
     const hasIssue = sectionHasIssue(section.id);
     const current = (selection?.kind === "section" && selection.sectionId === section.id) || blockSectionId === section.id;

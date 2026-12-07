@@ -13,7 +13,9 @@ import {
   resolveScope,
   scopeDefaults,
   scopeTemplate,
+  structureOrder,
   type ScopeSelection,
+  type TemplateQuery,
   scopesForKind,
   toCreateExamRequest,
   yearsDiffer,
@@ -50,7 +52,7 @@ function toRequest(input: ExamInfoFormValues, overview: ExamOverviewRow[] = []) 
     selection: {
       kind: input.kind,
       scope: input.scope,
-      partCode: input.partCode,
+      partCodes: input.partCodes,
       subjectCode: input.subjectCode,
       buildMode: input.buildMode,
     },
@@ -69,7 +71,7 @@ function values(overrides: Partial<ExamInfoFormValues> = {}): ExamInfoFormValues
     code: "hsa-f-003",
     kind: "HSA",
     scope: "FULL",
-    partCode: "",
+    partCodes: [],
     subjectCode: "",
     timing: "PER_PART",
     sharedDuration: 0,
@@ -106,7 +108,7 @@ describe("kiểm tra biểu mẫu Thông tin chung / Tạo bài thi", () => {
     expect(request).toMatchObject({
       code: "HSA-F-003",
       scope: "FULL",
-      partCode: null,
+      partCodes: null,
       subjectCode: null,
       description: null,
       instructions: "Chọn tổ hợp trước khi làm bài.",
@@ -128,8 +130,8 @@ describe("kiểm tra biểu mẫu Thông tin chung / Tạo bài thi", () => {
   });
 
   it("Theo phần phải chọn phần; Theo môn phải chọn môn; hướng dẫn làm bài là HTML nên không giới hạn độ dài", () => {
-    expect(errors(values({ scope: "PART", partCode: "" }))).toEqual({
-      partCode: "subjectRequired",
+    expect(errors(values({ scope: "PART", partCodes: [] }))).toEqual({
+      partCodes: "subjectRequired",
     });
     expect(errors(values({ kind: "SPT", scope: "SUBJECT", subjectCode: "", maxScore: 10 }))).toMatchObject({
       subjectCode: "kindSubjectRequired",
@@ -170,7 +172,7 @@ describe("bảy kỳ thi: mẫu nạp vào trang Tạo bài thi và Thông tin c
     const review = (kind: ExamKind, code: string) =>
       ({ ...FIXTURE_TEMPLATES[0]!, code, kind, scope: "SUBJECT", subjectCode: null, partCode: null, buildMode: "REVIEW" }) as ExamTemplate;
     const templates = [...FIXTURE_TEMPLATES, review("SPT", "SPT_REVIEW"), review("HSA", "HSA_REVIEW")];
-    const select = (kind: ExamKind, subjectCode: string, buildMode: "STANDARD" | "REVIEW"): ScopeSelection => ({
+    const select = (kind: ExamKind, subjectCode: string, buildMode: "STANDARD" | "REVIEW"): TemplateQuery => ({
       kind,
       scope: "SUBJECT",
       partCode: "",
@@ -185,7 +187,7 @@ describe("bảy kỳ thi: mẫu nạp vào trang Tạo bài thi và Thông tin c
   });
 
   it("SP2E Toán: mẫu theo năm, mới nhất trước; năm cấu trúc 2026 khác năm ma trận 2025", () => {
-    const math: ScopeSelection = { kind: "SP2E", scope: "SUBJECT", partCode: "", subjectCode: "MATH" };
+    const math: TemplateQuery = { kind: "SP2E", scope: "SUBJECT", partCode: "", subjectCode: "MATH" };
     expect(matchingTemplates(FIXTURE_TEMPLATES, math).map((item) => item.code)).toEqual([
       "SP2E_MATH_2026",
       "SP2E_MATH_2025",
@@ -232,12 +234,12 @@ describe("bảy kỳ thi: mẫu nạp vào trang Tạo bài thi và Thông tin c
   });
 
   it("đổi phạm vi: phạm vi không có trong kỳ thi về Toàn bài, không có thì Theo môn; giữ môn khi kỳ thi mới có mẫu cho môn đó", () => {
-    const hsaPart: ScopeSelection = { kind: "HSA", scope: "PART", partCode: "MATH", subjectCode: "" };
+    const hsaPart: ScopeSelection = { kind: "HSA", scope: "PART", partCodes: ["MATH"], subjectCode: "" };
     expect(resolveScope(FIXTURE_TEMPLATES, KINDS, SUBJECTS, hsaPart, { kind: "BCA" })).toMatchObject({ kind: "BCA", scope: "PART" });
     expect(resolveScope(FIXTURE_TEMPLATES, KINDS, SUBJECTS, hsaPart, { kind: "VACT" })).toEqual({
       kind: "VACT",
       scope: "FULL",
-      partCode: "",
+      partCodes: [],
       subjectCode: "",
       buildMode: undefined,
     });
@@ -245,15 +247,15 @@ describe("bảy kỳ thi: mẫu nạp vào trang Tạo bài thi và Thông tin c
       kind: "THPTQG",
       subjectCode: "LITERATURE",
     });
-    expect(literature).toEqual({ kind: "THPTQG", scope: "SUBJECT", partCode: "", subjectCode: "LITERATURE", buildMode: "STANDARD" });
-    expect(latestTemplate(FIXTURE_TEMPLATES, literature)?.code).toBe("THPTQG_LITERATURE_2025");
+    expect(literature).toEqual({ kind: "THPTQG", scope: "SUBJECT", partCodes: [], subjectCode: "LITERATURE", buildMode: "STANDARD" });
+    expect(scopeTemplate(FIXTURE_TEMPLATES, KINDS, literature)?.code).toBe("THPTQG_LITERATURE_2025");
     const sp2e = resolveScope(FIXTURE_TEMPLATES, KINDS, SUBJECTS, literature, { kind: "SP2E" });
     expect(sp2e).toMatchObject({ kind: "SP2E", scope: "SUBJECT", subjectCode: "LITERATURE" });
-    expect(latestTemplate(FIXTURE_TEMPLATES, sp2e)?.code).toBe("SP2E_LITERATURE_2026");
+    expect(scopeTemplate(FIXTURE_TEMPLATES, KINDS, sp2e)?.code).toBe("SP2E_LITERATURE_2026");
     expect(resolveScope(FIXTURE_TEMPLATES, KINDS, SUBJECTS, sp2e, { kind: "HSA", scope: "PART" })).toEqual({
       kind: "HSA",
       scope: "PART",
-      partCode: "MATH",
+      partCodes: ["MATH"],
       subjectCode: "",
       buildMode: undefined,
     });
@@ -306,9 +308,55 @@ describe("V-ACT và THPTQG: phạm vi mới và thời lượng bài theo phần
 
   it("V-ACT Theo phần: bốn mã phần theo thứ tự mẫu; Theo môn chỉ chào môn có mẫu theo môn", () => {
     expect(partCodesForKind(VACT_TEMPLATES, VACT_KINDS, "VACT")).toEqual(["LANGUAGE", "THINKING", "LOGIC", "REASONING"]);
-    const current: ScopeSelection = { kind: "VACT", scope: "FULL", partCode: "", subjectCode: "" };
-    expect(resolveScope(VACT_TEMPLATES, VACT_KINDS, SUBJECTS, current, { scope: "PART" })).toMatchObject({ scope: "PART", partCode: "LANGUAGE" });
+    const current: ScopeSelection = { kind: "VACT", scope: "FULL", partCodes: [], subjectCode: "" };
+    expect(resolveScope(VACT_TEMPLATES, VACT_KINDS, SUBJECTS, current, { scope: "PART" })).toMatchObject({ scope: "PART", partCodes: ["LANGUAGE"] });
     expect(resolveScope(VACT_TEMPLATES, VACT_KINDS, SUBJECTS, current, { scope: "SUBJECT" })).toMatchObject({ scope: "SUBJECT", subjectCode: "VIETNAMESE" });
+  });
+
+  it("UNI-3060: Theo phần chọn nhiều phần — ghép mẫu theo thứ tự cấu trúc, cộng thang điểm và thời lượng", () => {
+    const sized = (partCode: string, maxScore: number, minutes: number | null) => ({
+      ...vactPart(partCode),
+      timing: "SHARED" as const,
+      maxScore,
+      durationMinutes: minutes,
+    });
+    const templates = [sized("LANGUAGE", 600, 60), sized("THINKING", 300, 30), sized("LOGIC", 120, 20), sized("REASONING", 180, null)];
+    const current: ScopeSelection = { kind: "VACT", scope: "PART", partCodes: ["LANGUAGE"], subjectCode: "" };
+    const next = resolveScope(templates, VACT_KINDS, SUBJECTS, current, { partCodes: ["LOGIC", "LANGUAGE"] });
+    expect(next.partCodes).toEqual(["LANGUAGE", "LOGIC"]);
+    const joined = scopeTemplate(templates, VACT_KINDS, next)!;
+    expect(joined.code).toBe("VACT_PART_LANGUAGE");
+    expect(joined.parts.map((part) => part.order)).toEqual([1, 2]);
+    expect(joined).toMatchObject({ maxScore: 720, durationMinutes: 80 });
+    expect(scopeTemplate(templates, VACT_KINDS, { ...next, partCodes: ["LANGUAGE", "REASONING"] })).toMatchObject({
+      maxScore: 780,
+      durationMinutes: null,
+    });
+    const partRows = overviewRowsFromTemplate(joined, "PART", next.partCodes).filter((row) => row.kind === "part");
+    expect(partRows.map((row) => row.partCode)).toEqual(["LANGUAGE", "LOGIC"]);
+    expect(
+      toCreateExamRequest({
+        name: "V-ACT hai phần",
+        code: "vact-p-001",
+        selection: next,
+        description: "",
+        instructions: "",
+        timing: "SHARED",
+        sharedDuration: 80,
+        maxScore: 720,
+        overview: [],
+      }),
+    ).toMatchObject({ scope: "PART", partCodes: ["LANGUAGE", "LOGIC"], durationMinutes: 80 });
+    // Bỏ hết phần thì giữ phần đầu: bài Theo phần luôn có ít nhất một phần.
+    expect(resolveScope(templates, VACT_KINDS, SUBJECTS, next, { partCodes: [] }).partCodes).toEqual(["LANGUAGE"]);
+  });
+
+  it("UNI-3060: phần cắt từ mẫu Theo môn xếp theo thứ tự P<n> và giữ đúng các phần đã chọn", () => {
+    const selection: ScopeSelection = { kind: "THPTQG", scope: "PART", partCodes: ["P1", "P2"], subjectCode: "INFORMATICS" };
+    const cut = scopeTemplate(FIXTURE_TEMPLATES, KINDS, selection)!;
+    expect(cut.parts.map((part) => part.questionCount)).toEqual([24, 4]);
+    expect(structureOrder(FIXTURE_TEMPLATES, "THPTQG", ["P2", "P1"])).toEqual(["P1", "P2"]);
+    expect(structureOrder(FIXTURE_TEMPLATES, "HSA", ["VAN", "TOAN"])).toHaveLength(2);
   });
 
   it("THPTQG Theo phần: mẫu môn dùng một đồng hồ chung thì thời lượng không lấy từ mẫu môn mà do người nhập (H35)", () => {
@@ -317,7 +365,7 @@ describe("V-ACT và THPTQG: phạm vi mới và thời lượng bài theo phần
         ? { ...template, timing: "SHARED" as const, durationMinutes: 90, parts: template.parts.map((part) => ({ ...part, durationMinutes: null })) }
         : template,
     );
-    const selection: ScopeSelection = { kind: "THPTQG", scope: "PART", partCode: "P1", subjectCode: "MATH" };
+    const selection: ScopeSelection = { kind: "THPTQG", scope: "PART", partCodes: ["P1"], subjectCode: "MATH" };
     const template = scopeTemplate(sharedClock, KINDS, selection)!;
     expect(template).toMatchObject({ timing: "SHARED", durationMinutes: null });
     expect(scopeDefaults(template, kindOption("THPTQG"), "PART")).toMatchObject({ timing: "SHARED", sharedDuration: 0 });
@@ -329,14 +377,14 @@ describe("V-ACT và THPTQG: phạm vi mới và thời lượng bài theo phần
       ["ENGLISH", 50],
     ] as const;
     for (const [subjectCode, minutes] of cases) {
-      const selection: ScopeSelection = { kind: "THPTQG", scope: "PART", partCode: "P1", subjectCode };
+      const selection: ScopeSelection = { kind: "THPTQG", scope: "PART", partCodes: ["P1"], subjectCode };
       const template = scopeTemplate(FIXTURE_TEMPLATES, KINDS, selection)!;
       expect(template).toMatchObject({ timing: "PER_PART" });
       expect(template.parts.map((part) => part.durationMinutes)).toEqual([minutes]);
     }
     for (const subjectCode of ["LITERATURE", "ENGLISH"] as const) {
-      const template = scopeTemplate(FIXTURE_TEMPLATES, KINDS, { kind: "THPTQG", scope: "PART", partCode: "P1", subjectCode })!;
-      const rows = overviewRowsFromTemplate(template, "PART", "P1");
+      const template = scopeTemplate(FIXTURE_TEMPLATES, KINDS, { kind: "THPTQG", scope: "PART", partCodes: ["P1"], subjectCode })!;
+      const rows = overviewRowsFromTemplate(template, "PART", ["P1"]);
       const partKey = rows.find((row) => row.kind === "part")!.key;
       expect(overviewDiff(updateRowCell(rows, partKey, "durationMinutes", "130"))).toEqual([{ partCode: "P1", durationMinutes: 130 }]);
       const emptied = updateRowCell(rows, partKey, "durationMinutes", "");
@@ -352,16 +400,16 @@ describe("V-ACT và THPTQG: phạm vi mới và thời lượng bài theo phần
         ? { ...template, parts: template.parts.map((part) => ({ ...part, displaySegments: segments })) }
         : template,
     );
-    const whole = scopeTemplate(withSegments, KINDS, { kind: "SP2E", scope: "SUBJECT", partCode: "", subjectCode: "MATH" })!;
+    const whole = scopeTemplate(withSegments, KINDS, { kind: "SP2E", scope: "SUBJECT", partCodes: [], subjectCode: "MATH" })!;
     expect(whole.parts[0]!.displaySegments).toEqual(segments);
-    const cut = scopeTemplate(withSegments, KINDS, { kind: "SP2E", scope: "PART", partCode: "P1", subjectCode: "MATH" })!;
+    const cut = scopeTemplate(withSegments, KINDS, { kind: "SP2E", scope: "PART", partCodes: ["P1"], subjectCode: "MATH" })!;
     expect(cut.parts).toHaveLength(1);
     expect(cut.parts[0]!.displaySegments).toBeUndefined();
     expect(cut.parts[0]!).not.toHaveProperty("displaySegments");
   });
 
   it("SP2E Theo phần vẫn lấy thời lượng của mẫu môn (H35 chỉ áp cho THPTQG)", () => {
-    const selection: ScopeSelection = { kind: "SP2E", scope: "PART", partCode: "P1", subjectCode: "MATH" };
+    const selection: ScopeSelection = { kind: "SP2E", scope: "PART", partCodes: ["P1"], subjectCode: "MATH" };
     expect(scopeTemplate(FIXTURE_TEMPLATES, KINDS, selection)).toMatchObject({ timing: "PER_PART", durationMinutes: 90 });
   });
 });

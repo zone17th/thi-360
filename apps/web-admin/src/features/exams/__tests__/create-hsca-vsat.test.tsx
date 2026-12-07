@@ -171,8 +171,8 @@ const scopeLabels = () =>
     .map((radio) => radio.closest("label")?.textContent ?? "");
 const partLabels = () =>
   within(screen.getByRole("group", { name: /^Phần thi/ }))
-    .getAllByRole("radio")
-    .map((radio) => radio.closest("label")?.textContent ?? "");
+    .getAllByRole("checkbox")
+    .map((box) => box.closest("label")?.textContent ?? "");
 
 async function pickKind(user: UserEvent, code: string) {
   await user.click(screen.getByRole("combobox", { name: /^Kỳ thi/ }));
@@ -185,37 +185,61 @@ async function pickSubject(user: UserEvent, label: string) {
 const chooseScope = (user: UserEvent, name: RegExp) => user.click(screen.getByRole("radio", { name }));
 
 describe("bước 1 cho H-SCA, V-SAT: phạm vi và môn", () => {
-  it("dòng 1 · H-SCA Tiếng Anh: Nghe, Đọc, Nghe và Đọc; tên dòng bảng theo audio, không còn chữ lẫn ngôn ngữ", async () => {
+  it("uniworkos 1763 · H-SCA đặt phạm vi trước môn; Tiếng Anh Theo môn là cả bài, Theo phần chọn một hoặc nhiều phần", async () => {
     const user = await renderPage();
     await pickKind(user, "HSCA");
-    await pickSubject(user, "Tiếng Anh");
-    expect(await screen.findByRole("radio", { name: /^Nghe và Đọc/ })).toBeChecked();
-    expect(scopeLabels().map((label) => label.replace(/\d.*$/, ""))).toEqual(["Nghe", "Đọc", "Nghe và Đọc"]);
-    expect(scopeLabels()[0]).toContain("35 câu · chỉ lấy câu có audio");
-    expect(scopeLabels()[1]).toContain("40 câu · chỉ lấy câu không có audio");
-    expect(scopeLabels()[2]).toContain("75 câu · cả hai phần");
-    expect(screen.queryByRole("group", { name: /^Phần thi/ })).toBeNull();
-    expect(countInputs()).toHaveLength(2);
+    expect(scopeLabels()).toEqual([expect.stringMatching(/^Theo phần/), expect.stringMatching(/^Theo môn/)]);
+    const scopeGroup = screen.getByRole("group", { name: /Phạm vi bài thi/ });
+    const subject = screen.getByRole("combobox", { name: /^Môn/ });
+    expect(scopeGroup.compareDocumentPosition(subject) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    await chooseScope(user, /^Nghe(?! và)/);
+    await chooseScope(user, /^Theo môn/);
+    await pickSubject(user, "Tiếng Anh");
+    await waitFor(() => expect(countInputs()).toHaveLength(2));
+    expect(screen.queryByRole("group", { name: /^Phần thi/ })).toBeNull();
+
+    await chooseScope(user, /^Theo phần/);
+    await waitFor(() => expect(partLabels().map((label) => label.replace(/\d.*$/, ""))).toEqual(["Nghe", "Đọc"]));
+    expect(partLabels()[0]).toContain("35 câu · chỉ lấy câu có audio");
+    expect(partLabels()[1]).toContain("40 câu · chỉ lấy câu không có audio");
     await waitFor(() => expect(countInputs()).toHaveLength(1));
     expect(screen.getByRole("textbox", { name: "Số câu của Nghe" })).toHaveValue("35");
-    await chooseScope(user, /^Đọc/);
-    expect(await screen.findByRole("textbox", { name: "Số câu của Đọc" })).toHaveValue("40");
+
+    await user.click(screen.getByRole("checkbox", { name: /^Đọc/ }));
+    await waitFor(() => expect(countInputs()).toHaveLength(2));
+    await user.click(screen.getByRole("checkbox", { name: /^Nghe/ }));
+    await waitFor(() => expect(countInputs()).toHaveLength(1));
+    expect(screen.getByRole("textbox", { name: "Số câu của Đọc" })).toHaveValue("40");
   }, 30_000);
 
-  it("dòng 1 · tiếng Anh: thẻ phạm vi và tên dòng không có chữ tiếng Việt", async () => {
+  it("uniworkos 1763 · H-SCA Tiếng Anh cả hai phần gửi partCodes theo thứ tự cấu trúc", async () => {
+    const user = await renderPage();
+    await pickKind(user, "HSCA");
+    await chooseScope(user, /^Theo phần/);
+    await pickSubject(user, "Tiếng Anh");
+    await user.click(await screen.findByRole("checkbox", { name: /^Đọc/ }));
+    await waitFor(() => expect(countInputs()).toHaveLength(2));
+    await user.type(nameInput(), "H-SCA Anh hai phần");
+    if (sharedDuration().getAttribute("value") === "") await user.type(sharedDuration(), "90");
+    await user.click(submitButton());
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
+    expect(backend.calls("POST", EXAMS_PATH)[0]!.body).toMatchObject({ kind: "HSCA", scope: "PART", partCodes: ["P1", "P2"], subjectCode: "ENGLISH" });
+  }, 30_000);
+
+  it("dòng 1 · tiếng Anh: thẻ phần và tên dòng không có chữ tiếng Việt", async () => {
     const user = await renderPage("en");
     await user.click(screen.getByRole("combobox", { name: /^Exam type/ }));
     await user.click(await screen.findByRole("option", { name: /\(HSCA\)$/ }));
+    await user.click(screen.getByRole("radio", { name: /^By part/ }));
     await user.click(screen.getByRole("combobox", { name: /^Subject/ }));
     await user.click(await screen.findByRole("option", { name: "English" }));
-    const group = await screen.findByRole("group", { name: /^Exam scope/ });
-    const cards = within(group).getAllByRole("radio").map((radio) => radio.closest("label")?.textContent ?? "");
-    expect(cards.map((card) => card.replace(/\d.*$/, ""))).toEqual(["Listening", "Reading", "Listening and Reading"]);
+    const group = await screen.findByRole("group", { name: /^Part/ });
+    const cards = within(group).getAllByRole("checkbox").map((box) => box.closest("label")?.textContent ?? "");
+    expect(cards.map((card) => card.replace(/\d.*$/, ""))).toEqual(["Listening", "Reading"]);
+    await user.click(within(group).getByRole("checkbox", { name: /^Reading/ }));
     const table = screen.getByRole("region", { name: "Exam structure overview table" });
+    expect(await within(table).findByRole("textbox", { name: "Questions of Reading" })).toBeInTheDocument();
     expect(within(table).getByRole("textbox", { name: "Questions of Listening" })).toBeInTheDocument();
-    expect(within(table).getByRole("textbox", { name: "Questions of Reading" })).toBeInTheDocument();
     const text = [group.textContent, table.textContent].join(" ");
     expect(text).not.toMatch(/Nghe|Đọc|câu/);
   }, 30_000);
@@ -302,7 +326,8 @@ describe("bước 1 cho H-SCA, V-SAT: thời lượng theo mẫu và phạm vi",
     await pickSubject(user, "Tiếng Anh");
     await waitFor(() => expect(sharedDuration()).toHaveValue("60"));
     await chooseScope(user, /^Theo phần/);
-    await user.click(await screen.findByRole("radio", { name: /Phần IV/ }));
+    await user.click(await screen.findByRole("checkbox", { name: /Phần IV/ }));
+    await user.click(screen.getByRole("checkbox", { name: /^Phần II ·/ }));
     await waitFor(() => expect(sharedDuration()).toHaveValue(""));
     await user.type(nameInput(), "V-SAT Anh IV");
     await user.click(submitButton());
@@ -311,7 +336,7 @@ describe("bước 1 cho H-SCA, V-SAT: thời lượng theo mẫu và phạm vi",
     await user.type(sharedDuration(), "15");
     await user.click(submitButton());
     await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
-    expect(backend.calls("POST", EXAMS_PATH)[0]!.body).toMatchObject({ kind: "VSAT", scope: "PART", partCode: "P4", subjectCode: "ENGLISH", durationMinutes: 15 });
+    expect(backend.calls("POST", EXAMS_PATH)[0]!.body).toMatchObject({ kind: "VSAT", scope: "PART", partCodes: ["P4"], subjectCode: "ENGLISH", durationMinutes: 15 });
   }, 30_000);
 
   it("dòng 6 · THPTQG theo phần: thời lượng chung không lấy từ mẫu môn, người tạo nhập (không đổi)", async () => {

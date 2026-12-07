@@ -39,7 +39,7 @@ test("H-SCA Ngữ văn: công bố bài Đọc hiểu; phần Viết không bậ
   const id = await createExamInUi(page, {
     kind: "HSCA",
     scope: "SUBJECT",
-    scopeLabel: /^Cả môn/,
+    scopeLabel: /^Theo môn/,
     subject: "VAN",
     // Mẫu để trống thời lượng (Q-35): nhập khi tạo.
     overview: { durationMinutes: 90 },
@@ -134,8 +134,8 @@ test("H-SCA Ngữ văn theo phần: chỉ chào phần Đọc hiểu, không ch�
     name: "H-SCA Ngữ văn theo phần nghiệm thu 2B",
   });
   const parts = page.getByRole("group", { name: /^Phần thi/ });
-  await expect(parts.getByRole("radio")).toHaveCount(1);
-  await expect(parts.getByRole("radio", { name: /Đọc hiểu/ })).toBeChecked();
-  await expect(parts.getByRole("radio", { name: /Viết/ })).toHaveCount(0);
+  await expect(parts.getByRole("checkbox")).toHaveCount(1);
+  await expect(parts.getByRole("checkbox", { name: /Đọc hiểu/ })).toBeChecked();
+  await expect(parts.getByRole("checkbox", { name: /Viết/ })).toHaveCount(0);
   await expect(page.getByText("Phần viết chưa có trong V1 nên không chọn được.")).toBeVisible();
 });

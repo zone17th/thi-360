@@ -1,5 +1,6 @@
 package vn.unicom.thi360.exam.application;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,12 +27,19 @@ public class ExamCheckFingerprint {
         this.mapper = mapper;
     }
 
-    public record Config(UUID kindItemId, String scope, String partCode, UUID subjectItemId,
+    /**
+     * {@code partCodes} is written only for an exam of several parts ({@code partCode} already names a single one), so
+     * the snapshot and fingerprint of every one-part exam stay byte for byte (UNI-3060).
+     */
+    public record Config(UUID kindItemId, String scope, String partCode,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) List<String> partCodes, UUID subjectItemId,
                          String templateCode, Integer structureYear, Integer matrixYear,
                          boolean yearsConfirmed, String timing, Integer durationMinutes,
                          BigDecimal maxScore, BigDecimal referenceMax, String practiceScoring) {
         public static Config from(Exam exam) {
+            List<String> parts = exam.getPartCodes();
             return new Config(exam.getKindItemId(), exam.getScope(), exam.getPartCode(),
+                    parts.size() > 1 ? parts : null,
                     exam.getSubjectItemId(), exam.getTemplateCode(), exam.getStructureYear(),
                     exam.getMatrixYear(), exam.isYearsConfirmed(), exam.getTiming(),
                     exam.getDurationMinutes(), exam.getMaxScore(), exam.getReferenceMax(),
