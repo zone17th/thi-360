@@ -653,10 +653,14 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
     await partTabs.getByRole("tab").nth(2).click();
     await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(60, 99, 60)}`) })).toBeVisible();
     const scienceBlocks = result.paper.parts[2]!.blocks ?? [];
+    // Khoa học như HSA (UNI-3060): mỗi môn hai dòng chùm cố định cỡ (Lý 2 × 5 + 1 × 4, Hóa và Sinh 2 × 4 + 1 × 5).
     expect(scienceBlocks.map((blk) => [blk.subjectCode, blk.firstNumber, blk.lastNumber])).toEqual([
-      ["LY", 60, 73],
-      ["HOA", 74, 86],
-      ["SINH", 87, 99],
+      ["LY", 60, 69],
+      ["LY", 70, 73],
+      ["HOA", 74, 81],
+      ["HOA", 82, 86],
+      ["SINH", 87, 94],
+      ["SINH", 95, 99],
     ]);
     await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(60, 73)}`) })).toBeVisible();
     await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(74, 86)}`) })).toBeVisible();

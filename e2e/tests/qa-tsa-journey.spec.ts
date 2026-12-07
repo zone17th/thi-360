@@ -687,16 +687,14 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       mathPart.durationMinutes = 55;
       mathPart.maxPoints = 39;
 
+      // Toán TSA là ma trận như Toán HSA (UNI-3060): bớt một câu ở dòng đầu và ở giá trị khác 0 đầu tiên của mỗi chiều.
       const mathSection = mathPart.sections![0]!;
-      const blocks = mathSection.blocks ?? [];
-      expect(blocks.length).toBe(40);
-      const droppedBlockId = blocks[39]?.id;
+      const firstBlock = mathSection.blocks![0]!;
+      firstBlock.questionCount = (firstBlock.questionCount ?? 0) - 1;
       mathSection.questionCount = 39;
-      mathSection.blocks = blocks.slice(0, 39);
-      if (Array.isArray(mathSection.mapidRules) && droppedBlockId) {
-        mathSection.mapidRules = (mathSection.mapidRules as Array<{ groupId?: string }>).filter(
-          (rule) => rule.groupId !== droppedBlockId,
-        );
+      for (const values of [mathSection.matrix?.byGrade ?? [], mathSection.matrix?.byDifficulty ?? []]) {
+        const first = values.find((item) => (item.value ?? 0) > 0);
+        if (first) first.value = (first.value ?? 0) - 1;
       }
 
       await putStructureApi(admin, fullId, mutated);
