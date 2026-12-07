@@ -33,7 +33,7 @@ def check(tag,i):
   raise RuntimeError('Incorrect active display: '+tag)
  store(tag+'-before.json',v)
  path=d/(tag+'.png');cli('io',dev,'screenshot','--display='+str(i),'--type=png','--mask=ignored',str(path))
- after=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+ after=display_rows()
  store(tag+'-after.json',after)
  assert v==after,'Primary display changed while capturing '+tag
  raw=path.read_bytes();size=list(struct.unpack('>II',raw[16:24]))
@@ -48,7 +48,12 @@ try:
  call('open','-a',library/'DeviceHub.app')
  # Keep the real foreground screen awake for the control after host compilation.
  # This job uses Settings; product acceptance uses the signed editor instead.
- cli('launch',dev,'com.apple.Preferences')
+ # Settings is only an optional wake-up for this isolated hinge control.
+ # A missing launch acknowledgement cannot prove or disprove the posture.
+ # CoreDevice and each original framebuffer remain mandatory.
+ try:call('xcrun','simctl','launch',dev,'com.apple.Preferences',timeout=24)
+ except (sp.TimeoutExpired,sp.CalledProcessError) as e:
+  store('wake-diagnostic.json',{'operation':'launch Settings','error':type(e).__name__})
  try:initial=display_rows();store('foreground-displays.json',initial)
  except RuntimeError:initial=[]
  active=[x for x in initial if x['primary'] and x['active']]
