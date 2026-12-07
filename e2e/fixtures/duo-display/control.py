@@ -1,6 +1,7 @@
 """One real open/close check on a new, disposable Duo; no app acceptance claim."""
 import hashlib,json,os,struct,subprocess as sp,tempfile,time,uuid
 from pathlib import Path
+from bind_primary import bind
 d=Path('evidence');d.mkdir()
 def call(*args,timeout=90):
  # A GUI service can outlive xcrun. Read the command's output only after
@@ -48,6 +49,7 @@ try:
  store('station.json',{'platform':'isolated GitHub-hosted runner','xcode':'27.1','udid':dev,'automation':call('/usr/bin/automationmodetool').decode().splitlines()})
  xc=['xcodebuild','-project','HostedDuo.xcodeproj','-scheme','MacPose','-destination','platform=macOS','-derivedDataPath','dd','-parallel-testing-enabled','NO','-jobs','1']
  sp.run([*xc,'build-for-testing'],check=True)
+ primary=bind('dd',d)
  cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=360)
  library=Path(os.environ['DEVELOPER_DIR']).parent/'Applications'
  call('open','-a',library/'DeviceHub.app')
@@ -63,13 +65,13 @@ try:
  except RuntimeError:initial=[]
  active=[x for x in initial if x['primary'] and x['active']]
  if len(active)==1 and active[0]['displayId']==3:
-  sp.run([*xc,'-only-testing:MacPose/HubAction/testClose','-resultBundlePath',str(d/'InitialClose.xcresult'),'test-without-building'],check=True,timeout=180)
+  sp.run([*primary,'-only-testing:MacPose/HubAction/testClose','-resultBundlePath',str(d/'InitialClose.xcresult'),'test-without-building'],check=True,timeout=180)
  result={}
  try:result['cover']=check('cover',1)
  except (RuntimeError,sp.SubprocessError):pass  # still collect the Mac UI hierarchy; the result cannot pass without a cover.
  for name,i in [('Open',3),('Close',1)]:
   path=d/(name+'.xcresult')
-  sp.run([*xc,'-only-testing:MacPose/HubAction/test'+name,'-resultBundlePath',str(path),'test-without-building'],check=True,timeout=180)
+  sp.run([*primary,'-only-testing:MacPose/HubAction/test'+name,'-resultBundlePath',str(path),'test-without-building'],check=True,timeout=180)
   summary=json.loads(call('xcrun','xcresulttool','get','test-results','summary','--path',path))
   assert [summary.get(k) for k in ('passedTests','failedTests','skippedTests')]==[1,0,0]
   store(name.lower()+'-xctest.json',summary)

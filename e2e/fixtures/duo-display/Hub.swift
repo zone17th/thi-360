@@ -88,8 +88,9 @@ final class HubAction: XCTestCase {
         // The bundle-ID proxy could report .runningForeground yet fail its
         // first snapshot for Xcode's nested app. Launch the exact installed
         // bundle under XCTest, then re-identify the device from its new window.
-        let ui=XCUIApplication(url:bundle)
-        ui.launch()
+        let ui=XCUIApplication()
+        guard ui.state != .notRunning else { return XCTFail("The primary Device Hub is not running") }
+        ui.activate()
         guard ui.wait(for:.runningForeground,timeout:15), let app=NSWorkspace.shared.frontmostApplication,
               app.bundleIdentifier==hubID, app.bundleURL?.resolvingSymlinksInPath()==bundle,
               NSRunningApplication.runningApplications(withBundleIdentifier:hubID).count==1 else {return XCTFail("XCTest did not launch the expected Device Hub")}
