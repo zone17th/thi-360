@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { ADMIN_URL, adminApi, loginAdmin, RUN_ID } from "./helpers/editor-qa";
 
 /**
- * Bước 2, vùng sửa FE-3b (UNI-2664): phần có mã của QDA FULL (đủ 6 môn từ mẫu, lưu được) và bài ôn HSA 10 câu.
+ * Bước 2, vùng sửa FE-3b (UNI-2664): phần có mã của QDA FULL (đủ 6 môn từ mẫu, lưu được) và bài ôn theo môn (uniworkos 1771).
  * Cả hai bài tạo bằng API (mẫu cấu trúc nạp sẵn ở máy chủ).
  */
 async function createExam(
@@ -53,36 +53,47 @@ test("QDA FULL: phần 3 liệt kê đủ 6 môn từ mẫu, thêm chỉ tiêu c
   await expect(page.getByTestId("mapid-rules-table")).toBeVisible();
 });
 
-test("bài ôn HSA 10 câu: màn rút gọn ba trường", async ({ context, page }) => {
+test("bài ôn theo môn (uniworkos 1771): bước 1 không khai số, bước 2 đặt số câu, thời lượng, thang điểm trên màn ma trận như Toán HSA", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const templatesRes = await admin.api.get(`${ADMIN_URL}/api/v1/admin/exam-templates`, { headers: admin.headers });
-  expect(templatesRes.status(), await templatesRes.text()).toBe(200);
-  const templates = (await templatesRes.json()) as Array<{ code: string; parts?: Array<{ partId?: string | null }> }>;
-  const partId = templates.find((template) => template.code === "HSA_REVIEW")?.parts?.[0]?.partId;
-  expect(partId).toBeTruthy();
-
+  // Bước 1 không gửi cấu trúc, thời lượng, thang điểm; máy chủ nhận cả bài ôn V-ACT (thời lượng chung).
   const id = await createExam(admin, {
-    code: `HSA-R-E2E-${RUN_ID}`.toUpperCase(),
-    name: `HSA bài ôn ${RUN_ID}`,
-    kind: "HSA",
+    code: `VACT-R-E2E-${RUN_ID}`.toUpperCase(),
+    name: `V-ACT bài ôn ${RUN_ID}`,
+    kind: "VACT",
     scope: "SUBJECT",
-    subjectCode: "TOAN",
+    subjectCode: "ANH",
     buildMode: "REVIEW",
-    // `ExamOverview.apply` khớp hàng theo `partId`; sau FU (V202611200712), `partId` của `HSA_REVIEW` là UUID nên đọc động từ `/exam-templates`.
-    overview: [{ partId, questionCount: 10 }],
-    durationMinutes: 15,
   });
 
   await page.goto(`${ADMIN_URL}/exams/${id}/structure`);
-  await expect(page.getByRole("heading", { name: /^Bài ôn ·/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Số lượng/ })).toHaveValue("10");
-  // Ba giá trị của bước 1 chỉ đọc; phạm vi, dạng câu, phân bố và câu chùm nằm trong vùng đóng "Tùy chọn thêm" (UNI-2752).
-  await expect(page.getByRole("textbox", { name: /Số lượng/ })).toHaveAttribute("readonly", "");
-  await expect(page.getByText(/Phân bố khối lớp và độ khó/)).toBeHidden();
-  await page.getByText("Tùy chọn thêm (không bắt buộc)").click();
-  await expect(page.getByText(/Phân bố khối lớp và độ khó/)).toBeVisible();
-  await expect(page.getByText(/^Câu chùm/)).toBeVisible();
-  // Bài ôn không bao giờ ra MT/DS và không có dòng chữ của MD (FTM R-1).
+  await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
   await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
+  const settings = page.getByTestId("review-settings");
+  await settings.getByTestId("subject-target-input").fill("10");
+  await settings.getByRole("textbox", { name: "Thời lượng (phút)" }).fill("30");
+  await settings.getByRole("textbox", { name: "Thang điểm" }).fill("10");
+  // Dòng thành phần của môn khai như Toán HSA: số câu của dòng trắc nghiệm.
+  await page.getByRole("textbox", { name: /^Số câu của / }).first().fill("10");
+
+  const [patch, put] = await Promise.all([
+    page.waitForResponse((item) => item.url().endsWith(`/exams/${id}`) && item.request().method() === "PATCH"),
+    page.waitForResponse((item) => item.url().endsWith(`/exams/${id}/structure`) && item.request().method() === "PUT"),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
+  ]);
+  expect(patch.status(), await patch.text()).toBe(200);
+  expect(put.status(), await put.text()).toBe(200);
+
+  const exam = (await (await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}`, { headers: admin.headers })).json()) as {
+    durationMinutes: number;
+    maxScore: number;
+  };
+  expect(exam.durationMinutes).toBe(30);
+  expect(exam.maxScore).toBe(10);
+  const structure = (await (await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}/structure`, { headers: admin.headers })).json()) as {
+    parts: Array<{ questionCount: number; sections: Array<{ questionCount: number; blocks: Array<{ questionCount: number }> }> }>;
+  };
+  expect(structure.parts[0]!.questionCount).toBe(10);
+  expect(structure.parts[0]!.sections[0]!.questionCount).toBe(10);
+  expect(structure.parts[0]!.sections[0]!.blocks[0]!.questionCount).toBe(10);
 });

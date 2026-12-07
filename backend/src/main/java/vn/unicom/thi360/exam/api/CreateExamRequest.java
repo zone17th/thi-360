@@ -17,7 +17,8 @@ public record CreateExamRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
         String scope,
-        @Schema(description = "Mã phần; bắt buộc khi scope = PART")
+        @Schema(description = "Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị",
+                deprecated = true)
         @Size(max = 30)
         String partCode,
         @Schema(description = "Mã môn; bắt buộc khi kỳ thi mẫu theo môn (templateBy = SUBJECT)")
@@ -47,6 +48,17 @@ public record CreateExamRequest(
         @Schema(description = "STANDARD | REVIEW", allowableValues = {"STANDARD", "REVIEW"})
         String buildMode,
         @Schema(description = "Cấu trúc tổng quan")
-        List<ExamOverviewRequest.Row> overview
+        List<ExamOverviewRequest.Row> overview,
+        @Schema(description = "Các phần của bài Theo phần (một hoặc nhiều, UNI-3060); bắt buộc ít nhất một khi "
+                + "scope = PART. Máy chủ xếp theo thứ tự cấu trúc; thời lượng và thang điểm cộng theo các phần")
+        @Size(max = 20)
+        List<@Size(max = 30) String> partCodes
 ) {
+    /** Callers that name one part only (devdata builders, older tests). */
+    public CreateExamRequest(String kind, String scope, String partCode, String subjectCode, String code, String name,
+            Integer durationMinutes, BigDecimal maxScore, String description, String instructions, String buildMode,
+            List<ExamOverviewRequest.Row> overview) {
+        this(kind, scope, partCode, subjectCode, code, name, durationMinutes, maxScore, description, instructions,
+                buildMode, overview, null);
+    }
 }

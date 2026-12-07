@@ -962,18 +962,19 @@ class TestExamSeedIT extends AbstractIntegrationTest {
                 B SP2E_TOAN_SHORT SHORT_ANSWER 10 pts 0.25
             Q DIFFICULTY/QUESTION/REFERENCE
             """;
+    // V202612071200 (uniworkos 1759): the SP2E English rows no longer carry the template's default labels.
     private static final String SIG_SP2E_ANH_2026 = """
             P ALL q=50 on=50 req=50 pts=10
               S ANH 50 matrix[SEPARATE G: D: C:]
-                B SP2E_ANH_GAP_SENT QUESTION_SET 10 set 1x10 pts 0.2 child SINGLE_CHOICE tags ANH_DOC_DIEN_CAU
-                B SP2E_ANH_SYN SINGLE_CHOICE 4 pts 0.2 tags ANH_DONG_NGHIA
-                B SP2E_ANH_COMB SINGLE_CHOICE 4 pts 0.2 tags ANH_KET_HOP_CAU
-                B SP2E_ANH_CLOZE_WORD QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE tags ANH_DIEN_TU
-                B SP2E_ANH_CLOZE_PHRASE QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE tags ANH_DIEN_CUM_CAU
-                B SP2E_ANH_DIALOGUE SINGLE_CHOICE 4 pts 0.2 tags ANH_GIAO_TIEP
-                B SP2E_ANH_ORDER SINGLE_CHOICE 5 pts 0.2 tags ANH_SAP_XEP_DOAN
-                B SP2E_ANH_READ_1 QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE tags ANH_DOC_HIEU_1
-                B SP2E_ANH_READ_2 QUESTION_SET 8 set 1x8 pts 0.2 child SINGLE_CHOICE tags ANH_DOC_HIEU_2
+                B SP2E_ANH_GAP_SENT QUESTION_SET 10 set 1x10 pts 0.2 child SINGLE_CHOICE
+                B SP2E_ANH_SYN SINGLE_CHOICE 4 pts 0.2
+                B SP2E_ANH_COMB SINGLE_CHOICE 4 pts 0.2
+                B SP2E_ANH_CLOZE_WORD QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE
+                B SP2E_ANH_CLOZE_PHRASE QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE
+                B SP2E_ANH_DIALOGUE SINGLE_CHOICE 4 pts 0.2
+                B SP2E_ANH_ORDER SINGLE_CHOICE 5 pts 0.2
+                B SP2E_ANH_READ_1 QUESTION_SET 5 set 1x5 pts 0.2 child SINGLE_CHOICE
+                B SP2E_ANH_READ_2 QUESTION_SET 8 set 1x8 pts 0.2 child SINGLE_CHOICE
             Q DIFFICULTY/QUESTION/REFERENCE
             """;
     private static final String SIG_THPTQG_LITERATURE = """

@@ -6567,8 +6567,13 @@ export interface components {
             name: string;
             /** @description Cấu trúc tổng quan */
             overview?: components["schemas"]["ExamOverviewRow"][];
-            /** @description Mã phần; bắt buộc khi scope = PART */
+            /**
+             * @deprecated
+             * @description Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị
+             */
             partCode?: string;
+            /** @description Các phần của bài Theo phần (một hoặc nhiều, UNI-3060); bắt buộc ít nhất một khi scope = PART. Máy chủ xếp theo thứ tự cấu trúc; thời lượng và thang điểm cộng theo các phần */
+            partCodes?: string[];
             /** @description FULL | PART | SUBJECT; phải nằm trong scopes của hồ sơ kỳ thi */
             scope: string;
             /** @description Mã môn; bắt buộc khi kỳ thi mẫu theo môn (templateBy = SUBJECT) */
@@ -7343,8 +7348,10 @@ export interface components {
             /** @description Thang điểm */
             maxScore?: number;
             name: string;
-            /** @description Mã phần khi scope = PART */
+            /** @description Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes */
             partCode?: string;
+            /** @description Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác */
+            partCodes: string[];
             /** @description Cấu trúc đang chỉnh của bản làm việc */
             parts: components["schemas"]["ExamPart"][];
             /** @description Mặc định chấm luyện tập */
@@ -8224,8 +8231,10 @@ export interface components {
             /** @description Thang điểm */
             maxScore?: number;
             name: string;
-            /** @description Mã phần khi scope = PART */
+            /** @description Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes */
             partCode?: string;
+            /** @description Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác */
+            partCodes: string[];
             /** @description Mặc định chấm luyện tập */
             practiceScoring: string;
             /** Format: int32 */
@@ -9023,6 +9032,8 @@ export interface components {
             nodeIds?: string[];
             percent?: number;
             /** @enum {string} */
+            questionKind?: "SINGLE" | "SET";
+            /** @enum {string} */
             type?: "PRESENT" | "COUNT" | "ONLY_IN_GROUP" | "SOURCE";
             unresolved?: components["schemas"]["UnresolvedNode"][];
         };
@@ -9284,6 +9295,18 @@ export interface components {
             /** @description Rỗng khi tài khoản chưa có bài nào */
             items: components["schemas"]["MyExamCard"][];
         };
+        OldestWaitingSince: {
+            /** Format: date-time */
+            duplicateUnrefunded?: string;
+            /** Format: date-time */
+            lateSuccessPending?: string;
+            /** Format: date-time */
+            paidUnfulfilled?: string;
+            /** Format: date-time */
+            paymentUnknownOver24h?: string;
+            /** Format: date-time */
+            refundUnknown?: string;
+        };
         /** @description Nhóm tự luận tạm bỏ qua: tên và điểm phần đó đã mang (TM 10.1, 2B K1) */
         OmittedEssayGroup: {
             name: string;
@@ -9315,6 +9338,7 @@ export interface components {
             lateSuccessPending: number;
             /** Format: int64 */
             needsReview: number;
+            oldestWaitingSince?: components["schemas"]["OldestWaitingSince"];
             /** Format: int64 */
             paidUnfulfilled: number;
             /** Format: int64 */
@@ -12319,8 +12343,13 @@ export interface components {
             maxScore?: number;
             /** @description Tên bài thi */
             name?: string;
-            /** @description Mã phần khi scope = PART */
+            /**
+             * @deprecated
+             * @description Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị
+             */
             partCode?: string;
+            /** @description Các phần khi scope = PART (một hoặc nhiều, UNI-3060); null = giữ nguyên */
+            partCodes?: string[];
             /**
              * @description RAW | LINEAR
              * @enum {string}
@@ -21851,7 +21880,13 @@ export interface operations {
             query: {
                 kind: string;
                 scope: string;
+                /**
+                 * @deprecated
+                 * @description Mã một phần (cách gửi cũ); dùng partCodes
+                 */
                 partCode?: string;
+                /** @description Các phần của bài Theo phần (UNI-3060) */
+                partCodes?: string[];
                 subjectCode?: string;
             };
             header?: never;

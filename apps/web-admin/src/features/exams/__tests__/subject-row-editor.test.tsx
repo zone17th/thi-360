@@ -152,14 +152,14 @@ const typeInto = async (user: UserEvent, field: HTMLElement, text: string) => {
   await user.clear(field);
   await user.type(field, text);
 };
-/** Mục 40 câu không khóa: hai dòng (20 câu đơn, 20 câu), một môn DS của SP2E (Vật lí; Toán SP2E là MT từ UNI-2876). */
-const sp2eForty = (rows: Wire[] = [wireBlock("r1", { name: "Dong mot", questionCount: 20 }), wireBlock("r2", { name: "Dong hai", questionCount: 20 })]) =>
+/** Mục 40 câu không khóa: hai dòng (20 câu đơn, 20 câu), Vật lí V-SAT (kỳ còn nhập tỷ lệ; SP2E, SPT, H-SCA bỏ từ uniworkos 1760, 1761). */
+const percentForty = (rows: Wire[] = [wireBlock("r1", { name: "Dong mot", questionCount: 20 }), wireBlock("r2", { name: "Dong hai", questionCount: 20 })]) =>
   oneSection(wireSection("sec-toan", "LY", rows, { questionCount: 40 }));
 
 describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM AC 30, AC 54 d–g)", () => {
   it("percentStoresCount: mục 40 câu không khóa, dòng câu đơn nhập 30% hiện '12 câu' trước khi lưu, lưu 12; GET lại và tải lại hiện số, không giữ %", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty() });
+    const { server } = boot({ kind: "VSAT", parts: percentForty() });
     const first = openStructure("?section=sec-toan");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "r1", "Dong mot");
@@ -181,7 +181,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
     expect(percentField()).toHaveValue("");
   });
 
-  it("percentStoresCount: mẫu H-SCA Toán thật bài PART: mẫu số là số câu của mục chứa dòng (mục 25 câu, 40% hiện '10 câu')", async () => {
+  it("percentStoresCount: mẫu khóa số dòng bài PART (V-SAT Toán): mẫu số là số câu của mục chứa dòng (mục 25 câu, 40% hiện '10 câu')", async () => {
     const user = userEvent.setup();
     const template = {
       active: true,
@@ -193,13 +193,13 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
       fixedCounts: false,
       fixedBlockCounts: true,
       omittedLocked: false,
-      kindCode: "HSCA",
+      kindCode: "VSAT",
       maxScore: 10,
-      code: "HSCA_TOAN",
+      code: "VSAT_TOAN",
       structure: { parts: [] },
     };
-    const rows = oneSection(wireSection("sec-toan", "TOAN", [wireBlock("r1", { name: "Trac nghiem", questionCount: 25, templateGroupCode: "HSCA_TOAN_B1" })], { questionCount: 25 }));
-    boot({ kind: "HSCA", parts: rows, templates: [template], examOverrides: { scope: "PART", templateCode: "HSCA_TOAN" } });
+    const rows = oneSection(wireSection("sec-toan", "TOAN", [wireBlock("r1", { name: "Trac nghiem", questionCount: 25, templateGroupCode: "VSAT_TOAN_B1" })], { questionCount: 25 }));
+    boot({ kind: "VSAT", parts: rows, templates: [template], examOverrides: { scope: "PART", templateCode: "VSAT_TOAN" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "r1", "Trac nghiem");
@@ -210,7 +210,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
 
   it("rowPercentBelowHundred: một dòng 30% (dưới 100%) lưu được, hiện đúng mẫu số, không cần cả mục đủ 100%", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty([wireBlock("r1", { name: "Dong mot", questionCount: 40 })]) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty([wireBlock("r1", { name: "Dong mot", questionCount: 40 })]) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "r1", "Dong mot");
@@ -234,7 +234,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
   it("wholeSetsOnly: dòng chùm cỡ 4, 25% ra 10 câu báo lỗi tại dòng khi bản nháp chưa đổi; Lưu, Kiểm tra, Tiếp tục không gửi request, focus về ô; bỏ thay đổi thì lưu lại được", async () => {
     const user = userEvent.setup();
     const rows = [wireBlock("s1", { name: "Don", questionCount: 28 }), wireBlock("set1", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 4, questionCount: 12 })];
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty(rows) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");
@@ -267,7 +267,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
   it("rawPercentSurvivesClosingEditor: giữ chữ 25% và lỗi chùm sau khi đóng và mở lại", async () => {
     const user = userEvent.setup();
     const rows = [wireBlock("s1", { questionCount: 28 }), wireBlock("set1", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 4, questionCount: 12 })];
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty(rows) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");
@@ -286,7 +286,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
   it("closing editor and immediately clicking Save keeps focus on the error input after rAF flushes", async () => {
     const user = userEvent.setup();
     const rows = [wireBlock("s1", { questionCount: 28 }), wireBlock("set1", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 4, questionCount: 12 })];
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty(rows) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");
@@ -306,7 +306,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
   it("wholeSetsOnly: nhập 10 câu không chia được chùm 4 thì báo đúng 10 và chặn lưu", async () => {
     const user = userEvent.setup();
     const rows = [wireBlock("s1", { questionCount: 28 }), wireBlock("set1", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 4, questionCount: 12 })];
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty(rows) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");
@@ -515,7 +515,7 @@ describe("Danh sách dòng: dọn nhập thô cũ khi sửa số chùm, đổi c
   it("nhập 25% không chia hết cỡ chùm rồi sửa Số chùm hoặc đổi sang Câu đơn đều xóa nhập thô và cho phép Lưu", async () => {
     const user = userEvent.setup();
     const rows = [wireBlock("s1", { questionCount: 28 }), wireBlock("set1", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 4, questionCount: 12 })];
-    const { server } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server } = boot({ kind: "VSAT", parts: percentForty(rows) });
     const first = openStructure("?section=sec-toan");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");
@@ -531,7 +531,7 @@ describe("Danh sách dòng: dọn nhập thô cũ khi sửa số chùm, đổi c
     expect(blockOf(putCalls(server)[0]!.body, "sec-toan", "set1")).toMatchObject({ setCount: 2, setSize: 4, questionCount: 8 });
     first.unmount();
 
-    const { server: server2 } = boot({ kind: "SP2E", parts: sp2eForty(rows) });
+    const { server: server2 } = boot({ kind: "VSAT", parts: percentForty(rows) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set1", "Chum");

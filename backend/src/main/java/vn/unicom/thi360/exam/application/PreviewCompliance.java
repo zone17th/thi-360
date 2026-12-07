@@ -353,9 +353,13 @@ final class PreviewCompliance {
             }
             BigDecimal required = rule.type() == MapidRuleType.PRESENT ? BigDecimal.ONE : number;
             boolean subject = rule.groupId() == null;
+            // A rule of one question kind (uniworkos UNI-1770) counts only the units of the blocks of that kind.
+            List<Datum> scoped = rule.questionKind() == null ? units : units.stream().filter(datum ->
+                    declared.blocks().stream().anyMatch(block -> block.id().equals(datum.blockId()) && rule.covers(block)))
+                    .toList();
             addRow(result, "MAPID:" + rule.id(), subject ? sectionScope : "BLOCK:" + rule.groupId(), required,
                     QuotaEnforcement.REQUIRED, QuotaBasis.QUESTION,
-                    subject ? units : perBlock.getOrDefault(rule.groupId(), List.of()), carries);
+                    subject ? scoped : perBlock.getOrDefault(rule.groupId(), List.of()), carries);
         }
     }
 

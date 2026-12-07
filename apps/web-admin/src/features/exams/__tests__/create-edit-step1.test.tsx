@@ -179,7 +179,7 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
   it("V1: chế độ sửa giữ mã bài thi đã lưu ngay cả khi QueryClient đã lưu mã gợi ý từ lượt tạo bài trước", async () => {
     setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(EXAMS_QUERY_KEYS.suggestedCode({ kind: "HSA", scope: "FULL", partCode: null, subjectCode: null }), "HSA-F-001");
+    client.setQueryData(EXAMS_QUERY_KEYS.suggestedCode({ kind: "HSA", scope: "FULL", partCodes: null, subjectCode: null }), "HSA-F-001");
     await open(client);
     expect(screen.getByRole("textbox", { name: /Mã bài thi/ })).toHaveValue("HSA-EDIT-001");
     expect(screen.getByRole("textbox", { name: /Mã bài thi/ })).not.toHaveValue("HSA-F-001");
@@ -253,15 +253,13 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
     expect(buildModeGroup).toBeEnabled();
     await user.click(screen.getByRole("radio", { name: /^Tự thiết lập bài ôn/ }));
 
-    // R1-1 / R1-2 / R1-3..5 / R1-22: bảng xem trước bài ôn (0 câu) chỉ đọc toàn bộ, không báo lỗi ở ô và ở Tóm tắt.
+    // uniworkos 1771: bài ôn không có bảng tổng quan ở bước này (số câu, thời lượng, thang đặt ở bước 2), không báo lỗi ở Tóm tắt.
     expect(screen.queryByText("Số câu phải là số nguyên dương.")).toBeNull();
     const summaryPanel = screen.getByRole("region", { name: "Tóm tắt" });
     expect(within(summaryPanel).getByText("Không còn mục cần xử lý")).toBeInTheDocument();
     expect(within(within(summaryPanel).getByRole("heading", { name: /Cần xử lý/ })).getByText("0")).toBeInTheDocument();
-    const table = screen.getByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" });
-    expect(within(table).getByRole("textbox", { name: /^Số câu của/ })).toHaveAttribute("readonly");
-    expect(within(table).getByRole("textbox", { name: /^Thời lượng của/ })).toHaveAttribute("readonly");
-    expect(within(table).getByRole("textbox", { name: "Điểm tối đa" })).toHaveAttribute("readonly");
+    expect(screen.queryByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" })).toBeNull();
+    expect(screen.getByText(/Bài ôn không khai cấu trúc ở bước này/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: SAVE }));
 
@@ -301,18 +299,17 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
     expect(routerMock.push).not.toHaveBeenCalled();
   }, 30_000);
 
-  it("AC-1697-5c (R-08 / AC-12): bài đã công bố khóa phạm vi, môn và cách dựng bài nhưng vẫn cho sửa bảng tổng quan trên bản đang soạn", async () => {
+  it("AC-1697-5c (R-08 / AC-12): bài ôn đã công bố khóa phạm vi, môn và cách dựng bài; không có bảng tổng quan (uniworkos 1771)", async () => {
     setup({ scope: "SUBJECT", subjectCode: "MATH", buildMode: "REVIEW", servingVersion: 1, parts: [hsaPart(1, "Review", 50, 75, "MATH")] });
-    await open();
+    renderEditLayout();
+    await screen.findByRole("form", { name: FORM_NAME });
+    await screen.findByText(/Bài ôn không khai cấu trúc ở bước này/);
     expect(screen.getByRole("combobox", { name: /^Kỳ thi/ })).toBeDisabled();
     expect(screen.getByRole("group", { name: /Phạm vi bài thi/ })).toBeDisabled();
     expect(screen.getByRole("combobox", { name: /^Môn/ })).toBeDisabled();
     expect(screen.getByRole("group", { name: /Cách dựng bài/ })).toBeDisabled();
     expect(screen.getByText("Bài đã có phiên bản công bố; muốn đổi cách dựng bài hãy tạo bài mới")).toBeInTheDocument();
-    const table = screen.getByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" });
-    expect(within(table).getByRole("textbox", { name: /^Số câu của/ })).not.toHaveAttribute("readonly");
-    expect(within(table).getByRole("textbox", { name: /^Thời lượng của/ })).not.toHaveAttribute("readonly");
-    expect(within(table).getByRole("textbox", { name: "Điểm tối đa" })).not.toHaveAttribute("readonly");
+    expect(screen.queryByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" })).toBeNull();
     expect(screen.queryByText(/Bài được tạo ở trạng thái Nháp/)).not.toBeInTheDocument();
   }, 30_000);
 

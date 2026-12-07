@@ -40,7 +40,10 @@ export interface ExamSummary {
   durationMinutes: number;
   englishOption: boolean;
   combinationCount: number;
+  /** Phần đầu tiên của bài Theo phần; dùng `partCodes`. */
   partCode: string | null;
+  /** Các phần của bài Theo phần theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác. */
+  partCodes: string[];
   subjectCode: string | null;
   timing: ExamTiming;
   maxScore: number | null;
@@ -201,11 +204,15 @@ export type AudioRequirement = "ANY" | "REQUIRED" | "FORBIDDEN";
 export type MapidMode = "ALL" | "MATRIX";
 export type MapidRuleType = "PRESENT" | "COUNT" | "ONLY_IN_GROUP" | "SOURCE";
 export type MapidComparator = "EXACT" | "AT_LEAST";
+/** Loại câu mà quy tắc của môn áp dụng (uniworkos UNI-1770): mọi dòng câu đơn hoặc mọi dòng câu chùm. */
+export type MapidQuestionKind = "SINGLE" | "SET";
 
 export interface MapidRule {
   id: string;
   type: MapidRuleType;
   groupId?: string | null;
+  /** Chỉ khi không có `groupId`: quy tắc của môn thu hẹp vào các dòng cùng loại câu. */
+  questionKind?: MapidQuestionKind | null;
   nodeIds: string[];
   comparator?: MapidComparator;
   count?: number | null;
@@ -321,6 +328,8 @@ export interface ExamTemplate {
   fixedCounts?: boolean | null;
   fixedBlockCounts?: boolean | null;
   omittedLocked?: boolean | null;
+  /** `false`: mẫu đã ngừng dùng, chỉ còn làm nguồn gốc của bài cũ (V-ACT Tư duy khoa học, uniworkos 1768). */
+  active?: boolean | null;
   parts: ExamTemplatePart[];
 }
 
@@ -403,7 +412,7 @@ export interface CreateExamRequest {
   code: string;
   kind: ExamKind;
   scope: ExamScope;
-  partCode?: string | null;
+  partCodes?: string[] | null;
   subjectCode?: string | null;
   buildMode?: ExamBuildMode | null;
   description: string | null;
@@ -418,7 +427,7 @@ export interface UpdateExamInfoRequest {
   code?: string;
   kind?: ExamKind;
   scope?: ExamScope;
-  partCode?: string | null;
+  partCodes?: string[] | null;
   subjectCode?: string | null;
   buildMode?: ExamBuildMode | null;
   description?: string | null;
@@ -500,7 +509,7 @@ export interface DiscontinueExamRequest {
 export interface SuggestExamCodeQuery {
   kind: ExamKind;
   scope: ExamScope;
-  partCode?: string | null;
+  partCodes?: string[] | null;
   subjectCode?: string | null;
 }
 

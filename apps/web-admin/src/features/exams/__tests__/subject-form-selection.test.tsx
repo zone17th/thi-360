@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { fillReviewCounts } from "../allocation";
 import { selectAllSubjectForms, selectSubjectForm } from "../subject-forms/selection";
 import { block, part, reviewExam, reviewFixtureTemplates, scienceSection, section, setBlock, standardExam } from "./subject-form-builders";
 import { boot, openStructure, putCalls, wireBlock, wirePart, wireScience, wireSection } from "./subject-form-harness";
@@ -15,26 +16,26 @@ vi.mock(import("@/features/content/api"), async (importOriginal) => {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe("Thứ tự chọn biểu mẫu (FTM R-1)", () => {
-  it("reviewNeverUsesSubjectForms: bài ôn theo buildMode không bao giờ ra MT/DS, kể cả kỳ lạ, bài ôn nhiều nhóm", () => {
+  it("reviewUsesHsaMathMatrix: bài ôn theo môn dùng MT như Toán HSA ở mọi kỳ, mọi môn (uniworkos 1771)", () => {
     const single = section("s1", "LY", [block("b")]);
-    const multi = section("s2", "LY", [block("a"), setBlock("c", 1, 3)]);
+    const multi = section("s2", "VAN", [block("a"), setBlock("c", 1, 3)]);
     const parts = [part("p", [single, multi, section("s3", "TOAN", [block("x")])])];
-    expect(selectSubjectForm(reviewExam("QDA"), single, parts)).toEqual({ form: "REVIEW", notice: false });
-    expect(selectSubjectForm(reviewExam("QDA"), multi, parts)).toEqual({ form: "DEFAULT", notice: false });
-    expect(selectSubjectForm(reviewExam("TEST_NEW"), single, parts)).toEqual({ form: "REVIEW", notice: false });
-    const spt = [part("p", [section("t", "TOAN", [block("x")])])];
-    expect(selectSubjectForm(reviewExam("SPT"), spt[0]!.sections[0]!, spt)).toEqual({ form: "REVIEW", notice: false });
+    expect(selectSubjectForm(reviewExam("QDA"), single, parts)).toEqual({ form: "MATRIX", notice: false });
+    expect(selectSubjectForm(reviewExam("QDA"), multi, parts)).toEqual({ form: "MATRIX", notice: false });
+    expect(selectSubjectForm(reviewExam("TEST_NEW"), single, parts)).toEqual({ form: "MATRIX", notice: false });
+    const spt = [part("p", [section("t", "ANH", [block("x")])])];
+    expect(selectSubjectForm(reviewExam("SPT"), spt[0]!.sections[0]!, spt)).toEqual({ form: "MATRIX", notice: false });
   });
 
-  it("mọi mẫu bài ôn của fixture ra ON hoặc MD, không bao giờ MT/DS", () => {
+  it("mọi mẫu bài ôn của fixture, sau khi điền số câu nhóm, ra MT", () => {
     const templates = reviewFixtureTemplates();
     expect(templates.length).toBeGreaterThan(0);
     for (const template of templates) {
-      for (const p of template.parts) {
+      const parts = fillReviewCounts(template.parts);
+      for (const p of parts) {
         for (const target of p.sections) {
-          const picked = selectSubjectForm(reviewExam(template.kindCode), target, template.parts);
-          expect(["REVIEW", "DEFAULT"], `${template.code} ${target.subjectCode}`).toContain(picked.form);
-          expect(picked.notice).toBe(false);
+          const picked = selectSubjectForm(reviewExam(template.kindCode), target, parts);
+          expect(picked, `${template.code} ${target.subjectCode}`).toEqual({ form: "MATRIX", notice: false });
         }
       }
     }

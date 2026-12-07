@@ -5,6 +5,7 @@ import type { KindPanels } from "./kind-panel-types";
 import { KIND_PANELS, panelsFor } from "./kind-panels";
 import { matrixBlockingRule } from "./matrix-blocking";
 import type { RawInputEntry } from "./raw-input-store";
+import { formKindCode } from "./registry";
 import type { SubjectFormPins } from "./selection";
 import { rowFormBlockingRule } from "./row-blocking";
 
@@ -48,7 +49,7 @@ export function formBlockingIssues({ exam, draft, pinnedForms, rawInputs, scope,
       for (const section of group.sections) {
         const form = pinnedForms[section.id]?.form;
         if (form === "MATRIX" || form === "ROWS") {
-          const context: FormBlockingContext = { kindCode: exam.kind, form, scope, rules };
+          const context: FormBlockingContext = { kindCode: formKindCode(exam), form, scope, rules };
           const plugged = form === "ROWS" ? (panelsFor(panels, exam.kind, section.subjectCode)?.rowRules ?? []) : [];
           for (const rule of [...FORM_BLOCKING_RULES, ...plugged]) issues.push(...rule(section, context));
         }

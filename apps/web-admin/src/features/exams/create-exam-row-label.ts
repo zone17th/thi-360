@@ -1,6 +1,16 @@
 import { type OverviewRow, sectionCompetency } from "./create-exam-overview";
 
 const VACT_COMPETENCY_PART: Record<string, string> = { "VACT-TD-LOGIC": "LOGIC", "VACT-TD-SL": "REASONING" };
+
+/**
+ * Mã tên phần con của mục V-ACT (uniworkos 1768): hai mục Tư duy khoa học cùng môn SCIENTIFIC_THINKING mang tên chi tiết
+ * nhất, Logic và phân tích số liệu (LOGIC) và Suy luận khoa học (REASONING), không gộp thành tên môn. Mục khác: `undefined`.
+ */
+export function vactSectionPartCode(kind: string, section: Parameters<typeof sectionCompetency>[0]): string | undefined {
+  if (kind !== "VACT") return undefined;
+  const competency = sectionCompetency(section);
+  return competency ? VACT_COMPETENCY_PART[competency] : undefined;
+}
 /** Phần nhiều tiểu mục của V-ACT: mã năng lực các mục cùng tiền tố thì phần lấy tên thông điệp (Sử dụng ngôn ngữ, Tư duy khoa học). */
 const VACT_COMPETENCY_GROUP: Array<[prefix: string, part: string]> = [
   ["VACT-NN-", "LANGUAGE"],

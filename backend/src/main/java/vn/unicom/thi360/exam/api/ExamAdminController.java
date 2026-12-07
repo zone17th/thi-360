@@ -1,6 +1,7 @@
 package vn.unicom.thi360.exam.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -80,9 +81,15 @@ public class ExamAdminController {
     @RequirePermission(Permissions.EXAM_MODIFY)
     @Operation(summary = "Gợi ý mã bài thi")
     public SuggestExamCodeResponse suggestCode(@RequestParam String kind, @RequestParam String scope,
+            @Parameter(description = "Mã một phần (cách gửi cũ); dùng partCodes", deprecated = true)
             @RequestParam(required = false) String partCode,
+            @Parameter(description = "Các phần của bài Theo phần (UNI-3060)")
+            @RequestParam(required = false) List<String> partCodes,
             @RequestParam(required = false) String subjectCode) {
-        return exams.suggestExamCode(kind, scope, partCode, subjectCode);
+        return exams.suggestExamCode(kind, scope,
+                partCodes != null && !partCodes.isEmpty() ? partCodes
+                        : partCode == null || partCode.isBlank() ? List.of() : List.of(partCode),
+                subjectCode);
     }
 
     @GetMapping("/exams")

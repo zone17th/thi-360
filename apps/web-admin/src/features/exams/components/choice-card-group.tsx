@@ -41,12 +41,43 @@ const COLUMN_CLASSES: Record<1 | 2 | 3 | 4, string> = {
 };
 
 export function ChoiceCardGroup<T extends string>({
-  legend,
-  name,
   value,
   onChange,
+  ...props
+}: ChoiceCardGroupProps<T>) {
+  return <ChoiceCardFieldset {...props} type="radio" isChecked={(option) => option === value} onToggle={onChange} />;
+}
+
+interface ChoiceCardMultiGroupProps<T extends string> extends Omit<ChoiceCardGroupProps<T>, "value" | "onChange"> {
+  /** Các giá trị đang chọn; thứ tự trả về theo thứ tự của `options`. */
+  values: readonly T[];
+  onChange: (values: T[]) => void;
+}
+
+/** Cùng thẻ và cùng nút viên thuốc với `ChoiceCardGroup`, nhưng chọn được nhiều lựa chọn (ô đánh dấu). */
+export function ChoiceCardMultiGroup<T extends string>({ values, onChange, required, ...props }: ChoiceCardMultiGroupProps<T>) {
+  const toggle = (value: T) => {
+    const next = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+    onChange(props.options.map((option) => option.value).filter((item) => next.includes(item)));
+  };
+  return (
+    <ChoiceCardFieldset
+      {...props}
+      required={required}
+      inputRequired={false}
+      type="checkbox"
+      isChecked={(option) => values.includes(option)}
+      onToggle={toggle}
+    />
+  );
+}
+
+function ChoiceCardFieldset<T extends string>({
+  legend,
+  name,
   options,
   required,
+  inputRequired = required,
   disabled,
   hint,
   variant = "card",
@@ -58,7 +89,15 @@ export function ChoiceCardGroup<T extends string>({
   getOptionId,
   anchor,
   className,
-}: ChoiceCardGroupProps<T>) {
+  type,
+  isChecked,
+  onToggle,
+}: Omit<ChoiceCardGroupProps<T>, "value" | "onChange"> & {
+  type: "radio" | "checkbox";
+  inputRequired?: boolean;
+  isChecked: (value: T) => boolean;
+  onToggle: (value: T) => void;
+}) {
   const fallbackName = useId();
   const groupHintId = useId();
   const radioName = name ?? fallbackName;
@@ -92,7 +131,7 @@ export function ChoiceCardGroup<T extends string>({
       )}
       <div className={containerClass}>
         {options.map((option, index) => {
-          const checked = option.value === value;
+          const checked = isChecked(option.value);
           const optionDisabled = Boolean(disabled || option.disabled);
           const optionId = getOptionId?.(option.value);
           const optionHintId = option.hint ? `${fallbackName}-${option.value}-hint` : undefined;
@@ -112,13 +151,13 @@ export function ChoiceCardGroup<T extends string>({
             >
               <input
                 id={optionId}
-                type="radio"
+                type={type}
                 name={radioName}
                 value={option.value}
                 checked={checked}
-                required={required}
+                required={inputRequired}
                 disabled={option.disabled}
-                onChange={() => onChange(option.value)}
+                onChange={() => onToggle(option.value)}
                 data-field={index === 0 ? anchor : undefined}
                 aria-describedby={optionHintId}
                 className={cn("mt-0.5 size-4 shrink-0 accent-primary-fill", isPill && "mt-0", focusRing)}

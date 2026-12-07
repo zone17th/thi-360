@@ -28,7 +28,11 @@ export function rowAddState(part: ExamPart, section: ExamSection): "HIDDEN" | "F
   return rowLimitReached(part) ? "FULL" : "OPEN";
 }
 
-export function newLiteratureRow(section: ExamSection, name: string): QuestionBlock {
+/**
+ * Dòng mới lấy điểm mỗi câu của dòng đang tính cuối. `plain` (SP2E, SPT, THPTQG, H-SCA, uniworkos 1759, 1761): dòng mới không mang
+ * sẵn điều kiện nào, kể cả điểm mỗi câu; người soạn tự thêm ở màn sửa dòng.
+ */
+export function newLiteratureRow(section: ExamSection, name: string, plain = false): QuestionBlock {
   return {
     id: draftId("blk"),
     name,
@@ -36,7 +40,7 @@ export function newLiteratureRow(section: ExamSection, name: string): QuestionBl
     questionCount: 1,
     setCount: null,
     setSize: null,
-    requiredPointsPerQuestion: activeBlocks(section).at(-1)?.requiredPointsPerQuestion ?? null,
+    requiredPointsPerQuestion: plain ? null : (activeBlocks(section).at(-1)?.requiredPointsPerQuestion ?? null),
     knowledgeScope: null,
     tagCodes: [],
     matrix: null,

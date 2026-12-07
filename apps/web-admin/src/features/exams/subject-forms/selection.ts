@@ -1,11 +1,10 @@
-import { rendersReviewPanel } from "../allocation";
 import { findSection, sectionGroups } from "../components/exam-structure-draft";
 import type { ExamDetail, ExamPart, ExamSection } from "../types";
 import { fitsForm, type FitReason } from "./fit";
-import { subjectFormFor } from "./registry";
+import { formKindCode, subjectFormFor } from "./registry";
 
 export interface SubjectFormSelection {
-  form: "REVIEW" | "MATRIX" | "ROWS" | "DEFAULT";
+  form: "MATRIX" | "ROWS" | "DEFAULT";
   /** Hiện dòng chữ "đang dùng thiết lập đầy đủ" (chỉ ở bước 3). */
   notice: boolean;
   reason?: FitReason;
@@ -20,11 +19,11 @@ export function selectSubjectForm(
   section: ExamSection,
   draft: readonly ExamPart[],
 ): SubjectFormSelection {
-  if (exam.buildMode === "REVIEW") return rendersReviewPanel(section, true) ? { form: "REVIEW", notice: false } : DEFAULT_FORM;
   if (!findSection(draft, section.id)) return DEFAULT_FORM;
-  const entry = subjectFormFor(exam.kind, section.subjectCode);
+  const kindCode = formKindCode(exam);
+  const entry = subjectFormFor(kindCode, section.subjectCode);
   if (!entry) return DEFAULT_FORM;
-  const fit = fitsForm(section, entry, { kindCode: exam.kind, subjectCode: section.subjectCode });
+  const fit = fitsForm(section, entry, { kindCode, subjectCode: section.subjectCode });
   return fit.fits ? { form: entry.form, notice: false } : { form: "DEFAULT", notice: true, reason: fit.reason };
 }
 

@@ -202,7 +202,7 @@ final class Prep {
 
         /** Whether the units of a group of section {@code sectionIdx} with scope id {@code scopeId} count here. */
         boolean appliesTo(int sectionIdx, String scopeId) {
-            return section == sectionIdx && (cap.groupId() == null || cap.groupId().equals(scopeId));
+            return section == sectionIdx && cap.covers(scopeId);
         }
     }
 

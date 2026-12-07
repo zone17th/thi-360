@@ -90,7 +90,7 @@ public final class ExamStructureOps {
         }
         return rules.stream().map(r -> r == null || r.groupId() == null ? r : new MapidRule(r.id(), r.type(),
                 blockIds.getOrDefault(r.groupId(), r.groupId()), r.nodeIds(), r.comparator(), r.count(),
-                r.percent(), r.unresolved())).toList();
+                r.percent(), r.unresolved(), r.questionKind())).toList();
     }
 
 

@@ -172,12 +172,58 @@ def apply_answer_quota_question_set(code, doc):
                 section["answerQuotas"] = copy.deepcopy(NEW_TOAN_QUOTAS)
 
 
+ROW_TEMPLATE_KINDS = ("SP2E", "SPT", "THPTQG", "HSCA")
+
+
+def _plain_row(block):
+    if "tagCodes" in block:
+        block["tagCodes"] = []
+    slots = block.get("slots")
+    if not isinstance(slots, list):
+        return
+    kept = []
+    for slot in slots:
+        rest = {k: v for k, v in slot.items() if k not in ("tagCodes", "index")}
+        if any(not (k == "knowledgeScope" and len((v or {}).get("nodeIds") or []) == 0) for k, v in rest.items()):
+            kept.append({k: v for k, v in slot.items() if k != "tagCodes"})
+    if kept:
+        block["slots"] = kept
+    else:
+        del block["slots"]
+
+
+def apply_row_templates_no_default_conditions(code, doc):
+    """V202612071200 (UNI-3060, uniworkos 1759, 1761): row templates of SP2E, SPT, THPTQG, H-SCA carry no row or
+    cluster labels; Toán of SP2E, SPT is a matrix and stays as it is."""
+    kind = code.split("_")[0]
+    if kind not in ROW_TEMPLATE_KINDS:
+        return
+
+    def sections(items):
+        for section in items:
+            if kind in ("SP2E", "SPT") and section.get("subjectCode") == "TOAN":
+                continue
+            if isinstance(section.get("blocks"), list):
+                for block in section["blocks"]:
+                    _plain_row(block)
+
+    for part in doc.get("parts") or []:
+        if isinstance(part.get("sections"), list):
+            sections(part["sections"])
+        if isinstance(part.get("subjectPool"), list):
+            sections(part["subjectPool"])
+        for option in part.get("options") or []:
+            if isinstance(option.get("sections"), list):
+                sections(option["sections"])
+
+
 def template_row(code):
     """The template as the database holds it after every migration, as an independent copy."""
     row = copy.deepcopy(TEMPLATE_ROWS[code])
     if code in ("SP2E_ANH_2026", "SP2E_SU_2026", "SP2E_ECON_LAW_2026"):
         apply_sp2e_points_fix(code, row["doc"])
     apply_answer_quota_question_set(code, row["doc"])
+    apply_row_templates_no_default_conditions(code, row["doc"])
     return row
 
 

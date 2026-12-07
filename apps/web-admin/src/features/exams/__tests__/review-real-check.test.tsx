@@ -122,6 +122,27 @@ describe("kiểm tra kỹ, nhánh thật", () => {
     expect(screen.queryByText(/staleReason/)).not.toBeInTheDocument();
   });
 
+  it("uniworkos 1772: quay lại cùng cấu hình bước 1 thì theo tiếp lần chạy; cấu hình bước 1 đã đổi thì là luồng mới", async () => {
+    server.on("GET", RUN_PATH, running);
+    const first = await startDeepCheck();
+    const exam = mapExamDetail(examDetailWire());
+    first.unmount();
+
+    const same = renderWithProviders(<ExamReviewCheck exam={exam} onPreview={() => {}} active />, { client: first.client });
+    expect(await screen.findByText("Đang kiểm tra kỹ")).toBeInTheDocument();
+    same.unmount();
+
+    const polls = runPolls();
+    renderWithProviders(
+      <ExamReviewCheck exam={{ ...exam, partCodes: [...exam.partCodes, "OTHER"] }} onPreview={() => {}} active />,
+      { client: first.client },
+    );
+    expect(await screen.findByRole("button", { name: "Kiểm tra kỹ" })).toBeInTheDocument();
+    expect(screen.queryByText("Đang kiểm tra kỹ")).not.toBeInTheDocument();
+    await tick(POLL_MS * 3);
+    expect(runPolls()).toBe(polls);
+  });
+
   it("gỡ màn khỏi cây thì dừng hỏi dù lần chạy chưa xong", async () => {
     server.on("GET", RUN_PATH, running);
     const view = await startDeepCheck();

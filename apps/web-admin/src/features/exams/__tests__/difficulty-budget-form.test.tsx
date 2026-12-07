@@ -195,9 +195,10 @@ describe("AC-A2 ô độ khó của môn", () => {
   it("DS theo tỷ lệ: đủ 100% mà quy ra số câu nhỏ hơn tổng các dòng thì từ chối", async () => {
     const user = userEvent.setup();
     const row = wireBlock("r1", { name: "Dong 1", questionCount: 10, matrix: byDifficulty({ [NB]: 8 }) });
+    // Kỳ còn nhập tỷ lệ ở môn DS ẩn lớp: V-SAT Địa lí (SPT bỏ nhập tỷ lệ từ uniworkos 1760).
     const { server } = boot({
-      kind: "SPT",
-      parts: oneSection(wireSection("sec-su", "SU", [row, wireBlock("r2", { name: "Dong 2" })], { matrix: byDifficulty({ [NB]: 50 }, { unit: "PERCENT", difficultyEnforcement: "REFERENCE" }) })),
+      kind: "VSAT",
+      parts: oneSection(wireSection("sec-su", "DIA", [row, wireBlock("r2", { name: "Dong 2" })], { matrix: byDifficulty({ [NB]: 50 }, { unit: "PERCENT", difficultyEnforcement: "REFERENCE" }) })),
     });
     openStructure("?section=sec-su");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });

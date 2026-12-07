@@ -179,7 +179,7 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
     });
   });
 
-  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null, fixedBlockCounts: true) khóa phạm vi nhưng mở sửa bảng tổng quan", async () => {
+  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null, fixedBlockCounts: true) khóa phạm vi, không có bảng tổng quan (uniworkos 1771)", async () => {
     const reviewPart = { ...FIXED_PART, name: "Bài ôn", questionCount: 20, questionCountOnPaper: 20, durationMinutes: 45 };
     const publishedReview = examDetailWire({
       code: "HSCA-REV-001",
@@ -244,9 +244,9 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
 
     const { renderExamsUi } = await import("./render-exams-ui");
     renderExamsUi(<ExamGeneralForm mode="edit" examId={EXAM_ID} />);
-    const table = await screen.findByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" });
-    const countInput = within(table).getByRole("textbox", { name: /^Số câu của/ });
-    expect(countInput).not.toHaveAttribute("readonly");
+    // uniworkos 1771: số câu, thời lượng, thang của bài ôn đặt ở bước 2, bước này không còn bảng tổng quan.
+    expect(await screen.findByText(/Bài ôn không khai cấu trúc ở bước này/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" })).toBeNull();
     expect(server.calls("GET", EXAM_PATH)).toHaveLength(1);
   });
 

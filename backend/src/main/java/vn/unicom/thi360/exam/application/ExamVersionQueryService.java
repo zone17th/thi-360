@@ -175,10 +175,11 @@ public class ExamVersionQueryService {
                 'listing', %s,
                 'examQuotas', s.exam_quotas)
                 || case when e.build_mode <> 'STANDARD' then jsonb_build_object('buildMode', e.build_mode)
-                   else '{}'::jsonb end)::text
+                   else '{}'::jsonb end
+                || %s)::text
                 from exam.exam e join exam.exam_structure s on s.exam_id=e.id
                 left join exam.exam_kind_profile p on p.exam_item_id=e.kind_item_id where e.id=?
-                """.formatted(ExamListingSnapshot.WORKING_JSON_SQL), String.class, examId);
+                """.formatted(ExamListingSnapshot.WORKING_JSON_SQL, ExamPartCodes.configSql("e")), String.class, examId);
         return json(config);
     }
 

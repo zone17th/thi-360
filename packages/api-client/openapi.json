@@ -6106,10 +6106,22 @@
             "type" : "array"
           },
           "partCode" : {
-            "description" : "Mã phần; bắt buộc khi scope = PART",
+            "deprecated" : true,
+            "description" : "Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị",
             "maxLength" : 30,
             "minLength" : 0,
             "type" : "string"
+          },
+          "partCodes" : {
+            "description" : "Các phần của bài Theo phần (một hoặc nhiều, UNI-3060); bắt buộc ít nhất một khi scope = PART. Máy chủ xếp theo thứ tự cấu trúc; thời lượng và thang điểm cộng theo các phần",
+            "items" : {
+              "maxLength" : 30,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
           },
           "scope" : {
             "description" : "FULL | PART | SUBJECT; phải nằm trong scopes của hồ sơ kỳ thi",
@@ -7968,8 +7980,15 @@
             "type" : "string"
           },
           "partCode" : {
-            "description" : "Mã phần khi scope = PART",
+            "description" : "Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes",
             "type" : "string"
+          },
+          "partCodes" : {
+            "description" : "Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "parts" : {
             "description" : "Cấu trúc đang chỉnh của bản làm việc",
@@ -8045,7 +8064,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "parts", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt", "versions", "yearsConfirmed" ],
+        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "partCodes", "parts", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt", "versions", "yearsConfirmed" ],
         "type" : "object"
       },
       "ExamDiscontinueRequest" : {
@@ -10255,8 +10274,15 @@
             "type" : "string"
           },
           "partCode" : {
-            "description" : "Mã phần khi scope = PART",
+            "description" : "Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes",
             "type" : "string"
+          },
+          "partCodes" : {
+            "description" : "Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "practiceScoring" : {
             "description" : "Mặc định chấm luyện tập",
@@ -10305,7 +10331,7 @@
             "description" : "Người cập nhật gần nhất"
           }
         },
-        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt" ],
+        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "partCodes", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt" ],
         "type" : "object"
       },
       "ExamTemplatePartSummary" : {
@@ -11866,6 +11892,10 @@
           "percent" : {
             "type" : "number"
           },
+          "questionKind" : {
+            "enum" : [ "SINGLE", "SET" ],
+            "type" : "string"
+          },
           "type" : {
             "enum" : [ "PRESENT", "COUNT", "ONLY_IN_GROUP", "SOURCE" ],
             "type" : "string"
@@ -12381,6 +12411,31 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "OldestWaitingSince" : {
+        "properties" : {
+          "duplicateUnrefunded" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lateSuccessPending" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "paidUnfulfilled" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "paymentUnknownOver24h" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "refundUnknown" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "OmittedEssayGroup" : {
         "description" : "Nhóm tự luận tạm bỏ qua: tên và điểm phần đó đã mang (TM 10.1, 2B K1)",
         "properties" : {
@@ -12456,6 +12511,9 @@
           "needsReview" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "oldestWaitingSince" : {
+            "$ref" : "#/components/schemas/OldestWaitingSince"
           },
           "paidUnfulfilled" : {
             "format" : "int64",
@@ -18466,10 +18524,22 @@
             "type" : "string"
           },
           "partCode" : {
-            "description" : "Mã phần khi scope = PART",
+            "deprecated" : true,
+            "description" : "Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị",
             "maxLength" : 30,
             "minLength" : 0,
             "type" : "string"
+          },
+          "partCodes" : {
+            "description" : "Các phần khi scope = PART (một hoặc nhiều, UNI-3060); null = giữ nguyên",
+            "items" : {
+              "maxLength" : 30,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
           },
           "practiceScoring" : {
             "description" : "RAW | LINEAR",
@@ -30326,11 +30396,24 @@
             "type" : "string"
           }
         }, {
+          "deprecated" : true,
+          "description" : "Mã một phần (cách gửi cũ); dùng partCodes",
           "in" : "query",
           "name" : "partCode",
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "description" : "Các phần của bài Theo phần (UNI-3060)",
+          "in" : "query",
+          "name" : "partCodes",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",

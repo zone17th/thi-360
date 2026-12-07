@@ -126,8 +126,7 @@ class ExamCreateIT extends AbstractIntegrationTest {
         for (String selection : new String[]{
                 "\"kind\":\"THPTQG\",\"scope\":\"PART\",\"partCode\":\"P3\",\"subjectCode\":\"DIA\"",
                 "\"kind\":\"VACT\",\"scope\":\"PART\",\"partCode\":\"LOGIC\"",
-                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\"",
-                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\",\"buildMode\":\"REVIEW\""}) {
+                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\""}) {
             mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
                             .header("Idempotency-Key", UUID.randomUUID().toString())
                             .contentType(MediaType.APPLICATION_JSON)
@@ -136,6 +135,29 @@ class ExamCreateIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.fieldErrors[0].field").value("durationMinutes"))
                     .andExpect(jsonPath("$.fieldErrors[0].code").value("EXAM_DURATION_REQUIRED"));
         }
+    }
+
+    /** uniworkos 1771: a review sets its duration and scale on the structure screen, so step 1 sends neither. */
+    @Test
+    void sharedReviewIsCreatedWithoutDurationAndTakesThemLater() throws Exception {
+        String created = mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\","
+                                + "\"buildMode\":\"REVIEW\",\"name\":\"Review\",\"code\":\"T-" + UUID.randomUUID().toString().substring(0, 8) + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.timing").value("SHARED"))
+                .andExpect(jsonPath("$.durationMinutes").doesNotExist())
+                .andExpect(jsonPath("$.maxScore").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        var exam = mapper.readTree(created);
+        mockMvc.perform(patch("/api/v1/admin/exams/{id}", exam.path("id").asText()).with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"durationMinutes\":30,\"maxScore\":10,\"expectedRevision\":"
+                                + exam.path("revision").asLong() + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.durationMinutes").value(30))
+                .andExpect(jsonPath("$.maxScore").value(10));
     }
 
     @Test
@@ -181,13 +203,9 @@ class ExamCreateIT extends AbstractIntegrationTest {
             org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("requiredPointsPerQuestion").decimalValue())
                     .isEqualByComparingTo("0.25");
         }
-        String[][] tags = {{"ANH_DOC_DIEN"}, {"ANH_DOC_DIEN"},
-                {"ANH_SAP_XEP_HOI_THOAI", "ANH_SAP_XEP_DOAN"},
-                {"ANH_DOC_DIEN_CAU"}, {"ANH_DOC_HIEU"}, {"ANH_DOC_HIEU"}};
-        for (int i = 0; i < tags.length; i++) {
-            var actual = new java.util.ArrayList<String>();
-            blocks.get(i).path("tagCodes").forEach(tag -> actual.add(tag.asText()));
-            org.assertj.core.api.Assertions.assertThat(actual).containsExactly(tags[i]);
+        // V202612071200 (uniworkos 1761): the THPTQG English rows carry no default labels any more.
+        for (int i = 0; i < starts.length; i++) {
+            org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("tagCodes")).isEmpty();
             if (i != 2) {
                 org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("childAnswerType").asText())
                         .isEqualTo("SINGLE_CHOICE");
@@ -306,6 +324,175 @@ class ExamCreateIT extends AbstractIntegrationTest {
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.code").value("EXAM_TEMPLATE_MISMATCH"));
         }
+    }
+
+    // ------------------------------------------------------------------ UNI-3060: một hoặc nhiều phần
+
+    @Test
+    void aPartExamOfSeveralKindPartsJoinsTheirTemplatesInTheChosenOrderAndAddsUpPoints() throws Exception {
+        var math = createPart("HSA", "[\"TOAN\"]", null);
+        var literature = createPart("HSA", "[\"VAN\"]", null);
+        var both = createPart("HSA", "[\"TOAN\",\"VAN\"]", null);
+        assertThat(both.path("scope").asText()).isEqualTo("PART");
+        assertThat(both.path("partCode").asText()).isEqualTo("TOAN");
+        assertThat(mapper.convertValue(both.path("partCodes"), List.class)).containsExactly("TOAN", "VAN");
+        assertThat(both.path("templateCode").asText()).isEqualTo("HSA_PART_MATH");
+        assertThat(both.path("parts")).hasSize(2);
+        assertThat(both.path("parts").get(0).path("name").asText())
+                .isEqualTo(math.path("parts").get(0).path("name").asText());
+        assertThat(both.path("parts").get(1).path("name").asText())
+                .isEqualTo(literature.path("parts").get(0).path("name").asText());
+        assertThat(both.path("parts").get(0).path("order").asInt()).isEqualTo(1);
+        assertThat(both.path("parts").get(1).path("order").asInt()).isEqualTo(2);
+        assertThat(both.path("parts").get(0).path("id").asText())
+                .isNotEqualTo(both.path("parts").get(1).path("id").asText());
+        assertThat(both.path("questionCount").asInt())
+                .isEqualTo(math.path("questionCount").asInt() + literature.path("questionCount").asInt());
+        assertThat(both.path("maxScore").decimalValue())
+                .isEqualByComparingTo(math.path("maxScore").decimalValue().add(literature.path("maxScore").decimalValue()));
+        Integer stored = jdbc.queryForObject("SELECT duration_minutes FROM exam.exam WHERE id = ?::uuid", Integer.class,
+                both.path("id").asText());
+        Integer mathMinutes = jdbc.queryForObject("SELECT duration_minutes FROM exam.exam WHERE id = ?::uuid",
+                Integer.class, math.path("id").asText());
+        Integer literatureMinutes = jdbc.queryForObject("SELECT duration_minutes FROM exam.exam WHERE id = ?::uuid",
+                Integer.class, literature.path("id").asText());
+        assertThat(stored).isEqualTo(mathMinutes + literatureMinutes);
+        assertThat(jdbc.queryForObject("SELECT array_to_string(part_codes, ',') FROM exam.exam WHERE id = ?::uuid",
+                String.class, both.path("id").asText())).isEqualTo("TOAN,VAN");
+
+        var reversed = createPart("HSA", "[\"VAN\",\"TOAN\"]", null);
+        assertThat(mapper.convertValue(reversed.path("partCodes"), List.class)).containsExactly("VAN", "TOAN");
+        assertThat(reversed.path("parts").get(0).path("name").asText())
+                .isEqualTo(literature.path("parts").get(0).path("name").asText());
+    }
+
+    @Test
+    void aSharedClockPartExamOfSeveralPartsAddsUpTheTemplateScales() throws Exception {
+        var both = createPart("VACT", "[\"LANGUAGE\",\"LOGIC\"]", 60);
+        assertThat(both.path("parts")).hasSize(2);
+        assertThat(both.path("durationMinutes").asInt()).isEqualTo(60);
+        assertThat(both.path("maxScore").decimalValue()).isEqualByComparingTo("720");
+    }
+
+    @Test
+    void vactPartsAreLanguageMathLogicAndReasoningAndAllFourMakeTheWholeExam() throws Exception {
+        // uniworkos 1768: Toán học has its own part template; Tư duy khoa học is Logic plus Suy luận.
+        var math = createPart("VACT", "[\"TOAN\"]", 60);
+        assertThat(math.path("templateCode").asText()).isEqualTo("VACT_PART_TOAN");
+        assertThat(math.path("questionCount").asInt()).isEqualTo(30);
+        assertThat(math.path("maxScore").decimalValue()).isEqualByComparingTo("300");
+        var all = createPart("VACT", "[\"LANGUAGE\",\"TOAN\",\"LOGIC\",\"REASONING\"]", 150);
+        assertThat(all.path("parts")).hasSize(4);
+        assertThat(all.path("questionCount").asInt()).isEqualTo(120);
+        assertThat(all.path("maxScore").decimalValue()).isEqualByComparingTo("1200");
+        String code = "M-" + UUID.randomUUID().toString().substring(0, 8);
+        mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"VACT\",\"scope\":\"PART\",\"partCodes\":[\"THINKING\"],"
+                                + "\"durationMinutes\":60,\"name\":\"Draft\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_PART_OR_SUBJECT_REQUIRED"));
+    }
+
+    @Test
+    void aPartExamWithAnUnknownPartAmongSeveralIsRejectedAndNoPartIsRequired() throws Exception {
+        String code = "M-" + UUID.randomUUID().toString().substring(0, 8);
+        mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"HSA\",\"scope\":\"PART\",\"partCodes\":[\"TOAN\",\"UNKNOWN\"],"
+                                + "\"name\":\"Draft\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_PART_OR_SUBJECT_REQUIRED"));
+        mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"HSA\",\"scope\":\"PART\",\"partCodes\":[],"
+                                + "\"name\":\"Draft\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_PART_OR_SUBJECT_REQUIRED"));
+    }
+
+    @Test
+    void changingThePartsOfADraftReloadsEveryChosenPartAndTheListShowsThem() throws Exception {
+        var single = createPart("HSA", "[\"TOAN\"]", null);
+        String id = single.path("id").asText();
+        var patched = patchExam(id, "{\"partCodes\":[\"TOAN\",\"SCIENCE\"],\"confirmReplace\":true,"
+                + "\"expectedRevision\":" + single.path("revision").asLong() + "}");
+        assertThat(mapper.convertValue(patched.path("partCodes"), List.class)).containsExactly("TOAN", "SCIENCE");
+        assertThat(patched.path("parts")).hasSize(2);
+        assertThat(patched.path("maxScore").decimalValue()).isEqualByComparingTo("100");
+        mockMvc.perform(get("/api/v1/admin/exams").with(asUser(Permissions.EXAM_VIEW))
+                        .param("q", single.path("code").asText()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].partCode").value("TOAN"))
+                .andExpect(jsonPath("$.items[0].partCodes[0]").value("TOAN"))
+                .andExpect(jsonPath("$.items[0].partCodes[1]").value("SCIENCE"));
+
+        // Reloading one of the part templates keeps both parts.
+        loadTemplate(id, "HSA_PART_SCIENCE");
+        var reloaded = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", id)
+                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(reloaded.path("parts")).hasSize(2);
+        mockMvc.perform(get("/api/v1/admin/exams/{id}", id).with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(jsonPath("$.maxScore").value(100));
+    }
+
+    @Test
+    void aNewStepOneSetupStartsANewCheckFlowWithoutTheOldResultOrRun() throws Exception {
+        // uniworkos 1772: the check of the old setup is neither shown nor finished into the new flow.
+        var single = createPart("HSA", "[\"TOAN\"]", null);
+        String id = single.path("id").asText();
+        String checkUrl = "/api/v1/admin/exams/" + id + "/check";
+        mockMvc.perform(post(checkUrl).with(asUser(Permissions.EXAM_MODIFY))).andExpect(status().isOk());
+        mockMvc.perform(get(checkUrl).with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").exists());
+        UUID running = UUID.randomUUID();
+        jdbc.update("INSERT INTO exam.exam_check_job (id,exam_id,state,started_by,started_at) "
+                + "VALUES (?,?,'RUNNING',?,now())", running, UUID.fromString(id), UUID.randomUUID());
+        long revision = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}", id)
+                        .with(asUser(Permissions.EXAM_VIEW))).andReturn().getResponse().getContentAsString())
+                .path("revision").asLong();
+
+        patchExam(id, "{\"partCodes\":[\"TOAN\",\"SCIENCE\"],\"confirmReplace\":true,"
+                + "\"expectedRevision\":" + revision + "}");
+
+        assertThat(mockMvc.perform(get(checkUrl).with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).isEqualTo("null");
+        mockMvc.perform(get("/api/v1/admin/exams/{id}", id).with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(jsonPath("$.check.status").value("UNCHECKED"));
+        mockMvc.perform(get("/api/v1/admin/exams").with(asUser(Permissions.EXAM_VIEW))
+                        .param("q", single.path("code").asText()).param("checkStatus", "UNCHECKED"))
+                .andExpect(jsonPath("$.items[0].id").value(id));
+        assertThat(jdbc.queryForMap("SELECT state, error_code FROM exam.exam_check_job WHERE id = ?", running))
+                .containsEntry("state", "FAILED").containsEntry("error_code", "CHECK_RUN_ABANDONED");
+        // A check of the new setup is shown again.
+        mockMvc.perform(post(checkUrl).with(asUser(Permissions.EXAM_MODIFY))).andExpect(status().isOk());
+        mockMvc.perform(get(checkUrl).with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.stale").value(false));
+    }
+
+    @Test
+    void suggestsACodeNamingEveryChosenPart() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/exams/suggested-code")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .param("kind", "HSA").param("scope", "PART").param("partCodes", "TOAN", "VAN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(org.hamcrest.Matchers.matchesPattern("HSA-P-TOAN-VAN-[0-9]{3,}")));
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode createPart(String kind, String partCodes, Integer minutes)
+            throws Exception {
+        return mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"" + kind + "\",\"scope\":\"PART\",\"partCodes\":" + partCodes
+                                + (minutes == null ? "" : ",\"durationMinutes\":" + minutes)
+                                + ",\"name\":\"Multi\",\"code\":\"M-" + UUID.randomUUID().toString().substring(0, 8)
+                                + "\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
     }
 
     @Test

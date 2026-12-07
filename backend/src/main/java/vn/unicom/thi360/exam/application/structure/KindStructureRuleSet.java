@@ -459,7 +459,7 @@ public final class KindStructureRuleSet {
         }
         if (section.mapidMode() != MapidMode.MATRIX) return;
         List<MapidRule> sources = section.mapidRules().stream().filter(rule -> rule.type() == MapidRuleType.SOURCE
-                && rule.groupId() == null && !rule.nodeIds().isEmpty()).toList();
+                && rule.groupId() == null && rule.questionKind() == null && !rule.nodeIds().isEmpty()).toList();
         if (sources.isEmpty()) return;
         for (TopicMatrixRow row : rows) {
             if (row.enforcement() == QuotaEnforcement.REFERENCE || row.nodeIds().isEmpty()) continue;

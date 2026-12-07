@@ -180,7 +180,7 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     openStructure("?section=sec-kt");
     expect(await screen.findByRole("heading", { name: "Các dòng lấy câu" })).toBeInTheDocument();
     await user.click(document.querySelector<HTMLElement>('[data-form-row="k-1"] button')!);
-    const field = await screen.findByRole("textbox", { name: "Số câu" });
+    const field = await screen.findByRole("textbox", { name: /^Số câu/ });
     await user.clear(field);
     await user.type(field, "18");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));

@@ -28,6 +28,7 @@ import {
   emptyRuleForm,
   formFromRule,
   groupSize,
+  kindBlocks,
   type MapidRuleForm,
   ruleCount,
   ruleFormIssues,
@@ -36,7 +37,7 @@ import {
   ruleNeedsNumber,
   ruleUnits,
 } from "../mapid-rules";
-import type { ExamSection, MapidComparator, MapidRule, MapidRuleType, QuestionBlock } from "../types";
+import type { ExamSection, MapidComparator, MapidQuestionKind, MapidRule, MapidRuleType, QuestionBlock } from "../types";
 import { BlockNumberInput } from "./block-number-input";
 import { ChoiceCardGroup } from "./create-exam-fields";
 import { ExamContentText, markExamContent } from "./exam-content-text";
@@ -44,6 +45,7 @@ import { draftId } from "./exam-structure-draft";
 import { useMapidRuleText } from "./mapid-rules-table";
 
 const SUBJECT_SCOPE = "__subject__";
+const KIND_SCOPE = "__kind__:";
 const ALL_RULE_TYPES: readonly MapidRuleType[] = ["PRESENT", "COUNT", "ONLY_IN_GROUP", "SOURCE"];
 const SUBJECT_RULE_TYPES: readonly MapidRuleType[] = ["PRESENT", "COUNT", "SOURCE"];
 
@@ -60,6 +62,11 @@ interface MapidRuleDialogProps {
   rule: MapidRule | null;
   /** Phạm vi khóa của quy tắc (`null`: toàn môn); bỏ trống: người dùng chọn. */
   lockedScope?: string | null;
+  /**
+   * Loại câu chọn được thay cho toàn môn khi `lockedScope` là `null` (uniworkos UNI-1770): ô Áp dụng cho chọn giữa toàn môn và
+   * từng loại câu, không có từng dòng.
+   */
+  questionKinds?: readonly MapidQuestionKind[];
   onSave: (rule: MapidRule, options?: { replaceIds?: readonly string[] }) => void;
   /** Chuyển hộp thoại sang sửa một quy tắc hiện có (khi phát hiện trùng, bao hàm hoặc xung đột). */
   onOpenRule?: (ruleId: string) => void;
@@ -88,7 +95,7 @@ export function MapidRuleDialog(props: MapidRuleDialogProps) {
   );
 }
 
-function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, onOpenChange, onSave, onOpenRule }: MapidRuleDialogProps) {
+function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, questionKinds = [], onOpenChange, onSave, onOpenRule }: MapidRuleDialogProps) {
   const t = useTranslations("exams.mapidRules.dialog");
   const tContent = useTranslations("content");
   const tGroups = useTranslations("exams.structure.subject.groups");
@@ -120,16 +127,17 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
   };
 
   const handleScopeChange = (value: string) => {
-    const nextGroupId = value === SUBJECT_SCOPE ? null : value;
+    const nextGroupId = value === SUBJECT_SCOPE || value.startsWith(KIND_SCOPE) ? null : value;
+    const questionKind = value.startsWith(KIND_SCOPE) ? (value.slice(KIND_SCOPE.length) as MapidQuestionKind) : null;
     if (nextGroupId === null && form.type === "ONLY_IN_GROUP") {
       setNumberInvalid(false);
       setLeftOutside(null);
       setTypeClearedForSubject(true);
-      setForm((current) => ({ ...current, groupId: null, type: null, withNumber: false }));
+      setForm((current) => ({ ...current, groupId: null, questionKind, type: null, withNumber: false }));
       return;
     }
     if (nextGroupId !== null) setTypeClearedForSubject(false);
-    patch({ groupId: nextGroupId });
+    patch({ groupId: nextGroupId, questionKind });
   };
 
   const handleTypeChange = (type: MapidRuleType) => {
@@ -144,9 +152,11 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
 
   const group = form.groupId ? (groups.find((item) => item.id === form.groupId) ?? null) : null;
   const groupGone = form.groupId !== null && !group;
+  const kind = form.groupId === null ? form.questionKind : null;
   const scopeName = group ? group.name || tGroups("untitled") : subjectName;
   const markedScopeName = group?.name ? markExamContent(scopeName) : scopeName;
-  const scopeValue = form.groupId === null ? SUBJECT_SCOPE : group ? group.id : "";
+  const scopeValue = form.groupId === null ? (kind ? `${KIND_SCOPE}${kind}` : SUBJECT_SCOPE) : group ? group.id : "";
+  const kindChoice = lockedScope === null && questionKinds.length > 0;
   const units = ruleUnits(view, form);
   const issues = ruleFormIssues(form, view);
   const needsNumber = ruleNeedsNumber(form.type, form.withNumber);
@@ -169,12 +179,21 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
     return t("scope.groupUnknown", { name });
   };
 
+  const kindOption = (value: MapidQuestionKind) => {
+    const kindUnits = ruleUnits(view, { groupId: null, questionKind: value });
+    return {
+      value: `${KIND_SCOPE}${value}`,
+      label: kindUnits === null ? t("scope.kindUnknown", { kind: value }) : t("scope.kind", { kind: value, units: kindUnits }),
+    };
+  };
+
   const scopeOptions = [
     {
       value: SUBJECT_SCOPE,
       label: section.questionCount === null ? t("scope.subject") : t("scope.subjectCount", { total: section.questionCount }),
     },
-    ...groups
+    ...(kindChoice ? questionKinds : kind ? [kind] : []).map(kindOption),
+    ...(kindChoice ? [] : groups)
       .filter((block) => block.omitted !== true || block.id === form.groupId)
       .map((block) => ({
         value: block.id,
@@ -184,7 +203,9 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
 
   const scopeHint = groupGone
     ? undefined
-    : group
+    : kind
+      ? t("scope.kindHint", { rows: format.list(kindBlocks(view, kind).map((block) => block.name || tGroups("untitled")), { type: "unit" }) })
+      : group
       ? (() => {
           const size = groupSize(view, group);
           if (size.units !== null && size.total !== null) {
@@ -195,9 +216,9 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
           }
           return t("scope.groupHintUnknown", { type: typeText(group) });
         })()
-      : section.questionCount === null
-        ? t("scope.subjectHint", { subject: subjectName })
-        : t("scope.subjectHintCount", { subject: subjectName, total: section.questionCount });
+        : section.questionCount === null
+          ? t("scope.subjectHint", { subject: subjectName })
+          : t("scope.subjectHintCount", { subject: subjectName, total: section.questionCount });
 
   const visibleTypes = form.groupId === null ? SUBJECT_RULE_TYPES : ALL_RULE_TYPES;
 
@@ -303,7 +324,9 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
     : numberInvalid
       ? t("issues.NUMBER_INVALID")
       : blockingNumberIssue === "COUNT_ABOVE_GROUP"
-        ? t("issues.COUNT_ABOVE_GROUP", { units: units ?? 0, scope: markedScopeName })
+        ? kind
+          ? t("issues.COUNT_ABOVE_KIND", { units: units ?? 0, kind })
+          : t("issues.COUNT_ABOVE_GROUP", { units: units ?? 0, scope: markedScopeName })
         : blockingNumberIssue
           ? t(`issues.${blockingNumberIssue}`, { total: section.questionCount ?? 0 })
           : budget?.error
@@ -339,8 +362,11 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
     if (form.nodeIds.length === 0) return t("summary.pendingNodes");
     if (needsNumber && (numberInvalid || issues.includes("PERCENT_RANGE"))) return t("summary.pendingCondition");
     const topics = ruleText.topics(form.nodeIds, true);
-    const scopePhrase =
-      form.groupId === null
+    const scopePhrase = kind
+      ? units === null
+        ? t("summary.scopeKindUnknown", { kind })
+        : t("summary.scopeKind", { kind, units })
+      : form.groupId === null
         ? section.questionCount === null
           ? t("summary.scopeSubject")
           : t("summary.scopeSubjectCount", { total: section.questionCount })
@@ -350,6 +376,7 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
 
     if (form.type === "PRESENT") return t("summary.PRESENT", { scopePhrase, topics });
     if (form.type === "SOURCE") {
+      if (kind) return t("summary.SOURCE_KIND", { kind, topics });
       return form.groupId === null
         ? t("summary.SOURCE_SUBJECT", { topics })
         : t("summary.SOURCE_GROUP", { group: markedScopeName, topics });
@@ -496,7 +523,7 @@ function RuleForm({ section, groups, subjectName, reference, rule, lockedScope, 
       <div className="grid grid-cols-1 gap-5 p-1 md:grid-cols-2 md:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           <div data-testid="mapid-rule-scope">
-            {lockedScope !== undefined ? (
+            {lockedScope !== undefined && !kindChoice ? (
               <p tabIndex={-1} className={cn("flex min-w-0 flex-col gap-0.5 rounded-md", focusRing)}>
                 <span className="text-field-label font-medium text-text-secondary">{t("scope.legend")}</span>
                 <span className="text-body font-medium wrap-anywhere text-text">{scopeOptions.find((option) => option.value === scopeValue)?.label}</span>

@@ -47,7 +47,7 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
     expect(screen.queryByRole("button", { name: "Tách dòng" })).toBeNull();
   });
 
-  it("môn khác và bài ôn không có nút", async () => {
+  it("môn khác không có nút; bài ôn Văn mở màn ma trận của bài ôn, không phải màn dòng Văn (uniworkos 1771)", async () => {
     boot({ kind: "HSA", parts: oneSection(wireSection("sec-anh", "ANH", rows())) });
     const english = openStructure("?section=sec-anh");
     await opened();
@@ -55,8 +55,8 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
     english.unmount();
     boot({ kind: "HSA", parts: vanParts(), examOverrides: { buildMode: "REVIEW", scope: "SUBJECT", subjectCode: "VAN" } });
     openStructure("?section=sec-van");
-    await screen.findByRole("button", { name: "Kiểm tra cấu trúc" });
-    expect(screen.queryByRole("button", { name: /Thêm dòng|Xóa dòng/ })).toBeNull();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Các dòng lấy câu" })).toBeNull();
   });
 
   it("THPTQG Văn không còn dòng chữ chỉ đọc, sửa được dòng", async () => {
@@ -99,6 +99,20 @@ describe("AC-B2 thêm dòng rồi sửa, lưu", () => {
     expect(added).toMatchObject({ name: "Dong them", questionType: "QUESTION_SET", setCount: 2, setSize: 3, questionCount: 6 });
     expect(added.templateGroupCode ?? null).toBeNull();
     expect((putCalls(server)[0]!.body as { parts: Wire[] }).parts[0]).toMatchObject({ questionCount: 26, questionCountOnPaper: 26, questionCountRequired: 26 });
+  });
+
+  it.each(["SP2E", "SPT", "THPTQG", "HSCA"])("%s (uniworkos 1759, 1761): dòng mới không gắn sẵn điều kiện nào, kể cả điểm mỗi câu", async (kind) => {
+    const user = userEvent.setup();
+    const { server } = boot({ kind, parts: vanParts() });
+    openStructure("?section=sec-van");
+    await addRow(user);
+    expect(editor().queryByRole("textbox", { name: /Điểm mỗi câu/ })).toBeNull();
+    expect(editor().getByText("Chưa thêm điều kiện nào.")).toBeInTheDocument();
+    await save(user);
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const added = (savedSection(putCalls(server)[0]!).blocks as Wire[]).at(-1)!;
+    expect(added.requiredPointsPerQuestion ?? null).toBeNull();
+    expect(added.tagCodes ?? []).toEqual([]);
   });
 
   it("dòng của mẫu hiện nhãn Theo mẫu, không có ô điểm mỗi câu", async () => {

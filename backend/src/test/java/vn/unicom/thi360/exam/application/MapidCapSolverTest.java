@@ -23,6 +23,7 @@ import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.MapidComparator;
 import vn.unicom.thi360.exam.domain.MapidMode;
+import vn.unicom.thi360.exam.domain.MapidQuestionKind;
 import vn.unicom.thi360.exam.domain.MapidRule;
 import vn.unicom.thi360.exam.domain.MapidRuleType;
 import vn.unicom.thi360.exam.domain.ParticipationMode;
@@ -143,6 +144,28 @@ class MapidCapSolverTest {
         assertThat(result.status()).isEqualTo(SolveStatus.VALID);
         assertThat(carriers(result, null, A, A1)).isEqualTo(2);
         assertThat(picked(result, null)).hasSize(2).contains("s1").doesNotContain("s2");
+    }
+
+    @Test
+    void questionKindRulesBoundOnlyTheBlocksOfTheirKind() {
+        // uniworkos UNI-1770: g1 holds the single questions, g2 the one set; A is exact 2 among the singles and
+        // exact 0 among the set children, while the subject as a whole has no bound.
+        for (int i = 0; i < 4; i++) add(QuestionType.SHORT_ANSWER, candidate("a" + i, QuestionType.SHORT_ANSWER, A));
+        for (int i = 0; i < 2; i++) add(QuestionType.SHORT_ANSWER, candidate("n" + i, QuestionType.SHORT_ANSWER));
+        add(QuestionType.QUESTION_SET, set("setA", List.of(A), List.of(A), List.of(A)));
+        add(QuestionType.QUESTION_SET, set("setFree", List.of(), List.of(), List.of()));
+        List<QuestionBlock> blocks = List.of(single("g1", QuestionType.SHORT_ANSWER, 4), setBlock("g2", 1, 3));
+        ExamSection section = section(7, blocks,
+                kind("singles", MapidQuestionKind.SINGLE, MapidComparator.EXACT, 2, A),
+                kind("sets", MapidQuestionKind.SET, MapidComparator.EXACT, 0, A));
+        for (SolveMode mode : modes()) {
+            PathResult result = solve(section, mode);
+            assertThat(result.status()).as("%s", mode).isEqualTo(SolveStatus.VALID);
+            assertThat(carriers(result, "g1", A)).as("%s", mode).isEqualTo(2);
+            assertThat(picked(result, "g2")).as("%s", mode).containsExactly("setFree");
+        }
+        ExamSection missing = section(7, blocks, kind("setB", MapidQuestionKind.SET, MapidComparator.AT_LEAST, 1, B));
+        assertThat(solve(missing, SolveMode.check()).status()).isEqualTo(SolveStatus.INVALID);
     }
 
     @Test
@@ -373,6 +396,10 @@ class MapidCapSolverTest {
 
     private static MapidRule exact(String id, String groupId, int count, UUID node) {
         return new MapidRule(id, MapidRuleType.COUNT, groupId, List.of(node), MapidComparator.EXACT, count, null);
+    }
+
+    private static MapidRule kind(String id, MapidQuestionKind kind, MapidComparator comparator, int count, UUID node) {
+        return new MapidRule(id, MapidRuleType.COUNT, null, List.of(node), comparator, count, null, null, kind);
     }
 
     private static CatalogItemView node(UUID id, String path) {

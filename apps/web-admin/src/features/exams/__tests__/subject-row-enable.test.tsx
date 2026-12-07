@@ -39,7 +39,7 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
       [
         ...["HSA", "QDA", "BCA"].flatMap((kind) => ["VAN", "ANH"].map((subject) => `${kind}:${subject}`)),
         ...["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `THPTQG:${subject}`),
-        ...["ANH", "SCIENTIFIC_THINKING"].map((subject) => `VACT:${subject}`),
+        "VACT:ANH",
         ...["VAN", "LY", "HOA", "SINH", "DIA", "SU", "ECON_LAW", "ANH"].map((subject) => `SP2E:${subject}`),
         ...["LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `SPT:${subject}`),
         ...["TOAN", "LY", "HOA", "SINH", "VAN", "ANH"].map((subject) => `HSCA:${subject}`),
@@ -52,6 +52,7 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
         ...["HSA", "QDA", "BCA"].flatMap((kind) => ["TOAN", "LY", "HOA", "SINH", "SU", "DIA"].map((subject) => `${kind}:${subject}`)),
         "VACT:TOAN",
         "VACT:VIETNAMESE",
+        "VACT:SCIENTIFIC_THINKING",
         "SP2E:TOAN",
         "SPT:TOAN",
       ].toSorted(),
@@ -69,7 +70,7 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
     }
   });
 
-  it.each([["SP2E", "LY"], ["HSCA", "ANH"], ["VACT", "SCIENTIFIC_THINKING"], ["VSAT", "TOAN"]])(
+  it.each([["VACT", "ANH"], ["VSAT", "TOAN"]])(
     "bài % của %s %s mở DS",
     (kind, subject) => {
       const item = section("s", subject, [block("b")], {
@@ -84,7 +85,8 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
     const percent = section("s", "VAN", [block("b", { matrix: null })], {
       matrix: { mode: "SEPARATE", unit: "PERCENT", cells: [], byGrade: [], byDifficulty: [{ code: "NB", value: 100 }] },
     });
-    for (const kind of ["HSA", "QDA", "BCA", "THPTQG"]) {
+    // SP2E, SPT, H-SCA bỏ nhập theo tỷ lệ như HSA (uniworkos 1760, 1761): bài % cũ mở MD, đọc được, không mất dữ liệu.
+    for (const kind of ["HSA", "QDA", "BCA", "THPTQG", "SP2E", "SPT", "HSCA"]) {
       const entry = subjectFormFor(kind, "VAN")!;
       expect(fitsForm(percent, entry, { kindCode: kind, subjectCode: "VAN" })).toEqual({ fits: false, reason: "PERCENT_ENTRY" });
       expect(selectAllSubjectForms(standardExam(kind), [part("p", [percent])]).s).toEqual({ form: "DEFAULT", notice: true, reason: "PERCENT_ENTRY" });

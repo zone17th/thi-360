@@ -24,6 +24,7 @@ import { KnowledgeScopeField } from "./knowledge-scope-field";
 import { AllocationGap } from "./allocation-gap";
 import { AudioChip, blockAvailableInput, blockShare, sectionAudio } from "./block-row-metrics";
 import { ScrollableTable } from "./scrollable-table";
+import { SectionCheckStatusSlot } from "./section-check-status";
 import { ReferenceDistributions } from "./subject-allocation-extras";
 import { useSupportsMapidRules } from "../hsa-enforcement";
 import { isLiteratureSection, type rowAddState } from "../literature-rows";
@@ -201,6 +202,7 @@ export function ExamStructureSubjectPanel({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
+          <SectionCheckStatusSlot />
           <p role="status" className="flex flex-wrap items-center gap-2 text-body">
             <span className="text-text-muted">{t("allocated")}</span>
             <span className="font-semibold text-text tabular-nums">

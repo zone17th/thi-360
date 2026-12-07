@@ -12,7 +12,9 @@ import {
   describeRule,
   formatRuleTopicNames,
   type GroupRule,
+  isKindRule,
   mapidRuleAnchor,
+  ruleQuestionKinds,
   type RuleSentence,
 } from "../mapid-rules";
 import type { ExamSection, MapidRule, QuestionBlock } from "../types";
@@ -45,7 +47,12 @@ export function useMapidRuleText(reference: ContentReference | undefined) {
     [t],
   );
   const scopeText = useCallback(
-    (sentence: RuleSentence, marked = false) => (sentence.scope === "SUBJECT" ? t("scopeSubject") : groupName(sentence.group, sentence.deletedGroupName, marked)),
+    (sentence: RuleSentence, marked = false) =>
+      sentence.scope === "SUBJECT"
+        ? t("scopeSubject")
+        : sentence.questionKind
+          ? t("scopeKind", { kind: sentence.questionKind })
+          : groupName(sentence.group, sentence.deletedGroupName, marked),
     [groupName, t],
   );
   const sentence = useCallback(
@@ -131,7 +138,7 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
           rule: text.sentence(view, warning.subjectRule, true),
         });
       case "ABOVE_UNITS":
-        return t(rule.groupId ? "warning.ABOVE_UNITS_GROUP" : "warning.ABOVE_UNITS_SUBJECT", { units: warning.units });
+        return t(rule.groupId ? "warning.ABOVE_UNITS_GROUP" : isKindRule(rule) ? "warning.ABOVE_UNITS_KIND" : "warning.ABOVE_UNITS_SUBJECT", { units: warning.units });
       case "ABOVE_ONLY_GROUP":
         return t("warning.ABOVE_ONLY_GROUP", {
           topics: text.topics(rule.nodeIds, true),
@@ -151,7 +158,9 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
   const fixLabel = (rule: MapidRule, warning: RuleWarning, count: number): string =>
     rule.groupId
       ? t("warning.fixGroup", { group: text.scopeLabel(groups, rule.groupId), count })
-      : t(warning.code === "SUBJECT_BELOW_GROUPS" ? "warning.fixRaiseSubject" : "warning.fixLowerSubject", { count });
+      : rule.questionKind
+        ? t("warning.fixKind", { kind: rule.questionKind, count })
+        : t(warning.code === "SUBJECT_BELOW_GROUPS" ? "warning.fixRaiseSubject" : "warning.fixLowerSubject", { count });
 
   const remove = (rule: MapidRule) => {
     onChange(rules.filter((item) => item.id !== rule.id));
@@ -273,6 +282,7 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
         reference={reference}
         rule={editing === "new" ? null : editing}
         lockedScope={lockedScope()}
+        questionKinds={scope === null ? ruleQuestionKinds(view) : undefined}
         onSave={save}
         onOpenRule={(id) => {
           const target = rules.find((item) => item.id === id);

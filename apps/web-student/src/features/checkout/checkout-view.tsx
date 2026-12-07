@@ -3,16 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, cn, EmptyState, focusRing, Skeleton, StatusChip } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
-import {
-  ArrowLeft,
-  Check,
-  Clock,
-  Info,
-  ShieldCheck,
-  TriangleAlert,
-  UserCheck,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Clock, Info, ShieldCheck, TriangleAlert, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -26,6 +17,7 @@ import {
   type SessionLoader,
   type StudentSession,
 } from "@/features/session/api";
+import { BenefitList } from "@/features/storefront/benefit-list";
 import { type ExamAccessLoader, loadExamAccess } from "@/features/storefront/exam-access";
 import { isBundleProduct, rangeText, REVIEW_BUILD_MODE } from "@/features/storefront/format";
 import { FormatChip } from "@/features/storefront/product-card";
@@ -1033,45 +1025,18 @@ export function CheckoutView({
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-t border-border pt-3 text-caption text-text-secondary">
-                    {product.resultView && (
-                      <span>
-                        {detailRights.has(`resultViews.${product.resultView}`)
+                  <BenefitList
+                    dense
+                    className="border-t border-border pt-3"
+                    benefits={product.benefits}
+                    resultViewLabel={
+                      product.resultView
+                        ? detailRights.has(`resultViews.${product.resultView}`)
                           ? detailRights(`resultViews.${product.resultView}`)
-                          : product.resultView}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      {product.benefits.aiExplanation ? (
-                        <Check aria-hidden className="size-3.5 text-primary-text" />
-                      ) : (
-                        <X aria-hidden className="size-3.5 text-text-muted" />
-                      )}
-                      {detailRights("ai")}: {product.benefits.aiExplanation ? detailRights("yes") : detailRights("no")}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      {product.benefits.strengthWeakness ? (
-                        <Check aria-hidden className="size-3.5 text-primary-text" />
-                      ) : (
-                        <X aria-hidden className="size-3.5 text-text-muted" />
-                      )}
-                      {detailRights("strengths")}:{" "}
-                      {product.benefits.strengthWeakness ? detailRights("yes") : detailRights("no")}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      {product.benefits.practice ? (
-                        <Check aria-hidden className="size-3.5 text-primary-text" />
-                      ) : (
-                        <X aria-hidden className="size-3.5 text-text-muted" />
-                      )}
-                      {detailRights("practice")}: {product.benefits.practice ? detailRights("yes") : detailRights("no")}
-                    </span>
-                  </div>
-                  {product.benefits.note && (
-                    <p data-exam-content className="text-caption text-text-secondary">
-                      {product.benefits.note}
-                    </p>
-                  )}
+                          : product.resultView
+                        : null
+                    }
+                  />
                 </section>
 
                 <section

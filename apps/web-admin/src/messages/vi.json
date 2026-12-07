@@ -2828,6 +2828,9 @@
     }
   },
   "shell": {
+    "waitingGrading": "{count} câu tự luận chờ chấm",
+    "collapseLabel": "Thu gọn menu",
+    "closeLabel": "Đóng menu",
     "collapseMenu": "Thu gọn thanh menu",
     "expandMenu": "Mở rộng thanh menu",
     "collapseGroups": "Thu gọn tất cả nhóm",
@@ -5081,8 +5084,6 @@
           "checked": "Lần kiểm nguồn gần nhất xác nhận môn này đủ câu để sinh đề theo cấu trúc đã lưu. Bạn có thể tiếp tục.",
           "errors": "Lần kiểm nguồn gần nhất còn {count, number} lỗi ở môn này. Mở bước 4 để xem lỗi, sửa các dòng được báo rồi kiểm tra lại.",
           "configuration": "Cấu hình của môn chưa hoàn tất. Bổ sung phần còn thiếu, rồi mở bước 4 để kiểm tra nguồn câu.",
-          "incomplete": "Cấu hình của môn chưa hoàn tất hoặc lần kiểm nguồn gần nhất chưa đạt. Mở bước 4 để xem lỗi, sửa cấu hình rồi kiểm tra lại.",
-          "noCheck": "Bài thi chưa có kết quả kiểm nguồn câu. Nguồn câu của môn này chưa được xác nhận.",
           "needsCheck": "Nguồn câu của môn chưa được xác nhận: có thể chưa kiểm, lần kiểm chưa có kết luận, hoặc cấu trúc hay ngân hàng câu đã đổi.",
           "unconfirmed": "Lần kiểm nguồn gần nhất chưa xác nhận được môn này có đủ câu để sinh đề.",
           "STRUCTURE_CHANGED": "Cấu trúc bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
@@ -5410,18 +5411,6 @@
       },
       "scoringExamples": {
         "description": "Chỉ để đối chiếu cách chấm của kỳ thi. Khối này không có ô nhập.",
-        "hsca": {
-          "caption": "H-SCA · cách chấm theo dạng câu",
-          "childNote": "Câu con trong chùm chấm theo dạng của từng câu con. Cộng điểm trước, làm tròn ở kết quả cuối.",
-          "colBlank": "Bỏ trống",
-          "colCorrect": "Đúng",
-          "colPartial": "Đúng một phần",
-          "colType": "Dạng câu",
-          "colWrong": "Sai",
-          "notApplicable": "Không áp dụng",
-          "pendingBody": "Đúng một phần là chọn đúng nhưng chưa đủ và không chọn phương án sai. Có phương án sai thì được 0 điểm.",
-          "pendingTitle": "Luật chấm câu nhiều đáp án chờ BA xác nhận"
-        },
         "title": "Ví dụ chấm",
         "vsat": {
           "clozeExample": "Đúng 4/5 vị trí được {part}/{total}",
@@ -5633,7 +5622,8 @@
         "valid": "Cấu trúc hợp lệ",
         "invalidTitle": "Cấu trúc cần hoàn thiện ({count, number} vấn đề)",
         "goToFix": "Đến vị trí cần sửa"
-      }
+      },
+      "reviewInfoBlocked": "Thời lượng hoặc thang điểm của bài ôn chưa hợp lệ. Sửa ở đầu màn môn rồi lưu lại."
     },
     "listing": {
       "buyersLink": "Người mua",
@@ -7008,7 +6998,7 @@
       "scopeFull": "Toàn bài",
       "scopeFullDescription": "Đủ các phần của kỳ thi",
       "scopePart": "Theo phần",
-      "scopePartDescription": "Một phần của kỳ thi",
+      "scopePartDescription": "Một hoặc nhiều phần của kỳ thi",
       "scopeSubject": "Theo môn",
       "scopeSubjectDescription": "Đủ các phần của một môn",
       "scopeOnly": "Kỳ thi này chỉ có phạm vi này",
@@ -7128,16 +7118,15 @@
         "noKindsDescription": "Danh mục kỳ thi đang trống. Thêm kỳ thi ở mục Danh mục rồi quay lại.",
         "subject": "Môn",
         "subjectHint": "{count, number} môn có mẫu cấu trúc; môn chưa có mẫu thì bảng tổng quan để trống",
-        "subjectBeforePartHint": "Chọn môn trước, rồi chọn phần của môn đó",
+        "subjectBeforePartHint": "Chọn môn trước, rồi chọn một hoặc nhiều phần của môn đó",
         "subjectPlaceholder": "Chọn môn",
         "noTemplate": "{subject} chưa có mẫu cấu trúc. Bảng tổng quan để trống: nhập số câu, thời lượng và điểm.",
         "part": "Phần thi",
-        "partHint": "Bài Theo phần chỉ gồm phần được chọn",
+        "partHint": "Chọn một hoặc nhiều phần. Thời lượng và thang điểm là tổng các phần được chọn",
         "noPart": "Môn này chưa có phần nào để chọn.",
         "notPublishableNotice": "Toàn bộ môn {subject} là tự luận – tạm bỏ qua trong V1",
         "notPublishableDraft": "Bài này chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "durationRequiredPart": "Chưa nhập thời lượng. Bài theo phần phải có thời lượng riêng.",
-        "durationRequiredReview": "Chưa nhập thời lượng. Bài ôn không có thời lượng mặc định.",
         "durationRequiredCustom": "Chưa nhập thời lượng. Bài riêng của {kind} không có thời lượng mặc định.",
         "durationRequiredSubject": "Chưa nhập thời lượng. Môn này không có thời lượng mặc định.",
         "durationHintPrefilled": "Điền sẵn theo mẫu, sửa được.",
@@ -7153,7 +7142,7 @@
         "buildModeStandard": "Dùng cấu trúc môn {kind}",
         "buildModeStandardHint": "Nạp cấu trúc đầy đủ của môn theo mẫu mặc định.",
         "buildModeReview": "Tự thiết lập bài ôn",
-        "buildModeReviewHint": "Một phần, một môn: nhập số câu, thời lượng và thang điểm.",
+        "buildModeReviewHint": "Một phần, một môn. Số câu, thời lượng, thang điểm và ma trận đặt ở bước 2.",
         "buildModePublished": "Bài đã có phiên bản công bố; muốn đổi cách dựng bài hãy tạo bài mới",
         "labelFull": "{kind} · Toàn bài",
         "labelPart": "{kind} · Phần {scope}",
@@ -7170,20 +7159,18 @@
         "scopeWhole": "Cả môn",
         "scopeWholeHint": "Toàn bộ cấu trúc của môn",
         "scopeByPart": "Theo phần",
-        "scopeByPartHint": "Chọn một phần, tự nhập thời lượng",
+        "scopeByPartHint": "Chọn một hoặc nhiều phần, tự nhập thời lượng",
         "skillListening": "Nghe",
         "skillReading": "Đọc",
-        "skillBoth": "Nghe và Đọc",
         "skillListeningHint": "{count, number} câu · chỉ lấy câu có audio",
         "skillReadingHint": "{count, number} câu · chỉ lấy câu không có audio",
-        "skillBothHint": "{count, number} câu · cả hai phần",
         "omittedPartNotice": "Phần viết chưa có trong V1 nên không chọn được.",
         "dedicatedPartsNotice": "{subject} chỉ luyện riêng được các phần trong danh sách. Các phần còn lại không có bài riêng."
       },
       "overview": {
         "title": "Cấu trúc tổng quan",
         "description": "Số lấy từ mẫu mặc định “{template}”, sửa ngay trên dòng. Đổi số ở đây không nạp lại mẫu.",
-        "descriptionReview": "Số lấy từ {template}, sửa ngay trên dòng. Đổi số ở đây không nạp lại mẫu.",
+        "descriptionReview": "Bài ôn không khai cấu trúc ở bước này. Số câu, thời lượng, thang điểm và ma trận của môn đặt ở bước 2.",
         "reviewTemplate": "mẫu Bài ôn {kind}",
         "descriptionNoTemplate": "Chưa có mẫu mặc định: nhập số câu, thời lượng và điểm của các phần ngay trên dòng.",
         "noTemplate": "Không có mẫu mặc định cho lựa chọn này. Bài vẫn tạo được: cấu trúc chỉ gồm các phần trong bảng, chưa có nhóm.",
@@ -7203,8 +7190,7 @@
           "blockPoints": "Điểm tối đa",
           "commands": "Lệnh hỏi",
           "partRows": "Phần và dòng lấy câu",
-          "percentExamCustom": "Tỷ lệ trong bài",
-          "maxScore": "Điểm tối đa"
+          "percentExamCustom": "Tỷ lệ trong bài"
         },
         "cell": {
           "questionCount": "Số câu của {name}",
@@ -7385,6 +7371,7 @@
         "entryCount": "Số câu",
         "entryPercent": "Tỷ lệ",
         "issues": {
+          "COUNT_ABOVE_KIND": "Số câu vượt số câu của {kind, select, SET {các câu chùm} other {các câu đơn}} ({units, number}). Nhập số nhỏ hơn hoặc bằng {units, number}.",
           "COUNT_ABOVE_GROUP": "Số câu vượt số câu của nhóm {scope} ({units, number}). Nhập số nhỏ hơn hoặc bằng {units, number}.",
           "COUNT_ABOVE_TOTAL": "Số câu vượt số câu của môn ({total, number}). Nhập số nhỏ hơn hoặc bằng số câu của môn.",
           "GROUP_MISSING": "Nhóm đã chọn không còn. Chọn lại phạm vi áp dụng.",
@@ -7428,6 +7415,9 @@
           "subject": "Toàn môn",
           "subjectCount": "Toàn môn · {total, number} câu",
           "subjectHint": "{subject} · toàn môn",
+          "kind": "{kind, select, SET {Các câu chùm} other {Các câu đơn}} · {units, number} câu",
+          "kindUnknown": "{kind, select, SET {Các câu chùm} other {Các câu đơn}}",
+          "kindHint": "Gồm các dòng: {rows}",
           "subjectHintCount": "{subject} · {total, number} câu"
         },
         "summary": {
@@ -7445,6 +7435,7 @@
           "ONLY_IN_GROUP_EXACT_PERCENT": "{topics} chỉ được xuất hiện trong nhóm {group}, lấy đúng {count, number} câu ({percent, number}%).",
           "ONLY_IN_GROUP_EXACT_PERCENT_UNKNOWN": "{topics} chỉ được xuất hiện trong nhóm {group}, lấy đúng {percent, number}% số câu.",
           "PRESENT": "{scopePhrase}, có ít nhất 1 câu thuộc {topics}.",
+          "SOURCE_KIND": "{kind, select, SET {Các câu chùm} other {Các câu đơn}} chỉ lấy câu thuộc {topics}. Loại câu còn lại vẫn có thể lấy câu thuộc chủ đề này.",
           "SOURCE_GROUP": "Nhóm {group} chỉ lấy câu thuộc {topics}. Các nhóm khác vẫn có thể lấy câu thuộc chủ đề này.",
           "SOURCE_SUBJECT": "Toàn môn chỉ lấy câu thuộc {topics}.",
           "label": "Tóm tắt quy tắc",
@@ -7453,6 +7444,8 @@
           "pendingScope": "Chọn lại phạm vi áp dụng để xem tóm tắt quy tắc.",
           "pendingType": "Chọn loại quy tắc để xem tóm tắt quy tắc.",
           "scopeGroup": "Trong {units, number} câu {group}",
+          "scopeKind": "Trong {units, number} câu {kind, select, SET {của các câu chùm} other {đơn}}",
+          "scopeKindUnknown": "{kind, select, SET {Trong các câu chùm} other {Trong các câu đơn}}",
           "scopeGroupUnknown": "Trong nhóm {group}",
           "scopeSubject": "Trong toàn môn",
           "scopeSubjectCount": "Trong {total, number} câu toàn môn"
@@ -7527,6 +7520,7 @@
         "pausedInvalid": "{count, number} quy tắc trỏ tới nhóm đã xóa. Chuyển sang “Theo ma trận MAPID” để sửa hoặc xóa trước khi lưu."
       },
       "rule": "Quy tắc",
+      "scopeKind": "{kind, select, SET {Các câu chùm} other {Các câu đơn}}",
       "scopeDeleted": "Nhóm đã xóa",
       "scopeSubject": "Toàn môn",
       "sentence": {
@@ -7555,11 +7549,13 @@
         "SUBJECT_BELOW_GROUPS": "Các nhóm đang cần {allocated, number} câu ({shares}), nhiều hơn số câu của quy tắc này.",
         "GROUP_ABOVE_SUBJECT": "Toàn môn chỉ còn {remaining, number} câu {topics} chưa chia cho nhóm này ({rule}).",
         "ABOVE_UNITS_GROUP": "Nhóm chỉ còn {units, number} câu sau khi sửa cấu trúc.",
+        "ABOVE_UNITS_KIND": "Loại câu này chỉ còn {units, number} câu sau khi sửa cấu trúc.",
         "ABOVE_UNITS_SUBJECT": "Môn chỉ còn {units, number} câu sau khi sửa cấu trúc.",
         "ABOVE_ONLY_GROUP": "{topics} chỉ xuất hiện ở nhóm {group}, nhóm này có {units, number} câu.",
         "OUTSIDE_SUBJECT_SOURCE": "MAPID nằm ngoài nguồn của toàn môn ({rules}). Sửa MAPID hoặc xóa quy tắc.",
         "fixGroup": "Giảm nhóm {group} còn {count, number}",
         "fixRaiseSubject": "Nâng toàn môn lên {count, number}",
+        "fixKind": "Giảm {kind, select, SET {các câu chùm} other {các câu đơn}} còn {count, number}",
         "fixLowerSubject": "Giảm toàn môn còn {count, number}"
       }
     },
@@ -7715,32 +7711,10 @@
       "openSubjectAria": "Mở thiết lập môn {subject}"
     },
     "reviewExam": {
-      "title": "Bài ôn · {subject} · {count, number} câu",
-      "hint": "Số câu, thời lượng và thang điểm lấy từ bước 1. Bài ôn có một phần, một môn, một nhóm.",
-      "type": "Dạng câu",
-      "typeAny": "Bất kỳ",
-      "count": "Số lượng",
-      "countHint": "Số câu đặt ở bước 1, chỉ sửa ở thông tin tổng quan.",
       "duration": "Thời lượng (phút)",
-      "more": "Tùy chọn thêm (không bắt buộc)",
+      "durationInvalid": "Nhập số phút nguyên từ 1 trở lên",
       "scale": "Thang điểm",
-      "step1Title": "Giá trị từ bước 1",
-      "countMismatch": "Số lượng khác bước 1. Bước 1 đặt {step1, number} câu, ở đây đang {count, number}.",
-      "useStep1Count": "Dùng số của bước 1",
-      "distribution": "Phân bố khối lớp và độ khó",
-      "set": "đã đặt",
-      "unset": "chưa đặt",
-      "distributionHint": "Như ở bài thường: mức Bắt buộc hoặc Tham khảo, đơn vị câu.",
-      "removeDistribution": "Bỏ phân bố",
-      "declareDistribution": "Khai phân bố",
-      "sets": "Câu chùm",
-      "setsOn": "lấy câu chùm",
-      "setsOff": "không lấy câu chùm",
-      "setsHint": "Bật để lấy nguyên chùm: số chùm và số câu con mỗi chùm.",
-      "setCount": "Số chùm",
-      "setSize": "Số câu con mỗi chùm",
-      "removeSets": "Không lấy câu chùm",
-      "declareSets": "Lấy câu chùm"
+      "scaleInvalid": "Thang điểm phải lớn hơn 0"
     },
     "topicQuota": {
       "title": "Chỉ tiêu chủ đề",
@@ -8360,7 +8334,9 @@
         }
       },
       "reading": {
-        "row": { "title": "Bài đọc và điều kiện theo vị trí" },
+        "row": {
+          "title": "Bài đọc và điều kiện theo vị trí"
+        },
         "setForm": {
           "legend": "Cách khai chùm",
           "FIXED": "Cỡ cố định",
@@ -8372,7 +8348,9 @@
           "setSize": "Số câu con mỗi bài",
           "total": "Tổng {count, number} câu con"
         },
-        "flexible": { "total": "Tổng số câu con" },
+        "flexible": {
+          "total": "Tổng số câu con"
+        },
         "setFields": {
           "invalidNumber": "Nhập số nguyên từ 0 trở lên",
           "positiveNumber": "Nhập số nguyên từ 1 trở lên",
@@ -10104,7 +10082,7 @@
         "EXAM": "Bài thi chỉ định",
         "EXAM_KIND": "Theo loại bài thi"
       },
-      "searchAria": "Tìm khuyến mãi theo tên hoặc mã",
+      "searchLabel": "Tìm kiếm",
       "searchPlaceholder": "Tìm theo tên hoặc mã ưu đãi...",
       "stateFilters": {
         "ALL": "Tất cả",
@@ -10116,7 +10094,6 @@
       "stateGroupAria": "Lọc theo trạng thái hiệu lực",
       "summaryCount": "{total, plural, other {# khuyến mãi}}",
       "title": "Khuyến mãi",
-      "kindGroupAria": "Lọc theo loại khuyến mãi",
       "kindFilters": {
         "ALL": "Tất cả loại",
         "AUTO": "Tự động",
@@ -10166,7 +10143,6 @@
         "RELEASED": "Đã hoàn trả",
         "RESERVED": "Đang giữ chỗ"
       },
-      "searchAria": "Tìm lượt sử dụng theo học viên hoặc mã đơn",
       "searchPlaceholder": "Tìm theo mã đơn hoặc tài khoản",
       "statusLabels": {
         "CONFIRMED": "Đã xác nhận",
@@ -10451,7 +10427,7 @@
         "examKind": "Kỳ thi",
         "examKindAll": "Tất cả",
         "examKindsError": "Không tải được danh sách kỳ thi để lọc.",
-        "searchAria": "Tìm theo tên hoặc mã bộ đề",
+        "searchLabel": "Tìm kiếm",
         "searchPlaceholder": "Tìm theo tên hoặc mã bộ đề",
         "statusGroupAria": "Lọc theo trạng thái bộ đề",
         "statusOptions": {
@@ -10499,6 +10475,47 @@
     }
   },
   "opsDashboard": {
+    "firstCasePage": "Về trang đầu",
+    "monitorTitle": "Theo dõi vận hành",
+    "kindTitle": "Tỷ lệ nộp theo kỳ thi",
+    "kindHint": "Kỳ thi có tỷ lệ nộp thấp nhất đứng trước.",
+    "kind": "Kỳ thi",
+    "outstanding": "Chưa nộp",
+    "dailyReceipts": "Tiền thu theo ngày",
+    "dailyHint": "Theo ngày thu tiền, mới nhất trước. Chênh lệch so với hôm trước.",
+    "totalCollected": "Tổng thu trong kỳ",
+    "difference": "Chênh lệch",
+    "casesTitle": "Hồ sơ đang chờ",
+    "casesHint": "Danh sách hiện tại, không phụ thuộc kỳ báo cáo.",
+    "caseType": "Loại hồ sơ",
+    "caseId": "Mã hồ sơ",
+    "caseContent": "Nội dung",
+    "submittedAt": "Ngày nộp",
+    "paidAt": "Ngày thu tiền",
+    "createdAt": "Ngày tạo đơn",
+    "noCases": "Không có hồ sơ đang chờ ở nhóm này.",
+    "topProducts": "Sản phẩm bán chạy",
+    "productsDesc": "Theo tiền đã thu trong kỳ",
+    "noSales": "Chưa có đơn đã thu tiền trong kỳ này.",
+    "productExam": "Bài thi",
+    "productBundle": "Gói đề",
+    "productOther": "Sản phẩm",
+    "ordersCount": "{n, number} đơn",
+    "averageOrder": "Giá trị trung bình mỗi đơn",
+    "queueClear": "Không có việc đang chờ xử lý.",
+    "queueStamp": "Cập nhật lúc {time} · Chỉ hiện việc đang có",
+    "ageMinutes": "{n, number} phút",
+    "ageHours": "{n, number} giờ",
+    "ageDays": "{n, number} ngày",
+    "oldestAge": "Chờ lâu nhất {age}",
+    "unknownHint": "Cần tra soát với cổng thanh toán",
+    "duplicateHint": "Học viên đã trả nhiều lần cho một đơn",
+    "refundHint": "Cổng chưa xác nhận kết quả hoàn tiền",
+    "reviewHint": "Đơn được đánh dấu để kiểm tra thủ công",
+    "reportTitle": "Báo cáo theo kỳ",
+    "orders": "Đơn đã thu",
+    "vsPrevious": "So kỳ trước",
+    "points": "{n} điểm",
     "title": "Tổng quan vận hành",
     "range": "Báo cáo từ {from} đến {to} · UTC+7",
     "period": "Kỳ báo cáo",
@@ -10507,7 +10524,7 @@
     "starts": "Lượt bắt đầu",
     "submitted": "Lượt đã nộp",
     "rate": "Tỷ lệ nộp bài",
-    "receipts": "Giá trị đơn đã thu",
+    "receipts": "Tiền đã thu",
     "percentChange": "{n}% so với kỳ trước",
     "pointsChange": "{n} điểm % so với kỳ trước",
     "noBaseline": "Chưa có cơ sở so sánh",

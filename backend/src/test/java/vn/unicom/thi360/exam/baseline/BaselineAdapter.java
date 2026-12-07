@@ -45,7 +45,7 @@ public final class BaselineAdapter {
         ExamStructureCodec codec = new ExamStructureCodec(mapper);
         ExamStructureDocument document = new ExamStructureDocument(codec.read(parts).parts(), codec.readQuotas(quotas));
         ExamCheckFingerprint.Config config = new ExamCheckFingerprint.Config(uuid(exam, "kind_item_id"),
-                text(exam, "scope"), text(exam, "part_code"), uuid(exam, "subject_item_id"), text(exam, "template_code"),
+                text(exam, "scope"), text(exam, "part_code"), null, uuid(exam, "subject_item_id"), text(exam, "template_code"),
                 integer(exam, "structure_year"), integer(exam, "matrix_year"), exam.path("years_confirmed").asBoolean(),
                 text(exam, "timing"), integer(exam, "duration_minutes"), decimal(exam, "max_score"),
                 decimal(exam, "reference_max"), text(exam, "practice_scoring"));

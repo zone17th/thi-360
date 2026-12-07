@@ -4,12 +4,14 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import type { BlockIssue, MatrixDimension, StructureIssue } from "../matrix";
 import type { BlockingIssue } from "../subject-forms/blocking";
-import type { ExamPart, ExamPartOption } from "../types";
+import type { ExamPart, ExamPartOption, ExamSection } from "../types";
 import { DIFFICULTY_FIELD } from "../difficulty-budget";
 import type { StructureSelection } from "./exam-structure-draft";
 
 export interface StructureNames {
   subject: (code: string) => string;
+  /** Tên của một mục ở bước 2; thiếu thì là tên môn. V-ACT: tên phần con của Tư duy khoa học (uniworkos 1768). */
+  section?: (section: ExamSection) => string;
   combination: (code: string) => string;
   difficulty?: (code: string) => string;
 }

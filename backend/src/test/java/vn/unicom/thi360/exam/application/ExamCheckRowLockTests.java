@@ -497,7 +497,7 @@ class ExamCheckRowLockTests {
     private Exam scopedExam(String scope, String templateCode) {
         Exam exam = new Exam(UUID.randomUUID(), "EXAM", "Exam", KIND, "FULL", "SHARED", 60, null, "RAW",
                 clock.instant(), UUID.randomUUID());
-        exam.changeScope(KIND, scope, "PART".equals(scope) ? "P3" : null, SUBJECT_ITEM, null, null, true, null,
+        exam.changeScope(KIND, scope, "PART".equals(scope) ? java.util.List.of("P3") : java.util.List.of(), SUBJECT_ITEM, null, null, true, null,
                 "SHARED", 60, null, UUID.randomUUID(), clock.instant());
         exam.applyTemplate(templateCode, null, null, "SHARED", 60, null, UUID.randomUUID(), clock.instant());
         return exam;

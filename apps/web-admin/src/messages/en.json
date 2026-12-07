@@ -2828,6 +2828,9 @@
     }
   },
   "shell": {
+    "waitingGrading": "Awaiting essay grading: {count}",
+    "collapseLabel": "Collapse menu",
+    "closeLabel": "Close menu",
     "collapseMenu": "Collapse sidebar",
     "expandMenu": "Expand sidebar",
     "collapseGroups": "Collapse all groups",
@@ -5081,8 +5084,6 @@
           "checked": "The last question source check confirmed there are enough questions to generate a paper using this subject’s saved structure. You can continue.",
           "errors": "The last question source check found {count, plural, one {# error} other {# errors}} in this subject. Open step 4 to see the errors, fix the listed rows and check again.",
           "configuration": "This subject’s configuration is incomplete. Fill in the missing settings, then open step 4 to check the question source.",
-          "incomplete": "This subject’s configuration is incomplete or its last question source check did not pass. Open step 4 to see the errors, fix the configuration and check again.",
-          "noCheck": "This exam has no question source check result yet. The question supply for this subject is unconfirmed.",
           "needsCheck": "The question supply for this subject is unconfirmed. It may not have been checked, the check may have been inconclusive, or the structure or question bank may have changed.",
           "unconfirmed": "The last question source check could not confirm that this subject has enough questions to generate a paper.",
           "STRUCTURE_CHANGED": "The exam structure has changed since the last question source check. This subject needs another check.",
@@ -5410,18 +5411,6 @@
       },
       "scoringExamples": {
         "description": "For reference only: how this exam scores. This block has no input fields.",
-        "hsca": {
-          "caption": "H-SCA · scoring by question type",
-          "childNote": "Sub-questions in a set are scored by their own type. Points are added first and rounded in the final result.",
-          "colBlank": "Blank",
-          "colCorrect": "Correct",
-          "colPartial": "Partly correct",
-          "colType": "Question type",
-          "colWrong": "Wrong",
-          "notApplicable": "Not applicable",
-          "pendingBody": "Partly correct means choosing correct options but not all of them, and no wrong option. Any wrong option scores 0.",
-          "pendingTitle": "The multiple-answer scoring rule awaits BA confirmation"
-        },
         "title": "Scoring examples",
         "vsat": {
           "clozeExample": "4 of 5 blanks correct scores {part}/{total}",
@@ -5633,7 +5622,8 @@
         "valid": "Structure is valid",
         "invalidTitle": "Structure needs fixes ({count, plural, one {# issue} other {# issues}})",
         "goToFix": "Go to issue"
-      }
+      },
+      "reviewInfoBlocked": "The review exam's duration or score scale is invalid. Fix it at the top of the subject screen, then save again."
     },
     "listing": {
       "buyersLink": "Buyers",
@@ -7008,7 +6998,7 @@
       "scopeFull": "Whole exam",
       "scopeFullDescription": "All parts of the exam",
       "scopePart": "By part",
-      "scopePartDescription": "One part of the exam",
+      "scopePartDescription": "One or more parts of the exam",
       "scopeSubject": "By subject",
       "scopeSubjectDescription": "All parts of one subject",
       "scopeOnly": "This exam type only has this scope",
@@ -7128,16 +7118,15 @@
         "noKindsDescription": "The exam type catalog is empty. Add an exam type in the catalog, then come back.",
         "subject": "Subject",
         "subjectHint": "{count, plural, one {# subject has} other {# subjects have}} a structure template; a subject without one leaves the overview empty",
-        "subjectBeforePartHint": "Pick the subject first, then a part of that subject",
+        "subjectBeforePartHint": "Pick the subject first, then one or more parts of that subject",
         "subjectPlaceholder": "Select a subject",
         "noTemplate": "{subject} has no structure template. The overview stays empty: enter question counts, durations and points.",
         "part": "Part",
-        "partHint": "A by-part exam contains only the selected part",
+        "partHint": "Pick one or more parts. The duration and the maximum score add up over the selected parts",
         "noPart": "This subject has no part to choose yet.",
         "notPublishableNotice": "The whole {subject} subject is essay-based – skipped for now in V1",
         "notPublishableDraft": "This exam is draft-only: it cannot be published and is not added to sold exam sets.",
         "durationRequiredPart": "Duration missing. A by-part exam needs its own duration.",
-        "durationRequiredReview": "Duration missing. Review exams have no default duration.",
         "durationRequiredCustom": "Duration missing. Custom {kind} exams have no default duration.",
         "durationRequiredSubject": "Duration missing. This subject has no default duration.",
         "durationHintPrefilled": "Prefilled from the template; you can edit it.",
@@ -7153,7 +7142,7 @@
         "buildModeStandard": "Use the {kind} subject structure",
         "buildModeStandardHint": "Loads the full subject structure from the default template.",
         "buildModeReview": "Set up a review exam",
-        "buildModeReviewHint": "One part, one subject: enter the question count, duration and score scale.",
+        "buildModeReviewHint": "One part, one subject. Question count, duration, score scale and matrix are set in step 2.",
         "buildModePublished": "This exam has a published version; to change how it is built, create a new exam",
         "labelFull": "{kind} · Full exam",
         "labelPart": "{kind} · Part {scope}",
@@ -7170,20 +7159,18 @@
         "scopeWhole": "Whole subject",
         "scopeWholeHint": "The full structure of the subject",
         "scopeByPart": "By part",
-        "scopeByPartHint": "Pick one part and enter its own duration",
+        "scopeByPartHint": "Pick one or more parts and enter the duration",
         "skillListening": "Listening",
         "skillReading": "Reading",
-        "skillBoth": "Listening and Reading",
         "skillListeningHint": "{count, number} questions · audio questions only",
         "skillReadingHint": "{count, number} questions · questions without audio only",
-        "skillBothHint": "{count, number} questions · both parts",
         "omittedPartNotice": "Writing parts are not in V1 yet, so they cannot be chosen.",
         "dedicatedPartsNotice": "{subject} can only be practised by the parts listed. The other parts have no separate exam."
       },
       "overview": {
         "title": "Overview structure",
         "description": "Numbers come from the default template “{template}”; edit them right on the row. Changing a number here does not reload the template.",
-        "descriptionReview": "Numbers come from the {template}; edit them right on the row. Changing a number here does not reload the template.",
+        "descriptionReview": "A review exam has no structure to declare here. Question count, duration, score scale and the subject matrix are set in step 2.",
         "reviewTemplate": "{kind} review template",
         "descriptionNoTemplate": "No default template: enter the question counts, durations and points of the parts right on the row.",
         "noTemplate": "There is no default template for this choice. You can still create the exam: its structure holds only the parts in the table, with no groups yet.",
@@ -7203,8 +7190,7 @@
           "blockPoints": "Max points",
           "commands": "Prompts",
           "partRows": "Part and source rows",
-          "percentExamCustom": "Share of the exam",
-          "maxScore": "Maximum score"
+          "percentExamCustom": "Share of the exam"
         },
         "cell": {
           "questionCount": "Questions of {name}",
@@ -7385,6 +7371,7 @@
         "entryCount": "Question count",
         "entryPercent": "Percentage",
         "issues": {
+          "COUNT_ABOVE_KIND": "The count exceeds the questions of the {kind, select, SET {question sets} other {single questions}} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_GROUP": "The count exceeds the question count of group {scope} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_TOTAL": "The count is above the question count of the subject ({total, number}). Enter a number that is not larger than the question count of the subject.",
           "GROUP_MISSING": "The selected group no longer exists. Choose the scope again.",
@@ -7428,6 +7415,9 @@
           "subject": "Whole subject",
           "subjectCount": "Whole subject · {total, plural, one {# question} other {# questions}}",
           "subjectHint": "{subject} · whole subject",
+          "kind": "{kind, select, SET {All question sets} other {All single questions}} · {units, plural, one {# question} other {# questions}}",
+          "kindUnknown": "{kind, select, SET {All question sets} other {All single questions}}",
+          "kindHint": "Rows: {rows}",
           "subjectHintCount": "{subject} · {total, plural, one {# question} other {# questions}}"
         },
         "summary": {
@@ -7445,6 +7435,7 @@
           "ONLY_IN_GROUP_EXACT_PERCENT": "{topics} may only appear in group {group}, taking exactly {count, plural, one {# question} other {# questions}} ({percent, number}%).",
           "ONLY_IN_GROUP_EXACT_PERCENT_UNKNOWN": "{topics} may only appear in group {group}, taking exactly {percent, number}% of questions.",
           "PRESENT": "{scopePhrase}, include at least 1 question on {topics}.",
+          "SOURCE_KIND": "{kind, select, SET {Question sets} other {Single questions}} draw only questions on {topics}. The other question kind may still draw these topics.",
           "SOURCE_GROUP": "Group {group} draws only questions on {topics}. Other groups may still draw these topics.",
           "SOURCE_SUBJECT": "The whole subject draws only questions on {topics}.",
           "label": "Rule summary",
@@ -7453,6 +7444,8 @@
           "pendingScope": "Choose a valid scope to preview the rule summary.",
           "pendingType": "Select a rule type to preview the rule summary.",
           "scopeGroup": "In {units, plural, one {# question} other {# questions}} of {group}",
+          "scopeKind": "In {units, plural, one {# question} other {# questions}} of the {kind, select, SET {question sets} other {single questions}}",
+          "scopeKindUnknown": "{kind, select, SET {In the question sets} other {In the single questions}}",
           "scopeGroupUnknown": "In group {group}",
           "scopeSubject": "Across the whole subject",
           "scopeSubjectCount": "Across {total, plural, one {# question} other {# questions}} of the whole subject"
@@ -7527,6 +7520,7 @@
         "pausedInvalid": "{count, plural, one {# rule points to a deleted group} other {# rules point to deleted groups}}. Switch to “By MAPID matrix” to fix or delete the rules before saving."
       },
       "rule": "Rule",
+      "scopeKind": "{kind, select, SET {All question sets} other {All single questions}}",
       "scopeDeleted": "Deleted group",
       "scopeSubject": "Whole subject",
       "sentence": {
@@ -7555,11 +7549,13 @@
         "SUBJECT_BELOW_GROUPS": "The groups need {allocated, number} questions ({shares}), more than this rule allows.",
         "GROUP_ABOVE_SUBJECT": "The whole subject has only {remaining, number} questions on {topics} left for this group ({rule}).",
         "ABOVE_UNITS_GROUP": "The group has only {units, number} questions after the structure change.",
+        "ABOVE_UNITS_KIND": "This question kind has only {units, number} questions after the structure change.",
         "ABOVE_UNITS_SUBJECT": "The subject has only {units, number} questions after the structure change.",
         "ABOVE_ONLY_GROUP": "{topics} may appear only in group {group}, which has {units, number} questions.",
         "OUTSIDE_SUBJECT_SOURCE": "The MAPIDs are outside the whole-subject source ({rules}). Change the MAPIDs or delete the rule.",
         "fixGroup": "Lower group {group} to {count, number}",
         "fixRaiseSubject": "Raise whole subject to {count, number}",
+        "fixKind": "Lower {kind, select, SET {question sets} other {single questions}} to {count, number}",
         "fixLowerSubject": "Lower whole subject to {count, number}"
       }
     },
@@ -7715,32 +7711,10 @@
       "openSubjectAria": "Open settings for subject {subject}"
     },
     "reviewExam": {
-      "title": "Review exam · {subject} · {count, number} questions",
-      "hint": "Question count, duration and scale come from step 1. A review exam has one part, one subject, one group.",
-      "type": "Question type",
-      "typeAny": "Any",
-      "count": "Quantity",
-      "countHint": "Set in step 1; edit it in the overview.",
       "duration": "Duration (minutes)",
-      "more": "More options (optional)",
+      "durationInvalid": "Enter a whole number of minutes, 1 or more",
       "scale": "Score scale",
-      "step1Title": "Values from step 1",
-      "countMismatch": "The quantity differs from step 1. Step 1 sets {step1, number} questions, here it is {count, number}.",
-      "useStep1Count": "Use the step 1 count",
-      "distribution": "Grade and difficulty distribution",
-      "set": "set",
-      "unset": "not set",
-      "distributionHint": "As in a regular exam: Required or Reference level, unit in questions.",
-      "removeDistribution": "Remove distribution",
-      "declareDistribution": "Set a distribution",
-      "sets": "Question sets",
-      "setsOn": "takes question sets",
-      "setsOff": "no question sets",
-      "setsHint": "Turn on to take whole sets: number of sets and child questions per set.",
-      "setCount": "Number of sets",
-      "setSize": "Child questions per set",
-      "removeSets": "Do not take sets",
-      "declareSets": "Take question sets"
+      "scaleInvalid": "The score scale must be greater than 0"
     },
     "topicQuota": {
       "title": "Topic targets",
@@ -8372,7 +8346,9 @@
           "setSize": "Sub-questions per passage",
           "total": "{count, number} sub-questions in total"
         },
-        "flexible": { "total": "Total sub-questions" },
+        "flexible": {
+          "total": "Total sub-questions"
+        },
         "setFields": {
           "invalidNumber": "Enter a whole number from 0",
           "positiveNumber": "Enter a whole number from 1",
@@ -10104,7 +10080,7 @@
         "EXAM": "Specific exams",
         "EXAM_KIND": "By exam kind"
       },
-      "searchAria": "Search promotions by name or code",
+      "searchLabel": "Search",
       "searchPlaceholder": "Search by name or voucher code...",
       "stateFilters": {
         "ALL": "All",
@@ -10116,7 +10092,6 @@
       "stateGroupAria": "Filter by status",
       "summaryCount": "{total, plural, one {# promotion} other {# promotions}}",
       "title": "Promotions",
-      "kindGroupAria": "Filter by promotion type",
       "kindFilters": {
         "ALL": "All types",
         "AUTO": "Automatic",
@@ -10166,7 +10141,6 @@
         "RELEASED": "Released",
         "RESERVED": "Reserved"
       },
-      "searchAria": "Search redemptions by student or order code",
       "searchPlaceholder": "Search by order code or account",
       "statusLabels": {
         "CONFIRMED": "Confirmed",
@@ -10451,7 +10425,7 @@
         "examKind": "Exam kind",
         "examKindAll": "All",
         "examKindsError": "Could not load exam kinds for filtering.",
-        "searchAria": "Search by bundle name or code",
+        "searchLabel": "Search",
         "searchPlaceholder": "Search by bundle name or code",
         "statusGroupAria": "Filter by bundle status",
         "statusOptions": {
@@ -10499,6 +10473,47 @@
     }
   },
   "opsDashboard": {
+    "firstCasePage": "Back to first page",
+    "monitorTitle": "Operations monitoring",
+    "kindTitle": "Submission rate by exam type",
+    "kindHint": "Lowest submission rate first.",
+    "kind": "Exam type",
+    "outstanding": "Not submitted",
+    "dailyReceipts": "Daily receipts",
+    "dailyHint": "Latest payment date first. Change is relative to the previous day.",
+    "totalCollected": "Period total",
+    "difference": "Difference",
+    "casesTitle": "Pending cases",
+    "casesHint": "Live queue, independent of the reporting period.",
+    "caseType": "Case type",
+    "caseId": "Case",
+    "caseContent": "Description",
+    "submittedAt": "Submitted",
+    "paidAt": "Paid",
+    "createdAt": "Order created",
+    "noCases": "No pending cases in this queue.",
+    "topProducts": "Best-selling products",
+    "productsDesc": "Ranked by receipts in this period",
+    "noSales": "No paid orders in this period.",
+    "productExam": "Exam",
+    "productBundle": "Bundle",
+    "productOther": "Product",
+    "ordersCount": "{n, plural, one {# order} other {# orders}}",
+    "averageOrder": "Average order value",
+    "queueClear": "No work is waiting.",
+    "queueStamp": "Updated at {time} · Active queues only",
+    "ageMinutes": "{n, plural, one {# minute} other {# minutes}}",
+    "ageHours": "{n, plural, one {# hour} other {# hours}}",
+    "ageDays": "{n, plural, one {# day} other {# days}}",
+    "oldestAge": "Oldest wait: {age}",
+    "unknownHint": "Check the transaction with the payment gateway",
+    "duplicateHint": "A learner paid more than once for the same order",
+    "refundHint": "The gateway has not confirmed the refund outcome",
+    "reviewHint": "Flagged for manual review",
+    "reportTitle": "Period report",
+    "orders": "Collected orders",
+    "vsPrevious": "vs. prior period",
+    "points": "{n} pp",
     "title": "Operations overview",
     "range": "Report from {from} to {to} · UTC+7",
     "period": "Reporting period",

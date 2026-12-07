@@ -286,12 +286,17 @@ function ExamGeneralFormBody({
   const partNames = usePartNames();
   const kinds = reference.examKinds;
 
-  const partLabel = useCallback(
-    (next: ScopeSelection) =>
+  const onePartLabel = useCallback(
+    (next: ScopeSelection, code: string) =>
       partNeedsSubject(kinds, next.kind)
-        ? (subjectPartOptions(templates, next.kind, next.subjectCode).find((option) => option.code === next.partCode)?.name ?? next.partCode)
-        : partNames.partNameFor(next.kind)(next.partCode),
+        ? (subjectPartOptions(templates, next.kind, next.subjectCode).find((option) => option.code === code)?.name ?? code)
+        : partNames.partNameFor(next.kind)(code),
     [templates, kinds, partNames],
+  );
+  /** Tên các phần đã chọn (UNI-3060: một hoặc nhiều phần), theo thứ tự cấu trúc. */
+  const partLabel = useCallback(
+    (next: ScopeSelection) => next.partCodes.map((code) => onePartLabel(next, code)).join(", "),
+    [onePartLabel],
   );
 
   const pendingRef = useRef<HTMLDivElement>(null);
@@ -322,21 +327,23 @@ function ExamGeneralFormBody({
     (selection: ScopeSelection): LoadedScope => {
       const nextTemplate = scopeTemplate(templates, kinds, selection);
       if (nextTemplate) {
-        return { selection, template: nextTemplate, rows: overviewRowsFromTemplate(nextTemplate, selection.scope, selection.partCode) };
+        return { selection, template: nextTemplate, rows: overviewRowsFromTemplate(nextTemplate, selection.scope, selection.partCodes) };
       }
-      const blankLabel =
+      const blankLabel = (partCode: string | undefined) =>
         selection.scope === "SUBJECT"
           ? subjectName(selection.subjectCode)
           : selection.scope === "PART"
-            ? partLabel(selection)
+            ? partCode
+              ? onePartLabel(selection, partCode)
+              : partLabel(selection)
             : kindLabel(selection.kind);
-      const rows = overviewRowsEmpty(selection.scope, selection.subjectCode, selection.partCode).map((row) => ({
+      const rows = overviewRowsEmpty(selection.scope, selection.subjectCode, selection.partCodes).map((row) => ({
         ...row,
-        label: blankLabel,
+        label: blankLabel(row.partCode),
       }));
       return { selection, template: undefined, rows };
     },
-    [templates, kinds, subjectName, partLabel, kindLabel],
+    [templates, kinds, subjectName, onePartLabel, partLabel, kindLabel],
   );
 
   const [initial] = useState<LoadedScope>(() => {
@@ -346,7 +353,7 @@ function ExamGeneralFormBody({
         templates,
         kinds,
         reference.subjects,
-        { kind: kinds[0]?.code ?? "", scope: "FULL", partCode: "", subjectCode: "" },
+        { kind: kinds[0]?.code ?? "", scope: "FULL", partCodes: [], subjectCode: "" },
         {},
       ),
     );
@@ -369,7 +376,7 @@ function ExamGeneralFormBody({
       code: "",
       kind: initial.selection.kind,
       scope: initial.selection.scope,
-      partCode: initial.selection.partCode,
+      partCodes: initial.selection.partCodes,
       subjectCode: initial.selection.subjectCode,
       buildMode: initial.selection.buildMode,
       timing: initialDefaults.timing,
@@ -413,13 +420,14 @@ function ExamGeneralFormBody({
   const lockedCounts = editingSaved ? savedCountsLocked : template?.fixedCounts === true || blockLocked;
   const vact = selection.kind === "VACT";
   const reviewLayout = selection.scope === "SUBJECT" && selection.buildMode === "REVIEW";
-  const showPartPercent = lockedCounts && vact && ((editingSaved ? (structure?.parts ?? exam?.parts) : template?.parts)?.length ?? 0) > 1;
+  // V-ACT nhiều phần hiện tỷ lệ trong phần; từ uniworkos 1765 bài Toàn bài không còn khóa số câu nhưng vẫn giữ cột này.
+  const showPartPercent = vact && ((editingSaved ? (structure?.parts ?? exam?.parts) : template?.parts)?.length ?? 0) > 1;
   const showPercents =
     showPartPercent ||
     (vact && selection.scope === "PART" && (template?.parts.some((part) => (part.sections?.length ?? 0) > 0) ?? false));
   const audioSplit = selection.subjectCode ? subjectAudioParts(templates, selection.kind, selection.subjectCode).length > 0 : false;
 
-  const baseRowLabel = useCallback(
+  const rowLabel = useCallback(
     (row: OverviewRow): string | undefined =>
       overviewRowLabel(
         {
@@ -450,15 +458,11 @@ function ExamGeneralFormBody({
     [partNames, lookup, vact, template, audioSplit, editingSaved, structure, exam, tStep],
   );
 
-  const rowLabel = (row: OverviewRow): string | undefined =>
-    reviewLayout && row.kind === "part" && selection.subjectCode ? subjectName(selection.subjectCode) : baseRowLabel(row);
-
   const durationError = (() => {
     const generic = formState.errors.sharedDuration?.message;
     if (!generic || defaults.sharedDuration > 0) return generic;
     if (selection.kind === "VACT" && selection.scope !== "FULL") return tStep("durationRequiredCustom", { kind: kindLabel(selection.kind) });
     if (selection.scope === "PART") return tStep("durationRequiredPart");
-    if (selection.scope === "SUBJECT" && selection.buildMode === "REVIEW") return tStep("durationRequiredReview");
     if (selection.scope === "SUBJECT" && template && template.durationMinutes === null && sharedText.trim() === "") return tStep("durationRequiredSubject");
     return generic;
   })();
@@ -476,7 +480,7 @@ function ExamGeneralFormBody({
     {
       kind: selection.kind,
       scope: selection.scope,
-      partCode: selection.scope === "PART" ? selection.partCode : null,
+      partCodes: selection.scope === "PART" ? selection.partCodes : null,
       subjectCode: selection.scope === "SUBJECT" ? selection.subjectCode || null : null,
     },
     mode === "create" && canModify,
@@ -596,7 +600,7 @@ function ExamGeneralFormBody({
     setValue("kind", next.kind, dirty);
     setValue("scope", next.scope, dirty);
     setValue("buildMode", next.buildMode, dirty);
-    setValue("partCode", next.partCode, { ...dirty, shouldValidate: isSubmitted });
+    setValue("partCodes", next.partCodes, { ...dirty, shouldValidate: isSubmitted });
     setValue("subjectCode", next.subjectCode, { ...dirty, shouldValidate: isSubmitted });
     setValue("timing", nextValues.timing, dirty);
     setValue("sharedDuration", nextValues.sharedDuration, dirty);
@@ -658,7 +662,8 @@ function ExamGeneralFormBody({
     reloadForTemplates();
   }, [templatesStatus]);
 
-  const suppressOverviewIssues = previewOnly || lockForm;
+  // Bài ôn theo môn không gửi bảng tổng quan (uniworkos 1771): bảng ẩn nên các dòng của mẫu không chặn lưu.
+  const suppressOverviewIssues = previewOnly || lockForm || reviewLayout;
   const overviewIssues = useMemo(() => (suppressOverviewIssues ? [] : validateOverview(rows)), [suppressOverviewIssues, rows]);
   const cellIssues = useMemo(() => {
     if (suppressOverviewIssues) return NO_CELL_ISSUES;
@@ -978,7 +983,7 @@ function ExamGeneralFormBody({
                 subjects={reference.subjects}
                 templates={templates}
                 selection={selection}
-                errors={{ partCode: formState.errors.partCode?.message, subjectCode: formState.errors.subjectCode?.message }}
+                errors={{ partCodes: formState.errors.partCodes?.message, subjectCode: formState.errors.subjectCode?.message }}
                 disabled={lockScope}
                 templatesLoading={templatesStatus === "loading"}
                 buildModeLocked={lockScope}
@@ -1115,15 +1120,15 @@ function ExamGeneralFormBody({
               description={
                 templatesStatus === "loading"
                   ? undefined
-                  : previewOnly
-                    ? tGeneral("overview.pendingDescription")
-                    : templateName(template)
-                      ? template?.buildMode === "REVIEW"
-                        ? tOverview("descriptionReview", { template: templateName(template) ?? "" })
-                        : richNodes(tOverview, "description", { template: <ExamName>{templateName(template) ?? ""}</ExamName> })
-                      : mode === "edit"
-                        ? tGeneral("overview.description")
-                        : tOverview("descriptionNoTemplate")
+                  : reviewLayout
+                    ? tOverview("descriptionReview")
+                    : previewOnly
+                      ? tGeneral("overview.pendingDescription")
+                      : templateName(template)
+                        ? richNodes(tOverview, "description", { template: <ExamName>{templateName(template) ?? ""}</ExamName> })
+                        : mode === "edit"
+                          ? tGeneral("overview.description")
+                          : tOverview("descriptionNoTemplate")
               }
             >
               <div data-field="yearsConfirmed">
@@ -1186,7 +1191,7 @@ function ExamGeneralFormBody({
                   <Skeleton className="h-10 w-1/2" />
                   <span className="sr-only">{tOverview("loading")}</span>
                 </div>
-              ) : editingSaved && rows.length === 0 ? (
+              ) : reviewLayout ? null : editingSaved && rows.length === 0 ? (
                 <p className="text-body text-text-secondary">{tGeneral("overview.empty")}</p>
               ) : previewOnly && rows.length === 0 ? (
                 <p className="text-body text-text-secondary">{tGeneral("overview.pendingEmpty")}</p>
@@ -1195,7 +1200,6 @@ function ExamGeneralFormBody({
                   rows={rows}
                   readOnly={lockForm || previewOnly || (editingSaved && !structure)}
                   fieldsReadOnly={lockForm}
-                  reviewLayout={reviewLayout}
                   timing={values.timing}
                   showPoints={showPoints}
                   showPercents={showPercents}
@@ -1236,7 +1240,7 @@ function ExamGeneralFormBody({
 
           </form>
 
-          <div className="scroll-shadows-y flex min-w-0 flex-col gap-4 @5xl:sticky @5xl:top-4 @5xl:max-h-[calc(100dvh-2rem)] @5xl:overflow-y-auto">
+          <div className="scroll-shadows-y flex min-w-0 flex-col gap-4 @5xl:sticky @5xl:top-4 @5xl:max-h-[calc(100dvh-5.5rem)] @5xl:overflow-y-auto">
             <CreateExamSummaryPanel
               data={{
                 kindLabel: kindLabel(selection.kind),
@@ -1329,7 +1333,7 @@ function ExamFactsCard({
   const shared = exam.timing === "SHARED";
   const branchCount = exam.parts.flatMap((part) => part.options).filter((option) => option.kind === "BRANCH").length;
   const pathsText = (() => {
-    if (exam.scope === "PART") return exam.partCode ? partName(exam.partCode) : "—";
+    if (exam.scope === "PART") return exam.partCodes.length > 0 ? exam.partCodes.map(partName).join(", ") : "—";
     const segments = [
       ...(exam.englishOption ? [tGeneral("facts.pathsEnglishOnly")] : []),
       ...(exam.combinationCount > 0 ? [tGeneral("facts.pathsCombinationsOnly", { count: exam.combinationCount })] : []),

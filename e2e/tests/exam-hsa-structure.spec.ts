@@ -21,7 +21,7 @@ async function createExam(
   return id;
 }
 
-test("HSA Tự thiết lập: chỉ số câu, thời lượng, thang điểm ở bước 1 là đủ để bước 2 'Tiếp tục' sang tab Kiểm tra", async ({ context, page }) => {
+test("HSA Tự thiết lập (uniworkos 1771): bước 2 đặt số câu, thời lượng, thang điểm và dòng như Toán HSA rồi 'Tiếp tục'", async ({ context, page }) => {
   // Cần cả thay đổi của máy chủ (UNI-2752, `GROUP_ANSWER_TYPE_MISSING` không chặn bài ôn): chỉ xanh khi worker_be đã vào nhánh.
   await loginAdmin(context, "vi");
   const id = await createExamInUi(page, {
@@ -31,25 +31,25 @@ test("HSA Tự thiết lập: chỉ số câu, thời lượng, thang điểm �
     review: true,
     code: examCode("HSA-TTL"),
     name: "HSA tự thiết lập chỉ ba giá trị",
-    overview: { questionCount: 10, durationMinutes: 15, maxScore: 10 },
   });
 
-  await expect(page.getByRole("heading", { name: /^Bài ôn ·/ })).toBeVisible();
-  for (const [name, value] of [
-    [/^Số lượng/, "10"],
-    [/^Thời lượng/, "15"],
-    [/^Thang điểm/, "10"],
-  ] as const) {
-    const field = page.getByRole("textbox", { name });
-    await expect(field).toHaveValue(value);
-    await expect(field).toHaveAttribute("readonly", "");
-  }
-  await expect(page.getByRole("link", { name: "Sửa thông tin tổng quan" }).first()).toHaveAttribute("href", `/exams/${id}`);
-  // Mọi thứ khác (phạm vi, dạng câu, phân bố, câu chùm) nằm trong vùng đóng, không bắt buộc.
-  await expect(page.locator("details").filter({ hasText: "Tùy chọn thêm (không bắt buộc)" }).first()).not.toHaveAttribute("open", "");
+  await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
+  const settings = page.getByTestId("review-settings");
+  await settings.getByTestId("subject-target-input").fill("10");
+  await settings.getByRole("textbox", { name: "Thời lượng (phút)" }).fill("15");
+  await settings.getByRole("textbox", { name: "Thang điểm" }).fill("10");
+  await page.getByRole("textbox", { name: /^Số câu của / }).first().fill("10");
 
   await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
   await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: 60_000 });
+  const admin = await adminApi();
+  const exam = (await (await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}`, { headers: admin.headers })).json()) as { maxScore: number };
+  expect(exam.maxScore).toBe(10);
+  const structure = (await (await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}/structure`, { headers: admin.headers })).json()) as {
+    parts: Array<{ durationMinutes: number; questionCount: number }>;
+  };
+  // HSA bài ôn tính giờ theo phần: thời lượng nằm ở phần.
+  expect([structure.parts[0]!.durationMinutes, structure.parts[0]!.questionCount]).toEqual([15, 10]);
 });
 
 test("HSA dùng cấu trúc môn: màn môn không còn ô Số câu của mục; số câu của phần chỉ đọc; số câu của nhóm sửa được", async ({ context, page }) => {
