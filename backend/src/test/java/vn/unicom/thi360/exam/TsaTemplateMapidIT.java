@@ -414,7 +414,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         onDatabase("tsa templates", db -> {
             List<String> kinds = List.of("hsa", "qda", "bca", "vact", "spt", "sp2e", "thptqg", "hsca", "vsat");
             for (String kind : kinds) {
-                TsaStructureFixtures.insertExam(db, kind, "SUBJECT", null, "TOAN", "PER_PART", 60,
+                TsaStructureFixtures.insertExamRow(db, kind, "SUBJECT", null, "TOAN", "PER_PART", 60,
                         java.math.BigDecimal.TEN);
             }
             String rows = """

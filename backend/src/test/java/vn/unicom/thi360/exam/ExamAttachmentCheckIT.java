@@ -35,6 +35,7 @@ import vn.unicom.thi360.shared.storage.ObjectStorage;
 @Transactional
 class ExamAttachmentCheckIT extends AbstractIntegrationTest {
     private static final UUID SUBJECT_GROUP = UUID.fromString("00000000-0000-7000-8100-000000000002");
+    private static final UUID TAG_GROUP = UUID.fromString("00000000-0000-7000-8100-000000000008");
     private static final String SINGLE = "{\"type\":\"SINGLE_CHOICE\",\"options\":[{\"id\":\"a\",\"correct\":true},{\"id\":\"b\",\"correct\":false}]}";
     @Autowired JdbcTemplate jdbc;
     @Autowired ObjectMapper mapper;
@@ -191,23 +192,27 @@ class ExamAttachmentCheckIT extends AbstractIntegrationTest {
     void aWitnessedFailureIsSavedOnlyOnTheUnitWhoseOwnProofUsedTheLostFile() throws Exception {
         UUID subject = subject();
         String code = jdbc.queryForObject("select code from catalog.catalog_item where id=?", String.class, subject);
-        // Candidates are taken in question-id order. Option A's own blocks take the two- and four-point questions, so
-        // its unit proves the shared block with the lost one-point question (id order: four, lost, three); option B's
-        // own blocks take the two- and three-point ones, so its unit proves the shared block with the four-point one.
+        // Candidates are taken in question-id order. Option A's own blocks take the "two" and "four" tagged questions,
+        // so its unit proves the shared block with the lost untagged question (id order: four, lost, three); option B's
+        // own blocks take the "two" and "three" ones, so its unit proves the shared block with the "four" one.
+        // UNI-3061: tags, not points, scope each block's source.
+        String two = tag();
+        String three = tag();
+        String four = tag();
         UUID lostFile = asset(true);
-        String lostCode = single(subject, lostFile, 1, UUID.fromString("00000000-0000-7000-8000-000000000002"));
-        single(subject, asset(true), 4, UUID.fromString("00000000-0000-7000-8000-000000000001"));
-        single(subject, asset(true), 3, UUID.fromString("00000000-0000-7000-8000-000000000003"));
-        single(subject, asset(true), 2, UUID.fromString("00000000-0000-7000-8000-000000000005"));
+        String lostCode = single(subject, lostFile, null, UUID.fromString("00000000-0000-7000-8000-000000000002"));
+        single(subject, asset(true), four, UUID.fromString("00000000-0000-7000-8000-000000000001"));
+        single(subject, asset(true), three, UUID.fromString("00000000-0000-7000-8000-000000000003"));
+        single(subject, asset(true), two, UUID.fromString("00000000-0000-7000-8000-000000000005"));
         UUID exam = UUID.randomUUID();
         jdbc.update("INSERT INTO exam.exam(id,code,code_normalized,name,scope,timing,question_count,duration_minutes) VALUES (?,?,?,'Attachment','FULL','SHARED',3,60)",
                 exam, exam.toString(), exam.toString());
         String document = "{\"parts\":[{\"id\":\"p\",\"questionCount\":3,\"participation\":{\"mode\":\"CHOICE\",\"choose\":1},"
                 + "\"sections\":[" + section("shared", code, 1, "bs", null) + "],\"options\":["
                 + "{\"id\":\"A\",\"kind\":\"SUBJECT\",\"code\":\"" + code + "\",\"name\":\"A\",\"sections\":["
-                + section("sa", code, 2, "ba2", 2, "ba4", 4) + "]},"
+                + section("sa", code, 2, "ba2", two, "ba4", four) + "]},"
                 + "{\"id\":\"B\",\"kind\":\"SUBJECT\",\"code\":\"" + code + "\",\"name\":\"B\",\"sections\":["
-                + section("sb", code, 2, "bb2", 2, "bb3", 3) + "]}]}]}";
+                + section("sb", code, 2, "bb2", two, "bb3", three) + "]}]}]}";
         jdbc.update("INSERT INTO exam.exam_structure(exam_id,parts,structure_hash) VALUES (?,?::jsonb,'attachment')", exam, document);
         for (String[] ref : new String[][] {{"bs", "shared"}, {"ba2", "sa"}, {"ba4", "sa"}, {"bb2", "sb"}, {"bb3", "sb"}}) {
             jdbc.update("INSERT INTO exam.exam_block_ref(id,exam_id,block_id,part_id,section_id,subject_item_id) VALUES (?,?,?,?,?,?)",
@@ -244,22 +249,22 @@ class ExamAttachmentCheckIT extends AbstractIntegrationTest {
         throw new AssertionError("no state for " + sectionId + " in " + result.path("sectionStates"));
     }
 
-    /** One section of {@code count} questions, one block per (id, required points) pair; the first block may have none. */
-    private static String section(String id, String subjectCode, int count, String block, Integer points) {
-        return section(id, subjectCode, count, block, points, null, null);
+    /** One section of {@code count} questions, one block per (id, tag) pair; a block without a tag takes any question. */
+    private static String section(String id, String subjectCode, int count, String block, String tag) {
+        return section(id, subjectCode, count, block, tag, null, null);
     }
 
-    private static String section(String id, String subjectCode, int count, String first, Integer firstPoints,
-            String second, Integer secondPoints) {
-        StringBuilder blocks = new StringBuilder(block(first, firstPoints));
-        if (second != null) blocks.append(',').append(block(second, secondPoints));
+    private static String section(String id, String subjectCode, int count, String first, String firstTag,
+            String second, String secondTag) {
+        StringBuilder blocks = new StringBuilder(block(first, firstTag));
+        if (second != null) blocks.append(',').append(block(second, secondTag));
         return "{\"id\":\"" + id + "\",\"subjectCode\":\"" + subjectCode + "\",\"questionCount\":" + count
                 + ",\"blocks\":[" + blocks + "]}";
     }
 
-    private static String block(String id, Integer points) {
+    private static String block(String id, String tag) {
         return "{\"id\":\"" + id + "\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":1"
-                + (points == null ? "" : ",\"requiredPointsPerQuestion\":" + points) + "}";
+                + (tag == null ? "" : ",\"tagCodes\":[\"" + tag + "\"]") + "}";
     }
 
     private java.util.Map<String, Object> unit(UUID exam, String section) {
@@ -283,20 +288,29 @@ class ExamAttachmentCheckIT extends AbstractIntegrationTest {
 
     /** One READY single-choice question; with an asset its snapshot lists it as an attachment. Returns the code. */
     private String single(UUID subject, UUID asset) {
-        return single(subject, asset, 1);
+        return single(subject, asset, null, UUID.randomUUID());
     }
 
-    private String single(UUID subject, UUID asset, int points) {
-        return single(subject, asset, points, UUID.randomUUID());
-    }
-
-    private String single(UUID subject, UUID asset, int points, UUID id) {
-        jdbc.update("INSERT INTO questionbank.question(id,code,type,status,subject_item_id,current_version_no,points) VALUES (?,?,'SINGLE_CHOICE','READY',?,1,?)",
-                id, "Q-" + id, subject, points);
+    private String single(UUID subject, UUID asset, String tag, UUID id) {
+        jdbc.update("INSERT INTO questionbank.question(id,code,type,status,subject_item_id,current_version_no) VALUES (?,?,'SINGLE_CHOICE','READY',?,1)",
+                id, "Q-" + id, subject);
+        if (tag != null) {
+            jdbc.update("INSERT INTO questionbank.question_tag(question_id,tag_item_id) SELECT ?, id FROM catalog.catalog_item WHERE group_id = ? AND code = ?",
+                    id, TAG_GROUP, tag);
+        }
         String attachments = asset == null ? "" : "\"attachmentIds\":[\"" + asset + "\"],";
         jdbc.update("INSERT INTO questionbank.question_version(question_id,version_no,snapshot) VALUES (?,1,?::jsonb)", id,
                 "{" + attachments + "\"body\":" + SINGLE + "}");
         return "Q-" + id;
+    }
+
+    /** A question tag of its own; returns its code. */
+    private String tag() {
+        UUID id = UUID.randomUUID();
+        String code = "ATT_TAG_" + id.toString().replace("-", "");
+        jdbc.update("INSERT INTO catalog.catalog_item(id,group_id,code,code_normalized,value,name_vi,path) VALUES (?,?,?,?,(SELECT coalesce(max(value),0)+1 FROM catalog.catalog_item WHERE group_id=?),'Attachment tag',?)",
+                id, TAG_GROUP, code, code.toLowerCase(Locale.ROOT), TAG_GROUP, "/" + id + "/");
+        return code;
     }
 
     private UUID subject() {

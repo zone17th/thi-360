@@ -1137,7 +1137,7 @@ class StudentApiForbiddenKeysIT extends AbstractIntegrationTest {
                 "NB",
                 null,
                 null,
-                java.math.BigDecimal.ONE,
+                null,
                 List.of(),
                 List.of(),
                 "<p>Prompt</p>",

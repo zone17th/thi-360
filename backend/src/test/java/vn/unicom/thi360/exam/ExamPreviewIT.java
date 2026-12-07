@@ -517,15 +517,21 @@ class ExamPreviewIT extends AbstractIntegrationTest {
         UUID subjectId = jdbc.queryForObject("select id from catalog.catalog_item where group_id=? and code_normalized='anh'",
                 UUID.class, SUBJECT_GROUP);
         UUID questionId = question(new Subject(subjectId, "ANH"), "SINGLE_CHOICE", "english", false);
-        jdbc.update("update questionbank.question set grade_item_id='00000000-0000-7000-8200-000000000303', points=123.4567 where id=?", questionId);
+        jdbc.update("update questionbank.question set grade_item_id='00000000-0000-7000-8200-000000000303' where id=?", questionId);
+        // UNI-3061: points no longer scope the source, so a tag of its own keeps the draw on this one question.
+        UUID tag = UUID.randomUUID();
+        String tagCode = "PREVIEW_" + tag.toString().replace("-", "");
+        jdbc.update("insert into catalog.catalog_item(id,group_id,code,code_normalized,value,name_vi,display_order,status,is_system,depth,path) values (?, '00000000-0000-7000-8100-000000000008',?,?,(select coalesce(max(value), 0) + 1 from catalog.catalog_item where group_id = '00000000-0000-7000-8100-000000000008'),'Preview tag',0,1,false,1,?)",
+                tag, tagCode, tagCode.toLowerCase(java.util.Locale.ROOT), "/" + tag + "/");
+        jdbc.update("insert into questionbank.question_tag(question_id,tag_item_id) values (?,?)", questionId, tag);
         UUID examId = exam("""
                 [{"id":"english-part","order":1,"name":"English","questionCount":1,"participation":{"mode":"ALL"},
                   "sections":[{"id":"english","subjectCode":"ANH","questionCount":1,
                     "matrix":{"mode":"SEPARATE","unit":"COUNT","gradeEnforcement":"REFERENCE","basis":"QUESTION",
                               "byGrade":[{"code":"G12","value":1}]},
                     "blocks":[{"id":"english-group","questionType":"SINGLE_CHOICE","questionCount":1,
-                               "requiredPointsPerQuestion":123.4567}]}]}]
-                """);
+                               "tagCodes":["%s"]}]}]}]
+                """.formatted(tagCode));
         jdbc.update("update exam.exam set kind_item_id=(select id from catalog.catalog_item where code_normalized='hsa' and group_id='00000000-0000-7000-8100-000000000001') where id=?", examId);
         JsonNode result = preview(examId, "{\"target\":{\"kind\":\"EXAM\"},\"seed\":1}");
         assertThat(result.path("compliance")).anyMatch(row -> "GRADE:G12".equals(row.path("criterion").asText())

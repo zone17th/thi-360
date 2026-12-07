@@ -155,8 +155,9 @@ public class ExamVersionQueryService {
         // A listing saved after such a version is a real change and stays in the comparison (R1-3).
         if (!old.hasNonNull("listing") && !config.hasNonNull("listing")) config.remove("listing");
         // UNI-3061: a version freezes the scoring sheet; compare it with the draft sheet in the same form. A version
-        // published before the scoring step has no sheet, and its draft sheet is not a change.
-        if (old.has("scoring")) config.set("scoring", scoring.getObject().currentSnapshot(examId));
+        // published before the scoring step has no sheet, and its draft sheet is not a change. The draft goes through
+        // text like the stored one, so BigDecimal 1 and a stored 1 compare equal.
+        if (old.has("scoring")) config.set("scoring", json(scoring.getObject().currentSnapshot(examId).toString()));
         return config;
     }
 

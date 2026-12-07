@@ -60,25 +60,22 @@ class QuestionImportTemplateIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void examplesPerTypeValidateAndIncludeBcaPoint() throws Exception {
+    void examplesPerTypeValidateWithoutAPointsColumn() throws Exception {
         byte[] bytes = mockMvc.perform(get("/api/v1/admin/question-imports/template")
                         .with(asUser(Permissions.QUESTION_MODIFY))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
         try (var workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
             var sheet = workbook.getSheetAt(0);
+            var headers = new HashSet<String>();
+            sheet.getRow(0).forEach(cell -> headers.add(cell.getStringCellValue()));
+            // UNI-3061: điểm đặt ở bước Thiết lập điểm của bài thi, mẫu nhập không còn cột điểm.
+            assertThat(headers).doesNotContain("points");
             var types = new HashSet<String>();
-            boolean bca = false;
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-                var row = sheet.getRow(i);
-                String type = row.getCell(1).getStringCellValue();
-                types.add(type);
-                if ("SINGLE_CHOICE".equals(type) && "0,75".equals(row.getCell(3).getStringCellValue())) {
-                    bca = true;
-                }
+                types.add(sheet.getRow(i).getCell(1).getStringCellValue());
             }
             assertThat(types).contains("SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE",
                     "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY");
-            assertThat(bca).isTrue();
         }
         var uploaded = mockMvc.perform(multipart("/api/v1/admin/question-imports/uploads")
                         .file(new MockMultipartFile("file", "template.xlsx", "application/octet-stream", bytes))

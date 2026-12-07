@@ -34,7 +34,7 @@ class QuestionImportEmptyCompositeIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void emptyClozeCanBeSavedWithZeroPoints() throws Exception {
+    void emptyClozeCanBeSavedAsDraft() throws Exception {
         String body = """
                 {"type":"CLOZE","subjectCode":"TOAN","gradeCode":"G10","difficultyCode":"NB",
                  "content":"<p>Passage</p>","body":{"type":"CLOZE","passage":"<p>Passage</p>","blanks":[]}}
@@ -42,7 +42,7 @@ class QuestionImportEmptyCompositeIT extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/v1/admin/questions").with(asUser(Permissions.QUESTION_MODIFY))
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.summary.points").value(0))
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.summary.status").value("DRAFT"));
     }
 
@@ -55,14 +55,14 @@ class QuestionImportEmptyCompositeIT extends AbstractIntegrationTest {
         var created = mockMvc.perform(post("/api/v1/admin/questions").with(asUser(Permissions.QUESTION_MODIFY))
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(create))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.summary.points").value(0)).andReturn();
+                .andExpect(status().isCreated()).andReturn();
         var json = mapper.readTree(created.getResponse().getContentAsByteArray());
         String id = json.at("/summary/id").asText();
         long revision = json.at("/summary/revision").asLong();
         String update = create.substring(0, create.lastIndexOf('}')) + ",\"expectedRevision\":" + revision + "}";
         var updated = mockMvc.perform(put("/api/v1/admin/questions/{id}", id).with(asUser(Permissions.QUESTION_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content(update))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.question.summary.points").value(0)).andReturn();
+                .andExpect(status().isOk()).andReturn();
         long nextRevision = mapper.readTree(updated.getResponse().getContentAsByteArray()).at("/question/summary/revision").asLong();
         var ready = mockMvc.perform(post("/api/v1/admin/questions/{id}/ready", id).with(asUser(Permissions.QUESTION_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"expectedRevision\":" + nextRevision + "}"))

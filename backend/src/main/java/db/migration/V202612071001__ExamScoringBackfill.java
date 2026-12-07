@@ -52,7 +52,7 @@ public class V202612071001__ExamScoringBackfill extends BaseJavaMigration {
                         "INSERT INTO exam.exam_scoring (exam_id, sheet, revision, updated_at) "
                                 + "VALUES (?, CAST(? AS jsonb), 0, now())")) {
             while (rows.next()) {
-                ExamStructureDocument doc = JSON.readValue(rows.getString(2), ExamStructureDocument.class);
+                ExamStructureDocument doc = document(rows.getString(2));
                 Integer year = (Integer) rows.getObject("structure_year");
                 ExamScoringSheet.Source source = new ExamScoringSheet.Source(rows.getString("template_code"),
                         rows.getString("kind_code"), rows.getString("scope"), rows.getString("part_code"),
@@ -79,7 +79,7 @@ public class V202612071001__ExamScoringBackfill extends BaseJavaMigration {
             while (rows.next()) {
                 String rawConfig = rows.getString(2);
                 JsonNode config = rawConfig == null ? JSON.createObjectNode() : JSON.readTree(rawConfig);
-                ExamStructureDocument doc = JSON.readValue(rows.getString(3), ExamStructureDocument.class);
+                ExamStructureDocument doc = document(rows.getString(3));
                 ExamScoringSheet.Source source = new ExamScoringSheet.Source(text(config, "templateCode"),
                         text(config, "kindCode"), text(config, "scope"), text(config, "partCode"), null,
                         config.hasNonNull("structureYear") ? config.get("structureYear").asInt() : null, Boolean.TRUE);
@@ -91,6 +91,13 @@ public class V202612071001__ExamScoringBackfill extends BaseJavaMigration {
             }
             update.executeBatch();
         }
+    }
+
+    /** Cấu trúc lưu trước bản v2 là mảng các phần, chưa bọc trong {@code {"parts": [...]}}. */
+    private static ExamStructureDocument document(String raw) throws Exception {
+        JsonNode node = JSON.readTree(raw);
+        if (node.isArray()) node = JSON.createObjectNode().set("parts", node);
+        return JSON.treeToValue(node, ExamStructureDocument.class);
     }
 
     private static String text(JsonNode node, String field) {
