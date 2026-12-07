@@ -9,6 +9,7 @@ const labels = {
     support: "Hỗ trợ", contact: "Bạn cần hỗ trợ?", history: "Lịch sử luyện thi", myOrders: "Đơn của tôi",
     dashboard: "Bảng điều khiển", overview: "Tổng quan vận hành", trail: "Vị trí hiện tại",
     openNav: "Mở menu điều hướng", mainMenu: "Menu chính", orders: "Đơn hàng",
+    journal: "Nhật ký", system: "Hệ thống", commerce: "Thương mại",
     period: "Kỳ báo cáo", filters: "Bộ lọc", table: "Bảng danh sách đơn hàng",
   },
   en: {
@@ -16,6 +17,7 @@ const labels = {
     support: "Support", contact: "Need help?", history: "Practice history", myOrders: "My orders",
     dashboard: "Dashboard", overview: "Operations overview", trail: "Current location",
     openNav: "Open navigation menu", mainMenu: "Main menu", orders: "Orders",
+    journal: "Audit log", system: "System", commerce: "Commerce",
     period: "Reporting period", filters: "Filters", table: "Orders list table",
   },
 } as const;
@@ -119,11 +121,25 @@ async function checkShell(page: Page, target: "student-work" | "main", locale: L
   await expectFits(page);
 }
 
-async function expectClosedOperations(scope: Locator) {
-  for (const path of ["/support", "/reports", "/audit"]) {
+async function expectNoQueueOrReports(scope: Locator) {
+  for (const path of ["/support", "/reports"]) {
     await expect(scope.locator(`a[href="${path}"],a[href^="${path}/"],a[href^="${path}?"]`)).toHaveCount(0);
   }
-  await expect(scope.getByText(/^(Hỗ trợ|Báo cáo|Nhật ký|Support|Reports|Audit log)(\s*\(?\d+\)?)?$/)).toHaveCount(0);
+  await expect(scope.getByText(/^(Hỗ trợ|Báo cáo|Support|Reports)(\s*\(?\d+\)?)?$/)).toHaveCount(0);
+}
+
+async function expectClosedOperations(scope: Locator) {
+  await expectNoQueueOrReports(scope);
+  await expect(scope.locator('a[href="/audit"],a[href^="/audit/"],a[href^="/audit?"]')).toHaveCount(0);
+  await expect(scope.getByText(/^(Nhật ký|Audit log)(\s*\(?\d+\)?)?$/)).toHaveCount(0);
+}
+
+async function openNavLink(nav: Locator, group: string, name: string, href: string) {
+  const link = nav.getByRole("link", { name, exact: true });
+  if (!(await link.isVisible())) await nav.getByRole("button", { name: group, exact: true }).press("ArrowRight");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", href);
+  return link;
 }
 
 for (const viewport of viewports) {
@@ -195,7 +211,11 @@ for (const viewport of viewports) {
           const crumb = page.getByRole("navigation", { name: t.trail }).locator('[aria-current="page"]');
           await expect(crumb).toHaveText(t.dashboard);
           await expect(main.getByRole("combobox", { name: t.period })).toBeVisible();
-          await expectClosedOperations(main);
+          const access = await page.request.get(ADMIN_URL + "/api/v1/admin/operations/entries");
+          expect(access.status()).toBe(200);
+          expect(await access.json()).toEqual({ desk: false, reports: false, journal: true });
+          await expectNoQueueOrReports(main);
+          await expect(main.getByRole("link", { name: t.journal, exact: true })).toHaveAttribute("href", "/audit");
           await capture(page, `admin-dashboard-${sample}`);
           const nav = page.getByRole("navigation", { name: t.mainMenu });
           const open = page.getByRole("button", { name: t.openNav });
@@ -205,9 +225,10 @@ for (const viewport of viewports) {
             await expect(page.getByRole("dialog").locator(":focus")).toHaveCount(1);
           }
           await expect(nav.getByRole("link", { name: t.dashboard })).toHaveAttribute("aria-current", "page");
-          await expectClosedOperations(nav);
+          await expectNoQueueOrReports(nav);
+          await openNavLink(nav, t.system, t.journal, "/audit");
           if (touch) await capture(page, `admin-drawer-${sample}`);
-          await nav.getByRole("link", { name: t.orders, exact: true }).click();
+          await (await openNavLink(nav, t.commerce, t.orders, "/orders")).click();
           await expect(page).toHaveURL(ADMIN_URL + "/orders");
           await expect(crumb).toHaveText(t.orders);
           const list = main.getByRole(touch ? "list" : "table", { name: t.table });
@@ -235,7 +256,7 @@ test("restricted content editor · no operations shortcuts, hints or order metri
   await page.goto(ADMIN_URL);
   await expect(page.getByRole("heading", { name: labels.vi.overview })).toBeVisible();
   const nav = page.getByRole("navigation", { name: labels.vi.mainMenu });
-  await expect(nav.locator('a[href="/questions"]')).toBeVisible();
+  await openNavLink(nav, "Nội dung", "Ngân hàng câu hỏi", "/questions");
   await expect(nav.locator('a[href="/orders"]')).toHaveCount(0);
   await expectClosedOperations(nav);
   await expectClosedOperations(page.getByRole("main"));

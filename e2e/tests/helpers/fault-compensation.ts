@@ -104,6 +104,7 @@ export async function faultCompensation(browser: Browser) {
       expect(replay.status()).toBe(200); expect((await replay.json()).grantId).toBe(body.grantId);
       const again = await ops.request.post(url, { headers:{ ...headers, "idempotency-key":randomUUID() }, data:{reason} });
       expect(again.status()).toBe(409);
+      expect((await again.json()).code).toBe("ALREADY_COMPENSATED");
       await expect.poll(remaining).toBe(before + 1);
       await expect.poll(cardLeft).toBe(before + 1);
       await expect(staff.getByRole("button", { name:"Cấp bù 1 lượt" })).toHaveCount(0);

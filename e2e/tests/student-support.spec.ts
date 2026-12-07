@@ -8,12 +8,20 @@ test.setTimeout(180_000);
 const sample = (name: string) => resolve(process.cwd(), "../contracts/mobile/evidence", name);
 
 test("@open order submission recovers one receipt in two sessions; other learners cannot recover it or the files", async ({ browser }) => {
-  const first = await createVerifiedAccount("support-a");
-  const second = await createVerifiedAccount("support-b");
+  const fixtureCode = process.env.SUPPORT_ORDER_PRODUCT;
+  async function learner(who: "A" | "B") {
+    if (!fixtureCode) return (await createVerifiedAccount("support-" + who.toLowerCase())).account;
+    expect(new URL(WEB_URL).hostname).toBe("localhost");
+    const username = process.env["HT_" + who + "_USER"], password = process.env["HT_" + who + "_PASSWORD"];
+    if (!username || !password || !/^intake\.[0-9a-f-]+$/.test(username)) throw Error("Missing enrolled learner " + who);
+    return {username, password};
+  }
+  const first = await learner("A"), second = await learner("B");
+  expect(first.username).not.toBe(second.username);
   const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
   const secondOwner = await browser.newContext();
   try {
-    for (const [session, account] of [[context, first.account], [secondOwner, second.account]] as const) {
+    for (const [session, account] of [[context, first], [secondOwner, second]] as const) {
       const login = await session.newPage();
       await login.goto(WEB_URL + "/login");
       await submitLoginForm(login, account.username, account.password);
@@ -24,7 +32,7 @@ test("@open order submission recovers one receipt in two sessions; other learner
       expect(await gate.json()).toEqual({ intakeAllowed: true });
     }
     const page = await context.newPage();
-    const product = examByCode(publishedExamSet().scoreOnlyExam);
+    const product = fixtureCode ? {productCode: fixtureCode, listing: {priceVnd: 29000}} : examByCode(publishedExamSet().scoreOnlyExam);
     await page.goto(WEB_URL + "/checkout/" + encodeURIComponent(product.productCode));
     const buy = page.getByRole("button", { name: product.listing.priceVnd ? "Thanh toán qua VNPAY" : "Nhận bài thi miễn phí" });
     await buy.click();
@@ -103,7 +111,7 @@ test("@open order submission recovers one receipt in two sessions; other learner
     try {
       const other = await secondSession.newPage();
       await other.goto(WEB_URL + "/login");
-      await submitLoginForm(other, first.account.username, first.account.password);
+      await submitLoginForm(other, first.username, first.password);
       await other.waitForURL(/\/home/);
       await other.goto(WEB_URL + "/account/support?view=receipts");
       await expect(other.getByRole("link", { name: id, exact: true })).toHaveCount(1);

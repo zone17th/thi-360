@@ -36,8 +36,16 @@ export default defineConfig({
   // This spec is registered through its own Java-provisioned Playwright config.
   testIgnore: [
     "**/orders-refund-decision.spec.ts",
-    ...(process.env.E2E_RECEIPT_SEPARATE_JOB === "1" ? ["**/operations/web-native-receipt.spec.ts"] : []),
+    ...(process.env.E2E_ISOLATED_FIXTURES === "1" ? [
+      "**/operations/web-native-receipt.spec.ts", "**/operations-reports.spec.ts",
+      "**/operations/report-cuts.spec.ts", "**/operations/desk-journal-roundtrip.spec.ts",
+      "**/admin-support-desk.spec.ts", "**/operations/desk-incident-membership.spec.ts",
+      "**/operations/support-audit-layout.spec.ts",
+    ] : []),
   ],
+  // The sibling fixture runs this same case with two enrolled learners. @legacy
+  // remains here against the ordinary API, with no holder or intake permission.
+  grepInvert: process.env.E2E_ISOLATED_FIXTURES === "1" ? /@open order submission/ : undefined,
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,
