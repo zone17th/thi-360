@@ -11,6 +11,7 @@ import {
   type MatrixCell,
 } from "./helpers/visual-matrix";
 import { SCENARIO_TIMEOUT_MS, SOLVER_TIMEOUT_MS } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 /**
  * FA-1 (UNI-2738): tab "Thông tin bán" của bài thi, nhóm "Thông tin bán" và cảnh báo "Có câu chấm tay" ở tab Kiểm tra, menu.
@@ -135,8 +136,9 @@ test.describe("FA-1: tab Thông tin bán", () => {
     await expect(tabs.getByRole("link")).toHaveText([
       "1. Thông tin chung",
       "2. Cấu trúc và ma trận",
-      "3. Thông tin bán",
-      "4. Kiểm tra, xem trước và công bố",
+      "3. Thiết lập điểm",
+      "4. Thông tin bán",
+      "5. Kiểm tra, xem trước và công bố",
     ]);
 
     await tabs.getByRole("link", { name: "Thông tin bán" }).click();
@@ -422,6 +424,8 @@ test.describe("FA-1: cảnh báo chấm tay và công bố trên bài BCA FULL c
         description: listing.description || `Mô tả ${TAG}`,
       });
 
+      // UNI-3061: biểu điểm phải đủ quy tắc mới công bố được (dòng BCA có thể chưa đủ mặc định); đặt trước khi kiểm tra.
+      await ensureExamScoring(api, copyId);
       const checked = await api.api.post(admin(`/exams/${copyId}/check`), { headers: api.headers, data: {}, timeout: SOLVER_TIMEOUT_MS });
       expect(checked.status(), await checked.text()).toBe(200);
       const result = (await checked.json()) as { status: string; groups: Array<{ issues: Array<{ code: string; severity: string }> }>; listingCheck?: { status: string } };

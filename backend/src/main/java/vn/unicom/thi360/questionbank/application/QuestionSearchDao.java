@@ -28,13 +28,12 @@ public class QuestionSearchDao {
 
     /** Trường sort cho phép của danh sách (plan B5). */
     public static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of("createdAt", "updatedAt", "code", "points", "type", "status");
+            Set.of("createdAt", "updatedAt", "code", "type", "status");
 
     private static final Map<String, String> SORT_COLUMNS = Map.of(
             "createdAt", "q.created_at",
             "updatedAt", "q.updated_at",
             "code", "q.code",
-            "points", "q.points",
             "type", "q.type",
             "status", "q.status");
 

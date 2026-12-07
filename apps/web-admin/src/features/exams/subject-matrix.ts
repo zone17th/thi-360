@@ -194,7 +194,6 @@ export function subjectAudioGroups(
       childAnswerType: block.childAnswerType,
       knowledgeScope: scopeOf(block, section),
       tagCodes: block.tagCodes,
-      requiredPointsPerQuestion: block.requiredPointsPerQuestion,
       itemShape: block.itemShape,
       answerFormats: block.answerFormats,
       childConditions: block.childConditions,

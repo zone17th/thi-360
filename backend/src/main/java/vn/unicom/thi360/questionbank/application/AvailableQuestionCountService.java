@@ -74,7 +74,7 @@ public class AvailableQuestionCountService {
                         itemShape(c.itemShape()))).toList();
         return new QuestionSourcePort.Filter(subjectId, groups, query.answerTypes(), query.questionType(),
                 null, query.childAnswerType(), query.tagCodes(), competencies,
-                query.requiredPointsPerQuestion(), itemShape(query.itemShape()), query.answerFormats(),
+                itemShape(query.itemShape()), query.answerFormats(),
                 childConditions, List.of(), additionalGroups, List.of(),
                 scope == null ? null : scope.everyChildInScope(), additionalEveryChild,
                 query.audioRequirement(), excluded,

@@ -86,7 +86,7 @@ describe("T13 AC-2 (TSA AC 77): chuyển cách thiết lập, quy tắc MAPID v�
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Chuyển cách" }));
     await waitFor(() => expect(rowElements()).toHaveLength(3));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
 
     const sentSection = sectionsOf(putCalls(server)[0]!.body)[section.id]!;
@@ -253,14 +253,14 @@ describe("T13 AC-2 (TSA AC 77): chuyển cách thiết lập, quy tắc MAPID v�
     await user.clear(editorPercentInput);
     await user.type(editorPercentInput, "37,55");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(screen.getByRole("radio", { name: "Theo vị trí của mẫu" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Chuyển cách" }));
     await waitFor(() => expect(rowElements()).toHaveLength(40));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   });
 
@@ -299,14 +299,14 @@ describe("T13 AC-2 (TSA AC 77): chuyển cách thiết lập, quy tắc MAPID v�
     await user.tripleClick(editorCountInput);
     await user.keyboard("abc");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(screen.getByRole("radio", { name: "Theo phân bổ tùy chỉnh" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Chuyển cách" }));
     await waitFor(() => expect(rowElements()).toHaveLength(4));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   });
 });

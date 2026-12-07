@@ -13,14 +13,11 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import type { ContentReference, QuestionType } from "@/features/content/types";
-import { roundForDisplay } from "../display-number";
-import { configuredCount } from "../row-counts";
 import type { ItemShape, QuestionBlock } from "../types";
 import { blockFieldAnchor, type BlockField } from "./block-form-fields";
 import { ANSWER_FORMATS, CONDITION_KINDS, conditionState, sourceType, type ConditionKind } from "./block-form";
 import { BlockNumberInput } from "./block-number-input";
 import { BlockTagPicker } from "./block-tag-picker";
-import { OptionalNumberInput } from "./create-exam-fields";
 
 export interface ExtraCondition {
   key: string;
@@ -50,7 +47,6 @@ interface BlockConditionsProps {
   mapidManaged?: boolean;
   /** Ghi chú thay cho dòng mặc định ở điều kiện hình dạng câu Ghép đôi (ví dụ TSA "Đúng trọn câu mới được điểm"). */
   matchingNote?: string;
-  count?: number | null;
 }
 
 /** Điều kiện đang hiện: có giá trị, hoặc vừa thêm và chưa điền. MAPID nằm ở trường Phạm vi kiến thức, không ở đây. */
@@ -59,12 +55,11 @@ function initialShown(block: QuestionBlock): Set<ConditionKind> {
   return new Set(CONDITION_KINDS.filter((kind) => kind !== "MAPID" && conditionState(block, kind, none) === "added"));
 }
 
-export function BlockConditions({ block, reference, onChange, onAddMapid, kinds = CONDITION_KINDS, extras = [], mapidManaged = false, matchingNote, count }: BlockConditionsProps) {
+export function BlockConditions({ block, reference, onChange, onAddMapid, kinds = CONDITION_KINDS, extras = [], mapidManaged = false, matchingNote }: BlockConditionsProps) {
   const t = useTranslations("exams.structure.blockForm.conditions");
   const [shown, setShown] = useState(() => initialShown(block));
   const [shownExtras, setShownExtras] = useState<ReadonlySet<string>>(() => new Set(extras.filter((extra) => extra.state === "added").map((extra) => extra.key)));
   const type = sourceType(block);
-  const questionCount = count ?? configuredCount(block) ?? 0;
   const anchor = (field: BlockField) => blockFieldAnchor(block.id, field);
 
   const stateOf = (kind: ConditionKind) => conditionState(block, kind, shown);
@@ -88,7 +83,6 @@ export function BlockConditions({ block, reference, onChange, onAddMapid, kinds 
     if (kind === "TAGS") onChange({ tagCodes: [] });
     else if (kind === "ITEM_SHAPE") onChange({ itemShape: undefined });
     else if (kind === "ANSWER_FORMATS") onChange({ answerFormats: undefined });
-    else if (kind === "POINTS") onChange({ requiredPointsPerQuestion: null });
   };
 
   const unavailableHint = (kind: ConditionKind) => (kind === "ITEM_SHAPE" ? t("unavailable.ITEM_SHAPE") : t("unavailable.ANSWER_FORMATS"));
@@ -170,28 +164,6 @@ export function BlockConditions({ block, reference, onChange, onAddMapid, kinds 
               onChange={(answerFormats) => onChange({ answerFormats: answerFormats.length > 0 ? answerFormats : undefined })}
               anchor={anchor("answerFormats")}
             />
-          )}
-          {kind === "POINTS" && (
-            <FormField
-              label={t("points.label")}
-              hint={
-                block.requiredPointsPerQuestion === null
-                  ? t("points.openHint")
-                  : t("points.total", {
-                      points: roundForDisplay(block.requiredPointsPerQuestion),
-                      total: roundForDisplay(questionCount * block.requiredPointsPerQuestion),
-                    })
-              }
-            >
-              {(controlProps) => (
-                <OptionalNumberInput
-                  {...controlProps}
-                  data-field={anchor("points")}
-                  value={block.requiredPointsPerQuestion}
-                  onValueChange={(requiredPointsPerQuestion) => onChange({ requiredPointsPerQuestion })}
-                />
-              )}
-            </FormField>
           )}
         </div>
       ))}

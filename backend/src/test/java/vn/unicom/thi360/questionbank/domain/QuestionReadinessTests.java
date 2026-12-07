@@ -52,12 +52,13 @@ class QuestionReadinessTests {
     }
 
     @Test
-    void essayGuideWithMismatchedRubricFails() {
+    void essayRubricTotalIsNoLongerComparedWithQuestionPoints() {
+        // UNI-3061: the question has no points; the rubric is a manual grading guide and its total is not compared.
         ReadinessResult result = QuestionBodyValidator.validateReady(
             essay("<p>Chấm theo ý.</p>", List.of(new EssayCriterion("c1", "<p>Ý</p>", new BigDecimal("0.5")))),
             FULL, true, null);
-        assertFalse(result.ready());
-        assertTrue(result.errors().stream().anyMatch(e -> e.code().equals("RUBRIC_TOTAL_MISMATCH")));
+        assertTrue(result.ready(), () -> "errors: " + result.errors());
+        assertFalse(result.errors().stream().anyMatch(e -> e.code().equals("RUBRIC_TOTAL_MISMATCH")));
     }
 
     @Test

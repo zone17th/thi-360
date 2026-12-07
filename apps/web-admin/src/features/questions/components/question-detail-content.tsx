@@ -80,11 +80,6 @@ function InfoSection({ question }: { question: QuestionDetail }) {
               question.competencyCode}
           </InfoItem>
         )}
-        <InfoItem label={t("info.points")}>
-          {question.type === "QUESTION_SET"
-            ? t("info.pointsTotal", { points: question.points, count: question.children.length })
-            : format.number(question.points)}
-        </InfoItem>
         <InfoItem label={t("info.knowledge")}>
           {knowledge.length === 0 ? (
             <span className="text-text-muted">{t("info.noKnowledge")}</span>

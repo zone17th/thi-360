@@ -546,6 +546,8 @@ public class ExamPreviewService {
         private final Map<String, List<UnitFact>> unitFacts = new HashMap<>();
         private final Map<UUID, CatalogItemView> knowledge;
         private final Map<UUID, KnowledgeStat> knowledgeStats = new LinkedHashMap<>();
+        /** UNI-3061: points per counted unit of the block being laid out, from the exam's scoring (mirrored). */
+        private BigDecimal blockPoints;
         private int number = 1;
         private BigDecimal totalPoints = BigDecimal.ZERO;
         private boolean hasSet;
@@ -653,6 +655,7 @@ public class ExamPreviewService {
                 List<QuestionSourcePort.Unit> units = new ArrayList<>();
                 List<PreviewItem> items = new ArrayList<>();
                 int first = number;
+                blockPoints = block.requiredPointsPerQuestion();
                 boolean blockManual = false;
                 for (QuestionPick pick : picks) {
                     var version = versions.get(key(pick));
@@ -678,6 +681,7 @@ public class ExamPreviewService {
                             requirement, allocation, items));
                 }
                 manual |= blockManual;
+                blockPoints = null;
             }
             if (section.isMixBlocks() && !mixedItems.isEmpty()) {
                 out.add(new PreviewBlock(section.id(), "", section.subjectCode(), null, sectionManual,
@@ -754,9 +758,13 @@ public class ExamPreviewService {
                     null, null, null, assignedTopicQuotaIds, attachments);
         }
 
-        private static BigDecimal points(QuestionSourcePort.Unit unit) {
-            if (unit.points() == null) throw new IllegalStateException("Selected unit has no points");
-            return unit.points();
+        /**
+         * UNI-3061: a unit is worth what the exam's scoring gives one question of its block; points no longer belong
+         * to the question. A question outside any block (a dropped one) keeps its old points, else 1.
+         */
+        private BigDecimal points(QuestionSourcePort.Unit unit) {
+            if (blockPoints != null) return blockPoints;
+            return unit.points() != null ? unit.points() : BigDecimal.ONE;
         }
 
         private KnowledgeRef countKnowledge(JsonNode snapshot, String subjectCode) {

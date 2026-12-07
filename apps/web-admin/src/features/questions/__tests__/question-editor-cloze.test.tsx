@@ -18,40 +18,32 @@ function seedCloze() {
   return seedQuestion("CLOZE", (values) => {
     values.content = "Hà Nội là ___ của ___.";
     values.body.blanks = [
-      { id: "b1", answers: [{ id: "a1", value: "thủ đô" }], points: "1" },
-      { id: "b2", answers: [{ id: "a2", value: "Việt Nam" }, { id: "a3", value: "nước ta" }], points: "1,5" },
+      { id: "b1", answers: [{ id: "a1", value: "thủ đô" }] },
+      { id: "b2", answers: [{ id: "a2", value: "Việt Nam" }, { id: "a3", value: "nước ta" }] },
     ];
   });
 }
 
 describe("trinh soan Dien khuyet", () => {
-  it("moi o co diem rieng, tong diem cau tu tinh va chi doc", async () => {
+  it("khong co o diem nao (UNI-3061): luu chi gui dap an tung o", async () => {
     const user = userEvent.setup();
     const id = await seedCloze();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
 
-    const total = await screen.findByRole("textbox", { name: /^Points \(calculated\)/ });
-    expect(total).toHaveAttribute("readonly");
-    expect(total).toHaveValue("2.5");
-    // Điền khuyết không có ô Điểm nhập tay: điểm của câu là tổng điểm các ô.
-    expect(screen.queryByRole("textbox", { name: /^Points$/ })).not.toBeInTheDocument();
-
-    const second = screen.getByRole("textbox", { name: "Points of blank 2" });
-    expect(second).toHaveValue("1.5");
-    await user.clear(second);
-    await user.type(second, "2");
-    expect(total).toHaveValue("3");
+    await screen.findByRole("textbox", { name: "Answer 1 for blank 2" });
+    expect(screen.queryByRole("textbox", { name: /^Points/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /Points of blank/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Save question" }));
     await waitFor(() => expect(navigation.push).toHaveBeenCalledWith(`/questions/${id}`));
     const saved = storedQuestion(id);
-    expect(saved.points).toBe(3);
-    expect(saved.body).toMatchObject({
+    expect(saved).not.toHaveProperty("points");
+    expect(saved.body).toEqual({
       type: "CLOZE",
       passage: "Hà Nội là [[b1]] của [[b2]].",
       blanks: [
-        { id: "b1", answers: ["thủ đô"], points: 1 },
-        { id: "b2", answers: ["Việt Nam", "nước ta"], points: 2 },
+        { id: "b1", answers: ["thủ đô"] },
+        { id: "b2", answers: ["Việt Nam", "nước ta"] },
       ],
     });
   });
@@ -68,13 +60,10 @@ describe("trinh soan Dien khuyet", () => {
     await user.click(within(section).getByRole("button", { name: "Add blank" }));
     expect(within(section).getByText("The text has 3 gaps ___ and 3 answer blanks.")).toBeInTheDocument();
     expect(rich(text).text.split("___")).toHaveLength(4);
-    // Ô mới mang điểm mặc định 1 và đã vào tổng điểm.
-    expect(screen.getByRole("textbox", { name: "Points of blank 3" })).toHaveValue("1");
-    expect(screen.getByRole("textbox", { name: /^Points \(calculated\)/ })).toHaveValue("3.5");
+    expect(screen.getByRole("textbox", { name: "Answer 1 for blank 3" })).toHaveValue("");
 
     await user.click(within(section).getByRole("button", { name: "Delete blank 1" }));
     expect(within(section).getByText("The text has 2 gaps ___ and 2 answer blanks.")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /^Points \(calculated\)/ })).toHaveValue("2.5");
   });
 
   it("đề bài là HTML: chỗ trống mới nằm trong đoạn văn cuối, không rơi ra ngoài thẻ", async () => {
@@ -116,21 +105,15 @@ describe("trinh soan Dien khuyet", () => {
     expect(screen.getByRole("textbox", { name: "Answer 1 for blank 3" })).toHaveValue("");
   });
 
-  it("diem o khong hop le, thieu dap an hoac lech so cho trong thi chan luu va chi dung o loi", async () => {
+  it("thieu dap an thi chan luu va chi dung o loi", async () => {
     const user = userEvent.setup();
     const id = await seedCloze();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    const first = await screen.findByRole("textbox", { name: "Points of blank 1" });
-    await user.clear(first);
-    await user.type(first, "0");
-    await user.clear(screen.getByRole("textbox", { name: "Answer 1 for blank 1" }));
+    await user.clear(await screen.findByRole("textbox", { name: "Answer 1 for blank 1" }));
     await user.click(screen.getByRole("button", { name: "Save question" }));
 
-    expect(await screen.findByText("Blank points must be a number greater than 0.")).toBeInTheDocument();
-    expect(screen.getByText("Enter at least one accepted answer.")).toBeInTheDocument();
-    expect(first).toHaveAttribute("aria-invalid", "true");
+    expect(await screen.findByText("Enter at least one accepted answer.")).toBeInTheDocument();
     expect(navigation.push).not.toHaveBeenCalled();
-
   });
 
   it("dữ liệu cũ có số ___ lệch số ô thì vẫn chặn lưu, mở biểu mẫu không tự bỏ ô nào", async () => {
@@ -138,8 +121,8 @@ describe("trinh soan Dien khuyet", () => {
     const id = await seedQuestion("CLOZE", (values) => {
       values.content = "Chỉ còn một chỗ trống ___ thôi.";
       values.body.blanks = [
-        { id: "b1", answers: [{ id: "a1", value: "x" }], points: "1" },
-        { id: "b2", answers: [{ id: "a2", value: "y" }], points: "1" },
+        { id: "b1", answers: [{ id: "a1", value: "x" }] },
+        { id: "b2", answers: [{ id: "a2", value: "y" }] },
       ];
     });
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
@@ -162,7 +145,6 @@ describe("trinh soan Dien khuyet", () => {
     rich(text).set("<p>anh không biết ___</p>");
     const blank1 = await screen.findByRole("textbox", { name: "Answer 1 for blank 1" });
     expect(blank1).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Points of blank 1" })).toHaveValue("1");
     expect(screen.getByText("The text has 1 gap ___ and 1 answer blank.")).toBeInTheDocument();
 
     // Nhập đáp án ô 1 rồi dán/gõ thêm chỗ trống thứ hai và thứ ba: tự sinh thêm đúng 2 ô, giữ nguyên đáp án ô 1.
@@ -199,7 +181,6 @@ describe("trinh soan Dien khuyet", () => {
         values.body.blanks = ["x", "y", "z"].map((value, index) => ({
           id: `b${index + 1}`,
           answers: [{ id: `a${index + 1}`, value }],
-          points: "1",
         }));
       });
       renderEn(<QuestionEditorView mode="edit" questionId={id} />);
@@ -218,7 +199,6 @@ describe("trinh soan Dien khuyet", () => {
       rich(text).set("<p>A ___ B  C ___.</p>");
       await waitFor(() => expect(answers()).toEqual(["x", "z"]));
       expect(screen.getByText("The text has 2 gaps ___ and 2 answer blanks.")).toBeInTheDocument();
-      expect(screen.getByRole("textbox", { name: /^Points \(calculated\)/ })).toHaveValue("2");
       // Bỏ ô không cướp tiêu điểm khỏi ô Đề bài.
       expect(text.contains(document.activeElement)).toBe(true);
 

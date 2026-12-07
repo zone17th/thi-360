@@ -23,7 +23,7 @@ public record QuestionImportValidationResponse(UUID uploadId, List<Row> rows, Im
     public record Statement(String letter, String content, Boolean answer) {}
     public record Criterion(String description, BigDecimal points) {}
     public record Draft(QuestionType type, String content, List<Option> options, List<Statement> statements,
-            List<String> acceptedAnswers, BigDecimal points, String inputHint, AnswerFormat answerFormat,
+            List<String> acceptedAnswers, String inputHint, AnswerFormat answerFormat,
             String gradingGuide, List<Criterion> rubric, String sampleAnswer, String solution, String subjectCode,
             String gradeCode, String difficultyCode, List<KnowledgeRef> knowledge, List<String> tagCodes, String setCode,
             QuestionBody body, String taskTypeCode, List<String> commonMistakes) {}
@@ -64,7 +64,7 @@ public record QuestionImportValidationResponse(UUID uploadId, List<Row> rows, Im
         List<KnowledgeRef> knowledge = source.knowledge().stream()
                 .map(k -> new KnowledgeRef(k.nodeId(), k.code(), knowledgeNames.get(k.nodeId()), k.primary())).toList();
         return new Draft(source.type(), source.content(), List.copyOf(options), List.copyOf(statements), answers,
-                source.points(), inputHint, answerFormat, gradingGuide, rubric, sampleAnswer, source.solution(), source.subjectCode(),
+                inputHint, answerFormat, gradingGuide, rubric, sampleAnswer, source.solution(), source.subjectCode(),
                 source.gradeCode(), source.difficultyCode(), knowledge, source.tagCodes(), source.setCode(),
                 source.body(), source.taskTypeCode(), source.commonMistakes());
     }

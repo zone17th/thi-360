@@ -143,7 +143,6 @@ class TsaChildPositionIT extends AbstractIntegrationTest {
                 null,
                 List.of(),
                 List.of(),
-                BigDecimal.ONE,
                 null,
                 List.of(),
                 conditions,
@@ -156,7 +155,6 @@ class TsaChildPositionIT extends AbstractIntegrationTest {
                 List.of(),
                 Boolean.TRUE,
                 List.of(),
-                null,
                 unitRules);
 
         List<SetRejection> rejections = source.explainSets(filter, 50);
@@ -296,8 +294,7 @@ class TsaChildPositionIT extends AbstractIntegrationTest {
                 .addChild(c -> c.type(QuestionType.SINGLE_CHOICE).options(3).level("TH").knowledge(other))
                 .addChild(c -> c.type(QuestionType.TRUE_FALSE).statements(5).level("NB").knowledge(wanted))
                 .addChild(c -> c.type(QuestionType.ESSAY).level("NB").knowledge(wanted))
-                .addChild(c -> c.type(QuestionType.SINGLE_CHOICE).options(4).level("NB").points(BigDecimal.valueOf(2))
-                        .knowledge(wanted))
+                .addChild(c -> c.type(QuestionType.SINGLE_CHOICE).options(4).level("NB").knowledge(wanted))
                 .addChild(c -> c.type(QuestionType.SINGLE_CHOICE).options(4).level("NB"))
                 .insert();
         var conditions = List.of(
@@ -308,9 +305,9 @@ class TsaChildPositionIT extends AbstractIntegrationTest {
                 List.of(QuestionType.SINGLE_CHOICE, QuestionType.TRUE_FALSE, QuestionType.SHORT_ANSWER,
                         QuestionType.MATCHING), List.of(4), List.of(3, 4));
         var filter = new QuestionSourcePort.Filter(fixture.subjectId("VAN"), List.of(List.of(wanted)), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), BigDecimal.ONE, null, List.of(),
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, List.of(),
                 conditions, List.of(), List.of(), List.of(), null, List.of(), QuestionSourcePort.AudioRequirement.ANY,
-                List.of(), null, List.of(), null, unitRules);
+                List.of(), null, List.of(), unitRules);
 
         assertThat(source.explainSets(filter, 50)).filteredOn(r -> r.code().equals(set.code()))
                 .containsExactlyInAnyOrder(
@@ -320,7 +317,6 @@ class TsaChildPositionIT extends AbstractIntegrationTest {
                         new SetRejection(set.code(), 2, RejectionDimension.STATEMENTS, "3,4", "5"),
                         new SetRejection(set.code(), 3, RejectionDimension.UNIT_TYPE,
                                 "SINGLE_CHOICE,TRUE_FALSE,SHORT_ANSWER,MATCHING", "ESSAY"),
-                        new SetRejection(set.code(), 4, RejectionDimension.POINTS, "1", "2"),
                         new SetRejection(set.code(), 5, RejectionDimension.KNOWLEDGE, wantedCode, null));
     }
 

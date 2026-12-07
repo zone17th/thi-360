@@ -20,12 +20,12 @@ public final class QuestionImportTemplate {
     private QuestionImportTemplate() {}
 
     public static byte[] create(String sheetName) {
-        List<String> headers = List.of("sourceCode", "type", "content", "points", "options", "matchRight",
+        List<String> headers = List.of("sourceCode", "type", "content", "options", "matchRight",
             "correctAnswer", "scoring", "inputHint", "answerFormat", "gradingGuide", "rubric", "solution", "commonMistakes",
             "subject", "grade", "difficulty", "taskType", "knowledge", "tags", "setCode", "keepOptionOrder");
         List<Map<String, String>> examples = List.of(
             Map.of("sourceCode", "EX-1", "type", "SINGLE_CHOICE", "content", "Choose the correct word.",
-                "points", "0,75", "options", "A. hello\nB. goodbye", "correctAnswer", "A",
+                "options", "A. hello\nB. goodbye", "correctAnswer", "A",
                 "subject", "ANH", "grade", "G12", "difficulty", "NB"),
             Map.of("sourceCode", "EX-2", "type", "MULTIPLE_CHOICE", "content", "Chọn đáp án đúng.",
                 "options", "A. Một\nB. Hai\nC. Ba", "correctAnswer", "A, C", "scoring", "PARTIAL",
@@ -34,7 +34,7 @@ public final class QuestionImportTemplate {
                 "correctAnswer", "0,5\n1/2",
                 "subject", "TOAN", "grade", "G11", "difficulty", "NB"),
             Map.of("sourceCode", "EX-4", "type", "CLOZE", "content", "Điền [[b1]] và [[b2]].",
-                "correctAnswer", "b1 = một\nb2 = hai", "scoring", "b1 = 0,5\nb2 = 0,5",
+                "correctAnswer", "b1 = một\nb2 = hai",
                 "subject", "TOAN", "grade", "G11", "difficulty", "NB"),
             Map.of("sourceCode", "EX-5", "type", "QUESTION_SET", "content", "Đọc ngữ liệu.",
                 "setCode", "SET-1", "subject", "TOAN", "grade", "G11", "difficulty", "NB"),
@@ -43,7 +43,7 @@ public final class QuestionImportTemplate {
             Map.of("type", "SHORT_ANSWER", "content", "Câu con thứ hai.", "correctAnswer", "2",
                 "setCode", "SET-1"),
             Map.of("sourceCode", "EX-6", "type", "TRUE_FALSE", "content", "Chọn đúng hoặc sai.",
-                "options", "a. Một\nb. Hai", "correctAnswer", "Đ, S", "scoring", "PER_STATEMENT: 0,5 / 0,5",
+                "options", "a. Một\nb. Hai", "correctAnswer", "Đ, S",
                 "subject", "TOAN", "grade", "G11", "difficulty", "NB"),
             Map.of("sourceCode", "EX-7", "type", "MATCHING", "content", "Ghép các mục.",
                 "options", "1. Một\n2. Hai", "matchRight", "A. One\nB. Two", "correctAnswer", "1 = A\n2 = B",

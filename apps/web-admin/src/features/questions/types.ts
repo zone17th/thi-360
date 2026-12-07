@@ -25,8 +25,6 @@ export interface QuestionSummary {
   subjectCode: string;
   gradeCode: string;
   difficultyCode: string;
-  /** Điểm của câu (mặc định 1, lớn hơn 0). Bộ câu hỏi và Điền khuyết: tổng điểm thành phần, chỉ đọc. */
-  points: number;
   knowledge: KnowledgeRef[];
   /** Năng lực (V-ACT), mã trong `ContentReference.competencies`; bỏ trống hoặc `null`: không gắn. */
   competencyCode?: string | null;
@@ -69,8 +67,6 @@ export interface TrueFalseStatement {
   id: string;
   content: string;
   answer: boolean;
-  /** Điểm của ý khi `scoringMethod = PER_STATEMENT`; `null` khi chấm theo bảng. */
-  points: number | null;
 }
 
 /** Ô trống của câu Điền khuyết; vị trí đánh dấu `[[id]]` trong ngữ liệu. */
@@ -78,8 +74,6 @@ export interface ClozeBlank {
   id: string;
   /** Đáp án chuẩn đứng đầu, sau là các đáp án được chấp nhận (khớp đúng sau chuẩn hóa, B7). */
   answers: string[];
-  /** Điểm của ô, lớn hơn 0, mặc định 1. */
-  points: number;
 }
 
 export interface MatchingItem {
@@ -90,14 +84,13 @@ export interface MatchingItem {
 export interface MatchingPair {
   leftId: string;
   rightId: string;
-  points: number;
 }
 
 /** Một tiêu chí của hướng dẫn chấm câu Tự luận (tùy chọn, D20). */
 export interface EssayCriterion {
   id: string;
   description: string;
-  /** Điểm tối đa của tiêu chí; có tiêu chí thì tổng bằng điểm của câu. */
+  /** Điểm tối đa của tiêu chí: hướng dẫn chấm tay, không phải điểm của câu (UNI-3061). */
   points: number;
 }
 
@@ -122,9 +115,9 @@ export function isAnswerFormat(value: string | null | undefined): value is Answe
  * - Một đáp án, Nhiều đáp án: `options`; Nhiều đáp án thêm `scoringRule`. `shuffleOptions` là cờ giữ thứ tự phương án
  *   (spec 2026-11-17): `false` giữ thứ tự khi sinh đề, thiếu hoặc `true` đảo như cũ.
  * - Trả lời ngắn: `answers` (đáp án chuẩn đứng đầu, tối đa 20), `inputHint` hướng dẫn nhập cho học viên.
- * - Điền khuyết: `passage` có các dấu `[[id]]`, `blanks` mỗi ô một điểm.
- * - Đúng/Sai: `scoringMethod`; `PER_STATEMENT` dùng `statements[].points`, `COUNT_TABLE` dùng `scoreTable` (độ dài bằng
- *   số ý, không giảm, phần tử cuối bằng điểm của câu; THPTQG 4 ý: 0,1 / 0,25 / 0,5 / 1).
+ * - Điền khuyết: `passage` có các dấu `[[id]]`, `blanks` mỗi ô một nhóm đáp án.
+ * - Đúng/Sai: `scoringMethod` (cộng từng ý hoặc theo số ý đúng). Câu hỏi không mang điểm (UNI-3061): điểm ý, bảng điểm
+ *   đặt ở bước Thiết lập điểm của bài thi.
  * - Ghép đôi: hai cột `left`, `right` (nhiều lựa chọn hơn mục cũng được), `pairs` nối mục trái với một lựa chọn phải.
  * - Tự luận: `gradingGuide` bắt buộc khi Sẵn sàng, `rubric` tùy chọn, `wordLimit` để trống hoặc lớn hơn 0.
  * - Bộ câu hỏi: ngữ liệu chung, `blankNumberStart` (số bắt đầu đánh chỗ trống, 1–200, mặc định 1; spec UNI-2638 mục 3.4) và id câu con; không nhận Bộ câu hỏi hay Điền khuyết làm câu con (D19).
@@ -146,7 +139,7 @@ export type QuestionBody =
   | { type: "SHORT_ANSWER"; answers: string[]; inputHint: string | null; answerFormat?: AnswerFormat | null }
   | { type: "CLOZE"; passage: string; blanks: ClozeBlank[] }
   | { type: "QUESTION_SET"; passage: string; blankNumberStart: number; childIds: string[] }
-  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod: TrueFalseMethod; scoreTable: number[] }
+  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod: TrueFalseMethod }
   | {
       type: "MATCHING";
       left: MatchingItem[];

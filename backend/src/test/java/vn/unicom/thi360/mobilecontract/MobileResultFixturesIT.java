@@ -190,10 +190,10 @@ public class MobileResultFixturesIT extends AbstractIntegrationTest {
             if (partSeed != 42L) {
                 return attemptPaperAssembler.assemble(
                         inv.getArgument(0), inv.getArgument(1), inv.getArgument(2),
-                        42L, inv.getArgument(4));
+                        42L, inv.getArgument(4), inv.getArgument(5));
             }
             return inv.callRealMethod();
-        }).when(attemptPaperAssembler).assemble(any(), any(), any(), anyLong(), anyInt());
+        }).when(attemptPaperAssembler).assemble(any(), any(), any(), anyLong(), anyInt(), any());
     }
 
     private void pinCandidateOrder() {

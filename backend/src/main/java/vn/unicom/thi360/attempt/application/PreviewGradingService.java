@@ -48,6 +48,7 @@ import vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.PartInput;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort.Attachment;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort.Block;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort.Item;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort.Part;
 import vn.unicom.thi360.exam.spi.PreviewPaperPort.PreviewPaper;
@@ -162,14 +163,14 @@ public class PreviewGradingService {
                     }
                     for (Item item : block.items()) {
                         if (item.kind() == Item.Kind.QUESTION && item.question() != null) {
-                            LeafQuestionRef ref = new LeafQuestionRef(syntheticPartId, item.question());
+                            LeafQuestionRef ref = new LeafQuestionRef(syntheticPartId, item.question(), block.blockId());
                             leafQuestions.add(ref);
                             leafById.put(item.question().questionId(), ref);
                         } else if (item.kind() == Item.Kind.SET
                                 && item.set() != null
                                 && item.set().children() != null) {
                             for (Question child : item.set().children()) {
-                                LeafQuestionRef ref = new LeafQuestionRef(syntheticPartId, child);
+                                LeafQuestionRef ref = new LeafQuestionRef(syntheticPartId, child, block.blockId());
                                 leafQuestions.add(ref);
                                 leafById.put(child.questionId(), ref);
                             }
@@ -187,6 +188,7 @@ public class PreviewGradingService {
 
         Map<VersionKey, Version> versionMap = loadAllVersions(paper, false);
         GradingPolicy policy = GradingPolicies.forKind(paper.kindCode());
+        Map<String, ScoringRule> rules = previewPaperPort.scoringRules(examId, paper.versionNo());
 
         List<ItemInput> itemInputs = new ArrayList<>(leafQuestions.size());
         List<PreviewGradedItemView> gradedItems = new ArrayList<>(leafQuestions.size());
@@ -210,7 +212,8 @@ public class PreviewGradingService {
             }
 
             BigDecimal maxPoints = resolveQuestionPoints(type, snapshot, q.points());
-            ItemGradeResult gradeResult = ItemGrader.grade(type, snapshot, normalized, maxPoints, policy);
+            ItemGradeResult gradeResult = ItemGrader.gradeWithRule(
+                    type, snapshot, normalized, rules.get(ref.blockId()), maxPoints, policy);
             int unitCount = type == QuestionType.CLOZE
                     ? Math.max(1, snapshot.path("body").path("blanks").size())
                     : 1;
@@ -350,10 +353,16 @@ public class PreviewGradingService {
             JsonNode blanks = snapshot.path("body").path("blanks");
             if (blanks.isArray() && !blanks.isEmpty()) {
                 BigDecimal sum = BigDecimal.ZERO;
+                boolean own = false;
                 for (JsonNode blank : blanks) {
+                    own |= blank.hasNonNull("points");
                     sum = sum.add(blank.hasNonNull("points")
                             ? blank.path("points").decimalValue()
                             : BigDecimal.ONE);
+                }
+                // UNI-3061: blanks without points take the points per blank of the exam's scoring.
+                if (!own && fallbackPoints != null) {
+                    return fallbackPoints.multiply(BigDecimal.valueOf(blanks.size()));
                 }
                 return sum;
             }
@@ -543,5 +552,5 @@ public class PreviewGradingService {
         return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
     }
 
-    private record LeafQuestionRef(UUID partUuid, Question question) {}
+    private record LeafQuestionRef(UUID partUuid, Question question, String blockId) {}
 }

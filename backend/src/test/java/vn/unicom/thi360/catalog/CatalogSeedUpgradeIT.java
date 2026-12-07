@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redis.testcontainers.RedisContainer;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -170,7 +169,7 @@ class CatalogSeedUpgradeIT {
                 "ANH_DIEN_DAT_TUONG_DUONG", "11111111-1111-4111-8111-111111111142").entrySet()) {
             var filter = new QuestionSourcePort.Filter(english, List.of(), List.of(),
                     QuestionType.SINGLE_CHOICE, null, null, List.of(entry.getKey()), List.of("VACT-NN-TA"),
-                    new BigDecimal("10"), null, List.of(), List.of());
+                    null, List.of(), List.of());
             assertThat(source.count(filter).total()).as(entry.getKey()).isGreaterThanOrEqualTo(5);
             assertThat(jdbc.queryForObject("""
                     select count(*) from questionbank.question_tag t
@@ -201,7 +200,7 @@ class CatalogSeedUpgradeIT {
             var filter = new QuestionSourcePort.Filter(subject, List.of(), List.of(),
                     QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE,
                     List.of(entry.getKey()), List.of("VACT-TD-LOGIC"),
-                    new BigDecimal("10"), null, List.of(), List.of());
+                    null, List.of(), List.of());
             var sets = source.findCandidates(filter, 1000).stream()
                     .filter(candidate -> candidate.code().startsWith("SEED-BE14-VACT-TD-LOGIC-"))
                     .filter(candidate -> candidate.units().size() == 3).toList();

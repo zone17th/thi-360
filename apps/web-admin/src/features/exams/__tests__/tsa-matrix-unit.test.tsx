@@ -263,7 +263,7 @@ describe("AC-4: Vùng soạn đơn vị ma trận TSA (KIND_PANELS thật)", () 
     expect(within(reference).getByRole("textbox", { name: "Khối lớp: Lớp 11, tỷ lệ" })).toHaveValue("37,5");
     expect(within(reference).getByRole("textbox", { name: "Độ khó: Thông hiểu, tỷ lệ" })).toHaveValue("42,5");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const savedSection = sectionsOf(putCalls(server)[0]!.body)[TSA_SUBJECT_SECTION_ID] as { matrix: BlockMatrix };
     expect(savedSection.matrix.unit).toBe("PERCENT");

@@ -157,7 +157,7 @@ test.describe("Form Toán TSA (T13): tỷ lệ, vùng soạn đơn vị, mục t
     await expect(reloadedRef.locator("[data-percent-decimals-error]")).toBeVisible();
     await expect(grade11Cell).toHaveAttribute("aria-invalid", "true");
 
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/exams/${id}/structure`));
     expect((await getStructure(admin, id)).revision).toBe(revisionBefore);
   });

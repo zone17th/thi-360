@@ -252,7 +252,6 @@ export function notCoveredOnce(conditions: readonly ChildCondition[], size: numb
 
 export type ReadingRuleCode =
   | "KIND_ANSWER_TYPE_NOT_ALLOWED"
-  | "KIND_POINTS_FIXED"
   | "CHILD_CONDITION_SIZE_FIXED"
   | "CHILD_CONDITION_OUT_OF_SET"
   | "CHILD_TYPE_COVERAGE"
@@ -322,10 +321,6 @@ export function readingIssues(section: ExamSection, rules: ExamKindStructureRule
           add(block, "KIND_ANSWER_TYPE_NOT_ALLOWED", "childConditions.answerType", { type: condition.answerType, position: condition.from }, condition.from);
         }
       }
-    }
-    const points = rules?.pointsPerQuestion;
-    if (points !== undefined && block.requiredPointsPerQuestion != null && block.requiredPointsPerQuestion !== points) {
-      add(block, "KIND_POINTS_FIXED", "requiredPointsPerQuestion", { points });
     }
     const conditions = block.childConditions ?? [];
     const declared = configuredSets(block);

@@ -33,11 +33,10 @@ final class ExamCheckUnitEvidence {
         return result;
     }
 
-    /** {@code kindCode} is the exam kind: with the block's scoring it decides which blocks take statements of equal points. */
+    /** {@code kindCode} is kept for callers; since UNI-3061 no fact depends on it (statement points left the bank). */
     static Map<Long, List<OwnedFact>> ownedWitnessFacts(QuestionSourcePort source,
             QuestionAttachmentPort attachments, ExamStructureDocument document, List<PathResult> paths,
             Map<String, Map<String, List<String>>> combinationsByPart, String kindCode) {
-        Set<String> evenStatementBlocks = SolverInputBuilder.evenStatementBlockIds(kindCode, document);
         Map<String, BlockLocation> locations = new LinkedHashMap<>();
         for (ExamPart part : document.parts()) {
             addLocations(locations, part, part.sections());
@@ -89,8 +88,7 @@ final class ExamCheckUnitEvidence {
                     var version = versions.get(key);
                     if (version == null || version.snapshot() == null || version.code() == null) continue;
                     List<ExamCheckRules.WitnessFact> made = new ArrayList<>();
-                    addFacts(made, where, version.code(), version.snapshot().path("body"), readable.get(key), version.childCodes(),
-                            evenStatementBlocks.contains(where.blockId()));
+                    addFacts(made, where, version.code(), version.snapshot().path("body"), readable.get(key), version.childCodes());
                     for (var fact : made) facts.add(new OwnedFact(fact, witness));
                 }
             }
@@ -133,7 +131,7 @@ final class ExamCheckUnitEvidence {
 
 
     private static void addFacts(List<ExamCheckRules.WitnessFact> out, ExamCheckRules.EvidenceLocation where,
-            String code, JsonNode body, Boolean attachments, Map<UUID, String> childCodes, boolean evenStatements) {
+            String code, JsonNode body, Boolean attachments, Map<UUID, String> childCodes) {
         String type = body.path("type").asText("");
         if ("QUESTION_SET".equals(type)) {
             JsonNode children = body.path("children");
@@ -151,13 +149,12 @@ final class ExamCheckUnitEvidence {
                 catch (IllegalArgumentException ignored) { /* older snapshots can lack child IDs */ }
                 var childWhere = new ExamCheckRules.EvidenceLocation(where.partId(), where.sectionId(),
                         where.subjectCode(), where.blockId(), where.slotIndex(), position, where.pathId(), where.affectedCodes());
-                addFacts(out, childWhere, childCode, child.path("body"), null, Map.of(), false);
+                addFacts(out, childWhere, childCode, child.path("body"), null, Map.of());
             }
             return;
         }
         Boolean answer = null;
         Boolean scoring = null;
-        Boolean evenPoints = null;
         switch (type) {
             case "SINGLE_CHOICE", "MULTIPLE_CHOICE" -> {
                 JsonNode options = body.path("options");
@@ -180,8 +177,8 @@ final class ExamCheckUnitEvidence {
                 answer = statements.isArray() && !statements.isEmpty();
                 if (answer) for (JsonNode statement : statements) answer &= statement.path("answer").isBoolean();
                 String method = body.path("scoringMethod").asText("");
-                scoring = "PER_STATEMENT".equals(method) || "COUNT_TABLE".equals(method) && !body.path("scoreTable").isEmpty();
-                if (evenStatements) evenPoints = statementsCarry(statements, SolverInputBuilder.SP2E_STATEMENT_POINTS);
+                // UNI-3061: the score table left the bank; the exam's scoring sheet holds the levels.
+                scoring = "PER_STATEMENT".equals(method) || "COUNT_TABLE".equals(method);
             }
             case "MATCHING" -> {
                 JsonNode left = body.path("left"), pairs = body.path("pairs");
@@ -191,18 +188,9 @@ final class ExamCheckUnitEvidence {
             case "ESSAY" -> scoring = nonblank(body.path("gradingGuide"));
             default -> answer = false;
         }
-        out.add(new ExamCheckRules.WitnessFact(where, code, answer, scoring, attachments, evenPoints));
+        out.add(new ExamCheckRules.WitnessFact(where, code, answer, scoring, attachments));
     }
 
-    /** True when the question has statements and each one carries exactly {@code points}. */
-    private static boolean statementsCarry(JsonNode statements, java.math.BigDecimal points) {
-        if (!statements.isArray() || statements.isEmpty()) return false;
-        for (JsonNode statement : statements) {
-            JsonNode value = statement.path("points");
-            if (!value.isNumber() || value.decimalValue().compareTo(points) != 0) return false;
-        }
-        return true;
-    }
 
     private static boolean nonblank(JsonNode value) { return value.isTextual() && !value.asText().isBlank(); }
     private static boolean nonemptyStrings(JsonNode values) {

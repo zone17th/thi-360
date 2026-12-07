@@ -29,6 +29,11 @@ export const LISTING_QUERY_KEYS = {
   detail: (examId: string) => ["exams", "listing", examId] as const,
 };
 
+/** Khóa truy vấn của bước Thiết lập điểm (UNI-3061). */
+export const SCORING_QUERY_KEYS = {
+  detail: (examId: string) => ["exams", "scoring", examId] as const,
+};
+
 /** Khóa truy vấn của Làm thử đề xem trước. */
 export const PREVIEW_TRIAL_QUERY_KEYS = {
   paper: (examId: string, previewId: string) => ["exams", examId, "preview", previewId, "trial-paper"] as const,

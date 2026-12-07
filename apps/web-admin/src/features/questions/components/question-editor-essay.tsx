@@ -1,15 +1,14 @@
 "use client";
 
 import { Badge, Button, FormField, Input } from "@thi360/ui";
-import { CircleAlert, CircleCheck, PenLine, Plus } from "lucide-react";
+import { PenLine, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { emptyCriterion, parsePoints, rubricTotal, samePoints, type QuestionEditorValues } from "../editor-form";
+import { emptyCriterion, rubricTotal, type QuestionEditorValues } from "../editor-form";
 import {
   FieldErrorText,
   GroupError,
-  pointsPathOf,
   RowActions,
   useAnnounce,
   useEditorError,
@@ -18,8 +17,9 @@ import {
 import { RichTextField } from "./question-editor-rich-field";
 
 /**
- * Hướng dẫn chấm câu Tự luận (UNI-2599 mục 2.1, chấm tay): điểm tối đa là ô Điểm của câu; tiêu chí chấm thêm, xóa,
- * đổi thứ tự được, tổng điểm tiêu chí phải bằng điểm của câu; bài làm mẫu và số chữ gợi ý không bắt buộc. Dùng cho câu
+ * Hướng dẫn chấm câu Tự luận (UNI-2599 mục 2.1, chấm tay): tiêu chí chấm thêm, xóa, đổi thứ tự được, mỗi tiêu chí có
+ * điểm gợi ý cho người chấm; điểm tối đa của câu đặt ở bước Thiết lập điểm của bài thi (UNI-3061). Bài làm mẫu và số chữ
+ * gợi ý không bắt buộc. Dùng cho câu
  * đơn và câu con của câu chùm (đọc hiểu Ngữ văn).
  */
 export function EssayEditor({ prefix }: { prefix: BodyPath }) {
@@ -31,11 +31,7 @@ export function EssayEditor({ prefix }: { prefix: BodyPath }) {
   const { control, register } = useFormContext<QuestionEditorValues>();
   const { fields, append, remove, move } = useFieldArray({ control, name: `${prefix}.rubric`, keyName: "rowKey" });
   const rubric = useWatch({ control, name: `${prefix}.rubric` }) ?? [];
-  const pointsText = useWatch({ control, name: pointsPathOf(prefix) }) ?? "";
-  const points = parsePoints(pointsText);
-  const pointsValid = Number.isFinite(points) && points > 0;
   const total = rubricTotal(rubric);
-  const matches = pointsValid && samePoints(total, points);
   const groupError = useEditorError(`${prefix}.rubric`);
   const sampleError = useEditorError(`${prefix}.sampleAnswer`);
   const guideError = useEditorError(`${prefix}.gradingGuide`);
@@ -48,9 +44,6 @@ export function EssayEditor({ prefix }: { prefix: BodyPath }) {
           <PenLine aria-hidden className="me-1 size-3.5" />
           {t("manualGrading")}
         </Badge>
-        <span className="text-body text-text-muted">
-          {pointsValid ? t("maxPoints", { points }) : t("maxPointsUnknown")}
-        </span>
       </div>
 
       <FormField label={t("gradingGuide")} required hint={t("gradingGuideHint")} error={guideError}>
@@ -100,18 +93,7 @@ export function EssayEditor({ prefix }: { prefix: BodyPath }) {
           </Button>
           {rubric.length > 0 && (
             <p className="flex items-center gap-1.5 text-caption font-medium text-text-secondary">
-              {pointsValid &&
-                (matches ? (
-                  <CircleCheck aria-hidden className="size-4 text-success" />
-                ) : (
-                  <CircleAlert aria-hidden className="size-4 text-warning" />
-                ))}
-              {pointsValid
-                ? t(matches ? "totalMatches" : "totalDiffers", {
-                    total: format.number(total),
-                    points: format.number(points),
-                  })
-                : t("totalOnly", { total: format.number(total) })}
+              {t("totalOnly", { total: format.number(total) })}
             </p>
           )}
         </div>

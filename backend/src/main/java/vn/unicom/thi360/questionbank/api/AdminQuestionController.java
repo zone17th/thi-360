@@ -50,7 +50,7 @@ public class AdminQuestionController {
     @RequirePermission(Permissions.QUESTION_VIEW)
     @Operation(summary = "Danh sách câu hỏi độc lập, phân trang",
             description = "Từ khóa bỏ dấu trên search_text (dưới 2 ký tự chỉ so mã); lọc MAPID "
-                    + "khớp cả nút con (D23). Sort: createdAt, updatedAt, code, points, type, status.")
+                    + "khớp cả nút con (D23). Sort: createdAt, updatedAt, code, type, status.")
     public PageResponse<QuestionSummary> list(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String subjectCode,
@@ -145,6 +145,7 @@ public class AdminQuestionController {
     public QuestionDetail create(
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody SaveQuestionRequest request) {
+        QuestionPointsGuard.reject(request.points(), request.body());
         return questionService.create(idempotencyKey, request);
     }
 
@@ -156,6 +157,7 @@ public class AdminQuestionController {
     public UpdateQuestionResponse update(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateQuestionRequest request) {
+        QuestionPointsGuard.reject(request.points(), request.body());
         return questionService.update(id, request);
     }
 

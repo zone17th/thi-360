@@ -207,9 +207,9 @@ class TsaOwnAttributeIT extends AbstractIntegrationTest {
     private static Filter vanSetFilter(UUID subjectId, UUID node, List<ChildCondition> childConditions) {
         return new Filter(
                 subjectId, List.of(List.of(node)), List.of(), QuestionType.QUESTION_SET, null, null,
-                List.of(), List.of(), BigDecimal.ONE, null, List.of(), childConditions,
+                List.of(), List.of(), null, List.of(), childConditions,
                 List.of(), List.of(), List.of(), null, List.of(),
-                QuestionSourcePort.AudioRequirement.ANY, List.of(), null, List.of(), null, null);
+                QuestionSourcePort.AudioRequirement.ANY, List.of(), null, List.of(), null);
     }
 
     private static void assertUnitFields(Unit unit, String grade, String diff, String ownGrade, String ownDiff) {

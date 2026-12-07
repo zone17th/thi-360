@@ -39,7 +39,7 @@ describe("Cấu trúc và ma trận", () => {
     await user.clear(duration);
     await user.type(duration, "85");
     expect(await screen.findByText("Có thay đổi chưa lưu")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(backend.app("ex-qda-f-001").check.status).toBe("NEEDS_RECHECK"));
     expect(backend.app("ex-qda-f-001")).toMatchObject({ hasUnpublishedChanges: true, durationMinutes: 200 });
   });

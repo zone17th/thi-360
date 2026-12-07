@@ -16,6 +16,9 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import vn.unicom.thi360.attempt.domain.AnswerValue;
 import vn.unicom.thi360.attempt.domain.ItemOutcome;
+import vn.unicom.thi360.exam.spi.ScoringMode;
+import vn.unicom.thi360.exam.spi.ScoringRule;
+import vn.unicom.thi360.exam.spi.ScoringRules;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
@@ -61,6 +64,87 @@ public final class ItemGrader {
                     ItemOutcome.BLANK,
                     detailWithExact(ExactRational.ZERO, Map.of("itemType", "QUESTION_SET")));
         };
+    }
+
+    /** Matching and cloze keep their per-unit breakdown; true/false is counted without its own (bank) scoring. */
+    private static final GradingPolicy COUNTING = new GradingPolicy(
+            GradingPolicy.MultipleChoicePartialMode.PROPORTIONAL, Set.of(QuestionType.TRUE_FALSE));
+
+    /**
+     * UNI-3061: grades one item by the exam's scoring rule frozen on the attempt item. The answer is matched against
+     * the issued snapshot as before; only the points come from the rule (the same {@link ScoringRules#apply} the
+     * scoring step's trial uses). A {@code null} rule or {@link ScoringMode#QUESTION_POINTS} keeps the old grading
+     * by question points ({@code legacyMax}).
+     */
+    public static ItemGradeResult gradeWithRule(
+            QuestionType type,
+            JsonNode snapshotOrBody,
+            AnswerValue answer,
+            ScoringRule rule,
+            BigDecimal legacyMax,
+            GradingPolicy policy) {
+        if (rule == null || rule.mode() == null || rule.mode() == ScoringMode.QUESTION_POINTS
+                || type == QuestionType.QUESTION_SET) {
+            BigDecimal max = legacyMax != null ? legacyMax
+                    : rule != null && rule.mode() == ScoringMode.QUESTION_POINTS ? rule.points() : null;
+            return grade(type, snapshotOrBody, answer, max, policy);
+        }
+        Integer units = unitsOf(type, unwrapBody(snapshotOrBody));
+        BigDecimal ruleMax = rule.maxPerQuestion(units);
+        BigDecimal max = ruleMax == null ? BigDecimal.ZERO : ruleMax;
+        ItemGradeResult base = grade(type, snapshotOrBody, answer, max, COUNTING);
+        ScoringRules.Scored scored = ScoringRules.apply(rule, tally(type, base, units));
+        Map<String, Object> detail = new LinkedHashMap<>(base.gradingDetail());
+        detail.remove("exactFraction");
+        detail.remove("scoringMethod");
+        detail.put("scoringMode", rule.mode().name());
+        detail.put("scoringReason", scored.reason());
+        if (scored.outcome() == ScoringRules.Outcome.PENDING_REVIEW) {
+            return ItemGradeResult.pendingReview(max, detail);
+        }
+        ExactRational earned = ExactRational.of(scored.numerator())
+                .divide(ExactRational.of(scored.divisor(), 1));
+        ItemOutcome outcome = switch (scored.outcome()) {
+            case CORRECT -> ItemOutcome.CORRECT;
+            case PARTIAL -> ItemOutcome.PARTIAL;
+            case BLANK -> ItemOutcome.BLANK;
+            case WRONG -> ItemOutcome.WRONG;
+            case PENDING_REVIEW -> ItemOutcome.PENDING_REVIEW;
+        };
+        return ItemGradeResult.graded(earned, max, outcome, detailWithExact(earned, detail));
+    }
+
+    /** Units the rule counts per question: statements, blanks or pairs of the issued question; 1 otherwise. */
+    public static Integer unitsOf(QuestionType type, JsonNode body) {
+        if (body == null) return null;
+        JsonNode array = switch (type) {
+            case TRUE_FALSE -> body.path("statements");
+            case CLOZE -> body.path("blanks");
+            case MATCHING -> body.path("pairs");
+            default -> null;
+        };
+        if (array == null) return 1;
+        return array.isArray() && !array.isEmpty() ? array.size() : null;
+    }
+
+    private static ScoringRules.Tally tally(QuestionType type, ItemGradeResult base, Integer units) {
+        Map<String, Object> d = base.gradingDetail();
+        boolean blank = base.outcome() == ItemOutcome.BLANK;
+        int n = units == null ? 1 : Math.max(1, units);
+        return switch (type) {
+            case MULTIPLE_CHOICE -> blank ? ScoringRules.Tally.choices(0, 0, 1)
+                    : ScoringRules.Tally.choices(intOf(d, "correctSelectedCount"), intOf(d, "wrongSelectedCount"),
+                            intOf(d, "totalExpectedCount"));
+            case TRUE_FALSE, MATCHING -> ScoringRules.Tally.units(n, blank ? 0 : intOf(d, "matchedCount"), blank);
+            case CLOZE -> ScoringRules.Tally.units(n, blank ? 0 : intOf(d, "correctUnitCount"), blank);
+            case ESSAY -> new ScoringRules.Tally(1, 0, blank, 0, 0, 0);
+            default -> ScoringRules.Tally.single(blank, base.outcome() == ItemOutcome.CORRECT);
+        };
+    }
+
+    private static int intOf(Map<String, Object> detail, String key) {
+        Object value = detail.get(key);
+        return value instanceof Number number ? number.intValue() : 0;
     }
 
     /**
@@ -411,7 +495,7 @@ public final class ItemGrader {
         String method = body.path("scoringMethod").asText("PER_STATEMENT");
         ExactRational earned;
         if ("COUNT_TABLE".equals(method)) {
-            List<BigDecimal> table = resolveCountTable(body.path("scoreTable"), count);
+            List<BigDecimal> table = resolveCountTable(body.path("scoreTable"), count, effectiveMax);
             if (matchedCount == 0) {
                 earned = ExactRational.ZERO;
             } else if (matchedCount <= table.size()) {
@@ -442,7 +526,7 @@ public final class ItemGrader {
         return ItemGradeResult.graded(clampedEarned, effectiveMax, outcome, detailWithExact(clampedEarned, extra));
     }
 
-    private static List<BigDecimal> resolveCountTable(JsonNode scoreTableNode, int statementCount) {
+    private static List<BigDecimal> resolveCountTable(JsonNode scoreTableNode, int statementCount, BigDecimal max) {
         if (scoreTableNode != null && scoreTableNode.isArray() && !scoreTableNode.isEmpty()) {
             List<BigDecimal> table = new ArrayList<>(scoreTableNode.size());
             for (JsonNode item : scoreTableNode) {
@@ -453,8 +537,13 @@ public final class ItemGrader {
         if (statementCount == 4) {
             return DEFAULT_THPTQG_TF_TABLE;
         }
-        throw new IllegalStateException(
-                "Missing scoreTable for COUNT_TABLE TRUE_FALSE question with " + statementCount + " statements");
+        // UNI-3061: questions saved after points left the bank carry no table; split the maximum evenly by count.
+        List<BigDecimal> even = new ArrayList<>(statementCount);
+        for (int k = 1; k <= statementCount; k++) {
+            even.add(max.multiply(BigDecimal.valueOf(k)).divide(BigDecimal.valueOf(statementCount), 6,
+                    java.math.RoundingMode.HALF_UP));
+        }
+        return even;
     }
 
     private static ItemGradeResult gradeMatching(

@@ -18,7 +18,6 @@ export const SNAPSHOT_FIELDS = [
   "body",
   "children",
   "solution",
-  "points",
   "subjectCode",
   "gradeCode",
   "difficultyCode",
@@ -36,7 +35,6 @@ export function toSnapshot(question: QuestionSnapshot): QuestionSnapshot {
     difficultyCode: question.difficultyCode,
     competencyCode: question.competencyCode ?? null,
     taskTypeCode: question.taskTypeCode ?? null,
-    points: question.points,
     knowledge: question.knowledge,
     tagCodes: question.tagCodes,
     content: question.content,
@@ -61,7 +59,6 @@ function comparable(field: SnapshotField, value: QuestionSnapshot[SnapshotField]
       children.map((child) => ({
         type: child.type,
         content: child.content,
-        points: child.points,
         solution: child.solution,
         body: comparableBody(child.body),
       })),
@@ -90,9 +87,8 @@ function comparableBody(body: QuestionDetail["body"]): unknown {
     case "TRUE_FALSE":
       return {
         type: body.type,
-        statements: body.statements.map((s) => [s.content, s.answer, s.points]),
+        statements: body.statements.map((s) => [s.content, s.answer]),
         scoringMethod: body.scoringMethod,
-        scoreTable: body.scoreTable ?? [],
       };
     case "SHORT_ANSWER":
       return {
@@ -102,7 +98,7 @@ function comparableBody(body: QuestionDetail["body"]): unknown {
         answerFormat: body.answerFormat ?? null,
       };
     case "CLOZE":
-      return { type: body.type, passage: body.passage, blanks: body.blanks.map((blank) => [blank.answers, blank.points]) };
+      return { type: body.type, passage: body.passage, blanks: body.blanks.map((blank) => blank.answers) };
     case "MATCHING": {
       const contentOf = new Map(body.right.map((item) => [item.id, item.content]));
       const pairOf = new Map(body.pairs.map((pair) => [pair.leftId, pair]));
@@ -112,7 +108,6 @@ function comparableBody(body: QuestionDetail["body"]): unknown {
         pairs: body.left.map((item) => [
           item.content,
           contentOf.get(pairOf.get(item.id)?.rightId ?? "") ?? "",
-          pairOf.get(item.id)?.points ?? 0,
         ]),
         distractors: body.right.filter((item) => !used.has(item.id)).map((item) => item.content),
         reuseRight: body.reuseRight,

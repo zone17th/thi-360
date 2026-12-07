@@ -140,6 +140,56 @@ describe("lưu câu hỏi: 400 VALIDATION_FAILED không chỉ rõ trường (F-0
   });
 });
 
+describe("lưu câu hỏi: 422 QUESTION_POINTS_REMOVED (UNI-3061)", () => {
+  it("máy chủ vẫn báo còn điểm: hiện câu thân thiện theo mã, không đánh dấu ô nào", async () => {
+    const user = userEvent.setup();
+    fakeApi.put(
+      PUT,
+      fail(422, {
+        code: "QUESTION_POINTS_REMOVED",
+        message: "Points removed",
+        fieldErrors: [
+          { code: "QUESTION_POINTS_REMOVED", field: "points", message: "x" },
+          { code: "QUESTION_POINTS_REMOVED", field: "body.pairs[0].points", message: "x" },
+        ] as never,
+      }),
+    );
+    renderEn(<QuestionEditorView mode="edit" questionId="q-0001" />);
+    rich(await questionText()).set("<p>Sửa</p>");
+    await user.click(screen.getByRole("button", { name: "Save question" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Questions no longer store points; set points in the exam's Scoring step.");
+    expect(alert).not.toHaveTextContent("QUESTION_POINTS_REMOVED");
+    expect(alert).not.toHaveTextContent("Fix the fields marked below");
+    expect(document.querySelector('[aria-invalid="true"]')).toBeNull();
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it("không có fieldErrors: dùng câu lỗi lưu theo mã", async () => {
+    const user = userEvent.setup();
+    fakeApi.put(PUT, fail(422, { code: "QUESTION_POINTS_REMOVED", message: "Points removed" }));
+    renderEn(<QuestionEditorView mode="edit" questionId="q-0001" />);
+    rich(await questionText()).set("<p>Sửa</p>");
+    await user.click(screen.getByRole("button", { name: "Save question" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not saved: questions no longer store points");
+  });
+
+  it("câu cũ còn điểm trong dữ liệu: lưu lại không gửi điểm nào lên máy chủ", async () => {
+    const user = userEvent.setup();
+    // Dữ liệu cũ trước UNI-3061 còn điểm ở câu và trong thân câu.
+    const legacy = fakeQuestions.require("q-0001") as unknown as { points?: number; body: Record<string, unknown> };
+    legacy.points = 2;
+    legacy.body.points = 2;
+    renderEn(<QuestionEditorView mode="edit" questionId="q-0001" />);
+    rich(await questionText()).set("<p>Sửa</p>");
+    await user.click(screen.getByRole("button", { name: "Save question" }));
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/questions/q-0001"));
+    const sent = JSON.stringify((putCalls().at(-1)?.options as { body: unknown }).body);
+    expect(sent).not.toMatch(/"points"|"scoreTable"/);
+  });
+});
+
 describe("lưu câu hỏi: lỗi 422 không có ô trên biểu mẫu", () => {
   it("đường dẫn không thuộc biểu mẫu thì không báo 'ô đánh dấu bên dưới' mà ghi lỗi theo mã vào dải thông báo", async () => {
     const user = userEvent.setup();
@@ -165,10 +215,9 @@ describe("lưu câu hỏi: lỗi 422 không có ô trên biểu mẫu", () => {
   it("lỗi của cặp ghép (body.pairs[n]) hiện ở đúng thẻ cặp của biểu mẫu", async () => {
     const user = userEvent.setup();
     const id = await seedQuestion("MATCHING", (values) => {
-      values.points = "1";
       values.body.left = [
-        { id: "l1", content: "Việt Nam", rightId: "r1", points: "0,5" },
-        { id: "l2", content: "Nhật Bản", rightId: "r2", points: "0,5" },
+        { id: "l1", content: "Việt Nam", rightId: "r1" },
+        { id: "l2", content: "Nhật Bản", rightId: "r2" },
       ];
       values.body.right = [
         { id: "r1", content: "Hà Nội" },
@@ -184,7 +233,7 @@ describe("lưu câu hỏi: lỗi 422 không có ô trên biểu mẫu", () => {
       }),
     );
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    await screen.findAllByRole("textbox", { name: "Pair points" });
+    await screen.findAllByRole("combobox", { name: /^Correct choice/ });
     await user.click(screen.getByRole("button", { name: "Save question" }));
 
     await screen.findByText("Not saved: the server rejected some fields. Fix the fields marked below.");

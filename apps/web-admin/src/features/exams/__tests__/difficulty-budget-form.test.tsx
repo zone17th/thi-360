@@ -57,7 +57,7 @@ const retype = async (user: UserEvent, cell: HTMLElement, text: string) => {
   await user.tripleClick(cell);
   await user.keyboard(text);
 };
-const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
 const difficultyOf = (matrix: unknown) => Object.fromEntries((matrix as { byDifficulty: Array<{ code: string; value: number }> }).byDifficulty.map((item) => [item.code, item.value]));
 
 const EXCEEDED_ROW = "Nhận biết: môn có 10 câu, các dòng đã chia 11 câu.";

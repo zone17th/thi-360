@@ -369,7 +369,7 @@ Mỗi bài dựng từ một bài hợp lệ, chỉ đổi một chỗ (chỗ đ
 | `TEST-ERR-08` | `TEST-HSA-04` | Vật lí: nhóm TLN bỏ `templateGroupCode` (thành nhóm còn lại). **Hiện VALID**: mã `REMAINDER_GROUP_INVALID` không còn trong mã | không còn lỗi | VALID, không mã; 10 bộ ba đều VALID. Giữ làm bài đối chứng |
 | `TEST-ERR-09` | `TEST-HSA-04` | Hóa học khai chỉ tiêu dạng trả lời 12 + 4 = 16 cho môn 17 câu | `ANSWER_QUOTA_TOTAL_MISMATCH` | `ANSWER_QUOTA_TOTAL_MISMATCH`, `CELL_SHORTAGE`; 6 bộ ba có Hóa học INVALID |
 | `TEST-ERR-10` | `TEST-HSA-04` | `countsByPick` = 17, 17, 17 | `SUBJECT_CHOICE_COUNTS_INVALID` | `SUBJECT_CHOICE_COUNTS_INVALID`, `PART_EMPTY`, `PART_POINTS_MISMATCH`, `PART_TOTAL_MISMATCH`, `PATH_TOTAL_MISMATCH`, `POINTS_TOTAL_MISMATCH` |
-| `TEST-ERR-11` | `TEST-THPTQG-01` | ô Lớp 12 × VDC của nhóm MĐ đặt 12 câu (bộ mẫu có tối đa 4 câu ô này) | `CELL_SHORTAGE` | `CELL_SHORTAGE` (`required` 12, `available` 4) |
+| `TEST-ERR-11` | `TEST-THPTQG-01` | nhóm MĐ giới hạn nút `TEST-TOAN-HEP` và ô Lớp 12 × VDC đặt 12 câu (dưới nút có 5 câu ô này; UNI-3061: điểm không còn lọc nguồn nên không dựa vào câu 0,25 điểm nữa) | `CELL_SHORTAGE` | `CELL_SHORTAGE` (`required` 12, `available` 5) |
 | `TEST-ERR-12` | `TEST-THPTQG-01` | nhóm TLN bỏ điểm mỗi câu | `POINTS_TOTAL_MISMATCH` | `POINTS_TOTAL_MISMATCH` |
 | `TEST-ERR-13` | `TEST-SP2E-02` | `years_confirmed = false` (cấu trúc 2026, ma trận 2025) | `YEARS_UNCONFIRMED` | `YEARS_UNCONFIRMED` và cảnh báo `EXAM_QUOTA_DEVIATION` của `TEST-SP2E-02` |
 

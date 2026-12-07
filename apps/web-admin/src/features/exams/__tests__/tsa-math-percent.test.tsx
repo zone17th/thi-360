@@ -236,7 +236,7 @@ describe("T13 AC-3 (TSA AC 97, 98, 101, 108): quy đổi trên màn hình và lu
     await user.click(within(rowOf(blocks[2]!.id as string)).getByRole("button", { name: /Xóa dòng/ }));
     expect(screen.getByTestId("row-percent-status")).toHaveTextContent("Thiếu 10 %");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await user.click(screen.getByRole("button", { name: "Lưu nháp và thoát" }));
     expect(putCalls(server)).toHaveLength(0);
   });
@@ -614,11 +614,11 @@ describe("đổi đơn vị dòng (Q-T13-1, D-107)", () => {
     await user.clear(percentInput);
     await user.type(percentInput, "37,55");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(rowUnitGroup().getByRole("radio", { name: "Số câu" }));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   });
 
@@ -662,11 +662,11 @@ describe("đổi đơn vị dòng (Q-T13-1, D-107)", () => {
     await user.tripleClick(editorCountInput);
     await user.keyboard("abc");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(rowUnitGroup().getByRole("radio", { name: "Tỷ lệ %" }));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   });
 });

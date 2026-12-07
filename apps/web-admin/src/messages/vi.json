@@ -3340,7 +3340,6 @@
       "selectionCleared": "Đã bỏ chọn tất cả câu hỏi",
       "selectAll": "Chọn tất cả câu hỏi trên trang",
       "selectRow": "Chọn câu hỏi {code}",
-      "rowMeta": "{code} · {points, number} điểm",
       "subjectGrade": "{subject} · {grade}",
       "noKnowledge": "Chưa gắn kiến thức",
       "moreKnowledge": "và {count, number} kiến thức khác",
@@ -3362,7 +3361,6 @@
         "difficulty": "Độ khó",
         "knowledge": "Kiến thức (MAPID)",
         "knowledgeShort": "MAPID",
-        "points": "Điểm",
         "status": "Trạng thái",
         "author": "Người tạo",
         "updated": "Cập nhật",
@@ -3419,8 +3417,6 @@
         "subject": "Môn học",
         "grade": "Khối lớp",
         "difficulty": "Mức độ",
-        "points": "Điểm",
-        "pointsTotal": "{points, number} (tổng của {count, number} câu con)",
         "knowledge": "Kiến thức",
         "noKnowledge": "Chưa gắn kiến thức",
         "primary": "Chính",
@@ -3437,7 +3433,6 @@
       "body": {
         "noContent": "Chưa có đề bài.",
         "childTitle": "Câu {number}",
-        "points": "{points, number} điểm",
         "childSolution": "Lời giải:",
         "blankLabel": "Ô {number}",
         "noAnswer": "chưa có đáp án",
@@ -3455,7 +3450,6 @@
           "ALL_OR_NOTHING": "Đúng hết mới có điểm",
           "PARTIAL": "Chấm từng phần (theo tỉ lệ; chọn sai một phương án thì 0 điểm)"
         },
-        "essayMaxPoints": "Điểm tối đa {points, number}",
         "wordLimit": "khoảng {count, number} chữ",
         "rubricTitle": "Tiêu chí chấm",
         "gradingGuideTitle": "Hướng dẫn chấm",
@@ -3473,11 +3467,7 @@
           "CHEM_EQUATION": "Phương trình hóa học"
         },
         "noRubric": "Chưa có tiêu chí chấm.",
-        "sampleAnswer": "Bài làm mẫu",
-        "scoreTableTitle": "Bảng điểm theo số ý đúng",
-        "scoreTableCell": "Đúng {count, number} ý",
-        "scoreTableLine": "Bảng điểm theo số ý đúng: {values}",
-        "scoreValue": "{value, number}"
+        "sampleAnswer": "Bài làm mẫu"
       }
     },
     "editor": {
@@ -3538,7 +3528,8 @@
         "QUESTION_TYPE_IMMUTABLE": "Không đổi được dạng của câu đã lưu. Hãy tạo câu mới với dạng khác.",
         "QUESTION_SET_CHILDREN_MIN": "Câu chùm cần ít nhất 2 câu con.",
         "QUESTION_BODY_TYPE_MISMATCH": "Phần đáp án không khớp dạng câu.",
-        "NOT_FOUND": "Câu hỏi không còn tồn tại."
+        "NOT_FOUND": "Câu hỏi không còn tồn tại.",
+        "QUESTION_POINTS_REMOVED": "Chưa lưu được: câu hỏi không còn lưu điểm, điểm đặt ở bước Thiết lập điểm của bài thi. Tải lại trang rồi lưu lại."
       },
       "conflict": {
         "title": "Dữ liệu đã được người khác sửa",
@@ -3565,9 +3556,9 @@
         "descriptions": {
           "SINGLE_CHOICE": "Nhiều phương án, chỉ một phương án đúng.",
           "MULTIPLE_CHOICE": "Nhiều phương án, có thể đúng nhiều hơn một.",
-          "TRUE_FALSE": "Một phần dẫn, mỗi ý chọn Đúng hoặc Sai; chấm cộng điểm từng ý hoặc theo số ý đúng.",
+          "TRUE_FALSE": "Một phần dẫn, mỗi ý chọn Đúng hoặc Sai; chấm theo từng ý hoặc theo số ý đúng.",
           "SHORT_ANSWER": "Học viên nhập đáp án cuối cùng; khớp đúng với đáp án chuẩn hoặc đáp án được chấp nhận.",
-          "CLOZE": "Một ngữ liệu có nhiều chỗ trống, mỗi chỗ trống có đáp án và điểm riêng.",
+          "CLOZE": "Một ngữ liệu có nhiều chỗ trống, mỗi chỗ trống có đáp án riêng.",
           "MATCHING": "Học viên ghép mỗi mục ở cột trái với một lựa chọn ở cột phải; hai cột có thể khác số mục.",
           "QUESTION_SET": "Một ngữ liệu chung cho nhiều câu con.",
           "ESSAY": "Câu trả lời viết, chấm tay theo hướng dẫn chấm bắt buộc."
@@ -3581,11 +3572,6 @@
         "gradeCode": "Khối lớp",
         "difficultyCode": "Mức độ",
         "choose": "Chọn",
-        "points": "Điểm",
-        "pointsHint": "Mặc định 1, lớn hơn 0.",
-        "pointsTotal": "Điểm (tự tính)",
-        "pointsTotalHint": "Tổng điểm các câu con.",
-        "pointsTotalClozeHint": "Tổng điểm các ô trống.",
         "knowledge": "Kiến thức",
         "primary": "Chính",
         "noKnowledge": "Chưa chọn kiến thức.",
@@ -3659,16 +3645,14 @@
         "method": {
           "COUNT_TABLE": {
             "label": "Theo số ý đúng",
-            "description": "Tra bảng điểm theo số ý học viên trả lời đúng (ví dụ THPTQG 0,1 / 0,25 / 0,5 / 1)."
+            "description": "Chấm theo số ý học viên trả lời đúng (ví dụ THPTQG). Mức điểm đặt ở bước Thiết lập điểm của bài thi."
           },
           "PER_STATEMENT": {
             "label": "Cộng điểm từng ý",
-            "description": "Mỗi ý đúng được số điểm đã đặt cho ý đó; tổng điểm các ý bằng điểm của câu."
+            "description": "Mỗi ý đúng được cộng điểm riêng. Mức điểm đặt ở bước Thiết lập điểm của bài thi."
           }
         },
-        "methodChosen": "Đã chọn cách chấm: {method}.",
-        "pointsLabel": "Điểm ý {letter}",
-        "pointsReflowed": "Điểm từng ý đã chia đều lại cho {count, number} ý."
+        "methodChosen": "Đã chọn cách chấm: {method}."
       },
       "blanks": {
         "hint": "Mỗi ô có thể có nhiều đáp án chấp nhận. Học viên gõ trùng một trong số đó là đúng. Xóa ô thì chỗ trống tương ứng trong đề bài cũng mất.",
@@ -3682,24 +3666,20 @@
         "remove": "Xóa ô {number}",
         "add": "Thêm ô trống",
         "added": "Đã thêm ô {number} và chỗ trống trong đề bài.",
-        "removed": "Đã xóa ô {number} và chỗ trống trong đề bài.",
-        "pointsLabel": "Điểm",
-        "pointsAria": "Điểm của ô {number}"
+        "removed": "Đã xóa ô {number} và chỗ trống trong đề bài."
       },
       "matching": {
-        "hint": "Nhập các mục ở cột trái và các lựa chọn ở cột phải, rồi chọn lựa chọn đúng và điểm cho từng cặp. Cột phải được nhiều lựa chọn hơn cột trái; lựa chọn không thuộc cặp nào là phương án dư.",
+        "hint": "Nhập các mục ở cột trái và các lựa chọn ở cột phải, rồi chọn lựa chọn đúng cho từng cặp. Cột phải được nhiều lựa chọn hơn cột trái; lựa chọn không thuộc cặp nào là phương án dư.",
         "summary": "Cột trái {left, number} mục, cột phải {right, number} lựa chọn ({spare, number} lựa chọn dư).",
         "pairTitle": "Cặp {number}",
         "pairName": "cặp {number}",
         "leftLabel": "Mục cột trái",
         "answerLabel": "Lựa chọn đúng",
         "answerPlaceholder": "Chọn",
-        "pointsLabel": "Điểm cặp",
         "addPair": "Thêm cặp",
         "pairAdded": "Đã thêm cặp {number}.",
         "pairRemoved": "Đã xóa cặp {number}.",
         "pairMoved": "Đã chuyển cặp {number} tới vị trí {position}.",
-        "reflowed": "Điểm của câu đã chia đều cho {count, number} cặp.",
         "rightLegend": "Lựa chọn ở cột phải",
         "rightHint": "Mỗi mục trái chọn một lựa chọn đúng trong danh sách này. Xóa một lựa chọn thì các mục đang dùng nó phải chọn lại.",
         "rightLabel": "Lựa chọn {letter}",
@@ -3715,7 +3695,6 @@
       },
       "set": {
         "hint": "Mỗi câu con là một câu đầy đủ với dạng riêng, phân loại theo câu chùm. Cần ít nhất 2 câu con.",
-        "totalPoints": "Tổng điểm câu chùm: {points, number}",
         "childTitle": "Câu {number}",
         "childName": "câu con {number}",
         "hasErrors": "Có lỗi cần sửa",
@@ -3728,7 +3707,6 @@
         "collapse": "Thu gọn câu con {number}",
         "cannotCollapse": "Sửa lỗi trước khi thu gọn",
         "contentLabel": "Đề bài câu con",
-        "pointsLabel": "Điểm",
         "solutionLabel": "Lời giải cho câu này",
         "solutionHint": "Không bắt buộc.",
         "addLegend": "Thêm câu con",
@@ -3774,7 +3752,6 @@
         "gradeRequired": "Chọn khối lớp.",
         "difficultyRequired": "Chọn mức độ.",
         "knowledgeRequired": "Chọn ít nhất một kiến thức.",
-        "pointsInvalid": "Điểm phải là số lớn hơn 0.",
         "contentRequired": "Nhập đề bài.",
         "passageRequired": "Nhập đoạn dẫn chung.",
         "optionsMin": "Cần ít nhất 2 phương án.",
@@ -3793,22 +3770,13 @@
         "matchRightRequired": "Nhập nội dung lựa chọn hoặc xóa lựa chọn.",
         "matchAnswerRequired": "Chọn lựa chọn đúng cho mục này.",
         "matchRightReused": "Lựa chọn này đã gắn cho mục khác. Bật “Một lựa chọn dùng được cho nhiều mục” hoặc chọn lựa chọn khác.",
-        "pairPointsInvalid": "Điểm cặp phải là số lớn hơn 0.",
-        "pairPointsMismatch": "Tổng điểm các cặp phải bằng điểm của câu.",
-        "blankPointsInvalid": "Điểm của ô phải là số lớn hơn 0.",
-        "statementPointsInvalid": "Điểm của ý phải là số lớn hơn 0.",
-        "statementPointsMismatch": "Tổng điểm các ý phải bằng điểm của câu.",
         "childKnowledgeRequired": "Chọn ít nhất một kiến thức riêng hoặc dùng kiến thức của bộ.",
         "childrenMin": "Câu chùm cần ít nhất 2 câu con.",
         "childContentRequired": "Nhập đề bài câu con.",
         "blankNumberStartInvalid": "Nhập số nguyên từ 1 đến 200.",
-        "scoreValueInvalid": "Điểm phải là số không âm.",
-        "scoreNotIncreasing": "Điểm không được nhỏ hơn ô trước.",
-        "scoreLastMismatch": "Ô cuối phải bằng điểm của câu.",
         "gradingGuideRequired": "Nhập hướng dẫn chấm.",
         "criterionRequired": "Nhập mô tả tiêu chí.",
         "criterionPointsInvalid": "Điểm tiêu chí phải là số lớn hơn 0.",
-        "rubricTotalMismatch": "Tổng điểm các tiêu chí phải bằng điểm của câu.",
         "wordLimitInvalid": "Số chữ phải là số nguyên lớn hơn 0.",
         "server": {
           "QUESTION_CONTENT_UNSAFE": "Nội dung có phần không được phép (định dạng hoặc ảnh ngoài danh sách cho phép). Hãy xóa phần đó rồi lưu lại.",
@@ -3835,16 +3803,11 @@
           "POINTS_TOO_MANY_DECIMALS": "Điểm tối đa 4 chữ số thập phân.",
           "POINTS_TOO_LARGE": "Điểm quá lớn.",
           "SCORE_TABLE_INVALID": "Bảng điểm chưa hợp lệ.",
+          "QUESTION_POINTS_REMOVED": "Câu hỏi không còn lưu điểm; điểm đặt ở bước Thiết lập điểm của bài thi. Tải lại trang rồi lưu lại.",
           "MATH_UNBALANCED": "Công thức chưa đóng đủ dấu.",
           "CATALOG_VALUE_UNKNOWN": "Giá trị không có trong danh mục hoặc đã ngừng.",
           "UNKNOWN": "Máy chủ không chấp nhận giá trị này."
         }
-      },
-      "pointsTotal": {
-        "matches": "Tổng điểm: {total, number} / {points, number}",
-        "differs": "Tổng điểm: {total, number} / {points, number}, chưa khớp điểm của câu",
-        "totalOnly": "Tổng điểm: {total, number}. Nhập điểm hợp lệ cho câu để so sánh.",
-        "even": "Chia đều"
       },
       "commonMistakes": {
         "title": "Lỗi sai thường gặp",
@@ -3866,19 +3829,6 @@
           "TOO_LARGE": "{name}: tệp lớn hơn 20 MB.",
           "UNSUPPORTED_TYPE": "{name}: loại tệp không được hỗ trợ."
         }
-      },
-      "scoreTable": {
-        "legend": "Bảng điểm theo số ý đúng",
-        "hint": "Điểm học viên được khi đúng 1, 2, … ý. Giá trị không giảm dần; ô cuối bằng điểm của câu ({points}).",
-        "cellLabel": "Đúng {count, number} ý",
-        "even": "Chia đều",
-        "evenApplied": "Đã chia đều bảng điểm theo điểm của câu.",
-        "fromExamKind": "Theo mẫu kỳ thi…",
-        "fromExamKindLabel": "Bảng điểm mẫu cho câu {count, number} ý",
-        "templateItem": "{kind}: {values}",
-        "templateNeeds": "Dùng cho câu {count, number} ý",
-        "templateApplied": "Đã nạp bảng điểm theo mẫu {kind}.",
-        "reflowed": "Bảng điểm đã chia đều lại cho {count, number} ý."
       },
       "scoringRule": {
         "legend": "Cách chấm",
@@ -3910,10 +3860,8 @@
         "manualGrading": "Chấm tay",
         "gradingGuide": "Hướng dẫn chấm",
         "gradingGuideHint": "Bắt buộc. Người chấm xem khi chấm; học viên không thấy.",
-        "maxPoints": "Điểm tối đa {points, number} (ô Điểm của câu).",
-        "maxPointsUnknown": "Điểm tối đa lấy theo ô Điểm của câu.",
         "rubricLegend": "Tiêu chí chấm (không bắt buộc)",
-        "rubricHint": "Mỗi tiêu chí có mô tả và điểm tối đa. Có tiêu chí thì tổng điểm các tiêu chí phải bằng điểm của câu.",
+        "rubricHint": "Mỗi tiêu chí có mô tả và điểm gợi ý cho người chấm. Điểm của câu đặt ở bước Thiết lập điểm của bài thi.",
         "descriptionLabel": "Mô tả tiêu chí {number}",
         "pointsLabel": "Điểm tiêu chí {number}",
         "rowName": "tiêu chí {number}",
@@ -3921,8 +3869,6 @@
         "added": "Đã thêm tiêu chí {number}.",
         "removed": "Đã xóa tiêu chí {number}.",
         "moved": "Đã chuyển tiêu chí {number} tới vị trí {position}.",
-        "totalMatches": "Tổng điểm tiêu chí {total} / {points}: khớp điểm của câu",
-        "totalDiffers": "Tổng điểm tiêu chí {total} / {points}: chưa khớp điểm của câu",
         "totalOnly": "Tổng điểm tiêu chí {total}",
         "sampleAnswer": "Bài làm mẫu",
         "sampleAnswerHint": "Không bắt buộc. Người chấm xem khi chấm; học viên không thấy.",
@@ -3981,13 +3927,9 @@
         "BODY_TYPE_MISMATCH": "Phần đáp án không khớp dạng câu.",
         "NESTED_SET": "Bộ câu hỏi không được chứa Bộ câu hỏi hoặc Điền khuyết.",
         "CRITERION_EMPTY": "Tiêu chí chấm {position, number} chưa có mô tả.",
-        "SCORE_TABLE_INVALID": "Bảng điểm theo số ý đúng chưa hợp lệ (đủ số ý, không giảm, ô cuối bằng điểm của câu).",
-        "STATEMENT_POINTS_MISMATCH": "Tổng điểm các ý chưa bằng điểm của câu.",
         "BLANK_MARKER_MISMATCH": "Các dấu ô trống trong ngữ liệu chưa khớp danh sách ô: mỗi dấu cần đúng một ô và ngược lại.",
         "PAIR_INVALID": "Có cặp ghép trỏ tới mục không có, mục bên trái ghép hai lần, hoặc một lựa chọn bị dùng lại khi chỉ được dùng một lần.",
-        "PAIR_POINTS_MISMATCH": "Tổng điểm các cặp ghép chưa bằng điểm của câu.",
         "NO_GRADING_GUIDE": "Câu tự luận chưa có hướng dẫn chấm.",
-        "RUBRIC_TOTAL_MISMATCH": "Tổng điểm tiêu chí chấm chưa bằng điểm của câu.",
         "TOO_FEW_CORRECT_OPTIONS": "Câu nhiều đáp án cần ít nhất 2 phương án đúng.",
         "STATEMENT_ANSWER_REQUIRED": "Ý {position, number} chưa chọn đúng hoặc sai.",
         "POINTS_INVALID": "Điểm chưa hợp lệ: cần lớn hơn 0 và không quá 4 chữ số thập phân.",
@@ -4170,7 +4112,6 @@
       },
       "view": {
         "title": "Phiên bản v{version}",
-        "points": "{points, number} điểm",
         "solution": "Lời giải",
         "noSolution": "Chưa có lời giải.",
         "close": "Đóng"
@@ -4193,7 +4134,6 @@
           "body": "Đáp án",
           "children": "Câu con",
           "solution": "Lời giải",
-          "points": "Điểm",
           "subjectCode": "Môn học",
           "gradeCode": "Khối lớp",
           "difficultyCode": "Mức độ",
@@ -4206,7 +4146,6 @@
           "body": "đáp án",
           "children": "câu con",
           "solution": "lời giải",
-          "points": "điểm",
           "subjectCode": "môn học",
           "gradeCode": "khối lớp",
           "difficultyCode": "mức độ",
@@ -4229,7 +4168,6 @@
       "false": "Sai",
       "matchItem": "Mục {number}",
       "childTitle": "Câu {number}",
-      "points": "{points, number} điểm",
       "essayLabel": "Bài làm",
       "essayWords": "{count, plural, other {# chữ}}",
       "essayWordsLimit": "{count, number} chữ, giới hạn {limit} chữ",
@@ -4259,13 +4197,12 @@
       },
       "result": {
         "title": "Kết quả chấm thử",
-        "idle": "Chọn, đổi hoặc bỏ trống đáp án rồi bấm Chấm thử để xem điểm từng ý và cả câu.",
-        "score": "{earned} / {max, number} điểm",
-        "manualPending": "Chờ chấm: phần Tự luận do người chấm cho điểm, chưa tính vào điểm này.",
+        "idle": "Chọn, đổi hoặc bỏ trống đáp án rồi bấm Chấm thử để xem từng ý và cả câu đúng hay sai. Điểm đặt ở bước Thiết lập điểm của bài thi.",
+        "score": "Đúng {earned} / {max, number} ý",
+        "manualPending": "Chờ chấm: phần Tự luận do người chấm đánh giá, chưa tính vào kết quả này.",
         "correct": "Đúng",
         "wrong": "Sai",
         "blank": "Bỏ trống",
-        "partPoints": "{earned}/{max, number} điểm",
         "correctOption": "Đáp án đúng",
         "wrongPick": "Bạn chọn sai",
         "standardAnswer": "Đáp án chuẩn: {answer}",
@@ -4282,7 +4219,7 @@
         "rowBlank": "Ô {number}",
         "rowPair": "Mục {number}",
         "rowStatement": "Ý {letter}",
-        "childPoints": "{earned}/{max, number} điểm"
+        "childCorrect": "Đúng {earned}/{max, number} ý"
       }
     },
     "usage": {
@@ -4411,14 +4348,14 @@
         "sourceCode": "Dùng để nhận ra câu đã nhập trước đó; không lặp trong tệp.",
         "type": "Trắc nghiệm 1 đáp án, Trắc nghiệm nhiều đáp án, Trả lời ngắn, Điền khuyết, Đúng / Sai, Ghép đôi, Tự luận hoặc Câu chùm.",
         "content": "Đề bài; dòng Câu chùm là ngữ liệu chung; câu Điền khuyết đặt ô trống dạng [[b1]], [[b2]]. Công thức viết bằng LaTeX.",
-        "points": "Điểm của câu, số lớn hơn 0 (0,75 hoặc 0.75). Để trống thì mặc định 1; Điền khuyết lấy tổng điểm các ô, Đúng / Sai lấy theo Cách chấm.",
+        "points": "Không còn dùng: hệ thống bỏ qua cột này và báo cảnh báo. Điểm của câu đặt ở bước Chấm điểm của bài thi.",
         "options": "Mỗi mục một dòng trong ô, dạng “A. nội dung”: phương án Trắc nghiệm (tối đa 10), ý của câu Đúng / Sai (a., b., … tối đa 8) hoặc các mục bên trái của câu Ghép đôi (1., 2., …).",
         "matchRight": "Chỉ cho câu Ghép đôi: các lựa chọn bên phải, mỗi mục một dòng (A. …); có thể nhiều hơn số mục bên trái.",
         "correctAnswer": "Trắc nghiệm: chữ cái đáp án đúng (A; nhiều đáp án A, C). Trả lời ngắn: mỗi dòng một đáp án chấp nhận, dòng đầu là đáp án chuẩn. Điền khuyết: mỗi dòng “b1 = đáp án 1 | đáp án 2”. Đúng / Sai: Đ hoặc S cho từng ý (Đ, S, Đ). Ghép đôi: mỗi dòng “1 = A”. Tự luận: bài làm mẫu (không bắt buộc). Dòng Câu chùm để trống.",
-        "scoring": "Nhiều đáp án: ALL_OR_NOTHING hoặc PARTIAL. Đúng / Sai: PER_STATEMENT: 0,25 / 0,25 hoặc COUNT_TABLE: 0,1 / 0,25 / 0,5 / 1. Điền khuyết: mỗi dòng “b1 = 1” (điểm từng ô). Ghép đôi: ONCE (mỗi lựa chọn dùng một lần) hoặc REUSE (dùng lại được).",
+        "scoring": "Nhiều đáp án: ALL_OR_NOTHING hoặc PARTIAL. Đúng / Sai: PER_STATEMENT hoặc COUNT_TABLE. Ghép đôi: ONCE (mỗi lựa chọn dùng một lần) hoặc REUSE (dùng lại được). Điểm đặt ở bước Thiết lập điểm của bài thi.",
         "inputHint": "Trả lời ngắn: hướng dẫn nhập hiển thị cho học viên, không bắt buộc.",
         "gradingGuide": "Tự luận: hướng dẫn chấm. Để trống thì câu ở Nháp tới khi bổ sung.",
-        "rubric": "Chỉ cho câu Tự luận, không bắt buộc: mỗi tiêu chí ghi “Mô tả: điểm”, cách nhau dấu ; hoặc xuống dòng (ví dụ Mở bài: 0,25; Thân bài: 1). Có tiêu chí thì điểm của câu bằng tổng điểm tiêu chí.",
+        "rubric": "Chỉ cho câu Tự luận, không bắt buộc: mỗi tiêu chí ghi “Mô tả: điểm”, cách nhau dấu ; hoặc xuống dòng (ví dụ Mở bài: 0,25; Thân bài: 1). Điểm tiêu chí là gợi ý cho người chấm.",
         "solution": "Lời giải hoặc hướng dẫn giải.",
         "commonMistakes": "Lỗi sai thường gặp, không bắt buộc.",
         "subject": "Tên hoặc mã môn trong danh mục. Câu con để trống thì lấy theo dòng Câu chùm.",
@@ -4576,9 +4513,8 @@
         "PARTIAL": "Chấm từng phần"
       },
       "trueFalseScoring": {
-        "PER_STATEMENT": "Cộng điểm từng ý: {points}",
-        "COUNT_TABLE": "Bảng theo số ý đúng: {points}",
-        "EVEN": "Bảng chia đều theo điểm của câu"
+        "PER_STATEMENT": "Chấm theo từng ý",
+        "COUNT_TABLE": "Chấm theo số ý đúng"
       },
       "blanksLabel": "Các ô trống",
       "pairsLabel": "Các cặp ghép",
@@ -4586,8 +4522,6 @@
       "rightChoicesLabel": "Lựa chọn bên phải:",
       "matchReuse": "Một lựa chọn dùng cho nhiều mục",
       "matchOnce": "Mỗi lựa chọn dùng một lần",
-      "points": "Điểm",
-      "pointsDefault": "1 (mặc định)",
       "taskType": "Dạng bài",
       "commonMistakes": "Lỗi sai thường gặp",
       "keepOrderLabel": "Giữ thứ tự phương án",
@@ -4685,7 +4619,7 @@
       },
       "SCORING_INVALID": {
         "message": "Cách chấm “{value}” không hợp lệ",
-        "fix": "{type, select, MULTIPLE_CHOICE {Ghi ALL_OR_NOTHING hoặc PARTIAL.} TRUE_FALSE {Ghi “PER_STATEMENT: 0,25 / 0,25” (cộng đúng điểm của câu) hoặc “COUNT_TABLE: 0,1 / 0,25 / 0,5 / 1” (không giảm, số cuối bằng điểm của câu), đủ một số cho mỗi ý.} CLOZE {Mỗi dòng “b1 = 0,5” với mã ô có trong nội dung và điểm lớn hơn 0.} MATCHING {Ghi REUSE hoặc ONCE.} other {Kiểm tra lại cột Cách chấm.}}"
+        "fix": "{type, select, MULTIPLE_CHOICE {Ghi ALL_OR_NOTHING hoặc PARTIAL.} TRUE_FALSE {Ghi PER_STATEMENT hoặc COUNT_TABLE.} MATCHING {Ghi REUSE hoặc ONCE.} other {Kiểm tra lại cột Cách chấm.}}"
       },
       "ANSWER_MISSING": {
         "message": "Chưa đủ đáp án",
@@ -4737,7 +4671,7 @@
       },
       "SAVE_VALIDATION": {
         "message": "Nội dung dòng này chưa qua kiểm tra khi lưu",
-        "fix": "Xem lại nội dung, đáp án và điểm của dòng; nếu vẫn lỗi, báo hỗ trợ kèm số dòng."
+        "fix": "Xem lại nội dung và đáp án của dòng; nếu vẫn lỗi, báo hỗ trợ kèm số dòng."
       },
       "IMPORT_SOURCE_TYPE_MISMATCH": {
         "message": "Mã nguồn {value} đã dùng cho câu hỏi khác dạng",
@@ -4754,6 +4688,10 @@
       "KEEP_OPTION_ORDER_IGNORED": {
         "message": "Cột {column} chỉ dùng cho Trắc nghiệm 1 đáp án và Nhiều đáp án nên được bỏ qua ở dòng này",
         "fix": "Để trống ô này ở dòng không phải Trắc nghiệm 1 đáp án hoặc Nhiều đáp án."
+      },
+      "POINTS_IGNORED": {
+        "message": "Điểm trong tệp được bỏ qua ở cột {column}; điểm thiết lập trong bài thi",
+        "fix": "Không cần sửa: câu vẫn được nhập. Đặt điểm ở bước Thiết lập điểm của bài thi; tệp mẫu mới không còn cột Điểm."
       }
     },
     "errorReport": {
@@ -5327,14 +5265,12 @@
             "ANSWER_FORMATS": "Định dạng đáp án",
             "ITEM_SHAPE": "Hình dạng câu",
             "MAPID": "Kiến thức (MAPID)",
-            "POINTS": "Điểm mỗi câu",
             "TAGS": "Nhãn hoặc loại văn bản"
           },
           "kindHint": {
             "ANSWER_FORMATS": "Chỉ cho nhóm có câu Trả lời ngắn",
             "ITEM_SHAPE": "Số ý Đúng/Sai; số ý trái và lựa chọn phải của Ghép đôi",
             "MAPID": "Chọn nhiều, khớp một trong các mã",
-            "POINTS": "Chỉ nhận câu có đúng số điểm này",
             "TAGS": "Chọn nhiều, khớp một trong các nhãn"
           },
           "menuLabel": "Loại điều kiện",
@@ -5676,13 +5612,6 @@
         "essay": "Câu tự luận chấm tay theo tiêu chí chấm của từng câu. Kiểm tra cấu hình báo lỗi khi câu nguồn chưa có tiêu chí chấm.",
         "compare": "Đối chiếu quy tắc chấm của câu nguồn",
         "compareHint": "Quy tắc chấm thật lưu trên từng câu. Bật để Kiểm tra cấu hình cảnh báo câu nguồn có quy tắc khác quy tắc dưới đây.",
-        "statements": "Số ý mỗi câu",
-        "statementsHint": "Từ {min, number} đến {max, number} ý. Đổi số ý thì bảng chia đều lại.",
-        "useKindDefault": "Dùng bảng của kỳ thi",
-        "tableLegend": "Điểm theo số ý đúng (điểm mỗi câu: {points})",
-        "correctCount": "Đúng {count, number} ý",
-        "lastNotPoints": "Đúng hết các ý phải được đủ điểm của câu ({points}).",
-        "decreasing": "Điểm không được giảm khi đúng thêm ý.",
         "ruleLegend": "Quy tắc chấm câu nhiều đáp án",
         "rules": {
           "ALL_OR_NOTHING": "Đúng hết mới có điểm",
@@ -5695,7 +5624,7 @@
       },
       "back": "Quay lại",
       "saveDraftAndExit": "Lưu nháp và thoát",
-      "continueToListing": "Tiếp tục: Thông tin bán",
+      "continueToScoring": "Tiếp tục: Thiết lập điểm",
       "saveAndReturnReview": "Lưu và quay lại kiểm tra",
       "needsCompletionChip": "Cần hoàn thiện",
       "savedNeedsCompletion": "Đã lưu bản nháp · Cấu trúc cần hoàn thiện.",
@@ -6382,14 +6311,320 @@
         "subjectChoice": "Chọn môn"
       }
     },
+    "scoring": {
+      "title": "Thiết lập điểm",
+      "loading": "Đang tải biểu điểm",
+      "errorTitle": "Không tải được biểu điểm",
+      "errorDescription": "Kiểm tra kết nối rồi thử lại.",
+      "retry": "Thử lại",
+      "conflict": {
+        "title": "Bài thi vừa được người khác thay đổi",
+        "description": "Biểu điểm đã được tải lại theo bản mới nhất. Xem lại rồi sửa tiếp.",
+        "dismiss": "Đóng thông báo"
+      },
+      "effectNote": "Điểm chỉ thiết lập ở bước này; ngân hàng câu hỏi không còn lưu điểm.",
+      "back": "Quay lại",
+      "saveDraftAndExit": "Lưu nháp và thoát",
+      "continue": "Tiếp tục: Thông tin bán",
+      "saveAndReturnReview": "Lưu và quay lại kiểm tra",
+      "readOnly": "Bạn chỉ có quyền xem biểu điểm của bài này.",
+      "saved": "Đã lưu biểu điểm",
+      "errors": {
+        "rows": "Chưa lưu được. Kiểm tra lại các nhóm: {rows}",
+        "invalid": "Biểu điểm có giá trị không hợp lệ. Kiểm tra lại các ô đang đánh dấu.",
+        "saveFailed": "Không lưu được biểu điểm. Thử lại sau."
+      },
+      "source": {
+        "template": "Nạp từ mẫu {template} {year} · {scope}",
+        "custom": "Bài tự tạo chưa có mẫu: đặt quy tắc chung cho bài, phần hoặc môn để khởi tạo.",
+        "migrated": "Biểu điểm được chuyển từ điểm cũ của câu hỏi. Dòng mang nhãn \"Cần xác nhận biểu điểm\" cần được kiểm tra.",
+        "scopes": {
+          "FULL": "Toàn bài",
+          "PART": "Theo phần",
+          "SUBJECT": "Theo môn",
+          "TOPIC": "Luyện chủ đề"
+        }
+      },
+      "examWide": "Toàn bài",
+      "examRule": {
+        "add": "Đặt quy tắc chung",
+        "edit": "Sửa quy tắc chung",
+        "current": "Quy tắc chung của bài: {rule}"
+      },
+      "metrics": {
+        "examTotal": "Tổng điểm tối đa",
+        "partial": "{total} (chưa đủ)",
+        "incomplete": "còn dòng chưa tính được",
+        "blocking": "Dòng chặn công bố",
+        "review": "Cần kiểm tra lại",
+        "confirm": "Cần xác nhận"
+      },
+      "blockingNote": "Còn dòng chưa thiết lập hoặc chưa đủ quy tắc. Vẫn lưu nháp được, nhưng chưa công bố được bài.",
+      "empty": "Bài chưa có nhóm câu nào để chấm điểm.",
+      "emptyAction": "Mở bước Cấu trúc và ma trận",
+      "partTotal": "Tổng phần: {total}",
+      "partRule": "Quy tắc chung của phần",
+      "section": "Môn",
+      "sectionRule": "Quy tắc chung của môn",
+      "scopeRule": "Quy tắc chung: {rule}",
+      "columns": {
+        "group": "Nhóm câu",
+        "countUnits": "Số câu × số ý",
+        "rule": "Quy tắc và nguồn",
+        "maxPerQuestion": "Điểm tối đa mỗi câu",
+        "rowMax": "Điểm tối đa của nhóm",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "countUnits": "{count} × {units}",
+      "unitsUnknown": "Chưa cố định số ý",
+      "unnamed": "Nhóm chưa đặt tên",
+      "custom": "Tùy chỉnh",
+      "notSet": "Chưa thiết lập",
+      "edit": "Sửa",
+      "editRow": "Sửa điểm nhóm {name}",
+      "markReviewed": "Đã kiểm tra",
+      "reviewDiff": "Cấu trúc đổi: {before} → {after}",
+      "levels": {
+        "ROW": "Riêng của nhóm",
+        "SECTION": "Theo quy tắc chung của môn",
+        "PART": "Theo quy tắc chung của phần",
+        "EXAM": "Theo quy tắc chung của bài"
+      },
+      "basis": {
+        "DOCUMENTED": "Nguồn: tài liệu kỳ thi",
+        "PRACTICE": "Nguồn: thang luyện tập",
+        "INCOMPLETE": "Nguồn: chưa đủ",
+        "NEEDS_CONFIRMATION": "Nguồn: cần xác nhận"
+      },
+      "status": {
+        "ok": "Đủ quy tắc",
+        "unset": "Chưa thiết lập",
+        "incomplete": "Chưa đủ quy tắc",
+        "review": "Cần kiểm tra lại",
+        "confirm": "Cần xác nhận biểu điểm",
+        "invalid": "Quy tắc chưa hợp lệ",
+        "omitted": "Không chấm"
+      },
+      "types": {
+        "SINGLE_CHOICE": "Một đáp án",
+        "MULTIPLE_CHOICE": "Nhiều đáp án",
+        "TRUE_FALSE": "Đúng/Sai",
+        "SHORT_ANSWER": "Trả lời ngắn",
+        "CLOZE": "Điền khuyết",
+        "MATCHING": "Ghép nối",
+        "ESSAY": "Tự luận",
+        "QUESTION_SET": "Câu chùm",
+        "UNKNOWN": "Chưa rõ dạng"
+      },
+      "modes": {
+        "WHOLE_ITEM": "Đúng trọn câu",
+        "PER_UNIT": "Cộng từng ý",
+        "COUNT_TABLE": "Bảng mức theo số ý đúng",
+        "MULTI_ANSWER": "Nhiều đáp án, có điểm một phần",
+        "MANUAL": "Chấm tay",
+        "QUESTION_POINTS": "Theo điểm cũ của câu (đã chuyển đổi)"
+      },
+      "modeHints": {
+        "WHOLE_ITEM": "Đúng hết mọi ý mới được điểm câu; sai hoặc bỏ trống được điểm khai báo riêng.",
+        "PER_UNIT": "Mỗi ý, mục ghép hoặc ô điền đúng được một phần điểm.",
+        "COUNT_TABLE": "Điểm theo số ý đúng của câu, từ 0 ý đến đủ ý.",
+        "MULTI_ANSWER": "Chọn đủ tập đáp án đúng được điểm câu; các mức một phần khai báo riêng.",
+        "MANUAL": "Câu tự luận chấm tay; chỉ khai báo điểm tối đa.",
+        "QUESTION_POINTS": "Giữ cách chấm cũ theo điểm của phiên bản câu. Nên đổi sang một quy tắc mới rồi xác nhận."
+      },
+      "summary": {
+        "none": "Chưa có quy tắc",
+        "unset": "?",
+        "WHOLE_ITEM": "Đúng trọn câu {points} · sai {wrong} · bỏ trống {blank}",
+        "PER_UNIT_UNIT": "Cộng từng ý: {unit} mỗi ý",
+        "PER_UNIT_SPLIT": "Cộng từng ý: {points} chia đều cho số ý",
+        "COUNT_TABLE": "Bảng mức: {levels}",
+        "MULTI_ANSWER": "Nhiều đáp án {points} · đúng một ý {one} · thiếu {missing} · lẫn sai {mixed}",
+        "MANUAL": "Chấm tay, tối đa {points}",
+        "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})"
+      },
+      "editor": {
+        "title": "Điểm của {name}",
+        "rowDescription": "{type} · {count} câu × {units} ý",
+        "scopeDescription": "Quy tắc chung áp cho mọi nhóm bên trong chưa có quy tắc riêng.",
+        "mode": "Cách chấm",
+        "modePlaceholder": "Chọn cách chấm",
+        "missing": "Còn thiếu: {fields}",
+        "clear": "Bỏ quy tắc riêng",
+        "clearUnset": "Xóa quy tắc",
+        "apply": "Áp dụng"
+      },
+      "fields": {
+        "points": "Điểm mỗi câu",
+        "wrongPoints": "Điểm khi sai",
+        "blankPoints": "Điểm khi bỏ trống",
+        "perUnitBy": "Cách nhập điểm từng ý",
+        "perUnitByUnit": "Nhập điểm mỗi ý",
+        "perUnitByQuestion": "Nhập điểm cả câu, chia đều cho số ý",
+        "unitPoints": "Điểm mỗi ý",
+        "unitsHint": "Mỗi câu có {units} ý.",
+        "splitUnitsHint": "Chia đều cho {units} ý.",
+        "levels": "Bảng mức điểm",
+        "levelsHint": "Điểm khi đúng 0, 1, 2… ý. Mức sau không nhỏ hơn mức trước.",
+        "levelLabel": "Đúng {count} ý",
+        "levelsSize": "Câu có {units} ý nên cần {units} + 1 mức; bảng đang có {levels} mức.",
+        "multiFull": "Điểm khi đúng đủ tập",
+        "multi": {
+          "oneCorrect": "Chỉ chọn một đáp án đúng",
+          "missing": "Thiếu đáp án đúng, không chọn sai",
+          "mixed": "Có chọn đáp án sai"
+        },
+        "manualPoints": "Điểm tối đa",
+        "questionPoints": "Nhóm đang chấm theo điểm cũ của từng câu. Chọn một cách chấm khác để thay.",
+        "splitTotal": "Nhập tổng điểm nhóm và chia đều",
+        "groupTotal": "Tổng điểm nhóm",
+        "groupTotalHint": "Chia đều cho {count} câu được chấm.",
+        "splitEach": "Mỗi câu {each} điểm.",
+        "splitInexact": "Chia không hết: mỗi câu khoảng {each} điểm. Kiểm tra lại độ chính xác trước khi lưu."
+      },
+      "missingFields": {
+        "mode": "cách chấm",
+        "points": "điểm",
+        "wrongPoints": "điểm khi sai",
+        "blankPoints": "điểm khi bỏ trống",
+        "unitPoints": "điểm mỗi ý",
+        "levels": "bảng mức",
+        "multiAnswer_oneCorrect": "mức đúng một đáp án",
+        "multiAnswer_missing": "mức thiếu đáp án",
+        "multiAnswer_mixed": "mức lẫn đáp án sai"
+      },
+      "issues": {
+        "SCORING_RULE_MISSING": "Chưa thiết lập điểm",
+        "SCORING_RULE_INCOMPLETE": "Chưa đủ quy tắc",
+        "SCORING_NEEDS_REVIEW": "Cấu trúc đã đổi, cần kiểm tra lại",
+        "SCORING_NEEDS_CONFIRMATION": "Cần xác nhận biểu điểm",
+        "SCORING_BASIS_INCOMPLETE": "Nguồn biểu điểm chưa đủ",
+        "SCORING_MODE_TYPE": "Cách chấm không hợp với dạng câu",
+        "SCORING_LEVELS_SIZE": "Số mức của bảng không khớp số ý",
+        "SCORING_LEVELS_ORDER": "Mức sau nhỏ hơn mức trước",
+        "SCORING_UNITS_UNKNOWN": "Chưa biết số ý của câu nên chưa tính được điểm tối đa",
+        "SCORING_MAX_NOT_POSITIVE": "Điểm tối đa phải lớn hơn 0",
+        "SCORING_TOTAL_SPLIT_INEXACT": "Tổng {a0} chia cho {a1} câu không hết",
+        "SCORING_BAND_INVALID": "Band chưa hợp lệ",
+        "SCORING_BAND_OVERLAP": "Các band chồng lên nhau",
+        "SCORING_BAND_GAP": "Các band còn khoảng trống",
+        "UNKNOWN": "Biểu điểm có vấn đề cần kiểm tra"
+      },
+      "restore": {
+        "exam": "Khôi phục mặc định",
+        "part": "Khôi phục phần",
+        "section": "Khôi phục môn",
+        "row": "Khôi phục mặc định nhóm {name}",
+        "saveFirst": "Lưu thay đổi trước khi khôi phục",
+        "title": "Khôi phục biểu điểm mặc định",
+        "description": "Phạm vi: {scope}. Các dòng dưới đây sẽ lấy lại giá trị của mẫu.",
+        "loading": "Đang xem trước",
+        "nothing": "Không có dòng nào khác mặc định.",
+        "columns": {
+          "group": "Nhóm câu",
+          "current": "Hiện tại",
+          "defaults": "Mặc định"
+        },
+        "max": "Tối đa mỗi câu: {max}",
+        "confirm": "Khôi phục {count} dòng",
+        "done": "Đã khôi phục mặc định",
+        "failed": "Không khôi phục được. Thử lại sau.",
+        "loadFailed": "Không xem trước được phần sẽ thay.",
+        "conflict": "Bài vừa thay đổi. Đóng hộp thoại, tải lại rồi thử lại."
+      },
+      "settings": {
+        "title": "Làm tròn và band",
+        "description": "Điểm thành phần cộng chính xác; chỉ làm tròn một lần ở điểm cuối.",
+        "scale": "Số chữ số lẻ của điểm cuối",
+        "scaleOption": "{scale} chữ số",
+        "roundingMode": "Cách làm tròn",
+        "roundingModes": {
+          "HALF_UP": "Làm tròn lên ở mốc giữa",
+          "HALF_EVEN": "Làm tròn về số chẵn ở mốc giữa",
+          "DOWN": "Cắt bỏ phần lẻ"
+        },
+        "bandBasis": "Band tính theo",
+        "bandBases": {
+          "RAW": "Điểm trước làm tròn",
+          "ROUNDED": "Điểm đã làm tròn"
+        },
+        "bands": "Band",
+        "noBands": "Bài không dùng band.",
+        "bandFrom": "Từ",
+        "bandTo": "Đến",
+        "bandLabel": "Nhãn",
+        "addBand": "Thêm band",
+        "removeBand": "Xóa band {index}"
+      },
+      "trial": {
+        "title": "Chấm thử",
+        "description": "Nhập kết quả mẫu cho từng câu; máy chủ chấm bằng cùng bộ xử lý với chấm thi thật theo biểu điểm đã lưu.",
+        "descriptionDraft": "Đang chấm theo biểu điểm chưa lưu trên màn hình, bằng cùng bộ xử lý với chấm thi thật.",
+        "noRows": "Chưa có nhóm câu nào để chấm thử.",
+        "group": "Nhóm câu",
+        "correctUnits": "Số ý đúng (trên {units})",
+        "correctSelected": "Số đáp án đúng đã chọn",
+        "wrongSelected": "Số đáp án sai đã chọn",
+        "totalCorrect": "Số đáp án đúng của câu",
+        "outcome": "Kết quả",
+        "outcomes": {
+          "correct": "Đúng",
+          "wrong": "Sai",
+          "blank": "Bỏ trống"
+        },
+        "remove": "Xóa câu {index}",
+        "add": "Thêm câu",
+        "run": "Chấm thử",
+        "failed": "Không chấm thử được. Thử lại sau.",
+        "lineScore": "{earned} / {max} điểm",
+        "reasons": {
+          "CORRECT": "đúng trọn câu",
+          "WRONG": "sai",
+          "BLANK": "bỏ trống",
+          "UNITS": "cộng theo số ý đúng",
+          "LEVEL": "theo bảng mức",
+          "MULTI_FULL": "đúng đủ tập đáp án",
+          "MULTI_ONE_CORRECT": "chỉ đúng một đáp án",
+          "MULTI_MISSING": "thiếu đáp án đúng",
+          "MULTI_MIXED": "có chọn đáp án sai",
+          "MANUAL": "chờ chấm tay",
+          "QUESTION_POINTS": "theo điểm cũ của câu",
+          "RULE_MISSING": "chưa có quy tắc nên được 0",
+          "UNKNOWN": "không rõ lý do"
+        },
+        "total": "Tổng điểm",
+        "max": "Tối đa",
+        "rounded": "Sau làm tròn",
+        "band": "Band",
+        "noBand": "Không thuộc band nào"
+      },
+      "review": {
+        "title": "Thiết lập điểm",
+        "loading": "Đang tải biểu điểm",
+        "error": "Không tải được biểu điểm.",
+        "blocking": "{count} dòng chặn công bố",
+        "ready": "Đủ quy tắc",
+        "review": "{count} dòng cần kiểm tra lại",
+        "examTotal": "Tổng điểm tối đa của bài",
+        "incomplete": "Chưa đủ",
+        "byOption": "Theo phương án",
+        "notSet": "Chưa thiết lập",
+        "option": "Phương án {name}",
+        "open": "Mở bước Thiết lập điểm"
+      },
+      "close": "Đóng",
+      "cancel": "Hủy"
+    },
     "editor": {
       "backToList": "Danh sách bài thi",
       "tabsLabel": "Các phần của bài thi",
       "tabs": {
         "general": "1. Thông tin chung",
         "structure": "2. Cấu trúc và ma trận",
-        "listing": "3. Thông tin bán",
-        "review": "4. Kiểm tra, xem trước và công bố",
+        "scoring": "3. Thiết lập điểm",
+        "listing": "4. Thông tin bán",
+        "review": "5. Kiểm tra, xem trước và công bố",
         "versions": "Lịch sử phiên bản"
       },
       "structureSummaryLabel": "Tổng hợp cấu trúc",
@@ -6705,6 +6940,8 @@
         },
         "listing": "Thông tin bán chưa đủ để công bố:",
         "listingLink": "Sửa thông tin bán",
+        "scoring": "Biểu điểm còn dòng chưa thiết lập hoặc chưa đủ quy tắc nên chưa công bố được.",
+        "scoringLink": "Mở bước Thiết lập điểm",
         "PATH_NOT_VALID": "Có đường lựa chọn không còn hợp lệ. Kiểm tra lại cấu hình rồi công bố.",
         "checkRequired": {
           "NO_CHECK": "Bài thi chưa được kiểm tra. Kiểm tra cấu hình rồi công bố.",
@@ -8189,7 +8426,6 @@
         },
         "errors": {
           "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng câu {type} không dùng được ở kỳ thi này",
-          "KIND_POINTS_FIXED": "Điểm mỗi câu của kỳ thi này cố định là {points, number}",
           "CHILD_CONDITION_SIZE_FIXED": "Điều kiện vị trí cần cỡ chùm cố định",
           "CHILD_CONDITION_OUT_OF_SET": "Điều kiện ở vị trí {positions} không còn tồn tại với cỡ {size, number}",
           "CHILD_TYPE_COVERAGE": "Dạng trả lời chưa phủ vị trí {positions}",

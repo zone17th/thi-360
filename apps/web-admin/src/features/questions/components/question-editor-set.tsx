@@ -7,8 +7,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { get, useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form";
 import type { ContentReference } from "@/features/content/types";
-import { emptyChild, isBlankNumberStart, questionSetPoints, type EditorChild, type QuestionEditorValues } from "../editor-form";
-import { useUiLocale } from "../use-ui-locale";
+import { emptyChild, isBlankNumberStart, type EditorChild, type QuestionEditorValues } from "../editor-form";
 import { CHILD_QUESTION_TYPES, type ChildQuestionType } from "../editor-types";
 import { focusEditable, RichTextField } from "./question-editor-rich-field";
 import { QuestionBodyEditor } from "./question-editor-body";
@@ -32,7 +31,6 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
   const groupId = useId();
   const addGroupRef = useRef<HTMLDivElement>(null);
   const { control, getValues, setValue } = useFormContext<QuestionEditorValues>();
-  const locale = useUiLocale();
   const { fields, append, remove, move } = useFieldArray({ control, name: "children", keyName: "rowKey" });
   const children = useWatch({ control, name: "children" }) ?? [];
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
@@ -66,7 +64,7 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
     });
 
   const add = (type: ChildQuestionType) => {
-    const child = emptyChild(type, locale);
+    const child = emptyChild(type);
     setExpanded((current) => new Set(current).add(child.key));
     append(child, { shouldFocus: true, focusName: `children.${fields.length}.content` });
     announce(t("added", { number: fields.length + 1, type: tType(type) }));
@@ -75,9 +73,6 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
   return (
     <div className="flex flex-col gap-3">
       <p className="text-body text-text-muted">{t("hint")}</p>
-      <p className="text-caption font-medium text-text-secondary">
-        {t("totalPoints", { points: questionSetPoints(children) })}
-      </p>
       <GroupError id={`${groupId}-error`} message={groupError} />
       <BlankNumbering items={children} onEditChild={openChild} />
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
@@ -243,14 +238,12 @@ function ChildCard({
   const t = useTranslations("questions.editor.set");
   const tType = useTranslations("content.questionType");
   const tErrors = useTranslations("questions.editor.errors");
-  const { register } = useFormContext<QuestionEditorValues>();
   const { errors } = useFormState<QuestionEditorValues>({ name: `children.${index}` });
   const hasError = Boolean(get(errors, `children.${index}`));
   const open = expanded || hasError;
   const cardId = useId();
   const number = index + 1;
   const contentError = get(errors, `children.${index}.content.message`) as string | undefined;
-  const pointsError = get(errors, `children.${index}.points.message`) as string | undefined;
   const solutionError = get(errors, `children.${index}.solution.message`) as string | undefined;
   // Tóm tắt vẫn là chữ thuần của đề bài (không ảnh, không bảng); RichTextView chỉ để dựng công thức còn trong chữ,
   // công thức khối `\[ … \]` đổi thành trong dòng để vừa hai dòng tóm tắt (UNI-2920). Chỉ tính khi thẻ đang thu gọn.
@@ -327,12 +320,7 @@ function ChildCard({
                 contentPath={`children.${index}.content`}
               />
             </div>
-            <div className="grid gap-3 @lg:grid-cols-[10rem_minmax(0,1fr)]">
-              <FormField label={t("pointsLabel")} required error={pointsError ? tErrors(pointsError) : undefined}>
-                {(controlProps) => (
-                  <Input {...controlProps} inputMode="decimal" autoComplete="off" {...register(`children.${index}.points`)} />
-                )}
-              </FormField>
+            <div className="grid gap-3">
               <FormField
                 label={t("solutionLabel")}
                 hint={t("solutionHint")}

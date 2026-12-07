@@ -576,7 +576,7 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
         reference={reference}
         onChange={onChange}
         onAddMapid={() => undefined}
-        kinds={added ? ["POINTS", "TAGS"] : ["TAGS"]}
+        kinds={["TAGS"]}
         extras={extras}
         matchingNote={kindRules ? tTsa("wholeItemNote") : undefined}
       />

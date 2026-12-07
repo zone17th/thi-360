@@ -77,6 +77,7 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
     @Autowired UserDirectory users;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
     @Autowired jakarta.persistence.EntityManager entityManager;
+    @Autowired vn.unicom.thi360.exam.application.ExamScoringService scoring;
 
     private PublishedExamSetDefinition definition;
     private Built built;
@@ -262,7 +263,7 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
             return call.callRealMethod();
         }).when(spy).check(Mockito.any(UUID.class), Mockito.any(), Mockito.any(), Mockito.isNull());
         var builder = new PublishedExamSetBuilder(exams, listings, spy, publisher, discontinuer, templates, users,
-                jdbc, mapper, transactionManager, entityManager);
+                jdbc, mapper, transactionManager, entityManager, scoring);
         try {
             assertThatThrownBy(builder::build)
                     .isInstanceOf(IllegalStateException.class).hasMessageContaining(second.code());

@@ -133,7 +133,7 @@ async function runAc13TargetReduction(rowMode: "PERCENT" | "COUNT") {
   await user.click(screen.getByRole("button", { name: "Kiểm tra cấu trúc" }));
   expect(await screen.findByTestId("structure-quick-check-result")).toHaveTextContent("Cấu trúc hợp lệ");
 
-  await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+  await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
   await waitFor(() => expect(putCalls(server)).toHaveLength(1));
 
   const saved = sectionsOf(putCalls(server)[0]!.body)[loaded.id]!;
@@ -209,12 +209,12 @@ describe("T13 AC-5 (TSA AC 13, 79, 30): ngân sách mục tiêu, độ khó R-16
     expect(thInput).toBeInvalid();
     expect(thInput).toHaveAccessibleDescription(expect.stringContaining("Thông hiểu: môn có 17 câu, các dòng đã chia 18 câu."));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await retype(user, thInput, "17");
     expect(editor.queryByText(/các dòng đã chia 18 câu/)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   });
 

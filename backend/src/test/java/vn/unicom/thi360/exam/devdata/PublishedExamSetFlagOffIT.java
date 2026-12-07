@@ -61,6 +61,7 @@ class PublishedExamSetFlagOffIT extends AbstractIntegrationTest {
     @Autowired ObjectStorage storage;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired EntityManager entityManager;
+    @Autowired vn.unicom.thi360.exam.application.ExamScoringService scoring;
 
     @Test
     void flagOffLeavesNoDsRows() throws ClassNotFoundException {
@@ -84,7 +85,7 @@ class PublishedExamSetFlagOffIT extends AbstractIntegrationTest {
         var questionBuilder = new PublishedQuestionPoolBuilder(questions, assets, audioSeeder, storage, nobody, jdbc, mapper,
                 transactionManager);
         var examBuilder = new PublishedExamSetBuilder(exams, listings, checks, publisher, discontinuer, templates,
-                nobody, jdbc, mapper, transactionManager, entityManager);
+                nobody, jdbc, mapper, transactionManager, entityManager, scoring);
         assertThatThrownBy(questionBuilder::build).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("sys.admin");
         org.mockito.Mockito.verify(audioSeeder, org.mockito.Mockito.never()).seed();

@@ -198,17 +198,15 @@ function singleQuestionBody(type: string): Record<string, unknown> {
           id: crypto.randomUUID(),
           content: `<p>Statement ${idx + 1}</p>`,
           answer: idx % 2 === 0,
-          points: 0.25,
         })),
         scoringMethod: "PER_STATEMENT",
-        scoreTable: [],
       };
     case "MATCHING":
       return {
         type: "MATCHING",
         left: Array.from({ length: 4 }, (_, idx) => ({ id: `l${idx + 1}`, content: `<p>Left ${idx + 1}</p>` })),
         right: Array.from({ length: 5 }, (_, idx) => ({ id: `r${idx + 1}`, content: `<p>Right ${idx + 1}</p>` })),
-        pairs: Array.from({ length: 4 }, (_, idx) => ({ leftId: `l${idx + 1}`, rightId: `r${idx + 1}`, points: 0.25 })),
+        pairs: Array.from({ length: 4 }, (_, idx) => ({ leftId: `l${idx + 1}`, rightId: `r${idx + 1}` })),
         reuseRight: false,
       };
     case "SINGLE_CHOICE":
@@ -249,7 +247,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
         subjectCode: "TOAN",
         gradeCode,
         difficultyCode,
-        points: 1,
         knowledge: [{ nodeId: leaves.TOAN!, primary: true }],
         content: `<p>${UNIT_LABEL}TSA Math pos ${blockIdx + 1} copy ${copy} ${RUN_ID}</p>`,
         body: singleQuestionBody(type),
@@ -268,7 +265,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
         type: childType,
         content: `<p>${UNIT_LABEL}TSA Reading set ${copy} child ${idx + 1} ${RUN_ID}</p>`,
         body: singleQuestionBody(childType),
-        points: 1,
         gradeItemId: GRADE_CATALOG_IDS.G12!,
         levelItemId: LEVEL_CATALOG_IDS[diff]!,
         knowledgeItemIds: [leaves.VAN!],
@@ -279,7 +275,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
       subjectCode: "VAN",
       gradeCode: "G12",
       difficultyCode: "TH",
-      points: children.length,
       knowledge: [{ nodeId: leaves.VAN!, primary: true }],
       content: `<p>${UNIT_LABEL}TSA Reading passage ${copy} ${RUN_ID}</p>`,
       body: {
@@ -314,7 +309,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
             type: childType,
             content: `<p>${UNIT_LABEL}TSA ${subject} bundle ${copy} set ${setIdx + 1} child ${childIdx + 1} ${RUN_ID}</p>`,
             body: singleQuestionBody(childType),
-            points: 1,
             gradeItemId: GRADE_CATALOG_IDS[grade]!,
             levelItemId: LEVEL_CATALOG_IDS[level]!,
             knowledgeItemIds: [leaves[subject]!],
@@ -326,7 +320,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
           subjectCode: subject,
           gradeCode: grades[cursor - size] ?? "G12",
           difficultyCode: levels[cursor - size] ?? "TH",
-          points: size,
           knowledge: [{ nodeId: leaves[subject]!, primary: true }],
           content: `<p>${UNIT_LABEL}TSA ${subject} set ${copy}-${setIdx + 1} ${RUN_ID}</p>`,
           body: {

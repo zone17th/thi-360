@@ -166,6 +166,8 @@ function PublishForm({
     details: ReactNode[];
     /** Lỗi `LISTING_*`: dẫn sang tab Thông tin bán. */
     listingLink: boolean;
+    /** Biểu điểm còn dòng chặn (`EXAM_SCORING_INCOMPLETE`): dẫn sang bước Thiết lập điểm. */
+    scoringLink?: boolean;
   } | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   // Lỗi sau khi bấm Công bố nằm cuối vùng cuộn của hộp thoại, dưới khung nhìn ở màn hẹp: chuyển focus vào vùng lỗi
@@ -251,6 +253,10 @@ function PublishForm({
                 details: blocking,
                 listingLink: false,
               });
+              return;
+            }
+            if (code === "EXAM_SCORING_INCOMPLETE") {
+              setServerError({ message: t("errors.scoring"), recheck: false, details: [], listingLink: false, scoringLink: true });
               return;
             }
             if (code?.startsWith("LISTING_")) {
@@ -445,6 +451,11 @@ function PublishForm({
             {serverError.listingLink && (
               <Link href={withFromReview(examTabHref(exam.id, "listing"))} className="rounded-sm font-medium text-primary-text hover:underline">
                 {t("errors.listingLink")}
+              </Link>
+            )}
+            {serverError.scoringLink && (
+              <Link href={withFromReview(examTabHref(exam.id, "scoring"))} className="rounded-sm font-medium text-primary-text hover:underline">
+                {t("errors.scoringLink")}
               </Link>
             )}
             {serverError.recheck && (

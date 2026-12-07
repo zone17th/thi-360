@@ -27,6 +27,24 @@ public interface PublishedExamPort {
     Optional<PublishedVersion> loadVersion(UUID examId, int versionNo);
 
     /**
+     * The scoring sheet frozen with a version (UNI-3061): the effective rule of every block id of the snapshot and the
+     * exam-level rounding and bands. Empty when the exam has no such version. A block absent from {@code rules} has no
+     * rule (its version was published before scoring sheets and could not be converted): the caller grades it with the
+     * points of the issued question version, as before.
+     */
+    default Optional<PublishedScoring> loadScoring(UUID examId, int versionNo) {
+        return Optional.empty();
+    }
+
+    /** The effective scoring rule per block id and the exam-level settings of one published version. */
+    record PublishedScoring(java.util.Map<String, ScoringRule> rules, ScoringSettings settings) {
+        public PublishedScoring {
+            rules = rules == null ? java.util.Map.of() : java.util.Map.copyOf(rules);
+            settings = settings == null ? ScoringSettings.defaults() : settings;
+        }
+    }
+
+    /**
      * Whether a product card of the exam carries its maximum points and parts (plan P-15): true when the exam kind has
      * structure rules ({@code exam_kind_profile.structure_rules}), read now, at projection time. False for an exam that
      * does not exist.

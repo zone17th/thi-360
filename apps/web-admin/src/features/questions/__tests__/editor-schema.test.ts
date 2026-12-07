@@ -4,13 +4,13 @@ import {
   emptyEditorValues,
   findRemovedBlankIndices,
   parsePoints,
-  questionSetPoints,
   removeBlankMarker,
   toEditorValues,
   toSaveRequest,
   type QuestionEditorValues,
 } from "../editor-form";
 import { questionEditorSchema, validateQuestionEditor } from "../editor-schema";
+import { fromWireBody, type WireBody } from "../wire-body";
 import { fixtureAll } from "./api-fixtures";
 
 const KNOWLEDGE = [{ nodeId: "k-1", code: "MAP-1", name: "Ham so bac nhat", primary: true }];
@@ -80,13 +80,12 @@ describe("lược đồ biểu mẫu soạn câu hỏi", () => {
     expect(messages({ ...values, body: { ...values.body, options: values.body.options.slice(0, 1) } })).toContain("optionsMin");
   });
 
-  it("điểm phải là số lớn hơn 0, nhận cả dấu phẩy", () => {
+  it("ô điểm tiêu chí nhận cả dấu phẩy; câu hỏi không còn ô Điểm (UNI-3061)", () => {
     expect(parsePoints("1,5")).toBe(1.5);
     expect(parsePoints("2.25")).toBe(2.25);
     expect(parsePoints("abc")).toBeNaN();
-    expect(messages({ ...singleChoice([0]), points: "0" })).toContain("pointsInvalid");
-    expect(messages({ ...singleChoice([0]), points: "-1" })).toContain("pointsInvalid");
-    expect(messages({ ...singleChoice([0]), points: "0,5" })).toEqual([]);
+    expect(singleChoice([0])).not.toHaveProperty("points");
+    expect(messages(singleChoice([0]))).toEqual([]);
   });
 
   it("đúng/sai: mỗi ý phải chọn Đúng hoặc Sai", () => {
@@ -103,12 +102,12 @@ describe("lược đồ biểu mẫu soạn câu hỏi", () => {
     const values = classified(emptyEditorValues("CLOZE"));
     values.content = "Thủ đô của Việt Nam là ___ .";
     expect(messages(values)).toContain("blanksMin");
-    values.body.blanks = [{ id: "b1", answers: [{ id: "a1", value: "Hà Nội" }], points: "1" }];
+    values.body.blanks = [{ id: "b1", answers: [{ id: "a1", value: "Hà Nội" }] }];
     expect(messages(values)).toEqual([]);
     values.content = "Không có chỗ trống.";
     expect(messages(values)).toContain("blankCountMismatch");
     values.content = "___ và ___";
-    values.body.blanks.push({ id: "b2", answers: [{ id: "a2", value: " " }], points: "1" });
+    values.body.blanks.push({ id: "b2", answers: [{ id: "a2", value: " " }] });
     expect(messages(values)).toEqual(["blankAnswerRequired"]);
   });
 
@@ -126,7 +125,6 @@ describe("lược đồ biểu mẫu soạn câu hỏi", () => {
     const values = classified(emptyEditorValues("QUESTION_SET"));
     values.content = "";
     expect(messages(values)).toEqual(expect.arrayContaining(["passageRequired", "childrenMin"]));
-    expect(messages(values)).not.toContain("pointsInvalid");
 
     values.content = "Đoạn dẫn";
     const first = emptyChild("SINGLE_CHOICE");
@@ -189,7 +187,9 @@ describe("chỗ trống của câu Điền đáp án", () => {
 });
 
 describe("chuyển đổi giữa câu hỏi và biểu mẫu", () => {
-  it("mọi câu mẫu đi qua biểu mẫu rồi trở lại giữ nguyên phần thân, phân loại và điểm", () => {
+  it("mọi câu mẫu đi qua biểu mẫu rồi trở lại giữ nguyên phần thân và phân loại, bỏ mọi điểm cũ (UNI-3061)", () => {
+    // Dữ liệu mẫu là bản cũ còn mang điểm: thân gửi lên phải giống thân đã bỏ điểm.
+    const withoutPoints = (body: QuestionEditorValues["body"] | unknown) => fromWireBody(body as WireBody);
     for (const question of fixtureAll()) {
       const values = toEditorValues(question);
       const request = toSaveRequest(values);
@@ -198,17 +198,15 @@ describe("chuyển đổi giữa câu hỏi và biểu mẫu", () => {
       expect(request.tagCodes).toEqual(question.tagCodes);
       if (question.type === "QUESTION_SET") {
         expect(request.children.map((child) => child.id)).toEqual(question.children.map((child) => child.id));
-        expect(request.children.map((child) => child.body)).toEqual(question.children.map((child) => child.body));
-        expect(request.points).toBe(question.children.reduce((sum, child) => sum + child.points, 0));
+        expect(request.children.map((child) => child.body)).toEqual(
+          question.children.map((child) => withoutPoints(child.body)),
+        );
+        expect(request.children.every((child) => !("points" in child))).toBe(true);
         expect(request.solution).toBeNull();
       } else {
-        expect(request.body, question.code).toEqual(question.body);
-        expect(request.points).toBe(question.points);
+        expect(request.body, question.code).toEqual(withoutPoints(question.body));
       }
+      expect(request, question.code).not.toHaveProperty("points");
     }
-  });
-
-  it("tổng điểm câu chùm bỏ qua điểm chưa hợp lệ", () => {
-    expect(questionSetPoints([{ points: "1,5" }, { points: "2" }, { points: "x" }])).toBe(3.5);
   });
 });

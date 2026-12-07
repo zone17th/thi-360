@@ -7,13 +7,12 @@ import { readingIssues, setPartition } from "../reading/model";
 
 /**
  * Giới hạn của ba môn Khoa học TSA (R-5, D-19, D-19a) đọc từ `structureRules.sections`, cùng mã, đích và thứ tự với
- * `KindStructureRuleSet` (T6): luật từng dòng (dạng, điểm, điều kiện vị trí, chùm trong khoảng không giới hạn 1–20),
+ * `KindStructureRuleSet` (T6): luật từng dòng (dạng, điều kiện vị trí, chùm trong khoảng không giới hạn 1–20),
  * rồi danh sách chỉ tiêu dạng (`answer-quotas`, cắm riêng cho năm cặp), rồi giới hạn của môn và số dòng bảng chuyên đề.
  */
 
 export type ScienceRuleCode =
   | "KIND_ANSWER_TYPE_NOT_ALLOWED"
-  | "KIND_POINTS_FIXED"
   | "STRUCTURE_FIELD_INVALID"
   | "CHILD_CONDITION_SIZE_FIXED"
   | "CHILD_CONDITION_OUT_OF_SET"

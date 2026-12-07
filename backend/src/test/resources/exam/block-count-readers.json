@@ -299,5 +299,26 @@
     "kind": "b",
     "owner": "T11",
     "reason": "names the configured setCount x setSize of a passage row in the check message"
+  },
+  {
+    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",
+    "method": "position",
+    "kind": "b",
+    "owner": "UNI-3061",
+    "reason": "a cloze row is scored per passage: the configured setCount of passages (count itself comes from BlockCounts.resolve)"
+  },
+  {
+    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",
+    "method": "unitsPerQuestion",
+    "kind": "b",
+    "owner": "UNI-3061",
+    "reason": "the configured setSize of a cloze row is the number of blanks (scored units) of each passage"
+  },
+  {
+    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringSync.java",
+    "method": "withPoints",
+    "kind": "b",
+    "owner": "UNI-3061",
+    "reason": "copies the block unchanged to mirror the scoring sheet's points into requiredPointsPerQuestion"
   }
 ]

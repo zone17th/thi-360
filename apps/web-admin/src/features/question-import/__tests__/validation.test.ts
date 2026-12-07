@@ -303,7 +303,8 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     );
 
     const [single, multiple, , cloze, trueFalse, matching, essay] = results;
-    expect(single!.draft).toMatchObject({ points: 0.75, taskTypeCode: "CALCULATION", commonMistakes: "Quên chia cho n nên chọn 3." });
+    expect(single!.draft).toMatchObject({ taskTypeCode: "CALCULATION", commonMistakes: "Quên chia cho n nên chọn 3." });
+    expect(single!.draft).not.toHaveProperty("points");
     expect(single!.draft.options.map((option) => [option.letter, option.correct])).toEqual([
       ["A", false],
       ["B", true],
@@ -312,10 +313,10 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     ]);
     expect(multiple!.draft.scoringRule).toBe("PARTIAL");
     expect(cloze!.draft.blanks).toEqual([
-      { id: "b1", answers: ["Hà Nội"], points: 1 },
-      { id: "b2", answers: ["Hồng", "sông Hồng"], points: 0.5 },
+      { id: "b1", answers: ["Hà Nội"] },
+      { id: "b2", answers: ["Hồng", "sông Hồng"] },
     ]);
-    expect(trueFalse!.draft.trueFalseScoring).toEqual({ method: "COUNT_TABLE", points: [0.1, 0.25, 0.5, 1] });
+    expect(trueFalse!.draft.trueFalseScoring).toEqual({ method: "COUNT_TABLE" });
     expect(trueFalse!.draft.statements.map((statement) => statement.answer)).toEqual([true, false, true, false]);
     expect(matching!.draft.matching).toMatchObject({
       reuseRight: false,
@@ -342,31 +343,33 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     expect(row(results, 4).status).toBe("VALID");
   });
 
-  it("Đúng/Sai: tối đa 8 mệnh đề; cách chấm theo từng ý phải cộng đúng điểm câu, bảng không giảm và cuối bằng điểm câu", () => {
+  it("Đúng/Sai: tối đa 8 mệnh đề; cách chấm chỉ lấy tên cách chấm, điểm kèm theo bị bỏ qua và cảnh báo (UNI-3061)", () => {
     const nine = Array.from({ length: 9 }, (_, index) => `${String.fromCharCode(97 + index)}. ý ${index}`).join("\n");
     const two = "a. một\nb. hai";
     const tf = (cells: Record<string, string>) => line({ "Dạng câu": "Đúng / Sai", "Nội dung": "q", "Lựa chọn": two, "Đáp án": "Đ, S", ...cells });
     const results = check([
       line({ "Dạng câu": "Đúng / Sai", "Nội dung": "q", "Lựa chọn": nine, "Đáp án": "Đ, Đ, Đ, Đ, Đ, Đ, Đ, Đ, Đ" }),
-      tf({ "Điểm": "1", "Cách chấm": "PER_STATEMENT: 0,25 / 0,5" }),
-      tf({ "Điểm": "1", "Cách chấm": "PER_STATEMENT: 0,5 / 0,5" }),
-      tf({ "Điểm": "1", "Cách chấm": "COUNT_TABLE: 0,5 / 0,25" }),
-      tf({ "Điểm": "1", "Cách chấm": "COUNT_TABLE: 0,5 / 0,9" }),
+      tf({ "Cách chấm": "PER_STATEMENT" }),
+      tf({ "Cách chấm": "count_table" }),
+      tf({ "Cách chấm": "PER_STATEMENT: 0,25 / 0,5" }),
       tf({ "Điểm": "1", "Cách chấm": "COUNT_TABLE: 0,5 / 1" }),
-      tf({ "Cách chấm": "COUNT_TABLE: 1" }),
       tf({ "Cách chấm": "THEO_Y: 1 / 1" }),
     ]);
     expect(codes(row(results, 2))).toEqual(["OPTIONS_TOO_MANY"]);
-    expect(codes(row(results, 3))).toEqual(["SCORING_INVALID"]);
-    expect(row(results, 4).draft.trueFalseScoring).toEqual({ method: "PER_STATEMENT", points: [0.5, 0.5] });
-    expect(codes(row(results, 5))).toEqual(["SCORING_INVALID"]);
-    expect(codes(row(results, 6))).toEqual(["SCORING_INVALID"]);
-    expect(row(results, 7).status).toBe("VALID");
-    expect(codes(row(results, 8))).toEqual(["SCORING_INVALID"]);
-    expect(codes(row(results, 9))).toEqual(["SCORING_INVALID"]);
+    expect(row(results, 3).status).toBe("VALID");
+    expect(row(results, 3).draft.trueFalseScoring).toEqual({ method: "PER_STATEMENT" });
+    expect(codes(row(results, 3), "warning")).toEqual([]);
+    expect(row(results, 4).draft.trueFalseScoring).toEqual({ method: "COUNT_TABLE" });
+    expect(row(results, 5).status).toBe("VALID");
+    expect(row(results, 5).draft.trueFalseScoring).toEqual({ method: "PER_STATEMENT" });
+    expect(codes(row(results, 5), "warning")).toEqual(["POINTS_IGNORED"]);
+    expect(row(results, 5).issues.find((issue) => issue.code === "POINTS_IGNORED")).toMatchObject({ field: "scoring" });
+    expect(row(results, 6).status).toBe("VALID");
+    expect(codes(row(results, 6), "warning")).toEqual(["POINTS_IGNORED", "POINTS_IGNORED"]);
+    expect(codes(row(results, 7))).toEqual(["SCORING_INVALID"]);
   });
 
-  it("Điền khuyết: ô trùng hoặc quá 30 là lỗi, đáp án trỏ tới ô không có là lỗi, thiếu đáp án chỉ cảnh báo", () => {
+  it("Điền khuyết: ô trùng hoặc quá 30 là lỗi, đáp án trỏ tới ô không có là lỗi, thiếu đáp án và điểm từng ô chỉ cảnh báo", () => {
     const cloze = (cells: Record<string, string>) => line({ "Dạng câu": "Điền khuyết", ...cells });
     const many = Array.from({ length: 31 }, (_, index) => `[[b${index}]]`).join(" ");
     const results = check([
@@ -385,7 +388,9 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     expect(row(results, 5).status).toBe("VALID");
     expect(codes(row(results, 5), "warning")).toEqual(["ANSWER_MISSING"]);
     expect(row(results, 5).draft.blanks.map((blank) => blank.answers)).toEqual([["x"], []]);
-    expect(codes(row(results, 6))).toEqual(["SCORING_INVALID", "SCORING_INVALID"]);
+    // Cột Cách chấm của Điền khuyết (điểm từng ô) bị bỏ qua kèm cảnh báo (UNI-3061).
+    expect(row(results, 6).status).toBe("VALID");
+    expect(codes(row(results, 6), "warning")).toEqual(["POINTS_IGNORED"]);
     expect(codes(row(results, 7))).toEqual(["ANSWER_INVALID"]);
     expect(row(results, 8).status).toBe("VALID");
     expect(codes(row(results, 8), "warning")).toEqual(["ANSWER_MISSING"]);
@@ -452,7 +457,7 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     expect(row(results, 4).issues[0]).toMatchObject({ field: "matchRight", value: "A" });
   });
 
-  it("Điền khuyết: mã ô lặp ở cột Đáp án hoặc Cách chấm là lỗi, không để giá trị nào âm thầm thắng", () => {
+  it("Điền khuyết: mã ô lặp ở cột Đáp án là lỗi; cột Cách chấm (điểm từng ô) bị bỏ qua kèm cảnh báo", () => {
     const cloze = (cells: Record<string, string>) => line({ "Dạng câu": "Điền khuyết", "Nội dung": "A [[b1]] B [[b2]]", ...cells });
     const results = check([
       cloze({ "Đáp án": "b1 = x\nb2 = y", "Cách chấm": "b1 = 1\nb2 = 1" }),
@@ -462,25 +467,14 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
     expect(row(results, 2).status).toBe("VALID");
     expect(codes(row(results, 3))).toEqual(["ENTRY_DUPLICATE"]);
     expect(row(results, 3).issues[0]).toMatchObject({ field: "correctAnswer", value: "b1" });
-    expect(codes(row(results, 4))).toEqual(["ENTRY_DUPLICATE"]);
-    expect(row(results, 4).issues[0]).toMatchObject({ field: "scoring", value: "b1" });
-  });
-
-  it("Đúng/Sai: cách chấm toàn 0 khi cột Điểm trống không được tạo câu 0 điểm", () => {
-    const tf = (cells: Record<string, string>) =>
-      line({ "Dạng câu": "Đúng / Sai", "Nội dung": "q", "Lựa chọn": "a. một\nb. hai", "Đáp án": "Đ, S", ...cells });
-    const results = check([
-      tf({ "Cách chấm": "PER_STATEMENT: 0 / 0" }),
-      tf({ "Cách chấm": "COUNT_TABLE: 0 / 0" }),
-      tf({ "Cách chấm": "PER_STATEMENT: 0,5 / 0" }),
-    ]);
-    expect(codes(row(results, 2))).toEqual(["SCORING_INVALID"]);
-    expect(codes(row(results, 3))).toEqual(["SCORING_INVALID"]);
+    expect(codes(row(results, 2), "warning")).toEqual(["POINTS_IGNORED"]);
+    expect(row(results, 2).draft.blanks.every((blank) => !("points" in blank))).toBe(true);
     expect(row(results, 4).status).toBe("VALID");
-    expect(row(results, 4).draft.trueFalseScoring).toEqual({ method: "PER_STATEMENT", points: [0.5, 0] });
+    expect(codes(row(results, 4), "warning")).toEqual(["POINTS_IGNORED"]);
+    expect(row(results, 4).issues[0]).toMatchObject({ field: "scoring" });
   });
 
-  it("Điểm, Dạng bài, công thức và số đáp án Trả lời ngắn", () => {
+  it("cột Điểm bị bỏ qua kèm cảnh báo (UNI-3061); Dạng bài, công thức và số đáp án Trả lời ngắn", () => {
     const short = (cells: Record<string, string>) => line({ "Dạng câu": "Trả lời ngắn", "Nội dung": "q", ...cells });
     const twentyOne = Array.from({ length: 21 }, (_, index) => `đáp án ${index}`).join("\n");
     const results = check([
@@ -490,8 +484,11 @@ describe("nhập 8 dạng câu theo cột của spec 4.6", () => {
       short({ "Đáp án": "1", "Lựa chọn": "A. $\\frac{1}{2$" }),
       short({ "Đáp án": twentyOne }),
     ]);
-    expect(codes(row(results, 2))).toEqual(["POINTS_INVALID"]);
-    expect(row(results, 3).draft.points).toBe(0.75);
+    expect(row(results, 2).status).toBe("VALID");
+    expect(codes(row(results, 2), "warning")).toEqual(["POINTS_IGNORED"]);
+    expect(row(results, 2).issues[0]).toMatchObject({ field: "points", value: "0" });
+    expect(codes(row(results, 3), "warning")).toEqual(["POINTS_IGNORED"]);
+    expect(row(results, 3).draft).not.toHaveProperty("points");
     expect(codes(row(results, 4))).toEqual(["TASK_TYPE_UNKNOWN"]);
     expect(codes(row(results, 5))).toEqual(["FORMULA_INVALID"]);
     expect(row(results, 5).issues[0]).toMatchObject({ field: "options" });

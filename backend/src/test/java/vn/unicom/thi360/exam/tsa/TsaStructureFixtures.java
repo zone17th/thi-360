@@ -69,6 +69,11 @@ public final class TsaStructureFixtures {
         jdbc.update(
                 "INSERT INTO exam.exam_structure (exam_id, parts, structure_hash) VALUES (?, '{\"parts\":[]}'::jsonb, 'empty')",
                 id);
+        // Bài tự tạo không có mẫu nên chưa có quy tắc điểm; fixture chấm mỗi câu 1 điểm như trước UNI-3061.
+        jdbc.update("""
+                INSERT INTO exam.exam_scoring (exam_id, sheet)
+                VALUES (?, '{"examRule":{"mode":"WHOLE_ITEM","points":1,"wrongPoints":0,"blankPoints":0}}'::jsonb)
+                """, id);
         return id;
     }
 

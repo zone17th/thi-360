@@ -179,7 +179,6 @@ public final class KindStructureRuleSet {
         matrix(section, null, section.matrix());
         for (QuestionBlock block : section.blocks()) {
             answerTypes(section, block);
-            points(section, block);
             matrix(section, block, block.matrix());
             childConditions(section, block);
             if (!Boolean.TRUE.equals(block.omitted())) ranges(section, block, limits);
@@ -204,14 +203,6 @@ public final class KindStructureRuleSet {
                         new KindRuleViolation.Target(section.id(), block.id(), null, condition.from(),
                                 "childConditions.answerType"), List.of(condition.answerType().name())));
             }
-        }
-    }
-
-    private void points(ExamSection section, QuestionBlock block) {
-        BigDecimal points = block.requiredPointsPerQuestion();
-        if (rules.pointsPerQuestion() != null && points != null
-                && points.compareTo(BigDecimal.valueOf(rules.pointsPerQuestion())) != 0) {
-            save("KIND_POINTS_FIXED", section, block, "requiredPointsPerQuestion", rules.pointsPerQuestion().toString());
         }
     }
 

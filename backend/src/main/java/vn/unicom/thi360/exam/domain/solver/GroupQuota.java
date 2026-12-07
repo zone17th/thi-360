@@ -26,9 +26,9 @@ import java.util.Set;
  * </ul>
  *
  * <p>{@code matrix}, {@code competencies}, {@code mapidGroups} là chỉ tiêu riêng của nhóm (tùy
- * chọn, spec 5.2): câu của nhóm vẫn đóng góp vào chỉ tiêu cấp môn. {@code requiredPointsPerUnit}
- * và {@code expectedScoringRule} là điều kiện lọc nguồn (B5): chỉ đơn vị có điểm bằng giá trị yêu
- * cầu / ứng viên có quy tắc chấm khớp mới được chọn; {@code null} = không lọc.
+ * chọn, spec 5.2): câu của nhóm vẫn đóng góp vào chỉ tiêu cấp môn. {@code expectedScoringRule} là
+ * điều kiện lọc nguồn (B5): chỉ ứng viên có quy tắc chấm khớp mới được chọn; {@code null} = không lọc.
+ * {@code requiredPointsPerUnit} không còn lọc nguồn (UNI-3061: điểm thuộc biểu điểm của bài).
  *
  * <p>{@code groupId} phải duy nhất trên toàn đường (kiểm tra ở {@link SolvePath}); bộ giải nhớ
  * nguồn ứng viên theo toàn bộ giá trị của record này, không theo riêng {@code groupId}.
@@ -43,7 +43,7 @@ import java.util.Set;
  * @param matrix                chỉ tiêu lớp × độ khó riêng của nhóm; null = không có
  * @param competencies          chỉ tiêu năng lực bổ sung; rỗng = không có
  * @param mapidGroups           chỉ tiêu nhóm MAPID bổ sung; rỗng = không có
- * @param requiredPointsPerUnit điểm bắt buộc của từng đơn vị; null = không lọc
+ * @param requiredPointsPerUnit điểm mỗi câu của nhóm (UNI-3061: chỉ để tham khảo, không còn lọc nguồn)
  * @param expectedScoringRule   quy tắc chấm mong đợi; null = không so
  * @param slotParent            chỉ tiêu dùng chung của các slot cùng nhóm cha; null nếu không phải slot
  * @param topicQuotas           chỉ tiêu chủ đề tối thiểu của nhóm; rỗng = không có

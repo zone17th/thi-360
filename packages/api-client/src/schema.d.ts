@@ -1012,6 +1012,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/exams/{examId}/scoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biểu điểm của bản nháp: dòng theo nhóm câu, quy tắc hiệu lực, tổng điểm, vấn đề chặn công bố */
+        get: operations["getExamScoring"];
+        /**
+         * Lưu biểu điểm (thay toàn bộ quy tắc của bài, phần/môn và nhóm)
+         * @description Lỗi định dạng trả 422 EXAM_SCORING_INVALID kèm trường. Dòng thiếu quy tắc vẫn lưu được nhưng chặn công bố. Sai revision trả 409.
+         */
+        put: operations["updateExamScoring"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/exams/{examId}/scoring/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Khôi phục mặc định của mẫu cho cả bài, một phần, một môn hoặc một nhóm
+         * @description apply=false chỉ trả các dòng sẽ đổi để xác nhận; apply=true ghi.
+         */
+        post: operations["restoreExamScoringDefaults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/exams/{examId}/scoring/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chấm thử theo biểu điểm đang soạn hoặc đã lưu; dùng cùng bộ chấm với bài làm thật */
+        post: operations["trialExamScoring"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/exams/{examId}/versions": {
         parameters: {
             query?: never;
@@ -1871,7 +1929,7 @@ export interface paths {
         };
         /**
          * Danh sách câu hỏi độc lập, phân trang
-         * @description Từ khóa bỏ dấu trên search_text (dưới 2 ký tự chỉ so mã); lọc MAPID khớp cả nút con (D23). Sort: createdAt, updatedAt, code, points, type, status.
+         * @description Từ khóa bỏ dấu trên search_text (dưới 2 ký tự chỉ so mã); lọc MAPID khớp cả nút con (D23). Sort: createdAt, updatedAt, code, type, status.
          */
         get: operations["list"];
         put?: never;
@@ -4943,6 +5001,10 @@ export interface components {
             knowledgeScope?: components["schemas"]["AvailableQuestionsKnowledgeScope"];
             /** @enum {string} */
             questionType?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
+            /**
+             * @deprecated
+             * @description Bỏ qua từ UNI-3061: điểm không còn là điều kiện lọc câu
+             */
             requiredPointsPerQuestion?: number;
             subjectCode: string;
             tagCodes?: string[];
@@ -6751,7 +6813,6 @@ export interface components {
             inputHint?: string;
             knowledge?: components["schemas"]["KnowledgeRef"][];
             options?: components["schemas"]["Option"][];
-            points?: number;
             rubric?: components["schemas"]["Criterion"][];
             sampleAnswer?: string;
             setCode?: string;
@@ -7895,6 +7956,171 @@ export interface components {
             id?: string;
             name?: string;
             subjectCodes?: string[];
+        };
+        /** @description Những gì của nhóm ảnh hưởng tới điểm */
+        ExamScoringFingerprint: {
+            childAnswerType?: string;
+            omitted?: boolean;
+            /** Format: int32 */
+            questionCount?: number;
+            questionType?: string;
+            /** Format: int32 */
+            unitsPerQuestion?: number;
+        };
+        /** @description Vấn đề của biểu điểm; blocking chặn công bố điểm */
+        ExamScoringIssue: {
+            args?: string[];
+            blockId?: string;
+            blocking?: boolean;
+            code?: string;
+            field?: string;
+        };
+        ExamScoringResponse: {
+            blocking?: boolean;
+            /** Format: uuid */
+            examId: string;
+            examRule?: components["schemas"]["ScoringRule"];
+            issues?: components["schemas"]["ExamScoringIssue"][];
+            /**
+             * Format: int64
+             * @description Revision của bài, dùng làm expectedRevision
+             */
+            revision: number;
+            rows?: components["schemas"]["ExamScoringRow"][];
+            scopeRules?: components["schemas"]["ExamScoringScopeRule"][];
+            settings?: components["schemas"]["ScoringSettings"];
+            source?: components["schemas"]["ExamScoringSource"];
+            templateDefaults?: boolean;
+            totals?: components["schemas"]["ExamScoringTotals"];
+        };
+        /** @description Một dòng sẽ đổi khi khôi phục mặc định */
+        ExamScoringRestoreChange: {
+            blockId?: string;
+            blockName?: string;
+            current?: components["schemas"]["ScoringRule"];
+            currentMax?: number;
+            defaultMax?: number;
+            defaults?: components["schemas"]["ScoringRule"];
+        };
+        ExamScoringRestoreResponse: {
+            applied?: boolean;
+            changes?: components["schemas"]["ExamScoringRestoreChange"][];
+            scoring?: components["schemas"]["ExamScoringResponse"];
+        };
+        ExamScoringRow: {
+            /** @description DOCUMENTED, PRACTICE, INCOMPLETE, NEEDS_CONFIRMATION */
+            basis?: string;
+            blockId: string;
+            blockName?: string;
+            childAnswerType?: string;
+            customized?: boolean;
+            defaultMaxPerQuestion?: number;
+            /** @description Quy tắc đang áp cho nhóm */
+            effectiveRule?: components["schemas"]["ScoringRule"];
+            fingerprint?: components["schemas"]["ExamScoringFingerprint"];
+            groupTotal?: number;
+            hasDefault?: boolean;
+            issues?: components["schemas"]["ExamScoringIssue"][];
+            /** @description ROW, SECTION, PART, EXAM; null khi thiếu quy tắc */
+            level?: string;
+            maxPerQuestion?: number;
+            needsReview?: boolean;
+            omitted?: boolean;
+            optionCode?: string;
+            optionId?: string;
+            optionName?: string;
+            partId: string;
+            partName?: string;
+            /** Format: int32 */
+            partOrder?: number;
+            pool?: boolean;
+            previous?: components["schemas"]["ExamScoringFingerprint"];
+            /** Format: int32 */
+            questionCount?: number;
+            questionType?: string;
+            rowMax?: number;
+            /** @description Quy tắc riêng của nhóm; null thì lấy theo môn/phần/bài */
+            rule?: components["schemas"]["ScoringRule"];
+            /** Format: int32 */
+            scoredCount?: number;
+            sectionId?: string;
+            subjectCode?: string;
+            /** Format: int32 */
+            unitsPerQuestion?: number;
+        };
+        ExamScoringRowInput: {
+            basis?: string;
+            blockId: string;
+            groupTotal?: number;
+            needsReview?: boolean;
+            rule?: components["schemas"]["ScoringRule"];
+        };
+        /** @description Quy tắc của một phần (sectionId null) hoặc một môn */
+        ExamScoringScopeRule: {
+            partId: string;
+            rule: components["schemas"]["ScoringRule"];
+            sectionId?: string;
+        };
+        /** @description Nguồn biểu điểm: mẫu, phiên bản cấu trúc, phạm vi, môn */
+        ExamScoringSource: {
+            kindCode?: string;
+            migrated?: boolean;
+            partCode?: string;
+            scope?: string;
+            /** Format: int32 */
+            structureYear?: number;
+            subjectCode?: string;
+            templateCode?: string;
+            templateLabel?: string;
+        };
+        /** @description Tổng điểm tối đa theo môn, phương án, phần và bài */
+        ExamScoringTotals: {
+            exam?: number;
+            examComplete?: boolean;
+            options?: {
+                [key: string]: number;
+            };
+            parts?: {
+                [key: string]: number;
+            };
+            sections?: {
+                [key: string]: number;
+            };
+        };
+        ExamScoringTrialAnswer: {
+            blank?: boolean;
+            blockId: string;
+            /** Format: int32 */
+            correctSelected?: number;
+            /** Format: int32 */
+            correctUnits?: number;
+            /** Format: int32 */
+            totalCorrect?: number;
+            /** Format: int32 */
+            units?: number;
+            /** Format: int32 */
+            wrongSelected?: number;
+        };
+        ExamScoringTrialLine: {
+            blockId?: string;
+            earned?: number;
+            level?: string;
+            max?: number;
+            outcome?: string;
+            reason?: string;
+            rule?: components["schemas"]["ScoringRule"];
+        };
+        /** @description Chấm thử theo biểu điểm đang soạn (chưa lưu) hoặc đã lưu */
+        ExamScoringTrialRequest: {
+            answers: components["schemas"]["ExamScoringTrialAnswer"][];
+            draft?: components["schemas"]["UpdateExamScoringRequest"];
+        };
+        ExamScoringTrialResponse: {
+            band?: string;
+            lines?: components["schemas"]["ExamScoringTrialLine"][];
+            max?: number;
+            rounded?: number;
+            total?: number;
         };
         ExamSection: {
             answerQuotas?: components["schemas"]["AnswerQuotas"];
@@ -10905,7 +11131,6 @@ export interface components {
              * @description Id bộ chứa câu (chỉ câu con)
              */
             parentId?: string;
-            points: number;
             /** Format: int64 */
             revision: number;
             sourceCode?: string;
@@ -11166,6 +11391,16 @@ export interface components {
             /** @description Lý do đặt lại mật khẩu */
             reason?: string;
         };
+        /** @description Khôi phục mặc định cho cả bài, một phần, một môn hoặc một nhóm */
+        RestoreExamScoringRequest: {
+            /** @description false: chỉ xem trước phạm vi và giá trị sắp thay */
+            apply?: boolean;
+            /** Format: int64 */
+            expectedRevision: number;
+            /** @description EXAM, PART, SECTION hoặc ROW */
+            scope: string;
+            targetId?: string;
+        };
         /** @description Khôi phục một phiên bản cũ: chép bản chụp vào bản làm việc, xử lý như một lần lưu */
         RestoreQuestionVersionRequest: {
             /** Format: int64 */
@@ -11394,7 +11629,10 @@ export interface components {
             difficultyCode?: string;
             gradeCode?: string;
             knowledge?: components["schemas"]["KnowledgeRef"][];
-            /** @description Điểm; mặc định 1. Bộ câu hỏi và Điền khuyết: tổng thành phần */
+            /**
+             * @deprecated
+             * @description Bỏ từ UNI-3061: điểm đặt ở bước Thiết lập điểm của bài thi; gửi giá trị trả 422 QUESTION_POINTS_REMOVED
+             */
             points?: number;
             solution?: string;
             /** @description Mã nguồn khi nhập từ tệp (không sửa qua API soạn tay) */
@@ -11405,6 +11643,16 @@ export interface components {
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
         };
+        ScoringBand: {
+            from?: number;
+            label?: string;
+            to?: number;
+        };
+        ScoringMultiAnswerLevels: {
+            missing?: number;
+            mixed?: number;
+            oneCorrect?: number;
+        };
         /** @description Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả theo chính sách kỳ thi */
         ScoringPresentation: {
             /**
@@ -11414,6 +11662,23 @@ export interface components {
             matchingLabel?: "DRAG_DROP";
             /** @description Các dạng câu áp dụng chấm trọn câu theo chính sách kỳ thi */
             wholeItem: ("SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY")[];
+        };
+        ScoringRule: {
+            blankPoints?: number;
+            levels?: number[];
+            /** @enum {string} */
+            mode?: "WHOLE_ITEM" | "PER_UNIT" | "COUNT_TABLE" | "MULTI_ANSWER" | "MANUAL" | "QUESTION_POINTS";
+            multiAnswer?: components["schemas"]["ScoringMultiAnswerLevels"];
+            points?: number;
+            unitPoints?: number;
+            wrongPoints?: number;
+        };
+        ScoringSettings: {
+            bandBasis?: string;
+            bands?: components["schemas"]["ScoringBand"][];
+            roundingMode?: string;
+            /** Format: int32 */
+            scale?: number;
         };
         SectionRules: {
             lockedCount?: {
@@ -12142,6 +12407,14 @@ export interface components {
             /** @description At most 300 characters; blank clears */
             summary?: string;
         };
+        UpdateExamScoringRequest: {
+            examRule?: components["schemas"]["ScoringRule"];
+            /** Format: int64 */
+            expectedRevision: number;
+            rows?: components["schemas"]["ExamScoringRowInput"][];
+            scopeRules?: components["schemas"]["ExamScoringScopeRule"][];
+            settings?: components["schemas"]["ScoringSettings"];
+        };
         /** @description Thay toàn bộ cấu trúc bản làm việc (PUT /exams/{id}/structure, spec 9.2) */
         UpdateExamStructureRequest: {
             examQuotas?: components["schemas"]["ExamQuota"][];
@@ -12205,6 +12478,10 @@ export interface components {
             expectedRevision: number;
             gradeCode?: string;
             knowledge?: components["schemas"]["KnowledgeRef"][];
+            /**
+             * @deprecated
+             * @description Bỏ từ UNI-3061; gửi giá trị trả 422 QUESTION_POINTS_REMOVED
+             */
             points?: number;
             solution?: string;
             sourceCode?: string;
@@ -22803,6 +23080,538 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ExamPublishResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getExamScoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExamScoringResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateExamScoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExamScoringRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExamScoringResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    restoreExamScoringDefaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreExamScoringRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExamScoringRestoreResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    trialExamScoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamScoringTrialRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExamScoringTrialResponse"];
                 };
             };
             /** @description Bad Request */

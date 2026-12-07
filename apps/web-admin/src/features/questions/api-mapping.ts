@@ -34,7 +34,6 @@ export function fromApiSummary(summary: ApiSummary): QuestionSummary {
     subjectCode: summary.subjectCode ?? "",
     gradeCode: summary.gradeCode ?? "",
     difficultyCode: summary.difficultyCode ?? "",
-    points: summary.points,
     knowledge: summary.knowledge.map((ref) => ({
       nodeId: ref.nodeId,
       code: ref.code ?? "",

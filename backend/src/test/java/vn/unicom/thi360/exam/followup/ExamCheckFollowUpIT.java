@@ -280,12 +280,11 @@ class ExamCheckFollowUpIT extends AbstractIntegrationTest {
     }
 
     /**
-     * FU-BE9-2: a True/False question of an SP2E block scored per statement must split its points 0.2 a statement. The
-     * source filter leaves an uneven question out (the paper stays valid while enough even questions remain) and reports
-     * a shortage only when too few remain.
+     * FU-BE9-2 replaced by UNI-3061: statement points left the question bank (the exam's scoring sheet holds them), so
+     * an SP2E per-statement block no longer leaves uneven questions out: every question with the method is usable.
      */
     @Test
-    void sp2eTrueFalseStatementPoints() throws Exception {
+    void sp2eTrueFalseStatementPointsNoLongerFilter() throws Exception {
         Subject enough = subject();
         trueFalse(enough, "PER_STATEMENT", "0.8", EVEN);
         trueFalse(enough, "PER_STATEMENT", "0.8", EVEN);
@@ -296,9 +295,9 @@ class ExamCheckFollowUpIT extends AbstractIntegrationTest {
         Subject short_ = subject();
         trueFalse(short_, "PER_STATEMENT", "0.8", EVEN);
         for (int i = 0; i < 3; i++) trueFalse(short_, "PER_STATEMENT", "0.8", UNEVEN);
-        JsonNode invalid = checkBlock("SP2E", short_, 2, perStatementBlock(2));
-        assertThat(invalid.path("status").asText()).as(invalid.toString()).isEqualTo("INVALID");
-        assertThat(invalid.findValuesAsText("code")).anyMatch(code -> code.endsWith("SHORTAGE"));
+        JsonNode stillValid = checkBlock("SP2E", short_, 2, perStatementBlock(2));
+        assertThat(stillValid.path("status").asText()).as(stillValid.toString()).isEqualTo("VALID");
+        assertThat(stillValid.findValuesAsText("code")).noneMatch(code -> code.endsWith("SHORTAGE"));
     }
 
     /** A COUNT_TABLE block of an SP2E exam keeps the approved table: uneven statements are still chosen, checked and valid. */

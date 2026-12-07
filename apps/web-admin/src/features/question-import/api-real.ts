@@ -51,9 +51,7 @@ interface MatchingSide {
 interface DraftBodyShape {
   scoringRule?: MultipleChoiceRule;
   scoringMethod?: "PER_STATEMENT" | "COUNT_TABLE";
-  scoreTable?: number[];
-  statements?: Array<{ points?: number }>;
-  blanks?: Array<{ id?: string; answers?: string[]; points?: number }>;
+  blanks?: Array<{ id?: string; answers?: string[] }>;
   left?: MatchingSide[];
   right?: MatchingSide[];
   pairs?: Array<{ leftId?: string; rightId?: string }>;
@@ -124,16 +122,7 @@ function mapDraft(draft: ApiDraft | undefined): ImportQuestionDraft {
   const body: DraftBodyShape = (draft?.body ?? {}) as DraftBodyShape;
   const type = draft?.type;
   const scoringRule: MultipleChoiceRule | null = type === "MULTIPLE_CHOICE" ? (body.scoringRule ?? null) : null;
-  const trueFalseScoring =
-    type === "TRUE_FALSE" && body.scoringMethod
-      ? {
-          method: body.scoringMethod,
-          points:
-            body.scoringMethod === "COUNT_TABLE"
-              ? [...(body.scoreTable ?? [])]
-              : (body.statements ?? []).map((statement) => statement.points ?? 0),
-        }
-      : null;
+  const trueFalseScoring = type === "TRUE_FALSE" && body.scoringMethod ? { method: body.scoringMethod } : null;
   const mistakes = (draft?.commonMistakes ?? []).filter((mistake) => mistake.trim() !== "");
   return {
     type: draft?.type ?? null,
@@ -153,13 +142,12 @@ function mapDraft(draft: ApiDraft | undefined): ImportQuestionDraft {
     trueFalseScoring,
     blanks:
       type === "CLOZE"
-        ? (body.blanks ?? []).map((blank) => ({ id: blank.id ?? "", answers: blank.answers ?? [], points: blank.points ?? null }))
+        ? (body.blanks ?? []).map((blank) => ({ id: blank.id ?? "", answers: blank.answers ?? [] }))
         : [],
     matching: type === "MATCHING" ? mapMatching(body) : null,
     commonMistakes: mistakes.length > 0 ? mistakes.join("; ") : null,
     taskTypeCode: draft?.taskTypeCode ?? null,
     keepOptionOrder: (type === "SINGLE_CHOICE" || type === "MULTIPLE_CHOICE") && body.shuffleOptions === false,
-    points: draft?.points ?? null,
     inputHint: draft?.inputHint ?? null,
     gradingGuide: draft?.gradingGuide ?? null,
     rubric: (draft?.rubric ?? []).map((criterion) => ({ description: criterion.description ?? "", points: criterion.points ?? 0 })),

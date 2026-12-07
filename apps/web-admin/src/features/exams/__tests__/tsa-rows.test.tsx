@@ -248,7 +248,7 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     // Thêm dòng và lưu -> mục tiêu môn (20), điểm phần (20) giữ nguyên.
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
     expect(rowIds()).toHaveLength(3);
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const savedBody = putCalls(server)[0]!.body as { parts: Wire[] };
     const savedPart = savedBody.parts[0]!;
@@ -261,7 +261,7 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     const bcaRender = openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(bca.server)).toHaveLength(1));
     const bcaSaved = putCalls(bca.server)[0]!.body as { parts: Wire[] };
     expect(bcaSaved.parts[0]).toMatchObject({ questionCount: 2 });
@@ -349,7 +349,7 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     expect(header.getByText("Vượt 7 câu")).toBeInTheDocument();
     expect(header.getByTestId("subject-target-input")).toHaveValue("40");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     first.unmount();
 
@@ -362,7 +362,7 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     const targetInput = reloadedHeader.getByTestId("subject-target-input");
     await user.clear(targetInput);
     await user.type(targetInput, "50");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(2));
     const saved = putCalls(server)[1]!.body as { parts: Wire[] };
     expect(sectionsOf(saved)["sec-toan"]!.questionCount).toBe(50);

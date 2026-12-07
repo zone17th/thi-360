@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { expect, request as playwrightRequest, type APIRequestContext, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, loginAdmin, RUN_ID } from "./editor-qa";
 import { WEB_URL } from "./mail";
+import { ensureExamScoring } from "./exam-scoring";
 import { createPlatformApiContext } from "./platform";
 import { allExams, waitForPublishedExamSet, type PublishedExam } from "./published-exam-set";
 
@@ -258,6 +259,9 @@ export async function publishThptqgMath3PartExam(
       },
     });
     expect(listingRes.status(), `update listing: ${await listingRes.text()}`).toBe(200);
+
+    // UNI-3061: biểu điểm phải đủ quy tắc mới công bố được; đặt trước khi kiểm tra để kết quả kiểm tra không cũ.
+    await ensureExamScoring({ api, headers: authHeaders(false) }, created.id);
 
     const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${created.id}/check`, {
       headers: authHeaders(false),

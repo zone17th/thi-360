@@ -138,7 +138,7 @@ describe("Cấu trúc: SPT, SP2E bỏ khối Phiên bản cấu trúc (UNI-2876,
     openStructure(exam.id);
     const toolbar = await screen.findByTestId("structure-toolbar");
     expect(await within(toolbar).findByText(/Đã phân bổ/)).toBeInTheDocument();
-    for (const name of ["Quay lại", "Lưu nháp và thoát", "Kiểm tra cấu trúc", "Tiếp tục: Thông tin bán"]) {
+    for (const name of ["Quay lại", "Lưu nháp và thoát", "Kiểm tra cấu trúc", "Tiếp tục: Thiết lập điểm"]) {
       expect(within(toolbar).getByRole("button", { name })).toBeInTheDocument();
     }
     expect(screen.queryByRole("combobox", { name: /Phiên bản cấu trúc/ })).not.toBeInTheDocument();
@@ -246,22 +246,7 @@ describe("Cấu trúc: phần thi", () => {
     const points = await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ });
     expect(points).toHaveValue("");
     await user.type(points, "50");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(backend.app("ex-qda-f-001")?.parts.find((part) => part.id === "part-42")?.maxPoints).toBe(50));
-  });
-
-  it("Điểm mỗi câu yêu cầu của khối không bắt buộc: xóa ô thì lưu null", async () => {
-    const user = userEvent.setup();
-    const blockId = backend.app("ex-hsa-f-001").parts[0]!.sections[0]!.blocks[0]!.id;
-    openStructure("ex-hsa-f-001", `?block=${blockId}`);
-    const points = await screen.findByRole("textbox", { name: "Điểm mỗi câu" });
-    await user.clear(points);
-    expect(screen.getByText(/Không bắt buộc\. Để trống thì câu nào cũng vào nguồn/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
-    await waitFor(() =>
-      expect(
-        backend.app("ex-hsa-f-001")?.parts[0]?.sections[0]?.blocks.find((block) => block.id === blockId)?.requiredPointsPerQuestion,
-      ).toBeNull(),
-    );
   });
 });

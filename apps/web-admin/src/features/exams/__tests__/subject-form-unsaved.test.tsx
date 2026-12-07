@@ -181,11 +181,11 @@ describe("Thay đổi chưa lưu gồm nhập thô (FTM R-15)", () => {
     const { server } = boot();
     openStructure("?section=sec-ly");
     const input = await typeBadValue(user);
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
     await user.clear(input);
     await user.type(input, "2");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     expect(JSON.stringify(putCalls(server)[0]!.body)).not.toContain("abc");
     const ly = sectionsOf(putCalls(server)[0]!.body)["sec-ly"] as { blocks: Array<{ id: string; questionCount: number }> };
@@ -281,7 +281,7 @@ describe("Vùng soạn đơn vị ma trận TSA (FTM R-15, AC-4)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     link.remove();
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(within(draft).getByRole("button", { name: "Hủy" }));
@@ -308,13 +308,13 @@ describe("Vùng soạn đơn vị ma trận TSA (FTM R-15, AC-4)", () => {
     await user.type(within(draft).getByRole("textbox", { name: /Độ khó Vận dụng,/ }), "35");
     await user.type(within(draft).getByRole("textbox", { name: /Độ khó Vận dụng cao/ }), "12,5");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(within(draft).getByRole("button", { name: "Áp dụng" }));
     await waitFor(() => expect(document.querySelector("[data-matrix-unit-draft]")).toBeNull());
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const saved = sectionsOf(putCalls(server)[0]!.body)["sec-tsa-toan"] as { matrix: { unit: string } };
     expect(saved.matrix.unit).toBe("PERCENT");

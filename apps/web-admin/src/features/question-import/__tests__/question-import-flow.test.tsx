@@ -332,11 +332,13 @@ describe("Nhập câu hỏi từ tệp (API thật, client giả)", () => {
     const blanks = within(cloze).getByRole("list", { name: "Các ô trống" });
     expect(within(blanks).getByText("Hà Nội")).toBeInTheDocument();
     expect(within(blanks).getByText("Hồng | sông Hồng")).toBeInTheDocument();
-    expect(within(blanks).getByText("0,5 điểm")).toBeInTheDocument();
+    // Câu hỏi không còn điểm (UNI-3061): ô trống không hiện điểm dù máy chủ cũ còn gửi.
+    expect(within(blanks).queryByText(/điểm/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Xem trước dòng 6" }));
     const trueFalse = (await screen.findByRole("heading", { name: "Xem trước dòng 6" })).closest("section")!;
-    expect(within(trueFalse).getByText(/Bảng theo số ý đúng: 0,1 \/ 0,25 \/ 0,5 \/ 1/)).toBeInTheDocument();
+    expect(within(trueFalse).getByText("Chấm theo số ý đúng")).toBeInTheDocument();
+    expect(within(trueFalse).queryByText(/0,25/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Xem trước dòng 7" }));
     const matching = (await screen.findByRole("heading", { name: "Xem trước dòng 7" })).closest("section")!;

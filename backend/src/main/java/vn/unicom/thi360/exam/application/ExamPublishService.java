@@ -53,11 +53,12 @@ public class ExamPublishService {
     private final AppMessages messages;
     private final ExamEventOutbox events;
     private final ExamKindProfileRepository profiles;
+    private final ExamScoringService scoring;
 
     public ExamPublishService(JdbcTemplate jdbc, ObjectMapper mapper, ExamCheckValidity validity,
             QuestionSourcePort source, CatalogLookup catalog, IdempotentCommand idempotency, CurrentUserProvider currentUser,
             AuditRecorder audit, Clock clock, ExamListingChecks listingChecks, AppMessages messages,
-            ExamEventOutbox events, ExamKindProfileRepository profiles) {
+            ExamEventOutbox events, ExamKindProfileRepository profiles, ExamScoringService scoring) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.validity = validity;
@@ -71,6 +72,7 @@ public class ExamPublishService {
         this.messages = messages;
         this.events = events;
         this.profiles = profiles;
+        this.scoring = scoring;
     }
 
     @Transactional
@@ -160,6 +162,8 @@ public class ExamPublishService {
         String kindCode = catalog.findItem(exam.kindId()).map(CatalogItemView::code).orElse(null);
         if (kindCode != null) extra.put("kindCode", kindCode);
         extra.set("examQuotas", json(jdbc.queryForObject("SELECT exam_quotas::text FROM exam.exam_structure WHERE exam_id = ?", String.class, examId)));
+        // UNI-3061: the scoring sheet is frozen with the version; a sheet with missing/unconfirmed rules blocks publishing.
+        extra.set("scoring", scoring.publishSnapshot(examId));
         String extraConfig = extra.toString();
         String snapshotParts = snapshot.parts(document, check.result(), check.witness(), selected, exam.timing(), exam.durationMinutes()).toString();
         String configSql = "jsonb_build_object('code', e.code, 'name', e.name, 'description', e.description, 'instructions', e.instructions, 'kindItemId', e.kind_item_id, 'scope', e.scope, 'partCode', e.part_code, 'subjectItemId', e.subject_item_id, 'templateCode', e.template_code, 'structureYear', e.structure_year, 'matrixYear', e.matrix_year, 'yearsConfirmed', e.years_confirmed, 'timing', e.timing, 'durationMinutes', e.duration_minutes, 'maxScore', e.max_score, 'referenceMax', e.reference_max, 'practiceScoring', e.practice_scoring, 'coverAssetId', e.cover_asset_id, 'kindProfile', jsonb_build_object('scopes', p.scopes, 'templateBy', p.template_by, 'timing', p.timing, 'maxScore', p.max_score, 'referenceMax', p.reference_max, 'practiceScoring', p.practice_scoring, 'trueFalseScoring', p.tf_scoring, 'multipleChoiceRule', p.mc_rule), "

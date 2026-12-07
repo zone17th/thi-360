@@ -267,10 +267,11 @@ public class AttemptGradingService {
                                     + " v"
                                     + item.getQuestionVersionNo());
                 }
-                gradeResult = ItemGrader.grade(
+                gradeResult = ItemGrader.gradeWithRule(
                         item.getQuestionType(),
                         snapshot,
                         item.getAnswer(),
+                        item.getScoringRule(),
                         item.getPointsMax(),
                         policy);
                 item.recordGrading(gradeResult.earnedPoints(), gradeResult.outcome(), gradeResult.gradingDetail());
@@ -430,7 +431,8 @@ public class AttemptGradingService {
                 attempt.getReferenceMax(),
                 partInputs,
                 itemInputs,
-                sections);
+                sections,
+                attempt.getScoringSettings());
     }
 
     private static String safeError(String errorMessage) {

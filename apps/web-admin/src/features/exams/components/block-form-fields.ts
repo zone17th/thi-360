@@ -13,7 +13,6 @@ export const BLOCK_FIELDS = [
   "tags",
   "itemShape",
   "answerFormats",
-  "points",
   "slots",
   "childConditions",
   "shuffle",

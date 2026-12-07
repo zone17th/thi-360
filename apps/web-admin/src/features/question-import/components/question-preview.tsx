@@ -2,7 +2,7 @@
 
 import { Card, StatusChip, type StatusTone } from "@thi360/ui";
 import { Check, CircleX, TriangleAlert } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type RefObject, useId } from "react";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { useReferenceLookup } from "@/features/content/queries";
@@ -43,7 +43,6 @@ function HtmlOrNone({
 export function QuestionPreview({ row, rows, reference, headingRef, describe }: QuestionPreviewProps) {
   const t = useTranslations("questionImport");
   const tc = useTranslations("content");
-  const format = useFormatter();
   const lookup = useReferenceLookup(reference);
   const headingId = useId();
   const rightChoicesLabelId = useId();
@@ -152,11 +151,7 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
             {draft.type === "TRUE_FALSE" && (
               <p className="text-caption text-text-secondary">
                 <span className="font-semibold">{t("preview.scoringLabel")}: </span>
-                {draft.trueFalseScoring
-                  ? t(`preview.trueFalseScoring.${draft.trueFalseScoring.method}`, {
-                      points: draft.trueFalseScoring.points.map((point) => format.number(point)).join(" / "),
-                    })
-                  : t("preview.trueFalseScoring.EVEN")}
+                {t(`preview.trueFalseScoring.${draft.trueFalseScoring?.method ?? "PER_STATEMENT"}`)}
               </p>
             )}
 
@@ -177,9 +172,6 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
                     <span className="shrink-0 rounded-full bg-subtle px-2 text-caption font-semibold">{blank.id}</span>
                     <span className="min-w-0 flex-1 wrap-anywhere">
                       {blank.answers.length > 0 ? blank.answers.join(" | ") : t("preview.noAnswer")}
-                    </span>
-                    <span className="shrink-0 text-caption font-semibold text-text-secondary">
-                      {t("preview.criterionPoints", { points: blank.points ?? 1 })}
                     </span>
                   </li>
                 ))}
@@ -300,8 +292,6 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
             </dd>
             <dt className="text-text-muted">{t("preview.tags")}</dt>
             <dd className="text-text">{draft.tagCodes.length > 0 ? draft.tagCodes.map(lookup.tag).join(", ") : none}</dd>
-            <dt className="text-text-muted">{t("preview.points")}</dt>
-            <dd className="text-text">{draft.points === null ? t("preview.pointsDefault") : format.number(draft.points)}</dd>
             <dt className="text-text-muted">{t("preview.taskType")}</dt>
             <dd className="text-text">
               {draft.taskTypeCode

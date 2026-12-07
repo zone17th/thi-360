@@ -5,7 +5,7 @@ import { allSections, getStructure, SCENARIO_TIMEOUT_MS } from "./helpers/wave-2
 
 test.setTimeout(SCENARIO_TIMEOUT_MS);
 
-const SAVE_BUTTON = "Tiếp tục: Thông tin bán";
+const SAVE_BUTTON = "Tiếp tục: Thiết lập điểm";
 
 interface ScienceAnswerQuotaItem {
   answerType: string;
@@ -103,7 +103,7 @@ async function saveStructureAndCapturePut(page: Page, examId: string): Promise<S
   ]);
   expect(response.status(), await response.text()).toBe(200);
   const body = response.request().postDataJSON() as StructurePutBody;
-  await page.waitForURL(new RegExp(`/exams/${examId}/listing`), { timeout: 30_000 });
+  await page.waitForURL(new RegExp(`/exams/${examId}/scoring`), { timeout: 30_000 });
   await page.goto(returnUrl, { timeout: 45_000 });
   return body;
 }

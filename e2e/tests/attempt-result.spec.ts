@@ -4,6 +4,7 @@ import { ADMIN_URL, adminApi, createKnowledgeTree, loginAdmin, RUN_ID, type Admi
 import { createVerifiedAccount, solidPng, WEB_URL, type SessionCookies } from "./helpers/mail";
 import { examByCode, publishedExamSet, waitForPublishedExamSet } from "./helpers/published-exam-set";
 import { getExam, getStructure, publishApi, SOLVER_TIMEOUT_MS, type CheckResult } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 /**
  * E2E chức năng cho FS-6 (UNI-2735):
@@ -252,7 +253,6 @@ async function createDeterministicSolutionImageExam(
       subjectCode: "TOAN",
       gradeCode: "G12",
       difficultyCode: "TH",
-      points: 1,
       knowledge: [{ nodeId: tree.leafId, primary: true }],
       tagCodes: [],
       content: `<p>Câu hỏi minh họa ảnh lời giải ${RUN_ID}.</p>`,
@@ -352,6 +352,9 @@ async function publishReviewListingVersion(
     },
   });
   expect(putRes.ok(), `PUT listing ${examId}: ${await putRes.text()}`).toBe(true);
+
+  // UNI-3061: câu không còn mang điểm; biểu điểm của bài phải đủ quy tắc trước khi kiểm tra và công bố.
+  await ensureExamScoring(admin, examId);
 
   const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`, {
     headers,

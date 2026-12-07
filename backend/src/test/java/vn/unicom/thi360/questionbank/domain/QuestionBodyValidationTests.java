@@ -1,6 +1,7 @@
 package vn.unicom.thi360.questionbank.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
@@ -411,7 +412,7 @@ class QuestionBodyValidationTests {
     }
 
     @Test
-    void missingComponentScoresAreDraftOnly() {
+    void componentPointsAreNoLongerRequiredExceptEssayRubric() {
         QuestionBody statements = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null),
             new TrueFalseStatement("s2", "b", false, BigDecimal.ONE)),
@@ -431,48 +432,35 @@ class QuestionBodyValidationTests {
             QuestionInput draft = input(body.type(), body);
             assertTrue(QuestionBodyValidator.validateSave(draft, null).isEmpty());
             List<QuestionFieldError> errors = readyErrors(draft);
-            String expected = switch (body.type()) {
-                case TRUE_FALSE -> "body.statements[0].points";
-                case MATCHING -> "body.pairs[1].points";
-                case ESSAY -> "body.rubric[0].points";
-                default -> throw new AssertionError(body.type());
-            };
-            assertTrue(errors.stream().anyMatch(e -> e.code().equals("POINTS_REQUIRED")
-                && e.path().equals(expected)), errors.toString());
-            if (body == allMissing) {
-                assertTrue(errors.stream().anyMatch(e -> e.path().equals("body.statements[1].points")));
+            // UNI-3061: points belong to the exam's scoring; only the essay rubric (manual grading guide) keeps them.
+            boolean essay = body.type() == QuestionType.ESSAY;
+            assertEquals(essay, errors.stream().anyMatch(e -> e.code().equals("POINTS_REQUIRED")), errors.toString());
+            if (essay) {
+                assertTrue(errors.stream().anyMatch(e -> e.path().equals("body.rubric[0].points")), errors.toString());
             }
         }
     }
 
+    /** UNI-3061: statement points and the score table of the bank are not checked any more (the exam scores). */
     @Test
-    void trueFalsePerStatementTotalMustEqualPoints() {
-        QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
+    void trueFalseStatementPointsAndScoreTableAreNoLongerChecked() {
+        QuestionBody perStatement = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, new BigDecimal("0.4")),
             new TrueFalseStatement("s2", "b", false, new BigDecimal("0.4"))),
             QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
-        assertTrue(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("SCORE_TABLE_INVALID"));
-    }
-
-    @Test
-    void trueFalseCountTableRules() {
-        // Bảng giảm (0.5 rồi 0.25) hoặc phần tử cuối lệch điểm câu là không hợp lệ.
         QuestionBody decreasing = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null), new TrueFalseStatement("s2", "b", false, null)),
             QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
             List.of(new BigDecimal("0.5"), new BigDecimal("0.25")));
-        assertTrue(codes(readyErrors(input(QuestionType.TRUE_FALSE, decreasing))).contains("SCORE_TABLE_INVALID"));
+        for (QuestionBody body : List.of(perStatement, decreasing)) {
+            assertFalse(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("SCORE_TABLE_INVALID"));
+        }
+        QuestionInput noParentPoints = new QuestionInput(QuestionType.TRUE_FALSE, decreasing, null, "content", null,
+            List.of(), List.of());
+        assertTrue(QuestionBodyValidator.validateSave(noParentPoints, null).isEmpty());
+        assertFalse(codes(readyErrors(noParentPoints)).contains("SCORE_TABLE_INVALID"));
     }
-    @Test
-    void missingParentPointsDefaultsToOneForScoreComparisons() {
-        QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-            new TrueFalseStatement("s1", "a", true, null), new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE, List.of(BigDecimal.ONE, new BigDecimal("2")));
-        QuestionInput draft = new QuestionInput(QuestionType.TRUE_FALSE, body, null, "content", null, List.of(), List.of());
-        assertTrue(QuestionBodyValidator.validateSave(draft, null).isEmpty());
-        assertTrue(readyErrors(draft).stream().anyMatch(e ->
-            e.code().equals("SCORE_TABLE_INVALID") && e.path().equals("body.scoreTable")));
-    }
+
     @Test
     void exactToleranceBoundaryIsNotEqual() {
         assertTrue(!QuestionBodyValidator.isValidScoreTable(
@@ -493,7 +481,7 @@ class QuestionBodyValidationTests {
 
     @Test
     void matchingReadyRules() {
-        // Mục trái chưa ghép + lựa chọn dùng lại khi reuseRight tắt + tổng điểm cặp lệch điểm câu.
+        // Mục trái chưa ghép + lựa chọn dùng lại khi reuseRight tắt; điểm cặp không còn so với điểm câu (UNI-3061).
         QuestionBody body = new QuestionBody.MatchingBody(QuestionType.MATCHING,
             List.of(new MatchingSide("l1", "a"), new MatchingSide("l2", "b")),
             List.of(new MatchingSide("r1", "x")),
@@ -501,7 +489,7 @@ class QuestionBodyValidationTests {
             false);
         List<String> codes = codes(readyErrors(input(QuestionType.MATCHING, body)));
         assertTrue(codes.contains("QUESTION_LEFT_UNPAIRED"));
-        assertTrue(codes.contains("QUESTION_PAIR_POINTS_MISMATCH"));
+        assertFalse(codes.contains("QUESTION_PAIR_POINTS_MISMATCH"));
 
         QuestionBody reused = new QuestionBody.MatchingBody(QuestionType.MATCHING,
             List.of(new MatchingSide("l1", "a"), new MatchingSide("l2", "b")),
