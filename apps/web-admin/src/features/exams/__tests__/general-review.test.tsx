@@ -67,23 +67,22 @@ async function renderGeneral(exam = reviewExam()) {
   server.on("GET", EXAM_PATH, { status: 200, body: exam }).install();
   const user = userEvent.setup();
   renderExamsUi(<ExamGeneralForm mode="edit" examId={EXAM_ID} />);
-  const scale = await screen.findByRole("textbox", { name: "Điểm tối đa" });
-  return { user, scale };
+  await screen.findByText(/Bài ôn không khai cấu trúc ở bước này/);
+  return { user };
 }
 
-describe("Thông tin chung của bài ôn (ADV:FIX-QA:3: bài ôn không có thang nếu người dùng không nhập)", () => {
-  it("ô thang của bài ôn để trống, không đánh dấu bắt buộc, Tình trạng ghi Chưa đặt", async () => {
-    const { scale } = await renderGeneral();
-    expect(scale).toHaveValue("");
-    expect(scale).not.toBeRequired();
-    expect(screen.getByText("Chưa đặt")).toBeInTheDocument();
+describe("Thông tin chung của bài ôn (uniworkos 1771: số câu, thời lượng, thang đặt ở bước 2)", () => {
+  it("bài ôn không có bảng tổng quan, ô thang hay ô thời lượng ở thông tin chung", async () => {
+    await renderGeneral();
+    expect(screen.queryByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Điểm tối đa" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /^Thời lượng/ })).toBeNull();
   });
 
-  it("đổi môn: thang vẫn trống, hộp xác nhận hiện mẫu bài ôn, PATCH gửi maxScore null", async () => {
+  it("đổi môn: hộp xác nhận hiện mẫu bài ôn, PATCH gửi maxScore và thời lượng null (giữ giá trị của bước 2)", async () => {
     const { user } = await renderGeneral();
     await user.click(screen.getByRole("combobox", { name: /^Môn/ }));
     await user.click(await screen.findByRole("option", { name: /Vật lí/ }));
-    expect(screen.getByRole("textbox", { name: "Điểm tối đa" })).toHaveValue("");
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Cấu trúc và ma trận" }));
     const dialog = await screen.findByRole("dialog");
@@ -97,6 +96,7 @@ describe("Thông tin chung của bài ôn (ADV:FIX-QA:3: bài ôn không có tha
     const body = server.calls("PATCH", EXAM_PATH)[0]!.body as Wire;
     expect(body).toMatchObject({ subjectCode: "PHYSICS", confirmReplace: true });
     expect(body.maxScore ?? null).toBeNull();
+    expect(body.durationMinutes ?? null).toBeNull();
   });
 
   it("mẫu đã nạp không còn trong danh sách: bài ôn vẫn nhận ra từ buildMode của API, lưu với thang trống không bị chặn", async () => {
@@ -114,13 +114,10 @@ describe("Thông tin chung của bài ôn (ADV:FIX-QA:3: bài ôn không có tha
 });
 
 describe("Thông tin chung của bài ôn: đi vòng phạm vi (FE-R2-1)", () => {
-  it("Toàn bài rồi Theo môn: thang vẫn trống, không bắt buộc, đổi tên và lưu không qua hộp xác nhận, maxScore null", async () => {
+  it("Toàn bài rồi Theo môn: đổi tên và lưu không qua hộp xác nhận, maxScore null", async () => {
     const { user } = await renderGeneral();
     await user.click(screen.getByRole("radio", { name: /^Toàn bài/ }));
     await user.click(screen.getByRole("radio", { name: /^Theo môn/ }));
-    const scale = screen.getByRole("textbox", { name: "Điểm tối đa" });
-    expect(scale).toHaveValue("");
-    expect(scale).not.toBeRequired();
 
     await user.type(screen.getByRole("textbox", { name: /Tên bài thi/ }), " (vòng phạm vi)");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Cấu trúc và ma trận" }));

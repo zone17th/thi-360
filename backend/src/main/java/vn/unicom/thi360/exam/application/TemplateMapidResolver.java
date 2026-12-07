@@ -139,7 +139,7 @@ public class TemplateMapidResolver {
 
     private static MapidRule resolveRule(MapidRule rule, Map<String, UUID> tree) {
         return new MapidRule(rule.id(), rule.type(), rule.groupId(), nodeIds(rule.nodeIds(), rule.unresolved(), tree),
-                rule.comparator(), rule.count(), rule.percent(), missing(rule.unresolved(), tree));
+                rule.comparator(), rule.count(), rule.percent(), missing(rule.unresolved(), tree), rule.questionKind());
     }
 
     private static TopicMatrixRow resolveRow(TopicMatrixRow row, Map<String, UUID> tree) {

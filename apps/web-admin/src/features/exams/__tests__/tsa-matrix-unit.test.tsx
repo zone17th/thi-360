@@ -559,7 +559,7 @@ describe("AC-4: Vùng soạn đơn vị ma trận TSA (KIND_PANELS thật)", () 
     expect(bcaMatrix.byGrade.find((item) => item.code === "G11")?.value).toBe(37.55);
   });
 
-  it("(h) bài BCA và SP2E trên cùng màn cấu trúc vẫn đổi đơn vị theo công tắc inline cũ, không hộp xác nhận hay vùng soạn", async () => {
+  it("(h) bài BCA và V-SAT trên cùng màn cấu trúc vẫn đổi đơn vị theo công tắc inline cũ, không hộp xác nhận hay vùng soạn", async () => {
     const user = userEvent.setup();
     const bcaParts = [
       wirePart([
@@ -606,7 +606,8 @@ describe("AC-4: Vùng soạn đơn vị ma trận TSA (KIND_PANELS thật)", () 
         ),
       ]),
     ];
-    boot({ kind: "SP2E", parts: sp2eParts });
+    // V-SAT còn công tắc inline và khối lớp; SP2E bỏ nhập tỷ lệ (uniworkos 1760), V-ACT Tiếng Anh ẩn khối lớp (uniworkos 1766).
+    boot({ kind: "VSAT", parts: sp2eParts });
     openStructure("?section=sec-sp2e-ly");
     const reference = await openReference(user);
     expect(reference.querySelector("[data-matrix-unit]")).toBeNull();

@@ -159,6 +159,8 @@ export function RowListForm({
   const audio = sectionAudio(section);
   const rowsLocked = rowsLockedOf(rowContext);
   const fullEditable = kindRules && exam?.buildMode !== "REVIEW" && !rowsLocked;
+  // Tiếng Anh SP2E, SPT, THPTQG, H-SCA (uniworkos 1746, 1761): chỉ xóa dòng; tổng số câu lệch thì báo ở phần đã phân bổ, không chặn xóa.
+  const rowsRemovable = !fullEditable && entry.rowsRemovable && !rowsLocked;
   const panels = panelsFor(kindPanels, kindCode, section.subjectCode);
   const panelProps: KindPanelProps | null = panels
     ? {
@@ -248,7 +250,7 @@ export function RowListForm({
   const fullLimit = maxPartRows(rules);
   const fullPartReached = fullEditable && partRowLimitReached(part, rules);
   const addRow = () => {
-    const row = newLiteratureRow(section, t("newRowName", { index: section.blocks.length + 1 }));
+    const row = newLiteratureRow(section, t("newRowName", { index: section.blocks.length + 1 }), entry.rowsPlain);
     cancelCloseFocus();
     onChange((current) => addLiteratureRow(current, row));
     setOpenId(row.id);
@@ -529,6 +531,20 @@ export function RowListForm({
                                   />
                                 </>
                               )}
+                              {rowsRemovable && (
+                                <IconButton
+                                  tone="danger"
+                                  icon={<X />}
+                                  id={deleteBtnId}
+                                  data-row-delete={block.id}
+                                  aria-label={labelBeforeName(t, "deleteAria", "name")}
+                                  aria-labelledby={`${deleteBtnId} ${rowNameId}`}
+                                  tooltip={canRemoveFullRow(section, block.id) ? labelBeforeName(t, "deleteAria", "name") : tTsa("deleteLast")}
+                                  disabled={!canRemoveFullRow(section, block.id)}
+                                  className="size-8"
+                                  onClick={() => removeFull(block.id)}
+                                />
+                              )}
                               {addRemove && (
                                 <IconButton
                                   tone="danger"
@@ -610,7 +626,7 @@ export function RowListForm({
                                     rawInputs.clear(section.id, editing.id, SPLIT_FIELD);
                                     onChange((current) => {
                                       const parent = readRow(current, editing.id);
-                                      return parent ? replaceWithSplit(current, parent.id, splitBlock(parent, parts)) : current;
+                                      return parent ? replaceWithSplit(current, parent.id, splitBlock(parent, parts, undefined, entry.rowsPlain)) : current;
                                     });
                                   }}
                                 />

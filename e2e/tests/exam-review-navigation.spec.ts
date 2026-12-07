@@ -52,6 +52,41 @@ async function setSubjectStates(page: Page, examId: string) {
   });
 }
 
+/**
+ * UNI-3062: bước 2 chỉ hiện cảnh báo kiểm nguồn sau khi phiên đã chạy kiểm ở bước 4 và lần kiểm còn lỗi ở môn.
+ * Cố định lần kiểm đó: một lỗi ở mỗi môn đang "Cần kiểm tra lại", rồi đánh dấu phiên (sessionStorage của thẻ).
+ */
+async function seedSessionCheck(page: Page, examId: string, markSession = true) {
+  await page.route(`**/api/v1/admin/exams/${examId}/check`, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const structure = await getStructureFor(examId);
+    const issues = allSections(structure).filter((section) => !["LY", "VAN"].includes(section.subjectCode)).map((section) => ({
+      key: `row-${section.id}`, code: "ROW_SHORTAGE", severity: "ERROR", subjectCode: section.subjectCode, sectionId: section.id,
+      message: { vi: "Không đủ nguồn.", en: "Not enough questions." },
+    }));
+    await route.fulfill({ json: {
+      examId, status: "INVALID", checkedAt: new Date().toISOString(), stale: false, issueCount: issues.length,
+      groups: [{ group: "SOURCE", status: "FAIL", issues }], paths: [], listingCheck: { status: "PASS", issues: [] },
+    } });
+  });
+  if (markSession) await markCheckRan(page, examId);
+}
+
+async function markCheckRan(page: Page, examId: string) {
+  await page.addInitScript((key) => {
+    try { window.sessionStorage.setItem(key, "1"); } catch { /* trang ngoài ứng dụng quản trị */ }
+  }, `thi360.exam-check-ran.${examId}`);
+}
+
+async function getStructureFor(examId: string) {
+  const admin = await adminApi();
+  try {
+    return await getStructure(admin, examId);
+  } finally {
+    await admin.api.dispose();
+  }
+}
+
 function textLines(label: Locator) {
   return label.evaluate((el) => {
     const range = document.createRange();
@@ -71,6 +106,7 @@ for (const theme of ["light", "dark"] as const) {
     const { id, math } = await createTsa(`ROWS-${theme}`);
     await page.setViewportSize({ width: 1280, height: 720 });
     await setSubjectStates(page, id);
+    await seedSessionCheck(page, id);
     await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${math.id}`);
     const list = page.getByRole("navigation", { name: "Cấu trúc" });
     const subject = list.getByRole("button", { name: /^Môn Toán học/ });
@@ -108,27 +144,34 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`Nhãn kiểm nguồn: Tab mở giải thích và tới được bước 4 ở 390px (${theme})`, async ({ context, page }) => {
+  test(`Nhãn kiểm nguồn: chỉ hiện sau khi phiên đã chạy kiểm; ở đầu panel môn, Tab mở giải thích và tới được bước 4 ở 390px (${theme})`, async ({ context, page }) => {
     await loginAdmin(context, "vi");
     await context.addCookies([{ name: "thi360_theme", value: theme, url: ADMIN_URL }]);
-    const { id } = await createTsa(`HINT-${theme}`);
+    const { id, math } = await createTsa(`HINT-${theme}`);
     await page.setViewportSize({ width: 390, height: 844 });
     await setSubjectStates(page, id);
-    await page.goto(`${ADMIN_URL}/exams/${id}/structure`);
+    await seedSessionCheck(page, id, false);
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${math.id}`);
     const list = page.getByRole("navigation", { name: "Cấu trúc" });
-    const trigger = list.getByRole("button", { name: "Cần kiểm tra lại: Toán học" });
+    await expect(page.getByText("Đã phân bổ", { exact: true })).toBeVisible();
+    // Chưa chạy kiểm trong phiên: không có cảnh báo của bước 4 ở bước 2.
+    await expect(page.getByText("Cần kiểm tra lại")).toHaveCount(0);
+    await markCheckRan(page, id);
+    await page.reload();
+    const trigger = page.getByRole("button", { name: "Cần kiểm tra lại: Toán học" });
     await expect(trigger).toBeVisible();
+    // Danh sách trái chỉ giữ nhãn, không có nút mở giải thích.
+    await expect(list.getByText("Cần kiểm tra lại").first()).toBeVisible();
+    await expect(list.getByRole("button", { name: /Cần kiểm tra lại/ })).toHaveCount(0);
     const bounds = await list.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
     const overflow = await list.getByRole("list").first().evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await trigger.locator("xpath=ancestor::li[1]").locator("[data-list-item]").focus();
-    await page.keyboard.press("Tab");
-    await expect(trigger).toBeFocused();
+    await trigger.focus();
     const help = page.getByRole("dialog");
     await expect(help).toContainText("“Kiểm tra cấu trúc” chỉ soát cấu hình");
-    await expect(trigger).toHaveAccessibleDescription(/kiểm nguồn câu/i);
+    await expect(trigger).toHaveAccessibleDescription(/Nguồn câu của môn chưa được xác nhận/);
     const box = await help.boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);

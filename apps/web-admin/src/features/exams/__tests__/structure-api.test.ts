@@ -79,14 +79,14 @@ describe("tạo bài thi", () => {
   });
 
   it("mã gợi ý của bài lẻ có đoạn môn", async () => {
-    expect(await suggestExamCode({ kind: "HSA", scope: "PART", partCode: "MATH" })).toBe("HSA-P-TOAN-001");
-    expect(await suggestExamCode({ kind: "QDA", scope: "PART", partCode: "SCIENCE" })).toBe("QDA-P-KH-001");
+    expect(await suggestExamCode({ kind: "HSA", scope: "PART", partCodes: ["MATH"] })).toBe("HSA-P-TOAN-001");
+    expect(await suggestExamCode({ kind: "QDA", scope: "PART", partCodes: ["SCIENCE"] })).toBe("QDA-P-KH-001");
   });
 
   it("chặn mã trùng và phạm vi không hợp lệ", async () => {
     await rejectsWith(createExam({ ...NEW_EXAM, code: "HSA-F-001" }), 409, "EXAM_CODE_TAKEN");
     await rejectsWith(createExam({ ...NEW_EXAM, kind: "VACT", scope: "SUBJECT" }), 422, "EXAM_SCOPE_NOT_ALLOWED");
-    await rejectsWith(createExam({ ...NEW_EXAM, scope: "PART", partCode: null }), 422, "EXAM_PART_OR_SUBJECT_REQUIRED");
+    await rejectsWith(createExam({ ...NEW_EXAM, scope: "PART", partCodes: null }), 422, "EXAM_PART_OR_SUBJECT_REQUIRED");
   });
 });
 
@@ -129,7 +129,7 @@ describe("sửa bài thi", () => {
       code: exam.code,
       kind: exam.kind,
       scope: exam.scope,
-      partCode: exam.partCode,
+      partCodes: exam.partCodes,
       description: null,
       expectedRevision: exam.revision,
     };

@@ -99,7 +99,7 @@ test("HSA Theo phần: quay lại bước 1 điền sẵn phạm vi và phần �
   await editFirstCountAndContinue(page, id, current + 1);
 });
 
-test("HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, sửa số câu rồi về bước 2", async ({ context, page }) => {
+test("HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bài hiện đúng, không có bảng tổng quan (uniworkos 1771)", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const spec: UiExamSpec = {
     kind: "HSA",
@@ -108,12 +108,11 @@ test("HSA Theo môn + Tự thiết lập: quay lại bước 1, cách dựng bà
     review: true,
     code: examCode("E2E-HSA-RBACK"),
     name: "HSA tự thiết lập quay lại bước 1 nghiệm thu",
-    overview: { questionCount: 10, durationMinutes: 15, maxScore: 10 },
   };
   const id = await createExamInUi(page, spec);
   await backToStep1(page, id, spec);
   await expect(page.getByRole("radio", { name: /^Tự thiết lập bài ôn/ })).toBeChecked();
-  await editFirstCountAndContinue(page, id, 12);
+  await expect(page.getByRole("textbox", { name: /^Số câu của/ })).toHaveCount(0);
 });
 
 test("THPTQG Toán: cùng đường quay lại bước 1, sửa số câu phần đầu", async ({ context, page }) => {
@@ -208,9 +207,9 @@ test("AC-1697-5a HSA Theo môn: đổi sang Tự thiết lập bài ôn cảnh b
   await expect(dialog).toBeHidden();
   await page.waitForURL(new RegExp(`/exams/${id}/structure$`));
 
-  await expect(page.getByRole("heading", { level: 2, name: /^Bài ôn · Toán học/ })).toBeVisible();
-  await expect(page.getByText("Số câu, thời lượng và thang điểm lấy từ bước 1. Bài ôn có một phần, một môn, một nhóm.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /^Môn Toán học/ })).toHaveCount(0);
+  // Bài ôn theo môn: màn ma trận như Toán HSA, đầu màn có số câu, thời lượng, thang điểm (uniworkos 1771).
+  await expect(page.getByRole("heading", { level: 2, name: /^Môn Toán học/ })).toBeVisible();
+  await expect(page.getByTestId("review-settings")).toBeVisible();
 
   const exam = await getExam(await adminApi(), id);
   expect(await buildModeOf(id)).toBe("REVIEW");
@@ -229,7 +228,6 @@ test("AC-1697-5a HSA Theo môn + Tự thiết lập: đổi lại sang cấu tr�
     review: true,
     code: examCode("E2E-HSA-MBACK2"),
     name: "HSA đổi lại cách dựng bài nghiệm thu",
-    overview: { questionCount: 10, durationMinutes: 15, maxScore: 10 },
   };
   const id = await createExamInUi(page, spec);
   expect(await buildModeOf(id)).toBe("REVIEW");
@@ -246,7 +244,7 @@ test("AC-1697-5a HSA Theo môn + Tự thiết lập: đổi lại sang cấu tr�
 
   await expect(page.getByRole("navigation", { name: "Cấu trúc" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /^Môn Toán học/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /^Bài ôn · Toán học/ })).toHaveCount(0);
+  await expect(page.getByTestId("review-settings")).toHaveCount(0);
 
   const exam = await getExam(await adminApi(), id);
   expect(await buildModeOf(id)).toBe("STANDARD");

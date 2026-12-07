@@ -52,12 +52,14 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
     expect(ds("THPTQG", "LY", [block("r", { questionCount: null })])).toBe("COUNT_NULL");
   });
 
-  it("nhập theo tỷ lệ ở kỳ không cho nhập % (V-ACT, SP2E cho)", () => {
+  it("nhập theo tỷ lệ ở kỳ không cho nhập % (V-ACT, V-SAT cho; SP2E, SPT, H-SCA bỏ % theo uniworkos 1760, 1761)", () => {
     const percent = separate({ unit: "PERCENT", byGrade: [{ code: "GRADE_10", value: 100 }] });
     expect(mt("QDA", "TOAN", { matrix: percent })).toBe("PERCENT_ENTRY");
     expect(mt("VACT", "TOAN", { matrix: percent }, [block("s", { questionCount: 12 }), setBlock("c", 1, 18, { setCount: null, setSize: null })])).toBe("FITS");
     expect(ds("THPTQG", "LY", [block("r")], { matrix: percent })).toBe("PERCENT_ENTRY");
-    expect(ds("SP2E", "LY", [block("r")], { matrix: percent })).toBe("FITS");
+    // Bài cũ lưu % ở môn dạng danh sách dòng của SP2E, SPT, H-SCA mở thiết lập đầy đủ kèm lý do, không tự đổi số.
+    for (const kind of ["SP2E", "SPT", "HSCA"]) expect(ds(kind, "LY", [block("r")], { matrix: percent }), kind).toBe("PERCENT_ENTRY");
+    expect(ds("VSAT", "LY", [block("r")], { matrix: percent })).toBe("FITS");
     // UNI-2876: Toán của SP2E, SPT là MT như HSA (không nhập %): bài cũ lưu % ở màn sửa dòng mở MD, không bị đổi.
     expect(mt("SP2E", "TOAN", { matrix: percent })).toBe("PERCENT_ENTRY");
     expect(mt("SPT", "TOAN", { matrix: percent })).toBe("PERCENT_ENTRY");
@@ -202,10 +204,16 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
   });
 
   it("DS: ma trận theo năng lực (byCompetency) ở mục hoặc dòng rơi về MD; mảng rỗng vẫn khớp", () => {
+    const competency = [{ code: "VACT-NN-TA", value: 12 }, { code: "VACT-NN-TV", value: 18 }];
+    expect(ds("VSAT", "LY", [block("b", { matrix: separate({ byCompetency: competency }) })])).toBe("ROW_CONDITION_UNSUPPORTED");
+    expect(ds("VSAT", "LY", [block("b")], { matrix: separate({ byCompetency: competency }) })).toBe("ROW_CONDITION_UNSUPPORTED");
+    expect(ds("VSAT", "LY", [block("b", { matrix: separate({ byCompetency: [] }) })])).toBe("FITS");
+  });
+
+  it("MT V-ACT Tư duy khoa học (uniworkos 1767): mục có phân bố theo năng lực của đề cũ rơi về MD; mảng rỗng vẫn khớp", () => {
     const competency = [{ code: "VACT-TD-LOGIC", value: 12 }, { code: "VACT-TD-SL", value: 18 }];
-    expect(ds("VACT", "SCIENTIFIC_THINKING", [block("b", { matrix: separate({ byCompetency: competency }) })])).toBe("ROW_CONDITION_UNSUPPORTED");
-    expect(ds("VACT", "SCIENTIFIC_THINKING", [block("b")], { matrix: separate({ byCompetency: competency }) })).toBe("ROW_CONDITION_UNSUPPORTED");
-    expect(ds("VACT", "SCIENTIFIC_THINKING", [block("b", { matrix: separate({ byCompetency: [] }) })])).toBe("FITS");
+    expect(mt("VACT", "SCIENTIFIC_THINKING", { matrix: separate({ byCompetency: competency }) }, [block("b")])).toBe("COMPETENCY_MATRIX");
+    expect(mt("VACT", "SCIENTIFIC_THINKING", { matrix: separate({ byCompetency: [] }) }, [block("b")])).toBe("FITS");
   });
 });
 

@@ -1,6 +1,6 @@
 import type { KnowledgeIndexEntry } from "@/features/content/knowledge-tree";
 import { nodesCover, ruleDemand } from "./mapid-rule-form-conflicts";
-import { ruleCount, ruleUnits } from "./mapid-rules";
+import { isKindRule, ruleCount, ruleUnits } from "./mapid-rules";
 import type { ExamSection, MapidRule } from "./types";
 
 /**
@@ -28,10 +28,13 @@ function activeGroupIds(section: ExamSection): Set<string> {
   return new Set(section.blocks.filter((block) => block.omitted !== true).map((block) => block.id));
 }
 
-/** Quy tắc có MAPID, ở toàn môn hoặc ở nhóm còn hoạt động. */
+/**
+ * Quy tắc có MAPID, ở toàn môn hoặc ở nhóm còn hoạt động. Quy tắc của một loại câu (uniworkos UNI-1770) không thuộc ngân sách
+ * lồng nhau toàn môn – nhóm: như `MapidRuleConflicts` ở máy chủ, chỉ được so với số câu của chính loại đó.
+ */
 function activeRules(section: ExamSection, rules: readonly MapidRule[]): MapidRule[] {
   const groups = activeGroupIds(section);
-  return rules.filter((rule) => rule.nodeIds.length > 0 && (!rule.groupId || groups.has(rule.groupId)));
+  return rules.filter((rule) => rule.nodeIds.length > 0 && !isKindRule(rule) && (!rule.groupId || groups.has(rule.groupId)));
 }
 
 /** Phần mỗi nhóm đã lấy trong MAPID `nodeIds`, theo thứ tự nhóm ở cấu trúc; bỏ nhóm không cần câu nào. */
@@ -91,7 +94,7 @@ export interface SubjectBudget {
 
 /** Ngân sách của một quy tắc toàn môn: các nhóm đã lấy bao nhiêu câu thuộc MAPID của nó. Không tính chính quy tắc đó. */
 export function subjectBudget(section: ExamSection, candidate: MapidRule, knowledgeIndex: KnowledgeIndex): SubjectBudget | null {
-  if (candidate.groupId || candidate.nodeIds.length === 0) return null;
+  if (candidate.groupId || isKindRule(candidate) || candidate.nodeIds.length === 0) return null;
   const others = (section.mapidRules ?? []).filter((rule) => rule.id !== candidate.id);
   const shares = groupSharesUnder(section, others, candidate.nodeIds, knowledgeIndex);
   return { shares, allocated: total(shares), onlyGroup: onlyGroupCap(section, others, candidate.nodeIds, knowledgeIndex) };
@@ -125,7 +128,7 @@ export function groupBudget(section: ExamSection, candidate: MapidRule, knowledg
 
 /** Hợp các nút của quy tắc nguồn toàn môn; `null` khi môn chưa có nguồn (nhóm chọn được mọi MAPID). */
 export function subjectSourceNodes(rules: readonly MapidRule[], exceptRuleId: string | null = null): string[] | null {
-  const nodes = rules.filter((rule) => !rule.groupId && rule.type === "SOURCE" && rule.id !== exceptRuleId).flatMap((rule) => rule.nodeIds);
+  const nodes = rules.filter((rule) => !rule.groupId && !rule.questionKind && rule.type === "SOURCE" && rule.id !== exceptRuleId).flatMap((rule) => rule.nodeIds);
   return nodes.length > 0 ? [...new Set(nodes)] : null;
 }
 
@@ -151,7 +154,7 @@ export function groupRulesOutsideSource(
 
 /** Quy tắc nhóm rơi ra ngoài khi lưu `candidate` (quy tắc nguồn toàn môn) thay cho bản hiện có: phải hỏi trước (điểm 4). */
 export function groupRulesLeftOutside(section: ExamSection, candidate: MapidRule, knowledgeIndex: KnowledgeIndex): MapidRule[] {
-  if (candidate.groupId || candidate.type !== "SOURCE") return [];
+  if (candidate.groupId || isKindRule(candidate) || candidate.type !== "SOURCE") return [];
   const rules = section.mapidRules ?? [];
   const before = new Set(groupRulesOutsideSource(section, rules, subjectSourceNodes(rules), knowledgeIndex).map((rule) => rule.id));
   const next = [...rules.filter((rule) => rule.id !== candidate.id), candidate];
@@ -172,7 +175,12 @@ export function mapidRuleWarnings(section: ExamSection, knowledgeIndex: Knowledg
   const push = (rule: MapidRule, warning: RuleWarning) => warnings.set(rule.id, [...(warnings.get(rule.id) ?? []), warning]);
   const sourceNodes = subjectSourceNodes(rules);
   const outside = new Set(groupRulesOutsideSource(section, rules, sourceNodes, knowledgeIndex).map((rule) => rule.id));
-  const sources = rules.filter((rule) => !rule.groupId && rule.type === "SOURCE");
+  const sources = rules.filter((rule) => !rule.groupId && !rule.questionKind && rule.type === "SOURCE");
+  for (const rule of rules) {
+    if (!isKindRule(rule) || !numbered(rule)) continue;
+    const units = ruleUnits(section, rule);
+    if (units !== null && ruleCount(section, rule) > units) push(rule, { code: "ABOVE_UNITS", units, fix: units });
+  }
 
   for (const rule of activeRules(section, rules)) {
     if (outside.has(rule.id)) push(rule, { code: "OUTSIDE_SUBJECT_SOURCE", sources });

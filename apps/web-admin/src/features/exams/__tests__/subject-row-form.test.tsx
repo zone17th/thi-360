@@ -299,9 +299,10 @@ describe("Danh sách dòng: ẩn khối lớp (R-11)", () => {
     expect(screen.queryByRole("heading", { name: "Các dòng lấy câu" })).toBeNull();
   });
 
-  it("hiddenGradeTopicQuota (đề cũ): SP2E:SU thêm chỉ tiêu chủ đề ở cả RowEditor và ReferenceBlock không có cột Giới hạn lớp (R1-4)", async () => {
+  // SP2E, SPT, H-SCA không còn Phân bổ đối chiếu ở môn DS (uniworkos 1760, 1761): ca này chạy trên V-SAT Địa lí, cũng ẩn khối lớp.
+  it("hiddenGradeTopicQuota (đề cũ): VSAT:DIA thêm chỉ tiêu chủ đề ở cả RowEditor và ReferenceBlock không có cột Giới hạn lớp (R1-4)", async () => {
     const user = userEvent.setup();
-    boot({ kind: "SP2E", parts: oneSection(wireSection("sec-su", "SU", [wireBlock("su-1", { name: "Trac nghiem", questionCount: 25 })], { knowledgeScope: { nodeIds: ["n1"] } })) });
+    boot({ kind: "VSAT", parts: oneSection(wireSection("sec-su", "DIA", [wireBlock("su-1", { name: "Trac nghiem", questionCount: 25 })], { knowledgeScope: { nodeIds: ["n1"] } })) });
     openStructure("?section=sec-su");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
 
@@ -368,8 +369,8 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
   });
   it("undeclaredApplyShowsChip: Phân bổ đối chiếu trống không hiện công tắc chết; nhập một ô mới hiện công tắc bật được REQUIRED", async () => {
     const user = userEvent.setup();
-    const rows = oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 25 })]));
-    const { server } = boot({ kind: "SP2E", parts: rows });
+    const rows = oneSection(wireSection("sec-toan", "ANH", [wireBlock("r1", { questionCount: 25 })]));
+    const { server } = boot({ kind: "VACT", parts: rows });
     const first = openStructure("?section=sec-toan");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     const ref = await openReference(user);
@@ -383,7 +384,7 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
     expect(sectionsOf(putCalls(server)[0]!.body)["sec-toan"]!.matrix).toMatchObject({ difficultyEnforcement: "REQUIRED" });
     first.unmount();
 
-    const { server: server2 } = boot({ kind: "VSAT", parts: rows, examOverrides: { scope: "PART" } });
+    const { server: server2 } = boot({ kind: "VSAT", parts: oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 25 })])), examOverrides: { scope: "PART" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const vsatRef = await openReference(user);
@@ -402,7 +403,7 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
   it("clearingRequiredDimensionOrCombinedResetsToReference: xóa hết ô sau khi bật Áp dụng khi sinh đề ở % đặt lại REFERENCE và lưu được (R2-1)", async () => {
     const user = userEvent.setup();
     const rows = oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 25 })]));
-    const { server } = boot({ kind: "SP2E", parts: rows });
+    const { server } = boot({ kind: "VSAT", parts: rows });
     const first = openStructure("?section=sec-toan");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     const ref = await openReference(user);
@@ -429,7 +430,7 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
     });
     first.unmount();
 
-    const { server: server2 } = boot({ kind: "VSAT", parts: rows, examOverrides: { scope: "PART" } });
+    const { server: server2 } = boot({ kind: "VSAT", parts: oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 25 })])), examOverrides: { scope: "PART" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const vsatRef = await openReference(user);
@@ -457,8 +458,8 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
   });
   it("referencePercentGuard: tổng 90% chặn PUT, đủ 100% lưu PERCENT và tải lại", async () => {
     const user = userEvent.setup();
-    const rows = oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 40 })]));
-    const { server } = boot({ kind: "SP2E", parts: rows });
+    const rows = oneSection(wireSection("sec-toan", "ANH", [wireBlock("r1", { questionCount: 40 })]));
+    const { server } = boot({ kind: "VACT", parts: rows });
     const view = openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const reference = await openReference(user);
@@ -538,10 +539,10 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
 
   it("hiddenGradePercentSwitch: môn ẩn lớp có dữ liệu lớp tham khảo một phần đổi sang Tỷ lệ vẫn lưu được (R1-6)", async () => {
     const user = userEvent.setup();
-    const section = wireSection("sec-su", "SU", [wireBlock("r1", { questionCount: 20 })], {
+    const section = wireSection("sec-su", "DIA", [wireBlock("r1", { questionCount: 20 })], {
       matrix: matrixWith({ gradeEnforcement: "REFERENCE", difficultyEnforcement: "REFERENCE", byGrade: [{ code: "GRADE_10", value: 5 }], byDifficulty: [{ code: "RECOGNITION", value: 20 }] }),
     });
-    const { server } = boot({ kind: "SP2E", parts: oneSection(section) });
+    const { server } = boot({ kind: "VSAT", parts: oneSection(section) });
     openStructure("?section=sec-su");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const reference = await openReference(user);
@@ -553,8 +554,8 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
 
   it("clearAllReferenceCellsReturnsNull: xóa hết ô trả section.matrix về null và giữ đơn vị Tỷ lệ đã chọn (R1-9)", async () => {
     const user = userEvent.setup();
-    const rows = oneSection(wireSection("sec-toan", "LY", [wireBlock("r1", { questionCount: 40 })]));
-    boot({ kind: "SP2E", parts: rows });
+    const rows = oneSection(wireSection("sec-toan", "ANH", [wireBlock("r1", { questionCount: 40 })]));
+    boot({ kind: "VACT", parts: rows });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const reference = await openReference(user);
@@ -638,5 +639,59 @@ describe("Danh sách dòng: số request, trường đã dọn (R-13)", () => {
     openStructure("?section=sec-van");
     expect(await screen.findByRole("button", { name: /Thêm nhóm/ })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Khai chỉ tiêu" }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("Danh sách dòng: xóa dòng Tiếng Anh (uniworkos 1746, 1761)", () => {
+  it.each(["SP2E", "SPT", "THPTQG", "HSCA"])("%s Tiếng Anh xóa được dòng của mẫu, bỏ quy tắc MAPID của dòng; dòng cuối không xóa được", async (kind) => {
+    const user = userEvent.setup();
+    const english = wireSection("sec-anh", "ANH", [wireBlock("r1", { name: "Đọc điền", templateGroupCode: "T1" }), wireBlock("r2", { name: "Đọc hiểu", templateGroupCode: "T2" })], {
+      mapidMode: "MATRIX",
+      mapidRules: [{ id: "m1", type: "PRESENT", groupId: "r1", nodeIds: ["n1"] }],
+    });
+    const { server } = boot({ kind, parts: oneSection(english) });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
+    expect(screen.getAllByRole("button", { name: /^Xóa dòng/ })).toHaveLength(2);
+    await user.click(within(rowOf("r1")).getByRole("button", { name: /^Xóa dòng/ }));
+    expect(rowNames()).toEqual(["Đọc hiểu"]);
+    expect(within(rowOf("r2")).getByRole("button", { name: /^Xóa dòng/ })).toHaveAttribute("aria-disabled", "true");
+    await user.click(screen.getByRole("button", { name: /^Tiếp tục: Thông tin bán$/ }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const saved = sectionsOf(putCalls(server)[0]!.body)["sec-anh"]!;
+    expect((saved.blocks as Wire[]).map((block) => block.id)).toEqual(["r2"]);
+    expect(saved.mapidRules ?? []).toEqual([]);
+  });
+
+  it("Tiếng Anh HSA không có nút xóa dòng", async () => {
+    boot({ kind: "HSA", parts: oneSection(wireSection("sec-anh", "ANH", [wireBlock("r1"), wireBlock("r2")])) });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
+    expect(screen.queryByRole("button", { name: /^Xóa dòng/ })).toBeNull();
+  });
+});
+
+describe("V-ACT Tiếng Anh theo dòng, không khai khối lớp (uniworkos 1766)", () => {
+  it("DS không có hàng Khối lớp ở Phân bổ đối chiếu, màn sửa dòng không thêm được Khối lớp; lưu giữ nguyên dữ liệu lớp đã có", async () => {
+    const user = userEvent.setup();
+    const section = wireSection("sec-anh", "ANH", [wireBlock("anh-1", { name: "Dien khuyet", questionCount: 5 }), wireBlock("anh-2", { name: "Loi sai", questionCount: 5 })], {
+      questionCount: 10,
+      matrix: matrixWith({ gradeEnforcement: "REFERENCE", byGrade: [{ code: "GRADE_12", value: 10 }], byDifficulty: [{ code: "RECOGNITION", value: 10 }] }),
+    });
+    const { server } = boot({ kind: "VACT", parts: oneSection(section) });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
+    const reference = await openReference(user);
+    expect(reference.querySelector('[data-reference-dimension="GRADE"]')).toBeNull();
+    expect(reference.querySelector('[data-reference-dimension="DIFFICULTY"]')).not.toBeNull();
+    await user.click(within(rowOf("anh-1")).getByRole("button", { name: /^Sửa dòng/ }));
+    await user.click(await screen.findByRole("button", { name: "Thêm điều kiện" }));
+    expect(screen.queryByRole("menuitem", { name: /^Khối lớp/ })).toBeNull();
+    await user.keyboard("{Escape}");
+    const name = screen.getByRole("textbox", { name: /Tên nhóm/ });
+    await user.type(name, " moi");
+    await user.click(screen.getByRole("button", { name: /^Tiếp tục: Thông tin bán$/ }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    expect(sectionsOf(putCalls(server)[0]!.body)["sec-anh"]!.matrix).toMatchObject({ byGrade: [{ code: "GRADE_12", value: 10 }] });
   });
 });

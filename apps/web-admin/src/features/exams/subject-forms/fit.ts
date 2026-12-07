@@ -31,6 +31,8 @@ export type FitReason =
   | "LIMITS_VIOLATED"
   /** DS: nhóm có điều kiện mà màn sửa dòng không có mục tương ứng. */
   | "ROW_CONDITION_UNSUPPORTED"
+  /** MT: mục có phân bố theo năng lực (V-ACT Tư duy khoa học đề cũ, uniworkos 1767); MT không có ô năng lực. */
+  | "COMPETENCY_MATRIX"
   /** MT: bản lưu theo cách khai riêng của TSA trước UNI-3060 (dòng theo vị trí hoặc theo tỷ lệ, chùm trong khoảng, bảng chuyên đề × mức độ). */
   | "KIND_LAYOUT";
 
@@ -130,6 +132,7 @@ function matrixFormReason(section: ExamSection, entry: SubjectFormEntry, context
   // Chỉ bỏ qua phạm vi/chỉ tiêu riêng cấp nhóm khi môn thực sự ở chế độ quy tắc MAPID (mapidViewMode !== null);
   // dữ liệu cũ chưa chuyển đổi hoặc có tag nguồn khi không có khung Nguồn chùm phải rơi về MD để xem/sửa được.
   const inMapidMode = mapidViewMode(section) !== null;
+  if ((section.matrix?.byCompetency?.length ?? 0) > 0) return "COMPETENCY_MATRIX";
   for (const block of section.blocks) {
     const isSet = block.questionType === "QUESTION_SET";
     if (block.matrix !== null) return "BLOCK_MATRIX";

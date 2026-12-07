@@ -94,6 +94,61 @@ class HscaVsatExamScopeIT extends AbstractIntegrationTest {
         assertThat(audio(structure(reading.path("id").asText()), 0)).isEqualTo("FORBIDDEN");
     }
 
+    // ------------------------------------------------------------------------------------- UNI-3060, uniworkos 1763
+
+    @Test
+    void hscaEnglishTakesBothPartsInStructureOrderWhateverOrderTheyArrive() throws Exception {
+        JsonNode both = created(createParts("HSCA", List.of("P2", "P1"), "ANH", 90));
+        assertThat(mapper.convertValue(both.path("partCodes"), List.class)).containsExactly("P1", "P2");
+        assertThat(both.path("partCode").asText()).isEqualTo("P1");
+        assertThat(both.path("parts")).hasSize(2);
+        assertThat(both.path("questionCount").asInt()).isEqualTo(75);
+        assertThat(both.path("maxScore").decimalValue()).isEqualByComparingTo("75");
+        assertThat(both.path("durationMinutes").asInt()).isEqualTo(90);
+        JsonNode stored = structure(both.path("id").asText());
+        assertThat(audio(stored, 0)).isEqualTo("REQUIRED");
+        assertThat(audio(stored, 1)).isEqualTo("FORBIDDEN");
+    }
+
+    @Test
+    void aPartExamOfSeveralSubjectPartsAddsUpTheirQuestionsAndPoints() throws Exception {
+        // SP2E part templates carry no minutes, so the admin still types one shared duration.
+        JsonNode first = created(create("SP2E", "PART", "P1", "TOAN", 30, null));
+        JsonNode second = created(create("SP2E", "PART", "P2", "TOAN", 30, null));
+        JsonNode both = created(createParts("SP2E", List.of("P1", "P2"), "TOAN", 60));
+        assertThat(both.path("parts")).hasSize(2);
+        assertThat(both.path("parts").get(0).path("order").asInt()).isEqualTo(1);
+        assertThat(both.path("parts").get(1).path("order").asInt()).isEqualTo(2);
+        assertThat(both.path("questionCount").asInt())
+                .isEqualTo(first.path("questionCount").asInt() + second.path("questionCount").asInt());
+        assertThat(both.path("maxScore").decimalValue())
+                .isEqualByComparingTo(first.path("maxScore").decimalValue().add(second.path("maxScore").decimalValue()));
+        assertThat(minutes(both)).isEqualTo(60);
+    }
+
+    @Test
+    void aWritingPartAmongSeveralStillIsNoPartExam() throws Exception {
+        createParts("HSCA", List.of("P1", "P2"), "VAN", 90).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_PART_NOT_FOUND"));
+    }
+
+    private int minutes(JsonNode exam) {
+        return jdbc.queryForObject("SELECT duration_minutes FROM exam.exam WHERE id = ?::uuid", Integer.class,
+                exam.path("id").asText());
+    }
+
+    private ResultActions createParts(String kind, List<String> partCodes, String subjectCode, Integer duration)
+            throws Exception {
+        ObjectNode body = mapper.createObjectNode().put("kind", kind).put("scope", "PART")
+                .put("name", "UNI-3060 " + kind).put("code", "M-" + UUID.randomUUID().toString().substring(0, 8))
+                .put("subjectCode", subjectCode);
+        partCodes.forEach(body.putArray("partCodes")::add);
+        if (duration != null) body.put("durationMinutes", duration);
+        return mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content(body.toString()));
+    }
+
     // ------------------------------------------------------------------------------------------------ row 9
 
     @Test

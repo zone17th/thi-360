@@ -435,13 +435,15 @@ describe("Thông tin chung: bảng Cấu trúc tổng quan (UNI-2751)", () => {
     await tableRegion();
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
     const group = await screen.findByRole("group", { name: /^Phần thi/ });
-    expect(within(group).getAllByRole("radio").map((radio) => (radio as HTMLInputElement).value)).toEqual(["P1", "P2", "P3"]);
-    expect(within(group).getByRole("radio", { name: THPTQG_PARTS[0] })).toBeChecked();
-    expect(screen.queryByRole("radio", { name: "Văn" })).not.toBeInTheDocument();
+    expect(within(group).getAllByRole("checkbox").map((box) => (box as HTMLInputElement).value)).toEqual(["P1", "P2", "P3"]);
+    expect(within(group).getByRole("checkbox", { name: THPTQG_PARTS[0] })).toBeChecked();
+    expect(screen.queryByRole("checkbox", { name: "Văn" })).not.toBeInTheDocument();
 
-    await user.click(within(group).getByRole("radio", { name: THPTQG_PARTS[1] }));
-    expect(within(group).getByRole("radio", { name: THPTQG_PARTS[1] })).toBeChecked();
-    expect(within(group).getByRole("radio", { name: THPTQG_PARTS[0] })).not.toBeChecked();
+    // UNI-3060: phần là ô chọn nhiều; thêm phần 2 rồi bỏ phần 1.
+    await user.click(within(group).getByRole("checkbox", { name: THPTQG_PARTS[1] }));
+    await user.click(within(group).getByRole("checkbox", { name: THPTQG_PARTS[0] }));
+    expect(within(group).getByRole("checkbox", { name: THPTQG_PARTS[1] })).toBeChecked();
+    expect(within(group).getByRole("checkbox", { name: THPTQG_PARTS[0] })).not.toBeChecked();
     expect(within(await tableRegion()).getByRole("textbox", { name: /^Số câu của/ })).toHaveValue("4");
   }, 30_000);
 
@@ -460,8 +462,8 @@ describe("Thông tin chung: bảng Cấu trúc tổng quan (UNI-2751)", () => {
     await tableRegion();
     await user.click(screen.getByRole("radio", { name: /^Theo phần/ }));
     const group = await screen.findByRole("group", { name: /^Phần thi/ });
-    expect(within(group).getAllByRole("radio")).toHaveLength(1);
-    expect(within(group).getByRole("radio", { name: "ANH" })).toBeChecked();
+    expect(within(group).getAllByRole("checkbox")).toHaveLength(1);
+    expect(within(group).getByRole("checkbox", { name: "ANH" })).toBeChecked();
   }, 30_000);
 
   it("VIS R2-1: THPTQG Toán sang Theo phần: bản xem trước, hộp nạp lại và PATCH cùng một phần; thiếu thời lượng thì chặn lưu", async () => {
@@ -492,7 +494,7 @@ describe("Thông tin chung: bảng Cấu trúc tổng quan (UNI-2751)", () => {
     expect(backend.calls("PATCH", EXAM_PATH)[0]!.body).toMatchObject({
       kind: "THPTQG",
       scope: "PART",
-      partCode: "P1",
+      partCodes: ["P1"],
       subjectCode: "MATH",
       durationMinutes: 40,
       confirmReplace: true,

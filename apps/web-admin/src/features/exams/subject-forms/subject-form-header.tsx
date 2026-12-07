@@ -3,6 +3,7 @@
 import { Badge, StatusChip } from "@thi360/ui";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { SectionCheckStatusSlot } from "../components/section-check-status";
 import { LockReason } from "./lock-reason";
 
 export interface SubjectFormHeaderProps {
@@ -63,6 +64,7 @@ export function SubjectFormHeader({
             )}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3">
+            <SectionCheckStatusSlot />
             <p role="status" className="flex flex-wrap items-center gap-2 text-body">
               <span className="text-text-muted">{t("allocated")}</span>
               <span className="font-semibold text-text tabular-nums" data-testid="subject-allocated-value">

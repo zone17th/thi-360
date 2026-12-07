@@ -56,7 +56,8 @@ test("H-SCA Tiếng Anh Nghe và Đọc: phần Nghe chỉ câu audio, đề th�
   const id = await createExamInUi(page, {
     kind: "HSCA",
     scope: "SUBJECT",
-    scopeLabel: /^Nghe và Đọc/,
+    // uniworkos 1763: H-SCA chọn phạm vi như các kỳ thi còn lại; cả bài Tiếng Anh là Theo môn.
+    scopeLabel: /^Theo môn/,
     subject: "ANH",
     overview: { durationMinutes: 60 },
     code: examCode("W2B-HSCA-ANH"),
@@ -142,7 +143,8 @@ test("H-SCA Tiếng Anh Nghe: mất tệp nghe báo ATTACHMENT_MISSING và khôn
   const id = await createExamInUi(page, {
     kind: "HSCA",
     scope: "SUBJECT",
-    scopeLabel: /^Nghe\b(?! và)/,
+    scopeLabel: /^Theo phần/,
+    part: /^Nghe/,
     subject: "ANH",
     overview: { durationMinutes: 35 },
     code: examCode("W2B-HSCA-NGHE"),

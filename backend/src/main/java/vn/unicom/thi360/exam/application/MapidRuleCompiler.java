@@ -31,6 +31,9 @@ import vn.unicom.thi360.exam.domain.TopicQuota;
  *   <li>{@code MATRIX}: SOURCE becomes the scope nodes of the section or block (whole-set matching), PRESENT and
  *       COUNT become required topic-quota minimums, EXACT adds a {@link Cap}, ONLY_IN_GROUP adds exclusions for
  *       every other block and, when it carries a number, behaves as COUNT on its group.
+ *   <li>A rule with a {@code questionKind} (uniworkos UNI-1770) acts on the blocks of that kind: its SOURCE goes to
+ *       each of them, its minimum is a section quota limited to their ids, its EXACT a cap over them, and a percent
+ *       is taken of their units. A kind with no block compiles to nothing.
  * </ul>
  *
  * A percent is turned into units of its scope (section question count, or block units), rounded half up as the web
@@ -64,6 +67,10 @@ public final class MapidRuleCompiler {
         Map<String, Set<UUID>> exclusions = new LinkedHashMap<>();
         if (section.mapidMode() == MapidMode.MATRIX) {
             for (MapidRule rule : section.mapidRules()) {
+                if (rule.groupId() == null && rule.questionKind() != null) {
+                    kindRule(rule, section, groupSources, sectionQuotas, caps);
+                    continue;
+                }
                 QuestionBlock target = rule.groupId() == null ? null : blocks.get(rule.groupId());
                 if (rule.groupId() != null && target == null) {
                     continue;
@@ -124,6 +131,52 @@ public final class MapidRuleCompiler {
         return new KnowledgeScope(List.of(), legacy.competencyCodes(), matrix ? null : legacy.everyChildInScope());
     }
 
+    /** A rule over every block of one question kind; ONLY_IN_GROUP needs one group and is refused on save. */
+    private static void kindRule(MapidRule rule, ExamSection section, Map<String, List<List<UUID>>> groupSources,
+            List<TopicQuota> sectionQuotas, List<Cap> caps) {
+        List<String> ids = section.blocks().stream().filter(rule::covers).map(QuestionBlock::id).toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        switch (rule.type()) {
+            case SOURCE -> {
+                if (!rule.nodeIds().isEmpty() || !rule.unresolved().isEmpty()) {
+                    ids.forEach(id -> groupSources.computeIfAbsent(id, key -> new ArrayList<>())
+                            .add(List.copyOf(rule.nodeIds())));
+                }
+            }
+            case PRESENT -> sectionQuotas.add(kindQuota(rule, 1, ids));
+            case COUNT -> {
+                Integer number = rule.percent() != null ? fromPercent(rule.percent(), units(section, ids)) : rule.count();
+                if (number == null) {
+                    throw new IllegalArgumentException("MAPID rule " + rule.id() + " needs a count or a percent");
+                }
+                if (number > 0) {
+                    sectionQuotas.add(kindQuota(rule, number, ids));
+                }
+                if (rule.comparator() == MapidComparator.EXACT) {
+                    caps.add(new Cap(rule.id(), Cap.Scope.GROUPS, null, ids, rule.nodeIds(), number));
+                }
+            }
+            case ONLY_IN_GROUP -> throw new IllegalArgumentException("MAPID rule " + rule.id() + " needs a group");
+        }
+    }
+
+    private static TopicQuota kindQuota(MapidRule rule, int count, List<String> blockIds) {
+        return new TopicQuota(rule.id(), null, rule.nodeIds(), count, QuotaBasis.QUESTION, QuotaEnforcement.REQUIRED,
+                List.of(), List.of(), blockIds);
+    }
+
+    private static int units(ExamSection section, List<String> blockIds) {
+        var counts = BlockCounts.resolve(section, null);
+        int total = 0;
+        for (String id : blockIds) {
+            Integer count = counts.of(id);
+            total += count == null ? 0 : count;
+        }
+        return total;
+    }
+
     private static void count(MapidRule rule, ExamSection section, QuestionBlock target,
             List<TopicQuota> sectionQuotas, Map<String, List<TopicQuota>> blockQuotas, List<Cap> caps) {
         Integer number = rule.percent() != null
@@ -136,7 +189,7 @@ public final class MapidRuleCompiler {
         }
         if (rule.comparator() == MapidComparator.EXACT) {
             caps.add(new Cap(rule.id(), target == null ? Cap.Scope.SUBJECT : Cap.Scope.GROUP,
-                    target == null ? null : target.id(), rule.nodeIds(), number));
+                    target == null ? null : target.id(), List.of(), rule.nodeIds(), number));
         }
     }
 

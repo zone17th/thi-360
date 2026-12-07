@@ -105,7 +105,7 @@ public class ExamPreviewStore {
                     null, config.path("scope").asText(), timing, duration, max, scoring, Instant.EPOCH, null);
             String kindItemId = text(config, "kindItemId");
             exam.changeScope(kindItemId == null ? null : UUID.fromString(kindItemId),
-                    config.path("scope").asText(), text(config, "partCode"), null,
+                    config.path("scope").asText(), ExamPartCodes.fromConfig(config), null,
                     integer(config, "structureYear"), integer(config, "matrixYear"),
                     config.path("yearsConfirmed").asBoolean(), text(config, "templateCode"),
                     timing, duration, max, null, Instant.EPOCH);

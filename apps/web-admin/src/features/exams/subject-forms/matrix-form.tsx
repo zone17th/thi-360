@@ -10,7 +10,7 @@ import { MatrixDistributionBlock } from "./matrix-distribution-block";
 import { HsaRoleScopeFooter, hsaMatrixSlotOptions, MatrixFormHsa } from "./matrix-form-hsa";
 import { resolveMatrixDefaultSnapshot, structureOf } from "./matrix-form-model";
 import { MatrixStructureBlock } from "./matrix-structure-block";
-import { subjectFormFor } from "./registry";
+import { REVIEW_FORM_KIND, subjectFormFor } from "./registry";
 import { SubjectFormHeader } from "./subject-form-header";
 
 type MatrixKindSlot = ComponentType<MatrixBlockProps>;
@@ -23,6 +23,8 @@ const kindSlots: Record<string, { slot: MatrixKindSlot; options: MatrixKindSlotO
   SPT: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   SP2E: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   TSA: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
+  // Bài ôn theo môn: khối như Toán HSA cho mọi môn (uniworkos 1771).
+  [REVIEW_FORM_KIND]: { slot: MatrixFormHsa, options: { placement: "after-structure", structureVariant: "default" } },
 };
 
 export function registerMatrixKindSlot(kindCode: string, slot: MatrixKindSlot, options: MatrixKindSlotOptionsResolver = {}): () => void {
@@ -51,6 +53,7 @@ export function MatrixForm(props: SubjectFormRendererProps) {
     template = null,
     templates,
     baselineParts,
+    targetControl,
   } = props;
   const { section, option } = context;
   const t = useTranslations("exams.structure.subject");
@@ -121,6 +124,7 @@ export function MatrixForm(props: SubjectFormRendererProps) {
       choiceGroupLabel={section.choiceGroup ? t(`choiceGroup.${section.choiceGroup}`) : null}
       count={total}
       allocated={structureOf(section).total}
+      targetControl={targetControl}
       examId={examId}
       templateLocked={templateLocked}
       action={headerAction}

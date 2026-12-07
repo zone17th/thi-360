@@ -419,7 +419,9 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
             List<String> before = db.queryForList(rows, String.class);
             assertThat(before).hasSizeGreaterThan(18);
             assertThat(tsaTemplates(db)).isZero();
-            migrate(Routing.TARGET.get(), null);
+            // Only the TSA migration itself: later migrations may change other kinds' templates on purpose
+            // (V202612071200 strips the default row labels of SP2E, SPT, THPTQG, H-SCA).
+            migrateThrough(Routing.TARGET.get(), "tsa templates");
             assertThat(tsaTemplates(db)).isEqualTo(9);
             assertThat(db.queryForList(rows, String.class)).isEqualTo(before);
             return null;
@@ -461,6 +463,14 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
             config.target(all[stop - 1].getVersion());
         }
         config.load().migrate();
+    }
+
+    /** Migrates up to and including the migration whose description is {@code description}. */
+    private void migrateThrough(DataSource target, String description) {
+        var config = Flyway.configure().configuration(flyway.getConfiguration()).dataSource(target);
+        MigrationInfo found = java.util.Arrays.stream(config.load().info().all())
+                .filter(info -> description.equals(info.getDescription())).findFirst().orElseThrow();
+        config.target(found.getVersion()).load().migrate();
     }
 
     private static int tsaTemplates(JdbcTemplate db) {

@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "c974e6eb00bb2b9cb4a1fafd6c80243b305046368057b479246d24626e848555",
+  "checkFingerprint" : "31ea5acc75fdb2db3e9d75a79e06cee0086d73c62649302bdeaf1a8ad54ed22e",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:3",
@@ -57,13 +57,7 @@
           "setSize" : "n:5",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_KHOA_HOC" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_THONG_TIN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "SPT_VAN_READING",
           "topicQuotas" : [ ]
@@ -124,5 +118,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "349acb0ef82e4178571c233c01380d452b6a77c9322ed24f1460c9bc1cb0fc5f"
+  "structureHash" : "292a2b3f369f5dde946d0b490de5dc92726690fbccef0438815e2d403b024cab"
 }

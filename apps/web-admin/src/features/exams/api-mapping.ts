@@ -295,6 +295,7 @@ function mapMapidRules(rules: readonly Schemas["MapidRule"][]): MapidRule[] {
     id: rule.id ?? "",
     type: rule.type ?? "PRESENT",
     groupId: rule.groupId ?? null,
+    ...(rule.questionKind ? { questionKind: rule.questionKind } : {}),
     nodeIds: rule.nodeIds ?? [],
     ...(rule.comparator ? { comparator: rule.comparator } : {}),
     ...(rule.count !== undefined && rule.count !== null ? { count: rule.count } : {}),
@@ -429,6 +430,7 @@ export function mapExamSummary(row: Schemas["ExamSummaryResponse"]): ExamSummary
     englishOption: row.hasEnglishOption,
     combinationCount: row.combinationCount,
     partCode: nullable(row.partCode),
+    partCodes: row.partCodes ?? (row.partCode ? [row.partCode] : []),
     subjectCode: nullable(row.subjectCode),
     timing: row.timing as ExamTiming,
     maxScore: nullable(row.maxScore),
@@ -616,6 +618,7 @@ export function mapExamTemplate(response: Schemas["ExamTemplateResponse"]): Exam
     fixedCounts: nullable(response.fixedCounts),
     fixedBlockCounts: nullable(response.fixedBlockCounts),
     omittedLocked: nullable(response.omittedLocked),
+    active: nullable(response.active),
     parts: mapParts(document.parts).map((part, index) => {
       // Khi bản tóm tắt có `partId`, khớp đúng theo id phần (không ghép nhầm theo vị trí nếu thiếu hoặc lệch thứ tự).
       const summary = hasIds ? (part.id ? summaries.find((item) => item.partId === part.id) : undefined) : summaries[index];

@@ -597,7 +597,8 @@ class ExamLiteratureRowsIT extends AbstractSubjectLimitsIT {
     }
 
     @Test
-    void anotherSubjectOfALockedTemplateStaysLocked() throws Exception {
+    void anotherSubjectOfAnHscaTemplateIsNoLongerLocked() throws Exception {
+        // uniworkos 1769: H-SCA templates no longer fix their row counts; an added row is a normal edit.
         String base = create("HSCA", "SUBJECT", null, "TOAN", null);
         BigDecimal scale = exam(base).path("maxScore").decimalValue();
         JsonNode before = structure(base);
@@ -605,7 +606,7 @@ class ExamLiteratureRowsIT extends AbstractSubjectLimitsIT {
         addRow(edited, "TOAN", 1, null);
         save(base, before, edited);
         assertScale(base, scale);
-        assertThat(codes(check(base))).contains("BLOCK_COUNT_LOCKED");
+        assertThat(codes(check(base))).doesNotContain("BLOCK_COUNT_LOCKED");
     }
 
     /** A PUT writes the default {@code answerTypeLocked: false} out; that is the same structure. */

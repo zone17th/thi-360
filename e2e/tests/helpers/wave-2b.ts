@@ -318,9 +318,9 @@ export async function getStructureSummary(admin: AdminApi, id: string): Promise<
   return body<{ parts: SummaryRowLite[] }>(await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}/structure/summary`), 200);
 }
 
-/** Các thẻ phần của nhóm "Phần thi" ở bước 1 (bài theo phần): tên của từng thẻ. */
+/** Các thẻ phần của nhóm "Phần thi" ở bước 1 (bài theo phần, chọn một hoặc nhiều phần): tên của từng thẻ. */
 export async function partCardNames(page: Page): Promise<string[]> {
-  const cards = page.getByRole("group", { name: /^Phần thi/ }).getByRole("radio");
+  const cards = page.getByRole("group", { name: /^Phần thi/ }).getByRole("checkbox");
   await expect(cards.first(), "nhóm Phần thi chưa hiện thẻ nào").toBeVisible();
   return cards.evaluateAll((elements) =>
     elements.map((element) => {
@@ -478,22 +478,40 @@ export interface UiExamSpec {
   kind: UiExamKind;
   /** Phạm vi ngắn gọn cũ: "Cả môn" là `SUBJECT` với môn bắt buộc; "Theo phần" của kỳ thi mới đi qua `scopeLabel` + `part`. */
   scope: "FULL" | "SUBJECT";
-  /** Nhãn thẻ phạm vi khi khác mặc định: "Cả môn", "Theo phần", "Nghe", "Đọc", "Nghe và Đọc". */
+  /** Nhãn thẻ phạm vi khi khác mặc định: "Theo môn", "Theo phần" (V-SAT: "Cả môn"). */
   scopeLabel?: string | RegExp;
   /** Mã môn (khóa của `SUBJECT_NAME`) khi phạm vi là Theo môn/Cả môn hoặc bài theo phần chọn môn trước. */
   subject?: string;
-  /** Chọn môn trước phạm vi (H-SCA, V-SAT, THPTQG theo phần): bỏ trống để helper tự phát hiện ô Môn đã hiện. */
+  /** Chọn môn trước phạm vi (V-SAT, THPTQG theo phần): bỏ trống để helper tự phát hiện ô Môn đã hiện. */
   subjectFirst?: boolean;
-  /** Tên thẻ của phần trong nhóm "Phần thi" (bài theo phần; mặc định phần đầu tiên đã chọn sẵn). */
+  /** Tên thẻ của phần trong nhóm "Phần thi" (bài theo phần; mặc định phần đầu tiên đã chọn sẵn): chỉ phần này được chọn. */
   part?: string | RegExp;
+  /** Bài nhiều phần (UNI-3060): tên thẻ của từng phần được chọn; các phần khác bỏ chọn. */
+  parts?: ReadonlyArray<string | RegExp>;
   /** Chọn thẻ "Tự thiết lập bài ôn" (chỉ phạm vi theo môn). */
   review?: boolean;
   code: string;
   name: string;
   /** Câu báo phải hiện ở bước 1 sau khi chọn xong kỳ thi, phạm vi, môn (ví dụ "chỉ lưu nháp"). */
   notice?: string;
-  /** Số nhập vào ô của bảng tổng quan (bài ôn không có số mặc định). Bỏ trống: giữ số của mẫu. */
+  /** Số nhập vào ô của bảng tổng quan. Bỏ trống: giữ số của mẫu. Bài ôn không có bảng (đặt ở bước 2, uniworkos 1771). */
   overview?: { questionCount?: number; durationMinutes?: number; maxScore?: number };
+}
+
+/**
+ * Chọn đúng các thẻ phần đã nêu trong nhóm "Phần thi" (ô đánh dấu, UNI-3060): đánh dấu từng phần cần, rồi bỏ các phần
+ * còn lại. Nhóm luôn giữ ít nhất một phần nên đánh dấu trước rồi mới bỏ.
+ */
+export async function choosePartCards(page: Page, names: ReadonlyArray<string | RegExp>): Promise<void> {
+  const group = page.getByRole("group", { name: /^Phần thi/ });
+  for (const name of names) await group.getByRole("checkbox", { name }).check();
+  const cards = group.getByRole("checkbox");
+  for (let index = 0; index < (await cards.count()); index += 1) {
+    const card = cards.nth(index);
+    const label = (await card.evaluate((element) => (element as HTMLInputElement).labels?.[0]?.textContent ?? "")).trim();
+    const wanted = names.some((name) => (typeof name === "string" ? label.startsWith(name) : name.test(label)));
+    if (!wanted && (await card.isChecked())) await card.uncheck();
+  }
 }
 
 /** Ô chọn môn của bước 1 (hiện khi phạm vi theo môn/cả môn hoặc theo phần chọn môn trước). */
@@ -545,13 +563,20 @@ export async function fillExamStep1InUi(page: Page, spec: UiExamSpec): Promise<v
   const scopeRadio = page.getByRole("radio", { name: scopeName });
   if ((await scopeRadio.count()) > 0) await scopeRadio.check();
   if (!subjectPicked) await pickSubjectNow();
-  if (spec.part) await page.getByRole("radio", { name: spec.part }).check();
+  const wantedParts = spec.parts ?? (spec.part ? [spec.part] : []);
+  if (wantedParts.length > 0) await choosePartCards(page, wantedParts);
   if (spec.review) await page.getByRole("radio", { name: /^Tự thiết lập bài ôn/ }).check();
   if (spec.notice) await expect(page.getByText(spec.notice)).toBeVisible();
 
   const countCell = page.getByRole("textbox", { name: /^Số câu của/ }).first();
+  if (spec.review) {
+    // Bài ôn theo môn (uniworkos 1771): bước 1 không có bảng tổng quan; số câu, thời lượng, thang điểm đặt ở bước 2.
+    await expect(page.getByText(/^Bài ôn không khai cấu trúc ở bước này/)).toBeVisible();
+    await expect(countCell).toHaveCount(0);
+    return;
+  }
   await expect(countCell).toBeVisible();
-  if (!spec.review) await expect(countCell).not.toHaveValue("");
+  await expect(countCell).not.toHaveValue("");
   await fillOverviewCell(page, /^Số câu của/, spec.overview?.questionCount);
   await fillOverviewCell(page, /^Thời lượng (của|chung)/, spec.overview?.durationMinutes);
   await fillOverviewCell(page, /^Điểm tối đa$/, spec.overview?.maxScore);

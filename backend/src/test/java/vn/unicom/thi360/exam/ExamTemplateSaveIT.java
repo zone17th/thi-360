@@ -33,8 +33,9 @@ class ExamTemplateSaveIT extends AbstractIntegrationTest {
         var templates = jdbc.queryForList("""
                 select code, kind_code, scope, part_code, subject_code, build_mode, active, publishable,
                        structure::text as document
-                from exam.exam_template where build_mode = 'STANDARD' order by code
+                from exam.exam_template where build_mode = 'STANDARD' and active order by code
                 """);
+        // Retired templates (active = false, e.g. VACT_PART_THINKING since V202612071510) stay only for old exams.
         assertThat(templates).isNotEmpty();
         Set<String> failures = new LinkedHashSet<>();
         for (var template : templates) {

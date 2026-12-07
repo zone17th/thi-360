@@ -3,6 +3,7 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { getErrorStatus } from "@/lib/api/query-client";
+import { markCheckRan } from "./check-session";
 import { EXAM_REVIEW_QUERY_KEYS, EXAMS_QUERY_KEYS } from "./keys";
 import {
   generatePreview,
@@ -14,6 +15,7 @@ import {
   runExamCheck,
   startDeepCheck,
 } from "./review-api";
+import type { ExamDetail } from "./types";
 import type {
   ExamCheckResult,
   GeneratePreviewRequest,
@@ -51,6 +53,7 @@ export function useRunExamCheck(examId: string) {
     },
     onSuccess: async (result) => {
       queryClient.setQueryData(EXAM_REVIEW_QUERY_KEYS.check(examId), result);
+      markCheckRan(examId);
       await invalidate();
     },
   });
@@ -84,9 +87,36 @@ interface UseDeepCheckOptions {
   onDone?: (result: ExamCheckResult) => void;
 }
 
-const trackedRunsByClient = new WeakMap<QueryClient, Map<string, string>>();
+/**
+ * Dấu vân tay của cấu hình bước 1 (uniworkos 1772): kỳ thi, phạm vi, các phần, môn, mẫu và năm. Lần kiểm tra kỹ
+ * bắt đầu với cấu hình khác thuộc luồng cũ, không theo dõi tiếp khi quay lại bước kiểm tra.
+ */
+export function examSetupFingerprint(
+  exam: Pick<
+    ExamDetail,
+    "kind" | "scope" | "partCodes" | "subjectCode" | "templateCode" | "buildMode" | "structureYear" | "matrixYear"
+  >,
+): string {
+  return JSON.stringify([
+    exam.kind,
+    exam.scope,
+    exam.partCodes,
+    exam.subjectCode,
+    exam.templateCode,
+    exam.buildMode,
+    exam.structureYear,
+    exam.matrixYear,
+  ]);
+}
 
-function trackedRunsOf(client: QueryClient): Map<string, string> {
+interface TrackedRun {
+  runId: string;
+  setup: string;
+}
+
+const trackedRunsByClient = new WeakMap<QueryClient, Map<string, TrackedRun>>();
+
+function trackedRunsOf(client: QueryClient): Map<string, TrackedRun> {
   let runs = trackedRunsByClient.get(client);
   if (!runs) {
     runs = new Map();
@@ -97,15 +127,21 @@ function trackedRunsOf(client: QueryClient): Map<string, string> {
 
 export function useDeepCheck(
   examId: string,
+  setup: string,
   { active = true, onDone }: UseDeepCheckOptions = {},
 ): DeepCheck {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateExam(examId, { includeCheck: false });
   const trackedRuns = trackedRunsOf(queryClient);
-  const [runId, setTrackedRun] = useState<string | null>(() => trackedRuns.get(examId) ?? null);
+  const [runId, setTrackedRun] = useState<string | null>(() => {
+    const tracked = trackedRuns.get(examId);
+    if (tracked?.setup === setup) return tracked.runId;
+    trackedRuns.delete(examId);
+    return null;
+  });
   const setRunId = (next: string | null) => {
     if (next === null) trackedRuns.delete(examId);
-    else trackedRuns.set(examId, next);
+    else trackedRuns.set(examId, { runId: next, setup });
     setTrackedRun(next);
   };
   const starter = useMutation({
@@ -130,6 +166,7 @@ export function useDeepCheck(
   const finished = run.data?.state === "DONE" ? run.data.result : null;
   const finish = useEffectEvent((result: ExamCheckResult) => {
     queryClient.setQueryData(EXAM_REVIEW_QUERY_KEYS.check(examId), result);
+    markCheckRan(examId);
     void invalidate();
     onDone?.(result);
   });

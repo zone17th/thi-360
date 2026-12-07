@@ -10,7 +10,7 @@ import { focusMapidRuleWhenReady, isReferenceStrand, mapidViewMode, recomputeCha
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
 import type { ContentReference } from "@/features/content/types";
 import { getErrorStatus } from "@/lib/api/query-client";
-import { examQuotaBlockers, fillReviewCounts, rendersReviewPanel, type SaveBlocker, saveBlockers } from "../allocation";
+import { examQuotaBlockers, fillReviewCounts, type SaveBlocker, saveBlockers } from "../allocation";
 import {
   HsaExamContext,
   hsaLoadedBaselines,
@@ -28,7 +28,7 @@ import { examTabFromPathname, examTabHref, isFromReview, REVIEW_ROW_PARAM, revie
 import { readReviewRow, revealReviewRow } from "../review-row-location";
 import { addPoolSection } from "../coded-part";
 import type { MatrixAxes } from "../matrix";
-import { useExam, useExamKindRules, useExamStructure, useExamStructureSummary, useExamTemplates, useUpdateExamStructure } from "../queries";
+import { useExam, useExamKindRules, useExamStructure, useExamStructureSummary, useExamTemplates, useUpdateExamInfo, useUpdateExamStructure } from "../queries";
 import { withSectionTarget } from "../structure-rules";
 import { ExamsApiError } from "../errors";
 import type { ExamDetail, ExamKindStructureRules, ExamPart, ExamQuota, ExamSection, ExamStructure, ExamTemplate } from "../types";
@@ -70,11 +70,14 @@ import { ExamStructureList } from "./exam-structure-list";
 import { ExamStructurePartPanel } from "./exam-structure-part-panel";
 import { buildQuickCheckItems, type QuickCheckItem } from "./exam-structure-quick-check";
 import { ExamStructureSubjectPanel } from "./exam-structure-subject-panel";
+import { SectionCheckStatusContext, SectionCheckStatusHint } from "./section-check-status";
 import { ExamStructureAlertsBanner, ExamStructureStatusStrip } from "./exam-structure-summary";
 import { ExamName, reviewHref, richNodes } from "./exam-review-shared";
 import { showsStructureVersion, StructureVersionPicker } from "./structure-version-picker";
 import { SubjectChoiceNav } from "./subject-choice-nav";
-import { PracticeReviewSubjectPanel } from "./practice-review-subject-panel";
+import { ReviewSettingsFields, reviewDurationValid, reviewScaleValid } from "./review-settings-fields";
+import { usePartNames } from "./create-exam-fields";
+import { vactSectionPartCode } from "../create-exam-row-label";
 import { ReferenceStrands } from "./reference-strands";
 import { ScoringExamples, StrandReference } from "./scoring-examples";
 import { useUnsavedChangesGuard } from "@/features/shell/unsaved-changes-guard";
@@ -86,6 +89,8 @@ import { subjectFormLimits } from "../subject-forms/limits";
 import { MATRIX_ISSUE_CODES } from "../subject-forms/matrix-blocking";
 import { focusFormTarget, formTarget, isTsaTargetField, type FormTarget } from "../subject-forms/navigation";
 import { createRawInputStore } from "../subject-forms/raw-input-store";
+import { formKindCode, rowsWithoutDefaultConditions } from "../subject-forms/registry";
+import { SubjectTargetField } from "../subject-forms/subject-target-field";
 import { isLiteratureSection, newLiteratureRow, omittedWhenSaved, removableRow, removeLiteratureRow, rowAddState, scaleChange, syncLiterature } from "../literature-rows";
 import { sectionCaseCounts } from "../subject-matrix";
 import { KIND_PANELS } from "../subject-forms/kind-panels";
@@ -272,8 +277,10 @@ function StructureEditor({
   const examsT = useTranslations("exams");
   const format = useFormatter();
   const lookup = useReferenceLookup(reference);
+  const partNames = usePartNames();
   const mapidText = useMapidRuleText(reference);
   const save = useUpdateExamStructure(exam.id);
+  const saveInfo = useUpdateExamInfo(exam.id);
   const savingRef = useRef(false);
   const [saveFailure, setSaveFailure] = useState<{ message: string; retryable: boolean; retryOptions: { onSaved?: () => void; onFailed?: (message: string) => void } } | null>(null);
   const summaryQuery = useExamStructureSummary(exam.id);
@@ -298,7 +305,22 @@ function StructureEditor({
   const [rawInputs] = useState(createRawInputStore);
   const rawEntries = useSyncExternalStore(rawInputs.subscribe, rawInputs.getSnapshot, rawInputs.getSnapshot);
   /** Có thay đổi chưa lưu khi bản nháp khác bản đã nạp hoặc còn nhập thô; dùng cho mọi chỗ hỏi trước khi mất dữ liệu. `dirty` giữ nghĩa cũ (chỉ bản nháp) cho danh sách thay đổi. */
-  const hasUnsavedChanges = draftDirty || rawEntries.length > 0;
+  // Bài ôn theo môn (uniworkos 1771): thời lượng chung và thang điểm đặt ở bước 2, thuộc thông tin bài (PATCH) và lưu cùng nút Lưu.
+  // Chỉ giữ giá trị người dùng đã sửa; chưa sửa thì đọc từ bài.
+  const [reviewEdits, setReviewEdits] = useState<{ durationMinutes?: number | null; maxScore?: number | null }>({});
+  // Bài SHARED chưa có thời lượng đọc về 0 (tổng các phần); 0 không phải thời lượng hợp lệ nên coi như chưa đặt.
+  const reviewSavedDuration = exam.durationMinutes > 0 ? exam.durationMinutes : null;
+  const reviewInfoPatch: { durationMinutes?: number; maxScore?: number } = {};
+  if (reviewMode && exam.timing === "SHARED" && reviewEdits.durationMinutes != null && reviewEdits.durationMinutes !== reviewSavedDuration) {
+    reviewInfoPatch.durationMinutes = reviewEdits.durationMinutes;
+  }
+  if (reviewMode && reviewEdits.maxScore != null && reviewEdits.maxScore !== exam.maxScore) reviewInfoPatch.maxScore = reviewEdits.maxScore;
+  // Bài ôn theo phần (PER_PART): thời lượng nằm ở phần của bản nháp.
+  const reviewInfoInvalid =
+    !reviewDurationValid(reviewEdits.durationMinutes ?? null) ||
+    !reviewScaleValid(reviewEdits.maxScore ?? null) ||
+    (reviewMode && exam.timing !== "SHARED" && draft.some((part) => part.durationMinutes != null && !Number.isInteger(part.durationMinutes)));
+  const hasUnsavedChanges = draftDirty || rawEntries.length > 0 || Object.keys(reviewInfoPatch).length > 0;
   const dirty = draftDirty;
   // Dữ liệu mới từ máy chủ (sau khi lưu, hoặc lane khác làm mới) chỉ thay bản nháp khi không còn gì chưa lưu, kể cả nhập thô.
   if (syncKey !== syncedKey) {
@@ -395,10 +417,8 @@ function StructureEditor({
   const compactTarget = routedTarget !== null && routedTarget.kind !== "LEGACY_BLOCK" ? routedTarget : null;
   const current = useMemo<StructureSelection | null>(
     () =>
-      requestedBlock && (compactTarget !== null || (reviewMode && rendersReviewPanel(requestedBlock.section, reviewMode)))
-        ? { kind: "section", sectionId: requestedBlock.section.id }
-        : requested,
-    [requestedBlock, compactTarget, reviewMode, requested],
+      requestedBlock && compactTarget !== null ? { kind: "section", sectionId: requestedBlock.section.id } : requested,
+    [requestedBlock, compactTarget, requested],
   );
   // Đặt focus vào ô (MT) hay dòng (DS) của đích sau khi môn vẽ xong (R-15): đích của `?block=`, bấm lỗi, bấm tóm tắt, hoặc của lỗi chặn lưu.
   const activeTarget = focusRequest?.target ?? compactTarget;
@@ -434,15 +454,23 @@ function StructureEditor({
     }),
     [reference],
   );
+  const sectionName = useCallback(
+    (section: ExamSection) => {
+      const partCode = vactSectionPartCode(exam.kind, section);
+      return partCode ? partNames.partName(partCode) : lookup.subject(section.subjectCode);
+    },
+    [exam.kind, partNames, lookup],
+  );
   const names = useMemo<StructureNames>(
     () => ({
       subject: lookup.subject,
+      section: sectionName,
       difficulty: lookup.difficulty,
       combination: (code) =>
         reference.combinations.find((combination) => combination.code === code)?.subjectCodes.map(lookup.subject).join(" – ") ??
         code,
     }),
-    [lookup, reference],
+    [lookup, reference, sectionName],
   );
   const shared = exam.timing === "SHARED";
   const issues = useMemo(() => validateDraft(draft, axes, { timing: exam.timing }), [draft, axes, exam.timing]);
@@ -466,7 +494,7 @@ function StructureEditor({
 
   const handleAddBlock = (location: DraftLocation, section: ExamSection) => {
     const name = t("newBlockName", { subject: lookup.subject(section.subjectCode) });
-    const block = literature(section) ? newLiteratureRow(section, name) : newBlock(name);
+    const block = literature(section) ? newLiteratureRow(section, name, rowsWithoutDefaultConditions(exam.kind)) : newBlock(name);
     editDraft((parts) => addBlock(parts, location, block));
     selectNow({ kind: "block", blockId: block.id });
     announce(t("blockAdded", { name: block.name }));
@@ -533,7 +561,7 @@ function StructureEditor({
   );
 
   const runSave = (options: { onSaved?: () => void; onFailed?: (message: string) => void } = {}) => {
-    if (savingRef.current || save.isPending) return;
+    if (savingRef.current || save.isPending || saveInfo.isPending) return;
     if (kindRulesError) {
       const message = tsaT("rows.rulesLoadError");
       if (!options.onFailed) notify.error(message);
@@ -562,10 +590,17 @@ function StructureEditor({
       options.onFailed?.(message);
       return;
     }
+    if (reviewInfoInvalid) {
+      const message = t("reviewInfoBlocked");
+      if (!options.onFailed) notify.error(message);
+      announce(message);
+      options.onFailed?.(message);
+      return;
+    }
     savingRef.current = true;
     setSaveFailure(null);
-    save.mutate(
-      { parts: draft, examQuotas: quotas, expectedRevision: exam.revision },
+    const putStructure = (revision: number) => save.mutate(
+      { parts: draft, examQuotas: quotas, expectedRevision: revision },
       {
         onSuccess: () => {
           savingRef.current = false;
@@ -583,31 +618,47 @@ function StructureEditor({
           announce(message);
           options.onSaved?.();
         },
-        onError: (error) => {
-          savingRef.current = false;
-          const status = getErrorStatus(error);
-          const message = saveErrorText(error);
-          // 422 của khối chỉ tiêu chủ đề hiện ngay ở khối đó (H20), không chỉ ở thông báo nổi: mở nhóm, môn đang quá hạn mức.
-          const topic = (error instanceof ExamsApiError ? error.fieldErrors : []).find((item) => /topicQuotas/.test(item.field));
-          if (topic) {
-            setTopicFailure({ code: topic.code === "PERCENT_OUT_OF_RANGE" ? "PERCENT_OUT_OF_RANGE" : "MAX_TOPIC_QUOTAS", snapshot: draftSnapshot });
-            const over = saveBlockers(draft, axes).find((item) => item.kind === "TOPIC_MAX");
-            if (over) selectNow(over.blockId ? { kind: "block", blockId: over.blockId } : { kind: "section", sectionId: over.sectionId });
-          }
-          if (error instanceof ExamsApiError && error.code === "EXAM_QUOTA_SCOPE_INVALID") {
-            setQuotaScopeFailure(JSON.stringify(quotas));
-            selectNow({ kind: "exam" });
-          }
-          // Có `onFailed` thì nơi gọi tự hiện lỗi (ví dụ `role="alert"` trong hộp thoại chuyển mục); không toast kẻo trùng.
-          if (!options.onFailed) {
-            if (exam.kind in KIND_PANELS) setSaveFailure({ message, retryable: status !== 422, retryOptions: options });
-            notify.error(message);
-          }
-          announce(message);
-          options.onFailed?.(message);
-        },
+        onError: (error) => failSave(error),
       },
     );
+    const failSave = (error: unknown) => {
+      savingRef.current = false;
+      const status = getErrorStatus(error);
+      const message = saveErrorText(error);
+      // 422 của khối chỉ tiêu chủ đề hiện ngay ở khối đó (H20), không chỉ ở thông báo nổi: mở nhóm, môn đang quá hạn mức.
+      const topic = (error instanceof ExamsApiError ? error.fieldErrors : []).find((item) => /topicQuotas/.test(item.field));
+      if (topic) {
+        setTopicFailure({ code: topic.code === "PERCENT_OUT_OF_RANGE" ? "PERCENT_OUT_OF_RANGE" : "MAX_TOPIC_QUOTAS", snapshot: draftSnapshot });
+        const over = saveBlockers(draft, axes).find((item) => item.kind === "TOPIC_MAX");
+        if (over) selectNow(over.blockId ? { kind: "block", blockId: over.blockId } : { kind: "section", sectionId: over.sectionId });
+      }
+      if (error instanceof ExamsApiError && error.code === "EXAM_QUOTA_SCOPE_INVALID") {
+        setQuotaScopeFailure(JSON.stringify(quotas));
+        selectNow({ kind: "exam" });
+      }
+      // Có `onFailed` thì nơi gọi tự hiện lỗi (ví dụ `role="alert"` trong hộp thoại chuyển mục); không toast kẻo trùng.
+      if (!options.onFailed) {
+        if (exam.kind in KIND_PANELS) setSaveFailure({ message, retryable: status !== 422, retryOptions: options });
+        notify.error(message);
+      }
+      announce(message);
+      options.onFailed?.(message);
+    };
+    // Bài ôn: lưu thời lượng, thang điểm (PATCH) trước, rồi cấu trúc với revision mới.
+    if (Object.keys(reviewInfoPatch).length > 0) {
+      saveInfo.mutate(
+        { ...reviewInfoPatch, expectedRevision: exam.revision },
+        {
+          onSuccess: (detail) => {
+            setReviewEdits({});
+            putStructure(detail.revision);
+          },
+          onError: failSave,
+        },
+      );
+    } else {
+      putStructure(exam.revision);
+    }
   };
 
   const blockingIssues = useMemo(
@@ -632,7 +683,7 @@ function StructureEditor({
             return `${subjectLabel}: ${tsaT(issue.message.key, issue.message.values)}`;
           }
           const section = findSection(draft, issue.sectionId)?.section;
-          const limits = section ? subjectFormLimits(exam.kind, section.subjectCode) : null;
+          const limits = section ? subjectFormLimits(formKindCode(selectionExam), section.subjectCode) : null;
           const storedRaw = rawEntries.find(
             (entry) => entry.sectionId === issue.sectionId && entry.blockId === issue.blockId && entry.field === issue.field,
           );
@@ -663,7 +714,7 @@ function StructureEditor({
         rateBlockedText: t("rateBlocked"),
         overviewLabel: t("list.overview"),
       }),
-    [draft, quotas, axes, issues, blockingIssues, rateInvalid, current, lookup, issueText, exam.kind, rawEntries, matrixErrorsT, t, commonT, tsaT, ruleBlockedText],
+    [draft, quotas, axes, issues, blockingIssues, rateInvalid, current, lookup, issueText, selectionExam, rawEntries, matrixErrorsT, t, commonT, tsaT, ruleBlockedText],
   );
 
   // Chỉ tính danh sách kiểm tra nhanh khi panel đang mở để tránh quét toàn bài ở mỗi phím gõ.
@@ -753,11 +804,11 @@ function StructureEditor({
     }
     if (target.kind === "section") {
       const found = findSection(parts, target.sectionId);
-      return found ? lookup.subject(found.section.subjectCode) : null;
+      return found ? sectionName(found.section) : null;
     }
     const found = findBlock(parts, target.blockId);
     if (!found) return null;
-    return scope ? lookup.subject(found.section.subjectCode) : found.block.name || t("block.untitled");
+    return scope ? sectionName(found.section) : found.block.name || t("block.untitled");
   };
   const leaveItemName = leaveOpen && current ? selectionName(draft, current, true) : null;
   const leaveDestination: LeaveDestination = (() => {
@@ -790,7 +841,7 @@ function StructureEditor({
   };
   const summaryLoad = summaryQuery.isPending ? "loading" : summaryQuery.data ? "ready" : "unavailable";
 
-  // SPT, SP2E bỏ khối Phiên bản cấu trúc và ghi chú của mẫu (UNI-2876); dải trên chỉ còn khi có ghi chú khác cần hiện.
+  // SPT, SP2E (UNI-2876), H-SCA (uniworkos 1762) bỏ khối Phiên bản cấu trúc và ghi chú của mẫu; dải trên chỉ còn khi có ghi chú khác cần hiện.
   const versionBlock = showsStructureVersion(exam.kind);
   const hasVersionPicker =
     versionBlock &&
@@ -808,12 +859,12 @@ function StructureEditor({
       ? null
       : (summaryQuery.data ?? null);
   const sectionStrandTable =
-    sectionContext && !rendersReviewPanel(sectionContext.section, reviewMode)
+    sectionContext && !reviewMode
       ? strandTable(sectionContext.section, quotas, exam.scope)
       : null;
 
   const section = sectionContext?.section;
-  const strandMode = section && supportsMapidRules(exam.kind, section.subjectCode) && !rendersReviewPanel(section, reviewMode) ? mapidViewMode(section) : null;
+  const strandMode = section && supportsMapidRules(exam.kind, section.subjectCode) && !reviewMode ? mapidViewMode(section) : null;
   // Bảng "Mạch đối chiếu theo lệnh" đã liệt kê mạch theo lệnh; trình cũ đã liệt kê mạch theo câu.
   const referenceStrands =
     strandMode === null ? [] : (section?.topicQuotas ?? []).filter((quota) => isReferenceStrand(quota) && !(quota.basis === "PROMPT" && sectionStrandTable));
@@ -978,6 +1029,11 @@ function StructureEditor({
             showOverview={!reviewMode}
           />
           <div ref={formRegionRef} className="flex min-w-0 flex-col bg-surface [&_[data-review-highlight]]:bg-warning-bg [&_[data-review-highlight]]:outline-2 [&_[data-review-highlight]]:-outline-offset-2 [&_[data-review-highlight]]:outline-warning">
+          {/* Nhãn kiểm nguồn của môn đang mở, hiện ở đầu panel môn qua SectionCheckStatusSlot (UNI-3062). */}
+          <SectionCheckStatusContext value={sectionContext && (
+            <SectionCheckStatusHint examId={exam.id} parts={draft} sectionStates={sectionStates} issues={issues}
+              sectionId={sectionContext.section.id} subject={lookup.subject(sectionContext.section.subjectCode)} />
+          )}>
             {rowMissing && <p ref={missingRef} tabIndex={-1} role="status" className="m-4 rounded-md border border-warning/40 bg-warning-bg px-3 py-2 text-body text-text">{t("reviewRowMissing")}</p>}
             {directOption?.blocks?.length ? (
               <section className="m-4 flex flex-col gap-2">
@@ -1024,28 +1080,12 @@ function StructureEditor({
                 dirty={dirty}
                 onSelect={select}
               />
-            ) : sectionContext && rendersReviewPanel(sectionContext.section, reviewMode) ? (
-              <PracticeReviewSubjectPanel
-                key={sectionContext.section.id}
-                context={sectionContext}
-                subjectName={lookup.subject(sectionContext.section.subjectCode)}
-                axes={axes}
-                labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
-                reference={reference}
-                onChange={(update) => editDraft((parts) => updateSection(parts, sectionContext.location, update))}
-                step1Count={sectionContext.part.questionCount}
-                examId={exam.id}
-                minutes={roundForDisplay(totals.totalMinutes)}
-                maxScore={exam.maxScore}
-                headerAction={undefined}
-                topicError={topicError}
-              />
             ) : sectionContext && formKind ? (
               <SubjectFormScreen
                 kind={formKind}
                 key={`${sectionContext.section.id}:${formEpoch}`}
                 context={sectionContext}
-                subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                subjectName={sectionName(sectionContext.section)}
                 axes={axes}
                 labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                 reference={reference}
@@ -1064,9 +1104,40 @@ function StructureEditor({
                 topicError={topicError}
                 examQuotas={quotas}
                 onExamQuotas={setQuotas}
-                examKind={exam.kind}
+                examKind={formKindCode(exam)}
                 rawInputs={rawInputs}
                 template={template}
+                targetControl={
+                  reviewMode ? (
+                    <ReviewSettingsFields
+                      count={
+                        <SubjectTargetField
+                          sectionId={sectionContext.section.id}
+                          value={sectionContext.section.questionCount}
+                          lockedValue={null}
+                          rawInputs={rawInputs}
+                          onChange={(target) =>
+                            editDraft((parts) => updatePart(parts, sectionContext.part.id, (part) => withSectionTarget(part, sectionContext.section.id, target)))
+                          }
+                        />
+                      }
+                      durationMinutes={
+                        exam.timing === "SHARED"
+                          ? reviewEdits.durationMinutes !== undefined
+                            ? reviewEdits.durationMinutes
+                            : reviewSavedDuration
+                          : (sectionContext.part.durationMinutes ?? null)
+                      }
+                      maxScore={reviewEdits.maxScore !== undefined ? reviewEdits.maxScore : exam.maxScore}
+                      onDuration={(durationMinutes) =>
+                        exam.timing === "SHARED"
+                          ? setReviewEdits((edits) => ({ ...edits, durationMinutes }))
+                          : editDraft((parts) => updatePart(parts, sectionContext.part.id, (part) => ({ ...part, durationMinutes })))
+                      }
+                      onScale={(maxScore) => setReviewEdits((edits) => ({ ...edits, maxScore }))}
+                    />
+                  ) : undefined
+                }
                 templates={templates}
                 baselineParts={baselineParts}
               />
@@ -1081,7 +1152,7 @@ function StructureEditor({
                   key={`${sectionContext.section.id}:${formEpoch}`}
                   rawInputs={rawInputs}
                   context={sectionContext}
-                  subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                  subjectName={sectionName(sectionContext.section)}
                   axes={axes}
                   labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                   reference={reference}
@@ -1230,7 +1301,7 @@ function StructureEditor({
               <div className="border-t border-border px-4 py-5 sm:px-6">
                 <StrandReference
                   table={sectionStrandTable}
-                  subjectName={lookup.subject(sectionContext.section.subjectCode)}
+                  subjectName={sectionName(sectionContext.section)}
                   difficultyName={lookup.difficulty}
                 />
               </div>
@@ -1238,6 +1309,7 @@ function StructureEditor({
             {current?.kind !== "exam" && !reviewMode && (
               <ScoringExamples kind={exam.kind} part={(sectionContext ?? blockContext)?.part ?? selectedPart ?? null} />
             )}
+          </SectionCheckStatusContext>
           </div>
         </div>
       </div>

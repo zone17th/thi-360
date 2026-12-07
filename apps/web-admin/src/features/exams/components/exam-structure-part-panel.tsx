@@ -57,7 +57,7 @@ interface PartPanelProps
   topicError?: TopicQuotaServerError;
   rowsLocked?: boolean;
   reviewMode?: boolean;
-  sectionForm?: (sectionId: string) => "REVIEW" | "MATRIX" | "ROWS" | "DEFAULT";
+  sectionForm?: (sectionId: string) => "MATRIX" | "ROWS" | "DEFAULT";
 }
 
 export function ExamStructurePartPanel({
@@ -366,7 +366,7 @@ function SectionsTable({
           </thead>
           <tbody>
             {part.sections.map((section) => {
-              const subject = names.subject(section.subjectCode);
+              const subject = names.section?.(section) ?? names.subject(section.subjectCode);
               const counts = resolveCounts(section);
               const allocated = sum(
                 section.blocks.map((block) => (block.questionPercent !== undefined ? (counts.of(block.id) ?? 0) : (configuredCount(block) ?? 0))),

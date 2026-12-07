@@ -17,7 +17,7 @@ export function examToFormValues(exam: ExamDetail): ExamInfoFormValues {
     code: exam.code,
     kind: exam.kind,
     scope: exam.scope,
-    partCode: exam.partCode ?? "",
+    partCodes: exam.scope === "PART" ? exam.partCodes : [],
     subjectCode: exam.subjectCode ?? "",
     timing: exam.timing,
     sharedDuration: exam.timing === "SHARED" ? exam.durationMinutes : 0,
@@ -34,7 +34,7 @@ export function examScope(exam: ExamDetail): ScopeSelection {
   return {
     kind: exam.kind,
     scope: exam.scope,
-    partCode: exam.partCode ?? "",
+    partCodes: exam.scope === "PART" ? exam.partCodes : [],
     subjectCode: exam.subjectCode ?? "",
     buildMode: exam.scope === "SUBJECT" ? exam.buildMode : undefined,
   };
@@ -60,14 +60,15 @@ export function buildUpdateInfoRequest({
     code: submitted.code,
     kind: submitted.kind,
     scope: submitted.scope,
-    partCode: submitted.scope === "PART" ? submitted.partCode : null,
+    partCodes: submitted.scope === "PART" ? submitted.partCodes : null,
     // Môn đi theo Theo môn và Theo phần của kỳ thi chọn môn trước phần (SP2E, SPT, THPTQG).
     subjectCode:
       submitted.scope === "SUBJECT" || (submitted.scope === "PART" && partNeedsSubject(kinds, submitted.kind))
         ? submitted.subjectCode || null
         : null,
     buildMode: submitted.scope === "SUBJECT" ? (submitted.buildMode ?? "STANDARD") : "STANDARD",
-    durationMinutes: submitted.timing === "SHARED" ? submitted.sharedDuration : null,
+    // Bài ôn đặt thời lượng ở bước 2: `null` giữ giá trị đang lưu (uniworkos 1771).
+    durationMinutes: submitted.timing === "SHARED" && !(submitted.scope === "SUBJECT" && submitted.buildMode === "REVIEW") ? submitted.sharedDuration : null,
     maxScore,
     yearsConfirmed: yearsDiffer(appliedTemplate ?? exam) ? submitted.yearsConfirmed : true,
     description: submitted.description.trim() || null,
