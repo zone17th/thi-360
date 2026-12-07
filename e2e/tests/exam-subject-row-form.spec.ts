@@ -257,7 +257,7 @@ test("SP2E Lịch sử: không hiện khối lớp sau khi lưu", async ({ conte
 test("rowPercentPutGet: 30% của mục 40 câu lưu số 12, tải lại giữ số", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const id = await createExam(admin, { code: `VACT-PERCENT-${RUN_ID}`.toUpperCase(), name: `VACT percent ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH" });
+  const id = await createExam(admin, { code: `VACT-PERCENT-${RUN_ID}`.toUpperCase(), name: `VACT percent ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH", durationMinutes: 60 });
   const initial = await getStructure(admin, id);
   const part = initial.parts[0]!;
   const section = part.sections![0]!;
@@ -288,7 +288,7 @@ test("rowPercentPutGet: 30% của mục 40 câu lưu số 12, tải lại giữ 
 test("rowPercentWholeSets: 25% của 40 không chia được chùm 4, chặn lưu và kiểm tra", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const id = await createExam(admin, { code: `VACT-SET-${RUN_ID}`.toUpperCase(), name: `VACT sets ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH" });
+  const id = await createExam(admin, { code: `VACT-SET-${RUN_ID}`.toUpperCase(), name: `VACT sets ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH", durationMinutes: 60 });
   const initial = await getStructure(admin, id);
   const part = initial.parts[0]!;
   const section = part.sections![0]!;

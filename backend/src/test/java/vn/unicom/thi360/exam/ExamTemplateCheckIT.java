@@ -42,8 +42,9 @@ class ExamTemplateCheckIT extends AbstractIntegrationTest {
         var slotIssues = result.path("groups").findValues("issues").stream()
                 .flatMap(list -> java.util.stream.StreamSupport.stream(list.spliterator(), false))
                 .filter(issue -> "SLOT_SOURCE_SHORTAGE".equals(issue.path("code").asText())).toList();
-        assertThat(slotIssues).isNotEmpty().allSatisfy(issue ->
-                assertThat(issue.path("location").path("slotIndex").asInt()).isPositive());
+        // V202612071200 (uniworkos 1759): the SP2E literature rows carry no cluster labels any more, so no cluster
+        // can run short of its own source; the slot location is still covered by the HSA/QDA/VSAT VAN baselines.
+        assertThat(slotIssues).isEmpty();
         var codes = result.path("groups").findValuesAsText("code");
         assertThat(codes).contains("OMITTED_GROUPS_PRESENT").doesNotContain("MANUAL_GRADING_REQUIRED");
     }
