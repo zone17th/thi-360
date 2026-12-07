@@ -70,6 +70,7 @@ import { ExamStructureList } from "./exam-structure-list";
 import { ExamStructurePartPanel } from "./exam-structure-part-panel";
 import { buildQuickCheckItems, type QuickCheckItem } from "./exam-structure-quick-check";
 import { ExamStructureSubjectPanel } from "./exam-structure-subject-panel";
+import { SectionCheckStatusContext, SectionCheckStatusHint } from "./section-check-status";
 import { ExamStructureAlertsBanner, ExamStructureStatusStrip } from "./exam-structure-summary";
 import { ExamName, reviewHref, richNodes } from "./exam-review-shared";
 import { showsStructureVersion, StructureVersionPicker } from "./structure-version-picker";
@@ -979,6 +980,11 @@ function StructureEditor({
             showOverview={!reviewMode}
           />
           <div ref={formRegionRef} className="flex min-w-0 flex-col bg-surface [&_[data-review-highlight]]:bg-warning-bg [&_[data-review-highlight]]:outline-2 [&_[data-review-highlight]]:-outline-offset-2 [&_[data-review-highlight]]:outline-warning">
+          {/* Nhãn kiểm nguồn của môn đang mở, hiện ở đầu panel môn qua SectionCheckStatusSlot (UNI-3062). */}
+          <SectionCheckStatusContext value={sectionContext && (
+            <SectionCheckStatusHint examId={exam.id} parts={draft} sectionStates={sectionStates} issues={issues}
+              sectionId={sectionContext.section.id} subject={lookup.subject(sectionContext.section.subjectCode)} />
+          )}>
             {rowMissing && <p ref={missingRef} tabIndex={-1} role="status" className="m-4 rounded-md border border-warning/40 bg-warning-bg px-3 py-2 text-body text-text">{t("reviewRowMissing")}</p>}
             {directOption?.blocks?.length ? (
               <section className="m-4 flex flex-col gap-2">
@@ -1239,6 +1245,7 @@ function StructureEditor({
             {current?.kind !== "exam" && !reviewMode && (
               <ScoringExamples kind={exam.kind} part={(sectionContext ?? blockContext)?.part ?? selectedPart ?? null} />
             )}
+          </SectionCheckStatusContext>
           </div>
         </div>
       </div>

@@ -21,6 +21,7 @@ import { LOCKED_FIELD } from "./locked-field";
 import { TopicQuotaElsewhereAlert } from "./topic-quota-elsewhere-alert";
 import type { TopicQuotaServerError } from "./topic-quota-table";
 import { KnowledgeScopeField } from "./knowledge-scope-field";
+import { SectionCheckStatusSlot } from "./section-check-status";
 
 /** Giá trị của ô dạng câu "Bất kỳ" (nhóm lấy theo chỉ tiêu dạng trả lời của môn, `questionType = null`). */
 const ANY_TYPE = "__ANY__";
@@ -113,6 +114,7 @@ export function PracticeReviewSubjectPanel({
           </h2>
           <p className="pl-3 text-caption text-text-muted">{t("hint")}</p>
         </div>
+        <SectionCheckStatusSlot />
         {headerAction}
       </div>
 
