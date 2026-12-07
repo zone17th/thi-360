@@ -1,6 +1,5 @@
 import XCTest
 import AppKit
-import Vision
 import CoreGraphics
 
 // Pixel references for only the three documented pose icons, in points. These
@@ -12,21 +11,12 @@ private struct PoseTarget {
     let point: CGPoint
     let selected: Int
 }
-private func normalized(_ s: String) -> String {
-    s.lowercased().filter { $0.isLetter || $0.isNumber }
-}
+// Exact 200 x 16 reference for the full selected canvas title, independently
+// identical in both original Mac screenshots (47921283389 and 47924156930).
+// Enforce every solid dark/light pixel; only antialiasing pixels are ignored.
+private let titleDark = [UInt8](Data(base64Encoded:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAACAAAAAABhkEQ8HA4PA+AEAAAAAYAAAAAPAgAAQAAAYZhEZjITGYMwAAAAgAGAAAAADOAAAEAAAGGcRAIjARGDGSSEYcMBiQkCEgwiGEhBCEBhnkQEIQMBgxnEjJmMgY2NiZwMMiRsRMzAYZJEHGEOAwMRBMgYiMGIiJiYDDJgRkBMgGGRxAYhAQYD4QRI+I/BiIifmAwyPEZDxIAhEcQCIwGMAwEEUZiIAYiImBgMIgZGREWAMxDEZjIzGAMBBHGYzMGIiIiYDOJmbETDAB4QRDwcDh+DAQQwyEOBiIiHGA8CPFhHQwAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==")!)
+private let titleWhite = [UInt8](Data(base64Encoded:"/////////////////////////////////////////////////////////////////////////////////////////////////////////////////P////////////4//8f//+eRxGBweDg/A/z//5//n/////wOP//H///nkMRgcDAQHwH///+P/5/////8B///x///55BERiMzEZ85BIzBBh+YGBw4POIwwMYIx+eQRHhjHD8fOQSMgQQPmAgIGDziIEBEAM/nkARwZxw+HwEcyPmIz5iIiIn88iPGR8SP5xEEfCMfHD8DHMGBiAeZiYgJ/OIgRkYED+MRhEYjMxh/HxzBiYj/mYmJ+fziOEZERh/gEYRAMDAQHz8c4YGED5mJiAn8BiBARAYf8DHEYHB4MA8/HOOBxg+ZiYwZ/A4gQMYGH////////////////////////////8///j/////////////////////////////P//w/////////////////////////////z//8/w==")!)
 private func identify(_ image: CGImage, size: CGSize) throws -> PoseTarget? {
-    let req=VNRecognizeTextRequest()
-    req.recognitionLevel = .accurate
-    req.usesLanguageCorrection = false
-    req.recognitionLanguages = ["en-US"]
-    // Title of the selected canvas. The sidebar truncates this name.
-    req.regionOfInterest = CGRect(x:0.12,y:0.80,width:0.85,height:0.19)
-    try VNImageRequestHandler(cgImage:image,options:[:]).perform([req])
-    let names=(req.results ?? []).filter { row in
-        row.topCandidates(3).contains { normalized($0.string)=="uni3032privateinnerdisplay" }
-    }
-    guard names.count==1 else { print("Canvas title matches: \(names.count)");return nil }
     let w=Int(size.width),h=Int(size.height)
     guard w>=800 && h>=600 && w<=3000 && h<=2200 && reference.count==3*23*19 else {return nil}
     var pixels=[UInt8](repeating:0,count:w*h*4)
@@ -39,6 +29,23 @@ private func identify(_ image: CGImage, size: CGSize) throws -> PoseTarget? {
     for flipped in [false,true] {
         func offset(_ x:Int,_ y:Int)->Int { ((flipped ? h-1-y : y)*w+x)*4 }
         func ink(_ x:Int,_ y:Int)->Int {let k=offset(x,y);return Int(min(pixels[k],min(pixels[k+1],pixels[k+2])))}
+        var titles=0
+        for y in 20..<min(h/4,170) {
+            for x in (w/8)..<(w-200) {
+                if ink(x+79,y+3)>=128 || ink(x+41,y+6)>=128 || ink(x+167,y+7)>=128 || ink(x+49,y+9)>=128 || ink(x+94,y+10)>=128 || ink(x+167,y+11)>=128 {continue}
+                var same=true
+                outer: for dy in 0..<16 {
+                    for dx in 0..<200 {
+                        let i=dy*25+dx/8, bit=UInt8(128 >> (dx%8)), v=ink(x+dx,y+dy)
+                        if (titleDark[i]&bit != 0 && v>=128) || (titleWhite[i]&bit != 0 && v<128) {
+                            same=false;break outer
+                        }
+                    }
+                }
+                if same {titles+=1}
+            }
+        }
+        guard titles==1 else {continue}
         // Match the complete cluster at any position in the lower canvas.
         // A selected icon is blue; templates compare min(R,G,B), so the same
         // outlines are recognised in both the selected and neutral state.
