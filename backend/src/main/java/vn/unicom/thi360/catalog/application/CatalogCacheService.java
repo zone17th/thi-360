@@ -27,10 +27,10 @@ public class CatalogCacheService {
 
     /**
      * Key namespace. Bump the version when a data migration changes what the options and tree lists hold
-     * (UNI-2759 added and re-coded system values), so the deploy that carries it starts on fresh keys
-     * instead of serving the old lists from a warm Redis for up to {@link #CACHE_TTL}.
+     * (UNI-2759 added and re-coded system values, UNI-3066 merged four twin subjects), so the deploy that carries it
+     * starts on fresh keys instead of serving the old lists from a warm Redis for up to {@link #CACHE_TTL}.
      */
-    private static final String KEY_NAMESPACE = "catalog:v2:";
+    private static final String KEY_NAMESPACE = "catalog:v3:";
     public static final String OPT_KEY_PREFIX = KEY_NAMESPACE + "opt:";
     public static final String TREE_KEY_PREFIX = KEY_NAMESPACE + "tree:";
     public static final String GEN_KEY_PREFIX = KEY_NAMESPACE + "gen:";

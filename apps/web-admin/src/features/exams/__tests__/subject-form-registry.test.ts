@@ -92,9 +92,8 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(TABLE.filter(([kind]) => kind !== "VSAT").every(([kind, subject]) => at(kind, subject).combinedMatrix === "NONE")).toBe(true);
   });
 
-  it("supportsMapidRules (R-18): mọi cặp của bảng đăng ký, kể cả mã bí danh; kỳ khác, môn khác không", () => {
+  it("supportsMapidRules (R-18): mọi cặp của bảng đăng ký; kỳ khác, môn khác không", () => {
     for (const [kind, subject] of TABLE) expect(supportsMapidRules(kind, subject), `${kind}:${subject}`).toBe(true);
-    for (const kind of ["SP2E", "SPT"]) expect(supportsMapidRules(kind, "GDKTPL"), kind).toBe(true);
     expect(supportsMapidRules("HSA", "toString")).toBe(false);
     expect(supportsMapidRules("OTHER", "TOAN")).toBe(false);
     expect(supportsMapidRules(null, "TOAN")).toBe(false);
@@ -122,7 +121,7 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormFor("TSA", "TOAN")!.rowsPlain).toBe(false);
   });
 
-  it("ẩn khối lớp đúng bảng R-11 + UNI-1722/1723/1724/1729/1731 (HSA/QDA Văn, Sử, Địa, Anh; BCA Sử, Địa, Anh trừ Văn), cả hai mã Kinh tế - Pháp luật", () => {
+  it("ẩn khối lớp đúng bảng R-11 + UNI-1722/1723/1724/1729/1731 (HSA/QDA Văn, Sử, Địa, Anh; BCA Sử, Địa, Anh trừ Văn)", () => {
     const hidden = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.hideGrade).map(([kind, subject]) => `${kind}:${subject}`);
     expect(hidden.toSorted()).toEqual(
       [
@@ -143,8 +142,6 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
       ].toSorted(),
     );
     expect(subjectFormFor("BCA", "VAN")!.hideGrade).toBe(false);
-    expect(subjectFormFor("SPT", "GDKTPL")!.hideGrade).toBe(true);
-    expect(subjectFormFor("SP2E", "GDKTPL")!.hideGrade).toBe(true);
   });
 
   it("giới hạn R-12 chỉ ở Khoa học HSA và QDA: Lý, Hóa, Sinh ít nhất 1 câu điền; Sử, Địa được 0", () => {
@@ -157,19 +154,11 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormLimits("HSCA", "LY")).toBeNull();
   });
 
-  it("aliasesOnlyWhereCanonical: bí danh tra cùng mục ở kỳ có mã canonical, ở kỳ khác trả null (AC-2, AC-55)", () => {
-    for (const kind of ["SPT", "THPTQG"]) {
-      expect(subjectFormFor(kind, "TIN")).toBe(subjectFormFor(kind, "INFORMATICS"));
-      expect(subjectFormFor(kind, "GDKTPL")).toBe(subjectFormFor(kind, "ECON_LAW"));
-      expect(subjectFormFor(kind, "CNCN")).toBe(subjectFormFor(kind, "TECH_INDUSTRY"));
-      expect(subjectFormFor(kind, "CNNN")).toBe(subjectFormFor(kind, "TECH_AGRICULTURE"));
-      expect(subjectFormFor(kind, "GDKTPL")).not.toBeNull();
+  it("mã môn đã gộp (UNI-3066: TIN, GDKTPL, CNCN, CNNN) không còn trong bảng đăng ký", () => {
+    for (const kind of ["SP2E", "SPT", "THPTQG"]) {
+      for (const subject of ["TIN", "GDKTPL", "CNCN", "CNNN"]) expect(subjectFormFor(kind, subject), `${kind}:${subject}`).toBeNull();
     }
-    expect(subjectFormFor("SP2E", "GDKTPL")).toBe(subjectFormFor("SP2E", "ECON_LAW"));
-    expect(subjectFormFor("HSA", "TIN")).toBeNull();
-    expect(subjectFormFor("SP2E", "CNCN")).toBeNull();
-    expect(subjectFormFor("SP2E", "TIN")).toBeNull();
-    expect(subjectFormFor("VSAT", "GDKTPL")).toBeNull();
+    expect(subjectFormFor("SPT", "INFORMATICS")).not.toBeNull();
   });
 
   it("unknownAndLegacyCodes: mã lạ, kỳ lạ, mã hệ thống cũ trả null; đổi tên hiển thị không đổi kết quả (AC-3)", () => {
@@ -179,10 +168,5 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormFor("QDA", "LITERATURE")).toBeNull();
     expect(subjectFormFor("HSA", "toan")).toBeNull();
     expect(subjectFormFor("", "")).toBeNull();
-  });
-
-  it("bí danh không đổi mã của người gọi và không trả mã đã đổi", () => {
-    const entry = subjectFormFor("SPT", "GDKTPL")!;
-    expect(Object.values(entry)).not.toContain("ECON_LAW");
   });
 });

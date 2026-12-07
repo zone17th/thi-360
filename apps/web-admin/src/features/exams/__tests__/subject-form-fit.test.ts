@@ -76,7 +76,7 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
     const required = separate({ gradeEnforcement: "REQUIRED" });
     const reference = separate({ gradeEnforcement: "REFERENCE" });
     expect(ds("SPT", "ANH", [block("r")], { matrix: required })).toBe("GRADE_REQUIRED_HIDDEN");
-    expect(ds("SPT", "GDKTPL", [block("r")], { matrix: required })).toBe("GRADE_REQUIRED_HIDDEN");
+    expect(ds("SPT", "ECON_LAW", [block("r")], { matrix: required })).toBe("GRADE_REQUIRED_HIDDEN");
     expect(ds("SP2E", "ECON_LAW", [block("r")], { matrix: required })).toBe("GRADE_REQUIRED_HIDDEN");
     expect(ds("VSAT", "VAN", [block("r")], { matrix: required })).toBe("GRADE_REQUIRED_HIDDEN");
     expect(ds("SPT", "ANH", [block("r")], { matrix: reference })).toBe("FITS");

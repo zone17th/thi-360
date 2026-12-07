@@ -51,6 +51,7 @@ class CatalogSystemValuesMigrationIT {
 
     private static final String MIGRATION_SCRIPT = "db/migration/catalog/V202611191822__catalog_system_values.sql";
     private static final String TSA_MIGRATION_SCRIPT = "db/migration/catalog/V202612020130__tsa_exam_kind.sql";
+    private static final String MERGE_MIGRATION_SCRIPT = "db/migration/catalog/V202612071700__merge_twin_subjects.sql";
     private static final String CATALOG_SEED = "db/devdata/R__seed_catalog_dev_data.sql";
     private static final UUID TSA_ID = UUID.fromString("00000000-0000-7000-8400-000000000110");
 
@@ -85,11 +86,11 @@ class CatalogSystemValuesMigrationIT {
     private static final String QDA_ADMIN_NAME_VI = "Kỳ thi QDA do admin đặt tên";
     private static final String QDA_ADMIN_NAME_EN = "QDA exam named by an admin";
 
-    // The 53 listed values by group; G11 and G12 stay under the codes admins gave them (in use).
+    // The listed values by group after V202612071700 merged TIN, GDKTPL, CNCN, CNNN into their new codes (UNI-3066):
+    // 49 of the 53; G11 and G12 stay under the codes admins gave them (in use).
     private static final Map<String, List<String>> LISTED_CODES = Map.of(
             EXAM, List.of("HSA", "QDA", "BCA", "VACT", "SPT", "SP2E", "THPTQG", "HSCA", "VSAT", "TSA"),
-            SUBJECT, List.of("TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA", "TIN", "GDKTPL", "CNCN", "CNNN",
-                    "VIETNAMESE", "ECON_LAW", "INFORMATICS", "TECH_INDUSTRY", "TECH_AGRICULTURE", "SCIENTIFIC_THINKING"),
+            SUBJECT, List.of("TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA", "VIETNAMESE", "ECON_LAW", "INFORMATICS", "TECH_INDUSTRY", "TECH_AGRICULTURE", "SCIENTIFIC_THINKING"),
             GRADE, List.of("G10", "GRADE_MIXED"),
             LEVEL, List.of("NB", "TH", "VD", "VDC"),
             FORMAT, List.of("SINGLE_CHOICE", "SHORT_ANSWER", "MULTIPLE_CHOICE", "CLOZE", "QUESTION_SET", "TRUE_FALSE",
@@ -177,14 +178,14 @@ class CatalogSystemValuesMigrationIT {
                 checked++;
             }
         }
-        // G11 and G12 are system under their current codes: 51 by code + 2 by id = the 53 listed values.
-        assertThat(checked).isEqualTo(51);
+        // G11 and G12 are system under their current codes: 47 by code + 2 by id = the 49 values left.
+        assertThat(checked).isEqualTo(47);
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM catalog.catalog_item WHERE id IN (?::uuid, ?::uuid) AND is_system",
                 Integer.class, G11_ID, G12_ID)).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item WHERE is_system", Integer.class))
-                .isEqualTo(53);
-        Map<String, Integer> perGroup = Map.of(EXAM, 10, SUBJECT, 18, GRADE, 4, LEVEL, 4, FORMAT, 8, TASK, 9);
+                .isEqualTo(49);
+        Map<String, Integer> perGroup = Map.of(EXAM, 10, SUBJECT, 14, GRADE, 4, LEVEL, 4, FORMAT, 8, TASK, 9);
         perGroup.forEach((group, expected) -> assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM catalog.catalog_item WHERE group_id = ?::uuid AND is_system",
                 Integer.class, group)).as(group).isEqualTo(expected));
@@ -315,7 +316,7 @@ class CatalogSystemValuesMigrationIT {
         }
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item WHERE is_system", Integer.class))
-                .isEqualTo(53);
+                .isEqualTo(49);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item", Integer.class)).isEqualTo(before);
         assertThat(state()).isEqualTo(stateBefore);
     }
@@ -329,6 +330,10 @@ class CatalogSystemValuesMigrationIT {
             jdbc.execute(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
         try (var in = new ClassPathResource(TSA_MIGRATION_SCRIPT).getInputStream()) {
+            jdbc.execute(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        // The first script puts the four old twins back; the merge takes them out again.
+        try (var in = new ClassPathResource(MERGE_MIGRATION_SCRIPT).getInputStream()) {
             jdbc.execute(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
 

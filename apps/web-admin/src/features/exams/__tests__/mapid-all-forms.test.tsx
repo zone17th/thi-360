@@ -87,11 +87,6 @@ describe("AC-C1 đề mới không còn bộ chọn MAPID cũ", () => {
     30_000,
   );
 
-  it("mã môn bí danh (TIN) dùng chung bộ chọn", async () => {
-    await open("SPT", parts("TIN", rows()));
-    expect(allMode()).toBeChecked();
-  });
-
   it("môn trong tổ hợp tự chọn (options) dùng chung bộ chọn", async () => {
     await open("THPTQG", choice(wireSection("sec", "LY", rows())));
     expect(allMode()).toBeChecked();

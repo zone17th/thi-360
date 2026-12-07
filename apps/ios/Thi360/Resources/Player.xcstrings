@@ -2449,40 +2449,6 @@
         }
       }
     },
-    "attempt.subjects.codes.CNCN" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Technology (industrial)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Công nghệ (định hướng công nghiệp)"
-          }
-        }
-      }
-    },
-    "attempt.subjects.codes.CNNN" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Technology (agricultural)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Công nghệ (định hướng nông nghiệp)"
-          }
-        }
-      }
-    },
     "attempt.subjects.codes.DIA" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2501,23 +2467,6 @@
       }
     },
     "attempt.subjects.codes.ECON_LAW" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Economic and Legal Education"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giáo dục kinh tế và pháp luật"
-          }
-        }
-      }
-    },
-    "attempt.subjects.codes.GDKTPL" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2683,23 +2632,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếng Anh"
-          }
-        }
-      }
-    },
-    "attempt.subjects.codes.TIN" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informatics"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tin học"
           }
         }
       }

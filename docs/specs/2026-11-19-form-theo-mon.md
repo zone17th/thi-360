@@ -28,6 +28,7 @@ M.Trường: *"phần thiết lập đề đang phức tạp quá… form theo t
 | Phân tích khoảng cách | 2026-11-19 | `.thi360-dev/dot-3/cr-form-theo-mon/gap-analysis.md` (ngoài repo) |
 | Pha 0 v2 của HSA-D | 2026-11-20 | `reports/HSA-D/phase0.md` trên máy cty (ngoài repo); duyệt ở AD-68, Q1–Q5 theo đề xuất |
 | Câu trả lời của M.Trường | 2026-11-19 | `.thi360-dev/dot-3/cr-form-theo-mon/answers.md`, AD-34, AD-35, AD-61, AD-61a, AD-67 (G1) |
+| Quyết định gộp môn trùng của người dùng (thay AD-35) | 2026-12-07 | UNI-3066; D-3 bản sửa, migration `V202612071700__merge_twin_subjects.sql` |
 | Review vòng 1, 2, 3 | 2026-11-19, 2026-11-20 | `.thi360-dev/dot-3/review-ftm/codex-round{1,2,3}.md`; xử lý ở `fix-round{1,2,3}.md` |
 
 ## 3. Phạm vi
@@ -69,7 +70,7 @@ Trên `integration/dot-3` `f5df9654`:
   - danh sách **Nhóm lấy câu** (`GroupList`) và nút Thêm nhóm; bấm nhóm mở `block-editor.tsx` (762 dòng).
 - **Dấu hiệu khóa theo mã kỳ đã có:** `STRAND_KINDS = ["SP2E", "SPT"]` (`block-editor.tsx`), `isHsaExam`, `HsaExamContext`, `useHsaExam`, `useHsaNormalizedDraft` (`hsa-enforcement.ts`, HSA-C).
 - **Mẫu:** khóa theo `kind_code` + `scope` + `part_code` + `subject_code`. Cờ mẫu `fixed_counts` (H27), `fixed_block_counts` (H42), `omitted_locked` (H43, H49), `publishable`; cờ từng nhóm `answerTypeLocked`, `shuffleEditable`, `omitted` có trong tài liệu cấu trúc.
-- **Danh mục:** 52 giá trị hệ thống của 6 nhóm cố định, gồm 9 mã kỳ và 18 mã môn (`V202611191822`, CL). Bốn cặp môn trùng nghĩa giữ cả hai mã (AD-35): `TIN`/`INFORMATICS`, `GDKTPL`/`ECON_LAW`, `CNCN`/`TECH_INDUSTRY`, `CNNN`/`TECH_AGRICULTURE`. Mẫu dùng mã thứ hai của mỗi cặp. Migration CL giữ mã cũ đang dùng, đánh dấu system và báo; `system = true` không có nghĩa mã nằm trong bảng đăng ký.
+- **Danh mục:** 52 giá trị hệ thống của 6 nhóm cố định, gồm 9 mã kỳ và 18 mã môn (`V202611191822`, CL). Bốn cặp môn trùng nghĩa lúc đầu giữ cả hai mã (AD-35). **Từ 2026-12-07 (D-3 bản sửa, UNI-3066, thay AD-35)** bốn cặp gộp vào mã mới: `TIN`→`INFORMATICS`, `GDKTPL`→`ECON_LAW`, `CNCN`→`TECH_INDUSTRY`, `CNNN`→`TECH_AGRICULTURE`. Migration `V202612071700` chuyển mọi tham chiếu (câu hỏi, bài thi, mẫu, tổ hợp, cây kiến thức, cửa hàng, bài làm, JSON) sang mã mới rồi xóa mã cũ; nhóm môn còn 14 mã. Mẫu dùng mã mới. Migration CL giữ mã cũ đang dùng, đánh dấu system và báo; `system = true` không có nghĩa mã nằm trong bảng đăng ký.
 - **Máy chủ:** `ExamCheckRules` không có luật nào theo mã kỳ hay môn; luật tổng của chiều ma trận `REQUIRED` đã khai (`values`) đòi tổng bằng mục tiêu. `ExamPublishService` đọc kết quả kiểm tra đã lưu và hỏi `ExamCheckValidity` (cấu trúc, cấu hình, nguồn đổi chưa), không chạy lại luật. `EffectiveKnowledgeScope` cho phạm vi riêng của nhóm ưu tiên hơn phạm vi môn. `TrimPolicy` đã giữ câu điền khi bỏ câu (`preserveFill`).
 - **Tài liệu cấu trúc:** một `jsonb`, ghi qua `PUT /api/v1/admin/exams/{id}/structure`. Mọi trường biểu mẫu mới cần (nhóm, ma trận mục và nhóm, `topicQuotas`, `knowledgeScope`, `answerQuotas`, `tagCodes`, `slots`, `childConditions`) đã có. V-SAT lưu mỗi phần của môn thành một mục riêng (cùng `subjectCode`); chỉ tiêu cấp bài (`examQuotas`) chỉ có một chiều.
 
@@ -77,7 +78,7 @@ Trên `integration/dot-3` `f5df9654`:
 
 | Thuật ngữ | Nghĩa ở đây |
 |---|---|
-| Cặp | Một mã kỳ + một mã môn canonical, ví dụ `HSA` + `TOAN`. Có 75 cặp trong 9 kỳ (R-1); từ đợt TSA (`UNI-2921`) có 80 cặp trong 10 kỳ, thêm 5 cặp `TSA` (`TOAN`, `VAN`, `LY`, `HOA`, `SINH`). Con số này không đếm bí danh, phiên bản mẫu, hai mục Logic/Suy luận cùng mã của V-ACT hay mẫu bài ôn; các chiều đó kiểm riêng |
+| Cặp | Một mã kỳ + một mã môn canonical, ví dụ `HSA` + `TOAN`. Có 75 cặp trong 9 kỳ (R-1); từ đợt TSA (`UNI-2921`) có 80 cặp trong 10 kỳ, thêm 5 cặp `TSA` (`TOAN`, `VAN`, `LY`, `HOA`, `SINH`). Con số này không đếm phiên bản mẫu, hai mục Logic/Suy luận cùng mã của V-ACT hay mẫu bài ôn; các chiều đó kiểm riêng |
 | Biểu mẫu | Cách màn môn hiện ra: **MT** Ma trận môn, **DS** Danh sách dòng lấy câu, **ON** Bài ôn (màn hiện có), **MD** Mặc định (màn môn hiện tại) |
 | Bảng đăng ký | Bảng trong mã web, khóa bằng cặp, cho biết biểu mẫu và cấu hình của cặp (R-1) |
 | Khớp | Cấu trúc đã lưu của môn biểu diễn được bằng biểu mẫu của cặp mà không mất hay đổi nghĩa dữ liệu (R-2) |
@@ -116,7 +117,7 @@ Mỗi cặp có đúng một mục trong bảng đăng ký. Mục cho biết bi�
 | `HSCA` | `TOAN`, `LY`, `HOA`, `SINH`, `VAN`, `ANH` | 6 | — | cả 6 |
 | `VSAT` | `TOAN`, `LY`, `HOA`, `SINH`, `SU`, `DIA`, `VAN`, `ANH` | 8 | — | cả 8 |
 
-**Bí danh:** `TIN`→`INFORMATICS`, `GDKTPL`→`ECON_LAW`, `CNCN`→`TECH_INDUSTRY`, `CNNN`→`TECH_AGRICULTURE`. Bí danh chỉ dùng để **tra** bảng đăng ký, và chỉ ở kỳ có mã canonical tương ứng trong bảng trên (SP2E: `ECON_LAW`; SPT, THPTQG: cả bốn). Bí danh không đổi dữ liệu: `subjectCode` gốc giữ nguyên trong thân `PUT`, nguồn MAPID không hợp nhất, mục cùng mã không gộp. Mã không có trong bảng, kể cả mã hệ thống cũ được CL giữ lại, dùng MD. Đổi tên hiển thị của mã không đổi biểu mẫu (biểu mẫu theo mã, không theo tên).
+**Không có bí danh (từ 2026-12-07, D-3 bản sửa):** bảng đăng ký tra đúng mã môn. Bốn mã cũ `TIN`, `GDKTPL`, `CNCN`, `CNNN` đã gộp vào `INFORMATICS`, `ECON_LAW`, `TECH_INDUSTRY`, `TECH_AGRICULTURE` ở danh mục (UNI-3066), nên dữ liệu không còn mã cũ. Mã không có trong bảng dùng MD. Đổi tên hiển thị của mã không đổi biểu mẫu (biểu mẫu theo mã, không theo tên).
 
 Cấu hình theo kỳ (chi tiết ở R-8 đến R-12):
 
@@ -135,10 +136,10 @@ Cấu hình theo kỳ (chi tiết ở R-8 đến R-12):
 - Áp cho: mọi quản trị viên có quyền sửa bài; mọi trạng thái bài mà bước Cấu trúc đang cho sửa.
 - Tiêu chí chấp nhận:
   - **AC-1** Với mỗi cặp ở bảng trên, bảng đăng ký trả đúng biểu mẫu; đủ 75 cặp, không thừa.
-  - **AC-2** Ở SPT và THPTQG, `TIN`/`INFORMATICS`, `GDKTPL`/`ECON_LAW`, `CNCN`/`TECH_INDUSTRY`, `CNNN`/`TECH_AGRICULTURE` trả cùng một mục; ở SP2E, `GDKTPL`/`ECON_LAW` trả cùng mục. Bí danh ở kỳ không có mã canonical đó (ví dụ `HSA` + `TIN`, `SP2E` + `CNCN`) trả không có mục → MD.
+  - **AC-2** *(bỏ từ 2026-12-07, D-3 bản sửa)* Bốn mã cũ đã gộp ở danh mục; bảng đăng ký không tra `TIN`, `GDKTPL`, `CNCN`, `CNNN` nữa (trả không có mục).
   - **AC-3** Kỳ hoặc môn không có trong bảng (ví dụ kỳ `TEST_NEW` admin thêm, môn mới trong kỳ `HSA`, mã hệ thống cũ được CL giữ lại) mở MD, không lỗi.
   - **AC-4** Bài ôn mở ON (hoặc MD theo `rendersReviewPanel`) ở mọi kỳ, kể cả kỳ admin thêm sau; không bao giờ mở MT/DS.
-  - **AC-55** Bài SPT dùng mã `GDKTPL` mở DS; lưu không sửa gì thì thân `PUT` vẫn là `GDKTPL`. Đổi tên hiển thị của `ECON_LAW` ở danh mục không đổi biểu mẫu của cặp.
+  - **AC-55** *(sửa 2026-12-07)* Bài SPT dùng mã `ECON_LAW` mở DS; lưu không sửa gì thì thân `PUT` vẫn là `ECON_LAW`. Đổi tên hiển thị của `ECON_LAW` ở danh mục không đổi biểu mẫu của cặp.
 
 ### R-2 Khớp biểu mẫu, ổn định trong phiên, rơi về MD
 
@@ -332,7 +333,7 @@ DS gồm:
   - Yêu cầu audio thuộc **mục** (`section.audioRequirement`), không thuộc dòng: tách không đổi nó. H-SCA Anh: mục Nghe `REQUIRED`, mục Đọc `FORBIDDEN` giữ nguyên.
 - Chia mặc định đều theo đơn vị nguyên (câu, hoặc chùm với dòng chùm), phần dư cho dòng đứng trước. Không chia được (ví dụ 4 chùm thành 5 dòng) thì không cho chọn n đó. Người dùng sửa số từng dòng con được. Mỗi dòng con phải là số nguyên dương (ít nhất 1 câu, hoặc 1 chùm với dòng chùm); 0 hay âm thì lỗi tại dòng. Tổng khác dòng cha thì lỗi tại dòng. Cả hai chặn lưu.
 - Không tách theo phân đoạn hiển thị (`displaySegments`): bài đọc dùng chung của V-SAT Anh (H40) là một dòng.
-- Không dùng bí danh môn làm khóa ghi; không gộp các mục cùng mã.
+- Không gộp các mục cùng mã.
 
 **THPTQG Văn:** chỉ hiện "Tự luận – tạm bỏ qua", không có ô sửa. **BCA Văn:** một dòng tự luận, sửa được nguồn và MAPID (K1).
 
@@ -416,7 +417,7 @@ Chỉ V-SAT có bảng kết hợp trong biểu mẫu theo môn (`answers.md` c�
 
 Theo G1-1 (A): biểu mẫu theo môn không hiện khối lớp (ở Phân bổ đối chiếu, Thêm điều kiện, hàng lớp của MT) cho:
 
-- SP2E, SPT, THPTQG: Lịch sử, Địa lí, GDKTPL (cả `ECON_LAW` và `GDKTPL`), Tiếng Anh (R-61, SP §7.1, THPT §3 bước 4);
+- SP2E, SPT, THPTQG: Lịch sử, Địa lí, GDKTPL (`ECON_LAW`), Tiếng Anh (R-61, SP §7.1, THPT §3 bước 4);
 - HSA: Tiếng Anh;
 - V-SAT: Địa lí, Tiếng Anh, Ngữ văn (VSAT §5.2, cột lớp ghi "—").
 
@@ -426,7 +427,7 @@ Chỉ ẩn ở màn soạn theo môn (MT, DS). Bước Kiểm tra, Sinh thử, M
 - Tiêu chí chấp nhận:
   - **AC-33** SP2E Lịch sử không có khối lớp ở mọi chỗ của DS; mở rồi lưu không sửa gì thì phân bố lớp `REFERENCE` của mẫu còn nguyên trong thân `PUT`.
   - **AC-34** HSA Lịch sử (MT) vẫn có hàng khối lớp.
-  - **AC-57** Tham số hóa theo bảng trên, gồm cả hai mã `ECON_LAW`, `GDKTPL`: DS/MT ẩn lớp; bước Kiểm tra và MD vẫn hiện lớp; bài có điều kiện lớp `REQUIRED` ở chỗ ẩn mở MD và giữ ràng buộc.
+  - **AC-57** Tham số hóa theo bảng trên (`ECON_LAW`): DS/MT ẩn lớp; bước Kiểm tra và MD vẫn hiện lớp; bài có điều kiện lớp `REQUIRED` ở chỗ ẩn mở MD và giữ ràng buộc.
 
 ### R-12 Giới hạn môn Khoa học HSA, QDA
 
@@ -442,7 +443,7 @@ Chỉ ẩn ở màn soạn theo môn (MT, DS). Bước Kiểm tra, Sinh thử, M
   - `SECTION_SET_COUNT_RANGE`: số chùm của môn ngoài 1–2 hoặc cỡ chùm khác 3;
   - `SHORT_ANSWER_MIN`: Lý, Hóa, Sinh không có câu điền đáp án nào.
 
-  Máy chủ đọc mã kỳ và `buildMode` của bài, mã môn của mục (không có môn nào của luật nằm trong bốn cặp bí danh). Lưu nháp qua API vẫn nhận, chỉ công bố bị chặn.
+  Máy chủ đọc mã kỳ và `buildMode` của bài, mã môn của mục. Lưu nháp qua API vẫn nhận, chỉ công bố bị chặn.
 - **Kết quả kiểm tra cũ:** bài chuẩn HSA, QDA có môn Khoa học chỉ công bố được khi kết quả kiểm tra **cả bài** (phạm vi `EXAM`) đang lưu **đã được đánh giá dưới luật mới** (mang dấu), và vẫn mới so với cấu trúc, cấu hình, nguồn đang lưu (kiểm độ mới như hôm nay). Dấu **không phụ thuộc kết luận tổng** `VALID` hay `INVALID`: một lần kiểm cả bài chạy xong và lưu dưới luật mới là có dấu. Kiểm một môn, một phần, hay lần kiểm không hoàn tất không cấp dấu. Thiếu dấu thì công bố báo cần kiểm tra lại với lý do `RULES_CHANGED`; GET kết quả kiểm tra cũng trả lý do này. Có dấu thì công bố từng đường theo E24 (AD-60, AD-60a): đường đủ điều kiện công bố được; đường lỗi chưa phục vụ được để lại; đường lỗi đang phục vụ chặn công bố, phiên bản không đổi. Không migration, không đánh dấu chung mọi bài, không dựa vào thời điểm deploy. Kiểm tra và lần công bố thất bại không đổi bản đã công bố hay đường đang phục vụ; lần công bố thành công đổi đường như hôm nay. Bài kỳ khác và bài ôn không bao giờ nhận lý do này, kể cả ở GET. Cách lưu dấu chốt cùng lane EX-1 trước khi sửa vùng của EX-1 (plan CR-4).
 - **Web hiện đúng:** hai mã mới hiện đúng tên và vị trí ở bước Kiểm tra (không bị đổi thành mã chung); lý do `RULES_CHANGED` hiện bằng chữ ở trạng thái kết quả kiểm tra và ở hộp công bố khi máy chủ trả `CHECK_REQUIRED`, kèm lối kiểm tra lại. Không đổi bố cục bước Kiểm tra; chỉ thêm ánh xạ mã, lý do và nhãn.
 - Nguồn: QDA §6a (dòng 141), §8 (dòng 190–196), HSA §6b–§6c (dòng 131, 135–150), §8 (dòng 188–191); RULES.md (máy chủ là nơi chặn); AD-61 câu 4; `ExamPublishService.java:64–114`.
@@ -554,7 +555,7 @@ MD là màn môn hiện tại, không đổi hành vi. ON là `ReviewSubjectPane
 |---|---|---|---|---|
 | D-1 | Mã (giá trị) của 6 nhóm danh mục cố định là bất biến và là căn cứ chọn biểu mẫu. Các trường khác sửa được theo quy tắc của CL (tên, thứ tự…); FTM không thêm yêu cầu cho danh mục | M.Trường, 2026-11-19 (AD-34); quy tắc sửa trường theo đặc tả CL | "mã/giá trị không sửa, để lấy làm căn cứ cho các dạng form" | — |
 | D-2 | Giá trị admin thêm sau dùng biểu mẫu mặc định | M.Trường, 2026-11-19 | "2 được thêm, theo form mặc định (form hiện tại)" | — |
-| D-3 | Danh mục giữ như hiện tại, kể cả bốn cặp môn trùng; bảng đăng ký tra cả hai mã vào một mục ở kỳ có mã đó | M.Trường, 2026-11-19 (AD-35) | "danh mục như hiện tại là ổn đó" | — |
+| D-3 | *(sửa 2026-12-07)* Gộp bốn cặp môn trùng, giữ mã mới: `TIN`→`INFORMATICS`, `GDKTPL`→`ECON_LAW`, `CNCN`→`TECH_INDUSTRY`, `CNNN`→`TECH_AGRICULTURE`. Migration chuyển mọi tham chiếu rồi xóa mã cũ; bảng đăng ký chỉ tra mã mới. Bản cũ (2026-11-19, AD-35): giữ cả hai mã, bảng đăng ký tra cả hai | Người dùng, 2026-12-07 (UNI-3066); bản cũ M.Trường, 2026-11-19 (AD-35) | Bản cũ: "danh mục như hiện tại là ổn đó" | AD-35 |
 | D-4 | Dọn trường, giao diện gọn | M.Trường, 2026-11-19 | "dọn các field k cần thiết đi nhé. UX simple đi. đừng phức tạp quá" | — |
 | D-5 | Câu 1–5 chốt theo tài liệu BA (R-3, R-8, R-9, R-10, R-12) | M.Trường, 2026-11-19 (AD-61) | "Từng câu ưu tiên mô tả trong tài liệu. Nếu k được thì hỏi t" | Đề xuất ban đầu của Advisor |
 | D-6 | Ẩn khối lớp của Sử, Địa, GDKTPL, Anh (phương án A); phạm vi từng kỳ, bề mặt và dữ liệu Bắt buộc theo G1-1 (A) | M.Trường, 2026-11-19 (AD-61a) | "A" | K9, H15 của 2B ở biểu mẫu theo môn |
