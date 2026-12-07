@@ -1,0 +1,29 @@
+name: Duo display control
+on:
+  push:
+    branches: [ci/UNI-3032-duo-display]
+    paths: ['.github/workflows/uni3032-duo.yml', 'e2e/fixtures/duo-display/**']
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: xcode-27
+    timeout-minutes: 22
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the dedicated simulator and open the inner screen
+        working-directory: e2e/fixtures/duo-display
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          python3 -B control.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duo-display-control
+          path: e2e/fixtures/duo-display/evidence/
+          retention-days: 3
