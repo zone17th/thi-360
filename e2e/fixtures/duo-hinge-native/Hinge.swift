@@ -1,4 +1,5 @@
 import XCTest
+import XCUIAutomation
 import Foundation
 
 final class NativeHingeTests: XCTestCase {

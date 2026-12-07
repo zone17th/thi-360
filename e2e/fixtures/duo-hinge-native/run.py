@@ -42,7 +42,18 @@ def wait_marker(tag):
   except (sp.SubprocessError,FileNotFoundError):pass
   time.sleep(.7)
  raise RuntimeError('Native XCTest did not announce '+tag)
-version=run('xcodebuild','-version');assert '27A9275' in version
+version=run('xcodebuild','-version');assert version.splitlines()==['Xcode 27.2','Build version 27B52']
+plat=Path(run('xcrun','--sdk','iphonesimulator','--show-sdk-platform-path'))
+framework=plat/'Developer/Library/Frameworks/XCUIAutomation.framework'
+headers={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in (framework/'Headers').glob('*.h') if 'hinge' in f.read_text(errors='replace').lower()}
+put('public-sdk.json',{'xcode':version,'sdk':run('xcrun','--sdk','iphonesimulator','--show-sdk-version'),'publicHingeHeaderDigests':headers})
+basecmd=['xcodebuild','-project','NativeHinge.xcodeproj','-scheme','HingeControl','-derivedDataPath','dd','-parallel-testing-enabled','NO','-jobs','2']
+with (out/'build.log').open('xb') as f:
+ build=sp.run(basecmd+['-destination','generic/platform=iOS Simulator','ARCHS=arm64','ONLY_ACTIVE_ARCH=YES','build-for-testing'],stdout=f,stderr=sp.STDOUT,timeout=420)
+if build.returncode:
+ for line in (out/'build.log').read_text(errors='replace').splitlines():
+  if 'error:' in line:print(line,flush=True)
+ raise RuntimeError('Public-native-hinge build failed before creating a simulator: '+version)
 dev=sim('create','UNI3032 angle control','com.apple.CoreSimulator.SimDeviceType.iPhone-Duo','com.apple.CoreSimulator.SimRuntime.iOS-27-1')
 assert str(uuid.UUID(dev))==dev.lower();token=str(uuid.uuid4());xc=out/'native.xcresult'
 cmd=['xcodebuild','-project','NativeHinge.xcodeproj','-scheme','HingeControl','-destination','platform=iOS Simulator,id='+dev,'-derivedDataPath','dd','-parallel-testing-enabled','NO','-jobs','2','-only-testing:HingeUITests/NativeHingeTests/testOpenAndRestore']
@@ -50,12 +61,6 @@ row={};proc=None
 put('inputs.json',{'device':dev,'token':token,'xcode':version,'runtime':'iOS 27.1','deviceType':'iPhone Duo','selector':cmd[-1],'controlOnly':True})
 try:
  sim('boot',dev);sim('bootstatus',dev,'-b',timeout=330)
- with (out/'build.log').open('xb') as f:
-  build=sp.run(cmd+['build-for-testing'],stdout=f,stderr=sp.STDOUT,timeout=420)
- if build.returncode:
-  for line in (out/'build.log').read_text(errors='replace').splitlines():
-   if 'error:' in line:print(line,flush=True)
-  raise RuntimeError('Native hinge UI test did not compile on '+version)
  with (out/'xctest.log').open('xb') as f:
   proc=sp.Popen(cmd+['-resultBundlePath',str(xc),'test-without-building'],env=dict(os.environ,TEST_RUNNER_HINGE_TOKEN=token),stdout=f,stderr=sp.STDOUT)
   for tag,num in [('cover',1),('inner',3),('restored',1)]:
