@@ -664,7 +664,7 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
     ]);
     // Mỗi dòng ma trận là một khối có tiêu đề riêng, như HSA.
     for (const [first, last] of [[60, 69], [70, 73], [74, 81], [82, 86], [87, 94], [95, 99]]) {
-      await expect(panel.getByRole("heading", { name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
+      await expect(panel.getByRole("heading", { level: 4, name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
     }
   });
 });
