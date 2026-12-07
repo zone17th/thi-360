@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "2ab6ea39d4e0b50383f6000bae38ea5e3299c7e8df3822373e3be89f6af1c756",
+  "checkFingerprint" : "27c7137634dec5e8b217968cbc96f300682d36f61c81441db0d44bb1e04f0ed7",
   "examQuotas" : [ {
     "basis" : "QUESTION",
     "buckets" : [ {
@@ -78,10 +78,7 @@
           "setSize" : "n:8",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_THONG_TIN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "SP2E_VAN_TEXT_1_OLD",
           "topicQuotas" : [ ]
@@ -99,10 +96,7 @@
           "setSize" : "n:8",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_THO" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "SP2E_VAN_TEXT_2_OLD",
           "topicQuotas" : [ ]
@@ -120,10 +114,7 @@
           "setSize" : "n:7",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_TRUYEN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "SP2E_VAN_TEXT_3_OLD",
           "topicQuotas" : [ ]
@@ -141,10 +132,7 @@
           "setSize" : "n:7",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_VAN_XUOI" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "SP2E_VAN_TEXT_4_OLD",
           "topicQuotas" : [ ]
@@ -192,5 +180,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "1baf94c399002d8c1414e3b2718e119fc88ddb1b1136157cea83567753bd2609"
+  "structureHash" : "b9a9ef939bbb0afef7a227b3f8d84030ce24172441315ac0e99215ba3eb8b7cb"
 }

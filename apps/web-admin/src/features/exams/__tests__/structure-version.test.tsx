@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { renderWithProviders } from "@/test/render";
 import { createExam } from "../api";
 import { ExamStructureView } from "../components/exam-structure-view";
+import { showsStructureVersion } from "../components/structure-version-picker";
 import { EXAMS_FIXTURE, FIXTURE_TEMPLATES } from "./exam-fixture";
 import { ExamsBackend, toWireTemplate } from "./fake-exams-backend";
 import { byTextContent } from "./text-content";
@@ -129,7 +130,7 @@ describe("Cấu trúc: phiên bản năm", () => {
 
 const policyOf = (body: unknown): unknown => (typeof body === "object" && body !== null && "overviewPolicy" in body ? body.overviewPolicy : undefined);
 
-describe("Cấu trúc: SPT, SP2E bỏ khối Phiên bản cấu trúc (UNI-2876, UNI-1734)", () => {
+describe("Cấu trúc: SPT, SP2E, H-SCA bỏ khối Phiên bản cấu trúc (UNI-2876, UNI-1734, uniworkos 1762)", () => {
   const templateNote = /Ghi chú của mẫu cấu trúc/;
 
   it("SP2E Toán (hai phiên bản 2025, 2026): không ô chọn, tóm tắt, 'Nếu chọn …', ghi chú của mẫu; dải trạng thái và nút đầu trang còn đủ", async () => {
@@ -162,6 +163,11 @@ describe("Cấu trúc: SPT, SP2E bỏ khối Phiên bản cấu trúc (UNI-2876,
     expect(screen.queryByText(templateNote)).not.toBeInTheDocument();
     expect(screen.queryByTestId("structure-top-strip")).not.toBeInTheDocument();
   }, 20_000);
+
+  it("uniworkos 1762: H-SCA bỏ khối như SP2E, SPT; kỳ khác giữ", () => {
+    for (const kind of ["SP2E", "SPT", "HSCA"]) expect(showsStructureVersion(kind), kind).toBe(false);
+    for (const kind of ["HSA", "QDA", "BCA", "VACT", "THPTQG", "VSAT", "TSA"]) expect(showsStructureVersion(kind), kind).toBe(true);
+  });
 
   it("kỳ khác có hai phiên bản vẫn hiện ô chọn và ghi chú của mẫu", async () => {
     const exam = await createPickerExam("QDA-S-910");

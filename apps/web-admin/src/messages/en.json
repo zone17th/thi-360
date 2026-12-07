@@ -5475,18 +5475,6 @@
       },
       "scoringExamples": {
         "description": "For reference only: how this exam scores. This block has no input fields.",
-        "hsca": {
-          "caption": "H-SCA · scoring by question type",
-          "childNote": "Sub-questions in a set are scored by their own type. Points are added first and rounded in the final result.",
-          "colBlank": "Blank",
-          "colCorrect": "Correct",
-          "colPartial": "Partly correct",
-          "colType": "Question type",
-          "colWrong": "Wrong",
-          "notApplicable": "Not applicable",
-          "pendingBody": "Partly correct means choosing correct options but not all of them, and no wrong option. Any wrong option scores 0.",
-          "pendingTitle": "The multiple-answer scoring rule awaits BA confirmation"
-        },
         "title": "Scoring examples",
         "vsat": {
           "clozeExample": "4 of 5 blanks correct scores {part}/{total}",

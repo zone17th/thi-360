@@ -181,13 +181,9 @@ class ExamCreateIT extends AbstractIntegrationTest {
             org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("requiredPointsPerQuestion").decimalValue())
                     .isEqualByComparingTo("0.25");
         }
-        String[][] tags = {{"ANH_DOC_DIEN"}, {"ANH_DOC_DIEN"},
-                {"ANH_SAP_XEP_HOI_THOAI", "ANH_SAP_XEP_DOAN"},
-                {"ANH_DOC_DIEN_CAU"}, {"ANH_DOC_HIEU"}, {"ANH_DOC_HIEU"}};
-        for (int i = 0; i < tags.length; i++) {
-            var actual = new java.util.ArrayList<String>();
-            blocks.get(i).path("tagCodes").forEach(tag -> actual.add(tag.asText()));
-            org.assertj.core.api.Assertions.assertThat(actual).containsExactly(tags[i]);
+        // V202612071200 (uniworkos 1761): the THPTQG English rows carry no default labels any more.
+        for (int i = 0; i < starts.length; i++) {
+            org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("tagCodes")).isEmpty();
             if (i != 2) {
                 org.assertj.core.api.Assertions.assertThat(blocks.get(i).path("childAnswerType").asText())
                         .isEqualTo("SINGLE_CHOICE");

@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "b2706be0416d570777761422f13e227b661a0e7e7f1e9e984e64cce8fbb88bd0",
+  "checkFingerprint" : "4da3d76eb573284953cf691aae5beb319632e3282821208525c78552b894b9d3",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:20",
@@ -91,7 +91,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_THONG_TIN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSCA_VAN_INFORMATION",
           "topicQuotas" : [ ]
         }, {
@@ -132,7 +132,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGHI_LUAN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSCA_VAN_ARGUMENT",
           "topicQuotas" : [ ]
         }, {
@@ -173,7 +173,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_THO" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSCA_VAN_POETRY",
           "topicQuotas" : [ ]
         } ],
@@ -253,5 +253,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "2a6f543ca9340916bd0f07ce49c524bb524f80331ef3c917adff773ffd04c419"
+  "structureHash" : "33cc4e69f0a25536bf3d473ff5d17918c46f1d732e2b10a5c9d2ea7a5cb706db"
 }

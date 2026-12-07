@@ -112,54 +112,23 @@ describe("ví dụ chấm V-SAT (R-140)", () => {
   });
 });
 
-describe("ví dụ chấm H-SCA (R-140)", () => {
-  it("dòng 8 · đúng, một phần, sai, bỏ trống: nhiều đáp án 0,25 / 0,125 / 0 / 0, kèm chú thích luật chờ BA", () => {
-    renderWithProviders(
-      <ScoringExamples
-        kind="HSCA"
-        part={part([
-          block({ questionType: "SINGLE_CHOICE", requiredPointsPerQuestion: 0.25 }),
-          block({ id: "m", questionType: "MULTIPLE_CHOICE", requiredPointsPerQuestion: 0.25 }),
-          block({ id: "s", questionType: "SHORT_ANSWER", requiredPointsPerQuestion: 0.25 }),
-        ])}
-      />,
-    );
-    const multiple = screen.getByRole("rowheader", { name: "Nhiều đáp án" }).closest("tr")!;
-    expect(Array.from(multiple.querySelectorAll("td"), (cell) => cell.textContent)).toEqual(["0,25", "0,125", "0", "0"]);
-    const single = screen.getByRole("rowheader", { name: "Một đáp án" }).closest("tr")!;
-    expect(single).toHaveTextContent("Không áp dụng");
-    expect(screen.getByRole("note")).toHaveTextContent("Luật chấm câu nhiều đáp án chờ BA xác nhận");
-  });
-
-  it("H-SCA Tiếng Anh, Ngữ văn chỉ có một đáp án: không có dòng Đúng một phần và không có chú thích BA", () => {
-    renderWithProviders(<ScoringExamples kind="HSCA" part={part([block({ requiredPointsPerQuestion: 1 })])} />);
-    expect(screen.queryByRole("rowheader", { name: "Nhiều đáp án" })).toBeNull();
-    expect(screen.queryByRole("note")).toBeNull();
-    expect(screen.getByRole("rowheader", { name: "Một đáp án" }).closest("tr")).toHaveTextContent("1");
-  });
-
-  it("R1-8 · khối chưa khai điểm mỗi câu: ô điểm hiện —, không tự đặt 1 điểm", () => {
-    renderWithProviders(
-      <ScoringExamples
-        kind="HSCA"
-        part={part([block({ questionType: "MULTIPLE_CHOICE", requiredPointsPerQuestion: null })])}
-      />,
-    );
-    const row = screen.getByRole("rowheader", { name: "Nhiều đáp án" }).closest("tr")!;
-    expect(Array.from(row.querySelectorAll("td"), (cell) => cell.textContent)).toEqual(["—", "—", "0", "0"]);
-  });
-
+describe("ví dụ chấm: phần không có ví dụ", () => {
   it("R1-6 · phần không có dạng nào có ví dụ: không có khung, tiêu đề hay mô tả", () => {
     const essayOnly = part([block({ questionType: "ESSAY" })]);
     expect(renderWithProviders(<ScoringExamples kind="VSAT" part={essayOnly} />).container).toBeEmptyDOMElement();
-    const noChoice = part([block({ questionType: "MATCHING" })]);
-    expect(renderWithProviders(<ScoringExamples kind="HSCA" part={noChoice} />).container).toBeEmptyDOMElement();
   });
 });
 
 describe("kỳ thi khác", () => {
   it("không hiện khối Ví dụ chấm", () => {
     const { container } = renderWithProviders(<ScoringExamples kind="HSA" part={part([block({})])} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("uniworkos 1762: H-SCA bỏ khối Ví dụ chấm, kể cả phần có câu nhiều đáp án", () => {
+    const { container } = renderWithProviders(
+      <ScoringExamples kind="HSCA" part={part([block({ requiredPointsPerQuestion: 0.25 }), block({ id: "m", questionType: "MULTIPLE_CHOICE", requiredPointsPerQuestion: 0.25 })])} />,
+    );
     expect(container).toBeEmptyDOMElement();
   });
 });
