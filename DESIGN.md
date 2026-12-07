@@ -220,6 +220,7 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 ```
 
 - Sidebar: mục cao 40px, bo góc 8px, icon lucide 18px; mục đang chọn nền `primary-50`, chữ và icon `primary-text`, đậm 600. Tên nhóm menu dùng kiểu `overline`.
+- **Mục con của nhóm** (UNI-3064, 2026-12-07): mỗi mục con có icon lucide 16px riêng (lấy từ `icon` của mục trong `lib/navigation.ts`) đứng trước tên. Trong menu mở rộng chỉ có một đường dọc 1px `border-strong` chạy dưới icon nhóm, không có nhánh ngang nối từng mục. Danh sách nổi của chế độ biểu tượng không có đường kẻ.
 - Nền vùng nội dung `bg-page`.
 - **Phạm vi màn hình:** web admin dùng được từ 360px tới 1920px (điện thoại, tablet, máy tính; UNI-2586, 2026-11-15); máy tính vẫn là nơi dùng chính. Web học viên cũng từ 360px. Không màn nào được làm cả trang cuộn ngang: nội dung rộng (bảng) cuộn trong khung của nó (mục 5.9).
 - **Từ 801px:** thanh menu mặc định rộng 64px, mở rộng thành 248px. Nhóm có nhiều mục mở danh sách nổi ở chế độ biểu tượng; nhóm chỉ có một mục dẫn thẳng đến trang. Hai nút ở chân menu điều khiển chiều rộng và thu/mở các nhóm theo quyền. Có tooltip, hỗ trợ bàn phím và giảm chuyển động.

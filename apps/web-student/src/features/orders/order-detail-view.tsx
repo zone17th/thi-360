@@ -17,7 +17,7 @@ import {
   focusRingInset,
   useCardMode,
 } from "@thi360/ui";
-import { ArrowLeft, Check, Clock, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Clock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +25,7 @@ import { type HeaderAccount, StudentHeader } from "@/components/student-header";
 import { withCallbackUrl } from "@/features/account/account-links";
 import { loadSession, SESSION_QUERY_KEY, type SessionLoader } from "@/features/session/api";
 import { ApiStatusError } from "@/lib/api/client";
+import { BenefitList } from "@/features/storefront/benefit-list";
 import { adminUrl } from "@/lib/env";
 import { coarseTextHitArea } from "@/lib/styles";
 import {
@@ -591,42 +592,7 @@ export function OrderDetailView({
 
                   <div className="border-t border-border pt-4">
                     <h3 className="mb-2 text-label font-semibold text-text">{t("detail.fields.benefits")}</h3>
-                    <div className="flex flex-wrap gap-x-6 gap-y-2 text-body text-text-secondary">
-                      <span>
-                        {t("detail.benefits.resultView")}: <strong className="text-text">{resultViewLabel}</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        {benefits.aiExplanation ? (
-                          <Check aria-hidden className="size-4 text-primary-text" />
-                        ) : (
-                          <X aria-hidden className="size-4 text-text-muted" />
-                        )}
-                        {t("detail.benefits.ai")}: {benefits.aiExplanation ? t("detail.benefits.yes") : t("detail.benefits.no")}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        {benefits.strengthWeakness ? (
-                          <Check aria-hidden className="size-4 text-primary-text" />
-                        ) : (
-                          <X aria-hidden className="size-4 text-text-muted" />
-                        )}
-                        {t("detail.benefits.strengths")}:{" "}
-                        {benefits.strengthWeakness ? t("detail.benefits.yes") : t("detail.benefits.no")}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        {benefits.practice ? (
-                          <Check aria-hidden className="size-4 text-primary-text" />
-                        ) : (
-                          <X aria-hidden className="size-4 text-text-muted" />
-                        )}
-                        {t("detail.benefits.practice")}:{" "}
-                        {benefits.practice ? t("detail.benefits.yes") : t("detail.benefits.no")}
-                      </span>
-                    </div>
-                    {benefits.note && (
-                      <p data-exam-content className="mt-2 text-field-label text-text-muted">
-                        {benefits.note}
-                      </p>
-                    )}
+                    <BenefitList benefits={benefits} resultViewLabel={resultViewLabel} />
                   </div>
 
                   {order.items.length > 0 && (order.productType === "BUNDLE" || order.items.length > 1) && (
