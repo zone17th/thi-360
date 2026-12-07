@@ -3,6 +3,7 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { getErrorStatus } from "@/lib/api/query-client";
+import { markCheckRan } from "./check-session";
 import { EXAM_REVIEW_QUERY_KEYS, EXAMS_QUERY_KEYS } from "./keys";
 import {
   generatePreview,
@@ -52,6 +53,7 @@ export function useRunExamCheck(examId: string) {
     },
     onSuccess: async (result) => {
       queryClient.setQueryData(EXAM_REVIEW_QUERY_KEYS.check(examId), result);
+      markCheckRan(examId);
       await invalidate();
     },
   });
@@ -164,6 +166,7 @@ export function useDeepCheck(
   const finished = run.data?.state === "DONE" ? run.data.result : null;
   const finish = useEffectEvent((result: ExamCheckResult) => {
     queryClient.setQueryData(EXAM_REVIEW_QUERY_KEYS.check(examId), result);
+    markCheckRan(examId);
     void invalidate();
     onDone?.(result);
   });

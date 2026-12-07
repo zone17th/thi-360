@@ -48,9 +48,23 @@
   font-weight: 600;
 }
 
+/*
+ * Ảnh nằm trong dòng chữ (công thức dạng ảnh của câu nhập từ Word/MathType): giữ trong dòng, canh giữa với chữ. Preflight
+ * của Tailwind đặt `img { display: block }` làm mỗi ảnh tách một dòng và dấu câu sau ảnh rơi xuống dòng dưới (UNI-3065).
+ * Hình có chú thích (`figure.image img`) vẫn là khối riêng ở luật bên dưới.
+ */
 .rich-text-body img {
+  display: inline;
+  vertical-align: middle;
   max-width: 100%;
   height: auto;
+}
+
+/* Chế độ tối: ảnh công thức nét đen nền trong suốt sẽ chìm vào nền tối, nên ảnh ngoài `figure` có nền trắng riêng. */
+[data-theme="dark"] .rich-text-body :not(figure) > img {
+  background: var(--color-image-plate);
+  border-radius: var(--radius-sm);
+  padding: 0.125em 0.25em;
 }
 
 /* Figure (bảng số liệu, hình, sơ đồ lai). */

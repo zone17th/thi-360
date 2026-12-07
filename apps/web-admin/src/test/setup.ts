@@ -6,6 +6,8 @@ configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
+  // Dấu "đã chạy kiểm nguồn trong phiên" (UNI-3062) nằm ở sessionStorage: không để lọt sang phép thử sau.
+  if (typeof window !== "undefined") window.sessionStorage.clear();
 });
 
 // jsdom thiếu các API mà Radix và sonner gọi.

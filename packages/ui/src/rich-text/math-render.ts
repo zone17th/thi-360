@@ -106,6 +106,29 @@ export function deferUntilMhchem(latex: string, target: HTMLElement, rerender: (
   return true;
 }
 
+const SPACED_PRIMES = /'(?:\s+')+/g;
+/** Dấu nhấn ghi bằng ký tự tổ hợp Unicode làm "chữ trên" của `\overset`, đổi sang lệnh dấu nhấn của LaTeX. */
+const COMBINING_ACCENTS: Record<string, string> = {
+  "̂": "\\hat",
+  "̃": "\\tilde",
+  "̄": "\\bar",
+  "̅": "\\overline",
+  "̇": "\\dot",
+  "⃗": "\\vec",
+};
+const COMBINING_OVERSET = /\\overset\{\s*([̂-̅̇⃗])\s*\}/g;
+
+/**
+ * Sửa hai dạng LaTeX mà bộ chuyển MathML/OMML → LaTeX ngoài hệ thống sinh ra (câu nhập hàng loạt) và KaTeX không đọc
+ * được (UNI-3065): dấu phẩy trên tách bằng khoảng trắng (`f ' '` → KaTeX báo "Double superscript"; viết liền `f''` là
+ * đạo hàm cấp hai) và dấu nhấn là ký tự tổ hợp (`\overset{̄}{v}` → `\bar{v}`). Chỉ sửa lúc dựng, không đổi dữ liệu lưu.
+ */
+export function normalizeLatex(latex: string): string {
+  return latex
+    .replace(SPACED_PRIMES, (primes) => primes.replace(/\s+/g, ""))
+    .replace(COMBINING_OVERSET, (_, mark: string) => COMBINING_ACCENTS[mark] ?? "");
+}
+
 /**
  * Dựng công thức vào một phần tử đã gắn DOM. LaTeX lỗi không làm vỡ trang: nội dung hiện
  * mã nguồn trong khung cảnh báo `math-error` (màu của DESIGN.md).
@@ -113,7 +136,7 @@ export function deferUntilMhchem(latex: string, target: HTMLElement, rerender: (
 function renderLatex(latex: string, displayMode: boolean, target: HTMLElement, fallbackText?: string) {
   if (deferUntilMhchem(latex, target, () => renderLatex(latex, displayMode, target, fallbackText))) return;
   try {
-    katex.render(latex, target, { displayMode, throwOnError: true });
+    katex.render(normalizeLatex(latex), target, { displayMode, throwOnError: true });
     markChargeSigns(latex, target);
   } catch {
     target.classList.add("math-error");
