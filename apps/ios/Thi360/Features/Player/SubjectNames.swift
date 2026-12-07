@@ -3,11 +3,8 @@ import Foundation
 enum SubjectNames {
     static let knownCodes: Set<String> = [
         "ANH",
-        "CNCN",
-        "CNNN",
         "DIA",
         "ECON_LAW",
-        "GDKTPL",
         "HOA",
         "INFORMATICS",
         "LY",
@@ -17,7 +14,6 @@ enum SubjectNames {
         "TECH_AGRICULTURE",
         "TECH_INDUSTRY",
         "TIENG_ANH",
-        "TIN",
         "TOAN",
         "VAN",
         "VIETNAMESE"

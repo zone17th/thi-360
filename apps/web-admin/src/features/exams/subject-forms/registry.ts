@@ -21,14 +21,6 @@ export interface SubjectFormEntry {
 /** Mã kỳ trong bảng đăng ký (cùng mã với `EXAM_KINDS`). */
 type SubjectFormExamKind = "HSA" | "QDA" | "BCA" | "VACT" | "SP2E" | "SPT" | "THPTQG" | "HSCA" | "VSAT" | "TSA";
 
-/** Bí danh môn → mã canonical (D-3, AD-35). Chỉ dùng để tra; chỉ có tác dụng ở kỳ có mã canonical đó. */
-const SUBJECT_CODE_ALIASES: Readonly<Record<string, string>> = {
-  TIN: "INFORMATICS",
-  GDKTPL: "ECON_LAW",
-  CNCN: "TECH_INDUSTRY",
-  CNNN: "TECH_AGRICULTURE",
-};
-
 interface KindRule {
   enforcement: SubjectFormEntry["enforcement"];
   combinedMatrix: SubjectFormEntry["combinedMatrix"];
@@ -180,13 +172,10 @@ const REGISTRY: ReadonlyMap<string, SubjectFormEntry> = (() => {
 export const followsKindRules = (entry: Pick<SubjectFormEntry, "rowsEditable">): boolean => entry.rowsEditable === "FULL";
 
 export function subjectFormFor(kindCode: string, subjectCode: string): SubjectFormEntry | null {
-  const direct = REGISTRY.get(pairKey(kindCode, subjectCode));
-  if (direct) return direct;
-  const canonical = SUBJECT_CODE_ALIASES[subjectCode];
-  return canonical ? (REGISTRY.get(pairKey(kindCode, canonical)) ?? null) : null;
+  return REGISTRY.get(pairKey(kindCode, subjectCode)) ?? null;
 }
 
-/** Mọi cặp canonical của bảng đăng ký (80 cặp), theo thứ tự kỳ rồi MT trước DS. Dùng để dựng bảng phủ và kiểm thử. */
+/** Mọi cặp của bảng đăng ký (80 cặp), theo thứ tự kỳ rồi MT trước DS. Dùng để dựng bảng phủ và kiểm thử. */
 export function listSubjectFormPairs(): Array<{ kindCode: string; subjectCode: string; entry: SubjectFormEntry }> {
   return [...REGISTRY.entries()].map(([key, entry]) => {
     const [kindCode, subjectCode] = key.split(":") as [string, string];

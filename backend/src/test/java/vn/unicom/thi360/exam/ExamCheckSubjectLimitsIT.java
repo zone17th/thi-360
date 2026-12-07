@@ -134,7 +134,7 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
         }
         // Inside HSA, QDA: a subject outside the table, and a subject the admin adds later.
         for (String kind : new String[] {"HSA", "QDA"}) {
-            UUID exam = sqlExam(kind, "[" + sectionJson("s-anh", "ANH", 3, 3, 0) + "," + sectionJson("s-new", "TIN", 3, 4, 0) + "]");
+            UUID exam = sqlExam(kind, "[" + sectionJson("s-anh", "ANH", 3, 3, 0) + "," + sectionJson("s-new", "INFORMATICS", 3, 4, 0) + "]");
             assertThat(codes(check("/api/v1/admin/exams/" + exam))).as(kind).doesNotContain(SET_CODE, SHORT_CODE);
             UUID same = sqlExam(kind, "[" + sectionJson("s-ly", "LY", 3, 3, 0) + "]");
             assertThat(codes(check("/api/v1/admin/exams/" + same))).as(kind + " control").contains(SET_CODE, SHORT_CODE);

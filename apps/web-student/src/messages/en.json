@@ -461,11 +461,8 @@
     "subjects": {
       "codes": {
         "ANH": "English",
-        "CNCN": "Technology (industrial)",
-        "CNNN": "Technology (agricultural)",
         "DIA": "Geography",
         "ECON_LAW": "Economic and Legal Education",
-        "GDKTPL": "Economic and Legal Education",
         "HOA": "Chemistry",
         "INFORMATICS": "Informatics",
         "LY": "Physics",
@@ -475,7 +472,6 @@
         "TECH_AGRICULTURE": "Technology (agricultural)",
         "TECH_INDUSTRY": "Technology (industrial)",
         "TIENG_ANH": "English",
-        "TIN": "Informatics",
         "TOAN": "Mathematics",
         "VAN": "Literature",
         "VIETNAMESE": "Vietnamese"

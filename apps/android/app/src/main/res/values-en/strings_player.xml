@@ -103,11 +103,8 @@
         <item quantity="other">%1$d questions</item>
     </plurals>
     <string name="attempt_subjects_codes_ANH">English</string>
-    <string name="attempt_subjects_codes_CNCN">Technology (industrial)</string>
-    <string name="attempt_subjects_codes_CNNN">Technology (agricultural)</string>
     <string name="attempt_subjects_codes_DIA">Geography</string>
     <string name="attempt_subjects_codes_ECON_LAW">Economic and Legal Education</string>
-    <string name="attempt_subjects_codes_GDKTPL">Economic and Legal Education</string>
     <string name="attempt_subjects_codes_HOA">Chemistry</string>
     <string name="attempt_subjects_codes_INFORMATICS">Informatics</string>
     <string name="attempt_subjects_codes_LY">Physics</string>
@@ -117,7 +114,6 @@
     <string name="attempt_subjects_codes_TECH_AGRICULTURE">Technology (agricultural)</string>
     <string name="attempt_subjects_codes_TECH_INDUSTRY">Technology (industrial)</string>
     <string name="attempt_subjects_codes_TIENG_ANH">English</string>
-    <string name="attempt_subjects_codes_TIN">Informatics</string>
     <string name="attempt_subjects_codes_TOAN">Mathematics</string>
     <string name="attempt_subjects_codes_VAN">Literature</string>
     <string name="attempt_subjects_codes_VIETNAMESE">Vietnamese</string>

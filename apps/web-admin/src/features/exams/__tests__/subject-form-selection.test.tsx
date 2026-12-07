@@ -63,12 +63,6 @@ describe("Thứ tự chọn biểu mẫu (FTM R-1)", () => {
     expect(selectSubjectForm(standardExam("QDA"), violating, [part("p", [violating])])).toEqual({ form: "DEFAULT", notice: true, reason: "LIMITS_VIOLATED" });
   });
 
-  it("bí danh chọn cùng biểu mẫu với mã canonical; mã gốc của môn không đổi", () => {
-    const target = section("s", "GDKTPL", [block("b")]);
-    expect(selectSubjectForm(standardExam("SPT"), target, [part("p", [target])])).toEqual({ form: "ROWS", notice: false });
-    expect(target.subjectCode).toBe("GDKTPL");
-  });
-
   it("môn không có trong bản nháp ra MD; selectAllSubjectForms phủ môn ở sections, subjectPool, phương án", () => {
     const loose = scienceSection("loose", "LY");
     expect(selectSubjectForm(standardExam("QDA"), loose, [part("p", [])])).toEqual({ form: "DEFAULT", notice: false });

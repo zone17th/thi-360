@@ -32,7 +32,7 @@ class SubjectFormLimitsTest {
                 assertThat(SubjectFormLimits.of(kind, subject)).as(kind + "/" + subject).isEmpty();
             }
         }
-        for (String subject : List.of("TOAN", "VAN", "ANH", "TIN", "GDKTPL", "ly", "PHYSICS", "")) {
+        for (String subject : List.of("TOAN", "VAN", "ANH", "INFORMATICS", "ECON_LAW", "ly", "PHYSICS", "")) {
             assertThat(SubjectFormLimits.of("HSA", subject)).as("HSA/" + subject).isEmpty();
             assertThat(SubjectFormLimits.of("QDA", subject)).as("QDA/" + subject).isEmpty();
         }

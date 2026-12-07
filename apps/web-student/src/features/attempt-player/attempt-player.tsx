@@ -324,11 +324,8 @@ function makeUuid(): string {
 
 const KNOWN_SUBJECT_CODES = new Set([
   "ANH",
-  "CNCN",
-  "CNNN",
   "DIA",
   "ECON_LAW",
-  "GDKTPL",
   "HOA",
   "INFORMATICS",
   "LY",
@@ -338,7 +335,6 @@ const KNOWN_SUBJECT_CODES = new Set([
   "TECH_AGRICULTURE",
   "TECH_INDUSTRY",
   "TIENG_ANH",
-  "TIN",
   "TOAN",
   "VAN",
   "VIETNAMESE",
