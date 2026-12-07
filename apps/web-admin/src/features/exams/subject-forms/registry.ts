@@ -16,6 +16,10 @@ export interface SubjectFormEntry {
   setSource: boolean;
   /** `FULL`: thêm, nhân bản, xóa, đổi thứ tự dòng; mục tiêu của môn nhập riêng (TSA). */
   rowsEditable: "NONE" | "ADD_AND_SPLIT" | "ADD_AND_REMOVE" | "FULL";
+  /** Tiếng Anh SP2E, SPT, THPTQG, H-SCA (uniworkos 1746, 1761): xóa được dòng, kể cả dòng của mẫu; môn còn ít nhất một dòng. */
+  rowsRemovable: boolean;
+  /** SP2E, SPT, THPTQG, H-SCA (uniworkos 1759, 1761): dòng thêm mới hoặc tách ra không mang sẵn điều kiện, kể cả điểm mỗi câu. */
+  rowsPlain: boolean;
 }
 
 /** Mã kỳ trong bảng đăng ký (cùng mã với `EXAM_KINDS`). */
@@ -31,6 +35,8 @@ const SUBJECT_CODE_ALIASES: Readonly<Record<string, string>> = {
 
 interface KindRule {
   enforcement: SubjectFormEntry["enforcement"];
+  /** Mức của môn dạng danh sách dòng khi khác mức của kỳ (SP2E, SPT, THPTQG, H-SCA như HSA, uniworkos 1760, 1761). */
+  rowsEnforcement?: SubjectFormEntry["enforcement"];
   combinedMatrix: SubjectFormEntry["combinedMatrix"];
   percent: Record<SubjectFormKind, SubjectFormEntry["percentEntry"]>;
   hideGrade: readonly string[];
@@ -84,28 +90,32 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     enforcement: "REFERENCE_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "TWO_COLUMNS", ROWS: "COUNT_OR_PERCENT" },
-    hideGrade: [],
-    matrix: ["TOAN", "VIETNAMESE"],
-    rows: ["ANH", "SCIENTIFIC_THINKING"],
+    // Tiếng Anh theo dòng, không khai khối lớp (uniworkos 1766); Tư duy khoa học dùng ma trận như Tiếng Việt, Toán (uniworkos 1767).
+    hideGrade: ["ANH"],
+    matrix: ["TOAN", "VIETNAMESE", "SCIENTIFIC_THINKING"],
+    rows: ["ANH"],
   },
   SP2E: {
     enforcement: "REFERENCE_WITH_APPLY",
+    rowsEnforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
+    percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
     matrix: ["TOAN"],
     rows: ["VAN", "LY", "HOA", "SINH", "DIA", "SU", "ECON_LAW", "ANH"],
   },
   SPT: {
     enforcement: "REFERENCE_WITH_APPLY",
+    rowsEnforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
+    percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
     matrix: ["TOAN"],
     rows: TWELVE_SUBJECTS.filter((subject) => subject !== "TOAN"),
   },
   THPTQG: {
     enforcement: "DECLARED_REQUIRED",
+    rowsEnforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
@@ -114,8 +124,9 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
   },
   HSCA: {
     enforcement: "REFERENCE_WITH_APPLY",
+    rowsEnforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
+    percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: [],
     matrix: [],
     rows: ["TOAN", "LY", "HOA", "SINH", "VAN", "ANH"],
@@ -143,6 +154,13 @@ const SCIENCE_LIMITS: Readonly<Record<string, number>> = { LY: 1, HOA: 1, SINH: 
 const LIMITED_KINDS: readonly SubjectFormExamKind[] = ["HSA", "QDA"];
 /** Môn của danh sách dòng có quy tắc MAPID riêng từng dòng. */
 const ROW_RULE_SUBJECTS: readonly string[] = ["VAN", "ANH"];
+/** Kỳ chỉnh cấu trúc dạng danh sách dòng theo uniworkos 1746, 1759, 1761: Tiếng Anh xóa được dòng, dòng mới không mang sẵn điều kiện. */
+const ROW_ADJUSTED_KINDS: readonly string[] = ["SP2E", "SPT", "THPTQG", "HSCA"];
+
+/** Dòng thêm mới ở kỳ này không mang sẵn điều kiện (uniworkos 1759, 1761); dùng cả ở màn môn đầy đủ. */
+export function rowsWithoutDefaultConditions(kind: string): boolean {
+  return ROW_ADJUSTED_KINDS.includes(kind);
+}
 
 function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFormKind): SubjectFormEntry {
   const rule = KIND_RULES[kind];
@@ -151,17 +169,19 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
   return {
     form,
     percentEntry: rule.percent[form],
-    enforcement: rule.enforcement,
+    enforcement: matrix ? rule.enforcement : (rule.rowsEnforcement ?? rule.enforcement),
     combinedMatrix: rule.combinedMatrix,
     hideGrade: rule.hideGrade.includes(subject),
-    gradeOptional: kind === "VACT" && subject === "VIETNAMESE",
+    gradeOptional: kind === "VACT" && (subject === "VIETNAMESE" || subject === "SCIENTIFIC_THINKING"),
     gradeMixedColumn: kind === "VACT" && subject === "TOAN",
     ...(limited ? { setCount: { ...SCIENCE_SET_COUNT }, shortAnswerMin: SCIENCE_LIMITS[subject]! } : {}),
     flexibleSets: kind === "VACT" && subject === "TOAN",
     mapidFlow: !matrix && (kind === "TSA" || ROW_RULE_SUBJECTS.includes(subject)) ? "ROW_RULES" : "HSA_RULES",
     setSource: matrix && (kind === "VACT" || (kind === "BCA" && subject === "SU")),
     rowsEditable:
-      kind === "TSA" ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : (kind === "HSCA" && subject === "ANH") || (kind === "VACT" && subject === "SCIENTIFIC_THINKING") ? "ADD_AND_SPLIT" : "NONE",
+      kind === "TSA" ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
+    rowsRemovable: !matrix && subject === "ANH" && ROW_ADJUSTED_KINDS.includes(kind),
+    rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
   };
 }
 

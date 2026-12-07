@@ -47,8 +47,8 @@ function rowsOf(template: ExamTemplate, currentParts: readonly ExamPart[]): Relo
   });
 }
 
-/** Kỳ thi bỏ khối "Phiên bản cấu trúc" ở bước 2 (UNI-2876, UNI-1734): bài luôn theo mẫu mặc định của kỳ. */
-const VERSION_BLOCK_HIDDEN_KINDS: ReadonlySet<string> = new Set(["SPT", "SP2E"]);
+/** Kỳ thi bỏ khối "Phiên bản cấu trúc" ở bước 2 (UNI-2876, UNI-1734; H-SCA theo uniworkos 1762): bài luôn theo mẫu mặc định của kỳ. */
+const VERSION_BLOCK_HIDDEN_KINDS: ReadonlySet<string> = new Set(["SPT", "SP2E", "HSCA"]);
 
 /** Bước 2 có hiện khối "Phiên bản cấu trúc" (ô chọn mẫu, tóm tắt, "Nếu chọn …") và ghi chú của mẫu cho kỳ thi này không. */
 export function showsStructureVersion(kind: string): boolean {
@@ -73,7 +73,7 @@ export function StructureVersionPicker({ exam, templates, dirty, currentParts, o
     partCode: exam.partCode ?? "",
     subjectCode: exam.subjectCode ?? "",
   });
-  // Chỉ có một phiên bản thì không có gì để chọn: ẩn ô (spec 15.2). SPT, SP2E không có khối này.
+  // Chỉ có một phiên bản thì không có gì để chọn: ẩn ô (spec 15.2). SPT, SP2E, H-SCA không có khối này.
   if (available.length < 2 || !showsStructureVersion(exam.kind)) return null;
 
   const current = available.find((template) => template.code === exam.templateCode);

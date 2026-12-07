@@ -5475,18 +5475,6 @@
       },
       "scoringExamples": {
         "description": "Chỉ để đối chiếu cách chấm của kỳ thi. Khối này không có ô nhập.",
-        "hsca": {
-          "caption": "H-SCA · cách chấm theo dạng câu",
-          "childNote": "Câu con trong chùm chấm theo dạng của từng câu con. Cộng điểm trước, làm tròn ở kết quả cuối.",
-          "colBlank": "Bỏ trống",
-          "colCorrect": "Đúng",
-          "colPartial": "Đúng một phần",
-          "colType": "Dạng câu",
-          "colWrong": "Sai",
-          "notApplicable": "Không áp dụng",
-          "pendingBody": "Đúng một phần là chọn đúng nhưng chưa đủ và không chọn phương án sai. Có phương án sai thì được 0 điểm.",
-          "pendingTitle": "Luật chấm câu nhiều đáp án chờ BA xác nhận"
-        },
         "title": "Ví dụ chấm",
         "vsat": {
           "clozeExample": "Đúng 4/5 vị trí được {part}/{total}",

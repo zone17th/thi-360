@@ -89,6 +89,7 @@ import { subjectFormLimits } from "../subject-forms/limits";
 import { MATRIX_ISSUE_CODES } from "../subject-forms/matrix-blocking";
 import { focusFormTarget, formTarget, isTsaTargetField, type FormTarget } from "../subject-forms/navigation";
 import { createRawInputStore } from "../subject-forms/raw-input-store";
+import { rowsWithoutDefaultConditions } from "../subject-forms/registry";
 import { isLiteratureSection, newLiteratureRow, omittedWhenSaved, removableRow, removeLiteratureRow, rowAddState, scaleChange, syncLiterature } from "../literature-rows";
 import { sectionCaseCounts } from "../subject-matrix";
 import { KIND_PANELS } from "../subject-forms/kind-panels";
@@ -479,7 +480,7 @@ function StructureEditor({
 
   const handleAddBlock = (location: DraftLocation, section: ExamSection) => {
     const name = t("newBlockName", { subject: lookup.subject(section.subjectCode) });
-    const block = literature(section) ? newLiteratureRow(section, name) : newBlock(name);
+    const block = literature(section) ? newLiteratureRow(section, name, rowsWithoutDefaultConditions(exam.kind)) : newBlock(name);
     editDraft((parts) => addBlock(parts, location, block));
     selectNow({ kind: "block", blockId: block.id });
     announce(t("blockAdded", { name: block.name }));
@@ -803,7 +804,7 @@ function StructureEditor({
   };
   const summaryLoad = summaryQuery.isPending ? "loading" : summaryQuery.data ? "ready" : "unavailable";
 
-  // SPT, SP2E bỏ khối Phiên bản cấu trúc và ghi chú của mẫu (UNI-2876); dải trên chỉ còn khi có ghi chú khác cần hiện.
+  // SPT, SP2E (UNI-2876), H-SCA (uniworkos 1762) bỏ khối Phiên bản cấu trúc và ghi chú của mẫu; dải trên chỉ còn khi có ghi chú khác cần hiện.
   const versionBlock = showsStructureVersion(exam.kind);
   const hasVersionPicker =
     versionBlock &&

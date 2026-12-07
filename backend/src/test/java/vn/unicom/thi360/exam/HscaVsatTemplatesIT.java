@@ -131,8 +131,8 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
         parts.get(0).path("sections").get(0).path("blocks").forEach(sets::add);
         assertThat(sets.stream().map(b -> b.path("setCount").asInt() + "x" + b.path("setSize").asInt()).toList())
                 .containsExactly("1x5", "1x7", "1x8");
-        assertThat(sets.stream().map(b -> b.path("tagCodes").get(0).asText()).toList())
-                .containsExactly("VAN_THONG_TIN", "VAN_NGHI_LUAN", "VAN_THO");
+        // UNI-3060 (uniworkos 1759): rows of the template carry no default label condition.
+        assertThat(sets).allSatisfy(b -> assertThat(b.path("tagCodes")).isEmpty());
         assertThat(sets).allSatisfy(b -> {
             assertThat(b.path("childAnswerType").asText()).isEqualTo("SINGLE_CHOICE");
             assertThat(b.path("itemShape").path("options").asInt()).isEqualTo(4);

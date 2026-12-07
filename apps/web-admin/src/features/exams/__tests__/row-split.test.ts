@@ -84,6 +84,13 @@ describe("row-split: dòng con (R-7 bảng Trường của dòng con)", () => {
     }
   });
 
+  it("plain (H-SCA Tiếng Anh, uniworkos 1759, 1761): giữ hình dạng câu, định dạng đáp án, điểm, cách chấm; không mang nhãn, phạm vi", () => {
+    const source = block("r", { questionCount: 8, requiredPointsPerQuestion: 0.25, tagCodes: ["T"], knowledgeScope: { nodeIds: ["n1"] }, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" }, childAnswerType: null });
+    for (const child of splitBlock(source, [4, 4], ids(), true)) {
+      expect(child).toMatchObject({ tagCodes: [], knowledgeScope: null, requiredPointsPerQuestion: 0.25, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
+    }
+  });
+
   it("replaceWithSplit: dòng cha bị thay đúng tại vị trí, dòng khác và môn khác không đổi; tổng mục giữ nguyên", () => {
     const first = block("a", { questionCount: 5 });
     const last = block("z", { questionCount: 7 });
@@ -105,7 +112,8 @@ describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
     expect(state()).toEqual({ status: "OPEN", units: 4 });
     expect(splitState(reading, section("s", "VAN", [reading]), subjectFormFor("HSA", "VAN")!, context())).toEqual({ status: "HIDDEN" });
     expect(splitState(reading, section("s", "ANH", [reading]), subjectFormFor("VSAT", "ANH")!, context())).toEqual({ status: "HIDDEN" });
-    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!, context())).toEqual({ status: "OPEN", units: 4 });
+    // V-ACT Tư duy khoa học là MT từ uniworkos 1767: không còn tách dòng.
+    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!, context())).toEqual({ status: "HIDDEN" });
     // Dòng chỉ có một đơn vị không còn gì để chia.
     expect(state(setBlock("one", 1, 10))).toEqual({ status: "HIDDEN" });
   });

@@ -386,7 +386,8 @@ describe("T13 AC-3 (TSA AC 97, 98, 101, 108): quy đổi trên màn hình và lu
     expect(enInput()).not.toHaveAttribute("aria-invalid");
   });
 
-  it("đối chứng kỳ cũ (BCA / SP2E): CountPercentInput và ReferenceBlock giữ tỷ lệ cũ và cho phép 2 chữ số thập phân", async () => {
+  // SP2E bỏ nhập tỷ lệ từ uniworkos 1760: ReferenceBlock đối chứng chạy trên V-ACT, kỳ còn tỷ lệ.
+  it("đối chứng kỳ cũ (BCA / V-ACT): CountPercentInput và ReferenceBlock giữ tỷ lệ cũ và cho phép 2 chữ số thập phân", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderWithProviders(
@@ -416,7 +417,7 @@ describe("T13 AC-3 (TSA AC 97, 98, 101, 108): quy đổi trên màn hình và lu
         <ReferenceBlock
           legacy={false}
           section={section}
-          entry={subjectFormFor("SP2E", "LY")!}
+          entry={subjectFormFor("VACT", "ANH")!}
           axes={MATH_AXES}
           labels={MATH_LABELS}
           subjectName="Vật lí"
