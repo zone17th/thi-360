@@ -5,9 +5,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import vn.unicom.thi360.catalog.spi.CatalogItemView;
@@ -76,10 +78,37 @@ public class ExamScoringStore {
         } else {
             ExamScoringSheet current = storedDoc == null && repository.findById(exam.getId()).isEmpty()
                     ? ExamScoringSheet.empty() : load(exam, storedDoc == null ? doc : storedDoc);
-            sheet = ScoringSync.reconcile(current, doc);
+            sheet = withAddedRows(exam, storedDoc, doc, ScoringSync.reconcile(current, doc));
         }
         save(exam.getId(), sheet, actor, now);
         return ScoringSync.mirror(doc, sheet);
+    }
+
+    /**
+     * Nhóm mới thêm (chưa có trong cấu trúc đang lưu, chưa có dòng biểu điểm) gửi kèm điểm mỗi câu: điểm đó là quy tắc
+     * ban đầu của nhóm, dựng như mặc định của mẫu (FTM R-17: dòng Ngữ văn thêm vào mang điểm của chính nó). Nhóm đã có
+     * chỉ đổi điểm ở bước Thiết lập điểm.
+     */
+    private ExamScoringSheet withAddedRows(Exam exam, ExamStructureDocument storedDoc, ExamStructureDocument doc,
+            ExamScoringSheet sheet) {
+        Set<String> known = new HashSet<>();
+        if (storedDoc != null) ScoringPositions.of(storedDoc).forEach(position -> known.add(position.blockId()));
+        sheet.rows().forEach(row -> known.add(row.blockId()));
+        List<ExamScoringSheet.Row> rows = new ArrayList<>(sheet.rows());
+        ExamScoringSheet.Source source = null;
+        ScoringDefaults.KindDefaults kind = null;
+        for (ScoringPositions.Position position : ScoringPositions.of(doc)) {
+            if (position.block().requiredPointsPerQuestion() == null || !known.add(position.blockId())) continue;
+            if (source == null) {
+                source = source(exam, false);
+                kind = kindDefaults(exam);
+            }
+            ExamScoringSheet.Row row = ScoringDefaults.defaultRow(position, source.kindCode(), source.templateCode(),
+                    kind);
+            if (row != null) rows.add(row);
+        }
+        return rows.size() == sheet.rows().size() ? sheet
+                : new ExamScoringSheet(sheet.source(), sheet.examRule(), sheet.scopeRules(), rows, sheet.settings());
     }
 
     /**

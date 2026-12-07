@@ -408,6 +408,8 @@ HSA chỉ chấm 3 môn đã chọn hoặc Tiếng Anh. QDA chỉ chấm mã đ�
 
 V-ACT đủ 120 câu, thiếu mô hình IRT: cho xem số đúng, chặn kết quả mang nhãn IRT. BCA thiếu quy tắc sai/bỏ trống: đánh dấu đúng dòng cần xác nhận.
 
+> Ghi chú triển khai (2026-12-07, UNI-3061): trong lúc chờ BA xác nhận (câu hỏi 1), mặc định BCA tạm đặt câu sai và câu bỏ trống 0 điểm, dòng mang nhãn quy ước luyện tập. Có quy tắc chính thức thì đổi lại theo tài liệu.
+
 07. Chỉ làm phần tự động
 
 SP2E Văn 2025: đúng 25/30 câu đọc hiểu được 5/6. V-SAT Văn tối đa 120. THPTQG Văn không phát sinh điểm máy chấm giả.

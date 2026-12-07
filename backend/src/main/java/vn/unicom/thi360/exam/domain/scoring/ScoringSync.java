@@ -77,12 +77,12 @@ public final class ScoringSync {
         return mapBlocks(doc, block -> withPoints(block, points.get(block.id())));
     }
 
-    /** Cấu trúc không còn điểm mỗi câu do người soạn nhập: điểm chỉ đến từ biểu điểm. */
-    public static ExamStructureDocument stripPoints(ExamStructureDocument doc) {
-        return mapBlocks(doc, block -> withPoints(block, null));
-    }
-
-    public static QuestionBlock withPoints(QuestionBlock b, BigDecimal points) {
+    /**
+     * Nhóm mang điểm mỗi câu {@code value} ở dạng gọn như điểm người soạn gửi trước UNI-3061 (10, không phải 10.0 hay
+     * 1E+1), để mã băm cấu trúc không đổi khi biểu điểm đọc lại số từ JSON.
+     */
+    public static QuestionBlock withPoints(QuestionBlock b, BigDecimal value) {
+        BigDecimal points = value == null ? null : plain(value);
         if (Objects.equals(b.requiredPointsPerQuestion(), points)) return b;
         return new QuestionBlock(b.id(), b.name(), b.questionType(), b.questionCount(), b.setCount(), b.setSize(),
                 b.knowledgeScope(), b.matrix(), b.childAnswerType(), b.templateGroupCode(), b.answerTypeLocked(),
@@ -90,6 +90,11 @@ public final class ScoringSync {
                 b.childConditions(), b.itemShape(), b.answerFormats(), b.omitted(), b.topicQuotas(),
                 b.positionRange(), b.questionPercent(), b.setCountRange(), b.setSizeRange(), b.positionRow(),
                 b.topicLabel());
+    }
+
+    private static BigDecimal plain(BigDecimal value) {
+        BigDecimal stripped = value.stripTrailingZeros();
+        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
     }
 
     public static ExamStructureDocument mapBlocks(ExamStructureDocument doc, UnaryOperator<QuestionBlock> fn) {

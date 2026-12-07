@@ -361,7 +361,7 @@
     "partCount" : "n:2",
     "paths" : [ {
       "blocks" : [ {
-        "available" : "n:0",
+        "available" : "n:21",
         "availableSets" : "n:0",
         "blockId" : "uuid-7",
         "blockName" : "Văn bản 1",
@@ -407,7 +407,7 @@
         "setSize" : "n:8",
         "subjectCode" : "VAN"
       }, {
-        "available" : "n:0",
+        "available" : "n:21",
         "availableSets" : "n:0",
         "blockId" : "uuid-8",
         "blockName" : "Văn bản 2",
@@ -453,7 +453,7 @@
         "setSize" : "n:8",
         "subjectCode" : "VAN"
       }, {
-        "available" : "n:0",
+        "available" : "n:21",
         "availableSets" : "n:0",
         "blockId" : "uuid-9",
         "blockName" : "Văn bản 3",
@@ -499,7 +499,7 @@
         "setSize" : "n:7",
         "subjectCode" : "VAN"
       }, {
-        "available" : "n:0",
+        "available" : "n:21",
         "availableSets" : "n:0",
         "blockId" : "uuid-10",
         "blockName" : "Văn bản 4",

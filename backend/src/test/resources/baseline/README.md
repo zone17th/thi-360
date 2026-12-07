@@ -24,3 +24,14 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
 - `legacy/`: cấu trúc cũ có số chỉ tiêu chủ đề khác 8. `openapi-mobile.json`: bản chép của `contracts/mobile/openapi-mobile.json` ở B.
 - `expected/{structure,check,paper,grading,solver}/`: giá trị do mã ở B trả, không tính lại.
   `structure/` giữ cả `checkFingerprint` (bản sửa đổi danh mục và hồ sơ ghim bằng 1); điểm `linear` trong `grading/` dùng mốc 1200 cố định.
+
+## Các lần ghi lại
+
+- 2026-12-07, UNI-3061 (uniworkos 1744, bỏ điểm khỏi ngân hàng câu hỏi; điểm nằm ở biểu điểm của bài). `productSha256` là
+  cây `src/main` lúc ghi. Bài dựng từ cấu trúc đóng băng nhận biểu điểm như backfill `V202612071001__ExamScoringBackfill`.
+  Các khác biệt được ghi lại, theo nhóm:
+  - Số câu khả dụng tăng (`available`, `availableSets`): nguồn không còn lọc theo điểm câu.
+  - Đổi mã lỗi hoặc thành PASS do nguồn rộng hơn: `POINTS_SHORTAGE` và `SUBJECT_QUOTA_INFEASIBLE` thành `CELL_SHORTAGE`
+    hoặc hết lỗi (HSA, QDA, V-SAT Toán, HSA Toán theo môn).
+  - Cảnh báo `SCORING_MISMATCH` cho câu mồi lệch điểm (`BASE-SP2E-DECOY-UNEVEN`, câu nhiều đáp án SP2E) nay lọt vào nguồn.
+  - Bộ giải chọn câu khác: đề SP2E-structure, kết quả chấm SP2E-structure và lệch chỉ tiêu khối lớp của H-SCA Toán.

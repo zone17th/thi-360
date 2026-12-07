@@ -1289,7 +1289,9 @@ public class ExamService {
         }
         ExamStructureDocument templateDoc = template == null ? null
                 : codec().read(template.getStructure());
-        // UNI-3061: điểm mỗi câu của cấu trúc là bản đọc của biểu điểm; giá trị gửi lên bị bỏ, giữ giá trị đang lưu.
+        // UNI-3061: điểm mỗi câu của cấu trúc là bản đọc của biểu điểm; nhóm đã có giữ giá trị đang lưu, giá trị gửi
+        // lên bị bỏ. Nhóm mới thêm giữ điểm gửi kèm làm quy tắc ban đầu (FTM R-17: dòng Ngữ văn thêm vào mang điểm của
+        // chính nó), ExamScoringStore.sync dựng dòng biểu điểm cho nó.
         incoming = carryStoredPoints(incoming, storedDoc);
         ExamStructureDocument doc = ExamStructureOps.restoreTemplateOwned(incoming, storedDoc,
                 templateDoc);
@@ -1335,7 +1337,9 @@ public class ExamService {
             }
         }
         return vn.unicom.thi360.exam.domain.scoring.ScoringSync.mapBlocks(incoming,
-                block -> vn.unicom.thi360.exam.domain.scoring.ScoringSync.withPoints(block, stored.get(block.id())));
+                block -> stored.containsKey(block.id())
+                        ? vn.unicom.thi360.exam.domain.scoring.ScoringSync.withPoints(block, stored.get(block.id()))
+                        : block);
     }
 
     private String kindCodeOf(Exam exam) {

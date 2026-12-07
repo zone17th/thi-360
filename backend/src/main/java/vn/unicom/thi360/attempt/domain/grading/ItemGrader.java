@@ -94,9 +94,13 @@ public final class ItemGrader {
         BigDecimal max = ruleMax == null ? BigDecimal.ZERO : ruleMax;
         ItemGradeResult base = grade(type, snapshotOrBody, answer, max, COUNTING);
         ScoringRules.Scored scored = ScoringRules.apply(rule, tally(type, base, units));
-        Map<String, Object> detail = new LinkedHashMap<>(base.gradingDetail());
+        // Chi tiết trả về giữ hình dạng như trước UNI-3061 theo chính sách của kỳ (API không đổi: web học sinh,
+        // Android, iOS đọc các trường này); chỉ cách đếm dùng chính sách đếm từng ý.
+        ItemGradeResult shaped = policy == COUNTING ? base : grade(type, snapshotOrBody, answer, max, policy);
+        Map<String, Object> detail = new LinkedHashMap<>(shaped.gradingDetail());
         detail.remove("exactFraction");
-        detail.remove("scoringMethod");
+        String method = trueFalseMethod(rule.mode());
+        if (method != null && detail.containsKey("scoringMethod")) detail.put("scoringMethod", method);
         detail.put("scoringMode", rule.mode().name());
         detail.put("scoringReason", scored.reason());
         if (scored.outcome() == ScoringRules.Outcome.PENDING_REVIEW) {
@@ -125,6 +129,15 @@ public final class ItemGrader {
         };
         if (array == null) return 1;
         return array.isArray() && !array.isEmpty() ? array.size() : null;
+    }
+
+    /** Cách chấm Đúng/Sai ({@code gradingDetail.scoringMethod}) suy từ quy tắc của biểu điểm; null với quy tắc khác. */
+    private static String trueFalseMethod(ScoringMode mode) {
+        return switch (mode) {
+            case PER_UNIT -> "PER_STATEMENT";
+            case COUNT_TABLE -> "COUNT_TABLE";
+            default -> null;
+        };
     }
 
     private static ScoringRules.Tally tally(QuestionType type, ItemGradeResult base, Integer units) {

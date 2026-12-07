@@ -163,25 +163,35 @@ class ScoringScenariosTest {
         assertThat(result.positions()).extracting(p -> p.position().option().id()).containsExactly("o1", "o2");
     }
 
-    // 06. Thiếu biểu điểm: BCA thiếu quy tắc sai/bỏ trống → đánh dấu đúng dòng cần xác nhận, chặn công bố điểm.
+    // 06. Thiếu biểu điểm: quy tắc thiếu sai/bỏ trống → đánh dấu đúng dòng cần xác nhận, chặn công bố điểm. BCA tạm
+    // đặt sai/bỏ trống 0 điểm, nhãn quy ước luyện tập, trong lúc chờ BA xác nhận (câu hỏi 1 của UNI-3061).
     @Test
-    void scenario06_bcaWithoutWrongAndBlankRulesMarksExactlyThatRow() {
+    void scenario06_aRuleWithoutWrongAndBlankMarksExactlyThatRowAndBcaDefaultsAreTemporaryZeros() {
         ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":35,"
                 + "\"requiredPointsPerQuestion\":1},{\"id\":\"b2\",\"questionType\":\"ESSAY\",\"questionCount\":1,"
                 + "\"requiredPointsPerQuestion\":25}");
-        ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("BCA", "BCA_FULL"), doc,
+        ExamScoringSheet defaults = ScoringDefaults.fromTemplate(source("BCA", "BCA_FULL"), doc,
                 ScoringDefaults.KindDefaults.none());
-        ScoringEvaluation.Result result = ScoringEvaluation.evaluate(doc, sheet);
+        ScoringEvaluation.Result byDefault = ScoringEvaluation.evaluate(doc, defaults);
+        assertThat(byDefault.blocking()).isFalse();
+        assertThat(byDefault.positions().getFirst().rule()).isEqualTo(ScoringRule.whole(dec("1")));
+        assertThat(byDefault.positions().getFirst().basis()).isEqualTo(ScoringBasis.PRACTICE);
+        // The essay stays a manual row: no machine score.
+        assertThat(byDefault.positions().get(1).rule().mode()).isEqualTo(ScoringMode.MANUAL);
+
+        ExamScoringSheet.Row first = defaults.rows().getFirst();
+        ExamScoringSheet missing = new ExamScoringSheet(defaults.source(), null, List.of(), List.of(
+                new ExamScoringSheet.Row(first.blockId(), new ScoringRule(ScoringMode.WHOLE_ITEM, dec("1"), null, null,
+                        null, null, null), null, ScoringBasis.INCOMPLETE, null, null, first.fingerprint(), null),
+                defaults.rows().get(1)), defaults.settings());
+        ScoringEvaluation.Result result = ScoringEvaluation.evaluate(doc, missing);
         assertThat(result.blocking()).isTrue();
         assertThat(result.allIssues()).filteredOn(ScoringEvaluation.Issue::blocking)
                 .extracting(ScoringEvaluation.Issue::blockId).containsOnly("b1");
         assertThat(result.allIssues()).filteredOn(i -> "SCORING_RULE_INCOMPLETE".equals(i.code()))
                 .extracting(ScoringEvaluation.Issue::field).containsExactlyInAnyOrder("wrongPoints", "blankPoints");
-        assertThat(result.positions().getFirst().basis()).isEqualTo(ScoringBasis.INCOMPLETE);
         // The maximum is still known (35 × 1), so the reference total can be shown.
         assertThat(result.positions().getFirst().rowMax()).isEqualByComparingTo("35");
-        // The essay stays a manual row: no machine score.
-        assertThat(result.positions().get(1).rule().mode()).isEqualTo(ScoringMode.MANUAL);
     }
 
     // 07. Chỉ làm phần tự động: SP2E Văn 25/30 câu đọc hiểu → 5/6; tự luận không có điểm máy chấm giả.

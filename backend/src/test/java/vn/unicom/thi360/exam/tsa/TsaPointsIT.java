@@ -1,22 +1,29 @@
 package vn.unicom.thi360.exam.tsa;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.AbstractIntegrationTest;
@@ -78,6 +85,47 @@ class TsaPointsIT extends AbstractIntegrationTest {
         fixture.insertPublishedVersionFromWorkingCopy(examId, 1);
 
         assertAllThreePathsPickOnly(examId, "p-hsa-toan", Set.of(tf2.id(), set2Pt.id()));
+    }
+
+    /** Điểm của bản xem trước lấy từ biểu điểm của bài: quy tắc của dòng trước, rồi quy tắc chung của bài (UNI-3061). */
+    @Test
+    void previewPointsFollowTheScoringSheetRowBeforeExamRule() throws Exception {
+        UUID hsaNode = fixture.knowledgeRoot("HSA_SHEET", "Toán HSA biểu điểm");
+        fixture.insertTwoPointStandaloneTrueFalse("TOAN", List.of(hsaNode));
+        var set = fixture.insertTwoPointQuestionSet("TOAN", List.of(hsaNode));
+        int setSize = set.childIds().size();
+        ExamSection section = new ExamSection(
+                "s-hsa-toan", "TOAN", 1 + setSize, new KnowledgeScope(List.of(hsaNode), List.of()), null, null, null,
+                List.of(blockNoRequiredPoints("hsa-tf", "Đúng/Sai HSA", QuestionType.TRUE_FALSE, 1, null, null),
+                        blockNoRequiredPoints("hsa-set", "Chùm HSA", QuestionType.QUESTION_SET, setSize, 1, setSize)),
+                List.of());
+        UUID examId = TsaStructureFixtures.insertExam(jdbc, "HSA", "SUBJECT", null, "TOAN", "PER_PART", null, null);
+        TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), examId,
+                        structureRevision(examId),
+                        List.of(TsaStructureFixtures.partOf("p-hsa-toan", 1, "Toán HSA", null, section)))
+                .andExpect(status().isOk());
+
+        JsonNode scoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", examId)
+                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+        ObjectNode request = mapper.createObjectNode().put("expectedRevision", scoring.path("revision").asLong());
+        request.putObject("examRule").put("mode", "WHOLE_ITEM").put("points", 10).put("wrongPoints", 0)
+                .put("blankPoints", 0);
+        request.putArray("scopeRules");
+        request.putArray("rows").addObject().put("blockId", "hsa-set").putObject("rule").put("mode", "WHOLE_ITEM")
+                .put("points", 3).put("wrongPoints", 0).put("blankPoints", 0);
+        mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", examId).with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+                .andExpect(status().isOk());
+        entityManager.clear();
+
+        PreviewResult preview = previewService.generate(examId, new ExamPreviewService.Command(
+                "default", 11L, null, null, new PreviewTarget("EXAM", null, null, null, null), null, null));
+        assertThat(preview.status()).isEqualTo("GENERATED");
+        Map<String, BigDecimal> points = new HashMap<>();
+        preview.paper().parts().forEach(part -> part.blocks().forEach(block -> points.put(block.blockId(), block.pointsEach())));
+        assertThat(points.get("hsa-tf")).isEqualByComparingTo("10");
+        assertThat(points.get("hsa-set")).isEqualByComparingTo("3");
     }
 
     private void assertAllThreePathsPickOnly(UUID examId, String partId, Set<UUID> expectedIds) throws Exception {

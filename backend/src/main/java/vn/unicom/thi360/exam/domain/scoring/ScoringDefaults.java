@@ -129,25 +129,16 @@ public final class ScoringDefaults {
                 ? block.childAnswerType() : block.questionType();
         if (points == null || points.signum() <= 0) return null;
         if (type == QuestionType.ESSAY) return ScoringRule.manual(points);
-        boolean bca = "BCA".equals(kindCode);
-        if ("TSA".equals(kindCode)) return wholeItem(points, bca);
-        if (type == null) return wholeItem(points, bca);
+        if ("TSA".equals(kindCode) || type == null) return ScoringRule.whole(points);
         BlockExpectedScoring expected = block.expectedScoring();
         return switch (type) {
-            case SINGLE_CHOICE, SHORT_ANSWER, QUESTION_SET -> wholeItem(points, bca);
+            case SINGLE_CHOICE, SHORT_ANSWER, QUESTION_SET -> ScoringRule.whole(points);
             case MULTIPLE_CHOICE -> multipleChoice(points, kindCode, templateCode, expected, kind);
             case TRUE_FALSE -> trueFalse(points, expected, kind);
             case MATCHING -> ScoringRule.perUnit(points, null);
             case CLOZE -> ScoringRule.perUnit(null, points);
             case ESSAY -> ScoringRule.manual(points);
         };
-    }
-
-    /** BCA: tài liệu chưa nêu điểm sai/bỏ trống, để trống cho chuyên môn xác nhận. */
-    private static ScoringRule wholeItem(BigDecimal points, boolean bca) {
-        if (bca) return new ScoringRule(vn.unicom.thi360.exam.spi.ScoringMode.WHOLE_ITEM, points, null, null, null,
-                null, null);
-        return ScoringRule.whole(points);
     }
 
     private static ScoringRule multipleChoice(BigDecimal points, String kindCode, String templateCode,
@@ -195,6 +186,11 @@ public final class ScoringDefaults {
             return ScoringBasis.INCOMPLETE;
         }
         if (kindCode != null && PRACTICE_KINDS.contains(kindCode)) return ScoringBasis.PRACTICE;
+        // BCA: tài liệu chưa nêu điểm sai/bỏ trống. TẠM THỜI (Lead chốt 2026-12-07) sai và bỏ trống 0 điểm như các kỳ
+        // khác (ScoringRule.whole), dòng mang nhãn quy ước luyện tập; chờ BA xác nhận (câu hỏi 1 của UNI-3061).
+        if ("BCA".equals(kindCode) && rule.mode() == vn.unicom.thi360.exam.spi.ScoringMode.WHOLE_ITEM) {
+            return ScoringBasis.PRACTICE;
+        }
         if (templateCode != null && SP2E_PRACTICE_TEMPLATES.contains(templateCode)) return ScoringBasis.PRACTICE;
         return ScoringBasis.DOCUMENTED;
     }

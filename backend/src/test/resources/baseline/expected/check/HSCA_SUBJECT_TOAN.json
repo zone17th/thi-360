@@ -12,7 +12,33 @@
     "issues" : [ {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:6",
+      "available" : "n:11",
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "EXAM_QUOTA_DEVIATION",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : "GRADE",
+      "excludedPoints" : null,
+      "gradeCode" : "G10",
+      "group" : "MATRIX",
+      "key" : "EXAM_QUOTA_DEVIATION|exam||G10||GRADE||||hsca-toan-grade-reference",
+      "location" : {
+        "pathId" : "default"
+      },
+      "optionId" : null,
+      "partId" : null,
+      "partName" : null,
+      "questionCodes" : null,
+      "required" : "n:0",
+      "sectionId" : null,
+      "severity" : "WARNING",
+      "subjectCode" : null,
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:11",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -38,7 +64,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:34",
+      "available" : "n:18",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -64,7 +90,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:10",
+      "available" : "n:12",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -90,7 +116,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:16",
+      "available" : "n:12",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -116,7 +142,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:12",
+      "available" : "n:9",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -191,12 +217,12 @@
     "status" : "PASS"
   } ],
   "invalidReason" : null,
-  "issueCount" : "n:6",
+  "issueCount" : "n:7",
   "maxScore" : "n:10",
   "partCount" : "n:3",
   "paths" : [ {
     "blocks" : [ {
-      "available" : "n:36",
+      "available" : "n:84",
       "availableSets" : null,
       "blockId" : "uuid-4",
       "blockName" : "Trắc nghiệm chọn một",
@@ -260,7 +286,7 @@
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:32",
+      "available" : "n:102",
       "availableSets" : null,
       "blockId" : "uuid-5",
       "blockName" : "Chùm dữ liệu tổng hợp",
@@ -278,7 +304,7 @@
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:18",
+      "available" : "n:60",
       "availableSets" : null,
       "blockId" : "uuid-8",
       "blockName" : "Trả lời ngắn",
@@ -300,7 +326,33 @@
     "issues" : [ {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:6",
+      "available" : "n:11",
+      "blockId" : null,
+      "blockName" : null,
+      "code" : "EXAM_QUOTA_DEVIATION",
+      "competencyCode" : null,
+      "difficultyCode" : null,
+      "dimension" : "GRADE",
+      "excludedPoints" : null,
+      "gradeCode" : "G10",
+      "group" : "MATRIX",
+      "key" : "EXAM_QUOTA_DEVIATION|exam||G10||GRADE||||hsca-toan-grade-reference",
+      "location" : {
+        "pathId" : "default"
+      },
+      "optionId" : null,
+      "partId" : null,
+      "partName" : null,
+      "questionCodes" : null,
+      "required" : "n:0",
+      "sectionId" : null,
+      "severity" : "WARNING",
+      "subjectCode" : null,
+      "subjectCount" : null
+    }, {
+      "affectedCodes" : [ ],
+      "answerType" : null,
+      "available" : "n:11",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -326,7 +378,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:34",
+      "available" : "n:18",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -352,7 +404,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:10",
+      "available" : "n:12",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -378,7 +430,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:16",
+      "available" : "n:12",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
@@ -404,7 +456,7 @@
     }, {
       "affectedCodes" : [ ],
       "answerType" : null,
-      "available" : "n:12",
+      "available" : "n:9",
       "blockId" : null,
       "blockName" : null,
       "code" : "EXAM_QUOTA_DEVIATION",
