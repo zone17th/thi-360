@@ -290,7 +290,7 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 
 - Bước 4 «Mở chỗ lỗi» giữ ID dòng và môn trong URL. Khi bước 2 đã vẽ bảng, đặt tiêu điểm và cuộn dòng (hoặc ô chuyên đề, vị trí câu con) vào vùng nhìn dưới thanh dính. Viền `warning` và nền `warning-bg` tắt sau vài giây hoặc khi bấm phím/chạm; cuộn tức thời, không nhấp nháy. Nếu dòng đã mất, báo ngay trong môn.
 
-- Nhãn kiểm nguồn từng môn ở bước 2 có nút riêng cạnh nút chọn môn. `HelpPopover` mở khi rê chuột, đưa tiêu điểm tới hoặc chạm nhãn; trình đọc màn hình đọc mô tả qua `aria-describedby`. Với nhãn cần xử lý, Tab tới liên kết «Mở bước 4»; Esc đóng và trả tiêu điểm về nhãn. Hộp dùng token `surface`, `text`, `border` và tự né mép màn hình.
+- Nhãn kiểm nguồn từng môn ở bước 2 (UNI-3062): danh sách Cấu trúc chỉ hiện nhãn, không có bảng nổi (bảng nổi che các dòng khác). Nhãn của môn đang mở kèm giải thích nằm ở đầu panel môn, cùng hàng và bên trái cụm "Đã phân bổ N/M câu" (`SectionCheckStatusSlot`). `HelpPopover` mở khi rê chuột, đưa tiêu điểm tới hoặc chạm nhãn; trình đọc màn hình đọc mô tả qua `aria-describedby`. Với nhãn cần xử lý, Tab tới liên kết «Mở bước 4»; Esc đóng và trả tiêu điểm về nhãn. Hộp dùng token `surface`, `text`, `border` và tự né mép màn hình. "Cần kiểm tra lại" và "Chưa hoàn tất" bắt nguồn từ kiểm nguồn chỉ hiện khi thẻ trình duyệt này đã chạy kiểm ở bước 4 và lần kiểm đó còn lỗi ở môn; "Chưa hoàn tất" do cấu hình thiếu ngay ở bước 2 và "Đã kiểm tra" hiện như cũ.
 
 ### 5.10 Dialog, drawer, thông báo
 
