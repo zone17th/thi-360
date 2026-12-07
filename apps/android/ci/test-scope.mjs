@@ -21,6 +21,7 @@ function contracts(cwd,base,head,path,areas) {
     const lists=[a,b].map(rows=>new Set(rows.map(r=>JSON.stringify(r))));
     return [a,b].every((rows,i)=>rows.filter(r=>!lists[1-i].has(JSON.stringify(r))).every(r=>{
       if(r.path.startsWith('/api/v1/me/support/')) {areas.add('support');return true;}
+      if(r.operationId==='getResult') {areas.add('result');return true;}
       if(r.operationId==='start' || /prepare/i.test(r.operationId)) {areas.add('prepare');return true;}
       return false;
     }));
@@ -34,7 +35,8 @@ function contracts(cwd,base,head,path,areas) {
     if(k!=='components' || changedKeys(a.components,b.components).some(key=>key!=='schemas')) return false;
     return changedKeys(a.components.schemas,b.components.schemas).every(name=>{
       if(supportSchemas.test(name)) areas.add('support');
-      else if(/^(StartAttemptRequest|AttemptPrepareResponse|AttemptResultResponse)$/.test(name)) areas.add('prepare');
+      else if(name==='AttemptResultResponse') areas.add('result');
+      else if(/^(StartAttemptRequest|AttemptPrepareResponse)$/.test(name)) areas.add('prepare');
       else return false;
       return true;
     });
@@ -62,7 +64,7 @@ const supportNames = [
   'ContractFixturesTest','ContractFixtureIndexTest','NativeEnrollmentTransportTest','LogoutWipesAccountDataTest','SessionCleanupTest','AccountScopedStoreTest',
   'PortalAuthCallTest','TokenRefreshTest','ShellScreenshotTest','ShellThreeTabsTest','RouteOpenersTest','RouteTableTest','TabBackStackTest','InboundLinkRouterTest',
   'AppRootSavedStateTest','AccountScreenTest','AccountAndLockScreenshotTest','HistoryNavigationTest','HistoryScreenTest','HistoryScreenshotTest','OrderDetailScreenTest',
-  'PaymentScreenshotTest','ResultNavigationTest','ResultScreenTest','ResultScreenshotTest','StringKeyParityTest','NoPurchaseSurfaceTest'
+  'PaymentScreenshotTest','ResultNavigationTest','ResultScreenTest','ResultScreenshotTest','StringKeyParityTest','BrandNameScanTest','HistoryFilterTest','NoPurchaseSurfaceTest'
 ];
 const prepareNames = ['ContractFixturesTest','ContractFixtureIndexTest','PlayerWaitingRetryTest','AttemptApiHttpTest','ResultNavigationTest','ResultScreenTest'];
 
@@ -92,7 +94,7 @@ export function plan(cwd,base,head) {
     if(p.startsWith(src+'test/'+java)) {
       const name=p.slice((src+'test/'+java).length);
       if(name==='testing/AppRootTestHarness.kt'){areas.add('support');harness=true;continue;}
-      if(/^(?:feature\/support\/|core\/network\/(?:ContractFixturesTest|NativeEnrollmentTransportTest)\.kt|feature\/(?:history\/HistoryNavigationTest|result\/ResultNavigationTest)\.kt)/.test(name)) areas.add('support');
+      if(/^(?:feature\/support\/|core\/network\/(?:ContractFixturesTest|NativeEnrollmentTransportTest)\.kt|feature\/(?:history\/History(?:Filter|Navigation)Test|result\/ResultNavigationTest)\.kt)/.test(name)) areas.add('support');
       else if(name.startsWith('feature/prepare/')) areas.add('prepare');
       else return full('Unmapped JVM test: '+p);
       touchedTests.add(p);continue;
@@ -103,6 +105,7 @@ export function plan(cwd,base,head) {
       || /^apps\/android\/app\/src\/(?:main\/res\/values(?:-en)?\/strings_support\.xml|test\/snapshots\/support_[\w]+\.png)$/.test(p)
       || /^contracts\/mobile\/(?:api\/(?:support-|evidence-)[^/]+\.json|evidence\/(?:sample\.(?:pdf|png|jpeg)|\.gitattributes))$/.test(p)) {areas.add('support');continue;}
     if(/^contracts\/mobile\/api\/(?:attempts-start-|entitlements-prepare-)[^/]+\.json$/.test(p)) {areas.add('prepare');continue;}
+    if(/^contracts\/mobile\/api\/attempts-result-200-(?:compensated|scored|system-fault|vact|zero-score)\.json$/.test(p)) {areas.add('result');continue;}
     if(p.startsWith(src+'main/'+java)) {
       const n=p.slice((src+'main/'+java).length);
       if(/^feature\/prepare\/(?:PrepareDomain|PrepareViewModel|StartCommand|StartContextStore|waiting\/WaitingRetry)\.kt$/.test(n)){areas.add('prepare');continue;}
@@ -123,12 +126,13 @@ export function plan(cwd,base,head) {
   }
   if(!areas.size) return full('No covered runtime or test changes');
   const support=areas.has('support'),prepare=areas.has('prepare');
-  const named=new Set([...(support?supportNames:[]),...(prepare?prepareNames:[])]);
+  const result=areas.has('result');
+  const named=new Set([...(support?supportNames:[]),...(prepare?prepareNames:[]),...(result?['ContractFixturesTest','ContractFixtureIndexTest']:[])]);
   const jvm=kotlinTests(cwd,head,'test');
   for(const name of named) if(!jvm.some(t=>t.name===name)) throw Error('Missing mapped JVM test: '+name);
-  const units=jvm.filter(t=>named.has(t.name)||touchedTests.has(t.path)||(support && t.path.includes('/feature/support/'))||(prepare && t.path.includes('/feature/prepare/'))||(harness && /\bAppRootTestHarness\b/.test(t.code)));
+  const units=jvm.filter(t=>named.has(t.name)||touchedTests.has(t.path)||(support && t.path.includes('/feature/support/'))||(prepare && t.path.includes('/feature/prepare/'))||(result && (t.path.includes('/feature/result/') || t.code.includes('"getResult"') || t.code.includes('ResultTestFixtures.')))||(harness && /\bAppRootTestHarness\b/.test(t.code)));
   const instrumented=kotlinTests(cwd,head,'androidTest');
-  const devices=['AppLaunchInstrumentedTest','ShellNavigationInstrumentedTest',...(support?['AccountScopedStoreInstrumentedTest','RecentsPrivacyInstrumentedTest']:[]),...(prepare?['PlayerProcessDeathInstrumentedTest']:[])];
+  const devices=['AppLaunchInstrumentedTest','ShellNavigationInstrumentedTest',...(support?['AccountScopedStoreInstrumentedTest','RecentsPrivacyInstrumentedTest']:[]),...(prepare?['PlayerProcessDeathInstrumentedTest']:[]),...(result?['ReviewAssetCleanupInstrumentedTest']:[])];
   const emulator=devices.map(n=>{const hits=instrumented.filter(t=>t.name===n);if(hits.length!==1) throw Error('Missing or ambiguous emulator test: '+n);return hits[0].fqn;});
   const visual=units.filter(t=>/captureRoboImage|BaseScreenshotTest/.test(t.code)).map(t=>t.fqn);
   if(!units.length || !visual.length || !emulator.length) throw Error('Empty Android test selection');

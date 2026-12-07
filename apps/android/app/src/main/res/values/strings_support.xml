@@ -12,7 +12,7 @@
     <string name="support_deadline_at">Hạn phản hồi: %1$s</string>
     <string name="support_related">Yêu cầu liên quan</string>
     <string name="support_you">Bạn</string>
-    <string name="support_team">Thi 360</string>
+    <string name="support_team">@string/app_name</string>
     <string name="support_state_new">Mới</string>
     <string name="support_state_progress">Đang xử lý</string>
     <string name="support_state_resolved">Đã xử lý</string>
