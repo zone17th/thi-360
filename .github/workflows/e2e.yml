@@ -61,10 +61,13 @@ jobs:
             exit 1
           fi
           docker compose -f infra/docker-compose.yml ps
-      - name: Build backend and webs
+      - name: Build backend
+        working-directory: backend
         run: |
-          cd backend && ./mvnw -B -ntp package -DskipTests && cd ..
-          pnpm --filter @thi360/web-student --filter @thi360/web-admin build
+          ./mvnw -B -ntp package -DskipTests
+          test -s target/thi360-backend-0.1.0-SNAPSHOT.jar
+      - name: Build webs
+        run: pnpm --filter @thi360/web-student --filter @thi360/web-admin build
       - name: Run Playwright E2E
         env:
           E2E_BACKEND_CMD: java -jar target/thi360-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=api,worker,dev,e2e

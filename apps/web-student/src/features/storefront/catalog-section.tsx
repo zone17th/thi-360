@@ -75,6 +75,7 @@ function scrollBehavior(): ScrollBehavior {
 /** Tải một trang danh mục ở trình duyệt (cùng API công khai với máy chủ), dùng khi cuộn tới gần cuối dải thẻ. */
 export async function loadCatalogPage(query: CatalogQuery, page: number): Promise<ProductPage> {
   const { data, response } = await createBrowserApiClient().GET("/api/v1/public/storefront/products", {
+    cache: "no-cache",
     params: { query: toApiQuery({ ...query, page }) },
   });
   if (!response.ok || !data) throw new Error(`storefront: catalog page ${page} failed (${response.status})`);
@@ -350,7 +351,7 @@ function partValue(kind: string, code: string) {
 
 /**
  * Khối "Chọn bài thi" của trang giới thiệu (TM 11.2). Điều kiện nằm trên URL: đổi điều kiện thì ghi URL mới và máy
- * chủ dựng lại danh sách (dữ liệu cache 60 giây ở máy chủ web); đổi điều kiện về trang 1, chuyển trang giữ điều kiện.
+ * chủ dựng lại danh sách với giá hiện tại; đổi điều kiện về trang 1, chuyển trang giữ điều kiện.
  */
 export function CatalogSection({
   query,

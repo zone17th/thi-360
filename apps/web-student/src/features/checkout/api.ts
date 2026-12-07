@@ -72,6 +72,7 @@ export const VNPAY_RETURN_QUERY_KEY = (serialized: string) => ["checkout", "vnpa
 export async function loadProductForCheckout(code: string): Promise<ProductCheckoutLookup> {
   const client = createBrowserApiClient();
   const { data, error, response } = await client.GET("/api/v1/public/storefront/products/{code}", {
+    cache: "no-cache",
     params: { path: { code } },
   });
   if (response.status === 410) {

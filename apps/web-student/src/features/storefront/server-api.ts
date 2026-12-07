@@ -4,24 +4,24 @@ import { type CatalogQuery, toApiQuery } from "./catalog-query";
 import { isFullProductDetail } from "./format";
 import type { Loaded, ProductDetail, ProductLookup, ProductPage, StorefrontFilters } from "./types";
 
-/** Cache dữ liệu danh mục ở máy chủ web 60 giây (TM 11.1); API công khai cũng trả `Cache-Control: max-age=60`. */
-export const STOREFRONT_REVALIDATE_SECONDS = 60;
+const FILTER_REVALIDATE_SECONDS = 60;
 const REQUEST_TIMEOUT_MS = 5000;
 
-function storefrontClient() {
+// Chỉ bộ lọc không mang giá. Giá khuyến mãi do API tính khi đọc, kể cả ngay sau khi dừng.
+function storefrontClient(resource: "filters" | "prices") {
   const base = resolveApiBase();
   if (!base) return null;
   return createApiClient(base, {
     fetch: (request) =>
       fetch(request, {
-        next: { revalidate: STOREFRONT_REVALIDATE_SECONDS },
+        ...(resource === "filters" ? { next: { revalidate: FILTER_REVALIDATE_SECONDS } } : { cache: "no-store" }),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       }),
   });
 }
 
 export async function loadFiltersOnServer(): Promise<Loaded<StorefrontFilters>> {
-  const client = storefrontClient();
+  const client = storefrontClient("filters");
   if (!client) return { status: "error" };
   try {
     const { data, response } = await client.GET("/api/v1/public/storefront/filters");
@@ -32,7 +32,7 @@ export async function loadFiltersOnServer(): Promise<Loaded<StorefrontFilters>> 
 }
 
 export async function loadProductsOnServer(query: CatalogQuery): Promise<Loaded<ProductPage>> {
-  const client = storefrontClient();
+  const client = storefrontClient("prices");
   if (!client) return { status: "error" };
   try {
     const { data, response } = await client.GET("/api/v1/public/storefront/products", {
@@ -46,7 +46,7 @@ export async function loadProductsOnServer(query: CatalogQuery): Promise<Loaded<
 
 /** 404 `PRODUCT_NOT_FOUND`, 409 `PRODUCT_UNAVAILABLE`, 410 `PRODUCT_DISCONTINUED` kèm `{code, name}`; lỗi khác ném ra để trang lỗi chung xử lý. */
 export async function loadProductOnServer(code: string): Promise<ProductLookup> {
-  const client = storefrontClient();
+  const client = storefrontClient("prices");
   if (!client) throw new Error("storefront: API address is not configured");
   const { data, error, response } = await client.GET("/api/v1/public/storefront/products/{code}", {
     params: { path: { code } },

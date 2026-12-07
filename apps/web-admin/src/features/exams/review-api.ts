@@ -224,7 +224,7 @@ export function mapIssue(issue: Schema["ExamCheckIssue"] | Schema["ExamPreviewIs
     severity:
       issue.severity === "UNCONFIRMED" || issue.severity === "WARNING" ? (issue.severity as CheckIssueSeverity) : "ERROR",
     group: checkGroupOf(issue.group),
-    partId: issue.partId ?? issue.location?.partId ?? null,
+    partId: issue.partId ?? issue.location?.partId ?? target?.partId ?? null,
     partName: issue.partName ?? null,
     sectionId: issue.sectionId ?? issue.location?.sectionId ?? target?.sectionId ?? null,
     subjectCode: issue.subjectCode ?? null,
@@ -254,6 +254,7 @@ export function mapIssue(issue: Schema["ExamCheckIssue"] | Schema["ExamPreviewIs
     ...("availableSets" in issue && issue.availableSets != null ? { availableSets: issue.availableSets } : {}),
     ...("availableSingles" in issue && issue.availableSingles != null ? { availableSingles: issue.availableSingles } : {}),
     ...(rowId ? { rowId } : {}),
+    ...("blockIds" in issue && issue.blockIds?.length ? { blockIds: issue.blockIds } : {}),
     ...(message?.vi && message.en ? { message: { vi: message.vi, en: message.en } } : {}),
     ...(answerKey?.formats.length ? { answerFormats: answerKey.formats } : {}),
   };

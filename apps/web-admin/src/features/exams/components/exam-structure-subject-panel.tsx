@@ -655,7 +655,7 @@ function GroupList({
             </thead>
             <tbody>
               {section.blocks.map((block) => (
-                <tr key={block.id}>
+                <tr key={block.id} data-form-row={block.id}>
                   <th scope="row" className={cn("border-b border-border px-3 py-2 text-left font-medium text-text", !mapid && "whitespace-nowrap")}>
                     {block.name ? <ExamName>{block.name}</ExamName> : t("untitled")}
                   </th>

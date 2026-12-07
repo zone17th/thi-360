@@ -184,8 +184,7 @@ describe("ProductCard", () => {
 
     expect(container.querySelector("img")).toBeNull();
     expect(article.querySelector('[data-cover-preset="HSA"] text')).toHaveTextContent("HSA");
-    // Một nhãn trên bìa, một chip trong ô khuyến mãi cạnh giá.
-    expect(within(article).getAllByText("-20%")).toHaveLength(2);
+    expect(within(article.querySelector<HTMLElement>('a[aria-hidden="true"]')!).getByText("-20%")).toBeVisible();
   });
 
   it("bìa bộ do máy chủ trả được dùng trước; ảnh lỗi thì dùng lại bìa bộ, không đổi hành động", () => {
@@ -198,17 +197,19 @@ describe("ProductCard", () => {
     expect(within(card(BUNDLE_CARD.name)).getByRole("button", { name: "Hanh dong" })).toBeEnabled();
   });
 
-  it("có khuyến mãi: ô giá ghi tên chương trình, chip mức giảm, giá gốc và ngày kết thúc (UNI-2888)", () => {
+  it("có khuyến mãi: phần giá ghi tên chương trình, mức giảm cho trình đọc màn hình, giá gốc và ngày kết thúc (UNI-2888)", () => {
     const { container } = renderWithProviders(<ProductCard product={FULL_CARD} action={action} />);
     const article = card(FULL_CARD.name);
     const name = within(article).getByText(FULL_CARD.promotion!.name);
-    const promo = name.closest("p")?.parentElement;
+    const promo = name.closest("p")!.parentElement!;
     expect(promo).toHaveTextContent("Khuyến mãi:");
     expect(promo).toHaveTextContent("Giảm 20%");
     expect(promo).toHaveTextContent("Kết thúc");
-    // Bìa ảnh riêng cũng có nhãn -% ở góc, cùng chip trong ô giá.
+    // Trên thẻ có ảnh riêng, mức giảm xuất hiện cả trên bìa và cạnh giá.
     expect(container.querySelector("img")).not.toBeNull();
+    const priceRow = within(promo).getByText("199.000 đ").parentElement!;
+    expect(within(priceRow).getByText("-20%")).toBeVisible();
     expect(within(article).getAllByText("-20%")).toHaveLength(2);
-    expect(within(promo as HTMLElement).getByText(/đ$/, { selector: "s" })).toBeInTheDocument();
+    expect(within(promo).getByText(/đ$/, { selector: "s" })).toBeInTheDocument();
   });
 });

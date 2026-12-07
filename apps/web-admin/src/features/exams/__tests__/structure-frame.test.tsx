@@ -148,6 +148,7 @@ describe("Khung bước 2: vùng danh sách", () => {
     });
     renderWithProviders(
       <ExamStructureList
+        examId="exam-list"
         parts={[coded]}
         combinations={[
           { code: "QD01", examCode: "QD01", partId: "p-code", subjectCodes: ["PHYSICS", "CHEMISTRY"], missingSubjects: [], nameVi: null, nameEn: null },
@@ -179,6 +180,7 @@ describe("Khung bước 2: vùng danh sách", () => {
     });
     renderWithProviders(
       <ExamStructureList
+        examId="exam-list"
         parts={[coded]}
         combinations={[
           { code: "CA1", examCode: "BCA", partId: "p-bca", subjectCodes: ["LY"], missingSubjects: [], nameVi: "CA1", nameEn: "CA1" },
@@ -205,6 +207,7 @@ describe("Khung bước 2: vùng danh sách", () => {
     });
     renderWithProviders(
       <ExamStructureList
+        examId="exam-list"
         parts={[coded]}
         combinations={[
           { code: "QD01", examCode: "QDA", partId: "p-qda", subjectCodes: ["LY", "HOA"], missingSubjects: [], nameVi: "QD01", nameEn: "QD01" },
