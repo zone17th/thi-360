@@ -126,8 +126,7 @@ class ExamCreateIT extends AbstractIntegrationTest {
         for (String selection : new String[]{
                 "\"kind\":\"THPTQG\",\"scope\":\"PART\",\"partCode\":\"P3\",\"subjectCode\":\"DIA\"",
                 "\"kind\":\"VACT\",\"scope\":\"PART\",\"partCode\":\"LOGIC\"",
-                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\"",
-                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\",\"buildMode\":\"REVIEW\""}) {
+                "\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\""}) {
             mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
                             .header("Idempotency-Key", UUID.randomUUID().toString())
                             .contentType(MediaType.APPLICATION_JSON)
@@ -136,6 +135,29 @@ class ExamCreateIT extends AbstractIntegrationTest {
                     .andExpect(jsonPath("$.fieldErrors[0].field").value("durationMinutes"))
                     .andExpect(jsonPath("$.fieldErrors[0].code").value("EXAM_DURATION_REQUIRED"));
         }
+    }
+
+    /** uniworkos 1771: a review sets its duration and scale on the structure screen, so step 1 sends neither. */
+    @Test
+    void sharedReviewIsCreatedWithoutDurationAndTakesThemLater() throws Exception {
+        String created = mockMvc.perform(post("/api/v1/admin/exams").with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kind\":\"VACT\",\"scope\":\"SUBJECT\",\"subjectCode\":\"ANH\","
+                                + "\"buildMode\":\"REVIEW\",\"name\":\"Review\",\"code\":\"T-" + UUID.randomUUID().toString().substring(0, 8) + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.timing").value("SHARED"))
+                .andExpect(jsonPath("$.durationMinutes").doesNotExist())
+                .andExpect(jsonPath("$.maxScore").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        var exam = mapper.readTree(created);
+        mockMvc.perform(patch("/api/v1/admin/exams/{id}", exam.path("id").asText()).with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"durationMinutes\":30,\"maxScore\":10,\"expectedRevision\":"
+                                + exam.path("revision").asLong() + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.durationMinutes").value(30))
+                .andExpect(jsonPath("$.maxScore").value(10));
     }
 
     @Test

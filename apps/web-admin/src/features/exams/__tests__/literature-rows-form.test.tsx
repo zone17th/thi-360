@@ -47,7 +47,7 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
     expect(screen.queryByRole("button", { name: "Tách dòng" })).toBeNull();
   });
 
-  it("môn khác và bài ôn không có nút", async () => {
+  it("môn khác không có nút; bài ôn Văn mở màn ma trận của bài ôn, không phải màn dòng Văn (uniworkos 1771)", async () => {
     boot({ kind: "HSA", parts: oneSection(wireSection("sec-anh", "ANH", rows())) });
     const english = openStructure("?section=sec-anh");
     await opened();
@@ -55,8 +55,8 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
     english.unmount();
     boot({ kind: "HSA", parts: vanParts(), examOverrides: { buildMode: "REVIEW", scope: "SUBJECT", subjectCode: "VAN" } });
     openStructure("?section=sec-van");
-    await screen.findByRole("button", { name: "Kiểm tra cấu trúc" });
-    expect(screen.queryByRole("button", { name: /Thêm dòng|Xóa dòng/ })).toBeNull();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Các dòng lấy câu" })).toBeNull();
   });
 
   it("THPTQG Văn không còn dòng chữ chỉ đọc, sửa được dòng", async () => {

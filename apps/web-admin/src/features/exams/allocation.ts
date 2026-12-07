@@ -1,6 +1,6 @@
 import { type MatrixAxes, sectionGroups, sum, validateMatrix } from "./matrix";
 import { configuredCount, resolveCounts } from "./row-counts";
-import type { ExamPart, ExamQuota, ExamSection, QuotaBasis, TopicQuota } from "./types";
+import type { ExamPart, ExamQuota, QuotaBasis, TopicQuota } from "./types";
 
 const EPSILON = 1e-9;
 
@@ -119,11 +119,10 @@ export interface SaveBlocker {
   units?: number;
 }
 
-/** Môn mà màn Cấu trúc vẽ bằng panel bài ôn rút gọn (bài ôn, một nhóm). */
-export function rendersReviewPanel(section: ExamSection, reviewMode: boolean): boolean {
-  return reviewMode && section.blocks.length === 1;
-}
-
+/**
+ * Bài ôn mới tạo có nhóm duy nhất chưa khai số câu. Bài cũ lấy số câu bước 1 của phần; bài tạo sau uniworkos 1771 chưa có số
+ * (đặt ở bước 2) nên nhóm nhận 0 câu để màn ma trận như Toán HSA mở được.
+ */
 export function fillReviewCounts(parts: readonly ExamPart[]): ExamPart[] {
   return parts.map((part) => {
     const [section] = part.sections;
@@ -132,7 +131,7 @@ export function fillReviewCounts(parts: readonly ExamPart[]): ExamPart[] {
       return part;
     }
     const sectionCount = section.questionCount ?? (part.questionCount > 0 ? part.questionCount : null);
-    const blockCount = block.questionCount ?? (block.setCount === null && block.setSize === null ? sectionCount : null);
+    const blockCount = block.questionCount ?? (block.setCount === null && block.setSize === null ? (sectionCount ?? 0) : null);
     if (sectionCount === section.questionCount && blockCount === block.questionCount) return part;
     return { ...part, sections: [{ ...section, questionCount: sectionCount, blocks: [{ ...block, questionCount: blockCount }] }] };
   });

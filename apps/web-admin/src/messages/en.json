@@ -5693,7 +5693,8 @@
         "valid": "Structure is valid",
         "invalidTitle": "Structure needs fixes ({count, plural, one {# issue} other {# issues}})",
         "goToFix": "Go to issue"
-      }
+      },
+      "reviewInfoBlocked": "The review exam's duration or score scale is invalid. Fix it at the top of the subject screen, then save again."
     },
     "listing": {
       "buyersLink": "Buyers",
@@ -6889,7 +6890,6 @@
         "notPublishableNotice": "The whole {subject} subject is essay-based – skipped for now in V1",
         "notPublishableDraft": "This exam is draft-only: it cannot be published and is not added to sold exam sets.",
         "durationRequiredPart": "Duration missing. A by-part exam needs its own duration.",
-        "durationRequiredReview": "Duration missing. Review exams have no default duration.",
         "durationRequiredCustom": "Duration missing. Custom {kind} exams have no default duration.",
         "durationRequiredSubject": "Duration missing. This subject has no default duration.",
         "durationHintPrefilled": "Prefilled from the template; you can edit it.",
@@ -6905,7 +6905,7 @@
         "buildModeStandard": "Use the {kind} subject structure",
         "buildModeStandardHint": "Loads the full subject structure from the default template.",
         "buildModeReview": "Set up a review exam",
-        "buildModeReviewHint": "One part, one subject: enter the question count, duration and score scale.",
+        "buildModeReviewHint": "One part, one subject. Question count, duration, score scale and matrix are set in step 2.",
         "buildModePublished": "This exam has a published version; to change how it is built, create a new exam",
         "labelFull": "{kind} · Full exam",
         "labelPart": "{kind} · Part {scope}",
@@ -6935,7 +6935,7 @@
       "overview": {
         "title": "Overview structure",
         "description": "Numbers come from the default template “{template}”; edit them right on the row. Changing a number here does not reload the template.",
-        "descriptionReview": "Numbers come from the {template}; edit them right on the row. Changing a number here does not reload the template.",
+        "descriptionReview": "A review exam has no structure to declare here. Question count, duration, score scale and the subject matrix are set in step 2.",
         "reviewTemplate": "{kind} review template",
         "descriptionNoTemplate": "No default template: enter the question counts, durations and points of the parts right on the row.",
         "noTemplate": "There is no default template for this choice. You can still create the exam: its structure holds only the parts in the table, with no groups yet.",
@@ -6955,8 +6955,7 @@
           "blockPoints": "Max points",
           "commands": "Prompts",
           "partRows": "Part and source rows",
-          "percentExamCustom": "Share of the exam",
-          "maxScore": "Maximum score"
+          "percentExamCustom": "Share of the exam"
         },
         "cell": {
           "questionCount": "Questions of {name}",
@@ -7477,32 +7476,10 @@
       "openSubjectAria": "Open settings for subject {subject}"
     },
     "reviewExam": {
-      "title": "Review exam · {subject} · {count, number} questions",
-      "hint": "Question count, duration and scale come from step 1. A review exam has one part, one subject, one group.",
-      "type": "Question type",
-      "typeAny": "Any",
-      "count": "Quantity",
-      "countHint": "Set in step 1; edit it in the overview.",
       "duration": "Duration (minutes)",
-      "more": "More options (optional)",
+      "durationInvalid": "Enter a whole number of minutes, 1 or more",
       "scale": "Score scale",
-      "step1Title": "Values from step 1",
-      "countMismatch": "The quantity differs from step 1. Step 1 sets {step1, number} questions, here it is {count, number}.",
-      "useStep1Count": "Use the step 1 count",
-      "distribution": "Grade and difficulty distribution",
-      "set": "set",
-      "unset": "not set",
-      "distributionHint": "As in a regular exam: Required or Reference level, unit in questions.",
-      "removeDistribution": "Remove distribution",
-      "declareDistribution": "Set a distribution",
-      "sets": "Question sets",
-      "setsOn": "takes question sets",
-      "setsOff": "no question sets",
-      "setsHint": "Turn on to take whole sets: number of sets and child questions per set.",
-      "setCount": "Number of sets",
-      "setSize": "Child questions per set",
-      "removeSets": "Do not take sets",
-      "declareSets": "Take question sets"
+      "scaleInvalid": "The score scale must be greater than 0"
     },
     "topicQuota": {
       "title": "Topic targets",
@@ -8134,7 +8111,9 @@
           "setSize": "Sub-questions per passage",
           "total": "{count, number} sub-questions in total"
         },
-        "flexible": { "total": "Total sub-questions" },
+        "flexible": {
+          "total": "Total sub-questions"
+        },
         "setFields": {
           "invalidNumber": "Enter a whole number from 0",
           "positiveNumber": "Enter a whole number from 1",

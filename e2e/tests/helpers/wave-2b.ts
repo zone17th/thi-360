@@ -492,7 +492,7 @@ export interface UiExamSpec {
   name: string;
   /** Câu báo phải hiện ở bước 1 sau khi chọn xong kỳ thi, phạm vi, môn (ví dụ "chỉ lưu nháp"). */
   notice?: string;
-  /** Số nhập vào ô của bảng tổng quan (bài ôn không có số mặc định). Bỏ trống: giữ số của mẫu. */
+  /** Số nhập vào ô của bảng tổng quan. Bỏ trống: giữ số của mẫu. Bài ôn không có bảng (đặt ở bước 2, uniworkos 1771). */
   overview?: { questionCount?: number; durationMinutes?: number; maxScore?: number };
 }
 
@@ -550,8 +550,14 @@ export async function fillExamStep1InUi(page: Page, spec: UiExamSpec): Promise<v
   if (spec.notice) await expect(page.getByText(spec.notice)).toBeVisible();
 
   const countCell = page.getByRole("textbox", { name: /^Số câu của/ }).first();
+  if (spec.review) {
+    // Bài ôn theo môn (uniworkos 1771): bước 1 không có bảng tổng quan; số câu, thời lượng, thang điểm đặt ở bước 2.
+    await expect(page.getByText(/^Bài ôn không khai cấu trúc ở bước này/)).toBeVisible();
+    await expect(countCell).toHaveCount(0);
+    return;
+  }
   await expect(countCell).toBeVisible();
-  if (!spec.review) await expect(countCell).not.toHaveValue("");
+  await expect(countCell).not.toHaveValue("");
   await fillOverviewCell(page, /^Số câu của/, spec.overview?.questionCount);
   await fillOverviewCell(page, /^Thời lượng (của|chung)/, spec.overview?.durationMinutes);
   await fillOverviewCell(page, /^Điểm tối đa$/, spec.overview?.maxScore);

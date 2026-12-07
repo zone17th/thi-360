@@ -1,4 +1,4 @@
-import { type ComponentType, createElement, type ReactElement } from "react";
+import { type ComponentType, createElement, type ReactElement, type ReactNode } from "react";
 import type { SubjectPanelProps } from "../components/exam-structure-subject-panel";
 import type { ExamKindStructureRules, ExamScope } from "../types";
 import type { KindPanels } from "./kind-panel-types";
@@ -13,6 +13,8 @@ export interface SubjectFormRendererProps extends Omit<SubjectPanelProps, "onSel
   scope?: ExamScope;
   onTarget?: (target: number) => void;
   kindPanels?: KindPanels;
+  /** Ô nhập ở đầu môn MT thay cho dòng số câu cố định: bài ôn đặt số câu, thời lượng, thang điểm ở đây (uniworkos 1771). */
+  targetControl?: ReactNode;
 }
 
 const renderers: Record<SubjectFormKind, ComponentType<SubjectFormRendererProps>> = {

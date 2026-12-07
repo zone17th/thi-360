@@ -8,7 +8,7 @@ import { boot, openStructure, wireBlock, wirePart, wireSection, type Wire } from
 /**
  * UNI-2780 (R-09, R-13, AC-14, B-05, S1-7): nút "+ Thêm nhóm" chỉ hiển thị khi môn đang dùng màn mặc định (MD fallback)
  * với `rowsLocked === false` và `buildMode !== "REVIEW"`. Ẩn ở cả `ExamStructurePartPanel` lẫn `ExamStructureSubjectPanel`
- * khi môn thuộc MATRIX (HSA), ROWS (THPTQG), bài ôn (REVIEW, kể cả rơi về MD khi >= 2 nhóm), hoặc mẫu khóa dòng (`rowsLocked = true`).
+ * khi môn thuộc MATRIX (HSA), ROWS (THPTQG), bài ôn (REVIEW, màn ma trận), hoặc mẫu khóa dòng (`rowsLocked = true`).
  */
 
 vi.mock("@/features/content/api", async (importOriginal) => ({
@@ -88,8 +88,8 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
   });
 
-  it("REVIEW (H42): ẩn '+ Thêm nhóm' ở cả PartPanel, màn bài ôn 1 nhóm và màn môn MD >= 2 nhóm của bài ôn", async () => {
-    // 1 nhóm: màn bài ôn rút gọn
+  it("REVIEW (H42): ẩn '+ Thêm nhóm' ở cả PartPanel, màn ma trận của bài ôn 1 nhóm lẫn 2 nhóm", async () => {
+    // 1 nhóm: màn ma trận của bài ôn (uniworkos 1771)
     boot({
       kind: "HSA",
       parts: [wirePart([wireSection("sec-1", "MATH", [wireBlock("b-1", { questionCount: 10 })])], { name: "Phần bài ôn" })],
@@ -101,11 +101,11 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     oneBlockPart.unmount();
 
     const oneBlockSubject = openStructure("?section=sec-1");
-    expect(await screen.findByRole("heading", { level: 2, name: /Bài ôn/ })).toBeInTheDocument();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
     oneBlockSubject.unmount();
 
-    // 2 nhóm trong bài ôn -> rơi về ExamStructureSubjectPanel (MD) nhưng vẫn là REVIEW nên không cho '+ Thêm nhóm'
+    // 2 nhóm trong bài ôn: vẫn là màn ma trận của bài ôn, không cho '+ Thêm nhóm'
     boot({
       kind: "HSA",
       parts: [
@@ -122,7 +122,7 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     twoBlockPart.unmount();
 
     openStructure("?section=sec-1");
-    expect(await screen.findByRole("heading", { name: "Nhóm lấy câu" })).toBeInTheDocument();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
   });
 

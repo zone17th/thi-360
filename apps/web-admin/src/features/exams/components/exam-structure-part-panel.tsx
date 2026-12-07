@@ -57,7 +57,7 @@ interface PartPanelProps
   topicError?: TopicQuotaServerError;
   rowsLocked?: boolean;
   reviewMode?: boolean;
-  sectionForm?: (sectionId: string) => "REVIEW" | "MATRIX" | "ROWS" | "DEFAULT";
+  sectionForm?: (sectionId: string) => "MATRIX" | "ROWS" | "DEFAULT";
 }
 
 export function ExamStructurePartPanel({

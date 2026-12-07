@@ -105,9 +105,9 @@ describe("TSA bước 1 và danh mục tên kỳ (AC-1, AC-9)", () => {
     await user.click(within(scopeGroup).getByRole("radio", { name: /^Theo môn/ }));
     await user.click(screen.getByRole("radio", { name: /Tự thiết lập bài ôn/ }));
 
-    expect(
-      await screen.findByText("Chưa có mẫu mặc định: nhập số câu, thời lượng và điểm của các phần ngay trên dòng."),
-    ).toBeInTheDocument();
+    // uniworkos 1771: bài ôn không có bảng ở bước 1, kể cả khi chưa có mẫu; số câu, thời lượng, thang đặt ở bước 2.
+    expect(await screen.findByText(/Bài ôn không khai cấu trúc ở bước này/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" })).toBeNull();
     const summary = screen.getByRole("region", { name: "Tóm tắt" });
     expect(within(summary).getByText("Không có")).toBeInTheDocument();
   });

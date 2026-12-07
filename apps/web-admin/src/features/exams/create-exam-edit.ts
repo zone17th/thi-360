@@ -67,7 +67,8 @@ export function buildUpdateInfoRequest({
         ? submitted.subjectCode || null
         : null,
     buildMode: submitted.scope === "SUBJECT" ? (submitted.buildMode ?? "STANDARD") : "STANDARD",
-    durationMinutes: submitted.timing === "SHARED" ? submitted.sharedDuration : null,
+    // Bài ôn đặt thời lượng ở bước 2: `null` giữ giá trị đang lưu (uniworkos 1771).
+    durationMinutes: submitted.timing === "SHARED" && !(submitted.scope === "SUBJECT" && submitted.buildMode === "REVIEW") ? submitted.sharedDuration : null,
     maxScore,
     yearsConfirmed: yearsDiffer(appliedTemplate ?? exam) ? submitted.yearsConfirmed : true,
     description: submitted.description.trim() || null,

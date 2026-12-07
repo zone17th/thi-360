@@ -5693,7 +5693,8 @@
         "valid": "Cấu trúc hợp lệ",
         "invalidTitle": "Cấu trúc cần hoàn thiện ({count, number} vấn đề)",
         "goToFix": "Đến vị trí cần sửa"
-      }
+      },
+      "reviewInfoBlocked": "Thời lượng hoặc thang điểm của bài ôn chưa hợp lệ. Sửa ở đầu màn môn rồi lưu lại."
     },
     "listing": {
       "buyersLink": "Người mua",
@@ -6889,7 +6890,6 @@
         "notPublishableNotice": "Toàn bộ môn {subject} là tự luận – tạm bỏ qua trong V1",
         "notPublishableDraft": "Bài này chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "durationRequiredPart": "Chưa nhập thời lượng. Bài theo phần phải có thời lượng riêng.",
-        "durationRequiredReview": "Chưa nhập thời lượng. Bài ôn không có thời lượng mặc định.",
         "durationRequiredCustom": "Chưa nhập thời lượng. Bài riêng của {kind} không có thời lượng mặc định.",
         "durationRequiredSubject": "Chưa nhập thời lượng. Môn này không có thời lượng mặc định.",
         "durationHintPrefilled": "Điền sẵn theo mẫu, sửa được.",
@@ -6905,7 +6905,7 @@
         "buildModeStandard": "Dùng cấu trúc môn {kind}",
         "buildModeStandardHint": "Nạp cấu trúc đầy đủ của môn theo mẫu mặc định.",
         "buildModeReview": "Tự thiết lập bài ôn",
-        "buildModeReviewHint": "Một phần, một môn: nhập số câu, thời lượng và thang điểm.",
+        "buildModeReviewHint": "Một phần, một môn. Số câu, thời lượng, thang điểm và ma trận đặt ở bước 2.",
         "buildModePublished": "Bài đã có phiên bản công bố; muốn đổi cách dựng bài hãy tạo bài mới",
         "labelFull": "{kind} · Toàn bài",
         "labelPart": "{kind} · Phần {scope}",
@@ -6935,7 +6935,7 @@
       "overview": {
         "title": "Cấu trúc tổng quan",
         "description": "Số lấy từ mẫu mặc định “{template}”, sửa ngay trên dòng. Đổi số ở đây không nạp lại mẫu.",
-        "descriptionReview": "Số lấy từ {template}, sửa ngay trên dòng. Đổi số ở đây không nạp lại mẫu.",
+        "descriptionReview": "Bài ôn không khai cấu trúc ở bước này. Số câu, thời lượng, thang điểm và ma trận của môn đặt ở bước 2.",
         "reviewTemplate": "mẫu Bài ôn {kind}",
         "descriptionNoTemplate": "Chưa có mẫu mặc định: nhập số câu, thời lượng và điểm của các phần ngay trên dòng.",
         "noTemplate": "Không có mẫu mặc định cho lựa chọn này. Bài vẫn tạo được: cấu trúc chỉ gồm các phần trong bảng, chưa có nhóm.",
@@ -6955,8 +6955,7 @@
           "blockPoints": "Điểm tối đa",
           "commands": "Lệnh hỏi",
           "partRows": "Phần và dòng lấy câu",
-          "percentExamCustom": "Tỷ lệ trong bài",
-          "maxScore": "Điểm tối đa"
+          "percentExamCustom": "Tỷ lệ trong bài"
         },
         "cell": {
           "questionCount": "Số câu của {name}",
@@ -7477,32 +7476,10 @@
       "openSubjectAria": "Mở thiết lập môn {subject}"
     },
     "reviewExam": {
-      "title": "Bài ôn · {subject} · {count, number} câu",
-      "hint": "Số câu, thời lượng và thang điểm lấy từ bước 1. Bài ôn có một phần, một môn, một nhóm.",
-      "type": "Dạng câu",
-      "typeAny": "Bất kỳ",
-      "count": "Số lượng",
-      "countHint": "Số câu đặt ở bước 1, chỉ sửa ở thông tin tổng quan.",
       "duration": "Thời lượng (phút)",
-      "more": "Tùy chọn thêm (không bắt buộc)",
+      "durationInvalid": "Nhập số phút nguyên từ 1 trở lên",
       "scale": "Thang điểm",
-      "step1Title": "Giá trị từ bước 1",
-      "countMismatch": "Số lượng khác bước 1. Bước 1 đặt {step1, number} câu, ở đây đang {count, number}.",
-      "useStep1Count": "Dùng số của bước 1",
-      "distribution": "Phân bố khối lớp và độ khó",
-      "set": "đã đặt",
-      "unset": "chưa đặt",
-      "distributionHint": "Như ở bài thường: mức Bắt buộc hoặc Tham khảo, đơn vị câu.",
-      "removeDistribution": "Bỏ phân bố",
-      "declareDistribution": "Khai phân bố",
-      "sets": "Câu chùm",
-      "setsOn": "lấy câu chùm",
-      "setsOff": "không lấy câu chùm",
-      "setsHint": "Bật để lấy nguyên chùm: số chùm và số câu con mỗi chùm.",
-      "setCount": "Số chùm",
-      "setSize": "Số câu con mỗi chùm",
-      "removeSets": "Không lấy câu chùm",
-      "declareSets": "Lấy câu chùm"
+      "scaleInvalid": "Thang điểm phải lớn hơn 0"
     },
     "topicQuota": {
       "title": "Chỉ tiêu chủ đề",
