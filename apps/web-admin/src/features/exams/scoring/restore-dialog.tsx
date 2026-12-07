@@ -46,21 +46,23 @@ export function RestoreDialog({
   const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
   const preview = useRestoreExamScoring(examId);
   const apply = useRestoreExamScoring(examId);
-  const [result, setResult] = useState<RestorePreview | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Kết quả xem trước và lỗi gắn với đích đang mở: mở đích khác thì giá trị cũ tự hết hiệu lực.
+  const [loaded, setLoaded] = useState<{ target: RestoreTarget; result: RestorePreview | null; error: string | null } | null>(null);
+  const [applyError, setApplyError] = useState<{ target: RestoreTarget; message: string } | null>(null);
   const { mutateAsync: loadPreview } = preview;
+  const current = loaded && loaded.target === target ? loaded : null;
+  const result = current?.result ?? null;
+  const error = (applyError && applyError.target === target ? applyError.message : null) ?? current?.error ?? null;
 
   useEffect(() => {
     if (!target) return;
     let cancelled = false;
-    setResult(null);
-    setError(null);
     loadPreview({ scope: target.scope, targetId: target.targetId, revision, apply: false })
       .then((next) => {
-        if (!cancelled) setResult(next);
+        if (!cancelled) setLoaded({ target, result: next, error: null });
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(getErrorStatus(cause) === 412 ? t("conflict") : t("loadFailed"));
+        if (!cancelled) setLoaded({ target, result: null, error: getErrorStatus(cause) === 412 ? t("conflict") : t("loadFailed") });
       });
     return () => {
       cancelled = true;
@@ -69,13 +71,13 @@ export function RestoreDialog({
 
   const confirm = async () => {
     if (!target) return;
-    setError(null);
+    setApplyError(null);
     try {
       await apply.mutateAsync({ scope: target.scope, targetId: target.targetId, revision, apply: true });
       notify.success(t("done"));
       onClose();
     } catch (cause) {
-      setError(getErrorStatus(cause) === 412 ? t("conflict") : t("failed"));
+      setApplyError({ target, message: getErrorStatus(cause) === 412 ? t("conflict") : t("failed") });
     }
   };
 
