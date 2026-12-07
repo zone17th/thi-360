@@ -3,6 +3,7 @@ package vn.unicom.thi360.exam.domain.scoring;
 import java.util.ArrayList;
 import java.util.List;
 import vn.unicom.thi360.exam.domain.BlockCounts;
+import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.ExamPart;
 import vn.unicom.thi360.exam.domain.ExamPartOption;
 import vn.unicom.thi360.exam.domain.ExamSection;
@@ -111,8 +112,17 @@ public final class ScoringPositions {
     static Integer unitsPerQuestion(QuestionBlock block) {
         QuestionType type = block.questionType() == QuestionType.QUESTION_SET
                 ? block.childAnswerType() : block.questionType();
+        return units(type, block.itemShape(), block);
+    }
+
+    /** Số ý của câu con dạng {@code condition.answerType()} trong câu chùm, theo hình dạng khai báo ở điều kiện câu con. */
+    static Integer childUnits(QuestionBlock block, ChildCondition condition) {
+        return condition.answerType() == QuestionType.CLOZE ? null
+                : units(condition.answerType(), condition.itemShape(), block);
+    }
+
+    private static Integer units(QuestionType type, ItemShape shape, QuestionBlock block) {
         if (type == null) return 1;
-        ItemShape shape = block.itemShape();
         return switch (type) {
             case TRUE_FALSE -> shape == null ? null
                     : shape.statements() != null ? shape.statements()

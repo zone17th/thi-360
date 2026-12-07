@@ -31,6 +31,8 @@ export interface ScoringRule {
   multiAnswer: MultiAnswerLevels | null;
   wrongPoints: number | null;
   blankPoints: number | null;
+  /** Quy tắc riêng theo dạng câu con của câu chùm nhiều dạng; dạng không có ở đây chấm theo chính quy tắc này. */
+  children: Partial<Record<string, ScoringRule>> | null;
 }
 
 export interface ScoringIssue {

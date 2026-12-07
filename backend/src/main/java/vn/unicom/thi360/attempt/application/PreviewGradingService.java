@@ -212,8 +212,9 @@ public class PreviewGradingService {
             }
 
             BigDecimal maxPoints = resolveQuestionPoints(type, snapshot, q.points());
-            ItemGradeResult gradeResult = ItemGrader.gradeWithRule(
-                    type, snapshot, normalized, rules.get(ref.blockId()), maxPoints, policy);
+            ScoringRule blockRule = rules.get(ref.blockId());
+            ItemGradeResult gradeResult = ItemGrader.gradeWithRule(type, snapshot, normalized,
+                    blockRule == null ? null : blockRule.forChild(type), maxPoints, policy);
             int unitCount = type == QuestionType.CLOZE
                     ? Math.max(1, snapshot.path("body").path("blanks").size())
                     : 1;

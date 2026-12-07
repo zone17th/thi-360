@@ -52,6 +52,14 @@ export function mapRule(rule: ApiRule | undefined | null): ScoringRule | null {
       : null,
     wrongPoints: num(rule.wrongPoints),
     blankPoints: num(rule.blankPoints),
+    children: rule.children
+      ? Object.fromEntries(
+          Object.entries(rule.children).flatMap(([type, child]) => {
+            const mapped = mapRule(child);
+            return mapped ? [[type, mapped]] : [];
+          }),
+        )
+      : null,
   };
 }
 
@@ -71,6 +79,9 @@ function toApiRule(rule: ScoringRule): ApiRule {
   }
   if (rule.wrongPoints !== null) body.wrongPoints = rule.wrongPoints;
   if (rule.blankPoints !== null) body.blankPoints = rule.blankPoints;
+  if (rule.children) {
+    body.children = Object.fromEntries(Object.entries(rule.children).flatMap(([type, child]) => (child ? [[type, toApiRule(child)]] : [])));
+  }
   return body;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toUpdateRequest } from "../api";
+import { mapRule, toUpdateRequest } from "../api";
 import { parseDecimal } from "../decimal-input";
 import {
   draftOf,
@@ -178,6 +178,21 @@ describe("bản nháp và yêu cầu lưu", () => {
   it("bỏ quy tắc riêng thì dòng quay về kế thừa", () => {
     const cleared = withRowRule(draftOf(scoring), "b1", null, null);
     expect(cleared.rows.b1).toBeUndefined();
+  });
+
+  it("câu chùm nhiều dạng: quy tắc riêng của dạng câu con đi qua đọc, đổi cách chấm và gửi lại", () => {
+    const table = rule({ mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 });
+    const cluster = rule({ mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: table } });
+    expect(mapRule({ mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: { mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 } } })).toEqual(cluster);
+    expect(ruleForMode("PER_UNIT", cluster, 1).children).toEqual({ TRUE_FALSE: table });
+    expect(missingValues(cluster)).toEqual([]);
+    expect(missingValues({ ...cluster, children: { TRUE_FALSE: rule({ mode: "COUNT_TABLE", levels: [0, null] }) } })).toEqual(["children"]);
+    const body = toUpdateRequest(withRowRule(draftOf(scoring), "b1", cluster, null), scoring.revision);
+    expect(body.rows?.[0]).toEqual({
+      blockId: "b1",
+      rule: { mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: { mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 } } },
+      needsReview: false,
+    });
   });
 });
 

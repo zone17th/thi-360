@@ -294,7 +294,7 @@ public class PublishedExamSetBuilder {
         }
         return new ScoringRule(rule.mode(), rule.points(), rule.unitPoints(), rule.levels(), levels,
                 rule.wrongPoints() == null ? zero : rule.wrongPoints(),
-                rule.blankPoints() == null ? zero : rule.blankPoints());
+                rule.blankPoints() == null ? zero : rule.blankPoints(), rule.children());
     }
 
     // ------------------------------------------------------------------------------------------ helpers

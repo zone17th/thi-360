@@ -6432,7 +6432,8 @@
         "COUNT_TABLE": "Levels: {levels}",
         "MULTI_ANSWER": "Multiple answers {points} · one correct {one} · missing {missing} · mixed {mixed}",
         "MANUAL": "Manual, up to {points}",
-        "QUESTION_POINTS": "Question's old points (fallback {points})"
+        "QUESTION_POINTS": "Question's old points (fallback {points})",
+        "child": "{type}: {rule}"
       },
       "editor": {
         "title": "Points of {name}",
@@ -6443,6 +6444,10 @@
         "missing": "Missing: {fields}",
         "clear": "Remove own rule",
         "clearUnset": "Clear rule",
+        "childRules": "Rules by child question type",
+        "childRulesHint": "Child questions of other types use the question set rule above.",
+        "childDescription": "{type} child questions in the set",
+        "editChild": "Edit {type} rule",
         "apply": "Apply"
       },
       "fields": {
@@ -6482,7 +6487,8 @@
         "levels": "level table",
         "multiAnswer_oneCorrect": "one-correct level",
         "multiAnswer_missing": "missing level",
-        "multiAnswer_mixed": "mixed level"
+        "multiAnswer_mixed": "mixed level",
+        "children": "child question rules"
       },
       "issues": {
         "SCORING_RULE_MISSING": "Points not set",

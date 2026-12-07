@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import vn.unicom.thi360.exam.domain.ExamStructureCodec;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
@@ -12,6 +13,7 @@ import vn.unicom.thi360.exam.spi.ScoringMode;
 import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.exam.spi.ScoringRules;
 import vn.unicom.thi360.exam.spi.ScoringSettings;
+import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
  * UNI-3061: the BA scenarios of "Thiết lập điểm" (spec section "Kịch bản chấp nhận") on the pure scoring model:
@@ -142,6 +144,40 @@ class ScoringScenariosTest {
         assertThat(matching.maxPerQuestion()).isEqualByComparingTo("6");
         assertThat(ScoringRules.apply(matching.rule(), ScoringRules.Tally.units(4, 3, false)).earned())
                 .isEqualByComparingTo("4.5");
+    }
+
+    // 04b. Chùm nhiều dạng câu con (V-SAT Tiếng Anh câu 8–15): câu Đ/S trong chùm giữ bảng 0/1/2/3/6 (đúng 3/4 = 3),
+    // câu chọn một theo quy tắc của chùm; quy tắc riêng của dạng câu con được kiểm như một dòng của dạng đó.
+    @Test
+    void scenario04b_mixedClusterScoresEachChildByItsOwnType() {
+        ExamStructureDocument cluster = doc("{\"id\":\"b1\",\"questionType\":\"QUESTION_SET\",\"questionCount\":8,"
+                + "\"setCount\":1,\"setSize\":8,\"requiredPointsPerQuestion\":6,\"childConditions\":["
+                + "{\"from\":1,\"to\":2,\"answerType\":\"TRUE_FALSE\",\"itemShape\":{\"statements\":4}},"
+                + "{\"from\":3,\"to\":8,\"answerType\":\"SINGLE_CHOICE\"}]}");
+        ScoringDefaults.KindDefaults vsatKind = new ScoringDefaults.KindDefaults("COUNT_TABLE",
+                List.of(dec("1"), dec("2"), dec("3"), dec("6")), "ALL_OR_NOTHING");
+        ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("VSAT", "VSAT_SUBJECT_ANH"), cluster, vsatKind);
+        ScoringEvaluation.Evaluated row = only(cluster, sheet);
+        ScoringRule rule = row.rule();
+
+        ScoringRule trueFalse = rule.forChild(QuestionType.TRUE_FALSE);
+        assertThat(trueFalse.mode()).isEqualTo(ScoringMode.COUNT_TABLE);
+        assertThat(ScoringRules.apply(trueFalse, ScoringRules.Tally.units(4, 3, false)).earned())
+                .isEqualByComparingTo("3");
+        ScoringRule single = rule.forChild(QuestionType.SINGLE_CHOICE);
+        assertThat(single).isSameAs(rule);
+        assertThat(ScoringRules.apply(single, ScoringRules.Tally.single(false, true)).earned())
+                .isEqualByComparingTo("6");
+        assertThat(row.issues()).isEmpty();
+        assertThat(row.rowMax()).isEqualByComparingTo("48");
+
+        ScoringRule shortTable = rule.withChildren(Map.of(
+                QuestionType.TRUE_FALSE,
+                ScoringRule.countTable(List.of(dec("0"), dec("3"), dec("6")))));
+        ExamScoringSheet edited = sheet.withRows(List.of(sheet.rows().getFirst().withRule(shortTable)));
+        assertThat(only(cluster, edited).issues()).extracting(ScoringEvaluation.Issue::code,
+                ScoringEvaluation.Issue::field).containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("SCORING_LEVELS_SIZE", "children.TRUE_FALSE.levels"));
     }
 
     // 05. Mã và nhánh: chỉ phương án đã chọn được tính; tổng cả bài không cộng các phương án.

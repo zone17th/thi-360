@@ -17172,6 +17172,12 @@
           "blankPoints" : {
             "type" : "number"
           },
+          "children" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/ScoringRule"
+            },
+            "type" : "object"
+          },
           "levels" : {
             "items" : {
               "type" : "number"

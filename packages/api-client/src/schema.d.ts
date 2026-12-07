@@ -11684,6 +11684,9 @@ export interface components {
         };
         ScoringRule: {
             blankPoints?: number;
+            children?: {
+                [key: string]: components["schemas"]["ScoringRule"];
+            };
             levels?: number[];
             /** @enum {string} */
             mode?: "WHOLE_ITEM" | "PER_UNIT" | "COUNT_TABLE" | "MULTI_ANSWER" | "MANUAL" | "QUESTION_POINTS";

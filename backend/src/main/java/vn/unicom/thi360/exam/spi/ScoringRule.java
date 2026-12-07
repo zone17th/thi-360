@@ -6,7 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
  * Một quy tắc chấm của biểu điểm bài thi, áp cho từng câu (hoặc từng câu con của câu chùm) tại vị trí/nhóm.
@@ -18,6 +21,8 @@ import java.util.List;
  * @param multiAnswer các mức một phần của câu nhiều đáp án (MULTI_ANSWER)
  * @param wrongPoints điểm khi sai (WHOLE_ITEM, MULTI_ANSWER khi không có mức riêng); {@code null} là chưa khai báo
  * @param blankPoints điểm khi bỏ trống; {@code null} là chưa khai báo
+ * @param children    quy tắc riêng theo dạng câu con của câu chùm có nhiều dạng câu con (V-SAT: câu Đúng/Sai trong
+ *                    chùm giữ bảng mức của nó); dạng không có ở đây chấm theo chính quy tắc này
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ScoringRule(
@@ -27,10 +32,28 @@ public record ScoringRule(
         List<BigDecimal> levels,
         MultiAnswerLevels multiAnswer,
         BigDecimal wrongPoints,
-        BigDecimal blankPoints) {
+        BigDecimal blankPoints,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<QuestionType, ScoringRule> children) {
 
     public ScoringRule {
         levels = levels == null ? null : Collections.unmodifiableList(new ArrayList<>(levels));
+        children = children == null || children.isEmpty() ? null : Collections.unmodifiableMap(new EnumMap<>(children));
+    }
+
+    public ScoringRule(ScoringMode mode, BigDecimal points, BigDecimal unitPoints, List<BigDecimal> levels,
+            MultiAnswerLevels multiAnswer, BigDecimal wrongPoints, BigDecimal blankPoints) {
+        this(mode, points, unitPoints, levels, multiAnswer, wrongPoints, blankPoints, null);
+    }
+
+    /** Quy tắc chấm một câu con dạng {@code type} của câu chùm: quy tắc riêng của dạng đó, không có thì quy tắc này. */
+    public ScoringRule forChild(QuestionType type) {
+        ScoringRule own = children == null || type == null ? null : children.get(type);
+        return own != null ? own : this;
+    }
+
+    /** Cùng quy tắc, với quy tắc riêng theo dạng câu con. */
+    public ScoringRule withChildren(Map<QuestionType, ScoringRule> newChildren) {
+        return new ScoringRule(mode, points, unitPoints, levels, multiAnswer, wrongPoints, blankPoints, newChildren);
     }
 
     /** Mức một phần của câu nhiều đáp án; {@code null} ở một mức là "Chưa đủ quy tắc" cho mức đó. */
@@ -114,6 +137,10 @@ public record ScoringRule(
             case QUESTION_POINTS -> {
                 // Điểm lấy theo phiên bản câu; không thiếu giá trị nào nhưng dòng cần được xác nhận.
             }
+        }
+        if (children != null) {
+            children.forEach((type, child) -> child.missingValues()
+                    .forEach(field -> missing.add("children." + type.name() + "." + field)));
         }
         return missing;
     }

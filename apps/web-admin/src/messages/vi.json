@@ -6432,7 +6432,8 @@
         "COUNT_TABLE": "Bảng mức: {levels}",
         "MULTI_ANSWER": "Nhiều đáp án {points} · đúng một ý {one} · thiếu {missing} · lẫn sai {mixed}",
         "MANUAL": "Chấm tay, tối đa {points}",
-        "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})"
+        "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})",
+        "child": "{type}: {rule}"
       },
       "editor": {
         "title": "Điểm của {name}",
@@ -6443,6 +6444,10 @@
         "missing": "Còn thiếu: {fields}",
         "clear": "Bỏ quy tắc riêng",
         "clearUnset": "Xóa quy tắc",
+        "childRules": "Quy tắc theo dạng câu con",
+        "childRulesHint": "Câu con dạng khác chấm theo quy tắc của câu chùm ở trên.",
+        "childDescription": "Câu con {type} trong câu chùm",
+        "editChild": "Sửa quy tắc {type}",
         "apply": "Áp dụng"
       },
       "fields": {
@@ -6482,7 +6487,8 @@
         "levels": "bảng mức",
         "multiAnswer_oneCorrect": "mức đúng một đáp án",
         "multiAnswer_missing": "mức thiếu đáp án",
-        "multiAnswer_mixed": "mức lẫn đáp án sai"
+        "multiAnswer_mixed": "mức lẫn đáp án sai",
+        "children": "quy tắc câu con"
       },
       "issues": {
         "SCORING_RULE_MISSING": "Chưa thiết lập điểm",

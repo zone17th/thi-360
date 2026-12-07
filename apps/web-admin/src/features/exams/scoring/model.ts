@@ -16,11 +16,18 @@ import type {
  */
 
 export function emptyRule(mode: ScoringMode | null = null): ScoringRule {
-  return { mode, points: null, unitPoints: null, levels: null, multiAnswer: null, wrongPoints: null, blankPoints: null };
+  return { mode, points: null, unitPoints: null, levels: null, multiAnswer: null, wrongPoints: null, blankPoints: null, children: null };
 }
 
-/** Quy tắc mới khi đổi cách chấm: giữ điểm tối đa và mặc định sai/bỏ trống bằng 0 như mẫu. */
+/**
+ * Quy tắc mới khi đổi cách chấm: giữ điểm tối đa và mặc định sai/bỏ trống bằng 0 như mẫu. Quy tắc riêng của các dạng
+ * câu con giữ nguyên.
+ */
 export function ruleForMode(mode: ScoringMode, previous: ScoringRule | null, units: number | null): ScoringRule {
+  return { ...baseRuleForMode(mode, previous, units), children: previous?.children ?? null };
+}
+
+function baseRuleForMode(mode: ScoringMode, previous: ScoringRule | null, units: number | null): ScoringRule {
   const points = previous ? maxPerQuestion(previous, units) : null;
   switch (mode) {
     case "WHOLE_ITEM":
@@ -91,6 +98,7 @@ export function missingValues(rule: ScoringRule | null): string[] {
     case "QUESTION_POINTS":
       break;
   }
+  if (Object.values(rule.children ?? {}).some((child) => missingValues(child ?? null).length > 0)) missing.push("children");
   return missing;
 }
 

@@ -3,8 +3,19 @@ import type { ScoringRule } from "./types";
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 type FormatNumber = (value: number) => string;
 
-/** Một dòng chữ mô tả quy tắc, ví dụ "Đúng trọn câu: 0,25 · sai 0 · bỏ trống 0". */
+/**
+ * Một dòng chữ mô tả quy tắc, ví dụ "Đúng trọn câu: 0,25 · sai 0 · bỏ trống 0", kèm quy tắc riêng của từng dạng câu
+ * con (câu chùm nhiều dạng).
+ */
 export function ruleSummary(rule: ScoringRule | null, t: Translate, n: FormatNumber): string {
+  const own = ownSummary(rule, t, n);
+  const children = Object.entries(rule?.children ?? {}).flatMap(([type, child]) =>
+    child ? [t("summary.child", { type: t(`types.${type}`), rule: ownSummary(child, t, n) })] : [],
+  );
+  return [own, ...children].join(" · ");
+}
+
+function ownSummary(rule: ScoringRule | null, t: Translate, n: FormatNumber): string {
   if (!rule?.mode) return t("summary.none");
   const value = (amount: number | null) => (amount === null ? t("summary.unset") : n(amount));
   switch (rule.mode) {

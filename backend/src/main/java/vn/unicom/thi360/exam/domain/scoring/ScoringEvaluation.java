@@ -7,7 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
+import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.spi.ScoringMode;
 import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.exam.spi.ScoringSettings;
@@ -110,11 +112,34 @@ public final class ScoringEvaluation {
                 : rule != null && rule.mode() == ScoringMode.QUESTION_POINTS ? ScoringBasis.NEEDS_CONFIRMATION
                 : ScoringBasis.PRACTICE;
         BigDecimal perQuestion = rule == null ? null : rule.maxPerQuestion(position.unitsPerQuestion());
-        BigDecimal rowMax = perQuestion == null || position.scoredCount() == null || position.omitted() ? null
-                : perQuestion.multiply(BigDecimal.valueOf(position.scoredCount()));
+        BigDecimal rowMax = position.omitted() ? null : rowMax(position, rule, perQuestion);
         BigDecimal perStructure = perStructureQuestion(position, rule, perQuestion);
         List<Issue> issues = position.omitted() ? List.of() : issues(position, row, rule, basis, level);
         return new Evaluated(position, row, rule, level, perQuestion, rowMax, perStructure, basis, issues);
+    }
+
+    /**
+     * Điểm tối đa của nhóm. Câu chùm có quy tắc riêng theo dạng câu con cộng theo từng điều kiện câu con (khi các
+     * điều kiện phủ đủ một chùm); còn lại là điểm mỗi câu nhân số câu được chấm.
+     */
+    private static BigDecimal rowMax(ScoringPositions.Position position, ScoringRule rule, BigDecimal perQuestion) {
+        QuestionBlock block = position.block();
+        if (rule != null && rule.children() != null && block.setCount() != null && block.setSize() != null) {
+            BigDecimal perSet = BigDecimal.ZERO;
+            int covered = 0;
+            for (ChildCondition condition : block.childConditions()) {
+                if (condition.from() == null || condition.to() == null) return null;
+                int count = condition.to() - condition.from() + 1;
+                BigDecimal max = rule.forChild(condition.answerType())
+                        .maxPerQuestion(ScoringPositions.childUnits(block, condition));
+                if (max == null) return null;
+                perSet = perSet.add(max.multiply(BigDecimal.valueOf(count)));
+                covered += count;
+            }
+            if (covered == block.setSize()) return perSet.multiply(BigDecimal.valueOf(block.setCount()));
+        }
+        return perQuestion == null || position.scoredCount() == null ? null
+                : perQuestion.multiply(BigDecimal.valueOf(position.scoredCount()));
     }
 
     /** Nhóm cố định tổng: điểm mỗi câu = tổng nhóm / số câu được chấm (không lấy điểm từ nhóm khác bù). */
@@ -128,10 +153,10 @@ public final class ScoringEvaluation {
         BigDecimal each = splitTotal(row.groupTotal(), position.scoredCount());
         if (rule.mode() == ScoringMode.PER_UNIT) {
             return new ScoringRule(rule.mode(), each, null, rule.levels(), rule.multiAnswer(), rule.wrongPoints(),
-                    rule.blankPoints());
+                    rule.blankPoints(), rule.children());
         }
         return new ScoringRule(rule.mode(), each, rule.unitPoints(), rule.levels(), rule.multiAnswer(),
-                rule.wrongPoints(), rule.blankPoints());
+                rule.wrongPoints(), rule.blankPoints(), rule.children());
     }
 
     /** Chia tổng nhóm cho số câu; giữ tối đa 6 chữ số lẻ (đủ cho 0,125 và các mức chia thường gặp). */
@@ -195,24 +220,15 @@ public final class ScoringEvaluation {
         for (String field : rule.missingValues()) {
             issues.add(new Issue("SCORING_RULE_INCOMPLETE", blockId, field, true, List.of(field)));
         }
-        QuestionType type = position.scoredType();
-        String mismatch = level == Level.ROW ? modeMismatch(rule.mode(), type, position.block().questionType()) : null;
-        if (mismatch != null) issues.add(new Issue(mismatch, blockId, "mode", true, List.of(rule.mode().name())));
-        Integer units = position.unitsPerQuestion();
-        if (rule.mode() == ScoringMode.COUNT_TABLE && rule.levels() != null && units != null
-                && (level == Level.ROW || units > 1) && rule.levels().size() != units + 1) {
-            issues.add(new Issue("SCORING_LEVELS_SIZE", blockId, "levels", true,
-                    List.of(String.valueOf(units + 1), String.valueOf(rule.levels().size()))));
-        }
-        if (rule.mode() == ScoringMode.COUNT_TABLE && rule.levels() != null && !nonDecreasing(rule.levels())) {
-            issues.add(new Issue("SCORING_LEVELS_ORDER", blockId, "levels", true, List.of()));
-        }
-        if (rule.mode() == ScoringMode.PER_UNIT && rule.unitPoints() != null && units == null) {
-            issues.add(new Issue("SCORING_UNITS_UNKNOWN", blockId, "unitPoints", false, List.of()));
-        }
-        BigDecimal max = rule.maxPerQuestion(units);
-        if (rule.mode() != ScoringMode.QUESTION_POINTS && max != null && max.signum() <= 0) {
-            issues.add(new Issue("SCORING_MAX_NOT_POSITIVE", blockId, "points", true, List.of()));
+        shapeIssues(issues, blockId, "", rule, position.scoredType(), position.unitsPerQuestion(), level);
+        if (rule.children() != null) {
+            // Quy tắc riêng của một dạng câu con: kiểm như một dòng của dạng đó, với số ý khai báo ở điều kiện câu con.
+            for (ChildCondition condition : position.block().childConditions()) {
+                ScoringRule child = rule.children().get(condition.answerType());
+                if (child == null) continue;
+                shapeIssues(issues, blockId, "children." + condition.answerType().name() + ".", child,
+                        condition.answerType(), ScoringPositions.childUnits(position.block(), condition), Level.ROW);
+            }
         }
         if (row != null && row.groupTotal() != null && position.scoredCount() != null && position.scoredCount() > 0
                 && !splitExact(row.groupTotal(), position.scoredCount())) {
@@ -222,8 +238,31 @@ public final class ScoringEvaluation {
         return issues;
     }
 
+    private static void shapeIssues(List<Issue> issues, String blockId, String prefix, ScoringRule rule,
+            QuestionType type, Integer units, Level level) {
+        String mismatch = level == Level.ROW ? modeMismatch(rule.mode(), type) : null;
+        if (mismatch != null) {
+            issues.add(new Issue(mismatch, blockId, prefix + "mode", true, List.of(rule.mode().name())));
+        }
+        if (rule.mode() == ScoringMode.COUNT_TABLE && rule.levels() != null && units != null
+                && (level == Level.ROW || units > 1) && rule.levels().size() != units + 1) {
+            issues.add(new Issue("SCORING_LEVELS_SIZE", blockId, prefix + "levels", true,
+                    List.of(String.valueOf(units + 1), String.valueOf(rule.levels().size()))));
+        }
+        if (rule.mode() == ScoringMode.COUNT_TABLE && rule.levels() != null && !nonDecreasing(rule.levels())) {
+            issues.add(new Issue("SCORING_LEVELS_ORDER", blockId, prefix + "levels", true, List.of()));
+        }
+        if (rule.mode() == ScoringMode.PER_UNIT && rule.unitPoints() != null && units == null) {
+            issues.add(new Issue("SCORING_UNITS_UNKNOWN", blockId, prefix + "unitPoints", false, List.of()));
+        }
+        BigDecimal max = rule.maxPerQuestion(units);
+        if (rule.mode() != ScoringMode.QUESTION_POINTS && max != null && max.signum() <= 0) {
+            issues.add(new Issue("SCORING_MAX_NOT_POSITIVE", blockId, prefix + "points", true, List.of()));
+        }
+    }
+
     /** Cách chấm phải hợp với dạng câu: tự luận chấm tay, nhiều đáp án mới có mức một phần, bảng mức cần nhiều ý. */
-    static String modeMismatch(ScoringMode mode, QuestionType scoredType, QuestionType blockType) {
+    static String modeMismatch(ScoringMode mode, QuestionType scoredType) {
         if (mode == ScoringMode.QUESTION_POINTS) return null;
         boolean essay = scoredType == QuestionType.ESSAY;
         if (essay != (mode == ScoringMode.MANUAL)) return "SCORING_MODE_TYPE";

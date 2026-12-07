@@ -3,9 +3,12 @@ package vn.unicom.thi360.exam.domain.scoring;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import vn.unicom.thi360.exam.domain.BlockExpectedScoring;
+import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.spi.ScoringRule;
@@ -128,9 +131,24 @@ public final class ScoringDefaults {
         QuestionType type = block.questionType() == QuestionType.QUESTION_SET
                 ? block.childAnswerType() : block.questionType();
         if (points == null || points.signum() <= 0) return null;
+        ScoringRule rule = ruleFor(type, points, block.expectedScoring(), kindCode, templateCode, kind);
+        if (block.questionType() != QuestionType.QUESTION_SET || type != null) return rule;
+        // Câu chùm nhiều dạng câu con (V-SAT Tiếng Anh câu 8–15): dạng câu con nào chấm khác quy tắc của chùm thì
+        // giữ quy tắc của dạng đó (câu Đúng/Sai trong chùm vẫn theo bảng mức 0/1/2/3/6).
+        Map<QuestionType, ScoringRule> children = new EnumMap<>(QuestionType.class);
+        for (ChildCondition condition : block.childConditions()) {
+            QuestionType childType = condition.answerType();
+            if (childType == null || children.containsKey(childType)) continue;
+            ScoringRule own = ruleFor(childType, points, block.expectedScoring(), kindCode, templateCode, kind);
+            if (!own.equals(rule)) children.put(childType, own);
+        }
+        return rule.withChildren(children);
+    }
+
+    private static ScoringRule ruleFor(QuestionType type, BigDecimal points, BlockExpectedScoring expected,
+            String kindCode, String templateCode, KindDefaults kind) {
         if (type == QuestionType.ESSAY) return ScoringRule.manual(points);
         if ("TSA".equals(kindCode) || type == null) return ScoringRule.whole(points);
-        BlockExpectedScoring expected = block.expectedScoring();
         return switch (type) {
             case SINGLE_CHOICE, SHORT_ANSWER, QUESTION_SET -> ScoringRule.whole(points);
             case MULTIPLE_CHOICE -> multipleChoice(points, kindCode, templateCode, expected, kind);

@@ -154,7 +154,8 @@ public class AttemptPaperAssembler {
                                     new QuestionSourcePort.VersionKey(childId, gq.versionNo()));
                             JsonNode childSnap = childVersion != null ? childVersion.snapshot() : null;
                             QuestionType childType = resolveChildType(childSnap, childNode);
-                            ScoringRule childRule = rules.get(blockId);
+                            ScoringRule setRule = rules.get(blockId);
+                            ScoringRule childRule = setRule == null ? null : setRule.forChild(childType);
                             BigDecimal childPoints = pointsMax(childRule, childType,
                                     childSnap != null ? childSnap.path("body") : childNode.path("body"),
                                     resolveChildPoints(childSnap, childNode));

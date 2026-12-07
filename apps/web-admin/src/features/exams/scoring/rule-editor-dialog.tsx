@@ -17,6 +17,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { DecimalInput } from "./decimal-input";
 import { maxPerQuestion, missingValues, modesFor, roundPoints, ruleForMode, splitExact, withGroupTotal } from "./model";
+import { ruleSummary } from "./rule-summary";
 import type { ScoringMode, ScoringRow, ScoringRule } from "./types";
 
 export interface RuleEditorTarget {
@@ -28,6 +29,8 @@ export interface RuleEditorTarget {
   groupTotal: number | null;
   /** Quy tắc sẽ áp khi bỏ quy tắc riêng (để nói rõ cho người soạn); `null` khi không có. */
   inherited: ScoringRule | null;
+  /** Đang sửa quy tắc riêng của dạng câu con này trong câu chùm: không có tổng nhóm. */
+  childType?: string;
 }
 
 interface RuleEditorDialogProps {
@@ -58,7 +61,9 @@ function RuleEditorBody({ target, onClose, onSave }: { target: RuleEditorTarget 
   const [perUnitBy, setPerUnitBy] = useState<"unit" | "question">(rule?.mode === "PER_UNIT" && rule.unitPoints === null && rule.points !== null ? "question" : "unit");
   const modes = modesFor(row, target.rule?.mode ?? null);
   const scoredCount = row ? (row.omitted ? 0 : (row.scoredCount ?? 0)) : null;
-  const canSplit = row !== null && rule !== null && (rule.mode === "WHOLE_ITEM" || rule.mode === "MULTI_ANSWER" || rule.mode === "MANUAL" || rule.mode === "PER_UNIT");
+  const [childEditing, setChildEditing] = useState<string | null>(null);
+  const childRule = childEditing ? (rule?.children?.[childEditing] ?? null) : null;
+  const canSplit = !target.childType && row !== null && rule !== null && (rule.mode === "WHOLE_ITEM" || rule.mode === "MULTI_ANSWER" || rule.mode === "MANUAL" || rule.mode === "PER_UNIT");
   const applied = rule && canSplit && splitTotal ? withGroupTotal(rule, groupTotal, scoredCount) : rule;
   const max = maxPerQuestion(applied, units);
   const missing = applied ? missingValues(applied) : ["mode"];
@@ -86,7 +91,9 @@ function RuleEditorBody({ target, onClose, onSave }: { target: RuleEditorTarget 
       <DialogHeader>
         <DialogTitle>{t("editor.title", { name: target.title })}</DialogTitle>
         <DialogDescription>
-          {row
+          {target.childType
+            ? t("editor.childDescription", { type: t(`types.${target.childType}`) })
+            : row
             ? t("editor.rowDescription", {
                 type: t(`types.${row.questionType ?? "UNKNOWN"}`),
                 count: row.scoredCount ?? 0,
@@ -247,12 +254,31 @@ function RuleEditorBody({ target, onClose, onSave }: { target: RuleEditorTarget 
           </div>
         ) : null}
 
+        {rule?.children && Object.keys(rule.children).length > 0 ? (
+          <section className="flex flex-col gap-2 rounded-lg border border-border px-3 py-3" data-testid="scoring-child-rules">
+            <h3 className="text-body font-medium text-text-primary">{t("editor.childRules")}</h3>
+            <p className="text-caption text-text-muted">{t("editor.childRulesHint")}</p>
+            <ul className="flex flex-col gap-2">
+              {Object.entries(rule.children).map(([type, child]) =>
+                child ? (
+                  <li key={type} className="flex flex-wrap items-center justify-between gap-2 text-body">
+                    <span>{t("summary.child", { type: t(`types.${type}`), rule: ruleSummary(child, t, n) })}</span>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => setChildEditing(type)}>
+                      {t("editor.editChild", { type: t(`types.${type}`) })}
+                    </Button>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </section>
+        ) : null}
+
         <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 text-body">
           <div>
             <dt className="text-caption text-text-muted">{t("columns.maxPerQuestion")}</dt>
             <dd className="font-medium tabular-nums">{n(max)}</dd>
           </div>
-          {row ? (
+          {row && !target.childType ? (
             <div>
               <dt className="text-caption text-text-muted">{t("columns.rowMax")}</dt>
               <dd className="font-medium tabular-nums">{max === null ? t("notSet") : n(roundPoints(max * (scoredCount ?? 0)))}</dd>
@@ -288,6 +314,32 @@ function RuleEditorBody({ target, onClose, onSave }: { target: RuleEditorTarget 
           {t("editor.apply")}
         </Button>
       </DialogFooter>
+      <RuleEditorDialog
+        target={
+          childEditing && rule
+            ? {
+                title: `${target.title} · ${t(`types.${childEditing}`)}`,
+                row: row ? { ...row, questionType: childEditing, childAnswerType: null, unitsPerQuestion: null } : null,
+                rule: childRule,
+                groupTotal: null,
+                inherited: { ...rule, children: null },
+                childType: childEditing,
+              }
+            : null
+        }
+        onClose={() => setChildEditing(null)}
+        onSave={(next) => {
+          // Bỏ quy tắc riêng của dạng câu con: câu con dạng đó chấm theo quy tắc của câu chùm.
+          setRule((current) => {
+            if (!current || !childEditing) return current;
+            const children = { ...current.children };
+            if (next) children[childEditing] = next;
+            else delete children[childEditing];
+            return { ...current, children: Object.keys(children).length ? children : null };
+          });
+          setChildEditing(null);
+        }}
+      />
     </>
   );
 }
