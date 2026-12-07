@@ -16,7 +16,7 @@ for xc in [f for f in paths if f.suffix=='.xcresult' and (f/'Info.plist').is_fil
  r=sp.run(['xcrun','xcresulttool','get','test-results','summary','--path',str(xc)],capture_output=True)
  if r.returncode==0:
   summary=p/(xc.stem+'-summary.json');summary.write_bytes(r.stdout);paths.append(summary)
- if xc.stem=='editor':
+ if xc.stem in ('Open','Close') and not (p/'capture.json').exists():
   target=p/(xc.stem+'-attachments')
   r=sp.run(['xcrun','xcresulttool','export','attachments','--path',str(xc),'--output-path',str(target)],capture_output=True)
   if r.returncode==0 and target.is_dir():paths.append(target)
