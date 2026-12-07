@@ -29,8 +29,8 @@ const TABLE: ReadonlyArray<readonly [string, string, "M" | "D"]> = [
   ["VSAT", "DIA", "D"], ["VSAT", "VAN", "D"], ["VSAT", "ANH", "D"],
 ];
 
-/** Năm cặp của kỳ TSA (TSA R-9), nối sau 75 cặp. */
-const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "D"], ["TSA", "VAN", "D"], ["TSA", "LY", "D"], ["TSA", "HOA", "D"], ["TSA", "SINH", "D"]];
+/** Năm cặp của kỳ TSA (TSA R-9), nối sau 75 cặp; Toán và Khoa học dùng ma trận như Toán HSA (UNI-3060). */
+const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "M"], ["TSA", "VAN", "D"], ["TSA", "LY", "M"], ["TSA", "HOA", "M"], ["TSA", "SINH", "M"]];
 
 describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
   it("bảng viết tay có đúng 80 cặp (75 cặp cũ và năm cặp TSA), không trùng", () => {
@@ -49,10 +49,11 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(listed.toSorted()).toEqual([...TABLE, ...TSA_TABLE].map(([kind, subject]) => `${kind}:${subject}`).toSorted());
   });
 
-  it("năm cặp TSA: DS, FULL kể cả Đọc hiểu, nhập %, quy tắc riêng từng dòng; Đọc hiểu không phải môn Ngữ văn tự cộng thang (TSA R-9, D-7)", () => {
-    for (const [kind, subject] of TSA_TABLE) {
-      expect(subjectFormFor(kind, subject), subject).toMatchObject({ form: "ROWS", rowsEditable: "FULL", percentEntry: "COUNT_OR_PERCENT", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "ROW_RULES" });
+  it("TSA: Toán và Khoa học là MT như Toán HSA (quy tắc MAPID của môn, không nhập %); Đọc hiểu DS FULL, nhập %, quy tắc riêng từng dòng, không phải môn Ngữ văn tự cộng thang (TSA R-9, D-7, UNI-3060)", () => {
+    for (const subject of ["TOAN", "LY", "HOA", "SINH"]) {
+      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     }
+    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "ROWS", rowsEditable: "FULL", percentEntry: "COUNT_OR_PERCENT", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "ROW_RULES" });
     expect(isLiteratureSection("TSA", "VAN")).toBe(false);
     for (const kind of ["BCA", "THPTQG"]) {
       expect(subjectFormFor(kind, "VAN")!.rowsEditable, kind).toBe("ADD_AND_REMOVE");
@@ -91,9 +92,8 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(TABLE.filter(([kind]) => kind !== "VSAT").every(([kind, subject]) => at(kind, subject).combinedMatrix === "NONE")).toBe(true);
   });
 
-  it("supportsMapidRules (R-18): mọi cặp của bảng đăng ký, kể cả mã bí danh; kỳ khác, môn khác không", () => {
+  it("supportsMapidRules (R-18): mọi cặp của bảng đăng ký; kỳ khác, môn khác không", () => {
     for (const [kind, subject] of TABLE) expect(supportsMapidRules(kind, subject), `${kind}:${subject}`).toBe(true);
-    for (const kind of ["SP2E", "SPT"]) expect(supportsMapidRules(kind, "GDKTPL"), kind).toBe(true);
     expect(supportsMapidRules("HSA", "toString")).toBe(false);
     expect(supportsMapidRules("OTHER", "TOAN")).toBe(false);
     expect(supportsMapidRules(null, "TOAN")).toBe(false);
@@ -121,7 +121,7 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormFor("TSA", "TOAN")!.rowsPlain).toBe(false);
   });
 
-  it("ẩn khối lớp đúng bảng R-11 + UNI-1722/1723/1724/1729/1731 (HSA/QDA Văn, Sử, Địa, Anh; BCA Sử, Địa, Anh trừ Văn), cả hai mã Kinh tế - Pháp luật", () => {
+  it("ẩn khối lớp đúng bảng R-11 + UNI-1722/1723/1724/1729/1731 (HSA/QDA Văn, Sử, Địa, Anh; BCA Sử, Địa, Anh trừ Văn)", () => {
     const hidden = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.hideGrade).map(([kind, subject]) => `${kind}:${subject}`);
     expect(hidden.toSorted()).toEqual(
       [
@@ -142,8 +142,6 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
       ].toSorted(),
     );
     expect(subjectFormFor("BCA", "VAN")!.hideGrade).toBe(false);
-    expect(subjectFormFor("SPT", "GDKTPL")!.hideGrade).toBe(true);
-    expect(subjectFormFor("SP2E", "GDKTPL")!.hideGrade).toBe(true);
   });
 
   it("giới hạn R-12 chỉ ở Khoa học HSA và QDA: Lý, Hóa, Sinh ít nhất 1 câu điền; Sử, Địa được 0", () => {
@@ -156,19 +154,11 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormLimits("HSCA", "LY")).toBeNull();
   });
 
-  it("aliasesOnlyWhereCanonical: bí danh tra cùng mục ở kỳ có mã canonical, ở kỳ khác trả null (AC-2, AC-55)", () => {
-    for (const kind of ["SPT", "THPTQG"]) {
-      expect(subjectFormFor(kind, "TIN")).toBe(subjectFormFor(kind, "INFORMATICS"));
-      expect(subjectFormFor(kind, "GDKTPL")).toBe(subjectFormFor(kind, "ECON_LAW"));
-      expect(subjectFormFor(kind, "CNCN")).toBe(subjectFormFor(kind, "TECH_INDUSTRY"));
-      expect(subjectFormFor(kind, "CNNN")).toBe(subjectFormFor(kind, "TECH_AGRICULTURE"));
-      expect(subjectFormFor(kind, "GDKTPL")).not.toBeNull();
+  it("mã môn đã gộp (UNI-3066: TIN, GDKTPL, CNCN, CNNN) không còn trong bảng đăng ký", () => {
+    for (const kind of ["SP2E", "SPT", "THPTQG"]) {
+      for (const subject of ["TIN", "GDKTPL", "CNCN", "CNNN"]) expect(subjectFormFor(kind, subject), `${kind}:${subject}`).toBeNull();
     }
-    expect(subjectFormFor("SP2E", "GDKTPL")).toBe(subjectFormFor("SP2E", "ECON_LAW"));
-    expect(subjectFormFor("HSA", "TIN")).toBeNull();
-    expect(subjectFormFor("SP2E", "CNCN")).toBeNull();
-    expect(subjectFormFor("SP2E", "TIN")).toBeNull();
-    expect(subjectFormFor("VSAT", "GDKTPL")).toBeNull();
+    expect(subjectFormFor("SPT", "INFORMATICS")).not.toBeNull();
   });
 
   it("unknownAndLegacyCodes: mã lạ, kỳ lạ, mã hệ thống cũ trả null; đổi tên hiển thị không đổi kết quả (AC-3)", () => {
@@ -178,10 +168,5 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(subjectFormFor("QDA", "LITERATURE")).toBeNull();
     expect(subjectFormFor("HSA", "toan")).toBeNull();
     expect(subjectFormFor("", "")).toBeNull();
-  });
-
-  it("bí danh không đổi mã của người gọi và không trả mã đã đổi", () => {
-    const entry = subjectFormFor("SPT", "GDKTPL")!;
-    expect(Object.values(entry)).not.toContain("ECON_LAW");
   });
 });

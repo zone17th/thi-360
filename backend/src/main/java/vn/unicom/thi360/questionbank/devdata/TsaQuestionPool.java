@@ -31,7 +31,9 @@ import vn.unicom.thi360.questionbank.spi.QuestionType;
 /**
  * TSA dev question source built through {@code QuestionService}: covers Appendix A (Math 40 positions),
  * the {@code DS-TSA-HAM-SO} branch and decoys (AC-7 / TSA AC 13), Reading sets (Appendix B / R-4), and
- * Science sets for LY, HOA, SINH (Appendix B / R-5, plus HOA AC-8 format/quota variants).
+ * Science sets for LY, HOA, SINH (Appendix B / R-5, plus HOA AC-8 format/quota variants). Every child of a
+ * science set carries the code of the set: a MAPID SOURCE rule only counts a set whose children all share one
+ * code of the rule (BA 5), and the TSA science templates select by such rules since UNI-3060.
  */
 final class TsaQuestionPool {
 
@@ -72,9 +74,13 @@ final class TsaQuestionPool {
 
     private record MathPos(String grade, String typeCode, String level, List<String> mapids) { }
 
-    private record ScienceCell(String grade, String level, String[] mapids) {
-        String mapid(int variant) {
-            return mapids[variant % mapids.length];
+    /** Grade and level of one child of a science set. */
+    private record ScienceCell(String grade, String level) { }
+
+    /** A science set position: the children's cells and the codes the copies take in turn, one code per set. */
+    private record ScienceSlot(String[] codes, List<ScienceCell> cells) {
+        String code(int variant) {
+            return codes[variant % codes.length];
         }
     }
 
@@ -246,63 +252,40 @@ final class TsaQuestionPool {
         }
     }
 
-    private static final List<List<ScienceCell>> PHYSICS_SLOTS = List.of(
-            List.of(
-                    cell("G10", "NB", "LY10-3994"),
-                    cell("G10", "TH", "LY10-3994"),
-                    cell("G10", "TH", "LY10-4040"),
-                    cell("G10", "VD", "LY10-4086"),
-                    cell("G10", "VD", "LY10-4104")),
-            List.of(
-                    cell("G11", "TH", "LY11-2342"),
-                    cell("G11", "NB", "LY11-2381"),
-                    cell("G11", "VD", "LY11-2413"),
-                    cell("G11", "TH", "LY11-2449"),
-                    cell("G11", "VD", "LY11-2449")),
-            List.of(
-                    cell("G12", "NB", "LY12-834"),
-                    cell("G12", "VD", "LY12-851"),
-                    cell("G12", "VD", "LY12-868"),
-                    cell("G12", "TH", "LY12-895")));
+    private static final List<ScienceSlot> PHYSICS_SLOTS = List.of(
+            slot(codes("LY10-3994"),
+                    cell("G10", "NB"), cell("G10", "TH"), cell("G10", "TH"), cell("G10", "VD"), cell("G10", "VD")),
+            slot(codes("LY11-2342"),
+                    cell("G11", "TH"), cell("G11", "NB"), cell("G11", "VD"), cell("G11", "TH"), cell("G11", "VD")),
+            slot(codes("LY12-834"),
+                    cell("G12", "NB"), cell("G12", "VD"), cell("G12", "VD"), cell("G12", "TH")));
 
-    private static final List<List<ScienceCell>> CHEMISTRY_SLOTS = List.of(
-            List.of(
-                    cell("G10", "NB", "HOA10-12911", "HOA10-12923"),
-                    cell("G10", "TH", "HOA10-12959"),
-                    cell("G10", "VD", "HOA10-12965"),
-                    cell("G11", "TH", "HOA11-2483")),
-            List.of(
-                    cell("G11", "NB", "HOA11-2496"),
-                    cell("G11", "TH", "HOA11-2534", "HOA11-2552"),
-                    cell("G11", "VD", "HOA11-2576"),
-                    cell("G11", "TH", "HOA11-2595")),
-            List.of(
-                    cell("G12", "VD", "HOA12-943"),
-                    cell("G12", "NB", "HOA12-961"),
-                    cell("G12", "TH", "HOA12-980", "HOA12-1003"),
-                    cell("G12", "VD", "HOA12-1024", "HOA12-1033"),
-                    cell("G12", "TH", "HOA12-1040")));
+    private static final List<ScienceSlot> CHEMISTRY_SLOTS = List.of(
+            slot(codes("HOA10-12911", "HOA10-12923"),
+                    cell("G10", "NB"), cell("G10", "TH"), cell("G10", "VD"), cell("G11", "TH")),
+            slot(codes("HOA11-2496"),
+                    cell("G11", "NB"), cell("G11", "TH"), cell("G11", "VD"), cell("G11", "TH")),
+            slot(codes("HOA12-943"),
+                    cell("G12", "VD"), cell("G12", "NB"), cell("G12", "TH"), cell("G12", "VD"), cell("G12", "TH")));
 
-    private static final List<List<ScienceCell>> BIOLOGY_SLOTS = List.of(
-            List.of(
-                    cell("G10", "NB", "SINH10-4223"),
-                    cell("G10", "TH", "SINH10-4237"),
-                    cell("G10", "VD", "SINH10-4256"),
-                    cell("G11", "TH", "SINH11-12819")),
-            List.of(
-                    cell("G11", "TH", "SINH11-12819"),
-                    cell("G11", "NB", "SINH11-12866", "SINH11-12882"),
-                    cell("G12", "NB", "SINH12-1144"),
-                    cell("G12", "TH", "SINH12-1144")),
-            List.of(
-                    cell("G12", "TH", "SINH12-1164"),
-                    cell("G12", "VD", "SINH12-1164"),
-                    cell("G12", "VD", "SINH12-1197"),
-                    cell("G12", "TH", "SINH12-1203"),
-                    cell("G12", "VD", "SINH12-1225", "SINH12-1239")));
+    private static final List<ScienceSlot> BIOLOGY_SLOTS = List.of(
+            slot(codes("SINH10-4223"),
+                    cell("G10", "NB"), cell("G10", "TH"), cell("G10", "VD"), cell("G11", "TH")),
+            slot(codes("SINH11-12819"),
+                    cell("G11", "TH"), cell("G11", "NB"), cell("G12", "NB"), cell("G12", "TH")),
+            slot(codes("SINH12-1164"),
+                    cell("G12", "TH"), cell("G12", "VD"), cell("G12", "VD"), cell("G12", "TH"), cell("G12", "VD")));
 
-    private static ScienceCell cell(String grade, String level, String... mapids) {
-        return new ScienceCell(grade, level, mapids);
+    private static String[] codes(String... codes) {
+        return codes;
+    }
+
+    private static ScienceSlot slot(String[] codes, ScienceCell... cells) {
+        return new ScienceSlot(codes, List.of(cells));
+    }
+
+    private static ScienceCell cell(String grade, String level) {
+        return new ScienceCell(grade, level);
     }
 
     private static void addPhysicsSets(List<TsaQuestion> out) {
@@ -314,27 +297,28 @@ final class TsaQuestionPool {
     }
 
     private static void addUniformScienceBundles(
-            List<TsaQuestion> out, String subject, List<List<ScienceCell>> slots, int bundleCopies) {
+            List<TsaQuestion> out, String subject, List<ScienceSlot> slots, int bundleCopies) {
         QuestionType[] nonShort = {SINGLE_CHOICE, TRUE_FALSE, MATCHING};
         int seq = 1;
         for (int copy = 0; copy < bundleCopies; copy++) {
             for (int s = 0; s < slots.size(); s++) {
-                List<ScienceCell> cells = slots.get(s);
+                List<ScienceCell> cells = slots.get(s).cells();
+                ScienceCell first = cells.getFirst();
+                String setCode = slots.get(s).code(copy);
                 List<TsaChild> children = new ArrayList<>(cells.size());
                 for (int idx = 0; idx < cells.size(); idx++) {
                     ScienceCell cell = cells.get(idx);
                     if (idx == 0) {
-                        children.add(new TsaChild(SHORT_ANSWER, cell.grade(), cell.level(), cell.mapid(copy),
+                        children.add(new TsaChild(SHORT_ANSWER, cell.grade(), cell.level(), setCode,
                                 NUMERIC_FORMATS[(s + copy) % NUMERIC_FORMATS.length], 0));
                     } else {
                         QuestionType type = nonShort[(idx - 1 + s) % nonShort.length];
                         int statements = type == TRUE_FALSE ? ((idx + copy) % 2 == 0 ? 4 : 3) : 0;
-                        children.add(new TsaChild(type, cell.grade(), cell.level(), cell.mapid(copy), null, statements));
+                        children.add(new TsaChild(type, cell.grade(), cell.level(), setCode, null, statements));
                     }
                 }
-                ScienceCell first = cells.getFirst();
                 out.add(new TsaQuestion(code(subject, seq++), subject, QUESTION_SET, first.grade(), first.level(),
-                        first.mapid(copy), null, 0, children));
+                        setCode, null, 0, children));
             }
         }
     }
@@ -394,18 +378,19 @@ final class TsaQuestionPool {
         for (int v = 0; v < CHEMISTRY_VARIANTS.size(); v++) {
             List<List<HoaSlotUnit>> variant = CHEMISTRY_VARIANTS.get(v);
             for (int s = 0; s < CHEMISTRY_SLOTS.size(); s++) {
-                List<ScienceCell> cells = CHEMISTRY_SLOTS.get(s);
+                List<ScienceCell> cells = CHEMISTRY_SLOTS.get(s).cells();
                 List<HoaSlotUnit> units = variant.get(s);
+                ScienceCell first = cells.getFirst();
+                String setCode = CHEMISTRY_SLOTS.get(s).code(v);
                 List<TsaChild> children = new ArrayList<>(cells.size());
                 for (int idx = 0; idx < cells.size(); idx++) {
                     ScienceCell cell = cells.get(idx);
                     HoaSlotUnit u = units.get(idx);
-                    children.add(new TsaChild(u.type(), cell.grade(), cell.level(), cell.mapid(v),
+                    children.add(new TsaChild(u.type(), cell.grade(), cell.level(), setCode,
                             u.format(), u.tfStatements()));
                 }
-                ScienceCell first = cells.getFirst();
                 out.add(new TsaQuestion(code("HOA", seq++), "HOA", QUESTION_SET, first.grade(), first.level(),
-                        first.mapid(v), null, 0, children));
+                        setCode, null, 0, children));
             }
         }
     }

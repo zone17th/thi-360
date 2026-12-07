@@ -22,6 +22,7 @@ import type { QuestionType } from "@/features/content/types";
 import { ratePercent } from "../allocation";
 import { formatNumberText, parseNumberText, parsePercentText } from "../components/block-number-input";
 import { LOCKED_FIELD } from "../components/locked-field";
+import { ScrollableTable } from "../components/scrollable-table";
 import { isFlexibleSet } from "../matrix";
 import { configuredCount, configuredSets } from "../row-counts";
 import type { QuestionBlock } from "../types";
@@ -572,8 +573,8 @@ export function MatrixStructureBlock({
         </p>
       </div>
 
-      {/* Bảng thành phần câu hỏi cộng thẳng từ trên xuống */}
-      <div className="overflow-x-auto">
+      {/* Bảng thành phần câu hỏi cộng thẳng từ trên xuống; bảng rộng hơn khung cuộn trong vùng có tên, vào được bằng phím. */}
+      <ScrollableTable label={t("title")}>
         <table className="w-full border-collapse text-body">
           <thead>
             <tr className="border-b border-border bg-subtle/30 text-left text-caption font-semibold text-text-secondary">
@@ -872,7 +873,7 @@ export function MatrixStructureBlock({
             </tr>
           </tfoot>
         </table>
-      </div>
+      </ScrollableTable>
 
       {/* Lỗi tổng thể của bảng cấu trúc (ví dụ tổng % chưa đủ 100% ở V-ACT hoặc thiếu dòng bắt buộc) */}
       {structureError && (

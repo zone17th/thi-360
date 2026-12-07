@@ -9,7 +9,7 @@ export function FullFormNotice({ reason }: { reason?: FitReason }) {
   return (
     <p data-testid="full-form-notice" data-reason={reason} className="flex items-start gap-2 text-body text-text-secondary">
       <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <span>{t("fullFormNotice")}</span>
+      <span>{t(reason === "KIND_LAYOUT" ? "fullFormNoticeKindLayout" : "fullFormNotice")}</span>
     </p>
   );
 }

@@ -132,19 +132,16 @@ const positions = [
   ['Tổng hợp', 12, 'Mô hình hóa – tối ưu nhiều bước', TN, 'VDC', ['TOAN12-204']]
 ];
 const mathLevels = ['NB', 'TH', 'VD', 'VDC'];
-const mathByPosition = () => ({
-  subjectCode: 'TOAN', questionCount: 40, layoutMode: 'POSITION', mapidMode: 'MATRIX',
-  blocks: positions.map(([topic, grade, content, type, level]) => block(content, type, 1, {
-    positionRow: true, topicLabel: topic, ...shaped(type),
-    matrix: matrix([10, 11, 12].map(g => Number(g === grade)), mathLevels, mathLevels.map(l => Number(l === level)))
-  })),
-  mapidRules: positions.map(([, , , , , codes], i) => source(codes, {row: i + 1}))
-});
-const mathCustom = () => ({
-  subjectCode: 'TOAN', questionCount: 40, layoutMode: 'CUSTOM', mapidMode: 'ALL',
-  matrix: matrix([6, 15, 19], mathLevels, [4, 17, 14, 5]),
-  blocks: [['Một lựa chọn', TN, 20], ['Điền đáp án', DIEN, 11], ['Đúng/Sai', DS, 7], ['Kéo thả', KT, 2]]
-    .map(([name, type, count]) => block(name, type, count, shaped(type)))
+const unique = items => [...new Set(items)];
+const tally = (codes, picked) => codes.map(code => picked.filter(item => item === code).length);
+// UNI-3060 (uniworkos 1764): Toán dùng ma trận của Toán HSA, dạng câu × lớp × mức độ cộng từ phụ lục A, không giữ thứ tự vị trí.
+// Một quy tắc nguồn của môn gồm mọi chương của phụ lục A.
+const mathTypes = [['Một lựa chọn', TN], ['Điền đáp án', DIEN], ['Đúng/Sai', DS], ['Kéo thả', KT]];
+const math = () => ({
+  subjectCode: 'TOAN', questionCount: positions.length, mapidMode: 'MATRIX',
+  matrix: matrix(tally([10, 11, 12], positions.map(p => p[1])), mathLevels, tally(mathLevels, positions.map(p => p[4]))),
+  blocks: mathTypes.map(([name, type]) => block(name, type, positions.filter(p => p[3] === type).length, shaped(type))),
+  mapidRules: [source(unique(positions.flatMap(p => p[5])))]
 });
 
 // [kỹ năng, dạng, mức]: spec R-4, one set of ten child questions; the skill is a label (D-18).
@@ -210,17 +207,20 @@ const science = {
     [12, 'Sinh thái học', [0, 0, 1], ['SINH12-1225', 'SINH12-1239']]
   ]}
 };
+// UNI-3060 (uniworkos 1764): mỗi môn khoa học dùng ma trận của Toán HSA. Ba chùm cỡ cố định (2–3 chùm, 3–5 câu, luật của kỳ),
+// lớp × mức độ và quy tắc nguồn gồm mọi chuyên đề của phụ lục B; bảng chuyên đề × mức độ không còn.
+const clusters = {LY: [[2, 5], [1, 4]], HOA: [[2, 4], [1, 5]], SINH: [[2, 4], [1, 5]]};
 const scienceSection = subjectCode => {
   const {count, grades: byGrade, levels, rows} = science[subjectCode];
+  const blocks = clusters[subjectCode].map(([setCount, setSize]) =>
+    block(`Chùm ${setSize} câu`, 'QUESTION_SET', setCount * setSize, {setCount, setSize}));
+  if (blocks.reduce((sum, item) => sum + item.questionCount, 0) !== count) throw new Error(`Clusters of ${subjectCode} miss ${count}`);
   return {
-    subjectCode, questionCount: count, mapidMode: 'ALL', matrix: matrix(byGrade, scienceLevels, levels),
+    subjectCode, questionCount: count, mapidMode: 'MATRIX', matrix: matrix(byGrade, scienceLevels, levels),
     answerQuotas: {unit: 'COUNT', items: [{answerType: DIEN, value: 1, operator: 'AT_LEAST',
       answerFormats: ['INTEGER', 'DECIMAL', 'FRACTION']}]},
-    blocks: [block('Chùm', 'QUESTION_SET', count, {setCountRange: {min: 3, max: 3}, setSizeRange: {min: 4, max: 5}})],
-    topicMatrix: rows.map(([grade, name, counts, codes]) => ({
-      name, gradeCode: `G${grade}`, unresolved: nodes(codes), enforcement: 'REQUIRED',
-      cells: values(scienceLevels, counts).map(({code, value}) => ({difficultyCode: code, count: value}))
-    }))
+    blocks,
+    mapidRules: [source(unique(rows.flatMap(row => row[3])))]
   };
 };
 
@@ -229,12 +229,12 @@ const part = (name, durationMinutes, sections) => {
   return {name, durationMinutes, questionCount: count, questionCountOnPaper: count, questionCountRequired: count,
     maxPoints: count, participation: {mode: 'ALL'}, sections, options: []};
 };
-const mathPart = () => part('Tư duy Toán học', 60, [mathByPosition()]);
+const mathPart = () => part('Tư duy Toán học', 60, [math()]);
 const readingPart = () => part('Tư duy Đọc hiểu', 30, [reading()]);
 const sciencePart = () => part('Tư duy Khoa học', 60, ['LY', 'HOA', 'SINH'].map(scienceSection));
 
-const groupSuffix = {TOAN: block => block.positionRow ? 'POSITION' : block.questionType, VAN: () => 'READING',
-  LY: () => 'CLUSTER', HOA: () => 'CLUSTER', SINH: () => 'CLUSTER'};
+const cluster = block => `CLUSTER_${block.setSize}`;
+const groupSuffix = {TOAN: block => block.questionType, VAN: () => 'READING', LY: cluster, HOA: cluster, SINH: cluster};
 const template = (code, scope, partCode, subjectCode, parts, durationMinutes, title) => {
   const count = parts.reduce((sum, part) => sum + part.questionCount, 0);
   const result = {code, kindCode: 'TSA', scope, partCode, subjectCode, structureYear: 2026, matrixYear: 2026,
@@ -243,6 +243,9 @@ const template = (code, scope, partCode, subjectCode, parts, durationMinutes, ti
     summary: `${count} câu, thang ${count} điểm${durationMinutes ? `, ${durationMinutes} phút` : ''}.`,
     buildMode: 'STANDARD', isDefault: true, expected: {questions: count, maxPoints: count},
     structure: {parts, examQuotas: []}};
+  // UNI-3060: rows of Math and science changed shape, so their ids must differ from the rows of the position layout.
+  const reshaped = parts.some(item => item.sections.some(section => section.subjectCode !== 'VAN'));
+  if (reshaped) result.idVersion = 'matrix';
   assignGroups(result, ({block, subjectCode}) => `TSA_${subjectCode}_${groupSuffix[subjectCode](block)}`);
   return result;
 };
@@ -254,7 +257,7 @@ export default [
   template('TSA_PART_MATH', 'PART', 'MATH', null, [mathPart()], 60, 'Tư duy Toán học'),
   template('TSA_PART_READING', 'PART', 'READING', null, [readingPart()], 30, 'Tư duy Đọc hiểu'),
   template('TSA_PART_SCIENCE', 'PART', 'SCIENCE', null, [sciencePart()], 60, 'Tư duy Khoa học'),
-  subject('TOAN', 'Toán', mathCustom()),
+  subject('TOAN', 'Toán', math()),
   subject('VAN', 'Đọc hiểu', reading()),
   subject('LY', 'Vật lí', scienceSection('LY')),
   subject('HOA', 'Hóa học', scienceSection('HOA')),

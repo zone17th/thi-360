@@ -1,16 +1,15 @@
 import { findBlockContext } from "./check";
 import { examTabHref, isFromReview, REVIEW_ROW_PARAM } from "./editor-tabs";
 import type { CheckIssue } from "./review-types";
-import { childPositionField, isTsaTargetField, ROW_TARGET_EVENT, topicMatrixField } from "./subject-forms/navigation";
+import { childPositionField, isTsaTargetField, ROW_TARGET_EVENT } from "./subject-forms/navigation";
 import type { ExamPart } from "./types";
 
 export function reviewRowHref(examId: string, issue: CheckIssue, parts: readonly ExamPart[]): string | null {
   const blockId = issue.blockId ?? issue.blockIds?.[0];
   const params = new URLSearchParams();
   if (issue.rowId && issue.sectionId) {
+    // Lỗi dòng bảng chuyên đề của bản TSA lưu theo cách cũ (UNI-3060): môn mở bằng thiết lập đầy đủ, không có ô của dòng để tới.
     params.set("section", issue.sectionId);
-    const row = topicMatrixField(issue.rowId);
-    params.set("field", issue.difficultyCode ? `${row}:${issue.difficultyCode}` : row);
   } else if (blockId) {
     const parent = findBlockContext({ parts }, blockId);
     const sectionId = issue.sectionId ?? parent?.section?.id;
@@ -35,8 +34,7 @@ export function readReviewRow(params: URLSearchParams): ReviewRowLocation | null
   if (!isFromReview(params)) return null;
   const row = params.get(REVIEW_ROW_PARAM);
   const field = params.get("field");
-  if (row) return { row, field: isTsaTargetField(field) && field.startsWith("childConditions:") ? field : null };
-  return field?.startsWith("topicMatrix:") ? { row: null, field } : null;
+  return row ? { row, field: isTsaTargetField(field) ? field : null } : null;
 }
 
 /** Sau khi vùng soạn đã vẽ: dùng ID trong cấu trúc, không dùng nội dung câu báo lỗi hoặc chỉ số DOM. */

@@ -167,13 +167,28 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
     // Dòng bị xóa kéo theo nút đang giữ tiêu điểm: đưa tiêu điểm về nút "Thêm quy tắc" (R1-26).
     requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('[data-testid="mapid-rule-add"]')?.focus());
   };
-  const save = (rule: MapidRule, options?: { replaceIds?: readonly string[] }) => {
+  const save = (edited: MapidRule, options?: { replaceIds?: readonly string[] }) => {
+    // Hộp thoại không có ô mã chờ mapping: giữ mã chờ của quy tắc đang sửa, chỉ bỏ qua nút "Bỏ mã".
+    const pending = rules.find((item) => item.id === edited.id)?.unresolved;
+    const rule = pending?.length && edited.unresolved === undefined ? { ...edited, unresolved: pending } : edited;
     const replaceSet = new Set(options?.replaceIds ?? []);
     const remaining = rules.filter((item) => item.id === rule.id || !replaceSet.has(item.id));
     const exists = remaining.some((item) => item.id === rule.id);
     onChange(exists ? remaining.map((item) => (item.id === rule.id ? rule : item)) : [...remaining, rule]);
     setEditing(null);
   };
+  /** Bỏ một mã chờ mapping; quy tắc không còn nút nào và không còn mã chờ thì bỏ hẳn. */
+  const dropPending = (rule: MapidRule, code: string) =>
+    onChange(
+      rules.flatMap((item) => {
+        if (item.id !== rule.id) return [item];
+        const unresolved = (item.unresolved ?? []).filter((node) => node.code !== code);
+        if (unresolved.length === 0 && item.nodeIds.length === 0) return [];
+        const next: MapidRule = { ...item, unresolved };
+        if (unresolved.length === 0) delete next.unresolved;
+        return [next];
+      }),
+    );
 
   return (
     <section ref={rootRef} data-testid="mapid-rules-table" tabIndex={-1} aria-labelledby={headingId} className={cn("flex scroll-mt-24 flex-col gap-3 rounded-md border border-border p-4", focusRing)}>
@@ -253,6 +268,23 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
                           </span>
                         );
                       })}
+                      {/* Bảng của một dòng: khung sửa dòng (như Đọc hiểu TSA) tự hiện mã chờ mapping. */}
+                      {!scope && (rule.unresolved?.length ?? 0) > 0 && (
+                        <span data-testid={`mapid-rule-pending-${rule.id}`} className="mt-1.5 flex min-w-0 flex-col gap-1">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <StatusChip tone="warning">{t("pending.badge", { count: rule.unresolved!.length })}</StatusChip>
+                            <span className="text-caption text-text-secondary">{t("pending.hint")}</span>
+                          </span>
+                          {rule.unresolved!.map((node) => (
+                            <span key={node.code} className="flex flex-wrap items-center gap-2 text-caption text-text">
+                              <span data-exam-content>{t("pending.code", { code: node.code, name: node.name })}</span>
+                              <Button type="button" variant="link" size="sm" onClick={() => dropPending(rule, node.code)}>
+                                {t("pending.drop", { code: node.code })}
+                              </Button>
+                            </span>
+                          ))}
+                        </span>
+                      )}
                       {deleted.has(rule.id) && (
                         <span className="mt-1 flex flex-wrap items-center gap-2">
                           <StatusChip tone="danger">{rule.deletedGroupName ? t("deletedGroupNamed", { name: rule.deletedGroupName }) : t("deletedGroup")}</StatusChip>

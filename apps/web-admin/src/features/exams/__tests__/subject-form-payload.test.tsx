@@ -144,7 +144,7 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     expect(diffWire(body.parts, (putCalls(server)[1]!.body as { parts: Wire[] }).parts)).toEqual(["$[0].maxPoints: undefined -> 55"]);
   });
 
-  it("defaultFormSaveIsIdentity ở api.ts: bài MD, H-SCA Anh (Nghe REQUIRED, Đọc FORBIDDEN) và SPT mã GDKTPL giữ nguyên wire qua tải rồi lưu", async () => {
+  it("defaultFormSaveIsIdentity ở api.ts: bài MD, H-SCA Anh (Nghe REQUIRED, Đọc FORBIDDEN) và SPT Kinh tế - Pháp luật giữ nguyên wire qua tải rồi lưu", async () => {
     const cases: Array<{ name: string; kind: string; parts: Wire[]; check: (body: Wire[]) => void }> = [
       { name: "MD QDA", kind: "QDA", parts: [wirePart([wireScience("sec-ly", "LY"), wireSection("sec-toan", "TOAN", [wireBlock("t", { questionCount: 10 })], { matrix: matrix("REQUIRED") })])], check: () => undefined },
       {
@@ -157,10 +157,10 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
         },
       },
       {
-        name: "SPT GDKTPL",
+        name: "SPT ECON_LAW",
         kind: "SPT",
-        parts: [wirePart([wireSection("sec-kt", "GDKTPL", [wireBlock("k", { questionCount: 20 })])])],
-        check: (parts) => expect((parts[0]!.sections as Wire[])[0]!.subjectCode).toBe("GDKTPL"),
+        parts: [wirePart([wireSection("sec-kt", "ECON_LAW", [wireBlock("k", { questionCount: 20 })])])],
+        check: (parts) => expect((parts[0]!.sections as Wire[])[0]!.subjectCode).toBe("ECON_LAW"),
       },
     ];
     for (const item of cases) {
@@ -173,9 +173,9 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     }
   });
 
-  it("SPT mã GDKTPL mở DS (bí danh tra ECON_LAW); lưu sau khi sửa dòng vẫn gửi mã GDKTPL, môn khác không đổi", async () => {
+  it("SPT mã ECON_LAW mở DS; lưu sau khi sửa dòng vẫn gửi mã ECON_LAW, môn khác không đổi", async () => {
     const user = userEvent.setup();
-    const parts = [wirePart([wireSection("sec-kt", "GDKTPL", [wireBlock("k-1", { name: "Dong KT", questionCount: 20 })]), wireSection("sec-toan", "TOAN", [wireBlock("t", { questionCount: 10 })])])];
+    const parts = [wirePart([wireSection("sec-kt", "ECON_LAW", [wireBlock("k-1", { name: "Dong KT", questionCount: 20 })]), wireSection("sec-toan", "TOAN", [wireBlock("t", { questionCount: 10 })])])];
     const { server } = boot({ kind: "SPT", parts });
     openStructure("?section=sec-kt");
     expect(await screen.findByRole("heading", { name: "Các dòng lấy câu" })).toBeInTheDocument();
@@ -186,7 +186,7 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const sent = sectionsOf(putCalls(server)[0]!.body);
-    expect(sent["sec-kt"]).toMatchObject({ subjectCode: "GDKTPL" });
+    expect(sent["sec-kt"]).toMatchObject({ subjectCode: "ECON_LAW" });
     const seeded = parts[0]!.sections as Wire[];
     expect(diffWire(seeded[0], sent["sec-kt"])).toEqual(["$.blocks[0].questionCount: 20 -> 18"]);
     expect(diffWire(seeded[1], sent["sec-toan"])).toEqual([]);

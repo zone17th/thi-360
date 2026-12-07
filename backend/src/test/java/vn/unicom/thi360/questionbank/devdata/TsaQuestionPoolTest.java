@@ -222,6 +222,10 @@ class TsaQuestionPoolTest {
                                 && NUMERIC_FORMATS.contains(c.answerFormat()))
                         .count();
                 assertThat(numericCount).as("numeric SA in %s", q.code()).isGreaterThanOrEqualTo(1);
+                // BA 5: a SOURCE rule counts a set only when all its children carry one code of the rule.
+                assertThat(q.children()).as("children of %s share the set code", q.code())
+                        .allSatisfy(child -> assertThat(child.knowledgeCode()).isEqualTo(q.knowledgeCode()));
+                assertThat(subjectMapids(rows, q.subject())).as("code of %s", q.code()).contains(q.knowledgeCode());
             }
         }
 
@@ -410,6 +414,17 @@ class TsaQuestionPoolTest {
         return result;
     }
 
+    private static Set<String> subjectMapids(JsonNode rows, String subject) {
+        Set<String> mapids = new HashSet<>();
+        for (JsonNode row : rows) {
+            if (subject.equals(row.path("subject").asText())) {
+                row.path("mapid").forEach(m -> mapids.add(m.asText()));
+            }
+        }
+        return mapids;
+    }
+
+    /** The children of a bundle fill the grade × level counts of the subject's Appendix B rows. */
     private static boolean matchesAppendixBRows(List<TsaQuestion> triple, JsonNode rows, String subject) {
         List<TsaChild> children = triple.stream().flatMap(s -> s.children().stream()).toList();
         List<List<String>> expectedSlots = new ArrayList<>();
@@ -418,12 +433,10 @@ class TsaQuestionPoolTest {
                 continue;
             }
             String grade = "G" + row.path("grade").asInt();
-            Set<String> allowed = new HashSet<>();
-            row.path("mapid").forEach(m -> allowed.add(m.asText()));
             for (String level : List.of("NB", "TH", "VD")) {
                 int count = row.path(level).asInt(0);
                 for (int k = 0; k < count; k++) {
-                    expectedSlots.add(List.of(grade, level, String.join(",", allowed)));
+                    expectedSlots.add(List.of(grade, level));
                 }
             }
         }
@@ -440,14 +453,12 @@ class TsaQuestionPoolTest {
             return true;
         }
         List<String> slot = slots.get(idx);
-        Set<String> allowedMapids = Set.of(slot.get(2).split(","));
         for (int i = 0; i < children.size(); i++) {
             if (used[i]) {
                 continue;
             }
             TsaChild c = children.get(i);
-            if (c.grade().equals(slot.get(0)) && c.level().equals(slot.get(1))
-                    && allowedMapids.contains(c.knowledgeCode())) {
+            if (c.grade().equals(slot.get(0)) && c.level().equals(slot.get(1))) {
                 used[i] = true;
                 if (matchSlot(children, slots, idx + 1, used)) {
                     return true;

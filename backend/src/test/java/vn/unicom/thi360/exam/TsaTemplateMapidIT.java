@@ -101,8 +101,8 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
             node(db, inB, "2D1", "TOAN", null);
             return resolution(stored(db, create("PART", "MATH", null)));
         });
-        assertThat(a.get("TOAN/rule/21")).containsExactly("node " + inA);
-        assertThat(b.get("TOAN/rule/21")).containsExactly("node " + inB);
+        assertThat(a.get("TOAN/rule/0")).contains("node " + inA).doesNotContain("code 2D1");
+        assertThat(b.get("TOAN/rule/0")).contains("node " + inB).doesNotContain("code 2D1");
         assertThat(a.toString()).contains(inA.toString()).doesNotContain(inB.toString());
         assertThat(b.toString()).contains(inB.toString()).doesNotContain(inA.toString());
         assertThat(a).isNotEqualTo(b);
@@ -136,23 +136,19 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
             default -> { }
         }
         JsonNode science = structure(create("PART", "SCIENCE", null)).path("parts").get(0).path("sections").get(0);
-        assertThat(science.path("mapidMode").asText()).isEqualTo("ALL");
-        assertThat(resolution(structure(create("PART", "SCIENCE", null)).path("parts")).get("LY/topic/8"))
-                .containsExactly("node " + heat, "code LY12-851");
-        JsonNode heatRow = science.path("topicMatrix").get(8);
-        assertThat(heatRow.path("unresolved").get(0).path("name").asText()).isNotBlank();
-        assertThat(heatRow.path("cells").toString()).isEqualTo(
-                "[{\"difficultyCode\":\"NB\",\"count\":1},{\"difficultyCode\":\"VD\",\"count\":1}]");
+        assertThat(science.path("mapidMode").asText()).isEqualTo("MATRIX");
+        // UNI-3060: một quy tắc nguồn của môn; mã giải được thành nút, mã còn lại chờ, theo thứ tự lưu.
+        List<String> physics = resolution(structure(create("PART", "SCIENCE", null)).path("parts")).get("LY/rule/0");
+        assertThat(physics).contains("node " + heat).contains("code LY12-851").doesNotContain("code LY12-834")
+                .hasSize(12);
+        assertThat(science.path("mapidRules").get(0).path("unresolved"))
+                .allSatisfy(code -> assertThat(code.path("name").asText()).isNotBlank());
         JsonNode parts = structure(create("PART", "MATH", null)).path("parts");
         Map<String, List<String>> rules = resolution(parts);
-        for (int row = 22; row <= 27; row++) {
-            assertThat(rules.get("TOAN/rule/" + (row - 1))).as("dòng " + row).containsExactly("code 2D1");
-        }
-        assertThat(rules.get("TOAN/rule/31")).containsExactly("node " + present);
-        // Dòng 35 có hai mã: một giải được, một còn chờ.
-        assertThat(rules.get("TOAN/rule/34")).containsExactly("node " + present, "code 2H5");
-        assertThat(rules).hasSize(40);
-        JsonNode waiting = parts.get(0).path("sections").get(0).path("mapidRules").get(21).path("unresolved").get(0);
+        assertThat(rules).hasSize(1);
+        assertThat(rules.get("TOAN/rule/0")).contains("node " + present).contains("code 2D1", "code 2H5")
+                .doesNotContain("code 2H2").hasSize(23);
+        JsonNode waiting = parts.get(0).path("sections").get(0).path("mapidRules").get(0).path("unresolved").get(0);
         assertThat(waiting.path("name").asText()).isNotBlank();
     }
 
@@ -179,8 +175,8 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         assertThat(storedText(jdbc, id)).isEqualTo(before).contains("2D1");
         UUID now = jdbc.queryForObject("SELECT id FROM catalog.catalog_item WHERE group_id = ? AND code = '2D1'",
                 UUID.class, KNOWLEDGE);
-        assertThat(resolution(structure(create("PART", "MATH", null)).path("parts")).get("TOAN/rule/21"))
-                .containsExactly("node " + now);
+        assertThat(resolution(structure(create("PART", "MATH", null)).path("parts")).get("TOAN/rule/0"))
+                .contains("node " + now);
         assertThat(storedText(jdbc, id)).isEqualTo(before);
     }
 
@@ -196,15 +192,13 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         UUID reading = node(jdbc, UUID.randomUUID(), "VAN12-13282", "VAN", null);
         Map<String, List<String>> expected =
                 resolution(structure(create(scope, part, subject)).path("parts"));
-        if ("PART".equals(scope)) {
-            assertThat(expected.get("TOAN/rule/21")).containsExactly("node " + math);
-            assertThat(expected.get("TOAN/rule/0")).containsExactly("code 0D1");
-        } else if ("LY".equals(subject)) {
-            assertThat(expected.get("LY/topic/8")).containsExactly("node " + physics, "code LY12-851");
+        if ("LY".equals(subject)) {
+            assertThat(expected.get("LY/rule/0")).contains("node " + physics).contains("code LY12-851");
         } else if ("VAN".equals(subject)) {
             assertThat(expected.get("VAN/rule/0")).containsExactly("node " + reading);
         } else {
-            assertThat(expected).isEmpty();
+            assertThat(expected).containsOnlyKeys("TOAN/rule/0");
+            assertThat(expected.get("TOAN/rule/0")).contains("node " + math).contains("code 0D1");
         }
 
         assertThat(resolution(listed(templateCode))).isEqualTo(expected);
@@ -226,7 +220,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         node(jdbc, UUID.randomUUID(), "0D1", "TOAN", null);
         node(jdbc, UUID.randomUUID(), "LY12-851", "LY", null);
         Map<String, List<String>> later = resolution(structure(create(scope, part, subject)).path("parts"));
-        if ("PART".equals(scope) || "LY".equals(subject)) assertThat(later).isNotEqualTo(expected);
+        if (!"VAN".equals(subject)) assertThat(later).isNotEqualTo(expected);
         markEdited(id);
         ObjectNode reload = mapper.createObjectNode().put("templateCode", templateCode).put("confirmReplace", true)
                 .put("overviewPolicy", "USE_TEMPLATE")
@@ -251,8 +245,8 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
                 resolved++;
             }
         }
-        // FULL 40 + 1 + 35; ba mẫu phần 40, 1, 35; mẫu môn VAN 1, Khoa học 35.
-        assertThat(resolved).isEqualTo(188);
+        // Một quy tắc nguồn mỗi môn (UNI-3060): FULL 5; ba mẫu phần 1, 1, 3; năm mẫu môn 1 mỗi mẫu.
+        assertThat(resolved).isEqualTo(15);
     }
 
     /** UNI-3009: a template list reads the MAPID tree once at most, and not at all when no listed template names a code. */
@@ -309,8 +303,10 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         setStatus(jdbc, jdbc.queryForObject("SELECT id FROM catalog.catalog_item WHERE group_id = ? AND code = '2D1'",
                 UUID.class, KNOWLEDGE), INACTIVE);
         Map<String, List<String>> broken = resolution(listed("UNI3009_BROKEN"));
-        assertThat(broken.get("TOAN/rule/0")).containsExactly("code UNI3009-NO-NODE");
-        assertThat(broken.get("TOAN/rule/21")).containsExactly("code 2D1");
+        // UNI-3060: Toán has one SOURCE rule; its codes that do not resolve stay pending, the others become nodes.
+        assertThat(broken.get("TOAN/rule/0")).filteredOn(entry -> entry.startsWith("code "))
+                .containsExactly("code UNI3009-NO-NODE", "code 2D1");
+        assertThat(broken.get("TOAN/rule/0")).filteredOn(entry -> entry.startsWith("node ")).hasSize(21);
         assertThat(text(get("/api/v1/admin/exam-templates?kind=HSA"))).isEqualTo(before);
     }
 
@@ -397,12 +393,10 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
                 deactivation.get(60, TimeUnit.SECONDS);
                 for (Future<String> creation : creations) {
                     Map<String, List<String>> rules = resolution(stored(db, creation.get(60, TimeUnit.SECONDS)));
-                    assertThat(rules).hasSize(40);
-                    List<String> first = rules.get("TOAN/rule/21");
-                    assertThat(first).isIn(List.of("node " + node), List.of("code 2D1"));
-                    for (int row = 22; row <= 27; row++) {
-                        assertThat(rules.get("TOAN/rule/" + (row - 1))).isEqualTo(first);
-                    }
+                    assertThat(rules).hasSize(1);
+                    List<String> rule = rules.get("TOAN/rule/0");
+                    // Mã 2D1 ở đúng một dạng: nút còn hoạt động, hoặc mã chờ khi nút đã tắt.
+                    assertThat(rule.contains("node " + node)).isNotEqualTo(rule.contains("code 2D1"));
                 }
             }
             return null;

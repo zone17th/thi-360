@@ -39,7 +39,7 @@ function setupTsaTwoSubjects(putHandlers?: Handler[]) {
     revision: 7,
     parts: [
       wirePart([
-        wireSection("sec-toan", "TOAN", [wireBlock("t-1", { name: "Toán 1", questionCount: 39 })], { questionCount: 40 }),
+        wireSection("sec-van", "VAN", [wireBlock("v-1", { name: "Đọc hiểu 1", questionCount: 19 })], { questionCount: 20 }),
         wireSection("sec-hoa", "HOA", [wireBlock("h-1", { name: "Hóa 1", questionCount: 13 })], { questionCount: 13 }),
       ]),
     ],
@@ -72,26 +72,28 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
   it("Kiểm tra cấu trúc phản ánh thay đổi ở hai môn và không gửi PUT", async () => {
     const user = userEvent.setup();
     const { server } = setupTsaTwoSubjects();
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
 
-    // Sửa môn Toán: thêm dòng 1 câu để Toán đủ 40/40 (từ 39 -> 40).
+    // Sửa Đọc hiểu (DS): thêm dòng 1 câu để đủ 20/20 (từ 19 -> 20).
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
-    // Chuyển sang môn HOA và thêm dòng để HOA thành 14/13 (vượt 1 câu).
+    // Chuyển sang HOA (MT như Toán HSA, UNI-3060) và sửa số câu để HOA thành 14/13 (vượt 1 câu).
     await user.click(screen.getByRole("button", { name: /HOA/ }));
-    await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
+    const hoaCount = await screen.findByRole("textbox", { name: "Số câu của Hóa 1" });
+    await user.clear(hoaCount);
+    await user.type(hoaCount, "14");
 
     await user.click(screen.getByRole("button", { name: "Kiểm tra cấu trúc" }));
     const quick = await screen.findByTestId("structure-quick-check-result");
     expect(quick).toHaveTextContent("HOA");
-    expect(quick).not.toHaveTextContent("TOAN");
+    expect(quick).not.toHaveTextContent("VAN");
     expect(putCalls(server)).toHaveLength(0);
   });
 
   it("bấm Tiếp tục hai lần liền trong cùng tick chỉ gửi đúng một PUT", async () => {
     const { server } = setupTsaTwoSubjects();
     server.hold("PUT", STRUCTURE);
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await userEvent.setup().click(screen.getByRole("button", { name: "Thêm dòng" }));
 
@@ -112,7 +114,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
       { status: 200, body: examDetailWire({ kind: "TSA", revision: 8 }) },
     ]);
 
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
 
@@ -136,7 +138,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
       { status: 412, body: { code: "EXAM_REVISION_CONFLICT", message: "stale" } },
     ]);
 
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
 
@@ -158,7 +160,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     const user = userEvent.setup();
     const { server } = boot({
       kind: "TSA",
-      parts: [wirePart([wireSection("sec-toan", "TOAN", [wireBlock("t-1", { name: "Toán", questionCount: 40 })], { questionCount: 40 })])],
+      parts: [wirePart([wireSection("sec-van", "VAN", [wireBlock("v-1", { name: "Đọc hiểu", questionCount: 20 })], { questionCount: 20 })])],
     });
     server.on(
       "GET",
@@ -167,7 +169,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
       { status: 200, body: [{ code: "TSA", structureRules: TSA_RULES }] },
     );
 
-    const tsaRender = openStructure("?section=sec-toan");
+    const tsaRender = openStructure("?section=sec-van");
     expect(await screen.findByRole("heading", { name: "Các dòng lấy câu" })).toBeInTheDocument();
     const rulesErr = await screen.findByTestId("kind-rules-error");
     expect(rulesErr).toHaveTextContent("Không tải được quy định cấu trúc");
@@ -181,7 +183,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
-    expect((sectionsOf(putCalls(server)[0]!.body)["sec-toan"]!.blocks as Wire[]).length).toBe(2);
+    expect((sectionsOf(putCalls(server)[0]!.body)["sec-van"]!.blocks as Wire[]).length).toBe(2);
     tsaRender.unmount();
 
     // Đối chứng 9 kỳ: không gửi GET /api/v1/admin/exam-kinds.

@@ -220,7 +220,8 @@ class TsaScopesIT extends AbstractTsaAttemptIT {
         createdExamIds.add(editedExamId);
         String editedCode = duplicated.path("code").asText();
 
-        // Remove 1 Math block (40 -> 39) and set Math part duration to 55 minutes
+        // Drop 1 Math question (40 -> 39) and set Math part duration to 55 minutes. Since UNI-3060 Math is a matrix
+        // like HSA Math: one question less on the first row and on the first non-zero value of each matrix dimension.
         JsonNode structJson = readAdminStructure(editedExamId);
         assertThat(structJson.path("parts")).hasSize(3);
         ObjectNode part0 = (ObjectNode) structJson.path("parts").get(0);
@@ -229,19 +230,17 @@ class TsaScopesIT extends AbstractTsaAttemptIT {
 
         ObjectNode mathSection = (ObjectNode) part0.path("sections").get(0);
         ArrayNode blocks = (ArrayNode) mathSection.path("blocks");
-        assertThat(blocks).hasSize(40);
-        String removedBlockId = blocks.get(39).path("id").asText();
-        blocks.remove(39);
-
-        ArrayNode originalRules = (ArrayNode) mathSection.path("mapidRules");
-        ArrayNode filteredRules = objectMapper.createArrayNode();
-        for (JsonNode rule : originalRules) {
-            if (!removedBlockId.equals(rule.path("groupId").asText())) {
-                filteredRules.add(rule);
+        assertThat(blocks).hasSize(4);
+        ObjectNode firstBlock = (ObjectNode) blocks.get(0);
+        firstBlock.put("questionCount", firstBlock.path("questionCount").asInt() - 1);
+        for (String dimension : List.of("byGrade", "byDifficulty")) {
+            for (JsonNode cell : mathSection.path("matrix").path(dimension)) {
+                if (cell.path("value").asInt() > 0) {
+                    ((ObjectNode) cell).put("value", cell.path("value").asInt() - 1);
+                    break;
+                }
             }
         }
-        assertThat(filteredRules.size()).isEqualTo(originalRules.size() - 1);
-        mathSection.set("mapidRules", filteredRules);
         mathSection.put("questionCount", 39);
         part0.put("questionCount", 39);
         part0.put("questionCountOnPaper", 39);

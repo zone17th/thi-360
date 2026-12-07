@@ -72,11 +72,15 @@ function loadTsaFixtureTemplate(code: string): FixtureTemplate {
   return structuredClone(found);
 }
 
-/** Phần Toán 40 dòng vị trí vượt trần 30 dòng chung của máy chủ trước T6; thay bằng bốn dòng tỷ lệ của mẫu môn Toán. */
-function useShortMathRows(parts: FixturePart[]): void {
-  const short = loadTsaFixtureTemplate("TSA_SUBJECT_TOAN").structure.parts[0]!.sections![0]!;
-  const section = parts[0]!.sections![0]!;
-  parts[0]!.sections = [{ ...short, id: section.id, questionCount: section.questionCount }];
+/** Bớt một câu Toán: dòng Một lựa chọn và mức đầu (còn câu) của mỗi chiều ma trận môn (Toán dùng MT như Toán HSA, UNI-3060). */
+function dropOneMathQuestion(section: FixtureSection): void {
+  section.questionCount = (section.questionCount ?? 40) - 1;
+  section.blocks![0]!.questionCount = section.blocks![0]!.questionCount! - 1;
+  const matrix = section.matrix as { byGrade: Array<{ value: number }>; byDifficulty: Array<{ value: number }> } | null | undefined;
+  for (const values of [matrix?.byGrade ?? [], matrix?.byDifficulty ?? []]) {
+    const first = values.find((item) => item.value > 0);
+    if (first) first.value -= 1;
+  }
 }
 
 async function createTsaExam(
@@ -153,7 +157,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
   test("lỗi 500 giữ thay đổi đã nhập trên màn hình; bấm Lưu lần 2 thành công", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await openAdmin();
-    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_TOAN", {
+    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_VAN", {
       suffix: "AC4-500",
       name: `TSA AC4 500 ${RUN_ID}`,
     });
@@ -187,7 +191,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
   test("xung đột 412 hiện cảnh báo xung đột, giữ thay đổi và không ghi đè im lặng", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await openAdmin();
-    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_TOAN", {
+    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_VAN", {
       suffix: "AC4-412",
       name: `TSA AC4 412 ${RUN_ID}`,
     });
@@ -215,7 +219,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
   test("mất phản hồi sau khi máy chủ tăng revision -> thử lưu lại bị 412 thật và hiện cảnh báo", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await openAdmin();
-    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_TOAN", {
+    const { id, firstSectionId } = await createTsaExam(admin, "TSA_SUBJECT_VAN", {
       suffix: "AC4-LOST",
       name: `TSA AC4 LOST ${RUN_ID}`,
     });
@@ -263,8 +267,7 @@ test("TSA AC-8: bước 1 hiện số thực của bài thi FULL (99/145) và SU
       mathPart.questionCountRequired = 39;
       mathPart.durationMinutes = 55;
       mathPart.maxPoints = 39;
-      useShortMathRows(parts);
-      mathPart.sections![0]!.questionCount = 39;
+      dropOneMathQuestion(mathPart.sections![0]!);
     },
   });
 
@@ -343,13 +346,12 @@ test("TSA AC-9: đổi tên TSA trong danh mục cập nhật bước 1 và danh
   }
 });
 
-test("TSA ma trận ảnh màn hình 8 ô: Bước 1 và trang môn cấu trúc DS", async () => {
+test("TSA ma trận ảnh màn hình 8 ô: Bước 1 và trang môn Toán (MT như Toán HSA)", async () => {
   const admin = await openAdmin();
   const examCode = `TSA-VIS-${RUN_ID}`.toUpperCase();
   const { id, firstSectionId } = await createTsaExam(admin, "TSA_FULL", {
     suffix: "VIS",
     name: `TSA Visual ${RUN_ID}`,
-    mutateParts: useShortMathRows,
   });
 
   const browser = await launchMatrixBrowser();
@@ -376,7 +378,7 @@ test("TSA ma trận ảnh màn hình 8 ô: Bước 1 và trang môn cấu trúc 
         await expectMatrixClean(page, "tsa-step1", cell, { allowLanguage, elementOverflow }).catch((error: Error) => failures.push(error.message));
 
         await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${firstSectionId}`);
-        await expect(page.locator("[data-form-row]").first()).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 20_000 });
         await waitForSettled(page);
         await expectMatrixClean(page, "tsa-subject", cell, { allowLanguage, elementOverflow }).catch((error: Error) => failures.push(error.message));
       } finally {

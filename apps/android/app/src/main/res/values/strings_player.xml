@@ -101,11 +101,8 @@
         <item quantity="other">%1$d câu</item>
     </plurals>
     <string name="attempt_subjects_codes_ANH">Tiếng Anh</string>
-    <string name="attempt_subjects_codes_CNCN">Công nghệ (định hướng công nghiệp)</string>
-    <string name="attempt_subjects_codes_CNNN">Công nghệ (định hướng nông nghiệp)</string>
     <string name="attempt_subjects_codes_DIA">Địa lí</string>
     <string name="attempt_subjects_codes_ECON_LAW">Giáo dục kinh tế và pháp luật</string>
-    <string name="attempt_subjects_codes_GDKTPL">Giáo dục kinh tế và pháp luật</string>
     <string name="attempt_subjects_codes_HOA">Hóa học</string>
     <string name="attempt_subjects_codes_INFORMATICS">Tin học</string>
     <string name="attempt_subjects_codes_LY">Vật lí</string>
@@ -115,7 +112,6 @@
     <string name="attempt_subjects_codes_TECH_AGRICULTURE">Công nghệ (định hướng nông nghiệp)</string>
     <string name="attempt_subjects_codes_TECH_INDUSTRY">Công nghệ (định hướng công nghiệp)</string>
     <string name="attempt_subjects_codes_TIENG_ANH">Tiếng Anh</string>
-    <string name="attempt_subjects_codes_TIN">Tin học</string>
     <string name="attempt_subjects_codes_TOAN">Toán học</string>
     <string name="attempt_subjects_codes_VAN">Ngữ văn</string>
     <string name="attempt_subjects_codes_VIETNAMESE">Tiếng Việt</string>

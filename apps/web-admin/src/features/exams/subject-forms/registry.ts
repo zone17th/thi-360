@@ -25,14 +25,6 @@ export interface SubjectFormEntry {
 /** Mã kỳ trong bảng đăng ký (cùng mã với `EXAM_KINDS`). */
 type SubjectFormExamKind = "HSA" | "QDA" | "BCA" | "VACT" | "SP2E" | "SPT" | "THPTQG" | "HSCA" | "VSAT" | "TSA";
 
-/** Bí danh môn → mã canonical (D-3, AD-35). Chỉ dùng để tra; chỉ có tác dụng ở kỳ có mã canonical đó. */
-const SUBJECT_CODE_ALIASES: Readonly<Record<string, string>> = {
-  TIN: "INFORMATICS",
-  GDKTPL: "ECON_LAW",
-  CNCN: "TECH_INDUSTRY",
-  CNNN: "TECH_AGRICULTURE",
-};
-
 interface KindRule {
   enforcement: SubjectFormEntry["enforcement"];
   /** Mức của môn dạng danh sách dòng khi khác mức của kỳ (SP2E, SPT, THPTQG, H-SCA như HSA, uniworkos 1760, 1761). */
@@ -144,8 +136,9 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
     hideGrade: [],
-    matrix: [],
-    rows: ["TOAN", "VAN", "LY", "HOA", "SINH"],
+    // Toán và Khoa học dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu giữ danh sách dòng.
+    matrix: ["TOAN", "LY", "HOA", "SINH"],
+    rows: ["VAN"],
   },
 };
 
@@ -179,7 +172,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     mapidFlow: !matrix && (kind === "TSA" || ROW_RULE_SUBJECTS.includes(subject)) ? "ROW_RULES" : "HSA_RULES",
     setSource: matrix && (kind === "VACT" || (kind === "BCA" && subject === "SU")),
     rowsEditable:
-      kind === "TSA" ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
+      kind === "TSA" && !matrix ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
     rowsRemovable: !matrix && subject === "ANH" && ROW_ADJUSTED_KINDS.includes(kind),
     rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
   };
@@ -214,13 +207,10 @@ export const followsKindRules = (entry: Pick<SubjectFormEntry, "rowsEditable">):
 
 export function subjectFormFor(kindCode: string, subjectCode: string): SubjectFormEntry | null {
   if (kindCode === REVIEW_FORM_KIND) return REVIEW_ENTRY;
-  const direct = REGISTRY.get(pairKey(kindCode, subjectCode));
-  if (direct) return direct;
-  const canonical = SUBJECT_CODE_ALIASES[subjectCode];
-  return canonical ? (REGISTRY.get(pairKey(kindCode, canonical)) ?? null) : null;
+  return REGISTRY.get(pairKey(kindCode, subjectCode)) ?? null;
 }
 
-/** Mọi cặp canonical của bảng đăng ký (80 cặp), theo thứ tự kỳ rồi MT trước DS. Dùng để dựng bảng phủ và kiểm thử. */
+/** Mọi cặp của bảng đăng ký (80 cặp), theo thứ tự kỳ rồi MT trước DS. Dùng để dựng bảng phủ và kiểm thử. */
 export function listSubjectFormPairs(): Array<{ kindCode: string; subjectCode: string; entry: SubjectFormEntry }> {
   return [...REGISTRY.entries()].map(([key, entry]) => {
     const [kindCode, subjectCode] = key.split(":") as [string, string];

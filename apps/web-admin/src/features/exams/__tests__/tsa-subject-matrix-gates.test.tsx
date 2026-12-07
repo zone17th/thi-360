@@ -37,7 +37,7 @@ const EmptyPanel = () => null;
 function injectedPanels(MatrixUnit: (props: KindPanelProps) => React.ReactNode): KindPanels {
   return {
     TSA: {
-      TOAN: {
+      VAN: {
         SectionHeaderPanel: EmptyPanel,
         RowPanel: EmptyPanel,
         rowRules: [],
@@ -70,9 +70,9 @@ describe("AC-12 (a, b): ReferenceBlock unitSwitch và điểm cắm tsa/matrix-u
       questionCount: 40,
       matrix,
     });
-    // Kỳ còn công tắc đơn vị inline: V-ACT (SP2E bỏ nhập tỷ lệ từ uniworkos 1760).
+    // Kỳ còn công tắc đơn vị inline: V-ACT (SP2E bỏ nhập tỷ lệ từ uniworkos 1760). TSA: Đọc hiểu (UNI-3060).
     const entrySp2e = subjectFormFor("VACT", "ANH")!;
-    const entryTsa = subjectFormFor("TSA", "TOAN")!;
+    const entryTsa = subjectFormFor("TSA", "VAN")!;
 
     const tsaRender = renderWithProviders(
       <ReferenceBlock
@@ -81,7 +81,7 @@ describe("AC-12 (a, b): ReferenceBlock unitSwitch và điểm cắm tsa/matrix-u
         entry={entryTsa}
         axes={axes}
         labels={LABELS}
-        subjectName="Toán"
+        subjectName="Đọc hiểu"
         count={40}
         budgetCount={40}
         rawInputs={createRawInputStore()}
@@ -122,7 +122,7 @@ describe("AC-12 (a, b): ReferenceBlock unitSwitch và điểm cắm tsa/matrix-u
   });
 
   it("(b) RowListForm tiêm registry kiểm thử (không đọc registry sản phẩm): rỗng không có công tắc, tiêm nút hiện đúng nút ở điểm cắm", () => {
-    const sec = buildSection("sec-toan", "TOAN", [block("b1", { questionCount: 40 })], {
+    const sec = buildSection("sec-van", "VAN", [block("b1", { questionCount: 40 })], {
       questionCount: 40,
       matrix: {
         mode: "SEPARATE",
@@ -138,7 +138,7 @@ describe("AC-12 (a, b): ReferenceBlock unitSwitch và điểm cắm tsa/matrix-u
     const partData = buildPart("p1", [sec]);
     const baseProps = {
       context: { part: partData, option: null, section: sec, location: { partId: "p1", optionId: null, sectionId: "sec-toan" } },
-      subjectName: "Toán học",
+      subjectName: "Đọc hiểu",
       axes: AXES,
       labels: LABELS,
       reference: reference as unknown as ContentReference,
@@ -188,7 +188,7 @@ describe("AC-12 (c, d): hòa phần dư theo thứ tự lưu ở TSA vs theo tr�
     expect(computeAllocation({ questionCount: 3, matrix: mAB }, AXES, "stored").byDifficulty).toEqual([2, 1]);
     expect(computeAllocation({ questionCount: 3, matrix: mBA }, AXES, "axes").byDifficulty).toEqual([2, 1]);
 
-    const sec = buildSection("sec-toan", "TOAN", [block("b1", { questionCount: 3, matrix: mBA })], {
+    const sec = buildSection("sec-van", "VAN", [block("b1", { questionCount: 3, matrix: mBA })], {
       questionCount: 3,
       matrix: mBA,
     });
@@ -214,10 +214,10 @@ describe("AC-12 (c, d): hòa phần dư theo thứ tự lưu ở TSA vs theo tr�
       <ReferenceBlock
         legacy={false}
         section={sec}
-        entry={subjectFormFor("TSA", "TOAN")!}
+        entry={subjectFormFor("TSA", "VAN")!}
         axes={AXES}
         labels={LABELS}
-        subjectName="Toán"
+        subjectName="Đọc hiểu"
         count={3}
         budgetCount={3}
         rawInputs={createRawInputStore()}
@@ -239,7 +239,7 @@ describe("AC-12 (c, d): hòa phần dư theo thứ tự lưu ở TSA vs theo tr�
   it("(d) ma trận dòng trong RowEditor [B:50, A:50] mẫu số 3: cặp TSA hiện B=2, A=1; cặp 9 kỳ hiện A=2", async () => {
     const mBA = tieMatrix("B", "A");
     const row = block("b1", { questionCount: 3, matrix: mBA });
-    const sec = buildSection("sec", "TOAN", [row], { questionCount: 3, matrix: mBA });
+    const sec = buildSection("sec", "VAN", [row], { questionCount: 3, matrix: mBA });
     expect(difficultyBudget(sec, 3, AXES).levels.map((l) => [l.code, l.allocated])).toEqual([
       ["A", 1],
       ["B", 2],
@@ -250,7 +250,7 @@ describe("AC-12 (c, d): hòa phần dư theo thứ tự lưu ở TSA vs theo tr�
         block={row}
         section={sec}
         kindCode="TSA"
-        entry={subjectFormFor("TSA", "TOAN")!}
+        entry={subjectFormFor("TSA", "VAN")!}
         position={1}
         total={1}
         context={{ scope: "FULL", reviewMode: false, template: null }}

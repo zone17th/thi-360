@@ -26,10 +26,11 @@ const TSA_RULES: ExamKindStructureRules = {
   answerTypes: ["SINGLE_CHOICE", "TRUE_FALSE", "SHORT_ANSWER", "MATCHING"],
 };
 
-function bootTsaRows(blocks: Wire[], subjectCode = "TOAN") {
+/** Đọc hiểu là cặp DS duy nhất của TSA (UNI-3060: Toán và Khoa học dùng MT như Toán HSA). */
+function bootTsaRows(blocks: Wire[]) {
   const booted = boot({
     kind: "TSA",
-    parts: [wirePart([wireSection("sec-toan", subjectCode, blocks)])],
+    parts: [wirePart([wireSection("sec-van", "VAN", blocks)])],
   });
   booted.server.on("GET", "/api/v1/admin/exam-kinds", {
     status: 200,
@@ -44,9 +45,9 @@ describe("AC-7 & R-7: danh sách dạng, nhãn Kéo thả và ghi chú Đúng tr
     const { server } = bootTsaRows([
       wireBlock("row-single", { name: "Dòng đơn", questionType: "SINGLE_CHOICE", questionCount: 10 }),
       wireBlock("row-set", { name: "Dòng chùm", questionType: "QUESTION_SET", setCount: 2, setSize: 5, questionCount: 10 }),
-    ], "VAN");
+    ]);
 
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
 
     // 1. Dòng câu đơn: mở sửa, kiểm danh sách dạng và đổi sang Kéo thả.
@@ -83,7 +84,7 @@ describe("AC-7 & R-7: danh sách dạng, nhãn Kéo thả và ghi chú Đúng tr
     // Lưu kiểm tra dữ liệu PUT.
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
-    const blocks = sectionsOf(putCalls(server)[0]!.body)["sec-toan"]!.blocks as Wire[];
+    const blocks = sectionsOf(putCalls(server)[0]!.body)["sec-van"]!.blocks as Wire[];
     expect(blocks[0]).toMatchObject({ questionType: "MATCHING" });
     expect(blocks[1]).toMatchObject({ childAnswerType: "TRUE_FALSE" });
   });
@@ -96,7 +97,7 @@ describe("AC-7 & R-7: danh sách dạng, nhãn Kéo thả và ghi chú Đúng tr
       wireBlock("row-sc", { name: "SC row", questionType: "SINGLE_CHOICE", questionCount: 5 }),
     ]);
 
-    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-toan`);
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-van`);
     renderWithProviders(<ExamStructureView examId={EXAM_ID} />, { locale: "en", messages: en });
     await screen.findByRole("heading", { name: "Question rows" });
 
@@ -140,16 +141,5 @@ describe("AC-7 & R-7: danh sách dạng, nhãn Kéo thả và ghi chú Đúng tr
     await user.click(positionsBox.getByRole("combobox", { name: "Loại câu hỏi của câu con" }));
     const options = screen.getAllByRole("option").map((el) => el.textContent);
     expect(options).toEqual(expect.arrayContaining(["Nhiều đáp án", "Ghép đôi", "Tự luận"]));
-  });
-
-  it("điều kiện theo vị trí chỉ có ở TSA:VAN: Toán và Khoa học không có mục này", async () => {
-    const user = userEvent.setup();
-    bootTsaRows([wireBlock("row-set", { name: "Dòng chùm", questionType: "QUESTION_SET", setCount: 1, setSize: 5, questionCount: 5 })], "LY");
-    openStructure("?section=sec-toan");
-    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    await user.click(screen.getByRole("button", { name: /Sửa dòng Dòng chùm/ }));
-    await user.click(screen.getByRole("button", { name: "Thêm điều kiện" }));
-    expect((await screen.findAllByRole("menuitem")).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("menuitem", { name: /Theo vị trí câu con/ })).toBeNull();
   });
 });

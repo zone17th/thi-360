@@ -22,7 +22,8 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
  *  3) DS đặc thù: THPTQG Văn sửa được vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
  *     PROMPT/REFERENCE khóa công tắc áp dụng còn Phần II bật Áp dụng khi sinh đề và giữ sau tải lại.
  *  4) Sau FU #155 (V202611200710/0712/0713): GET /api/v1/admin/exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn,
- *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA) + 4 bí danh, và SPT GDKTPL mở DS giữ nguyên mã `GDKTPL` qua PUT/GET.
+ *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA), và SPT ECON_LAW mở DS giữ nguyên mã `ECON_LAW` qua PUT/GET
+ *     (UNI-3066 gộp TIN, GDKTPL, CNCN, CNNN vào mã mới nên không còn bí danh).
  */
 
 const FULL_FORM_NOTICE_TEXT = "Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.";
@@ -55,16 +56,6 @@ const CANONICAL_PAIRS: ReadonlySet<string> = new Set([
   // TSA (UNI-2921: Toán, Đọc hiểu, Lý, Hóa, Sinh)
   ...["TOAN", "VAN", "LY", "HOA", "SINH"].map((subj) => `TSA:${subj}`),
 ]);
-
-const SUBJECT_ALIASES: Record<string, Readonly<Record<string, string>>> = {
-  SP2E: { GDKTPL: "ECON_LAW" },
-  SPT: { TIN: "INFORMATICS", GDKTPL: "ECON_LAW", CNCN: "TECH_INDUSTRY", CNNN: "TECH_AGRICULTURE" },
-  THPTQG: { TIN: "INFORMATICS", GDKTPL: "ECON_LAW", CNCN: "TECH_INDUSTRY", CNNN: "TECH_AGRICULTURE" },
-};
-
-function resolveCanonicalSubject(kindCode: string, subjectCode: string): string {
-  return SUBJECT_ALIASES[kindCode]?.[subjectCode] ?? subjectCode;
-}
 
 async function createApiExam(admin: AdminApi, data: Record<string, unknown>): Promise<string> {
   const created = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams`, {
@@ -489,7 +480,7 @@ test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID,
   await expect(page.locator("[data-reference-quotas]").getByRole("switch", { name: "Áp dụng khi sinh đề" }).first()).toBeDisabled();
 });
 
-test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT GDKTPL giữ nguyên mã trên DS (AC-1, AC-4, AC-55, B6-7)", async ({
+test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT ECON_LAW giữ nguyên mã trên DS (AC-1, AC-4, AC-55, B6-7)", async ({
   context,
   page,
 }) => {
@@ -521,29 +512,22 @@ test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài 
     }
   }
 
-  // Mọi section của mẫu STANDARD đang hoạt động đều ánh xạ vào bảng 80 cặp chuẩn + 4 bí danh.
+  // Mọi section của mẫu STANDARD đang hoạt động đều ánh xạ vào bảng 80 cặp chuẩn.
   for (const template of active.filter((item) => item.buildMode !== "REVIEW")) {
     for (const section of collectSectionsFromParts(template.structure?.parts ?? [])) {
-      const canonical = resolveCanonicalSubject(template.kindCode, section.subjectCode);
-      expect(CANONICAL_PAIRS.has(`${template.kindCode}:${canonical}`), `${template.code}: ${template.kindCode}:${section.subjectCode}`).toBe(true);
+      expect(CANONICAL_PAIRS.has(`${template.kindCode}:${section.subjectCode}`), `${template.code}: ${template.kindCode}:${section.subjectCode}`).toBe(true);
     }
   }
 
-  // AC-55: SPT với mã `GDKTPL` mở DS và lưu qua PUT/GET giữ nguyên `subjectCode: "GDKTPL"`.
+  // AC-55: SPT với mã `ECON_LAW` mở DS và lưu qua PUT/GET giữ nguyên `subjectCode: "ECON_LAW"`.
   const sptId = await createApiExam(admin, {
     kind: "SPT",
     scope: "SUBJECT",
     subjectCode: "ECON_LAW",
-    code: examCode("CR5-SPT-GDKTPL"),
-    name: `CR5 SPT GDKTPL ${RUN_ID}`,
+    code: examCode("CR5-SPT-ECONLAW"),
+    name: `CR5 SPT ECON_LAW ${RUN_ID}`,
   });
-  const sptBefore = await getStructure(admin, sptId);
-  const gdktplParts = structuredClone(sptBefore.parts);
-  for (const section of collectSectionsFromParts(gdktplParts)) {
-    section.subjectCode = "GDKTPL";
-  }
-  const sptUpdated = await putStructure(admin, sptId, gdktplParts, sptBefore.examQuotas, sptBefore.revision);
-  expect(collectSectionsFromParts(sptUpdated.parts)[0]?.subjectCode).toBe("GDKTPL");
+  expect(collectSectionsFromParts((await getStructure(admin, sptId)).parts)[0]?.subjectCode).toBe("ECON_LAW");
 
   await page.goto(`${ADMIN_URL}/exams/${sptId}/structure`);
   const ds = page.locator('[data-subject-form="ROWS"]');
@@ -561,8 +545,8 @@ test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài 
   ]);
   expect(putRes.status(), await putRes.text()).toBe(200);
   const putBody = putReq.postDataJSON() as { parts: StructurePart[] };
-  expect(collectSectionsFromParts(putBody.parts).every((section) => section.subjectCode === "GDKTPL")).toBe(true);
-  expect(collectSectionsFromParts((await getStructure(admin, sptId)).parts).every((section) => section.subjectCode === "GDKTPL")).toBe(
+  expect(collectSectionsFromParts(putBody.parts).every((section) => section.subjectCode === "ECON_LAW")).toBe(true);
+  expect(collectSectionsFromParts((await getStructure(admin, sptId)).parts).every((section) => section.subjectCode === "ECON_LAW")).toBe(
     true,
   );
 });

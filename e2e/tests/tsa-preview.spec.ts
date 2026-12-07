@@ -122,7 +122,6 @@ interface TsaTemplateSection {
   knowledgeScope?: unknown;
   mapidMode?: string;
   mapidRules?: unknown[];
-  topicMatrix?: unknown[];
   matrix?: {
     byGrade?: TsaMatrixDim[];
     byDifficulty?: TsaMatrixDim[];
@@ -236,22 +235,27 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
     return `TSAP-${prefix}-${seq}-${RUN_ID}`.toUpperCase().slice(0, 60);
   };
 
+  // Toán dùng MT như Toán HSA (UNI-3060): bốn dạng câu, ma trận lớp × độ khó của môn. Câu thứ i nhận lớp và mức thứ i của
+  // hai chiều đã trải ra, nên mỗi bản sao tự thỏa cả số câu theo dạng lẫn hai chiều của ma trận.
   const mathSection = template.structure.parts[0]!.sections[0]!;
-  for (const [blockIdx, block] of mathSection.blocks.entries()) {
-    const type = block.questionType ?? "SINGLE_CHOICE";
-    const gradeCode = block.matrix?.byGrade?.[0]?.code ?? "G12";
-    const difficultyCode = block.matrix?.byDifficulty?.[0]?.code ?? "TH";
-    for (let copy = 1; copy <= 2; copy += 1) {
-      drafts.push({
-        type,
-        subjectCode: "TOAN",
-        gradeCode,
-        difficultyCode,
-        knowledge: [{ nodeId: leaves.TOAN!, primary: true }],
-        content: `<p>${UNIT_LABEL}TSA Math pos ${blockIdx + 1} copy ${copy} ${RUN_ID}</p>`,
-        body: singleQuestionBody(type),
-        sourceCode: nextSource(`M${blockIdx + 1}`),
-      });
+  const mathGrades = expandDim(mathSection.matrix?.byGrade ?? []);
+  const mathLevels = expandDim(mathSection.matrix?.byDifficulty ?? []);
+  for (let copy = 1; copy <= 2; copy += 1) {
+    let slot = 0;
+    for (const block of mathSection.blocks) {
+      const type = block.questionType ?? "SINGLE_CHOICE";
+      for (let index = 0; index < (block.questionCount ?? 0); index += 1, slot += 1) {
+        drafts.push({
+          type,
+          subjectCode: "TOAN",
+          gradeCode: mathGrades[slot] ?? "G12",
+          difficultyCode: mathLevels[slot] ?? "TH",
+          knowledge: [{ nodeId: leaves.TOAN!, primary: true }],
+          content: `<p>${UNIT_LABEL}TSA Math ${type} ${slot + 1} copy ${copy} ${RUN_ID}</p>`,
+          body: singleQuestionBody(type),
+          sourceCode: nextSource(`M${slot + 1}`),
+        });
+      }
     }
   }
 
@@ -348,7 +352,6 @@ async function createTsaFullExam(
     for (const section of part.sections) {
       section.mapidMode = "ALL";
       delete section.mapidRules;
-      delete section.topicMatrix;
       section.knowledgeScope = { nodeIds: [leaves[section.subjectCode]!] };
     }
   }
@@ -359,9 +362,15 @@ async function createTsaFullExam(
     mathPart.questionCountRequired = 39;
     mathPart.durationMinutes = 55;
     mathPart.maxPoints = 39;
+    // Bớt câu Một lựa chọn đầu tiên: một câu ở dòng đầu và ở mức đầu (còn câu) của mỗi chiều ma trận môn, đúng lớp và mức mà
+    // buildTsaSourceDrafts gán cho câu đó.
     const mathSection = mathPart.sections[0]!;
     mathSection.questionCount = 39;
-    mathSection.blocks = mathSection.blocks.slice(0, 39);
+    mathSection.blocks[0]!.questionCount = mathSection.blocks[0]!.questionCount! - 1;
+    for (const values of [mathSection.matrix?.byGrade ?? [], mathSection.matrix?.byDifficulty ?? []]) {
+      const first = values.find((item) => item.value > 0);
+      if (first) first.value -= 1;
+    }
   }
 
   const maxScore = options.mathCount39 ? 99 : template.maxScore;
@@ -575,7 +584,7 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
     }
   });
 
-  test("AC-5 (TSA AC 89): bài TSA FULL Toán 39 câu -> bước 4 và xem trước hiện 99 câu, 145 phút, dải 1–39, 40–59, 60–73/74–86/87–99", async ({
+  test("AC-5 (TSA AC 89): bài TSA FULL Toán 39 câu -> bước 4 và xem trước hiện 99 câu, 145 phút, dải 1–39, 40–59, 60–99 theo ma trận", async ({
     context,
     page,
   }) => {
@@ -637,13 +646,18 @@ test.describe("TSA xem trước & bước 4 (T17)", () => {
     await partTabs.getByRole("tab").nth(2).click();
     await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(60, 99, 60)}`) })).toBeVisible();
     const scienceBlocks = result.paper.parts[2]!.blocks ?? [];
+    // Khoa học như HSA (UNI-3060): mỗi môn hai dòng chùm cố định cỡ (Lý 2 × 5 + 1 × 4, Hóa và Sinh 2 × 4 + 1 × 5).
     expect(scienceBlocks.map((blk) => [blk.subjectCode, blk.firstNumber, blk.lastNumber])).toEqual([
-      ["LY", 60, 73],
-      ["HOA", 74, 86],
-      ["SINH", 87, 99],
+      ["LY", 60, 69],
+      ["LY", 70, 73],
+      ["HOA", 74, 81],
+      ["HOA", 82, 86],
+      ["SINH", 87, 94],
+      ["SINH", 95, 99],
     ]);
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(60, 73)}`) })).toBeVisible();
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(74, 86)}`) })).toBeVisible();
-    await expect(panel.getByRole("heading", { name: new RegExp(`· ${rangeText(87, 99)}`) })).toBeVisible();
+    // Mỗi dòng ma trận là một khối có tiêu đề riêng, như HSA.
+    for (const [first, last] of [[60, 69], [70, 73], [74, 81], [82, 86], [87, 94], [95, 99]]) {
+      await expect(panel.getByRole("heading", { level: 4, name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
+    }
   });
 });
