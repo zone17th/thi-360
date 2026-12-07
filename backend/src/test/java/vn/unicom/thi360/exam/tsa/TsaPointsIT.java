@@ -1,14 +1,12 @@
 package vn.unicom.thi360.exam.tsa;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,18 +27,10 @@ import vn.unicom.thi360.exam.application.ExamCheckScope;
 import vn.unicom.thi360.exam.application.ExamCheckSnapshotReader;
 import vn.unicom.thi360.exam.application.ExamChecker;
 import vn.unicom.thi360.exam.application.ExamPreviewService;
-import vn.unicom.thi360.exam.domain.AnswerQuota;
-import vn.unicom.thi360.exam.domain.AnswerQuotas;
 import vn.unicom.thi360.exam.domain.ExamPart;
 import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.KnowledgeScope;
-import vn.unicom.thi360.exam.domain.MapidMode;
-import vn.unicom.thi360.exam.domain.MapidRule;
-import vn.unicom.thi360.exam.domain.MapidRuleType;
-import vn.unicom.thi360.exam.domain.MatrixUnit;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
-import vn.unicom.thi360.exam.domain.SectionLayout;
-import vn.unicom.thi360.exam.spi.PaperGenerationException;
 import vn.unicom.thi360.exam.spi.PaperSolverPort;
 import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedPaper;
 import vn.unicom.thi360.identity.spi.Permissions;
@@ -64,86 +54,7 @@ class TsaPointsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void tsaExcludesTwoPointStandaloneQuestionsWhenRequiredPointsMissingAcrossAllThreePaths() throws Exception {
-        UUID toanNode = fixture.knowledgeRoot("TOAN_AC11_S", "Toán AC-11 câu đơn");
-        var tf1 = fixture.single("TOAN").type(QuestionType.TRUE_FALSE).statements(4)
-                .points(BigDecimal.ONE).knowledge(toanNode).insert();
-        var mc1 = fixture.single("TOAN").type(QuestionType.MATCHING).matching(3, 3)
-                .points(BigDecimal.ONE).knowledge(toanNode).insert();
-        fixture.insertTwoPointStandaloneTrueFalse("TOAN", List.of(toanNode));
-        fixture.insertTwoPointStandaloneMatching("TOAN", List.of(toanNode));
-
-        QuestionBlock tfBlock = blockNoRequiredPoints("toan-tf", "Đúng/Sai", QuestionType.TRUE_FALSE, 1, null, null);
-        QuestionBlock mcBlock = blockNoRequiredPoints("toan-mc", "Ghép đôi", QuestionType.MATCHING, 1, null, null);
-        ExamSection section = TsaStructureFixtures.mathSection(
-                "tsa-toan", 2, null,
-                new AnswerQuotas(MatrixUnit.COUNT, List.of(
-                        new AnswerQuota(QuestionType.TRUE_FALSE, BigDecimal.ONE),
-                        new AnswerQuota(QuestionType.MATCHING, BigDecimal.ONE))),
-                MapidMode.MATRIX,
-                List.of(new MapidRule("src-toan", MapidRuleType.SOURCE, null, List.of(toanNode), null, null, null)),
-                SectionLayout.CUSTOM,
-                List.of(tfBlock, mcBlock));
-        List<ExamPart> parts = List.of(TsaStructureFixtures.partOf("p-toan", 1, "Tư duy Toán học", 30, section));
-
-        UUID examId = TsaStructureFixtures.insertSubjectExam(jdbc, "TOAN", 30, null);
-        TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY),
-                        examId, structureRevision(examId), parts)
-                .andExpect(status().isOk());
-        entityManager.clear();
-        fixture.insertPublishedVersionFromWorkingCopy(examId, 1);
-
-        Set<UUID> expectedOnePt = Set.of(tf1.id(), mc1.id());
-        assertAllThreePathsPickOnly(examId, "p-toan", expectedOnePt);
-
-        fixture.retireQuestions(expectedOnePt);
-        entityManager.clear();
-
-        assertAllThreePathsFail(examId, "p-toan");
-    }
-
-    // Đọc hiểu: Hóa TSA bắt 2–3 chùm cỡ 3–5 cho cả môn (R-5), chùm cỡ 2 của ca này chỉ hợp luật ở môn không có giới hạn đó.
-    @Test
-    void tsaExcludesQuestionSetWithTwoPointChildWhenRequiredPointsMissingAcrossAllThreePaths() throws Exception {
-        UUID hoaNode = fixture.knowledgeRoot("HOA_AC11_SET", "Hóa AC-11 chùm");
-        int setSize = 2;
-        TsaSourceFixture.SetBuilder onePtBuilder = fixture.set("VAN")
-                .points(BigDecimal.valueOf(setSize))
-                .knowledge(hoaNode);
-        for (int i = 0; i < setSize; i++) {
-            onePtBuilder.addChild(c -> c.type(QuestionType.SINGLE_CHOICE).options(4)
-                    .points(BigDecimal.ONE).knowledge(hoaNode));
-        }
-        var onePointSet = onePtBuilder.insert();
-        var twoPointSet = fixture.insertTwoPointQuestionSet("VAN", List.of(hoaNode));
-        assertThat(twoPointSet.childIds()).hasSize(setSize);
-
-        QuestionBlock setBlock = blockNoRequiredPoints("hoa-set", "Chùm Hóa", QuestionType.QUESTION_SET,
-                setSize, 1, setSize);
-        ExamSection section = new ExamSection(
-                "tsa-hoa", "VAN", setSize, null, null, null, null, List.of(setBlock), List.of(), null,
-                MapidMode.MATRIX,
-                List.of(new MapidRule("src-hoa", MapidRuleType.SOURCE, null, List.of(hoaNode), null, null, null)));
-        List<ExamPart> parts = List.of(TsaStructureFixtures.partOf("p-hoa", 1, "Hóa học", 20, section));
-
-        UUID examId = TsaStructureFixtures.insertSubjectExam(jdbc, "VAN", 20, null);
-        TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY),
-                        examId, structureRevision(examId), parts)
-                .andExpect(status().isOk());
-        entityManager.clear();
-        fixture.insertPublishedVersionFromWorkingCopy(examId, 1);
-
-        Set<UUID> expected = Set.of(onePointSet.id());
-        assertAllThreePathsPickOnly(examId, "p-hoa", expected);
-
-        fixture.retireQuestions(expected);
-        entityManager.clear();
-
-        assertAllThreePathsFail(examId, "p-hoa");
-    }
-
-    @Test
-    void hsaWithoutRequiredPointsStillSelectsTwoPointStandaloneAndSetQuestions() throws Exception {
+    void bankPointsNoLongerFilterSourcesTwoPointStandaloneAndSetAreSelected() throws Exception {
         UUID hsaNode = fixture.knowledgeRoot("HSA_AC11", "Toán HSA AC-11");
         var tf2 = fixture.insertTwoPointStandaloneTrueFalse("TOAN", List.of(hsaNode));
         var set2Pt = fixture.insertTwoPointQuestionSet("TOAN", List.of(hsaNode));
@@ -186,17 +97,6 @@ class TsaPointsIT extends AbstractIntegrationTest {
             GeneratedPaper paper = paperPort.generate(examId, 1, List.of(partId), List.of(), seed, Set.of());
             assertThat(pickedIdsFromPaper(paper)).containsExactlyInAnyOrderElementsOf(expectedIds);
         }
-    }
-
-    private void assertAllThreePathsFail(UUID examId, String partId) throws Exception {
-        assertThat(postCheck(examId).path("paths").get(0).path("result").asText()).isEqualTo("INVALID");
-        PreviewResult failedPreview = previewService.generate(examId, new ExamPreviewService.Command(
-                "default", 11L, null, null, new PreviewTarget("EXAM", null, null, null, null), null, null));
-        assertThat(failedPreview.status()).isEqualTo("FAILED");
-        assertThatThrownBy(() -> paperPort.generate(examId, 1, List.of(partId), List.of(), 11L, Set.of()))
-                .isInstanceOf(PaperGenerationException.class)
-                .extracting(e -> ((PaperGenerationException) e).reason())
-                .isEqualTo(PaperGenerationException.Reason.GENERATION_FAILED);
     }
 
     private static QuestionBlock blockNoRequiredPoints(String id, String name, QuestionType type,

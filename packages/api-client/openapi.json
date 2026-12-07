@@ -3185,11 +3185,6 @@
             "enum" : [ "SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER", "CLOZE", "QUESTION_SET", "TRUE_FALSE", "MATCHING", "ESSAY" ],
             "type" : "string"
           },
-          "requiredPointsPerQuestion" : {
-            "deprecated" : true,
-            "description" : "Bỏ qua từ UNI-3061: điểm không còn là điều kiện lọc câu",
-            "type" : "number"
-          },
           "subjectCode" : {
             "type" : "string"
           },

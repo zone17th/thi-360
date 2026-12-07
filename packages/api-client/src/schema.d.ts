@@ -5001,11 +5001,6 @@ export interface components {
             knowledgeScope?: components["schemas"]["AvailableQuestionsKnowledgeScope"];
             /** @enum {string} */
             questionType?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
-            /**
-             * @deprecated
-             * @description Bỏ qua từ UNI-3061: điểm không còn là điều kiện lọc câu
-             */
-            requiredPointsPerQuestion?: number;
             subjectCode: string;
             tagCodes?: string[];
         };
