@@ -1,4 +1,5 @@
 import XCTest
+import XCUIAutomation
 import Foundation
 
 private struct HingeAction: Codable { let phase:String; let angleBefore:Double; let angleAfter:Double; let targetAngle:Double }

@@ -97,7 +97,7 @@ def capture(dev,rid):
  ident=json.loads((P/'enrollment.json').read_bytes());assert ident['device']==dev and ident['run']==rid
  PROJECT=A/'PoseChecks.xcodeproj';dest='platform=iOS Simulator,id='+dev
  # Keep names/passwords out of the public output and never put them in argv.
- env=dict(os.environ,TEST_RUNNER_POSE_RUN=rid,TEST_RUNNER_POSE_LOCALE=loc,TEST_RUNNER_POSE_THEME=theme)
+ env=dict(os.environ,DEVELOPER_DIR='/Applications/Xcode_27.2.app/Contents/Developer',TEST_RUNNER_POSE_RUN=rid,TEST_RUNNER_POSE_LOCALE=loc,TEST_RUNNER_POSE_THEME=theme)
  for n in ('HT_A_USER','HT_A_PASSWORD'):env['TEST_RUNNER_'+n]=os.environ[n]
  assert os.environ['DUO_API_ORIGIN']==api and os.environ['DUO_ISSUER']==issuer and os.environ['POSE_RUN']==rid
  ca=P/'fixture-root.pem';ca.write_text(ssl.DER_cert_to_PEM_cert(Path(os.environ['DUO_TLS_CA_DER']).read_bytes()))
@@ -143,15 +143,18 @@ def capture(dev,rid):
 def main():
  assert os.environ.get('GITHUB_ACTIONS')=='true' and '27A9275' in call('xcodebuild','-version').decode()
  P.mkdir(mode=0o700);PUB.mkdir(exist_ok=True)
+ driverEnv=dict(os.environ,DEVELOPER_DIR='/Applications/Xcode_27.2.app/Contents/Developer')
+ assert '27B52' in sp.check_output(['xcodebuild','-version'],env=driverEnv).decode()
+ # Compile only the iOS test driver up front. The signed product and its
+ # provision tests keep Xcode 27.1; the destination runtime also stays 27.1.
+ private_log(['xcodegen','generate'],'drivers-project',env=driverEnv)
+ private_log(xc(A/'PoseChecks.xcodeproj','IOSPose','generic/platform=iOS Simulator',P/'ios-dd')+['build-for-testing'],'build-IOSPose',env=driverEnv)
  rid=str(uuid.uuid4());device=sim('create',name,'com.apple.CoreSimulator.SimDeviceType.iPhone-Duo','com.apple.CoreSimulator.SimRuntime.iOS-27-1')
  assert str(uuid.UUID(device))==device.lower()
  try:
   sim('boot',device);call('xcrun','simctl','bootstatus',device,'-b',timeout=360)
   src=call('git','rev-parse','HEAD:apps/ios',cwd=ROOT).decode().strip();ident=dict(device=device,locale=loc,theme=theme,contentSize=cat,run=rid,iOSSourceTree=src,product=enroll(device))
   put(P/'enrollment.json',ident)
-  private_log(['xcodegen','generate'],'drivers-project')
-  for scheme,dest,dd in [('IOSPose','platform=iOS Simulator,id='+device,'ios-dd')]:
-   private_log(xc(A/'PoseChecks.xcodeproj',scheme,dest,P/dd)+['build-for-testing'],'build-'+scheme)
   private_log([sys.executable,A/'services/run.py','--repo',ROOT,'--jar',os.environ['DUO_BACKEND_JAR'],'--holder',P/'holder.der','--run',rid,'--locale',loc,'--output',P/'services','--',sys.executable,__file__,'capture',device,rid],'fixture-and-capture',timeout=2100)
   captured=json.loads((P/'capture.json').read_bytes());assert {'editorTest','hingeActions','cover','inner','restored'}<=captured.keys()
   svc=json.loads((P/'services/service-result.json').read_bytes());assert all(svc.get(k) is True for k in ('serviceReady','callbackPassed','released','ownerMatched','ordinaryIntakeClosed','emptyEvidenceBucketPrivate')) and svc['locale']==loc and svc['runId']==rid and svc['holderSha256']==ident['product']['holder']
