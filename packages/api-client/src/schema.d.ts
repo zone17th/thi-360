@@ -8797,6 +8797,8 @@ export interface components {
             nodeIds?: string[];
             percent?: number;
             /** @enum {string} */
+            questionKind?: "SINGLE" | "SET";
+            /** @enum {string} */
             type?: "PRESENT" | "COUNT" | "ONLY_IN_GROUP" | "SOURCE";
             unresolved?: components["schemas"]["UnresolvedNode"][];
         };

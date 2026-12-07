@@ -75,6 +75,20 @@ class MapidRuleValidatorTest {
     @Test
     void onlyInGroupNeedsATargetGroup() {
         assertRejected(document(MapidMode.MATRIX, List.of(rule("r", MapidRuleType.ONLY_IN_GROUP, null, null, null, null))));
+        assertRejected(document(MapidMode.MATRIX, List.of(new MapidRule("r", MapidRuleType.ONLY_IN_GROUP, null,
+                List.of(NODE), null, null, null, null, MapidQuestionKind.SET))));
+    }
+
+    @Test
+    void aRuleTargetsAGroupOrAQuestionKindNotBoth() {
+        // uniworkos UNI-1770: a question kind narrows a section rule, it does not combine with a group.
+        for (var kind : MapidQuestionKind.values()) {
+            assertThatCode(() -> ExamStructureValidator.validate(document(MapidMode.MATRIX, List.of(new MapidRule("k",
+                    MapidRuleType.COUNT, null, List.of(NODE), MapidComparator.AT_LEAST, 2, null, null, kind)))))
+                    .doesNotThrowAnyException();
+            assertRejected(document(MapidMode.MATRIX, List.of(new MapidRule("k", MapidRuleType.PRESENT, "g",
+                    List.of(NODE), null, null, null, null, kind))));
+        }
     }
 
     @Test
@@ -160,6 +174,13 @@ class MapidRuleValidatorTest {
         String json = codec.writeString(original);
         assertThat(json).contains("\"mapidMode\":\"MATRIX\"", "\"mapidRules\"");
         assertThat(codec.read(json)).isEqualTo(original);
+
+        var byKind = document(MapidMode.MATRIX, List.of(new MapidRule("k", MapidRuleType.PRESENT, null, List.of(NODE),
+                null, null, null, null, MapidQuestionKind.SINGLE)));
+        String kindJson = codec.writeString(byKind);
+        assertThat(kindJson).contains("\"questionKind\":\"SINGLE\"");
+        assertThat(codec.read(kindJson)).isEqualTo(byKind);
+        assertThat(json).doesNotContain("questionKind");
 
         String legacy = codec.writeString(document(null, List.of()));
         assertThat(legacy).doesNotContain("mapid");

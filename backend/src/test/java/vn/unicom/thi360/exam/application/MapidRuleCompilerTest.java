@@ -12,6 +12,7 @@ import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.KnowledgeScope;
 import vn.unicom.thi360.exam.domain.MapidComparator;
 import vn.unicom.thi360.exam.domain.MapidMode;
+import vn.unicom.thi360.exam.domain.MapidQuestionKind;
 import vn.unicom.thi360.exam.domain.MapidRule;
 import vn.unicom.thi360.exam.domain.MapidRuleType;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
@@ -268,6 +269,38 @@ class MapidRuleCompilerTest {
                 .satisfies(quota -> assertThat(quota.count()).isEqualTo(3));
     }
 
+    @Test
+    void questionKindRulesActOnEveryBlockOfTheKind() {
+        // uniworkos UNI-1770: g1 and g3 are the single blocks (15 + 4 = 19 questions), g2 the set block (2 x 3).
+        var compiled = MapidRuleCompiler.compile(section(MapidMode.MATRIX, List.of(
+                kind("present", MapidRuleType.PRESENT, MapidQuestionKind.SET, null, null, null, A),
+                kind("exact", MapidRuleType.COUNT, MapidQuestionKind.SINGLE, MapidComparator.EXACT, null, "50", B),
+                kind("source", MapidRuleType.SOURCE, MapidQuestionKind.SET, null, null, null, C))));
+        assertThat(compiled.effectiveSection().topicQuotas()).satisfiesExactly(
+                present -> {
+                    assertThat(present.id()).isEqualTo("present");
+                    assertThat(present.count()).isEqualTo(1);
+                    assertThat(present.groupIds()).containsExactly("g2");
+                },
+                exact -> {
+                    assertThat(exact.id()).isEqualTo("exact");
+                    assertThat(exact.count()).isEqualTo(10); // 50% of 19, half up
+                    assertThat(exact.groupIds()).containsExactly("g1", "g3");
+                });
+        assertThat(compiled.effectiveSection().blocks()).allSatisfy(block -> assertThat(block.topicQuotas()).isEmpty());
+        assertThat(compiled.caps()).containsExactly(new Cap("exact", Cap.Scope.GROUPS, null, List.of("g1", "g3"), List.of(B), 10));
+        assertThat(compiled.sourcesOf("g2")).containsExactly(List.of(C));
+        assertThat(compiled.sourcesOf("g1")).isEmpty();
+    }
+
+    @Test
+    void questionKindWithoutBlocksCompilesToNothing() {
+        var compiled = MapidRuleCompiler.compile(remainderSection(
+                kind("k", MapidRuleType.COUNT, MapidQuestionKind.SET, MapidComparator.EXACT, 2, null, A)));
+        assertThat(compiled.effectiveSection().topicQuotas()).isEmpty();
+        assertThat(compiled.caps()).isEmpty();
+    }
+
     /** Section of 10 questions: g2 draws 4 and g1 (no count) takes the remainder. */
     private static ExamSection remainderSection(MapidRule... rules) {
         return new ExamSection("s", "MATH", 10, null, null, null, null,
@@ -310,6 +343,12 @@ class MapidRuleCompilerTest {
             String percent, UUID... nodes) {
         return new MapidRule(id, MapidRuleType.COUNT, groupId, List.of(nodes), comparator, count,
                 percent == null ? null : new BigDecimal(percent));
+    }
+
+    private static MapidRule kind(String id, MapidRuleType type, MapidQuestionKind kind, MapidComparator comparator,
+            Integer count, String percent, UUID... nodes) {
+        return new MapidRule(id, type, null, List.of(nodes), comparator, count,
+                percent == null ? null : new BigDecimal(percent), null, kind);
     }
 
     private static QuestionBlock block(ExamSection section, String id) {
