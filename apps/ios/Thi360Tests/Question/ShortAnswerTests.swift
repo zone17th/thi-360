@@ -62,8 +62,7 @@ final class ShortAnswerTests: XCTestCase {
                 size: CGSize(width: 390, height: 640)
             )
             defer { window.isHidden = true }
-            return QuestionViewTestHelper.allAccessibilityStrings(in: window).joined(separator: "
-")
+            return QuestionViewTestHelper.allAccessibilityStrings(in: window).joined(separator: "\n")
         }
         let note = "Đáp số được so khớp đúng cách viết"
         XCTAssertFalse(strings(inputHint: nil, format: .text).contains(note))
