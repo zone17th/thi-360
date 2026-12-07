@@ -272,3 +272,34 @@ describe("V-ACT Tiếng Việt MT (R-4, R-6, CR-2 AC-4)", () => {
     expect((sent.blocks as Wire[])[0]!.questionCount).toBe(12);
   });
 });
+
+describe("V-ACT Tư duy khoa học MT như Tiếng Việt, Toán (uniworkos 1767)", () => {
+  const logic = (matrix: Wire | null = matrixOf({ byDifficulty: [], ...reference })) =>
+    wireSection(
+      "sec-logic",
+      "SCIENTIFIC_THINKING",
+      [wireBlock("logic-set", { name: "Logic", questionType: "QUESTION_SET", questionCount: 12, setCount: 4, setSize: 3, childAnswerType: "SINGLE_CHOICE" })],
+      { questionCount: 12, matrix, knowledgeScope: { nodeIds: [], competencyCodes: ["VACT-TD-LOGIC"] } },
+    );
+
+  it("mở MT, không có hàng khối lớp khi chưa khai; độ khó nhập ở hai cột Số câu / Tỷ lệ, lưu PERCENT, chùm 4 × 3 giữ nguyên", async () => {
+    const user = userEvent.setup();
+    const { server } = boot({ kind: "VACT", parts: [wirePart([logic()])] });
+    openStructure("?section=sec-logic");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    const difficulty = dimension("Độ khó");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Nhận biết" }), "25");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Thông hiểu" }), "50");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Vận dụng" }), "25");
+    expect(difficulty.getByLabelText("Nhận biết")).toHaveValue("3");
+    expect(difficulty.getByLabelText("Thông hiểu")).toHaveValue("6");
+    expect(difficulty.getByLabelText("Vận dụng")).toHaveValue("3");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const sent = sectionsOf(putCalls(server)[0]!.body)["sec-logic"]!;
+    expect(sent.matrix).toMatchObject({ unit: "PERCENT", byGrade: [] });
+    expect((sent.blocks as Wire[])[0]).toMatchObject({ questionType: "QUESTION_SET", questionCount: 12, setCount: 4, setSize: 3 });
+  });
+});

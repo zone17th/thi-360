@@ -50,6 +50,12 @@ describe("AC-B2 dòng mới", () => {
     expect(addLiteratureRow(base, row).blocks.map((item) => item.id)).toEqual(["r1", "r2", "r3", row.id]);
   });
 
+  it("SP2E, SPT, THPTQG, H-SCA (uniworkos 1759, 1761): dòng mới không mang điều kiện nào, kể cả điểm mỗi câu", () => {
+    const base = section("van", "VAN", [block("r1", points(0.8, { tagCodes: ["VAN_THO"] })), block("r2", points(4))]);
+    const row = newLiteratureRow(base, "Dòng 3", true);
+    expect(row).toMatchObject({ questionType: "SINGLE_CHOICE", questionCount: 1, requiredPointsPerQuestion: null, tagCodes: [], knowledgeScope: null, matrix: null });
+  });
+
   it("phần đủ 30 nhóm thì không thêm được; đếm cả kho môn và phương án", () => {
     const rows = (count: number, id: string) => section(id, "ANH", Array.from({ length: count }, (_, index) => block(`${id}${index}`)));
     const option = { id: "o", kind: "SUBJECT", code: "X", sections: [rows(8, "o")] } as unknown as ExamPartOption;
@@ -258,6 +264,12 @@ describe("AC-B6 thang điểm đổi theo dòng Ngữ văn", () => {
     expect(change(remove(base, "r1"))).toEqual({ from: 60, to: 55 });
     expect(change(edit(base, "r1", { questionCount: 8 }))).toEqual({ from: 60, to: 63 });
     expect(change(edit(base, "r1", { requiredPointsPerQuestion: 2 }))).toEqual({ from: 60, to: 65 });
+  });
+
+  it("uniworkos 1759: dòng mới chưa có điểm mỗi câu thì thang không đổi cho tới khi người soạn thêm điểm", () => {
+    const unpriced = onVan(base, (value) => addLiteratureRow(value, newLiteratureRow(value, "Dòng 3", true)));
+    expect(change(unpriced)).toBeNull();
+    expect(unpriced[0]!.questionCount).toBe(base[0]!.questionCount + 1);
   });
 
   it("trả về số cũ thì không còn thông báo; sửa môn khác không đổi thang", () => {

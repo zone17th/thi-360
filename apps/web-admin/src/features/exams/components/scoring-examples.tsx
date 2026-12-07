@@ -51,12 +51,11 @@ export function scoringTypes(part: ExamPart): Map<QuestionType, number | null> {
   return types;
 }
 
-const H_SCA_TYPES: readonly QuestionType[] = ["SINGLE_CHOICE", "MULTIPLE_CHOICE", "SHORT_ANSWER"];
 /** Dạng câu V-SAT có ví dụ chấm: hai bảng Đúng/Sai, Ghép đôi và bảng "Các dạng còn lại". */
 const V_SAT_TYPES: readonly QuestionType[] = ["TRUE_FALSE", "MATCHING", "SINGLE_CHOICE", "SHORT_ANSWER", "CLOZE"];
 
 export interface ScoringExamplesProps {
-  /** Mã kỳ thi của bài: chỉ `HSCA`, `VSAT` có khối này; kỳ thi khác không hiện gì. */
+  /** Mã kỳ thi của bài: chỉ `VSAT` có khối này (H-SCA bỏ theo uniworkos 1762); kỳ thi khác không hiện gì. */
   kind: string;
   /** Phần đang mở (hoặc phần chứa môn, nhóm đang mở). */
   part: ExamPart | null;
@@ -65,10 +64,10 @@ export interface ScoringExamplesProps {
 export function ScoringExamples({ kind, part }: ScoringExamplesProps) {
   const t = useTranslations("exams.structure.scoringExamples");
   const headingId = useId();
-  if ((kind !== "HSCA" && kind !== "VSAT") || !part) return null;
+  if (kind !== "VSAT" || !part) return null;
   const types = scoringTypes(part);
-  // Phần không có dạng nào có ví dụ (V-SAT Ngữ văn chỉ có Tự luận, H-SCA không có câu chọn, trả lời ngắn): không vẽ khung rỗng.
-  if (!(kind === "VSAT" ? V_SAT_TYPES : H_SCA_TYPES).some((type) => types.has(type))) return null;
+  // Phần không có dạng nào có ví dụ (V-SAT Ngữ văn chỉ có Tự luận): không vẽ khung rỗng.
+  if (!V_SAT_TYPES.some((type) => types.has(type))) return null;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4 border-t border-border bg-subtle/15 p-4 sm:p-6">
       <div>
@@ -77,7 +76,7 @@ export function ScoringExamples({ kind, part }: ScoringExamplesProps) {
         </h2>
         <p className="text-caption text-text-muted">{t("description")}</p>
       </div>
-      {kind === "VSAT" ? <VsatExamples types={types} /> : <HscaExamples types={types} />}
+      <VsatExamples types={types} />
     </section>
   );
 }
@@ -227,55 +226,6 @@ function VsatExamples({ types }: { types: Map<QuestionType, number | null> }) {
           </tbody>
         </ExampleTable>
       )}
-    </div>
-  );
-}
-
-function HscaExamples({ types }: { types: Map<QuestionType, number | null> }) {
-  const t = useTranslations("exams.structure.scoringExamples.hsca");
-  const tContent = useTranslations("content");
-  const format = useFormatter();
-  const number = (value: number) => format.number(value, { maximumFractionDigits: 4 });
-  const rows = H_SCA_TYPES.filter((type) => types.has(type));
-  const hasPartial = rows.includes("MULTIPLE_CHOICE");
-  const notApplicable = <span className="text-text-muted">{t("notApplicable")}</span>;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <ExampleTable caption={t("caption")}>
-        <thead>
-          <tr className="text-left">
-            <th scope="col" className={HEAD}>{t("colType")}</th>
-            <th scope="col" className={cn(HEAD, "text-right")}>{t("colCorrect")}</th>
-            <th scope="col" className={cn(HEAD, "text-right")}>{t("colPartial")}</th>
-            <th scope="col" className={cn(HEAD, "text-right")}>{t("colWrong")}</th>
-            <th scope="col" className={cn(HEAD, "text-right")}>{t("colBlank")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((type) => {
-            // Điểm mỗi câu của dòng chưa khai thì không có số để minh họa: hiện "—", không tự đặt mặc định.
-            const points = types.get(type) ?? null;
-            const partial = type === "MULTIPLE_CHOICE";
-            return (
-              <tr key={type} className={partial ? "bg-warning-bg" : undefined}>
-                <th scope="row" className={cn(CELL, "text-left font-semibold")}>{tContent(`questionType.${type}`)}</th>
-                <td className={cn(CELL, "text-right")}>{points === null ? "—" : number(points)}</td>
-                <td className={cn(CELL, "text-right", partial && "font-bold")}>{!partial ? notApplicable : points === null ? "—" : number(points / 2)}</td>
-                <td className={cn(CELL, "text-right")}>0</td>
-                <td className={cn(CELL, "text-right")}>0</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </ExampleTable>
-      {hasPartial && (
-        <div role="note" className="flex flex-col gap-1 rounded-md border border-warning/40 bg-warning-bg px-3 py-2.5 text-body text-text-secondary">
-          <strong className="text-warning">{t("pendingTitle")}</strong>
-          <span>{t("pendingBody")}</span>
-        </div>
-      )}
-      <p className="text-body text-text-muted">{t("childNote")}</p>
     </div>
   );
 }

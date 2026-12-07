@@ -89,11 +89,6 @@ describe("bảng cuộn ngang của bước 2 (F3)", () => {
     expectScrollRegion("Ghép đôi · tối đa 6 điểm");
   });
 
-  it("bảng H-SCA có dòng nhắc cuộn", () => {
-    renderWithProviders(<ScoringExamples kind="HSCA" part={part([block({ questionType: "SINGLE_CHOICE", requiredPointsPerQuestion: 0.25 })])} />);
-    expectScrollRegion("H-SCA · cách chấm theo dạng câu");
-  });
-
   it("bảng mạch đối chiếu theo lệnh có dòng nhắc cuộn", () => {
     const strand: TopicQuota = { id: "t1", name: "Đọc hiểu", nodeIds: [], count: 42, enforcement: "REFERENCE", basis: "PROMPT" };
     const table = strandTable(section([], { subjectCode: "ENGLISH", topicQuotas: [strand] }), [] as ExamQuota[], "SUBJECT");

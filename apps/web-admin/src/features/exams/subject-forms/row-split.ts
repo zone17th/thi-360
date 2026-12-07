@@ -69,7 +69,16 @@ export function splitIssues(units: number, parts: readonly number[]): SplitIssue
   return issues;
 }
 
-export function splitBlock(block: QuestionBlock, parts: readonly number[], newId: () => string = () => draftId("blk")): QuestionBlock[] {
+/**
+ * Dòng con giữ dạng, hình dạng câu, định dạng đáp án, số câu, điểm và cách chấm của dòng cha. `plain` (H-SCA Tiếng Anh, uniworkos
+ * 1759, 1761): dòng con không mang điều kiện của dòng cha, nhãn và phạm vi kiến thức để trống.
+ */
+export function splitBlock(
+  block: QuestionBlock,
+  parts: readonly number[],
+  newId: () => string = () => draftId("blk"),
+  plain = false,
+): QuestionBlock[] {
   const set = isSetBlock(block);
   const setSize = configuredSets(block).size;
   return parts.map((value, index) => ({
@@ -80,8 +89,8 @@ export function splitBlock(block: QuestionBlock, parts: readonly number[], newId
     setCount: set ? value : null,
     setSize: set ? setSize : null,
     requiredPointsPerQuestion: block.requiredPointsPerQuestion,
-    knowledgeScope: block.knowledgeScope,
-    tagCodes: block.tagCodes,
+    knowledgeScope: plain ? null : block.knowledgeScope,
+    tagCodes: plain ? [] : block.tagCodes,
     matrix: null,
     childAnswerType: block.childAnswerType,
     templateGroupCode: index === 0 ? block.templateGroupCode : null,
