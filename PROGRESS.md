@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+**08/12 · UNI-3010/3032/3038.** [PR #35](https://github.com/zone17th/thi-360/pull/35): sau review đã sửa việc PDF tải chậm mở đè PNG, giữ đúng nguồn khi quay về từ Nhật ký, và phân trang theo quyền. 3/3 đối chứng iOS, 25/25 ca web ở vùng sửa và 15/15 ca Nhật ký đạt. [Bằng chứng vùng ảnh hưởng](docs/qa/operations/pr35-reviewed-fixes.json). Đang kiểm bản ký mới và màn trong Duo. Chưa nghiệm thu cuối/merge.
+
 **08/12 · UNI-3032/3038.** W5 iOS đạt 7/7, VoiceOver có tin mới đạt ở cả tiếng Việt và tiếng Anh. Biên nhận mới tạo trên web khớp đủ chín mã trên Android và iPhone; tài khoản khác bị từ chối. [Kết quả gốc theo nền tảng](docs/qa/operations/current-three-client-receipt.json). Còn nghiệm thu màn trong Duo và kiểm tra trên PR; tổng 22/24.
 
 **07/12 17:07 · UNI-3038.** Bộ lọc báo cáo trên bản `develop` đã ghép [đạt 1/1 với Chromium và 1/1 với fixture Java](docs/qa/operations/board-filter-browser.json), không bỏ qua hay chạy lại trong cùng lượt. Đổi bộ lọc nháp không làm thay đổi mốc đã lưu hay tệp xuất. Trước/sau đảo khoản hoàn, tổng ròng lần lượt là 70.000 và 120.000 đồng; mốc cũ hết hiệu lực trả 410 và không thể xuất, mốc thứ hai vẫn đọc được. Ảnh gốc [320 px](docs/qa/operations/current-reports-header-320.png) và [1280 px](docs/qa/operations/current-reports-header-1280.png) đã xem trực tiếp. Cả hai ca cần chạy lại (báo cáo và sáu nhóm đơn hàng) đã đạt; không chạy full. Tổng 21/24, iOS 3/7, quay lui và QA cuối chưa đủ điều kiện.
@@ -1134,3 +1136,5 @@ Danh sách đầy đủ ở `PRD.md` mục 6 (P1–P12) và spec mục 14. Tóm 
 - `uniai` CLI đang trỏ workspace `uni2026`; project Thi 360 có id `9c107463-64c7-4a3a-bb62-d4466e897954`.
 - Thư mục `reap-elearning/lms-core` và `lms-exam` ở gốc chỉ có một file test lạc; mã thật nằm trong `reap-elearning/be-elearning/`.
 - Chưa có SRS-HSA-QDA-001 bản đầy đủ trong repo; mới có nội dung trích trong các PBI.
+
+[agent] UNI-3032, 02:10 ngày 08/12: đã kiểm cú pháp và đối chiếu nguồn iPhone của bản sửa PDF trả chậm mở đè PNG. PR #35 vào develop đang mở; đầu PR hiện chưa chứa bản sửa này. Bộ chờ dựng đang chạy. Chưa có bản ký mới hay kết quả mới cho hai luồng biên nhận.

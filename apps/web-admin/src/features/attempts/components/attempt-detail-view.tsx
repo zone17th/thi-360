@@ -224,6 +224,11 @@ function AttemptDetailContent({
   const uiLocale = normalizeUiLocale(useLocale());
   const { can } = usePermissions();
 
+  const session = useSession();
+  const actor = session.status === "ready" ? session.session.realm + ":" + session.session.id : "";
+  const canReadTicket = can("SUPPORT.VIEW");
+  const gradingAttempt = can("GRADING.VIEW") && (attempt.state === "PENDING_REVIEW" || attempt.state === "SCORED")
+    ? attempt.attemptId : undefined;
   const canRegrade = can("GRADING.MODIFY");
   const canCompensate = can("ATTEMPT.COMPENSATE");
   const showActionsAside = canRegrade || canCompensate;
@@ -372,7 +377,10 @@ function AttemptDetailContent({
 
       <AttemptTimelineSection events={events} partNameById={partNameById} />
       <AttemptAnswersSection
-        gradingAttempt={can("GRADING.VIEW") && (state==="PENDING_REVIEW" || state==="SCORED") ? attempt.attemptId : undefined}
+        key={JSON.stringify([actor, gradingAttempt, canReadTicket])}
+        gradingAttempt={gradingAttempt}
+        actor={actor}
+        canReadTicket={canReadTicket}
         items={items}
         parts={parts}
         partNameById={partNameById}
@@ -1067,6 +1075,8 @@ function AttemptTimelineSection({
 
 function AttemptAnswersSection({
   gradingAttempt,
+  actor,
+  canReadTicket,
   items,
   parts,
   partNameById,
@@ -1074,6 +1084,8 @@ function AttemptAnswersSection({
   tContent,
 }: {
   gradingAttempt?: string;
+  actor: string;
+  canReadTicket: boolean;
   items: readonly AdminAttemptItemView[];
   parts: readonly AdminAttemptPartView[];
   partNameById: ReadonlyMap<string, string>;
@@ -1082,51 +1094,56 @@ function AttemptAnswersSection({
 }) {
   const t = useTranslations("attempts");
   const format = useFormatter();
-  const [selectedPartId, setSelectedPartId] = useState<string>(ALL_PARTS);
-  const [page, setPage] = useState(1);
-  const session = useSession();
-  const actor = session.status === "ready" ? session.session.realm + ":" + session.session.id : "";
-  const { can } = usePermissions();
-  const canReadTicket = can("SUPPORT.VIEW");
-  const [returnItem, setReturnItem] = useState("");
-
   const leafItems = useMemo(
     () => items.filter((item) => item.questionType !== "QUESTION_SET"),
     [items],
   );
 
-  useEffect(() => {
-    if (!gradingAttempt || !actor) return;
+  const readReturn = useCallback(() => {
+    if (typeof window === "undefined" || !gradingAttempt || !actor) return null;
     const match = /^#essay-([\da-f-]{36})$/i.exec(location.hash);
-    const item = match && leafItems.find(row => row.itemId === match[1]);
-    if (!item?.itemId) return;
+    const item = match && leafItems.find(row => row.itemId === match[1] &&
+      row.questionType === "ESSAY" && row.inScope && row.outcome && row.outcome !== "BLANK");
+    if (!item?.itemId) return null;
     let part = ALL_PARTS;
+    let context = "";
     try {
       const entry = JSON.parse(sessionStorage.getItem("attempts:essay-return") || "null");
       if (entry?.actor === actor && entry.attempt === gradingAttempt && entry.item === item.itemId) {
-        if (entry.part === item.partId) part = entry.part;
-        const context = canReadTicket ? ticketContext(new URLSearchParams(entry.context)) : "";
-        // Let Next update useSearchParams in the sibling ticket link as well as the address bar.
-        if (context && !location.search) history.replaceState(null, "", location.pathname + context + location.hash);
+        if (typeof entry.part === "string" && entry.part === item.partId) part = entry.part;
+        context = canReadTicket ? ticketContext(new URLSearchParams(entry.context)) : "";
       }
     } catch { /* The item remains addressable without browser storage. */ }
     const rows = part === ALL_PARTS ? leafItems : leafItems.filter(row => row.partId === part);
-    setSelectedPartId(part);
-    setPage(1 + Math.floor(rows.indexOf(item) / ITEMS_PAGE_SIZE));
-    setReturnItem(item.itemId);
+    return { part, page: 1 + Math.floor(rows.indexOf(item) / ITEMS_PAGE_SIZE), itemId: item.itemId, context };
   }, [gradingAttempt, actor, canReadTicket, leafItems]);
 
+  const [position, setPosition] = useState(() => readReturn() ??
+    { part: ALL_PARTS, page: 1, itemId: "", context: "" });
+  const {part: selectedPartId, page, itemId: returnItem} = position;
+  // A bfcache return may resume this component without mounting it again.
   useEffect(() => {
-    if (!returnItem) return;
+    const restore = () => { const next = readReturn(); if (next) setPosition(next); };
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("hashchange", restore);
+    window.addEventListener("popstate", restore);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("hashchange", restore);
+      window.removeEventListener("popstate", restore);
+    };
+  }, [readReturn]);
+
+  useEffect(() => {
+    if (!returnItem || location.hash !== "#essay-" + returnItem) return;
     const node = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-essay-item]"))
       .find(link => link.dataset.essayItem === returnItem && link.getClientRects().length);
     if (!node) return;
     node.focus();
     // Consume the return point so a background refresh does not steal focus or change pages.
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(history.state, "", location.pathname + (location.search || position.context));
     try { sessionStorage.removeItem("attempts:essay-return"); } catch { /* optional */ }
-    setReturnItem("");
-  }, [returnItem, page, selectedPartId]);
+  }, [returnItem, position]);
 
   const essayLink = useCallback((item: AdminAttemptItemView) => {
     if (!gradingAttempt || !item.itemId || item.questionType !== "ESSAY" || !item.inScope ||
@@ -1311,8 +1328,7 @@ function AttemptAnswersSection({
               options={partOptions}
               value={selectedPartId}
               onValueChange={(value) => {
-                setSelectedPartId(value);
-                setPage(1);
+                setPosition({ part: value, page: 1, itemId: "", context: "" });
               }}
             />
           </div>
@@ -1340,7 +1356,7 @@ function AttemptAnswersSection({
             page={safePage}
             pageSize={ITEMS_PAGE_SIZE}
             total={filteredItems.length}
-            onPageChange={setPage}
+            onPageChange={value => setPosition({ part: selectedPartId, page: value, itemId: "", context: "" })}
             labels={{
               nav: t("list.paginationNav"),
               previous: t("list.paginationPrevious"),

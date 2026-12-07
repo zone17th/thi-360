@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -44,8 +45,45 @@ class DirectAuditStore {
         this.json = json;
     }
 
-    // Only direct columns participate. In particular, correlation is a predicate, never a join.
+    record ScopeCount(String module, String action, String targetType, String targetId,
+                      String key, long events) implements AuditSubject {}
+    private record MatchQuery(String sql, MapSqlParameterSource params) {}
+
+    // Ticket/incident visibility depends on the live target binding. For all other targets
+    // scope only distinguishes null, the requested account, and a non-null unrelated ID.
+    private static final String SCOPE_TARGET = """
+            CASE WHEN target_type IN ('TICKET','INCIDENT') OR target_id=:scopeAccount THEN target_id
+                 WHEN target_id IS NOT NULL THEN '' END""";
+    private static final String SCOPE_COLUMNS = "module,action,target_type,scope_target";
+    // The database generates and compares the same tuple on both sides. JSON quoting preserves
+    // nulls, case and arbitrary punctuation without reserving a magic target value.
+    private static final String SCOPE_KEY = "jsonb_build_array(" + SCOPE_COLUMNS + ")::text";
+
+    Stream<ScopeCount> scopeCounts(DirectAuditReader.Filters f, boolean archive, DirectAuditReader.BoundTarget target) {
+        var q = matching(f, archive, target);
+        return jdbc.queryForStream("SELECT " + SCOPE_COLUMNS + ", " + SCOPE_KEY + ", count(*) FROM ("
+                        + q.sql() + ") matched GROUP BY " + SCOPE_COLUMNS, q.params(),
+                (r,n) -> new ScopeCount(r.getString(1),r.getString(2),r.getString(3),r.getString(4),
+                        r.getString(5),r.getLong(6)));
+    }
+
+    List<AuditEventSummary> scopedPage(DirectAuditReader.Filters f, boolean archive, DirectAuditReader.BoundTarget target,
+                                       Pageable page, List<String> keys, boolean exclude) {
+        if (keys.isEmpty() && !exclude) return List.of();
+        var q = matching(f, archive, target);
+        String predicate = keys.isEmpty() ? "" : " WHERE " + SCOPE_KEY + (exclude ? " NOT IN" : " IN") + " (:keys)";
+        return jdbc.query("SELECT " + SUMMARY + " FROM (" + q.sql() + ") matched" + predicate
+                        + order(page.getSort()) + " LIMIT :size OFFSET :offset",
+                q.params().addValue("keys",keys).addValue("size",page.getPageSize()).addValue("offset",page.getOffset()),
+                DirectAuditStore::summary);
+    }
+
     Stream<AuditEventSummary> candidates(DirectAuditReader.Filters f, boolean archive, Sort sort, DirectAuditReader.BoundTarget target) {
+        var q = matching(f, archive, target);
+        return jdbc.queryForStream(q.sql() + order(sort), q.params(), DirectAuditStore::summary);
+    }
+
+    private static MatchQuery matching(DirectAuditReader.Filters f, boolean archive, DirectAuditReader.BoundTarget target) {
         var c = f.direct();
         var where = new ArrayList<String>();
         var params = new MapSqlParameterSource();
@@ -70,18 +108,6 @@ class DirectAuditStore {
         if (c.to() != null) {
             add(where, params, "occurred_at", "<=", Timestamp.from(c.to()));
         }
-        var order = new ArrayList<String>();
-        sort.forEach(o -> {
-            String column = SORT.get(o.getProperty());
-            if (column == null) {
-                throw new IllegalArgumentException("Unsupported audit sort field");
-            }
-            order.add(column + (o.isAscending() ? " ASC" : " DESC"));
-        });
-        if (order.isEmpty()) {
-            order.add("occurred_at DESC");
-        }
-        order.add("id DESC");
         String columns=SUMMARY;
         if (f.targetVersion()!=null) {
             boolean exam="exam".equals(c.targetType());
@@ -90,10 +116,22 @@ class DirectAuditStore {
             where.add("direct_version=:version");
             params.addValue("version",f.targetVersion());
         }
-        String sql = "SELECT * FROM (" + select(columns, archive) + ") AS candidates"
-                + (where.isEmpty() ? "" : " WHERE " + String.join(" AND ", where))
-                + " ORDER BY " + String.join(", ", order);
-        return jdbc.queryForStream(sql, params, DirectAuditStore::summary);
+        params.addValue("scopeAccount",f.relatedAccountId()==null ? null : f.relatedAccountId().toString());
+        return new MatchQuery("SELECT candidates.*, " + SCOPE_TARGET + " AS scope_target FROM ("
+                + select(columns, archive) + ") AS candidates"
+                + (where.isEmpty() ? "" : " WHERE " + String.join(" AND ", where)), params);
+    }
+
+    private static String order(Sort sort) {
+        var order = new ArrayList<String>();
+        sort.forEach(o -> {
+            String column = SORT.get(o.getProperty());
+            if (column == null) throw new IllegalArgumentException("Unsupported audit sort field");
+            order.add(column + (o.isAscending() ? " ASC" : " DESC"));
+        });
+        if (order.isEmpty()) order.add("occurred_at DESC");
+        order.add("id DESC");
+        return " ORDER BY " + String.join(", ", order);
     }
 
     private static void add(List<String> predicates, MapSqlParameterSource params, String column,

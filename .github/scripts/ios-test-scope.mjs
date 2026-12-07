@@ -17,7 +17,7 @@ const groups = {
   history: ['HistoryViewTests HistoryNavigationTests HistoryRowViewTests', 'TabBackStackUITests'],
   order: ['OrderDetailViewTests OrdersSplitLayoutTests RouteOpenersTests', 'TabBackStackUITests'],
   result: ['ResultRepositoryTests ResultScreenStatesTests ResultViewTests ResultNavigationTests SaveResultTests PlayerRouteTests', 'ResultBackGestureUITests'],
-  prepare: ['ContractFixturesTests StartCommandTests StartCommandAutoRetryTests StartContextStoreTests PrepareFlowTests PrepareViewTests PrepareViewModelAutoRetryTests AutoRetryChainTests WaitingPollerTests WaitingRetryTests WaitingAutoRetryTests WaitingAutoRetryLifecycleTests PlayerWaitingRetryTests', 'PrepareUITests PrepareAccessibilityUITests'],
+  prepare: ['ContractFixturesTests StartCommandTests StartCommandAutoRetryTests StartContextStoreTests PrepareFlowTests PrepareViewTests PrepareViewModelAutoRetryTests AutoRetryChainTests WaitingPollerTests WaitingRetryTests WaitingAutoRetryTests WaitingAutoRetryLifecycleTests WaitingViewTests PlayerWaitingRetryTests', 'PrepareUITests PrepareAccessibilityUITests'],
 };
 const rules = [
   [/^Thi360\/Features\/Support\/\w+\.swift$|^Thi360\/Resources\/Support\.xcstrings$|^Thi360(?:UI)?Tests\/Support\/\w+\.swift$/, 'support'],
@@ -87,8 +87,8 @@ export function select(paths, readPair) {
 export function flags(scope,kind) {
   if (!['unit','ui'].includes(kind)) throw Error('Expected unit or ui');
   const target=kind==='unit'?'Thi360Tests':'Thi360UITests';
-  // On an unknown change preserve the previous workflow's exact three exclusions.
-  return scope.fallback ? ['-only-testing:'+target,...(kind==='ui'?liveUI.filter(n=>n!=='SupportFlowUITests').map(n=>'-skip-testing:'+target+'/'+n):[])] :
+  // These four suites require live services. A generic simulator pass cannot attest their results.
+  return scope.fallback ? ['-only-testing:'+target,...(kind==='ui'?liveUI.map(n=>'-skip-testing:'+target+'/'+n):[])] :
     scope[kind].map(n=>'-only-testing:'+target+'/'+n);
 }
 export function fromGit(repo,base,head,isPR) {

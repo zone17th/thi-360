@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { it, expect, vi } from "vitest";
 import { Search } from "./search";
+import { rememberEventReturn, useReturnPath } from "./return-link";
 import { SESSION_QUERY_KEY } from "@/features/session/api";
 import { act } from "@testing-library/react";
 import { fireEvent } from "@testing-library/react";
@@ -120,4 +121,45 @@ it("opens exact DESK filters and discards visible rows and total on live permiss
   await screen.findByText("Unavailable with current access");
   expect(document.body.innerHTML).not.toContain("permitted");
   expect(screen.queryByText(/Direct events:/)).toBeNull();
+});
+
+it("restores only the verified source of a reloaded event row for the same viewer", () => {
+  const path = "/orders/QA01";
+  const list = new URL("/audit?orderCode=QA01&page=2&returnTo=%2Forders%2FQA01", location.origin);
+  const target = new URL(list);
+  target.hash = "event-123";
+  const event = new URL("/audit/events/123?orderCode=QA01&page=2", location.origin);
+  const ref = vi.spyOn(document, "referrer", "get");
+  function Return({ viewer }: { viewer: string }) {
+    const href = useReturnPath(path, viewer);
+    return href && <a href={href}>Return to source</a>;
+  }
+  try {
+    sessionStorage.clear();
+    history.replaceState(null, "", list.href);
+    ref.mockReturnValue(location.origin + path);
+    const initial = renderDOM(<Return viewer="A" />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", path);
+    initial.unmount();
+
+    history.replaceState(null, "", event.href);
+    ref.mockReturnValue(list.href);
+    rememberEventReturn(list, target);
+    history.replaceState(null, "", target.href);
+    ref.mockReturnValue(event.href);
+    const restored = renderDOM(<Return viewer="B" />);
+    expect(screen.queryByRole("link")).toBeNull();
+    restored.rerender(<Return viewer="A" />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", path);
+    restored.unmount();
+
+    // Even an identical query and event referrer cannot replay the consumed handoff.
+    history.replaceState(null, "", target.href);
+    renderDOM(<Return viewer="A" />);
+    expect(screen.queryByRole("link")).toBeNull();
+  } finally {
+    ref.mockRestore();
+    history.replaceState(null, "", "/");
+    sessionStorage.clear();
+  }
 });

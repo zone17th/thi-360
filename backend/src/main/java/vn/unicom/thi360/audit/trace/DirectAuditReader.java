@@ -67,7 +67,6 @@ public class DirectAuditReader {
         viewer.requireLiveAudit();
         boolean archive = archivePolicy.includeArchive(filters.direct().from(), filters.direct().to());
         var pageable = page.toPageable();
-        var selected = new ArrayList<AuditEventSummary>(pageable.getPageSize());
         if (filters.targetVersion()!=null) {
             String type=filters.direct().targetType();
             if (AuditEventScope.exactUuid(filters.direct().targetId())==null
@@ -97,20 +96,50 @@ public class DirectAuditReader {
             }
         }
         long total = 0;
-        try (var stream = store.candidates(filters, archive, page.sort(), target)) {
-            Iterator<AuditEventSummary> it = stream.iterator();
+        var allowed = new ArrayList<String>();
+        var denied = new ArrayList<String>();
+        try (var counts = store.scopeCounts(filters, archive, target)) {
+            var it = counts.iterator();
             while (it.hasNext()) {
-                var batch = new ArrayList<AuditEventSummary>(DirectAuditStore.BATCH);
-                while (it.hasNext() && batch.size() < DirectAuditStore.BATCH) {
-                    batch.add(it.next());
-                }
+                var batch = nextBatch(it);
                 var bindings = viewer.bindings(batch);
-                for (var row : batch) {
-                    if (viewer.visible(row, filters.relatedAccountId(), bindings)) {
-                        if (total >= pageable.getOffset() && selected.size() < pageable.getPageSize()) {
-                            selected.add(row);
-                        }
-                        total++;
+                for (var group : batch) {
+                    boolean visible = viewer.visible(group, filters.relatedAccountId(), bindings);
+                    if (visible) total += group.events();
+                    var bucket = visible ? allowed : denied;
+                    if (bucket.size() <= DirectAuditStore.BATCH) bucket.add(group.key());
+                }
+            }
+        }
+        List<AuditEventSummary> selected;
+        boolean exclude = denied.size() < allowed.size();
+        var keys = exclude ? denied : allowed;
+        if (pageable.getOffset() >= total) {
+            selected = List.of();
+        } else if (keys.size() <= DirectAuditStore.BATCH) {
+            // Both queries see the same repeatable-read snapshot. Apply the smaller
+            // set of checked scope keys BEFORE offset; an empty deny list includes all.
+            selected = store.scopedPage(filters, archive, target, pageable, keys, exclude);
+            var pageBindings = viewer.bindings(selected);
+            if (selected.size() != Math.min(total - pageable.getOffset(), pageable.getPageSize())
+                    || selected.stream().anyMatch(row -> !viewer.visible(row, filters.relatedAccountId(), pageBindings))) {
+                throw new IllegalStateException("Audit page no longer matches its authorized scopes");
+            }
+        } else {
+            // Neither set fits a bounded query. Do not retain every ticket ID: read
+            // sorted candidates in batches and stop as soon as the requested page is full.
+            selected = new ArrayList<>(pageable.getPageSize());
+            long seen = 0;
+            try (var stream = store.candidates(filters, archive, page.sort(), target)) {
+                var it = stream.iterator();
+                while (selected.size() < pageable.getPageSize() && it.hasNext()) {
+                    var batch = nextBatch(it);
+                    var bindings = viewer.bindings(batch);
+                    for (var row : batch) {
+                        if (!viewer.visible(row, filters.relatedAccountId(), bindings)) continue;
+                        if (seen++ < pageable.getOffset()) continue;
+                        selected.add(row);
+                        if (selected.size() == pageable.getPageSize()) break;
                     }
                 }
             }
@@ -125,6 +154,12 @@ public class DirectAuditReader {
         var items = selected.stream().map(r -> legacy.containsKey(r.id())
                 ? legacy.get(r.id()).with(r) : r.asListItem(pointers.get(r.id()))).toList();
         return PageResponse.from(new PageImpl<>(items, pageable, total));
+    }
+
+    private static <T> List<T> nextBatch(Iterator<T> rows) {
+        var batch = new ArrayList<T>(DirectAuditStore.BATCH);
+        while (batch.size() < DirectAuditStore.BATCH && rows.hasNext()) batch.add(rows.next());
+        return batch;
     }
 
     private Map<UUID,Map<String,Object>> ticketEvidence(UUID ticket, List<AuditEventSummary> selected, boolean archive,

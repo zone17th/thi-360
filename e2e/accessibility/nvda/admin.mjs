@@ -31,11 +31,11 @@ export async function adminCases({browser,repo,eb,smoke,result,spoken,cursor,sle
   reads.push(u);return r.fulfill({json:data[p]});
  });
  // Each speech observation starts at a separate log offset, immediately before the real keyboard action.
- async function focus(key,target,label,negative,kind){
+ async function focus(key,target,label,negative,kind,role){
    const offset=cursor();await page.keyboard.press(key);await target.waitFor({timeout:10000});
    await page.waitForFunction(e=>document.hasFocus()&&document.activeElement===e,await target.elementHandle(),{timeout:5000});
-   await spoken(offset,label,negative);
-   result.tests.push({case:kind,key,expectedLabel:label,focusMatched:true,labelSpoken:smoke?null:true});
+   await spoken(offset,label,negative,role);
+   result.tests.push({case:kind,key,expectedLabel:label,focusMatched:true,labelSpoken:smoke?null:true,...(role?{expectedRole:role,roleSpoken:smoke?null:true}:{})});
  }
  const button=t=>page.getByRole('button',{name:t,exact:true}),link=t=>page.getByRole('link',{name:t,exact:true});
  try {
@@ -59,7 +59,7 @@ export async function adminCases({browser,repo,eb,smoke,result,spoken,cursor,sle
    const trigger=button('Xuất CSV'),create=button('Tạo tệp riêng');
    await trigger.focus();await sleep(650);await focus('Enter',create,'Tạo tệp riêng',null,'BC-03: open preview');
    assert(await page.getByRole('dialog').isVisible());
-   await sleep(650);await focus('Escape',trigger,'Xuất CSV',null,'BC-03: close preview restores focus');
+   await sleep(650);await focus('Escape',trigger,'Xuất CSV',null,'BC-03: close preview restores focus','button');
    assert.equal(await page.getByRole('dialog').count(),0);assert.deepEqual(bad,[]);assert(reads.length>0);
  } finally {await page.close();}
 }

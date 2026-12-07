@@ -22,6 +22,42 @@ import {
   renderAttemptsUi,
 } from "./attempt-fixtures";
 
+it.each(["same", "another actor", "another attempt", "permission removed"] as const)(
+  "restores the essay on page two without restoring a stale ticket context: %s",
+  async (source) => {
+    const id = crypto.randomUUID(), ticket = crypto.randomUUID();
+    const session = makeAttemptSession({
+      permissions: source === "permission removed" ? ["ATTEMPT.VIEW", "GRADING.VIEW"] : ["ATTEMPT.VIEW", "GRADING.VIEW", "SUPPORT.VIEW"],
+    });
+    const items = Array.from({ length: 21 }, (_, index) => makeAttemptItem({
+      itemId: index === 20 ? id : crypto.randomUUID(), displayNo: index + 1,
+      questionType: "ESSAY", inScope: true, outcome: "PENDING_REVIEW",
+    }));
+    fakeApi.get("/api/v1/admin/attempts/{id}", ok(makeAttemptDetail({ state: "PENDING_REVIEW", items })));
+    const path = "/attempts/" + ATTEMPT_1_ID;
+    history.replaceState(null, "", path + "#essay-" + id);
+    sessionStorage.setItem("attempts:essay-return", JSON.stringify({
+      actor: source === "another actor" ? "other" : session.realm + ":" + session.id,
+      attempt: source === "another attempt" ? crypto.randomUUID() : ATTEMPT_1_ID,
+      item: id, context: "?supportTicket=" + ticket,
+    }));
+    const rects = vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue(
+      Object.assign([new DOMRect(0, 0, 120, 32)], { item: () => new DOMRect(0, 0, 120, 32) }),
+    );
+    try {
+      renderAttemptsUi(<AttemptDetailView attemptId={ATTEMPT_1_ID} />, { session });
+      await waitFor(() => expect(document.activeElement?.getAttribute("data-essay-item")).toBe(id));
+      expect(location.hash).toBe("");
+      expect(location.search).toBe(source === "same" ? "?supportTicket=" + ticket : "");
+      expect(sessionStorage.getItem("attempts:essay-return")).toBeNull();
+    } finally {
+      rects.mockRestore();
+      sessionStorage.removeItem("attempts:essay-return");
+      history.replaceState(null, "", "/");
+    }
+  },
+);
+
 it.each([
   {state:"PENDING_REVIEW",read:true,shown:true},
   {state:"SCORED",read:true,shown:true},

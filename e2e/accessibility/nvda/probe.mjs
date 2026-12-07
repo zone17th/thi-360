@@ -1,4 +1,5 @@
 import {adminCases} from './admin.mjs';
+import {namesButton} from './spoken-role.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,12 +18,12 @@ const result={scope:'Student support filters and admin desk, journal and reports
 const log=path.join(out,'speech.log');
 const cursor=()=>smoke?0:fs.statSync(log).size;
 const text=start=>fs.readFileSync(log).subarray(start).toString('utf8').split(/\r?\n/).filter(l=>l.startsWith('Speaking '));
-async function spoken(start,expected,negative) {
+async function spoken(start,expected,negative,role) {
   if(smoke)return;
   for(let i=0;i<64;i++){
     const lines=text(start);
     assert(!negative || !lines.some(l=>l.includes(negative)),'Unfocused control was spoken');
-    if(lines.some(l=>l.includes(expected)))return;
+    if(lines.some(l=>role==='button' ? namesButton(l,expected) : l.includes(expected)))return;
     await sleep(250);
   }
   throw new Error('Expected reader output was not observed.');

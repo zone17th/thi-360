@@ -315,3 +315,5 @@ Cập nhật [gói QA](qa-packet.pre-pr.json) theo các lượt kiểm vùng ả
 Hai bộ công cụ trạm Mac ở trên là bản chia sẻ công khai; tham số kết nối thay địa chỉ của trạm thật. [Đối chiếu bản gốc và bản chia sẻ](public-station-archives.json).
 
 [Kiểm trên PR #35](https://github.com/zone17th/thi-360/pull/35): [NVDA đọc tên bộ lọc HT-01](ht01-hosted-nvda-filter.json) trên Windows; [kiểm ba bản sửa CI theo vùng](pr35-scoped-fixes.json); [sửa focus của liên kết quay lại](desk-skip-back-speech.json) sau khi bỏ qua thanh điều hướng quản trị. Các kết quả được ghi theo bản đã chạy.
+
+[Sau review trên PR](pr35-reviewed-fixes.json): đã sửa tranh chấp khi mở hai tệp trên iOS, giữ đúng nguồn khi quay lại từ chi tiết Nhật ký và giảm số hàng đưa vào Java khi phân trang. Các kết quả iPhone ở trên giữ nguyên bản đã chạy. Trên bản sửa trình xem tệp, chỉ hai luồng biên nhận cần chạy lại với app đã ký.

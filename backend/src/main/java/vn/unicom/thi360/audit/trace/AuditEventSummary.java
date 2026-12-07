@@ -9,7 +9,7 @@ import vn.unicom.thi360.audit.spi.AuditOutcome;
 
 /** Direct event projection. Related objects and contact fields are deliberately absent. */
 public record AuditEventSummary(UUID id, Instant occurredAt, UUID actorId, AuditActorType actorType,
-        String module, String action, String targetType, String targetId, AuditOutcome outcome, String traceId) {
+        String module, String action, String targetType, String targetId, AuditOutcome outcome, String traceId) implements AuditSubject {
     AuditEventResponse asListItem() {
         return asListItem(null);
     }

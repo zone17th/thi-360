@@ -47,10 +47,7 @@ struct SupportConversation: View {
     @State private var receiptKey: String?
     @State private var fetchingReceipt = false
     @State private var receiptFailed = false
-    @State private var preview: Preview?
-    @State private var fileError = false
-
-    private struct Preview: Identifiable { let id: UUID; let content: SupportSelection }
+    @State private var files = SupportFilePreview()
     private func s(_ k: String) -> String { SupportStrings.text(k,locale) }
     var body: some View {
         List {
@@ -76,7 +73,7 @@ struct SupportConversation: View {
                         Text(verbatim: m.text).accessibilityIdentifier("support.message." + m.id.uuidString.lowercased())
                         Text(m.receivedAt, style: .date).font(.caption)
                         ForEach(m.files) { file in
-                            Button { Task { await show(file) } } label: {
+                            Button { show(file) } label: {
                                 Label(file.name, systemImage: "paperclip").frame(minHeight:44)
                             }
                             .buttonStyle(.borderless)
@@ -99,7 +96,7 @@ struct SupportConversation: View {
             }
             if loading { ProgressView() }
             if loadFailed { Button(s("support.retry")) { Task { await load(reset:true) } }.accessibilityIdentifier("support.detail.unavailable") }
-            if fileError { Text(s("support.fileUnavailable")).accessibilityIdentifier("support.fileUnavailable") }
+            if files.failed { Text(s("support.fileUnavailable")).accessibilityIdentifier("support.fileUnavailable") }
         }
         .toolbar {
             if ticket != nil {
@@ -116,12 +113,16 @@ struct SupportConversation: View {
         .onDisappear {
             visible = false
             presentation = UUID()
+            files.close()
             loading = false
             updates = SupportMessageUpdates()
         }
         .task(id:id) { await load(reset:true) }.refreshable { await load(reset:true) }
-        .onChange(of: scene) { _, new in if new != .active { preview = nil } }
-        .sheet(item:$preview) { item in
+        .onChange(of: scene) { _, new in if new != .active { files.close() } }
+        .onChange(of: id) { _, _ in files.close() }
+        .onChange(of: session?.currentAccountId) { _, _ in files.close() }
+        .onChange(of: session?.state) { _, new in if new != .active { files.close() } }
+        .sheet(item: Binding(get: { files.item }, set: { if $0 == nil { files.close() } })) { item in
             NavigationStack {
                 Group {
                     if item.content.media == .pdf { SupportPDF(data:item.content.data) }
@@ -131,14 +132,14 @@ struct SupportConversation: View {
                 #if DEBUG
                 .accessibilityIdentifier("support.preview." + SHA256.hash(data:item.content.data).map { String(format:"%02x", $0) }.joined())
                 #endif
-                .toolbar { Button(s("support.close")) { preview = nil }.accessibilityIdentifier("support.preview.close") }
+                .toolbar { Button(s("support.close")) { files.close() }.accessibilityIdentifier("support.preview.close") }
                 .task(id:item.id) {
                     while !Task.isCancelled {
                         do {
                             try await Task.sleep(for: .seconds(5))
-                            guard case .ok = try await services.gateway.client.headMySupportFile(path:.init(id:item.id.uuidString)) else { throw SupportFailure.service }
+                            guard case .ok = try await services.gateway.client.headMySupportFile(path:.init(id:item.fileID.uuidString)) else { throw SupportFailure.service }
                         } catch {
-                            if !Task.isCancelled { preview=nil; fileError=true }
+                            if !Task.isCancelled { files.revoked(item.id) }
                             return
                         }
                     }
@@ -155,13 +156,12 @@ struct SupportConversation: View {
             receiptKey=key; receiptFailed=key == nil
         } catch { receiptKey=nil; receiptFailed=true }
     }
-    @MainActor private func show(_ file: SupportFile) async {
-        preview=nil; fileError=false
-        do {
-            let bytes = try await services.gateway.content(file.id)
-            guard scene == .active, !Task.isCancelled else { return }
-            preview = Preview(id:file.id,content:bytes)
-        } catch { fileError=true }
+    @MainActor private func show(_ file: SupportFile) {
+        let thread = presentation
+        files.open(file.id, isCurrent: {
+            visible && presentation == thread && scene == .active && ticket?.id == id
+                && session?.state == .active && session?.currentAccountId == services.owner
+        }, load: { try await services.gateway.content($0) })
     }
     @MainActor private func load(reset:Bool) async {
         guard !loading else { return }
@@ -184,7 +184,7 @@ struct SupportConversation: View {
             }
         } catch {
             guard presentation == requestPresentation, !Task.isCancelled else { return }
-            ticket=nil; receiptKey=nil; messages=[]; cursor=nil; preview=nil; loadFailed=true
+            ticket=nil; receiptKey=nil; messages=[]; cursor=nil; files.close(); loadFailed=true
         }
     }
 }

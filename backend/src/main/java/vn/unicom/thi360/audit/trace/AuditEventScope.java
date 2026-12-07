@@ -42,7 +42,7 @@ class AuditEventScope {
         this.current = current;
     }
 
-    static Kind kind(AuditEventSummary row) {
+    static Kind kind(AuditSubject row) {
         if ("INCIDENT".equals(row.targetType())) {
             return "support".equals(row.module()) && "INCIDENT_CREATED".equals(row.action()) ? Kind.INCIDENT : Kind.UNRESOLVED;
         }
@@ -77,7 +77,7 @@ class AuditEventScope {
         };
     }
 
-    private static Kind matches(AuditEventSummary row, String module, String target, Kind allowed) {
+    private static Kind matches(AuditSubject row, String module, String target, Kind allowed) {
         return module.equals(row.module()) && target.equals(row.targetType()) && row.targetId() != null
                 ? allowed : Kind.UNRESOLVED;
     }
@@ -128,7 +128,7 @@ class AuditEventScope {
             });
         }
 
-        Bindings bindings(Collection<AuditEventSummary> batch) {
+        Bindings bindings(Collection<? extends AuditSubject> batch) {
             var ticketIds = new HashSet<UUID>();
             var incidentIds = new HashSet<UUID>();
             for (var row : batch) {
@@ -153,7 +153,7 @@ class AuditEventScope {
                     incidentIds.isEmpty() ? Set.of() : graph.visibleIncidents(Set.copyOf(incidentIds)));
         }
 
-        boolean visible(AuditEventSummary row, UUID account, Bindings bindings) {
+        boolean visible(AuditSubject row, UUID account, Bindings bindings) {
             var kind = kind(row);
             if (kind == Kind.INCIDENT) {
                 var id = exactUuid(row.targetId());

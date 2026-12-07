@@ -6,6 +6,7 @@ import {StatusFilterTabs} from "@/components/list-filter/status-filter-tabs";
 import {FilterInput,QuerySelect} from "@/components/list-filter/filter-fields";
 import {FILTER_FORM,FILTER_TOGGLES} from "@/features/users/components/list-filters";
 import {useRouter,useSearchParams} from "next/navigation";
+import Link from "next/link";
 import {useEffect,useMemo,useRef} from "react";
 import {EventTime} from "@/features/audit/event-time";
 import {categories,cleanFilter,listHref,queueQuery,states} from "./filters";
@@ -68,7 +69,7 @@ export function Queue(){
  <FilterInput label={t("code")} name="code" search defaultValue={params.get("code")??""}/>
  <QuerySelect name="category" initial={params.get("category")??""} label={t("category")} options={[{value:"",label:t("all")},...categories.map(v=>({value:v,label:t(v)}))]}/>
  <div className="col-span-full flex flex-wrap items-center gap-2"><Button type="submit">{t("apply")}</Button>
- <Button asChild variant="secondary"><a href="/support">{t("clearFilters")}</a></Button></div></div>
+ <Button asChild variant="secondary"><Link href="/support">{t("clearFilters")}</Link></Button></div></div>
  <details open={["accountId","assigneeId","from","until","unassigned","oldestFirst"].some(k=>Boolean(params.get(k)))} className="border-t border-border pt-3">
  <summary className="cursor-pointer text-label font-medium">{t("moreFilters")}</summary>
  <div className={FILTER_FORM+" mt-3"}>

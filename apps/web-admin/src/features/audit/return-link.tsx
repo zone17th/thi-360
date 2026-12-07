@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { cleanFilter, ticketContext } from "../support/filters";
 
 function allowedReturn(path:string){
@@ -11,33 +11,48 @@ function allowedReturn(path:string){
   return !search||cleanFilter(new URLSearchParams(search)).toString()===search;
 }
 
+const sourceKey = "journal-return";
+const listKey = "journal-verified-list";
+const handoffKey = "journal-list-handoff";
+
+function subscribe(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+// Back replaces the event document with a fresh list. Carry the verified entry
+// across that one navigation, bound to its viewer, filters and exact event row.
+export function rememberEventReturn(list: URL, target: URL) {
+  const event = /^\/audit\/events\/([\w-]+)$/.exec(location.pathname);
+  const marker = sessionStorage.getItem(sourceKey);
+  if (!event || !marker || list.origin !== location.origin || list.pathname !== "/audit" ||
+      target.origin !== list.origin || target.pathname !== list.pathname ||
+      target.search !== list.search || target.hash !== "#event-" + event[1] ||
+      sessionStorage.getItem(listKey) !== JSON.stringify([marker, list.pathname + list.search])) return;
+  sessionStorage.setItem(handoffKey, JSON.stringify([marker, location.origin + location.pathname + location.search, target.href]));
+}
+
 // A return parameter alone never establishes that the user visited the source.
 export function useReturnPath(path: string | null, scope: string) {
-  const [verified, setVerified] = useState<{
-    scope: string;
-    path: string;
-  } | null>(null);
-  useEffect(() => {
-    if (
-      !path ||
-      !allowedReturn(path)
-    )
-      return;
-    const key = "journal-return",
-      marker = JSON.stringify({ scope, path });
+  const marker = JSON.stringify({ scope, path });
+  const verified = useSyncExternalStore(subscribe, () => {
+    if (!path || !allowedReturn(path)) return null;
+    const entry = history.state?.journalSource;
+    if (entry != null) return entry === marker ? path : null;
     const ref = document.referrer ? new URL(document.referrer) : null;
-    if (
-      ref?.href === location.origin + path ||
-      history.state?.journalSource === marker ||
-      (ref?.origin === location.origin &&
-        ref.pathname === "/audit" &&
-        ref.searchParams.get("returnTo") === path &&
-        sessionStorage.getItem(key) === marker)
-    ) {
+    if (ref?.href === location.origin + path) return path;
+    if (ref?.origin !== location.origin || sessionStorage.getItem(sourceKey) !== marker) return null;
+    if (ref.pathname === "/audit" && ref.searchParams.get("returnTo") === path) return path;
+    return sessionStorage.getItem(handoffKey) === JSON.stringify([marker, ref.href, location.href]) ? path : null;
+  }, () => null);
+
+  useEffect(() => {
+    if (verified) {
       history.replaceState({ ...history.state, journalSource: marker }, "");
-      sessionStorage.setItem(key, marker);
-      setVerified({ scope, path });
+      sessionStorage.setItem(sourceKey, marker);
+      sessionStorage.setItem(listKey, JSON.stringify([marker, location.pathname + location.search]));
+      sessionStorage.removeItem(handoffKey);
     }
-  }, [path, scope]);
-  return verified?.scope === scope && verified.path === path ? path : null;
+  }, [verified, marker]);
+  return verified;
 }

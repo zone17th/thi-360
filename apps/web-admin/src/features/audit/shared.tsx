@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { loadSession, SESSION_QUERY_KEY } from "@/features/session/api";
 import { getErrorStatus } from "@/lib/api/query-client";
+import { rememberEventReturn } from "./return-link";
 import en from "./en.json";
 import vi from "./vi.json";
 
@@ -85,7 +86,10 @@ export function Back({ href, className="underline", children }: { href: string; 
     } else if (previous?.origin === location.origin && previous.pathname === fallback.pathname) {
       // Reload the scoped list with its original filters and the exact row to focus.
       // A restored browser document can otherwise remain frozen in its loading state.
-      location.replace(previous.pathname + previous.search + fallback.hash);
+      const list = new URL(previous);
+      list.hash = fallback.hash;
+      rememberEventReturn(previous, list);
+      location.replace(list.href);
     } else location.assign(target);
   }
   useEffect(() => {

@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.domain.Sort;
@@ -63,8 +65,11 @@ class DirectAuditScopeTests {
             rows.keySet().retainAll(requested);
             return rows;
         });
-        when(store.candidates(any(), eq(false), any(), org.mockito.ArgumentMatchers.isNull()))
-                .thenAnswer(inv -> List.of(denied, unknown, otherOwner, allowed).stream());
+        when(store.scopeCounts(any(), eq(false), org.mockito.ArgumentMatchers.isNull())).thenAnswer(inv ->
+                List.of(denied, unknown, otherOwner, allowed).stream().map(row -> new DirectAuditStore.ScopeCount(
+                        row.module(),row.action(),row.targetType(),row.targetId(),row.targetId(),1)));
+        when(store.scopedPage(any(), eq(false), org.mockito.ArgumentMatchers.isNull(), any(),
+                eq(List.of(allowed.targetId())), eq(false))).thenReturn(List.of(allowed));
         when(store.publishedFields(List.of(), false)).thenReturn(Map.of());
     }
 
@@ -81,6 +86,26 @@ class DirectAuditScopeTests {
         assertThat(next.totalItems()).isOne();
         assertThat(next.items()).isEmpty();
         verify(access, org.mockito.Mockito.times(2)).requirePermission(session, Permission.AUDIT_VIEW);
+    }
+
+    @Test
+    void manyMixedScopesDoNotBuildUnboundedSqlParametersOrDrainTheCandidateStream() {
+        when(store.scopeCounts(any(),eq(false),org.mockito.ArgumentMatchers.isNull())).thenAnswer(inv ->
+                IntStream.range(0,600).mapToObj(i -> {
+                    var r = (i % 2 == 0) ? denied : allowed;
+                    return new DirectAuditStore.ScopeCount(r.module(),"ACTION_"+i,r.targetType(),r.targetId(),
+                            "group-"+i,5);
+                }));
+        var consumed = new AtomicInteger();
+        when(store.candidates(any(),eq(false),any(),org.mockito.ArgumentMatchers.isNull())).thenAnswer(inv ->
+                IntStream.range(0,3000).mapToObj(i -> {
+                    consumed.incrementAndGet();
+                    return i % 2 == 0 ? denied : allowed;
+                }));
+        var page = reader.list(filter,new PageQuery(1,20,Sort.unsorted()));
+        assertThat(page.totalItems()).isEqualTo(1500);
+        assertThat(page.items()).hasSize(20).allMatch(item -> item.id().equals(allowed.id()));
+        assertThat(consumed.get()).isLessThanOrEqualTo(DirectAuditStore.BATCH);
     }
 
     @Test
@@ -108,7 +133,7 @@ class DirectAuditScopeTests {
         doThrow(new DataAccessResourceFailureException("fixture")).when(tickets).lookup(any());
         assertThatThrownBy(() -> reader.list(filter, new PageQuery(0, 1, Sort.unsorted())))
                 .isInstanceOf(DataAccessResourceFailureException.class);
-        when(store.candidates(any(), eq(false), any(), org.mockito.ArgumentMatchers.isNull())).thenThrow(new DataAccessResourceFailureException("fixture"));
+        when(store.scopeCounts(any(),eq(false),org.mockito.ArgumentMatchers.isNull())).thenThrow(new DataAccessResourceFailureException("fixture"));
         assertThatThrownBy(() -> reader.list(filter, new PageQuery(0, 1, Sort.unsorted())))
                 .isInstanceOf(DataAccessResourceFailureException.class);
     }
@@ -121,7 +146,7 @@ class DirectAuditScopeTests {
         var result = reader.list(f, new PageQuery(0, 1, Sort.unsorted()));
         assertThat(result.totalItems()).isZero();
         verify(money).paymentByExactCode(code);
-        verify(store, never()).candidates(any(), eq(false), any(), any());
+        verify(store, never()).scopeCounts(any(), eq(false), any());
     }
 
     @Test

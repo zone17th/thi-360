@@ -74,7 +74,7 @@ class DirectAuditLookupArchiveIT extends AbstractIntegrationTest {
     @Autowired SecurityProperties security;
     @Autowired EventWorkflowBindingReader eventBindings;
     @Autowired WorkflowEvidenceReader workflow;
-    @Autowired DirectAuditStore auditStore;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean DirectAuditStore auditStore;
     @Autowired MoneyTraceFeed money;
     @Autowired AdminOrderVisibility orderVisibility;
     @Autowired OperationsAccess operationsAccess;
@@ -178,6 +178,52 @@ class DirectAuditLookupArchiveIT extends AbstractIntegrationTest {
 
     private MockHttpServletRequestBuilder period() {
         return get(PATH).with(viewer()).param("from", OCCURRED.toString()).param("to", OCCURRED.toString());
+    }
+
+    @Test
+    void firstPageOnlyTransfersVisibilityGroupsAndAuthorizedPage() throws Exception {
+        UUID actor = UUID.randomUUID();
+        new TransactionTemplate(transactions).executeWithoutResult(tx -> partitions.ensureQuarterPartitionFor(Instant.now()));
+        jdbc.update("""
+                INSERT INTO audit.audit_event(id,occurred_at,actor_id,actor_type,module,action,target_type,target_id,outcome)
+                SELECT gen_random_uuid(),now()-(i * interval '1 second'),?,1,
+                    CASE WHEN i<=6000 THEN 'reporting' ELSE 'identity' END,
+                    CASE WHEN i<=6000 THEN 'EXPORT_DONE' ELSE 'USER_UPDATED' END,
+                    CASE WHEN i<=6000 THEN 'EXPORT' ELSE 'USER' END,gen_random_uuid()::text,1
+                FROM generate_series(1,18000) i
+                """, actor);
+        var f = new DirectAuditReader.Filters(new vn.unicom.thi360.audit.spi.AuditQueryCriteria(null,null,actor,null,null,null),
+                null,null,null,null,null,null,null,null);
+        long baseline = new TransactionTemplate(transactions).execute(tx -> {
+            try (var rows = auditStore.candidates(f,false,org.springframework.data.domain.Sort.unsorted(),null)) {
+                return rows.count();
+            }
+        });
+        assertThat(baseline).isEqualTo(18000);
+        org.mockito.Mockito.clearInvocations(auditStore);
+        var groups = new java.util.concurrent.atomic.AtomicInteger();
+        var returned = new java.util.concurrent.atomic.AtomicInteger();
+        org.mockito.Mockito.doAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            var stream = (java.util.stream.Stream<DirectAuditStore.ScopeCount>)inv.callRealMethod();
+            return stream.peek(r -> groups.incrementAndGet());
+        }).when(auditStore).scopeCounts(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.eq(false),
+                org.mockito.ArgumentMatchers.isNull());
+        org.mockito.Mockito.doAnswer(inv -> {
+            var page = (java.util.List<?>) inv.callRealMethod();
+            returned.addAndGet(page.size());
+            return page;
+        }).when(auditStore).scopedPage(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.eq(false),
+                org.mockito.ArgumentMatchers.isNull(),org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.anyList(),org.mockito.ArgumentMatchers.anyBoolean());
+        mockMvc.perform(get(PATH).with(viewer()).param("actorId",actor.toString()).param("size","20"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(12000))
+                .andExpect(jsonPath("$.items.length()").value(20))
+                .andExpect(jsonPath("$.items[0].module").value("identity"));
+        assertThat(groups.get()).isEqualTo(2);
+        assertThat(returned.get()).isEqualTo(20);
+        org.mockito.Mockito.verify(auditStore,org.mockito.Mockito.never()).candidates(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.anyBoolean(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.any());
     }
 
     @Test
