@@ -67,7 +67,7 @@ class VsatEnglishTemplatesIT extends AbstractIntegrationTest {
         return sections;
     }
 
-    /** Row 1: one part, four rows 7 + 8 + 5 + 5, 25 questions, 60 minutes, 150 points, locked. */
+    /** Row 1: one part, four rows 7 + 8 + 5 + 5, 25 questions, 60 minutes, 150 points (row counts not locked since uniworkos 1769). */
     @Test
     void fullTemplateTotals() {
         JsonNode template = template(FULL);
@@ -84,7 +84,8 @@ class VsatEnglishTemplatesIT extends AbstractIntegrationTest {
         assertThat(template.path("timing").asText()).isEqualTo("SHARED");
         assertThat(template.path("durationMinutes").asInt()).isEqualTo(60);
         assertThat(template.path("maxScore").decimalValue()).isEqualByComparingTo("150");
-        assertThat(template.path("fixedBlockCounts").asBoolean()).isTrue();
+        // V202612071511 (uniworkos 1769): the template no longer locks its row counts.
+        assertThat(template.path("fixedBlockCounts").asBoolean()).isFalse();
         assertThat(template.path("fixedCounts").asBoolean()).isFalse();
         assertThat(template.path("scope").asText()).isEqualTo("SUBJECT");
         assertThat(template.path("subjectCode").asText()).isEqualTo("ANH");
