@@ -1,0 +1,24 @@
+name: NativeHinge
+options:
+  deploymentTarget: { iOS: "27.1" }
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+  SWIFT_VERSION: "5.0"
+  CODE_SIGN_IDENTITY: "-"
+  CODE_SIGN_STYLE: Manual
+targets:
+  HingeControl:
+    type: application
+    platform: iOS
+    sources: [Anchor.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.hinge.control, TARGETED_DEVICE_FAMILY: "1,2" }
+  HingeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Hinge.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.hinge.control.tests, TEST_TARGET_NAME: HingeControl }
+    dependencies: [{ target: HingeControl }]
+schemes:
+  HingeControl:
+    build: { targets: { HingeControl: all, HingeUITests: [test] } }
+    test: { targets: [HingeUITests] }

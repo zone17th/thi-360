@@ -1,0 +1,30 @@
+name: Native Duo hinge control
+on:
+  push:
+    branches: [ci/UNI-3032-duo-hinge-native]
+    paths: ['.github/workflows/uni3032-hinge-native.yml', 'e2e/fixtures/duo-hinge-native/**']
+permissions:
+  contents: read
+jobs:
+  hinge:
+    runs-on: xcode-27
+    timeout-minutes: 22
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test one native hinge transition and restore
+        working-directory: e2e/fixtures/duo-hinge-native
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          python3 -B run.py
+          node verify.mjs evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-duo-hinge-control
+          path: e2e/fixtures/duo-hinge-native/evidence/
+          retention-days: 3
