@@ -60,8 +60,7 @@ test("H-SCA Toán cả môn: tạo, dòng theo mẫu, kiểm tra, sinh thử, c�
   expect(blocks[2]!.map((block) => [block.questionType, block.questionCount])).toEqual([["SHORT_ANSWER", 10]]);
   await expectStructureQuestions(page, /40/);
 
-  // Dòng lấy câu bị mẫu khóa trên Danh sách dòng (FTM R-7, H42): lý do khóa chữ, ô số câu chỉ đọc,
-  // cách lấy khóa, dạng câu chỉ đọc ở [data-template-facts], không có nút xóa nhóm.
+  // Dòng lấy câu theo mẫu trên Danh sách dòng: dạng câu chỉ đọc ở [data-template-facts], không có nút xóa nhóm.
   const firstBlock = allSections(structure).flatMap((section) => section.blocks ?? [])[0]!;
   await openBlockInUi(page, id, firstBlock.id!, firstBlock.name);
   const rowEditor = page.locator(`[data-form-row-editor="${firstBlock.id}"]`);
@@ -73,10 +72,10 @@ test("H-SCA Toán cả môn: tạo, dòng theo mẫu, kiểm tra, sinh thử, c�
   await expect(countCell).toHaveValue("20");
   await expect(rowEditor.locator("[data-template-facts]")).toContainText("Một đáp án");
   await expect(page.getByRole("button", { name: /^Xóa nhóm / })).toHaveCount(0);
-  // Nhóm do mẫu khóa không cho đổi cách lấy câu.
-  await expect(page.getByRole("radio", { name: /^Câu chùm/ })).toBeDisabled();
+  // uniworkos 1769: mẫu không còn khóa dòng, nên cách lấy câu cũng đổi được.
+  await expect(page.getByRole("radio", { name: /^Câu chùm/ })).toBeEnabled();
 
-  // Lưu qua giao diện (đổi tên nhóm: giá trị sửa được vô hại khi dòng bị khóa).
+  // Lưu qua giao diện (đổi tên nhóm).
   await renameFirstBlockAndSaveInUi(page, admin, id);
 
   const check = await continueToReviewInUi(page, id);
