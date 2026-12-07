@@ -204,11 +204,15 @@ export type AudioRequirement = "ANY" | "REQUIRED" | "FORBIDDEN";
 export type MapidMode = "ALL" | "MATRIX";
 export type MapidRuleType = "PRESENT" | "COUNT" | "ONLY_IN_GROUP" | "SOURCE";
 export type MapidComparator = "EXACT" | "AT_LEAST";
+/** Loại câu mà quy tắc của môn áp dụng (uniworkos UNI-1770): mọi dòng câu đơn hoặc mọi dòng câu chùm. */
+export type MapidQuestionKind = "SINGLE" | "SET";
 
 export interface MapidRule {
   id: string;
   type: MapidRuleType;
   groupId?: string | null;
+  /** Chỉ khi không có `groupId`: quy tắc của môn thu hẹp vào các dòng cùng loại câu. */
+  questionKind?: MapidQuestionKind | null;
   nodeIds: string[];
   comparator?: MapidComparator;
   count?: number | null;

@@ -295,6 +295,7 @@ function mapMapidRules(rules: readonly Schemas["MapidRule"][]): MapidRule[] {
     id: rule.id ?? "",
     type: rule.type ?? "PRESENT",
     groupId: rule.groupId ?? null,
+    ...(rule.questionKind ? { questionKind: rule.questionKind } : {}),
     nodeIds: rule.nodeIds ?? [],
     ...(rule.comparator ? { comparator: rule.comparator } : {}),
     ...(rule.count !== undefined && rule.count !== null ? { count: rule.count } : {}),

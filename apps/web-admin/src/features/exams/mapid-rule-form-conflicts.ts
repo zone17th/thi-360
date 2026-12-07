@@ -1,5 +1,5 @@
 import type { KnowledgeIndexEntry } from "@/features/content/knowledge-tree";
-import { ruleCount, ruleUnits } from "./mapid-rules";
+import { isKindRule, ruleCount, ruleUnits } from "./mapid-rules";
 import type { ExamSection, MapidRule } from "./types";
 
 type MapidRuleConflictCode =
@@ -121,7 +121,7 @@ function normalizeRule(rule: MapidRule, section: ExamSection): NormalizedRule {
             : 0
           : 0;
   const exact = hasNumber && rule.comparator === "EXACT" ? min : null;
-  const units = groupId === null ? section.questionCount : ruleUnits(section, { groupId });
+  const units = groupId === null && !rule.questionKind ? section.questionCount : ruleUnits(section, rule);
   const nonEmpty = units === null || units > 0;
   return { rule, groupId, nodeIds: rule.nodeIds, hasNumber, min, exact, units, nonEmpty };
 }
@@ -145,7 +145,7 @@ export function checkMapidRuleConflicts({
 
   const cand = normalizeRule(candidate, section);
   const existing = (section.mapidRules ?? [])
-    .filter((rule) => rule.id !== candidate.id && rule.nodeIds.length > 0 && (!rule.groupId || activeBlockIds.has(rule.groupId)))
+    .filter((rule) => rule.id !== candidate.id && rule.nodeIds.length > 0 && !isKindRule(rule) && (!rule.groupId || activeBlockIds.has(rule.groupId)))
     .map((rule) => normalizeRule(rule, section));
 
   // 1a. Capacity exceeded
@@ -171,6 +171,9 @@ export function checkMapidRuleConflicts({
       nodeIds: cand.nodeIds,
     };
   }
+
+  // A rule of one question kind (uniworkos UNI-1770) is only bounded by the units of its kind, as `MapidRuleConflicts` on the server.
+  if (isKindRule(candidate)) return { kind: "OK" };
 
   // 1a'. UNI-2824 point 4: the whole-subject source is the outer boundary of every group rule.
   if (cand.groupId !== null) {
@@ -578,7 +581,8 @@ export function allocatedRuleQuestions(
       unkeyedDemand += demand;
       continue;
     }
-    const groupId = rule.groupId ?? null;
+    // Một loại câu (uniworkos UNI-1770) là một phạm vi riêng nằm trong toàn môn, như một nhóm.
+    const groupId = rule.groupId ?? (rule.questionKind ? `kind:${rule.questionKind}` : null);
     const existing = nodes.find(
       (item) => item.groupId === groupId && nodesEquivalent(item.nodeIds, rule.nodeIds, knowledgeIndex),
     );

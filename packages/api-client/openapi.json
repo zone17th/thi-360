@@ -11447,6 +11447,10 @@
           "percent" : {
             "type" : "number"
           },
+          "questionKind" : {
+            "enum" : [ "SINGLE", "SET" ],
+            "type" : "string"
+          },
           "type" : {
             "enum" : [ "PRESENT", "COUNT", "ONLY_IN_GROUP", "SOURCE" ],
             "type" : "string"

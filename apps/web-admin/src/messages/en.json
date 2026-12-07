@@ -7135,6 +7135,7 @@
         "entryCount": "Question count",
         "entryPercent": "Percentage",
         "issues": {
+          "COUNT_ABOVE_KIND": "The count exceeds the questions of the {kind, select, SET {question sets} other {single questions}} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_GROUP": "The count exceeds the question count of group {scope} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_TOTAL": "The count is above the question count of the subject ({total, number}). Enter a number that is not larger than the question count of the subject.",
           "GROUP_MISSING": "The selected group no longer exists. Choose the scope again.",
@@ -7178,6 +7179,9 @@
           "subject": "Whole subject",
           "subjectCount": "Whole subject · {total, plural, one {# question} other {# questions}}",
           "subjectHint": "{subject} · whole subject",
+          "kind": "{kind, select, SET {All question sets} other {All single questions}} · {units, plural, one {# question} other {# questions}}",
+          "kindUnknown": "{kind, select, SET {All question sets} other {All single questions}}",
+          "kindHint": "Rows: {rows}",
           "subjectHintCount": "{subject} · {total, plural, one {# question} other {# questions}}"
         },
         "summary": {
@@ -7195,6 +7199,7 @@
           "ONLY_IN_GROUP_EXACT_PERCENT": "{topics} may only appear in group {group}, taking exactly {count, plural, one {# question} other {# questions}} ({percent, number}%).",
           "ONLY_IN_GROUP_EXACT_PERCENT_UNKNOWN": "{topics} may only appear in group {group}, taking exactly {percent, number}% of questions.",
           "PRESENT": "{scopePhrase}, include at least 1 question on {topics}.",
+          "SOURCE_KIND": "{kind, select, SET {Question sets} other {Single questions}} draw only questions on {topics}. The other question kind may still draw these topics.",
           "SOURCE_GROUP": "Group {group} draws only questions on {topics}. Other groups may still draw these topics.",
           "SOURCE_SUBJECT": "The whole subject draws only questions on {topics}.",
           "label": "Rule summary",
@@ -7203,6 +7208,8 @@
           "pendingScope": "Choose a valid scope to preview the rule summary.",
           "pendingType": "Select a rule type to preview the rule summary.",
           "scopeGroup": "In {units, plural, one {# question} other {# questions}} of {group}",
+          "scopeKind": "In {units, plural, one {# question} other {# questions}} of the {kind, select, SET {question sets} other {single questions}}",
+          "scopeKindUnknown": "{kind, select, SET {In the question sets} other {In the single questions}}",
           "scopeGroupUnknown": "In group {group}",
           "scopeSubject": "Across the whole subject",
           "scopeSubjectCount": "Across {total, plural, one {# question} other {# questions}} of the whole subject"
@@ -7277,6 +7284,7 @@
         "pausedInvalid": "{count, plural, one {# rule points to a deleted group} other {# rules point to deleted groups}}. Switch to “By MAPID matrix” to fix or delete the rules before saving."
       },
       "rule": "Rule",
+      "scopeKind": "{kind, select, SET {All question sets} other {All single questions}}",
       "scopeDeleted": "Deleted group",
       "scopeSubject": "Whole subject",
       "sentence": {
@@ -7305,11 +7313,13 @@
         "SUBJECT_BELOW_GROUPS": "The groups need {allocated, number} questions ({shares}), more than this rule allows.",
         "GROUP_ABOVE_SUBJECT": "The whole subject has only {remaining, number} questions on {topics} left for this group ({rule}).",
         "ABOVE_UNITS_GROUP": "The group has only {units, number} questions after the structure change.",
+        "ABOVE_UNITS_KIND": "This question kind has only {units, number} questions after the structure change.",
         "ABOVE_UNITS_SUBJECT": "The subject has only {units, number} questions after the structure change.",
         "ABOVE_ONLY_GROUP": "{topics} may appear only in group {group}, which has {units, number} questions.",
         "OUTSIDE_SUBJECT_SOURCE": "The MAPIDs are outside the whole-subject source ({rules}). Change the MAPIDs or delete the rule.",
         "fixGroup": "Lower group {group} to {count, number}",
         "fixRaiseSubject": "Raise whole subject to {count, number}",
+        "fixKind": "Lower {kind, select, SET {question sets} other {single questions}} to {count, number}",
         "fixLowerSubject": "Lower whole subject to {count, number}"
       }
     },
