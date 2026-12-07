@@ -22,10 +22,10 @@ import {
 test.setTimeout(SCENARIO_TIMEOUT_MS);
 
 /**
- * Nghiệm thu bổ sung H-SCA/V-SAT (QA addendum mục 1): H-SCA Toán cả môn. Tạo ở bước 1, các dòng lấy câu của mẫu khóa
- * (`fixedBlockCounts`, H42) ở bước 2, kiểm tra, sinh thử và công bố được. Mọi bước đi qua giao diện.
+ * Nghiệm thu bổ sung H-SCA/V-SAT (QA addendum mục 1): H-SCA Toán cả môn. Tạo ở bước 1, dòng lấy câu theo mẫu,
+ * số câu sửa được (uniworkos 1769) ở bước 2, kiểm tra, sinh thử và công bố được. Mọi bước đi qua giao diện.
  */
-test("H-SCA Toán cả môn: tạo, dòng khóa, kiểm tra, sinh thử, công bố", async ({ context, page }) => {
+test("H-SCA Toán cả môn: tạo, dòng theo mẫu, kiểm tra, sinh thử, công bố", async ({ context, page }) => {
   await loginAdmin(context, "vi");
 
   const id = await createExamInUi(page, {
@@ -66,11 +66,11 @@ test("H-SCA Toán cả môn: tạo, dòng khóa, kiểm tra, sinh thử, công b
   await openBlockInUi(page, id, firstBlock.id!, firstBlock.name);
   const rowEditor = page.locator(`[data-form-row-editor="${firstBlock.id}"]`);
   await expect(rowEditor).toBeVisible();
-  await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveText("Theo mẫu đề chuẩn, không đổi số lượng");
+  // uniworkos 1769: số câu của dòng H-SCA Toán theo môn sửa được, không còn lý do khóa số lượng.
+  await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveCount(0);
   const countCell = blockCountCell(page);
-  await expect(countCell).toHaveJSProperty("readOnly", true);
+  await expect(countCell).toHaveJSProperty("readOnly", false);
   await expect(countCell).toHaveValue("20");
-  await expect(countCell).toHaveAccessibleDescription(/Theo mẫu đề chuẩn, không đổi số lượng/);
   await expect(rowEditor.locator("[data-template-facts]")).toContainText("Một đáp án");
   await expect(page.getByRole("button", { name: /^Xóa nhóm / })).toHaveCount(0);
   // Nhóm do mẫu khóa không cho đổi cách lấy câu.
