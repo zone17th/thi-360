@@ -1,0 +1,25 @@
+name: Holder
+options:
+  deploymentTarget: { iOS: '18.0' }
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+  CODE_SIGN_IDENTITY: '-'
+  SWIFT_VERSION: '5.0'
+targets:
+  Holder:
+    type: application
+    platform: iOS
+    sources: [Provision.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.thi360, TARGETED_DEVICE_FAMILY: '1,2' }
+  HolderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Provision.swift]
+    dependencies: [{ target: Holder }]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.thi360.holdertests
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) HOLDER_ENROLLMENT_TEST'
+schemes:
+  Holder:
+    build: { targets: { Holder: all, HolderTests: [test] } }
+    test: { targets: [HolderTests] }

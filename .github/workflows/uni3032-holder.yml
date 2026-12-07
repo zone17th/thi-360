@@ -1,0 +1,30 @@
+name: Duo holder enrollment
+on:
+  push:
+    branches: [ci/UNI-3032-duo-holder]
+    paths: ['.github/workflows/uni3032-holder.yml','e2e/fixtures/duo-holder/**']
+permissions: { contents: read }
+jobs:
+  holder:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exactly one holder enrollment in its app container
+        working-directory: e2e/fixtures/duo-holder
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          udid=$(xcrun simctl create "UNI3032 Holder Control" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo com.apple.CoreSimulator.SimRuntime.iOS-27-1)
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid"' EXIT
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcodebuild -project Holder.xcodeproj -scheme Holder -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$RUNNER_TEMP/holder-dd" -resultBundlePath "$RUNNER_TEMP/provision.xcresult" -parallel-testing-enabled NO -only-testing:HolderTests/HolderEnrollmentTests/testEnrollInThisAppContainer test
+          data=$(xcrun simctl get_app_container "$udid" vn.unicom.thi360 data)
+          openssl x509 -inform DER -in "$data/Documents/holder.der" -noout -checkend 3600
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/provision.xcresult" > "$RUNNER_TEMP/holder-summary.json"
+          python3 -c 'import json,sys; j=json.load(open(sys.argv[1])); assert [j[k] for k in ("totalTestCount","passedTests","failedTests","skippedTests")]==[1,1,0,0]; assert j["devicesAndConfigurations"][0]["device"]["deviceId"].lower()==sys.argv[2].lower();print("One genuine holder enrollment and bound public certificate verified.")' "$RUNNER_TEMP/holder-summary.json" "$udid"
