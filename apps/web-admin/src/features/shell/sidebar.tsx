@@ -123,6 +123,7 @@ function GroupLinks({
               )}
               onClick={onNavigate}
             >
+              <item.icon aria-hidden className="size-4 shrink-0" />
               {t(`nav.items.${item.id}.label`)}
               {item.id === "grading" && count > 0 && (
                 <span className={styles.badge} aria-label={t("shell.waitingGrading", { count })}>

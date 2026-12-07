@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,5 +39,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm exec turbo run test --filter=!@thi360/e2e --concurrency=1
+      # UNI-3063 (2026-12-07): tests run only for the affected area. Vitest
+      # `--changed <base>` runs the test files related (via the module graph) to
+      # files changed since the PR base, or since the previous develop tip on push.
+      - name: Unit tests (affected only)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: pnpm exec turbo run test --filter=!@thi360/e2e --concurrency=1 -- --changed="$BASE_SHA" --passWithNoTests
       - run: pnpm build
