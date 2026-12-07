@@ -101,17 +101,17 @@ final class HubAction: XCTestCase {
         guard front() else {return XCTFail("Device Hub is not foreground; no click")}
         let bounds=CGDisplayBounds(CGMainDisplayID())
         var screen=XCUIScreen.main.screenshot()
-        var target:PoseTarget?
+        var identifiedPose:PoseTarget?
         let deadline=Date().addingTimeInterval(24)
         repeat {
             guard front() else {return XCTFail("Device Hub lost foreground; no click")}
             screen=XCUIScreen.main.screenshot()
-            if let bitmap=screen.image.cgImage(forProposedRect:nil,context:nil,hints:nil) {target=try identify(bitmap,size:bounds.size)}
-            if target != nil {break}
+            if let bitmap=screen.image.cgImage(forProposedRect:nil,context:nil,hints:nil) {identifiedPose=try identify(bitmap,size:bounds.size)}
+            if identifiedPose != nil {break}
             RunLoop.current.run(until:Date().addingTimeInterval(0.65))
         } while Date()<deadline
         let att=XCTAttachment(screenshot:screen);att.name="Dedicated Device Hub before";att.lifetime = .keepAlways;add(att)
-        let before=try XCTUnwrap(target,"Selected Duo and three pose icons were not verified")
+        let before=try XCTUnwrap(identifiedPose,"Selected Duo and three pose icons were not verified")
         let expected=opening ? 0 : 2, target=opening ? 2 : 0
         guard before.selected==expected && front() else {return XCTFail("Unexpected pose or changed foreground; no click")}
         let point=CGPoint(x:bounds.minX+before.point.x+CGFloat((target-1)*34),y:bounds.minY+before.point.y)
