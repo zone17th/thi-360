@@ -464,11 +464,12 @@ function refineInfo(
   if (values.scope === "SUBJECT" && !values.subjectCode) {
     context.addIssue({ code: "custom", path: ["subjectCode"], message: messages.kindSubjectRequired });
   }
-  if (values.timing === "SHARED" && !positiveInteger(values.sharedDuration)) {
+  const review = values.scope === "SUBJECT" && values.buildMode === "REVIEW";
+  // Bài ôn theo môn đặt thời lượng và thang điểm ở bước 2 (uniworkos 1771).
+  if (values.timing === "SHARED" && !review && !positiveInteger(values.sharedDuration)) {
     context.addIssue({ code: "custom", path: ["sharedDuration"], message: messages.sharedDurationPositive });
   }
   if (values.maxScore === null) {
-    const review = values.scope === "SUBJECT" && values.buildMode === "REVIEW";
     if (!review && kind && kind.maxScore !== null) {
       context.addIssue({ code: "custom", path: ["maxScore"], message: messages.maxScoreRequired });
     }
@@ -502,6 +503,8 @@ interface Step1RequestInput {
 
 export function toCreateExamRequest(input: Step1RequestInput): CreateExamRequest {
   const { selection } = input;
+  // Bài ôn theo môn không gửi cấu trúc, thời lượng, thang điểm: đặt ở bước 2 (uniworkos 1771).
+  const review = selection.scope === "SUBJECT" && selection.buildMode === "REVIEW";
   return {
     name: input.name.trim(),
     code: input.code.trim().toUpperCase(),
@@ -510,10 +513,10 @@ export function toCreateExamRequest(input: Step1RequestInput): CreateExamRequest
     partCodes: selection.scope === "PART" ? selection.partCodes : null,
     subjectCode: selection.subjectCode || null,
     buildMode: selection.scope === "SUBJECT" ? (selection.buildMode ?? "STANDARD") : null,
-    durationMinutes: input.timing === "SHARED" ? input.sharedDuration : null,
-    maxScore: input.maxScore,
+    durationMinutes: input.timing === "SHARED" && !review ? input.sharedDuration : null,
+    maxScore: review ? null : input.maxScore,
     description: input.description.trim() || null,
     instructions: questionHtmlText(input.instructions).trim() ? input.instructions.trim() : null,
-    overview: input.overview,
+    overview: review ? [] : input.overview,
   };
 }

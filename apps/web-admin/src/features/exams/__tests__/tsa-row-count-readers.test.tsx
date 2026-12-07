@@ -9,7 +9,6 @@ import { renderWithProviders } from "@/test/render";
 import { BlockEditor } from "../components/block-editor";
 import { BlockMatrixEditor } from "../components/block-matrix-editor";
 import { ExamStructureSubjectPanel } from "../components/exam-structure-subject-panel";
-import { PracticeReviewSubjectPanel } from "../components/practice-review-subject-panel";
 import { difficultyBudget } from "../difficulty-budget";
 import { groupSize, ruleUnits } from "../mapid-rules";
 import type { BlockMatrix, ExamPart, ExamSection, QuestionBlock } from "../types";
@@ -265,59 +264,6 @@ describe("AC-11 render trực tiếp các màn đọc số câu dòng", () => {
     );
     expect(screen.getByText("Theo độ khó: Đã phân bổ 9 / 9 câu")).toBeInTheDocument();
     expect(screen.queryByText(/Đã phân bổ — \/ —/)).not.toBeInTheDocument();
-  });
-
-  it("PracticeReviewSubjectPanel một nhóm 10 câu: ma trận hiện mẫu số 10", async () => {
-    const user = userEvent.setup();
-    const section: ExamSection = {
-      id: "sec-review",
-      subjectCode: "TOAN",
-      questionCount: 10,
-      knowledgeScope: null,
-      answerQuotas: null,
-      matrix: {
-        mode: "SEPARATE",
-        unit: "COUNT",
-        cells: [],
-        byGrade: [],
-        byDifficulty: [{ code: AXES.difficulties[0]!, value: 10 }],
-      },
-      choiceGroup: null,
-      blocks: [
-        {
-          id: "blk-review",
-          name: "Nhóm duy nhất",
-          questionType: "SINGLE_CHOICE",
-          questionCount: 10,
-          setCount: null,
-          setSize: null,
-          requiredPointsPerQuestion: null,
-          knowledgeScope: null,
-          tagCodes: [],
-          matrix: null,
-          childAnswerType: null,
-          templateGroupCode: null,
-          answerTypeLocked: false,
-        },
-      ],
-    };
-    renderWithProviders(
-      <PracticeReviewSubjectPanel
-        context={makeContext(section)}
-        subjectName="Toán"
-        axes={AXES}
-        labels={LABELS}
-        reference={REF}
-        onChange={() => undefined}
-        step1Count={10}
-        examId="exam-review"
-        minutes={20}
-        maxScore={10}
-      />,
-    );
-    await user.click(screen.getByText(vi_.exams.reviewExam.more));
-    await user.click(screen.getByText(vi_.exams.reviewExam.distribution));
-    expect(screen.getByText("Theo độ khó: Đã phân bổ 10 / 10 câu")).toBeInTheDocument();
   });
 
   it("BlockMatrixEditor SEPARATE với questionCount = null: mẫu số, quy đổi và tổng quy đổi hiện '—', giữ 60+40=100% và 0 nhập rõ, tắt nút đổi đơn vị, mở lại khi có mẫu số", async () => {

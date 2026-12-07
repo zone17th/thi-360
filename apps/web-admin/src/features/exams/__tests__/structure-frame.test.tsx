@@ -628,7 +628,7 @@ describe("Khung bước 2: đọc lựa chọn từ URL (?exam=)", () => {
     expect(screen.queryByRole("heading", { level: 2, name: /^Tổng quan bài · / })).not.toBeInTheDocument();
   });
 
-  it("?exam=<uuid> trên bài ôn (buildMode: REVIEW): mở Bài ôn, không mở Tổng quan bài", async () => {
+  it("?exam=<uuid> trên bài ôn (buildMode: REVIEW): mở màn ma trận của môn, không mở Tổng quan bài", async () => {
     const base = examFixture("ex-hsa-l-toan-001");
     const firstPart = base.parts[0]!;
     const firstSection = firstPart.sections[0]!;
@@ -643,7 +643,7 @@ describe("Khung bước 2: đọc lựa chọn từ URL (?exam=)", () => {
     });
     window.history.replaceState(null, "", "/exams/exam-1/structure?exam=01a1f9da-798b-7c95-83ed-0deb9e963179");
     renderWithProviders(<ExamStructureView examId="exam-1" />);
-    expect(await screen.findByRole("heading", { level: 2, name: /^Bài ôn · / })).toBeInTheDocument();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: /^Tổng quan bài · / })).not.toBeInTheDocument();
   });
 

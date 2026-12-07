@@ -128,9 +128,10 @@ describe("AC-C1 đề mới không còn bộ chọn MAPID cũ", () => {
     expect(screen.getByRole("menuitem", { name: /^Theo vị trí câu con/ })).toBeEnabled();
   });
 
-  it("bài ôn giữ màn bài ôn", async () => {
+  it("bài ôn mở màn ma trận như Toán HSA, có ô số câu, thời lượng, thang (uniworkos 1771)", async () => {
     await open("QDA", parts("LY", [row("r1")]), { examOverrides: { buildMode: "REVIEW", scope: "SUBJECT", subjectCode: "LY" } });
-    expect(screen.queryByTestId("mapid-mode-matrix")).toBeNull();
+    expect(await screen.findByTestId("review-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("mapid-mode-matrix")).toBeInTheDocument();
   });
 });
 

@@ -106,9 +106,9 @@ describe("trang Tạo bài thi, bước 1: phạm vi theo hồ sơ kỳ thi", ()
     await pickKind(user, "SPT");
     expect(screen.getByRole("radio", { name: /Dùng cấu trúc môn SPT/ })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: /Tự thiết lập bài ôn/ }));
-    // Mẫu bài ôn chưa có trong dữ liệu mẫu: bảng một dòng trống, nhập số câu và thời lượng.
-    await user.type(await screen.findByRole("textbox", { name: /^Số câu của/ }), "10");
-    await user.type(screen.getByRole("textbox", { name: /^Thời lượng của/ }), "15");
+    // uniworkos 1771: bài ôn không khai số câu, thời lượng ở bước 1; các giá trị này đặt ở bước 2.
+    expect(screen.queryByRole("textbox", { name: /^Số câu của/ })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /^Thời lượng của/ })).toBeNull();
     await user.type(screen.getByRole("textbox", { name: /Tên bài thi/ }), "SPT bài ôn Toán");
     await user.click(submitButton());
     await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
@@ -117,8 +117,9 @@ describe("trang Tạo bài thi, bước 1: phạm vi theo hồ sơ kỳ thi", ()
       scope: "SUBJECT",
       subjectCode: "MATH",
       buildMode: "REVIEW",
-      overview: [{ questionCount: 10, durationMinutes: 15 }],
     });
+    // Bài ôn không gửi bảng tổng quan; số câu, thời lượng, thang đặt ở bước 2.
+    expect(backend.calls("POST", EXAMS_PATH)[0]!.body).not.toHaveProperty("overview");
   }, 20_000);
 });
 

@@ -551,8 +551,10 @@ public class ExamService {
                 : overviewDuration != null ? overviewDuration
                 : subjectPart ? loaded.partDuration()
                 : template != null ? loaded.templateDuration() : null;
-        requireSharedDuration(timing, duration);
         boolean review = "REVIEW".equals(buildMode);
+        // A review exam sets its question count, duration and scale on the structure screen (uniworkos 1771): it is
+        // created without them, and the check (INFO_MISSING) blocks publishing until a SHARED one has a duration.
+        if (!review) requireSharedDuration(timing, duration);
         // A review exam scores LINEAR (BE spec D11) with no profile scale: no scale entered gives no maximum.
         BigDecimal maxScore = review ? request.maxScore()
                 : request.maxScore() != null ? request.maxScore()
@@ -797,7 +799,7 @@ public class ExamService {
                         : subjectPart ? loaded.partMaxPoints()
                         : template != null && loaded.templateMaxScore() != null ? loaded.templateMaxScore()
                         : profile.getMaxScore();
-                requireSharedDuration(timing, duration);
+                if (!review) requireSharedDuration(timing, duration);
                 String rebuiltScoring = review ? "LINEAR" : subjectPart ? "RAW" : profile.getPracticeScoring();
                 requireScoringConfirmation(request, rebuiltScoring);
                 exam.applyScoringProfile(review ? maxScore : subjectPart ? null

@@ -427,7 +427,7 @@ function ExamGeneralFormBody({
     (vact && selection.scope === "PART" && (template?.parts.some((part) => (part.sections?.length ?? 0) > 0) ?? false));
   const audioSplit = selection.subjectCode ? subjectAudioParts(templates, selection.kind, selection.subjectCode).length > 0 : false;
 
-  const baseRowLabel = useCallback(
+  const rowLabel = useCallback(
     (row: OverviewRow): string | undefined =>
       overviewRowLabel(
         {
@@ -458,15 +458,11 @@ function ExamGeneralFormBody({
     [partNames, lookup, vact, template, audioSplit, editingSaved, structure, exam, tStep],
   );
 
-  const rowLabel = (row: OverviewRow): string | undefined =>
-    reviewLayout && row.kind === "part" && selection.subjectCode ? subjectName(selection.subjectCode) : baseRowLabel(row);
-
   const durationError = (() => {
     const generic = formState.errors.sharedDuration?.message;
     if (!generic || defaults.sharedDuration > 0) return generic;
     if (selection.kind === "VACT" && selection.scope !== "FULL") return tStep("durationRequiredCustom", { kind: kindLabel(selection.kind) });
     if (selection.scope === "PART") return tStep("durationRequiredPart");
-    if (selection.scope === "SUBJECT" && selection.buildMode === "REVIEW") return tStep("durationRequiredReview");
     if (selection.scope === "SUBJECT" && template && template.durationMinutes === null && sharedText.trim() === "") return tStep("durationRequiredSubject");
     return generic;
   })();
@@ -666,7 +662,8 @@ function ExamGeneralFormBody({
     reloadForTemplates();
   }, [templatesStatus]);
 
-  const suppressOverviewIssues = previewOnly || lockForm;
+  // Bài ôn theo môn không gửi bảng tổng quan (uniworkos 1771): bảng ẩn nên các dòng của mẫu không chặn lưu.
+  const suppressOverviewIssues = previewOnly || lockForm || reviewLayout;
   const overviewIssues = useMemo(() => (suppressOverviewIssues ? [] : validateOverview(rows)), [suppressOverviewIssues, rows]);
   const cellIssues = useMemo(() => {
     if (suppressOverviewIssues) return NO_CELL_ISSUES;
@@ -1123,15 +1120,15 @@ function ExamGeneralFormBody({
               description={
                 templatesStatus === "loading"
                   ? undefined
-                  : previewOnly
-                    ? tGeneral("overview.pendingDescription")
-                    : templateName(template)
-                      ? template?.buildMode === "REVIEW"
-                        ? tOverview("descriptionReview", { template: templateName(template) ?? "" })
-                        : richNodes(tOverview, "description", { template: <ExamName>{templateName(template) ?? ""}</ExamName> })
-                      : mode === "edit"
-                        ? tGeneral("overview.description")
-                        : tOverview("descriptionNoTemplate")
+                  : reviewLayout
+                    ? tOverview("descriptionReview")
+                    : previewOnly
+                      ? tGeneral("overview.pendingDescription")
+                      : templateName(template)
+                        ? richNodes(tOverview, "description", { template: <ExamName>{templateName(template) ?? ""}</ExamName> })
+                        : mode === "edit"
+                          ? tGeneral("overview.description")
+                          : tOverview("descriptionNoTemplate")
               }
             >
               <div data-field="yearsConfirmed">
@@ -1194,7 +1191,7 @@ function ExamGeneralFormBody({
                   <Skeleton className="h-10 w-1/2" />
                   <span className="sr-only">{tOverview("loading")}</span>
                 </div>
-              ) : editingSaved && rows.length === 0 ? (
+              ) : reviewLayout ? null : editingSaved && rows.length === 0 ? (
                 <p className="text-body text-text-secondary">{tGeneral("overview.empty")}</p>
               ) : previewOnly && rows.length === 0 ? (
                 <p className="text-body text-text-secondary">{tGeneral("overview.pendingEmpty")}</p>
@@ -1203,7 +1200,6 @@ function ExamGeneralFormBody({
                   rows={rows}
                   readOnly={lockForm || previewOnly || (editingSaved && !structure)}
                   fieldsReadOnly={lockForm}
-                  reviewLayout={reviewLayout}
                   timing={values.timing}
                   showPoints={showPoints}
                   showPercents={showPercents}
