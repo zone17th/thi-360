@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { adminApi, loginAdmin } from "./helpers/editor-qa";
 import {
   allSections,
-  blockCountCell,
   blockingCodes,
   continueToReviewInUi,
   countBySubject,
@@ -68,7 +67,8 @@ test("V-SAT Toán cả môn: 25 câu, 67 lệnh, 150 điểm; kiểm tra, sinh t
   const rowEditor = page.locator(`[data-form-row-editor="${firstBlock.id}"]`);
   await expect(rowEditor).toBeVisible();
   await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveCount(0);
-  const countCell = blockCountCell(page);
+  // Dòng không khóa có thêm ô Tỷ lệ (%), nên ô số câu là "Số câu" trong nhóm "Số câu cần lấy".
+  const countCell = page.getByRole("group", { name: /^Số câu cần lấy/ }).getByRole("textbox", { name: "Số câu", exact: true });
   await expect(countCell).toHaveJSProperty("readOnly", false);
   await expect(countCell).toHaveValue("9");
   await expect(rowEditor.locator("[data-template-facts]")).toContainText("Đúng/Sai");
