@@ -6,7 +6,18 @@ def call(*args,timeout=90):return sp.check_output(list(map(str,args)),timeout=ti
 def store(n,j):(d/n).write_text(json.dumps(j,indent=2)+'\n')
 def cli(*a):return call('xcrun','simctl',*a).decode().strip()
 def display_rows():
- return json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+ output=d/'last-devicectl.json'
+ end=time.monotonic()+80;attempt=0
+ while time.monotonic()<end:
+  attempt+=1
+  try:
+   output.unlink(missing_ok=True)
+   call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','15','--json-output',output,timeout=28)
+   return json.loads(output.read_bytes())['result']['displays']
+  except (sp.TimeoutExpired,sp.CalledProcessError,KeyError,OSError,ValueError) as e:
+   store('last-display-error.json',{'type':type(e).__name__,'attempt':attempt,'device':dev})
+   time.sleep(1)
+ raise RuntimeError('CoreDevice did not return display state for the allocated simulator')
 assert '27A9275' in call('xcodebuild','-version').decode()
 dev=cli('create','UNI3032 Private Inner Display','com.apple.CoreSimulator.SimDeviceType.iPhone-Duo','com.apple.CoreSimulator.SimRuntime.iOS-27-1')
 assert str(uuid.UUID(dev))==dev.lower()
@@ -32,18 +43,20 @@ try:
  store('station.json',{'platform':'isolated GitHub-hosted runner','xcode':'27.1','udid':dev,'automation':call('/usr/bin/automationmodetool').decode().splitlines()})
  xc=['xcodebuild','-project','HostedDuo.xcodeproj','-scheme','MacPose','-destination','platform=macOS','-derivedDataPath','dd','-parallel-testing-enabled','NO','-jobs','1']
  sp.run([*xc,'build-for-testing'],check=True)
- cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=270)
- store('boot-displays.json',display_rows())
+ cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=360)
  library=Path(os.environ['DEVELOPER_DIR']).parent/'Applications'
  call('open','-a',library/'DeviceHub.app')
  # Keep the real foreground screen awake for the control after host compilation.
  # This job uses Settings; product acceptance uses the signed editor instead.
  cli('launch',dev,'com.apple.Preferences')
- initial=display_rows();store('foreground-displays.json',initial)
+ try:initial=display_rows();store('foreground-displays.json',initial)
+ except RuntimeError:initial=[]
  active=[x for x in initial if x['primary'] and x['active']]
  if len(active)==1 and active[0]['displayId']==3:
   sp.run([*xc,'-only-testing:MacPose/HubAction/testClose','-resultBundlePath',str(d/'InitialClose.xcresult'),'test-without-building'],check=True,timeout=180)
- result={'cover':check('cover',1)}
+ result={}
+ try:result['cover']=check('cover',1)
+ except (RuntimeError,sp.SubprocessError):pass  # still collect the Mac UI hierarchy; the result cannot pass without a cover.
  for name,i in [('Open',3),('Close',1)]:
   path=d/(name+'.xcresult')
   sp.run([*xc,'-only-testing:MacPose/HubAction/test'+name,'-resultBundlePath',str(path),'test-without-building'],check=True,timeout=180)
@@ -53,4 +66,5 @@ try:
   result[name]=check(name.lower(),i)
 finally:
  sp.run(['xcrun','simctl','shutdown',dev],check=False);sp.run(['xcrun','simctl','delete',dev],check=True)
+assert set(result)=={'cover','Open','Close'},'Missing a verified display state'
 store('result.json',{'verified':True,'released':True,'applicationAcceptance':False,**result})
