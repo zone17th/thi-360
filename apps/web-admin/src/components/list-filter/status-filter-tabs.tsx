@@ -22,7 +22,7 @@ export interface StatusFilterTabsProps<T extends string | null> {
 /**
  * Dải trạng thái đứng đầu thanh lọc của màn danh sách (DESIGN.md 5.14, UNI-3056): nhóm radio thật có legend,
  * nền `bg-subtle`, mục đang chọn nền `bg-surface` kèm gạch chân (không chỉ dựa vào màu), có thể kèm số đếm. Khung
- * hẹp thì dải cuộn ngang bên trong, trang không tràn ngang.
+ * hẹp thì các mục xuống dòng trong cùng nền, không cuộn ngang.
  */
 export function StatusFilterTabs<T extends string | null>({
   legend,
@@ -36,8 +36,8 @@ export function StatusFilterTabs<T extends string | null>({
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="sr-only">{legend}</legend>
-      <div className="-m-1 flex max-w-[calc(100%+0.5rem)] overflow-x-auto p-1 [scrollbar-width:thin]">
-        <div className="flex w-fit gap-1 rounded-lg bg-subtle p-1">
+      <div className="flex">
+        <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-subtle p-1">
           {options.map((option) => (
             <label key={option.value ?? ""} className="relative shrink-0 cursor-pointer">
               <input
