@@ -1,0 +1,40 @@
+name: PoseChecks
+options:
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "14.0"
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+  CODE_SIGN_IDENTITY: "-"
+  CODE_SIGN_STYLE: Manual
+  SWIFT_VERSION: "5.0"
+targets:
+  MacAnchor:
+    type: application
+    platform: macOS
+    sources: [Anchor.swift]
+    settings: {PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.pose.mac.anchor, INFOPLIST_KEY_LSUIElement: YES}
+  MacPose:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [Hub.swift]
+    settings: {PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.pose.mac.tests, TEST_TARGET_NAME: MacAnchor}
+    dependencies: [{target: MacAnchor}]
+  IAnchor:
+    type: application
+    platform: iOS
+    sources: [IAnchor.swift]
+    settings: {PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.pose.ios.anchor}
+  IOSPose:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Editor.swift]
+    settings: {PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.pose.ios.tests, TEST_TARGET_NAME: IAnchor}
+    dependencies: [{target: IAnchor}]
+schemes:
+  MacPose:
+    build: {targets: {MacAnchor: all, MacPose: [test]}}
+    test: {targets: [MacPose]}
+  IOSPose:
+    build: {targets: {IAnchor: all, IOSPose: [test]}}
+    test: {targets: [IOSPose]}

@@ -1,0 +1,16 @@
+name: Holder
+options:
+  deploymentTarget: { iOS: '18.0' }
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+  CODE_SIGN_IDENTITY: '-'
+  SWIFT_VERSION: '5.0'
+targets:
+  Holder:
+    type: application
+    platform: iOS
+    sources: [Provision.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: vn.unicom.thi360, TARGETED_DEVICE_FAMILY: '1,2' }
+schemes:
+  Holder:
+    build: { targets: { Holder: all } }
