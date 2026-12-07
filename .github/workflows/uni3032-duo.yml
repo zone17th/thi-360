@@ -21,6 +21,7 @@ jobs:
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
           python3 -B control.py
+          node verify-control.mjs evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:

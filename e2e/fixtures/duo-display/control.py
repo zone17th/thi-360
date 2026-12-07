@@ -16,10 +16,13 @@ def check(tag,i):
   if len(primary)==1 and primary[0]['displayId']==i and primary[0]['active'] and primary[0]['backlightState']=='activeOn':break
   time.sleep(1)
  else:raise RuntimeError('Incorrect active display: '+tag)
- store(tag+'.json',v)
- path=d/(tag+'.png');cli('io',dev,'screenshot',str(path))
+ store(tag+'-before.json',v)
+ path=d/(tag+'.png');cli('io',dev,'screenshot','--display='+str(i),'--type=png','--mask=ignored',str(path))
+ after=json.loads(call('xcrun','devicectl','device','info','displays','--device',dev,'--timeout','12','--json-output','-'))['result']['displays']
+ store(tag+'-after.json',after)
+ assert v==after,'Primary display changed while capturing '+tag
  raw=path.read_bytes();size=list(struct.unpack('>II',raw[16:24]))
- assert raw[:8]==b'\x89PNG\r\n\x1a\n' and size==primary[0]['nativeSize']=={1:[1398,2034],3:[2007,2853]}[i]
+ assert raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[-8:-4]==b'IEND' and size==primary[0]['nativeSize']=={1:[1398,2034],3:[2007,2853]}[i]
  return {'display':i,'size':size,'imageSha256':hashlib.sha256(raw).hexdigest()}
 try:
  cli('boot',dev);call('xcrun','simctl','bootstatus',dev,'-b',timeout=270)
@@ -34,7 +37,8 @@ try:
   sp.run([*xc,'-only-testing:MacPose/HubAction/test'+name,'-resultBundlePath',str(path),'test-without-building'],check=True,timeout=180)
   summary=json.loads(call('xcrun','xcresulttool','get','test-results','summary','--path',path))
   assert [summary.get(k) for k in ('passedTests','failedTests','skippedTests')]==[1,0,0]
+  store(name.lower()+'-xctest.json',summary)
   result[name]=check(name.lower(),i)
- store('result.json',{'verified':True,'applicationAcceptance':False,**result})
 finally:
- sp.run(['xcrun','simctl','shutdown',dev]);sp.run(['xcrun','simctl','delete',dev])
+ sp.run(['xcrun','simctl','shutdown',dev],check=True);sp.run(['xcrun','simctl','delete',dev],check=True)
+store('result.json',{'verified':True,'released':True,'applicationAcceptance':False,**result})
