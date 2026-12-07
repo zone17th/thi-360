@@ -12,7 +12,7 @@
     <string name="support_deadline_at">Response deadline: %1$s</string>
     <string name="support_related">Related request</string>
     <string name="support_you">You</string>
-    <string name="support_team">Thi 360</string>
+    <string name="support_team">@string/app_name</string>
     <string name="support_state_new">New</string>
     <string name="support_state_progress">In progress</string>
     <string name="support_state_resolved">Resolved</string>

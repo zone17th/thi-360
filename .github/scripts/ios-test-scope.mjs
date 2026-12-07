@@ -17,6 +17,8 @@ const groups = {
   history: ['HistoryViewTests HistoryNavigationTests HistoryRowViewTests', 'TabBackStackUITests'],
   order: ['OrderDetailViewTests OrdersSplitLayoutTests RouteOpenersTests', 'TabBackStackUITests'],
   result: ['ResultRepositoryTests ResultScreenStatesTests ResultViewTests ResultNavigationTests SaveResultTests PlayerRouteTests', 'ResultBackGestureUITests'],
+  // These suites decode indexed getResult examples, including when displaying a review.
+  resultExamples: ['ContractFixturesTests ResultBreakdownTests ResultDynamicTypeTests ResultFormatTests ResultLogRedactionTests ResultSnapshotTests ReviewPartsTests ReviewScreenStatesTests ReviewSnapshotTests ReviewViewTests', 'TabBackStackUITests'],
   prepare: ['ContractFixturesTests StartCommandTests StartCommandAutoRetryTests StartContextStoreTests PrepareFlowTests PrepareViewTests PrepareViewModelAutoRetryTests AutoRetryChainTests WaitingPollerTests WaitingRetryTests WaitingAutoRetryTests WaitingAutoRetryLifecycleTests WaitingViewTests PlayerWaitingRetryTests', 'PrepareUITests PrepareAccessibilityUITests'],
 };
 const rules = [
@@ -35,6 +37,13 @@ const rules = [
 const fixture = /^(?:support-[\w-]+|evidence-[\w-]+|attempts-start-409-preparation-stale|entitlements-prepare-[\w-]+)\.json$/;
 const schemas = new Set('PagePublicMessage VisibleFile MessageReceipt SourceRef SupportIntakeState CreateTicket PageTicketReceipt AttemptPrepareResponse AddMessage AttemptResultResponse SupportUploadStatus TicketReceipt StartAttemptRequest TicketView PublicMessage PageTicketView'.split(' '));
 const changedKeys = (a,b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !equal(a[k], b[k]));
+const revisionExample = /^api\/attempts-result-200-(?:compensated|scored|system-fault|vact|zero-score)\.json$/;
+function addsOfficialRevision(pair) {
+  const [before,after]=pair.map(JSON.parse);
+  return [before,after].every(v=>v && typeof v==='object' && !Array.isArray(v) && typeof v.attemptId==='string' && typeof v.examId==='string') &&
+    !Object.hasOwn(before,'officialRevisionId') && equal(changedKeys(before,after),['officialRevisionId']) &&
+    typeof after.officialRevisionId==='string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(after.officialRevisionId);
+}
 function openAPI(a,b) {
   const changed=changedKeys(a,b);
   if (changed.some(k=>!['paths','components'].includes(k))) return false;
@@ -77,6 +86,7 @@ export function select(paths, readPair) {
         if (!equal(other(a),other(b))) return {fallback:file};
         add('support prepare');
       } else if (/^evidence\/(?:\.gitattributes|sample\.(?:jpeg|pdf|png))$/.test(rel)) add('support');
+      else if (revisionExample.test(rel) && addsOfficialRevision(readPair(file))) add('result resultExamples history');
       else if (rel.startsWith('api/') && fixture.test(rel.slice(4))) add(rel.startsWith('api/attempts-') || rel.startsWith('api/entitlements-')?'prepare':'support');
       else return {fallback:file};
     }
