@@ -257,7 +257,7 @@ describe("Khứ hồi mọi mẫu MT của QDA, BCA, V-ACT trong fixture (CR-2 A
         }
       }
     }
-    expect(new Set(covered)).toEqual(new Set(["QDA:TOAN", "QDA:LY", "QDA:HOA", "QDA:SINH", "QDA:SU", "QDA:DIA", "BCA:TOAN", "BCA:SU", "BCA:LY", "BCA:HOA", "BCA:SINH", "BCA:DIA", "VACT:VIETNAMESE", "VACT:TOAN"]));
+    expect(new Set(covered)).toEqual(new Set(["QDA:TOAN", "QDA:LY", "QDA:HOA", "QDA:SINH", "QDA:SU", "QDA:DIA", "BCA:TOAN", "BCA:SU", "BCA:LY", "BCA:HOA", "BCA:SINH", "BCA:DIA", "VACT:VIETNAMESE", "VACT:TOAN", "VACT:SCIENTIFIC_THINKING"]));
   });
 
   it("vai trò của từng mẫu: V-ACT Toán chùm cỡ linh hoạt, V-ACT Tiếng Việt chỉ nhóm câu đơn", () => {

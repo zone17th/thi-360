@@ -178,7 +178,7 @@
   "partCount" : "n:3",
   "paths" : [ {
     "blocks" : [ {
-      "available" : "n:0",
+      "available" : "n:21",
       "availableSets" : "n:0",
       "blockId" : "uuid-7",
       "blockName" : "Văn bản thông tin",
@@ -239,7 +239,7 @@
       "setSize" : "n:5",
       "subjectCode" : "VAN"
     }, {
-      "available" : "n:0",
+      "available" : "n:21",
       "availableSets" : "n:0",
       "blockId" : "uuid-10",
       "blockName" : "Văn bản nghị luận",
@@ -300,7 +300,7 @@
       "setSize" : "n:7",
       "subjectCode" : "VAN"
     }, {
-      "available" : "n:6",
+      "available" : "n:21",
       "availableSets" : "n:0",
       "blockId" : "uuid-11",
       "blockName" : "Thơ",

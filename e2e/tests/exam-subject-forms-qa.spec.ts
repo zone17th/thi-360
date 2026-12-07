@@ -34,7 +34,7 @@ const CANONICAL_PAIRS: ReadonlySet<string> = new Set([
   ...["HSA", "QDA", "BCA"].flatMap((kind) =>
     ["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN", "ANH"].map((subj) => `${kind}:${subj}`),
   ),
-  // V-ACT (2 MT + 2 DS)
+  // V-ACT (3 MT + 1 DS: Tư duy khoa học là MT từ uniworkos 1767)
   "VACT:TOAN",
   "VACT:VIETNAMESE",
   "VACT:ANH",

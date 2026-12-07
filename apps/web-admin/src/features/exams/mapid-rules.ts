@@ -12,6 +12,7 @@ import type {
   KnowledgeScope,
   MapidComparator,
   MapidMode,
+  MapidQuestionKind,
   MapidRule,
   MapidRuleType,
   QuestionBlock,
@@ -216,11 +217,29 @@ export function groupSize(section: ExamSection, block: QuestionBlock): GroupSize
   };
 }
 
-export function ruleUnits(section: ExamSection, rule: Pick<MapidRule, "groupId">): number | null {
+/** Dòng thuộc loại câu `kind` (cùng phép chia với `MapidQuestionKind.covers` ở máy chủ); dòng tạm bỏ qua không lấy câu nên không thuộc loại nào. */
+export function kindBlocks(section: Pick<ExamSection, "blocks">, kind: MapidQuestionKind): QuestionBlock[] {
+  return section.blocks.filter((block) => block.omitted !== true && isSetBlock(block) === (kind === "SET"));
+}
+
+/** Loại câu chọn được làm phạm vi quy tắc: chỉ khi môn có cả dòng câu đơn và dòng câu chùm (uniworkos UNI-1770). */
+export function ruleQuestionKinds(section: Pick<ExamSection, "blocks">): MapidQuestionKind[] {
+  const kinds: MapidQuestionKind[] = ["SINGLE", "SET"];
+  return kinds.every((kind) => kindBlocks(section, kind).length > 0) ? kinds : [];
+}
+
+export function ruleUnits(section: ExamSection, rule: Pick<MapidRule, "groupId" | "questionKind">): number | null {
+  if (!rule.groupId && rule.questionKind) {
+    const units = kindBlocks(section, rule.questionKind).map((block) => unitsInSection(section, block));
+    return units.length === 0 || units.some((value) => value === null) ? null : units.reduce<number>((total, value) => total + (value ?? 0), 0);
+  }
   if (!rule.groupId) return section.questionCount;
   const block = section.blocks.find((item) => item.id === rule.groupId);
   return block ? unitsInSection(section, block) : null;
 }
+
+/** Quy tắc của môn thu hẹp vào một loại câu: không phải quy tắc của cả môn, cũng không của riêng dòng nào. */
+export const isKindRule = (rule: Pick<MapidRule, "groupId" | "questionKind">): boolean => !rule.groupId && !!rule.questionKind;
 
 /** Số câu của quy tắc: nhập theo tỷ lệ thì quy ra số câu theo mẫu số hiện tại (làm tròn nửa lên); không thì số đã nhập. */
 export function ruleCount(section: ExamSection, rule: MapidRule): number {
@@ -283,7 +302,9 @@ type RuleSentenceKind =
 
 export interface RuleSentence {
   kind: RuleSentenceKind;
-  scope: "SUBJECT" | "GROUP" | "DELETED";
+  scope: "SUBJECT" | "KIND" | "GROUP" | "DELETED";
+  /** Loại câu của quy tắc khi `scope` là `KIND`. */
+  questionKind: MapidQuestionKind | null;
   /** Nhóm của quy tắc; `null` khi quy tắc cả môn hoặc nhóm đã xóa. */
   group: QuestionBlock | null;
   /** Tên nhóm đã xóa còn ghi trên quy tắc (`MapidRule.deletedGroupName`) cho tới khi lưu; `null` khi không có. */
@@ -337,7 +358,8 @@ export function describeRule(section: ExamSection, rule: MapidRule): RuleSentenc
   const group = rule.groupId ? (section.blocks.find((block) => block.id === rule.groupId) ?? null) : null;
   return {
     kind: sentenceKind(rule),
-    scope: !rule.groupId ? "SUBJECT" : group ? "GROUP" : "DELETED",
+    scope: isKindRule(rule) ? "KIND" : !rule.groupId ? "SUBJECT" : group ? "GROUP" : "DELETED",
+    questionKind: isKindRule(rule) ? rule.questionKind! : null,
     group,
     deletedGroupName: !group && rule.groupId ? (rule.deletedGroupName ?? null) : null,
     amount: amountText(section, rule),
@@ -346,8 +368,11 @@ export function describeRule(section: ExamSection, rule: MapidRule): RuleSentenc
 
 export interface GroupRule {
   rule: MapidRule;
-  /** OWN: quy tắc của chính nhóm; SUBJECT: giới hạn nguồn của cả môn, nhóm cũng phải theo; ELSEWHERE: MAPID chỉ được ở nhóm khác nên nhóm này loại ra. */
-  role: "OWN" | "SUBJECT" | "ELSEWHERE";
+  /**
+   * OWN: quy tắc của chính nhóm; SUBJECT: giới hạn nguồn của cả môn, nhóm cũng phải theo; KIND: quy tắc của loại câu chứa nhóm;
+   * ELSEWHERE: MAPID chỉ được ở nhóm khác nên nhóm này loại ra.
+   */
+  role: "OWN" | "SUBJECT" | "KIND" | "ELSEWHERE";
 }
 
 /** Quy tắc có hiệu lực với nguồn của một nhóm, cho cột "Phạm vi nguồn" của bảng nhóm lấy câu. */
@@ -356,7 +381,9 @@ export function groupEffectiveRules(section: ExamSection, blockId: string): Grou
   const result: GroupRule[] = [];
   for (const rule of section.mapidRules ?? []) {
     if (rule.groupId === blockId) result.push({ rule, role: "OWN" });
-    else if (!rule.groupId && rule.type === "SOURCE") result.push({ rule, role: "SUBJECT" });
+    else if (isKindRule(rule)) {
+      if (kindBlocks(section, rule.questionKind!).some((block) => block.id === blockId)) result.push({ rule, role: "KIND" });
+    } else if (!rule.groupId && rule.type === "SOURCE") result.push({ rule, role: "SUBJECT" });
     else if (rule.type === "ONLY_IN_GROUP" && rule.groupId && exists.has(rule.groupId)) result.push({ rule, role: "ELSEWHERE" });
   }
   return result;
@@ -367,6 +394,8 @@ export interface MapidRuleForm {
   type: MapidRuleType | null;
   /** `null`: cả môn. */
   groupId: string | null;
+  /** Chỉ khi `groupId` là `null`: quy tắc của một loại câu; `null` là toàn môn. */
+  questionKind: MapidQuestionKind | null;
   nodeIds: string[];
   comparator: MapidComparator;
   /** ONLY_IN_GROUP chỉ có số khi người dùng bật "Kèm số lượng". */
@@ -382,7 +411,7 @@ export function ruleNeedsNumber(type: MapidRuleType | null, withNumber: boolean)
 }
 
 export function emptyRuleForm(id: string, groupId: string | null = null): MapidRuleForm {
-  return { id, type: "PRESENT", groupId, nodeIds: [], comparator: "AT_LEAST", withNumber: false, entry: "COUNT", count: 1, percent: 10 };
+  return { id, type: "PRESENT", groupId, questionKind: null, nodeIds: [], comparator: "AT_LEAST", withNumber: false, entry: "COUNT", count: 1, percent: 10 };
 }
 
 export function formFromRule(rule: MapidRule): MapidRuleForm {
@@ -391,6 +420,7 @@ export function formFromRule(rule: MapidRule): MapidRuleForm {
     id: rule.id,
     type: rule.type,
     groupId: rule.groupId ?? null,
+    questionKind: rule.groupId ? null : (rule.questionKind ?? null),
     nodeIds: [...rule.nodeIds],
     comparator: rule.comparator ?? "AT_LEAST",
     withNumber: rule.count !== undefined && rule.count !== null ? true : percent,
@@ -405,7 +435,13 @@ export function ruleFromForm(form: MapidRuleForm, section: ExamSection): MapidRu
   if (!form.type) {
     throw new Error("MapidRuleForm.type is required");
   }
-  const base: MapidRule = { id: form.id, type: form.type, groupId: form.groupId, nodeIds: [...form.nodeIds] };
+  const base: MapidRule = {
+    id: form.id,
+    type: form.type,
+    groupId: form.groupId,
+    ...(form.groupId === null && form.questionKind ? { questionKind: form.questionKind } : {}),
+    nodeIds: [...form.nodeIds],
+  };
   if (!ruleNeedsNumber(form.type, form.withNumber)) return base;
   const withComparator: MapidRule = { ...base, comparator: form.comparator };
   if (form.entry === "COUNT") return { ...withComparator, count: form.count };
@@ -445,7 +481,7 @@ export function ruleFormIssues(form: MapidRuleForm, section: ExamSection): RuleI
       resolvedCount = form.count;
     }
     if (resolvedCount !== null) {
-      if (form.groupId !== null && !groupGone && units !== null && resolvedCount > units) {
+      if ((form.groupId !== null || form.questionKind !== null) && !groupGone && units !== null && resolvedCount > units) {
         issues.push("COUNT_ABOVE_GROUP");
       }
       // Máy chủ từ chối cả bản lưu khi số câu của quy tắc vượt số câu của môn (`ExamStructureValidator.validateMapidRules`).
@@ -532,13 +568,18 @@ function competencyOnly(legacy: KnowledgeScope | null): CountKnowledgeScope | nu
 export function groupCountScope(block: QuestionBlock, section: ExamSection): CountKnowledgeScope | null {
   if (section.mapidMode === undefined) return effectiveScope(block, section);
   const rules = section.mapidMode === "MATRIX" ? (section.mapidRules ?? []) : [];
-  const sourceGroups = (groupId: string | null) =>
+  const blockKind: MapidQuestionKind = isSetBlock(block) ? "SET" : "SINGLE";
+  const sourceGroups = (applies: (rule: MapidRule) => boolean) =>
     rules
-      .filter((rule) => rule.type === "SOURCE" && (rule.groupId ?? null) === groupId)
+      .filter((rule) => rule.type === "SOURCE" && applies(rule))
       .map((rule) => unique(rule.nodeIds))
       .filter((nodes) => nodes.length > 0);
-  const own = sourceGroups(block.id);
-  const nodeGroups = [...sourceGroups(null), ...own];
+  // Nguồn của cả môn, của loại câu chứa dòng (uniworkos UNI-1770), rồi của chính dòng.
+  const nodeGroups = [
+    ...sourceGroups((rule) => !rule.groupId && !rule.questionKind),
+    ...sourceGroups((rule) => isKindRule(rule) && rule.questionKind === blockKind),
+    ...sourceGroups((rule) => rule.groupId === block.id),
+  ];
   const inherited = effectiveScope({ knowledgeScope: competencyOnly(block.knowledgeScope) }, { knowledgeScope: competencyOnly(section.knowledgeScope) });
   const scope: CountKnowledgeScope | null =
     nodeGroups.length > 0

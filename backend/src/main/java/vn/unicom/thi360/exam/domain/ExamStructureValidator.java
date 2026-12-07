@@ -226,6 +226,9 @@ public final class ExamStructureValidator {
             if (rule.groupId() != null && !blockIds.contains(rule.groupId())) {
                 invalid(field, "rule group is not a block of the section");
             }
+            if (rule.questionKind() != null && rule.groupId() != null) {
+                invalid(field, "rule targets either a group or a question kind");
+            }
             if (rule.count() != null && rule.count() < 0) {
                 invalid(field, "rule count must not be negative");
             }

@@ -15,7 +15,7 @@ const TABLE: ReadonlyArray<readonly [string, string, "M" | "D"]> = [
   ["QDA", "SINH", "M"], ["QDA", "SU", "M"], ["QDA", "DIA", "M"], ["QDA", "ANH", "D"],
   ["BCA", "VAN", "D"], ["BCA", "TOAN", "M"], ["BCA", "SU", "M"], ["BCA", "ANH", "D"],
   ["BCA", "LY", "M"], ["BCA", "HOA", "M"], ["BCA", "SINH", "M"], ["BCA", "DIA", "M"],
-  ["VACT", "VIETNAMESE", "M"], ["VACT", "ANH", "D"], ["VACT", "TOAN", "M"], ["VACT", "SCIENTIFIC_THINKING", "D"],
+  ["VACT", "VIETNAMESE", "M"], ["VACT", "ANH", "D"], ["VACT", "TOAN", "M"], ["VACT", "SCIENTIFIC_THINKING", "M"],
   ["SP2E", "TOAN", "M"], ["SP2E", "VAN", "D"], ["SP2E", "LY", "D"], ["SP2E", "HOA", "D"], ["SP2E", "SINH", "D"],
   ["SP2E", "DIA", "D"], ["SP2E", "SU", "D"], ["SP2E", "ECON_LAW", "D"], ["SP2E", "ANH", "D"],
   ["SPT", "TOAN", "M"], ["SPT", "LY", "D"], ["SPT", "HOA", "D"], ["SPT", "SINH", "D"], ["SPT", "SU", "D"],
@@ -69,15 +69,18 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(at("BCA", "SU")).toMatchObject({ enforcement: "FIXED_REFERENCE", mapidFlow: "HSA_RULES", setSource: true });
     expect(at("VACT", "TOAN")).toMatchObject({ percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", gradeMixedColumn: true, flexibleSets: true, mapidFlow: "HSA_RULES", setSource: true });
     expect(at("VACT", "VIETNAMESE")).toMatchObject({ gradeOptional: true, flexibleSets: false, gradeMixedColumn: false });
-    expect(at("VACT", "ANH")).toMatchObject({ form: "ROWS", percentEntry: "COUNT_OR_PERCENT" });
-    expect(at("THPTQG", "LY").enforcement).toBe("DECLARED_REQUIRED");
-    expect(at("THPTQG", "LY").percentEntry).toBe("NONE");
-    expect(at("HSCA", "TOAN")).toMatchObject({ percentEntry: "COUNT_OR_PERCENT", combinedMatrix: "NONE" });
+    // uniworkos 1767: Tư duy khoa học cùng kiểu form và cách nhập với Tiếng Việt (MT hai cột Số câu, Tỷ lệ, khối lớp ẩn mặc định).
+    expect(at("VACT", "SCIENTIFIC_THINKING")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", gradeOptional: true, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: true, rowsEditable: "NONE" });
+    // uniworkos 1766: Tiếng Anh theo dòng, không khai khối lớp.
+    expect(at("VACT", "ANH")).toMatchObject({ form: "ROWS", percentEntry: "COUNT_OR_PERCENT", hideGrade: true });
+    // uniworkos 1760, 1761: môn dạng danh sách dòng của SP2E, SPT, THPTQG, H-SCA như HSA: chỉ nhập số câu, mục tiêu bắt buộc.
+    expect(at("THPTQG", "LY")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED" });
+    expect(at("HSCA", "TOAN")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", combinedMatrix: "NONE" });
     // UNI-2876 (UNI-1734): Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID, không nhập %, không Nguồn chùm), giữ mức Tham khảo của kỳ;
-    // các môn khác của hai kỳ vẫn là DS nhập số câu hoặc %.
+    // uniworkos 1760: các môn khác của hai kỳ là DS chỉ nhập số câu, mục tiêu bắt buộc như HSA.
     for (const kind of ["SP2E", "SPT"]) {
       expect(at(kind, "TOAN")).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REFERENCE_WITH_APPLY", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
-      expect(at(kind, "LY")).toMatchObject({ form: "ROWS", percentEntry: "COUNT_OR_PERCENT", mapidFlow: "HSA_RULES", setSource: false });
+      expect(at(kind, "LY")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", mapidFlow: "HSA_RULES", setSource: false });
       expect(at(kind, "VAN")).toMatchObject({ form: "ROWS", mapidFlow: "ROW_RULES" });
     }
     // R-18: Ngữ văn, Tiếng Anh dạng danh sách dòng có quy tắc riêng từng dòng; mọi cặp khác như HSA.
@@ -96,11 +99,25 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(supportsMapidRules(undefined, "TOAN")).toBe(false);
   });
 
-  it("thêm, tách dòng chỉ ở H-SCA Anh và V-ACT Tư duy khoa học (R-7); thêm, xóa dòng chỉ ở Ngữ văn (R-17)", () => {
+  it("thêm, tách dòng chỉ ở H-SCA Anh (R-7; V-ACT Tư duy khoa học là MT từ uniworkos 1767); thêm, xóa dòng chỉ ở Ngữ văn (R-17)", () => {
     const rowsEditable = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "ADD_AND_SPLIT").map(([kind, subject]) => `${kind}:${subject}`);
-    expect(rowsEditable.toSorted()).toEqual(["HSCA:ANH", "VACT:SCIENTIFIC_THINKING"]);
+    expect(rowsEditable.toSorted()).toEqual(["HSCA:ANH"]);
     const removable = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "ADD_AND_REMOVE").map(([, subject]) => subject);
     expect(removable).toEqual(Array.from({ length: 8 }, () => "VAN"));
+  });
+
+  it("uniworkos 1746, 1761: Tiếng Anh SP2E, SPT, THPTQG, H-SCA xóa được dòng; cặp khác không", () => {
+    const removable = listSubjectFormPairs().filter(({ entry }) => entry.rowsRemovable).map(({ kindCode, subjectCode }) => `${kindCode}:${subjectCode}`);
+    expect(removable.toSorted()).toEqual(["HSCA:ANH", "SP2E:ANH", "SPT:ANH", "THPTQG:ANH"]);
+  });
+
+  it("uniworkos 1759, 1761: chỉ môn DS của SP2E, SPT, THPTQG, H-SCA thêm dòng không gắn sẵn điều kiện", () => {
+    const plain = listSubjectFormPairs().filter(({ entry }) => entry.rowsPlain);
+    expect(new Set(plain.map(({ kindCode }) => kindCode))).toEqual(new Set(["SP2E", "SPT", "THPTQG", "HSCA"]));
+    expect(plain.every(({ entry }) => entry.form === "ROWS")).toBe(true);
+    expect(subjectFormFor("SP2E", "TOAN")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("HSA", "VAN")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("TSA", "TOAN")!.rowsPlain).toBe(false);
   });
 
   it("ẩn khối lớp đúng bảng R-11 + UNI-1722/1723/1724/1729/1731 (HSA/QDA Văn, Sử, Địa, Anh; BCA Sử, Địa, Anh trừ Văn)", () => {
@@ -116,6 +133,7 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
         "QDA:SU",
         "QDA:DIA",
         "BCA:ANH",
+        "VACT:ANH",
         "BCA:SU",
         "BCA:DIA",
         ...["SP2E", "SPT", "THPTQG"].flatMap((kind) => ["SU", "DIA", "ECON_LAW", "ANH"].map((subject) => `${kind}:${subject}`)),

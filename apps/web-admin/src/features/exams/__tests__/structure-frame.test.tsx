@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { examTabHref } from "../editor-tabs";
+import { markCheckRan } from "../check-session";
 import { ExamStructureList } from "../components/exam-structure-list";
 import { ExamStructureView } from "../components/exam-structure-view";
 import { defaultSelection } from "../components/exam-structure-draft";
@@ -38,6 +39,14 @@ function openStructure(examId: string, search = "") {
 }
 
 const list = () => screen.findByRole("navigation", { name: "Cấu trúc" });
+/** Lần kiểm nguồn gần nhất còn một lỗi định vị được tới `sectionId`. */
+function seedSourceErrorAt(sectionId: string) {
+  backend.seedCheck(QDA, {
+    examId: QDA, status: "INVALID", stale: false, checkedAt: "2026-12-07T01:00:00Z", issueCount: 1,
+    groups: [{ group: "SOURCE", issues: [{ key: "row", code: "ROW_SHORTAGE", severity: "ERROR", sectionId }] }],
+    paths: [],
+  } as unknown as Parameters<ExamsBackend["seedCheck"]>[1]);
+}
 /** Đường dẫn ngữ cảnh "Sửa thông tin tổng quan" cạnh ô số câu chỉ đọc của phần đang mở (về `/exams/<id>`). */
 async function headerEditLink() {
   return (await screen.findAllByRole("link", { name: "Sửa thông tin tổng quan" }))[0]!;
@@ -128,10 +137,46 @@ describe("Khung bước 2: vùng danh sách", () => {
         { sectionId: "sec-35", state: "NEEDS_CHECK" },
       ],
     });
+    seedSourceErrorAt("sec-35");
+    markCheckRan(QDA);
     openStructure(QDA);
     const nav = await list();
     expect(await within(nav).findByText("Đã kiểm tra")).toBeInTheDocument();
-    expect(within(nav).getByText("Cần kiểm tra lại")).toBeInTheDocument();
+    expect(await within(nav).findByText("Cần kiểm tra lại")).toBeInTheDocument();
+  });
+
+  it("UNI-3062: chưa chạy kiểm nguồn trong phiên thì bước 2 không hiện cảnh báo của bước 4, ở danh sách lẫn đầu panel", async () => {
+    backend.seedStructureExtras(QDA, {
+      sectionStates: [
+        { sectionId: "sec-41", state: "CHECKED" },
+        { sectionId: "sec-35", state: "NEEDS_CHECK" },
+      ],
+    });
+    seedSourceErrorAt("sec-35");
+    openStructure(QDA, "?section=sec-35");
+    const nav = await list();
+    expect(await within(nav).findByText("Đã kiểm tra")).toBeInTheDocument();
+    expect(await screen.findByText("Đã phân bổ")).toBeInTheDocument();
+    expect(screen.queryByText(/Cần kiểm tra lại/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Mở bước 4" })).toBeNull();
+  });
+
+  it("UNI-3062: nhãn và giải thích của môn đang mở nằm ở đầu panel, bên trái số câu đã phân bổ; danh sách chỉ giữ nhãn", async () => {
+    backend.seedStructureExtras(QDA, { sectionStates: [{ sectionId: "sec-35", state: "INCOMPLETE" }] });
+    seedSourceErrorAt("sec-35");
+    markCheckRan(QDA);
+    openStructure(QDA, "?section=sec-35");
+    const nav = await list();
+    expect(await within(nav).findByText("Chưa hoàn tất")).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: /Chưa hoàn tất/ })).toBeNull();
+    const trigger = await screen.findByRole("button", { name: /^Chưa hoàn tất: / });
+    const allocated = screen.getByText("Đã phân bổ").closest("p")!;
+    expect(trigger.closest("div.flex-wrap")).toBe(allocated.parentElement);
+    expect(trigger.compareDocumentPosition(allocated) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.hover(trigger);
+    const popup = await screen.findByRole("dialog");
+    expect(popup).toHaveTextContent(/còn 1 lỗi ở môn này/);
+    expect(within(popup).getByRole("link", { name: "Mở bước 4" })).toHaveAttribute("href", examTabHref(QDA, "review"));
   });
 
   it("sectionStates null (BE-5 chưa có): không hiện huy hiệu và không lỗi", async () => {

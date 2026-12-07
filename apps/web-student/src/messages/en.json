@@ -1304,14 +1304,6 @@
     },
     "detail": {
       "attemptsValue": "{count, plural, one {# attempt} other {# attempts}}",
-      "benefits": {
-        "ai": "AI explanations",
-        "no": "No",
-        "practice": "Extra practice",
-        "resultView": "Result view",
-        "strengths": "Strengths and weaknesses",
-        "yes": "Yes"
-      },
       "errorTitle": "Unable to load order details",
       "fields": {
         "amountDue": "Amount due",

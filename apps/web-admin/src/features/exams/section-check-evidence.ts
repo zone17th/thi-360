@@ -21,15 +21,24 @@ export function sectionCheckEvidence(check: ExamCheckResult | null | undefined, 
 
 export function sectionHintKey(
   state: ExamSectionState["state"], check: ExamCheckResult | null | undefined,
-  evidence: SectionEvidence | undefined, configurationIssue: boolean,
+  evidence: SectionEvidence | undefined,
 ) {
   if (state === "CHECKED") return "checked";
-  if (state === "INCOMPLETE") {
-    if (evidence?.errors) return "errors";
-    return configurationIssue ? "configuration" : "incomplete";
-  }
-  if (check === null) return "noCheck"; // GET /check trả null khi bài chưa có kết quả.
+  // Bước 2 chỉ hiện "Chưa hoàn tất" khi lần kiểm của phiên còn lỗi ở môn hoặc cấu hình thiếu ngay ở bước 2 (UNI-3062).
+  if (state === "INCOMPLETE") return evidence?.errors ? "errors" : "configuration";
   if (check?.stale && check.invalidReason) return check.invalidReason;
   if (!check?.stale && evidence?.unconfirmed) return "unconfirmed";
   return "needsCheck";
+}
+
+/**
+ * UNI-3062: trạng thái môn được hiện ở bước 2. `NEEDS_CHECK` và `INCOMPLETE` do lần kiểm nguồn chỉ hiện khi lần kiểm
+ * chạy trong phiên này còn lỗi ở môn (`evidence` chỉ có khi phiên đã chạy kiểm); `INCOMPLETE` do cấu hình thiếu ngay ở
+ * bước 2 và `CHECKED` không phải cảnh báo của bước 4 nên giữ nguyên.
+ */
+export function visibleSectionState(
+  state: ExamSectionState["state"] | null, evidence: SectionEvidence | undefined, configurationIssue: boolean,
+): ExamSectionState["state"] | null {
+  if (state === "CHECKED" || (state === "INCOMPLETE" && configurationIssue)) return state;
+  return state && evidence?.errors ? state : null;
 }

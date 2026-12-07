@@ -12,6 +12,7 @@ import {
   deferUntilMhchem,
   hasUnbalancedMath,
   markChargeSigns,
+  normalizeLatex,
   sanitizeQuestionHtml,
   stripTrailingEmptyParagraph,
 } from "@thi360/ui/rich-text";
@@ -65,7 +66,7 @@ export interface RichTextEditorProps extends AriaAttributes {
 function renderLatex(latex: string, displayMode: boolean, target: HTMLElement) {
   if (deferUntilMhchem(latex, target, () => renderLatex(latex, displayMode, target))) return;
   try {
-    katex.render(latex, target, { displayMode, throwOnError: true });
+    katex.render(normalizeLatex(latex), target, { displayMode, throwOnError: true });
     markChargeSigns(latex, target);
   } catch {
     // LaTeX chưa hoàn chỉnh trong lúc gõ: hiện mã nguồn thay vì lỗi đỏ của KaTeX.

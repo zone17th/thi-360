@@ -80,6 +80,9 @@ final class MapidRuleConflicts {
             if (rule.nodeIds().isEmpty()) continue;
             // A rule of a gone group is reported as MAPID_RULE_GROUP_MISSING and compiles to nothing: not compared.
             if (rule.groupId() != null && section.blocks().stream().noneMatch(block -> rule.groupId().equals(block.id()))) continue;
+            // A rule of one question kind (uniworkos UNI-1770) is neither the subject's nor one group's: the pairwise
+            // checks below do not apply to it; the solver reports a kind that cannot be met as a shortage.
+            if (rule.questionKind() != null) continue;
             if (rule.type() == MapidRuleType.SOURCE) {
                 sources.add(new Resolved(rule, order, 0, null));
                 continue;

@@ -5146,8 +5146,6 @@
           "checked": "Lần kiểm nguồn gần nhất xác nhận môn này đủ câu để sinh đề theo cấu trúc đã lưu. Bạn có thể tiếp tục.",
           "errors": "Lần kiểm nguồn gần nhất còn {count, number} lỗi ở môn này. Mở bước 4 để xem lỗi, sửa các dòng được báo rồi kiểm tra lại.",
           "configuration": "Cấu hình của môn chưa hoàn tất. Bổ sung phần còn thiếu, rồi mở bước 4 để kiểm tra nguồn câu.",
-          "incomplete": "Cấu hình của môn chưa hoàn tất hoặc lần kiểm nguồn gần nhất chưa đạt. Mở bước 4 để xem lỗi, sửa cấu hình rồi kiểm tra lại.",
-          "noCheck": "Bài thi chưa có kết quả kiểm nguồn câu. Nguồn câu của môn này chưa được xác nhận.",
           "needsCheck": "Nguồn câu của môn chưa được xác nhận: có thể chưa kiểm, lần kiểm chưa có kết luận, hoặc cấu trúc hay ngân hàng câu đã đổi.",
           "unconfirmed": "Lần kiểm nguồn gần nhất chưa xác nhận được môn này có đủ câu để sinh đề.",
           "STRUCTURE_CHANGED": "Cấu trúc bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
@@ -5477,18 +5475,6 @@
       },
       "scoringExamples": {
         "description": "Chỉ để đối chiếu cách chấm của kỳ thi. Khối này không có ô nhập.",
-        "hsca": {
-          "caption": "H-SCA · cách chấm theo dạng câu",
-          "childNote": "Câu con trong chùm chấm theo dạng của từng câu con. Cộng điểm trước, làm tròn ở kết quả cuối.",
-          "colBlank": "Bỏ trống",
-          "colCorrect": "Đúng",
-          "colPartial": "Đúng một phần",
-          "colType": "Dạng câu",
-          "colWrong": "Sai",
-          "notApplicable": "Không áp dụng",
-          "pendingBody": "Đúng một phần là chọn đúng nhưng chưa đủ và không chọn phương án sai. Có phương án sai thì được 0 điểm.",
-          "pendingTitle": "Luật chấm câu nhiều đáp án chờ BA xác nhận"
-        },
         "title": "Ví dụ chấm",
         "vsat": {
           "clozeExample": "Đúng 4/5 vị trí được {part}/{total}",
@@ -7151,6 +7137,7 @@
         "entryCount": "Số câu",
         "entryPercent": "Tỷ lệ",
         "issues": {
+          "COUNT_ABOVE_KIND": "Số câu vượt số câu của {kind, select, SET {các câu chùm} other {các câu đơn}} ({units, number}). Nhập số nhỏ hơn hoặc bằng {units, number}.",
           "COUNT_ABOVE_GROUP": "Số câu vượt số câu của nhóm {scope} ({units, number}). Nhập số nhỏ hơn hoặc bằng {units, number}.",
           "COUNT_ABOVE_TOTAL": "Số câu vượt số câu của môn ({total, number}). Nhập số nhỏ hơn hoặc bằng số câu của môn.",
           "GROUP_MISSING": "Nhóm đã chọn không còn. Chọn lại phạm vi áp dụng.",
@@ -7194,6 +7181,9 @@
           "subject": "Toàn môn",
           "subjectCount": "Toàn môn · {total, number} câu",
           "subjectHint": "{subject} · toàn môn",
+          "kind": "{kind, select, SET {Các câu chùm} other {Các câu đơn}} · {units, number} câu",
+          "kindUnknown": "{kind, select, SET {Các câu chùm} other {Các câu đơn}}",
+          "kindHint": "Gồm các dòng: {rows}",
           "subjectHintCount": "{subject} · {total, number} câu"
         },
         "summary": {
@@ -7211,6 +7201,7 @@
           "ONLY_IN_GROUP_EXACT_PERCENT": "{topics} chỉ được xuất hiện trong nhóm {group}, lấy đúng {count, number} câu ({percent, number}%).",
           "ONLY_IN_GROUP_EXACT_PERCENT_UNKNOWN": "{topics} chỉ được xuất hiện trong nhóm {group}, lấy đúng {percent, number}% số câu.",
           "PRESENT": "{scopePhrase}, có ít nhất 1 câu thuộc {topics}.",
+          "SOURCE_KIND": "{kind, select, SET {Các câu chùm} other {Các câu đơn}} chỉ lấy câu thuộc {topics}. Loại câu còn lại vẫn có thể lấy câu thuộc chủ đề này.",
           "SOURCE_GROUP": "Nhóm {group} chỉ lấy câu thuộc {topics}. Các nhóm khác vẫn có thể lấy câu thuộc chủ đề này.",
           "SOURCE_SUBJECT": "Toàn môn chỉ lấy câu thuộc {topics}.",
           "label": "Tóm tắt quy tắc",
@@ -7219,6 +7210,8 @@
           "pendingScope": "Chọn lại phạm vi áp dụng để xem tóm tắt quy tắc.",
           "pendingType": "Chọn loại quy tắc để xem tóm tắt quy tắc.",
           "scopeGroup": "Trong {units, number} câu {group}",
+          "scopeKind": "Trong {units, number} câu {kind, select, SET {của các câu chùm} other {đơn}}",
+          "scopeKindUnknown": "{kind, select, SET {Trong các câu chùm} other {Trong các câu đơn}}",
           "scopeGroupUnknown": "Trong nhóm {group}",
           "scopeSubject": "Trong toàn môn",
           "scopeSubjectCount": "Trong {total, number} câu toàn môn"
@@ -7293,6 +7286,7 @@
         "pausedInvalid": "{count, number} quy tắc trỏ tới nhóm đã xóa. Chuyển sang “Theo ma trận MAPID” để sửa hoặc xóa trước khi lưu."
       },
       "rule": "Quy tắc",
+      "scopeKind": "{kind, select, SET {Các câu chùm} other {Các câu đơn}}",
       "scopeDeleted": "Nhóm đã xóa",
       "scopeSubject": "Toàn môn",
       "sentence": {
@@ -7321,11 +7315,13 @@
         "SUBJECT_BELOW_GROUPS": "Các nhóm đang cần {allocated, number} câu ({shares}), nhiều hơn số câu của quy tắc này.",
         "GROUP_ABOVE_SUBJECT": "Toàn môn chỉ còn {remaining, number} câu {topics} chưa chia cho nhóm này ({rule}).",
         "ABOVE_UNITS_GROUP": "Nhóm chỉ còn {units, number} câu sau khi sửa cấu trúc.",
+        "ABOVE_UNITS_KIND": "Loại câu này chỉ còn {units, number} câu sau khi sửa cấu trúc.",
         "ABOVE_UNITS_SUBJECT": "Môn chỉ còn {units, number} câu sau khi sửa cấu trúc.",
         "ABOVE_ONLY_GROUP": "{topics} chỉ xuất hiện ở nhóm {group}, nhóm này có {units, number} câu.",
         "OUTSIDE_SUBJECT_SOURCE": "MAPID nằm ngoài nguồn của toàn môn ({rules}). Sửa MAPID hoặc xóa quy tắc.",
         "fixGroup": "Giảm nhóm {group} còn {count, number}",
         "fixRaiseSubject": "Nâng toàn môn lên {count, number}",
+        "fixKind": "Giảm {kind, select, SET {các câu chùm} other {các câu đơn}} còn {count, number}",
         "fixLowerSubject": "Giảm toàn môn còn {count, number}"
       }
     },

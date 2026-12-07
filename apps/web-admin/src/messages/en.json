@@ -5146,8 +5146,6 @@
           "checked": "The last question source check confirmed there are enough questions to generate a paper using this subject’s saved structure. You can continue.",
           "errors": "The last question source check found {count, plural, one {# error} other {# errors}} in this subject. Open step 4 to see the errors, fix the listed rows and check again.",
           "configuration": "This subject’s configuration is incomplete. Fill in the missing settings, then open step 4 to check the question source.",
-          "incomplete": "This subject’s configuration is incomplete or its last question source check did not pass. Open step 4 to see the errors, fix the configuration and check again.",
-          "noCheck": "This exam has no question source check result yet. The question supply for this subject is unconfirmed.",
           "needsCheck": "The question supply for this subject is unconfirmed. It may not have been checked, the check may have been inconclusive, or the structure or question bank may have changed.",
           "unconfirmed": "The last question source check could not confirm that this subject has enough questions to generate a paper.",
           "STRUCTURE_CHANGED": "The exam structure has changed since the last question source check. This subject needs another check.",
@@ -5477,18 +5475,6 @@
       },
       "scoringExamples": {
         "description": "For reference only: how this exam scores. This block has no input fields.",
-        "hsca": {
-          "caption": "H-SCA · scoring by question type",
-          "childNote": "Sub-questions in a set are scored by their own type. Points are added first and rounded in the final result.",
-          "colBlank": "Blank",
-          "colCorrect": "Correct",
-          "colPartial": "Partly correct",
-          "colType": "Question type",
-          "colWrong": "Wrong",
-          "notApplicable": "Not applicable",
-          "pendingBody": "Partly correct means choosing correct options but not all of them, and no wrong option. Any wrong option scores 0.",
-          "pendingTitle": "The multiple-answer scoring rule awaits BA confirmation"
-        },
         "title": "Scoring examples",
         "vsat": {
           "clozeExample": "4 of 5 blanks correct scores {part}/{total}",
@@ -7151,6 +7137,7 @@
         "entryCount": "Question count",
         "entryPercent": "Percentage",
         "issues": {
+          "COUNT_ABOVE_KIND": "The count exceeds the questions of the {kind, select, SET {question sets} other {single questions}} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_GROUP": "The count exceeds the question count of group {scope} ({units, plural, one {# question} other {# questions}}). Enter at most {units, number}.",
           "COUNT_ABOVE_TOTAL": "The count is above the question count of the subject ({total, number}). Enter a number that is not larger than the question count of the subject.",
           "GROUP_MISSING": "The selected group no longer exists. Choose the scope again.",
@@ -7194,6 +7181,9 @@
           "subject": "Whole subject",
           "subjectCount": "Whole subject · {total, plural, one {# question} other {# questions}}",
           "subjectHint": "{subject} · whole subject",
+          "kind": "{kind, select, SET {All question sets} other {All single questions}} · {units, plural, one {# question} other {# questions}}",
+          "kindUnknown": "{kind, select, SET {All question sets} other {All single questions}}",
+          "kindHint": "Rows: {rows}",
           "subjectHintCount": "{subject} · {total, plural, one {# question} other {# questions}}"
         },
         "summary": {
@@ -7211,6 +7201,7 @@
           "ONLY_IN_GROUP_EXACT_PERCENT": "{topics} may only appear in group {group}, taking exactly {count, plural, one {# question} other {# questions}} ({percent, number}%).",
           "ONLY_IN_GROUP_EXACT_PERCENT_UNKNOWN": "{topics} may only appear in group {group}, taking exactly {percent, number}% of questions.",
           "PRESENT": "{scopePhrase}, include at least 1 question on {topics}.",
+          "SOURCE_KIND": "{kind, select, SET {Question sets} other {Single questions}} draw only questions on {topics}. The other question kind may still draw these topics.",
           "SOURCE_GROUP": "Group {group} draws only questions on {topics}. Other groups may still draw these topics.",
           "SOURCE_SUBJECT": "The whole subject draws only questions on {topics}.",
           "label": "Rule summary",
@@ -7219,6 +7210,8 @@
           "pendingScope": "Choose a valid scope to preview the rule summary.",
           "pendingType": "Select a rule type to preview the rule summary.",
           "scopeGroup": "In {units, plural, one {# question} other {# questions}} of {group}",
+          "scopeKind": "In {units, plural, one {# question} other {# questions}} of the {kind, select, SET {question sets} other {single questions}}",
+          "scopeKindUnknown": "{kind, select, SET {In the question sets} other {In the single questions}}",
           "scopeGroupUnknown": "In group {group}",
           "scopeSubject": "Across the whole subject",
           "scopeSubjectCount": "Across {total, plural, one {# question} other {# questions}} of the whole subject"
@@ -7293,6 +7286,7 @@
         "pausedInvalid": "{count, plural, one {# rule points to a deleted group} other {# rules point to deleted groups}}. Switch to “By MAPID matrix” to fix or delete the rules before saving."
       },
       "rule": "Rule",
+      "scopeKind": "{kind, select, SET {All question sets} other {All single questions}}",
       "scopeDeleted": "Deleted group",
       "scopeSubject": "Whole subject",
       "sentence": {
@@ -7321,11 +7315,13 @@
         "SUBJECT_BELOW_GROUPS": "The groups need {allocated, number} questions ({shares}), more than this rule allows.",
         "GROUP_ABOVE_SUBJECT": "The whole subject has only {remaining, number} questions on {topics} left for this group ({rule}).",
         "ABOVE_UNITS_GROUP": "The group has only {units, number} questions after the structure change.",
+        "ABOVE_UNITS_KIND": "This question kind has only {units, number} questions after the structure change.",
         "ABOVE_UNITS_SUBJECT": "The subject has only {units, number} questions after the structure change.",
         "ABOVE_ONLY_GROUP": "{topics} may appear only in group {group}, which has {units, number} questions.",
         "OUTSIDE_SUBJECT_SOURCE": "The MAPIDs are outside the whole-subject source ({rules}). Change the MAPIDs or delete the rule.",
         "fixGroup": "Lower group {group} to {count, number}",
         "fixRaiseSubject": "Raise whole subject to {count, number}",
+        "fixKind": "Lower {kind, select, SET {question sets} other {single questions}} to {count, number}",
         "fixLowerSubject": "Lower whole subject to {count, number}"
       }
     },
