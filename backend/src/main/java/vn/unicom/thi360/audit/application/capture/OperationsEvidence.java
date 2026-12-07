@@ -132,6 +132,7 @@ public final class OperationsEvidence {
                 case "EXAM.DUPLICATE" -> key.equals("sourceExamId") && isUuid(value);
                 case "EXAM.CREATE", "EXAM.UPDATE", "EXAM.OVERVIEW_UPDATE" ->
                         Set.of("kindItemId", "subjectItemId").contains(key) && isUuid(value)
+                        || action.equals("EXAM.UPDATE") && key.equals("buildMode") && Set.of("STANDARD", "REVIEW").contains(value)
                         || key.equals("nameChanged") && value instanceof Boolean
                         || Set.of("totalQuestions", "durationMinutes", "totalTimeMinutes").contains(key) && number(value);
                 case "EXAM.STRUCTURE_UPDATE" -> key.equals("structureHash") && value instanceof String hash

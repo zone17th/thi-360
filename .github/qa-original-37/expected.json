@@ -1,0 +1,47 @@
+{
+  "restart": [
+    "vn.unicom.thi360.reporting.export.ExportProcessRestartIT.stagedWriteSurvivesProcessDeathAndTwoFreshWorkersRespectOwnerAndDeadline"
+  ],
+  "commerce": [
+    "vn.unicom.thi360.commerce.reconciliation.ReconciliationWorkerIT.generatesDailyReportWithAllFourBucketsExposesLatestEndpointAndIsIdempotentPerDay",
+    "vn.unicom.thi360.commerce.fulfillment.OrderMailIT.queuesLocalizedOrderFulfilledMailOnlyForEmailVerifiedLearners",
+    "vn.unicom.thi360.commerce.fulfillment.FulfillmentRetryWorkerIT.retriesPaidOrdersWithin30MinuteWindowAndSkipsOlderPaidOrders",
+    "vn.unicom.thi360.commerce.fulfillment.FulfillmentRetryWorkerIT.doesNotStarveHealthyOrderBehind20RefundBlockedOrdersWithinRetryWindow",
+    "vn.unicom.thi360.commerce.fulfillment.FulfillmentConcurrencyIT.concurrentFulfillCallsGrantAndQueueMailExactlyOnce",
+    "vn.unicom.thi360.commerce.fulfillment.FulfillmentServiceIT.fulfillsPaidOrderIdempotentlySkipsRefundedAndRecordsTransientFailure",
+    "vn.unicom.thi360.commerce.fulfillment.FulfillmentServiceIT.confirmsReservedRedemptionForwardsGrantSnapshotAndAccumulatesRepeatPurchase",
+    "vn.unicom.thi360.commerce.admin.AdminOrderListIT.listsOrdersNewestFirstWithRequiredColumnsSearchAndFilters",
+    "vn.unicom.thi360.commerce.admin.AdminOrderListIT.derivesPaymentStatusByPriorityAndRefundStatusAcrossAllStates",
+    "vn.unicom.thi360.commerce.admin.OrderAttentionIT.countsAndFiltersAllSixAttentionBucketsRespectsExact24hBoundaryAndClearsRefundedDuplicate",
+    "vn.unicom.thi360.commerce.order.OrderPortsIT.pendingOrderLookupSurfacesPaidUnfulfilledOrdersAndDrivesCheckingAccessState",
+    "vn.unicom.thi360.commerce.order.OrderPortsIT.purchaseHistoryRecognizesOnlyFulfilledOrdersForFirstOrderEligibilityE8"
+  ],
+  "migrations": [
+    "vn.unicom.thi360.identity.ProfileMigrationUpgradeIT.wave2AccountSurvivesUpgradeWithEmptyAvatar",
+    "vn.unicom.thi360.identity.OpsScopeUpgradeIT.upgradeKeepsExistingGrantSetsAndRegistersFourUnassignedPermissions",
+    "vn.unicom.thi360.exam.ExamStructureV2UpgradeIT.upgradesPopulatedDatabaseAtomicallyAndReconcilesReferences",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[1]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[2]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[3]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[4]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[5]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[6]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[7]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[8]",
+    "vn.unicom.thi360.exam.baseline.PaperSeedStabilityIT.everySeedGivesTheSamePaper(Case)[9]",
+    "vn.unicom.thi360.attempt.audio.AttemptAudioSchemaMigrationIT.upgradesPreExistingAttemptRowsEnforcesConstraintsCascadesAndLegacyRuntimeCompatibility"
+  ],
+  "app": [
+    "vn.unicom.thi360.audit.capture.OperationsDeliveryRoleIT.normalAppLoginRestoresRoleOnCommittedAndRolledBackLateDelivery",
+    "vn.unicom.thi360.identity.AccountSelfDeletionIT.dataRetained",
+    "vn.unicom.thi360.exam.ExamBuildModeChangeIT.standardToReviewRebuildsAndKeepsTheInfo",
+    "vn.unicom.thi360.attempt.MetricsListenerIT.sampleExamExportsEveryMetricGroupWithoutIdentifyingLabels",
+    "vn.unicom.thi360.attempt.grading.TsaVersionPinnedIT.gradedAttemptUnchangedAfterPublishAndScoreEntitlementGets403OnReview",
+    "vn.unicom.thi360.attempt.AttemptGradingIT.reaggregateLockedAttemptRollsUpQuestionSetAndSerializesUnderLock",
+    "vn.unicom.thi360.AdminApiForbiddenMatrixIT.userMissingTheRequiredPermissionGets403",
+    "vn.unicom.thi360.AdminApiForbiddenMatrixIT.anonymousCallerGets401",
+    "vn.unicom.thi360.AdminApiForbiddenMatrixIT.student01Gets403",
+    "vn.unicom.thi360.mobilecontract.MobileCatalogFixturesIT.allCatalogAndExamAccessContractFixturesMatchLiveResponses",
+    "vn.unicom.thi360.mobilecontract.MobileResultFixturesIT.allResultAndReviewContractFixturesMatchLiveResponses"
+  ]
+}

@@ -28,7 +28,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import vn.unicom.thi360.AbstractIntegrationTest;
+import vn.unicom.thi360.support.PublishedExamSetSupport;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.commerce.order.domain.OrderState;
 import vn.unicom.thi360.commerce.order.domain.PaymentMethod;
@@ -46,6 +49,12 @@ import vn.unicom.thi360.identity.spi.Permissions;
  */
 @TestPropertySource(properties = "thi360.commerce.scheduling.enabled=true")
 class ReconciliationWorkerIT extends AbstractIntegrationTest {
+    @DynamicPropertySource
+    static void isolatedDatabase(DynamicPropertyRegistry registry) {
+        PublishedExamSetSupport.pointAt(registry, PublishedExamSetSupport.createDatabase(
+                POSTGRES, "reconciliation_" + UUID.randomUUID().toString().replace("-", "")));
+    }
+
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ObjectMapper mapper;
