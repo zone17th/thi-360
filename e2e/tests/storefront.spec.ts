@@ -1,4 +1,5 @@
 import { expect, request as playwrightRequest, type Page, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { loginAdmin } from "./helpers/editor-qa";
 import {
   allExams,
@@ -6,20 +7,23 @@ import {
   examByCode,
   publishedExamSet,
   reviewExam,
+  sp2eBundle,
   tsaExams,
   waitForPublishedExamSet,
 } from "./helpers/published-exam-set";
 
 /**
  * Trang giới thiệu, danh mục và chi tiết bài thi của web học viên (UNI-2730, FS-1, AC-1..AC-4, AC-6, AC-8, AC-9,
- * AC-11, AC-17, AC-18). Dữ liệu là bộ bài đã công bố của DS (`helpers/published-exam-set.ts`): `beforeAll` chờ bộ đó
- * xuất hiện đủ ở danh sách quản trị, nên bài ngừng bán và bài ôn luôn có và không ca nào bị bỏ qua. Backend chạy
+ * AC-11, AC-17, AC-18). `beforeAll` chờ bộ bài DS ở danh sách quản trị và chờ bộ đề SP2E ở danh mục khách.
+ * Bài ngừng bán, bài ôn và bộ đề không phụ thuộc tệp nào chạy trước. Backend chạy
  * profile `e2e` kèm `THI360_SECURITY_RATELIMIT_EXEMPTIPS` (xem `playwright.config.ts`): bộ này không có phản hồi 429.
  */
 const API_URL = (process.env.THI360_API_URL ?? "http://localhost:8080").replace(/\/+$/, "");
 const WEB_URL = (process.env.THI360_WEB_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 const DEV_PASSWORD = process.env.THI360_DEV_PASSWORD ?? "Thi360@dev";
 const CATALOG_PAGE_SIZE = 12;
+const bundle = sp2eBundle();
+const bundleFilters = new URLSearchParams({ q: bundle.code, kind: bundle.kind, format: "BUNDLE" });
 /** Bài đang bán trong bộ DS: mọi bài đã công bố trừ bài ngừng bán (mỗi bài đã công bố được chiếu thành một sản phẩm). */
 const ON_SALE_COUNT = allExams().filter((exam) => exam.code !== publishedExamSet().discontinuedExam).length;
 
@@ -28,7 +32,23 @@ test.beforeAll(async ({ browser }) => {
   const context = await browser.newContext();
   try {
     await loginAdmin(context, "vi");
-    await waitForPublishedExamSet(context.request, { timeoutMs: 240_000 });
+    const timeoutMs = 240_000;
+    const deadline = Date.now() + timeoutMs;
+    await waitForPublishedExamSet(context.request, { timeoutMs });
+
+    // Bài đã công bố ở quản trị vẫn có thể chưa xuất hiện trong sản phẩm và bộ lọc mà SSR đang giữ.
+    await context.clearCookies();
+    const guest = await context.newPage();
+    await expect.poll(async () => {
+      await guest.goto(`${WEB_URL}/?${bundleFilters}`);
+      await expect(guest.getByTestId("user-menu-placeholder")).toHaveCount(0);
+      return await cardFor(guest, bundle.name).isVisible()
+        && await guest.getByRole("combobox", { name: "Hình thức" }).getByText("Bộ đề", { exact: true }).isVisible();
+    }, {
+      timeout: Math.max(1, deadline - Date.now()),
+      intervals: [1_000, 2_000, 5_000],
+      message: `Chờ danh mục công khai hiển thị ${bundle.code} và hình thức Bộ đề`,
+    }).toBe(true);
   } finally {
     await context.close();
   }
@@ -180,18 +200,21 @@ test.describe("Danh mục ở trang giới thiệu", () => {
   });
 
   test("AC-2: lọc theo kỳ thi và hình thức; không có kết quả thì có thông báo và Xóa bộ lọc", async ({ page }) => {
-    const catalog = await readCatalog();
-    const target = catalog.items[0]!;
-
-    await page.goto(`${WEB_URL}/`);
+    await page.goto(`${WEB_URL}/?q=${encodeURIComponent(bundle.code)}`);
+    const kind = page.getByRole("group", { name: "Kỳ thi" }).getByRole("button", { name: bundle.kind, exact: true });
+    await kind.click();
+    await expect(kind).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("combobox", { name: "Hình thức" }).click();
-    await page.getByRole("option", { name: target.format === "FULL" ? "Bài thi FULL" : /Bài thi theo/ }).first().click();
-    await expect(page).toHaveURL(/format=/);
+    await page.getByRole("option", { name: "Bộ đề", exact: true }).click();
+    await expect(page).toHaveURL((url) => [...bundleFilters].every(([key, value]) => url.searchParams.get(key) === value));
+    await expect(cardFor(page, bundle.name)).toBeVisible();
 
-    await page.getByRole("searchbox", { name: "Tìm theo tên hoặc mã" }).fill("khong-co-bai-nao-ten-nhu-the-zzz");
+    const search = page.getByRole("searchbox", { name: "Tìm theo tên hoặc mã" });
+    await search.fill(`khong-co-${randomUUID()}`);
     await expect(page.getByRole("heading", { name: "Không tìm thấy bài thi phù hợp" })).toBeVisible();
     await page.getByRole("button", { name: "Xóa bộ lọc" }).last().click();
     await expect(page).toHaveURL(`${WEB_URL}/`);
+    await expect(search).toHaveValue("");
     await expect(page.getByRole("heading", { name: "Không tìm thấy bài thi phù hợp" })).toBeHidden();
   });
 

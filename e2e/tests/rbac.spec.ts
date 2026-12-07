@@ -1,3 +1,4 @@
+import { expandedAdminNavigation } from "./helpers/admin-navigation";
 import { expect, type Page, test } from "@playwright/test";
 import { createPlatformApiContext } from "./helpers/platform";
 
@@ -114,10 +115,8 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
       await loginAs(page, "platform", PLATFORM_PASSWORD);
       await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-      await page
-        .getByRole("navigation", { name: "Menu chính" })
-        .getByRole("link", { name: "Phân quyền" })
-        .click();
+      const menu = await expandedAdminNavigation(page);
+      await menu.getByRole("link", { name: "Phân quyền" }).click();
       await expect(page).toHaveURL(new RegExp(`${ADMIN_URL}/rbac/roles$`));
 
       await page.getByRole("button", { name: "+ Tạo vai trò" }).click();
@@ -148,7 +147,7 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
       await loginAs(page, watchUsername, TEST_USER_PASSWORD);
       await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-      const nav = page.getByRole("navigation", { name: "Menu chính" });
+      const nav = await expandedAdminNavigation(page);
       await expect(nav.getByRole("link", { name: "Bảng điều khiển" })).toBeVisible();
       await expect(nav.getByRole("link", { name: "Tài khoản" })).toBeHidden();
       await expect(nav.getByRole("link", { name: "Phân quyền" })).toBeHidden();
@@ -255,15 +254,14 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
     await expect(page.getByRole("heading", { name: /1\. Chọn tài khoản/ })).toBeVisible();
 
     const searchInput = page.getByLabel("Tìm kiếm");
-    await searchInput.fill("ops.admin");
-    const opsRow = page.locator("label", { hasText: "ops.admin" }).first();
-    await expect(opsRow).toBeVisible();
-    await opsRow.getByRole("checkbox").check();
-
-    await searchInput.fill("student01");
-    const studentRow = page.locator("label", { hasText: "student01" }).first();
-    await expect(studentRow).toBeVisible();
-    await studentRow.getByRole("checkbox").check();
+    const accounts = page.getByRole("table", { name: "1. Chọn tài khoản" });
+    for (const username of ["ops.admin", "student01"]) {
+      await searchInput.fill(username);
+      await expect(accounts.getByText(username, { exact: true })).toBeVisible();
+      const checkbox = accounts.getByRole("checkbox", { name: username, exact: true });
+      await checkbox.check();
+      await expect(checkbox).toBeChecked();
+    }
 
     await expect(page.getByText(/đã chọn 2/)).toBeVisible();
 
@@ -303,7 +301,7 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
     await loginAs(page, "ops.admin", DEV_PASSWORD);
     await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-    const nav = page.getByRole("navigation", { name: "Menu chính" });
+    const nav = await expandedAdminNavigation(page);
     await expect(nav.getByRole("link", { name: "Bảng điều khiển" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Phân quyền" })).toBeHidden();
 
@@ -358,7 +356,7 @@ test.describe("Phân quyền (T08 - UNI-2545)", () => {
       await submitLoginForm(page, viewerUsername, TEST_USER_PASSWORD);
       await expect(page).toHaveURL(new RegExp(`^${ADMIN_URL}/?$`));
 
-      const nav = page.getByRole("navigation", { name: "Menu chính" });
+      const nav = await expandedAdminNavigation(page);
       await expect(nav.getByRole("link", { name: "Phân quyền" })).toBeVisible();
 
       // Truy cập thẳng trang con không có quyền -> chuyển về trang con đầu tiên được phép (/rbac/roles)

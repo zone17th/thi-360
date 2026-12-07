@@ -964,7 +964,72 @@ function ExamGeneralFormBody({
               </p>
             )}
 
-            <FormSection mode={mode} step={1} title={t("sections.info")}>
+            <FormSection
+              mode={mode}
+              step={1}
+              title={tStep("sections.scope")}
+              description={tStep("sections.scopeDescription", { kind: kindLabel(selection.kind) })}
+            >
+              <div data-field="kind">
+                <KindSelect kinds={kinds} value={selection.kind} onChange={(kind) => requestScope({ kind })} disabled={lockScope} />
+              </div>
+              <CreateExamScopeFields
+                kinds={kinds}
+                subjects={reference.subjects}
+                templates={templates}
+                selection={selection}
+                errors={{ partCode: formState.errors.partCode?.message, subjectCode: formState.errors.subjectCode?.message }}
+                disabled={lockScope}
+                templatesLoading={templatesStatus === "loading"}
+                buildModeLocked={lockScope}
+                buildModeHint={isPublished ? tStep("buildModePublished") : undefined}
+                onChange={requestScope}
+              />
+              {isPublished && (
+                <p className="flex items-start gap-2 text-caption text-text-muted">
+                  <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  {tGeneral("scopeLocked")}
+                </p>
+              )}
+
+              {pendingSelection && (
+                <div
+                  ref={pendingRef}
+                  tabIndex={-1}
+                  role="alert"
+                  className={cn("flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-bg p-4", focusRing)}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <RefreshCw aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+                    <div className="flex flex-col gap-1">
+                      <p className="font-semibold text-text">{tStep("replace.title", { name: selectionLabel(pendingSelection) })}</p>
+                      <p className="text-body text-text-secondary">{tStep("replace.description")}</p>
+                      {(selection.kind === "TSA" || pendingSelection.kind === "TSA") &&
+                        (() => {
+                          const removed = removedPartLabels({
+                            currentParts: template?.parts ?? [],
+                            nextParts: scopeTemplate(templates, kinds, pendingSelection)?.parts ?? [],
+                            subjectName,
+                          });
+                          return removed.length > 0 ? (
+                            <p className="text-body text-text-secondary">{tTsa("replaceRemoved", { parts: removed.join(", ") })}</p>
+                          ) : null;
+                        })()}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button type="button" variant="secondary" size="sm" onClick={() => setPendingSelection(null)}>
+                      {tStep("replace.cancel")}
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => applyScope(pendingSelection)}>
+                      {tStep("replace.confirm")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </FormSection>
+
+            <FormSection mode={mode} step={2} title={t("sections.info")}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[3fr_2fr]">
                 <div data-field="name">
                   <FormField label={t("name")} required error={formState.errors.name?.message}>
@@ -1041,71 +1106,6 @@ function ExamGeneralFormBody({
                   )}
                 </FormField>
               </div>
-            </FormSection>
-
-            <FormSection
-              mode={mode}
-              step={2}
-              title={tStep("sections.scope")}
-              description={tStep("sections.scopeDescription", { kind: kindLabel(selection.kind) })}
-            >
-              <div data-field="kind">
-                <KindSelect kinds={kinds} value={selection.kind} onChange={(kind) => requestScope({ kind })} disabled={lockScope} />
-              </div>
-              <CreateExamScopeFields
-                kinds={kinds}
-                subjects={reference.subjects}
-                templates={templates}
-                selection={selection}
-                errors={{ partCode: formState.errors.partCode?.message, subjectCode: formState.errors.subjectCode?.message }}
-                disabled={lockScope}
-                templatesLoading={templatesStatus === "loading"}
-                buildModeLocked={lockScope}
-                buildModeHint={isPublished ? tStep("buildModePublished") : undefined}
-                onChange={requestScope}
-              />
-              {isPublished && (
-                <p className="flex items-start gap-2 text-caption text-text-muted">
-                  <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  {tGeneral("scopeLocked")}
-                </p>
-              )}
-
-              {pendingSelection && (
-                <div
-                  ref={pendingRef}
-                  tabIndex={-1}
-                  role="alert"
-                  className={cn("flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-bg p-4", focusRing)}
-                >
-                  <div className="flex items-start gap-2.5">
-                    <RefreshCw aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-                    <div className="flex flex-col gap-1">
-                      <p className="font-semibold text-text">{tStep("replace.title", { name: selectionLabel(pendingSelection) })}</p>
-                      <p className="text-body text-text-secondary">{tStep("replace.description")}</p>
-                      {(selection.kind === "TSA" || pendingSelection.kind === "TSA") &&
-                        (() => {
-                          const removed = removedPartLabels({
-                            currentParts: template?.parts ?? [],
-                            nextParts: scopeTemplate(templates, kinds, pendingSelection)?.parts ?? [],
-                            subjectName,
-                          });
-                          return removed.length > 0 ? (
-                            <p className="text-body text-text-secondary">{tTsa("replaceRemoved", { parts: removed.join(", ") })}</p>
-                          ) : null;
-                        })()}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <Button type="button" variant="secondary" size="sm" onClick={() => setPendingSelection(null)}>
-                      {tStep("replace.cancel")}
-                    </Button>
-                    <Button type="button" size="sm" onClick={() => applyScope(pendingSelection)}>
-                      {tStep("replace.confirm")}
-                    </Button>
-                  </div>
-                </div>
-              )}
             </FormSection>
 
             <FormSection
@@ -1236,7 +1236,7 @@ function ExamGeneralFormBody({
 
           </form>
 
-          <div className="scroll-shadows-y flex min-w-0 flex-col gap-4 @5xl:sticky @5xl:top-4 @5xl:max-h-[calc(100dvh-2rem)] @5xl:overflow-y-auto">
+          <div className="scroll-shadows-y flex min-w-0 flex-col gap-4 @5xl:sticky @5xl:top-4 @5xl:max-h-[calc(100dvh-5.5rem)] @5xl:overflow-y-auto">
             <CreateExamSummaryPanel
               data={{
                 kindLabel: kindLabel(selection.kind),

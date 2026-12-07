@@ -1,5 +1,17 @@
 # TASK — Thi 360
 
+- **UNI-3054** · Triển khai dashboard bản 02 với báo cáo thật, hồ sơ đang chờ, bảng tỷ lệ nộp và sổ thu theo ngày; cập nhật menu, header và lề chung của web quản trị.
+
+- **UNI-3051** · Dashboard vận hành: thống nhất bộ lọc theo UI kit; thanh menu có nhóm đóng/mở độc lập, thao tác cho tất cả nhóm và chế độ biểu tượng có danh sách nổi.
+
+- **UNI-3050** · Landing: đọc giá mới khi mở danh mục/chi tiết ngay sau khi bật hoặc dừng khuyến mãi; làm gọn phần giá và giữ thứ tự thao tác trên thẻ.
+
+- **UNI-3049** · Canvas “Xem cấu trúc” dùng chung cho danh mục TREE: cột theo cấp đã cấu hình, chỉ xếp con của nhánh mở, căn giữa từng cột và quản lý từng nút.
+
+- **UNI-3048** · Web admin: mở dần cây danh mục, quản lý cấu trúc một nhánh và chọn tài khoản theo trang khi gán quyền.
+
+- **UNI-3042** · Bước 1 tạo/sửa bài thi: đưa Phạm vi bài thi lên mục 1, Thông tin chung xuống mục 2.
+
 > Cập nhật: 2026-11-29 · Trạng thái sống nằm trên UniAI (project Thi 360). File này là bản chụp để đọc nhanh trong repo; khi lệch thì UniAI đúng.
 > Chi tiết từng task (hợp đồng, thứ tự sóng, trọng số): `docs/plans/2026-11-13-base-port-pbi-01-02.md`. Phụ thuộc trong bảng dưới theo Phần C của plan.
 

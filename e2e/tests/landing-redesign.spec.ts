@@ -1,7 +1,10 @@
 import { expect, test, type APIRequestContext, type Browser, type Locator, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { WEB_URL } from "./helpers/editor-qa";
+import { publishThptqgMath3PartExam } from "./helpers/attempt-fixtures";
+import { ADMIN_URL, adminApi, WEB_URL } from "./helpers/editor-qa";
 import { examByCode } from "./helpers/published-exam-set";
+import { getExam } from "./helpers/wave-2b";
 import {
   applyMatrixCookies,
   auditContrast,
@@ -12,122 +15,149 @@ import {
   visualDir,
 } from "./helpers/visual-matrix";
 
-async function openMouseCatalog(page: Page) {
-  // Khung hẹp với chuột desktop để ngay cả danh mục chỉ có hai bài cũng cuộn được.
-  await page.setViewportSize({ width: 390, height: 850 });
-  await openLanding(page);
-  const rail = page.getByRole("region", { name: "Danh sách bài thi" });
-  const card = rail.getByRole("article").first();
-  await expect(rail).toHaveCSS("cursor", "grab");
-  return { rail, body: card.locator("p").first(), details: card.getByRole("link", { name: "Xem chi tiết" }) };
-}
+test.describe("Danh mục với chuột", () => {
+  const search = `rail-${randomUUID()}`;
+  const ids: string[] = [];
 
-test("danh mục: nhấp đúp chọn được chữ trước và sau khi kéo", async ({ page }) => {
-  const { rail, body } = await openMouseCatalog(page);
-  async function selectWord() {
-    await body.scrollIntoViewIfNeeded();
-    const point = await body.evaluate((el) => {
-      const text = el.firstChild as Text;
-      const i = text.data.search(/\S/);
-      const range = document.createRange();
-      range.setStart(text, i);
-      range.setEnd(text, i + 1);
-      const box = range.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    });
-    await page.mouse.dblclick(point.x, point.y);
-    await expect.poll(() => body.evaluate((el) => {
-      const selection = window.getSelection();
-      return selection && el.contains(selection.anchorNode) && selection.toString().trim().length > 0;
-    })).toBe(true);
+  test.beforeAll(async () => {
+    // Helper chỉ trả về khi sản phẩm đã có trên storefront. Truy vấn riêng này chưa được SSR đọc.
+    for (let i = 0; i < 2; i++) ids.push((await publishThptqgMath3PartExam(search)).id);
+  });
+
+  test.afterAll(async () => {
+    if (!ids.length) return;
+    const admin = await adminApi();
+    try {
+      for (const id of ids) {
+        const { revision } = await getExam(admin, id);
+        const response = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${id}/discontinue`, {
+          headers: { ...admin.headers, "idempotency-key": randomUUID() },
+          data: { expectedRevision: revision },
+        });
+        expect(response.ok(), `Ngừng bán bài thử ${id}: HTTP ${response.status()}`).toBe(true);
+      }
+    } finally {
+      await admin.api.dispose();
+    }
+  });
+
+  async function openMouseCatalog(page: Page) {
+    await page.setViewportSize({ width: 390, height: 850 });
+    await openLanding(page, `${WEB_URL}/?q=${search}`);
+    const rail = page.getByRole("region", { name: "Danh sách bài thi" });
+    await expect(rail.getByRole("article")).toHaveCount(2);
+    const card = rail.getByRole("article").first();
+    await expect(rail).toHaveCSS("cursor", "grab");
+    return { rail, body: card.locator("p").first(), details: card.getByRole("link", { name: "Xem chi tiết" }) };
   }
-  await selectWord();
 
-  const start = await body.evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    return { x: box.right - 15, y: box.top + box.height / 2 };
-  });
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x - 40, start.y, { steps: 8 });
-  await expect(rail).toHaveCSS("user-select", "none");
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
-  await page.mouse.up();
-  await expect(rail).not.toHaveCSS("user-select", "none");
-  await selectWord();
-});
+  test("danh mục: nhấp đúp chọn được chữ trước và sau khi kéo", async ({ page }) => {
+    const { rail, body } = await openMouseCatalog(page);
+    async function selectWord() {
+      await body.scrollIntoViewIfNeeded();
+      const point = await body.evaluate((el) => {
+        const text = el.firstChild as Text;
+        const i = text.data.search(/\S/);
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const box = range.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      });
+      await page.mouse.dblclick(point.x, point.y);
+      await expect.poll(() => body.evaluate((el) => {
+        const selection = window.getSelection();
+        return selection && el.contains(selection.anchorNode) && selection.toString().trim().length > 0;
+      })).toBe(true);
+    }
+    await selectWord();
 
-test("danh mục: nhấn Xem chi tiết rồi rê thẳng xuống ngoài liên kết không mở bài", async ({ page }) => {
-  const { rail, details } = await openMouseCatalog(page);
-  const landingUrl = page.url();
-  const href = await details.getAttribute("href");
-  expect(href).toMatch(/^\/exams\//);
-  const { x, y, outsideY } = await details.evaluate((el) => {
-    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-    const box = el.getBoundingClientRect();
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2, outsideY: box.bottom + 48 };
+    const start = await body.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { x: box.right - 15, y: box.top + box.height / 2 };
+    });
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 40, start.y, { steps: 8 });
+    await expect(rail).toHaveCSS("user-select", "none");
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+    await page.mouse.up();
+    await expect(rail).not.toHaveCSS("user-select", "none");
+    await selectWord();
   });
-  const before = await rail.evaluate((el) => el.scrollLeft);
-  // Ghi nhận click thật tại liên kết, kể cả lúc router chưa kịp đổi URL.
-  const activation = await details.evaluateHandle((el) => {
-    const seen = { clicks: 0 };
-    el.addEventListener("click", () => { seen.clicks++; }, { once: true });
-    return seen;
-  });
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, outsideY, { steps: 8 });
-  await page.mouse.up();
-  expect(await activation.evaluate((seen) => seen.clicks)).toBe(0);
-  await expect(page).toHaveURL(landingUrl);
-  expect(await rail.evaluate((el) => el.scrollLeft)).toBe(before);
-  await details.click();
-  await expect(page).toHaveURL(new URL(href!, landingUrl).href);
-});
 
-test("danh mục: kéo thân thẻ cập nhật ngay, kéo từ liên kết không mở bài, nhấp thường vẫn mở", async ({ page }) => {
-  const { rail, body, details } = await openMouseCatalog(page);
-  const landingUrl = page.url();
-  await body.scrollIntoViewIfNeeded();
-  await expect(body).toHaveCSS("cursor", "grab");
-  await expect(details).toHaveCSS("cursor", "pointer");
-
-  const start = await body.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { x: r.right - 24, y: r.top + r.height / 2 };
+  test("danh mục: nhấn Xem chi tiết rồi rê thẳng xuống ngoài liên kết không mở bài", async ({ page }) => {
+    const { rail, details } = await openMouseCatalog(page);
+    const landingUrl = page.url();
+    const href = await details.getAttribute("href");
+    expect(href).toMatch(/^\/exams\//);
+    const { x, y, outsideY } = await details.evaluate((el) => {
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const box = el.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, outsideY: box.bottom + 48 };
+    });
+    const before = await rail.evaluate((el) => el.scrollLeft);
+    // Ghi nhận click thật tại liên kết, kể cả lúc router chưa kịp đổi URL.
+    const activation = await details.evaluateHandle((el) => {
+      const seen = { clicks: 0 };
+      el.addEventListener("click", () => { seen.clicks++; }, { once: true });
+      return seen;
+    });
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, outsideY, { steps: 8 });
+    await page.mouse.up();
+    expect(await activation.evaluate((seen) => seen.clicks)).toBe(0);
+    await expect(page).toHaveURL(landingUrl);
+    expect(await rail.evaluate((el) => el.scrollLeft)).toBe(before);
+    await details.click();
+    await expect(page).toHaveURL(new URL(href!, landingUrl).href);
   });
-  const before = await rail.evaluate((el) => el.scrollLeft);
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x - 48, start.y, { steps: 4 });
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 48, 0);
-  await expect(rail).toHaveCSS("cursor", "grabbing");
-  await expect(details).toHaveCSS("cursor", "grabbing");
-  await page.mouse.move(start.x - 150, start.y, { steps: 6 });
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 150, 0);
-  await page.mouse.up();
-  await expect(rail).toHaveCSS("cursor", "grab");
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
-  await expect(page).toHaveURL(landingUrl);
 
-  // Kéo trực tiếp trên liên kết cũng không được kích hoạt nó khi nhả.
-  await details.scrollIntoViewIfNeeded();
-  const point = await details.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  test("danh mục: kéo thân thẻ cập nhật ngay, kéo từ liên kết không mở bài, nhấp thường vẫn mở", async ({ page }) => {
+    const { rail, body, details } = await openMouseCatalog(page);
+    const landingUrl = page.url();
+    await body.scrollIntoViewIfNeeded();
+    await expect(body).toHaveCSS("cursor", "grab");
+    await expect(details).toHaveCSS("cursor", "pointer");
+
+    const start = await body.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.right - 24, y: r.top + r.height / 2 };
+    });
+    const before = await rail.evaluate((el) => el.scrollLeft);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 48, start.y, { steps: 4 });
+    await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 48, 0);
+    await expect(rail).toHaveCSS("cursor", "grabbing");
+    await expect(details).toHaveCSS("cursor", "grabbing");
+    await page.mouse.move(start.x - 150, start.y, { steps: 6 });
+    await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeCloseTo(before + 150, 0);
+    await page.mouse.up();
+    await expect(rail).toHaveCSS("cursor", "grab");
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+    await expect(page).toHaveURL(landingUrl);
+
+    // Kéo trực tiếp trên liên kết cũng không được kích hoạt nó khi nhả.
+    await details.scrollIntoViewIfNeeded();
+    const point = await details.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    await expect(details).toHaveCSS("cursor", "pointer");
+    await page.mouse.move(point.x - 32, point.y, { steps: 4 });
+    await expect(details).toHaveCSS("cursor", "grabbing");
+    await page.mouse.up();
+    await expect(details).toHaveCSS("cursor", "pointer");
+    await expect(page).toHaveURL(landingUrl);
+    const href = await details.getAttribute("href");
+    expect(href).toMatch(/^\/exams\//);
+    await details.click();
+    await expect(page).toHaveURL(new URL(href!, landingUrl).href);
   });
-  await page.mouse.move(point.x, point.y);
-  await page.mouse.down();
-  await expect(details).toHaveCSS("cursor", "pointer");
-  await page.mouse.move(point.x - 32, point.y, { steps: 4 });
-  await expect(details).toHaveCSS("cursor", "grabbing");
-  await page.mouse.up();
-  await expect(details).toHaveCSS("cursor", "pointer");
-  await expect(page).toHaveURL(landingUrl);
-  const href = await details.getAttribute("href");
-  expect(href).toMatch(/^\/exams\//);
-  await details.click();
-  await expect(page).toHaveURL(new URL(href!, landingUrl).href);
 });
 
 for (const cell of matrixCells().filter(({ lang }) => lang === "vi")) {
@@ -417,7 +447,7 @@ test("FAQ: câu trả lời gập dần khi có chuyển động và mở ngay k
   await expect(answer).toBeHidden();
 });
 
-test("hero, hồ sơ, danh mục và FAQ căn khung 90%; chỉ phần nhấn của hero dùng Lora nghiêng", async ({ page }) => {
+test("hero, hồ sơ, danh mục và FAQ căn khung 90% (tối đa 1500px); chỉ phần nhấn của hero dùng Lora nghiêng", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(WEB_URL);
   await page.evaluate(() => document.fonts.ready);
@@ -437,12 +467,13 @@ test("hero, hồ sơ, danh mục và FAQ căn khung 90%; chỉ phần nhấn c�
   await expect(page.getByRole("tab", { selected: true })).toHaveCSS("font-family", font);
   await expect(hero.locator("em")).toHaveCSS("font-family", /lora/i);
   await expect(hero.locator("em")).toHaveCSS("font-style", "italic");
-  for (const width of [320, 600, 1440]) {
+  for (const width of [320, 600, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const { clientWidth, scrollWidth, offenders } = await auditHorizontalOverflow(page);
     expect(scrollWidth, offenders.join(", ")).toBeLessThanOrEqual(clientWidth + 1);
     // Dùng clientWidth: thanh cuộn thật được trừ sẵn, khoảng trống giả bên phải thì không.
-    const gutter = clientWidth * 0.05;
+    // Khung = 90% bề rộng, tối đa 1500px (UNI-3055), căn giữa.
+    const gutter = (clientWidth - Math.min(clientWidth * 0.9, 1500)) / 2;
     for (const element of starts) {
       const left = await element.evaluate((el) => el.getBoundingClientRect().left);
       expect(Math.abs(left - gutter), `${element} · ${width}px`).toBeLessThanOrEqual(2);
@@ -672,10 +703,10 @@ test("hồ sơ HSA khi giảm chuyển động: cuộn đổi tờ không có tr
   await expect(panel.getByRole("button").first()).toBeFocused();
 });
 
-async function openLanding(page: Page): Promise<void> {
+async function openLanding(page: Page, url = WEB_URL): Promise<void> {
   // Giữ phần tử hiện dần khi cuộn ở trạng thái cuối trong ảnh chụp toàn trang.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(WEB_URL);
+  await page.goto(url);
   await expect(page.getByRole("article").first()).toBeVisible();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await expect(page.getByTestId("user-menu-placeholder")).toHaveCount(0);

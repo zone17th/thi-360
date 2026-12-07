@@ -78,36 +78,37 @@
   margin: 0 0 .8rem;
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .25rem .75rem;
+.price {
   margin-block-start: auto;
   padding-block-start: .65rem;
   border-block-start: 1px solid var(--color-border-strong);
 }
 
-.footer > div {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 100%;
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  margin-block-start: .65rem;
 }
+
+.action {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.action:empty { display: none; }
 
 .details {
   display: inline-flex;
   min-height: 2.65rem;
   align-items: center;
   gap: .2rem;
-  margin-inline-start: auto;
   color: var(--color-primary-text);
   font-size: var(--text-field-label);
   font-weight: 650;
   text-underline-offset: .2em;
 }
-
-.action:not(:empty) { margin-block-start: .5rem; }
 
 @media (pointer: coarse) {
   .details { min-height: 2.75rem; }

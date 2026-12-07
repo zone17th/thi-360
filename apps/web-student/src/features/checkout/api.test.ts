@@ -43,6 +43,7 @@ describe("checkout/api", () => {
       status: "ok",
       product: { code: "HSA-FULL-01", name: "Đề HSA" },
     });
+    expect((fetchMock.mock.calls[0]![0] as Request).cache).toBe("no-cache");
     await expect(loadProductForCheckout("MISSING")).resolves.toEqual({ status: "notFound" });
     await expect(loadProductForCheckout("HSA-OLD")).resolves.toEqual({
       status: "gone",

@@ -28,6 +28,7 @@
     "@radix-ui/react-tabs": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-virtual": "^3.14.32",
     "@tiptap/react": "3.34.0",
     "@tiptap/starter-kit": "3.34.0",
     "class-variance-authority": "^0.7.1",

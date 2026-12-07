@@ -107,7 +107,7 @@ export function PracticeReviewSubjectPanel({
     <div className="flex flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="flex items-center gap-2 text-h3 font-bold wrap-break-word text-text">
+          <h2 data-form-row={block.id} className="flex items-center gap-2 text-h3 font-bold wrap-break-word text-text">
             <span aria-hidden className="h-5 w-1 shrink-0 rounded-full bg-primary-600" />
             <span>{t("title", { subject: subjectName, count })}</span>
           </h2>

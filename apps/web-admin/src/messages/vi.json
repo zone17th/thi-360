@@ -451,6 +451,21 @@
     }
   },
   "catalog": {
+    "canvas": {
+      "instructions": "Sơ đồ cây. Kéo để di chuyển; nhấn + hoặc − để thu phóng, 0 để vừa khung.",
+      "levels": "{count} cấp đã cấu hình",
+      "drag": "Kéo nền để di chuyển",
+      "autoFit": "Tự thu vừa",
+      "zoom": "Mức thu phóng",
+      "zoomOut": "Thu nhỏ",
+      "zoomIn": "Phóng to",
+      "fit": "Vừa khung",
+      "nodeDetail": "Chi tiết nút",
+      "code": "Mã nút",
+      "level": "Cấp",
+      "children": "Số nút con trực tiếp",
+      "path": "Vị trí trong cây"
+    },
     "addGroup": "Thêm danh mục",
     "addValue": "Thêm giá trị",
     "allStatuses": "Mọi trạng thái",
@@ -847,6 +862,10 @@
       "emptyDescription": "Thêm nút cấp gốc đầu tiên để xây dựng cấu trúc cây.",
       "emptyFiltered": "Không có nút nào khớp bộ lọc. Nút chưa gắn liên kết tới danh mục đang lọc sẽ không hiện.",
       "emptyTitle": "Chưa có nút nào",
+      "viewStructure": "Xem cấu trúc",
+      "structureTitle": "Cấu trúc: {name}",
+      "structureHint": "Mở từng nút để xem các mục bên dưới.",
+      "expandingAll": "Đang mở…",
       "expandAll": "Mở tất cả",
       "expandNode": "Mở {name}",
       "filterBanner": "Đang lọc cây (kéo thả tạm khóa; kết quả hiển thị kèm nút tổ tiên).",
@@ -2418,6 +2437,8 @@
       "rolesEmpty": "Không có vai trò phù hợp.",
       "rolesLabel": "Vai trò sẽ {mode}",
       "searchLabel": "Tìm kiếm",
+      "accountColumn": "Tài khoản",
+      "scopeColumn": "Phạm vi",
       "selectCurrentPage": "Chọn trang này",
       "selectedCount": "đã chọn {count}",
       "selectedPermissionsLabel": "Quyền sẽ {mode}",
@@ -2807,6 +2828,13 @@
     }
   },
   "shell": {
+    "waitingGrading": "{count} câu tự luận chờ chấm",
+    "collapseLabel": "Thu gọn menu",
+    "closeLabel": "Đóng menu",
+    "collapseMenu": "Thu gọn thanh menu",
+    "expandMenu": "Mở rộng thanh menu",
+    "collapseGroups": "Thu gọn tất cả nhóm",
+    "expandGroups": "Mở rộng tất cả nhóm",
     "brand": "Thi360 · Quản trị",
     "breadcrumbLabel": "Vị trí hiện tại",
     "logoMark": "360",
@@ -5012,6 +5040,7 @@
       "scaleChange": "Thang điểm của bài đổi từ {from} thành {to} khi lưu.",
       "issueGo": "Đến vị trí cần sửa",
       "newBlockName": "{subject} · Nhóm mới",
+      "reviewRowMissing": "Dòng được báo ở lần kiểm trước không còn trong cấu trúc hiện tại.",
       "blockAdded": "Đã thêm nhóm {name}.",
       "blockRemoved": "Đã xóa nhóm {name}. Lưu để áp dụng.",
       "allocationBlocked": "Chưa lưu được: bảng phân bổ còn lỗi. Sửa ở bảng rồi lưu lại.",
@@ -5110,6 +5139,22 @@
           "CHECKED": "Đã kiểm tra",
           "INCOMPLETE": "Chưa hoàn tất",
           "NEEDS_CHECK": "Cần kiểm tra lại"
+        },
+        "hint": {
+          "label": "{state}: {subject}",
+          "open": "Mở bước 4",
+          "checked": "Lần kiểm nguồn gần nhất xác nhận môn này đủ câu để sinh đề theo cấu trúc đã lưu. Bạn có thể tiếp tục.",
+          "errors": "Lần kiểm nguồn gần nhất còn {count, number} lỗi ở môn này. Mở bước 4 để xem lỗi, sửa các dòng được báo rồi kiểm tra lại.",
+          "configuration": "Cấu hình của môn chưa hoàn tất. Bổ sung phần còn thiếu, rồi mở bước 4 để kiểm tra nguồn câu.",
+          "incomplete": "Cấu hình của môn chưa hoàn tất hoặc lần kiểm nguồn gần nhất chưa đạt. Mở bước 4 để xem lỗi, sửa cấu hình rồi kiểm tra lại.",
+          "noCheck": "Bài thi chưa có kết quả kiểm nguồn câu. Nguồn câu của môn này chưa được xác nhận.",
+          "needsCheck": "Nguồn câu của môn chưa được xác nhận: có thể chưa kiểm, lần kiểm chưa có kết luận, hoặc cấu trúc hay ngân hàng câu đã đổi.",
+          "unconfirmed": "Lần kiểm nguồn gần nhất chưa xác nhận được môn này có đủ câu để sinh đề.",
+          "STRUCTURE_CHANGED": "Cấu trúc bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "CONFIG_CHANGED": "Cấu hình bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "SOURCE_CHANGED": "Ngân hàng câu của bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "RULES_CHANGED": "Quy tắc sinh đề của bài thi đã đổi sau lần kiểm nguồn gần nhất. Môn này cần được kiểm tra lại.",
+          "checkAction": "“Kiểm tra cấu trúc” chỉ soát cấu hình, không cập nhật nhãn này. Mở bước 4 và bấm kiểm tra."
         },
         "summary": "{parts, number} phần · {count, number} câu",
         "title": "Cấu trúc"
@@ -8081,7 +8126,9 @@
         }
       },
       "reading": {
-        "row": { "title": "Bài đọc và điều kiện theo vị trí" },
+        "row": {
+          "title": "Bài đọc và điều kiện theo vị trí"
+        },
         "setForm": {
           "legend": "Cách khai chùm",
           "FIXED": "Cỡ cố định",
@@ -8093,7 +8140,9 @@
           "setSize": "Số câu con mỗi bài",
           "total": "Tổng {count, number} câu con"
         },
-        "flexible": { "total": "Tổng số câu con" },
+        "flexible": {
+          "total": "Tổng số câu con"
+        },
         "setFields": {
           "invalidNumber": "Nhập số nguyên từ 0 trở lên",
           "positiveNumber": "Nhập số nguyên từ 1 trở lên",
@@ -9826,7 +9875,7 @@
         "EXAM": "Bài thi chỉ định",
         "EXAM_KIND": "Theo loại bài thi"
       },
-      "searchAria": "Tìm khuyến mãi theo tên hoặc mã",
+      "searchLabel": "Tìm kiếm",
       "searchPlaceholder": "Tìm theo tên hoặc mã ưu đãi...",
       "stateFilters": {
         "ALL": "Tất cả",
@@ -9838,7 +9887,6 @@
       "stateGroupAria": "Lọc theo trạng thái hiệu lực",
       "summaryCount": "{total, plural, other {# khuyến mãi}}",
       "title": "Khuyến mãi",
-      "kindGroupAria": "Lọc theo loại khuyến mãi",
       "kindFilters": {
         "ALL": "Tất cả loại",
         "AUTO": "Tự động",
@@ -9888,7 +9936,6 @@
         "RELEASED": "Đã hoàn trả",
         "RESERVED": "Đang giữ chỗ"
       },
-      "searchAria": "Tìm lượt sử dụng theo học viên hoặc mã đơn",
       "searchPlaceholder": "Tìm theo mã đơn hoặc tài khoản",
       "statusLabels": {
         "CONFIRMED": "Đã xác nhận",
@@ -10173,7 +10220,7 @@
         "examKind": "Kỳ thi",
         "examKindAll": "Tất cả",
         "examKindsError": "Không tải được danh sách kỳ thi để lọc.",
-        "searchAria": "Tìm theo tên hoặc mã bộ đề",
+        "searchLabel": "Tìm kiếm",
         "searchPlaceholder": "Tìm theo tên hoặc mã bộ đề",
         "statusGroupAria": "Lọc theo trạng thái bộ đề",
         "statusOptions": {
@@ -10221,6 +10268,47 @@
     }
   },
   "opsDashboard": {
+    "firstCasePage": "Về trang đầu",
+    "monitorTitle": "Theo dõi vận hành",
+    "kindTitle": "Tỷ lệ nộp theo kỳ thi",
+    "kindHint": "Kỳ thi có tỷ lệ nộp thấp nhất đứng trước.",
+    "kind": "Kỳ thi",
+    "outstanding": "Chưa nộp",
+    "dailyReceipts": "Tiền thu theo ngày",
+    "dailyHint": "Theo ngày thu tiền, mới nhất trước. Chênh lệch so với hôm trước.",
+    "totalCollected": "Tổng thu trong kỳ",
+    "difference": "Chênh lệch",
+    "casesTitle": "Hồ sơ đang chờ",
+    "casesHint": "Danh sách hiện tại, không phụ thuộc kỳ báo cáo.",
+    "caseType": "Loại hồ sơ",
+    "caseId": "Mã hồ sơ",
+    "caseContent": "Nội dung",
+    "submittedAt": "Ngày nộp",
+    "paidAt": "Ngày thu tiền",
+    "createdAt": "Ngày tạo đơn",
+    "noCases": "Không có hồ sơ đang chờ ở nhóm này.",
+    "topProducts": "Sản phẩm bán chạy",
+    "productsDesc": "Theo tiền đã thu trong kỳ",
+    "noSales": "Chưa có đơn đã thu tiền trong kỳ này.",
+    "productExam": "Bài thi",
+    "productBundle": "Gói đề",
+    "productOther": "Sản phẩm",
+    "ordersCount": "{n, number} đơn",
+    "averageOrder": "Giá trị trung bình mỗi đơn",
+    "queueClear": "Không có việc đang chờ xử lý.",
+    "queueStamp": "Cập nhật lúc {time} · Chỉ hiện việc đang có",
+    "ageMinutes": "{n, number} phút",
+    "ageHours": "{n, number} giờ",
+    "ageDays": "{n, number} ngày",
+    "oldestAge": "Chờ lâu nhất {age}",
+    "unknownHint": "Cần tra soát với cổng thanh toán",
+    "duplicateHint": "Học viên đã trả nhiều lần cho một đơn",
+    "refundHint": "Cổng chưa xác nhận kết quả hoàn tiền",
+    "reviewHint": "Đơn được đánh dấu để kiểm tra thủ công",
+    "reportTitle": "Báo cáo theo kỳ",
+    "orders": "Đơn đã thu",
+    "vsPrevious": "So kỳ trước",
+    "points": "{n} điểm",
     "title": "Tổng quan vận hành",
     "range": "Báo cáo từ {from} đến {to} · UTC+7",
     "period": "Kỳ báo cáo",
@@ -10229,7 +10317,7 @@
     "starts": "Lượt bắt đầu",
     "submitted": "Lượt đã nộp",
     "rate": "Tỷ lệ nộp bài",
-    "receipts": "Giá trị đơn đã thu",
+    "receipts": "Tiền đã thu",
     "percentChange": "{n}% so với kỳ trước",
     "pointsChange": "{n} điểm % so với kỳ trước",
     "noBaseline": "Chưa có cơ sở so sánh",

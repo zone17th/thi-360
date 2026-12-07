@@ -44,6 +44,7 @@ describe("D-90", () => {
   it.each(["section", "part"] as const)("%s: meta đang chọn text-text, còn lại text-text-muted", (kind) => {
     renderWithProviders(
       <ExamStructureList
+        examId="exam-list"
         parts={parts}
         combinations={[]}
         sectionStates={null}
@@ -76,6 +77,7 @@ describe("D-90", () => {
     });
     renderWithProviders(
       <ExamStructureList
+        examId="exam-list"
         parts={[{ ...parts[0]!, mode: "CHOICE", sections: [], options: [option("o1", "OPT1"), option("o2", "OPT2")] }]}
         combinations={[]}
         sectionStates={null}

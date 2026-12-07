@@ -180,7 +180,7 @@ describe("Kiểm tra: bấm lỗi mở đúng chỗ ở bước Cấu trúc", ()
     const links = errors.getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       `${STRUCTURE}?section=sec-1&from=review`,
-      `${STRUCTURE}?block=blk-1&field=itemShape&from=review`,
+      `${STRUCTURE}?section=sec-1&row=blk-1&from=review`,
     ]);
     expect(links[1]).toHaveAccessibleName(/^Mở chỗ lỗi: /);
   });

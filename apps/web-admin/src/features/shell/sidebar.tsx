@@ -1,97 +1,282 @@
 "use client";
 
-import { BrandWordmark, cn, focusRing } from "@thi360/ui";
+import { BrandWordmark, cn, focusRing, Tooltip } from "@thi360/ui";
+import {
+  BookOpen,
+  GraduationCap,
+  LayoutDashboard,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings2,
+  ShoppingBag,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId } from "react";
-import { filterNavigation, isActivePath, NAVIGATION } from "@/lib/navigation";
+import { useState, type KeyboardEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getGradingItemCounts, GRADING_QUERY_KEYS } from "@/features/grading/api";
+import { filterNavigation, isActivePath, NAVIGATION, type NavGroup } from "@/lib/navigation";
 import { usePermissions } from "@/features/session/session-provider";
+import { RailGroup, type RailSelection } from "./rail-group";
+import { useNavPreference } from "./nav-preferences";
+import styles from "./shell.module.css";
 
-/** Logo và tên sản phẩm ở đầu menu, dùng chung cho sidebar và ngăn menu trên màn hẹp. */
+const groupIcons: Record<string, LucideIcon> = {
+  overview: LayoutDashboard,
+  users: Users,
+  content: BookOpen,
+  commerce: ShoppingBag,
+  learners: GraduationCap,
+  system: Settings2,
+};
+
 export function BrandMark({ className }: { className?: string }) {
   const t = useTranslations("shell");
   return (
-    <div className={cn("flex items-center gap-2 px-2", className)}>
+    <div className={className}>
       <BrandWordmark alt="" className="h-9" />
       <span className="sr-only">{t("brand")}</span>
     </div>
   );
 }
 
-/**
- * Danh sách nhóm menu theo quyền. Một nguồn cho cả sidebar (từ `lg`) và ngăn menu (dưới `lg`); `onNavigate` chạy khi
- * bấm một mục, để ngăn menu đóng lại kể cả khi bấm vào chính trang đang mở.
- */
-export function NavigationGroups({ onNavigate }: { onNavigate?: () => void }) {
+/** A single icon beside the width control operates only on groups the user can see. */
+export function GroupToggle() {
+  const t = useTranslations("shell");
+  const { permissions } = usePermissions();
+  const [saved, setSaved] = useNavPreference("openGroups", "");
+  const groups = filterNavigation(NAVIGATION, permissions).filter((group) => group.items.length > 1);
+  if (!groups.length) return null;
+  const opened = new Set(saved.split(","));
+  const allOpen = groups.every((group) => opened.has(group.id));
+  const label = t(allOpen ? "collapseGroups" : "expandGroups");
+  const Icon = allOpen ? ChevronsDownUp : ChevronsUpDown;
+  return (
+    <Tooltip content={label} side="top">
+      <button
+        type="button"
+        aria-label={label}
+        onClick={() => setSaved(allOpen ? "" : groups.map((group) => group.id).join(","))}
+        className={cn(
+          "inline-flex size-10 shrink-0 items-center justify-center rounded-sm text-text-secondary hover:bg-subtle",
+          focusRing,
+        )}
+      >
+        <Icon aria-hidden className="size-4" />
+      </button>
+    </Tooltip>
+  );
+}
+
+function browseRows(e: KeyboardEvent<HTMLDivElement>) {
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+  const popup = (e.target as HTMLElement).closest("[data-flyout]");
+  const rows = Array.from((popup ?? e.currentTarget).querySelectorAll<HTMLElement>("[data-nav-row]")).filter(
+    (el) => !el.closest("[inert]") && Boolean(el.closest("[data-flyout]")) === Boolean(popup),
+  );
+  const i = rows.indexOf(e.target as HTMLElement);
+  if (i < 0) return;
+  e.preventDefault();
+  rows[
+    e.key === "Home"
+      ? 0
+      : e.key === "End"
+      ? rows.length - 1
+      : (rows.length + i + (e.key === "ArrowDown" ? 1 : -1)) % rows.length
+  ]?.focus();
+}
+
+function GroupLinks({
+  group,
+  label,
+  pathname,
+  count,
+  onNavigate,
+}: {
+  group: NavGroup;
+  label: string;
+  pathname: string;
+  count: number;
+  onNavigate: () => void;
+}) {
   const t = useTranslations();
-  const pathname = usePathname();
+  return (
+    <ul className={styles.tree} aria-label={label}>
+      {group.items.map((item) => {
+        const active = isActivePath(item, pathname);
+        return (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              data-nav-row
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex min-h-8 items-center gap-2 rounded-sm px-2 py-1 text-field-label text-text-secondary hover:bg-subtle",
+                focusRing,
+                active &&
+                  "bg-primary-50 font-semibold text-primary-text before:absolute before:inset-y-2 before:left-0 before:border-l-2 before:border-primary-text",
+              )}
+              onClick={onNavigate}
+            >
+              {t(`nav.items.${item.id}.label`)}
+              {item.id === "grading" && count > 0 && (
+                <span className={styles.badge} aria-label={t("shell.waitingGrading", { count })}>
+                  {count}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function NavigationGroups({
+  onNavigate,
+  compact = false,
+  drawer = false,
+}: {
+  onNavigate?: () => void;
+  compact?: boolean;
+  drawer?: boolean;
+}) {
+  const t = useTranslations(),
+    pathname = usePathname();
   const { isLoading, permissions } = usePermissions();
   const groups = filterNavigation(NAVIGATION, permissions);
-  const groupIdPrefix = useId();
-
-  if (isLoading) {
+  const [saved, setSaved] = useNavPreference("openGroups", "");
+  const expanded = new Set(saved.split(",").filter(Boolean));
+  const [flyout, setFlyout] = useState<RailSelection>(null);
+  const canGrade = permissions.has("GRADING.VIEW");
+  const { data: counts } = useQuery({
+    queryKey: GRADING_QUERY_KEYS.counts({}),
+    queryFn: ({ signal }) => getGradingItemCounts({}, signal),
+    enabled: canGrade,
+  });
+  const count = canGrade ? counts?.waiting ?? 0 : 0;
+  if (isLoading)
     return (
-      <p role="status" className="px-3 py-2 text-caption text-text-muted">
+      <p role="status" className="p-2 text-caption text-text-muted">
         {t("shell.menuLoading")}
       </p>
     );
-  }
-
-  // Mỗi nhóm là một danh sách mang tên của nhóm, để trình đọc màn hình đọc "Người dùng, danh sách 2 mục".
-  return groups.map((group) => (
-    <div key={group.id} className="flex flex-col gap-0.5">
-      <div
-        id={`${groupIdPrefix}-${group.id}`}
-        className="px-3 pt-3.5 pb-1.5 text-overline font-semibold tracking-[0.08em] text-text-muted uppercase"
-      >
-        {t(`nav.groups.${group.id}`)}
-      </div>
-      <ul aria-labelledby={`${groupIdPrefix}-${group.id}`} className="flex flex-col gap-0.5">
-        {group.items.map((item) => {
-          const active = isActivePath(item, pathname);
-          const Icon = item.icon;
-          return (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                onClick={onNavigate}
-                className={cn(
-                  // Màn cảm ứng: mục cao 44px (DESIGN mục 8).
-                  "relative flex h-10 items-center gap-2.5 rounded-sm px-3 text-label transition-colors duration-150 pointer-coarse:h-11 motion-reduce:transition-none",
-                  focusRing,
-                  // Thanh dọc của mục đang mở vẽ bằng `border` (không phải nền): chế độ tương phản cao của hệ
-                  // điều hành bỏ nền và bóng nhưng tô lại viền, nên mục đang mở vẫn phân biệt được (DESIGN 5.13).
-                  active
-                    ? "bg-primary-50 font-semibold text-primary-text before:absolute before:top-2 before:bottom-2 before:left-0 before:border-l-2 before:border-primary-text"
-                    : "font-medium text-text-secondary hover:bg-subtle",
-                )}
-              >
-                <Icon aria-hidden className="size-[18px] shrink-0" />
-                <span>{t(`nav.items.${item.id}.label`)}</span>
-              </Link>
-            </li>
+  return (
+    <div className={cn(styles.groups, compact && styles.compact)} onKeyDown={browseRows}>
+      {groups.map((group) => {
+        const label = t(`nav.groups.${group.id}`),
+          active = group.items.some((item) => isActivePath(item, pathname));
+        const one = group.items.length === 1 ? group.items[0] : undefined;
+        const Icon = one?.icon ?? groupIcons[group.id] ?? LayoutDashboard;
+        const hasCount = group.items.some((item) => item.id === "grading") && count > 0;
+        const badge = hasCount ? (
+          <span className={styles.badge} title={t("shell.waitingGrading", { count })}>
+            {count}
+          </span>
+        ) : null;
+        if (one) {
+          const name = t(`nav.items.${one.id}.label`);
+          const link = (
+            <Link
+              href={one.href}
+              data-nav-row
+              aria-label={name}
+              aria-description={hasCount ? t("shell.waitingGrading", { count }) : undefined}
+              aria-current={active ? "page" : undefined}
+              data-active={active}
+              onClick={onNavigate}
+              className={cn(styles.row, focusRing)}
+            >
+              <Icon aria-hidden className="size-[18px]" />
+              <span className={styles.rowLabel}>{name}</span>
+              {badge}
+            </Link>
           );
-        })}
-      </ul>
+          return (
+            <div key={group.id} className={styles.group}>
+              {compact ? (
+                <Tooltip content={name} side="right">
+                  {link}
+                </Tooltip>
+              ) : (
+                link
+              )}
+            </div>
+          );
+        }
+        return (
+          <RailGroup
+            key={group.id}
+            id={group.id}
+            label={label}
+            active={active}
+            icon={Icon}
+            compact={compact}
+            inlineOpen={!compact && expanded.has(group.id)}
+            preview={!drawer}
+            badge={badge}
+            badgeDescription={hasCount ? t("shell.waitingGrading", { count }) : undefined}
+            toggleInline={(next) => {
+              if (next) expanded.add(group.id);
+              else expanded.delete(group.id);
+              setSaved(Array.from(expanded).join(","));
+            }}
+            selection={flyout}
+            onChange={setFlyout}
+          >
+            <GroupLinks
+              group={group}
+              label={label}
+              pathname={pathname}
+              count={count}
+              onNavigate={() => {
+                setFlyout(null);
+                onNavigate?.();
+              }}
+            />
+          </RailGroup>
+        );
+      })}
     </div>
-  ));
+  );
 }
 
-/**
- * Thanh menu trái 248px, chỉ hiện từ `lg` (1024px); dưới `lg` menu nằm trong ngăn kéo mở từ nút ở thanh trên
- * (`NavDrawer`, DESIGN 5.8). Chỉ hiện mục người dùng có quyền.
- */
-export function Sidebar() {
-  const t = useTranslations("shell");
+export function Sidebar({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
+  const t = useTranslations("shell"),
+    pathname = usePathname();
+  const label = t(expanded ? "collapseMenu" : "expandMenu");
   return (
-    <nav
-      aria-label={t("menuLabel")}
-      className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border bg-surface px-3 py-4 lg:flex"
-    >
-      <BrandMark className="pb-4" />
-      <NavigationGroups />
+    <nav aria-label={t("menuLabel")} className={styles.nav}>
+      <NavigationGroups key={pathname + String(expanded)} compact={!expanded} />
+      <div className={styles.footer}>
+        <Tooltip content={label} side="right">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-keyshortcuts="["
+            aria-label={label}
+            onClick={onToggle}
+            className={cn(
+              "flex min-h-10 items-center gap-2 rounded-sm px-2 text-field-label font-medium text-text-secondary hover:bg-subtle",
+              !expanded && "justify-center",
+              focusRing,
+            )}
+          >
+            {expanded ? (
+              <PanelLeftClose aria-hidden className="size-[18px]" />
+            ) : (
+              <PanelLeftOpen aria-hidden className="size-[18px]" />
+            )}
+            {expanded && <span>{t("collapseLabel")}</span>}
+          </button>
+        </Tooltip>
+        {expanded && <GroupToggle />}
+      </div>
     </nav>
   );
 }

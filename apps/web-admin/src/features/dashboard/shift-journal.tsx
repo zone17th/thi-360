@@ -1,13 +1,13 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { Select } from "@thi360/ui";
+import { Button, Select } from "@thi360/ui";
 import { useLocale, useTranslations, type AbstractIntlMessages } from "next-intl";
 import { useMemo, useState } from "react";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { ApiStatusError } from "@/lib/api/query-client";
 import { vnDateStartToIso } from "@/features/orders/format";
 import { JournalEntry } from "./journal-entry";
-import s from "./dashboard.module.css";
+import s from "./operations-side.module.css";
 
 // Dotted audit codes such as EXAM.CREATE are nested keys in next-intl catalogs.
 function addActions(labels: Map<string, string>, messages: AbstractIntlMessages, prefix = "") {
@@ -54,53 +54,41 @@ export function ShiftJournal({ today, permissions }: { today: string; permission
     },
   });
   return (
-    <section className={s.panel}>
-      <div className={s.head}>
-        <div>
-          <h2>{t("journal")}</h2>
-          <p className={s.sub}>{t("journalDesc")}</p>
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const selected = String(new FormData(e.currentTarget).get("action"));
-            filter(actions.has(selected) ? selected : "");
+    <section className={s.card} aria-label={t("journal")}>
+      <div className={s.heading}>
+        <h2>{t("journal")}</h2>
+        <Select aria-label={t("actionFilter")} className={s.journalSelect}
+          value={action || "all"} options={options} onValueChange={(value) => {
+            filter(actions.has(value) ? value : "");
             setPage(0);
-          }}
-        >
-          <label htmlFor="audit-action" className={s.muted}>{t("actionFilter")}</label>
-          <div className="flex items-center gap-2">
-            <Select id="audit-action" name="action" defaultValue="all" options={options} />
-            <button type="submit" className={s.link}>{t("filter")}</button>
-          </div>
-        </form>
+          }} />
       </div>
       {query.isPending ? (
-        <p>{common("loading")}</p>
+        <p className={s.loading} role="status">{common("loading")}</p>
       ) : query.isError ? (
-        <button className={s.link} onClick={() => void query.refetch()}>
+        <Button size="sm" variant="link" onClick={() => void query.refetch()}>
           {t("loadFailed")} · {common("retry")}
-        </button>
+        </Button>
       ) : (
         <>
-          {query.data.items.length === 0 && <p>{t("noEvents")}</p>}
-          <ol className={s.feed}>
+          {query.data.items.length === 0 && <p className={s.empty}>{t("noEvents")}</p>}
+          <ol className={s.timeline}>
             {query.data.items.map((event) => (
               <JournalEntry key={event.id} event={event} permissions={permissions}
                 actionLabel={actions.get(event.action) ?? t("otherActivity")} />
             ))}
           </ol>
           {(page > 0 || page + 1 < query.data.totalPages) && (
-            <div className={s.actionRow}>
-              <button disabled={!page} onClick={() => setPage(page - 1)}>
+            <div className={s.pages}>
+              <Button size="sm" variant="secondary" disabled={!page} onClick={() => setPage(page - 1)}>
                 {t("prevPage")}
-              </button>
+              </Button>
               <span>
                 {page + 1} / {query.data.totalPages}
               </span>
-              <button disabled={page + 1 >= query.data.totalPages} onClick={() => setPage(page + 1)}>
+              <Button size="sm" variant="secondary" disabled={page + 1 >= query.data.totalPages} onClick={() => setPage(page + 1)}>
                 {t("nextPage")}
-              </button>
+              </Button>
             </div>
           )}
         </>
