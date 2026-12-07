@@ -6,15 +6,13 @@ import { parseTenthPercent } from "../../percent";
 import { type R16Breach, sectionBreaches } from "./r16-gate";
 
 /**
- * Vùng soạn đơn vị ma trận (R-3 "Nhập theo tỷ lệ", D-22, B9 W12): bản nháp riêng của một ma trận lớp × độ khó, mức
- * môn hoặc mức dòng. Bản đang soạn của bước chỉ đổi khi Áp dụng đạt mọi phép kiểm, kể cả hai phép kiểm R-16.
+ * Vùng soạn đơn vị ma trận (R-3 "Nhập theo tỷ lệ", D-22, B9 W12): bản nháp riêng của ma trận lớp × độ khó của môn.
+ * Bản đang soạn của bước chỉ đổi khi Áp dụng đạt mọi phép kiểm, kể cả hai phép kiểm R-16.
  */
 
-export type MatrixTarget = { kind: "SUBJECT" } | { kind: "ROW"; blockId: string };
 export type MatrixDimension = "GRADE" | "DIFFICULTY";
 
 export interface MatrixUnitDraft {
-  target: MatrixTarget;
   /** Đơn vị mới; vùng mở trống theo đơn vị này. */
   unit: MatrixUnit;
   /** Chữ đã gõ theo mã mức; ô không gõ không có khóa. */
@@ -44,7 +42,7 @@ export interface DraftDimension {
 }
 
 export interface DraftReading {
-  /** Mẫu số: mục tiêu môn cho ma trận môn, số câu sau quy đổi của dòng cho ma trận dòng; `null` khi chưa biết. */
+  /** Mẫu số: mục tiêu của môn; `null` khi chưa biết. */
   denominator: number | null;
   dimensions: [DraftDimension, DraftDimension];
   /** Ma trận sẽ thay vào bản đang soạn; `null` khi không chiều nào có số. */
@@ -54,14 +52,10 @@ export interface DraftReading {
   canApply: boolean;
 }
 
-export function currentMatrix(section: ExamSection, target: MatrixTarget): BlockMatrix | null {
-  return target.kind === "SUBJECT" ? section.matrix : (section.blocks.find((block) => block.id === target.blockId)?.matrix ?? null);
-}
-
 /** Mở vùng soạn sau hộp xác nhận: đơn vị đảo, mọi ô trống. */
-export function openDraft(section: ExamSection, target: MatrixTarget): MatrixUnitDraft {
-  const unit = currentMatrix(section, target)?.unit === "PERCENT" ? "COUNT" : "PERCENT";
-  return { target, unit, grades: {}, difficulties: {} };
+export function openDraft(section: ExamSection): MatrixUnitDraft {
+  const unit = section.matrix?.unit === "PERCENT" ? "COUNT" : "PERCENT";
+  return { unit, grades: {}, difficulties: {} };
 }
 
 export function typeCell(draft: MatrixUnitDraft, dimension: MatrixDimension, code: string, text: string): MatrixUnitDraft {
@@ -119,23 +113,13 @@ function buildMatrix(base: BlockMatrix | null, unit: MatrixUnit, grades: DraftDi
   };
 }
 
-export function withMatrix(section: ExamSection, target: MatrixTarget, matrix: BlockMatrix | null): ExamSection {
-  if (target.kind === "SUBJECT") return { ...section, matrix };
-  return { ...section, blocks: section.blocks.map((block) => (block.id === target.blockId ? { ...block, matrix } : block)) };
-}
-
-/** Mẫu số của ma trận đích: mục tiêu của môn hoặc số câu sau quy đổi của dòng. */
-export function targetDenominator(section: ExamSection, target: MatrixTarget, count: number | null): number | null {
-  return target.kind === "SUBJECT" ? count : resolveCounts(section, count).of(target.blockId);
-}
-
 /** `count`: mục tiêu của môn (môn nhiều trường hợp: số lớn nhất). */
 export function readDraft(draft: MatrixUnitDraft, section: ExamSection, count: number | null, axes: MatrixAxes): DraftReading {
-  const denominator = targetDenominator(section, draft.target, count);
+  const denominator = count;
   const grades = readDimension("GRADE", axes.grades, draft.grades, draft.unit, denominator);
   const difficulties = readDimension("DIFFICULTY", axes.difficulties, draft.difficulties, draft.unit, denominator);
-  const matrix = buildMatrix(currentMatrix(section, draft.target), draft.unit, grades, difficulties);
-  const applied = withMatrix(section, draft.target, matrix);
+  const matrix = buildMatrix(section.matrix, draft.unit, grades, difficulties);
+  const applied: ExamSection = { ...section, matrix };
   const after = resolveCounts(applied, count);
   const breaches = sectionBreaches({ section, count }, { section: applied, count }).map((breach) => ({
     ...breach,
@@ -160,5 +144,5 @@ function takes(matrix: BlockMatrix | null, count: number | null, code: string): 
 /** Áp dụng: thay ma trận đích bằng ma trận của bản nháp. Chỉ gọi khi `reading.canApply`. */
 export function applyDraft(section: ExamSection, draft: MatrixUnitDraft, reading: DraftReading): ExamSection {
   if (!reading.canApply) throw new Error("matrix unit draft does not pass its checks");
-  return withMatrix(section, draft.target, reading.matrix);
+  return { ...section, matrix: reading.matrix };
 }

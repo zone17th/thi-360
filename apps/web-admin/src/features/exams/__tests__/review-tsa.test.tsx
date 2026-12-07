@@ -15,7 +15,7 @@ import { ExamPreviewPanel } from "../components/exam-preview-panel";
 import { ExamReviewCheck } from "../components/exam-review-check";
 import { ExamStructureView } from "../components/exam-structure-view";
 import { mapIssue } from "../review-api";
-import { childPositionField, formTarget, isTsaTargetField, topicMatrixField } from "../subject-forms/navigation";
+import { childPositionField, formTarget, isTsaTargetField } from "../subject-forms/navigation";
 import { EXAM_ID, EXAM_PATH, FakeServer, checkResultWire, examDetailWire } from "./fake-exams-server";
 import { byTextContent } from "./text-content";
 import { bootTsa } from "./tsa-payload-harness";
@@ -237,7 +237,7 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       `/exams/${EXAM_ID}/structure?section=sec-toan&row=blk-toan-1&from=review`,
       `/exams/${EXAM_ID}/structure?section=sec-toan&row=blk-toan-2&from=review`,
-      `/exams/${EXAM_ID}/structure?section=sec-hoa&field=topicMatrix%3Arow-hoa-1%3ATH&from=review`,
+      `/exams/${EXAM_ID}/structure?section=sec-hoa&from=review`,
     ]);
     for (const link of links) {
       expect(link).toHaveAccessibleName(new RegExp(`^${viMessages.exams.review.findings.open}: `));
@@ -315,25 +315,18 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     expect(leaked).toEqual([]);
   });
 
-  it("unit: isTsaTargetField và formTarget cho topicMatrix:<rowId> và childConditions:<n>", () => {
-    const topicField = topicMatrixField("row-hoa-1");
+  it("unit: isTsaTargetField và formTarget cho childConditions:<n>; bảng chuyên đề không còn là ô đích (UNI-3060)", () => {
     const posField = childPositionField(10);
 
-    expect(topicField).toBe("topicMatrix:row-hoa-1");
     expect(posField).toBe("childConditions:10");
-    expect(isTsaTargetField(topicField)).toBe(true);
     expect(isTsaTargetField(posField)).toBe(true);
     expect(isTsaTargetField("childConditions:1")).toBe(true);
 
-    for (const bad of [null, "", "topicMatrix:", "childConditions:0", "childConditions:-1", "childConditions:abc", "DIFFICULTY:NB"]) {
+    for (const bad of [null, "", "topicMatrix:", "topicMatrix:row-hoa-1", "childConditions:0", "childConditions:-1", "childConditions:abc", "DIFFICULTY:NB"]) {
       expect(isTsaTargetField(bad)).toBe(false);
     }
 
     const selection = { form: "ROWS" as const, notice: false };
-    expect(formTarget(selection, { sectionId: "sec-hoa", field: topicField })).toEqual({
-      kind: "SECTION_FIELD",
-      field: "topicMatrix:row-hoa-1",
-    });
     expect(formTarget(selection, { sectionId: "sec-van", blockId: "blk-read", field: posField })).toEqual({
       kind: "ROW",
       blockId: "blk-read",
@@ -381,16 +374,12 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     });
   });
 
-  it("ô chuyên đề nhận tiêu điểm trong đúng cột độ khó dù nhiều cột có dữ liệu", async () => {
+  it("lỗi dòng chuyên đề của bản Hóa lưu theo cách cũ mở đúng môn bằng thiết lập đầy đủ kèm thông báo (UNI-3060)", async () => {
     const parts = tsaExamWire().parts!;
     bootTsa({ parts: parts as unknown as Record<string, unknown>[] });
-    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-hoa&field=topicMatrix%3Arow-hoa-1%3ATH&from=review`);
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-hoa&from=review`);
     renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
-    await waitFor(() => {
-      const cell = document.querySelector('[data-form-field="topicMatrix:row-hoa-1:TH"]');
-      expect(cell).toHaveAttribute("data-review-highlight");
-      expect(cell?.querySelector("input")).toHaveFocus();
-    });
+    expect(await screen.findByTestId("full-form-notice")).toHaveAttribute("data-reason", "KIND_LAYOUT");
   });
 
   it("hồi quy 9 kỳ (HSA): lỗi không có target/message vẫn dịch và dẫn tới đúng môn hoặc dòng", async () => {

@@ -257,6 +257,17 @@ async function setupPublishedTsaWithRetiredPosition(
               subjectCode: "TOAN",
               questionCount: 3,
               layoutMode: "POSITION",
+              // Mẫu TSA Toán là ma trận từ UNI-3060: bản lưu dòng theo vị trí giữ độ khó môn bao các dòng (FTM R-16).
+              matrix: {
+                mode: "SEPARATE",
+                unit: "COUNT",
+                basis: "QUESTION",
+                cells: [],
+                byGrade: [{ code: "G12", value: 3 }],
+                byDifficulty: [{ code: "TH", value: 3 }],
+                gradeEnforcement: "REFERENCE",
+                difficultyEnforcement: "REFERENCE",
+              },
               mapidMode: "MATRIX",
               mapidRules,
               blocks,

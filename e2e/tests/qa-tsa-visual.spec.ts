@@ -90,18 +90,18 @@ export const TSA_VISUAL_SCREENS: readonly TsaVisualScreen[] = [
     dataSource: "Trang /exams/new chọn mẫu TSA_FULL mặc định",
   },
   {
-    id: "admin-structure-math-position",
+    id: "admin-structure-math-matrix",
     app: "admin",
-    specRefs: ["R-3", "R-6", "AC-9", "AC-12", "AC-14", "AC-29", "R-9", "R-13", "AC-63"],
-    description: "Cấu trúc Tư duy Toán học 40 vị trí và bảng tổng hợp",
-    dataSource: "Bản nháp TSA_FULL thật (môn TOAN, layout POSITION)",
+    specRefs: ["R-3", "R-6", "R-9", "R-13", "AC-63", "UNI-3060"],
+    description: "Cấu trúc Tư duy Toán học theo ma trận như Toán HSA: bốn dạng câu, lớp × độ khó, quy tắc MAPID của môn",
+    dataSource: "Bản nháp TSA_FULL thật (môn TOAN)",
   },
   {
-    id: "admin-structure-math-custom-error",
+    id: "admin-structure-reading-unit-error",
     app: "admin",
-    specRefs: ["R-3", "AC-13", "AC-97", "AC-99", "AC-102", "R-13", "AC-63"],
-    description: "Toán học phân bổ tùy chỉnh đổi đơn vị Tỷ lệ % và báo lỗi nhập 37.55%",
-    dataSource: "Bản nháp TSA_SUBJECT_TOAN thật + thao tác đổi đơn vị ma trận trên UI",
+    specRefs: ["R-3", "AC-97", "AC-99", "AC-102", "R-13", "AC-63"],
+    description: "Đọc hiểu đổi đơn vị ma trận môn sang Tỷ lệ % và báo lỗi nhập 37.55%",
+    dataSource: "Bản nháp TSA_FULL thật (môn VAN) + thao tác đổi đơn vị ma trận trên UI",
   },
   {
     id: "admin-structure-reading",
@@ -111,11 +111,11 @@ export const TSA_VISUAL_SCREENS: readonly TsaVisualScreen[] = [
     dataSource: "Bản nháp TSA_FULL thật (môn VAN) + mở RowEditor thật",
   },
   {
-    id: "admin-structure-science-error",
+    id: "admin-structure-science-matrix",
     app: "admin",
-    specRefs: ["R-5", "AC-21", "AC-22", "AC-23", "AC-24", "AC-27", "AC-91", "R-13", "AC-63"],
-    description: "Khoa học Hóa học có bảng chuyên đề, chỉ tiêu dạng trả lời và lỗi vượt giới hạn số chùm",
-    dataSource: "Bản nháp TSA_FULL thật (môn HOA) + mở RowEditor nhập setCountMax = 4",
+    specRefs: ["R-5", "R-13", "AC-63", "UNI-3060"],
+    description: "Khoa học Hóa học theo ma trận như Toán HSA: dòng chùm 4 câu và 5 câu, lớp × độ khó, quy tắc MAPID của môn",
+    dataSource: "Bản nháp TSA_FULL thật (môn HOA)",
   },
   {
     id: "admin-step4-review",
@@ -237,7 +237,6 @@ interface KnowledgeTreeNode {
 }
 
 interface AdminContentReference {
-  difficulties?: Array<{ code: string; name: string }>;
   knowledgeTree?: KnowledgeTreeNode[];
 }
 
@@ -250,7 +249,6 @@ interface TsaSectionExtras {
     nodeIds?: string[];
     unresolved?: Array<{ name?: string }>;
   }>;
-  topicMatrix?: Array<{ name?: string }>;
 }
 
 interface TsaVisualFixtureState {
@@ -261,8 +259,6 @@ interface TsaVisualFixtureState {
   draftFullMathSectionId: string;
   draftFullReadingSectionId: string;
   draftFullHoaSectionId: string;
-  draftMathCustomId: string;
-  draftMathCustomSectionId: string;
   shortageEntitlementId: string;
   prepareFullEntitlementId: string;
   dragAttemptId: string;
@@ -272,8 +268,7 @@ interface TsaVisualFixtureState {
   studentPlayer: StudentSessionState;
   studentShortage: StudentSessionState;
   catalogAllow: RegExp[];
-  mathPositionAllow: RegExp[];
-  mathCustomAllow: RegExp[];
+  partDurationAllow: RegExp[];
   readingAllow: RegExp[];
   scienceAllow: RegExp[];
   questionPreviewAllow: RegExp[];
@@ -353,28 +348,7 @@ function buildMapidRuleAriaPatterns(
   return patterns;
 }
 
-function buildScienceTopicMatrixAriaPatterns(
-  rowNames: Iterable<string>,
-  difficultyNamesEn: readonly string[],
-): RegExp[] {
-  expect(difficultyNamesEn.length, "Danh sách tên độ khó tiếng Anh không được rỗng").toBeGreaterThan(0);
-  const difficultyGroup = difficultyNamesEn.map(escapeRegExp).join("|");
-  const patterns: RegExp[] = [];
-  for (const raw of rowNames) {
-    const clean = raw.replace(/\s+/g, " ").trim();
-    if (!clean) continue;
-    const esc = escapeRegExp(clean);
-    patterns.push(
-      new RegExp(
-        `^(?:Grade of|Choose MAPID for|(?:${difficultyGroup}) of|Level of|Remove row) ${esc}$`,
-      ),
-    );
-  }
-  return patterns;
-}
-
 async function fetchAdminContentReferenceEn(admin: AdminApi): Promise<{
-  difficultyNamesEn: string[];
   knowledgeEn: Map<string, { code: string; name: string }>;
 }> {
   const storage = await admin.api.storageState();
@@ -404,9 +378,6 @@ async function fetchAdminContentReferenceEn(admin: AdminApi): Promise<{
     });
     expect(res.status(), `GET /api/v1/admin/content-reference (en): ${await res.text()}`).toBe(200);
     const body = (await res.json()) as AdminContentReference;
-    const difficultyNamesEn = (body.difficulties ?? []).map((d) => d.name).filter(Boolean);
-    expect(difficultyNamesEn.length, "ContentReference (en) phải trả danh sách độ khó").toBeGreaterThan(0);
-
     const knowledgeEn = new Map<string, { code: string; name: string }>();
     const visit = (nodes: readonly KnowledgeTreeNode[]) => {
       for (const node of nodes) {
@@ -415,7 +386,7 @@ async function fetchAdminContentReferenceEn(admin: AdminApi): Promise<{
       }
     };
     visit(body.knowledgeTree ?? []);
-    return { difficultyNamesEn, knowledgeEn };
+    return { knowledgeEn };
   } finally {
     await ctx.dispose();
   }
@@ -775,13 +746,12 @@ async function findExamIdByCode(admin: AdminApi, code: string): Promise<string> 
 async function createTsaDraft(
   admin: AdminApi,
   payload: { scope: "FULL" | "SUBJECT"; subjectCode?: string; maxScore: number; suffix: string; name: string },
-  refEn: { difficultyNamesEn: readonly string[]; knowledgeEn: ReadonlyMap<string, { code: string; name: string }> },
+  refEn: { knowledgeEn: ReadonlyMap<string, { code: string; name: string }> },
 ): Promise<{
   id: string;
   mathSectionId?: string;
   readingSectionId?: string;
   hoaSectionId?: string;
-  mathTopicLabels: string[];
   partDurationAllow: RegExp[];
   readingAllow: RegExp[];
   hoaAllow: RegExp[];
@@ -810,13 +780,8 @@ async function createTsaDraft(
   const vanSection = sections.find((s) => s.subjectCode === "VAN");
   const hoaSection = sections.find((s) => s.subjectCode === "HOA");
 
-  const mathTopicLabels = ((toanSection?.blocks ?? []) as Array<{ topicLabel?: string }>)
-    .map((b) => b.topicLabel)
-    .filter((label): label is string => Boolean(label));
-
   const vanExtra = vanSection as (typeof vanSection & TsaSectionExtras) | undefined;
   const hoaExtra = hoaSection as (typeof hoaSection & TsaSectionExtras) | undefined;
-  const hoaRowNames = (hoaExtra?.topicMatrix ?? []).map((r) => r.name).filter((n): n is string => Boolean(n));
   const partDurationAllow = [
     ...new Set(
       structure.parts
@@ -831,13 +796,9 @@ async function createTsaDraft(
     mathSectionId: toanSection?.id,
     readingSectionId: vanSection?.id,
     hoaSectionId: hoaSection?.id,
-    mathTopicLabels,
     partDurationAllow,
     readingAllow: buildMapidRuleAriaPatterns(vanExtra, refEn.knowledgeEn),
-    hoaAllow: [
-      ...buildScienceTopicMatrixAriaPatterns(hoaRowNames, refEn.difficultyNamesEn),
-      ...buildMapidRuleAriaPatterns(hoaExtra, refEn.knowledgeEn),
-    ],
+    hoaAllow: buildMapidRuleAriaPatterns(hoaExtra, refEn.knowledgeEn),
   };
 }
 
@@ -1026,6 +987,17 @@ async function setupShortageTsaExam(
               subjectCode: "TOAN",
               questionCount: 3,
               layoutMode: "POSITION",
+              // Mẫu TSA Toán là ma trận từ UNI-3060: bản lưu dòng theo vị trí giữ độ khó môn bao các dòng (FTM R-16).
+              matrix: {
+                mode: "SEPARATE",
+                unit: "COUNT",
+                basis: "QUESTION",
+                cells: [],
+                byGrade: [{ code: "G12", value: 3 }],
+                byDifficulty: [{ code: "TH", value: 3 }],
+                gradeEnforcement: "REFERENCE",
+                difficultyEnforcement: "REFERENCE",
+              },
               mapidMode: "MATRIX",
               mapidRules,
               blocks,
@@ -1219,24 +1191,8 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
         },
         refEn,
       );
-      const draftMathCustom = await createTsaDraft(
-        admin,
-        {
-          scope: "SUBJECT",
-          subjectCode: "TOAN",
-          maxScore: 40,
-          suffix: "MATH",
-          name: `QA1 TSA Math ${RUN_ID}`,
-        },
-        refEn,
-      );
 
-      if (
-        !draftFull.mathSectionId ||
-        !draftFull.readingSectionId ||
-        !draftFull.hoaSectionId ||
-        !draftMathCustom.mathSectionId
-      ) {
+      if (!draftFull.mathSectionId || !draftFull.readingSectionId || !draftFull.hoaSectionId) {
         throw new Error("Không tìm thấy đủ môn TOAN, VAN, HOA trong mẫu TSA của máy chủ");
       }
 
@@ -1268,8 +1224,6 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
         draftFullMathSectionId: draftFull.mathSectionId,
         draftFullReadingSectionId: draftFull.readingSectionId,
         draftFullHoaSectionId: draftFull.hoaSectionId,
-        draftMathCustomId: draftMathCustom.id,
-        draftMathCustomSectionId: draftMathCustom.mathSectionId,
         shortageEntitlementId: shortage.entitlementId,
         prepareFullEntitlementId,
         dragAttemptId,
@@ -1279,8 +1233,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
         studentPlayer,
         studentShortage,
         catalogAllow,
-        mathPositionAllow: exactPatterns(draftFull.mathTopicLabels),
-        mathCustomAllow: draftMathCustom.partDurationAllow,
+        partDurationAllow: draftFull.partDurationAllow,
         readingAllow: draftFull.readingAllow,
         scienceAllow: draftFull.hoaAllow,
         questionPreviewAllow: previewData.matchingAllow,
@@ -1404,25 +1357,26 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     });
   });
 
-  test("03. admin-structure-math-position: Toán 40 vị trí & bảng tổng hợp", async () => {
+  test("03. admin-structure-math-matrix: Toán theo ma trận như Toán HSA", async () => {
     const s = getState();
-    await runAdminMatrix("admin-structure-math-position", async (page, cell) => {
+    await runAdminMatrix("admin-structure-math-matrix", async (page, cell) => {
       await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullMathSectionId}`);
-      await expect(page.locator("[data-math-header]")).toBeVisible({ timeout: 25_000 });
-      await expect(page.locator('[data-testid="math-position-totals"]')).toBeVisible({ timeout: 25_000 });
-      await expect(page.locator("tr[data-form-row]")).toHaveCount(40, { timeout: 25_000 });
+      await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByTestId("mapid-rules-table")).toBeVisible();
+      await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
       await waitForSettled(page);
-      await runTsaVisualAudit(page, "admin-structure-math-position", cell, {
+      await runTsaVisualAudit(page, "admin-structure-math-matrix", cell, {
         elementOverflow: ADMIN_OVERFLOW,
-        allowLanguage: s.mathPositionAllow,
+        // UNI-2998: ExamStructureAlertsBanner chưa bọc tên phần trong [data-exam-content].
+        allowLanguage: cell.lang === "en" ? s.partDurationAllow : [],
       });
     });
   });
 
-  test("04. admin-structure-math-custom-error: Toán tùy chỉnh đổi % & lỗi nhập 37.55%", async () => {
+  test("04. admin-structure-reading-unit-error: Đọc hiểu đổi % & lỗi nhập 37.55%", async () => {
     const s = getState();
-    await runAdminMatrix("admin-structure-math-custom-error", async (page, cell) => {
-      await page.goto(`${ADMIN_URL}/exams/${s.draftMathCustomId}/structure?section=${s.draftMathCustomSectionId}`);
+    await runAdminMatrix("admin-structure-reading-unit-error", async (page, cell) => {
+      await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullReadingSectionId}`);
       const refBlock = page.locator("[data-reference-block]").first();
       await expect(refBlock).toBeVisible({ timeout: 25_000 });
       if ((await refBlock.getAttribute("open")) === null) {
@@ -1446,10 +1400,10 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await draftPanel.locator('[data-draft-dimension="DIFFICULTY"] input').first().fill("37.55");
       await expect(draftPanel.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
       await waitForSettled(page);
-      await runTsaVisualAudit(page, "admin-structure-math-custom-error", cell, {
+      await runTsaVisualAudit(page, "admin-structure-reading-unit-error", cell, {
         elementOverflow: ADMIN_OVERFLOW,
         // UNI-2998: ExamStructureAlertsBanner chưa bọc tên phần trong [data-exam-content].
-        allowLanguage: cell.lang === "en" ? s.mathCustomAllow : [],
+        allowLanguage: [...s.readingAllow, ...(cell.lang === "en" ? s.partDurationAllow : [])],
       });
     });
   });
@@ -1474,26 +1428,17 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     });
   });
 
-  test("06. admin-structure-science-error: Hóa học mở sửa dòng & lỗi vượt số chùm", async () => {
+  test("06. admin-structure-science-matrix: Hóa học theo ma trận như Toán HSA", async () => {
     const s = getState();
-    await runAdminMatrix("admin-structure-science-error", async (page, cell) => {
+    await runAdminMatrix("admin-structure-science-matrix", async (page, cell) => {
       await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullHoaSectionId}`);
-      await expect(page.locator("[data-tsa-answer-quotas]")).toBeVisible({ timeout: 25_000 });
-      await expect(page.locator("[data-tsa-topic-matrix]")).toBeVisible();
-      const editBtn = page.locator("tr[data-form-row]").first().getByRole("button", { name: /^(?:Sửa dòng|Edit row)/ });
-      await editBtn.click();
-      const scienceRow = page.locator("[data-tsa-science-row]");
-      await expect(scienceRow).toBeVisible({ timeout: 20_000 });
-      const setCountMax = scienceRow.locator('input[data-set-field="setCountMax"]');
-      await setCountMax.fill("4");
-      await expect(setCountMax).toHaveAttribute("aria-invalid", "true");
-      await expect(scienceRow.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
       await waitForSettled(page);
-      await runTsaVisualAudit(page, "admin-structure-science-error", cell, {
+      await runTsaVisualAudit(page, "admin-structure-science-matrix", cell, {
         elementOverflow: ADMIN_OVERFLOW,
-        allowLanguage: s.scienceAllow,
+        allowLanguage: [...s.scienceAllow, ...(cell.lang === "en" ? s.partDurationAllow : [])],
       });
-      await expectRowEditorWithinVisibleBounds(page, "admin-structure-science-error", cell);
     });
   });
 

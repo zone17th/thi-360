@@ -144,8 +144,9 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
     hideGrade: [],
-    matrix: [],
-    rows: ["TOAN", "VAN", "LY", "HOA", "SINH"],
+    // Toán và Khoa học dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu giữ danh sách dòng.
+    matrix: ["TOAN", "LY", "HOA", "SINH"],
+    rows: ["VAN"],
   },
 };
 
@@ -179,7 +180,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     mapidFlow: !matrix && (kind === "TSA" || ROW_RULE_SUBJECTS.includes(subject)) ? "ROW_RULES" : "HSA_RULES",
     setSource: matrix && (kind === "VACT" || (kind === "BCA" && subject === "SU")),
     rowsEditable:
-      kind === "TSA" ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
+      kind === "TSA" && !matrix ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
     rowsRemovable: !matrix && subject === "ANH" && ROW_ADJUSTED_KINDS.includes(kind),
     rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
   };

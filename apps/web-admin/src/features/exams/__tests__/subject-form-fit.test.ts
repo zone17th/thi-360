@@ -257,13 +257,7 @@ describe("Khớp biểu mẫu: mẫu chuẩn của fixture (plan B8, FTM AC 5)",
 });
 
 describe("Đường vào form TSA (B9 W4, AC-11)", () => {
-  it("TSA Toán 50/50 không questionCount, ma trận độ khó lẻ % và Hóa danh sách trộn mở DS; dòng thiếu cả hai vẫn COUNT_NULL", () => {
-    const percentRows = [
-      block("r1", { questionCount: null, questionPercent: 50 }),
-      block("r2", { questionCount: null, questionPercent: 50 }),
-    ];
-    expect(verdict("TSA", "TOAN", section("s-pct", "TOAN", percentRows, { questionCount: 9 }))).toBe("FITS");
-
+  it("TSA Toán và Hóa (MT như Toán HSA, UNI-3060): ma trận số câu và chỉ tiêu câu số của Khoa học mở MT, ma trận % mở MD như HSA; mỗi dấu hiệu của cách thiết lập cũ, một mình, rơi MD với KIND_LAYOUT", () => {
     const fractionalMatrix = separate({
       unit: "PERCENT",
       byGrade: [],
@@ -274,18 +268,28 @@ describe("Đường vào form TSA (B9 W4, AC-11)", () => {
         { code: "HIGH_APPLICATION", value: 12.5 },
       ],
     });
-    expect(verdict("TSA", "TOAN", section("s-mat", "TOAN", [block("r1", { questionCount: 40 })], { matrix: fractionalMatrix }))).toBe("FITS");
+    // Như Toán HSA: ma trận theo số câu mở MT, ma trận theo % mở MD.
+    const countMatrix = separate({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 4 }, { code: "COMPREHENSION", value: 36 }] });
+    expect(verdict("TSA", "TOAN", section("s-mat", "TOAN", [block("r1", { questionCount: 40 })], { matrix: countMatrix }))).toBe("FITS");
+    expect(verdict("TSA", "TOAN", section("s-pct-mat", "TOAN", [block("r1", { questionCount: 40 })], { matrix: fractionalMatrix }))).toBe("PERCENT_ENTRY");
 
-    const mixedQuotas = {
-      unit: "PERCENT" as const,
-      items: [
-        { answerType: "SINGLE_CHOICE" as const, value: 50 },
-        { answerType: "SHORT_ANSWER" as const, value: 10, operator: "AT_LEAST" as const, answerFormats: ["INTEGER" as const] },
-      ],
+    // Khoa học của mẫu: chùm cố định và chỉ tiêu "ít nhất 1 câu điền đáp án số" theo số câu.
+    const numericQuota = {
+      unit: "COUNT" as const,
+      items: [{ answerType: "SHORT_ANSWER" as const, value: 1, operator: "AT_LEAST" as const, answerFormats: ["INTEGER" as const] }],
     };
-    expect(verdict("TSA", "HOA", section("s-hoa", "HOA", [block("r1", { questionCount: 13 })], { answerQuotas: mixedQuotas }))).toBe("FITS");
+    expect(verdict("TSA", "HOA", section("s-hoa", "HOA", [setBlock("c4", 2, 4), setBlock("c5", 1, 5)], { answerQuotas: numericQuota }))).toBe("FITS");
 
-    expect(verdict("TSA", "TOAN", section("s-null", "TOAN", [block("r1", { questionCount: null })], { questionCount: 9 }))).toBe("COUNT_NULL");
+    const legacy: Array<[string, ExamSection]> = [
+      ["layoutMode POSITION", section("s-pos", "TOAN", [block("r1")], { layoutMode: "POSITION" })],
+      ["positionRow", section("s-row", "TOAN", [block("r1", { positionRow: true })])],
+      ["questionPercent", section("s-pct", "TOAN", [block("r1", { questionCount: null, questionPercent: 50 }), block("r2", { questionCount: null, questionPercent: 50 })], { questionCount: 9 })],
+      ["setCountRange", section("s-scr", "HOA", [setBlock("c", 2, 4, { setCountRange: { min: 2, max: 3 } })])],
+      ["setSizeRange", section("s-ssr", "HOA", [setBlock("c", 2, 4, { setSizeRange: { min: 3, max: 5 } })])],
+      ["topicMatrix", section("s-topic", "HOA", [setBlock("c", 2, 4)], { topicMatrix: [{ nodeId: "n1", cells: [] }] as never })],
+    ];
+    for (const [label, legacySection] of legacy) expect(verdict("TSA", legacySection.subjectCode, legacySection), label).toBe("KIND_LAYOUT");
+    expect(selectSubjectForm(standardExam("TSA"), legacy[0]![1], [part("p", [legacy[0]![1]])])).toEqual({ form: "DEFAULT", notice: true, reason: "KIND_LAYOUT" });
   });
 
   it("TSA:VAN mẫu 2 × 10 có childConditions mở DS qua selectSubjectForm (cả khi có ma trận %); SPT:LY vẫn ROW_CONDITION_UNSUPPORTED", () => {

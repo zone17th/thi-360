@@ -180,8 +180,18 @@ describe("row-operations.ts: hàm thuần thao tác dòng FULL (AC-2, AC-3)", ()
   });
 });
 
-describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & mục tiêu môn", () => {
-  it.each(["TOAN", "VAN", "LY", "HOA", "SINH"])("cặp TSA:%s mở form DS và có đủ thao tác FULL", async (subject) => {
+describe("AC-2 & AC-3: Form DS đầy đủ cho Đọc hiểu TSA, thao tác dòng & mục tiêu môn", () => {
+  it.each(["TOAN", "LY", "HOA", "SINH"])("cặp TSA:%s mở MT như Toán HSA, không có danh sách dòng (UNI-3060)", async (subject) => {
+    bootTsa({
+      parts: [wirePart([wireSection("sec-tsa", subject, [wireBlock("b-1", { name: "Một lựa chọn", questionCount: 10, requiredPointsPerQuestion: 1 })])])],
+    });
+    openStructure("?section=sec-tsa");
+    await waitFor(() => expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull());
+    expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
+    expect(screen.queryByTestId("full-form-notice")).toBeNull();
+  });
+
+  it.each(["VAN"])("cặp TSA:%s mở form DS và có đủ thao tác FULL", async (subject) => {
     bootTsa({
       parts: [
         wirePart([
@@ -279,14 +289,14 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     bootTsa({
       parts: [
         wirePart([
-          wireSection("sec-toan", "TOAN", [
+          wireSection("sec-van", "VAN", [
             wireBlock("r-1", { name: "Dòng một", questionCount: 10 }),
             wireBlock("r-2", { name: "Dòng hai", questionCount: 10 }),
           ]),
         ]),
       ],
     });
-    openStructure("?section=sec-toan");
+    openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const upSecond = document.querySelector<HTMLButtonElement>('[data-row-move-up="r-2"]')!;
     upSecond.focus();
@@ -300,9 +310,9 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     const user = userEvent.setup();
     const blocks59 = Array.from({ length: 59 }, (_, i) => wireBlock(`b-${i + 1}`, { name: `Row ${i + 1}`, questionCount: 1 }));
     bootTsa({
-      parts: [wirePart([wireSection("sec-toan", "TOAN", blocks59)])],
+      parts: [wirePart([wireSection("sec-van", "VAN", blocks59)])],
     });
-    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-toan`);
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-van`);
     renderWithProviders(<ExamStructureView examId={EXAM_ID} />, { locale: "en", messages: en });
     await screen.findByRole("heading", { name: "Question rows" });
 
@@ -315,79 +325,50 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho 5 cặp TSA, thao tác dòng & m
     expect(addBtn).toHaveAccessibleDescription(/60 groups/);
   });
 
-  it("AC-3: nhân bản dòng thành 47/40 vẫn lưu nháp được và tải lại giữ nguyên; sửa mục tiêu cập nhật phần, khóa ở LY/HOA/SINH FULL & PART", async () => {
+  it("AC-3: nhân bản dòng thành 27/20 vẫn lưu nháp được và tải lại giữ nguyên; sửa mục tiêu cập nhật phần", async () => {
     const user = userEvent.setup();
-    const SCIENCE_SET = { questionType: "QUESTION_SET", setCountRange: { min: 3, max: 3 }, setSizeRange: { min: 4, max: 5 } };
-    const NUMERIC_QUOTA = { unit: "COUNT", items: [{ answerType: "SHORT_ANSWER", value: 1, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] }] };
     const { server } = bootTsa({
       parts: [
         wirePart([
           wireSection(
-            "sec-toan",
-            "TOAN",
+            "sec-van",
+            "VAN",
             [
-              wireBlock("sc", { name: "Một lựa chọn", questionCount: 33 }),
+              wireBlock("sc", { name: "Một lựa chọn", questionCount: 13 }),
               wireBlock("tf", { name: "Đúng/Sai", questionType: "TRUE_FALSE", questionCount: 7 }),
             ],
-            { questionCount: 40 },
+            { questionCount: 20 },
           ),
-          // D-128: ba môn Khoa học như mẫu (một dòng chùm 3 × 4–5, mục "Điền định lượng: Ít nhất 1") để thỏa luật lưu T6.
-          wireSection("sec-ly", "LY", [wireBlock("ly-1", { ...SCIENCE_SET, name: "Lý", questionCount: 14 })], { questionCount: 14, answerQuotas: NUMERIC_QUOTA }),
-          wireSection("sec-hoa", "HOA", [wireBlock("hoa-1", { ...SCIENCE_SET, name: "Hóa", questionCount: 13 })], { questionCount: 13, answerQuotas: NUMERIC_QUOTA }),
-          wireSection("sec-sinh", "SINH", [wireBlock("sinh-1", { ...SCIENCE_SET, name: "Sinh", questionCount: 13 })], { questionCount: 13, answerQuotas: NUMERIC_QUOTA }),
         ]),
       ],
     });
-    const first = openStructure("?section=sec-toan");
+    const first = openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(screen.queryByText(/sửa ở Thông tin tổng quan/)).toBeNull();
 
-    // Nhân bản dòng Đúng/Sai 7 -> 47/40 · Vượt 7 câu, mục tiêu vẫn 40, lưu nháp được.
+    // Nhân bản dòng Đúng/Sai 7 -> 27/20 · Vượt 7 câu, mục tiêu vẫn 20, lưu nháp được.
     await user.click(screen.getByRole("button", { name: /Nhân bản dòng Đúng\/Sai/ }));
     const header = within(screen.getByTestId("subject-form-header"));
-    expect(header.getByTestId("subject-allocated-value")).toHaveTextContent("47 / 40 câu");
+    expect(header.getByTestId("subject-allocated-value")).toHaveTextContent("27 / 20 câu");
     expect(header.getByText("Vượt 7 câu")).toBeInTheDocument();
-    expect(header.getByTestId("subject-target-input")).toHaveValue("40");
+    expect(header.getByTestId("subject-target-input")).toHaveValue("20");
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     first.unmount();
 
-    // Tải lại vẫn 47/40.
-    const reloaded = openStructure("?section=sec-toan");
+    // Tải lại vẫn 27/20.
+    openStructure("?section=sec-van");
     const reloadedHeader = within(await screen.findByTestId("subject-form-header"));
-    expect(reloadedHeader.getByTestId("subject-allocated-value")).toHaveTextContent("47 / 40 câu");
+    expect(reloadedHeader.getByTestId("subject-allocated-value")).toHaveTextContent("27 / 20 câu");
 
-    // Đổi mục tiêu Toán 40 -> 50 cập nhật part.questionCount.
+    // Đổi mục tiêu Đọc hiểu 20 -> 30 cập nhật questionCount của môn.
     const targetInput = reloadedHeader.getByTestId("subject-target-input");
     await user.clear(targetInput);
-    await user.type(targetInput, "50");
+    await user.type(targetInput, "30");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(2));
     const saved = putCalls(server)[1]!.body as { parts: Wire[] };
-    expect(sectionsOf(saved)["sec-toan"]!.questionCount).toBe(50);
-
-    // Mở LY ở FULL -> khóa 14 câu; HOA ở PART -> khóa 13 câu; HOA ở SUBJECT -> mở nhập.
-    await user.click(screen.getByRole("button", { name: /LY/ }));
-    expect(await screen.findByTestId("subject-target-locked")).toHaveTextContent("14 câu");
-    expect(screen.queryByTestId("subject-target-input")).toBeNull();
-    reloaded.unmount();
-
-    const partRun = bootTsa({
-      scope: "PART",
-      parts: [wirePart([wireSection("sec-hoa", "HOA", [wireBlock("h1", { questionCount: 13 })], { questionCount: 13 })])],
-    });
-    const partRender = openStructure("?section=sec-hoa");
-    expect(await screen.findByTestId("subject-target-locked")).toHaveTextContent("13 câu");
-    expect(screen.queryByTestId("subject-target-input")).toBeNull();
-    expect(partRun.server.requests.length).toBeGreaterThan(0);
-    partRender.unmount();
-
-    bootTsa({
-      scope: "SUBJECT",
-      parts: [wirePart([wireSection("sec-hoa", "HOA", [wireBlock("h1", { questionCount: 13 })], { questionCount: 13 })])],
-    });
-    openStructure("?section=sec-hoa");
-    expect(await screen.findByTestId("subject-target-input")).toHaveValue("13");
+    expect(sectionsOf(saved)["sec-van"]!.questionCount).toBe(30);
   });
 });

@@ -34,7 +34,6 @@ interface Section {
   id: string;
   subjectCode: string;
   blocks?: Block[];
-  topicMatrix?: Array<{ name: string; unresolved?: Array<{ name: string }> }>;
   mapidRules?: Array<{ unresolved?: Array<{ name: string }> }>;
   [key: string]: unknown;
 }
@@ -112,30 +111,6 @@ async function createReading(admin: AdminApi): Promise<Scenario> {
   return sectionOf(admin, id, "VAN");
 }
 
-/** Bài Hóa học TSA (dòng chùm trong khoảng), tên dữ liệu tiếng Anh như ca ma trận của `tsa-science-form`. */
-async function createScience(admin: AdminApi): Promise<Scenario> {
-  const id = await createExam(admin, {
-    code: `TSA-RF-SCI-${RUN_ID}`.toUpperCase().slice(0, 30),
-    name: `TSA Row frame science ${RUN_ID}`,
-    kind: "TSA",
-    scope: "SUBJECT",
-    subjectCode: "HOA",
-    durationMinutes: null,
-    maxScore: 13,
-  });
-  const parts = structuredClone((await getStructure(admin, id)).parts) as Part[];
-  const part = parts[0]!;
-  part.name = "TSA Chemistry";
-  const section = part.sections!.find((item) => item.subjectCode === "HOA")!;
-  section.blocks![0]!.name = "TSA Set";
-  section.topicMatrix?.forEach((row, index) => {
-    row.name = `TSA-T${index + 1}`;
-    row.unresolved?.forEach((node) => (node.name = "TSA Source"));
-  });
-  await putParts(admin, id, parts);
-  return sectionOf(admin, id, "HOA");
-}
-
 async function openEditor(page: Page, scenario: Scenario, rowIndex = 0): Promise<void> {
   await page.goto(`${ADMIN_URL}/exams/${scenario.id}/structure?section=${scenario.sectionId}`);
   const row = page.locator("[data-form-row]").nth(rowIndex);
@@ -147,15 +122,6 @@ async function openEditor(page: Page, scenario: Scenario, rowIndex = 0): Promise
 async function openReadingEditor(page: Page, scenario: Scenario): Promise<void> {
   await openEditor(page, scenario);
   await expect(page.locator("[data-tsa-reading-positions] tbody tr")).toHaveCount(10);
-}
-
-/** Như QA1 ca 06: nhập "Số chùm tối đa" vượt giới hạn của môn để biểu mẫu chùm hiện câu lỗi. */
-async function openScienceErrorEditor(page: Page, scenario: Scenario): Promise<void> {
-  await openEditor(page, scenario);
-  const setCountMax = page.locator('[data-tsa-science-row] input[data-set-field="setCountMax"]');
-  await setCountMax.fill("4");
-  await expect(setCountMax).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator('[data-tsa-science-row] [role="alert"]').first()).toBeVisible();
 }
 
 async function waitForSettled(page: Page): Promise<void> {
@@ -276,18 +242,6 @@ test.describe("UNI-3007 biểu mẫu sửa dòng nằm trong khung đọc đư�
     try {
       const { geometry, clean } = await runMatrix(browser, "row-editor-reading", scenario, openReadingEditor, [/^TSA\b/i, /TSA-RF-RD/i]);
       expect(geometry, "biểu mẫu sửa dòng Đọc hiểu nằm trong phần nhìn thấy của khung").toEqual([]);
-      expect(clean, "mọi ô của ma trận sạch tràn trang, tương phản, ngôn ngữ").toEqual([]);
-    } finally {
-      await browser.close();
-    }
-  });
-
-  test("Khoa học TSA: ma trận 1280/390 × sáng/tối × vi/en, 'Sửa dòng: Chùm' có câu lỗi số chùm vẫn nằm trong khung", async () => {
-    const scenario = await createScience(await openAdmin());
-    const browser = await launchMatrixBrowser();
-    try {
-      const { geometry, clean } = await runMatrix(browser, "row-editor-science-error", scenario, openScienceErrorEditor, [/^TSA\b/i, /TSA-RF-SCI/i]);
-      expect(geometry, "biểu mẫu sửa dòng Khoa học nằm trong phần nhìn thấy của khung").toEqual([]);
       expect(clean, "mọi ô của ma trận sạch tràn trang, tương phản, ngôn ngữ").toEqual([]);
     } finally {
       await browser.close();

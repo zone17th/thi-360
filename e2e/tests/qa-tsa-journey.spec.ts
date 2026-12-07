@@ -615,12 +615,9 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       hoaPartName = (await getStructure(admin, hoaId)).parts[0]?.name ?? "";
       expect(hoaPartName).toBe("Hóa học");
 
-      const firstTopicInput = page
-        .locator("[data-tsa-topic-matrix] tr[data-topic-row]")
-        .first()
-        .getByRole("textbox", { name: "Tên chuyên đề ở dòng 1" });
-      await expect(firstTopicInput).toBeVisible({ timeout: 20_000 });
-      await firstTopicInput.fill(`${await firstTopicInput.inputValue()} QA1`);
+      await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 20_000 });
+      const firstRowName = page.getByRole("textbox", { name: "Tên hiển thị dòng 1", exact: true });
+      await firstRowName.fill(`${await firstRowName.inputValue()} QA1`);
 
       const [putStructureRes] = await Promise.all([
         page.waitForResponse(
@@ -690,16 +687,14 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       mathPart.durationMinutes = 55;
       mathPart.maxPoints = 39;
 
+      // Toán TSA là ma trận như Toán HSA (UNI-3060): bớt một câu ở dòng đầu và ở giá trị khác 0 đầu tiên của mỗi chiều.
       const mathSection = mathPart.sections![0]!;
-      const blocks = mathSection.blocks ?? [];
-      expect(blocks.length).toBe(40);
-      const droppedBlockId = blocks[39]?.id;
+      const firstBlock = mathSection.blocks![0]!;
+      firstBlock.questionCount = (firstBlock.questionCount ?? 0) - 1;
       mathSection.questionCount = 39;
-      mathSection.blocks = blocks.slice(0, 39);
-      if (Array.isArray(mathSection.mapidRules) && droppedBlockId) {
-        mathSection.mapidRules = (mathSection.mapidRules as Array<{ groupId?: string }>).filter(
-          (rule) => rule.groupId !== droppedBlockId,
-        );
+      for (const values of [mathSection.matrix?.byGrade ?? [], mathSection.matrix?.byDifficulty ?? []]) {
+        const first = values.find((item) => (item.value ?? 0) > 0);
+        if (first) first.value = (first.value ?? 0) - 1;
       }
 
       await putStructureApi(admin, fullId, mutated);
@@ -743,9 +738,10 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       await expect(
         previewPanel.getByRole("heading", { name: new RegExp(`${escapeRegex(fullPartNames[2]!)}.*câu 60–99.*60 phút`) }),
       ).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 60–73/ })).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 74–86/ })).toBeVisible();
-      await expect(previewPanel.getByRole("heading", { name: /câu 87–99/ })).toBeVisible();
+      // Khoa học theo ma trận: mỗi dòng (Lý, Hóa, Sinh, hai dòng mỗi môn) là một khối.
+      for (const [first, last] of [[60, 69], [70, 73], [74, 81], [82, 86], [87, 94], [95, 99]]) {
+        await expect(previewPanel.getByRole("heading", { level: 4, name: new RegExp(`câu ${first}–${last}(?!\\d)`) })).toBeVisible();
+      }
 
       await publishInUi(page, fullId);
     });
@@ -781,7 +777,6 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       mismatchedPart.maxPoints = 10;
       const mismatchedSection: StructureSection = mismatchedPart.sections![0]!;
       mismatchedSection.questionCount = 10;
-      mismatchedSection.layoutMode = "CUSTOM";
       mismatchedSection.blocks = structuredClone(customBlocks);
 
       await putStructureApi(admin, math10Id, mismatched);

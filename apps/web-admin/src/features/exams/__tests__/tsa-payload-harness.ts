@@ -160,19 +160,36 @@ export interface OpenTsaRowsOptions extends BootTsaOptions {
 }
 
 export async function openTsaRowsAndSaveUnchanged(options: OpenTsaRowsOptions = {}) {
+  return openAndSaveUnchanged(options, async (user) => {
+    await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
+    const row = document.querySelector<HTMLElement>("[data-form-row]")!;
+    await user.click(row.querySelector<HTMLElement>("button")!);
+    return { rowId: row.dataset.formRow!, nameField: await screen.findByRole("textbox", { name: new RegExp(tsaTexts.ui.rowName) }) };
+  });
+}
+
+/** Toán và Khoa học TSA mở MT như Toán HSA (UNI-3060): sửa tên hiển thị dòng đầu qua form thật, lưu, rồi trả tên về để so sâu cả thân. */
+export async function openTsaMatrixAndSaveUnchanged(options: OpenTsaRowsOptions = {}) {
+  return openAndSaveUnchanged(options, async () => {
+    await waitFor(() => expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull());
+    const nameField = screen.getByRole("textbox", { name: "Tên hiển thị dòng 1" });
+    return { rowId: null, nameField };
+  });
+}
+
+async function openAndSaveUnchanged(
+  options: OpenTsaRowsOptions,
+  openFirstName: (user: ReturnType<typeof userEvent.setup>) => Promise<{ rowId: string | null; nameField: HTMLElement }>,
+) {
   const { server, state, wireParts } = bootTsa(options);
   const sectionId = findTargetSectionId(wireParts, options.sectionId, options.subjectCode);
   const view = openStructure(`?section=${sectionId}`);
-  await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
+  const user = userEvent.setup({ delay: null });
+  const { rowId, nameField } = await openFirstName(user);
   expect(screen.queryByTestId("full-form-notice")).toBeNull();
   expect(screen.queryByText(tsaTexts.ui.unsaved)).toBeNull();
 
   // Bản nháp sạch không gửi PUT: sửa tên dòng đầu qua form thật, lưu bằng nút thật rồi trả tên về để so sâu cả thân.
-  const user = userEvent.setup({ delay: null });
-  const row = document.querySelector<HTMLElement>("[data-form-row]")!;
-  const rowId = row.dataset.formRow!;
-  await user.click(row.querySelector<HTMLElement>("button")!);
-  const nameField = await screen.findByRole("textbox", { name: new RegExp(tsaTexts.ui.rowName) });
   await user.type(nameField, "X");
   await user.click(screen.getByRole("button", { name: tsaTexts.ui.save }));
   await waitFor(() => expect(putCalls(server)).toHaveLength(1));
@@ -180,7 +197,8 @@ export async function openTsaRowsAndSaveUnchanged(options: OpenTsaRowsOptions = 
 
   const rawBody = putCalls(server)[0]!.body as { parts: Wire[]; examQuotas?: unknown[]; expectedRevision: number };
   const sentBody = structuredClone(rawBody);
-  const sentRow = sentBody.parts.flatMap((part) => (part.sections as Wire[]) ?? []).flatMap((section) => (section.blocks as Wire[]) ?? []).find((block) => block.id === rowId)!;
+  const sentBlocks = (sentBody.parts.flatMap((part) => (part.sections as Wire[]) ?? []).find((section) => section.id === sectionId)?.blocks as Wire[]) ?? [];
+  const sentRow = rowId === null ? sentBlocks[0]! : sentBlocks.find((block) => block.id === rowId)!;
   expect(sentRow.name).toMatch(/X$/);
   sentRow.name = (sentRow.name as string).slice(0, -1);
   return {

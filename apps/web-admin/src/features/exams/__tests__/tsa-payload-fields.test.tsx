@@ -8,11 +8,13 @@ import { EXAM_KINDS_PATH, examKindsWire, TSA_STRUCTURE_RULES } from "./fake-exam
 import { boot, openStructure, qdaParts, type Wire } from "./subject-form-harness";
 import {
   diffTsaWire,
+  openTsaMatrixAndSaveUnchanged,
   openTsaRowsAndSaveUnchanged,
   patchTsaReference,
   tsaTemplateWire,
   type TsaTemplateCode,
 } from "./tsa-payload-harness";
+import legacySections from "./fixtures/tsa-legacy-sections.json";
 
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
   const actual = await importOriginal();
@@ -29,13 +31,17 @@ beforeEach(() => {
   routerMock.push.mockReset();
 });
 
+/**
+ * Bài đủ ba phần lưu theo cách thiết lập cũ (trước UNI-3060): Toán theo vị trí, Toán dòng theo tỷ lệ, Vật lý chùm trong khoảng và
+ * bảng chuyên đề; Đọc hiểu là của mẫu hiện hành. Đủ 14 trường B1.
+ */
 function compositeAllB1Parts(): Wire[] {
   const fullParts = tsaTemplateWire("TSA_FULL").structure.parts as unknown as Wire[];
-  const customMathSection = structuredClone(
-    (tsaTemplateWire("TSA_SUBJECT_TOAN").structure.parts![0]! as unknown as { sections: Wire[] }).sections[0]!,
-  );
-  customMathSection.id = "custom-toan-b1";
-  (fullParts[0]!.sections as Wire[]).push(customMathSection);
+  const legacy = structuredClone(legacySections) as unknown as Record<"positionMath" | "percentMath" | "rangeScienceLy", Wire>;
+  legacy.percentMath.id = "custom-toan-b1";
+  fullParts[0]!.sections = [legacy.positionMath, legacy.percentMath];
+  const sciences = fullParts[2]!.sections as Wire[];
+  sciences[0] = legacy.rangeScienceLy;
   const fullMath = fullParts[0]!;
   fullMath.questionCount = 80;
   fullMath.questionCountOnPaper = 80;
@@ -125,20 +131,21 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
   ];
 
   it.each(TEMPLATE_CASES)(
-    "$templateCode ($subjectCode): mở đúng form DS, không dirty và thân PUT giống hệt bản nạp",
+    "$templateCode ($subjectCode): mở đúng form (DS cho Đọc hiểu, MT cho Toán và Khoa học), không dirty và thân PUT giống hệt bản nạp",
     async ({ templateCode, subjectCode }) => {
-      const result = await openTsaRowsAndSaveUnchanged({ templateCode, subjectCode });
+      const open = subjectCode === "VAN" ? openTsaRowsAndSaveUnchanged : openTsaMatrixAndSaveUnchanged;
+      const result = await open({ templateCode, subjectCode });
       expect(diffTsaWire(result.loadedParts, result.sentParts)).toEqual([]);
     },
     30_000,
   );
 
-  it("cấu trúc tổng hợp có đủ 14 trường B1: lưu không sửa giữ nguyên từng trường, và đỏ khi bỏ bất kỳ trường nào", async () => {
+  it("bản lưu theo cách cũ có đủ 14 trường B1: lưu từ Đọc hiểu giữ nguyên từng trường của các môn cũ, và đỏ khi bỏ bất kỳ trường nào", async () => {
     const parts = compositeAllB1Parts();
     const { loadedParts, sentParts } = await openTsaRowsAndSaveUnchanged({
       templateCode: "TSA_FULL",
       parts,
-      subjectCode: "TOAN",
+      subjectCode: "VAN",
     });
 
     expect(diffTsaWire(loadedParts, sentParts)).toEqual([]);
@@ -166,9 +173,20 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
     }
   }, 30_000);
 
-  it("chiều mẫu mapExamTemplate giữ nguyên toàn bộ các trường B1 của mẫu TSA", () => {
+  it("chiều mẫu mapExamTemplate giữ nguyên các trường B1 của mẫu TSA và của bản lưu theo cách cũ", () => {
     const full = mapExamTemplate(tsaTemplateWire("TSA_FULL"));
-    const mathSection = full.parts[0]!.sections![0]!;
+    // UNI-3060: Toán của mẫu là bốn dạng câu theo ma trận MAPID, không còn vị trí.
+    const templateMath = full.parts[0]!.sections![0]!;
+    expect(templateMath.layoutMode).toBeUndefined();
+    expect(templateMath.blocks?.map((block) => [block.questionType, block.questionCount, block.positionRow ?? false])).toEqual([
+      ["SINGLE_CHOICE", 20, false],
+      ["SHORT_ANSWER", 11, false],
+      ["TRUE_FALSE", 7, false],
+      ["MATCHING", 2, false],
+    ]);
+
+    const legacyFull = mapExamTemplate({ ...tsaTemplateWire("TSA_FULL"), structure: { ...tsaTemplateWire("TSA_FULL").structure, parts: compositeAllB1Parts() as never } });
+    const mathSection = legacyFull.parts[0]!.sections![0]!;
     expect(mathSection.layoutMode).toBe("POSITION");
     expect(mathSection.blocks?.[0]).toMatchObject({
       positionRow: true,
@@ -198,7 +216,14 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
       difficultyCode: "TH",
     });
 
-    const lySection = full.parts[2]!.sections![0]!;
+    const templateLy = full.parts[2]!.sections![0]!;
+    expect(templateLy.topicMatrix).toBeUndefined();
+    expect(templateLy.blocks?.map((block) => [block.setCount, block.setSize, block.setCountRange ?? null, block.setSizeRange ?? null])).toEqual([
+      [2, 5, null, null],
+      [1, 4, null, null],
+    ]);
+
+    const lySection = legacyFull.parts[2]!.sections![0]!;
     expect(lySection.blocks?.[0]).toMatchObject({
       setCountRange: { min: 3, max: 3 },
       setSizeRange: { min: 4, max: 5 },
@@ -225,8 +250,7 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
       enforcement: "REQUIRED",
     });
 
-    const subjectToan = mapExamTemplate(tsaTemplateWire("TSA_SUBJECT_TOAN"));
-    const customSection = subjectToan.parts[0]!.sections![0]!;
+    const customSection = legacyFull.parts[0]!.sections![1]!;
     expect(customSection.layoutMode).toBe("CUSTOM");
     expect(customSection.blocks?.map((block) => block.questionPercent)).toEqual([50, 27.5, 17.5, 5]);
   });

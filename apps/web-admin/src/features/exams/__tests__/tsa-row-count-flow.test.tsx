@@ -40,8 +40,8 @@ function makePercentSection(percentA: number, percentB: number): ExamSection {
     ],
   };
   return buildSection(
-    "sec-toan",
-    "TOAN",
+    "sec-van",
+    "VAN",
     [
       block("row-a", { name: "Dòng A", questionCount: null, questionPercent: percentA, matrix: diffMatrix }),
       block("row-b", { name: "Dòng B", questionCount: null, questionPercent: percentB, matrix: diffMatrix }),
@@ -57,7 +57,7 @@ function Harness({ initial }: { initial: ExamSection }) {
   return (
     <RowListForm
       context={{ part: partData, option: null, section, location: { partId: "p1", optionId: null, sectionId: section.id } }}
-      subjectName="Toán học"
+      subjectName="Đọc hiểu"
       axes={AXES}
       labels={LABELS}
       reference={reference as unknown as ContentReference}
@@ -87,9 +87,8 @@ describe("AC-11 (luồng DS): số câu từ questionPercent ở bảng dòng v�
     expect(within(editorA).getByTestId("row-resolved-count")).toHaveTextContent("5 câu");
     expect(within(editorA).queryByRole("textbox", { name: /Số câu/ })).toBeNull();
     expect(within(editorA).queryByRole("group", { name: /Nhập theo/ })).toBeNull();
-    // D-111: ô tỷ lệ của dòng (RowPanel Toán, T13) là ô nhập duy nhất, giữ 50 %; ngoài ô này không có ô "Tỷ lệ" nào khác.
-    expect(within(editorA).getByRole("textbox", { name: "Tỷ lệ % của mục tiêu môn" })).toHaveValue("50");
-    expect(within(editorA).getAllByRole("textbox", { name: /Tỷ lệ/ })).toHaveLength(1);
+    // UNI-3060: không còn ô nhập tỷ lệ của dòng (Toán TSA dùng MT như HSA); bản cũ có tỷ lệ chỉ hiện số quy đổi.
+    expect(within(editorA).queryAllByRole("textbox", { name: /Tỷ lệ/ })).toHaveLength(0);
     const diffA = within(editorA.querySelector<HTMLElement>('[data-condition="difficulty"]')!);
     expect(diffA.getByText(/Đã phân bổ 5 \/ 5 câu/)).toBeInTheDocument();
 
