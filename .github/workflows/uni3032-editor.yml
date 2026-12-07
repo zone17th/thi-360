@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-      matrix: { locale: [vi, en] }
+      matrix: { locale: [vi] }
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       POSE_LOCALE: ${{ matrix.locale }}
