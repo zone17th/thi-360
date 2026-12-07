@@ -83,28 +83,40 @@ final class HubAction: XCTestCase {
     @MainActor private func press(_ opening:Bool) throws {
         continueAfterFailure=false
         let instances=NSRunningApplication.runningApplications(withBundleIdentifier:hubID)
-        guard instances.count==1, let app=instances.first, app.bundleURL?.lastPathComponent=="DeviceHub.app" else {return XCTFail("Expected one Device Hub")}
+        guard instances.count==1, let initial=instances.first, let bundle=initial.bundleURL?.resolvingSymlinksInPath(), bundle.lastPathComponent=="DeviceHub.app", Bundle(url:bundle)?.bundleIdentifier==hubID else {return XCTFail("Expected one Device Hub")}
         guard CGDisplayIsMain(CGMainDisplayID()) != 0 && NSScreen.screens.count==1 else {return XCTFail("Expected one dedicated display")}
-        if NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier {
-            _=app.activate(options:[.activateAllWindows])
-        }
+        // The bundle-ID proxy could report .runningForeground yet fail its
+        // first snapshot for Xcode's nested app. Launch the exact installed
+        // bundle under XCTest, then re-identify the device from its new window.
+        let ui=XCUIApplication(url:bundle)
+        ui.launch()
+        guard ui.wait(for:.runningForeground,timeout:15), let app=NSWorkspace.shared.frontmostApplication,
+              app.bundleIdentifier==hubID, app.bundleURL?.resolvingSymlinksInPath()==bundle,
+              NSRunningApplication.runningApplications(withBundleIdentifier:hubID).count==1 else {return XCTFail("XCTest did not launch the expected Device Hub")}
         let timeout=Date().addingTimeInterval(8)
         while NSWorkspace.shared.frontmostApplication?.processIdentifier != app.processIdentifier && Date()<timeout {
             RunLoop.current.run(until:Date().addingTimeInterval(0.12))
         }
         func front()->Bool { NSWorkspace.shared.frontmostApplication?.processIdentifier==app.processIdentifier }
         guard front() else {return XCTFail("Device Hub is not foreground; no click")}
-        let screen=XCUIScreen.main.screenshot()
-        let att=XCTAttachment(screenshot:screen);att.name="Dedicated Device Hub before";att.lifetime = .keepAlways;add(att)
         let bounds=CGDisplayBounds(CGMainDisplayID())
-        let bitmap=try XCTUnwrap(screen.image.cgImage(forProposedRect:nil,context:nil,hints:nil))
-        let before=try XCTUnwrap(try identify(bitmap,size:bounds.size),"Selected Duo and three pose icons were not verified")
+        var screen=XCUIScreen.main.screenshot()
+        var target:PoseTarget?
+        let deadline=Date().addingTimeInterval(24)
+        repeat {
+            guard front() else {return XCTFail("Device Hub lost foreground; no click")}
+            screen=XCUIScreen.main.screenshot()
+            if let bitmap=screen.image.cgImage(forProposedRect:nil,context:nil,hints:nil) {target=try identify(bitmap,size:bounds.size)}
+            if target != nil {break}
+            RunLoop.current.run(until:Date().addingTimeInterval(0.65))
+        } while Date()<deadline
+        let att=XCTAttachment(screenshot:screen);att.name="Dedicated Device Hub before";att.lifetime = .keepAlways;add(att)
+        let before=try XCTUnwrap(target,"Selected Duo and three pose icons were not verified")
         let expected=opening ? 0 : 2, target=opening ? 2 : 0
         guard before.selected==expected && front() else {return XCTFail("Unexpected pose or changed foreground; no click")}
         let point=CGPoint(x:bounds.minX+before.point.x+CGFloat((target-1)*34),y:bounds.minY+before.point.y)
         // Resolve against the actual Device Hub, not against our test host or
         // another desktop application. XCTest performs the sole button click.
-        let ui=XCUIApplication(bundleIdentifier:hubID)
         guard ui.state == .runningForeground && front() else {return XCTFail("Device Hub is not the foreground XCTest application; no click")}
         let origin=ui.coordinate(withNormalizedOffset:CGVector(dx:0,dy:0))
         let base=origin.screenPoint

@@ -1,8 +1,13 @@
 """One real open/close check on a new, disposable Duo; no app acceptance claim."""
-import hashlib,json,os,struct,subprocess as sp,time,uuid
+import hashlib,json,os,struct,subprocess as sp,tempfile,time,uuid
 from pathlib import Path
 d=Path('evidence');d.mkdir()
-def call(*args,timeout=90):return sp.check_output(list(map(str,args)),timeout=timeout)
+def call(*args,timeout=90):
+ # A GUI service can outlive xcrun. Read the command's output only after
+ # the command exits, without waiting for an inherited pipe to close.
+ with tempfile.TemporaryFile() as out:
+  sp.run(list(map(str,args)),stdin=sp.DEVNULL,stdout=out,timeout=timeout,check=True)
+  out.seek(0);return out.read()
 def store(n,j):(d/n).write_text(json.dumps(j,indent=2)+'\n')
 def cli(*a):return call('xcrun','simctl',*a).decode().strip()
 def display_rows():
@@ -51,7 +56,7 @@ try:
  # Settings is only an optional wake-up for this isolated hinge control.
  # A missing launch acknowledgement cannot prove or disprove the posture.
  # CoreDevice and each original framebuffer remain mandatory.
- try:call('xcrun','simctl','launch',dev,'com.apple.Preferences',timeout=24)
+ try:call('xcrun','simctl','launch',dev,'com.apple.Preferences',timeout=60)
  except (sp.TimeoutExpired,sp.CalledProcessError) as e:
   store('wake-diagnostic.json',{'operation':'launch Settings','error':type(e).__name__})
  try:initial=display_rows();store('foreground-displays.json',initial)
