@@ -21,22 +21,46 @@ final class HubAction: XCTestCase {
         func targets() -> [XCUIElement] {
             hub.windows.allElementsBoundByIndex.filter { w in [w.title,w.label].contains { $0 == name || $0.hasPrefix(name + " – ") || $0.hasPrefix(name + " — ") || $0.hasPrefix(name + " (") } }
         }
-        // Prefer the compact device window; otherwise select its named row in the Devices list.
-        if targets().isEmpty {
-            let devices = hub.outlines.descendants(matching: .staticText).matching(NSPredicate(format:"label == %@ OR value == %@",name,name))
-            if devices.count == 1 && devices.firstMatch.isHittable { devices.firstMatch.doubleClick() }
+        // Apple's Device Hub guide documents both the compact device window and the
+        // canvas of a device selected in the sidebar. Never act on an unbound canvas.
+        func namedRows(_ win: XCUIElement) -> [XCUIElement] {
+            win.descendants(matching: .outlineRow).allElementsBoundByIndex.filter { row in
+                row.label == name || row.title == name || row.descendants(matching: .staticText).matching(
+                    NSPredicate(format:"label == %@ OR value == %@ OR title == %@",name,name,name)
+                ).count > 0
+            }
         }
-        let found = NSPredicate { _,_ in targets().count == 1 }
-        guard XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:found,object:hub)], timeout:10) == .completed, let window = targets().first else {
+        var sidebarWindow: XCUIElement?
+        if targets().isEmpty {
+            let matches=hub.windows.allElementsBoundByIndex.flatMap { window in
+                namedRows(window).filter { $0.isHittable }.map { (window,$0) }
+            }
+            if matches.count == 1 {
+                let (win,row)=matches[0]; row.click()
+                if row.isSelected {
+                    sidebarWindow=win
+                    let view=win.buttons.matching(NSPredicate(format:"label == %@ OR title == %@","View Screen","View Screen"))
+                    if view.count == 1 && view.firstMatch.isHittable {view.firstMatch.click()}
+                }
+            }
+        }
+        func matchedWindow() -> XCUIElement? {
+            let wins=targets()
+            if wins.count==1 {return wins[0]}
+            if wins.isEmpty,let win=sidebarWindow,win.exists,namedRows(win).filter({$0.isSelected}).count==1 {return win}
+            return nil
+        }
+        let found = NSPredicate { _,_ in matchedWindow() != nil }
+        guard XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:found,object:hub)], timeout:10) == .completed, let window = matchedWindow() else {
             record("no compact window")
             return XCTFail("Device Hub has no unique compact window named for the allocated Duo; open that device from the Devices list.")
         }
-        let all = window.descendants(matching:.button).allElementsBoundByIndex
+        let all = [.button, XCUIElement.ElementType.radioButton].flatMap { kind in window.descendants(matching:kind).allElementsBoundByIndex }
         func pick(_ terms: Set<String>) -> [XCUIElement] {
-            all.filter { el in [el.title, el.label].contains { terms.contains($0.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()) } && !el.frame.isEmpty }
+            all.filter { el in [el.title,el.label,el.identifier,el.value as? String ?? ""].contains { terms.contains($0.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()) } && !el.frame.isEmpty }
         }
         let openers = pick(["open","open device","fully open","open iphone duo","mở","mở hoàn toàn"])
-        let closers = pick(["close","close device","fully close","close iphone duo","đóng"]).filter { $0.identifier != "_XCUI:CloseWindow" }
+        let closers = pick(["closed","close","close device","fully closed","fully close","close iphone duo","đóng"]).filter { $0.identifier != "_XCUI:CloseWindow" }
         let pairs = openers.flatMap { o in closers.compactMap { c -> (XCUIElement,XCUIElement)? in
             let distance=o.frame.midX - c.frame.midX
             return distance>0 && distance<240 && abs(o.frame.midY-c.frame.midY)<5 && c.frame.midY > window.frame.midY ? (o,c) : nil
