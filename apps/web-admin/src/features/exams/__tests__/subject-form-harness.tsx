@@ -135,8 +135,17 @@ export const MAPPING_DEFAULTED_FIELDS: Readonly<Record<string, unknown>> = { tag
 export function withoutMappingDefaults(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutMappingDefaults);
   if (value === null || typeof value !== "object") return value;
-  const entries = Object.entries(value as Wire)
-    .filter(([key, item]) => item !== null && item !== undefined && !(key in MAPPING_DEFAULTED_FIELDS && JSON.stringify(item) === JSON.stringify(MAPPING_DEFAULTED_FIELDS[key])))
+  const record = value as Wire;
+  // Phương án nhánh (ví dụ THPTQG Tin học) mang `sections`; wire mẫu cũ đôi khi ghi thêm `blocks: []` mà api-mapping không gửi lại.
+  const isOption = Array.isArray(record.sections) && typeof record.kind === "string";
+  const entries = Object.entries(record)
+    .filter(
+      ([key, item]) =>
+        item !== null &&
+        item !== undefined &&
+        !(isOption && key === "blocks" && Array.isArray(item) && item.length === 0) &&
+        !(key in MAPPING_DEFAULTED_FIELDS && JSON.stringify(item) === JSON.stringify(MAPPING_DEFAULTED_FIELDS[key])),
+    )
     .map(([key, item]) => [key, withoutMappingDefaults(item)] as const);
   return Object.fromEntries(entries);
 }

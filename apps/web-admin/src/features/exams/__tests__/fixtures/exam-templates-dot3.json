@@ -5735,28 +5735,6 @@
                   {
                     "id": "05161083-13e2-527e-bf1f-1d0f41372603",
                     "name": "Trắc nghiệm chọn một",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 12
-                        },
-                        {
-                          "code": "TH",
-                          "value": 8
-                        },
-                        {
-                          "code": "VD",
-                          "value": 0
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "itemShape": {
                       "options": 4
                     },
@@ -5768,28 +5746,6 @@
                   {
                     "id": "f70156f9-6359-5452-97ba-fd229297f546",
                     "name": "Trắc nghiệm chọn nhiều",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 4
-                        },
-                        {
-                          "code": "VD",
-                          "value": 1
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "MULTIPLE_CHOICE",
                     "questionCount": 5,
                     "expectedScoring": {
@@ -5800,7 +5756,29 @@
                   }
                 ],
                 "subjectCode": "HOA",
-                "questionCount": 25
+                "questionCount": 25,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 12
+                    },
+                    {
+                      "code": "TH",
+                      "value": 12
+                    },
+                    {
+                      "code": "VD",
+                      "value": 1
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 6.25,
@@ -5823,28 +5801,6 @@
                   {
                     "id": "c7e7cc47-fd95-501e-90d0-9b8ffa3a4e97",
                     "name": "Chùm dữ liệu tổng hợp",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 2
-                        },
-                        {
-                          "code": "VD",
-                          "value": 3
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "QUESTION_SET",
                     "questionCount": 5,
                     "templateGroupCode": "HSCA_HOA_DATA_SET",
@@ -5852,7 +5808,29 @@
                   }
                 ],
                 "subjectCode": "HOA",
-                "questionCount": 5
+                "questionCount": 5,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 2
+                    },
+                    {
+                      "code": "VD",
+                      "value": 3
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 1.25,
@@ -5875,28 +5853,6 @@
                   {
                     "id": "e15d1c93-ee2d-5f69-b8a6-5204ac53f5bf",
                     "name": "Trả lời ngắn",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 1
-                        },
-                        {
-                          "code": "VD",
-                          "value": 9
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "SHORT_ANSWER",
                     "questionCount": 10,
                     "templateGroupCode": "HSCA_HOA_SHORT",
@@ -5904,7 +5860,29 @@
                   }
                 ],
                 "subjectCode": "HOA",
-                "questionCount": 10
+                "questionCount": 10,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 1
+                    },
+                    {
+                      "code": "VD",
+                      "value": 9
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 2.5,
@@ -6291,28 +6269,6 @@
                   {
                     "id": "46082191-7863-5324-b539-9e667402eb7b",
                     "name": "Trắc nghiệm chọn một",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 11
-                        },
-                        {
-                          "code": "TH",
-                          "value": 9
-                        },
-                        {
-                          "code": "VD",
-                          "value": 0
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "itemShape": {
                       "options": 4
                     },
@@ -6324,28 +6280,6 @@
                   {
                     "id": "06d7df0e-a56b-5fe4-a57d-b44cb4f6b691",
                     "name": "Trắc nghiệm chọn nhiều",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 3
-                        },
-                        {
-                          "code": "VD",
-                          "value": 2
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "MULTIPLE_CHOICE",
                     "questionCount": 5,
                     "expectedScoring": {
@@ -6356,7 +6290,29 @@
                   }
                 ],
                 "subjectCode": "LY",
-                "questionCount": 25
+                "questionCount": 25,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 11
+                    },
+                    {
+                      "code": "TH",
+                      "value": 12
+                    },
+                    {
+                      "code": "VD",
+                      "value": 2
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 6.25,
@@ -6379,28 +6335,6 @@
                   {
                     "id": "eae0d6ac-c01e-5051-9c21-128baa65c415",
                     "name": "Chùm dữ liệu tổng hợp",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 2
-                        },
-                        {
-                          "code": "VD",
-                          "value": 3
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "QUESTION_SET",
                     "questionCount": 5,
                     "templateGroupCode": "HSCA_LY_DATA_SET",
@@ -6408,7 +6342,29 @@
                   }
                 ],
                 "subjectCode": "LY",
-                "questionCount": 5
+                "questionCount": 5,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 2
+                    },
+                    {
+                      "code": "VD",
+                      "value": 3
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 1.25,
@@ -6431,28 +6387,6 @@
                   {
                     "id": "4bb36fd1-865e-5b07-9f3f-d943efacd6cd",
                     "name": "Trả lời ngắn",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 0
-                        },
-                        {
-                          "code": "VD",
-                          "value": 10
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "SHORT_ANSWER",
                     "questionCount": 10,
                     "templateGroupCode": "HSCA_LY_SHORT",
@@ -6460,7 +6394,29 @@
                   }
                 ],
                 "subjectCode": "LY",
-                "questionCount": 10
+                "questionCount": 10,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 0
+                    },
+                    {
+                      "code": "VD",
+                      "value": 10
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 2.5,
@@ -6847,28 +6803,6 @@
                   {
                     "id": "e9ff7392-a7f1-5242-95f0-9123d438324d",
                     "name": "Trắc nghiệm chọn một",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 10
-                        },
-                        {
-                          "code": "TH",
-                          "value": 9
-                        },
-                        {
-                          "code": "VD",
-                          "value": 1
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "itemShape": {
                       "options": 4
                     },
@@ -6880,28 +6814,6 @@
                   {
                     "id": "b1777e71-acc2-57a0-8ed0-ac437a6d41fa",
                     "name": "Trắc nghiệm chọn nhiều",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 4
-                        },
-                        {
-                          "code": "VD",
-                          "value": 1
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "MULTIPLE_CHOICE",
                     "questionCount": 5,
                     "expectedScoring": {
@@ -6912,7 +6824,29 @@
                   }
                 ],
                 "subjectCode": "SINH",
-                "questionCount": 25
+                "questionCount": 25,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 10
+                    },
+                    {
+                      "code": "TH",
+                      "value": 13
+                    },
+                    {
+                      "code": "VD",
+                      "value": 2
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 6.25,
@@ -6935,28 +6869,6 @@
                   {
                     "id": "105a3755-717e-5ae7-baa7-53cddb210f2a",
                     "name": "Chùm dữ liệu tổng hợp",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 2
-                        },
-                        {
-                          "code": "VD",
-                          "value": 3
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "QUESTION_SET",
                     "questionCount": 5,
                     "templateGroupCode": "HSCA_SINH_DATA_SET",
@@ -6964,7 +6876,29 @@
                   }
                 ],
                 "subjectCode": "SINH",
-                "questionCount": 5
+                "questionCount": 5,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 2
+                    },
+                    {
+                      "code": "VD",
+                      "value": 3
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 1.25,
@@ -6987,28 +6921,6 @@
                   {
                     "id": "62758ab3-5661-5a05-8b3b-27dd9f789156",
                     "name": "Trả lời ngắn",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 1
-                        },
-                        {
-                          "code": "VD",
-                          "value": 9
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "SHORT_ANSWER",
                     "questionCount": 10,
                     "templateGroupCode": "HSCA_SINH_SHORT",
@@ -7016,7 +6928,29 @@
                   }
                 ],
                 "subjectCode": "SINH",
-                "questionCount": 10
+                "questionCount": 10,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 1
+                    },
+                    {
+                      "code": "VD",
+                      "value": 9
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 2.5,
@@ -7403,28 +7337,6 @@
                   {
                     "id": "10e83730-c051-5413-ba50-edce7a6694e0",
                     "name": "Trắc nghiệm chọn một",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 9
-                        },
-                        {
-                          "code": "TH",
-                          "value": 10
-                        },
-                        {
-                          "code": "VD",
-                          "value": 1
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "itemShape": {
                       "options": 4
                     },
@@ -7436,28 +7348,6 @@
                   {
                     "id": "28a9622a-1a3c-574c-ab73-b61eacee17b7",
                     "name": "Trắc nghiệm chọn nhiều",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 1
-                        },
-                        {
-                          "code": "VD",
-                          "value": 4
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "MULTIPLE_CHOICE",
                     "questionCount": 5,
                     "expectedScoring": {
@@ -7468,7 +7358,29 @@
                   }
                 ],
                 "subjectCode": "TOAN",
-                "questionCount": 25
+                "questionCount": 25,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 9
+                    },
+                    {
+                      "code": "TH",
+                      "value": 11
+                    },
+                    {
+                      "code": "VD",
+                      "value": 5
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 6.25,
@@ -7491,28 +7403,6 @@
                   {
                     "id": "5435e99d-4de1-5eec-b0a6-98e0fed93dde",
                     "name": "Chùm dữ liệu tổng hợp",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 2
-                        },
-                        {
-                          "code": "VD",
-                          "value": 3
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "QUESTION_SET",
                     "questionCount": 5,
                     "templateGroupCode": "HSCA_TOAN_DATA_SET",
@@ -7520,7 +7410,29 @@
                   }
                 ],
                 "subjectCode": "TOAN",
-                "questionCount": 5
+                "questionCount": 5,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 2
+                    },
+                    {
+                      "code": "VD",
+                      "value": 3
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 1.25,
@@ -7543,28 +7455,6 @@
                   {
                     "id": "5173abff-a278-5e25-8d2a-a966c7077486",
                     "name": "Trả lời ngắn",
-                    "matrix": {
-                      "mode": "SEPARATE",
-                      "unit": "COUNT",
-                      "basis": "QUESTION",
-                      "byGrade": [],
-                      "byDifficulty": [
-                        {
-                          "code": "NB",
-                          "value": 0
-                        },
-                        {
-                          "code": "TH",
-                          "value": 2
-                        },
-                        {
-                          "code": "VD",
-                          "value": 8
-                        }
-                      ],
-                      "gradeEnforcement": "REFERENCE",
-                      "difficultyEnforcement": "REFERENCE"
-                    },
                     "questionType": "SHORT_ANSWER",
                     "questionCount": 10,
                     "templateGroupCode": "HSCA_TOAN_SHORT",
@@ -7572,7 +7462,29 @@
                   }
                 ],
                 "subjectCode": "TOAN",
-                "questionCount": 10
+                "questionCount": 10,
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 0
+                    },
+                    {
+                      "code": "TH",
+                      "value": 2
+                    },
+                    {
+                      "code": "VD",
+                      "value": 8
+                    }
+                  ]
+                }
               }
             ],
             "maxPoints": 2.5,
@@ -10855,15 +10767,6 @@
                     "requiredPointsPerQuestion": 0.25
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 16
               }
@@ -10908,9 +10811,6 @@
                   {
                     "id": "d3a91050-a232-5a11-97e4-ce67bea9f47d",
                     "name": "Đúng/Sai",
-                    "tagCodes": [
-                      "DIA_CAU_KY_NANG"
-                    ],
                     "itemShape": {
                       "statements": 4
                     },
@@ -10929,15 +10829,6 @@
                     "requiredPointsPerQuestion": 1
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 4
               }
@@ -10968,15 +10859,6 @@
                     "requiredPointsPerQuestion": 0.25
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 8
               }
@@ -11120,15 +11002,6 @@
                     "requiredPointsPerQuestion": 0.2
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "ECON_LAW",
                 "questionCount": 26
               }
@@ -11165,15 +11038,6 @@
                     "requiredPointsPerQuestion": 0.8
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "ECON_LAW",
                 "questionCount": 6
               }
@@ -12320,9 +12184,6 @@
                   {
                     "id": "797a85e7-c9cf-54de-9174-89f47b84bd2b",
                     "name": "Dữ liệu tổng hợp",
-                    "tagCodes": [
-                      "TOAN_DU_LIEU_TONG_HOP"
-                    ],
                     "questionType": "SINGLE_CHOICE",
                     "questionCount": 5,
                     "templateGroupCode": "SP2E_TOAN_DATA_SET",
@@ -12925,15 +12786,6 @@
                     "requiredPointsPerQuestion": 0.2
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 26
               }
@@ -12970,15 +12822,6 @@
                     "requiredPointsPerQuestion": 0.8
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 6
               }
@@ -13099,15 +12942,6 @@
                     "requiredPointsPerQuestion": 0.2
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 10
               }
@@ -13144,15 +12978,6 @@
                     "requiredPointsPerQuestion": 0.8
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 5
               }
@@ -13187,15 +13012,6 @@
                     "requiredPointsPerQuestion": 0.8
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 5
               }
@@ -13960,15 +13776,6 @@
                     "requiredPointsPerQuestion": 0.25
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 12
               }
@@ -14011,15 +13818,6 @@
                     "requiredPointsPerQuestion": 1
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 3
               }
@@ -14059,15 +13857,6 @@
                     "requiredPointsPerQuestion": null
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "DIA",
                 "questionCount": 4
               }
@@ -14163,15 +13952,6 @@
                     "requiredPointsPerQuestion": 0.25
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "ECON_LAW",
                 "questionCount": 16
               }
@@ -14223,15 +14003,6 @@
                     "requiredPointsPerQuestion": null
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "ECON_LAW",
                 "questionCount": 3
               }
@@ -15225,15 +14996,6 @@
                     "requiredPointsPerQuestion": 0.25
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 20
               }
@@ -15285,15 +15047,6 @@
                     "requiredPointsPerQuestion": null
                   }
                 ],
-                "matrix": {
-                  "mode": "SEPARATE",
-                  "unit": "COUNT",
-                  "basis": "QUESTION",
-                  "byGrade": [],
-                  "byDifficulty": [],
-                  "gradeEnforcement": "REFERENCE",
-                  "difficultyEnforcement": "REFERENCE"
-                },
                 "subjectCode": "SU",
                 "questionCount": 2
               }

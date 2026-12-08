@@ -23,6 +23,8 @@ const kindSlots: Record<string, { slot: MatrixKindSlot; options: MatrixKindSlotO
   VACT: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   SPT: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   SP2E: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
+  THPTQG: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
+  HSCA: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   TSA: { slot: MatrixFormHsa, options: hsaMatrixSlotOptions },
   // Bài ôn theo môn: khối như Toán HSA cho mọi môn (uniworkos 1771).
   [REVIEW_FORM_KIND]: { slot: MatrixFormHsa, options: { placement: "after-structure", structureVariant: "default" } },

@@ -82,9 +82,9 @@ describe("Danh sách dòng: bảng dòng của HSA, QDA", () => {
 });
 
 describe("Danh sách dòng: chỉ số chỉ đọc, tự luận", () => {
-  it("readOnlyFigures: dòng THPTQG 4 câu Đ/S hiện 16 ý và thang 4 điểm; cách chấm dự kiến của mẫu còn", async () => {
+  it("readOnlyFigures: dòng V-SAT 4 câu Đ/S hiện 16 ý và thang 4 điểm; cách chấm dự kiến của mẫu còn", async () => {
     const user = userEvent.setup();
-    boot({ kind: "THPTQG", parts: thptqgPhysicsParts() });
+    boot({ kind: "VSAT", parts: thptqgPhysicsParts() });
     openStructure("?section=sec-p2");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(within(rowOf("p2-tf")).getByText("4 câu Đ/S · 16 ý · thang 4 điểm")).toBeInTheDocument();
@@ -148,12 +148,13 @@ const wireTemplate = (code: string, fields: Wire = {}, blocks: Wire[] = []): Wir
 const readOnlyCount = () => screen.getByRole("textbox", { name: /^(Số câu cần lấy|Số câu)$/ });
 
 describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
-  const hscaMath = (count = 25): Wire[] => oneSection(wireSection("sec-toan", "TOAN", [wireBlock("toan-b1", { name: "Trac nghiem", questionCount: count, templateGroupCode: "HSCA_TOAN_B1" })]));
+  const lockedRows = (subject: string, count = 25): Wire[] =>
+    oneSection(wireSection("sec-toan", subject, [wireBlock("toan-b1", { name: "Trac nghiem", questionCount: count, templateGroupCode: "LOCK_B1" })]));
 
-  it.each(["HSCA", "VSAT"])("UNI-1769: %s SUBJECT và PART đều sửa được số lượng và dạng câu", async (kind) => {
+  it.each([["HSCA", "ANH"], ["VSAT", "TOAN"]] as const)("UNI-1769: %s %s SUBJECT và PART đều sửa được số lượng và dạng câu", async (kind, subjectCode) => {
     const user = userEvent.setup();
-    const templates = [wireTemplate("EXAM_TOAN", { kindCode: kind })];
-    boot({ kind, parts: hscaMath(), templates, examOverrides: { scope: "SUBJECT", templateCode: "EXAM_TOAN" } });
+    const templates = [wireTemplate("EXAM_LOCK", { kindCode: kind })];
+    boot({ kind, parts: lockedRows(subjectCode), templates, examOverrides: { scope: "SUBJECT", templateCode: "EXAM_LOCK" } });
     const subject = openStructure("?section=sec-toan");
     await subject.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(screen.queryByText("Theo mẫu đề chuẩn, không đổi số lượng")).toBeNull();
@@ -163,7 +164,8 @@ describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
     expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
     subject.unmount();
 
-    boot({ kind, parts: hscaMath(), templates, examOverrides: { scope: "PART", templateCode: "EXAM_TOAN" } });
+    // Bài PART cắt từ cùng mẫu: cùng cặp, cùng mẫu, sửa được.
+    boot({ kind, parts: lockedRows(subjectCode), templates, examOverrides: { scope: "PART", templateCode: "EXAM_LOCK" } });
     const part = openStructure("?section=sec-toan");
     await part.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(within(rowOf("toan-b1")).getByRole("button", { name: /Sửa dòng Trac nghiem/ }));
@@ -174,7 +176,7 @@ describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
 
   it("UNI-1769: mẫu chuẩn không khóa số câu của mục hay dòng", async () => {
     const user = userEvent.setup();
-    boot({ kind: "HSCA", parts: hscaMath(), templates: [wireTemplate("HSCA_TOAN", {})], examOverrides: { scope: "SUBJECT", templateCode: "HSCA_TOAN" } });
+    boot({ kind: "HSCA", parts: lockedRows("ANH"), templates: [wireTemplate("HSCA_ANH", {})], examOverrides: { scope: "SUBJECT", templateCode: "HSCA_ANH" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(screen.queryByText("Số câu của mục theo mẫu, không đổi")).toBeNull();
@@ -185,7 +187,7 @@ describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
 
   it("UNI-1769: dòng có answerTypeLocked không còn khóa Cách lấy", async () => {
     const user = userEvent.setup();
-    boot({ kind: "THPTQG", parts: thptqgPhysicsParts() });
+    boot({ kind: "VSAT", parts: thptqgPhysicsParts() });
     openStructure("?section=sec-p2");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(within(rowOf("p2-tf")).queryByText("Dạng câu do mẫu đặt, không đổi")).toBeNull();
@@ -240,17 +242,12 @@ describe("Danh sách dòng: ẩn khối lớp (R-11)", () => {
   // HSA-C chuyển phân bố lớp Tham khảo có số sang Bắt buộc khi nạp (ngoại lệ chờ chuyên gia là bảng lớp Tiếng Anh chưa có số): HSA Anh dùng bảng lớp trống.
   const cases: ReadonlyArray<readonly [string, string, boolean, Wire]> = [
     ["HSA", "ANH", true, { byGrade: [] }],
-    ["THPTQG", "SU", true, {}],
-    ["THPTQG", "DIA", true, {}],
-    ["THPTQG", "ECON_LAW", true, {}],
     ["THPTQG", "ANH", true, {}],
-    ["SP2E", "SU", true, {}],
-    ["SP2E", "ECON_LAW", true, {}],
-    ["SPT", "SU", true, {}],
-    ["SPT", "ECON_LAW", true, {}],
+    ["SP2E", "ANH", true, {}],
+    ["SPT", "ANH", true, {}],
     ["VSAT", "DIA", true, {}],
     ["VSAT", "ANH", true, {}],
-    ["THPTQG", "TOAN", false, {}],
+    ["VSAT", "TOAN", false, {}],
     ["QDA", "ANH", true, {}],
     ["BCA", "VAN", false, {}],
   ];
@@ -271,7 +268,7 @@ describe("Danh sách dòng: ẩn khối lớp (R-11)", () => {
 
   it("hiddenGradeKeepsData: lưu sau khi sửa độ khó giữ nguyên dữ liệu lớp của thân PUT", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "THPTQG", parts: subjectWithGrade("sec-x", "SU") });
+    const { server } = boot({ kind: "THPTQG", parts: subjectWithGrade("sec-x", "ANH") });
     openStructure("?section=sec-x");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     const reference = await openReference(user);
@@ -286,7 +283,7 @@ describe("Danh sách dòng: ẩn khối lớp (R-11)", () => {
   });
 
   it("hiddenGradeOpensDefault: điều kiện lớp đang Bắt buộc ở chỗ ẩn mở MD, giữ ràng buộc", async () => {
-    boot({ kind: "THPTQG", parts: subjectWithGrade("sec-x", "SU", { gradeEnforcement: "REQUIRED" }) });
+    boot({ kind: "THPTQG", parts: subjectWithGrade("sec-x", "ANH", { gradeEnforcement: "REQUIRED" }) });
     openStructure("?section=sec-x");
     expect(await screen.findByText(/Môn này đang dùng thiết lập đầy đủ/)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Các dòng lấy câu" })).toBeNull();
@@ -561,7 +558,7 @@ describe("Danh sách dòng: phân bổ đối chiếu CR-3b", () => {
     expect(within(within(reference).getByRole("group", { name: "Đơn vị nhập" })).getByRole("radio", { name: "Tỷ lệ" })).toBeChecked();
   });
 
-  it.each([["HSA", "VAN"], ["SP2E", "LY"], ["THPTQG", "TOAN"]])(
+  it.each([["HSA", "VAN"], ["SP2E", "ANH"], ["THPTQG", "VAN"]])(
     "combinedOnlyVsatPartLevel: %s %s không có bảng kết hợp",
     async (kind, subject) => {
       const user = userEvent.setup();

@@ -223,12 +223,15 @@ export function removeMatrixBlock(section: ExamSection, blockId: string): ExamSe
   );
 }
 
-/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn). */
+/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn); bỏ qua dòng tạm bỏ qua (omitted) để lần bấm đầu đổi ngay thứ tự hiển thị. */
 export function moveMatrixBlock(section: ExamSection, blockId: string, offset: -1 | 1): ExamSection {
   if (section.mixBlocks === true) return section;
-  const index = section.blocks.findIndex((item) => item.id === blockId);
-  const target = index + offset;
-  if (index < 0 || target < 0 || target >= section.blocks.length) return section;
+  const activeIndices = section.blocks.flatMap((item, idx) => (item.omitted ? [] : [idx]));
+  const activePos = activeIndices.findIndex((idx) => section.blocks[idx]!.id === blockId);
+  const targetPos = activePos + offset;
+  if (activePos < 0 || targetPos < 0 || targetPos >= activeIndices.length) return section;
+  const index = activeIndices[activePos]!;
+  const target = activeIndices[targetPos]!;
   const next = [...section.blocks];
   const [moved] = next.splice(index, 1);
   next.splice(target, 0, moved!);
@@ -346,8 +349,17 @@ function templateSectionsOf(template: ExamTemplate): ExamTemplateSection[] {
   const result: ExamTemplateSection[] = [];
   for (const part of template.parts) {
     if (part.sections) result.push(...part.sections);
+    const branchSubject = part.sections?.[0]?.subjectCode ?? template.subjectCode ?? null;
     for (const option of part.options ?? []) {
-      if (option.subjectChoice?.sections) result.push(...option.subjectChoice.sections);
+      if (option.subjectChoice?.sections) {
+        result.push(...option.subjectChoice.sections);
+      } else if (option.kind === "BRANCH" && option.blocks?.length && branchSubject) {
+        result.push({
+          subjectCode: branchSubject,
+          questionCount: option.subjectCounts?.[0] ?? null,
+          blocks: option.blocks,
+        });
+      }
     }
   }
   return result;
@@ -404,16 +416,35 @@ export function resolveMatrixDefaultSnapshot(
       ...standard.filter((item) => item.scope !== "SUBJECT"),
     );
   }
+  const baseline = findBaselineSection(baselineParts, section.id);
+  const groupCodes = new Set(
+    [...section.blocks, ...(baseline?.blocks ?? [])]
+      .map((item) => item.templateGroupCode)
+      .filter((code): code is string => Boolean(code)),
+  );
   for (const candidate of candidates) {
-    const tplSections = templateSectionsOf(candidate);
+    const tplSections = templateSectionsOf(candidate).filter((item) => (item.blocks?.length ?? 0) > 0);
+    const sameSubject = tplSections.filter((item) => item.subjectCode === section.subjectCode);
     const matched =
-      tplSections.find((item) => item.sectionId && item.sectionId === section.id && (item.blocks?.length ?? 0) > 0) ??
-      tplSections.find((item) => item.subjectCode === section.subjectCode && (item.blocks?.length ?? 0) > 0);
-    if (matched?.blocks?.length) {
+      tplSections.find((item) => item.sectionId && item.sectionId === section.id) ??
+      (groupCodes.size > 0
+        ? sameSubject.find((item) => item.blocks?.some((block) => block.templateGroupCode != null && groupCodes.has(block.templateGroupCode)))
+        : undefined) ??
+      (sameSubject.length === 1 ? sameSubject[0] : undefined);
+    const omittedCodes = new Set(
+      (matched?.omittedBlocks ?? [])
+        .map((item) => item.templateGroupCode)
+        .filter((code): code is string => Boolean(code)),
+    );
+    const activeTplBlocks = (matched?.blocks ?? []).filter(
+      (tpl) => tpl.omitted !== true && !(tpl.templateGroupCode && omittedCodes.has(tpl.templateGroupCode)),
+    );
+    if (matched && activeTplBlocks.length > 0) {
       const usedIds = new Set<string>();
-      const blocks = matched.blocks.map((tpl) => {
+      const blocks = activeTplBlocks.map((tpl) => {
         const reusable = section.blocks.find(
           (existing) =>
+            !existing.omitted &&
             !usedIds.has(existing.id) &&
             ((tpl.templateGroupCode && existing.templateGroupCode === tpl.templateGroupCode && (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")) ||
               (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")),
@@ -422,13 +453,14 @@ export function resolveMatrixDefaultSnapshot(
         usedIds.add(id);
         return fromTemplateBlock(tpl, id);
       });
+      // Giữ lại các dòng Tự luận tạm bỏ qua đang gắn với mục (SPT V1) để khôi phục mặc định không làm mất dòng tham chiếu.
+      const omitted = section.blocks.filter((item) => item.omitted === true);
       return {
-        blocks,
+        blocks: [...blocks, ...omitted],
         answerQuotas: matched.answerQuotas ?? section.answerQuotas,
       };
     }
   }
-  const baseline = findBaselineSection(baselineParts, section.id);
   if (baseline && baseline.blocks.length > 0) {
     return {
       blocks: baseline.blocks.map((item) => ({ ...item, tagCodes: [...item.tagCodes] })),

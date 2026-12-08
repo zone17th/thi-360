@@ -22,7 +22,7 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
  *  3) DS đặc thù: THPTQG Văn sửa được vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
  *     PROMPT/REFERENCE khóa công tắc áp dụng còn Phần II bật Áp dụng khi sinh đề và giữ sau tải lại.
  *  4) Sau FU #155 (V202611200710/0712/0713): GET /api/v1/admin/exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn,
- *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA), và SPT ECON_LAW mở DS giữ nguyên mã `ECON_LAW` qua PUT/GET
+ *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA), và SPT ECON_LAW mở MT giữ nguyên mã `ECON_LAW` qua PUT/GET
  *     (UNI-3066 gộp TIN, GDKTPL, CNCN, CNNN vào mã mới nên không còn bí danh).
  */
 
@@ -39,17 +39,17 @@ const CANONICAL_PAIRS: ReadonlySet<string> = new Set([
   "VACT:VIETNAMESE",
   "VACT:ANH",
   "VACT:SCIENTIFIC_THINKING",
-  // SP2E (Toán MT từ UNI-2876 + 8 DS)
+  // SP2E (7 MT + 2 DS từ UNI-1760)
   ...["TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW"].map((subj) => `SP2E:${subj}`),
-  // SPT (Toán MT từ UNI-2876 + 11 DS)
+  // SPT (10 MT + 2 DS từ UNI-1760)
   ...["TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "INFORMATICS", "TECH_INDUSTRY", "TECH_AGRICULTURE"].map(
     (subj) => `SPT:${subj}`,
   ),
-  // THPTQG (12 DS)
+  // THPTQG (10 MT + 2 DS từ UNI-1761)
   ...["TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "INFORMATICS", "TECH_INDUSTRY", "TECH_AGRICULTURE"].map(
     (subj) => `THPTQG:${subj}`,
   ),
-  // HSCA (6 DS)
+  // HSCA (4 MT + 2 DS từ UNI-1761)
   ...["TOAN", "VAN", "ANH", "LY", "HOA", "SINH"].map((subj) => `HSCA:${subj}`),
   // VSAT (8 DS)
   ...["TOAN", "VAN", "ANH", "LY", "HOA", "SINH", "SU", "DIA"].map((subj) => `VSAT:${subj}`),
@@ -418,7 +418,7 @@ test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID,
   await expect(page.locator("[data-reference-quotas]").getByRole("switch", { name: "Áp dụng khi sinh đề" }).first()).toBeDisabled();
 });
 
-test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT ECON_LAW giữ nguyên mã trên DS (AC-1, AC-4, AC-55, B6-7)", async ({
+test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT ECON_LAW giữ nguyên mã trên MT (AC-1, AC-4, AC-55, B6-7)", async ({
   context,
   page,
 }) => {
@@ -457,7 +457,7 @@ test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài 
     }
   }
 
-  // AC-55: SPT với mã `ECON_LAW` mở DS và lưu qua PUT/GET giữ nguyên `subjectCode: "ECON_LAW"`.
+  // AC-55: SPT với mã `ECON_LAW` mở MT (UNI-1760) và lưu qua PUT/GET giữ nguyên `subjectCode: "ECON_LAW"`.
   const sptId = await createApiExam(admin, {
     kind: "SPT",
     scope: "SUBJECT",
@@ -468,13 +468,11 @@ test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài 
   expect(collectSectionsFromParts((await getStructure(admin, sptId)).parts)[0]?.subjectCode).toBe("ECON_LAW");
 
   await page.goto(`${ADMIN_URL}/exams/${sptId}/structure`);
-  const ds = page.locator('[data-subject-form="ROWS"]');
-  await expect(ds).toBeVisible();
+  const mt = page.locator('[data-form-kind="MATRIX"]');
+  await expect(mt).toBeVisible();
   await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
 
-  await ds.locator("[data-form-row]").first().getByRole("button", { name: /^Sửa dòng/ }).click();
-  const rowEditor = page.locator("[data-form-row-editor]");
-  const rowName = rowEditor.getByRole("textbox", { name: "Tên nhóm" });
+  const rowName = mt.getByRole("textbox", { name: "Tên hiển thị dòng 1" });
   await rowName.fill(`${await rowName.inputValue()} QA`);
   const [putReq, putRes] = await Promise.all([
     page.waitForRequest((req) => req.url().endsWith(`/exams/${sptId}/structure`) && req.method() === "PUT"),

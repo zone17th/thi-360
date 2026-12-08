@@ -613,7 +613,7 @@ describe("MT: số request lúc mở (FTM mục 9, plan B4; CR-2 AC-11)", () => 
 describe("BCA Tiếng Anh MT, không khai khối lớp (uniworkos 1729)", () => {
   const rawTemplate = (code: string) => standardTemplates.templates.find((item) => item.code === code)!;
 
-  it("mở trực tiếp từ mẫu chuẩn BCA_SUBJECT_ANH vào MT: ẩn Khối lớp, độ khó 1 cột Số câu kèm chip Tham khảo, không có Nguồn chùm", async () => {
+  it("mở trực tiếp từ mẫu chuẩn BCA_SUBJECT_ANH vào MT: ẩn Khối lớp, độ khó 1 cột Số câu kèm chip Chỉ đối chiếu và công tắc tắt mặc định, không có Nguồn chùm", async () => {
     const template = rawTemplate("BCA_SUBJECT_ANH");
     const wireParts = template.structure.parts as unknown as Wire[];
     const sectionId = (wireParts[0]!.sections as Wire[])[0]!.id as string;
@@ -630,8 +630,8 @@ describe("BCA Tiếng Anh MT, không khai khối lớp (uniworkos 1729)", () => 
     const difficultySection = screen.getByRole("region", { name: "Độ khó" });
     expect(within(difficultySection).queryByRole("button", { name: "Thêm điều kiện" })).not.toBeInTheDocument();
     const difficulty = within(screen.getByRole("heading", { level: 4, name: "Độ khó" }).closest("[data-form-field]") as HTMLElement);
-    expect(difficulty.getByText("Tham khảo")).toBeInTheDocument();
-    expect(difficulty.queryByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeInTheDocument();
+    expect(difficulty.getByText("Chỉ đối chiếu")).toBeInTheDocument();
+    expect(difficulty.getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
     expect(difficulty.queryByRole("textbox", { name: /Tỷ lệ của/ })).not.toBeInTheDocument();
   });
 
@@ -724,5 +724,100 @@ describe("BCA Tiếng Anh MT, không khai khối lớp (uniworkos 1729)", () => 
     expect(notice).toHaveAttribute("data-reason", "BLOCK_SCOPE_OR_TAGS");
     expect(document.querySelector('[data-form-kind="MATRIX"]')).toBeNull();
     expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
+  });
+});
+
+describe("MT giống HSA cho SP2E, SPT, THPTQG, H-SCA (uniworkos 1760, 1761)", () => {
+  it("SP2E Lịch sử mở MT như HSA: có bảng thành phần, MAPID, ẩn Khối lớp; nhập Độ khó mặc định Bắt buộc nhưng công tắc mở cho phép đổi sang Chỉ đối chiếu (không khóa theo mẫu)", async () => {
+    const user = userEvent.setup();
+    const parts = [
+      wirePart([wireSection("sec-su-p1", "SU", [wireBlock("su-sc", { name: "Một đáp án", questionType: "SINGLE_CHOICE", questionCount: 26, requiredPointsPerQuestion: 0.2 })], { questionCount: 26 })], { id: "p1", name: "Phần I · Trắc nghiệm", questionCount: 26 }),
+      wirePart([wireSection("sec-su-p2", "SU", [wireBlock("su-tf", { name: "Đúng/Sai", questionType: "TRUE_FALSE", questionCount: 6, requiredPointsPerQuestion: 0.8 })], { questionCount: 6 })], { id: "p2", order: 2, name: "Phần II · Đúng/Sai", questionCount: 6 }),
+    ];
+    const { server } = await openSection("sec-su-p1", parts, "SP2E");
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 3, name: MATRIX_STRUCTURE_HEADING })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Không giới hạn MAPID" })).toBeChecked();
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).toBeNull();
+    const diffSection = screen.getByRole("heading", { level: 4, name: "Độ khó" }).closest("[data-form-field]") as HTMLElement;
+    expect(within(diffSection).getByText("Chưa khai báo")).toBeInTheDocument();
+    await type(user, within(diffSection).getByLabelText("Nhận biết"), "10");
+    const applySwitch = within(diffSection).getByRole("switch", { name: "Áp dụng khi sinh đề" });
+    expect(applySwitch).toBeChecked();
+    await user.click(applySwitch);
+    expect(applySwitch).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    expect(sectionsOf(putCalls(server)[0]!.body)["sec-su-p1"]!.matrix).toMatchObject({
+      mode: "SEPARATE",
+      unit: "COUNT",
+      difficultyEnforcement: "REFERENCE",
+      byDifficulty: [{ code: "RECOGNITION", value: 10 }],
+    });
+  });
+
+  it.each([
+    ["THPTQG", "TOAN", [wireBlock("tf", { name: "Đúng/Sai", questionType: "TRUE_FALSE", questionCount: 4, requiredPointsPerQuestion: 1 })]],
+    ["HSCA", "TOAN", [wireBlock("sc", { name: "Chọn một", questionType: "SINGLE_CHOICE", questionCount: 20 }), wireBlock("mc", { name: "Chọn nhiều", questionType: "MULTIPLE_CHOICE", questionCount: 5 })]],
+    ["SPT", "LY", [wireBlock("sa", { name: "Trả lời ngắn", questionType: "SHORT_ANSWER", questionCount: 4 }), wireBlock("es", { name: "Tự luận", questionType: "ESSAY", questionCount: 2, omitted: true })]],
+  ] as const)("%s %s mở MT có MAPID, Khối lớp và Độ khó mở công tắc Áp dụng khi sinh đề như HSA (UNI-1769)", async (kind, subject, blocks) => {
+    const user = userEvent.setup();
+    await openSection("sec-x", [wirePart([wireSection("sec-x", subject, [...blocks])])], kind);
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 3, name: MATRIX_STRUCTURE_HEADING })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Không giới hạn MAPID" })).toBeChecked();
+    expect(screen.getByRole("heading", { level: 4, name: "Khối lớp" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 4, name: "Độ khó" })).toBeInTheDocument();
+    expect(screen.getAllByText("Chưa khai báo")).toHaveLength(2);
+    const diffSection = screen.getByRole("heading", { level: 4, name: "Độ khó" }).closest("[data-form-field]") as HTMLElement;
+    await type(user, within(diffSection).getByLabelText("Nhận biết"), "2");
+    expect(within(diffSection).getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
+  });
+
+  it("H-SCA mẫu đối chiếu lưu REFERENCE giữ nguyên REFERENCE khi sửa ô, không tự ép sang REQUIRED", async () => {
+    const user = userEvent.setup();
+    const sampleSection = wireSection(
+      "sec-hsca",
+      "TOAN",
+      [wireBlock("sc", { name: "Trắc nghiệm chọn một", questionType: "SINGLE_CHOICE", questionCount: 20 }), wireBlock("mc", { name: "Trắc nghiệm chọn nhiều", questionType: "MULTIPLE_CHOICE", questionCount: 5 })],
+      {
+        questionCount: 25,
+        matrix: {
+          mode: "SEPARATE",
+          unit: "COUNT",
+          basis: "QUESTION",
+          gradeEnforcement: "REFERENCE",
+          difficultyEnforcement: "REFERENCE",
+          byGrade: [],
+          byDifficulty: [{ code: "RECOGNITION", value: 9 }, { code: "COMPREHENSION", value: 11 }, { code: "APPLICATION", value: 5 }],
+        },
+      },
+    );
+    const { server } = await openSection("sec-hsca", [wirePart([sampleSection])], "HSCA");
+    const diffSection = screen.getByRole("heading", { level: 4, name: "Độ khó" }).closest("[data-form-field]") as HTMLElement;
+    expect(within(diffSection).getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
+    await type(user, within(diffSection).getByLabelText("Nhận biết"), "10");
+    expect(within(diffSection).getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    expect(sectionsOf(putCalls(server)[0]!.body)["sec-hsca"]!.matrix).toMatchObject({
+      difficultyEnforcement: "REFERENCE",
+      byDifficulty: [{ code: "RECOGNITION", value: 10 }, { code: "COMPREHENSION", value: 11 }, { code: "APPLICATION", value: 5 }],
+    });
+  });
+
+  it("bài nháp cũ dạng dòng (có ma trận cấp dòng) của THPTQG Lý mở MD kèm FullFormNotice không lỗi", async () => {
+    const legacy = wireSection("sec-ly", "LY", [
+      wireBlock("ly-1", {
+        name: "Một đáp án",
+        questionCount: 18,
+        matrix: { mode: "SEPARATE", unit: "COUNT", cells: [], byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 8 }] },
+      }),
+    ]);
+    boot({ kind: "THPTQG", parts: [wirePart([legacy])] });
+    openStructure("?section=sec-ly");
+    const notice = await screen.findByTestId("full-form-notice");
+    expect(notice).toHaveAttribute("data-reason", "BLOCK_MATRIX");
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).toBeNull();
   });
 });

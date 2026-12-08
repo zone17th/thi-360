@@ -56,7 +56,7 @@ class ExamTemplateIntegrityIT extends AbstractIntegrationTest {
         }
     }
 
-    /** UNI-3060 (uniworkos 1759, 1761): row-list templates of these kinds carry no default label condition. */
+    /** UNI-3060 / UNI-1760 / UNI-1761: standard templates of SP2E, SPT, THPTQG, H-SCA carry no default label condition. */
     @Test
     void rowTemplatesOfSp2eSptThptqgHscaCarryNoDefaultLabels() {
         Integer labelled = jdbc.queryForObject("""
@@ -69,13 +69,13 @@ class ExamTemplateIntegrityIT extends AbstractIntegrationTest {
                         jsonb_array_elements(coalesce(o->'sections', '[]'::jsonb)) s) section(s)
                 cross join lateral jsonb_array_elements(coalesce(section.s->'blocks', '[]'::jsonb)) block
                 where t.kind_code in ('SP2E', 'SPT', 'THPTQG', 'HSCA')
-                  and not (t.kind_code in ('SP2E', 'SPT') and section.s->>'subjectCode' = 'TOAN')
-                  and (jsonb_array_length(coalesce(block->'tagCodes', '[]'::jsonb)) > 0
+                  and ((jsonb_typeof(block->'tagCodes') = 'array' and jsonb_array_length(block->'tagCodes') > 0)
                        or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(block->'slots') = 'array'
                                   then block->'slots' else '[]'::jsonb end) slot
-                                  where jsonb_array_length(coalesce(slot->'tagCodes', '[]'::jsonb)) > 0))
+                                  where jsonb_typeof(slot->'tagCodes') = 'array'
+                                    and jsonb_array_length(slot->'tagCodes') > 0))
                 """, Integer.class);
-        assertThat(labelled).as("labelled rows in SP2E/SPT/THPTQG/HSCA row templates").isZero();
+        assertThat(labelled).as("labelled rows in SP2E/SPT/THPTQG/HSCA templates").isZero();
         Integer untouched = jdbc.queryForObject("""
                 select count(*) from exam.exam_template t,
                     jsonb_array_elements(t.structure->'parts') part,

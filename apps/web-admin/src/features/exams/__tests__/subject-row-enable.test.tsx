@@ -37,12 +37,8 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
     const matrixPairs = pairs.filter(({ entry }) => entry.form === "MATRIX");
     expect(rowPairs.map(({ kindCode, subjectCode }) => `${kindCode}:${subjectCode}`).toSorted()).toEqual(
       [
-        ...["HSA", "QDA"].flatMap((kind) => ["VAN", "ANH"].map((subject) => `${kind}:${subject}`)),
+        ...["HSA", "QDA", "SP2E", "SPT", "THPTQG", "HSCA"].flatMap((kind) => ["VAN", "ANH"].map((subject) => `${kind}:${subject}`)),
         "BCA:VAN",
-        ...["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `THPTQG:${subject}`),
-        ...["VAN", "LY", "HOA", "SINH", "DIA", "SU", "ECON_LAW", "ANH"].map((subject) => `SP2E:${subject}`),
-        ...["LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `SPT:${subject}`),
-        ...["TOAN", "LY", "HOA", "SINH", "VAN", "ANH"].map((subject) => `HSCA:${subject}`),
         ...["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN", "ANH"].map((subject) => `VSAT:${subject}`),
       ].toSorted(),
     );
@@ -54,8 +50,11 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
         "VACT:VIETNAMESE",
         "VACT:ANH",
         "VACT:SCIENTIFIC_THINKING",
-        "SP2E:TOAN",
-        "SPT:TOAN",
+        ...["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW"].map((subject) => `SP2E:${subject}`),
+        ...["SPT", "THPTQG"].flatMap((kind) =>
+          ["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS"].map((subject) => `${kind}:${subject}`),
+        ),
+        ...["TOAN", "LY", "HOA", "SINH"].map((subject) => `HSCA:${subject}`),
         ...["TOAN", "VAN", "LY", "HOA", "SINH"].map((subject) => `TSA:${subject}`),
       ].toSorted(),
     );

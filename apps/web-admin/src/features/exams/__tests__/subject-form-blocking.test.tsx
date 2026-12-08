@@ -104,14 +104,14 @@ describe("Chặn lưu của MT/DS (FTM R-15)", () => {
     expect(putCalls(server)).toHaveLength(0);
   });
 
-  // Ngữ văn dùng ô số thường (không nhập %, R-17), Sử vẫn dùng ô Số câu / Tỷ lệ: cả hai phải giữ chữ sai làm lỗi nhập thô.
+  // Ngữ văn (SPT) dùng ô số thường (không nhập %, R-17), Sử (V-SAT) dùng ô Số câu / Tỷ lệ: cả hai phải giữ chữ sai làm lỗi nhập thô.
   it.each([
-    ["Ngữ văn (ô số thường)", "sec-van", "VAN", "van"],
-    ["Lịch sử (ô Số câu / Tỷ lệ)", "sec-su", "SU", "su"],
-  ])("(c) %s: đóng dòng không làm mất lỗi nhập thô; Hủy thay đổi xóa đúng lỗi đó và Kiểm tra cấu trúc hợp lệ", async (_label, sectionId, subject, prefix) => {
+    ["Ngữ văn (ô số thường)", "SPT", "sec-van", "VAN", "van"],
+    ["Lịch sử (ô Số câu / Tỷ lệ)", "VSAT", "sec-su", "SU", "su"],
+  ])("(c) %s: đóng dòng không làm mất lỗi nhập thô; Hủy thay đổi xóa đúng lỗi đó và Kiểm tra cấu trúc hợp lệ", async (_label, kind, sectionId, subject, prefix) => {
     const user = userEvent.setup();
     const sptParts = [wirePart([wireSection(sectionId, subject, [wireBlock(`${prefix}-r1`, { name: `${prefix} dong 1`, questionCount: 5 }), wireBlock(`${prefix}-r2`, { name: `${prefix} dong 2`, questionCount: 5 })])])];
-    const { server } = boot({ kind: "SPT", parts: sptParts });
+    const { server } = boot({ kind, parts: sptParts });
     openStructure(`?section=${sectionId}`);
     await user.click(await screen.findByRole("button", { name: new RegExp(`Sửa dòng ${prefix} dong 1`) }));
     const field = screen.getByRole("textbox", { name: /^Số câu/ });

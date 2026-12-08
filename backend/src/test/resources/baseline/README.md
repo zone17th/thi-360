@@ -42,3 +42,8 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
 - 2026-12-08, UNI-3078 PR2 (gộp UNI-3077 chấm điểm theo bài, bỏ quy tắc chấm khỏi câu hỏi, UNI-1766 V-ACT Tiếng Anh ma trận).
   Chỉ `expected/grading/` đổi: `displayScore` không còn làm tròn 2 chữ số (giữ tối đa 10 chữ số lẻ của `ExactRational.toDecimal`),
   `gradingDetail` bỏ `scoringRule` của câu hỏi và mang `scoringMethod` của biểu điểm bài (Đúng/Sai `PER_STATEMENT`/`COUNT_TABLE`).
+- 2026-12-08, uniworkos 1760 + 1761 (biểu mẫu ma trận kiểu HSA cho các môn trừ Văn/Anh của SP2E, SPT, THPTQG, H-SCA;
+  migration `V202612081530` bỏ nhãn mặc định `TOAN_DU_LIEU_TONG_HOP` ở `SP2E_MATH_2026` Phần II và `DIA_CAU_KY_NANG` ở `SP2E_DIA_2026`,
+  gộp ma trận độ khó cấp dòng lên cấp mục ở `HSCA_SUBJECT_*_SAMPLE`). Chỉ `expected/structure/SP2E_MATH_2026.json` và
+  `expected/check/SP2E_MATH_2026.json` đổi: `SP2E_MATH_2026` Phần II bỏ `tagCodes`, hết lỗi `CELL_SHORTAGE`, nguồn mở rộng sang 84 câu,
+  trạng thái `VALID` với 2 cảnh báo `EXAM_QUOTA_DEVIATION` (`TH`, `VDC`). `paper/`, `grading/`, `solver/` không đổi.
