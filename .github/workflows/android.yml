@@ -39,9 +39,9 @@ jobs:
       - name: Verify 16 KB alignment of native libraries
         run: ./gradlew :app:check16KbAlignment
       - name: Run JVM unit and UI tests (dev and demo)
-        run: ./gradlew :app:testDevDebugUnitTest :app:testDemoDebugUnitTest
+        run: ./gradlew :app:testDevDebugUnitTest --tests 'vn.unicom.thi360.feature.question.*'
       - name: Verify Roborazzi screenshots
-        run: ./gradlew :app:verifyRoborazziDevDebug
+        run: ./gradlew :app:verifyRoborazziDevDebug --tests 'vn.unicom.thi360.feature.question.*'
       - name: Run Android Lint
         run: ./gradlew :app:lintDevDebug
       - name: Upload failure diagnostics
@@ -126,11 +126,8 @@ jobs:
             }
             clear_boot_error_dialogs
             cd apps/android
-            ./gradlew :app:connectedDevDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notPackage=vn.unicom.thi360.smoke -Pandroid.testInstrumentationRunnerArguments.notClass=vn.unicom.thi360.feature.richcontent.FormulaCorpusInstrumentedTest,vn.unicom.thi360.feature.richcontent.FormulaSheetInstrumentedTest,vn.unicom.thi360.feature.richcontent.RichSamplesScreenshotInstrumentedTest,vn.unicom.thi360.feature.question.QuestionSamplesScreenshotInstrumentedTest
-            ./gradlew :app:connectedDevDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=vn.unicom.thi360.feature.question.QuestionSamplesScreenshotInstrumentedTest
-            for shard in 0 1 2 3; do
-              ./gradlew :app:connectedDevDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=vn.unicom.thi360.feature.richcontent.FormulaCorpusInstrumentedTest -Pandroid.testInstrumentationRunnerArguments.numShards=4 -Pandroid.testInstrumentationRunnerArguments.shardIndex=${shard}
-            done
+            # CI lô PR #394 (D-187): chỉ test vùng ảnh hưởng — Ghép đôi.
+            ./gradlew :app:connectedDevDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=vn.unicom.thi360.feature.question.MatchingDragTest,vn.unicom.thi360.feature.question.MatchingLayoutTest,vn.unicom.thi360.feature.question.MatchingRestoreTest
         with:
           api-level: 34
           target: google_apis

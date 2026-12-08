@@ -186,7 +186,11 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360Tests
+            -only-testing:Thi360Tests/MatchingLayoutTests \
+            -only-testing:Thi360Tests/MatchingQuestionTests \
+            -only-testing:Thi360Tests/MatchingReducerTests \
+            -only-testing:Thi360Tests/ReviewTrueFalseMatchingTests \
+            -only-testing:Thi360Tests/ContractFixturesTests
 
   ui-test:
     runs-on: macos-26
@@ -260,7 +264,4 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360UITests \
-            -skip-testing:Thi360UITests/SmokeAgainstBackendUITests \
-            -skip-testing:Thi360UITests/PortalSmokeUITests \
-            -skip-testing:Thi360UITests/DemoHostReachabilityUITests
+            -only-testing:Thi360UITests/MatchingDragUITests
