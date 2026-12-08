@@ -480,7 +480,10 @@ class QuestionImportParserTests {
             .anyMatch(i -> i.code() == ImportIssueCode.CHILD_TYPE_NOT_ALLOWED && i.blocking()));
     }
 
-    /** UNI-3061 scenario 12: an old file with points (column, cloze/true-false scoring values) imports without them. */
+    /**
+     * UNI-3061 scenario 12 / UNI-3077: an old file with points or a scoring rule (column, cloze/true-false scoring
+     * values, multiple-choice rule) imports without them.
+     */
     @Test
     void oldFilesWithPointsImportWithoutThemAndWithANotice() throws Exception {
         var result = parse(List.of(
@@ -488,9 +491,11 @@ class QuestionImportParserTests {
             List.of("SINGLE_CHOICE", "A", "MATH", "GRADE_11", "RECOGNITION", "0", "A", "", "A. Một\nB. Hai"),
             List.of("CLOZE", "B [[b1]]", "MATH", "GRADE_11", "RECOGNITION", "1,5", "b1 = x", "b1 = 0,5", ""),
             List.of("TRUE_FALSE", "C", "MATH", "GRADE_11", "RECOGNITION", "", "Đ, S", "COUNT_TABLE: 0,25 / 1",
-                "a. Một\nb. Hai")));
+                "a. Một\nb. Hai"),
+            List.of("MULTIPLE_CHOICE", "D", "MATH", "GRADE_11", "RECOGNITION", "", "A,B", "PARTIAL",
+                "A. Một\nB. Hai\nC. Ba")));
         assertFalse(result.hasErrors(), () -> result.rows().toString());
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; row < 4; row++) {
             assertTrue(result.rows().get(row).issues().stream()
                 .anyMatch(i -> i.code() == ImportIssueCode.POINTS_IGNORED && !i.blocking()));
             assertNull(result.rows().get(row).draft().points());
@@ -498,8 +503,6 @@ class QuestionImportParserTests {
         var cloze = (QuestionBody.ClozeBody) result.rows().get(1).draft().body();
         assertNull(cloze.blanks().getFirst().points());
         var tf = (QuestionBody.TrueFalseBody) result.rows().get(2).draft().body();
-        assertEquals(QuestionBody.TrueFalseScoringMethod.COUNT_TABLE, tf.scoringMethod());
-        assertTrue(tf.scoreTable().isEmpty());
         assertTrue(tf.statements().stream().allMatch(st -> st.points() == null));
     }
 

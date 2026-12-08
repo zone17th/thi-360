@@ -1,9 +1,7 @@
 import type {
   KnowledgeRef,
-  MultipleChoiceRule,
   PersonRef,
   QuestionType,
-  TrueFalseMethod,
 } from "@/features/content/types";
 
 /**
@@ -202,11 +200,6 @@ export interface ImportDraftMatching {
   reuseRight: boolean;
 }
 
-/** Cách chấm Đúng/Sai đọc từ cột Cách chấm. Điểm trong cột (tệp cũ) bị bỏ qua: điểm đặt ở bài thi (UNI-3061). */
-export interface ImportDraftTrueFalseScoring {
-  method: TrueFalseMethod;
-}
-
 /** Một tiêu chí chấm của câu Tự luận đọc từ cột Tiêu chí chấm ("Mô tả: điểm", các tiêu chí cách nhau dấu ;). */
 export interface ImportDraftCriterion {
   description: string;
@@ -224,10 +217,6 @@ export interface ImportQuestionDraft {
   statements: ImportDraftStatement[];
   /** Trả lời ngắn: đáp án chuẩn đứng đầu, sau là các đáp án được chấp nhận. */
   acceptedAnswers: string[];
-  /** Nhiều đáp án: cách chấm (cột Cách chấm); `null`: mặc định `ALL_OR_NOTHING`. */
-  scoringRule: MultipleChoiceRule | null;
-  /** Đúng/Sai: cách chấm (cột Cách chấm); `null`: bảng chia đều. */
-  trueFalseScoring: ImportDraftTrueFalseScoring | null;
   /** Điền khuyết: các ô trống theo thứ tự xuất hiện trong ngữ liệu. */
   blanks: ImportDraftBlank[];
   /** Ghép đôi: hai cột và các cặp; `null` với dạng khác. */

@@ -128,20 +128,17 @@ describe("evaluateReadiness (UniNote PBI-03 muc 7.2)", () => {
     expect(readinessFixHref("q-0001", "knowledge")).toBe("/questions/q-0001/edit#question-knowledge");
   });
 
-  it("Đúng/Sai: không đòi điểm ý hay bảng điểm (điểm đặt ở bài thi, UNI-3061), chỉ cần có ý", () => {
+  it("Đúng/Sai: không đòi điểm ý hay cách chấm (đặt ở biểu điểm bài thi, UNI-3061, UNI-3077), chỉ cần có ý", () => {
     const question = sample("TRUE_FALSE");
     question.body = {
       type: "TRUE_FALSE",
-      scoringMethod: "PER_STATEMENT",
       statements: [
         { id: "s1", content: "a", answer: true },
         { id: "s2", content: "b", answer: false },
       ],
     };
     expect(failed(question)).toEqual([]);
-    question.body = { ...question.body, scoringMethod: "COUNT_TABLE" };
-    expect(failed(question)).toEqual([]);
-    question.body = { ...question.body, statements: [] };
+    question.body = { type: "TRUE_FALSE", statements: [] };
     expect(evaluateReadiness(question, { reference }).rules[1]!.issues.map((issue) => issue.code)).toEqual([
       "NO_STATEMENTS",
     ]);

@@ -57,7 +57,6 @@ public final class QuestionBodyValidator {
     private static final BigDecimal MAX_POINTS = new BigDecimal("9999.9999");
 
     /** Sai số so điểm tổng (bảng điểm, tiêu chí, cặp) so với điểm câu. */
-    private static final BigDecimal SCORE_TOLERANCE = new BigDecimal("0.0005");
 
     private static final Pattern BLANK_MARKER = Pattern.compile("\\[\\[([^\\[\\]]+)\\]\\]");
     private static final Pattern OPTION_REFERENCE = Pattern.compile(
@@ -173,9 +172,6 @@ public final class QuestionBodyValidator {
                     errors.add(QuestionFieldError.of("QUESTION_OPTIONS_TOO_MANY", prefix + ".options"));
                 }
                 checkDuplicateIds(idsOfOptions(b.options()), prefix + ".options", errors);
-                if (b.scoringRule() == null) {
-                    errors.add(QuestionFieldError.of("QUESTION_SCORING_RULE_MISSING", prefix + ".scoringRule"));
-                }
             }
             case QuestionBody.ShortAnswerBody b -> {
                 if (b.answers().size() > MAX_ANSWERS) {
@@ -215,27 +211,9 @@ public final class QuestionBodyValidator {
                     errors.add(QuestionFieldError.of("QUESTION_STATEMENTS_TOO_MANY", prefix + ".statements"));
                 }
                 checkDuplicateIds(idsOfStatements(b.statements()), prefix + ".statements", errors);
-                if (b.scoringMethod() == null) {
-                    errors.add(QuestionFieldError.of("QUESTION_SCORING_METHOD_MISSING", prefix + ".scoringMethod"));
-                } else if (b.scoringMethod() == QuestionBody.TrueFalseScoringMethod.PER_STATEMENT) {
-                    for (int i = 0; i < b.statements().size(); i++) {
-                        validatePointsField(
-                            b.statements().get(i).points(),
-                            prefix + ".statements[" + i + "].points",
-                            errors);
-                    }
-                } else {
-                    // COUNT_TABLE: độ dài bảng phải bằng số mệnh đề (thuộc kiểu dữ liệu bảng).
-                    if (!b.scoreTable().isEmpty() && b.scoreTable().size() != b.statements().size()) {
-                        errors.add(QuestionFieldError.of("SCORE_TABLE_INVALID", prefix + ".scoreTable"));
-                    }
-                    for (int i = 0; i < b.scoreTable().size(); i++) {
-                        BigDecimal cell = b.scoreTable().get(i);
-                        if (cell == null || cell.stripTrailingZeros().scale() > POINTS_SCALE
-                            || cell.abs().compareTo(MAX_POINTS) > 0) {
-                            errors.add(QuestionFieldError.of("SCORE_TABLE_INVALID", prefix + ".scoreTable[" + i + "]"));
-                        }
-                    }
+                for (int i = 0; i < b.statements().size(); i++) {
+                    validatePointsField(
+                        b.statements().get(i).points(), prefix + ".statements[" + i + "].points", errors);
                 }
             }
             case QuestionBody.MatchingBody b -> {
@@ -654,26 +632,6 @@ public final class QuestionBodyValidator {
      */
     private static boolean contentCarrierIsBody(QuestionBody body) {
         return body instanceof QuestionBody.ClozeBody || body instanceof QuestionBody.QuestionSetBody;
-    }
-
-    /** Bảng điểm COUNT_TABLE: đủ số ý, không âm, không giảm, phần tử cuối bằng điểm câu (mirror web). */
-    static boolean isValidScoreTable(List<BigDecimal> table, int statementCount, BigDecimal points) {
-        if (table == null || table.size() != statementCount || statementCount == 0) {
-            return false;
-        }
-        for (int i = 0; i < table.size(); i++) {
-            BigDecimal value = table.get(i);
-            if (value == null || value.signum() < 0) {
-                return false;
-            }
-            if (i > 0 && value.compareTo(table.get(i - 1)) < 0) {
-                return false;
-            }
-        }
-        if (points == null) {
-            points = BigDecimal.ONE;
-        }
-        return table.get(table.size() - 1).subtract(points).abs().compareTo(SCORE_TOLERANCE) < 0;
     }
 
     /**

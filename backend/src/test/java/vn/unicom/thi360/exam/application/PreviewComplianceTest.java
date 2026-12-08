@@ -265,14 +265,14 @@ class PreviewComplianceTest {
 
     private static QuestionSourcePort.Candidate commands(UUID id, String grade, int commands) {
         var unit = new QuestionSourcePort.Unit(id, id.toString(), QuestionType.TRUE_FALSE, grade,
-                grade == null ? null : "EASY", List.of(), List.of(), BigDecimal.ONE, null, null,
+                grade == null ? null : "EASY", List.of(), List.of(), BigDecimal.ONE, null,
                 commands, commands, null, null, null, false);
-        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null);
+        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null);
     }
 
     private static QuestionSourcePort.Candidate candidate(UUID id, String grade, List<UUID> nodes) {
         var unit = new QuestionSourcePort.Unit(id, id.toString(), QuestionType.SINGLE_CHOICE, grade,
                 "EASY", nodes, List.of(), BigDecimal.ONE);
-        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null);
+        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null);
     }
 }

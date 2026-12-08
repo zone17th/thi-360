@@ -327,7 +327,7 @@ class AnswerQuotaRouteIsolationTest {
             quotaTypes.add(type.name());
             picks.add(new QuestionPick(id.toString(), 1));
             candMap.put(new QuestionSourcePort.VersionKey(id, 1),
-                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null, null));
+                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null));
             pathCands.add(PathCandidate.standalone(id.toString(), 1, type.name(), "G12", "NB", BigDecimal.ONE));
         }
     }

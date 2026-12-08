@@ -21,7 +21,7 @@ class FlexibleSetPerfTest {
             int count = s == 0 ? 12 : 30;
             sections.add(section("subject" + s, s == 0 ? 30 : 30,
                     s == 0 ? new GroupQuota[]{group(id, count), new GroupQuota("sets", GroupQuota.GroupKind.FLEXIBLE_SET,
-                            18, null, null, null, SC, null, List.of(), List.of(), null, null)}
+                            18, null, null, null, SC, null, List.of(), List.of(), null)}
                             : new GroupQuota[]{group(id, count)}));
             List<PathCandidate> singles = new ArrayList<>();
             for (int i = 0; i < 300; i++) singles.add(cand(id + i, SC, G10, NB));
@@ -31,7 +31,7 @@ class FlexibleSetPerfTest {
         for (int i = 0; i < 300; i++) {
             List<CountingUnit> children = new ArrayList<>();
             for (int j = 0; j < 3 + i % 3; j++) children.add(unit("c" + i + ":" + j, SC, G10, NB));
-            sets.add(new PathCandidate("set" + i, 1, "set" + i, null, children));
+            sets.add(new PathCandidate("set" + i, 1, "set" + i, children));
         }
         pools.put("sets", sets);
         long start = System.nanoTime();

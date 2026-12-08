@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class FlexibleSetTest {
     private GroupQuota flexible(int count) {
         return new GroupQuota("sets", GroupQuota.GroupKind.FLEXIBLE_SET, count, null, null, null,
-                SC, null, List.of(), List.of(), null, null);
+                SC, null, List.of(), List.of(), null);
     }
 
     private PathCandidate setOfSize(String id, int size, String grade, String difficulty) {

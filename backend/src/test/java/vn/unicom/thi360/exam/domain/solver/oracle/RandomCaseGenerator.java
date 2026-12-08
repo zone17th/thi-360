@@ -40,8 +40,6 @@ public final class RandomCaseGenerator {
             {"SINGLE_CHOICE", "SHORT_ANSWER", "TRUE_FALSE", "MULTIPLE_CHOICE"};
     private static final String[] GRADES = {"G10", "G11", "G12"};
     private static final String[] DIFFICULTIES = {"NB", "TH", "VD"};
-    /** Quy tắc chấm giả lập cho bộ lọc {@code expectedScoringRule} của nhóm (R2-17). */
-    private static final String[] SCORING_RULES = {"ALL_OR_NOTHING", "PARTIAL_CREDIT", "PER_ITEM"};
     private static final String[] FORMATS = {"INTEGER", "DECIMAL", "FRACTION", "TEXT"};
     private static final String[] NODES = {"nA", "nB", "nC", "nD"};
 
@@ -459,28 +457,26 @@ public final class RandomCaseGenerator {
     }
 
     /**
-     * Đôi khi gắn {@code expectedScoringRule} và/hoặc {@code requiredPointsPerUnit} cho nhóm
-     * (R2-17): ~1/4 ca mỗi loại, độc lập — cùng {@link #applyFilters} bên dưới sinh nguồn có cả
-     * ứng viên hợp lệ lẫn vi phạm.
+     * Đôi khi gắn {@code requiredPointsPerUnit} cho nhóm (R2-17): ~1/4 ca — cùng {@link #applyFilters} bên dưới
+     * sinh nguồn có cả ứng viên khớp điểm lẫn lệch điểm.
      */
     private GroupQuota filtered(GroupQuota group) {
-        String rule = random.nextInt(4) == 0 ? SCORING_RULES[random.nextInt(3)] : null;
         BigDecimal points = random.nextInt(4) == 0 ? BigDecimal.valueOf(2) : null;
-        if (rule == null && points == null) {
+        if (points == null) {
             return group;
         }
         return new GroupQuota(group.groupId(), group.kind(), group.questionCount(),
                 group.answerType(), group.setCount(), group.setSize(), group.childAnswerType(),
-                group.matrix(), group.competencies(), group.mapidGroups(), points, rule,
+                group.matrix(), group.competencies(), group.mapidGroups(), points,
                 group.slotParent(), group.topicQuotas(), group.setRange());
     }
 
     /**
-     * Nguồn của nhóm có bộ lọc quy tắc chấm/điểm: ~70% ứng viên hợp lệ, ~30% vi phạm (sai quy
-     * tắc, thiếu hoặc sai điểm) — nhóm không lọc thì giữ nguyên nguồn.
+     * Nguồn của nhóm có điểm mỗi câu: ~70% ứng viên khớp điểm, ~30% thiếu hoặc sai điểm — nhóm không khai điểm thì
+     * giữ nguyên nguồn.
      */
     private List<PathCandidate> applyFilters(GroupQuota group, List<PathCandidate> pool) {
-        if (group.expectedScoringRule() == null && group.requiredPointsPerUnit() == null) {
+        if (group.requiredPointsPerUnit() == null) {
             return pool;
         }
         List<PathCandidate> out = new ArrayList<>(pool.size());
@@ -491,31 +487,18 @@ public final class RandomCaseGenerator {
     }
 
     private PathCandidate comply(PathCandidate c, GroupQuota group) {
-        String rule = group.expectedScoringRule() != null ? group.expectedScoringRule()
-                : c.scoringRule();
-        BigDecimal points = group.requiredPointsPerUnit() != null ? group.requiredPointsPerUnit()
-                : BigDecimal.ONE;
-        return new PathCandidate(c.questionId(), c.versionNo(), c.setId(), rule,
-                unitsWithPoints(c, points));
+        return new PathCandidate(c.questionId(), c.versionNo(), c.setId(),
+                unitsWithPoints(c, group.requiredPointsPerUnit()));
     }
 
     private PathCandidate violating(PathCandidate c, GroupQuota group) {
-        String rule = c.scoringRule();
-        if (group.expectedScoringRule() != null) {
-            // sai quy tắc chấm: một quy tắc khác hoặc không khai
-            rule = random.nextBoolean() ? null
-                    : SCORING_RULES[(random.nextInt(2) + 1
-                            + java.util.Arrays.asList(SCORING_RULES)
-                                    .indexOf(group.expectedScoringRule()))
-                            % SCORING_RULES.length];
-        }
         BigDecimal points = c.units().isEmpty() ? null : c.units().get(0).points();
         if (group.requiredPointsPerUnit() != null) {
             // thiếu điểm hoặc sai điểm yêu cầu
             points = random.nextBoolean() ? null
                     : group.requiredPointsPerUnit().add(BigDecimal.ONE);
         }
-        return new PathCandidate(c.questionId(), c.versionNo(), c.setId(), rule,
+        return new PathCandidate(c.questionId(), c.versionNo(), c.setId(),
                 unitsWithPoints(c, points));
     }
 
@@ -531,7 +514,7 @@ public final class RandomCaseGenerator {
     }
 
     private PathCandidate standalone(String id, String answerType) {
-        return new PathCandidate(id, 1, null, null,
+        return new PathCandidate(id, 1, null,
                 List.of(new CountingUnit(null, answerType, pick(GRADES), pick(DIFFICULTIES),
                         List.of(), List.of(), BigDecimal.ONE)));
     }
@@ -543,7 +526,7 @@ public final class RandomCaseGenerator {
                     childType != null ? childType : pick(ANSWER_TYPES), pick(GRADES),
                     pick(DIFFICULTIES), List.of(), List.of(), BigDecimal.ONE));
         }
-        return new PathCandidate(setId, 1, setId, null, units);
+        return new PathCandidate(setId, 1, setId, units);
     }
 
     /**
@@ -692,7 +675,7 @@ public final class RandomCaseGenerator {
         if (diff.equals(banned)) {
             diff = otherValue(banned, DIFFICULTIES);
         }
-        return new PathCandidate(id, 1, null, null,
+        return new PathCandidate(id, 1, null,
                 List.of(new CountingUnit(null, type, grade, diff, List.of(), List.of(),
                         BigDecimal.ONE)));
     }
@@ -706,7 +689,7 @@ public final class RandomCaseGenerator {
             units.add(new CountingUnit(setId + "-c" + i, u.answerType(), u.gradeCode(),
                     u.difficultyCode(), List.of(), List.of(), u.points()));
         }
-        return new PathCandidate(setId, 1, setId, null, units);
+        return new PathCandidate(setId, 1, setId, units);
     }
 
     private String otherValue(String banned, String[] pool) {
@@ -757,7 +740,7 @@ public final class RandomCaseGenerator {
                 extraMaxSets = extraUnits;
                 secondGroup = new GroupQuota("sg-" + id, GroupQuota.GroupKind.FLEXIBLE_SET,
                         extraUnits, null, null, null, null, null, List.of(), List.of(),
-                        null, null);
+                        null);
             } else {
                 extraUnits = 1 + random.nextInt(2);
                 secondGroup = random.nextBoolean()
@@ -902,12 +885,11 @@ public final class RandomCaseGenerator {
                         cu.add(randomAnswerUnit(id + "-s" + i + "-c" + k, omitFormatInPool,
                                 useQuestionSetAlias, true));
                     }
-                    pool.add(new PathCandidate("aset-" + id + "-" + i, 1, "aset-" + id + "-" + i,
-                            null, cu));
+                    pool.add(new PathCandidate("aset-" + id + "-" + i, 1, "aset-" + id + "-" + i, cu));
                 } else {
                     CountingUnit u = randomAnswerUnit(null, omitFormatInPool,
                             useQuestionSetAlias && i == 0, false);
-                    pool.add(new PathCandidate("aq-" + id + "-" + i, 1, null, null, List.of(u)));
+                    pool.add(new PathCandidate("aq-" + id + "-" + i, 1, null, List.of(u)));
                 }
             }
             if (tryValid) {
@@ -986,7 +968,7 @@ public final class RandomCaseGenerator {
                 if (tryValid) {
                     CountingUnit u0 = seedUnits.get(cursor++);
                     CountingUnit u1 = seedUnits.get(cursor++);
-                    pool.add(new PathCandidate("ts-" + id + "-seed", 1, "ts-" + id + "-seed", null,
+                    pool.add(new PathCandidate("ts-" + id + "-seed", 1, "ts-" + id + "-seed",
                             List.of(withChildId(u0, "ts-c0-" + id),
                                     withChildId(u1, "ts-c1-" + id))));
                 }
@@ -998,7 +980,7 @@ public final class RandomCaseGenerator {
                 if (tryValid || breakOwnDiff) {
                     for (int i = 0; i < needed && cursor < seedUnits.size(); i++) {
                         CountingUnit u = seedUnits.get(cursor++);
-                        pool.add(new PathCandidate("tq-" + id + "-seed-" + i, 1, null, null,
+                        pool.add(new PathCandidate("tq-" + id + "-seed-" + i, 1, null,
                                 List.of(u)));
                     }
                 }
@@ -1129,8 +1111,8 @@ public final class RandomCaseGenerator {
                 CountingUnit base = seed.get(sz1 + k);
                 u2.add(withChildId(base, "cr2-" + id + "-" + k));
             }
-            rangedPool.add(new PathCandidate("cr1-" + id, 1, "cr1-" + id, null, u1));
-            rangedPool.add(new PathCandidate("cr2-" + id, 1, "cr2-" + id, null, u2));
+            rangedPool.add(new PathCandidate("cr1-" + id, 1, "cr1-" + id, u1));
+            rangedPool.add(new PathCandidate("cr2-" + id, 1, "cr2-" + id, u2));
         }
         for (int i = 0; i < 4; i++) {
             int sz = 2 + random.nextInt(2);
@@ -1143,8 +1125,7 @@ public final class RandomCaseGenerator {
                 nu.add(new CountingUnit("crn-" + id + "-" + i + "-" + k, at, g, d,
                         List.of(pick(NODES)), List.of(), BigDecimal.ONE, at, fmt, g, d));
             }
-            rangedPool.add(new PathCandidate("crn-" + id + "-" + i, 1, "crn-" + id + "-" + i,
-                    null, nu));
+            rangedPool.add(new PathCandidate("crn-" + id + "-" + i, 1, "crn-" + id + "-" + i, nu));
         }
         Collections.shuffle(rangedPool, random);
         capSmall(rangedPool, 10);
@@ -1159,7 +1140,7 @@ public final class RandomCaseGenerator {
                             base.gradeCode(), base.difficultyCode(), base.mapidIds(), List.of(),
                             BigDecimal.ONE, "SHORT_ANSWER", "TEXT", base.ownGradeCode(),
                             base.ownDifficultyCode()) : base;
-                    sPool.add(new PathCandidate("cs-" + id + "-" + k, 1, null, null, List.of(u)));
+                    sPool.add(new PathCandidate("cs-" + id + "-" + k, 1, null, List.of(u)));
                 }
             }
             for (int i = 0; i < 3; i++) {
@@ -1237,12 +1218,11 @@ public final class RandomCaseGenerator {
             for (int i = 0; i < g.setSize() && i < seed.size(); i++) {
                 cu.add(withChildId(seed.get(i), g.groupId() + "-seed-c" + i));
             }
-            pool.add(0, new PathCandidate(g.groupId() + "-seed-set", 1, g.groupId() + "-seed-set",
-                    null, cu));
+            pool.add(0, new PathCandidate(g.groupId() + "-seed-set", 1, g.groupId() + "-seed-set", cu));
         } else {
             int offset = total - singles;
             for (int i = 0; i < singles && offset + i < seed.size(); i++) {
-                pool.add(0, new PathCandidate(g.groupId() + "-seed-" + i, 1, null, null,
+                pool.add(0, new PathCandidate(g.groupId() + "-seed-" + i, 1, null,
                         List.of(seed.get(offset + i))));
             }
         }
@@ -1268,7 +1248,7 @@ public final class RandomCaseGenerator {
     private PathCandidate tsaStandalone(String id, String answerType, String answerFormat,
             String grade, String diff, String ownGrade, String ownDiff, List<String> mapids,
             String quotaAnswerType) {
-        return new PathCandidate(id, 1, null, null, List.of(new CountingUnit(null, answerType,
+        return new PathCandidate(id, 1, null, List.of(new CountingUnit(null, answerType,
                 grade, diff, mapids, List.of(), BigDecimal.ONE, quotaAnswerType, answerFormat,
                 ownGrade, ownDiff)));
     }
@@ -1286,7 +1266,7 @@ public final class RandomCaseGenerator {
                     childType != null ? childType : pick(ANSWER_TYPES), g, d, nodes, List.of(),
                     BigDecimal.ONE, null, null, og, od));
         }
-        return new PathCandidate(setId, 1, setId, null, units);
+        return new PathCandidate(setId, 1, setId, units);
     }
 
     private CountingUnit withChildId(CountingUnit u, String childId) {

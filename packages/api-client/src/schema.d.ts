@@ -9190,8 +9190,6 @@ export interface components {
             type: "MultipleChoiceBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
             options?: components["schemas"]["ChoiceOption"][];
-            /** @enum {string} */
-            scoringRule?: "ALL_OR_NOTHING" | "PARTIAL";
             shuffleOptions?: boolean;
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
@@ -12128,9 +12126,6 @@ export interface components {
         TrueFalseBody: {
             type: "TrueFalseBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
-            scoreTable?: number[];
-            /** @enum {string} */
-            scoringMethod?: "PER_STATEMENT" | "COUNT_TABLE";
             statements?: components["schemas"]["TrueFalseStatement"][];
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";

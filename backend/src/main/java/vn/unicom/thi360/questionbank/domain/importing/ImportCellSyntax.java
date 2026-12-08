@@ -205,24 +205,4 @@ public final class ImportCellSyntax {
         }
         return depth == 0;
     }
-
-    /**
-     * Chia đều {@code total} cho {@code count} phần theo phần dư lớn nhất, quy 4 chữ số thập
-     * phân (thang của {@code points numeric(8,4)}): phần tử đầu nhận phần dư nên tổng khôi
-     * phục đúng {@code total}. Dùng cho "điểm từng cặp chia đều" của Ghép đôi và mặc định
-     * Đúng/Sai {@code PER_STATEMENT}.
-     */
-    public static List<BigDecimal> splitEvenly(BigDecimal total, int count) {
-        List<BigDecimal> result = new ArrayList<>(count);
-        if (count <= 0 || total == null) {
-            return result;
-        }
-        BigDecimal unit = total.divide(BigDecimal.valueOf(count), 4, java.math.RoundingMode.DOWN);
-        BigDecimal assigned = unit.multiply(BigDecimal.valueOf(count));
-        BigDecimal first = unit.add(total.subtract(assigned));
-        for (int i = 0; i < count; i++) {
-            result.add(i == 0 ? first : unit);
-        }
-        return result;
-    }
 }

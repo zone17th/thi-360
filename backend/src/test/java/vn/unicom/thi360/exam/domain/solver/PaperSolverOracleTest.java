@@ -191,14 +191,14 @@ class PaperSolverOracleTest {
                 .contains(ViolationCode.SUBJECT_ANSWER_QUOTA);
 
         // lặp định danh ngay trong một ứng viên (R2-18): ứng viên 3 đơn vị có hai câu con cùng id
-        PathCandidate dup = new PathCandidate("dup", 1, "dup", null, List.of(
+        PathCandidate dup = new PathCandidate("dup", 1, "dup", List.of(
                 new CountingUnit("c0", "SINGLE_CHOICE", "G10", "NB", List.of(), List.of(),
                         java.math.BigDecimal.ONE),
                 new CountingUnit("c1", "SINGLE_CHOICE", "G10", "NB", List.of(), List.of(),
                         java.math.BigDecimal.ONE),
                 new CountingUnit("c1", "SINGLE_CHOICE", "G10", "NB", List.of(), List.of(),
                         java.math.BigDecimal.ONE)));
-        PathCandidate alias = new PathCandidate("al", 1, "al", null, List.of(
+        PathCandidate alias = new PathCandidate("al", 1, "al", List.of(
                 new CountingUnit("al", "SINGLE_CHOICE", "G10", "NB", List.of(), List.of(),
                         java.math.BigDecimal.ONE),
                 new CountingUnit("c2", "SINGLE_CHOICE", "G10", "NB", List.of(), List.of(),
@@ -276,7 +276,7 @@ class PaperSolverOracleTest {
         GroupQuota gm = new GroupQuota("gm", GroupQuota.GroupKind.SINGLE, 1, null, null, null,
                 null, new MatrixQuota.Combined(List.of(new CellQuota("G10", "NB", 1)),
                         QuotaUnit.COUNT),
-                List.of(), List.of(), null, null);
+                List.of(), List.of(), null);
         SectionOnPath secGroup = new SectionOnPath("ENG", "sec-g", 1, SubjectQuota.NONE,
                 List.of(gm));
         CandidateSource gsrc = group -> List.of(nb, th);

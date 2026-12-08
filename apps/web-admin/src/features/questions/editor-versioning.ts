@@ -82,13 +82,11 @@ function comparableBody(body: QuestionDetail["body"]): unknown {
       return {
         type: body.type,
         options: body.options.map((option) => [option.content, option.correct]),
-        scoringRule: body.type === "MULTIPLE_CHOICE" ? body.scoringRule : null,
       };
     case "TRUE_FALSE":
       return {
         type: body.type,
         statements: body.statements.map((s) => [s.content, s.answer]),
-        scoringMethod: body.scoringMethod,
       };
     case "SHORT_ANSWER":
       return {

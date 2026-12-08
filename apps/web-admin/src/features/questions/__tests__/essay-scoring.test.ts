@@ -51,10 +51,9 @@ function essay(rubric: Array<[string, string]>): QuestionEditorValues {
   return values;
 }
 
-function trueFalse(count: number, method: QuestionEditorValues["body"]["scoringMethod"]): QuestionEditorValues {
+function trueFalse(count: number): QuestionEditorValues {
   const values = classified("TRUE_FALSE");
   values.body.statements = Array.from({ length: count }, (_, index) => ({ id: `s${index}`, content: `Y ${index + 1}`, answer: "TRUE" }));
-  values.body.scoringMethod = method;
   return values;
 }
 
@@ -129,22 +128,21 @@ describe("soan cau Tu luan", () => {
 });
 
 describe("cach cham Dung/Sai khong mang diem (UNI-3061)", () => {
-  it("cau moi khong co bang diem hay diem tung y", () => {
+  it("cau moi khong co cach cham, bang diem hay diem tung y", () => {
     const values = classified("TRUE_FALSE");
+    expect(values.body).not.toHaveProperty("scoringMethod");
     expect(values.body).not.toHaveProperty("scoreTable");
     expect(values.body.statements.every((statement) => !("points" in statement))).toBe(true);
   });
 
-  it("ca hai cach cham hop le khi moi y co dap an", () => {
-    expect(messages(trueFalse(4, "COUNT_TABLE"))).toEqual([]);
-    expect(messages(trueFalse(4, "PER_STATEMENT"))).toEqual([]);
+  it("hop le khi moi y co dap an", () => {
+    expect(messages(trueFalse(4))).toEqual([]);
   });
 
-  it("luu chi gui cach cham, khong gui bang diem hay diem tung y", () => {
-    const request = toSaveRequest(trueFalse(4, "COUNT_TABLE"));
+  it("luu chi gui cac y, khong gui cach cham, bang diem hay diem tung y (UNI-3077)", () => {
+    const request = toSaveRequest(trueFalse(4));
     expect(request.body).toEqual({
       type: "TRUE_FALSE",
-      scoringMethod: "COUNT_TABLE",
       statements: [0, 1, 2, 3].map((index) => ({ id: `s${index}`, content: `Y ${index + 1}`, answer: true })),
     });
   });
@@ -201,25 +199,13 @@ describe("loc nang luc va dang Tu luan", () => {
 });
 
 describe("phien ban luu quy tac cham va nang luc", () => {
-  it("doi tieu chi cham, cach cham, quy tac nhieu dap an hoac nang luc la thay doi noi dung", () => {
+  it("doi tieu chi cham hoac nang luc la thay doi noi dung", () => {
     const essayBefore = toSnapshot(fakeQuestions.require("q-8001"));
     const essayAfter = structuredClone(essayBefore);
     if (essayAfter.body.type !== "ESSAY") throw new Error("not essay");
     essayAfter.body.rubric[0]!.points = 0.5;
     essayAfter.competencyCode = "VACT-NN-TV";
     expect(diffSnapshots(essayBefore, essayAfter).map((change) => change.field)).toEqual(["body", "competencyCode"]);
-
-    const choiceBefore = toSnapshot(fakeQuestions.require("q-8006"));
-    const choiceAfter = structuredClone(choiceBefore);
-    if (choiceAfter.body.type !== "MULTIPLE_CHOICE") throw new Error("not multiple choice");
-    choiceAfter.body.scoringRule = "ALL_OR_NOTHING";
-    expect(diffSnapshots(choiceBefore, choiceAfter).map((change) => change.field)).toEqual(["body"]);
-
-    const tfBefore = toSnapshot(fakeQuestions.require("q-8004"));
-    const tfAfter = structuredClone(tfBefore);
-    if (tfAfter.body.type !== "TRUE_FALSE") throw new Error("not true/false");
-    tfAfter.body.scoringMethod = tfAfter.body.scoringMethod === "COUNT_TABLE" ? "PER_STATEMENT" : "COUNT_TABLE";
-    expect(diffSnapshots(tfBefore, tfAfter).map((change) => change.field)).toEqual(["body"]);
   });
 
   it("luu cau giu nang luc", async () => {

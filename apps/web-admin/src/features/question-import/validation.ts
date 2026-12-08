@@ -31,7 +31,6 @@ import {
   parseClozeAnswers,
   parseKeyedLines,
   parseLabeledLines,
-  parseTrueFalseScoring,
 } from "./row-parsers";
 
 /**
@@ -211,8 +210,6 @@ function emptyDraft(): ImportQuestionDraft {
     options: [],
     statements: [],
     acceptedAnswers: [],
-    scoringRule: null,
-    trueFalseScoring: null,
     blanks: [],
     matching: null,
     commonMistakes: null,
@@ -385,11 +382,8 @@ export function validateImportRows(input: ValidateImportRowsInput): ImportRowRes
         ...option,
         correct: letters?.includes(option.letter) ?? false,
       }));
-      if (type === "MULTIPLE_CHOICE" && raw.scoring) {
-        const rule = raw.scoring.trim().toUpperCase();
-        if (rule === "ALL_OR_NOTHING" || rule === "PARTIAL") draft.scoringRule = rule;
-        else add("SCORING_INVALID", "scoring", { value: raw.scoring });
-      }
+      // Cách chấm Nhiều đáp án của tệp cũ bị bỏ qua: cách chấm đặt ở biểu điểm của bài thi (UNI-3077).
+      if (type === "MULTIPLE_CHOICE" && raw.scoring) add("POINTS_IGNORED", "scoring", { value: raw.scoring });
     } else if (type === "TRUE_FALSE") {
       if (filledOptions.length < 1) add("OPTIONS_TOO_FEW", optionField, { min: 1, questionType: type });
       if (filledOptions.length > MAX_TRUE_FALSE_STATEMENTS) {
@@ -411,14 +405,8 @@ export function validateImportRows(input: ValidateImportRowsInput): ImportRowRes
         ...option,
         answer: answers[position] ?? null,
       }));
-      if (raw.scoring) {
-        const parsed = parseTrueFalseScoring(raw.scoring);
-        if (parsed === null) add("SCORING_INVALID", "scoring", { value: raw.scoring });
-        else {
-          draft.trueFalseScoring = parsed.scoring;
-          if (parsed.pointsIgnored) add("POINTS_IGNORED", "scoring", { value: raw.scoring });
-        }
-      }
+      // Cách chấm và điểm Đúng/Sai của tệp cũ bị bỏ qua: đặt ở biểu điểm của bài thi (UNI-3061, UNI-3077).
+      if (raw.scoring) add("POINTS_IGNORED", "scoring", { value: raw.scoring });
     } else if (type === "SHORT_ANSWER") {
       if (!raw.correctAnswer) add("REQUIRED", "correctAnswer");
       // Mỗi dòng một đáp án (dòng đầu là đáp án chuẩn); tệp cũ ngăn cách bằng dấu | vẫn đọc được (D12).

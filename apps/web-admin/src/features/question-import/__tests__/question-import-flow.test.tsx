@@ -107,7 +107,6 @@ const apiValidation = {
         type: "TRUE_FALSE",
         content: "Xét các ý",
         statements: [{ letter: "a", content: "Ý 1", answer: true }, { letter: "b", content: "Ý 2", answer: false }],
-        body: { scoringMethod: "COUNT_TABLE", scoreTable: [0.1, 0.25, 0.5, 1] },
         ...classification,
       },
     },
@@ -205,7 +204,7 @@ describe("Nhập câu hỏi từ tệp (API thật, client giả)", () => {
     for (const name of ["Trả lời ngắn", "Điền khuyết", "Ghép đôi", "Tự luận", "Câu chùm", "Đúng / Sai"]) {
       expect(viType).toHaveTextContent(name);
     }
-    expect(rowOf(viTable, "Cách chấm")).toHaveTextContent("COUNT_TABLE");
+    expect(rowOf(viTable, "Cách chấm")).toHaveTextContent("REUSE");
     expect(rowOf(viTable, "Lựa chọn phải")).toHaveTextContent("Ghép đôi");
     expect(within(viTable).queryByText("A, B, C, D")).not.toBeInTheDocument();
     unmount();
@@ -337,7 +336,7 @@ describe("Nhập câu hỏi từ tệp (API thật, client giả)", () => {
 
     await user.click(screen.getByRole("button", { name: "Xem trước dòng 6" }));
     const trueFalse = (await screen.findByRole("heading", { name: "Xem trước dòng 6" })).closest("section")!;
-    expect(within(trueFalse).getByText("Chấm theo số ý đúng")).toBeInTheDocument();
+    expect(within(trueFalse).queryByText("Chấm theo số ý đúng")).not.toBeInTheDocument();
     expect(within(trueFalse).queryByText(/0,25/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Xem trước dòng 7" }));

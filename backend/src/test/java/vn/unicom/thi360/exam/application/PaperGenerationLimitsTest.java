@@ -285,7 +285,7 @@ class PaperGenerationLimitsTest {
                 return 1;
             }
         };
-        QuestionSourcePort.Candidate candidate = new QuestionSourcePort.Candidate(id, 1, null, units, null, null);
+        QuestionSourcePort.Candidate candidate = new QuestionSourcePort.Candidate(id, 1, null, units, null);
         when(source.findCandidates(any(), anyInt())).thenReturn(List.of(candidate));
         return source;
     }
@@ -295,7 +295,7 @@ class PaperGenerationLimitsTest {
         for (int i = 0; i < count; i++) {
             UUID id = UUID.randomUUID();
             list.add(new QuestionSourcePort.Candidate(id, 1, null, List.of(new QuestionSourcePort.Unit(id, null,
-                    QuestionType.SINGLE_CHOICE, null, null, List.of(), List.of(), BigDecimal.ONE)), null, null));
+                    QuestionType.SINGLE_CHOICE, null, null, List.of(), List.of(), BigDecimal.ONE)), null));
         }
         return list;
     }

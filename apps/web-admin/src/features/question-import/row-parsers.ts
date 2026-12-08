@@ -1,4 +1,4 @@
-import type { ImportDraftBlank, ImportDraftTrueFalseScoring } from "./types";
+import type { ImportDraftBlank } from "./types";
 
 /**
  * Đọc các cột nhiều dòng của tệp nhập theo spec 4.6: danh sách mỗi mục một dòng trong ô, số thập phân viết dấu phẩy
@@ -39,21 +39,6 @@ export function parseLabeledLines(value: string, fallback: "letter" | "number"):
     if (labeled && match) return { label: match[1]!.toUpperCase(), content: match[2]!.trim() };
     return { label: fallback === "letter" ? String.fromCharCode(65 + (index % 26)) : String(index + 1), content: row };
   });
-}
-
-/**
- * Cách chấm Đúng/Sai: `PER_STATEMENT` hoặc `COUNT_TABLE`; sai cú pháp thì `null`. Tệp cũ ghi kèm điểm sau dấu `:`
- * (`COUNT_TABLE: 0,1 / 0,25 / 0,5 / 1`): `pointsIgnored` báo phần điểm đó bị bỏ qua (UNI-3061).
- */
-export function parseTrueFalseScoring(
-  value: string,
-): { scoring: ImportDraftTrueFalseScoring; pointsIgnored: boolean } | null {
-  const match = /^\s*(PER_STATEMENT|COUNT_TABLE)\s*(?::\s*(.*))?$/i.exec(value);
-  if (!match) return null;
-  return {
-    scoring: { method: match[1]!.toUpperCase() as ImportDraftTrueFalseScoring["method"] },
-    pointsIgnored: (match[2] ?? "").trim() !== "",
-  };
 }
 
 export interface KeyedLine {

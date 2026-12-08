@@ -52,11 +52,13 @@ public sealed interface QuestionBody {
         }
     }
 
-    /** Trắc nghiệm nhiều đáp án: 2-10 phương án, ít nhất 2 phương án đúng (PBI-03 mục 10). */
+    /**
+     * Trắc nghiệm nhiều đáp án: 2-10 phương án, ít nhất 2 phương án đúng (PBI-03 mục 10). Cách chấm thuộc biểu điểm
+     * của bài thi (UNI-3077); {@code scoringRule} trong snapshot cũ được bỏ qua khi đọc.
+     */
     record MultipleChoiceBody(
         QuestionType type,
         List<ChoiceOption> options,
-        MultipleChoiceRule scoringRule,
         Boolean shuffleOptions) implements QuestionBody {
 
         public MultipleChoiceBody {
@@ -65,8 +67,8 @@ public sealed interface QuestionBody {
             shuffleOptions = shuffleOptions == null ? Boolean.TRUE : shuffleOptions;
         }
 
-        public MultipleChoiceBody(QuestionType type, List<ChoiceOption> options, MultipleChoiceRule scoringRule) {
-            this(type, options, scoringRule, true);
+        public MultipleChoiceBody(QuestionType type, List<ChoiceOption> options) {
+            this(type, options, true);
         }
     }
 
@@ -131,21 +133,16 @@ public sealed interface QuestionBody {
     }
 
     /**
-     * Đúng/Sai: 2-8 mệnh đề, mỗi mệnh đề có đáp án. {@code scoringMethod} là
-     * {@code PER_STATEMENT} (mỗi mệnh đề có {@code points}, tổng bằng điểm câu) hoặc
-     * {@code COUNT_TABLE} ({@code scoreTable} dài bằng số mệnh đề, không giảm, phần tử cuối
-     * bằng điểm câu, mọi phần tử &ge; 0).
+     * Đúng/Sai: 2-8 mệnh đề, mỗi mệnh đề có đáp án. Cách chấm thuộc biểu điểm của bài thi (UNI-3077);
+     * {@code scoringMethod}/{@code scoreTable} trong snapshot cũ được bỏ qua khi đọc.
      */
     record TrueFalseBody(
         QuestionType type,
-        List<TrueFalseStatement> statements,
-        TrueFalseScoringMethod scoringMethod,
-        List<BigDecimal> scoreTable) implements QuestionBody {
+        List<TrueFalseStatement> statements) implements QuestionBody {
 
         public TrueFalseBody {
             type = QuestionType.TRUE_FALSE;
             statements = statements == null ? List.of() : List.copyOf(statements);
-            scoreTable = scoreTable == null ? List.of() : List.copyOf(scoreTable);
         }
     }
 
@@ -224,7 +221,7 @@ public sealed interface QuestionBody {
         }
     }
 
-    /** Mệnh đề Đúng/Sai; {@code points} chỉ dùng khi chấm {@code PER_STATEMENT}. */
+    /** Mệnh đề Đúng/Sai; {@code points} chỉ còn trong dữ liệu cũ (UNI-3061), API ghi từ chối. */
     record TrueFalseStatement(String id, String content, Boolean answer, BigDecimal points) {}
 
     /** Một phần tử của hai bên Ghép đôi. */
@@ -235,18 +232,4 @@ public sealed interface QuestionBody {
 
     /** Một tiêu chí của hướng dẫn chấm câu Tự luận. */
     record EssayCriterion(String id, String description, BigDecimal points) {}
-
-    /** Quy tắc chấm câu Nhiều đáp án: đúng hết mới có điểm, hoặc chấm theo tỉ lệ. */
-    enum MultipleChoiceRule {
-        ALL_OR_NOTHING,
-        PARTIAL,
-    }
-
-    /** Cách chấm câu Đúng/Sai nhiều mệnh đề (spec 4.3). */
-    enum TrueFalseScoringMethod {
-        /** Điểm cộng theo từng mệnh đề đúng; mỗi mệnh đề khai {@code points} riêng. */
-        PER_STATEMENT,
-        /** Điểm theo bảng: {@code scoreTable[i]} là điểm khi đúng {@code i + 1} mệnh đề. */
-        COUNT_TABLE,
-    }
 }

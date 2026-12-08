@@ -15,8 +15,6 @@ function draft(overrides: Partial<ImportQuestionDraft>): ImportQuestionDraft {
     options: [],
     statements: [],
     acceptedAnswers: [],
-    scoringRule: null,
-    trueFalseScoring: null,
     blanks: [],
     matching: null,
     commonMistakes: null,

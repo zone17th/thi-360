@@ -1324,8 +1324,7 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
                 new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
                         new QuestionBody.ChoiceOption("m1", "<p>1</p>", true),
                         new QuestionBody.ChoiceOption("m2", "<p>2</p>", false),
-                        new QuestionBody.ChoiceOption("m3", "<p>3</p>", true)),
-                        QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING, true));
+                        new QuestionBody.ChoiceOption("m3", "<p>3</p>", true)), true));
         createdIds.add(mcId);
 
         UUID saId = createAndReadyQuestion(adminId, QuestionType.SHORT_ANSWER, "<p>SA</p>",
@@ -1341,8 +1340,7 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
         UUID tfId = createAndReadyQuestion(adminId, QuestionType.TRUE_FALSE, "<p>TF</p>",
                 new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
                         new QuestionBody.TrueFalseStatement("s1", "<p>S1</p>", true, null),
-                        new QuestionBody.TrueFalseStatement("s2", "<p>S2</p>", false, null)),
-                        QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, null));
+                        new QuestionBody.TrueFalseStatement("s2", "<p>S2</p>", false, null))));
         createdIds.add(tfId);
 
         UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, "<p>Match</p>",

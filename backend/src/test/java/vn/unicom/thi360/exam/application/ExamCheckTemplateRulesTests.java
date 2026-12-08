@@ -629,7 +629,7 @@ class ExamCheckTemplateRulesTests {
     private Candidate single(String difficulty, UUID node) {
         UUID id = UUID.randomUUID();
         return new Candidate(id, 1, null, List.of(new Unit(id, null, QuestionType.SINGLE_CHOICE, "G", difficulty,
-                node == null ? List.of() : List.of(node), List.of(), BigDecimal.ONE)), null, null);
+                node == null ? List.of() : List.of(node), List.of(), BigDecimal.ONE)), null);
     }
 
     // ---- harness -------------------------------------------------------------------------------------------

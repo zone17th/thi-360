@@ -150,8 +150,6 @@ describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ l
       options: [],
       statements: [],
       acceptedAnswers: [],
-      scoringRule: null,
-      trueFalseScoring: null,
       blanks: [],
       matching: null,
       commonMistakes: null,

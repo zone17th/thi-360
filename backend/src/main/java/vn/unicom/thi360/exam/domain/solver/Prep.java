@@ -705,10 +705,6 @@ final class Prep {
                 }
             }
         }
-        if (group.expectedScoringRule() != null
-                && !group.expectedScoringRule().equals(c.scoringRule())) {
-            return false;
-        }
         // UNI-3061: points belong to the exam's scoring, not to the question; requiredPointsPerUnit no longer filters.
         // khóa duy nhất bên trong ứng viên: questionId trùng childId, hoặc hai childId giống nhau
         if (us.size() == 1) {

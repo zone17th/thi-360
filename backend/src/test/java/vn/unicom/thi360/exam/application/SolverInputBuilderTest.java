@@ -63,7 +63,6 @@ class SolverInputBuilderTest {
         GroupQuota group = fixed.sections().getFirst().groups().getFirst();
         assertThat(group.matrix()).isInstanceOf(MatrixQuota.Combined.class);
         assertThat(group.competencies()).containsExactly(new CompetencyQuota("C1", 100, QuotaUnit.PERCENT));
-        assertThat(group.expectedScoringRule()).isNull();
         input.candidates().candidatesFor(group);
         var filter = ArgumentCaptor.forClass(QuestionSourcePort.Filter.class);
         verify(source).findCandidates(filter.capture(), eq(8));
@@ -112,7 +111,7 @@ class SolverInputBuilderTest {
             when(catalog.findActiveItem("SUBJECT", "S" + i)).thenReturn(Optional.of(subject));
             var unit = new QuestionSourcePort.Unit(questionId, null, QuestionType.SINGLE_CHOICE,
                     null, null, List.of(), List.of(), BigDecimal.ONE);
-            candidates.put(subjectId, new QuestionSourcePort.Candidate(questionId, 1, null, List.of(unit), null, null));
+            candidates.put(subjectId, new QuestionSourcePort.Candidate(questionId, 1, null, List.of(unit), null));
             var block = new QuestionBlock("b" + i, "B", QuestionType.SINGLE_CHOICE, 1, null, null,
                     null, null, null, null, false, null, List.of(), null,
                     true, false, List.of(), List.of(), null, List.of(), false, List.of(), null);
@@ -183,7 +182,7 @@ class SolverInputBuilderTest {
         var unit = new QuestionSourcePort.Unit(id, null, QuestionType.SHORT_ANSWER, null, "NB",
                 List.of(), List.of(), BigDecimal.ONE);
         when(source.findCandidates(any(), eq(20001))).thenReturn(List.of(
-                new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null)));
+                new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null)));
         var solveInput = new SolverInputBuilder(catalog, source, SolverLimits.defaults())
                 .build(UUID.randomUUID(), new ExamStructureDocument(List.of(part)));
         var outcome = new PaperSolver().solveAll(solveInput.parts(), solveInput.candidates(), SolveMode.check());
@@ -350,10 +349,10 @@ class SolverInputBuilderTest {
         List<QuestionSourcePort.Unit> units = new java.util.ArrayList<>();
         for (int i = 0; i < children; i++) {
             units.add(new QuestionSourcePort.Unit(UUID.randomUUID(), null, QuestionType.SINGLE_CHOICE,
-                    null, null, List.of(), List.of(), null, null, null, 0, null, null, null, null, false));
+                    null, null, List.of(), List.of(), null, null, 0, null, null, null, null, false));
         }
         return new QuestionSourcePort.Candidate(UUID.randomUUID(), 1, UUID.randomUUID(), units,
-                null, null, null);
+                null, null);
     }
 
     @Test
@@ -367,10 +366,10 @@ class SolverInputBuilderTest {
         UUID stress = UUID.randomUUID();
         var first = new QuestionSourcePort.Candidate(pronunciation, 1, null, List.of(
                 new QuestionSourcePort.Unit(pronunciation, null, QuestionType.SINGLE_CHOICE, null, null,
-                        List.of(), List.of(), BigDecimal.ONE)), null, null);
+                        List.of(), List.of(), BigDecimal.ONE)), null);
         var second = new QuestionSourcePort.Candidate(stress, 1, null, List.of(
                 new QuestionSourcePort.Unit(stress, null, QuestionType.SINGLE_CHOICE, null, null,
-                        List.of(), List.of(), BigDecimal.ONE)), null, null);
+                        List.of(), List.of(), BigDecimal.ONE)), null);
         when(source.findCandidates(any(), eq(20001))).thenAnswer(call -> {
             QuestionSourcePort.Filter filter = call.getArgument(0);
             if (filter.tagCodes().equals(List.of("PRONUNCIATION"))) return List.of(first);
@@ -413,7 +412,7 @@ class SolverInputBuilderTest {
             String difficulty = filter.tagCodes().contains("B") && secondIsHard.get() ? "HARD" : "EASY";
             var unit = new QuestionSourcePort.Unit(id, null, QuestionType.SINGLE_CHOICE,
                     "G12", difficulty, List.of(), List.of(), BigDecimal.ONE);
-            return List.of(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null));
+            return List.of(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null));
         });
         var parts = new java.util.ArrayList<ExamPart>();
         for (int i = 0; i < 2; i++) {
@@ -640,7 +639,7 @@ class SolverInputBuilderTest {
             idToGrade.put(id, grade);
             var unit = new QuestionSourcePort.Unit(id, null, QuestionType.SINGLE_CHOICE,
                     grade, "HARD", List.of(), List.of(), BigDecimal.ONE);
-            out.add(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null));
+            out.add(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null));
         }
         return List.copyOf(out);
     }
@@ -654,13 +653,13 @@ class SolverInputBuilderTest {
         when(catalog.findActiveItem("SUBJECT", "HOA")).thenReturn(Optional.of(subject));
         UUID setId = UUID.randomUUID();
         var decimalChild = new QuestionSourcePort.Unit(UUID.randomUUID(), null, QuestionType.SHORT_ANSWER,
-                "G11", "NB", List.of(), List.of(), BigDecimal.ONE, null, null, 1, null, null, null,
+                "G11", "NB", List.of(), List.of(), BigDecimal.ONE, null, 1, null, null, null,
                 AnswerFormat.DECIMAL, false);
         var plainChild = new QuestionSourcePort.Unit(UUID.randomUUID(), null, QuestionType.SHORT_ANSWER,
-                "G11", "NB", List.of(), List.of(), BigDecimal.ONE, null, null, 1, null, null, null,
+                "G11", "NB", List.of(), List.of(), BigDecimal.ONE, null, 1, null, null, null,
                 null, false);
         when(source.findCandidates(any(), eq(20001))).thenReturn(List.of(
-                new QuestionSourcePort.Candidate(setId, 1, setId, List.of(decimalChild, plainChild), null, null)));
+                new QuestionSourcePort.Candidate(setId, 1, setId, List.of(decimalChild, plainChild), null)));
         var block = new QuestionBlock("set", "Set", QuestionType.QUESTION_SET, null, 1, 2,
                 null, null, null, null, false, BigDecimal.ONE, List.of(), null,
                 true, false, List.of(), List.of(), null, List.of(), false, List.of(), null);
@@ -722,7 +721,7 @@ class SolverInputBuilderTest {
                 UUID qid = UUID.randomUUID();
                 list.add(new QuestionSourcePort.Candidate(qid, 1, null, List.of(
                         new QuestionSourcePort.Unit(qid, null, QuestionType.SINGLE_CHOICE,
-                                "G12", "NB", List.of(), List.of(), BigDecimal.ONE)), null, null));
+                                "G12", "NB", List.of(), List.of(), BigDecimal.ONE)), null));
             }
             return List.copyOf(list);
         });

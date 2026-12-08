@@ -31,7 +31,7 @@ class TrimPolicyTest {
                     "SHORT_ANSWER", null, null, null));
             pools.put(singles.groupId(), candidates);
             pools.put(sets.groupId(), List.of(new PathCandidate(subject + "-set", 1,
-                    subject + "-set", null, List.of(
+                    subject + "-set", List.of(
                     new CountingUnit(subject + "-child1", "SINGLE_CHOICE", null, null, List.of(), List.of(), null),
                     new CountingUnit(subject + "-child2", "SINGLE_CHOICE", null, null, List.of(), List.of(), null),
                     new CountingUnit(subject + "-child3", "SINGLE_CHOICE", null, null, List.of(), List.of(), null)))));
@@ -67,10 +67,10 @@ class TrimPolicyTest {
         var section = new SectionOnPath("PHY", "phy", null, null, List.of(sets), "NATURAL");
         var other = new SectionOnPath("CHEM", "chem", null, null, List.of(sets), "NATURAL");
         var choice = new SubjectChoice("science", List.of(section, other), 1, List.of(2));
-        var blocked = new PathCandidate("blocked", 1, "blocked", null, List.of(
+        var blocked = new PathCandidate("blocked", 1, "blocked", List.of(
                 new CountingUnit("used-child", "SINGLE_CHOICE", null, null, List.of(), List.of(), null),
                 new CountingUnit("other-child", "SINGLE_CHOICE", null, null, List.of(), List.of(), null)));
-        var alternative = new PathCandidate("alternative", 1, "alternative", null, List.of(
+        var alternative = new PathCandidate("alternative", 1, "alternative", List.of(
                 new CountingUnit("alt-1", "SINGLE_CHOICE", null, null, List.of(), List.of(), null),
                 new CountingUnit("alt-2", "SINGLE_CHOICE", null, null, List.of(), List.of(), null)));
         var result = new PaperSolver().solvePick(choice, List.of("PHY"), 1,
@@ -85,7 +85,7 @@ class TrimPolicyTest {
         var quota = new TopicQuota("topic", List.of("A"), 1, List.of(), List.of(), List.of());
         var section = new SectionOnPath("PHY", "section", 2,
                 new SubjectQuota(null, null, List.of(quota)), List.of(group));
-        var required = new PathCandidate("required", 1, null, null,
+        var required = new PathCandidate("required", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null)));
         var extra = PathCandidate.standalone("extra", 1, "SINGLE_CHOICE", null, null, null);
         var witness = new SubjectWitness("PHY", 2, List.of(new GroupWitness("g", List.of(
@@ -108,10 +108,10 @@ class TrimPolicyTest {
                 new DimensionQuota("SHORT_ANSWER", 1)), QuotaUnit.COUNT);
         var section = new SectionOnPath("PHY", "section", 3,
                 new SubjectQuota(answers, null, List.of(quota)), List.of(singles, sets), "NATURAL");
-        var standalone = new PathCandidate("standalone", 1, null, null,
+        var standalone = new PathCandidate("standalone", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null)));
         var fill = PathCandidate.standalone("fill", 1, "SHORT_ANSWER", null, null, null);
-        var set = new PathCandidate("set", 1, "set", null,
+        var set = new PathCandidate("set", 1, "set",
                 List.of(new CountingUnit("child", "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null)));
         var witness = new SubjectWitness("PHY", 3, List.of(
                 new GroupWitness("singles", List.of(new QuestionPick("standalone", 1,

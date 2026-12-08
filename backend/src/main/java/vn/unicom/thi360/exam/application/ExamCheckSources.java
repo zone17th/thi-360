@@ -7,18 +7,12 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
-import vn.unicom.thi360.exam.domain.BlockExpectedScoring;
 import vn.unicom.thi360.exam.domain.solver.CountingUnit;
 import vn.unicom.thi360.exam.domain.solver.GroupQuota;
 import vn.unicom.thi360.exam.domain.solver.PathCandidate;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Candidate;
-import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.ScoringDetails;
-import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Unit;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.VersionKey;
-import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
  * Source details used for display; the solver, not these counts, decides feasibility. Counts this class reports
@@ -33,16 +27,11 @@ final class ExamCheckSources {
                 && candidate.units().size() == size).count(); }
     }
 
-    record Mismatches(List<String> codes, boolean complete) {
-        Mismatches { codes = List.copyOf(codes); }
-    }
-
     private final SolverInputBuilder.SolverCandidates candidates;
     private final Clock clock;
     private final Instant deadline;
     private final int maxCandidates;
     private final Map<GroupQuota, Pool> pools = new LinkedHashMap<>();
-    private Map<VersionKey, Candidate> loaded;
     private boolean cutShort;
 
     ExamCheckSources(SolverInputBuilder.SolverCandidates candidates,
@@ -55,8 +44,7 @@ final class ExamCheckSources {
 
     /**
      * True once any read of this renderer was cut short: a pool read after the deadline, beyond the candidate limit
-     * or finished after the deadline, or a scoring comparison finished after it. Such a result is incomplete whatever
-     * the verdicts of the paths it shows.
+     * or finished after the deadline. Such a result is incomplete whatever the verdicts of the paths it shows.
      */
     boolean cutShort() {
         return cutShort;
@@ -70,7 +58,6 @@ final class ExamCheckSources {
 
     Pool pool(GroupQuota group) {
         return pools.computeIfAbsent(group, key -> {
-            loaded = null;
             if (!clock.instant().isBefore(deadline)) {
                 cutShort = true;
                 return new Pool(List.of(), false);
@@ -136,41 +123,5 @@ final class ExamCheckSources {
     /** Served candidates of this solve, keyed by version (for witness lookups). */
     Map<VersionKey, Candidate> loadedCandidates() {
         return candidates.loadedCandidates();
-    }
-
-    /** Read stable codes from the same compact serving projection as the scoring fields. */
-    Mismatches mismatchedCodes(GroupQuota group, BlockExpectedScoring expected) {
-        if (expected == null) return new Mismatches(List.of(), true);
-        Pool pool = pool(group);
-        if (!pool.complete()) return new Mismatches(List.of(), false);
-        if (loaded == null) loaded = candidates.loadedCandidates();
-        Set<String> codes = new LinkedHashSet<>();
-        for (PathCandidate item : pool.candidates()) {
-            VersionKey key = new VersionKey(UUID.fromString(item.questionId()), item.versionNo());
-            Candidate candidate = loaded.get(key);
-            if (candidate == null) throw new IllegalStateException("Missing loaded candidate " + key);
-            for (Unit unit : candidate.units()) {
-                if (mismatch(expected, unit)) {
-                    String code = unit.code() == null ? candidate.code() : unit.code();
-                    if (code == null) throw new IllegalStateException("Missing serving question code " + key);
-                    codes.add(code);
-                }
-            }
-        }
-        boolean inTime = clock.instant().isBefore(deadline);
-        if (!inTime) cutShort = true;
-        return new Mismatches(List.copyOf(codes), inTime);
-    }
-
-    static boolean mismatch(BlockExpectedScoring expected, Unit unit) {
-        ScoringDetails actual = unit.scoring();
-        if (unit.answerType() == QuestionType.TRUE_FALSE) {
-            if (expected.trueFalseMethod() != null
-                    && !Objects.equals(expected.trueFalseMethod(), actual == null ? null : actual.trueFalseMethod())) return true;
-            // UNI-3061: a True/False score table is points, which belong to the exam's scoring sheet; it no longer
-            // filters sources.
-        }
-        return unit.answerType() == QuestionType.MULTIPLE_CHOICE && expected.multipleChoiceRule() != null
-                && !Objects.equals(expected.multipleChoiceRule(), actual == null ? null : actual.multipleChoiceRule());
     }
 }

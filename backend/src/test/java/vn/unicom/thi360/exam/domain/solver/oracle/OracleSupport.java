@@ -302,15 +302,10 @@ final class OracleSupport {
     // ------------------------------------------------------------ điều kiện nguồn của nhóm
 
     /**
-     * Ứng viên đủ điều kiện của nhóm theo spec 5.4/5.2: quy tắc chấm mong đợi,
-     * dạng trả lời (SINGLE) / dạng câu con và kích thước chùm (SET). Lọc phạm vi MAPID/dạng bài do
-     * {@code CandidateSource} đảm nhận; oracle không lọc lại.
+     * Ứng viên đủ điều kiện của nhóm theo spec 5.4/5.2: dạng trả lời (SINGLE) / dạng câu con và
+     * kích thước chùm (SET). Lọc phạm vi MAPID/dạng bài do {@code CandidateSource} đảm nhận; oracle không lọc lại.
      */
     static boolean eligibleForGroup(GroupQuota group, PathCandidate candidate) {
-        if (group.expectedScoringRule() != null
-                && !group.expectedScoringRule().equals(candidate.scoringRule())) {
-            return false;
-        }
         // UNI-3061: điểm thuộc biểu điểm của bài, không còn lọc câu theo điểm từng đơn vị.
         return switch (group.kind()) {
             case SINGLE -> {

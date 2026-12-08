@@ -192,7 +192,7 @@ class AnswerQuotaAchievedTest {
             quotaTypes.add("SINGLE_CHOICE");
         }
 
-        var cand = new QuestionSourcePort.Candidate(setId, 1, setId, units, null, null);
+        var cand = new QuestionSourcePort.Candidate(setId, 1, setId, units, null);
         var candKey = new QuestionSourcePort.VersionKey(setId, 1);
         var groupQuota = GroupQuota.rangedSet("hoa-set", 13, new GroupQuota.SetRange(2, 3, 3, 5), null);
         var sectionOnPath = new SectionOnPath("HOA", "hoa", 13, null, List.of(groupQuota));
@@ -202,7 +202,7 @@ class AnswerQuotaAchievedTest {
                 List.of(new SubjectWitness("HOA", 13, List.of(groupWitness))), List.of(), null);
 
         var solverCandidates = mock(SolverInputBuilder.SolverCandidates.class);
-        var pathCand = new PathCandidate(setId.toString(), 1, setId.toString(), null, countingUnits);
+        var pathCand = new PathCandidate(setId.toString(), 1, setId.toString(), countingUnits);
         when(solverCandidates.candidatesFor(groupQuota)).thenReturn(List.of(pathCand));
         when(solverCandidates.loadedCandidates()).thenReturn(Map.of(candKey, cand));
 
@@ -226,8 +226,8 @@ class AnswerQuotaAchievedTest {
             quotaTypes.add("SHORT_ANSWER");
             picks.add(new QuestionPick(id.toString(), 1));
             candMap.put(new QuestionSourcePort.VersionKey(id, 1),
-                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null, null));
-            pathCands.add(new PathCandidate(id.toString(), 1, null, null,
+                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null));
+            pathCands.add(new PathCandidate(id.toString(), 1, null,
                     List.of(countingUnit(null, QuestionType.SHORT_ANSWER, AnswerFormat.INTEGER))));
         }
         for (int i = 0; i < decimalCount; i++) {
@@ -237,8 +237,8 @@ class AnswerQuotaAchievedTest {
             quotaTypes.add("SHORT_ANSWER");
             picks.add(new QuestionPick(id.toString(), 1));
             candMap.put(new QuestionSourcePort.VersionKey(id, 1),
-                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null, null));
-            pathCands.add(new PathCandidate(id.toString(), 1, null, null,
+                    new QuestionSourcePort.Candidate(id, 1, null, List.of(u), null));
+            pathCands.add(new PathCandidate(id.toString(), 1, null,
                     List.of(countingUnit(null, QuestionType.SHORT_ANSWER, AnswerFormat.DECIMAL))));
         }
 
@@ -260,8 +260,7 @@ class AnswerQuotaAchievedTest {
     }
 
     private static QuestionSourcePort.Unit unit(UUID id, QuestionType type, AnswerFormat format) {
-        return new QuestionSourcePort.Unit(id, null, type, "G12", "NB", List.of(), List.of(), BigDecimal.ONE,
-                null, null, 1, null, null, null, format, false);
+        return new QuestionSourcePort.Unit(id, null, type, "G12", "NB", List.of(), List.of(), BigDecimal.ONE, null, 1, null, null, null, format, false);
     }
 
     private static CountingUnit countingUnit(UUID childId, QuestionType type, AnswerFormat format) {

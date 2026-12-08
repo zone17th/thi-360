@@ -267,7 +267,7 @@ class TsaMapidCompileTest {
         UUID id = UUID.randomUUID();
         var unit = new QuestionSourcePort.Unit(id, null, QuestionType.SINGLE_CHOICE,
                 "G12", "NB", List.of(nodeIds), List.of(), BigDecimal.ONE);
-        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null);
+        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null);
     }
 
     private static QuestionBlock singleBlock(String id, int count) {

@@ -54,7 +54,7 @@ class ExamCheckUnitEngineTests {
             UUID question = subject.equals(physics) ? physics : chemistry;
             var unit = new QuestionSourcePort.Unit(question, null, QuestionType.SINGLE_CHOICE,
                     null, null, List.of(), List.of(), BigDecimal.ONE);
-            return List.of(new QuestionSourcePort.Candidate(question, 1, null, List.of(unit), null, null));
+            return List.of(new QuestionSourcePort.Candidate(question, 1, null, List.of(unit), null));
         }).when(source).findCandidates(any(), anyInt());
         var limits = SolverLimits.defaults();
         var clock = Clock.systemUTC();
@@ -153,7 +153,7 @@ class ExamCheckUnitEngineTests {
         var question = new QuestionSourcePort.Unit(physics, null, QuestionType.SINGLE_CHOICE,
                 null, null, List.of(), List.of(), BigDecimal.ONE);
         when(source.findCandidates(any(), anyInt())).thenReturn(List.of(
-                new QuestionSourcePort.Candidate(physics, 1, null, List.of(question), null, null)));
+                new QuestionSourcePort.Candidate(physics, 1, null, List.of(question), null)));
         var limits = SolverLimits.defaults();
         var clock = Clock.systemUTC();
         var fingerprints = new ExamCheckUnitFingerprint(mapper, new ExamCheckFingerprint(mapper));
@@ -232,7 +232,7 @@ class ExamCheckUnitEngineTests {
         var question = new QuestionSourcePort.Unit(subject, null, QuestionType.SINGLE_CHOICE,
                 null, null, List.of(), List.of(), BigDecimal.ONE);
         when(source.findCandidates(any(), anyInt())).thenReturn(List.of(
-                new QuestionSourcePort.Candidate(subject, 1, null, List.of(question), null, null)));
+                new QuestionSourcePort.Candidate(subject, 1, null, List.of(question), null)));
         var limits = SolverLimits.defaults();
         var clock = Clock.systemUTC();
         var fingerprints = new ExamCheckUnitFingerprint(mapper, new ExamCheckFingerprint(mapper));
@@ -295,7 +295,7 @@ class ExamCheckUnitEngineTests {
             UUID subject = ((QuestionSourcePort.Filter) call.getArgument(0)).subjectId();
             var unit = new QuestionSourcePort.Unit(subject, null, QuestionType.SINGLE_CHOICE,
                     null, null, List.of(), List.of(), BigDecimal.ONE);
-            return List.of(new QuestionSourcePort.Candidate(subject, 1, null, List.of(unit), null, null));
+            return List.of(new QuestionSourcePort.Candidate(subject, 1, null, List.of(unit), null));
         }).when(source).findCandidates(any(), anyInt());
         var limits = SolverLimits.defaults();
         var clock = Clock.systemUTC();

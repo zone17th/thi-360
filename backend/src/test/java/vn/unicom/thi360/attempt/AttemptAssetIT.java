@@ -674,9 +674,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                     true,
                                                     null),
                                             new QuestionBody.TrueFalseStatement(
-                                                    "s2", "<p>S2</p>", false, null)),
-                                    QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
-                                    null),
+                                                    "s2", "<p>S2</p>", false, null))),
                             createdQuestions);
 
             UUID matchQ =

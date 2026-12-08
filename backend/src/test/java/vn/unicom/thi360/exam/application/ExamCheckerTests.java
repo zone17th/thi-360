@@ -64,27 +64,6 @@ class ExamCheckerTests {
         assertThat(issueCodes(result.result())).contains("POINTS_TOTAL_MISMATCH");
     }
 
-    /** UNI-3061: a True/False score table is points (the exam's scoring sheet); a different table is no mismatch. */
-    @Test
-    void trueFalseTableNoLongerCountsAsScoringMismatch() throws Exception {
-        Exam exam = exam(1, null, "RAW");
-        subject("MATH", 0);
-        UUID id = UUID.randomUUID();
-        var actual = new QuestionSourcePort.ScoringDetails("COUNT_TABLE", null);
-        var unit = new Unit(id, null, QuestionType.TRUE_FALSE, "G", "D", List.of(), List.of(),
-                BigDecimal.ONE, actual, "Q-SERVING");
-        candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null,
-                "COUNT_TABLE", "Q-SERVING")));
-        String doc = """
-                {"parts":[{"id":"p","name":"Part","questionCount":1,"sections":[{"id":"s","subjectCode":"MATH",
-                "questionCount":1,"blocks":[{"id":"b","questionType":"TRUE_FALSE","questionCount":1,
-                "expectedScoring":{"trueFalseMethod":"COUNT_TABLE","trueFalseTable":[0.25,1]}}]}]}]}
-                """;
-        var result = check(exam, document(doc)).result();
-        assertThat(result.path("status").asText()).isEqualTo("VALID");
-        assertThat(issueCodes(result)).doesNotContain("SCORING_MISMATCH");
-    }
-
     @Test
     void everyClearlyShortGroupIsReportedEvenWhenSolverStopsAtTheFirstSubject() throws Exception {
         Exam exam = exam(4, null, "RAW");
@@ -119,9 +98,9 @@ class ExamCheckerTests {
         List<Unit> children = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
             children.add(new Unit(UUID.randomUUID(), null, QuestionType.SINGLE_CHOICE,
-                    "G", "D", List.of(), List.of(), BigDecimal.ONE, null, "C" + i));
+                    "G", "D", List.of(), List.of(), BigDecimal.ONE, "C" + i));
         }
-        candidates.put(subjects.get("MATH"), List.of(new Candidate(root, 1, root, children, null, null)));
+        candidates.put(subjects.get("MATH"), List.of(new Candidate(root, 1, root, children, null)));
         String doc = """
                 {"parts":[{"id":"p","questionCount":5,"sections":[{"id":"s","subjectCode":"MATH",
                 "questionCount":5,"blocks":[{"id":"b","questionType":"QUESTION_SET","questionCount":5}]}]}]}
@@ -141,9 +120,9 @@ class ExamCheckerTests {
             List<Unit> children = new ArrayList<>();
             for (int i = 0; i < size; i++) {
                 children.add(new Unit(UUID.randomUUID(), null, QuestionType.SINGLE_CHOICE,
-                        "G", "D", List.of(), List.of(), BigDecimal.ONE, null, "C" + i));
+                        "G", "D", List.of(), List.of(), BigDecimal.ONE, "C" + i));
             }
-            sets.add(new Candidate(root, 1, root, children, null, null));
+            sets.add(new Candidate(root, 1, root, children, null));
         }
         candidates.put(subjects.get("MATH"), sets);
         String doc = """
@@ -232,8 +211,8 @@ class ExamCheckerTests {
         subject("MATH", 0);
         UUID id = UUID.randomUUID();
         Unit unit = new Unit(id, null, QuestionType.TRUE_FALSE, "G12", "D", List.of(), List.of(),
-                new BigDecimal("2"), null, "TF", 4, 4, null, null, null, false);
-        candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null, null)));
+                new BigDecimal("2"), "TF", 4, 4, null, null, null, false);
+        candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null)));
         for (String basis : List.of("PROMPT", "POINTS")) {
             int amount = basis.equals("PROMPT") ? 4 : 2;
             for (int required : List.of(amount, amount + 1)) {
@@ -262,9 +241,9 @@ class ExamCheckerTests {
         UUID g10 = UUID.randomUUID(), g12 = UUID.randomUUID();
         candidates.put(subjects.get("MATH"), List.of(
                 new Candidate(g10, 1, null, List.of(new Unit(g10, null, QuestionType.SINGLE_CHOICE,
-                        "G10", "D10", List.of(), List.of(), BigDecimal.ONE)), null, null),
+                        "G10", "D10", List.of(), List.of(), BigDecimal.ONE)), null),
                 new Candidate(g12, 1, null, List.of(new Unit(g12, null, QuestionType.SINGLE_CHOICE,
-                        "G12", "D12", List.of(), List.of(), BigDecimal.ONE)), null, null)));
+                        "G12", "D12", List.of(), List.of(), BigDecimal.ONE)), null)));
         String matrix = """
                 "matrix":{"mode":"SEPARATE","unit":"COUNT","basis":"QUESTION",
                 "gradeEnforcement":"REFERENCE","difficultyEnforcement":"REQUIRED",
@@ -289,7 +268,7 @@ class ExamCheckerTests {
         UUID id = UUID.randomUUID();
         Unit unit = new Unit(id, null, QuestionType.SINGLE_CHOICE, "G12", "D", List.of(), List.of(),
                 new BigDecimal("0.25"));
-        candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null, null)));
+        candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null)));
         for (String matrix : List.of(
                 """
                 {"mode":"SEPARATE","unit":"COUNT","basis":"POINTS","gradeEnforcement":"REFERENCE",
@@ -694,7 +673,7 @@ class ExamCheckerTests {
         for (int i = 0; i < count; i++) {
             UUID id = UUID.randomUUID();
             values.add(new Candidate(id, 1, null,
-                    List.of(new Unit(id, null, QuestionType.SINGLE_CHOICE, "G", "D", List.of(), List.of(), BigDecimal.ONE)), null, null));
+                    List.of(new Unit(id, null, QuestionType.SINGLE_CHOICE, "G", "D", List.of(), List.of(), BigDecimal.ONE)), null));
         }
         candidates.put(subjectId, values);
     }

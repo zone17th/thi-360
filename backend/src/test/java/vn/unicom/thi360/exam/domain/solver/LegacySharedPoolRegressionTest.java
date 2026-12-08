@@ -21,9 +21,9 @@ class LegacySharedPoolRegressionTest {
     private static SectionOnPath section() {
         TopicQuota minX = new TopicQuota("min-x", List.of("X"), 1, List.of(), List.of(), List.of());
         GroupQuota a = new GroupQuota("A", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE", null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of());
+                null, null, null, List.of(), List.of(), null, null, List.of());
         GroupQuota b = new GroupQuota("B", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE", null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of(minX));
+                null, null, null, List.of(), List.of(), null, null, List.of(minX));
         return SolverTestFixtures.section("LEG", 2, a, b);
     }
 
@@ -36,7 +36,7 @@ class LegacySharedPoolRegressionTest {
     /** A same-subject sibling in MATRIX mode; {@code caps} carry its compiled EXACT rules. */
     private static SectionOnPath matrixSibling(List<TopicCap> caps) {
         GroupQuota c = new GroupQuota("C", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE", null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of());
+                null, null, null, List.of(), List.of(), null, null, List.of());
         SubjectQuota quota = new SubjectQuota(null, null, List.of(), List.of(), caps, true);
         return new SectionOnPath("LEG", "LEG-C", 1, quota, List.of(c));
     }
@@ -46,7 +46,7 @@ class LegacySharedPoolRegressionTest {
     }
 
     private static PathCandidate single(String id, String node) {
-        return new PathCandidate(id, 1, null, null, List.of(
+        return new PathCandidate(id, 1, null, List.of(
                 new CountingUnit(null, "SINGLE_CHOICE", null, null, List.of(node), List.of(), null)));
     }
 
@@ -97,9 +97,9 @@ class LegacySharedPoolRegressionTest {
         TopicQuota compiledMin = new TopicQuota("min-x", List.of("X"), 1, List.of(), List.of(),
                 List.of(), true);
         GroupQuota a = new GroupQuota("A", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE", null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of());
+                null, null, null, List.of(), List.of(), null, null, List.of());
         GroupQuota b = new GroupQuota("B", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE", null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of(compiledMin));
+                null, null, null, List.of(), List.of(), null, null, List.of(compiledMin));
         assertThat(picksByGroup(0, SolverTestFixtures.section("LEG", 2, a, b)))
                 .containsExactlyInAnyOrderEntriesOf(Map.of("A", "x2", "B", "x1"));
     }

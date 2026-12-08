@@ -132,11 +132,6 @@ export function AnswersView({ body }: { body: QuestionBody }) {
               </li>
             ))}
           </ol>
-          {body.type === "MULTIPLE_CHOICE" && (
-            <p className="text-caption text-text-secondary">
-              <span className="font-semibold">{t("scoringRule")}</span> {t(`scoringRules.${body.scoringRule}`)}
-            </p>
-          )}
         </div>
       );
     case "TRUE_FALSE":
@@ -295,12 +290,9 @@ export function describeBody(body: QuestionBody, t: (key: string, values?: Recor
   switch (body.type) {
     case "SINGLE_CHOICE":
     case "MULTIPLE_CHOICE":
-      return [
-        ...body.options.map(
-          (option, index) => `${optionLetter(index)}. ${questionHtmlText(option.content)}${option.correct ? ` (${t("correct")})` : ""}`,
-        ),
-        ...(body.type === "MULTIPLE_CHOICE" ? [`${t("scoringRule")} ${t(`scoringRules.${body.scoringRule}`)}`] : []),
-      ];
+      return body.options.map(
+        (option, index) => `${optionLetter(index)}. ${questionHtmlText(option.content)}${option.correct ? ` (${t("correct")})` : ""}`,
+      );
     case "TRUE_FALSE":
       return [
         ...body.statements.map(

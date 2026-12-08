@@ -42,7 +42,7 @@ class RangedSetTest {
     }
 
     private static PathCandidate single(String id) {
-        return new PathCandidate(id, 1, null, null, List.of(unit(SC, G10, NB)));
+        return new PathCandidate(id, 1, null, List.of(unit(SC, G10, NB)));
     }
 
     private static SectionOnPath section(String subjectCode, int count, SubjectQuota quota,
@@ -273,7 +273,7 @@ class RangedSetTest {
         assertThat(invalidSetPlusRanged.failingQuota()).isEqualTo(new QuotaRef("LY", "LY-S", "SET_TOTAL", "2-2"));
 
         GroupQuota flex = new GroupQuota("flex", GroupQuota.GroupKind.FLEXIBLE_SET, 4, null, null, null,
-                null, null, List.of(), List.of(), null, null);
+                null, null, List.of(), List.of(), null);
         GroupQuota rangedOne = GroupQuota.rangedSet("ranged-one", 4, new GroupQuota.SetRange(1, 1, 4, 4), null);
         GroupQuota twoSingles = GroupQuota.single("singles-two", 2);
         SectionOnPath withFlexAndRanged = section(10, new SectionOnPath.SetTotal(2, 2), flex, rangedOne, twoSingles);
@@ -355,7 +355,7 @@ class RangedSetTest {
     @Test
     void deadlineInsideTheSetCountScanIsUnconfirmed() {
         GroupQuota flexible = new GroupQuota("flex", GroupQuota.GroupKind.FLEXIBLE_SET, 200,
-                null, null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, null, List.of(), List.of(), null);
         SectionOnPath section = new SectionOnPath("LY", "LY-S", 200, SubjectQuota.NONE,
                 List.of(flexible), null, new SectionOnPath.SetTotal(201, 201));
         List<PathCandidate> pool = IntStream.range(0, 500).mapToObj(i -> setOfSize("s" + i, 1)).toList();

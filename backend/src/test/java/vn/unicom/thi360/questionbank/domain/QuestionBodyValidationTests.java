@@ -48,8 +48,7 @@ class QuestionBodyValidationTests {
         return new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
             new ChoiceOption("a1", "<p>A</p>", true),
             new ChoiceOption("a2", "<p>B</p>", true),
-            new ChoiceOption("a3", "<p>C</p>", false)),
-            QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING);
+            new ChoiceOption("a3", "<p>C</p>", false)));
     }
 
     static QuestionBody shortAnswerBody() {
@@ -79,9 +78,7 @@ class QuestionBodyValidationTests {
             new TrueFalseStatement("s1", "<p>Ý 1</p>", true, null),
             new TrueFalseStatement("s2", "<p>Ý 2</p>", false, null),
             new TrueFalseStatement("s3", "<p>Ý 3</p>", true, null),
-            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), new BigDecimal("1")));
+            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)));
     }
 
     static QuestionBody matchingBody() {
@@ -361,8 +358,7 @@ class QuestionBodyValidationTests {
     @Test
     void multipleChoiceNeedsTwoCorrect() {
         QuestionBody one = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
-            new ChoiceOption("a1", "<p>A</p>", true), new ChoiceOption("a2", "<p>B</p>", false)),
-            QuestionBody.MultipleChoiceRule.PARTIAL);
+            new ChoiceOption("a1", "<p>A</p>", true), new ChoiceOption("a2", "<p>B</p>", false)));
         assertTrue(codes(readyErrors(input(QuestionType.MULTIPLE_CHOICE, one)))
             .contains("TOO_FEW_CORRECT_OPTIONS"));
     }
@@ -415,12 +411,10 @@ class QuestionBodyValidationTests {
     void componentPointsAreNoLongerRequiredExceptEssayRubric() {
         QuestionBody statements = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null),
-            new TrueFalseStatement("s2", "b", false, BigDecimal.ONE)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s2", "b", false, BigDecimal.ONE)));
         QuestionBody allMissing = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null),
-            new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s2", "b", false, null)));
         QuestionBody pairs = new QuestionBody.MatchingBody(QuestionType.MATCHING,
             List.of(new MatchingSide("l1", "a"), new MatchingSide("l2", "b")),
             List.of(new MatchingSide("r1", "x"), new MatchingSide("r2", "y")),
@@ -441,41 +435,22 @@ class QuestionBodyValidationTests {
         }
     }
 
-    /** UNI-3061: statement points and the score table of the bank are not checked any more (the exam scores). */
+    /** UNI-3077: a True/False body carries no scoring method or score table; statement points are not required. */
     @Test
-    void trueFalseStatementPointsAndScoreTableAreNoLongerChecked() {
-        QuestionBody perStatement = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
+    void trueFalseNeedsNoScoringFields() {
+        QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, new BigDecimal("0.4")),
-            new TrueFalseStatement("s2", "b", false, new BigDecimal("0.4"))),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
-        QuestionBody decreasing = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-            new TrueFalseStatement("s1", "a", true, null), new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.5"), new BigDecimal("0.25")));
-        for (QuestionBody body : List.of(perStatement, decreasing)) {
-            assertFalse(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("SCORE_TABLE_INVALID"));
-        }
-        QuestionInput noParentPoints = new QuestionInput(QuestionType.TRUE_FALSE, decreasing, null, "content", null,
+            new TrueFalseStatement("s2", "b", false, null)));
+        QuestionInput noParentPoints = new QuestionInput(QuestionType.TRUE_FALSE, body, null, "content", null,
             List.of(), List.of());
         assertTrue(QuestionBodyValidator.validateSave(noParentPoints, null).isEmpty());
-        assertFalse(codes(readyErrors(noParentPoints)).contains("SCORE_TABLE_INVALID"));
+        assertTrue(readyErrors(noParentPoints).isEmpty());
     }
-
-    @Test
-    void exactToleranceBoundaryIsNotEqual() {
-        assertTrue(!QuestionBodyValidator.isValidScoreTable(
-            List.of(BigDecimal.ZERO, new BigDecimal("0.001")), 2, new BigDecimal("0.0005")));
-        assertTrue(QuestionBodyValidator.isValidScoreTable(
-            List.of(BigDecimal.ZERO, new BigDecimal("0.001")), 2, new BigDecimal("0.0006")));
-    }
-
-
 
     @Test
     void statementWithoutAnswerFailsReady() {
         QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-            new TrueFalseStatement("s1", "a", null, null), new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s1", "a", null, null), new TrueFalseStatement("s2", "b", false, null)));
         assertTrue(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("STATEMENT_ANSWER_REQUIRED"));
     }
 
@@ -560,8 +535,7 @@ class QuestionBodyValidationTests {
         QuestionBody multiple = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE,
             List.of(new ChoiceOption("a1", bad, true),
                 new ChoiceOption("a2", "<p>\\(y\\)</p>", true),
-                new ChoiceOption("a3", "<p>C</p>", false)),
-            QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING);
+                new ChoiceOption("a3", "<p>C</p>", false)));
         QuestionInput multipleInput = input(QuestionType.MULTIPLE_CHOICE, multiple);
         assertTrue(QuestionBodyValidator.validateSave(multipleInput, null).isEmpty());
         var multipleErrors = readyErrors(multipleInput);
@@ -574,9 +548,7 @@ class QuestionBodyValidationTests {
             new TrueFalseStatement("s1", bad, true, null),
             new TrueFalseStatement("s2", "<p>\\(y\\)</p>", false, null),
             new TrueFalseStatement("s3", "<p>Ý 3</p>", true, null),
-            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), new BigDecimal("1")));
+            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)));
         QuestionInput trueFalseInput = input(QuestionType.TRUE_FALSE, trueFalse);
         assertTrue(QuestionBodyValidator.validateSave(trueFalseInput, null).isEmpty());
         var trueFalseErrors = readyErrors(trueFalseInput);

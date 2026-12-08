@@ -736,4 +736,35 @@ class ItemGraderTest {
             assertThat(res.earnedPoints()).isEqualByComparingTo("1.0");
         }
     }
+
+    /**
+     * UNI-3077: câu mới không còn {@code scoringRule}/{@code scoringMethod} trên câu. Nhánh chấm cũ (không quy tắc
+     * hoặc QUESTION_POINTS) dùng mặc định: nhiều đáp án đúng đủ tập mới có điểm, Đúng/Sai chia đều điểm câu cho từng ý.
+     */
+    @Test
+    void legacyGradingDefaultsWhenBankScoringFieldsAbsent() throws Exception {
+        JsonNode multiple = MAPPER.readTree("""
+                {"type": "MULTIPLE_CHOICE", "body": {"options": [
+                  {"id": "a", "correct": true}, {"id": "b", "correct": true}, {"id": "c", "correct": false}]}}
+                """);
+        ItemGradeResult partialPick = ItemGrader.gradeWithRule(QuestionType.MULTIPLE_CHOICE, multiple,
+                new AnswerValue.MultipleChoice(List.of("a")), null, new BigDecimal("2"), GradingPolicy.standard());
+        assertThat(partialPick.outcome()).isEqualTo(ItemOutcome.WRONG);
+        assertThat(partialPick.earnedPoints()).isEqualByComparingTo("0");
+        ItemGradeResult fullSet = ItemGrader.gradeWithRule(QuestionType.MULTIPLE_CHOICE, multiple,
+                new AnswerValue.MultipleChoice(List.of("a", "b")), null, new BigDecimal("2"), GradingPolicy.standard());
+        assertThat(fullSet.outcome()).isEqualTo(ItemOutcome.CORRECT);
+        assertThat(fullSet.earnedPoints()).isEqualByComparingTo("2");
+
+        JsonNode trueFalse = MAPPER.readTree("""
+                {"type": "TRUE_FALSE", "body": {"statements": [
+                  {"id": "s1", "answer": true}, {"id": "s2", "answer": false},
+                  {"id": "s3", "answer": true}, {"id": "s4", "answer": false}]}}
+                """);
+        ItemGradeResult threeOfFour = ItemGrader.gradeWithRule(QuestionType.TRUE_FALSE, trueFalse,
+                new AnswerValue.TrueFalse(Map.of("s1", true, "s2", false, "s3", true, "s4", true)),
+                null, new BigDecimal("1"), GradingPolicy.standard());
+        assertThat(threeOfFour.outcome()).isEqualTo(ItemOutcome.PARTIAL);
+        assertThat(threeOfFour.earnedPoints()).isEqualByComparingTo("0.75");
+    }
 }

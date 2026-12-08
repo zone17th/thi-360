@@ -37,7 +37,7 @@ class ExamCheckUnitWitnessTests {
         var unit = new QuestionSourcePort.Unit(question, null, QuestionType.SINGLE_CHOICE,
                 null, null, List.of(), List.of(), BigDecimal.ONE);
         when(source.findCandidates(any(), anyInt())).thenReturn(List.of(new QuestionSourcePort.Candidate(
-                question, 1, null, List.of(unit), null, null)));
+                question, 1, null, List.of(unit), null)));
         var key = new QuestionSourcePort.VersionKey(question, 1);
         when(source.loadVersions(anyList())).thenReturn(List.of(new QuestionSourcePort.Version(key,
                 mapper.readTree("{\"attachmentIds\":[],\"body\":{\"type\":\"SINGLE_CHOICE\",\"options\":[{\"correct\":false},{\"correct\":false}]}}"),

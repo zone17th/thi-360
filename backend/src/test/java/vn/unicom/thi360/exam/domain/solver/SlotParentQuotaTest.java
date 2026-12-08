@@ -35,11 +35,11 @@ class SlotParentQuotaTest {
 
     private static GroupQuota slot(String id, SlotParentQuota parent) {
         return new GroupQuota(id, GroupQuota.GroupKind.SET, null, null, 1, 1, null,
-                null, List.of(), List.of(), null, null, parent);
+                null, List.of(), List.of(), null, parent);
     }
 
     private static PathCandidate candidate(String id, String grade, boolean competency) {
-        return new PathCandidate(id, 1, id, null, List.of(new CountingUnit(id + "-child",
+        return new PathCandidate(id, 1, id, List.of(new CountingUnit(id + "-child",
                 "SINGLE_CHOICE", grade, null, List.of(), competency ? List.of("C") : List.of(), null)));
     }
 }

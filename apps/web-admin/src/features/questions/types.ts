@@ -1,10 +1,8 @@
 import type {
   KnowledgeRef,
-  MultipleChoiceRule,
   PersonRef,
   QuestionStatus,
   QuestionType,
-  TrueFalseMethod,
 } from "@/features/content/types";
 import type { ApiPage } from "@/lib/api/page";
 import type { ReadinessIssue } from "./readiness";
@@ -112,12 +110,12 @@ export function isAnswerFormat(value: string | null | undefined): value is Answe
 /**
  * Phần riêng theo dạng câu (spec 4.3, 9.2).
  *
- * - Một đáp án, Nhiều đáp án: `options`; Nhiều đáp án thêm `scoringRule`. `shuffleOptions` là cờ giữ thứ tự phương án
+ * - Một đáp án, Nhiều đáp án: `options`. `shuffleOptions` là cờ giữ thứ tự phương án
  *   (spec 2026-11-17): `false` giữ thứ tự khi sinh đề, thiếu hoặc `true` đảo như cũ.
  * - Trả lời ngắn: `answers` (đáp án chuẩn đứng đầu, tối đa 20), `inputHint` hướng dẫn nhập cho học viên.
  * - Điền khuyết: `passage` có các dấu `[[id]]`, `blanks` mỗi ô một nhóm đáp án.
- * - Đúng/Sai: `scoringMethod` (cộng từng ý hoặc theo số ý đúng). Câu hỏi không mang điểm (UNI-3061): điểm ý, bảng điểm
- *   đặt ở bước Thiết lập điểm của bài thi.
+ * - Đúng/Sai: `statements`. Câu hỏi không mang điểm hay cách chấm (UNI-3061, UNI-3077): điểm ý, cách chấm Đúng/Sai và
+ *   Nhiều đáp án đặt ở bước Thiết lập điểm của bài thi.
  * - Ghép đôi: hai cột `left`, `right` (nhiều lựa chọn hơn mục cũng được), `pairs` nối mục trái với một lựa chọn phải.
  * - Tự luận: `gradingGuide` bắt buộc khi Sẵn sàng, `rubric` tùy chọn, `wordLimit` để trống hoặc lớn hơn 0.
  * - Bộ câu hỏi: ngữ liệu chung, `blankNumberStart` (số bắt đầu đánh chỗ trống, 1–200, mặc định 1; spec UNI-2638 mục 3.4) và id câu con; không nhận Bộ câu hỏi hay Điền khuyết làm câu con (D19).
@@ -132,14 +130,13 @@ export type QuestionBody =
   | {
       type: "MULTIPLE_CHOICE";
       options: ChoiceOption[];
-      scoringRule: MultipleChoiceRule;
       /** `false`: giữ thứ tự phương án như soạn khi sinh đề; thiếu hoặc `true`: đảo (spec 2026-11-17 mục 1). */
       shuffleOptions?: boolean;
     }
   | { type: "SHORT_ANSWER"; answers: string[]; inputHint: string | null; answerFormat?: AnswerFormat | null }
   | { type: "CLOZE"; passage: string; blanks: ClozeBlank[] }
   | { type: "QUESTION_SET"; passage: string; blankNumberStart: number; childIds: string[] }
-  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod: TrueFalseMethod }
+  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[] }
   | {
       type: "MATCHING";
       left: MatchingItem[];

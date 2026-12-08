@@ -5,7 +5,8 @@ import type { QuestionDetail } from "../types";
  * trong trình duyệt trên bản câu đang xem. Hàm thuần, không đụng kho dữ liệu mẫu.
  *
  * UNI-3061: câu hỏi không mang điểm (điểm đặt ở bước Thiết lập điểm của bài thi), nên xem trước đếm theo ý đúng: mỗi ý
- * được chấm (phương án, ô trống, mệnh đề, cặp ghép) tính 1; Nhiều đáp án chấm từng phần tính theo tỉ lệ của 1.
+ * được chấm (phương án, ô trống, mệnh đề, cặp ghép) tính 1. UNI-3077: câu không mang cách chấm, Nhiều đáp án chỉ đúng
+ * khi chọn đủ và chỉ đủ các phương án đúng.
  */
 
 /** Bài làm thử theo dạng câu. */
@@ -36,7 +37,7 @@ export type QuestionResultState = PartState | "partial" | "manual";
 
 export interface QuestionResult {
   state: QuestionResultState;
-  /** Số ý đúng trên phần chấm tự động (Nhiều đáp án chấm từng phần: phần lẻ của 1). */
+  /** Số ý đúng trên phần chấm tự động. */
   earned: number;
   /** Số ý được chấm. */
   max: number;
@@ -152,17 +153,9 @@ export function gradePreview(question: QuestionDetail, answer: PreviewAnswer): Q
     const selected = answer.type === "MULTIPLE_CHOICE" ? answer.selected : [];
     if (selected.length === 0) return emptyResult(max, "blank");
     const correctIds = body.options.filter((option) => option.correct).map((option) => option.id);
-    const wrongPicked = selected.filter((id) => !correctIds.includes(id)).length;
-    const correctPicked = selected.filter((id) => correctIds.includes(id)).length;
-    const earned =
-      body.scoringRule === "PARTIAL"
-        ? wrongPicked > 0 || correctIds.length === 0
-          ? 0
-          : clean((max * correctPicked) / correctIds.length)
-        : wrongPicked === 0 && correctPicked === correctIds.length
-          ? max
-          : 0;
-    return emptyResult(max, overallState(earned, max, true), { earned });
+    const right =
+      correctIds.length > 0 && selected.length === correctIds.length && selected.every((id) => correctIds.includes(id));
+    return emptyResult(max, right ? "correct" : "wrong", { earned: right ? max : 0 });
   }
 
   if (body.type === "SHORT_ANSWER") {
