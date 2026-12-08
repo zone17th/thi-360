@@ -421,12 +421,17 @@ export function resolveMatrixDefaultSnapshot(
   const baseline = findBaselineSection(baselineParts, section.id);
   if (baseline && baseline.blocks.length > 0) {
     return {
-      blocks: baseline.blocks.map(({ slots: _slots, topicQuotas: _topicQuotas, ...item }) => ({
-        ...item,
-        tagCodes: [],
-        knowledgeScope: null,
-        matrix: null,
-      })),
+      blocks: baseline.blocks.map((item) => {
+        const clean: QuestionBlock = {
+          ...item,
+          tagCodes: [],
+          knowledgeScope: null,
+          matrix: null,
+        };
+        delete clean.slots;
+        delete clean.topicQuotas;
+        return clean;
+      }),
       answerQuotas: baseline.answerQuotas,
       ...(baseline.mixBlocks === true ? { mixBlocks: true } : {}),
     };

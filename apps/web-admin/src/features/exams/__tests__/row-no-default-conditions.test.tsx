@@ -54,8 +54,8 @@ describe("UNI-1759: không mặc định gắn điều kiện cho mọi chỗ si
       matrix: { mode: "SEPARATE", unit: "COUNT", cells: [], byGrade: [], byDifficulty: [{ code: "NB", value: 10 }] },
       slots: [{ index: 1, tagCodes: ["VAN_THO"] }],
       childConditions: [
-        { from: 1, to: 2, nodeIds: ["n-pos"], answerType: "TRUE_FALSE" },
-        { from: 3, to: 5, nodeIds: ["n-only"] },
+        { from: 1, to: 2, nodeIds: ["n-pos"], answerType: "TRUE_FALSE", difficultyCode: "TH" },
+        { from: 3, to: 5, nodeIds: ["n-only"], difficultyCode: "VD" },
       ],
     });
     const sec = section("sec", "ANH", [parent], {
@@ -77,7 +77,7 @@ describe("UNI-1759: không mặc định gắn điều kiện cho mọi chỗ si
     expect(dup.copy.matrix).toBeNull();
     expect(dup.copy.slots).toBeUndefined();
     expect(dup.copy.topicQuotas).toBeUndefined();
-    // Chỉ giữ điều kiện định dạng câu con, xóa MAPID nodeIds.
+    // Chỉ giữ điều kiện định dạng câu con, xóa MAPID nodeIds và độ khó difficultyCode.
     expect(dup.copy.childConditions).toEqual([{ from: 1, to: 2, nodeIds: [], answerType: "TRUE_FALSE" }]);
     expect(dup.section.mapidRules?.filter((r) => r.groupId === dup.copy.id)).toEqual([]);
   });

@@ -68,7 +68,11 @@ export function duplicateFullRow(
     if (copy.childConditions) {
       const typed = copy.childConditions
         .filter((condition) => condition.answerType !== undefined)
-        .map((condition) => ({ ...condition, nodeIds: [] }));
+        .map((condition) => {
+          const clean = { ...condition, nodeIds: [] };
+          delete clean.difficultyCode;
+          return clean;
+        });
       if (typed.length > 0) copy.childConditions = typed;
       else delete copy.childConditions;
     }
