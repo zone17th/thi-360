@@ -176,4 +176,48 @@ describe("StudentHeader", () => {
     const main = screen.getByRole("main");
     expect(main).toHaveClass(...studentContainer.split(" "));
   });
+
+  it("chế độ workspace: nút Khám phá dùng Button primary dạng pill, hiện cả trên màn hẹp và có trạng thái đang chọn", () => {
+    nav.pathname = "/home";
+    const view = renderWithProviders(<StudentHeader account={{ kind: "user", session: STUDENT }} variant="workspace" />);
+
+    const banner = screen.getByRole("banner");
+    const exploreLink = within(banner).getByRole("link", { name: "Khám phá" });
+    expect(exploreLink).toHaveAttribute("href", "/#exams");
+    expect(exploreLink).not.toHaveAttribute("aria-current");
+    expect(exploreLink).toHaveClass(
+      "bg-primary-fill",
+      "text-on-primary",
+      "rounded-full",
+      "pointer-coarse:after:absolute",
+    );
+    expect(exploreLink).not.toHaveClass("hidden");
+    expect(within(exploreLink).getByText("Khám phá")).toHaveClass("sr-only", "sm:not-sr-only");
+    view.unmount();
+
+    nav.pathname = "/";
+    const activeView = renderWithProviders(
+      <StudentHeader account={{ kind: "user", session: STUDENT }} variant="workspace" />,
+    );
+    const activeExplore = within(screen.getByRole("banner")).getByRole("link", { name: "Khám phá" });
+    expect(activeExplore).toHaveAttribute("aria-current", "page");
+    expect(activeExplore).toHaveClass("ring-2", "ring-primary-text", "underline");
+    activeView.unmount();
+
+    nav.pathname = "/home";
+    const enView = renderWithProviders(
+      <StudentHeader account={{ kind: "user", session: STUDENT }} variant="workspace" />,
+      { locale: "en", messages: enMessages },
+    );
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Explore" })).toHaveAttribute("href", "/#exams");
+    enView.unmount();
+
+    renderWithProviders(
+      <StudentHeader
+        account={{ kind: "user", session: { ...STUDENT, access: "MANAGE", permissions: ["USER.VIEW"] } }}
+        variant="workspace"
+      />,
+    );
+    expect(within(screen.getByRole("banner")).queryByRole("link", { name: "Khám phá" })).toBeNull();
+  });
 });
