@@ -517,6 +517,7 @@ function ClassDetailContent({
           columns={columns}
           data={members}
           getRowId={(row) => row.userId}
+          rowHref={(row) => `/users/${row.userId}`}
           loading={membersQuery.isLoading}
           refreshing={membersQuery.isPlaceholderData}
           sorting={{

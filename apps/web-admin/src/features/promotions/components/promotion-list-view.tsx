@@ -615,6 +615,7 @@ export function PromotionListView() {
           columns={columns}
           data={items}
           getRowId={(row) => row.id}
+          rowHref={(row) => `/promotions/${row.id}`}
           loading={listQuery.isLoading}
           loadingRows={PAGE_SIZE}
           refreshing={listQuery.isFetching && !listQuery.isLoading && !isOffline}

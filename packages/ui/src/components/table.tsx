@@ -13,6 +13,7 @@ import {
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { getClickableRowProps } from "../lib/row-click";
 import { focusRing, focusRingInset } from "../lib/styles";
 import { Checkbox } from "./checkbox";
 import { CardList, CardListItem, CardListSkeletonItem } from "./list-card";
@@ -93,6 +94,17 @@ export type TableProps<TData> = {
   empty: ReactNode;
   /** Bật chế độ danh sách thẻ khi khung hẹp. */
   cards?: TableCards<TData>;
+  /**
+   * Đường dẫn trang chi tiết của từng dòng (DESIGN.md mục 5.9). Khi trả về chuỗi không rỗng, bấm chuột trái vào
+   * vùng trống hoặc ô chữ của dòng sẽ điều hướng như liên kết tên; Ctrl/Cmd+click hoặc chuột giữa mở tab mới.
+   * Dòng không có trang chi tiết trả về `undefined`/`null`. Không thêm `tabIndex` hay đổi vai trò của `<tr>`.
+   */
+  rowHref?: (row: TData) => string | null | undefined;
+  /**
+   * Ghi đè cách điều hướng chuột trái cho dòng có `rowHref`. Mặc định tìm và kích hoạt thẻ `<a href>` khớp
+   * trong dòng để đi qua router và bộ chặn rời trang hiện có như khi bấm thẳng vào liên kết tên.
+   */
+  onRowNavigate?: (href: string, row: TData) => void;
   /** Tên bảng cho trình đọc màn hình. Khi bảng tràn ngang, vùng cuộn bọc ngoài cũng mang tên này. */
   "aria-label": string;
   /**
@@ -235,6 +247,8 @@ export function Table<TData>({
   error,
   empty,
   cards,
+  rowHref,
+  onRowNavigate,
   className,
   "aria-label": ariaLabel,
   "aria-labelledby": labelledBy,
@@ -412,30 +426,49 @@ export function Table<TData>({
               </td>
             </tr>
           ) : (
-            rows.map((row) => (
-              <tr
-                key={row.id}
-                data-state={row.getIsSelected() ? "selected" : undefined}
-                className={cn(
-                  "group/row transition-colors duration-150 hover:bg-subtle data-[state=selected]:bg-primary-50 motion-reduce:transition-none",
-                  pinned && pinnedRow,
-                )}
-              >
-                {row.getVisibleCells().map((cell, cellIndex) => (
-                  <td key={cell.id} className={bodyCellClass(cellIndex, "group-last/row:border-b-0")}>
-                    {cell.column.id === SELECT_COLUMN_ID && selection ? (
-                      <Checkbox
-                        aria-label={selection.rowLabel(row.index, row.original)}
-                        checked={row.getIsSelected()}
-                        onCheckedChange={(checked) => row.toggleSelected(checked === true)}
-                      />
-                    ) : (
-                      flexRender(cell.column.columnDef.cell, cell.getContext())
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))
+            rows.map((row) => {
+              const href = rowHref?.(row.original)?.trim() || undefined;
+              const rowClickProps = getClickableRowProps(
+                href,
+                onRowNavigate ? { onNavigate: (targetHref) => onRowNavigate(targetHref, row.original) } : undefined,
+              );
+              return (
+                <tr
+                  key={row.id}
+                  data-state={row.getIsSelected() ? "selected" : undefined}
+                  {...rowClickProps}
+                  className={cn(
+                    "group/row transition-colors duration-150 hover:bg-subtle data-[state=selected]:bg-primary-50 motion-reduce:transition-none",
+                    href && "cursor-pointer",
+                    pinned && pinnedRow,
+                  )}
+                >
+                  {row.getVisibleCells().map((cell, cellIndex) => (
+                    <td
+                      key={cell.id}
+                      data-row-click-ignore={cell.column.id === SELECT_COLUMN_ID ? "" : undefined}
+                      className={bodyCellClass(
+                        cellIndex,
+                        cn(
+                          "group-last/row:border-b-0",
+                          href && cell.column.id === SELECT_COLUMN_ID && "cursor-default",
+                        ),
+                      )}
+                    >
+                      {cell.column.id === SELECT_COLUMN_ID && selection ? (
+                        <Checkbox
+                          aria-label={selection.rowLabel(row.index, row.original)}
+                          checked={row.getIsSelected()}
+                          onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+                        />
+                      ) : (
+                        flexRender(cell.column.columnDef.cell, cell.getContext())
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>

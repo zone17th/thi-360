@@ -411,6 +411,7 @@ export function AttemptListView({ deps }: AttemptListViewProps) {
             columns={columns}
             data={items}
             getRowId={(row) => row.attemptId ?? `${row.userId}-${row.createdAt}`}
+            rowHref={(row) => (row.attemptId ? attemptDetailHref(row.attemptId) : undefined)}
             loading={listQuery.isLoading && !isOffline}
             loadingRows={filters.size}
             refreshing={listQuery.isPlaceholderData && !isOffline}

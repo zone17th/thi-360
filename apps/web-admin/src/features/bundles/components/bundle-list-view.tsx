@@ -904,6 +904,7 @@ export function BundleListView() {
             columns={columns}
             data={items}
             getRowId={(row) => row.id}
+            rowHref={(row) => `/bundles/${row.id}`}
             loading={listQuery.isLoading}
             loadingRows={pageSize}
             refreshing={listQuery.isFetching && !listQuery.isLoading && !isOffline}
