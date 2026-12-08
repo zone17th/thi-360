@@ -316,6 +316,7 @@
   box-shadow: none;
   font-size: .9375rem;
 }
+.contactButton:focus-visible { outline: 3px solid var(--color-primary-text); outline-offset: 3px; }
 .contactButton svg {
   width: 1.125rem;
   height: 1.125rem;
