@@ -188,10 +188,13 @@ describe("danh sách bài thi, nhánh thật", () => {
     const underscoreCode = underscoreRow.querySelector(".text-caption.wrap-break-word")!;
     expect(underscoreCode.textContent).toBe("THPTQG_TECH_AGRICULTURE");
     expect(underscoreCode.querySelectorAll("wbr")).toHaveLength(2);
+    expect(underscoreCode.querySelectorAll("span")).toHaveLength(0);
 
     const container = table.closest(".\\@container")!;
     expect(container).toHaveClass(
-      "[&_:is(th,td)]:px-3",
+      "[&_:is(th,td:not([colspan]))]:px-3",
+      "[&_:is(th,td:not([colspan])):first-child]:ps-4",
+      "[&_:is(th,td:not([colspan])):last-child]:pe-4",
       "@max-[94rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
       "@max-[84rem]:[&_:is(th,td):has([data-col=format])]:hidden",
       "@max-[78rem]:[&_:is(th,td):has([data-col=choice])]:hidden",

@@ -26,7 +26,7 @@ import {
 import { FileText, Plus, Search, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { StatusFilterTabs } from "@/components/list-filter/status-filter-tabs";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
 import { usePermissions } from "@/features/session/session-provider";
@@ -64,7 +64,9 @@ const CHECK_STATUSES: ExamCheckStatus[] = ["UNCHECKED", "VALID", "INVALID", "NEE
  */
 const DROP_LOW_PRIORITY_COLUMNS = [
   "@container",
-  "[&_:is(th,td)]:px-3",
+  "[&_:is(th,td:not([colspan]))]:px-3",
+  "[&_:is(th,td:not([colspan])):first-child]:ps-4",
+  "[&_:is(th,td:not([colspan])):last-child]:pe-4",
   "@max-[94rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
   "@max-[84rem]:[&_:is(th,td):has([data-col=format])]:hidden",
   "@max-[78rem]:[&_:is(th,td):has([data-col=choice])]:hidden",
@@ -78,7 +80,7 @@ function BreakableCode({ code }: { code: string }) {
   return (
     <>
       {parts.map((part, index) => (
-        <span key={index}>
+        <Fragment key={index}>
           {part}
           {index < parts.length - 1 && (
             <>
@@ -86,7 +88,7 @@ function BreakableCode({ code }: { code: string }) {
               <wbr />
             </>
           )}
-        </span>
+        </Fragment>
       ))}
     </>
   );
