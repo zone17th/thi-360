@@ -556,7 +556,7 @@ function ImportErrorList({ errors }: { errors: ImportErrorRow[] }) {
                 key={`${err.rowNo}-${err.column}-${idx}`}
                 className="border-t border-border bg-danger-bg/40"
               >
-                <td className="px-3 py-2 font-mono tabular-nums text-text">{err.rowNo}</td>
+                <td className="px-3 py-2 tabular-nums text-text">{err.rowNo}</td>
                 <td className="px-3 py-2 font-medium text-text">{err.column}</td>
                 <td className="px-3 py-2 text-danger">{err.message}</td>
               </tr>

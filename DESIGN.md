@@ -104,6 +104,7 @@ Tiêu đề trang ở web admin dùng 22 / 30, đậm 700.
 
 - Token cỡ chữ khai báo bằng `rem` để theo cỡ chữ người dùng đặt trong trình duyệt; không đặt cỡ chữ trên `html`.
 - Ô nhập ở web học viên dùng chữ 16px trên màn hẹp và màn cảm ứng (lớp `touchFieldText`), để iOS không phóng to trang khi focus.
+- **Chữ cách đều (`font-mono`):** chỉ dùng cho **mã định danh** (mã đơn hàng, mã bài thi/bộ đề/sản phẩm, mã voucher, mã giao dịch VNPAY, mã lượt thi/phiên, mã nút danh mục, mã tài khoản dạng `U000008`, mã màu hex, khóa cột tệp mẫu) và **ô mã kỹ thuật** (LaTeX, công thức hóa học, HTML ở trình soạn). Không dùng `font-mono` cho thời gian, số tiền, số lượng, số đếm (kể cả số trên chip và thẻ đối soát), phần trăm, tên đăng nhập hay nhãn chữ thường — những giá trị này dùng font giao diện mặc định kèm `tabular-nums` cho số và thời gian để thẳng cột, cỡ chữ khớp cột tương ứng (`body` cho số tiền/số lượng trong bảng, `caption` cho thời gian và dòng phụ).
 
 ## 4. Khoảng cách, bo góc, viền, bóng
 

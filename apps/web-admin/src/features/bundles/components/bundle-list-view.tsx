@@ -478,7 +478,7 @@ export function BundleListView() {
                 </span>
                 <span
                   data-col-summary="updatedAt"
-                  className="hidden font-mono text-text-muted @max-[74rem]:inline"
+                  className="hidden text-text-muted @max-[74rem]:inline"
                 >
                   {t("list.summary.updatedAt", {
                     date: formatBundleDateTime(b.updatedAt, locale),

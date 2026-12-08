@@ -44,6 +44,9 @@ describe("OrderAttentionStrip (AC-3)", () => {
     }
 
     expect(lateBtn).toHaveTextContent("2");
+    const lateCountBadge = lateBtn.querySelector("span:last-child");
+    expect(lateCountBadge).not.toHaveClass("font-mono");
+    expect(lateCountBadge).toHaveClass("text-caption", "tabular-nums");
     expect(paidBtn).toHaveTextContent("1");
     expect(unknownBtn).toHaveTextContent("3");
     expect(dupBtn).toHaveTextContent("4");

@@ -451,19 +451,19 @@ function RefundDialogBody({
           </div>
           <div className="min-w-0">
             <dt className="text-text-secondary">{t("summaryPaymentAmount")}</dt>
-            <dd className="mt-0.5 font-mono font-semibold text-text">
+            <dd className="mt-0.5 font-semibold text-text tabular-nums">
               {formatVnd(payment.amountVnd, locale)}
             </dd>
           </div>
           <div className="min-w-0">
             <dt className="text-text-secondary">{t("summaryAlreadyRefunded")}</dt>
-            <dd className="mt-0.5 font-mono font-semibold text-text">
+            <dd className="mt-0.5 font-semibold text-text tabular-nums">
               {formatVnd(payment.refundedAmountVnd, locale)}
             </dd>
           </div>
           <div className="min-w-0">
             <dt className="text-text-secondary">{t("summaryRemaining")}</dt>
-            <dd className="mt-0.5 font-mono font-semibold text-primary-text">
+            <dd className="mt-0.5 font-semibold text-primary-text tabular-nums">
               {formatVnd(payment.refundableAmountVnd, locale)}
             </dd>
           </div>
@@ -500,7 +500,7 @@ function RefundDialogBody({
                 <span>{t("unknownNoticeTitle")}</span>
               </div>
               <p className="text-xs text-text">{t("unknownNoticeBody")}</p>
-              <p className="font-mono text-xs wrap-anywhere text-text-secondary">
+              <p className="text-caption wrap-anywhere text-text-secondary tabular-nums">
                 {t("unknownRefundId", { id: unknownRefund.id })}
               </p>
             </div>
@@ -608,7 +608,7 @@ function RefundDialogBody({
                 <span>{t("processingNoticeTitle")}</span>
               </div>
               <p className="text-xs text-text">{t("processingNoticeBody")}</p>
-              <p className="font-mono text-xs wrap-anywhere text-text-secondary">
+              <p className="text-caption wrap-anywhere text-text-secondary tabular-nums">
                 {t("processingRefundId", { id: processingRefund.id })}
               </p>
             </div>
@@ -661,7 +661,7 @@ function RefundDialogBody({
                 {t("manualStep2Title")}
               </p>
               <p className="text-xs text-text-secondary">{t("manualStep2Warning")}</p>
-              <p className="font-mono text-xs font-medium wrap-anywhere">
+              <p className="text-caption font-medium wrap-anywhere tabular-nums">
                 {t("manualStep2Summary", {
                   amount: formatVnd(parsedPreviewAmount, locale),
                   externalRef: externalRef.trim(),

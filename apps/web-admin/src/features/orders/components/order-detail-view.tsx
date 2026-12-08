@@ -302,7 +302,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "position",
         header: t("detail.bundleItems.position"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-text-secondary tabular-nums">
+          <span className="text-text-secondary tabular-nums">
             {formatNumber(row.original.position, locale)}
           </span>
         ),
@@ -325,7 +325,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "version",
         header: t("detail.bundleItems.version"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs whitespace-nowrap text-text-secondary">
+          <span className="whitespace-nowrap text-text-secondary tabular-nums">
             {t("detail.bundleItems.versionValue", { version: row.original.examVersionNo })}
           </span>
         ),
@@ -334,7 +334,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "attemptsGranted",
         header: () => <span className="block text-right">{t("detail.bundleItems.attempts")}</span>,
         cell: ({ row }) => (
-          <span className="block text-right font-mono text-xs text-text tabular-nums">
+          <span className="block text-right text-text tabular-nums">
             {formatNumber(row.original.attemptsGranted, locale)}
           </span>
         ),
@@ -382,7 +382,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "remaining",
         header: t("detail.grants.remaining"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs whitespace-nowrap text-text">
+          <span className="whitespace-nowrap text-text tabular-nums">
             {formatNumber(row.original.attemptsLeft, locale)} /{" "}
             {formatNumber(row.original.attempts, locale)}
           </span>
@@ -399,7 +399,7 @@ export function OrderDetailView({ code }: { code: string }) {
         cell: ({ row }) => {
           const grant = row.original;
           return (
-            <div className="flex flex-col gap-0.5 font-mono text-xs text-text-secondary">
+            <div className="flex flex-col gap-0.5 text-caption text-text-secondary tabular-nums">
               <span className="whitespace-nowrap">{formatOrderDateTime(grant.grantedAt, locale)}</span>
               {grant.revokedAt ? (
                 <span className="text-caption">
@@ -428,8 +428,9 @@ export function OrderDetailView({ code }: { code: string }) {
                 #{formatAttemptSeq(payment.attemptSeq)} · {payment.txnRef}
               </span>
               {payment.vnpTransactionNo ? (
-                <span className="font-mono text-caption wrap-anywhere text-text-secondary">
-                  {t("detail.payments.vnpayTxnNo")}: {payment.vnpTransactionNo}
+                <span className="text-caption wrap-anywhere text-text-secondary">
+                  {t("detail.payments.vnpayTxnNo")}:{" "}
+                  <span className="font-mono">{payment.vnpTransactionNo}</span>
                 </span>
               ) : null}
               {bankMeta ? <span className="text-caption text-text-secondary">{bankMeta}</span> : null}
@@ -441,7 +442,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "amount",
         header: () => <span className="block text-right">{t("detail.payments.amount")}</span>,
         cell: ({ row }) => (
-          <div className="text-right font-mono text-xs font-semibold whitespace-nowrap text-text">
+          <div className="text-right font-semibold whitespace-nowrap text-text tabular-nums">
             {formatVnd(row.original.amountVnd, locale)}
           </div>
         ),
@@ -478,7 +479,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "payDate",
         header: t("detail.payments.payDate"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs whitespace-nowrap text-text-secondary">
+          <span className="text-caption whitespace-nowrap text-text-secondary tabular-nums">
             {row.original.payDate ? formatVnpayPayDate(row.original.payDate, locale) : "—"}
           </span>
         ),
@@ -559,7 +560,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "amount",
         header: () => <span className="block text-right">{t("detail.refunds.amount")}</span>,
         cell: ({ row }) => (
-          <div className="text-right font-mono text-xs font-semibold whitespace-nowrap text-text">
+          <div className="text-right font-semibold whitespace-nowrap text-text tabular-nums">
             {formatVnd(row.original.refund.amountVnd, locale)}
           </div>
         ),
@@ -600,7 +601,7 @@ export function OrderDetailView({ code }: { code: string }) {
         id: "createdAt",
         header: t("detail.refunds.createdAt"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs whitespace-nowrap text-text-secondary">
+          <span className="text-caption whitespace-nowrap text-text-secondary tabular-nums">
             {formatOrderDateTime(row.original.refund.requestedAt, locale)}
           </span>
         ),
@@ -906,7 +907,7 @@ export function OrderDetailView({ code }: { code: string }) {
               <dd className="mt-1 text-sm font-medium text-text" data-exam-content>
                 {order.buyer.fullName}
               </dd>
-              <dd className="font-mono text-xs text-text-secondary">{order.buyer.username}</dd>
+              <dd className="text-caption text-text-secondary">{order.buyer.username}</dd>
             </div>
 
             <div>
@@ -915,8 +916,8 @@ export function OrderDetailView({ code }: { code: string }) {
                 <span data-exam-content>{order.productName}</span>
                 {order.productType === "BUNDLE" ? <Badge>{t("bundle.badge")}</Badge> : null}
               </dd>
-              <dd className="font-mono text-xs text-text-secondary">
-                {order.productCode}
+              <dd className="text-caption text-text-secondary tabular-nums">
+                <span className="font-mono">{order.productCode}</span>
                 {order.productType === "BUNDLE" && order.bundleVersionNo != null
                   ? ` · v${order.bundleVersionNo}`
                   : ""}
@@ -925,7 +926,7 @@ export function OrderDetailView({ code }: { code: string }) {
 
             <div>
               <dt className="text-xs text-text-secondary">{t("detail.snapshot.attemptsGranted")}</dt>
-              <dd className="mt-1 font-mono text-sm font-semibold text-text">
+              <dd className="mt-1 text-sm font-semibold text-text tabular-nums">
                 {formatNumber(order.attemptsGranted, locale)}
               </dd>
               <dd className="text-xs text-text-secondary">
@@ -938,12 +939,12 @@ export function OrderDetailView({ code }: { code: string }) {
               <dd className="mt-1 flex flex-col gap-0.5 text-xs text-text-secondary">
                 <span>
                   {t("detail.snapshot.listPrice")}:{" "}
-                  <span className="font-mono text-text">{formatVnd(order.listPriceVnd, locale)}</span>
+                  <span className="text-text tabular-nums">{formatVnd(order.listPriceVnd, locale)}</span>
                 </span>
                 {order.promotionDiscountVnd > 0 ? (
                   <span>
                     {t("detail.snapshot.promotionDiscount")}:{" "}
-                    <span className="font-mono text-text">
+                    <span className="text-text tabular-nums">
                       -{formatVnd(order.promotionDiscountVnd, locale)}
                     </span>
                   </span>
@@ -952,40 +953,40 @@ export function OrderDetailView({ code }: { code: string }) {
                   <span>
                     {t("detail.snapshot.voucherDiscount")}
                     {order.voucherCode ? ` (${order.voucherCode})` : ""}:{" "}
-                    <span className="font-mono text-text">
+                    <span className="text-text tabular-nums">
                       -{formatVnd(order.voucherDiscountVnd, locale)}
                     </span>
                   </span>
                 ) : null}
                 <span className="font-semibold text-text">
                   {t("detail.snapshot.totalDue")}:{" "}
-                  <span className="font-mono">{formatVnd(order.amountDueVnd, locale)}</span>
+                  <span className="tabular-nums">{formatVnd(order.amountDueVnd, locale)}</span>
                 </span>
               </dd>
             </div>
 
             <div>
               <dt className="text-xs text-text-secondary">{t("detail.snapshot.createdAt")}</dt>
-              <dd className="mt-1 font-mono text-xs text-text">
+              <dd className="mt-1 text-sm text-text tabular-nums">
                 {formatOrderDateTime(order.createdAt, locale)}
               </dd>
               {order.expiresAt ? (
-                <dd className="mt-0.5 text-xs text-text-secondary">
+                <dd className="mt-0.5 text-caption text-text-secondary">
                   {t("detail.snapshot.expiresAt")}:{" "}
-                  <span className="font-mono">{formatOrderDateTime(order.expiresAt, locale)}</span>
+                  <span className="tabular-nums">{formatOrderDateTime(order.expiresAt, locale)}</span>
                 </dd>
               ) : null}
             </div>
 
             <div>
               <dt className="text-xs text-text-secondary">{t("detail.snapshot.paidAt")}</dt>
-              <dd className="mt-1 font-mono text-xs text-text">
+              <dd className="mt-1 text-sm text-text tabular-nums">
                 {order.paidAt ? formatOrderDateTime(order.paidAt, locale) : "—"}
               </dd>
               {order.fulfilledAt ? (
-                <dd className="mt-0.5 text-xs text-text-secondary">
+                <dd className="mt-0.5 text-caption text-text-secondary">
                   {t("detail.snapshot.fulfilledAt")}:{" "}
-                  <span className="font-mono">{formatOrderDateTime(order.fulfilledAt, locale)}</span>
+                  <span className="tabular-nums">{formatOrderDateTime(order.fulfilledAt, locale)}</span>
                 </dd>
               ) : null}
             </div>
@@ -1174,7 +1175,7 @@ export function OrderDetailView({ code }: { code: string }) {
                       {
                         label: t("detail.payments.amount"),
                         value: (
-                          <span className="font-mono font-semibold text-text">
+                          <span className="font-semibold text-text tabular-nums">
                             {formatVnd(payment.amountVnd, locale)}
                           </span>
                         ),
@@ -1267,7 +1268,7 @@ export function OrderDetailView({ code }: { code: string }) {
                       {
                         label: t("detail.refunds.amount"),
                         value: (
-                          <span className="font-mono font-semibold text-text">
+                          <span className="font-semibold text-text tabular-nums">
                             {formatVnd(refund.amountVnd, locale)}
                           </span>
                         ),
@@ -1331,7 +1332,7 @@ export function OrderDetailView({ code }: { code: string }) {
               >
                 <time
                   dateTime={entry.at}
-                  className="hidden py-2 font-mono text-xs whitespace-nowrap text-text-secondary tabular-nums sm:block"
+                  className="hidden py-2 text-caption whitespace-nowrap text-text-secondary tabular-nums sm:block"
                 >
                   {formatOrderDateTime(entry.at, locale)}
                 </time>
@@ -1353,14 +1354,11 @@ export function OrderDetailView({ code }: { code: string }) {
                         : t("detail.history.sourceAudit")}
                     </ListCardTag>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-text-secondary">
-                    <time dateTime={entry.at} className="font-mono tabular-nums sm:hidden">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-text-secondary">
+                    <time dateTime={entry.at} className="tabular-nums sm:hidden">
                       {formatOrderDateTime(entry.at, locale)}
                     </time>
-                    <span
-                      className={entry.actorIsRawUsername ? "font-mono" : undefined}
-                      data-exam-content={entry.actorIsRawUsername || undefined}
-                    >
+                    <span data-exam-content={entry.actorIsRawUsername || undefined}>
                       {entry.actorLabel}
                     </span>
                   </div>

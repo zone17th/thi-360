@@ -281,7 +281,7 @@
       "partsEmpty": "Chưa có thông tin các phần của lượt thi.",
       "partsTitle": "Các phần và hạn",
       "retry": "Thử lại",
-      "sessionBadge": "Phiên {code}",
+      "sessionBadge": "Phiên <mono>{code}</mono>",
       "title": "Chi tiết lượt thi"
     },
     "dialogs": {
