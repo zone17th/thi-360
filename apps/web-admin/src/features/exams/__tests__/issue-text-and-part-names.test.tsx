@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { usePartNames } from "../components/create-exam-fields";
+import { useTemplateLabel } from "../template-name";
 import type { ContentReference } from "@/features/content/types";
 import { useIssueText, useIssueWithPath } from "../components/exam-review-shared";
 import type { CheckIssue, ExamPathRef } from "../review-types";
@@ -28,6 +29,11 @@ function PartNames({ codes, kind, templates }: { codes: string[]; kind?: string;
   const { partName, partNameFor } = usePartNames();
   const resolve = kind ? partNameFor(kind, templates) : partName;
   return <p>{codes.map(resolve).join(" | ")}</p>;
+}
+
+function TemplateLabelProbe({ template }: { template: ExamTemplate }) {
+  const label = useTemplateLabel();
+  return <p>{label(template)}</p>;
 }
 
 describe("tên phần của bài Theo phần", () => {
@@ -56,7 +62,7 @@ describe("tên phần của bài Theo phần", () => {
     ).toBeInTheDocument();
   });
 
-  it("mã phần mới chưa có khóa dịch lấy tên phần khai báo trong mẫu thay vì mã thô", async () => {
+  it("mã phần mới chưa có khóa dịch lấy tên phần khai báo trong mẫu (kể cả mẫu ngừng hoạt động) thay vì mã thô", async () => {
     const customTemplate = {
       code: "BCA_PART_EXTRA",
       kind: "BCA",
@@ -67,9 +73,55 @@ describe("tên phần của bài Theo phần", () => {
       isDefault: true,
       parts: [{ name: "Phần mở rộng" }],
     } as unknown as ExamTemplate;
+    const retiredTemplate = {
+      code: "BCA_PART_OLD",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "OLD_PART",
+      subjectCode: null,
+      active: false,
+      isDefault: false,
+      parts: [{ name: "Phần cũ" }],
+    } as unknown as ExamTemplate;
 
-    renderWithProviders(<PartNames kind="BCA" codes={["EXTRA_PART"]} templates={[customTemplate]} />);
-    expect(await screen.findByText("Phần mở rộng")).toBeInTheDocument();
+    renderWithProviders(
+      <PartNames kind="BCA" codes={["EXTRA_PART", "OLD_PART"]} templates={[customTemplate, retiredTemplate]} />,
+    );
+    expect(await screen.findByText("Phần mở rộng | Phần cũ")).toBeInTheDocument();
+  });
+
+  it("useTemplateLabel dùng tên phần TSA đúng kỳ thi và rơi về partCode khi tên phần rỗng/khoảng trắng", async () => {
+    const tsaMath = {
+      code: "TSA_PART_MATH",
+      kind: "TSA",
+      scope: "PART",
+      partCode: "MATH",
+      subjectCode: null,
+      structureYear: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "Tư duy Toán học" }],
+    } as unknown as ExamTemplate;
+    const blankName = {
+      code: "BCA_PART_BLANK",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "BLANK_PART",
+      subjectCode: null,
+      structureYear: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "   " }],
+    } as unknown as ExamTemplate;
+
+    renderWithProviders(
+      <>
+        <TemplateLabelProbe template={tsaMath} />
+        <TemplateLabelProbe template={blankName} />
+      </>,
+    );
+    expect(await screen.findByText(/Tư duy Toán học/)).toBeInTheDocument();
+    expect(await screen.findByText(/BLANK_PART/)).toBeInTheDocument();
   });
 });
 

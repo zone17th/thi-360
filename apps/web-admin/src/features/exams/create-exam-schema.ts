@@ -288,7 +288,10 @@ export function templatePartName(
   kind: ExamKind,
   partCode: string,
 ): string | undefined {
-  const name = latestTemplate(templates, { kind, scope: "PART", partCode, subjectCode: "" })?.parts[0]?.name?.trim();
+  const match =
+    latestTemplate(templates, { kind, scope: "PART", partCode, subjectCode: "" }) ??
+    templates.find((template) => template.kind === kind && template.scope === "PART" && template.partCode === partCode);
+  const name = match?.parts[0]?.name?.trim();
   return name || undefined;
 }
 
