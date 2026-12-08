@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import { QUESTION_TYPES, type ContentReference, type QuestionType } from "@/features/content/types";
 import { ratePercent } from "../allocation";
+import { answerQuotaKey } from "../answer-quota-plan";
 import { convertValuesByUnit, emptyMatrix, isSetBlock, type MatrixAxes, sum } from "../matrix";
 import { useAvailableQuestions, useSubjectAvailableQuestions } from "../queries";
 import { referenceEntries, referenceToMatrix, type ReferenceEntry } from "../reference-distribution";
@@ -121,8 +122,9 @@ export function ExamStructureSubjectPanel({
   const quotaMismatch = quotas !== null && quotaExpected !== null && quotas.items.length > 0 && quotaTotal !== quotaExpected;
   const quotaVaries = quotas?.unit === "COUNT" && varies;
   const usedTypes = new Set(declaredTypes);
+  const declaredKeys = new Set((section.answerQuotas?.items ?? []).map((item) => answerQuotaKey(item)));
   // Dạng mà nhóm dùng nhưng môn chưa khai chỉ tiêu: hiện thành hàng riêng, đã phân bổ vượt chỉ tiêu 0 (R1-6).
-  const undeclaredRows = allocation.answerTypes?.filter((row) => !usedTypes.has(row.key as QuestionType)) ?? [];
+  const undeclaredRows = allocation.answerTypes?.filter((row) => !declaredKeys.has(row.key)) ?? [];
 
   const matrixBlock: QuestionBlock | null = section.matrix
     ? { ...newBlock(subjectName), id: section.id, matrix: section.matrix }
@@ -278,10 +280,11 @@ export function ExamStructureSubjectPanel({
                   </thead>
                   <tbody>
                     {quotas.items.map((item, index) => {
-                      const row = allocation.answerTypes?.find((candidate) => candidate.key === item.answerType);
+                      const quotaKey = answerQuotaKey(item);
+                      const row = allocation.answerTypes?.find((candidate) => candidate.key === quotaKey);
                       const source = sourceOf(item.answerType);
                       return (
-                        <tr key={item.answerType}>
+                        <tr key={quotaKey}>
                           <th scope="row" className="border-b border-border px-3 py-2 text-left font-medium text-text">{typeLabel(item.answerType)}</th>
                           <td className="border-b border-border px-2 py-2 text-right">
                             <BlockNumberInput

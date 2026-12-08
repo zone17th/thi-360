@@ -152,6 +152,18 @@ describe("Cấu trúc câu: số chùm, T, S (FTM R-3, CR-2 AC-1)", () => {
     const out = recomputeAnswerQuotas(noFill.answerQuotas, structureOf(noFill), 25)!;
     expect(out.items.find((item) => item.answerType === "SHORT_ANSWER")!.value).toBe(15);
   });
+
+  it("answerQuotas có ràng buộc AT_LEAST / answerFormats (Khoa học TSA) được giữ nguyên khi sửa nhóm câu", () => {
+    const scienceQuotas: AnswerQuotas = {
+      unit: "COUNT",
+      items: [{ answerType: "SHORT_ANSWER", value: 1, operator: "AT_LEAST", answerFormats: ["INTEGER", "DECIMAL", "FRACTION"] }],
+    };
+    const ly = section("ly", "LY", [setBlock("s1", 2, 5), setBlock("s2", 1, 4)], { questionCount: 14, answerQuotas: scienceQuotas });
+    const resized = updateMatrixSetDimensions(ly, "s1", { setCount: 3 });
+    expect(resized.answerQuotas).toEqual(scienceQuotas);
+    const added = addMatrixBlock(ly, "SINGLE_CHOICE", "Câu đơn");
+    expect(added.answerQuotas).toEqual(scienceQuotas);
+  });
 });
 
 describe("Chùm cỡ linh hoạt (H28, V-ACT Toán; CR-2 AC-3)", () => {
@@ -340,6 +352,12 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
 
     const backSingle = changeMatrixBlockType(backFixed, "su-single", "TRUE_FALSE");
     expect(valueOf(backSingle, "su-single")).toMatchObject({ questionType: "TRUE_FALSE", setCount: null, setSize: null, childAnswerType: null });
+
+    // TSA chùm hỗn hợp nhiều dạng câu con: truyền childAnswerType: null giữ nguyên null khi thêm hoặc đổi sang QUESTION_SET.
+    const tsaAddedSet = addMatrixBlock(backSingle, "QUESTION_SET", "Bài đọc mới", { childAnswerType: null });
+    expect(tsaAddedSet.blocks.at(-1)).toMatchObject({ questionType: "QUESTION_SET", childAnswerType: null });
+    const tsaSwitchedSet = changeMatrixBlockType(backSingle, "su-single", "QUESTION_SET", { childAnswerType: null });
+    expect(valueOf(tsaSwitchedSet, "su-single")).toMatchObject({ questionType: "QUESTION_SET", childAnswerType: null });
   });
 
   it("resolveMatrixDefaultSnapshot & resetMatrixSectionBlocks: khôi phục từ bản lưu gốc về đúng dòng, answerQuotas và mixBlocks ban đầu", () => {

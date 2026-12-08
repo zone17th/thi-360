@@ -327,15 +327,22 @@ describe("Đường vào form TSA (B9 W4, AC-11)", () => {
     expect(selectSubjectForm(standardExam("TSA"), legacy[0]![1], [part("p", [legacy[0]![1]])])).toEqual({ form: "DEFAULT", notice: true, reason: "KIND_LAYOUT" });
   });
 
-  it("TSA:VAN mẫu 2 × 10 có childConditions mở DS qua selectSubjectForm (cả khi có ma trận %); SPT:LY vẫn ROW_CONDITION_UNSUPPORTED", () => {
-    const readingSet = setBlock("van-read", 2, 10, {
+  it("TSA:VAN mẫu 2 × 10 mới (không childConditions) mở MT như Toán HSA; bài nháp cũ có childConditions rơi về MD với POSITION_CONDITION; SPT:LY vẫn ROW_CONDITION_UNSUPPORTED", () => {
+    const vanMatrix = section("s-van-matrix", "VAN", [setBlock("van-read", 2, 10)], {
+      questionCount: 20,
+      matrix: separate({ byGrade: [], byDifficulty: [{ code: "NB", value: 4 }, { code: "TH", value: 8 }, { code: "VD", value: 8 }] }),
+    });
+    expect(selectSubjectForm(standardExam("TSA"), vanMatrix, [part("p-van", [vanMatrix])])).toEqual({ form: "MATRIX", notice: false });
+
+    const readingSetLegacy = setBlock("van-read-old", 2, 10, {
       childConditions: [{ from: 1, to: 1, answerType: "SINGLE_CHOICE", nodeIds: ["n1"] }],
     });
-    const van = section("s-van", "VAN", [readingSet], {
-      questionCount: 20,
-      matrix: separate({ unit: "PERCENT", byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 100 }] }),
+    const vanLegacy = section("s-van-old", "VAN", [readingSetLegacy], { questionCount: 20 });
+    expect(selectSubjectForm(standardExam("TSA"), vanLegacy, [part("p-van", [vanLegacy])])).toEqual({
+      form: "DEFAULT",
+      notice: true,
+      reason: "POSITION_CONDITION",
     });
-    expect(selectSubjectForm(standardExam("TSA"), van, [part("p-van", [van])])).toEqual({ form: "ROWS", notice: false });
 
     const sptLy = section("s-ly", "LY", [setBlock("ly-set", 1, 4, { childConditions: [{ from: 1, to: 2, nodeIds: ["n1"] }] })]);
     expect(verdict("SPT", "LY", sptLy)).toBe("ROW_CONDITION_UNSUPPORTED");

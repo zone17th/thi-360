@@ -1,9 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_URL, adminApi, loginAdmin, RUN_ID, type AdminApi } from "./helpers/editor-qa";
-import { applyMatrixCookies, cellLabel, expectMatrixClean, launchMatrixBrowser, matrixCells, openMatrixContext } from "./helpers/visual-matrix";
 import { allSections, getStructure, SCENARIO_TIMEOUT_MS } from "./helpers/wave-2b";
 
 /**
@@ -14,35 +10,11 @@ import { allSections, getStructure, SCENARIO_TIMEOUT_MS } from "./helpers/wave-2
 
 test.setTimeout(SCENARIO_TIMEOUT_MS);
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, "../..");
 const EDIT_ROW = /^(Sửa dòng|Edit row)/;
 const VIEWPORTS = [
   { width: 1280, height: 900 },
   { width: 390, height: 844 },
 ] as const;
-const ELEMENT_OVERFLOW = { scope: "main", allowAccessibleScroller: true, ignore: "pre,input,textarea,select,nav ul.overflow-x-auto" };
-
-interface Block {
-  id: string;
-  name: string;
-  childConditions?: Array<{ label?: string }>;
-  [key: string]: unknown;
-}
-
-interface Section {
-  id: string;
-  subjectCode: string;
-  blocks?: Block[];
-  mapidRules?: Array<{ unresolved?: Array<{ name: string }> }>;
-  [key: string]: unknown;
-}
-
-interface Part {
-  name?: string;
-  sections?: Section[];
-  [key: string]: unknown;
-}
 
 interface Scenario {
   id: string;
@@ -69,46 +41,10 @@ async function createExam(admin: AdminApi, data: Record<string, unknown>): Promi
   return id;
 }
 
-async function putParts(admin: AdminApi, id: string, parts: Part[]): Promise<void> {
-  const current = await getStructure(admin, id);
-  const updated = await admin.api.put(`${ADMIN_URL}/api/v1/admin/exams/${id}/structure`, {
-    headers: admin.headers,
-    data: { parts, examQuotas: current.examQuotas ?? [], expectedRevision: current.revision },
-  });
-  expect(updated.status(), await updated.text()).toBe(200);
-}
-
 async function sectionOf(admin: AdminApi, id: string, subjectCode: string): Promise<Scenario> {
   const section = allSections(await getStructure(admin, id)).find((item) => item.subjectCode === subjectCode);
   expect(section?.blocks?.[0]?.id, `môn ${subjectCode} có dòng lấy câu`).toBeTruthy();
   return { id, sectionId: section!.id };
-}
-
-/** Bài Đọc hiểu một dòng 2 × 10 có đủ 10 điều kiện vị trí (mẫu `TSA_PART_READING` như `tsa-reading-form`), tên dữ liệu tiếng Anh. */
-async function createReading(admin: AdminApi): Promise<Scenario> {
-  const file = resolve(REPO_ROOT, "apps/web-admin/src/features/exams/__tests__/fixtures/exam-templates-tsa.json");
-  const raw = JSON.parse(readFileSync(file, "utf8")) as { templates: Array<{ code: string; maxScore?: number | null; partCode?: string | null; structure: { parts: Part[] } }> };
-  const template = structuredClone(raw.templates.find((item) => item.code === "TSA_PART_READING")!);
-  const parts = template.structure.parts;
-  const part = parts[0]!;
-  const section = part.sections![0]!;
-  part.name = "TSA Reading";
-  section.blocks![0]!.name = "TSA Passage";
-  section.blocks![0]!.childConditions?.forEach((condition, index) => {
-    condition.label = `Skill ${index + 1}`;
-  });
-  section.mapidRules?.forEach((rule) => rule.unresolved?.forEach((node) => (node.name = "TSA Source")));
-  const id = await createExam(admin, {
-    code: `TSA-RF-RD-${RUN_ID}`.toUpperCase().slice(0, 30),
-    name: `TSA Row frame reading ${RUN_ID}`,
-    kind: "TSA",
-    scope: "PART",
-    ...(template.partCode ? { partCode: template.partCode } : {}),
-    durationMinutes: null,
-    maxScore: template.maxScore ?? 20,
-  });
-  await putParts(admin, id, parts);
-  return sectionOf(admin, id, "VAN");
 }
 
 async function openEditor(page: Page, scenario: Scenario, rowIndex = 0): Promise<void> {
@@ -117,11 +53,6 @@ async function openEditor(page: Page, scenario: Scenario, rowIndex = 0): Promise
   await expect(row).toBeVisible({ timeout: 20_000 });
   await row.getByRole("button", { name: EDIT_ROW }).click();
   await expect(page.locator("[data-form-row-editor]")).toBeVisible();
-}
-
-async function openReadingEditor(page: Page, scenario: Scenario): Promise<void> {
-  await openEditor(page, scenario);
-  await expect(page.locator("[data-tsa-reading-positions] tbody tr")).toHaveCount(10);
 }
 
 async function waitForSettled(page: Page): Promise<void> {
@@ -208,46 +139,7 @@ async function editorFrameFindings(page: Page): Promise<string[]> {
   return findings;
 }
 
-async function runMatrix(
-  browser: Browser,
-  screen: string,
-  scenario: Scenario,
-  open: (page: Page, scenario: Scenario) => Promise<void>,
-  allowLanguage: RegExp[],
-): Promise<{ geometry: string[]; clean: string[] }> {
-  const geometry: string[] = [];
-  const clean: string[] = [];
-  for (const cell of matrixCells()) {
-    const context = await openMatrixContext(browser, cell, ADMIN_URL);
-    try {
-      await loginAdmin(context, cell.lang);
-      await applyMatrixCookies(context, cell, ADMIN_URL);
-      const page = await context.newPage();
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await open(page, scenario);
-      await waitForSettled(page);
-      geometry.push(...(await editorFrameFindings(page)).map((finding) => `${screen} ${cellLabel(cell)} ${finding}`));
-      await expectMatrixClean(page, screen, cell, { allowLanguage, elementOverflow: ELEMENT_OVERFLOW }).catch((error: Error) => clean.push(error.message));
-    } finally {
-      await context.close();
-    }
-  }
-  return { geometry, clean };
-}
-
 test.describe("UNI-3007 biểu mẫu sửa dòng nằm trong khung đọc được", () => {
-  test("Đọc hiểu TSA: ma trận 1280/390 × sáng/tối × vi/en, mọi trường của 'Sửa dòng: Bài đọc' nằm trong khung, bảng 10 vị trí tự cuộn có dòng nhắc", async () => {
-    const scenario = await createReading(await openAdmin());
-    const browser = await launchMatrixBrowser();
-    try {
-      const { geometry, clean } = await runMatrix(browser, "row-editor-reading", scenario, openReadingEditor, [/^TSA\b/i, /TSA-RF-RD/i]);
-      expect(geometry, "biểu mẫu sửa dòng Đọc hiểu nằm trong phần nhìn thấy của khung").toEqual([]);
-      expect(clean, "mọi ô của ma trận sạch tràn trang, tương phản, ngôn ngữ").toEqual([]);
-    } finally {
-      await browser.close();
-    }
-  });
-
   test("HSA Văn (trước đợt TSA): biểu mẫu sửa dòng của nhóm 5 nằm trong khung ở 1280 và 390", async ({ browser }) => {
     const admin = await openAdmin();
     const id = await createExam(admin, { code: `HSA-RF-${RUN_ID}`.toUpperCase().slice(0, 30), name: `HSA Row frame ${RUN_ID}`, kind: "HSA", scope: "SUBJECT", subjectCode: "VAN" });

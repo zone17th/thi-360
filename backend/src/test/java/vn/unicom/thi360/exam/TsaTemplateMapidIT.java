@@ -90,14 +90,42 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Autowired private Flyway flyway;
 
     @Test
+    @Transactional
+    void defaultTsaTemplatesHaveNoMapidRulesAndReadCatalogZeroTimes() throws Exception {
+        hideSeededNodes();
+        loadTree();
+        for (JsonNode template : templates()) {
+            if (!"TSA".equals(template.path("kindCode").asText())) continue;
+            assertThat(resolution(template.path("structure").path("parts")))
+                    .as(template.path("code").asText()).isEmpty();
+            for (JsonNode part : template.path("structure").path("parts")) {
+                for (JsonNode section : part.path("sections")) {
+                    assertThat(section.has("mapidMode")).isFalse();
+                    assertThat(section.has("mapidRules")).isFalse();
+                }
+            }
+        }
+        for (String query : List.of("", "?kind=TSA", "?kind=tsa&subjectCode=ly", "?kind=HSA")) {
+            clearInvocations(catalog);
+            perform(get("/api/v1/admin/exam-templates" + query), null).andExpect(status().isOk());
+            verify(catalog, times(0)).listActiveGroupItems("KNOWLEDGE");
+            verify(catalog, times(0)).findEffectiveItemRefs(any());
+        }
+        String fullId = create("FULL", null, null);
+        assertThat(resolution(structure(fullId).path("parts"))).isEmpty();
+    }
+
+    @Test
     void eachDatabaseStoresItsOwnNode() throws Exception {
         UUID inA = UUID.randomUUID();
         UUID inB = UUID.randomUUID();
         Map<String, List<String>> a = onDatabase(null, db -> {
+            seedTemplateMapidRules(db);
             node(db, inA, "2D1", "TOAN", null);
             return resolution(stored(db, create("PART", "MATH", null)));
         });
         Map<String, List<String>> b = onDatabase(null, db -> {
+            seedTemplateMapidRules(db);
             node(db, inB, "2D1", "TOAN", null);
             return resolution(stored(db, create("PART", "MATH", null)));
         });
@@ -112,6 +140,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @ValueSource(strings = {"missing", "inactive", "inactiveParent", "otherSubject"})
     @Transactional
     void aCodeWithoutAnActiveNodeOfTheSubjectStays(String state) throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         UUID present = node(jdbc, UUID.randomUUID(), "2H2", "TOAN", null);
         switch (state) {
@@ -137,17 +166,17 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         }
         JsonNode science = structure(create("PART", "SCIENCE", null)).path("parts").get(0).path("sections").get(0);
         assertThat(science.path("mapidMode").asText()).isEqualTo("MATRIX");
-        // UNI-3060: một quy tắc nguồn của môn; mã giải được thành nút, mã còn lại chờ, theo thứ tự lưu.
+        // Một quy tắc nguồn của môn; mã giải được thành nút, mã còn lại chờ, theo thứ tự lưu.
         List<String> physics = resolution(structure(create("PART", "SCIENCE", null)).path("parts")).get("LY/rule/0");
         assertThat(physics).contains("node " + heat).contains("code LY12-851").doesNotContain("code LY12-834")
-                .hasSize(12);
+                .hasSize(2);
         assertThat(science.path("mapidRules").get(0).path("unresolved"))
                 .allSatisfy(code -> assertThat(code.path("name").asText()).isNotBlank());
         JsonNode parts = structure(create("PART", "MATH", null)).path("parts");
         Map<String, List<String>> rules = resolution(parts);
         assertThat(rules).hasSize(1);
         assertThat(rules.get("TOAN/rule/0")).contains("node " + present).contains("code 2D1", "code 2H5")
-                .doesNotContain("code 2H2").hasSize(23);
+                .doesNotContain("code 2H2").hasSize(4);
         JsonNode waiting = parts.get(0).path("sections").get(0).path("mapidRules").get(0).path("unresolved").get(0);
         assertThat(waiting.path("name").asText()).isNotBlank();
     }
@@ -155,6 +184,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Test
     @Transactional
     void aRuleThatLostEveryNodeIsCreatedReadAndSaved() throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         String id = create("PART", "MATH", null);
         JsonNode before = structure(id);
@@ -167,6 +197,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Test
     @Transactional
     void aCreatedExamIsNotChangedByLaterNodes() throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         String id = create("PART", "MATH", null);
         String before = storedText(jdbc, id);
@@ -186,6 +217,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Transactional
     void confirmedScopeChangeReloadAndListResolveLikeACreation(String scope, String part, String subject,
             String templateCode) throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         UUID math = node(jdbc, UUID.randomUUID(), "2D1", "TOAN", null);
         UUID physics = node(jdbc, UUID.randomUUID(), "LY12-834", "LY", null);
@@ -234,6 +266,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Test
     @Transactional
     void everyTemplateCodeResolvesOnTheWholeTree() throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         assertThat(loadTree()).isEqualTo(6515);
         int resolved = 0;
@@ -245,8 +278,8 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
                 resolved++;
             }
         }
-        // Một quy tắc nguồn mỗi môn (UNI-3060): FULL 5; ba mẫu phần 1, 1, 3; năm mẫu môn 1 mỗi mẫu.
-        assertThat(resolved).isEqualTo(15);
+        // Quy tắc nguồn gắn thử trên TOAN, VAN, LY: FULL 3; ba mẫu phần 1, 1, 1; ba mẫu môn 1 mỗi mẫu.
+        assertThat(resolved).isEqualTo(9);
     }
 
     /** UNI-3009: a template list reads the MAPID tree once at most, and not at all when no listed template names a code. */
@@ -254,6 +287,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @CsvSource({"'',1", "?kind=TSA,1", "?kind=tsa&subjectCode=ly,1", "?kind=HSA,0"})
     @Transactional
     void aTemplateListReadsTheTreeOnceAtMost(String query, int reads) throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         loadTree();
         clearInvocations(catalog);
@@ -296,6 +330,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Test
     @Transactional
     void aTemplateOfAnotherKindWithBrokenCodesLeavesTheHsaListAsItWas() throws Exception {
+        seedTemplateMapidRules(jdbc);
         hideSeededNodes();
         loadTree();
         String before = text(get("/api/v1/admin/exam-templates?kind=HSA"));
@@ -303,10 +338,10 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
         setStatus(jdbc, jdbc.queryForObject("SELECT id FROM catalog.catalog_item WHERE group_id = ? AND code = '2D1'",
                 UUID.class, KNOWLEDGE), INACTIVE);
         Map<String, List<String>> broken = resolution(listed("UNI3009_BROKEN"));
-        // UNI-3060: Toán has one SOURCE rule; its codes that do not resolve stay pending, the others become nodes.
+        // Toán có quy tắc SOURCE; mã không giải được ở trạng thái chờ, mã còn lại thành nút.
         assertThat(broken.get("TOAN/rule/0")).filteredOn(entry -> entry.startsWith("code "))
                 .containsExactly("code UNI3009-NO-NODE", "code 2D1");
-        assertThat(broken.get("TOAN/rule/0")).filteredOn(entry -> entry.startsWith("node ")).hasSize(21);
+        assertThat(broken.get("TOAN/rule/0")).filteredOn(entry -> entry.startsWith("node ")).hasSize(2);
         assertThat(text(get("/api/v1/admin/exam-templates?kind=HSA"))).isEqualTo(before);
     }
 
@@ -320,6 +355,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Transactional
     void aTemplateThatCannotBeResolvedFailsOnlyTheListsThatReturnIt(String pattern, String replacement)
             throws Exception {
+        seedTemplateMapidRules(jdbc);
         String before = text(get("/api/v1/admin/exam-templates?kind=HSA"));
         copyTsaPartMath("UNI3009_CORRUPT", pattern, replacement);
         perform(get("/api/v1/admin/exam-templates"), null).andExpect(status().isInternalServerError());
@@ -368,6 +404,7 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
     @Test
     void concurrentCreationsAndOneDeactivationLoseNoCode() throws Exception {
         onDatabase(null, db -> {
+            seedTemplateMapidRules(db);
             UUID node = node(db, UUID.randomUUID(), "2D1", "TOAN", null);
             DataSource target = Routing.TARGET.get();
             CyclicBarrier start = new CyclicBarrier(3);
@@ -425,6 +462,70 @@ class TsaTemplateMapidIT extends AbstractIntegrationTest {
             assertThat(db.queryForList(rows, String.class)).isEqualTo(before);
             return null;
         });
+    }
+
+    @Test
+    void theNoDefaultMapidMigrationLeavesExamsAndTemplatesOfOtherKindsAlone() throws Exception {
+        onDatabase("tsa templates no default mapid van matrix", db -> {
+            TsaStructureFixtures.insertExamRow(db, "hsa", "SUBJECT", null, "TOAN", "PER_PART", 60,
+                    java.math.BigDecimal.TEN);
+            String rows = """
+                    SELECT 'e' || to_jsonb(e)::text FROM exam.exam e
+                    UNION ALL SELECT 's' || to_jsonb(s)::text FROM exam.exam_structure s
+                    UNION ALL SELECT 't' || to_jsonb(t)::text FROM exam.exam_template t WHERE kind_code <> 'TSA'
+                    ORDER BY 1""";
+            List<String> before = db.queryForList(rows, String.class);
+            migrateThrough(Routing.TARGET.get(), "tsa templates no default mapid van matrix");
+            assertThat(tsaTemplates(db)).isEqualTo(9);
+            assertThat(db.queryForList(rows, String.class)).isEqualTo(before);
+            return null;
+        });
+    }
+
+    /**
+     * UNI-1764: mẫu chuẩn TSA không gắn MAPID mặc định. Các ca kiểm thử bộ giải {@code TemplateMapidResolver}
+     * gắn mã thử trong giao dịch / CSDL tạm của riêng ca đó để vẫn phủ đủ hành vi giải mã.
+     */
+    private void seedTemplateMapidRules(JdbcTemplate db) throws Exception {
+        Map<String, List<String[]>> codesBySubject = Map.of(
+                "TOAN", List.of(
+                        new String[] {"0D1", "Mệnh đề – Tập hợp"},
+                        new String[] {"2D1", "Hàm số"},
+                        new String[] {"2H2", "Vectơ và hệ tọa độ trong không gian"},
+                        new String[] {"2H5", "Phương pháp tọa độ trong không gian"}),
+                "LY", List.of(
+                        new String[] {"LY12-834", "Vật lí nhiệt"},
+                        new String[] {"LY12-851", "Khí lí tưởng"}),
+                "VAN", List.<String[]>of(
+                        new String[] {"VAN12-13282", "Đọc hiểu"}));
+        List<Map<String, Object>> rows = db.queryForList(
+                "SELECT code, structure::text AS structure FROM exam.exam_template WHERE kind_code = 'TSA'");
+        for (Map<String, Object> row : rows) {
+            ObjectNode structure = (ObjectNode) mapper.readTree((String) row.get("structure"));
+            for (JsonNode part : structure.path("parts")) {
+                for (JsonNode sectionNode : part.path("sections")) {
+                    ObjectNode section = (ObjectNode) sectionNode;
+                    String subject = section.path("subjectCode").asText();
+                    List<String[]> codes = codesBySubject.get(subject);
+                    if (codes == null) continue;
+                    section.put("mapidMode", "MATRIX");
+                    var rules = mapper.createArrayNode();
+                    var rule = mapper.createObjectNode()
+                            .put("id", "tsa-src-" + subject.toLowerCase())
+                            .put("type", "SOURCE");
+                    rule.set("nodeIds", mapper.createArrayNode());
+                    var unresolved = mapper.createArrayNode();
+                    for (String[] pair : codes) {
+                        unresolved.add(mapper.createObjectNode().put("code", pair[0]).put("name", pair[1]));
+                    }
+                    rule.set("unresolved", unresolved);
+                    rules.add(rule);
+                    section.set("mapidRules", rules);
+                }
+            }
+            db.update("UPDATE exam.exam_template SET structure = ?::jsonb WHERE code = ?",
+                    mapper.writeValueAsString(structure), row.get("code"));
+        }
     }
 
     private interface OnDatabase<T> {

@@ -61,10 +61,6 @@ const PLAYER_OVERFLOW = {
 const RAW_I18N_KEY_RE =
   /(?:^|[\s:([{"'`])((?:exams|attempt|storefront|catalog|questions|common|auth)\.[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_-]+)+)(?=$|[\s.,;:!?)\]"'`])/g;
 
-const ROW_EDITOR_SELECTOR = "[data-form-row-editor]";
-const ROW_EDITOR_CONTROL_SELECTOR = 'input, select, button, [role="combobox"], [role="radio"]';
-const ROW_EDITOR_BOUNDS_TOLERANCE_PX = 1;
-
 type ScreenApp = "admin" | "student";
 
 export interface TsaVisualScreen {
@@ -94,28 +90,21 @@ export const TSA_VISUAL_SCREENS: readonly TsaVisualScreen[] = [
     id: "admin-structure-math-matrix",
     app: "admin",
     specRefs: ["R-3", "R-6", "R-9", "R-13", "AC-63", "UNI-3060"],
-    description: "Cấu trúc Tư duy Toán học theo ma trận như Toán HSA: bốn dạng câu, lớp × độ khó, quy tắc MAPID của môn",
+    description: "Cấu trúc Tư duy Toán học theo ma trận như Toán HSA: bốn dạng câu, lớp × độ khó, mặc định Không giới hạn MAPID",
     dataSource: "Bản nháp TSA_FULL thật (môn TOAN)",
-  },
-  {
-    id: "admin-structure-reading-unit-error",
-    app: "admin",
-    specRefs: ["R-3", "AC-97", "AC-99", "AC-102", "R-13", "AC-63"],
-    description: "Đọc hiểu đổi đơn vị ma trận môn sang Tỷ lệ % và báo lỗi nhập 37.55%",
-    dataSource: "Bản nháp TSA_FULL thật (môn VAN) + thao tác đổi đơn vị ma trận trên UI",
   },
   {
     id: "admin-structure-reading",
     app: "admin",
-    specRefs: ["R-4", "R-6", "AC-16", "AC-17", "AC-18", "AC-20", "AC-81", "AC-104", "R-13", "AC-63"],
-    description: "Tư duy Đọc hiểu mở trình sửa dòng với bảng 10 vị trí câu con",
-    dataSource: "Bản nháp TSA_FULL thật (môn VAN) + mở RowEditor thật",
+    specRefs: ["R-4", "R-6", "R-13", "AC-63", "UNI-1764"],
+    description: "Tư duy Đọc hiểu (Ngữ văn) theo ma trận như Toán HSA: 2 bài đọc × 10 câu con, độ khó 4/8/8, ẩn Khối lớp, mặc định Không giới hạn MAPID",
+    dataSource: "Bản nháp TSA_FULL thật (môn VAN)",
   },
   {
     id: "admin-structure-science-matrix",
     app: "admin",
     specRefs: ["R-5", "R-13", "AC-63", "UNI-3060"],
-    description: "Khoa học Hóa học theo ma trận như Toán HSA: dòng chùm 4 câu và 5 câu, lớp × độ khó, quy tắc MAPID của môn",
+    description: "Khoa học Hóa học theo ma trận như Toán HSA: dòng chùm 4 câu và 5 câu, lớp × độ khó, mặc định Không giới hạn MAPID",
     dataSource: "Bản nháp TSA_FULL thật (môn HOA)",
   },
   {
@@ -487,122 +476,6 @@ async function runTsaVisualAudit(
     }
   }
   expect(await auditRawI18nKeys(page), `${screenId} ${cellLabel(cell)}: lộ raw i18n key`).toEqual([]);
-}
-
-async function expectRowEditorWithinVisibleBounds(page: Page, screenId: string, cell: MatrixCell): Promise<void> {
-  const audit = await page.evaluate(
-    ({ editorSelector, controlSelector, tolerance }) => {
-      const editor = document.querySelector(editorSelector);
-      if (!editor) return { found: false, header: "", violations: [] as string[] };
-
-      const round1 = (value: number) => Math.round(value * 10) / 10;
-      const clean = (raw: string | null | undefined) => (raw ?? "").replace(/\s+/g, " ").trim();
-      const readLabelledBy = (el: Element): string => {
-        const ids = el.getAttribute("aria-labelledby")?.trim();
-        return ids ? clean(ids.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ")) : "";
-      };
-      const controlLabel = (el: Element): string => {
-        const labels = "labels" in el ? (el as HTMLInputElement).labels : null;
-        const fromLabels = labels?.length ? clean([...labels].map((item) => item.textContent ?? "").join(" ")) : "";
-        const attrFallback = ["placeholder", "title", "name", "data-set-field", "data-form-field", "data-field"]
-          .map((attr) => clean(el.getAttribute(attr)))
-          .find(Boolean);
-        return (
-          readLabelledBy(el) ||
-          clean(el.getAttribute("aria-label")) ||
-          fromLabels ||
-          (el.tagName === "SELECT" ? "" : clean(el.textContent)) ||
-          attrFallback ||
-          "(không nhãn)"
-        ).slice(0, 80);
-      };
-      const controlTag = (el: Element): string => {
-        const base = el.tagName.toLowerCase();
-        const type = el.getAttribute("type");
-        const role = el.getAttribute("role");
-        if (base === "input" && type) return `input[type=${type}]`;
-        return role ? `${base}[role=${role}]` : base;
-      };
-      const isVisuallyHidden = (el: Element): boolean => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width <= 1 || rect.height <= 1) return true;
-        for (let node: Element | null = el; node; node = node.parentElement) {
-          const s = getComputedStyle(node);
-          if (s.display === "none" || s.visibility === "hidden" || s.visibility === "collapse") return true;
-          const r = node.getBoundingClientRect();
-          if ((s.overflowX !== "visible" || s.overflowY !== "visible") && r.width <= 1 && r.height <= 1) return true;
-        }
-        return false;
-      };
-
-      const viewportWidth = document.documentElement.clientWidth;
-      let visibleLeft = 0;
-      let visibleRight = viewportWidth;
-      for (let node = editor.parentElement; node; node = node.parentElement) {
-        if (getComputedStyle(node).overflowX !== "visible") {
-          const r = node.getBoundingClientRect();
-          visibleLeft = Math.max(visibleLeft, r.left);
-          visibleRight = Math.min(visibleRight, r.right);
-        }
-      }
-
-      const formatClip = (subject: string, rect: { left: number; right: number }): string | null => {
-        const overLeft = Math.max(0, visibleLeft - rect.left);
-        const overRight = Math.max(0, rect.right - visibleRight);
-        if (overLeft <= tolerance && overRight <= tolerance) return null;
-        return `${subject} [${round1(rect.left)}..${round1(rect.right)}] bị cắt (trái -${round1(overLeft)}px, phải +${round1(overRight)}px)`;
-      };
-
-      const editorLabel =
-        readLabelledBy(editor) || clean(editor.getAttribute("aria-label")) || clean(editor.querySelector("h3")?.textContent) || clean(editor.getAttribute("data-form-row-editor")) || "RowEditor";
-      const violations: string[] = [];
-      const editorClip = formatClip(`khung RowEditor "${editorLabel}"`, editor.getBoundingClientRect());
-      if (editorClip) violations.push(editorClip);
-
-      // Chỉ miễn control trong <table> thuộc vùng cuộn bảng con khi khung vùng cuộn nằm gọn trong vùng nhìn thấy (DESIGN.md:267,281).
-      const validTableScrollers = new Set<Element>();
-      const seenScrollers = new Set<Element>();
-      for (const table of editor.querySelectorAll("table")) {
-        if (isVisuallyHidden(table)) continue;
-        for (let node = table.parentElement; node && node !== editor; node = node.parentElement) {
-          const overflowX = getComputedStyle(node).overflowX;
-          if (overflowX !== "auto" && overflowX !== "scroll") continue;
-          const named = Boolean(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby"));
-          if (node.getAttribute("role") !== "region" || !named || (node as HTMLElement).tabIndex < 0) continue;
-          if (seenScrollers.has(node)) continue;
-          seenScrollers.add(node);
-          const name = readLabelledBy(node) || clean(node.getAttribute("aria-label")) || clean(node.getAttribute("aria-labelledby")) || "(không nhãn)";
-          const clip = formatClip(`vùng cuộn bảng "${name}"`, node.getBoundingClientRect());
-          if (clip) violations.push(clip);
-          else validTableScrollers.add(node);
-        }
-      }
-
-      const isInsideValidTableScroller = (el: Element): boolean => {
-        const table = el.closest("table");
-        if (!table || !editor.contains(table)) return false;
-        for (let node = table.parentElement; node && node !== editor; node = node.parentElement) {
-          if (validTableScrollers.has(node)) return true;
-        }
-        return false;
-      };
-
-      for (const control of editor.querySelectorAll(controlSelector)) {
-        if (isVisuallyHidden(control) || isInsideValidTableScroller(control)) continue;
-        const radioLabel = control.tagName === "INPUT" && control.getAttribute("type")?.toLowerCase() === "radio" ? control.closest("label") : null;
-        const box = radioLabel && editor.contains(radioLabel) ? radioLabel : control;
-        const clip = formatClip(`${controlTag(control)} "${controlLabel(control)}"`, box.getBoundingClientRect());
-        if (clip) violations.push(clip);
-      }
-
-      return { found: true, header: `khung "${editorLabel}", vùng nhìn thấy [${round1(visibleLeft)}..${round1(visibleRight)}] (khung nhìn ${viewportWidth}px)`, violations };
-    },
-    { editorSelector: ROW_EDITOR_SELECTOR, controlSelector: ROW_EDITOR_CONTROL_SELECTOR, tolerance: ROW_EDITOR_BOUNDS_TOLERANCE_PX },
-  );
-
-  const tag = `${screenId} ${cellLabel(cell)}`;
-  expect(audit.found, `${tag}: không tìm thấy khung biểu mẫu "Sửa dòng" (${ROW_EDITOR_SELECTOR})`).toBe(true);
-  expect(audit.violations, `${tag}: biểu mẫu "Sửa dòng" bị cắt theo chiều ngang (${audit.header}):\n- ${audit.violations.join("\n- ")}`).toEqual([]);
 }
 
 async function runScreenMatrix(
@@ -1424,7 +1297,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     await runAdminMatrix("admin-structure-math-matrix", async (page, cell) => {
       await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullMathSectionId}`);
       await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 25_000 });
-      await expect(page.getByTestId("mapid-rules-table")).toBeVisible();
+      await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
       await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-structure-math-matrix", cell, {
@@ -1435,58 +1308,18 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     });
   });
 
-  test("04. admin-structure-reading-unit-error: Đọc hiểu đổi % & lỗi nhập 37.55%", async () => {
-    const s = getState();
-    await runAdminMatrix("admin-structure-reading-unit-error", async (page, cell) => {
-      await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullReadingSectionId}`);
-      const refBlock = page.locator("[data-reference-block]").first();
-      await expect(refBlock).toBeVisible({ timeout: 25_000 });
-      if ((await refBlock.getAttribute("open")) === null) {
-        await refBlock.locator("summary").first().click();
-      }
-      const unitGroup = page.locator('[data-matrix-unit="SUBJECT"]');
-      await expect(unitGroup).toBeVisible({ timeout: 20_000 });
-      const percentRadio = unitGroup.getByRole("radio", { name: cell.lang === "en" ? "Percent" : "Tỷ lệ %" });
-      await percentRadio.click();
-      const confirmDialog = page.getByRole("dialog");
-      await expect(confirmDialog).toBeVisible({ timeout: 10_000 });
-      await confirmDialog
-        .getByRole("button", { name: cell.lang === "en" ? "Change unit" : "Đổi đơn vị", exact: true })
-        .click();
-      const draftPanel = page.locator("[data-matrix-unit-draft]");
-      await expect(draftPanel).toBeVisible({ timeout: 20_000 });
-      await expect(
-        draftPanel.getByRole("heading", { name: cell.lang === "en" ? "Re-enter in Percent" : "Nhập lại theo Tỷ lệ %" }),
-      ).toBeVisible();
-      await expect(percentRadio).toBeDisabled();
-      await draftPanel.locator('[data-draft-dimension="DIFFICULTY"] input').first().fill("37.55");
-      await expect(draftPanel.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
-      await waitForSettled(page);
-      await runTsaVisualAudit(page, "admin-structure-reading-unit-error", cell, {
-        elementOverflow: ADMIN_OVERFLOW,
-        // UNI-2998: ExamStructureAlertsBanner chưa bọc tên phần trong [data-exam-content].
-        allowLanguage: [...s.readingAllow, ...(cell.lang === "en" ? s.partDurationAllow : [])],
-      });
-    });
-  });
-
-  test("05. admin-structure-reading: Tư duy Đọc hiểu (VAN) mở sửa dòng & 10 vị trí", async () => {
+  test("05. admin-structure-reading: Tư duy Đọc hiểu (VAN) theo ma trận như Toán HSA", async () => {
     const s = getState();
     await runAdminMatrix("admin-structure-reading", async (page, cell) => {
       await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullReadingSectionId}`);
-      await expect(page.locator("[data-tsa-reading-totals-type]")).toBeVisible({ timeout: 25_000 });
-      const editBtn = page.locator("tr[data-form-row]").first().getByRole("button", { name: /^(?:Sửa dòng|Edit row)/ });
-      await editBtn.click();
-      await expect(page.locator("[data-tsa-reading-row]")).toBeVisible({ timeout: 20_000 });
-      await expect(page.locator("[data-tsa-reading-row] [data-tsa-reading-fixed-total]")).toBeVisible();
-      await expect(page.locator('[data-form-row-editor] [data-testid="mapid-rules-table"]')).toBeVisible();
-      await expect(page.locator("table[data-tsa-reading-positions] tbody tr")).toHaveCount(10);
+      await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
+      await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-structure-reading", cell, {
         elementOverflow: ADMIN_OVERFLOW,
-        allowLanguage: s.readingAllow,
+        allowLanguage: [...s.readingAllow, ...(cell.lang === "en" ? s.partDurationAllow : [])],
       });
-      await expectRowEditorWithinVisibleBounds(page, "admin-structure-reading", cell);
     });
   });
 
@@ -1495,6 +1328,7 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
     await runAdminMatrix("admin-structure-science-matrix", async (page, cell) => {
       await page.goto(`${ADMIN_URL}/exams/${s.draftFullId}/structure?section=${s.draftFullHoaSectionId}`);
       await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
       await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
       await waitForSettled(page);
       await runTsaVisualAudit(page, "admin-structure-science-matrix", cell, {

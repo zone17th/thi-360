@@ -129,10 +129,9 @@ async function createTsaExam(
 
 async function editFirstRowName(page: Page, examId: string, sectionId: string, suffix: string): Promise<string> {
   await page.goto(`${ADMIN_URL}/exams/${examId}/structure?section=${sectionId}`);
-  const rows = page.locator("[data-form-row]");
-  await expect(rows.first()).toBeVisible();
-  await rows.first().getByRole("button", { name: /^Sửa dòng/ }).click();
-  const nameInput = page.getByRole("textbox", { name: /^Tên nhóm/ });
+  const row = page.locator("[data-matrix-row]").first();
+  await expect(row).toBeVisible();
+  const nameInput = row.getByRole("textbox", { name: /^Tên hiển thị dòng 1$/ });
   const nextName = `${await nameInput.inputValue()} ${suffix}`;
   await nameInput.fill(nextName);
   await expect(page.getByText("Có thay đổi chưa lưu")).toBeVisible();
@@ -180,7 +179,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
 
     await expect(page.getByText(SAVE_ERROR_TEXT).first()).toBeVisible();
-    await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
+    await expect(page.getByRole("textbox", { name: /^Tên hiển thị dòng 1$/ })).toHaveValue(editedName);
     await expect(page.getByText("Có thay đổi chưa lưu")).toBeVisible();
 
     await saveStructureInUi(page, id);
@@ -212,7 +211,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
 
     await expect(page.getByText(CONFLICT_TEXT).first()).toBeVisible();
-    await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
+    await expect(page.getByRole("textbox", { name: /^Tên hiển thị dòng 1$/ })).toHaveValue(editedName);
     await expect(page.getByText("Có thay đổi chưa lưu")).toBeVisible();
   });
 
@@ -240,7 +239,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     await saveButton.click();
 
     await expect(page.getByText(SAVE_ERROR_TEXT).first()).toBeVisible();
-    await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
+    await expect(page.getByRole("textbox", { name: /^Tên hiển thị dòng 1$/ })).toHaveValue(editedName);
 
     const [retryResponse] = await Promise.all([
       page.waitForResponse((item) => item.url().endsWith(`/exams/${id}/structure`) && item.request().method() === "PUT"),
@@ -248,7 +247,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     ]);
     expect(retryResponse.status()).toBe(412);
     await expect(page.getByText(CONFLICT_TEXT).first()).toBeVisible();
-    await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
+    await expect(page.getByRole("textbox", { name: /^Tên hiển thị dòng 1$/ })).toHaveValue(editedName);
   });
 });
 

@@ -137,11 +137,12 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
   TSA: {
     defaultEnforcement: "REFERENCE",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
-    hideGrade: [],
-    // Toán và Khoa học dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu giữ danh sách dòng.
-    matrix: ["TOAN", "LY", "HOA", "SINH"],
-    rows: ["VAN"],
+    percent: { MATRIX: "NONE", ROWS: "NONE" },
+    hideGrade: ["VAN"],
+    // Cả 5 môn TSA dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu không khai khối lớp (R-4).
+    // Giữ REFERENCE_WITH_APPLY (không khóa công tắc Bắt buộc ↔ Chỉ đối chiếu, khớp hướng bỏ khóa theo mẫu uniworkos 1769).
+    matrix: ["TOAN", "VAN", "LY", "HOA", "SINH"],
+    rows: [],
   },
 };
 
@@ -167,7 +168,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     gradeOptional: kind === "VACT" && (subject === "VIETNAMESE" || subject === "SCIENTIFIC_THINKING"),
     gradeMixedColumn: kind === "VACT" && subject === "TOAN",
     flexibleSets: kind === "VACT" && subject === "TOAN",
-    mapidFlow: !matrix && (kind === "TSA" || ROW_RULE_SUBJECTS.includes(subject)) ? "ROW_RULES" : "HSA_RULES",
+    mapidFlow: !matrix && ROW_RULE_SUBJECTS.includes(subject) ? "ROW_RULES" : "HSA_RULES",
     // Only BCA history carries a set-source tag (SU_TU_LIEU_LICH_SU) in its template; V-ACT matches the other kinds (uniworkos 1766).
     setSource: matrix && kind === "BCA" && subject === "SU",
     kindRules: kind === "TSA" && !matrix,

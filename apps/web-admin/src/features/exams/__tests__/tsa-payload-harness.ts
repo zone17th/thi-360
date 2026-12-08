@@ -159,16 +159,7 @@ export interface OpenTsaRowsOptions extends BootTsaOptions {
   subjectCode?: string;
 }
 
-export async function openTsaRowsAndSaveUnchanged(options: OpenTsaRowsOptions = {}) {
-  return openAndSaveUnchanged(options, async (user) => {
-    await screen.findByRole("heading", { name: tsaTexts.ui.rowsHeading });
-    const row = document.querySelector<HTMLElement>("[data-form-row]")!;
-    await user.click(row.querySelector<HTMLElement>("button")!);
-    return { rowId: row.dataset.formRow!, nameField: await screen.findByRole("textbox", { name: new RegExp(tsaTexts.ui.rowName) }) };
-  });
-}
-
-/** Toán và Khoa học TSA mở MT như Toán HSA (UNI-3060): sửa tên hiển thị dòng đầu qua form thật, lưu, rồi trả tên về để so sâu cả thân. */
+/** Cả 5 môn TSA mở MT như Toán HSA (uniworkos 1764): sửa tên hiển thị dòng đầu qua form thật, lưu, rồi trả tên về để so sâu cả thân. */
 export async function openTsaMatrixAndSaveUnchanged(options: OpenTsaRowsOptions = {}) {
   return openAndSaveUnchanged(options, async () => {
     await waitFor(() => expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull());

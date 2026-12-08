@@ -43,7 +43,6 @@ import vn.unicom.thi360.exam.spi.PublishedExamPort;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingExam;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.DevTsaContract;
 import vn.unicom.thi360.exam.tsa.TsaPaperReader.NumberedQuestion;
-import vn.unicom.thi360.exam.tsa.TsaPaperReader.ReadingPosition;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.questionbank.spi.AnswerFormat;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
@@ -69,14 +68,16 @@ class TsaSeedsIT extends AbstractIntegrationTest {
         PublishedExamSetSupport.ensureBuilt(context);
     }
 
-    /** UNI-3060: Math is a matrix like HSA Math, so the paper meets the matrix, not 40 fixed positions. */
+    /** UNI-1764 (08/12): Math is a matrix like HSA Math without default MAPID restriction. */
     @Test
     void tsaAc10MathMatrixHoldsStaysDeterministicAndVariesAtQuestion1() {
         DevTsaContract contract = TsaPaperReader.loadDevTsaContract(mapper);
         UUID fullExamId = TsaPaperReader.lookupExamId(jdbc, contract.fullExam());
         ServingExam serving = publishedExams.findServing(fullExamId).orElseThrow();
         String mathPartId = serving.version().parts().getFirst().id();
-        Set<String> mathMapids = TsaPaperReader.loadAppendixAMapids(mapper);
+        PublishedExamPort.PublishedScoring frozenScoring = publishedExams
+                .loadScoring(fullExamId, serving.version().versionNo())
+                .orElseThrow();
 
         List<Long> seeds = TsaPaperReader.loadSeeds();
         Set<UUID> pos1Picks = new LinkedHashSet<>();
@@ -86,7 +87,8 @@ class TsaSeedsIT extends AbstractIntegrationTest {
             GeneratedPaper paper = solver.generate(
                     fullExamId, serving.version().versionNo(), List.of(mathPartId), List.of(), seed, Set.of());
             List<NumberedQuestion> units = TsaPaperReader.readPaper(jdbc, mapper, paper);
-            TsaPaperReader.assertMathMatrix(units, mathMapids, seed);
+            TsaPaperReader.assertMathMatrix(units, seed);
+            TsaPaperReader.assertScoringOnePointPerQuestion(frozenScoring, units, seed);
 
             Set<UUID> seen = new LinkedHashSet<>();
             for (int p = 0; p < units.size(); p++) {
@@ -114,8 +116,9 @@ class TsaSeedsIT extends AbstractIntegrationTest {
         ServingExam serving = publishedExams.findServing(readingExamId).orElseThrow();
         assertThat(serving.version().parts()).hasSize(1);
         String partId = serving.version().parts().getFirst().id();
-        List<ReadingPosition> readingPositions = TsaPaperReader.loadReadingPositions(mapper);
-        String readingRootCode = TsaPaperReader.readingSourceRootCode(mapper);
+        PublishedExamPort.PublishedScoring frozenScoring = publishedExams
+                .loadScoring(readingExamId, serving.version().versionNo())
+                .orElseThrow();
 
         List<Long> seeds = TsaPaperReader.loadSeeds();
         for (int i = 0; i < seeds.size(); i++) {
@@ -124,16 +127,20 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                     readingExamId, serving.version().versionNo(), List.of(partId), List.of(), seed, Set.of());
             List<NumberedQuestion> units = TsaPaperReader.readPaper(jdbc, mapper, paper);
             assertThat(units).as("seed %d reading units", seed).hasSize(20);
+            TsaPaperReader.assertScoringOnePointPerQuestion(frozenScoring, units, seed);
 
             Map<UUID, List<NumberedQuestion>> byRoot = new LinkedHashMap<>();
+            Map<String, Integer> levels = new LinkedHashMap<>();
             for (int qIdx = 0; qIdx < units.size(); qIdx++) {
                 NumberedQuestion unit = units.get(qIdx);
                 assertThat(unit.number()).isEqualTo(qIdx + 1);
                 assertThat(unit.rootType()).isEqualTo(QuestionType.QUESTION_SET);
                 unit.assertValidTsaShape();
                 byRoot.computeIfAbsent(unit.rootQuestionId(), ignored -> new ArrayList<>()).add(unit);
+                levels.merge(unit.effectiveLevelCode(), 1, Integer::sum);
             }
             assertThat(byRoot).as("seed %d distinct reading passages", seed).hasSize(2);
+            assertThat(levels).as("seed %d reading difficulty matrix", seed).isEqualTo(Map.of("NB", 4, "TH", 8, "VD", 8));
 
             List<List<NumberedQuestion>> sets = new ArrayList<>(byRoot.values());
             assertThat(units.subList(0, 10)).containsExactlyElementsOf(sets.get(0));
@@ -152,14 +159,6 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                 assertThat(children.stream().map(NumberedQuestion::questionId).toList())
                         .as("seed %d set %s authored child order", seed, rootId)
                         .containsExactlyElementsOf(authoredChildIds);
-
-                for (int pos = 0; pos < 10; pos++) {
-                    NumberedQuestion child = children.get(pos);
-                    ReadingPosition expected = readingPositions.get(pos);
-                    assertThat(child.type()).isEqualTo(expected.answerType());
-                    assertThat(child.ownLevelCode()).isEqualTo(expected.difficultyCode());
-                    assertThat(child.matchesAnyKnowledgeCode(Set.of(readingRootCode))).isTrue();
-                }
             }
 
             if (i < 3) {
