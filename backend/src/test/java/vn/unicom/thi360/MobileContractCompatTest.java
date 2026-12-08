@@ -91,6 +91,14 @@ class MobileContractCompatTest {
         assertThat(findBreakingChanges(baseline, optionalAddition)).isEmpty();
     }
 
+    /**
+     * Trường tùy chọn bỏ có chủ đích so với bản ghim UNI-2820. {@code blankNumberStart} (UNI-3078): số ô trống của câu chùm
+     * lấy theo số câu con khi trộn câu; app cũ thiếu trường thì tự đánh từ 1 như trước, app mới không đọc trường này.
+     */
+    private static final Set<String> INTENTIONAL_REMOVALS = Set.of(
+            "components.schemas.AttemptReviewQuestionBody.properties: missing property blankNumberStart",
+            "components.schemas.QuestionSet.allOf[1].properties: missing property blankNumberStart");
+
     @Test
     void currentMobileContractIsBackwardCompatibleWithPinnedUni2820AndExposesTsaOptionalFields() throws Exception {
         JsonNode pinned = loadPinnedUni2820();
@@ -98,7 +106,7 @@ class MobileContractCompatTest {
 
         assertThat(pinned.path("paths").size()).isPositive();
         assertThat(pinned.path("components").path("schemas").size()).isPositive();
-        assertThat(findBreakingChanges(pinned, current)).isEmpty();
+        assertThat(findBreakingChanges(pinned, current)).containsExactlyInAnyOrderElementsOf(INTENTIONAL_REMOVALS);
 
         JsonNode currSchemas = current.path("components").path("schemas");
         assertOptionalProperty(currSchemas, "StartAttemptResponse", "shortage");
