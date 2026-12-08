@@ -234,6 +234,32 @@ describe("ExamDetailView", () => {
     expect(container.textContent).not.toMatch(/thời hạn|hạn sử dụng/i);
   });
 
+  it("mục tiêu và đối tượng phù hợp nằm trong lưới auto-fit riêng tách khỏi mô tả để giãn đều đủ bề rộng thẻ (UNI-1780)", () => {
+    const view = renderWithProviders(<ExamDetailView product={FULL_DETAIL} />);
+
+    const description = screen.getByText(FULL_DETAIL.description!);
+    const objectivesCol = screen.getByRole("heading", { level: 2, name: "Mục tiêu" }).parentElement!;
+    const audienceCol = screen.getByRole("heading", { level: 2, name: "Đối tượng phù hợp" }).parentElement!;
+    const columnsGrid = objectivesCol.parentElement!;
+
+    expect(columnsGrid).toBe(audienceCol.parentElement);
+    expect(columnsGrid).toHaveClass("grid", "grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))]");
+    expect(columnsGrid.children).toHaveLength(2);
+    expect(columnsGrid).not.toContainElement(description);
+    expect(objectivesCol).toHaveClass("min-w-0");
+    expect(audienceCol).toHaveClass("min-w-0");
+    view.unmount();
+
+    // Chỉ có mô tả (không có mục tiêu và đối tượng): không dựng lưới rỗng.
+    const descOnly = renderWithProviders(
+      <ExamDetailView product={{ ...FULL_DETAIL, objectives: undefined, audience: undefined }} />,
+    );
+    const introSection = screen.getByRole("heading", { level: 1, name: FULL_DETAIL.name }).closest("section")!;
+    expect(within(introSection).getByText(FULL_DETAIL.description!)).toBeInTheDocument();
+    expect(introSection.querySelector(".grid")).toBeNull();
+    descOnly.unmount();
+  });
+
   it("chưa cấu hình kênh hỗ trợ: 'Thông tin liên hệ đang được cập nhật', không bịa số", () => {
     renderWithProviders(<ExamDetailView product={FULL_DETAIL} />);
 

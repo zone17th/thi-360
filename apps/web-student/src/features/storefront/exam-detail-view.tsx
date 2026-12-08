@@ -204,28 +204,30 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
                 </p>
               )}
               {(product.objectives || product.audience || product.description) && (
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4 pt-1">
+                <div className="flex flex-col gap-4 pt-1">
                   {product.description && (
-                    <div className="col-span-full flex flex-col gap-1">
-                      <p data-exam-content className="text-text-secondary">
-                        {product.description}
-                      </p>
-                    </div>
+                    <p data-exam-content className="text-text-secondary">
+                      {product.description}
+                    </p>
                   )}
-                  {product.objectives && (
-                    <div className="flex flex-col gap-1">
-                      <h2 className="text-label font-semibold text-text">{t("objectives")}</h2>
-                      <p data-exam-content className="text-text-muted">
-                        {product.objectives}
-                      </p>
-                    </div>
-                  )}
-                  {product.audience && (
-                    <div className="flex flex-col gap-1">
-                      <h2 className="text-label font-semibold text-text">{t("audience")}</h2>
-                      <p data-exam-content className="text-text-muted">
-                        {product.audience}
-                      </p>
+                  {(product.objectives || product.audience) && (
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+                      {product.objectives && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <h2 className="text-label font-semibold text-text">{t("objectives")}</h2>
+                          <p data-exam-content className="text-text-muted">
+                            {product.objectives}
+                          </p>
+                        </div>
+                      )}
+                      {product.audience && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <h2 className="text-label font-semibold text-text">{t("audience")}</h2>
+                          <p data-exam-content className="text-text-muted">
+                            {product.audience}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
