@@ -26,7 +26,7 @@ import {
 import { FileText, Plus, Search, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { StatusFilterTabs } from "@/components/list-filter/status-filter-tabs";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
 import { usePermissions } from "@/features/session/session-provider";
@@ -57,13 +57,42 @@ const SCOPES: ExamScope[] = ["FULL", "PART", "SUBJECT"];
 const STATUSES: ExamStatus[] = ["DRAFT", "PUBLISHED", "DISCONTINUED"];
 const CHECK_STATUSES: ExamCheckStatus[] = ["UNCHECKED", "VALID", "INVALID", "NEEDS_RECHECK"];
 
+/**
+ * Ẩn cột ưu tiên thấp theo bề rộng khung chứa bảng (DESIGN.md 5.9) và thu gọn đệm ngang ô (`px-3`)
+ * để 10 cột vừa khung ở 1920px (cả khi mở rộng menu), các cột còn lại vừa khung ở ≥1440px không phải cuộn ngang;
+ * màn hẹp hơn thì cuộn ngang trong khung `Table`, dưới 640px chuyển sang `ListCard`.
+ */
 const DROP_LOW_PRIORITY_COLUMNS = [
   "@container",
-  "@max-[86rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
-  "@max-[78rem]:[&_:is(th,td):has([data-col=format])]:hidden",
-  "@max-[72rem]:[&_:is(th,td):has([data-col=choice])]:hidden",
-  "@max-[66rem]:[&_:is(th,td):has([data-col=kind])]:hidden",
+  "[&_:is(th,td:not([colspan]))]:px-3",
+  "[&_:is(th,td:not([colspan])):first-child]:ps-4",
+  "[&_:is(th,td:not([colspan])):last-child]:pe-4",
+  "@max-[94rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
+  "@max-[84rem]:[&_:is(th,td):has([data-col=format])]:hidden",
+  "@max-[78rem]:[&_:is(th,td):has([data-col=choice])]:hidden",
+  "@max-[70rem]:[&_:is(th,td):has([data-col=kind])]:hidden",
 ].join(" ");
+
+/** Chèn điểm ngắt dòng sau `_` (trình duyệt đã tự ngắt sau `-`), tránh gãy giữa chữ với mã dài. */
+function BreakableCode({ code }: { code: string }) {
+  if (!code.includes("_")) return code;
+  const parts = code.split("_");
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {part}
+          {index < parts.length - 1 && (
+            <>
+              _
+              <wbr />
+            </>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 const CREATE_EXAM_HREF = "/exams/new";
 
@@ -183,14 +212,16 @@ export function ExamListView() {
         header: t("list.table.exam"),
         enableSorting: false,
         cell: ({ row }) => (
-          <div className="flex min-w-48 flex-col">
+          <div className="flex min-w-44 max-w-[17.5rem] flex-col">
             <Link
               href={examTabHref(row.original.id, "general")}
               className={cn("rounded-sm font-semibold text-primary-text hover:underline", focusRing)}
             >
-              <span className="line-clamp-2">{row.original.name}</span>
+              <span className="line-clamp-2 wrap-break-word">{row.original.name}</span>
             </Link>
-            <span className="text-caption wrap-anywhere text-text-muted">{row.original.code}</span>
+            <span className="text-caption wrap-break-word text-text-muted">
+              <BreakableCode code={row.original.code} />
+            </span>
           </div>
         ),
       },
@@ -198,7 +229,11 @@ export function ExamListView() {
         id: "kind",
         header: () => <span data-col="kind">{t("list.table.kind")}</span>,
         enableSorting: false,
-        cell: ({ row }) => <span data-col="kind">{kindLabel(row.original.kind)}</span>,
+        cell: ({ row }) => (
+          <span data-col="kind" className="block max-w-28">
+            {kindLabel(row.original.kind)}
+          </span>
+        ),
       },
       {
         id: "format",
@@ -221,8 +256,8 @@ export function ExamListView() {
         header: t("list.table.structure"),
         enableSorting: false,
         cell: ({ row }) => (
-          <div className="flex flex-col items-start gap-1">
-            <span className="whitespace-nowrap tabular-nums">{structureText(row.original)}</span>
+          <div className="flex min-w-30 flex-col items-start gap-1">
+            <span className="tabular-nums">{structureText(row.original)}</span>
             {row.original.hasEssay && <Badge>{t("list.essay")}</Badge>}
           </div>
         ),
@@ -541,7 +576,7 @@ export function ExamListView() {
 function ChoiceCell({ text }: { text: string | null }) {
   const t = useTranslations("exams.list");
   return (
-    <span data-col="choice" className="block min-w-28">
+    <span data-col="choice" className="block min-w-24 max-w-[10.5rem]">
       {text ?? (
         <span className="text-text-muted">
           <span aria-hidden>—</span>
@@ -568,7 +603,7 @@ function ExamCheckCell({ exam }: { exam: ExamSummary }) {
   const { status, issueCount } = exam.check;
   // G3: cột Kiểm tra nằm sát cột Thao tác (ghim): đặt bề rộng tối thiểu để chip và ghi chú không bị cột ghim che.
   return (
-    <div className="flex min-w-44 flex-col items-start gap-0.5 pr-2">
+    <div className="flex min-w-36 flex-col items-start gap-0.5">
       <StatusChip tone={EXAM_CHECK_TONE[status]}>
         {status === "INVALID" ? t("checkStatus.issues", { count: issueCount }) : t(`checkStatus.${status}`)}
       </StatusChip>

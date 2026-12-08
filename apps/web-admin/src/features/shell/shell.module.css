@@ -3,7 +3,9 @@
   --bar-height: 3.5rem;
   --gutter: 2rem;
   --motion: 220ms cubic-bezier(0.22, 0.75, 0.2, 1);
+  position: relative;
   height: 100dvh;
+  overflow: clip;
   display: grid;
   grid-template: var(--bar-height) minmax(0, 1fr) / var(--nav-width) minmax(0, 1fr);
   color: var(--color-text);
@@ -61,11 +63,16 @@
   min-width: 0;
 }
 .main {
-  /* Page toolbars stick to this scrollport, below the fixed shell header. Wide tables scroll inside their own wrappers. */
+  /* Page toolbars stick to this scrollport, below the fixed shell header. Wide tables scroll inside their own wrappers.
+   * `position: relative` establishes the containing block for `position: absolute` descendants (e.g. `sr-only` spans
+   * inside table rows) so `#main`'s `overflow: auto` clips them instead of letting them escape to `<html>` and trigger
+   * a second browser scrollbar with empty space below `.shell`. */
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
