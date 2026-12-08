@@ -20,7 +20,13 @@ import {
   readCarriedAutoRetryChain,
 } from "@/features/attempt-prepare";
 import { startAttempt } from "@/features/attempt-prepare/api";
-import { SESSION_QUERY_KEY, loadSession, refreshSession, type SessionLoader } from "@/features/session/api";
+import {
+  SESSION_QUERY_KEY,
+  loadSession,
+  refreshSession,
+  type SessionLoader,
+  type StudentSession,
+} from "@/features/session/api";
 import { ApiStatusError } from "@/lib/api/client";
 import { webUrl } from "@/lib/env";
 import { useQuery } from "@tanstack/react-query";
@@ -122,6 +128,7 @@ import {
   SubmitConfirmDialog,
   type SubmitPartBreakdownRow,
 } from "./submit-confirm-dialog";
+import { AttemptSubmittedView } from "./attempt-submitted-view";
 import { ReadonlyTabBanner, SessionEvictedView, TakeoverDialog } from "./takeover-dialog";
 
 export interface AttemptPlayerDeps {
@@ -159,6 +166,7 @@ function extractAttemptAssetId(url: string | undefined): string | null {
 export interface AttemptPlayerProps {
   attemptId: string;
   userId: string;
+  session?: StudentSession | null;
   deps?: AttemptPlayerDeps;
 }
 
@@ -387,7 +395,7 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
   return false;
 }
 
-export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptPlayerProps) {
+export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_DEPS }: AttemptPlayerProps) {
   const t = useTranslations("attempt");
   const tPrepare = useTranslations("prepare");
   const locale = useLocale();
@@ -428,6 +436,7 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
   const [loadPhase, setLoadPhase] = useState<"loading" | "ready" | "not_found" | "error">("loading");
   const [attemptState, setAttemptState] = useState<AttemptStateResponse | null>(null);
   const [closedEndReason, setClosedEndReason] = useState<AttemptEndReason | null>(null);
+  const [closedFinishedAt, setClosedFinishedAt] = useState<string | null>(null);
   const [afterStartChoices, setAfterStartChoices] = useState<AfterStartChoiceView[]>([]);
   const [extraChoiceSubjects, setExtraChoiceSubjects] = useState<ChoiceSubjectView[]>([]);
   const [serverClock, setServerClock] = useState<ServerClockAnchor | null>(null);
@@ -558,6 +567,7 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
 
       if (nextState.state === "IN_PROGRESS") {
         setClosedEndReason(null);
+        setClosedFinishedAt(null);
       } else if (nextState.state === "ABORTED" || CLOSED_STATES.has(nextState.state)) {
         const inferred = inferAttemptEndReason(nextState);
         if (inferred) {
@@ -1669,44 +1679,15 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
 
   if (CLOSED_STATES.has(attemptState.state)) {
     const resolvedEndReason = closedEndReason ?? inferAttemptEndReason(attemptState);
-    const closedHeading =
-      resolvedEndReason === "TIME_UP"
-        ? t("closed.headingTimeUp")
-        : resolvedEndReason === "CHOICE_TIMEOUT"
-          ? t("closed.headingChoiceTimeout")
-          : t("closed.heading");
-
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-page p-6">
-        <section className="flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-8 text-center shadow-sm">
-          <div className="flex size-12 items-center justify-center rounded-full bg-success-bg text-success">
-            <CheckCircle2 className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-h3 font-bold text-text">{closedHeading}</h1>
-          <p className="text-body text-text-muted">{t("closed.description")}</p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link
-              href={`/attempts/${encodeURIComponent(attemptId)}/result`}
-              prefetch={false}
-              className={cn(
-                "inline-flex h-10 items-center justify-center rounded-lg bg-primary-fill px-4 text-label font-semibold text-on-primary hover:bg-primary-fill-hover",
-                focusRing,
-              )}
-            >
-              {t("closed.viewResult")}
-            </Link>
-            <Link
-              href="/home"
-              className={cn(
-                "inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-label font-medium text-text-secondary hover:bg-subtle",
-                focusRing,
-              )}
-            >
-              {t("closed.backToMyExams")}
-            </Link>
-          </div>
-        </section>
-      </main>
+      <AttemptSubmittedView
+        attemptId={attemptId}
+        attemptState={attemptState}
+        endReason={resolvedEndReason}
+        finishedAt={closedFinishedAt}
+        account={session ? { kind: "user", session } : { kind: "none" }}
+        choiceSubjectsByCode={choiceSubjectsByCode}
+      />
     );
   }
 
@@ -1938,6 +1919,9 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
       if (response.endReason) {
         setClosedEndReason(response.endReason);
       }
+      if (response.finishedAt) {
+        setClosedFinishedAt(response.finishedAt);
+      }
       await reloadServerState();
       setUnitIndex(0);
       setCurrentLeafItemId(null);
@@ -1993,6 +1977,9 @@ export function AttemptPlayer({ attemptId, userId, deps = EMPTY_DEPS }: AttemptP
       queue.markFinalAnswersResult(response.results);
       if (response.endReason) {
         setClosedEndReason(response.endReason);
+      }
+      if (response.finishedAt) {
+        setClosedFinishedAt(response.finishedAt);
       }
       await resolvedDepsRef.current.clearAttemptDraftsFn(userId, attemptId).catch(() => undefined);
       await reloadServerState();
@@ -2673,5 +2660,5 @@ export function AttemptPlayerPageClient({
     );
   }
 
-  return <AttemptPlayer attemptId={attemptId} userId={sessionQuery.data.id} />;
+  return <AttemptPlayer attemptId={attemptId} userId={sessionQuery.data.id} session={sessionQuery.data} />;
 }

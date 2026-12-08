@@ -281,11 +281,16 @@
       "generic": "Unable to prepare the exam right now."
     },
     "closed": {
+      "answeredLabel": "Answered",
+      "answeredValue": "{answered}/{total} questions",
+      "backLink": "My exams",
       "backToMyExams": "Back to My exams",
-      "description": "This attempt has ended and answers can no longer be edited.",
-      "heading": "Attempt closed",
+      "description": "Your answers have been recorded.",
+      "durationLabel": "Time spent",
+      "heading": "Submitted successfully",
       "headingChoiceTimeout": "Section 3 selection timed out",
       "headingTimeUp": "Time is up",
+      "submittedAtLabel": "Submitted at",
       "viewResult": "View result"
     },
     "dialogs": {

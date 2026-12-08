@@ -169,7 +169,7 @@ test.describe("QA Core Flow — AC-4: Guest đăng ký, mua và hoàn thành DS-
     await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
     await expect(submitDialog).toBeHidden({ timeout: 20_000 });
 
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({
       timeout: 30_000,
     });
 

@@ -347,7 +347,7 @@ export async function startAttemptFromPrepare(
   const finishPartButton = page.getByRole("button", { name: "Hoàn thành phần" });
   const partChoiceHeading = page.getByRole("heading", { name: "Chọn phần thi thứ ba" });
   const closedHeading = page.getByRole("heading", {
-    name: /Lượt thi đã đóng|Đã hết giờ làm bài|Đã quá thời gian chọn phần 3/,
+    name: /Nộp bài thành công|Đã hết giờ làm bài|Đã quá thời gian chọn phần 3/,
   });
   await expect(
     submitButton.or(finishPartButton).or(partChoiceHeading).or(closedHeading),
