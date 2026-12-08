@@ -7023,7 +7023,10 @@
         "LANGUAGE": "Language use",
         "THINKING": "Scientific thinking",
         "LOGIC": "Logic and data analysis",
-        "REASONING": "Scientific reasoning"
+        "REASONING": "Scientific reasoning",
+        "VAN_TU_LUAN": "Literature essay",
+        "TN_BAT_BUOC": "Mandatory multiple-choice",
+        "TN_TU_CHON": "Elective multiple-choice"
       },
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Introduce the exam's content and goals",

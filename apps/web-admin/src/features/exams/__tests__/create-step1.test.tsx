@@ -507,12 +507,21 @@ const THPTQG_TEMPLATES = [
     ]),
   ]),
 ];
-/** BCA FULL của seed V202611171200: Phần 2 có điểm nhưng mẫu không chia điểm cho từng môn. */
+/** BCA FULL và các mẫu Theo phần theo seed V202611180652. */
 const BCA_TEMPLATES = [
   wireTemplate("BCA_FULL", { kindCode: "BCA", scope: "FULL", durationMinutes: 180, maxScore: 100 }, [
-    part(1, "Tự luận Văn", 1, null, [section("LITERATURE", 1)], { maxPoints: 25 }),
+    part(1, "Tự luận Ngữ văn", 1, null, [section("LITERATURE", 1)], { maxPoints: 25 }),
     part(2, "Trắc nghiệm bắt buộc", 65, null, [section("MATH", 35), section("HISTORY", 10), section("ENGLISH", 20)], { maxPoints: 60 }),
     part(3, "Trắc nghiệm tự chọn", 15, null, [section("PHYSICS", 15)], { maxPoints: 15 }),
+  ]),
+  wireTemplate("BCA_PART_VAN_TU_LUAN", { kindCode: "BCA", scope: "PART", partCode: "VAN_TU_LUAN", timing: "SHARED", durationMinutes: null, maxScore: 25 }, [
+    part(1, "Tự luận Ngữ văn", 1, null, [section("LITERATURE", 1)], { maxPoints: 25 }),
+  ]),
+  wireTemplate("BCA_PART_TN_BAT_BUOC", { kindCode: "BCA", scope: "PART", partCode: "TN_BAT_BUOC", timing: "SHARED", durationMinutes: null, maxScore: 60 }, [
+    part(1, "Trắc nghiệm bắt buộc", 65, null, [section("MATH", 35), section("HISTORY", 10), section("ENGLISH", 20)], { maxPoints: 60 }),
+  ]),
+  wireTemplate("BCA_PART_TN_TU_CHON", { kindCode: "BCA", scope: "PART", partCode: "TN_TU_CHON", timing: "SHARED", durationMinutes: null, maxScore: 15 }, [
+    part(1, "Trắc nghiệm tự chọn", 15, null, [section("PHYSICS", 15)], { maxPoints: 15 }),
   ]),
 ];
 
@@ -768,6 +777,31 @@ describe("trang Tạo bài thi, bước 1: V-ACT và THPTQG (UNI-2677)", () => {
     for (const subject of ["Toán", "Lịch sử", "Tiếng Anh"]) {
       const row = screen.getAllByText(subject).map((el) => el.closest("tr")).find((tr) => tr !== null)!;
       expect(within(row).getAllByRole("cell").at(-1)!.textContent).toBe("—");
+    }
+  }, 20_000);
+
+  it("UNI-1787 · BCA Theo phần hiện tên phần thi (vi/en), không hiện mã VAN_TU_LUAN/TN_BAT_BUOC/TN_TU_CHON", async () => {
+    const user = await renderWithTemplates(BCA_TEMPLATES);
+    await pickKind(user, "BCA");
+    await user.click(chooseScope(/^Theo phần/));
+    expect(await partLabels()).toEqual(["Tự luận Ngữ văn", "Trắc nghiệm bắt buộc", "Trắc nghiệm tự chọn"]);
+    for (const code of ["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]) {
+      expect(screen.queryByText(code)).toBeNull();
+    }
+  }, 20_000);
+
+  it("UNI-1787 · BCA Theo phần bản tiếng Anh hiện tên phần thi tiếng Anh", async () => {
+    const user = await renderWithTemplates(BCA_TEMPLATES, "en");
+    await user.click(screen.getByRole("combobox", { name: /^Exam type/ }));
+    await user.click(await screen.findByRole("option", { name: /BCA/ }));
+    await user.click(screen.getByRole("radio", { name: /^By part/ }));
+    const group = await screen.findByRole("group", { name: /^Part/ });
+    const labels = within(group)
+      .getAllByRole("checkbox")
+      .map((box) => box.closest("label")?.textContent);
+    expect(labels).toEqual(["Literature essay", "Mandatory multiple-choice", "Elective multiple-choice"]);
+    for (const code of ["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]) {
+      expect(screen.queryByText(code)).toBeNull();
     }
   }, 20_000);
 });
