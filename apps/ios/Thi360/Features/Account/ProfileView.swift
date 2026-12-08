@@ -9,7 +9,13 @@ struct ProfileView: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.shellWidth) private var shellWidth
     @Environment(\.scenePhase) private var scenePhase
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var avatarReloadToken: Int = 0
@@ -33,7 +39,8 @@ struct ProfileView: View {
                 }
                 .frame(maxWidth: isEmbeddedPane ? 680 : 620, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(20)
+                .padding(.horizontal, horizontalPadding)
+                .padding(.vertical, 20)
             }
             .background(palette.bgPageColor.ignoresSafeArea())
 

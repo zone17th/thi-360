@@ -10,9 +10,14 @@ struct PrepareView: View {
     var onBackFromWaiting: (() -> Void)? = nil
 
     @Environment(\.brandPalette) private var palette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.shellWidth) private var shellWidth
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     private var waitingExamTitle: String {
         if let loaded = viewModel.loadedResponse {
@@ -131,7 +136,8 @@ struct PrepareView: View {
             }
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
     }
 
@@ -168,7 +174,8 @@ struct PrepareView: View {
                     }
                     .frame(maxWidth: 1120, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(20)
+                    .padding(.horizontal, ScreenSpacing.regularHorizontal)
+                    .padding(.vertical, 20)
                 }
             } else {
                 let pinBottomActionBar = !dynamicTypeSize.isAccessibilitySize
@@ -217,7 +224,8 @@ struct PrepareView: View {
                     }
                     .frame(maxWidth: 640, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(16)
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.vertical, 16)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if pinBottomActionBar {
@@ -236,7 +244,7 @@ struct PrepareView: View {
                             )
                             .frame(maxWidth: 640)
                             .frame(maxWidth: .infinity)
-                            .padding(.horizontal, 16)
+                            .padding(.horizontal, horizontalPadding)
                             .padding(.vertical, 12)
                         }
                         .background(palette.bgSurfaceColor.opacity(0.96))

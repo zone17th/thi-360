@@ -99,7 +99,7 @@ struct MyExamsScreen: View {
                     contentBody(scrollProxy: proxy)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, isRegularWidth ? 20 : 16)
+                .padding(.horizontal, ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth))
                 .padding(.vertical, 16)
             }
             .refreshable {

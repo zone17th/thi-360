@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "vi",
   "strings" : {
+    "attempt.closed.backLink" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My exams"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bài thi của tôi"
+          }
+        }
+      }
+    },
     "attempt.closed.backToMyExams" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24,6 +41,23 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Your answers have been recorded."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bài làm của bạn đã được ghi nhận."
+          }
+        }
+      }
+    },
+    "attempt.closed.descriptionEnded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "This attempt has ended and answers can no longer be edited."
           }
         },
@@ -41,13 +75,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attempt closed"
+            "value" : "Submitted successfully"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lượt thi đã đóng"
+            "value" : "Nộp bài thành công"
           }
         }
       }
@@ -69,6 +103,23 @@
         }
       }
     },
+    "attempt.closed.headingClosed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attempt closed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt thi đã đóng"
+          }
+        }
+      }
+    },
     "attempt.closed.headingTimeUp" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -82,6 +133,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã hết giờ làm bài"
+          }
+        }
+      }
+    },
+    "attempt.closed.meta.answered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã trả lời"
+          }
+        }
+      }
+    },
+    "attempt.closed.meta.answeredValue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{answered}/{total} questions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{answered}/{total} câu"
+          }
+        }
+      }
+    },
+    "attempt.closed.meta.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time spent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian làm bài"
+          }
+        }
+      }
+    },
+    "attempt.closed.meta.submittedAt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submitted at"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nộp lúc"
           }
         }
       }

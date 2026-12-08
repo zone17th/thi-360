@@ -308,6 +308,29 @@ final class ShellLayoutTests: XCTestCase {
         XCTAssertEqual(findViews(ofType: UITabBar.self, in: controller.view).count, 1)
     }
 
+    func testScreenSpacingHorizontalPaddingMatchesCompactAndRegularRules() {
+        XCTAssertEqual(
+            ScreenSpacing.horizontalPadding(horizontalSizeClass: .compact, shellWidth: .narrow),
+            16
+        )
+        XCTAssertEqual(
+            ScreenSpacing.horizontalPadding(horizontalSizeClass: nil, shellWidth: .narrow),
+            16
+        )
+        XCTAssertEqual(
+            ScreenSpacing.horizontalPadding(horizontalSizeClass: .regular, shellWidth: .wide),
+            20
+        )
+        XCTAssertEqual(
+            ScreenSpacing.horizontalPadding(horizontalSizeClass: .regular, shellWidth: .twoColumn),
+            20
+        )
+        XCTAssertEqual(
+            ScreenSpacing.horizontalPadding(horizontalSizeClass: .compact, shellWidth: .twoColumn),
+            20
+        )
+    }
+
     func testSnapshotMatrixLightAndDark() throws {
         struct SnapshotSpec {
             let name: String

@@ -98,4 +98,45 @@ enum PlayerStrings {
         formatter.locale = locale.locale
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
+
+    static func formatClosedDateTime(_ date: Date?) -> String? {
+        guard let date else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = ResultFormat.hoChiMinhTimeZone
+        formatter.dateFormat = "HH:mm · dd/MM/yyyy"
+        return formatter.string(from: date)
+    }
+
+    static func closedStatusLabel(
+        for state: Components.Schemas.AttemptStateResponse.statePayload?,
+        locale: AppLocale,
+        bundle: Bundle = .main
+    ) -> String? {
+        guard let state else { return nil }
+        switch state {
+        case .SCORED, .GRADING, .PENDING_REVIEW, .GRADING_ERROR:
+            return ResultStrings.text("result.states.\(state.rawValue)", locale: locale, bundle: bundle)
+        case .STARTING, .IN_PROGRESS, .ABORTED:
+            return nil
+        }
+    }
+
+    static func closedScopeLabel(
+        for scope: String?,
+        locale: AppLocale,
+        bundle: Bundle = .main
+    ) -> String? {
+        guard let trimmed = scope?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        let upper = trimmed.uppercased()
+        switch upper {
+        case "FULL", "PART", "SUBJECT":
+            return ResultStrings.text("result.scopes.\(upper)", locale: locale, bundle: bundle)
+        default:
+            return nil
+        }
+    }
 }
