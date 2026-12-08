@@ -787,6 +787,7 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
         "statementCount" : "n:4",
         "statementResults" : [ {
           "answered" : false,
@@ -1022,6 +1023,7 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "matchedCount" : "n:0",
+        "scoringMethod" : "COUNT_TABLE",
         "statementCount" : "n:4",
         "statementResults" : [ {
           "answered" : false,

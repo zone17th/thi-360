@@ -111,7 +111,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -126,7 +125,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -237,7 +235,7 @@
     }
   },
   "linear" : {
-    "displayScore" : "n:709.09",
+    "displayScore" : "n:709.0909090909",
     "parts" : [ {
       "maxScore" : "n:11",
       "ord" : "n:1",
@@ -387,7 +385,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -402,7 +399,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -659,7 +655,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -674,7 +669,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -785,7 +779,7 @@
     }
   },
   "linear" : {
-    "displayScore" : "n:709.09",
+    "displayScore" : "n:709.0909090909",
     "parts" : [ {
       "maxScore" : "n:11",
       "ord" : "n:1",
@@ -933,7 +927,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -948,7 +941,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -1205,7 +1197,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -1220,7 +1211,6 @@
       "earnedPoints" : "n:0.125",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "PARTIAL",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
