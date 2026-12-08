@@ -1,7 +1,6 @@
 "use client";
 
 import { FormField, Input } from "@thi360/ui";
-import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { RawInputStore } from "./raw-input-store";
@@ -20,12 +19,11 @@ function parsePositiveInteger(text: string): number | null {
 interface SubjectTargetFieldProps {
   sectionId: string;
   value: number | null;
-  lockedValue: number | null;
   rawInputs?: RawInputStore;
   onChange: (target: number) => void;
 }
 
-export function SubjectTargetField({ sectionId, value, lockedValue, rawInputs, onChange }: SubjectTargetFieldProps) {
+export function SubjectTargetField({ sectionId, value, rawInputs, onChange }: SubjectTargetFieldProps) {
   const t = useTranslations("exams.tsa.rows");
   const [text, setText] = useState(() => rawInputs?.get(sectionId, null, TARGET_FIELD)?.text ?? (value === null ? "" : String(value)));
   const [lastValue, setLastValue] = useState(value);
@@ -34,15 +32,6 @@ export function SubjectTargetField({ sectionId, value, lockedValue, rawInputs, o
     setLastValue(value);
     const parsed = parsePositiveInteger(text);
     if (parsed !== value) setText(value === null ? "" : String(value));
-  }
-
-  if (lockedValue !== null) {
-    return (
-      <p data-testid="subject-target-locked" className="inline-flex items-start gap-1.5 text-caption text-text-muted">
-        <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        <span>{t("targetLocked", { count: lockedValue })}</span>
-      </p>
-    );
   }
 
   const parsed = parsePositiveInteger(text);

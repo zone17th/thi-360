@@ -14,11 +14,11 @@ export function partRowLimitReached(part: ExamPart, rules: ExamKindStructureRule
   return partRowCount(part) >= maxPartRows(rules);
 }
 
-/** Tạo dòng trống 1 câu cho form `FULL` theo dạng đầu tiên và điểm mặc định của kỳ. */
-export function newFullRow(section: ExamSection, name: string, rules: ExamKindStructureRules | null): QuestionBlock {
+/** Tạo dòng trống 1 câu theo dạng đầu tiên và điểm mặc định của kỳ (`plain`: không gắn sẵn điểm mỗi câu). */
+export function newFullRow(section: ExamSection, name: string, rules: ExamKindStructureRules | null, plain = false): QuestionBlock {
   const allowed = allowedAnswerTypes(rules);
   const questionType = allowed[0] ?? "SINGLE_CHOICE";
-  const lastPoints = section.blocks.at(-1)?.requiredPointsPerQuestion ?? null;
+  const lastPoints = plain ? null : (section.blocks.at(-1)?.requiredPointsPerQuestion ?? null);
   return {
     id: draftId("blk"),
     name,
@@ -26,7 +26,7 @@ export function newFullRow(section: ExamSection, name: string, rules: ExamKindSt
     questionCount: 1,
     setCount: null,
     setSize: null,
-    requiredPointsPerQuestion: rules?.pointsPerQuestion ?? lastPoints,
+    requiredPointsPerQuestion: plain ? null : (rules?.pointsPerQuestion ?? lastPoints),
     knowledgeScope: null,
     tagCodes: [],
     matrix: null,

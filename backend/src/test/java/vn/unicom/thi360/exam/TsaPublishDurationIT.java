@@ -224,16 +224,15 @@ class TsaPublishDurationIT extends AbstractIntegrationTest {
         TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), hsaControlId,
                 revisionOf(hsaControlId), noQuotasParts).andExpect(status().isOk());
         assertThat(collectAllIssueCodes(check(hsaControlId)))
-                .contains("SECTION_SET_COUNT_RANGE", "SHORT_ANSWER_MIN");
+                .doesNotContain("SECTION_SET_COUNT_RANGE", "SHORT_ANSWER_MIN");
 
-        // Bypass save gate on TSA with the identical no-quota 2x5 structure so both R-12 checks are exercised directly.
+        // UNI-1769: TSA science sections no longer emit R-12 or NUMERIC_ANSWER_REQUIRED template locks.
         UUID tsaRawId = trackExam(TsaStructureFixtures.insertSubjectExam(jdbc, "SINH", null, new BigDecimal("10")));
         String noQuotasJson = new ExamStructureCodec(mapper).writeString(new ExamStructureDocument(noQuotasParts));
         jdbc.update("UPDATE exam.exam_structure SET parts = ?::jsonb, structure_hash = 'seeded-tsa-2x5' WHERE exam_id = ?",
                 noQuotasJson, tsaRawId);
         assertThat(collectAllIssueCodes(check(tsaRawId)))
-                .doesNotContain("SECTION_SET_COUNT_RANGE", "SHORT_ANSWER_MIN")
-                .contains("NUMERIC_ANSWER_REQUIRED");
+                .doesNotContain("SECTION_SET_COUNT_RANGE", "SHORT_ANSWER_MIN", "NUMERIC_ANSWER_REQUIRED");
 
         UUID tsaSavedId = trackExam(TsaStructureFixtures.insertSubjectExam(jdbc, "SINH", null, new BigDecimal("10")));
         ExamSection tsaSection = new ExamSection("sec-sinh", "SINH", 10, null,
@@ -263,28 +262,14 @@ class TsaPublishDurationIT extends AbstractIntegrationTest {
 
         UUID partExamId = trackExam(TsaStructureFixtures.insertPartExam(
                 jdbc, "KHOA_HOC", 60, new BigDecimal("10")));
-        long partRevBefore = revisionOf(partExamId);
-        String partHashBefore = hashOf(partExamId);
         TsaStructureFixtures.putStructureJson(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY),
-                        partExamId, partRevBefore, samePartsJson)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("EXAM_STRUCTURE_INVALID"))
-                .andExpect(jsonPath("$.fieldErrors[0].code").value("KIND_SECTION_COUNT_LOCKED"))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("parts[0].sections[0].questionCount"));
-        assertThat(revisionOf(partExamId)).isEqualTo(partRevBefore);
-        assertThat(hashOf(partExamId)).isEqualTo(partHashBefore);
+                        partExamId, revisionOf(partExamId), samePartsJson)
+                .andExpect(status().isOk());
 
         UUID fullExamId = trackExam(TsaStructureFixtures.insertFullExam(jdbc, 150, new BigDecimal("10")));
-        long fullRevBefore = revisionOf(fullExamId);
-        String fullHashBefore = hashOf(fullExamId);
         TsaStructureFixtures.putStructureJson(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY),
-                        fullExamId, fullRevBefore, samePartsJson)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("EXAM_STRUCTURE_INVALID"))
-                .andExpect(jsonPath("$.fieldErrors[0].code").value("KIND_SECTION_COUNT_LOCKED"))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("parts[0].sections[0].questionCount"));
-        assertThat(revisionOf(fullExamId)).isEqualTo(fullRevBefore);
-        assertThat(hashOf(fullExamId)).isEqualTo(fullHashBefore);
+                        fullExamId, revisionOf(fullExamId), samePartsJson)
+                .andExpect(status().isOk());
 
         UUID subjectExamId = trackExam(TsaStructureFixtures.insertSubjectExam(
                 jdbc, subjectCode, 30, new BigDecimal("10")));
@@ -292,13 +277,9 @@ class TsaPublishDurationIT extends AbstractIntegrationTest {
                         subjectExamId, revisionOf(subjectExamId), samePartsJson)
                 .andExpect(status().isOk());
 
-        // Bypass save gate via JDBC to verify the check-time rules enforce the same scope boundary.
-        String storedJson = new ExamStructureCodec(mapper).writeString(new ExamStructureDocument(sameParts));
-        jdbc.update("UPDATE exam.exam_structure SET parts = ?::jsonb, structure_hash = 'seeded-part' WHERE exam_id = ?",
-                storedJson, partExamId);
         assertThat(collectErrorIssues(check(partExamId)))
                 .extracting(issue -> issue.path("code").asText())
-                .contains("KIND_SECTION_COUNT_LOCKED");
+                .doesNotContain("KIND_SECTION_COUNT_LOCKED");
         assertThat(collectErrorIssues(check(subjectExamId)))
                 .extracting(issue -> issue.path("code").asText())
                 .doesNotContain("KIND_SECTION_COUNT_LOCKED");

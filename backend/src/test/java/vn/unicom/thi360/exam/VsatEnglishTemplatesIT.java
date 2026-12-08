@@ -84,9 +84,8 @@ class VsatEnglishTemplatesIT extends AbstractIntegrationTest {
         assertThat(template.path("timing").asText()).isEqualTo("SHARED");
         assertThat(template.path("durationMinutes").asInt()).isEqualTo(60);
         assertThat(template.path("maxScore").decimalValue()).isEqualByComparingTo("150");
-        // V202612071511 (uniworkos 1769): the template no longer locks its row counts.
-        assertThat(template.path("fixedBlockCounts").asBoolean()).isFalse();
-        assertThat(template.path("fixedCounts").asBoolean()).isFalse();
+        assertThat(template.has("fixedBlockCounts")).isFalse();
+        assertThat(template.has("fixedCounts")).isFalse();
         assertThat(template.path("scope").asText()).isEqualTo("SUBJECT");
         assertThat(template.path("subjectCode").asText()).isEqualTo("ANH");
     }
@@ -164,7 +163,7 @@ class VsatEnglishTemplatesIT extends AbstractIntegrationTest {
             JsonNode template = template(code);
             assertThat(template.path("scope").asText()).as(code).isEqualTo("PART");
             assertThat(template.path("subjectCode").asText()).as(code).isEqualTo("ANH");
-            assertThat(template.path("fixedBlockCounts").asBoolean()).as(code).isFalse();
+            assertThat(template.has("fixedBlockCounts")).as(code).isFalse();
             JsonNode part = template.path("structure").path("parts").get(0);
             assertThat(part.path("displaySegments").isEmpty()).as(code + " carries no segments")
                     .isTrue();

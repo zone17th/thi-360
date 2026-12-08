@@ -26,8 +26,6 @@ import { ScrollableTable } from "../components/scrollable-table";
 import { isFlexibleSet } from "../matrix";
 import { configuredCount, configuredSets } from "../row-counts";
 import type { QuestionBlock } from "../types";
-import { subjectFormLimits } from "./limits";
-import { LockReason } from "./lock-reason";
 import type { MatrixBlockProps } from "./matrix-block-props";
 import { MATRIX_FIELDS, MATRIX_ISSUE_CODES, matrixBlockingIssues } from "./matrix-blocking";
 import {
@@ -64,7 +62,6 @@ interface MatrixInlineNumberProps {
   blockId?: string;
   raw: MatrixBlockProps["raw"];
   error?: string;
-  readOnly?: boolean;
   widthClass?: string;
   onValid: (parsed: number) => void;
 }
@@ -76,7 +73,6 @@ function MatrixInlineNumber({
   blockId,
   raw,
   error,
-  readOnly = false,
   widthClass = "w-20",
   onValid,
 }: MatrixInlineNumberProps) {
@@ -122,13 +118,11 @@ function MatrixInlineNumber({
         aria-label={ariaLabel}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? errorId : undefined}
-        readOnly={readOnly}
-        aria-readonly={readOnly || undefined}
         inputMode="numeric"
         autoComplete="off"
         value={text}
         onChange={(event) => handleChange(event.target.value)}
-        className={cn("h-9 px-2.5 text-right tabular-nums", widthClass, readOnly && LOCKED_FIELD)}
+        className={cn("h-9 px-2.5 text-right tabular-nums", widthClass)}
       />
       {hasError && (
         <p id={errorId} role="alert" className="max-w-44 text-right text-caption text-danger">
@@ -146,7 +140,6 @@ interface MatrixTwoColumnCellsProps {
   percentAria: string;
   field: string;
   blockId: string;
-  readOnly: boolean;
   raw: MatrixBlockProps["raw"];
   error?: string;
   percentTextValue: string;
@@ -161,7 +154,6 @@ function MatrixTwoColumnCells({
   percentAria,
   field,
   blockId,
-  readOnly,
   raw,
   error,
   percentTextValue,
@@ -230,15 +222,12 @@ function MatrixTwoColumnCells({
             aria-label={countAria}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
-            readOnly={readOnly}
-            aria-readonly={readOnly || undefined}
             inputMode="numeric"
             autoComplete="off"
             value={countText}
             onChange={(event) => handleCount(event.target.value)}
-            className={cn("h-9 w-20 px-2.5 text-right tabular-nums", readOnly && LOCKED_FIELD)}
+            className="h-9 w-20 px-2.5 text-right tabular-nums"
           />
-          {readOnly && <LockReason code="templateTotal" />}
           {invalid && (
             <p id={errorId} role="alert" className="max-w-44 text-right text-caption text-danger">
               {localError}
@@ -253,14 +242,12 @@ function MatrixTwoColumnCells({
             aria-label={percentAria}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
-            readOnly={readOnly}
-            aria-readonly={readOnly || undefined}
             inputMode="decimal"
             autoComplete="off"
             value={rawIsPercent ? storedRaw.text : percentTextValue}
             placeholder={shownPercent !== null ? formatNumberText(shownPercent) : undefined}
             onChange={(event) => handlePercent(event.target.value)}
-            className={cn("h-9 w-20 px-2.5 text-right tabular-nums", readOnly && LOCKED_FIELD)}
+            className="h-9 w-20 px-2.5 text-right tabular-nums"
           />
         </div>
       </td>
@@ -273,7 +260,7 @@ export function MatrixStructureBlock({
   renderRoleFooter,
   ...props
 }: MatrixBlockProps & { compact?: boolean; renderRoleFooter?: (block: QuestionBlock) => ReactNode }) {
-  const { section, entry, kindCode, total, reference, raw, onChange, templateLocked, defaultSnapshot = null } = props;
+  const { section, entry, total, reference, raw, onChange, defaultSnapshot = null } = props;
   const locale = useLocale();
   const t = useTranslations("exams.subjectForm.matrix.structure");
   const tErrors = useTranslations("exams.subjectForm.matrix.errors");
@@ -284,8 +271,7 @@ export function MatrixStructureBlock({
   const structure = structureOf(section);
   const mixed = section.mixBlocks === true;
   const twoColumns = entry.percentEntry === "TWO_COLUMNS";
-  const limits = subjectFormLimits(kindCode, section.subjectCode);
-  const issues = matrixBlockingIssues(section, kindCode);
+  const issues = matrixBlockingIssues(section);
 
   const [percentDraft, setPercentDraft] = useState<Record<string, number>>({});
   const [percentTexts, setPercentTexts] = useState<Record<string, string>>({});
@@ -324,10 +310,6 @@ export function MatrixStructureBlock({
         return tErrors("setMin");
       case MATRIX_ISSUE_CODES.setSizeMin:
         return tErrors("setSizeMin");
-      case MATRIX_ISSUE_CODES.setRange:
-        return tErrors("setRange", { min: limits?.setCount.min ?? 1, max: limits?.setCount.max ?? 1 });
-      case MATRIX_ISSUE_CODES.shortAnswerMin:
-        return tErrors("shortAnswerMin", { min: limits?.shortAnswerMin ?? 1 });
       case MATRIX_ISSUE_CODES.structurePercentTotal:
         return tErrors("percentTotal", { total: stored?.text ?? "" });
       case "invalidNumber":
@@ -528,7 +510,6 @@ export function MatrixStructureBlock({
               type="button"
               variant="outline"
               size="sm"
-              disabled={templateLocked}
               title={t("resetDefaultHint")}
               onClick={handleResetDefault}
             >
@@ -539,7 +520,7 @@ export function MatrixStructureBlock({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="secondary" size="sm" disabled={templateLocked}>
+              <Button type="button" variant="secondary" size="sm">
                 <Plus />
                 <span>{t("addRow")}</span>
                 <ChevronDown />
@@ -636,7 +617,6 @@ export function MatrixStructureBlock({
               const displayName = sameLabelBlocks.length > 1 ? `${baseLabel} (${sameLabelBlocks.indexOf(block) + 1})` : baseLabel;
               const range = ranges[index] ?? null;
               const sharePct = total && total > 0 ? ratePercent(blockCount, total) : null;
-              const singleRowLocked = templateLocked && activeBlocks.length === 1;
               const countField = MATRIX_FIELDS.rowCount(block.id);
               const setsField = MATRIX_FIELDS.rowSets(block.id);
               const setSizeField = MATRIX_FIELDS.rowSetSize(block.id);
@@ -675,7 +655,6 @@ export function MatrixStructureBlock({
                     <Select
                       value={effectiveType}
                       options={selectOptions}
-                      disabled={block.answerTypeLocked || templateLocked}
                       aria-label={t("rowTypeAria", { name: displayName })}
                       onValueChange={(value) => handleChangeType(block, value as QuestionType)}
                       className="min-h-9 py-1"
@@ -696,7 +675,6 @@ export function MatrixStructureBlock({
                               type="button"
                               role="radio"
                               aria-checked={!flexible}
-                              disabled={templateLocked}
                               onClick={() => {
                                 clearPercentDraft();
                                 clearRowRawInputs(block.id);
@@ -714,7 +692,6 @@ export function MatrixStructureBlock({
                               type="button"
                               role="radio"
                               aria-checked={flexible}
-                              disabled={templateLocked}
                               onClick={() => {
                                 clearPercentDraft();
                                 clearRowRawInputs(block.id);
@@ -741,7 +718,6 @@ export function MatrixStructureBlock({
                               blockId={block.id}
                               raw={raw}
                               error={errorOf(setsField)}
-                              readOnly={templateLocked}
                               widthClass="w-16"
                               onValid={(setCount) => {
                                 clearPercentDraft();
@@ -755,7 +731,6 @@ export function MatrixStructureBlock({
                               field={setSizeField}
                               raw={raw}
                               error={errorOf(setSizeField)}
-                              readOnly={templateLocked}
                               widthClass="w-16"
                               onValid={(setSize) => {
                                 clearPercentDraft();
@@ -774,9 +749,6 @@ export function MatrixStructureBlock({
                         <div className="flex flex-wrap items-center gap-2 text-caption text-text-muted">
                           <span>{t(`formatDesc.${effectiveType}`)}</span>
                           {effectiveType === "ESSAY" && <Badge>{t("manualBadge")}</Badge>}
-                          {effectiveType === "SHORT_ANSWER" && limits && limits.shortAnswerMin > 0 && (
-                            <span className="font-medium text-text-secondary">({t("fillMin", { min: limits.shortAnswerMin })})</span>
-                          )}
                         </div>
                         {renderRoleFooter?.(block)}
                       </div>
@@ -807,7 +779,6 @@ export function MatrixStructureBlock({
                       percentAria={t("rowPercentAria", { name: displayName })}
                       field={countField}
                       blockId={block.id}
-                      readOnly={singleRowLocked}
                       raw={raw}
                       error={errorOf(countField)}
                       percentTextValue={percentTexts[block.id] ?? ""}
@@ -825,10 +796,8 @@ export function MatrixStructureBlock({
                             blockId={block.id}
                             raw={raw}
                             error={errorOf(countField)}
-                            readOnly={singleRowLocked}
                             onValid={(nextCount) => onChange((current) => updateMatrixBlockCount(current, block.id, nextCount))}
                           />
-                          {singleRowLocked && <LockReason code="templateTotal" />}
                         </div>
                       </td>
                       <td className="px-3 py-2.5 pt-4 text-right align-top text-caption font-medium text-text-secondary tabular-nums">
@@ -861,7 +830,7 @@ export function MatrixStructureBlock({
                         icon={<X />}
                         aria-label={t("deleteRowAria", { name: displayName })}
                         tooltip={activeBlocks.length <= 1 ? t("deleteDisabledLast") : t("deleteRowAria", { name: displayName })}
-                        disabled={activeBlocks.length <= 1 || templateLocked}
+                        disabled={activeBlocks.length <= 1}
                         className="size-8"
                         onClick={() => handleRemoveRow(block.id)}
                       />

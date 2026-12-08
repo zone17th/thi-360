@@ -5,16 +5,13 @@ import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export type LockReasonCode =
-  | "answerType"
   | "multiSubject"
   | "omitted"
   | "promptBasis"
-  | "rowCounts"
   | "rowHasConditions"
   | "rowHasMapidRules"
   | "rowNoSetSize"
-  | "rowOmitted"
-  | "templateTotal";
+  | "rowOmitted";
 
 export function LockReason({ code, id, className }: { code: LockReasonCode; id?: string; className?: string }) {
   const t = useTranslations("exams.subjectForm.common.lock");

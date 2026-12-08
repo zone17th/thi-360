@@ -7,7 +7,6 @@ import { useId } from "react";
 import { ratePercent } from "../allocation";
 import { DISPLAY_NUMBER_FORMAT, roundForDisplay } from "../display-number";
 import { bucketCounts, canRequireQuota, examQuotaAnchor, hasChoicePath, pointsRows, quotaScope, quotaUnitOf } from "../exam-overview";
-import { hsaQuotaAwaitsExpert } from "../hsa-enforcement";
 import { sum } from "../matrix";
 import type { ExamPart, ExamQuota, ExamStructureSummary, StructureCombination } from "../types";
 import type { MatrixLabels } from "./block-matrix-editor";
@@ -196,7 +195,6 @@ export function ExamOverviewPanel({
                   value={quota.enforcement}
                   basis={quota.basis}
                   lockRequiredReason={canRequireQuota(quota) ? undefined : t("multiSubjectLocked")}
-                  expertPending={hsaQuotaAwaitsExpert(quota) && quota.enforcement === "REFERENCE"}
                   onChange={(enforcement) => patch(quota.id, (current) => ({ ...current, enforcement }))}
                 />
               </div>

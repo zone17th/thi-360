@@ -46,12 +46,12 @@ describe("Kho nhập thô (FTM R-15)", () => {
 });
 
 describe("Lỗi chặn lưu (blocking.ts)", () => {
-  const overLimitScience = (id: string) =>
-    section(id, "LY", [block(`${id}-single`, { questionCount: 14 }), setBlock(`${id}-set`, 3, 3), block(`${id}-fill`, { questionType: "SHORT_ANSWER", questionCount: 1 })]);
+  const zeroSetScience = (id: string) =>
+    section(id, "LY", [block(`${id}-single`, { questionCount: 24 }), setBlock(`${id}-set`, 0, 3), block(`${id}-fill`, { questionType: "SHORT_ANSWER", questionCount: 1 })]);
   const zeroRow = (id: string) => section(id, "VAN", [block(`${id}-r1`, { questionCount: 0 })]);
 
   it("chỉ xét môn ghim MT/DS trên bản nháp của mọi môn, không xét môn MD", () => {
-    const parts = [part("p", [overLimitScience("md-mt"), zeroRow("md-ds"), overLimitScience("mt"), zeroRow("ds")])];
+    const parts = [part("p", [zeroSetScience("md-mt"), zeroRow("md-ds"), zeroSetScience("mt"), zeroRow("ds")])];
     const issues = formBlockingIssues({
       exam: standardExam("QDA"),
       draft: parts,
@@ -73,13 +73,13 @@ describe("Lỗi chặn lưu (blocking.ts)", () => {
   });
 
   it("thứ tự theo bản nháp: lỗi luật rồi nhập thô của từng môn", () => {
-    const parts = [part("p", [scienceSection("a"), overLimitScience("b")])];
+    const parts = [part("p", [scienceSection("a"), zeroSetScience("b")])];
     const rawInputs = [
       { sectionId: "b", blockId: null, field: "f2", text: "", code: "RAW_B" },
       { sectionId: "a", blockId: null, field: "f1", text: "", code: "RAW_A" },
     ];
     const issues = formBlockingIssues({ exam: standardExam("QDA"), draft: parts, pinnedForms: pins({ a: "MATRIX", b: "MATRIX" }), rawInputs });
-    expect(issues.map((issue) => issue.code)).toEqual(["RAW_A", "SET_COUNT_RANGE", "RAW_B"]);
+    expect(issues.map((issue) => issue.code)).toEqual(["RAW_A", "SET_COUNT_MIN", "RAW_B"]);
   });
 });
 

@@ -12,6 +12,7 @@ import { resolveMatrixDefaultSnapshot, structureOf } from "./matrix-form-model";
 import { MatrixStructureBlock } from "./matrix-structure-block";
 import { REVIEW_FORM_KIND, subjectFormFor } from "./registry";
 import { SubjectFormHeader } from "./subject-form-header";
+import { SubjectTargetField } from "./subject-target-field";
 
 type MatrixKindSlot = ComponentType<MatrixBlockProps>;
 
@@ -46,16 +47,16 @@ export function MatrixForm(props: SubjectFormRendererProps) {
     onChange,
     headerAction,
     examId,
-    templateLocked = false,
     topicError = null,
     examKind,
     rawInputs,
     template = null,
     templates,
     baselineParts,
+    onTarget,
     targetControl,
   } = props;
-  const { section, option } = context;
+  const { section, part, option } = context;
   const t = useTranslations("exams.structure.subject");
   const rawEntries = useSyncExternalStore(rawInputs.subscribe, rawInputs.getSnapshot, rawInputs.getSnapshot);
   const raw = useMemo<MatrixBlockProps["raw"]>(
@@ -109,7 +110,6 @@ export function MatrixForm(props: SubjectFormRendererProps) {
     labels,
     reference,
     onChange: handleChange,
-    templateLocked,
     raw,
     topicError,
     defaultSnapshot,
@@ -117,6 +117,11 @@ export function MatrixForm(props: SubjectFormRendererProps) {
   const kindSlot = kindSlots[kindCode];
   const slotOptions = kindSlot ? (typeof kindSlot.options === "function" ? kindSlot.options(section) : kindSlot.options) : {};
   const beforeStructure = slotOptions.placement === "before-structure";
+  const editableTarget =
+    targetControl ??
+    (onTarget && option === null && !part.codeSource && section.questionCount !== null ? (
+      <SubjectTargetField sectionId={section.id} value={total} rawInputs={rawInputs} onChange={onTarget} />
+    ) : undefined);
 
   return (
     <SubjectFormHeader
@@ -124,9 +129,8 @@ export function MatrixForm(props: SubjectFormRendererProps) {
       choiceGroupLabel={section.choiceGroup ? t(`choiceGroup.${section.choiceGroup}`) : null}
       count={total}
       allocated={structureOf(section).total}
-      targetControl={targetControl}
+      targetControl={editableTarget}
       examId={examId}
-      templateLocked={templateLocked}
       action={headerAction}
     >
       <div data-form-kind="MATRIX" className="flex flex-col gap-5">

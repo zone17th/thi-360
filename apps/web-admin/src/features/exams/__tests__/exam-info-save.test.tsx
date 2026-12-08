@@ -34,7 +34,7 @@ function SaveHarness({ initialExam }: { initialExam: ExamDetail }) {
   const [currentExam, setCurrentExam] = useState(initialExam);
   const [holdStates, setHoldStates] = useState<boolean[]>([]);
   const [rows, setRows] = useState(() =>
-    updateRowCell(overviewRowsFromParts(initialExam.parts, { fixedCounts: false, countsLocked: false }), "p:0", "questionCount", "40"),
+    updateRowCell(overviewRowsFromParts(initialExam.parts), "p:0", "questionCount", "40"),
   );
   const [overviewDirty, setOverviewDirty] = useState(true);
   const form = useForm<ExamInfoFormValues>({ defaultValues: examToFormValues(initialExam) });
@@ -54,7 +54,7 @@ function SaveHarness({ initialExam }: { initialExam: ExamDetail }) {
     onHold: (hold) => setHoldStates((prev) => [...prev, hold]),
     onStructureSaved: (saved) => {
       setCurrentExam(saved);
-      setRows(overviewRowsFromParts(saved.parts, { fixedCounts: false, countsLocked: false }));
+      setRows(overviewRowsFromParts(saved.parts));
       setOverviewDirty(false);
     },
     onSaved: () => undefined,
@@ -179,7 +179,7 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
     });
   });
 
-  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null, fixedBlockCounts: true) khóa phạm vi, không có bảng tổng quan (uniworkos 1771)", async () => {
+  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null) khóa phạm vi, không có bảng tổng quan (uniworkos 1771)", async () => {
     const reviewPart = { ...FIXED_PART, name: "Bài ôn", questionCount: 20, questionCountOnPaper: 20, durationMinutes: 45 };
     const publishedReview = examDetailWire({
       code: "HSCA-REV-001",
@@ -220,8 +220,6 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
             timing: "PER_PART",
             buildMode: "REVIEW",
             isDefault: true,
-            fixedCounts: false,
-            fixedBlockCounts: true,
             parts: [],
             structure: {
               parts: [

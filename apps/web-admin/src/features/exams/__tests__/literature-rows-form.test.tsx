@@ -47,11 +47,11 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
     expect(screen.queryByRole("button", { name: "Tách dòng" })).toBeNull();
   });
 
-  it("môn khác không có nút; bài ôn Văn mở màn ma trận của bài ôn, không phải màn dòng Văn (uniworkos 1771)", async () => {
+  it("môn khác cũng có Thêm/Xóa dòng (UNI-1769); bài ôn Văn mở màn ma trận của bài ôn, không phải màn dòng Văn (uniworkos 1771)", async () => {
     boot({ kind: "HSA", parts: oneSection(wireSection("sec-anh", "ANH", rows())) });
     const english = openStructure("?section=sec-anh");
     await opened();
-    expect(screen.queryByRole("button", { name: /Thêm dòng|Xóa dòng/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Thêm dòng" })).toBeEnabled();
     english.unmount();
     boot({ kind: "HSA", parts: vanParts(), examOverrides: { buildMode: "REVIEW", scope: "SUBJECT", subjectCode: "VAN" } });
     openStructure("?section=sec-van");
@@ -244,9 +244,9 @@ describe("AC-B5 khóa theo mẫu không áp cho Ngữ văn", () => {
   const locked = (kind: string, over: Wire, blocks?: Wire[]) =>
     boot({ kind, parts: vanParts(blocks), templates: [template(kind, over)], examOverrides: { scope: "SUBJECT", subjectCode: "VAN", templateCode: `${kind}_VAN` } });
 
-  it.each([["fixedBlockCounts", "VSAT"], ["fixedCounts", "HSA"]])("%s (%s): thêm, đổi số câu được, không còn ổ khóa", async (lock, kind) => {
+  it.each(["VSAT", "HSA"])("%s: thêm, đổi số câu được, không còn ổ khóa", async (kind) => {
     const user = userEvent.setup();
-    const { server } = locked(kind, { [lock]: true });
+    const { server } = locked(kind, {});
     openStructure("?section=sec-van");
     await openRow(user, "Dong 1");
     expect(document.querySelector('[data-lock-reason="rowCounts"], [data-lock-reason="templateTotal"]')).toBeNull();
@@ -257,12 +257,12 @@ describe("AC-B5 khóa theo mẫu không áp cho Ngữ văn", () => {
     expect(savedSection(putCalls(server)[0]!).questionCount).toBe(21);
   });
 
-  it("answerTypeLocked vẫn khóa Cách lấy của dòng mẫu", async () => {
+  it("UNI-1769: answerTypeLocked không còn khóa Cách lấy của dòng mẫu", async () => {
     const user = userEvent.setup();
-    locked("VSAT", { fixedBlockCounts: true }, rows(2, { answerTypeLocked: true }));
+    locked("VSAT", {}, rows(2, { answerTypeLocked: true }));
     openStructure("?section=sec-van");
     await openRow(user, "Dong 1");
-    expect(editor().getByRole("radio", { name: "Câu chùm" })).toBeDisabled();
+    expect(editor().getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
   });
 });
 

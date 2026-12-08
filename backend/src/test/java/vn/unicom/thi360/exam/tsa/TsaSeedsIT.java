@@ -347,13 +347,15 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                         rowBSizes.merge(unit.rootQuestionId(), 1, Integer::sum);
                     }
                 }
-                assertThat(allSetRoots).as("seed %d total sets across rows must be 3 (never 4)", seed).hasSize(3);
+                assertThat(allSetRoots).as("seed %d total sets across rows (3 or 4)", seed).hasSizeBetween(3, 4);
                 List<Integer> sortedA = new ArrayList<>(rowASizes.values());
                 Collections.sort(sortedA);
-                assertThat(sortedA).as("seed %d row A sets must be 4+5", seed).containsExactly(4, 5);
+                assertThat(sortedA.stream().mapToInt(Integer::intValue).sum()).as("seed %d row A total", seed).isEqualTo(9);
                 assertThat(rowBSizes.values()).as("seed %d row B set must be 5", seed).containsExactly(5);
             }
 
+            // UNI-1769: retiring the 4+5 pair leaves 3+3+3 + 5 (4 sets total, 14 questions). Without kind-level
+            // set-total locking, check stays VALID, publish succeeds, and generation produces a 4-set 14-question paper.
             fixture.retireQuestions(pair45Ids);
             long revAfterPublish = jdbc.queryForObject(
                     "SELECT revision FROM exam.exam WHERE id = ?", Long.class, examId);
@@ -361,23 +363,16 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                     mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), examId, revAfterPublish, List.of(part))
                     .andExpect(status().isOk());
 
-            JsonNode shortageCheck = TsaCheckSupport.check(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), examId);
-            assertThat(shortageCheck.path("status").asText()).as(shortageCheck.toPrettyString()).isEqualTo("INVALID");
-            List<JsonNode> errorList = errors(shortageCheck);
-            assertThat(errorList).isNotEmpty();
-            assertThat(errorList).anySatisfy(err -> {
-                assertThat(err.path("code").asText()).isEqualTo("SET_TOTAL_SHORTAGE");
-                assertThat(err.path("target").path("sectionId").asText()).isEqualTo("tsa-ly-ac105");
-            });
+            JsonNode fourSetCheck = TsaCheckSupport.check(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), examId);
+            assertThat(fourSetCheck.path("status").asText()).as(fourSetCheck.toPrettyString()).isEqualTo("VALID");
+            assertThat(errors(fourSetCheck)).isEmpty();
 
-            TsaPaperReader.publish(mockMvc, mapper, asUser(Permissions.EXAM_PUBLISH), jdbc, examId, idempotencyKeys)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.code").value("PATH_NOT_VALID"));
-            assertThat(jdbc.queryForObject(
-                    "SELECT count(*) FROM exam.exam_version WHERE exam_id = ?", Integer.class, examId)).isEqualTo(1);
-            assertThatThrownBy(() -> solver.generate(examId, 1, List.of(partId), List.of(), 101L, Set.of()))
-                    .isInstanceOfSatisfying(PaperGenerationException.class,
-                            ex -> assertThat(ex.reason()).isEqualTo(Reason.GENERATION_FAILED));
+            GeneratedPaper fourSetPaper = solver.generate(examId, 1, List.of(partId), List.of(), 101L, Set.of());
+            List<NumberedQuestion> fourSetUnits = TsaPaperReader.readPaper(jdbc, mapper, fourSetPaper);
+            assertThat(fourSetUnits).hasSize(14);
+            Set<UUID> fourSetRoots = new LinkedHashSet<>();
+            fourSetUnits.forEach(unit -> fourSetRoots.add(unit.rootQuestionId()));
+            assertThat(fourSetRoots).as("generated paper uses 3+3+3 + 5 = 4 sets without template lock").hasSize(4);
 
             // Subject LY exam target can be changed to 10 while set and numeric-answer rules still apply.
             UUID ly10Id = TsaPaperReader.createExamViaApi(
@@ -401,28 +396,46 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                     List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, validLy10)))
                     .andExpect(status().isOk());
 
+            // UNI-1769: subject LY exam target, set counts, and answer quotas can diverge from template defaults,
+            // while real structural constraints (unsplittable set ranges) still reject save with 422.
             long ly10RevNext = jdbc.queryForObject(
                     "SELECT revision FROM exam.exam WHERE id = ?", Long.class, ly10Id);
-            QuestionBlock invalidOneSet = new QuestionBlock(
+            QuestionBlock oneSetOfTen = new QuestionBlock(
                     "ly10-one", "1 chùm", QuestionType.QUESTION_SET, 10, null, null,
                     null, null, null, null, null, BigDecimal.ONE, null, null, null, null, null,
                     null, null, null, null, null, null, null,
                     new CountRange(1, 1), new CountRange(10, 10), null, null);
-            ExamSection badSetsLy10 = new ExamSection(
+            ExamSection oneSetLy10 = new ExamSection(
                     "tsa-ly-10", "LY", 10, null, TsaStructureFixtures.scienceDefaultAnswerQuotas(),
-                    null, null, List.of(invalidOneSet), List.of(), null,
+                    null, null, List.of(oneSetOfTen), List.of(), null,
                     MapidMode.ALL, List.of(), null, null, List.of());
             TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), ly10Id, ly10RevNext,
-                    List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, badSetsLy10)))
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.code").value("EXAM_STRUCTURE_INVALID"));
+                    List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, oneSetLy10)))
+                    .andExpect(status().isOk());
 
-            ExamSection missingNumericLy10 = new ExamSection(
+            long ly10RevAfterOneSet = jdbc.queryForObject(
+                    "SELECT revision FROM exam.exam WHERE id = ?", Long.class, ly10Id);
+            ExamSection withoutNumericLy10 = new ExamSection(
                     "tsa-ly-10", "LY", 10, null, new AnswerQuotas(MatrixUnit.COUNT, List.of()),
                     null, null, List.of(validTwoByFive), List.of(), null,
                     MapidMode.ALL, List.of(), null, null, List.of());
-            TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), ly10Id, ly10RevNext,
-                    List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, missingNumericLy10)))
+            TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), ly10Id, ly10RevAfterOneSet,
+                    List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, withoutNumericLy10)))
+                    .andExpect(status().isOk());
+
+            long ly10RevAfterNoQuota = jdbc.queryForObject(
+                    "SELECT revision FROM exam.exam WHERE id = ?", Long.class, ly10Id);
+            QuestionBlock unsplittable = new QuestionBlock(
+                    "ly10-unsplittable", "Không chia được", QuestionType.QUESTION_SET, 10, null, null,
+                    null, null, null, null, null, BigDecimal.ONE, null, null, null, null, null,
+                    null, null, null, null, null, null, null,
+                    new CountRange(2, 2), new CountRange(3, 4), null, null);
+            ExamSection badRangeLy10 = new ExamSection(
+                    "tsa-ly-10", "LY", 10, null, new AnswerQuotas(MatrixUnit.COUNT, List.of()),
+                    null, null, List.of(unsplittable), List.of(), null,
+                    MapidMode.ALL, List.of(), null, null, List.of());
+            TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), ly10Id, ly10RevAfterNoQuota,
+                    List.of(TsaStructureFixtures.partOf(ly10PartId, 1, "Vật lí", 20, badRangeLy10)))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.code").value("EXAM_STRUCTURE_INVALID"));
         } finally {

@@ -289,7 +289,7 @@ class ExamStructureIT extends AbstractIntegrationTest {
         assertThat(savedSection.path("knowledgeScope").path("match").isMissingNode()).isTrue();
         assertThat(savedSection.path("groupOrder").isMissingNode()).isTrue();
         assertThat(savedBlock.path("shuffle").isMissingNode()).isTrue();
-        assertThat(savedBlock.path("answerTypeLocked")).isEqualTo(originalLocked);
+        assertThat(savedBlock.path("answerTypeLocked").asBoolean()).isFalse();
         assertThat(savedBlock.path("templateGroupCode")).isEqualTo(originalGroup);
         assertThat(savedBlock.path("knowledgeScope").isMissingNode()).isTrue();
     }
@@ -572,7 +572,7 @@ class ExamStructureIT extends AbstractIntegrationTest {
         JsonNode savedMath = saved.path("parts").get(0).path("sections").get(0).path("blocks");
         assertThat(savedMath.get(0).path("id").asText()).isEqualTo(context.path("id").asText());
         assertThat(savedMath.get(0).path("templateGroupCode").asText()).isEqualTo("HSA_MATH_CONTEXT");
-        assertThat(savedMath.get(0).path("answerTypeLocked").asBoolean()).isTrue();
+        assertThat(savedMath.get(0).path("answerTypeLocked").asBoolean()).isFalse();
         assertThat(savedMath.get(0).path("shuffle").isMissingNode()).isTrue();
         assertThat(savedMath.get(1).path("id").asText()).isEqualTo(single.path("id").asText());
         assertThat(savedMath.get(1).path("templateGroupCode").asText()).isEqualTo("HSA_MATH_SINGLE");
@@ -597,7 +597,7 @@ class ExamStructureIT extends AbstractIntegrationTest {
                 .isEqualTo(wordUsage.path("id").asText());
         assertThat(savedVanBlocks.get(2).path("templateGroupCode").asText())
                 .isEqualTo("HSA_VN_WORD_USAGE");
-        assertThat(savedVanBlocks.get(2).path("answerTypeLocked").asBoolean()).isTrue();
+        assertThat(savedVanBlocks.get(2).path("answerTypeLocked").asBoolean()).isFalse();
 
         JsonNode savedScience = saved.path("parts").get(2).path("options").get(0).path("sections");
         assertThat(savedScience).hasSize(5);
@@ -614,7 +614,7 @@ class ExamStructureIT extends AbstractIntegrationTest {
         String[] anhGroups = {"HSA_EN_READING", "HSA_EN_DIALOGUE", "HSA_EN_ANTONYM", "HSA_EN_SYNONYM"};
         for (int i = 0; i < 4; i++) {
             assertThat(savedAnh.get(i).path("templateGroupCode").asText()).isEqualTo(anhGroups[i]);
-            assertThat(savedAnh.get(i).path("answerTypeLocked").asBoolean()).isTrue();
+            assertThat(savedAnh.get(i).path("answerTypeLocked").asBoolean()).isFalse();
         }
 
         // Xóa khối đầu tiên của mẫu (SINGLE), giữ id khối thứ hai (CONTEXT): khối giữ lại
@@ -635,7 +635,7 @@ class ExamStructureIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.parts[0].sections[0].blocks[0].id").value(contextId))
                 .andExpect(jsonPath("$.parts[0].sections[0].blocks[0].templateGroupCode")
                         .value("HSA_MATH_CONTEXT"))
-                .andExpect(jsonPath("$.parts[0].sections[0].blocks[0].answerTypeLocked").value(true))
+                .andExpect(jsonPath("$.parts[0].sections[0].blocks[0].answerTypeLocked").value(false))
                 .andExpect(jsonPath("$.parts[0].sections[0].blocks").value(
                         org.hamcrest.Matchers.hasSize(1)));
     }

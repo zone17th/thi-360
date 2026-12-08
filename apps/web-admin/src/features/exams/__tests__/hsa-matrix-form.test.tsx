@@ -21,7 +21,6 @@ import {
 } from "./subject-form-harness";
 import { MatrixFormHsa } from "../subject-forms/matrix-form-hsa";
 import { subjectFormFor } from "../subject-forms/registry";
-import { subjectFormLimits } from "../subject-forms/limits";
 import { MATRIX_STRUCTURE_HEADING, rowCountInput, rowSetsInput, rowSetSizeInput, structureInput } from "./subject-matrix-harness";
 
 // Alias mã môn danh mục để lọc MAPID theo mã môn HSA, kèm nhãn tư liệu cho ca Địa lí (chỉ trong mock test).
@@ -284,15 +283,15 @@ describe("HSA MT: Cấu trúc câu, chỉ tiêu và giới hạn (CR-2H AC-1..AC
     expect(within(gradeSection).getByLabelText("Lớp 11")).toHaveValue("20");
     expect(within(gradeSection).getByLabelText("Lớp 12")).toHaveValue("27");
     expect(within(gradeSection).queryByLabelText("Liên lớp")).not.toBeInTheDocument();
-    expect(within(gradeSection).getByText("Bắt buộc")).toBeInTheDocument();
+    expect(within(gradeSection).getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
 
     expect(within(diffSection).getByLabelText("Nhận biết")).toHaveValue("2");
     expect(within(diffSection).getByLabelText("Thông hiểu")).toHaveValue("21");
     expect(within(diffSection).getByLabelText("Vận dụng")).toHaveValue("20");
     expect(within(diffSection).getByLabelText("Vận dụng cao")).toHaveValue("7");
-    expect(within(diffSection).getByText("Bắt buộc")).toBeInTheDocument();
+    expect(within(diffSection).getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
 
-    expect(screen.queryByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("switch", { name: "Áp dụng khi sinh đề" })).toHaveLength(2);
     expect(screen.getByRole("switch", { name: "Trộn lẫn giữa các loại câu" })).not.toBeChecked();
     expect(screen.queryByRole("button", { name: /Tỷ lệ/ })).not.toBeInTheDocument();
     mathView.view.unmount();
@@ -308,50 +307,14 @@ describe("HSA MT: Cấu trúc câu, chỉ tiêu và giới hạn (CR-2H AC-1..AC
     expect(screen.queryByRole("heading", { level: 3, name: MATRIX_STRUCTURE_HEADING })).not.toBeInTheDocument();
   });
 
-  it("hsaScienceLimits: khớp 1:1 SubjectFormLimits — Hóa 3 chùm hoặc 0 điền chặn Lưu, Lưu và chuyển, Kiểm tra toàn bài và Tiếp tục; Sử 0 điền không lỗi", async () => {
-    expect(subjectFormLimits("HSA", "LY")).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 1 });
-    expect(subjectFormLimits("HSA", "HOA")).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 1 });
-    expect(subjectFormLimits("HSA", "SINH")).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 1 });
-    expect(subjectFormLimits("HSA", "SU")).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 0 });
-    expect(subjectFormLimits("HSA", "DIA")).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 0 });
-
+  it("hsaScienceUnlocked (UNI-1769): Hóa đổi sang 3 chùm hoặc 0 câu điền không bị chặn lưu theo giới hạn mẫu", async () => {
     const user = userEvent.setup();
     const { server } = await openHsa("sec-hoa", [wirePart([wireHsaScience("sec-hoa", "HOA"), wireHsaSocial("sec-su", "SU")])]);
 
     await type(user, structureInput("Số chùm"), "3");
-    expect(await screen.findByText("Số chùm từ 1 đến 2")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    expect(putCalls(server)).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Kiểm tra cấu trúc" }));
-    expect(putCalls(server)).toHaveLength(0);
-    expect(checkCalls(server)).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Lưu nháp và thoát" }));
-    expect(putCalls(server)).toHaveLength(0);
-    expect(checkCalls(server)).toHaveLength(0);
-
-    await user.click(screen.getByRole("button", { name: "Quay lại" }));
-    const leaveDialog = await screen.findByTestId("structure-leave-dialog");
-    await user.click(within(leaveDialog).getByRole("button", { name: "Lưu và chuyển" }));
-    expect(putCalls(server)).toHaveLength(0);
-    expect(checkCalls(server)).toHaveLength(0);
-    expect(within(leaveDialog).getByRole("alert")).toHaveTextContent("Còn lỗi cần sửa trước khi lưu hoặc kiểm tra.");
-    await user.click(within(leaveDialog).getByRole("button", { name: "Ở lại" }));
-    await waitFor(() => expect(screen.queryByTestId("structure-leave-dialog")).not.toBeInTheDocument());
-
-    await type(user, structureInput("Số chùm"), "2");
     await type(user, structureInput("Điền đáp án"), "0");
-    expect(await screen.findByText("Cần ít nhất 1 câu điền đáp án")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    expect(putCalls(server)).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Kiểm tra cấu trúc" }));
-    expect(putCalls(server)).toHaveLength(0);
-    expect(checkCalls(server)).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Lưu nháp và thoát" }));
-    expect(putCalls(server)).toHaveLength(0);
-    expect(checkCalls(server)).toHaveLength(0);
-
-    await type(user, structureInput("Điền đáp án"), "1");
-    await waitFor(() => expect(screen.queryByText(/Cần ít nhất 1 câu điền/)).not.toBeInTheDocument());
+    expect(screen.queryByText(/Số chùm từ 1 đến 2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cần ít nhất 1 câu điền/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
 
@@ -472,7 +435,6 @@ describe("HSA Sử & Địa lí: UNI-1723 & UNI-1724 (Cấu trúc lên đầu, �
         labels={{ grade: (code) => code, difficulty: (code) => code }}
         reference={ref}
         onChange={() => {}}
-        templateLocked={false}
         raw={rawNoop}
       />,
     );
@@ -612,6 +574,6 @@ describe("HSA Sử & Địa lí: UNI-1723 & UNI-1724 (Cấu trúc lên đầu, �
       expect(el.getAttribute("title") ?? "").not.toMatch(vnRe);
     }
     await type(user, screen.getByRole("textbox", { name: "Questions of Short answer" }), "0");
-    expect(await screen.findByText("At least 1 fill-in answer needed")).toBeInTheDocument();
+    expect(screen.queryByText("At least 1 fill-in answer needed")).not.toBeInTheDocument();
   });
 });

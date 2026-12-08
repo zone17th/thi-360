@@ -4,7 +4,6 @@ import { Badge, StatusChip } from "@thi360/ui";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { SectionCheckStatusSlot } from "../components/section-check-status";
-import { LockReason } from "./lock-reason";
 
 export interface SubjectFormHeaderProps {
   subjectName: string;
@@ -21,7 +20,6 @@ export interface SubjectFormHeaderProps {
   /** Hàng chỉ tiêu dạng trả lời của môn ở đầu môn (cặp `FULL`). */
   answerQuotaRows?: ReactNode;
   examId?: string;
-  templateLocked?: boolean;
   /** Nút bên phải đầu môn (Kiểm tra môn). */
   action?: ReactNode;
   children?: ReactNode;
@@ -35,7 +33,6 @@ export function SubjectFormHeader({
   allocatedUnresolved = false,
   targetControl,
   answerQuotaRows,
-  templateLocked = false,
   action,
   children,
 }: SubjectFormHeaderProps) {
@@ -59,7 +56,6 @@ export function SubjectFormHeader({
             ) : (
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-3 text-caption text-text-muted">
                 {count === null ? t("countUnknown") : t("countFixed", { count })}
-                {templateLocked && count !== null && <LockReason code="templateTotal" />}
               </p>
             )}
           </div>

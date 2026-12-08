@@ -13,8 +13,7 @@ final class TemplateFactsStubs {
 
     private static ExamTemplateCheckFacts facts(String code, ExamTemplate template) {
         return new ExamTemplateCheckFacts(code, template.isDefaultTemplate(), template.getPartCode(),
-                template.getStructureYear(), template.isPublishable(), template.isFixedCounts(),
-                template.isFixedBlockCounts(), template.isOmittedLocked());
+                template.getStructureYear(), template.isPublishable(), template.isOmittedLocked());
     }
 
     /** The template an exam was loaded from: its flag columns, and its structure for the locks that apply. */

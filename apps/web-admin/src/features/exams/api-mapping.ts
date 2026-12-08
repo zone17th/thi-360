@@ -615,8 +615,6 @@ export function mapExamTemplate(response: Schemas["ExamTemplateResponse"]): Exam
     summary: nullable(response.summary),
     expertNote: nullable(response.expertNote),
     publishable: nullable(response.publishable),
-    fixedCounts: nullable(response.fixedCounts),
-    fixedBlockCounts: nullable(response.fixedBlockCounts),
     omittedLocked: nullable(response.omittedLocked),
     active: nullable(response.active),
     parts: mapParts(document.parts).map((part, index) => {

@@ -45,7 +45,7 @@ class TsaTemplatesIT extends AbstractIntegrationTest {
                 + " ORDER BY code", String.class)).containsExactlyElementsOf(CODES);
         assertThat(jdbc.queryForList("""
                 SELECT code FROM exam.exam_template WHERE kind_code = 'TSA' AND build_mode = 'STANDARD'
-                AND is_default AND publishable AND NOT fixed_counts AND NOT fixed_block_counts
+                AND is_default AND publishable
                 AND timing = 'PER_PART' ORDER BY code""", String.class)).containsExactlyElementsOf(CODES);
     }
 

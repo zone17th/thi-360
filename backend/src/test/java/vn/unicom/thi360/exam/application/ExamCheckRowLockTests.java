@@ -63,144 +63,22 @@ class ExamCheckRowLockTests {
                  "childAnswerType":"SINGLE_CHOICE","setCount":3,"setSize":4}]}]}]}
             """;
 
-    private ExamCheckRules rules(String exam, String blockLocked, String omittedLocked) throws Exception {
+    private ExamCheckRules rules(String exam, String omittedLocked) throws Exception {
         return new ExamCheckRules(mapper, exam(1), document(exam), Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, null, blockLocked == null ? null : document(blockLocked),
-                        omittedLocked == null ? null : document(omittedLocked)));
+                new ExamCheckRules.TemplateFacts(null, omittedLocked == null ? null : document(omittedLocked)));
     }
 
     @Test
-    void changingPart1To22And3IsLockedAtEachRowWithTheTemplateAndCurrentNumbers() throws Exception {
+    void changingRowCountsSetsTypesOrAddingRemovingRowsIsNotLockedByTemplate() throws Exception {
+        templateWith(false, ROWS);
         String edited = ROWS.replace("\"questionCount\":20", "\"questionCount\":22")
-                .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"MULTIPLE_CHOICE\",\"questionCount\":3");
-        List<ObjectNode> locked = of(rules(edited, ROWS, null).common(), "BLOCK_COUNT_LOCKED");
-        assertThat(locked).hasSize(2);
-        ObjectNode single = at(locked, "b-single");
-        assertThat(single.path("severity").asText()).isEqualTo("ERROR");
-        assertThat(single.path("group").asText()).isEqualTo("STRUCTURE");
-        assertThat(single.path("partId").asText()).isEqualTo("p1");
-        assertThat(single.path("sectionId").asText()).isEqualTo("s1");
-        assertThat(single.path("blockName").asText()).isEqualTo("Single");
-        assertThat(single.path("dimension").asText()).isEqualTo("COUNT");
-        assertThat(single.path("required").asInt()).isEqualTo(20);
-        assertThat(single.path("available").asInt()).isEqualTo(22);
-        assertThat(single.path("location").path("blockId").asText()).isEqualTo("b-single");
-        assertThat(at(locked, "b-multi").path("required").asInt()).isEqualTo(5);
-        assertThat(at(locked, "b-multi").path("available").asInt()).isEqualTo(3);
-    }
-
-    @Test
-    void changingTheSetCountSetSizeOrTypeOfARowIsLockedAndTheDimensionNamesWhatChanged() throws Exception {
-        ObjectNode sets = at(of(rules(ROWS.replace("\"setCount\":3", "\"setCount\":4"), ROWS, null).common(),
-                "BLOCK_COUNT_LOCKED"), "b-set");
-        assertThat(sets.path("dimension").asText()).isEqualTo("SET_COUNT");
-        assertThat(sets.path("required").asInt()).isEqualTo(3);
-        assertThat(sets.path("available").asInt()).isEqualTo(4);
-        ObjectNode size = at(of(rules(ROWS.replace("\"setSize\":4", "\"setSize\":5"), ROWS, null).common(),
-                "BLOCK_COUNT_LOCKED"), "b-set");
-        assertThat(size.path("dimension").asText()).isEqualTo("SET_SIZE");
-        ObjectNode type = at(of(rules(ROWS.replace("\"SINGLE_CHOICE\",\"questionCount\":20",
-                "\"MULTIPLE_CHOICE\",\"questionCount\":20"), ROWS, null).common(), "BLOCK_COUNT_LOCKED"), "b-single");
-        assertThat(type.path("dimension").asText()).isEqualTo("TYPE");
-    }
-
-    @Test
-    void anUnchangedCopyWithRegeneratedIdsAndRenamedRowsHasNoRowLock() throws Exception {
-        ExamStructureDocument copy = vn.unicom.thi360.exam.domain.ExamStructureOps.regenerateIds(document(
-                ROWS.replace("\"name\":\"Single\"", "\"name\":\"Renamed\"")));
-        var rules = new ExamCheckRules(mapper, exam(1), copy, Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, null, document(ROWS), null));
-        assertThat(codes(rules.common())).doesNotContain("BLOCK_COUNT_LOCKED");
-    }
-
-    @Test
-    void aRowDeletedOrAddedIsLockedAtTheSection() throws Exception {
-        ObjectNode tree = (ObjectNode) mapper.readTree(ROWS);
-        ((com.fasterxml.jackson.databind.node.ArrayNode) tree.at("/parts/0/sections/0/blocks")).remove(1);
-        List<ObjectNode> missing = of(rules(tree.toString(), ROWS, null).common(), "BLOCK_COUNT_LOCKED");
-        assertThat(missing).hasSize(1);
-        assertThat(missing.getFirst().path("sectionId").asText()).isEqualTo("s1");
-        assertThat(missing.getFirst().path("required").asInt()).isEqualTo(5);
-        assertThat(missing.getFirst().path("available").asInt()).isZero();
-        ((com.fasterxml.jackson.databind.node.ArrayNode) tree.at("/parts/0/sections/0/blocks")).addObject()
-                .put("id", "b-extra").put("name", "Extra").put("templateGroupCode", "G9")
-                .put("questionType", "SHORT_ANSWER").put("questionCount", 2);
-        List<ObjectNode> both = of(rules(tree.toString(), ROWS, null).common(), "BLOCK_COUNT_LOCKED");
-        assertThat(at(both, "b-extra").path("required").asInt()).isZero();
-        assertThat(at(both, "b-extra").path("available").asInt()).isEqualTo(2);
-    }
-
-    /** V-SAT English: a set of eight whose first two children are True/False and the other six single choice (H39). */
-    private static final String MIXED = """
-            {"parts":[{"id":"p1","name":"Part 1","questionCount":8,"sections":[
-              {"id":"s1","subjectCode":"EN","questionCount":8,"blocks":[
-                {"id":"b-mixed","name":"Mixed","templateGroupCode":"M","questionType":"QUESTION_SET","setCount":1,"setSize":8,
-                 "childConditions":[{"from":1,"to":2,"answerType":"TRUE_FALSE"},
-                                    {"from":3,"to":8,"answerType":"SINGLE_CHOICE"}]}]}]}]}
-            """;
-
-    private List<ObjectNode> mixedLocks(String edited) throws Exception {
-        return of(rules(edited, MIXED, null).common(), "BLOCK_COUNT_LOCKED");
-    }
-
-    @Test
-    void changingTheAnswerTypeOfAMixedSetPositionIsLockedAtTheRow() throws Exception {
-        String edited = MIXED.replace("{\"from\":1,\"to\":2,\"answerType\":\"TRUE_FALSE\"}",
-                "{\"from\":1,\"to\":2,\"answerType\":\"SINGLE_CHOICE\"}");
-        List<ObjectNode> locked = mixedLocks(edited);
-        assertThat(locked).hasSize(1);
-        assertThat(at(locked, "b-mixed").path("dimension").asText()).isEqualTo("TYPE");
-        assertThat(at(locked, "b-mixed").path("sectionId").asText()).isEqualTo("s1");
-        assertThat(at(locked, "b-mixed").path("location").path("blockId").asText()).isEqualTo("b-mixed");
-        // A boundary moved by one position changes the sequence as well.
-        assertThat(mixedLocks(MIXED.replace("\"to\":2,", "\"to\":3,").replace("\"from\":3,", "\"from\":4,"))).hasSize(1);
-    }
-
-    @Test
-    void aPartExamDoesNotLockMixedSetChildTypes() throws Exception {
-        templateWith(false, true, false, MIXED);
-        String edited = MIXED.replace("\"answerType\":\"TRUE_FALSE\"", "\"answerType\":\"SINGLE_CHOICE\"");
-        Exam part = scopedExam("PART", "T");
-        var facts = new ExamCheckTemplateFacts(catalog, templates, mapper).of(part);
-        var rules = new ExamCheckRules(mapper, part, document(edited), Map.of(), Map.of(), facts);
-        assertThat(codes(rules.common())).doesNotContain("BLOCK_COUNT_LOCKED");
-    }
-
-    @Test
-    void aMixedSetKeepsItsLockWhenOnlyIntervalsOrKnowledgeFiltersAreRewritten() throws Exception {
-        assertThat(mixedLocks(MIXED)).isEmpty();
-        String split = MIXED.replace("{\"from\":1,\"to\":2,\"answerType\":\"TRUE_FALSE\"}",
-                "{\"from\":1,\"to\":1,\"answerType\":\"TRUE_FALSE\"},{\"from\":2,\"to\":2,\"answerType\":\"TRUE_FALSE\"}");
-        assertThat(mixedLocks(split)).isEmpty();
-        String filtered = MIXED.replace("\"childConditions\":[", "\"childConditions\":["
-                + "{\"from\":1,\"to\":8,\"nodeIds\":[\"" + UUID.randomUUID() + "\"]},");
-        assertThat(mixedLocks(filtered)).isEmpty();
-        ExamStructureDocument copy = ExamStructureOps.regenerateIds(document(MIXED));
-        assertThat(codes(new ExamCheckRules(mapper, exam(8), copy, Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, null, document(MIXED), null)).common()))
-                .doesNotContain("BLOCK_COUNT_LOCKED");
-    }
-
-    @Test
-    void onlyASubjectExamReceivesTheRowLockFromItsTemplate() {
-        ExamTemplate template = mock(ExamTemplate.class);
-        when(template.getCode()).thenReturn("T");
-        when(template.isFixedBlockCounts()).thenReturn(true);
-        when(template.getStructure()).thenReturn(readTree(ROWS));
-        TemplateFactsStubs.provenance(templates, "T", template);
-        var facts = new ExamCheckTemplateFacts(catalog, templates, mapper);
-        assertThat(facts.of(scopedExam("SUBJECT", "T")).blockLockedTemplate()).isNotNull();
-        assertThat(facts.of(scopedExam("PART", "T")).blockLockedTemplate()).isNull();
-    }
-
-    // ---- row 3: V-ACT keeps H27 ----------------------------------------------------------------------------
-
-    @Test
-    void movingQuestionsBetweenGroupsOfASectionUnderAFixedCountTemplateKeepsH27() throws Exception {
-        String moved = ROWS.replace("\"questionCount\":20", "\"questionCount\":18")
-                .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"MULTIPLE_CHOICE\",\"questionCount\":7");
-        var rules = new ExamCheckRules(mapper, exam(1), document(moved), Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, document(ROWS)));
+                .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"SHORT_ANSWER\",\"questionCount\":3")
+                .replace("\"setCount\":3", "\"setCount\":4")
+                .replace("\"setSize\":4", "\"setSize\":5");
+        Exam subject = scopedExam("SUBJECT", "T");
+        var facts = new ExamCheckTemplateFacts(catalog, templates, mapper).of(subject);
+        assertThat(facts.omittedLockedTemplate()).isNull();
+        var rules = new ExamCheckRules(mapper, subject, document(edited), Map.of(), Map.of(), facts);
         assertThat(codes(rules.common())).doesNotContain("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
     }
 
@@ -219,7 +97,7 @@ class ExamCheckRowLockTests {
     @Test
     void turningAnOmittedGroupBackOnIsLockedOnlyForATemplateWithTheFlag() throws Exception {
         String reenabled = WRITING.replace("\"omitted\":true", "\"omitted\":false");
-        List<ObjectNode> locked = of(rules(reenabled, WRITING, WRITING).common(), "OMITTED_BLOCK_LOCKED");
+        List<ObjectNode> locked = of(rules(reenabled, WRITING).common(), "OMITTED_BLOCK_LOCKED");
         assertThat(locked).hasSize(1);
         ObjectNode issue = locked.getFirst();
         assertThat(issue.path("severity").asText()).isEqualTo("ERROR");
@@ -227,18 +105,15 @@ class ExamCheckRowLockTests {
         assertThat(issue.path("sectionId").asText()).isEqualTo("s2");
         assertThat(issue.path("blockId").asText()).isEqualTo("b-write");
         assertThat(issue.path("location").path("blockId").asText()).isEqualTo("b-write");
-        assertThat(codes(rules(reenabled, WRITING, WRITING).common())).doesNotContain("BLOCK_COUNT_LOCKED");
-        assertThat(codes(rules(reenabled, null, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
-        assertThat(codes(rules(WRITING, WRITING, WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED",
-                "BLOCK_COUNT_LOCKED");
+        assertThat(codes(rules(reenabled, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rules(WRITING, WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
     }
 
     private static final String REENABLED = WRITING.replace("\"omitted\":true", "\"omitted\":false");
 
-    private ExamCheckRules rulesFor(ExamStructureDocument current, String blockLocked, String omittedLocked) throws Exception {
+    private ExamCheckRules rulesFor(ExamStructureDocument current, String omittedLocked) throws Exception {
         return new ExamCheckRules(mapper, exam(1), current, Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, null, blockLocked == null ? null : document(blockLocked),
-                        omittedLocked == null ? null : document(omittedLocked)));
+                new ExamCheckRules.TemplateFacts(null, omittedLocked == null ? null : document(omittedLocked)));
     }
 
     @Test
@@ -247,16 +122,15 @@ class ExamCheckRowLockTests {
         var section = copy.parts().get(1).sections().get(0);
         var block = section.blocks().get(0);
         assertThat(block.id()).isNotEqualTo("b-write");
-        List<ObjectNode> locked = of(rulesFor(copy, WRITING, WRITING).common(), "OMITTED_BLOCK_LOCKED");
+        List<ObjectNode> locked = of(rulesFor(copy, WRITING).common(), "OMITTED_BLOCK_LOCKED");
         assertThat(locked).hasSize(1);
         assertThat(locked.getFirst().path("blockId").asText()).isEqualTo(block.id());
         assertThat(locked.getFirst().path("sectionId").asText()).isEqualTo(section.id());
         assertThat(locked.getFirst().path("partId").asText()).isEqualTo(copy.parts().get(1).id());
-        assertThat(codes(rulesFor(copy, WRITING, WRITING).common())).doesNotContain("BLOCK_COUNT_LOCKED");
         // Same copy of a template without the flag, and the unedited copy, raise nothing.
-        assertThat(codes(rulesFor(copy, WRITING, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
-        assertThat(codes(rulesFor(ExamStructureOps.regenerateIds(document(WRITING)), WRITING, WRITING).common()))
-                .doesNotContain("OMITTED_BLOCK_LOCKED", "BLOCK_COUNT_LOCKED");
+        assertThat(codes(rulesFor(copy, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rulesFor(ExamStructureOps.regenerateIds(document(WRITING)), WRITING).common()))
+                .doesNotContain("OMITTED_BLOCK_LOCKED");
     }
 
     @Test
@@ -264,7 +138,7 @@ class ExamCheckRowLockTests {
         String writing = WRITING.replace("\"id\":\"s2\",\"subjectCode\":\"VAN\"", "\"id\":\"s2\",\"subjectCode\":\"OTHER\"");
         ExamStructureDocument copy = ExamStructureOps.regenerateIds(document(writing
                 .replace("\"omitted\":true", "\"omitted\":false").replace("\"questionCount\":0", "\"questionCount\":1")));
-        templateWith(false, false, true, writing);
+        templateWith(true, writing);
         String reading = copy.parts().get(0).sections().get(0).id();
         String reenabled = copy.parts().get(1).sections().get(0).id();
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), mapper.writeValueAsString(copy)))
@@ -282,13 +156,11 @@ class ExamCheckRowLockTests {
                  {"id":"p2","name":"Writing","questionCount":0,"sections":[
                   {"id":"s2","subjectCode":"VAN","questionCount":0,"blocks":[]}]}]}
                 """;
-        List<ObjectNode> locked = of(rules(moved, WRITING, WRITING).common(), "OMITTED_BLOCK_LOCKED");
+        List<ObjectNode> locked = of(rules(moved, WRITING).common(), "OMITTED_BLOCK_LOCKED");
         assertThat(locked).hasSize(1);
         assertThat(locked.getFirst().path("sectionId").asText()).isEqualTo("s1");
         assertThat(locked.getFirst().path("blockId").asText()).isEqualTo("b-write");
-        // Neither a spurious row lock at the section it landed in, nor a lock without the flag.
-        assertThat(codes(rules(moved, WRITING, WRITING).common())).doesNotContain("BLOCK_COUNT_LOCKED");
-        assertThat(codes(rules(moved, WRITING, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rules(moved, null).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
     }
 
     @Test
@@ -304,7 +176,7 @@ class ExamCheckRowLockTests {
                 """;
         ExamStructureDocument copy = ExamStructureOps.regenerateIds(document(
                 shared.replaceFirst("\"omitted\":true", "\"omitted\":false")));
-        assertThat(codes(rulesFor(copy, shared, shared).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rulesFor(copy, shared).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
     }
 
     @Test
@@ -316,10 +188,10 @@ class ExamCheckRowLockTests {
         duplicate.put("omitted", false);
         blocks.add(duplicate);
         // The original ID is still omitted; an unrelated row with the same code cannot take its place.
-        assertThat(codes(rules(tree.toString(), null, WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rules(tree.toString(), WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
         // With all IDs regenerated, the two rows make the code ambiguous even though only one is active.
         ExamStructureDocument copy = ExamStructureOps.regenerateIds(document(tree.toString()));
-        assertThat(codes(rulesFor(copy, null, WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
+        assertThat(codes(rulesFor(copy, WRITING).common())).doesNotContain("OMITTED_BLOCK_LOCKED");
     }
 
     // ---- rows 8 and 9: SCALE_INCLUDES_EXCLUDED_PART --------------------------------------------------------
@@ -397,15 +269,14 @@ class ExamCheckRowLockTests {
         return check(exam, document(structure)).result();
     }
 
-    // ---- section states: the locks of rows 1 to 4 mark their section on the structure screen ------------------
+    // ---- section states: V1 omitted lock still marks its section; count/row locks no longer do ---------------
 
     @Test
-    void aChangedLockedRowMarksItsSectionOfASubjectExamAndAPartExamOfTheSameTemplateStaysUnlocked() throws Exception {
-        templateWith(false, true, false, ROWS);
+    void aChangedRowStaysUnlockedInSectionStates() throws Exception {
+        templateWith(false, ROWS);
         String edited = ROWS.replace("\"questionCount\":20", "\"questionCount\":22")
                 .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"MULTIPLE_CHOICE\",\"questionCount\":3");
-        assertThat(sectionStates(scopedExam("SUBJECT", "T"), edited)).containsExactly("s1=INCOMPLETE");
-        assertThat(sectionStates(scopedExam("SUBJECT", "T"), ROWS)).containsExactly("s1=NEEDS_CHECK");
+        assertThat(sectionStates(scopedExam("SUBJECT", "T"), edited)).containsExactly("s1=NEEDS_CHECK");
         assertThat(sectionStates(scopedExam("PART", "T"), edited)).containsExactly("s1=NEEDS_CHECK");
     }
 
@@ -416,28 +287,16 @@ class ExamCheckRowLockTests {
         // Switched back on with its counts raised to match, so only the template lock can mark the section.
         String reenabled = writing.replace("\"omitted\":true", "\"omitted\":false")
                 .replace("\"questionCount\":0", "\"questionCount\":1");
-        templateWith(false, false, true, writing);
+        templateWith(true, writing);
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), reenabled)).containsExactly("s1=NEEDS_CHECK", "s2=INCOMPLETE");
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), writing)).containsExactly("s1=NEEDS_CHECK", "s2=NEEDS_CHECK");
-        templateWith(false, false, false, writing);
+        templateWith(false, writing);
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), reenabled)).containsExactly("s1=NEEDS_CHECK", "s2=NEEDS_CHECK");
     }
 
-    @Test
-    void aTemplateWithOnlyFixedCountsMarksASectionTotalChangeAndNotAMoveBetweenItsGroups() throws Exception {
-        templateWith(true, false, false, ROWS);
-        String moved = ROWS.replace("\"questionCount\":20", "\"questionCount\":18")
-                .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"MULTIPLE_CHOICE\",\"questionCount\":7");
-        assertThat(sectionStates(scopedExam("SUBJECT", "T"), moved)).containsExactly("s1=NEEDS_CHECK");
-        String shorter = ROWS.replace("\"questionCount\":20", "\"questionCount\":18");
-        assertThat(sectionStates(scopedExam("SUBJECT", "T"), shorter)).containsExactly("s1=INCOMPLETE");
-    }
-
-    private void templateWith(boolean fixedCounts, boolean fixedBlockCounts, boolean omittedLocked, String structure) {
+    private void templateWith(boolean omittedLocked, String structure) {
         ExamTemplate template = mock(ExamTemplate.class);
         when(template.getCode()).thenReturn("T");
-        when(template.isFixedCounts()).thenReturn(fixedCounts);
-        when(template.isFixedBlockCounts()).thenReturn(fixedBlockCounts);
         when(template.isOmittedLocked()).thenReturn(omittedLocked);
         when(template.getStructure()).thenReturn(readTree(structure));
         TemplateFactsStubs.provenance(templates, "T", template);

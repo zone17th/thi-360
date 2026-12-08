@@ -2,14 +2,11 @@ import { isFlexibleSet } from "../matrix";
 import { configuredSets } from "../row-counts";
 import type { ExamSection } from "../types";
 import type { BlockingIssue, FormBlockingRule } from "./blocking";
-import { sectionSetCount, sectionShortAnswerCount, subjectFormLimits } from "./limits";
 
 /** Mã lỗi chặn lưu của MT: ánh xạ tới khóa chữ báo lỗi tại `exams.subjectForm.matrix.errors`. */
 export const MATRIX_ISSUE_CODES = {
   setMin: "SET_COUNT_MIN",
   setSizeMin: "SET_SIZE_MIN",
-  setRange: "SET_COUNT_RANGE",
-  shortAnswerMin: "SHORT_ANSWER_MIN",
   choiceBelowChildren: "CHOICE_BELOW_CHILDREN",
   structurePercentTotal: "STRUCTURE_PERCENT_TOTAL",
 } as const;
@@ -30,9 +27,8 @@ export const MATRIX_FIELDS = {
 } as const;
 
 /** Lỗi chặn lưu tính từ bản nháp của một môn MT trên danh sách dòng động. */
-export function matrixBlockingIssues(section: ExamSection, kindCode: string): BlockingIssue[] {
+export function matrixBlockingIssues(section: ExamSection): BlockingIssue[] {
   const issues: BlockingIssue[] = [];
-  const limits = subjectFormLimits(kindCode, section.subjectCode);
   const activeBlocks = section.blocks.filter((block) => !block.omitted);
   const fixedSetBlocks = activeBlocks.filter((block) => block.questionType === "QUESTION_SET" && !isFlexibleSet(block));
 
@@ -48,35 +44,8 @@ export function matrixBlockingIssues(section: ExamSection, kindCode: string): Bl
     }
   }
 
-  if (limits && fixedSetBlocks.length > 0 && !issues.some((issue) => issue.code === MATRIX_ISSUE_CODES.setMin)) {
-    const totalSets = sectionSetCount(section);
-    if (totalSets > limits.setCount.max) {
-      const target = fixedSetBlocks[0]!;
-      issues.push({ code: MATRIX_ISSUE_CODES.setRange, sectionId: section.id, blockId: target.id, field: MATRIX_FIELDS.rowSets(target.id) });
-    }
-  }
-
-  if (limits && limits.shortAnswerMin > 0 && sectionShortAnswerCount(section) < limits.shortAnswerMin) {
-    const fillBlock = activeBlocks.find((block) => block.questionType === "SHORT_ANSWER");
-    if (fillBlock) {
-      issues.push({
-        code: MATRIX_ISSUE_CODES.shortAnswerMin,
-        sectionId: section.id,
-        blockId: fillBlock.id,
-        field: MATRIX_FIELDS.rowCount(fillBlock.id),
-      });
-    } else {
-      issues.push({
-        code: MATRIX_ISSUE_CODES.shortAnswerMin,
-        sectionId: section.id,
-        blockId: null,
-        field: MATRIX_FIELDS.structure,
-      });
-    }
-  }
-
   return issues;
 }
 
 /** Luật đăng ký ở `FORM_BLOCKING_RULES`: chỉ môn đang dùng MT. */
-export const matrixBlockingRule: FormBlockingRule = (section, context) => (context.form === "MATRIX" ? matrixBlockingIssues(section, context.kindCode) : []);
+export const matrixBlockingRule: FormBlockingRule = (section, context) => (context.form === "MATRIX" ? matrixBlockingIssues(section) : []);

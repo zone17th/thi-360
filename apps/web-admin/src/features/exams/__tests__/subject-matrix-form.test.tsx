@@ -264,21 +264,18 @@ describe("MT của QDA, BCA: khối lớp, độ khó và mức áp dụng (R-4,
     expect(checkCalls(server)).toHaveLength(0);
   });
 
-  it("enforcementByKind: QDA chip theo chiều đã khai, BCA chip Tham khảo; không nút Bắt buộc/Tham khảo chung hay Áp dụng khi sinh đề", async () => {
+  it("enforcementByKind (UNI-1769): QDA và BCA đều mở công tắc Áp dụng khi sinh đề cho chiều đã khai, chiều trống hiện Chưa khai báo", async () => {
     await openSection("sec-ly", lyParts({ matrix: matrixOf({ byGrade: [{ code: "GRADE_12", value: 25 }] }) }));
     const grade = within(screen.getByRole("heading", { level: 4, name: "Khối lớp" }).closest("[data-form-field]") as HTMLElement);
     const difficulty = within(screen.getByRole("heading", { level: 4, name: "Độ khó" }).closest("[data-form-field]") as HTMLElement);
-    expect(grade.getByText("Bắt buộc")).toBeInTheDocument();
+    expect(grade.getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
     expect(difficulty.getByText("Chưa khai báo")).toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeInTheDocument();
   });
 
-  it("enforcementByKind: BCA chip Tham khảo, không nút đổi; Sử ẩn Khối lớp theo chuẩn HSA (UNI-1729)", async () => {
+  it("enforcementByKind (UNI-1769): BCA mặc định Tham khảo nhưng vẫn bật/tắt công tắc Áp dụng khi sinh đề", async () => {
     await openSection("sec-toan", [wirePart([wireQdaScience("sec-toan", "TOAN", { matrix: matrixOf({ byGrade: [{ code: "GRADE_12", value: 25 }], gradeEnforcement: "REFERENCE", difficultyEnforcement: "REFERENCE" }) })])], "BCA");
     const grade = within(screen.getByRole("heading", { level: 4, name: "Khối lớp" }).closest("[data-form-field]") as HTMLElement);
-    expect(grade.getByText("Tham khảo")).toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Bắt buộc|Tham khảo/ })).not.toBeInTheDocument();
+    expect(grade.getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
   });
 
   it("MT của QDA không có cột Liên lớp, BCA cũng không; hàng khối lớp có đủ Lớp 10, 11, 12", async () => {
@@ -289,26 +286,17 @@ describe("MT của QDA, BCA: khối lớp, độ khó và mức áp dụng (R-4,
   });
 });
 
-describe("MT: giới hạn Khoa học của QDA (R-12)", () => {
-  it("scienceLimits: QDA Lý 3 chùm hoặc 0 câu điền báo lỗi tại ô và chặn Lưu; QDA Sử 0 câu điền không lỗi", async () => {
+describe("MT: Khoa học của QDA sau UNI-1769 (không còn khóa theo giới hạn mẫu R-12)", () => {
+  it("scienceUnlocked: QDA Lý 3 chùm hoặc 0 câu điền đều lưu được, không báo lỗi giới hạn mẫu", async () => {
     const user = userEvent.setup();
     const parts = [wirePart([wireQdaScience("sec-ly", "LY"), wireQdaScience("sec-su", "SU", { fill: 0 })])];
     const { server } = await openSection("sec-ly", parts);
     await type(user, structureInput("Số chùm"), "3");
-    expect(await screen.findByText("Số chùm từ 1 đến 2")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    expect(putCalls(server)).toHaveLength(0);
-    await type(user, structureInput("Số chùm"), "2");
     await type(user, structureInput("Điền đáp án"), "0");
-    expect(await screen.findByText("Cần ít nhất 1 câu điền đáp án")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    expect(putCalls(server)).toHaveLength(0);
-    await type(user, structureInput("Điền đáp án"), "1");
-    await waitFor(() => expect(screen.queryByText(/Cần ít nhất 1 câu điền/)).not.toBeInTheDocument());
+    expect(screen.queryByText(/Số chùm từ 1 đến 2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cần ít nhất 1 câu điền/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
-    // Sử cho 0 câu điền: mở môn Sử không có lỗi nào.
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("giới hạn chỉ áp cho Khoa học QDA: BCA Lý 3 chùm không bị chặn", async () => {

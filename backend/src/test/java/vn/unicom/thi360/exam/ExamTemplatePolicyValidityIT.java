@@ -20,7 +20,7 @@ import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.exam.application.ExamCheckValidity;
 import vn.unicom.thi360.identity.spi.Permissions;
 
-/** A saved VALID check must not authorize a publish once the template policy (publishable, fixed_counts) changed. */
+/** A saved VALID check must not authorize a publish once the template policy (publishable, omitted_locked) changed. */
 @Transactional
 class ExamTemplatePolicyValidityIT extends AbstractIntegrationTest {
     private static final String TEMPLATE = "THPTQG_LITERATURE_2025";
@@ -32,7 +32,7 @@ class ExamTemplatePolicyValidityIT extends AbstractIntegrationTest {
 
     @Test
     void savedValidCheckWithoutPolicyIsStaleOncePublishableTurnsFalse() throws Exception {
-        flags("publishable = true, fixed_counts = false");
+        flags("publishable = true");
         UUID id = examId("TEST-THPTQG-02");
         assertThat(check(id).path("status").asText()).isEqualTo("VALID");
         assertThat(policy(id)).isNull();
@@ -49,17 +49,18 @@ class ExamTemplatePolicyValidityIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void savedValidCheckWithoutPolicyIsStaleOnceFixedCountsTurnsTrue() throws Exception {
-        flags("publishable = true, fixed_counts = false");
+    void savedValidCheckIsStaleOnceOmittedLockedTurnsTrue() throws Exception {
+        flags("publishable = true, omitted_locked = false");
         UUID id = examId("TEST-THPTQG-02");
         assertThat(check(id).path("status").asText()).isEqualTo("VALID");
 
-        flags("fixed_counts = true");
+        // V1 omitted_locked still participates in templatePolicy and invalidates a prior check.
+        flags("omitted_locked = true");
         assertStaleAndPublishRefused(id);
 
         JsonNode recheck = check(id);
-        assertThat(mapper.readTree(policy(id)).fieldNames()).toIterable().containsExactlyInAnyOrder("fixedCounts", "lockHash");
-        assertThat(mapper.readTree(policy(id)).path("fixedCounts").asBoolean()).isTrue();
+        assertThat(mapper.readTree(policy(id)).fieldNames()).toIterable().containsExactlyInAnyOrder("omittedLocked", "lockHash");
+        assertThat(mapper.readTree(policy(id)).path("omittedLocked").asBoolean()).isTrue();
         assertThat(validity.assess(List.of(id)).get(id).status()).isEqualTo(recheck.path("status").asText());
     }
 
@@ -77,7 +78,7 @@ class ExamTemplatePolicyValidityIT extends AbstractIntegrationTest {
 
     @Test
     void twoActiveDefaultTemplatesResolveUnpublishableByYearThenCode() throws Exception {
-        flags("publishable = true, fixed_counts = false");
+        flags("publishable = true");
         UUID id = examId("TEST-THPTQG-02");
         assertThat(check(id).path("status").asText()).isEqualTo("VALID");
 

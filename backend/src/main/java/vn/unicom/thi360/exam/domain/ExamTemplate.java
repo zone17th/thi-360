@@ -50,10 +50,6 @@ public class ExamTemplate {
     private boolean active;
     @Column(nullable = false)
     private boolean publishable = true;
-    @Column(name = "fixed_counts", nullable = false)
-    private boolean fixedCounts;
-    @Column(name = "fixed_block_counts", nullable = false)
-    private boolean fixedBlockCounts;
     @Column(name = "omitted_locked", nullable = false)
     private boolean omittedLocked;
 
@@ -96,7 +92,5 @@ public class ExamTemplate {
     public JsonNode getStructure() { return structure; }
     public boolean isActive() { return active; }
     public boolean isPublishable() { return publishable; }
-    public boolean isFixedCounts() { return fixedCounts; }
-    public boolean isFixedBlockCounts() { return fixedBlockCounts; }
     public boolean isOmittedLocked() { return omittedLocked; }
 }

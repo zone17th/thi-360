@@ -224,10 +224,9 @@ describe("Khối lớp, độ khó (R-4, R-8, R-9; CR-2 AC-6)", () => {
     expect(back.byDifficulty[0]).toEqual({ code: "RECOGNITION", value: 8 });
   });
 
-  it("ma trận mới của kỳ Tham khảo hay Chỉ đối chiếu ghi REFERENCE; kỳ khác để mặc định", () => {
-    expect(initialEnforcement("FIXED_REFERENCE")).toBe("REFERENCE");
-    expect(initialEnforcement("REFERENCE_WITH_APPLY")).toBe("REFERENCE");
-    expect(initialEnforcement("DECLARED_REQUIRED")).toBeUndefined();
+  it("ma trận mới của kỳ mặc định Tham khảo ghi REFERENCE; kỳ mặc định Bắt buộc để mặc định", () => {
+    expect(initialEnforcement("REFERENCE")).toBe("REFERENCE");
+    expect(initialEnforcement("REQUIRED")).toBeUndefined();
     const created = editMatrixCell(null, { dimension: "grade", code: "GRADE_10", unit: "COUNT", value: 3 }, { ...context, enforcement: "REFERENCE" })!;
     expect(created).toMatchObject({ gradeEnforcement: "REFERENCE", difficultyEnforcement: "REFERENCE" });
   });

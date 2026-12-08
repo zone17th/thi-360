@@ -357,7 +357,7 @@ function fromTemplateBlock(tpl: ExamTemplateBlock, reusedId: string): QuestionBl
     matrix: tpl.matrix ?? null,
     childAnswerType: tpl.childAnswerType ?? null,
     templateGroupCode: tpl.templateGroupCode ?? null,
-    answerTypeLocked: tpl.answerTypeLocked ?? false,
+    answerTypeLocked: false,
     ...(tpl.expectedScoring ? { expectedScoring: tpl.expectedScoring } : {}),
     shuffleUnits: true,
     shuffleEditable: false,
@@ -443,8 +443,8 @@ export type MatrixDimensionKey = "grade" | "difficulty";
 const DIMENSION_FIELD = { grade: "byGrade", difficulty: "byDifficulty" } as const;
 const ENFORCEMENT_FIELD = { grade: "gradeEnforcement", difficulty: "difficultyEnforcement" } as const;
 
-export function initialEnforcement(mode: "FIXED_REQUIRED" | "DECLARED_REQUIRED" | "FIXED_REFERENCE" | "REFERENCE_WITH_APPLY"): QuotaEnforcement | undefined {
-  return mode === "FIXED_REFERENCE" || mode === "REFERENCE_WITH_APPLY" ? "REFERENCE" : undefined;
+export function initialEnforcement(defaultEnforcement: QuotaEnforcement): QuotaEnforcement | undefined {
+  return defaultEnforcement === "REFERENCE" ? "REFERENCE" : undefined;
 }
 
 interface MatrixCellEdit {

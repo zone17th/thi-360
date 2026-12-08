@@ -11,9 +11,9 @@ export const MAX_PART_ROWS = 30;
 const round = (value: number) => Math.round(value * 1e9) / 1e9;
 const activeBlocks = (section: Pick<ExamSection, "blocks">) => section.blocks.filter((block) => block.omitted !== true);
 
-/** Ngữ văn thêm, xóa được dòng (R-17): số câu theo mẫu không khóa, tổng tự cập nhật. */
+/** Ngữ văn thêm, xóa được dòng (R-17): số câu và thang điểm tự cập nhật. */
 export function isLiteratureSection(kindCode: string, subjectCode: string): boolean {
-  return subjectFormFor(kindCode, subjectCode)?.rowsEditable === "ADD_AND_REMOVE";
+  return subjectFormFor(kindCode, subjectCode)?.literatureSync === true;
 }
 
 const allSections = (part: ExamPart): ExamSection[] => [...part.sections, ...(part.subjectPool ?? []), ...part.options.flatMap((option) => option.sections)];

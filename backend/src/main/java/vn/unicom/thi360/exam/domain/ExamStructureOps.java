@@ -262,8 +262,7 @@ public final class ExamStructureOps {
         return new QuestionBlock(b.id(), b.name(), b.questionType(), b.questionCount(),
                 b.setCount(), b.setSize(), b.knowledgeScope(), b.matrix(), b.childAnswerType(),
                 stored != null ? stored.templateGroupCode() : templateOwned ? null : b.templateGroupCode(),
-                stored != null ? Boolean.TRUE.equals(stored.answerTypeLocked())
-                        : !templateOwned && Boolean.TRUE.equals(b.answerTypeLocked()),
+                false,
                 b.requiredPointsPerQuestion(), b.tagCodes(), b.expectedScoring(), b.shuffleUnits(),
                 stored != null && Boolean.TRUE.equals(stored.shuffleEditable()),
                 b.slots(), b.childConditions(), b.itemShape(), b.answerFormats(),

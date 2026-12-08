@@ -125,7 +125,7 @@ describe("bảng cuộn ngang của bước 2 (F3)", () => {
       childConditions: [{ from: 1, to: 2, nodeIds: [], answerType: "SINGLE_CHOICE" }],
     });
     renderWithProviders(
-      <BlockSetConditions block={set} reference={reference as unknown as ContentReference} subjectCode="TOAN" onChange={() => {}} commandCount={null} locked={false} />,
+      <BlockSetConditions block={set} reference={reference as unknown as ContentReference} subjectCode="TOAN" onChange={() => {}} commandCount={null} />,
     );
     expectScrollRegion("Loại câu hỏi theo vị trí trong chùm");
   });
@@ -133,7 +133,7 @@ describe("bảng cuộn ngang của bước 2 (F3)", () => {
   it("N1 · bảng Điều kiện của N chùm có dòng nhắc cuộn", () => {
     const set = block({ questionType: "QUESTION_SET", setCount: 2, setSize: 2, questionCount: 4 });
     renderWithProviders(
-      <BlockSetConditions block={set} reference={reference as unknown as ContentReference} subjectCode="TOAN" onChange={() => {}} commandCount={null} locked={false} />,
+      <BlockSetConditions block={set} reference={reference as unknown as ContentReference} subjectCode="TOAN" onChange={() => {}} commandCount={null} />,
     );
     expectScrollRegion("Điều kiện của 2 chùm");
   });

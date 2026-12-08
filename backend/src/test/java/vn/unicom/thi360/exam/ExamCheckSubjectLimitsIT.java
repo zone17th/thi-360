@@ -16,94 +16,30 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import vn.unicom.thi360.exam.spi.PaperSolverPort;
 import vn.unicom.thi360.identity.spi.Permissions;
 
 /**
- * CR-4 (UNI-2762, FTM R-12): the set count, set size and short-answer minimum of the science subjects of HSA and
- * QDA at the check step. The limits never block a draft; they block publishing, and only standard exams.
+ * UNI-1769: subject-form template limits (R-12 set-count range and short-answer minimum on HSA/QDA science)
+ * were removed; real structural rules (dimension totals, stored-id collisions, option isolation) remain enforced.
  */
 class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
     @Autowired private EntityManager entityManager;
+    @Autowired private PaperSolverPort paperSolver;
 
-    // ---- AC-1 ---------------------------------------------------------------------------------------------
-
-    @Test
-    void qdaPhysicsThreeSetsBlocksPublish() throws Exception {
-        String base = create("QDA", "SUBJECT", null, "LY", null);
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode physics = section(edited, "LY");
-        setShape(physics, 3, 3);
-        save(base, before, edited);
-
-        JsonNode result = check(base);
-        JsonNode found = issue(result, SET_CODE);
-        assertThat(found.path("severity").asText()).isEqualTo("ERROR");
-        assertThat(found.path("sectionId").asText()).isEqualTo(physics.path("id").asText());
-        assertThat(found.path("subjectCode").asText()).isEqualTo("LY");
-        assertThat(found.path("required").asInt()).isEqualTo(2);
-        assertThat(found.path("available").asInt()).isEqualTo(3);
-        assertThat(codes(result)).doesNotContain(SHORT_CODE);
-        assertThat(result.path("status").asText()).isEqualTo("INVALID");
-        publishRefused(base, result);
-    }
-
-    // ---- AC-2 ---------------------------------------------------------------------------------------------
-
-    @Test
-    void hsaChemistryNeedsShortAnswer() throws Exception {
-        String base = create("HSA", "SUBJECT", null, "HOA", null);
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode chemistry = section(edited, "HOA");
-        dropShortAnswer(chemistry);
-        save(base, before, edited);
-
-        JsonNode result = check(base);
-        JsonNode found = issue(result, SHORT_CODE);
-        assertThat(found.path("severity").asText()).isEqualTo("ERROR");
-        assertThat(found.path("sectionId").asText()).isEqualTo(chemistry.path("id").asText());
-        assertThat(found.path("subjectCode").asText()).isEqualTo("HOA");
-        assertThat(found.path("required").asInt()).isEqualTo(1);
-        assertThat(found.path("available").asInt()).isZero();
-        assertThat(codes(result)).doesNotContain(SET_CODE);
-        publishRefused(base, result);
-    }
-
-    @Test
-    void hsaHistoryAllowsZero() throws Exception {
-        String base = create("HSA", "SUBJECT", null, "SU", null);
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode history = section(edited, "SU");
-        if (history.path("blocks").toString().contains("\"SHORT_ANSWER\"")) dropShortAnswer(history);
-        assertThat(history.path("blocks").toString()).doesNotContain("\"SHORT_ANSWER\"");
-        save(base, before, edited);
-
-        JsonNode result = check(base);
-        assertThat(codes(result)).doesNotContain(SHORT_CODE, SET_CODE);
-    }
-
-    // ---- AC-3 ---------------------------------------------------------------------------------------------
-
-    /** Only the stated quantity changes; the other rule must keep its baseline answer (absent). */
-    @ParameterizedTest(name = "{0} sets={1} size={2} shortAnswer={3} -> set rule {4}, short rule {5}")
+    @ParameterizedTest(name = "{0} sets={1} size={2} shortAnswer={3} -> no template limits")
     @CsvSource({
-            "QDA, 0, 3, 1, true,  false",
-            "QDA, 1, 3, 1, false, false",
-            "QDA, 2, 3, 1, false, false",
-            "QDA, 3, 3, 1, true,  false",
-            "QDA, 1, 2, 1, true,  false",
-            "QDA, 1, 4, 1, true,  false",
-            "QDA, 1, 3, 0, false, true",
-            "HSA, 0, 3, 1, true,  false",
-            "HSA, 1, 3, 1, false, false",
-            "HSA, 2, 3, 1, false, false",
-            "HSA, 3, 3, 1, true,  false",
-            "HSA, 1, 2, 1, true,  false",
-            "HSA, 1, 4, 1, true,  false",
-            "HSA, 1, 3, 0, false, true"})
-    void isolatedBounds(String kind, int sets, int size, int shortAnswers, boolean expectSet, boolean expectShort)
+            "QDA, 0, 3, 1",
+            "QDA, 3, 3, 1",
+            "QDA, 1, 2, 1",
+            "QDA, 1, 4, 1",
+            "QDA, 1, 3, 0",
+            "HSA, 0, 3, 1",
+            "HSA, 3, 3, 1",
+            "HSA, 1, 2, 1",
+            "HSA, 1, 4, 1",
+            "HSA, 1, 3, 0"})
+    void hsaAndQdaScienceAllowAnySetShapeAndZeroShortAnswers(String kind, int sets, int size, int shortAnswers)
             throws Exception {
         String base = create(kind, "SUBJECT", null, "LY", null);
         JsonNode before = structure(base);
@@ -114,71 +50,58 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
         save(base, before, edited);
 
         JsonNode result = check(base);
-        String sectionId = physics.path("id").asText();
-        assertThat(issues(result).stream().filter(item -> SET_CODE.equals(item.path("code").asText()))
-                .map(item -> item.path("sectionId").asText() + "/" + item.path("subjectCode").asText()))
-                .isEqualTo(expectSet ? java.util.List.of(sectionId + "/LY") : java.util.List.of());
-        assertThat(issues(result).stream().filter(item -> SHORT_CODE.equals(item.path("code").asText()))
-                .map(item -> item.path("sectionId").asText() + "/" + item.path("subjectCode").asText()))
-                .isEqualTo(expectShort ? java.util.List.of(sectionId + "/LY") : java.util.List.of());
+        assertThat(codes(result)).doesNotContain(SET_CODE, SHORT_CODE);
     }
 
-    // ---- AC-4 ---------------------------------------------------------------------------------------------
-
+    /** UNI-1769: a custom structure diverging from template defaults checks VALID, publishes, and generates a paper. */
     @Test
-    void otherKindsUnaffected() throws Exception {
-        // Three sets and no short answer in every pair that is not HSA|QDA x science: no new code.
-        for (String kind : new String[] {"BCA", "HSCA", "THPTQG", "VACT", "VSAT", "SP2E", "SPT"}) {
-            UUID exam = sqlExam(kind, "[" + sectionJson("s-ly", "LY", 3, 3, 0) + "," + sectionJson("s-hoa", "HOA", 3, 3, 0) + "]");
-            assertThat(codes(check("/api/v1/admin/exams/" + exam))).as(kind).doesNotContain(SET_CODE, SHORT_CODE);
-        }
-        // Inside HSA, QDA: a subject outside the table, and a subject the admin adds later.
-        for (String kind : new String[] {"HSA", "QDA"}) {
-            UUID exam = sqlExam(kind, "[" + sectionJson("s-anh", "ANH", 3, 3, 0) + "," + sectionJson("s-new", "INFORMATICS", 3, 4, 0) + "]");
-            assertThat(codes(check("/api/v1/admin/exams/" + exam))).as(kind).doesNotContain(SET_CODE, SHORT_CODE);
-            UUID same = sqlExam(kind, "[" + sectionJson("s-ly", "LY", 3, 3, 0) + "]");
-            assertThat(codes(check("/api/v1/admin/exams/" + same))).as(kind + " control").contains(SET_CODE, SHORT_CODE);
-        }
-    }
+    void customHsaPhysicsWithZeroSetsAndZeroShortAnswersChecksPublishesAndGenerates() throws Exception {
+        String base = create("HSA", "SUBJECT", null, "LY", null);
+        UUID examId = UUID.fromString(base.substring(base.lastIndexOf('/') + 1));
+        JsonNode before = structure(base);
+        ObjectNode edited = before.deepCopy();
+        ObjectNode part = (ObjectNode) edited.at("/parts/0");
+        part.put("questionCount", 10);
+        if (part.has("questionCountOnPaper")) part.put("questionCountOnPaper", 10);
+        if (part.has("questionCountRequired")) part.put("questionCountRequired", 10);
+        part.put("maxPoints", 10);
+        ObjectNode physics = section(edited, "LY");
+        physics.put("questionCount", 10);
+        physics.remove("matrix");
+        physics.remove("answerQuotas");
+        ArrayNode blocks = physics.putArray("blocks");
+        blocks.addObject().put("id", "ly-custom-single").put("name", "Câu đơn tùy chỉnh")
+                .put("questionType", "SINGLE_CHOICE").put("questionCount", 10)
+                .put("requiredPointsPerQuestion", 1);
+        save(base, before, edited);
+        entityManager.flush();
+        entityManager.clear();
+        jdbc.update("UPDATE exam.exam SET question_count = 10, max_score = 10 WHERE id = ?", examId);
+        entityManager.clear();
 
-    // ---- AC-5 ---------------------------------------------------------------------------------------------
+        JsonNode checked = check(base);
+        assertThat(checked.path("status").asText()).as(checked.toPrettyString()).isEqualTo("VALID");
+        assertThat(codes(checked)).doesNotContain(SET_CODE, SHORT_CODE, "STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
 
-    @Test
-    void reviewExamsExcluded() throws Exception {
-        // Review QDA Sinh as the BA describes it: 7 single + 1 set, no short answer. No new code.
-        String review = create("QDA", "SUBJECT", null, "SINH", "REVIEW");
-        JsonNode reviewBefore = structure(review);
-        ObjectNode reviewDoc = reviewBefore.deepCopy();
-        ObjectNode reviewSection = (ObjectNode) reviewDoc.at("/parts/0/sections/0");
-        reviewSection.put("subjectCode", "SINH").put("questionCount", 10);
-        reviewSection.set("blocks", baBlocks());
-        save(review, reviewBefore, reviewDoc);
-        assertThat(codes(check(review))).doesNotContain(SET_CODE, SHORT_CODE);
+        ExamListingFixture.fill(jdbc, examId);
+        JsonNode exam = json(get(base).with(asUser(Permissions.EXAM_VIEW)), 200);
+        ObjectNode publishReq = mapper.createObjectNode().put("expectedRevision", exam.path("revision").asLong());
+        publishReq.putArray("pathIds").add("default");
+        var publishResponse = mockMvc.perform(post(base + "/publish").with(asUser(Permissions.EXAM_PUBLISH))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON).content(publishReq.toString()))
+                .andReturn().getResponse();
+        assertThat(publishResponse.getStatus()).as(publishResponse.getContentAsString()).isEqualTo(200);
+        JsonNode published = mapper.readTree(publishResponse.getContentAsString());
+        int versionNo = published.path("version").asInt();
+        assertThat(versionNo).isPositive();
 
-        // Review HSA with multiple choice only: no new code.
-        String hsaReview = create("HSA", "SUBJECT", null, "HOA", "REVIEW");
-        JsonNode hsaBefore = structure(hsaReview);
-        ObjectNode hsaDoc = hsaBefore.deepCopy();
-        ObjectNode hsaSection = (ObjectNode) hsaDoc.at("/parts/0/sections/0");
-        hsaSection.put("subjectCode", "HOA").put("questionCount", 10);
-        ArrayNode single = mapper.createArrayNode();
-        single.addObject().put("id", "r-single").put("questionType", "SINGLE_CHOICE").put("questionCount", 10);
-        hsaSection.set("blocks", single);
-        save(hsaReview, hsaBefore, hsaDoc);
-        assertThat(codes(check(hsaReview))).doesNotContain(SET_CODE, SHORT_CODE);
-
-        // The same configuration in a standard QDA Sinh exam: the limit applies, through the API too.
-        String standard = create("QDA", "SUBJECT", null, "SINH", null);
-        JsonNode standardBefore = structure(standard);
-        ObjectNode standardDoc = standardBefore.deepCopy();
-        ObjectNode standardSection = section(standardDoc, "SINH");
-        standardSection.put("questionCount", 10);
-        standardSection.set("blocks", baBlocks());
-        save(standard, standardBefore, standardDoc);
-        JsonNode result = check(standard);
-        assertThat(codes(result)).contains(SHORT_CODE).doesNotContain(SET_CODE);
-        assertThat(issue(result, SHORT_CODE).path("sectionId").asText()).isEqualTo(standardSection.path("id").asText());
-        assertThat(issue(result, SHORT_CODE).path("subjectCode").asText()).isEqualTo("SINH");
+        String partId = part.path("id").asText();
+        PaperSolverPort.GeneratedPaper paper = paperSolver.generate(examId, versionNo, List.of(partId), List.of(), 42L, java.util.Set.of());
+        assertThat(paper.parts()).hasSize(1);
+        assertThat(paper.parts().getFirst().sections()).hasSize(1);
+        assertThat(paper.parts().getFirst().sections().getFirst().questionCount()).isEqualTo(10);
+        assertThat(paper.parts().getFirst().sections().getFirst().groups().getFirst().questions()).hasSize(10);
     }
 
     // ---- AC-9 (green first: the 2B rules stay as they are) ------------------------------------------------
@@ -214,130 +137,17 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
         assertThat(groupIssue.path("dimension").asText()).isEqualTo("DIFFICULTY");
     }
 
-    // ---- answer-type quota of the short-answer minimum: same semantics as the solver (R1-1..R1-3) ----------
+    // ---- stored-id collisions (R2-1, R3-2, R4-1, R5-1, R5-2) -------------------------------------------------
 
-    /**
-     * The template's QDA Lý section (25 questions: 21 single choice, one set of 3, one short answer) with an
-     * answer-type quota on top. The check resolves the quota with the solver's own conversion: COUNT as declared
-     * (a missing unit is COUNT), PERCENT by largest remainder with ties in declaration order.
-     */
-    @ParameterizedTest(name = "{0} -> short answers {1}")
-    @CsvSource(delimiter = '|', value = {
-            // reviewer R1-1: 12% / 3% / 85% of 25 resolves to 3 / 1 / 21 (the set row counts the set children)
-            "PERCENT:QUESTION_SET=12,SHORT_ANSWER=3,SINGLE_CHOICE=85 | 1",
-            // R1-3: no unit is COUNT, a value of 1 is one question and not 1 percent
-            "NONE:QUESTION_SET=3,SHORT_ANSWER=1,SINGLE_CHOICE=21 | 1",
-            "COUNT:QUESTION_SET=3,SHORT_ANSWER=1,SINGLE_CHOICE=21 | 1",
-            // R1-2: 3 % of 25 is 0.75, the largest remainder takes the missing question (a floor would give 0)
-            "PERCENT:SINGLE_CHOICE=97,SHORT_ANSWER=3 | 1",
-            // exact tie at .5: the earlier declared row takes the missing question
-            "PERCENT:SHORT_ANSWER=2,SINGLE_CHOICE=98 | 1",
-            "PERCENT:SINGLE_CHOICE=98,SHORT_ANSWER=2 | 0",
-            // a genuine zero apportionment
-            "PERCENT:SINGLE_CHOICE=99,SHORT_ANSWER=1 | 0",
-            "COUNT:SINGLE_CHOICE=25,SHORT_ANSWER=0 | 0"})
-    void shortAnswerMinimumFollowsTheSolversQuotaResolution(String quota, int resolvedShortAnswers) throws Exception {
-        String base = create("QDA", "SUBJECT", null, "LY", null);
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode physics = section(edited, "LY");
-        assertThat(physics.path("questionCount").asInt()).isEqualTo(25);
-        String[] unitAndRows = quota.split(":");
-        ObjectNode quotas = physics.putObject("answerQuotas");
-        if (!"NONE".equals(unitAndRows[0])) quotas.put("unit", unitAndRows[0]);
-        ArrayNode items = quotas.putArray("items");
-        for (String row : unitAndRows[1].split(",")) {
-            String[] pair = row.split("=");
-            items.addObject().put("answerType", pair[0]).put("value", Integer.parseInt(pair[1]));
-        }
-        save(base, before, edited);
-
-        JsonNode result = check(base);
-        if (resolvedShortAnswers >= 1) {
-            assertThat(codes(result)).as("check issues").doesNotContain(SHORT_CODE, SET_CODE);
-        } else {
-            JsonNode found = issue(result, SHORT_CODE);
-            assertThat(found.path("sectionId").asText()).isEqualTo(physics.path("id").asText());
-            assertThat(found.path("available").asInt()).isZero();
-            assertThat(codes(result)).doesNotContain(SET_CODE);
-        }
-        if (quota.equals("PERCENT:QUESTION_SET=12,SHORT_ANSWER=3,SINGLE_CHOICE=85")) {
-            assertThat(result.path("status").asText()).as("3/1/21 check: %s", result.path("groups")).isEqualTo("VALID");
-            UUID id = UUID.fromString(base.substring(base.lastIndexOf('/') + 1));
-            ExamListingFixture.fill(jdbc, id);
-            JsonNode exam = json(get(base).with(asUser(Permissions.EXAM_VIEW)), 200);
-            ObjectNode body = mapper.createObjectNode().put("expectedRevision", exam.path("revision").asLong());
-            ArrayNode paths = body.putArray("pathIds");
-            result.path("paths").forEach(path -> paths.add(path.path("pathId").asText()));
-            json(post(base + "/publish").with(asUser(Permissions.EXAM_PUBLISH))
-                    .header("Idempotency-Key", UUID.randomUUID().toString())
-                    .contentType(MediaType.APPLICATION_JSON).content(body.toString()), 200);
-        }
-    }
-
-    // ---- undetermined size, option blocks (R1-16, R1-13) ------------------------------------------------------
-
-    /**
-     * One fixed set of 3 and one flexible set (no count, no size): the total of sets is in range but the size of the
-     * flexible one is unknown, so the issue says what is required and leaves "available" empty instead of echoing 3.
-     */
-    @Test
-    void flexibleSetLeavesTheAvailableSizeEmpty() throws Exception {
-        String base = create("QDA", "SUBJECT", null, "LY", null);
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode physics = section(edited, "LY");
-        ObjectNode single = blockOfType(physics, "SINGLE_CHOICE");
-        single.put("questionCount", single.path("questionCount").asInt() - 3);
-        ((ArrayNode) physics.path("blocks")).addObject().put("id", "flexible-set").put("questionType", "QUESTION_SET")
-                .put("questionCount", 3).put("childAnswerType", "SINGLE_CHOICE");
-        save(base, before, edited);
-
-        JsonNode found = issue(check(base), SET_CODE);
-        assertThat(found.path("sectionId").asText()).isEqualTo(physics.path("id").asText());
-        assertThat(found.path("required").asInt()).isEqualTo(3);
-        assertThat(found.path("available").isNull()).as("available: %s", found).isTrue();
-    }
-
-    /**
-     * R1-13: R-12 reads {@code sections}, {@code subjectPool} and {@code options[].sections}. The blocks a SUBJECT
-     * option holds directly are none of them (no stored subject code), so a Lý option with only single choice raises
-     * neither code, where the same blocks in a section of Lý would.
-     */
-    @Test
-    void blocksOfASubjectOptionAreNotASubjectSection() throws Exception {
-        String options = "[{\"id\":\"p\",\"questionCount\":10,\"participation\":{\"mode\":\"CHOICE\",\"choose\":1},\"options\":["
-                + "{\"id\":\"ly-opt\",\"kind\":\"SUBJECT\",\"code\":\"LY\",\"blocks\":[{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":10}]},"
-                + "{\"id\":\"anh-opt\",\"kind\":\"SUBJECT\",\"code\":\"ANH\",\"blocks\":[{\"id\":\"b2\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":10}]}]}]";
-        for (String kind : new String[] {"HSA", "QDA"}) {
-            JsonNode result = check("/api/v1/admin/exams/" + sqlExam(kind, options));
-            assertThat(codes(result)).as(kind + " option blocks").doesNotContain(SET_CODE, SHORT_CODE);
-            // Control: the same single-choice blocks as a section of Lý break the rules.
-            UUID section = sqlExam(kind, "[{\"id\":\"s-ly\",\"subjectCode\":\"LY\",\"questionCount\":10,\"blocks\":"
-                    + "[{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":10}]}]");
-            assertThat(codes(check("/api/v1/admin/exams/" + section))).as(kind + " section control").contains(SET_CODE, SHORT_CODE);
-        }
-    }
-
-    /**
-     * R2-1 + ADV:CR-4:21: a stored section inside an option without direct blocks is checked by the R-12 rules when
-     * its id is distinct ("ly-opt-sec"). A stored id equal to the reserved "{option}:blocks" name of any option
-     * ("ly-opt:blocks", here in the option's own section, whether or not the option has direct blocks) makes the whole
-     * draft uncertifiable: one exam-level structure error, no per-section verdict, no path can publish.
-     */
     @Test
     void aStoredOptionSectionWithTheSyntheticLookingIdIsStillChecked() throws Exception {
-        for (String kind : new String[] {"HSA", "QDA"}) for (String id : new String[] {"ly-opt:blocks", "ly-opt-sec"}) {
+        for (String kind : new String[] {"HSA", "QDA"}) {
             String base = create(kind, "SUBJECT", null, "LY", null);
             JsonNode before = structure(base);
             ObjectNode edited = before.deepCopy();
-            // The template's own Lý section (so points, totals and sources are in order), moved into a SUBJECT option
-            // that has no direct blocks, with both R-12 rules broken: three sets and no short answer.
             ObjectNode part = (ObjectNode) edited.at("/parts/0");
             ObjectNode stored = section(edited, "LY").deepCopy();
-            stored.put("id", id);
-            setShape(stored, 3, 3);
-            dropShortAnswer(stored);
+            stored.put("id", "ly-opt:blocks");
             part.putArray("sections");
             part.putObject("participation").put("mode", "CHOICE").put("choose", 1);
             part.putArray("options").addObject().put("id", "ly-opt").put("kind", "SUBJECT").put("code", "LY")
@@ -345,29 +155,9 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
             save(base, before, edited);
 
             JsonNode result = check(base);
-            String as = kind + " " + id;
-            if ("ly-opt:blocks".equals(id)) {
-                collision(result, id);
-                assertThat(codes(result)).as(as).doesNotContain(SET_CODE, SHORT_CODE);
-                assertUncertifiable(base, result, RULES_CHANGED_409, "ly-opt");
-                continue;
-            }
-            assertThat(result.path("status").asText()).as(as).isEqualTo("INVALID");
-            JsonNode lyPath = java.util.stream.StreamSupport.stream(result.path("paths").spliterator(), false)
-                    .filter(path -> "ly-opt".equals(path.path("pathId").asText())).findFirst().orElseThrow();
-            assertThat(lyPath.path("result").asText()).as(as).isEqualTo("INVALID");
-            java.util.Set<String> errors = new java.util.TreeSet<>();
-            for (JsonNode list : lyPath.findValues("issues")) for (JsonNode item : list) {
-                if ("ERROR".equals(item.path("severity").asText())) errors.add(item.path("code").asText());
-            }
-            // Otherwise valid: the two R-12 errors are the only errors of the path.
-            JsonNode set = issue(result, SET_CODE);
-            assertThat(set.path("sectionId").asText()).as(as).isEqualTo(id);
-            assertThat(set.path("subjectCode").asText()).as(as).isEqualTo("LY");
-            assertThat(issue(result, SHORT_CODE).path("sectionId").asText()).as(as).isEqualTo(id);
-            assertThat(errors).as(as + " errors of the path").containsExactlyInAnyOrder(SET_CODE, SHORT_CODE);
-            assertThat(codes(result)).as(as).doesNotContain(COLLISION_CODE);
-            publishRefused(base, result);
+            collision(result, "ly-opt:blocks");
+            assertThat(codes(result)).as(kind).doesNotContain(SET_CODE, SHORT_CODE);
+            assertUncertifiable(base, result, PATH_NOT_VALID_422, "ly-opt");
         }
     }
 
@@ -400,20 +190,14 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
     @Test
     void aSavedCollisionWithTheDirectBlocksHolderBlocksTheWholeExam() throws Exception {
         for (String kind : new String[] {"HSA", "QDA"}) {
-            // Saved with the ids apart, the R-12 errors of the section are found: only the Lý option with it is invalid.
             String apartBase = optionsWithDirectBlocks(kind);
             JsonNode apart = check(apartBase);
             assertThat(pathResults(apart)).as(kind + " saved apart: %s", apart.path("paths"))
-                    .containsEntry("ly-opt", "INVALID").containsEntry("ly2-opt", "VALID");
-            assertThat(codes(apart)).as(kind + " saved apart").contains(SET_CODE, SHORT_CODE)
-                    .doesNotContain(COLLISION_CODE);
+                    .containsEntry("ly-opt", "VALID").containsEntry("ly2-opt", "VALID");
+            assertThat(codes(apart)).as(kind + " saved apart").doesNotContain(SET_CODE, SHORT_CODE, COLLISION_CODE);
 
-            // What an older PUT accepted, written straight to the draft: the section takes the id of the holder of the
-            // direct blocks. The first check of that draft is the one under test.
             String base = optionsWithDirectBlocks(kind);
             String examId = base.substring(base.lastIndexOf('/') + 1);
-            // The write of the PUT is still pending in the persistence context: let it reach the table first, or it
-            // would overwrite the raw update below when the check flushes.
             entityManager.flush();
             entityManager.clear();
             assertThat(jdbc.update("UPDATE exam.exam_structure SET parts = replace(parts::text, '\"ly-opt-sec\"', '\"ly-opt:blocks\"')::jsonb "
@@ -423,7 +207,7 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
             JsonNode result = check(base);
             collision(result, "ly-opt:blocks");
             assertThat(codes(result)).as(kind + " collision").doesNotContain(SET_CODE, SHORT_CODE);
-            assertUncertifiable(base, result, RULES_CHANGED_409, "ly-opt", "ly2-opt");
+            assertUncertifiable(base, result, PATH_NOT_VALID_422, "ly-opt", "ly2-opt");
         }
     }
 
@@ -455,7 +239,7 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
 
             JsonNode result = check(base);
             collision(result, "a-opt:blocks");
-            assertUncertifiable(base, result, RULES_CHANGED_409, "a-opt", "b-opt", "c-opt");
+            assertUncertifiable(base, result, PATH_NOT_VALID_422, "a-opt", "b-opt", "c-opt");
         }
     }
 
@@ -516,7 +300,7 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
         assertThat(pathResults(result).values()).as("no path is certified on the shared section: %s", result.path("paths"))
                 .doesNotContain("VALID");
         collision(result, "a-opt:blocks");
-        assertUncertifiable(base, result, RULES_CHANGED_409, "c-opt", "a-opt");
+        assertUncertifiable(base, result, PATH_NOT_VALID_422, "c-opt", "a-opt");
         assertThat(jdbc.queryForObject("SELECT checked_at FROM exam.exam_check_unit WHERE exam_id = ? AND unit_key = ?",
                 java.sql.Timestamp.class, id, unitKey)).as("the warm proof is never rewritten").isEqualTo(warmedAt);
     }
@@ -544,7 +328,7 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
             assertThat(pathResults(result).values()).as(kind + " no path certified: %s", result.path("paths"))
                     .doesNotContain("VALID");
             collision(result, "a-opt:blocks");
-            assertUncertifiable(base, result, RULES_CHANGED_409, "a-opt", "b-opt", "c-opt");
+            assertUncertifiable(base, result, PATH_NOT_VALID_422, "a-opt", "b-opt", "c-opt");
         }
     }
 

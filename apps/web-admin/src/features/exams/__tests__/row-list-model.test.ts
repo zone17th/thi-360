@@ -7,7 +7,6 @@ import {
   convertReferenceUnit,
   dimensionCell,
   dimensionDeclared,
-  enforcementModeOf,
   gradeVisible,
   lockReasonsOf,
   modePatch,
@@ -15,7 +14,6 @@ import {
   readRow,
   rowFigures,
   rowLocks,
-  rowsLockedOf,
   setDimensionCell,
   writeRow,
   type RowContext,
@@ -26,26 +24,17 @@ const AXES = { grades: ["GRADE_10", "GRADE_11", "GRADE_12"], difficulties: ["NB"
 const context = (over: Partial<RowContext> = {}): RowContext => ({ scope: "SUBJECT", reviewMode: false, template: null, ...over });
 const entryOf = (kind: string, subject: string) => subjectFormFor(kind, subject)!;
 
-describe("row-list-model: khóa của dòng (R-7)", () => {
-  it("khóa dòng chỉ ở bài SUBJECT từ mẫu fixedBlockCounts; PART và bài ôn không khóa", () => {
-    const template = { fixedBlockCounts: true, omittedLocked: null, parts: [] };
-    expect(rowsLockedOf(context({ template }))).toBe(true);
-    expect(rowsLockedOf(context({ template, scope: "PART" }))).toBe(false);
-    expect(rowsLockedOf(context({ template, reviewMode: true }))).toBe(false);
-    expect(rowsLockedOf(context())).toBe(false);
-  });
-
-  it("mỗi loại khóa một lý do riêng; nhóm tự luận lược không khóa thì không có lý do", () => {
+describe("row-list-model: khóa của dòng (R-7, UNI-1769)", () => {
+  it("chỉ giữ khóa V1 của nhóm tự luận đã lược; không khóa số lượng hay dạng trả lời theo mẫu", () => {
     const essay = block("e", { questionType: "ESSAY", omitted: true, templateGroupCode: "W" });
     const templateOf = (omittedLocked: boolean) => ({
-      fixedBlockCounts: false,
       omittedLocked,
       parts: [{ sections: [{ omittedBlocks: [{ templateGroupCode: "W", name: "W", questionCount: 1 }], blocks: [{ templateGroupCode: "W", name: "W" }] }] }] as never,
     });
     expect(lockReasonsOf(rowLocks(essay, context({ template: templateOf(true) })))).toEqual(["omitted"]);
     expect(lockReasonsOf(rowLocks(essay, context({ template: templateOf(false) })))).toEqual([]);
     const typed = block("t", { answerTypeLocked: true });
-    expect(lockReasonsOf(rowLocks(typed, context({ template: { fixedBlockCounts: true, omittedLocked: null, parts: [] } })))).toEqual(["rowCounts", "answerType"]);
+    expect(lockReasonsOf(rowLocks(typed, context({ template: { omittedLocked: null, parts: [] } })))).toEqual([]);
   });
 
   it("lockedFieldsUnchangedInPayload: sửa tên hay điều kiện một dòng không đụng số lượng, dạng, khóa và dòng khác", () => {
@@ -118,20 +107,17 @@ describe("row-list-model: chiều ma trận của Phân bổ đối chiếu (R-8
     expect(pruneMatrix(cleared)).toBe(cleared);
   });
 
-  it("BCA ghi mức Tham khảo cho chiều đã khai; QDA, THPTQG, HSA để mặc định Bắt buộc", () => {
-    expect(setDimensionCell(null, "GRADE", "GRADE_10", 5, AXES, entryOf("BCA", "VAN").enforcement).gradeEnforcement).toBe("REFERENCE");
-    for (const kind of ["QDA", "THPTQG", "HSA"]) expect(setDimensionCell(null, "GRADE", "GRADE_10", 5, AXES, entryOf(kind, "ANH").enforcement)).not.toHaveProperty("gradeEnforcement");
+  it("BCA mặc định Tham khảo cho chiều đã khai; QDA, THPTQG, HSA mặc định Bắt buộc", () => {
+    expect(setDimensionCell(null, "GRADE", "GRADE_10", 5, AXES, entryOf("BCA", "VAN").defaultEnforcement).gradeEnforcement).toBe("REFERENCE");
+    for (const kind of ["QDA", "THPTQG", "HSA"]) expect(setDimensionCell(null, "GRADE", "GRADE_10", 5, AXES, entryOf(kind, "ANH").defaultEnforcement)).not.toHaveProperty("gradeEnforcement");
   });
 
-  it("mức đã ghi Tham khảo ở kỳ Bắt buộc hiện chip Tham khảo (ngoại lệ HSA-C); khối lớp ẩn theo bảng R-11", () => {
-    const reference = { mode: "SEPARATE" as const, unit: "COUNT" as const, cells: [], byGrade: [], byDifficulty: [], gradeEnforcement: "REFERENCE" as const };
-    expect(enforcementModeOf(entryOf("HSA", "ANH"), reference, "GRADE")).toBe("FIXED_REFERENCE");
-    expect(enforcementModeOf(entryOf("HSA", "ANH"), reference, "DIFFICULTY")).toBe("FIXED_REQUIRED");
+  it("khối lớp ẩn theo bảng R-11", () => {
     const hidden = (kind: string, subject: string) => !gradeVisible(entryOf(kind, subject));
     expect([hidden("HSA", "ANH"), hidden("HSA", "VAN"), hidden("QDA", "VAN"), hidden("THPTQG", "ECON_LAW"), hidden("THPTQG", "TOAN"), hidden("VSAT", "DIA"), hidden("VSAT", "SU")]).toEqual([true, true, true, true, false, true, false]);
   });
 
-  it("setDimensionCell đặt lại difficultyEnforcement từ REQUIRED về REFERENCE khi xóa ô cuối trên REFERENCE_WITH_APPLY và giữ nguyên gradeEnforcement (R2-1)", () => {
+  it("setDimensionCell đặt lại difficultyEnforcement từ REQUIRED về REFERENCE khi xóa ô cuối trên kỳ mặc định REFERENCE và giữ nguyên gradeEnforcement (R2-1)", () => {
     const initial: BlockMatrix = {
       mode: "SEPARATE",
       unit: "PERCENT",
@@ -145,11 +131,11 @@ describe("row-list-model: chiều ma trận của Phân bổ đối chiếu (R-8
         { code: "TH", value: 60 },
       ],
     };
-    const partial = setDimensionCell(initial, "DIFFICULTY", "NB", null, AXES, "REFERENCE_WITH_APPLY");
+    const partial = setDimensionCell(initial, "DIFFICULTY", "NB", null, AXES, "REFERENCE");
     expect(partial.difficultyEnforcement).toBe("REQUIRED");
     expect(partial.gradeEnforcement).toBe("REQUIRED");
 
-    const cleared = setDimensionCell(partial, "DIFFICULTY", "TH", null, AXES, "REFERENCE_WITH_APPLY");
+    const cleared = setDimensionCell(partial, "DIFFICULTY", "TH", null, AXES, "REFERENCE");
     expect(cleared.byDifficulty).toEqual([]);
     expect(cleared.difficultyEnforcement).toBe("REFERENCE");
     expect(cleared.byGrade).toEqual([{ code: "GRADE_10", value: 100 }]);

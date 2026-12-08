@@ -325,8 +325,6 @@ export interface ExamTemplate {
   summary?: string | null;
   expertNote?: string | null;
   publishable?: boolean | null;
-  fixedCounts?: boolean | null;
-  fixedBlockCounts?: boolean | null;
   omittedLocked?: boolean | null;
   /** `false`: mẫu đã ngừng dùng, chỉ còn làm nguồn gốc của bài cũ (V-ACT Tư duy khoa học, uniworkos 1768). */
   active?: boolean | null;

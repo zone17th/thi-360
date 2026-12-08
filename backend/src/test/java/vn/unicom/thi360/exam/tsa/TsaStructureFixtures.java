@@ -104,10 +104,9 @@ public final class TsaStructureFixtures {
         jdbc.update("""
                 INSERT INTO exam.exam_template (
                     code, kind_code, scope, part_code, subject_code, timing, duration_minutes, max_score,
-                    label, build_mode, is_default, publishable, fixed_counts, fixed_block_counts,
-                    omitted_locked, structure, active
+                    label, build_mode, is_default, publishable, omitted_locked, structure, active
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'STANDARD', ?, true, false, false, false, ?::jsonb, true)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'STANDARD', ?, true, false, ?::jsonb, true)
                 """,
                 code, kindCode, scope, partCode, subjectCode, timing, durationMinutes, maxScore,
                 code, isDefault, structureJson);

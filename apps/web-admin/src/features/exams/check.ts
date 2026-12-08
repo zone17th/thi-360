@@ -188,19 +188,6 @@ export function issueBlockField(issue: CheckIssue): BlockField | null {
       return "slots";
     case "OMITTED_BLOCK_LOCKED":
       return "omitted";
-    case "BLOCK_COUNT_LOCKED":
-      switch (issue.dimension) {
-        case "COUNT":
-          return "questionCount";
-        case "SET_COUNT":
-          return "setCount";
-        case "SET_SIZE":
-          return "setSize";
-        case "TYPE":
-          return "questionType";
-        default:
-          return null;
-      }
     default:
       return null;
   }

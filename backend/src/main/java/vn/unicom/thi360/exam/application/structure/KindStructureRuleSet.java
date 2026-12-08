@@ -24,7 +24,6 @@ import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.CountRange;
 import vn.unicom.thi360.exam.domain.ExamContext;
 import vn.unicom.thi360.exam.domain.ExamKindStructureRules;
-import vn.unicom.thi360.exam.domain.ExamKindStructureRules.SectionRules;
 import vn.unicom.thi360.exam.domain.ExamSection;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.MapidMode;
@@ -33,15 +32,12 @@ import vn.unicom.thi360.exam.domain.MapidRuleType;
 import vn.unicom.thi360.exam.domain.MatrixCell;
 import vn.unicom.thi360.exam.domain.MatrixDimensionValue;
 import vn.unicom.thi360.exam.domain.MatrixUnit;
-import vn.unicom.thi360.exam.domain.Percentages;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.domain.QuotaEnforcement;
 import vn.unicom.thi360.exam.domain.ResolvedCounts;
 import vn.unicom.thi360.exam.domain.RowForm;
 import vn.unicom.thi360.exam.domain.SectionLayout;
-import vn.unicom.thi360.exam.domain.SetForm;
 import vn.unicom.thi360.exam.domain.TopicMatrixRow;
-import vn.unicom.thi360.questionbank.spi.AnswerFormat;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
@@ -50,8 +46,6 @@ import vn.unicom.thi360.questionbank.spi.QuestionType;
  */
 public final class KindStructureRuleSet {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
-    private static final Set<AnswerFormat> NUMERIC =
-            Set.of(AnswerFormat.INTEGER, AnswerFormat.DECIMAL, AnswerFormat.FRACTION);
     private static final CountRange ANY_SETS = new CountRange(1, 20);
     private static final CountRange ANY_SIZE = new CountRange(2, 20);
 
@@ -175,17 +169,15 @@ public final class KindStructureRuleSet {
 
     private void section(KindSections.Located located) {
         ExamSection section = located.section();
-        SectionRules limits = section.subjectCode() == null ? null : rules.sections().get(section.subjectCode());
         matrix(section, null, section.matrix());
         for (QuestionBlock block : section.blocks()) {
             answerTypes(section, block);
             matrix(section, block, block.matrix());
             childConditions(section, block);
-            if (!Boolean.TRUE.equals(block.omitted())) ranges(section, block, limits);
+            if (!Boolean.TRUE.equals(block.omitted())) ranges(section, block);
         }
         percentRows(located);
-        answerQuotas(located, limits);
-        if (limits != null) sectionLimits(section, limits);
+        answerQuotas(located);
         topicMatrix(section);
     }
 
@@ -280,16 +272,15 @@ public final class KindStructureRuleSet {
         return wrong;
     }
 
-    private void ranges(ExamSection section, QuestionBlock block, SectionRules limits) {
+    private void ranges(ExamSection section, QuestionBlock block) {
         if (block.setCountRange() == null && block.setSizeRange() == null) return;
         if (!BlockCounts.isSet(block) || block.setCount() != null || block.setSize() != null) {
             save("SET_SHAPE_MIXED", section, block, "setCountRange");
             return;
         }
-        boolean limited = limits != null && limits.sets() != null;
-        if (!within(block.setCountRange(), limited ? null : ANY_SETS)) {
+        if (!within(block.setCountRange(), ANY_SETS)) {
             save("SET_RANGE_INVALID", section, block, "setCountRange", "1", "20");
-        } else if (!within(block.setSizeRange(), limited ? null : ANY_SIZE)) {
+        } else if (!within(block.setSizeRange(), ANY_SIZE)) {
             save("SET_RANGE_INVALID", section, block, "setSizeRange", "2", "20");
         } else if (block.questionCount() == null || block.questionCount() < 1
                 || SetPartition.counts(block.setCountRange(), block.setSizeRange(), block.questionCount()) == null) {
@@ -346,7 +337,7 @@ public final class KindStructureRuleSet {
         }
     }
 
-    private void answerQuotas(KindSections.Located located, SectionRules limits) {
+    private void answerQuotas(KindSections.Located located) {
         ExamSection section = located.section();
         AnswerQuotas quotas = section.answerQuotas();
         List<AnswerQuota> items = quotas == null ? List.of() : quotas.items();
@@ -363,12 +354,7 @@ public final class KindStructureRuleSet {
             if (error != null) {
                 save(error.code(), section, null, "answerQuotas", error.required() == null ? List.of()
                         : List.of(error.required().toString(), error.available().toPlainString()));
-                return;
             }
-        }
-        if (limits != null && limits.numericAnswerMin() != null
-                && items.stream().noneMatch(item -> numeric(item, quotas.unit(), located.count(), limits))) {
-            save("NUMERIC_ANSWER_REQUIRED", section, null, "answerQuotas", limits.numericAnswerMin().toString());
         }
     }
 
@@ -390,62 +376,6 @@ public final class KindStructureRuleSet {
         }
         return count == null || sum.compareTo(BigDecimal.valueOf(count)) == 0 ? null
                 : new AnswerQuotaPlan.Error(AnswerQuotaPlan.TOTAL_MISMATCH, count, sum);
-    }
-
-    private static boolean numeric(AnswerQuota item, MatrixUnit unit, Integer count, SectionRules limits) {
-        if (item.answerType() != QuestionType.SHORT_ANSWER || !item.atLeast() || item.answerFormats().isEmpty()
-                || !NUMERIC.containsAll(item.answerFormats())) {
-            return false;
-        }
-        if (unit == MatrixUnit.PERCENT && count == null) {
-            return item.value().signum() > 0;
-        }
-        BigDecimal resolved = unit == MatrixUnit.PERCENT
-                ? BigDecimal.valueOf(Percentages.ceil(item.value(), count)) : item.value();
-        return resolved.compareTo(BigDecimal.valueOf(limits.numericAnswerMin())) >= 0;
-    }
-
-    private void sectionLimits(ExamSection section, SectionRules limits) {
-        Integer locked = limits.lockedCount() == null ? null : limits.lockedCount().get(String.valueOf(ctx.scope()));
-        if (locked != null && !locked.equals(section.questionCount())) {
-            save("KIND_SECTION_COUNT_LOCKED", section, null, "questionCount", locked.toString());
-        }
-        if (limits.sets() == null || limits.setSize() == null) return;
-        CountRange allowed = new CountRange(limits.sets().get(0), limits.sets().get(1));
-        CountRange allowedSize = new CountRange(limits.setSize().get(0), limits.setSize().get(1));
-        long min = 0;
-        long max = 0;
-        for (QuestionBlock block : section.blocks()) {
-            if (!BlockCounts.isSet(block) || Boolean.TRUE.equals(block.omitted())) continue;
-            SetForm form = BlockCounts.setForm(block);
-            if (form == SetForm.FLEXIBLE) {
-                save("SET_SHAPE_REQUIRED", section, block, "questionCount");
-                return;
-            }
-            boolean fixed = form == SetForm.FIXED;
-            CountRange sets = fixed ? new CountRange(block.setCount(), block.setCount()) : block.setCountRange();
-            CountRange size = fixed ? new CountRange(block.setSize(), block.setSize()) : block.setSizeRange();
-            if (!within(sets, null)) {
-                if (fixed) save("KIND_SET_COUNT", section, block, "setCount", text(allowed));
-                return;
-            }
-            if (!within(size, allowedSize)) {
-                save("KIND_SET_SIZE", section, block, fixed ? "setSize" : "setSizeRange", text(allowedSize));
-                return;
-            }
-            if (sets.max() > allowed.max()) {
-                save("KIND_SET_COUNT", section, block, fixed ? "setCount" : "setCountRange", text(allowed));
-                return;
-            }
-            Integer total = BlockCounts.configured(block);
-            CountRange counts = total == null ? null : SetPartition.counts(sets, size, total);
-            if (counts == null) return; // the range rule already named the row
-            min += counts.min();
-            max += counts.max();
-        }
-        if (min > allowed.max() || max < allowed.min()) {
-            save("KIND_SET_COUNT", section, null, "blocks", text(allowed));
-        }
     }
 
     private void topicMatrix(ExamSection section) {
