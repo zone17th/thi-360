@@ -215,6 +215,20 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
     expect(mt("VACT", "SCIENTIFIC_THINKING", { matrix: separate({ byCompetency: competency }) }, [block("b")])).toBe("COMPETENCY_MATRIX");
     expect(mt("VACT", "SCIENTIFIC_THINKING", { matrix: separate({ byCompetency: [] }) }, [block("b")])).toBe("FITS");
   });
+
+  it("MT V-ACT Tiếng Anh (uniworkos 1766): cấu trúc ma trận khớp MT; bài nháp cũ có ma trận hoặc nhãn cấp dòng đơn rơi về MD", () => {
+    const englishBlocks = [
+      block("c", { questionCount: 5 }),
+      block("e", { questionCount: 5 }),
+      block("eq", { questionCount: 5 }),
+      setBlock("r1", 1, 7),
+      setBlock("r2", 1, 8),
+    ];
+    expect(mt("VACT", "ANH", { matrix: separate({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 6 }] }) }, englishBlocks)).toBe("FITS");
+    // Bài nháp V-ACT Tiếng Anh cũ dạng dòng có ma trận riêng trên dòng hoặc nhãn trên dòng câu đơn mở MD, không lỗi.
+    expect(mt("VACT", "ANH", {}, [block("c", { questionCount: 5, matrix: separate({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 3 }] }) })])).toBe("BLOCK_MATRIX");
+    expect(mt("VACT", "ANH", {}, [block("c", { questionCount: 5, tagCodes: ["ANH_HOAN_THANH_CAU"] })])).toBe("BLOCK_SCOPE_OR_TAGS");
+  });
 });
 
 describe("Khớp biểu mẫu: mẫu chuẩn của fixture (plan B8, FTM AC 5)", () => {
