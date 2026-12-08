@@ -64,6 +64,11 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
     void hscaGradeAndLevelTablesAndTheSampleVariantMatchSpecification41() {
         int[][] grades = {{0, 14, 26}, {0, 12, 28}, {10, 18, 12}, {5, 5, 30}};
         int[][] levels = {{9, 15, 16}, {11, 14, 15}, {12, 15, 13}, {10, 16, 14}};
+        int[][][] sample = {
+                {{9, 10, 1}, {0, 1, 4}, {0, 2, 3}, {0, 2, 8}},
+                {{11, 9, 0}, {0, 3, 2}, {0, 2, 3}, {0, 0, 10}},
+                {{12, 8, 0}, {0, 4, 1}, {0, 2, 3}, {0, 1, 9}},
+                {{10, 9, 1}, {0, 4, 1}, {0, 2, 3}, {0, 1, 9}}};
         for (int i = 0; i < HSCA_SCIENCES.size(); i++) {
             String subject = HSCA_SCIENCES.get(i);
             for (String code : List.of("HSCA_SUBJECT_" + subject, "HSCA_SUBJECT_" + subject + "_SAMPLE")) {

@@ -40,12 +40,14 @@ class ExamBcaTemplateCheckIT extends AbstractIntegrationTest {
         JsonNode structure = mapper.readTree(mockMvc.perform(post(base + "/structure/template")
                         .with(asUser(Permissions.EXAM_MODIFY)).contentType(MediaType.APPLICATION_JSON).content(load.toString()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        // UNI-1759: BCA_FULL row-list sections (VAN, ANH) carry no default tags when loaded from template.
+        // UNI-1729 + UNI-1759: BCA_FULL English (matrix) and Literature (rows) carry no default tags when loaded from template.
         ObjectNode partsCopy = (ObjectNode) mapper.createObjectNode().set("parts", structure.path("parts").deepCopy());
+        ObjectNode essayBlockNode = (ObjectNode) partsCopy.path("parts").get(0).path("sections").get(0).path("blocks").get(0);
         ObjectNode firstAnhBlock = (ObjectNode) partsCopy.path("parts").get(1).path("sections").get(2).path("blocks").get(0);
+        assertThat(essayBlockNode.path("tagCodes")).isEmpty();
         assertThat(firstAnhBlock.path("tagCodes")).isEmpty();
-        // Author explicitly adds ANH_PHAT_AM condition on the pronunciation row to verify shortage isolation.
-        firstAnhBlock.putArray("tagCodes").add("ANH_PHAT_AM");
+        // Author explicitly adds VAN_NGHI_LUAN_XA_HOI condition on the essay row to verify shortage isolation.
+        essayBlockNode.putArray("tagCodes").add("VAN_NGHI_LUAN_XA_HOI");
         var update = mapper.createObjectNode().put("expectedRevision", structure.path("revision").asLong());
         update.set("parts", partsCopy.path("parts"));
         update.set("examQuotas", mapper.readTree("""

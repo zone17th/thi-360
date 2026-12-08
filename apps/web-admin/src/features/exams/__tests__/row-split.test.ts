@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { subjectFormFor } from "../subject-forms/registry";
-import type { RowContext } from "../subject-forms/row-list-model";
 import { evenSplit, replaceWithSplit, splitBlock, splitChoices, splitIssues, splitState } from "../subject-forms/row-split";
 import { block, section, setBlock } from "./subject-form-builders";
 
-const context = (over: Partial<RowContext> = {}): RowContext => ({ scope: "SUBJECT", reviewMode: false, template: null, ...over });
 const hscaEnglish = subjectFormFor("HSCA", "ANH")!;
 const ids = () => {
   let next = 0;

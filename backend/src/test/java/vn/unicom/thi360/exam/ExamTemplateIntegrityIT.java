@@ -73,13 +73,14 @@ class ExamTemplateIntegrityIT extends AbstractIntegrationTest {
                       (t.kind_code in ('HSA', 'QDA', 'BCA') and section.s->>'subjectCode' in ('VAN', 'ANH'))
                       or t.kind_code in ('SP2E', 'SPT', 'THPTQG', 'HSCA', 'VSAT')
                   )
-                  and (jsonb_array_length(coalesce(block->'tagCodes', '[]'::jsonb)) > 0
+                  and (
+                       (jsonb_typeof(block->'tagCodes') = 'array' and jsonb_array_length(block->'tagCodes') > 0)
                        or (block ? 'matrix' and jsonb_typeof(block->'matrix') <> 'null')
                        or (block ? 'knowledgeScope' and jsonb_typeof(block->'knowledgeScope') <> 'null')
-                       or jsonb_array_length(coalesce(block->'topicQuotas', '[]'::jsonb)) > 0
+                       or (jsonb_typeof(block->'topicQuotas') = 'array' and jsonb_array_length(block->'topicQuotas') > 0)
                        or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(block->'slots') = 'array'
                                   then block->'slots' else '[]'::jsonb end) slot
-                                  where jsonb_array_length(coalesce(slot->'tagCodes', '[]'::jsonb)) > 0
+                                  where (jsonb_typeof(slot->'tagCodes') = 'array' and jsonb_array_length(slot->'tagCodes') > 0)
                                      or (slot ? 'knowledgeScope' and jsonb_typeof(slot->'knowledgeScope') <> 'null')))
                 """, Integer.class);
         assertThat(conditioned).as("default conditions on ROWS template blocks across all kinds").isZero();
