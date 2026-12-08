@@ -5190,7 +5190,6 @@
         "singleSectionHint": "Phần có một môn: số câu của môn bằng số câu của phần.",
         "subject": "Môn",
         "sectionCount": "Số câu",
-        "countLocked": "Mẫu đã khóa số câu",
         "allocated": "Đã phân bổ vào nhóm",
         "allocatedValue": "{allocated, number} / {count, number}",
         "blockCount": "{count, number} nhóm",
@@ -5226,7 +5225,6 @@
         "backToSection": "Về màn môn",
         "fromTemplate": "Nhóm do mẫu khởi tạo.",
         "questionType": "Loại câu hỏi",
-        "typeLocked": "Điền sẵn theo mẫu, không đổi được.",
         "typeOpen": "Theo chỉ tiêu dạng trả lời của môn",
         "typeOpenHint": "Các câu của nhóm lấp phần chỉ tiêu dạng trả lời còn thiếu của môn.",
         "childAnswerType": "Loại câu hỏi của câu con",
@@ -5381,9 +5379,6 @@
             "legend": "Nhập theo",
             "rate": "Tỷ lệ"
           },
-          "locked": "Mẫu đã khóa dòng",
-          "lockedHint": "Nguồn câu, phạm vi kiến thức và chỉ tiêu trong dòng vẫn sửa được.",
-          "lockedReason": "Bài cả môn giữ nguyên dạng và số lượng của dòng theo mẫu. Muốn đổi, hãy tạo bài theo phần từ cùng mẫu.",
           "rate": {
             "errors": {
               "format": "Nhập tỷ lệ là số, tối đa hai chữ số thập phân.",
@@ -5523,9 +5518,6 @@
         "allocatedUnknown": "{allocated, number} câu",
         "matches": "Khớp số câu của môn",
         "sourceEnough": "Đủ nguồn theo ma trận",
-        "countField": {
-          "locked": "Mẫu đã khóa số câu"
-        },
         "caseLegend": "Xem theo số câu của môn",
         "caseOption": "{count, number} câu",
         "caseHint": "Môn nhận số câu khác nhau tùy cách chọn; chỉ tiêu theo tỷ lệ quy ra số câu từng trường hợp bằng phần dư lớn nhất.",
@@ -5599,7 +5591,6 @@
           "untitled": "Chưa đặt tên",
           "typeOpen": "Theo chỉ tiêu của môn",
           "typeSetOf": "{type} · câu con {child}",
-          "typeLocked": "Dạng trả lời điền sẵn theo mẫu",
           "count": "{count, number} câu",
           "countSets": "{sets, number} chùm × {size, number} câu con = {total, number} câu",
           "countRemainder": "Phần còn lại ({count, number} câu)",
@@ -6167,7 +6158,6 @@
         "REQUIRED_BASIS_UNSUPPORTED": "{block}: phân bố bắt buộc chỉ tính theo số câu; đơn vị lệnh hỏi hoặc điểm chỉ dùng làm phân bố tham khảo.",
         "SECTION_INCOMPLETE": "Môn {subject} chưa hoàn tất cấu hình.",
         "SLOT_SOURCE_SHORTAGE": "Khối {block}{hasSlot, select, yes {, chùm {slot, number}} other {}}: chưa đủ nguồn cho điều kiện riêng của chùm{hasCount, select, yes { (cần {required, number} câu, hiện có {available, number} câu)} other {}}.",
-        "STRUCTURE_COUNT_LOCKED": "Mẫu đã khóa số câu của {hasPlace, select, yes {{place}} other {cả bài}}: mẫu yêu cầu {required, number} câu, hiện {available, number} câu. Đưa số câu về {required, number}.",
         "SUBJECT_CHOICE_TRIM_IMPOSSIBLE": "Môn {subject}: có ít hơn 2 câu đơn nên không bỏ được 1 câu khi sinh đề 16 câu.",
         "TEMPLATE_NOT_PUBLISHABLE": "Mẫu chuẩn của môn {subject} chưa công bố được: bài chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "TOPIC_QUOTA_INFEASIBLE": "{block}: {hasCount, select, yes {chỉ tiêu chủ đề cần ít nhất {required, number} câu, nguồn hiện chỉ có {available, number} câu, còn thiếu {missing, number} câu} other {nguồn chưa đủ cho chỉ tiêu chủ đề}}.",
@@ -6175,12 +6165,9 @@
         "TOPIC_QUOTA_NESTED": "{block}: có chỉ tiêu ở cả chủ đề cha và chủ đề con cùng cấp; chỉ giữ chỉ tiêu ở một cấp.",
         "AUDIO_SHORTAGE": "Khối {block}: nguồn có audio chưa đủ cho dòng{hasCount, select, yes {: cần {required, number}, hiện ghép được {available, number}} other {}}.",
         "POINTS_SHORTAGE": "Khối {block}: nguồn đúng điểm mỗi câu của dòng chưa đủ{hasCount, select, yes {: cần {required, number}, hiện chỉ có {available, number} đúng điểm} other {}}.",
-        "BLOCK_COUNT_LOCKED": "Khối {block}: mẫu khóa {dimension, select, COUNT {số câu của dòng} SET_COUNT {số chùm của dòng} SET_SIZE {số câu mỗi chùm} TYPE {dạng của dòng} other {dạng và số lượng của dòng}}{hasCount, select, yes {; mẫu giữ {required, number}, hiện có {available, number}} other {}}. Đưa dòng về đúng như mẫu.",
         "OMITTED_BLOCK_LOCKED": "Khối {block}: nhóm đã lược của mẫu chưa có trong V1 nên không bật lại được. Hãy tắt nhóm này.",
         "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {Thang đang là {required}, tổng điểm của bài là {available}. Chênh {excluded} điểm, đúng bằng điểm của phần đã lược {part}. Đặt thang {available}.} other {Thang điểm đang tính cả điểm của phần đã lược {part}.}}",
         "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {phân đoạn {segment}} other {một phân đoạn}} {dimension, select, COMMANDS {có {available, number} lệnh trong khi khai báo {required, number} lệnh} POINTS {có {available} điểm trong khi khai báo {required} điểm} other {lệch so với giá trị khai báo}}.",
-        "SECTION_SET_COUNT_RANGE": "Môn {subject}: số chùm phải từ 1 đến 2 và mỗi chùm có 3 câu con.",
-        "SHORT_ANSWER_MIN": "Môn {subject}: cần ít nhất 1 câu Điền đáp án (loại Trả lời ngắn).",
         "STORED_ID_COLLISION": "Id đã lưu \"{id}\" trùng tên giữ chỗ cho chùm trực tiếp của một tùy chọn (id tùy chọn cộng :blocks), nên không đường nào của bài thi này kiểm tra hay công bố được. Hãy đổi tên hoặc tạo lại mục mang id này, rồi kiểm tra lại.",
         "MAPID_RULE_CONFLICT": "{kind, select, GROUP_MINIMUM_ABOVE_GROUP_UNITS {Quy tắc {rules} cần ít nhất {required, number} câu nhưng nhóm chỉ có {available, number} câu.} SUBJECT_EXACT_BELOW_GROUP_MINIMUM {Quy tắc {rules} xung đột: quy tắc toàn môn chỉ cho đúng {available, number} câu, quy tắc của nhóm cần ít nhất {required, number} câu.} GROUP_MINIMUMS_ABOVE_SUBJECT_EXACT {Quy tắc {rules} xung đột: quy tắc toàn môn chỉ cho đúng {available, number} câu, các nhóm cần tổng cộng {required, number} câu.} EXACT_COUNTS_DIFFER {Quy tắc {rules} xung đột: cùng phạm vi nhưng một quy tắc đòi đúng {available, number} câu, quy tắc kia đòi đúng {required, number} câu.} EXACT_BELOW_MINIMUM {Quy tắc {rules} xung đột: cùng phạm vi nhưng một quy tắc chỉ cho đúng {available, number} câu, quy tắc kia cần ít nhất {required, number} câu.} ONLY_IN_GROUP_EXCLUDES_OTHER_GROUP_RULE {Quy tắc {rules} xung đột: MAPID chỉ được xuất hiện ở một nhóm nên nhóm còn lại không thể có ít nhất {required, number} câu thuộc MAPID đó.} GROUP_RULE_OUTSIDE_SUBJECT_SOURCE {Quy tắc {rules} xung đột: MAPID của quy tắc nhóm nằm ngoài nguồn của toàn môn.} SUBJECT_MINIMUM_ABOVE_ONLY_GROUP_UNITS {Quy tắc {rules} xung đột: MAPID chỉ được xuất hiện ở một nhóm có {available, number} câu, nhưng toàn môn cần ít nhất {required, number} câu thuộc MAPID đó.} other {Quy tắc {rules} xung đột, không thể cùng đúng.}}",
         "MAPID_RULE_GROUP_MISSING": "Quy tắc {rule} trỏ tới nhóm không còn. Chọn lại phạm vi áp dụng hoặc xóa quy tắc.",
@@ -7244,8 +7231,6 @@
           "durationMinutes": "Thời lượng của {name}",
           "maxPoints": "Điểm của {name}"
         },
-        "lockedCounts": "Mẫu đã khóa số câu",
-        "lockedBlockCountsNote": "Bài cả môn giữ nguyên dạng và số lượng từng dòng theo mẫu. Muốn đổi số lượng, chọn phạm vi Theo phần.",
         "blockUnit": "{sets, number} chùm × {size, number} câu con",
         "scrollHint": "Bảng cuộn ngang: vuốt để xem các cột còn lại.",
         "blockRowsNote": "Số câu của từng dòng sửa ở bước 2.",
@@ -7669,10 +7654,7 @@
         "legend": "Mức của {name}",
         "REQUIRED": "Bắt buộc",
         "REFERENCE": "Tham khảo",
-        "basisLocked": "Phân bố bắt buộc phải tính theo câu. Đổi đơn vị sang câu trước.",
-        "expertPending": "Chờ chuyên gia xác nhận: phân bố khối lớp Tiếng Anh chỉ để tham khảo.",
-        "normalized": "Đã chuyển mức Tham khảo sang Bắt buộc theo quy định HSA. Lưu để áp dụng.",
-        "undeclared": "Phân bổ này chưa khai báo nên không ràng buộc sinh đề."
+        "basisLocked": "Phân bố bắt buộc phải tính theo câu. Đổi đơn vị sang câu trước."
       },
       "reference": {
         "title": "Phân bố tham khảo",
@@ -7888,7 +7870,6 @@
           "apply": "Áp dụng khi sinh đề",
           "legend": "Mức áp dụng của {name}",
           "notDeclared": "Chưa khai báo",
-          "reference": "Tham khảo",
           "referenceOnly": "Chỉ đối chiếu",
           "required": "Bắt buộc"
         },
@@ -7896,15 +7877,12 @@
         "fullFormNoticeKindLayout": "Môn này được lưu theo cách thiết lập cũ của TSA (câu theo vị trí, dòng theo tỷ lệ, chùm trong khoảng hoặc bảng chuyên đề), nên đang dùng thiết lập đầy đủ để giữ nguyên dữ liệu. Bài tạo mới dùng ma trận như Toán HSA.",
         "lock": {
           "rowHasMapidRules": "Dòng có quy tắc MAPID riêng; xóa quy tắc trước khi tách",
-          "answerType": "Dạng câu do mẫu đặt, không đổi",
           "multiSubject": "Chỉ tiêu nhiều môn chỉ dùng để đối chiếu",
           "omitted": "Nhóm đã lược theo mẫu, không bật lại",
           "promptBasis": "Phân bố theo lệnh hỏi chỉ dùng để đối chiếu",
-          "rowCounts": "Theo mẫu đề chuẩn, không đổi số lượng",
           "rowHasConditions": "Dòng có điều kiện riêng; bỏ điều kiện trước khi tách",
           "rowNoSetSize": "Dòng không có cỡ chùm cố định",
-          "rowOmitted": "Dòng đang tạm bỏ qua",
-          "templateTotal": "Số câu của mục theo mẫu, không đổi"
+          "rowOmitted": "Dòng đang tạm bỏ qua"
         }
       },
       "matrix": {
@@ -7931,9 +7909,7 @@
           "choiceBelowChildren": "Ít hơn số câu con của chùm ({children, number})",
           "percentTotal": "Tổng tỷ lệ {total}%, cần 100%",
           "setMin": "Ít nhất 1 chùm",
-          "setRange": "Số chùm từ {min, number} đến {max, number}",
-          "setSizeMin": "Ít nhất 1 câu/chùm",
-          "shortAnswerMin": "Cần ít nhất {min, number} câu điền đáp án"
+          "setSizeMin": "Ít nhất 1 câu/chùm"
         },
         "hsa": {
           "allocationCount": "Đã phân bổ MAPID: {allocated, number} / {total, number} câu · còn tự do: {free, number} câu",
@@ -8001,7 +7977,6 @@
           "deleteDisabledLast": "Cần giữ ít nhất 1 dòng câu hỏi",
           "deleteRowAria": "Xóa dòng {name}",
           "fill": "Điền đáp án",
-          "fillMin": "Ít nhất {min, number}",
           "flexibleRuleHint": "Nhập tổng câu con ở cột Số câu · tự ghép chùm nguyên",
           "footerRows": "Tổng cộng ({count, number} dòng thành phần)",
           "formatDesc": {
@@ -8074,7 +8049,6 @@
             "positions": {
               "hint": "Điều kiện MAPID cho từng vị trí câu con của chùm",
               "label": "Theo vị trí câu con",
-              "template": "Do mẫu đặt, không thêm điều kiện này",
               "unavailable": "Chỉ cho dòng câu chùm cỡ cố định"
             },
             "scope": {
@@ -8227,7 +8201,6 @@
             "tags": "Nhãn: {count, number}",
             "topicQuotas": "Phân bổ MAPID: {count, number} dòng"
           },
-          "countsLocked": "Số lượng khóa theo mẫu",
           "edit": "Sửa",
           "editAria": "Sửa dòng {name}",
           "empty": "Môn chưa có dòng lấy câu.",
@@ -8487,7 +8460,6 @@
         "deleteLast": "Không xóa được dòng cuối cùng của môn",
         "targetLabel": "Mục tiêu số câu",
         "targetMin": "Nhập số nguyên từ 1 trở lên",
-        "targetLocked": "Mục tiêu cố định {count, number} câu theo quy định kỳ thi",
         "allocatedUnresolved": "— / {count, number} câu",
         "answerQuotasLabel": "Chỉ tiêu dạng trả lời của môn",
         "quotaExact": "{required, number} / {count, number}",
@@ -8600,8 +8572,7 @@
             "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng trả lời này không dùng ở kỳ TSA",
             "ANSWER_QUOTA_DUPLICATE": "Hai mục cùng dạng có tập định dạng giao nhau",
             "PERCENT_TOTAL_INVALID": "Tổng các mục \"Đúng\" là {available, number} %, cần {required, number} %",
-            "ANSWER_QUOTA_TOTAL_MISMATCH": "Tổng các mục sau quy đổi là {available, number} câu, môn có {required, number} câu",
-            "NUMERIC_ANSWER_REQUIRED": "Cần mục \"Điền định lượng\": Trả lời ngắn, Ít nhất {minimum, number} câu sau quy đổi, tập định dạng chỉ gồm Số nguyên, Số thập phân, Phân số"
+            "ANSWER_QUOTA_TOTAL_MISMATCH": "Tổng các mục sau quy đổi là {available, number} câu, môn có {required, number} câu"
           }
         }
       }

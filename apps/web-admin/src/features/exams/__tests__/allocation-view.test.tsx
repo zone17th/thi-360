@@ -148,7 +148,7 @@ describe("Row 8: Đủ nguồn theo ma trận (R-122)", () => {
   });
 });
 
-describe("Row 12: mẫu khóa số câu (H27)", () => {
+describe("Row 12 / UNI-1769: mẫu không còn khóa số câu (H27)", () => {
   const template = (fixedCounts: boolean) => ({
     code: "T_FIXED",
     kindCode: "HSA",
@@ -164,46 +164,45 @@ describe("Row 12: mẫu khóa số câu (H27)", () => {
     parts: [],
   });
 
-  it("mẫu khóa số câu: dòng số câu ở đầu màn ghi lý do khóa; không có ô Số câu của mục", async () => {
+  it("kể cả mẫu có fixedCounts=true: không hiện nhãn Mẫu đã khóa số câu", async () => {
     boot({ template: template(true) });
     open();
-    expect(await screen.findByText("Mẫu đã khóa số câu")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Số câu của mục" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: /^Môn / });
+    expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
   });
 
-  it("nhóm trong mục khóa vẫn sửa được số câu", async () => {
+  it("nhóm trong mục vẫn sửa được số câu", async () => {
     boot({ template: template(true) });
     open("?block=blk-1");
     const groupCount = await screen.findByRole("textbox", { name: /Số câu cần lấy/ });
     expect(groupCount).not.toHaveAttribute("readonly");
   });
 
-  it("mẫu không khóa: không có ô Số câu của mục và không có dòng 'Mẫu đã khóa số câu'", async () => {
+  it("mẫu fixedCounts=false: không có dòng 'Mẫu đã khóa số câu'", async () => {
     boot({ template: template(false) });
     open();
     await screen.findByRole("heading", { name: /^Môn / });
-    expect(screen.queryByRole("textbox", { name: "Số câu của mục" })).not.toBeInTheDocument();
     expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
   });
 
-  it("R1-11: ô số câu của phần và số câu trên đề chỉ đọc cho mọi bài; chỉ mẫu khóa số câu mới có dòng nêu lý do", async () => {
+  it("R1-11 / UNI-1769: ô số câu của phần và số câu trên đề đều không gắn dòng 'Mẫu đã khóa số câu'", async () => {
     boot({ template: template(true) });
     const locked = open("?part=part-1");
     for (const name of [/^Số câu trên đề/, /^Số câu phải làm/]) {
-      expect(await screen.findByRole("textbox", { name })).toHaveAttribute("readonly");
+      expect(await screen.findByRole("textbox", { name })).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Mẫu đã khóa số câu").length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
     locked.unmount();
 
     boot({ template: template(false) });
     open("?part=part-1");
     for (const name of [/^Số câu trên đề/, /^Số câu phải làm/]) {
-      expect(await screen.findByRole("textbox", { name })).toHaveAttribute("readonly");
+      expect(await screen.findByRole("textbox", { name })).toBeInTheDocument();
     }
     expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
   });
 
-  it("R1-18: chưa rõ số câu của môn thì không gắn nhãn Mẫu đã khóa số câu cạnh dòng số câu", async () => {
+  it("R1-18: chưa rõ số câu của môn thì hiện đúng câu chưa xác định và không có nhãn khóa", async () => {
     boot({ section: { questionCount: null }, template: template(true) });
     open();
     expect(await screen.findByText("Số câu của môn chưa xác định.")).toBeInTheDocument();

@@ -5190,7 +5190,6 @@
         "singleSectionHint": "This part has one subject: its question count equals the part's.",
         "subject": "Subject",
         "sectionCount": "Questions",
-        "countLocked": "The template locks the question count",
         "allocated": "Allocated to groups",
         "allocatedValue": "{allocated, number} / {count, number}",
         "blockCount": "{count, plural, one {# group} other {# groups}}",
@@ -5226,7 +5225,6 @@
         "backToSection": "Back to the subject",
         "fromTemplate": "Group created from the template.",
         "questionType": "Question type",
-        "typeLocked": "Filled in by the template; it cannot be changed.",
         "typeOpen": "By the subject's answer-type targets",
         "typeOpenHint": "The group's questions fill the answer-type targets the subject still lacks.",
         "childAnswerType": "Sub-question type",
@@ -5381,9 +5379,6 @@
             "legend": "Enter by",
             "rate": "Percentage"
           },
-          "locked": "Template locks this row",
-          "lockedHint": "The row's question source, knowledge scope and quotas can still be edited.",
-          "lockedReason": "A whole-subject exam keeps the type and quantity of each row from the template. To change them, create a by-part exam from the same template.",
           "rate": {
             "errors": {
               "format": "Enter the percentage as a number with at most two decimals.",
@@ -5523,9 +5518,6 @@
         "allocatedUnknown": "{allocated, plural, one {# question} other {# questions}}",
         "matches": "Matches the subject's question count",
         "sourceEnough": "Enough source questions for the matrix",
-        "countField": {
-          "locked": "Template locks the count"
-        },
         "caseLegend": "View by the subject's question count",
         "caseOption": "{count, plural, one {# question} other {# questions}}",
         "caseHint": "The subject gets a different number of questions depending on the choice; percentage targets are converted to counts for each case with the largest remainder method.",
@@ -5599,7 +5591,6 @@
           "untitled": "Untitled",
           "typeOpen": "By the subject's targets",
           "typeSetOf": "{type} · sub-questions {child}",
-          "typeLocked": "Answer type filled in by the template",
           "count": "{count, plural, one {# question} other {# questions}}",
           "countSets": "{sets, plural, one {# set} other {# sets}} × {size, plural, one {# sub-question} other {# sub-questions}} = {total, plural, one {# question} other {# questions}}",
           "countRemainder": "The rest ({count, number} questions)",
@@ -6167,7 +6158,6 @@
         "REQUIRED_BASIS_UNSUPPORTED": "{block}: a required distribution counts questions only; the question-part or point units are for reference distributions.",
         "SECTION_INCOMPLETE": "Subject {subject} is not fully configured.",
         "SLOT_SOURCE_SHORTAGE": "Block {block}{hasSlot, select, yes {, set {slot, number}} other {}}: not enough source for the set's own conditions{hasCount, select, yes { (needs {required, number}, has {available, number})} other {}}.",
-        "STRUCTURE_COUNT_LOCKED": "The template locks the question count of {hasPlace, select, yes {{place}} other {the whole exam}}: {required, number} required, currently {available, number}. Restore {required, number}.",
         "SUBJECT_CHOICE_TRIM_IMPOSSIBLE": "Subject {subject}: fewer than 2 single questions, so one cannot be dropped for a 16-question paper.",
         "TEMPLATE_NOT_PUBLISHABLE": "The standard template of subject {subject} cannot be published yet: this exam stays a draft and cannot be published or included in paper packs.",
         "TOPIC_QUOTA_INFEASIBLE": "{block}: {hasCount, select, yes {the topic quota needs at least {required, number} questions, the bank has only {available, number}, {missing, number} short} other {the bank does not have enough for the topic quota}}.",
@@ -6175,12 +6165,9 @@
         "TOPIC_QUOTA_NESTED": "{block}: quotas are set on both a parent topic and a child topic at the same level; keep the quota on one level only.",
         "AUDIO_SHORTAGE": "Block {block}: not enough source with audio for the row{hasCount, select, yes {: needs {required, number}, only {available, number} can be assembled} other {}}.",
         "POINTS_SHORTAGE": "Block {block}: not enough source with the row's points per question{hasCount, select, yes {: needs {required, number}, only {available, number} have the right points} other {}}.",
-        "BLOCK_COUNT_LOCKED": "Block {block}: the template locks the {dimension, select, COUNT {row's question count} SET_COUNT {row's set count} SET_SIZE {row's set size} TYPE {row's question type} other {row's type and counts}}{hasCount, select, yes {; the template keeps {required, number}, the row has {available, number}} other {}}. Set the row back to the template.",
         "OMITTED_BLOCK_LOCKED": "Block {block}: a group omitted by the template is not in V1 and cannot be turned back on. Turn this group off.",
         "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {The scale is {required}, the total points of the exam are {available}. The {excluded}-point difference equals the points of the omitted part {part}. Set the scale to {available}.} other {The scale includes the points of the omitted part {part}.}}",
         "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {segment {segment}} other {a segment}} {dimension, select, COMMANDS {has {available, number} commands while {required, number} are declared} POINTS {has {available} points while {required} are declared} other {differs from its declared value}}.",
-        "SECTION_SET_COUNT_RANGE": "Subject {subject}: the number of sets must be 1 to 2, with 3 sub-questions per set.",
-        "SHORT_ANSWER_MIN": "Subject {subject}: at least 1 short-answer question is required.",
         "STORED_ID_COLLISION": "The stored id \"{id}\" is the name reserved for the direct blocks of an option (the option id followed by :blocks), so no path of this exam can be checked or published. Rename or recreate the item with this id, then check again.",
         "MAPID_RULE_CONFLICT": "{kind, select, GROUP_MINIMUM_ABOVE_GROUP_UNITS {Rule {rules} needs at least {required, number} questions but the group only has {available, number}.} SUBJECT_EXACT_BELOW_GROUP_MINIMUM {Rules {rules} conflict: the whole-subject rule allows exactly {available, number} questions while the group rule needs at least {required, number}.} GROUP_MINIMUMS_ABOVE_SUBJECT_EXACT {Rules {rules} conflict: the whole-subject rule allows exactly {available, number} questions while the groups need {required, number} in total.} EXACT_COUNTS_DIFFER {Rules {rules} conflict: in the same scope one asks for exactly {available, number} questions and the other for exactly {required, number}.} EXACT_BELOW_MINIMUM {Rules {rules} conflict: in the same scope one allows exactly {available, number} questions while the other needs at least {required, number}.} ONLY_IN_GROUP_EXCLUDES_OTHER_GROUP_RULE {Rules {rules} conflict: the MAPID may appear in one group only, so the other group cannot have at least {required, number} questions of it.} GROUP_RULE_OUTSIDE_SUBJECT_SOURCE {Rules {rules} conflict: the group rule uses MAPIDs outside the whole-subject source.} SUBJECT_MINIMUM_ABOVE_ONLY_GROUP_UNITS {Rules {rules} conflict: the MAPID may appear only in a group of {available, number} questions, but the whole subject needs at least {required, number} of it.} other {Rules {rules} conflict and cannot all hold.}}",
         "MAPID_RULE_GROUP_MISSING": "Rule {rule} points to a group that no longer exists. Choose the scope again or delete the rule.",
@@ -7244,8 +7231,6 @@
           "durationMinutes": "Duration of {name}",
           "maxPoints": "Points of {name}"
         },
-        "lockedCounts": "Question counts locked by template",
-        "lockedBlockCountsNote": "A whole-subject exam keeps the type and quantity of every row from the template. To change quantities, choose the By part scope.",
         "blockUnit": "{sets, number} sets × {size, number} sub-questions",
         "scrollHint": "The table scrolls sideways: swipe to see the other columns.",
         "blockRowsNote": "Edit the question count of each row in step 2.",
@@ -7669,10 +7654,7 @@
         "legend": "Level of {name}",
         "REQUIRED": "Required",
         "REFERENCE": "Reference",
-        "basisLocked": "A required distribution must count questions. Change the unit to questions first.",
-        "expertPending": "Waiting for expert confirmation: the English grade split is for reference only.",
-        "normalized": "Reference levels were switched to Required as HSA rules demand. Save to apply.",
-        "undeclared": "This distribution is not declared, so it does not constrain generation."
+        "basisLocked": "A required distribution must count questions. Change the unit to questions first."
       },
       "reference": {
         "title": "Reference distributions",
@@ -7888,7 +7870,6 @@
           "apply": "Apply when generating",
           "legend": "Enforcement of {name}",
           "notDeclared": "Not declared",
-          "reference": "Reference",
           "referenceOnly": "For comparison only",
           "required": "Required"
         },
@@ -7896,15 +7877,12 @@
         "fullFormNoticeKindLayout": "This subject was saved with the earlier TSA setup (questions by position, rows by percent, sets in a range or a topic table), so it uses the full setup to keep its data. New exams use the matrix of HSA Math.",
         "lock": {
           "rowHasMapidRules": "This row has its own MAPID rules; delete them before splitting",
-          "answerType": "The question type is set by the template and cannot change",
           "multiSubject": "A quota across several subjects is for comparison only",
           "omitted": "This group is omitted by the template and cannot be turned back on",
           "promptBasis": "A distribution by prompt is for comparison only",
-          "rowCounts": "Standard exam template: the quantity cannot change",
           "rowHasConditions": "This row has its own conditions; remove them before splitting",
           "rowNoSetSize": "This row has no fixed set size",
-          "rowOmitted": "This row is temporarily skipped",
-          "templateTotal": "The section total comes from the template and cannot change"
+          "rowOmitted": "This row is temporarily skipped"
         }
       },
       "matrix": {
@@ -7931,9 +7909,7 @@
           "choiceBelowChildren": "Fewer than the sub-questions of the sets ({children, number})",
           "percentTotal": "Total {total}%, needs 100%",
           "setMin": "At least 1 set",
-          "setRange": "Sets must be between {min, number} and {max, number}",
-          "setSizeMin": "At least 1 sub-question per set",
-          "shortAnswerMin": "At least {min, plural, one {# fill-in answer} other {# fill-in answers}} needed"
+          "setSizeMin": "At least 1 sub-question per set"
         },
         "hsa": {
           "allocationCount": "MAPID allocated: {allocated, number} / {total, plural, one {# question} other {# questions}} · remaining free: {free, plural, one {# question} other {# questions}}",
@@ -8001,7 +7977,6 @@
           "deleteDisabledLast": "At least 1 question row is required",
           "deleteRowAria": "Delete row {name}",
           "fill": "Fill-in answer",
-          "fillMin": "At least {min, number}",
           "flexibleRuleHint": "Enter total sub-questions in Questions · auto-packs whole sets",
           "footerRows": "Total ({count, plural, one {# component row} other {# component rows}})",
           "formatDesc": {
@@ -8074,7 +8049,6 @@
             "positions": {
               "hint": "Knowledge-node condition for each child position of a set",
               "label": "By child position",
-              "template": "Set by the template; this condition cannot be added",
               "unavailable": "Only for fixed-size set rows"
             },
             "scope": {
@@ -8227,7 +8201,6 @@
             "tags": "Tags: {count, number}",
             "topicQuotas": "Node allocation: {count, plural, one {# row} other {# rows}}"
           },
-          "countsLocked": "Quantity locked by the template",
           "edit": "Edit",
           "editAria": "Edit row {name}",
           "empty": "This subject has no question rows.",
@@ -8485,7 +8458,6 @@
         "deleteLast": "The last row of the subject cannot be deleted",
         "targetLabel": "Target questions",
         "targetMin": "Enter an integer of at least 1",
-        "targetLocked": "Target fixed at {count, plural, one {# question} other {# questions}} by exam rules",
         "allocatedUnresolved": "— / {count, plural, one {# question} other {# questions}}",
         "answerQuotasLabel": "Subject answer-type quotas",
         "quotaExact": "{required, number} / {count, number}",
@@ -8598,8 +8570,7 @@
             "KIND_ANSWER_TYPE_NOT_ALLOWED": "This answer type is not used in TSA",
             "ANSWER_QUOTA_DUPLICATE": "Two items of the same type have overlapping formats",
             "PERCENT_TOTAL_INVALID": "The \"Exactly\" items add up to {available, number}%, {required, number}% needed",
-            "ANSWER_QUOTA_TOTAL_MISMATCH": "The items come to {available, number} questions after conversion; the subject has {required, number}",
-            "NUMERIC_ANSWER_REQUIRED": "A numeric-answer item is needed: Short answer, at least {minimum, number} after conversion, formats only Integer, Decimal, Fraction"
+            "ANSWER_QUOTA_TOTAL_MISMATCH": "The items come to {available, number} questions after conversion; the subject has {required, number}"
           }
         }
       }

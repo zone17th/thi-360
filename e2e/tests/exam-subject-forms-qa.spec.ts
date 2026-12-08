@@ -15,10 +15,10 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
 
 /**
  * Nghiệm thu bổ sung CR-5 (UNI-2766) cho biểu mẫu theo môn (FTM):
- *  1) R-2: cặp chuẩn không khớp lùi về MD kèm FullFormNotice, ghim hết phiên dù đã sửa khớp, lưu và tải lại mới về MT;
+ *  1) R-2: cặp chuẩn có thiết lập ngoài biểu mẫu gọn (ma trận riêng trên nhóm) lùi về MD kèm FullFormNotice, ghim hết phiên;
  *     giữ nguyên gradeEnforcement REFERENCE của HSA Tiếng Anh khi mở DS và lưu.
- *  2) R-12 sống: QDA Lý 3 chùm → SECTION_SET_COUNT_RANGE và HSA Hóa 0 điền → SHORT_ANSWER_MIN hiện đúng câu ở /review
- *     (không rơi về INFO_MISSING), điều hướng về /structure; HSA Sử 0 điền không lỗi; hộp Công bố cảnh báo NEEDS_RECHECK và POST /publish trả 409 CHECK_REQUIRED.
+ *  2) UNI-1769: QDA Lý 3 chùm và HSA Hóa 0 điền không còn báo SECTION_SET_COUNT_RANGE / SHORT_ANSWER_MIN ở /review;
+ *     hộp Công bố vẫn cảnh báo NEEDS_RECHECK và POST /publish trả 409 CHECK_REQUIRED khi cấu trúc đổi.
  *  3) DS đặc thù: THPTQG Văn sửa được vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
  *     PROMPT/REFERENCE khóa công tắc áp dụng còn Phần II bật Áp dụng khi sinh đề và giữ sau tải lại.
  *  4) Sau FU #155 (V202611200710/0712/0713): GET /api/v1/admin/exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn,
@@ -112,7 +112,7 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   await loginAdmin(context, "vi");
   const admin = await adminApi();
 
-  // Dựng QDA Lý với 3 chùm (LIMITS_VIOLATED): tải lần đầu phải mở MD kèm FullFormNotice.
+  // Dựng QDA Lý với 3 chùm (UNI-1769: không còn LIMITS_VIOLATED, mở trực tiếp MT); thêm ma trận riêng trên nhóm mới lùi về MD.
   const qdaId = await createApiExam(admin, {
     kind: "QDA",
     scope: "SUBJECT",
@@ -125,8 +125,6 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   const ly = allSections({ ...initial, parts: editedParts })[0]!;
   const setBlock = findBlock(ly, "QUESTION_SET");
   const singleBlock = findBlock(ly, "SINGLE_CHOICE");
-  const origSetName = setBlock.name ?? "Câu chùm";
-  const origSingleName = singleBlock.name ?? "Trắc nghiệm";
   const setDelta = 3 * 3 - (setBlock.questionCount ?? 3);
   setBlock.setCount = 3;
   setBlock.setSize = 3;
@@ -135,37 +133,9 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   await putStructure(admin, qdaId, editedParts, initial.examQuotas, initial.revision);
 
   await page.goto(`${ADMIN_URL}/exams/${qdaId}/structure`);
-  const notice = page.getByTestId("full-form-notice");
-  await expect(notice).toBeVisible();
-  await expect(notice).toHaveAttribute("data-reason", "LIMITS_VIOLATED");
-  await expect(notice).toContainText(FULL_FORM_NOTICE_TEXT);
-  await expect(page.locator('[data-form-kind="MATRIX"]')).toHaveCount(0);
-
-  // Sửa trong MD về lại 2 chùm (đã khớp MT): trong phiên vẫn phải ghim ở MD, không tự bật sang MT.
-  await page.getByRole("button", { name: `Mở nhóm ${origSetName}` }).click();
-  await page.getByRole("textbox", { name: "Số chùm" }).fill("2");
-  await page.getByRole("button", { name: "Về màn môn" }).click();
-
-  await page.getByRole("button", { name: `Mở nhóm ${origSingleName}` }).click();
-  await page.getByRole("textbox", { name: /^Số câu cần lấy/ }).fill(String((singleBlock.questionCount ?? 15) + 3));
-  await page.getByRole("button", { name: "Về màn môn" }).click();
-
-  await expect(notice).toBeVisible();
-  await expect(page.locator('[data-form-kind="MATRIX"]')).toHaveCount(0);
-
-  const qdaReturnUrl = page.url();
-  const [saveRes] = await Promise.all([
-    page.waitForResponse((res) => res.url().endsWith(`/exams/${qdaId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
-  ]);
-  expect(saveRes.status(), await saveRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
-
-  // Sau tải lại trang bước 2: giờ đã khớp MT nên mở MT và mất dòng thông báo MD.
-  await page.goto(qdaReturnUrl);
   await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
   await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: /^Số chùm của / })).toHaveValue("2");
+  await expect(page.getByRole("textbox", { name: /^Số chùm của / })).toHaveValue("3");
 
   // AC-56: HSA Tiếng Anh dùng DS; ma trận lớp tham khảo chờ chuyên gia giữ `REFERENCE` khi mở và lưu.
   const hsaAnhId = await createApiExam(admin, {
@@ -198,14 +168,14 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   expect(allSections(anhAfter)[0]!.matrix?.gradeEnforcement).toBe("REFERENCE");
 });
 
-test("R-12 máy chủ (SECTION_SET_COUNT_RANGE, SHORT_ANSWER_MIN), Kiểm tra thật và 409 CHECK_REQUIRED khi công bố (AC-36, AC-37, AC-39, AC-60)", async ({
+test("UNI-1769: QDA Lý 3 chùm và HSA Hóa 0 điền không còn bị khóa mẫu; 409 CHECK_REQUIRED khi công bố vẫn giữ (AC-60)", async ({
   context,
   page,
 }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
 
-  // (a) QDA Lý 3 chùm lưu thẳng qua PUT /structure → Kiểm tra thật báo SECTION_SET_COUNT_RANGE ở Lý và dẫn về /structure.
+  // (a) QDA Lý 3 chùm lưu qua PUT /structure → Kiểm tra không báo SECTION_SET_COUNT_RANGE.
   const qdaId = await createApiExam(admin, {
     kind: "QDA",
     scope: "SUBJECT",
@@ -233,21 +203,11 @@ test("R-12 máy chủ (SECTION_SET_COUNT_RANGE, SHORT_ANSWER_MIN), Kiểm tra th
     page.getByRole("button", { name: "Kiểm tra cấu hình" }).click(),
   ]);
   expect(qdaCheckRes.status()).toBe(200);
-  const qdaCheck = await qdaCheckRes.json();
-  expect(qdaCheck.status).toBe("INVALID");
-  expect(collectIssues(qdaCheck)).toEqual(
-    expect.arrayContaining([expect.objectContaining({ code: "SECTION_SET_COUNT_RANGE", subjectCode: "LY" })]),
-  );
+  const qdaCodes = collectIssues(await qdaCheckRes.json()).map((item) => item.code);
+  expect(qdaCodes).not.toContain("SECTION_SET_COUNT_RANGE");
+  expect(qdaCodes).not.toContain("SHORT_ANSWER_MIN");
 
-  const qdaErrors = page.getByTestId("findings-errors");
-  await expect(qdaErrors).toBeVisible();
-  await expect(qdaErrors).toContainText("Môn Vật lí: số chùm phải từ 1 đến 2 và mỗi chùm có 3 câu con.");
-  await expect(qdaErrors).not.toContainText("Thiếu thông tin bắt buộc");
-  await qdaErrors.getByRole("link", { name: /số chùm phải từ 1 đến 2/ }).click();
-  await page.waitForURL(new RegExp(`/exams/${qdaId}/structure`));
-  await expect(page.getByTestId("full-form-notice")).toHaveAttribute("data-reason", "LIMITS_VIOLATED");
-
-  // (b) HSA Hóa 0 điền đáp án → SHORT_ANSWER_MIN ở Hóa; HSA Sử 0 điền không mắc hai lỗi R-12.
+  // (b) HSA Hóa 0 điền đáp án → không báo SHORT_ANSWER_MIN.
   const hoaId = await createApiExam(admin, {
     kind: "HSA",
     scope: "SUBJECT",
@@ -277,31 +237,9 @@ test("R-12 máy chủ (SECTION_SET_COUNT_RANGE, SHORT_ANSWER_MIN), Kiểm tra th
     page.getByRole("button", { name: "Kiểm tra cấu hình" }).click(),
   ]);
   expect(hoaCheckRes.status()).toBe(200);
-  const hoaCheck = await hoaCheckRes.json();
-  expect(collectIssues(hoaCheck)).toEqual(
-    expect.arrayContaining([expect.objectContaining({ code: "SHORT_ANSWER_MIN", subjectCode: "HOA" })]),
-  );
-
-  const hoaErrors = page.getByTestId("findings-errors");
-  await expect(hoaErrors).toContainText("Môn Hóa học: cần ít nhất 1 câu Điền đáp án (loại Trả lời ngắn).");
-  await expect(hoaErrors).not.toContainText("Thiếu thông tin bắt buộc");
-
-  const suId = await createApiExam(admin, {
-    kind: "HSA",
-    scope: "SUBJECT",
-    subjectCode: "SU",
-    code: examCode("CR5-R12-SU"),
-    name: `CR5 R12 HSA Su ${RUN_ID}`,
-  });
-  const suCheckRes = await admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${suId}/check`, {
-    headers: admin.headers,
-    data: { scope: "EXAM" },
-    timeout: SOLVER_TIMEOUT_MS,
-  });
-  expect(suCheckRes.status()).toBe(200);
-  const suCodes = collectIssues(await suCheckRes.json()).map((item) => item.code);
-  expect(suCodes).not.toContain("SECTION_SET_COUNT_RANGE");
-  expect(suCodes).not.toContain("SHORT_ANSWER_MIN");
+  const hoaCodes = collectIssues(await hoaCheckRes.json()).map((item) => item.code);
+  expect(hoaCodes).not.toContain("SECTION_SET_COUNT_RANGE");
+  expect(hoaCodes).not.toContain("SHORT_ANSWER_MIN");
 
   // AC-60: Hộp Công bố hiện cảnh báo cần kiểm tra lại trên UI (NEEDS_RECHECK) và POST /publish trực tiếp trả 409 CHECK_REQUIRED (STRUCTURE_CHANGED).
   const vsatId = await createApiExam(admin, {

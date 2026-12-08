@@ -1,7 +1,6 @@
 import type { QuestionType } from "@/features/content/types";
 import { isAllOmittedPart } from "./omitted-part";
 import type { ExamOverviewRow, ExamTemplate, ExamTemplateBlock, ExamTiming, ItemShape, KnowledgeScope } from "./types";
-import { isLiteratureSection } from "./literature-rows";
 
 type OverviewRowKind = "part" | "section" | "block" | "omitted";
 
@@ -33,7 +32,6 @@ export interface OverviewRow {
   choice: boolean;
   /** Dòng phần có dòng môn con: số câu của phần là tổng các môn, không nhập ở dòng phần. */
   group: boolean;
-  lockedCount: boolean;
   /** Dòng lấy câu của mẫu H-SCA, V-SAT (`kind = "block"`): chỉ đọc, không vào `overview` và không vào tổng số câu. */
   block?: OverviewBlockInfo;
 }
@@ -76,7 +74,6 @@ function partRow(part: ExamTemplate["parts"][number], index: number): OverviewRo
     base,
     choice: part.mode === "CHOICE",
     group: false,
-    lockedCount: false,
   };
 }
 
@@ -95,18 +92,12 @@ export function sectionCompetency(
   );
 }
 
-function sectionRow(part: ExamTemplate["parts"][number], partIndex: number, sectionIndex: number, locked: boolean): OverviewRow {
+function sectionRow(part: ExamTemplate["parts"][number], partIndex: number, sectionIndex: number): OverviewRow {
   const section = part.sections?.[sectionIndex];
-  const partPoints = locked ? (part.maxPoints ?? part.points ?? null) : null;
-  const partCount = part.questionCount ?? null;
-  const sectionPoints =
-    partPoints !== null && partCount && section?.questionCount
-      ? Math.round((partPoints * section.questionCount * 100) / partCount) / 100
-      : null;
   const base = {
     questionCount: section?.questionCount ?? null,
     durationMinutes: null,
-    maxPoints: sectionPoints,
+    maxPoints: null,
   };
   return {
     key: `p:${partIndex}/s:${sectionIndex}`,
@@ -119,11 +110,10 @@ function sectionRow(part: ExamTemplate["parts"][number], partIndex: number, sect
     partId: part.partId || undefined,
     questionCount: formatNumber(base.questionCount),
     durationMinutes: "",
-    maxPoints: formatNumber(base.maxPoints),
+    maxPoints: "",
     base,
     choice: false,
     group: false,
-    lockedCount: false,
   };
 }
 
@@ -148,7 +138,6 @@ export function omittedRow(
     base: { questionCount: block.questionCount, durationMinutes: null, maxPoints: null },
     choice: false,
     group: false,
-    lockedCount: false,
   };
 }
 
@@ -165,8 +154,6 @@ export function overviewRowsFromTemplate(
   partCodes: readonly string[] = [],
 ): OverviewRow[] {
   if (!template) return [];
-  const fixedCounts = template.fixedCounts === true;
-  const locked = fixedCounts || (template.fixedBlockCounts === true && scope === "SUBJECT");
   const rows: OverviewRow[] = [];
   template.parts.forEach((part, index) => {
     if (isAllOmittedTemplatePart(part)) {
@@ -179,13 +166,11 @@ export function overviewRowsFromTemplate(
     // Bài nhiều phần (UNI-3060): phần thứ i của mẫu ghép là phần thứ i đã chọn.
     if (scope === "PART") row.partCode = partCodes[index] || undefined;
     const sections = part.mode === "FIXED" ? (part.sections ?? []) : [];
-    const literature = (section: { subjectCode: string }) => isLiteratureSection(template.kind, section.subjectCode);
-    row.lockedCount = locked && !(sections.length > 0 && sections.every(literature));
     rows.push(row);
-    if (sections.length > 1 || (fixedCounts && sections.length > 0)) {
+    if (sections.length > 1) {
       row.group = true;
       sections.forEach((section, sectionIndex) => {
-        rows.push({ ...sectionRow(part, index, sectionIndex, fixedCounts), lockedCount: locked && !literature(section) });
+        rows.push(sectionRow(part, index, sectionIndex));
         (section.omittedBlocks ?? []).forEach((block, blockIndex) =>
           rows.push(omittedRow(index, sectionIndex, section.subjectCode, block, blockIndex)),
         );
@@ -227,7 +212,6 @@ export function overviewRowsEmpty(
     base: { questionCount: null, durationMinutes: null, maxPoints: null },
     choice: false,
     group: false,
-    lockedCount: false,
   }));
 }
 
@@ -363,7 +347,6 @@ function blockRow(partIndex: number, sectionIndex: number, block: ExamTemplateBl
     base: { questionCount: null, durationMinutes: null, maxPoints: null },
     choice: false,
     group: false,
-    lockedCount: true,
     block: { sets, setSize, questions, commands: blockCommands(block, questions), points },
   };
 }

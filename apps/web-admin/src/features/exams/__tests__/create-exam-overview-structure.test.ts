@@ -53,9 +53,8 @@ const branch: ExamPartOption = { id: "opt", kind: "BRANCH", code: "ICT", name: n
 function apply(
   parts: ExamPart[],
   edits: Record<string, Partial<Record<"questionCount" | "durationMinutes" | "maxPoints", string>>>,
-  options = { fixedCounts: false, countsLocked: false },
 ): ExamPart[] {
-  let rows = overviewRowsFromParts(parts, options);
+  let rows = overviewRowsFromParts(parts);
   for (const [key, fields] of Object.entries(edits)) {
     for (const [field, text] of Object.entries(fields)) {
       rows = updateRowCell(rows, key, field as "questionCount" | "durationMinutes" | "maxPoints", text);
@@ -81,13 +80,6 @@ describe("applyOverviewToParts", () => {
     expect(next!.questionCount).toBe(40);
     expect(next!.sections[0]!.questionCount).toBe(40);
     expect(next!.sections[0]!.blocks[0]!.questionCount).toBe(45);
-  });
-
-  it("mẫu fixedCounts hiện dòng môn cho phần một môn: sửa riêng dòng môn thì số câu phần đứng yên", () => {
-    const parts = [part("p1", 45, [section("s1", "MATH", 45)])];
-    const [next] = apply(parts, { "p:0/s:0": { questionCount: "44" } }, { fixedCounts: true, countsLocked: false });
-    expect(next!.sections[0]!.questionCount).toBe(44);
-    expect(next!.questionCount).toBe(45);
   });
 
   it("phần tự chọn (có phương án): chỉ đổi số câu của phần, môn chung không đổi", () => {

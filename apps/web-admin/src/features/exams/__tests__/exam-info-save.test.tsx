@@ -34,7 +34,7 @@ function SaveHarness({ initialExam }: { initialExam: ExamDetail }) {
   const [currentExam, setCurrentExam] = useState(initialExam);
   const [holdStates, setHoldStates] = useState<boolean[]>([]);
   const [rows, setRows] = useState(() =>
-    updateRowCell(overviewRowsFromParts(initialExam.parts, { fixedCounts: false, countsLocked: false }), "p:0", "questionCount", "40"),
+    updateRowCell(overviewRowsFromParts(initialExam.parts), "p:0", "questionCount", "40"),
   );
   const [overviewDirty, setOverviewDirty] = useState(true);
   const form = useForm<ExamInfoFormValues>({ defaultValues: examToFormValues(initialExam) });
@@ -54,7 +54,7 @@ function SaveHarness({ initialExam }: { initialExam: ExamDetail }) {
     onHold: (hold) => setHoldStates((prev) => [...prev, hold]),
     onStructureSaved: (saved) => {
       setCurrentExam(saved);
-      setRows(overviewRowsFromParts(saved.parts, { fixedCounts: false, countsLocked: false }));
+      setRows(overviewRowsFromParts(saved.parts));
       setOverviewDirty(false);
     },
     onSaved: () => undefined,

@@ -159,7 +159,7 @@ test("QDA toàn bài: tạo, thiết lập sáu môn, kiểm tra toàn bài, sin
         await expect(page.getByRole("heading", { level: 3, name: "Khối lớp và độ khó" }), `môn ${name}`).toBeVisible();
         const gradeField = page.locator('[data-form-field="GRADE"]');
         await expect(gradeField, `môn ${name}: khối lớp`).toBeVisible();
-        await expect(gradeField.locator('[data-enforcement-mode="DECLARED_REQUIRED"]')).toHaveText("Bắt buộc");
+        await expect(gradeField.getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
         await expect(gradeField.getByText(`Đã khai ${count}/${count}`), `môn ${name}: tổng khối lớp`).toBeVisible();
         const byGrade = section.matrix!.byGrade!;
         const gradeItems = byGrade.filter((item) => /^G\d+$/.test(item.code));
@@ -173,9 +173,11 @@ test("QDA toàn bài: tạo, thiết lập sáu môn, kiểm tra toàn bài, sin
       const difficultyField = page.locator('[data-form-field="DIFFICULTY"]');
       await expect(difficultyField, `môn ${name}: độ khó`).toBeVisible();
       const difficultyValues = (section.matrix!.byDifficulty ?? []).map((item) => String(item.value)).filter((value) => value !== "0").sort();
-      await expect(difficultyField.locator('[data-enforcement-mode="DECLARED_REQUIRED"]')).toHaveText(
-        difficultyValues.length > 0 ? "Bắt buộc" : "Chưa khai báo",
-      );
+      if (difficultyValues.length > 0) {
+        await expect(difficultyField.getByRole("switch", { name: "Áp dụng khi sinh đề" })).toBeChecked();
+      } else {
+        await expect(difficultyField.getByText("Chưa khai báo")).toBeVisible();
+      }
       const difficultyInputs = difficultyField.getByRole("textbox");
       const shown = (await difficultyInputs.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))).filter(
         (value) => value !== "" && value !== "0",

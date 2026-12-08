@@ -40,7 +40,6 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.core.io.ClassPathResource;
-import vn.unicom.thi360.exam.application.SubjectFormLimits;
 import vn.unicom.thi360.exam.domain.AnswerQuota;
 import vn.unicom.thi360.exam.domain.AnswerQuotaOperator;
 import vn.unicom.thi360.exam.domain.AnswerQuotaPlan;
@@ -299,7 +298,6 @@ class KindStructureRuleCasesTest {
     @Test
     void tsaScienceStructuresNeverProduceHsaQdaLimits() {
         for (String subject : List.of("LY", "HOA", "SINH")) {
-            assertThat(SubjectFormLimits.of("TSA", subject)).isEmpty();
             QuestionBlock noShortAnswer = new QuestionBlock("b-" + subject, subject, QuestionType.QUESTION_SET, 13,
                     null, null, null, null, QuestionType.SINGLE_CHOICE, null, null, BigDecimal.ONE, null, null,
                     null, null, null, null, null, null, null, null, null, null,

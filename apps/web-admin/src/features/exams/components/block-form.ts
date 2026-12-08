@@ -1,7 +1,7 @@
 import { isSetBlock } from "../matrix";
 import { configuredCount } from "../row-counts";
 import type { QuestionType } from "@/features/content/types";
-import type { BlockSlot, ChildCondition, ExamScope, ExamTemplate, ItemShape, QuestionBlock } from "../types";
+import type { BlockSlot, ChildCondition, ItemShape, QuestionBlock } from "../types";
 
 /**
  * Các điều kiện thêm được ở menu "Thêm điều kiện". MAPID là phạm vi kiến thức của nhóm (`knowledgeScope.nodeIds`).
@@ -66,10 +66,6 @@ function shapeFor(type: QuestionType | null, shape: ItemShape): ItemShape | unde
             ...(shape.optionsIn !== undefined ? { optionsIn: shape.optionsIn } : {}),
           };
   return Object.keys(next).length > 0 ? next : undefined;
-}
-
-export function blockCountsLocked(template: Pick<ExamTemplate, "fixedBlockCounts"> | null | undefined, scope: ExamScope, reviewMode: boolean): boolean {
-  return template?.fixedBlockCounts === true && scope === "SUBJECT" && !reviewMode;
 }
 
 export function reconcileBlock(block: QuestionBlock): QuestionBlock {

@@ -117,12 +117,13 @@ describe("bước 2 trong màn cấu trúc (FE-7)", () => {
     expect(backend.calls("PUT", STRUCTURE_PATH)).toHaveLength(0);
   }, 30_000);
 
-  it("bài cả môn từ mẫu fixedBlockCounts: dòng nhận khóa, số chùm và số câu con chỉ đọc", async () => {
+  it("UNI-1769: bài cả môn từ mẫu fixedBlockCounts không khóa dòng, số chùm và số câu con sửa được", async () => {
     setup("SUBJECT");
     openStructure("?block=blk-set");
-    expect(await screen.findByText("Mẫu đã khóa dòng")).toBeInTheDocument();
+    await screen.findByRole("textbox", { name: "Số chùm" });
+    expect(screen.queryByText("Mẫu đã khóa dòng")).toBeNull();
     for (const name of ["Số chùm", /^Số câu con mỗi chùm/]) {
-      expect(screen.getByRole("textbox", { name })).toHaveAttribute("readonly");
+      expect(screen.getByRole("textbox", { name })).not.toHaveAttribute("readonly");
     }
     expect(screen.getByRole("heading", { name: "Ví dụ chấm" })).toBeInTheDocument();
   }, 30_000);

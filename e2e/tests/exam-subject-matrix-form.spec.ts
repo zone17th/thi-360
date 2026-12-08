@@ -112,39 +112,21 @@ test.describe("MT của QDA: khung, giới hạn Khoa học, ma trận (FTM AC 3
     await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveCount(0);
   });
 
-  test("QDA Lý: 3 chùm hoặc 0 câu điền báo lỗi tại ô và không lưu; 2 chùm lưu 2 × 3 = 6, Kiểm tra không có SET_SIZE_MISMATCH; QDA Sử 0 câu điền không lỗi", async ({ context, page }) => {
+  test("QDA Lý (UNI-1769): 3 chùm và 0 câu điền đều lưu được (không còn khóa theo mẫu), Kiểm tra không có SET_SIZE_MISMATCH", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await adminApi();
     const exam = await createExam(admin, { kind: "QDA", scope: "PART", partCode: "SCIENCE" }, "QDA-L");
     const before = await getStructure(admin, exam.id);
     const ly = sectionOf(before, "LY");
-    const fillBefore = roleBlock(ly, "SHORT_ANSWER")!.questionCount!;
 
     await page.goto(`${ADMIN_URL}/exams/${exam.id}/structure?section=${ly.id}`);
     await typeInto(page, "Số chùm", "3");
-    await expect(page.getByText("Số chùm từ 1 đến 2")).toBeVisible();
-    await page.getByRole("button", { name: "Lưu nháp và thoát", exact: true }).click();
-    // Không gửi PUT: cấu trúc ở máy chủ không đổi và nút giữ nguyên trạng thái chưa lưu.
-    expect(roleBlock(sectionOf(await getStructure(admin, exam.id), "LY"), "QUESTION_SET")!.setCount).toBe(1);
-    await expect(field(page, "Số chùm")).toBeFocused();
-
-    await typeInto(page, "Số chùm", "2");
     await typeInto(page, "Điền đáp án", "0");
-    await expect(page.getByText("Cần ít nhất 1 câu điền đáp án")).toBeVisible();
-    await page.getByRole("button", { name: "Kiểm tra cấu trúc", exact: true }).click();
-    expect(roleBlock(sectionOf(await getStructure(admin, exam.id), "LY"), "SHORT_ANSWER")!.questionCount).toBe(fillBefore);
-
-    await typeInto(page, "Điền đáp án", String(fillBefore));
     await saveInUi(page, exam.id);
     const saved = sectionOf(await getStructure(admin, exam.id), "LY");
-    expect(roleBlock(saved, "QUESTION_SET")).toMatchObject({ setCount: 2, setSize: 3, questionCount: 6 });
+    expect(roleBlock(saved, "QUESTION_SET")).toMatchObject({ setCount: 3, setSize: 3, questionCount: 9 });
+    expect(roleBlock(saved, "SHORT_ANSWER")?.questionCount ?? 0).toBe(0);
     expect(await checkSection(admin, exam.id, ly.id!)).not.toContain("SET_SIZE_MISMATCH");
-
-    // Sử cho phép 0 câu điền: mở môn không có lỗi giới hạn.
-    const su = sectionOf(before, "SU");
-    await page.goto(`${ADMIN_URL}/exams/${exam.id}/structure?section=${su.id}`);
-    await expect(page.getByRole("heading", { level: 3, name: MATRIX_STRUCTURE_HEADING })).toBeVisible();
-    await expect(page.getByText(/Cần ít nhất \d+ câu điền đáp án/)).toHaveCount(0);
   });
 
   test("QDA Lý khai độ khó 10/10/5 (để trống Vận dụng cao) lưu REQUIRED 3 giá trị; khai 10/5/5 lưu được và Kiểm tra báo SUBJECT_MATRIX_TOTAL_MISMATCH ở môn Lý", async ({ context, page }) => {
@@ -198,8 +180,7 @@ test.describe("MT của BCA: số chùm của Sử (FTM AC 44 b, AC 53, AC 27 ph
     await page.goto(`${ADMIN_URL}/exams/${exam.id}/structure?section=${before.id}`);
     await expect(field(page, "Số chùm")).toHaveValue("1");
     await expect(page.getByTestId("hsa-strand-section")).toBeVisible();
-    await expect(page.getByText("Tham khảo").first()).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Áp dụng khi sinh đề" })).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: "Áp dụng khi sinh đề" }).first()).toBeVisible();
 
     await typeInto(page, "Số chùm", "0");
     await expect(page.getByText("Ít nhất 1 chùm")).toBeVisible();

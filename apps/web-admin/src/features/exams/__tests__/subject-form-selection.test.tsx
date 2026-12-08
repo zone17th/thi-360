@@ -60,8 +60,8 @@ describe("Thứ tự chọn biểu mẫu (FTM R-1)", () => {
   });
 
   it("dạng đăng ký mà không khớp ra MD kèm dòng chữ và lý do", () => {
-    const violating = section("s", "LY", [block("a", { questionCount: 14 }), setBlock("c", 3, 3), block("f", { questionType: "SHORT_ANSWER", questionCount: 1 })]);
-    expect(selectSubjectForm(standardExam("QDA"), violating, [part("p", [violating])])).toEqual({ form: "DEFAULT", notice: true, reason: "LIMITS_VIOLATED" });
+    const mismatched = section("s", "LY", [block("a", { questionCount: 14 }), setBlock("c", 1, 3, { questionCount: 4 }), block("f", { questionType: "SHORT_ANSWER", questionCount: 1 })]);
+    expect(selectSubjectForm(standardExam("QDA"), mismatched, [part("p", [mismatched])])).toEqual({ form: "DEFAULT", notice: true, reason: "SET_SIZE_MISMATCH" });
   });
 
   it("môn không có trong bản nháp ra MD; selectAllSubjectForms phủ môn ở sections, subjectPool, phương án", () => {
@@ -82,12 +82,12 @@ describe("Thứ tự chọn biểu mẫu (FTM R-1)", () => {
 });
 
 describe("Chọn trên màn: dòng chữ và ghim trong phiên (FTM R-2; CR-1 AC-5)", () => {
-  /** Lý có 3 chùm: vi phạm giới hạn R-12 ngay khi nạp, nên MD kèm dòng chữ; Hóa khớp mở MT; MATH không đăng ký mở MD không dòng chữ. */
+  /** Lý có nhóm chùm lệch cỡ (1 × 3 ≠ 4): mở MD kèm dòng chữ; Hóa khớp mở MT; MATH không đăng ký mở MD không dòng chữ. */
   const violating = () => [
     wirePart([
       wireSection("sec-ly", "LY", [
         wireBlock("ly-s", { questionCount: 14 }),
-        wireBlock("ly-c", { name: "Chum", questionType: "QUESTION_SET", setCount: 3, setSize: 3, questionCount: 9 }),
+        wireBlock("ly-c", { name: "Chum", questionType: "QUESTION_SET", setCount: 1, setSize: 3, questionCount: 4 }),
         wireBlock("ly-f", { questionType: "SHORT_ANSWER", questionCount: 1 }),
       ]),
       wireScience("sec-hoa", "HOA"),
@@ -100,7 +100,7 @@ describe("Chọn trên màn: dòng chữ và ghim trong phiên (FTM R-2; CR-1 AC
     boot({ parts: violating() });
     openStructure("?section=sec-ly");
     expect(await screen.findByTestId("full-form-notice")).toHaveTextContent("Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.");
-    expect(screen.getByTestId("full-form-notice")).toHaveAttribute("data-reason", "LIMITS_VIOLATED");
+    expect(screen.getByTestId("full-form-notice")).toHaveAttribute("data-reason", "SET_SIZE_MISMATCH");
     expect(screen.getByRole("button", { name: /Thêm nhóm/ })).toBeInTheDocument();
     await user.click(within(await screen.findByRole("navigation", { name: "Cấu trúc" })).getByRole("button", { name: /HOA/ }));
     expect(await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" })).toBeInTheDocument();

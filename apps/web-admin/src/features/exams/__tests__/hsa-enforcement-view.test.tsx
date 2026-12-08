@@ -71,53 +71,53 @@ function open(view = "section=sec-1") {
   return renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
 }
 
-describe("Mở bài đã lưu mức Tham khảo (UNI-1701 AC-4)", () => {
-  it("HSA: nháp đã chuyển sang Bắt buộc, có ghi chú và 'chưa lưu'; lưu gửi Bắt buộc", async () => {
+describe("Mở bài đã lưu mức Tham khảo (UNI-1769: không ép cứng theo kỳ thi)", () => {
+  it("HSA: giữ nguyên mức Tham khảo đã lưu khi mở, cho phép đổi sang Bắt buộc và lưu", async () => {
     const server = boot("HSA");
     const user = userEvent.setup();
     open();
-    expect(await screen.findByText(/Đã chuyển mức Tham khảo sang Bắt buộc theo quy định HSA/)).toBeInTheDocument();
-    expect(screen.getByText("Có thay đổi chưa lưu")).toBeInTheDocument();
-    expect(screen.queryByRole("radio", { name: "Tham khảo" })).not.toBeInTheDocument();
+    const radios = await screen.findAllByRole("radio", { name: "Tham khảo" });
+    expect(radios.length).toBeGreaterThan(0);
+    expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
+    const requiredRadios = screen.getAllByRole("radio", { name: "Bắt buộc" });
+    for (const radio of requiredRadios) await user.click(radio);
+    expect(await screen.findByText("Có thay đổi chưa lưu")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(server.calls("PUT", STRUCTURE)).toHaveLength(1));
     const sent = server.calls("PUT", STRUCTURE)[0]!.body as { parts: Array<{ sections: Array<{ matrix: Record<string, unknown> }> }> };
     expect(sent.parts[0]!.sections[0]!.matrix).toMatchObject({ gradeEnforcement: "REQUIRED", difficultyEnforcement: "REQUIRED" });
   });
 
-  it("kỳ thi khác HSA: giữ Tham khảo đã lưu, không ghi chú, không chưa lưu, còn hai nút", async () => {
+  it("kỳ thi khác HSA: giữ Tham khảo đã lưu, không chưa lưu, còn hai nút", async () => {
     boot("VACT");
     open();
     expect((await screen.findAllByRole("radio", { name: "Tham khảo" })).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/theo quy định HSA/)).not.toBeInTheDocument();
     expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
   });
 });
 
-describe("Bài HSA theo mẫu thật (UNI-1701 R1-2, R1-3)", () => {
-  it("R1-2: ma trận Tiếng Anh của mẫu (chiều trống, Tham khảo) mở ra không cảnh báo thiếu câu, không 'chưa lưu', không ghi chú", async () => {
+describe("Bài HSA theo mẫu thật (UNI-1769)", () => {
+  it("ma trận Tiếng Anh của mẫu (chiều trống, Tham khảo) mở ra không cảnh báo thiếu câu, không 'chưa lưu'", async () => {
     boot("HSA", emptyEnglishMatrix, "ANH");
     open();
     expect((await screen.findAllByText("Tham khảo")).length).toBeGreaterThan(0);
     expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
-    expect(screen.queryByText(/theo quy định HSA/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Thiếu \d+ câu/)).not.toBeInTheDocument();
     expect(screen.queryByText(/khối cần/)).not.toBeInTheDocument();
   });
 
-  it("R1-3: ma trận đơn vị điểm chuyển sang câu thì lưu gửi Bắt buộc, chip và bản lưu không lệch nhau", async () => {
+  it("ma trận đơn vị điểm chuyển sang câu: giữ nguyên lựa chọn mức hiện tại và cho phép đổi tự do", async () => {
     const server = boot("HSA", { ...referenceMatrix, basis: "POINTS" });
     const user = userEvent.setup();
     open();
     expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
     await user.click(await screen.findByRole("radio", { name: "Câu" }));
     expect(await screen.findByText("Có thay đổi chưa lưu")).toBeInTheDocument();
-    expect(screen.queryByRole("radio", { name: "Tham khảo" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("radio", { name: "Tham khảo" }).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(server.calls("PUT", STRUCTURE)).toHaveLength(1));
     const sent = server.calls("PUT", STRUCTURE)[0]!.body as { parts: Array<{ sections: Array<{ matrix: Record<string, unknown> }> }> };
-    expect(sent.parts[0]!.sections[0]!.matrix).toMatchObject({ basis: "QUESTION", gradeEnforcement: "REQUIRED", difficultyEnforcement: "REQUIRED" });
-    expect(screen.queryByText(/theo quy định HSA/)).not.toBeInTheDocument();
+    expect(sent.parts[0]!.sections[0]!.matrix).toMatchObject({ basis: "QUESTION", gradeEnforcement: "REFERENCE", difficultyEnforcement: "REFERENCE" });
   });
 });
 
@@ -135,20 +135,17 @@ const englishGradeQuota = {
   ],
 };
 
-describe("Chỉ tiêu Tiếng Anh chờ chuyên gia của mẫu HSA (UNI-1701 R1-1, AD-29)", () => {
-  const reason = /Chờ chuyên gia xác nhận: phân bố khối lớp Tiếng Anh/;
-
-  it("mở bài: ở lại Tham khảo kèm lý do, không nút radio, không ghi chú, không 'chưa lưu'", async () => {
+describe("Chỉ tiêu Tiếng Anh của mẫu HSA (UNI-1769: mở khóa chọn mức áp dụng)", () => {
+  it("mở bài: giữ Tham khảo đã lưu và hiển thị nút chọn mức Tham khảo / Bắt buộc", async () => {
     boot("HSA", emptyEnglishMatrix, "ANH", [englishGradeQuota]);
     open("exam=1");
     const section = await screen.findByRole("region", { name: "Lớp Tiếng Anh tham khảo" });
-    expect(within(section).getByText(reason)).toBeInTheDocument();
-    expect(within(section).queryByRole("radio")).not.toBeInTheDocument();
+    expect(within(section).getByRole("radio", { name: "Tham khảo" })).toBeChecked();
+    expect(within(section).getByRole("radio", { name: "Bắt buộc" })).toBeEnabled();
     expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
-    expect(screen.queryByText(/theo quy định HSA/)).not.toBeInTheDocument();
   });
 
-  it("sửa số rồi hủy thay đổi, hoặc lưu: chỉ tiêu vẫn Tham khảo, bản lưu gửi Tham khảo", async () => {
+  it("sửa tỷ lệ rồi hủy thay đổi, hoặc lưu: giữ Tham khảo nếu người dùng không đổi mức", async () => {
     const server = boot("HSA", emptyEnglishMatrix, "ANH", [englishGradeQuota]);
     const user = userEvent.setup();
     open("exam=1");
@@ -159,8 +156,6 @@ describe("Chỉ tiêu Tiếng Anh chờ chuyên gia của mẫu HSA (UNI-1701 R1
     await user.click(screen.getByRole("button", { name: "Hủy thay đổi" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Hủy thay đổi" }));
     await waitFor(() => expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument());
-    expect(screen.queryByText(/theo quy định HSA/)).not.toBeInTheDocument();
-    expect(screen.getByText(reason)).toBeInTheDocument();
 
     const [grade10, grade12] = await screen.findAllByRole("textbox", { name: /^Tỷ lệ/ });
     await user.clear(grade10!);
@@ -185,32 +180,12 @@ describe("Chỉ tiêu Tiếng Anh chờ chuyên gia của mẫu HSA (UNI-1701 R1
     expect(sent.examQuotas).toMatchObject([{ id: "hsa-english-grade", enforcement: "REQUIRED" }]);
   });
 
-  it("R2-1: chỉ tiêu Tiếng Anh đã Bắt buộc (sau khi áp dụng): không còn chip mức, không còn lý do chờ chuyên gia", async () => {
+  it("R2-1: chỉ tiêu Tiếng Anh đã Bắt buộc vẫn cho phép đổi lại Tham khảo", async () => {
     boot("HSA", emptyEnglishMatrix, "ANH", [{ ...englishGradeQuota, enforcement: "REQUIRED" }]);
     open("exam=1");
-    await screen.findByRole("region", { name: /Lớp Tiếng Anh tham khảo/ });
-    expect(screen.queryByRole("group", { name: /Mức của Lớp Tiếng Anh tham khảo/ })).not.toBeInTheDocument();
-    expect(screen.queryByText(reason)).not.toBeInTheDocument();
+    const section = await screen.findByRole("region", { name: /Lớp Tiếng Anh tham khảo/ });
+    expect(within(section).getByRole("radio", { name: "Bắt buộc" })).toBeChecked();
+    expect(within(section).getByRole("radio", { name: "Tham khảo" })).toBeEnabled();
     expect(screen.queryByText("Có thay đổi chưa lưu")).not.toBeInTheDocument();
-  });
-
-  it("R2-3 (AD-29, phương án B): ma trận Tiếng Anh có số ở chiều khối lớp thành Bắt buộc, chỉ chỉ tiêu cấp bài ở lại Tham khảo", async () => {
-    const englishMatrix = { ...emptyEnglishMatrix, byGrade: [{ code: "GRADE_12", value: 30 }] };
-    const server = boot("HSA", englishMatrix, "ANH", [englishGradeQuota]);
-    const user = userEvent.setup();
-    const view = open();
-    await screen.findByText("Có thay đổi chưa lưu");
-    expect(screen.queryByRole("group", { name: /Mức của Theo khối lớp/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    await waitFor(() => expect(server.calls("PUT", STRUCTURE)).toHaveLength(1));
-    const sent = server.calls("PUT", STRUCTURE)[0]!.body as { parts: Array<{ sections: Array<{ matrix: Record<string, unknown> }> }>; examQuotas: Array<{ enforcement: string }> };
-    expect(sent.parts[0]!.sections[0]!.matrix).toMatchObject({ gradeEnforcement: "REQUIRED", difficultyEnforcement: "REFERENCE" });
-    expect(sent.examQuotas.map((quota) => quota.enforcement)).toEqual(["REFERENCE"]);
-    view.unmount();
-
-    open("exam=1");
-    const quota = await screen.findByRole("group", { name: /Lớp Tiếng Anh tham khảo/ });
-    expect(quota).toHaveAttribute("data-fixed", "REFERENCE");
-    expect(within(quota).getByText(reason)).toBeInTheDocument();
   });
 });

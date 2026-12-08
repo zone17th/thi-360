@@ -307,7 +307,7 @@ export function ExamOverviewTable({
                           field="questionCount"
                           nameId={rowNameId}
                           error={rowIssues?.questionCount}
-                          locked={readOnly || row.lockedCount}
+                          locked={readOnly}
                           onCellChange={onCellChange}
                         />
                       )}
@@ -381,7 +381,7 @@ export function ExamOverviewTable({
           </tfoot>
         </table>
       </ScrollableTable>
-      {blockMode && !rows.some((row) => row.kind === "part" && row.lockedCount) && (
+      {blockMode && (
         <p className="border-t border-border px-3 py-2 text-caption text-text-muted">{t("blockRowsNote")}</p>
       )}
       {maxScore && (

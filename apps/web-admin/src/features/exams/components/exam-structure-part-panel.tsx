@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, cn, focusRing, FormField, Input } from "@thi360/ui";
-import { Lock, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { rowAddState } from "../literature-rows";
 import { AddRowButton } from "./add-row-button";
@@ -38,8 +38,7 @@ interface PartPanelProps
   labels: MatrixLabels;
   /** Mã bài: đường dẫn "Sửa thông tin tổng quan" của các ô số câu chỉ đọc. */
   examId: string;
-  templateLocked?: boolean;
-  /** Mục không bị khóa số câu theo mẫu (Ngữ văn, R-17); phần chứa mục đó cũng không cố định số câu. */
+  /** Mục Ngữ văn (R-17): kiểm trạng thái nút thêm dòng riêng. */
   unlockedSection?: (section: ExamSection) => boolean;
   onAddSubject: (subjectCode: string) => void;
   issues: readonly StructureIssue[];
@@ -56,7 +55,6 @@ interface PartPanelProps
   onChoose: (choose: number) => void;
   headerAction?: ReactNode;
   topicError?: TopicQuotaServerError;
-  rowsLocked?: boolean;
   reviewMode?: boolean;
   sectionForm?: (sectionId: string) => "MATRIX" | "ROWS" | "DEFAULT";
 }
@@ -70,7 +68,6 @@ export function ExamStructurePartPanel({
   axes,
   labels,
   examId,
-  templateLocked = false,
   unlockedSection = () => false,
   onAddSubject,
   issues,
@@ -90,11 +87,9 @@ export function ExamStructurePartPanel({
   onConfirm,
   headerAction,
   topicError = null,
-  rowsLocked = false,
   reviewMode = false,
   sectionForm,
 }: PartPanelProps) {
-  const partLocked = templateLocked && !part.sections.some(unlockedSection);
   const t = useTranslations("exams.structure.part");
   const format = useFormatter();
   const partIssues = issues.filter((issue) => issue.code !== "BLOCK");
@@ -181,7 +176,7 @@ export function ExamStructurePartPanel({
             error={paperInvalid ? t("paperInvalid") : undefined}
           >
             {(controlProps) => (
-              <LockedCount {...controlProps} value={part.questionCountOnPaper} examId={examId} templateLocked={partLocked} />
+              <OverviewCountField {...controlProps} value={part.questionCountOnPaper} examId={examId} />
             )}
           </FormField>
           <FormField
@@ -191,7 +186,7 @@ export function ExamStructurePartPanel({
             error={countInvalid ? t("countInvalid") : undefined}
           >
             {(controlProps) => (
-              <LockedCount {...controlProps} value={part.questionCount} examId={examId} templateLocked={partLocked} />
+              <OverviewCountField {...controlProps} value={part.questionCount} examId={examId} />
             )}
           </FormField>
         </div>
@@ -249,9 +244,8 @@ export function ExamStructurePartPanel({
           part={part}
           names={names}
           examId={examId}
-          templateLocked={templateLocked}
           unlockedSection={unlockedSection}
-          canAddBlock={(section) => (!rowsLocked || unlockedSection(section)) && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
+          canAddBlock={(section) => !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
           onAddBlock={onAddBlock}
           onSelectSection={onSelectSection}
         />
@@ -263,9 +257,8 @@ export function ExamStructurePartPanel({
               names={names}
               common
               examId={examId}
-              templateLocked={templateLocked}
               unlockedSection={unlockedSection}
-              canAddBlock={(section) => (!rowsLocked || unlockedSection(section)) && !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
+              canAddBlock={(section) => !reviewMode && (!sectionForm || sectionForm(section.id) === "DEFAULT")}
               onAddBlock={onAddBlock}
               onSelectSection={onSelectSection}
             />
@@ -308,7 +301,6 @@ function SectionsTable({
   names,
   common = false,
   examId,
-  templateLocked,
   unlockedSection,
   canAddBlock,
   onAddBlock,
@@ -318,7 +310,6 @@ function SectionsTable({
   names: StructureNames;
   common?: boolean;
   examId: string;
-  templateLocked: boolean;
   unlockedSection: (section: ExamSection) => boolean;
   canAddBlock: (section: ExamSection) => boolean;
   onAddBlock: PartPanelProps["onAddBlock"];
@@ -393,9 +384,7 @@ function SectionsTable({
                   <td className="border-b border-border px-2 py-2 text-right">
                     {/* Số câu của môn đặt ở thông tin tổng quan (UNI-2753): chỉ đọc, đường dẫn sửa ở đầu bảng. */}
                     <span className="inline-flex items-center justify-end gap-1.5">
-                      {templateLocked && !unlockedSection(section) && <Lock aria-hidden className="size-3.5 text-text-muted" />}
                       <span>{section.questionCount ?? 0}</span>
-                      {templateLocked && !unlockedSection(section) && <span className="sr-only">{t("countLocked")}</span>}
                     </span>
                   </td>
                   <td className="border-b border-border px-2 py-2 text-right whitespace-nowrap">
@@ -448,23 +437,15 @@ function SectionsTable({
   );
 }
 
-function LockedCount({
+function OverviewCountField({
   value,
   examId,
-  templateLocked,
   ...controlProps
-}: { value: number; examId: string; templateLocked: boolean } & Omit<ComponentProps<typeof Input>, "value">) {
-  const t = useTranslations("exams.structure.part");
+}: { value: number; examId: string } & Omit<ComponentProps<typeof Input>, "value">) {
   const tSummary = useTranslations("exams.structure.summary");
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Input {...controlProps} value={String(value)} readOnly aria-readonly="true" className={cn("w-24 tabular-nums", LOCKED_FIELD)} />
-      {templateLocked && (
-        <span className="inline-flex items-center gap-1 text-label font-medium text-text-secondary">
-          <Lock aria-hidden className="size-3.5" />
-          {t("countLocked")}
-        </span>
-      )}
       <Button asChild variant="link" size="sm" className="h-auto p-0">
         <Link href={examTabHref(examId, "general")}>{tSummary("editOverview")}</Link>
       </Button>

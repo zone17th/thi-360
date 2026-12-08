@@ -35,7 +35,7 @@ test("V-ACT toàn bài: tạo, kiểm tra đạt, đề thử 120 câu, công b�
   expect(exam.maxScore).toBe(1200);
   expect(exam.durationMinutes).toBe(150);
 
-  // Bước 2: mở, sửa tên một nhóm (số câu của mẫu V-ACT bị khóa), lưu.
+  // Bước 2: mở, sửa tên một nhóm, lưu.
   await expectStructureQuestions(page, /^120(\D|$)/);
   await renameFirstBlockAndSaveInUi(page, admin, id);
 

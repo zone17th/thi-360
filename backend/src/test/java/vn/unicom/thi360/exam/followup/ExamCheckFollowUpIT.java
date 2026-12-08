@@ -106,9 +106,9 @@ class ExamCheckFollowUpIT extends AbstractIntegrationTest {
                 """.formatted(count);
     }
 
-    /** OPTION-BLOCKS: groups that sit directly under an option are compared with the template for the count lock. */
+    /** UNI-1769: changing option block counts from template defaults does not emit STRUCTURE_COUNT_LOCKED. */
     @Test
-    void optionBlocksComparedForCountLock() throws Exception {
+    void optionBlocksNotLockedByTemplateCount() throws Exception {
         String code = newCode();
         template(code, optionBlocks(5), true, false);
 
@@ -116,13 +116,7 @@ class ExamCheckFollowUpIT extends AbstractIntegrationTest {
         assertThat(issues(same, "STRUCTURE_COUNT_LOCKED")).isEmpty();
 
         JsonNode changed = check(exam(code, optionBlocks(6)));
-        List<JsonNode> locked = issues(changed, "STRUCTURE_COUNT_LOCKED");
-        assertThat(locked).as(changed.toString()).isNotEmpty();
-        assertThat(locked).anySatisfy(issue -> {
-            assertThat(issue.path("sectionId").asText()).isEqualTo("o1:blocks");
-            assertThat(issue.path("required").asInt()).isEqualTo(5);
-            assertThat(issue.path("available").asInt()).isEqualTo(6);
-        });
+        assertThat(issues(changed, "STRUCTURE_COUNT_LOCKED")).isEmpty();
     }
 
     private static String shape(String kind, boolean omitted, String ids, String code) {

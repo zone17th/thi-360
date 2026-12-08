@@ -106,14 +106,14 @@ describe("row-split: dòng con (R-7 bảng Trường của dòng con)", () => {
 
 describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
   const reading = setBlock("read", 4, 10, { name: "Doc" });
-  const state = (target = reading, over: Partial<RowContext> = {}, subject = section("s", "ANH", [target])) => splitState(target, subject, hscaEnglish, context(over));
+  const state = (target = reading, subject = section("s", "ANH", [target])) => splitState(target, subject, hscaEnglish);
 
   it("H-SCA Anh tách được dòng Đọc 4 × 10; cặp không đăng ký (HSA Văn, V-SAT Anh) không có nút", () => {
     expect(state()).toEqual({ status: "OPEN", units: 4 });
-    expect(splitState(reading, section("s", "VAN", [reading]), subjectFormFor("HSA", "VAN")!, context())).toEqual({ status: "HIDDEN" });
-    expect(splitState(reading, section("s", "ANH", [reading]), subjectFormFor("VSAT", "ANH")!, context())).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "VAN", [reading]), subjectFormFor("HSA", "VAN")!)).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "ANH", [reading]), subjectFormFor("VSAT", "ANH")!)).toEqual({ status: "HIDDEN" });
     // V-ACT Tư duy khoa học là MT từ uniworkos 1767: không còn tách dòng.
-    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!, context())).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!)).toEqual({ status: "HIDDEN" });
     // Dòng chỉ có một đơn vị không còn gì để chia.
     expect(state(setBlock("one", 1, 10))).toEqual({ status: "HIDDEN" });
   });
@@ -126,9 +126,9 @@ describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
     const quota = { id: "q", name: "Q", nodeIds: ["n"], count: 2, enforcement: "REQUIRED" as const };
     expect(state(setBlock("t", 4, 10, { topicQuotas: [quota] }))).toEqual(locked);
     const referenced = setBlock("g", 4, 10);
-    expect(state(referenced, {}, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["g"] }] }))).toEqual(locked);
+    expect(state(referenced, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["g"] }] }))).toEqual(locked);
     // Chỉ tiêu mục không tham chiếu dòng này thì không khóa.
-    expect(state(referenced, {}, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["other"] }] }))).toEqual({ status: "OPEN", units: 4 });
+    expect(state(referenced, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["other"] }] }))).toEqual({ status: "OPEN", units: 4 });
   });
 
   it("flexibleAndOmittedLocked: chùm cỡ linh hoạt và dòng đang tạm bỏ qua khóa nút tách kèm lý do riêng", () => {
@@ -138,10 +138,7 @@ describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
     expect(state(omitted)).toEqual({ status: "LOCKED", reason: "rowOmitted" });
   });
 
-  it("khóa dòng (H42) và khóa dạng khóa nút tách; bài PART từ cùng mẫu tách được", () => {
-    const template = { fixedBlockCounts: true, omittedLocked: null, parts: [] };
-    expect(state(reading, { template })).toEqual({ status: "LOCKED", reason: "rowCounts" });
-    expect(state(reading, { template, scope: "PART" })).toEqual({ status: "OPEN", units: 4 });
-    expect(state(setBlock("t", 4, 10, { answerTypeLocked: true }))).toEqual({ status: "LOCKED", reason: "answerType" });
+  it("dòng mang answerTypeLocked từ bản nháp cũ vẫn tách được (UNI-1769)", () => {
+    expect(state(setBlock("t", 4, 10, { answerTypeLocked: true }))).toEqual({ status: "OPEN", units: 4 });
   });
 });

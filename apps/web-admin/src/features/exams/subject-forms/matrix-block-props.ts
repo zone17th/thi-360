@@ -28,7 +28,6 @@ export interface MatrixBlockProps {
   labels: MatrixLabels;
   reference: ContentReference;
   onChange: (update: (section: ExamSection) => ExamSection) => void;
-  templateLocked: boolean;
   raw: MatrixRawFields;
   /** Lỗi 422 từ máy chủ của bảng chỉ tiêu chủ đề (`MAX_TOPIC_QUOTAS` / `PERCENT_OUT_OF_RANGE`). */
   topicError?: TopicQuotaServerError;

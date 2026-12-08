@@ -837,13 +837,12 @@ describe("trang Tạo bài thi, bước 1: bỏ ghi chú nạp mẫu, năm và c
     expectNoRemovedBlocks();
   }, 20_000);
 
-  it("mẫu khóa số câu: vẫn hiện chip khóa", async () => {
-    // Mẫu thật của V-ACT đã hết khóa (uniworkos 1765); cơ chế khóa vẫn thử trên một bản có fixedCounts.
+  it("mẫu có fixedCounts=true (UNI-1769): không còn chip khóa số câu, ô số câu sửa được", async () => {
     const locked = VACT_TEMPLATES.map((template) => (template.code === "VACT_FULL" ? { ...template, fixedCounts: true } : template));
     const user = await renderWithTemplates(locked);
     await pickKind(user, "V-ACT");
     await screen.findByRole("textbox", { name: /^Điểm của Sử dụng ngôn ngữ/ });
-    expect(screen.getByText("Mẫu đã khóa số câu")).toBeInTheDocument();
+    expect(screen.queryByText("Mẫu đã khóa số câu")).toBeNull();
     expectNoRemovedBlocks();
   }, 20_000);
 

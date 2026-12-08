@@ -281,7 +281,7 @@ describe("AC-2 & AC-3: Form DS đầy đủ cho Đọc hiểu TSA, thao tác dò
     boot({ kind: "THPTQG", parts: oneSection(thptqgLiteratureSection()) });
     openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(screen.queryByRole("button", { name: /Nhân bản/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /Nhân bản/ }).length).toBeGreaterThan(0);
   });
 
   it("chuyển lên/xuống bằng bàn phím và giữ focus trên nút vừa bấm", async () => {

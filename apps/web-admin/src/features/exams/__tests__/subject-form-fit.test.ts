@@ -166,12 +166,12 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
     expect(ds("HSCA", "TOAN", [flexible])).toBe("FITS");
   });
 
-  it("mục vi phạm giới hạn R-12 ngay khi nạp mở MD (HSA, QDA Khoa học); kỳ khác không bị", () => {
+  it("UNI-1769: bỏ giới hạn mẫu R-12 nên HSA, QDA Khoa học với 3 chùm, 0 điền, cỡ chùm 4 đều khớp MT", () => {
     const withSets = (count: number) => [block("s", { questionCount: 14 }), setBlock("c", count, 3), block("f", { questionType: "SHORT_ANSWER", questionCount: 1 })];
-    expect(mt("QDA", "LY", {}, withSets(3))).toBe("LIMITS_VIOLATED");
+    expect(mt("QDA", "LY", {}, withSets(3))).toBe("FITS");
     expect(mt("QDA", "LY", {}, withSets(2))).toBe("FITS");
-    expect(mt("HSA", "SINH", {}, [block("s"), setBlock("c", 1, 3)])).toBe("LIMITS_VIOLATED");
-    expect(mt("HSA", "HOA", {}, [block("s"), setBlock("c", 1, 4), block("f", { questionType: "SHORT_ANSWER", questionCount: 1 })])).toBe("LIMITS_VIOLATED");
+    expect(mt("HSA", "SINH", {}, [block("s"), setBlock("c", 1, 3)])).toBe("FITS");
+    expect(mt("HSA", "HOA", {}, [block("s"), setBlock("c", 1, 4), block("f", { questionType: "SHORT_ANSWER", questionCount: 1 })])).toBe("FITS");
     expect(mt("HSA", "SU", {}, [block("s"), setBlock("c", 1, 3)])).toBe("FITS");
     expect(mt("QDA", "DIA", {}, [block("s"), setBlock("c", 1, 3)])).toBe("FITS");
     expect(mt("BCA", "LY", {}, withSets(3))).toBe("FITS");

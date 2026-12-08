@@ -28,14 +28,14 @@ const editRow = (value: ExamSection, id: string, patch: Partial<QuestionBlock>) 
 const edit = (parts: ExamPart[], id: string, patch: Partial<QuestionBlock>) => onVan(parts, (value) => editRow(value, id, patch));
 const ranges = (value: ExamPart | undefined) => value!.sections.flatMap((item) => item.blocks.map((row) => (row.positionRange ? [row.positionRange.from, row.positionRange.to] : null)));
 
-describe("AC-B1 môn được thêm, xóa dòng", () => {
+describe("AC-B1 môn có đồng bộ thang điểm Ngữ văn", () => {
   it.each(["HSA", "QDA", "BCA", "SPT", "SP2E", "THPTQG", "HSCA", "VSAT"])("%s Ngữ văn", (kind) => {
-    expect(subjectFormFor(kind, "VAN")!.rowsEditable).toBe("ADD_AND_REMOVE");
+    expect(subjectFormFor(kind, "VAN")!.literatureSync).toBe(true);
     expect(isLiteratureSection(kind, "VAN")).toBe(true);
   });
 
   it("không môn nào khác, kể cả Tiếng Việt V-ACT", () => {
-    const others = listSubjectFormPairs().filter(({ entry, subjectCode }) => entry.rowsEditable === "ADD_AND_REMOVE" && subjectCode !== "VAN");
+    const others = listSubjectFormPairs().filter(({ entry, subjectCode }) => entry.literatureSync === true && subjectCode !== "VAN");
     expect(others).toEqual([]);
     expect(isLiteratureSection("VACT", "VIETNAMESE")).toBe(false);
   });
@@ -242,15 +242,15 @@ describe("AC-B5 không khóa số câu theo mẫu ở Ngữ văn", () => {
     ],
   } as never;
 
-  it("bước 1: dòng Ngữ văn không khóa, môn khác và phần vẫn khóa", () => {
-    const rows = overviewRowsFromParts([part("p", [van(), english()])], { fixedCounts: true, countsLocked: true, kind: "HSA" });
-    expect(rows.map((row) => row.lockedCount)).toEqual([true, false, true]);
-    expect(overviewRowsFromTemplate(template, "FULL").map((row) => row.lockedCount)).toEqual([true, false, true]);
+  it("bước 1: không khóa số câu của bất kỳ phần hay môn nào kể cả mẫu có fixedCounts", () => {
+    const rows = overviewRowsFromParts([part("p", [van(), english()])]);
+    expect(rows.map((row) => row.key)).toEqual(["p:0", "p:0/s:0", "p:0/s:1"]);
+    expect(overviewRowsFromTemplate(template, "FULL").map((row) => row.key)).toEqual(["p:0", "p:0/s:0", "p:0/s:1"]);
   });
 
-  it("bước 1: phần chỉ có Ngữ văn không khóa", () => {
-    const rows = overviewRowsFromParts([part("p", [van()])], { fixedCounts: false, countsLocked: true, kind: "VSAT" });
-    expect(rows.map((row) => row.lockedCount)).toEqual([false]);
+  it("bước 1: phần chỉ có một môn Ngữ văn hiện một dòng phần", () => {
+    const rows = overviewRowsFromParts([part("p", [van()])]);
+    expect(rows.map((row) => row.key)).toEqual(["p:0"]);
   });
 });
 

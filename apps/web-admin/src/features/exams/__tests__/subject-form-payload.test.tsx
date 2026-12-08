@@ -105,26 +105,23 @@ function hsaFull(): Wire[] {
 }
 
 describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
-  it("defaultFormSaveIsIdentity: HSA FULL mở rồi Lưu không sửa gì: thân PUT bằng bản đã nạp, chỉ khác ở chuẩn hóa HSA-C có tên", async () => {
+  it("defaultFormSaveIsIdentity (UNI-1769): HSA FULL mở không tự sửa enforcement; sửa đúng 1 ô thì PUT chỉ đổi ô đó", async () => {
     const user = userEvent.setup();
     const original = hsaFull();
     const { server, state } = boot({ kind: "HSA", parts: original });
     openStructure("?part=part-1");
-    await user.click(await screen.findByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    const points = await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ });
+    expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull();
+
+    // Sửa một trường do người dùng nhập: chỉ trường đó đổi, không có tự động chuyển enforcement.
+    await user.clear(points);
+    await user.type(points, "55");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const body = putCalls(server)[0]!.body as { parts: Wire[]; examQuotas: unknown[]; expectedRevision: number };
     expect(body.expectedRevision).toBe(7);
     expect(body.examQuotas).toEqual([]);
-    // Chuẩn hóa HSA-C (đã có từ trước, FTM mục 2): Tham khảo có số sang Bắt buộc, ở ma trận môn và chỉ tiêu chủ đề; không thêm gì khác.
-    expect(diffWire(original, body.parts).toSorted()).toEqual(
-      [
-        "$[0].sections[0].matrix.difficultyEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[0].sections[0].matrix.gradeEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[0].sections[0].topicQuotas[0].enforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[1].options[0].sections[0].matrix.difficultyEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[1].options[0].sections[0].matrix.gradeEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-      ].toSorted(),
-    );
+    expect(diffWire(original, body.parts)).toEqual(["$[0].maxPoints: undefined -> 55"]);
     // Các trường B4 gọi tên có mặt trong thân gửi lên.
     expect(sectionsOf(body)["sec-listen"]).toMatchObject({ audioRequirement: "REQUIRED" });
     expect(sectionsOf(body)["sec-read"]).toMatchObject({ audioRequirement: "FORBIDDEN" });
@@ -134,14 +131,6 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     // Sau khi lưu, GET lại và so lần nữa: bản đã lưu giống thân đã gửi.
     expect(diffWire(body.parts, state.parts)).toEqual([]);
     await waitFor(() => expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull());
-
-    // Sửa một trường do người dùng nhập: chỉ trường đó đổi.
-    const points = await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ });
-    await user.clear(points);
-    await user.type(points, "55");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    await waitFor(() => expect(putCalls(server)).toHaveLength(2));
-    expect(diffWire(body.parts, (putCalls(server)[1]!.body as { parts: Wire[] }).parts)).toEqual(["$[0].maxPoints: undefined -> 55"]);
   });
 
   it("defaultFormSaveIsIdentity ở api.ts: bài MD, H-SCA Anh (Nghe REQUIRED, Đọc FORBIDDEN) và SPT Kinh tế - Pháp luật giữ nguyên wire qua tải rồi lưu", async () => {

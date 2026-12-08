@@ -260,27 +260,27 @@ describe("Thông tin chung: bảng Cấu trúc tổng quan (UNI-2751)", () => {
     expect(countOf(MATH)).toHaveFocus();
   }, 30_000);
 
-  it("AC-6: mẫu khóa số câu thì ô số câu chỉ đọc và có chip khóa; thời lượng vẫn sửa được", async () => {
+  it("AC-6 / UNI-1769: kể cả mẫu fixedCounts=true, ô số câu và thời lượng đều sửa được, không có chip khóa", async () => {
     setup({ lockCounts: true });
     open();
     const table = await tableRegion();
-    expect(screen.getByText("Mẫu đã khóa số câu")).toBeInTheDocument();
+    expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
     for (const input of within(table).getAllByRole("textbox", { name: /^Số câu của/ })) {
-      expect(input).toHaveAttribute("readonly");
+      expect(input).not.toHaveAttribute("readonly");
     }
     for (const input of within(table).getAllByRole("textbox", { name: /^Thời lượng của/ })) {
       expect(input).not.toHaveAttribute("readonly");
     }
   }, 20_000);
 
-  it("R-08 (B-06): bài đã công bố trên mẫu khóa số câu hiện banner bản nháp đang soạn, khóa số câu của mẫu nhưng mở sửa thời lượng", async () => {
+  it("R-08 (B-06) / UNI-1769: bài đã công bố hiện banner bản nháp đang soạn và vẫn mở sửa cả số câu lẫn thời lượng", async () => {
     setup({ servingVersion: 1, lockCounts: true });
     open();
     const table = await tableRegion();
     expect(screen.getByText(/cập nhật bản nháp làm việc/)).toBeInTheDocument();
-    expect(screen.getByText("Mẫu đã khóa số câu")).toBeInTheDocument();
+    expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
     for (const input of within(table).getAllByRole("textbox", { name: /^Số câu của/ })) {
-      expect(input).toHaveAttribute("readonly");
+      expect(input).not.toHaveAttribute("readonly");
     }
     for (const input of within(table).getAllByRole("textbox", { name: /^Thời lượng của/ })) {
       expect(input).not.toHaveAttribute("readonly");

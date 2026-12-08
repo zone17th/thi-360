@@ -220,12 +220,11 @@ describe("V-ACT Tiếng Việt MT (R-4, R-6, CR-2 AC-4)", () => {
     expect(dimension("Khối lớp").getByLabelText("Lớp 12")).toHaveValue("30");
   });
 
-  it("vactVietnameseScopes: bài FULL khóa tổng 30 chỉ đọc kèm lý do; bài tiểu mục sửa được số", async () => {
+  it("vactVietnameseScopes (UNI-1769): bài FULL không khóa tổng 30, sửa được số câu như bài tiểu mục", async () => {
     await openVietnamese("VACT_FULL", {}, "FULL");
-    const locked = screen.getByRole("textbox", { name: /^Số câu của / });
-    expect(locked).toHaveAttribute("readonly");
-    // Lý do nằm ở đầu môn (số câu của mục) và ngay cạnh ô số câu dòng duy nhất.
-    expect(screen.getAllByText("Số câu của mục theo mẫu, không đổi").length).toBeGreaterThanOrEqual(2);
+    const countInput = screen.getByRole("textbox", { name: /^Số câu của / });
+    expect(countInput).not.toHaveAttribute("readonly");
+    expect(screen.queryByText("Số câu của mục theo mẫu, không đổi")).not.toBeInTheDocument();
   });
 
   it("vactVietnameseScopes bằng bàn phím: Enter mở Thêm điều kiện, Enter chọn Khối lớp; hàng Khối lớp hiện và focus vào ô lớp đầu tiên (R1-3, R1-6)", async () => {

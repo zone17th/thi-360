@@ -63,9 +63,9 @@ public class ExamCheckTemplateFacts {
     }
 
     /**
-     * Row lock (H42) counts only for a {@code SUBJECT} exam, so a {@code PART} or review exam of the same template
-     * may change counts. The omitted lock (H43) and the scale rule (H49) apply to every scope. The structure is read
-     * once and only when one of the flags that applies is on.
+     * The omitted lock (H43) and the scale rule (H49) apply to every scope (V1 grading constraint for omitted
+     * essay/writing sections). Template count and row locks are no longer enforced: template values are reference
+     * defaults only.
      */
     private ExamCheckRules.TemplateFacts template(Exam exam, ExamTemplateCheckFacts known, String unpublishable) {
         String code = exam.getTemplateCode();
@@ -73,12 +73,9 @@ public class ExamCheckTemplateFacts {
         if (code != null && !code.isBlank()) {
             loaded = known != null && code.trim().equals(known.code()) ? known : templates.findCheckFacts(code);
         }
-        boolean fixed = loaded != null && loaded.fixedCounts();
-        boolean blocks = loaded != null && loaded.fixedBlockCounts() && "SUBJECT".equals(exam.getScope());
         boolean omitted = loaded != null && loaded.omittedLocked();
-        ExamStructureDocument structure = fixed || blocks || omitted
+        ExamStructureDocument structure = omitted
                 ? new ExamStructureCodec(mapper).read(templates.readStructure(loaded.code())) : null;
-        return new ExamCheckRules.TemplateFacts(unpublishable, fixed ? structure : null, blocks ? structure : null,
-                omitted ? structure : null);
+        return new ExamCheckRules.TemplateFacts(unpublishable, structure);
     }
 }

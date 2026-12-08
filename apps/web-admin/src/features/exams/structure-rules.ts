@@ -1,10 +1,5 @@
 import { QUESTION_TYPES, type QuestionType } from "@/features/content/types";
-import type { ExamKindStructureRules, ExamPart, ExamScope } from "./types";
-
-/** Số câu bị khóa của môn theo phạm vi bài; `null`: mục tiêu sửa được. */
-export function lockedCount(rules: ExamKindStructureRules | null, subjectCode: string, scope: ExamScope): number | null {
-  return rules?.sections?.[subjectCode]?.lockedCount?.[scope] ?? null;
-}
+import type { ExamKindStructureRules, ExamPart } from "./types";
 
 /** Dạng câu được khai ở dòng và câu con; kỳ không có luật dùng mọi dạng. */
 export function allowedAnswerTypes(rules: ExamKindStructureRules | null): readonly QuestionType[] {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, cn, focusRing, IconButton, Select, StatusChip } from "@thi360/ui";
-import { CircleMinus, Lock, Plus } from "lucide-react";
+import { CircleMinus, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import { QUESTION_TYPES, type ContentReference, type QuestionType } from "@/features/content/types";
@@ -44,7 +44,6 @@ export interface SubjectPanelProps {
   onAddBlock: () => void;
   headerAction?: ReactNode;
   examId: string;
-  templateLocked?: boolean;
   sourceVerified?: boolean;
   topicError?: TopicQuotaServerError;
   /** Chỉ tiêu cấp bài của bài, để liệt kê phân bố tham khảo của riêng môn này. */
@@ -52,7 +51,6 @@ export interface SubjectPanelProps {
   onExamQuotas?: (examQuotas: ExamQuota[]) => void;
   /** Mã kỳ thi: HSA Tiếng Anh khối lớp luôn chờ chuyên gia xác nhận. */
   examKind?: string | null;
-  rowsLocked?: boolean;
   reviewMode?: boolean;
   /** Trạng thái nút thêm nhóm của Ngữ văn (R-17); bỏ trống: luôn thêm được. */
   addState?: ReturnType<typeof rowAddState>;
@@ -73,13 +71,11 @@ export function ExamStructureSubjectPanel({
   onSelectBlock,
   onAddBlock,
   headerAction,
-  templateLocked = false,
   sourceVerified = false,
   topicError = null,
   examQuotas = [],
   onExamQuotas,
   examKind = null,
-  rowsLocked = false,
   reviewMode = false,
   addState = "OPEN",
   rawInputs,
@@ -193,12 +189,6 @@ export function ExamStructureSubjectPanel({
               : varies
                 ? t("countVaries", { counts: cases.join(" / ") })
                 : t("countFixed", { count: cases[0] ?? 0 })}
-            {templateLocked && cases.length > 0 && (
-              <span className="inline-flex items-center gap-1 font-medium text-text-secondary">
-                <Lock aria-hidden className="size-3.5" />
-                {t("countField.locked")}
-              </span>
-            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -474,7 +464,7 @@ export function ExamStructureSubjectPanel({
         total={allocation.count}
         allocationRemainder={allocation.remainder}
         onSelectBlock={onSelectBlock}
-        onAddBlock={!rowsLocked && !reviewMode && addState !== "HIDDEN" ? onAddBlock : undefined}
+        onAddBlock={!reviewMode && addState !== "HIDDEN" ? onAddBlock : undefined}
         addFull={addState === "FULL"}
         reference={reference}
         mapid={mapidMode === "MATRIX"}
@@ -664,15 +654,7 @@ function GroupList({
                   </th>
                   {mapid && <td className="min-w-56 border-b border-border px-2 py-2 text-text-secondary">{scopeCell(block)}</td>}
                   <td className={cn("border-b border-border px-2 py-2 text-text", !mapid && "whitespace-nowrap")}>
-                    <span className="inline-flex items-center gap-1.5">
-                      {typeText(block)}
-                      {block.answerTypeLocked && (
-                        <>
-                          <Lock aria-hidden className="size-3.5 text-text-muted" />
-                          <span className="sr-only">{t("typeLocked")}</span>
-                        </>
-                      )}
-                    </span>
+                    <span className="inline-flex items-center gap-1.5">{typeText(block)}</span>
                   </td>
                   {audio && (
                     <td className="border-b border-border px-2 py-2 whitespace-nowrap">

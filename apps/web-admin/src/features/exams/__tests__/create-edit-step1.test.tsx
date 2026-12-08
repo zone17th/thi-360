@@ -459,7 +459,7 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
     await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/structure`));
   }, 30_000);
 
-  it("R1-21: GET /exam-templates về sau khi biểu mẫu dựng giữ nguyên phạm vi đã lưu và áp khóa mẫu", async () => {
+  it("R1-21 / UNI-1769: GET /exam-templates về sau khi biểu mẫu dựng giữ nguyên phạm vi đã lưu và không khóa ô số câu", async () => {
     const hsaFull = FIXTURE_TEMPLATES.find((item) => item.code === "HSA_FULL")!;
     setup({}, (server) => {
       server.server.on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [{ ...toWireTemplate(hsaFull), fixedCounts: true }] });
@@ -473,12 +473,13 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
     expect(screen.getByRole("button", { name: SAVE })).toBeDisabled();
 
     backend.server.release("GET", "/api/v1/admin/exam-templates");
-    expect(await screen.findByText("Mẫu đã khóa số câu")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: SAVE })).toBeEnabled());
+    expect(screen.queryByText("Mẫu đã khóa số câu")).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /^Toàn bài/ })).toBeChecked();
     const table = screen.getByRole("region", { name: "Bảng cấu trúc tổng quan của bài thi" });
     const inputs = within(table).getAllByRole("textbox", { name: /^Số câu của/ });
     expect(inputs.map((input) => (input as HTMLInputElement).value)).toEqual(["45", "50", "50"]);
-    for (const input of inputs) expect(input).toHaveAttribute("readonly");
+    for (const input of inputs) expect(input).not.toHaveAttribute("readonly");
 
     await user.click(screen.getByRole("button", { name: SAVE }));
     expect(backend.calls("PUT", STRUCTURE_PATH)).toHaveLength(0);

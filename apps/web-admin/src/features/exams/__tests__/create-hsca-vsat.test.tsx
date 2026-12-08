@@ -437,15 +437,14 @@ describe("bước 1 cho H-SCA, V-SAT: thời lượng theo mẫu và phạm vi",
 
 });
 
-describe("bước 1 cho H-SCA, V-SAT: khóa dòng của mẫu (H42)", () => {
-  it("dòng 11 · bài cả môn từ mẫu fixedBlockCounts: ô số câu chỉ đọc; bài theo phần từ cùng mẫu nhập được", async () => {
+describe("bước 1 cho H-SCA, V-SAT: không còn khóa dòng theo mẫu (UNI-1769)", () => {
+  it("dòng 11 · bài cả môn kể cả mẫu có fixedBlockCounts: ô số câu vẫn sửa được, không có chip khóa", async () => {
     const user = await renderPage();
     await pickKind(user, "HSCA");
     await pickSubject(user, "Toán");
     await waitFor(() => expect(countInputs()).toHaveLength(3));
-    for (const input of countInputs()) expect(input).toHaveAttribute("readonly");
-    expect(screen.getByText("Mẫu đã khóa số câu")).toBeInTheDocument();
-    expect(screen.getByText(/Muốn đổi số lượng, chọn phạm vi Theo phần/)).toBeInTheDocument();
+    for (const input of countInputs()) expect(input).not.toHaveAttribute("readonly");
+    expect(screen.queryByText("Mẫu đã khóa số câu")).toBeNull();
 
     await chooseScope(user, /^Theo phần/);
     await waitFor(() => expect(countInputs()).toHaveLength(1));

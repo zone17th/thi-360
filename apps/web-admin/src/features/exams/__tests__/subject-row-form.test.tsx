@@ -152,50 +152,48 @@ const readOnlyCount = () => screen.getByRole("textbox", { name: /^(Số câu c�
 describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
   const hscaMath = (count = 25): Wire[] => oneSection(wireSection("sec-toan", "TOAN", [wireBlock("toan-b1", { name: "Trac nghiem", questionCount: count, templateGroupCode: "HSCA_TOAN_B1" })]));
 
-  it.each(["HSCA", "VSAT"])("locksBySource: %s SUBJECT khóa dòng, PART cùng mẫu sửa được", async (kind) => {
+  it.each(["HSCA", "VSAT"])("UNI-1769: %s SUBJECT và PART từ mẫu fixedBlockCounts đều sửa được số lượng và dạng câu", async (kind) => {
     const user = userEvent.setup();
     const templates = [wireTemplate("EXAM_TOAN", { kindCode: kind, fixedBlockCounts: true })];
     boot({ kind, parts: hscaMath(), templates, examOverrides: { scope: "SUBJECT", templateCode: "EXAM_TOAN" } });
     const subject = openStructure("?section=sec-toan");
     await subject.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(screen.getAllByText("Theo mẫu đề chuẩn, không đổi số lượng").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Theo mẫu đề chuẩn, không đổi số lượng")).toBeNull();
     await user.click(within(rowOf("toan-b1")).getByRole("button", { name: /Sửa dòng Trac nghiem/ }));
     await screen.findByRole("heading", { name: /Sửa dòng: Trac nghiem/ });
-    expect(readOnlyCount()).toHaveAttribute("readonly");
-    expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeDisabled();
+    expect(readOnlyCount()).not.toHaveAttribute("readonly");
+    expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
     subject.unmount();
 
-    // Bài PART cắt từ cùng mẫu: cùng cặp, cùng mẫu, sửa được.
     boot({ kind, parts: hscaMath(), templates, examOverrides: { scope: "PART", templateCode: "EXAM_TOAN" } });
     const part = openStructure("?section=sec-toan");
     await part.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(screen.queryByText("Theo mẫu đề chuẩn, không đổi số lượng")).toBeNull();
     await user.click(within(rowOf("toan-b1")).getByRole("button", { name: /Sửa dòng Trac nghiem/ }));
     await screen.findByRole("heading", { name: /Sửa dòng: Trac nghiem/ });
     expect(readOnlyCount()).not.toHaveAttribute("readonly");
     expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
   });
 
-  it("locksBySource: khóa tổng (H27) khóa số câu của mục ở đầu môn nhưng dòng vẫn sửa được", async () => {
+  it("UNI-1769: mẫu có fixedCounts không khóa số câu của mục hay dòng", async () => {
     const user = userEvent.setup();
     boot({ kind: "HSCA", parts: hscaMath(), templates: [wireTemplate("HSCA_TOAN", { fixedCounts: true })], examOverrides: { scope: "SUBJECT", templateCode: "HSCA_TOAN" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(screen.getByText("Số câu của mục theo mẫu, không đổi")).toBeInTheDocument();
+    expect(screen.queryByText("Số câu của mục theo mẫu, không đổi")).toBeNull();
     await user.click(within(rowOf("toan-b1")).getByRole("button", { name: /Sửa dòng Trac nghiem/ }));
     await screen.findByRole("heading", { name: /Sửa dòng: Trac nghiem/ });
     expect(readOnlyCount()).not.toHaveAttribute("readonly");
   });
 
-  it("locksBySource: khóa dạng (answerTypeLocked) khóa Cách lấy kèm lý do; số lượng vẫn sửa được", async () => {
+  it("UNI-1769: dòng có answerTypeLocked không còn khóa Cách lấy", async () => {
     const user = userEvent.setup();
     boot({ kind: "THPTQG", parts: thptqgPhysicsParts() });
     openStructure("?section=sec-p2");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(within(rowOf("p2-tf")).getByText("Dạng câu do mẫu đặt, không đổi")).toBeInTheDocument();
+    expect(within(rowOf("p2-tf")).queryByText("Dạng câu do mẫu đặt, không đổi")).toBeNull();
     await user.click(within(rowOf("p2-tf")).getByRole("button", { name: /Sửa dòng Dung sai/ }));
     await screen.findByRole("heading", { name: /Sửa dòng: Dung sai/ });
-    expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
     expect(readOnlyCount()).not.toHaveAttribute("readonly");
   });
 
@@ -660,10 +658,10 @@ describe("Danh sách dòng: xóa dòng Tiếng Anh (uniworkos 1746, 1761)", () =
     expect(saved.mapidRules ?? []).toEqual([]);
   });
 
-  it("Tiếng Anh HSA không có nút xóa dòng", async () => {
+  it("UNI-1769: Tiếng Anh HSA cũng có nút xóa dòng", async () => {
     boot({ kind: "HSA", parts: oneSection(wireSection("sec-anh", "ANH", [wireBlock("r1"), wireBlock("r2")])) });
     openStructure("?section=sec-anh");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    expect(screen.queryByRole("button", { name: /^Xóa dòng/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Xóa dòng/ })).toHaveLength(2);
   });
 });

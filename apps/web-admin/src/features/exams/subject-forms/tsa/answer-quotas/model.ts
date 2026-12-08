@@ -1,6 +1,6 @@
 import type { QuestionType } from "@/features/content/types";
 import { answerQuotaRoute, resolveAnswerQuotas } from "../../../answer-quota-plan";
-import { ceilPercent, percentSum } from "../../../percentages";
+import { percentSum } from "../../../percentages";
 import type { AnswerFormat, AnswerQuota, AnswerQuotaOperator, AnswerQuotas, ExamKindStructureRules, ExamSection, MatrixUnit } from "../../../types";
 import type { BlockingIssue, FormBlockingRule } from "../../blocking";
 import { parseTenthPercent } from "../../percent";
@@ -8,7 +8,7 @@ import { parseTenthPercent } from "../../percent";
 /**
  * Luật lưu của danh sách chỉ tiêu dạng ở năm cặp TSA (D-127), cùng mã, đích và thứ tự với máy chủ:
  * `ExamStructureValidator.validateAnswerQuotas` (giá trị từng mục) rồi `KindStructureRuleSet.answerQuotas`
- * (dạng được phép, quy đổi danh sách, mục câu số của môn có `numericAnswerMin`).
+ * (dạng được phép, quy đổi danh sách).
  */
 
 export const ANSWER_QUOTAS_FIELD = "answerQuotas";
@@ -19,8 +19,7 @@ export type AnswerQuotaRuleCode =
   | "KIND_ANSWER_TYPE_NOT_ALLOWED"
   | "ANSWER_QUOTA_DUPLICATE"
   | "PERCENT_TOTAL_INVALID"
-  | "ANSWER_QUOTA_TOTAL_MISMATCH"
-  | "NUMERIC_ANSWER_REQUIRED";
+  | "ANSWER_QUOTA_TOTAL_MISMATCH";
 
 export interface AnswerQuotaIssue extends BlockingIssue {
   code: AnswerQuotaRuleCode;
@@ -44,12 +43,6 @@ function valueProblem(value: number, unit: MatrixUnit): "negative" | "percent" |
 export function isNumericTerm(item: Pick<AnswerQuota, "answerType" | "operator" | "answerFormats">): boolean {
   const formats = item.answerFormats ?? [];
   return item.answerType === "SHORT_ANSWER" && item.operator === "AT_LEAST" && formats.length > 0 && formats.every((format) => NUMERIC_FORMATS.includes(format));
-}
-
-function isNumericItem(item: AnswerQuota, unit: MatrixUnit, count: number | null, minimum: number): boolean {
-  if (!isNumericTerm(item)) return false;
-  if (unit === "PERCENT" && count === null) return item.value > 0;
-  return (unit === "PERCENT" ? ceilPercent(item.value, count ?? 0) : item.value) >= minimum;
 }
 
 /** Danh sách chỉ có mục "Đúng" nguyên, kiểm như hôm nay không qua bảng quy đổi mới (D-49). */
@@ -92,10 +85,6 @@ export function answerQuotaIssues(section: Pick<ExamSection, "id" | "subjectCode
       const error = exactError(quotas, count);
       if (error) return issue(error.code, error.values);
     }
-  }
-  const minimum = rules?.sections?.[section.subjectCode]?.numericAnswerMin;
-  if (minimum != null && !items.some((item) => isNumericItem(item, quotas!.unit, count, minimum))) {
-    return issue("NUMERIC_ANSWER_REQUIRED", { minimum });
   }
   return [];
 }

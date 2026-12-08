@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   applyBlockPatch,
-  blockCountsLocked,
   childConditionIssue,
   conditionState,
   droppedSlotIndexes,
@@ -178,16 +177,5 @@ describe("FE-7 dòng 12: hình dạng câu giữ số phương án", () => {
     expect(reconcileBlock(block({ itemShape: { options: 4, statements: 4 } })).itemShape).toEqual({ options: 4 });
     expect(reconcileBlock(block({ questionType: "TRUE_FALSE", itemShape: { statements: 4, options: 4 } })).itemShape).toEqual({ statements: 4 });
     expect(reconcileBlock(block({ questionType: "SHORT_ANSWER", itemShape: { options: 4 } })).itemShape).toBeUndefined();
-  });
-});
-
-describe("FE-7 dòng 5: khóa dòng theo mẫu fixedBlockCounts", () => {
-  const template = { fixedBlockCounts: true };
-  it("chỉ khóa bài SUBJECT, không khóa bài PART, bài ôn hay mẫu không khai", () => {
-    expect(blockCountsLocked(template, "SUBJECT", false)).toBe(true);
-    expect(blockCountsLocked(template, "PART", false)).toBe(false);
-    expect(blockCountsLocked(template, "SUBJECT", true)).toBe(false);
-    expect(blockCountsLocked({ fixedBlockCounts: false }, "SUBJECT", false)).toBe(false);
-    expect(blockCountsLocked(null, "SUBJECT", false)).toBe(false);
   });
 });

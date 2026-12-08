@@ -49,17 +49,22 @@ class ExamTemplatePolicyValidityIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void savedValidCheckWithoutPolicyIsStaleOnceFixedCountsTurnsTrue() throws Exception {
-        flags("publishable = true, fixed_counts = false");
+    void savedValidCheckIgnoresFixedCountsAndIsStaleOnceOmittedLockedTurnsTrue() throws Exception {
+        flags("publishable = true, fixed_counts = false, omitted_locked = false");
         UUID id = examId("TEST-THPTQG-02");
         assertThat(check(id).path("status").asText()).isEqualTo("VALID");
 
+        // UNI-1769: fixed_counts no longer locks template counts or invalidates a VALID check.
         flags("fixed_counts = true");
+        assertThat(validity.assess(List.of(id)).get(id).status()).isEqualTo("VALID");
+
+        // V1 omitted_locked still participates in templatePolicy and invalidates a prior check.
+        flags("omitted_locked = true");
         assertStaleAndPublishRefused(id);
 
         JsonNode recheck = check(id);
-        assertThat(mapper.readTree(policy(id)).fieldNames()).toIterable().containsExactlyInAnyOrder("fixedCounts", "lockHash");
-        assertThat(mapper.readTree(policy(id)).path("fixedCounts").asBoolean()).isTrue();
+        assertThat(mapper.readTree(policy(id)).fieldNames()).toIterable().containsExactlyInAnyOrder("omittedLocked", "lockHash");
+        assertThat(mapper.readTree(policy(id)).path("omittedLocked").asBoolean()).isTrue();
         assertThat(validity.assess(List.of(id)).get(id).status()).isEqualTo(recheck.path("status").asText());
     }
 

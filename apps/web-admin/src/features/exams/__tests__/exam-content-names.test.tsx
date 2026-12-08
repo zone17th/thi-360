@@ -460,7 +460,6 @@ describe("R1-4 / F-VIS-04: tên mẫu/DB ở cấu trúc, tổng quan, phiên b�
             maxPoints: "5",
             choice: false,
             group: false,
-            lockedCount: false,
             base: { questionCount: 20, durationMinutes: 45, maxPoints: 5 },
           },
         ]}

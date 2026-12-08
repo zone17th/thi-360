@@ -2255,7 +2255,7 @@
       "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí FULL đổi mục tiêu thành 10 bị từ chối KIND_SECTION_COUNT_LOCKED",
+      "name": "TSA UNI-1769: Vật lí FULL đổi mục tiêu thành 10 được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "FULL",
       "sent": {
@@ -2459,7 +2459,7 @@
           }
         ]
       },
-      "result": {"code": "KIND_SECTION_COUNT_LOCKED", "target": {"sectionId": "s-ly", "field": "questionCount"}}
+      "result": "accept"
     },
     {
       "name": "TSA AC 91/105: Vật lí SUBJECT mục tiêu 10 được nhận",
@@ -2505,7 +2505,7 @@
       "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí đổi số chùm thành 4 bị từ chối KIND_SET_COUNT",
+      "name": "TSA UNI-1769: Vật lí đổi số chùm thành 4 được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2545,10 +2545,10 @@
           }
         ]
       },
-      "result": {"code": "KIND_SET_COUNT", "target": {"sectionId": "s-ly", "blockId": "b-ly", "field": "setCount"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí đổi cỡ chùm thành 3–6 bị từ chối KIND_SET_SIZE",
+      "name": "TSA UNI-1769: Vật lí đổi cỡ chùm thành 3–6 được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2588,10 +2588,10 @@
           }
         ]
       },
-      "result": {"code": "KIND_SET_SIZE", "target": {"sectionId": "s-ly", "blockId": "b-ly", "field": "setSizeRange"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí hai dòng chùm khiến tổng số chùm tối thiểu 4 bị từ chối KIND_SET_COUNT",
+      "name": "TSA UNI-1769: Vật lí hai dòng chùm với tổng số chùm tối thiểu 4 được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2640,10 +2640,10 @@
           }
         ]
       },
-      "result": {"code": "KIND_SET_COUNT", "target": {"sectionId": "s-ly", "field": "blocks"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí chỉ còn 1 chùm bị từ chối KIND_SET_COUNT",
+      "name": "TSA UNI-1769: Vật lí chỉ còn 1 chùm được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2684,10 +2684,10 @@
           }
         ]
       },
-      "result": {"code": "KIND_SET_COUNT", "target": {"sectionId": "s-ly", "field": "blocks"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí bỏ mục điền định lượng bị từ chối NUMERIC_ANSWER_REQUIRED",
+      "name": "TSA UNI-1769: Vật lí bỏ mục điền định lượng được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2723,10 +2723,10 @@
           }
         ]
       },
-      "result": {"code": "NUMERIC_ANSWER_REQUIRED", "target": {"sectionId": "s-ly", "field": "answerQuotas"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí dòng chùm kiểu chỉ khai tổng bị từ chối SET_SHAPE_REQUIRED",
+      "name": "TSA UNI-1769: Vật lí dòng chùm kiểu chỉ khai tổng được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2756,10 +2756,10 @@
           }
         ]
       },
-      "result": {"code": "SET_SHAPE_REQUIRED", "target": {"sectionId": "s-ly", "blockId": "b-ly", "field": "questionCount"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí mục câu số có tập định dạng rỗng bị từ chối NUMERIC_ANSWER_REQUIRED",
+      "name": "TSA UNI-1769: Vật lí mục câu số có tập định dạng rỗng được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2796,10 +2796,10 @@
           }
         ]
       },
-      "result": {"code": "NUMERIC_ANSWER_REQUIRED", "target": {"sectionId": "s-ly", "field": "answerQuotas"}}
+      "result": "accept"
     },
     {
-      "name": "TSA AC 91: Vật lí mục câu số chứa định dạng TEXT bị từ chối NUMERIC_ANSWER_REQUIRED",
+      "name": "TSA UNI-1769: Vật lí mục câu số chứa định dạng TEXT được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "PART",
       "sent": {
@@ -2839,7 +2839,7 @@
           }
         ]
       },
-      "result": {"code": "NUMERIC_ANSWER_REQUIRED", "target": {"sectionId": "s-ly", "field": "answerQuotas"}}
+      "result": "accept"
     },
     {
       "name": "TSA AC 94: nhóm ESSAY bị từ chối KIND_ANSWER_TYPE_NOT_ALLOWED",
@@ -3881,7 +3881,7 @@
       "result": "accept"
     },
     {
-      "name": "P9-7: Hóa PERCENT mục câu số Ít nhất 0 % (quy đổi 0 < 1) bị từ chối NUMERIC_ANSWER_REQUIRED",
+      "name": "P9-7 / UNI-1769: Hóa PERCENT mục câu số Ít nhất 0 % được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "SUBJECT",
       "sent": {
@@ -3921,7 +3921,7 @@
           }
         ]
       },
-      "result": {"code": "NUMERIC_ANSWER_REQUIRED", "target": {"sectionId": "s-hoa", "field": "answerQuotas"}}
+      "result": "accept"
     },
     {
       "name": "P9-7: Hóa PERCENT mục câu số Ít nhất 0,1 % (quy đổi 1) được nhận",
@@ -5320,7 +5320,7 @@
       "result": "accept"
     },
     {
-      "name": "R1-3: SUBJECT Hóa questionCount null với PERCENT mục câu số Ít nhất 0 % bị từ chối NUMERIC_ANSWER_REQUIRED",
+      "name": "R1-3 / UNI-1769: SUBJECT Hóa questionCount null với PERCENT mục câu số Ít nhất 0 % được nhận (không khóa theo mẫu)",
       "kind": "TSA",
       "scope": "SUBJECT",
       "sent": {
@@ -5362,7 +5362,7 @@
           }
         ]
       },
-      "result": {"code": "NUMERIC_ANSWER_REQUIRED", "target": {"sectionId": "s-hoa", "field": "answerQuotas"}}
+      "result": "accept"
     },
     {
       "name": "R1-3: Toán tùy chỉnh questionCount null với dòng tỷ lệ 0 % và 100 % bị từ chối ROW_COUNT_NOT_POSITIVE",
