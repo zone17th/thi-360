@@ -47,9 +47,12 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
   gộp ma trận độ khó cấp dòng lên cấp mục ở `HSCA_SUBJECT_*_SAMPLE`). Chỉ `expected/structure/SP2E_MATH_2026.json` và
   `expected/check/SP2E_MATH_2026.json` đổi: `SP2E_MATH_2026` Phần II bỏ `tagCodes`, hết lỗi `CELL_SHORTAGE`, nguồn mở rộng sang 84 câu,
   trạng thái `VALID` với 2 cảnh báo `EXAM_QUOTA_DEVIATION` (`TH`, `VDC`). `paper/`, `grading/`, `solver/` không đổi.
-- 2026-12-08, redo0812 (uniworkos 1759/1760/1761/1764/1769/1744): gộp 5 nhánh redo0812 lên `develop` và hoàn thiện biểu điểm v2 (`UNI-3061`
+- 2026-12-08, uniworkos 1790 (#414, phân bổ MAPID tính mỗi câu chùm là 1 câu; chùm cỡ linh hoạt giữ đếm theo câu con).
+  Chỉ `expected/paper/QDA-structure.json` đổi (bộ giải chọn chùm theo đếm mới ở QDA).
+- 2026-12-08, redo0812 (uniworkos 1759/1760/1761/1764/1769/1744): gộp 5 nhánh redo0812 lên `develop`, hoàn thiện biểu điểm v2 (`UNI-3061`
   — `ScoringSync.mirror` bỏ qua khối `omitted`, giữ nguyên điểm từng khối khi ô `PART_TOTAL` khớp tổng hiện tại, tính phân số chính xác `ExactFraction`
-  khi người soạn đổi tổng chia không hết). `productSha256` là cây `src/main` lúc ghi. Các khác biệt so với `develop` trước batch, theo nhóm:
+  khi người soạn đổi tổng chia không hết), và ghi lại một lần sau khi gộp `origin/develop` (`#414`–`#417`, `a2ab7672a`; giữ nguyên thay đổi
+  `expected/paper/QDA-structure.json` của `#414`). `productSha256` là cây `src/main` lúc ghi. Các khác biệt so với `origin/develop` (`a2ab7672a`), theo nhóm:
   - `structure/` (33 tệp) và `check/` (27 tệp):
     - **1760/1761 (`V202612081530`, `fix/redo0812-sp2e-hsa`)**: `SP2E_MATH_2026` Phần II bỏ `tagCodes`, hết `CELL_SHORTAGE`, thành `VALID` với 2 cảnh báo `EXAM_QUOTA_DEVIATION`.
     - **1759 (`V202612081545`, `fix/redo0812-rows-cond`)**: dòng bỏ điều kiện lọc mặc định (`tagCodes`, `slots`, `block.matrix`) ở `HSA_FULL`, `HSA_SUBJECT_VAN*`, `QDA_FULL`, `QDA_PART_LITERATURE`, `QDA_SUBJECT_VAN*`, `BCA_FULL`, `BCA_SUBJECT_VAN*`, `HSCA_SUBJECT_VAN*`, `THPTQG_LITERATURE_2025*`, `VSAT_SUBJECT_VAN*`, `literature-chain-1/2/3-BCA`, `literature-chain-1/2/3-THPTQG`; nguồn rộng hơn làm giảm/hết các lỗi `CELL_SHORTAGE`, `SLOT_SOURCE_SHORTAGE`, `SET_SHORTAGE` ở HSA/QDA/V-SAT.
