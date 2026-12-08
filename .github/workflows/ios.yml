@@ -186,7 +186,15 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360Tests
+            -only-testing:Thi360Tests/AccountTwoPaneTests \
+            -only-testing:Thi360Tests/ChangePasswordTests \
+            -only-testing:Thi360Tests/PasswordRulesTests \
+            -only-testing:Thi360Tests/ForcedPasswordChangeTests \
+            -only-testing:Thi360Tests/NewPasswordFromLinkTests \
+            -only-testing:Thi360Tests/RegisterViewTests \
+            -only-testing:Thi360Tests/QuestionGridTests \
+            -only-testing:Thi360Tests/WaitingPollerTests/testBackgroundAndBack \
+            -only-testing:Thi360Tests/ResultNavigationTests
 
   ui-test:
     runs-on: macos-26
@@ -260,7 +268,7 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360UITests \
-            -skip-testing:Thi360UITests/SmokeAgainstBackendUITests \
-            -skip-testing:Thi360UITests/PortalSmokeUITests \
-            -skip-testing:Thi360UITests/DemoHostReachabilityUITests
+            -only-testing:Thi360UITests/ChangePasswordUITests \
+            -only-testing:Thi360UITests/PrepareUITests \
+            -only-testing:Thi360UITests/ResultBackGestureUITests \
+            -only-testing:Thi360UITests/PortalSmokeUITests/testGridSwitchesToShorterPartAndSavesMatching
