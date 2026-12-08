@@ -48,10 +48,10 @@ import {
   useReopenEssayGrade,
   useSaveEssayDraft,
 } from "../queries";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import {
   formatScoreInput,
   parseScore,
-  SCORE_NUMBER_FORMAT,
   sumScores,
 } from "../scoring";
 import { GRADING_STATUS_TONE, shortAttemptCode } from "../status";
@@ -821,8 +821,8 @@ function OwnedDraftFormWorkspace({
           onFinalized();
           const finalScore = res.grade?.points ?? parseScore(values.totalPoints);
           const msg = t("finish.done", {
-            score: format.number(Number.isFinite(finalScore) ? finalScore : 0, SCORE_NUMBER_FORMAT),
-            max: format.number(detail.pointsMax ?? 0, SCORE_NUMBER_FORMAT),
+            score: formatDisplayScore(format, Number.isFinite(finalScore) ? finalScore : 0),
+            max: formatDisplayScore(format, detail.pointsMax ?? 0),
           });
           announce(msg);
           notify.success(msg);

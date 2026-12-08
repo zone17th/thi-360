@@ -1,6 +1,8 @@
-export const SCORE_DECIMALS = 4;
+import { roundScoreForDisplay, SCORE_DISPLAY_DECIMALS, SCORE_DISPLAY_FORMAT } from "@/features/exams/display-number";
+
+export const SCORE_DECIMALS = SCORE_DISPLAY_DECIMALS;
 export const COMMENT_MAX = 2000;
-export const SCORE_NUMBER_FORMAT = { maximumFractionDigits: SCORE_DECIMALS } as const;
+export const SCORE_NUMBER_FORMAT = SCORE_DISPLAY_FORMAT;
 
 const SCORE_PATTERN = new RegExp(`^\\d+([.,]\\d{1,${SCORE_DECIMALS}})?$`);
 
@@ -13,7 +15,7 @@ export function parseScore(value: string): number {
 
 /** Round to 4 decimal places so decimal additions like 0.1 + 0.2 stay exact. */
 export function roundScore(value: number): number {
-  return Math.round(value * 10 ** SCORE_DECIMALS) / 10 ** SCORE_DECIMALS;
+  return roundScoreForDisplay(value);
 }
 
 export function sumScores(values: ReadonlyArray<number | null | undefined>): number {

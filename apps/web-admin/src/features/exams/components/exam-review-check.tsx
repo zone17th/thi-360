@@ -24,6 +24,7 @@ import Link from "next/link";
 import { createContext, Fragment, type RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { EXTENDED_CHECK_TIME_LIMIT_SECONDS } from "../check";
+import { formatDisplayScore } from "../display-number";
 import { withFromReview } from "../editor-tabs";
 import { type DeepCheck, examSetupFingerprint, useDeepCheck, useExamCheck, useRunExamCheck } from "../review-queries";
 import type {
@@ -687,6 +688,7 @@ function PathsSection({
 
 function GroupsSection({ exam, result }: { exam: ExamDetail; result: ExamCheckResult }) {
   const t = useTranslations("exams.review");
+  const format = useFormatter();
   const issueWithPath = useIssueWithPath(result.paths, exam, true);
   const first = result.paths[0];
 
@@ -696,8 +698,8 @@ function GroupsSection({ exam, result }: { exam: ExamDetail; result: ExamCheckRe
       paths: result.paths.length,
       questions: first?.totalQuestions ?? exam.totalQuestions,
       minutes: first?.totalMinutes ?? exam.durationMinutes,
-      points: result.totalPoints,
-      scale: exam.maxScore ?? 0,
+      points: formatDisplayScore(format, result.totalPoints),
+      scale: formatDisplayScore(format, exam.maxScore ?? 0),
       hasScale: exam.maxScore === null ? "no" : "yes",
     });
 

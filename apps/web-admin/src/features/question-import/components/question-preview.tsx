@@ -2,10 +2,11 @@
 
 import { Card, StatusChip, type StatusTone } from "@thi360/ui";
 import { Check, CircleX, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type RefObject, useId } from "react";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { useReferenceLookup } from "@/features/content/queries";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import type { ContentReference } from "@/features/content/types";
 import type { IssueText } from "../error-report";
 import type { ImportRowIssue, ImportRowResult, ImportRowStatus } from "../types";
@@ -43,6 +44,7 @@ function HtmlOrNone({
 export function QuestionPreview({ row, rows, reference, headingRef, describe }: QuestionPreviewProps) {
   const t = useTranslations("questionImport");
   const tc = useTranslations("content");
+  const format = useFormatter();
   const lookup = useReferenceLookup(reference);
   const headingId = useId();
   const rightChoicesLabelId = useId();
@@ -239,7 +241,7 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
                         </span>
                         <span className="min-w-0 flex-1 wrap-anywhere">{criterion.description}</span>
                         <span className="shrink-0 text-caption font-semibold text-text-secondary">
-                          {t("preview.criterionPoints", { points: criterion.points })}
+                          {t("preview.criterionPoints", { points: formatDisplayScore(format, criterion.points) })}
                         </span>
                       </li>
                     ))}

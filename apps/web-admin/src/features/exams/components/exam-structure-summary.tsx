@@ -4,7 +4,7 @@ import { Button, cn, focusRingInset, Skeleton, StatusChip } from "@thi360/ui";
 import { CheckCircle2, CircleCheck, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
-import { DISPLAY_NUMBER_FORMAT, roundForDisplay } from "../display-number";
+import { DISPLAY_NUMBER_FORMAT, formatDisplayScore, roundForDisplay } from "../display-number";
 import { type StructureIssue, sum } from "../matrix";
 import { structureIssueBlockField } from "./block-form-fields";
 import type { ExamCheckResult } from "../review-types";
@@ -336,7 +336,7 @@ export function ExamStructureSummaryTable({
                     {row.target === null || row.allocated === null ? "—" : <AllocationGap missing={-difference} />}
                   </td>
                   <td className="border-b border-border px-3 py-1.5 text-right">
-                    {row.maxPoints === null ? "—" : format.number(row.maxPoints, DISPLAY_NUMBER_FORMAT)}
+                    {row.maxPoints === null ? "—" : formatDisplayScore(format, row.maxPoints)}
                   </td>
                 </tr>
               );

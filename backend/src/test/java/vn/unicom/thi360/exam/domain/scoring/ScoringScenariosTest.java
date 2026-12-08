@@ -104,25 +104,63 @@ class ScoringScenariosTest {
         assertThat(only(doc, examOnly).level()).isEqualTo(ScoringEvaluation.Level.EXAM);
     }
 
-    // 03. Nhiều đáp án H-SCA: 2 câu chọn một phương án đúng, mỗi câu 0,125; cộng 0,25 trước khi làm tròn cuối.
+    // 03. Nhiều đáp án H-SCA (BA chốt 08/12): chỉ chọn đúng một phương án và phương án đó đúng được nửa điểm; chọn đủ
+    // các phương án đúng được điểm tối đa; chọn thiếu từ hai phương án đúng trở lên hoặc chọn lẫn sai được 0. Điểm
+    // thành phần cộng chính xác, không làm tròn: 0,125 + 0,125 = 0,25.
     @Test
-    void scenario03_partialMultiAnswerKeepsComponentsBeforeTheFinalRounding() {
+    void scenario03_hscaMultiAnswerHalfOnlyForOneCorrectOptionAndNoRounding() {
         ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"MULTIPLE_CHOICE\",\"questionCount\":2,"
                 + "\"requiredPointsPerQuestion\":0.25}");
         ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("HSCA", "HSCA_SUBJECT_TOAN"), doc,
                 ScoringDefaults.KindDefaults.none());
         ScoringRule rule = only(doc, sheet).rule();
-        ScoringRules.Scored one = ScoringRules.apply(rule, ScoringRules.Tally.choices(1, 0, 2));
+        assertThat(rule.multiAnswer()).isEqualTo(new ScoringRule.MultiAnswerLevels(dec("0.125"), BigDecimal.ZERO,
+                BigDecimal.ZERO));
+        assertThat(only(doc, sheet).issues()).isEmpty();
+
+        ScoringRules.Scored one = ScoringRules.apply(rule, ScoringRules.Tally.choices(1, 0, 3));
         assertThat(one.earned()).isEqualByComparingTo("0.125");
         assertThat(one.reason()).isEqualTo("MULTI_ONE_CORRECT");
-        BigDecimal total = one.earned().add(one.earned());
-        assertThat(total).isEqualByComparingTo("0.25");
-        assertThat(sheet.settings().effectiveScale()).isEqualTo(1);
-        // Rounding happens once, on the total, at the configured place (0,1 for H-SCA).
-        assertThat(sheet.settings().round(total)).isEqualByComparingTo("0.3");
-        assertThat(new ScoringSettings(1, "HALF_EVEN", List.of(), "RAW").round(total)).isEqualByComparingTo("0.2");
-        // Any wrong option selected scores the "mixed" level (0 by default), never the partial one.
-        assertThat(ScoringRules.apply(rule, ScoringRules.Tally.choices(1, 1, 2)).earned()).isEqualByComparingTo("0");
+        assertThat(one.earned().add(one.earned())).isEqualByComparingTo("0.25");
+        // Two of three correct options, none wrong: still incomplete, 0.
+        ScoringRules.Scored two = ScoringRules.apply(rule, ScoringRules.Tally.choices(2, 0, 3));
+        assertThat(two.earned()).isEqualByComparingTo("0");
+        assertThat(two.reason()).isEqualTo("MULTI_MISSING");
+        assertThat(ScoringRules.apply(rule, ScoringRules.Tally.choices(3, 0, 3)).earned()).isEqualByComparingTo("0.25");
+        // Any wrong option selected scores 0, even with one correct option.
+        assertThat(ScoringRules.apply(rule, ScoringRules.Tally.choices(1, 1, 3)).earned()).isEqualByComparingTo("0");
+        assertThat(ScoringRules.apply(rule, ScoringRules.Tally.choices(3, 1, 3)).earned()).isEqualByComparingTo("0");
+    }
+
+    // 03b. SP2E Toán 2026: nhóm nhiều đáp án không có mức mặc định, người soạn tự nhập.
+    @Test
+    void scenario03b_sp2eMathMultiAnswerHasNoDefaultLevels() {
+        ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"MULTIPLE_CHOICE\",\"questionCount\":5,"
+                + "\"requiredPointsPerQuestion\":0.25}");
+        ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("SP2E", "SP2E_MATH_2026"), doc,
+                ScoringDefaults.KindDefaults.none());
+        ScoringEvaluation.Evaluated row = only(doc, sheet);
+        assertThat(row.rule().multiAnswer()).isEqualTo(new ScoringRule.MultiAnswerLevels(null, null, null));
+        assertThat(row.basis()).isEqualTo(ScoringBasis.INCOMPLETE);
+        assertThat(row.blocking()).isTrue();
+    }
+
+    // 03c. SP2E GD kinh tế và pháp luật 2026, câu Đúng/Sai (BA chốt 08/12): bảng đếm ý đúng như THPTQG, quy về 0,8
+    // điểm/câu: 0 / 0,08 / 0,2 / 0,4 / 0,8; dòng đủ quy tắc, không chặn công bố.
+    @Test
+    void scenario03c_sp2eEconLawTrueFalseUsesTheCountTableScaledToPointEight() {
+        ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"TRUE_FALSE\",\"questionCount\":6,"
+                + "\"itemShape\":{\"statements\":4},\"requiredPointsPerQuestion\":0.8,\"expectedScoring\":"
+                + "{\"trueFalseMethod\":\"COUNT_TABLE\",\"trueFalseTable\":[0.1,0.25,0.5,1]}}");
+        ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("SP2E", "SP2E_ECON_LAW_2026"), doc,
+                ScoringDefaults.KindDefaults.none());
+        ScoringEvaluation.Evaluated row = only(doc, sheet);
+        assertThat(row.rule().mode()).isEqualTo(ScoringMode.COUNT_TABLE);
+        assertThat(row.rule().levels()).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(dec("0"), dec("0.08"), dec("0.2"), dec("0.4"), dec("0.8"));
+        assertThat(row.basis()).isEqualTo(ScoringBasis.DOCUMENTED);
+        assertThat(row.issues()).isEmpty();
+        assertThat(row.rowMax()).isEqualByComparingTo("4.8");
     }
 
     // 04. Chùm và câu con: HSA 2/3 câu con đúng = 2 điểm; V-SAT ghép đúng 3/4 = 4,5 khác Đ/S đúng 3/4 = 3.
@@ -199,10 +237,10 @@ class ScoringScenariosTest {
         assertThat(result.positions()).extracting(p -> p.position().option().id()).containsExactly("o1", "o2");
     }
 
-    // 06. Thiếu biểu điểm: quy tắc thiếu sai/bỏ trống → đánh dấu đúng dòng cần xác nhận, chặn công bố điểm. BCA tạm
-    // đặt sai/bỏ trống 0 điểm, nhãn quy ước luyện tập, trong lúc chờ BA xác nhận (câu hỏi 1 của UNI-3061).
+    // 06. Thiếu biểu điểm: quy tắc thiếu sai/bỏ trống → đánh dấu đúng dòng cần xác nhận, chặn công bố điểm. BCA: câu sai
+    // và bỏ trống 0 điểm là quy tắc chính thức (BA chốt 08/12).
     @Test
-    void scenario06_aRuleWithoutWrongAndBlankMarksExactlyThatRowAndBcaDefaultsAreTemporaryZeros() {
+    void scenario06_aRuleWithoutWrongAndBlankMarksExactlyThatRowAndBcaWrongAndBlankScoreZero() {
         ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":35,"
                 + "\"requiredPointsPerQuestion\":1},{\"id\":\"b2\",\"questionType\":\"ESSAY\",\"questionCount\":1,"
                 + "\"requiredPointsPerQuestion\":25}");
@@ -211,7 +249,7 @@ class ScoringScenariosTest {
         ScoringEvaluation.Result byDefault = ScoringEvaluation.evaluate(doc, defaults);
         assertThat(byDefault.blocking()).isFalse();
         assertThat(byDefault.positions().getFirst().rule()).isEqualTo(ScoringRule.whole(dec("1")));
-        assertThat(byDefault.positions().getFirst().basis()).isEqualTo(ScoringBasis.PRACTICE);
+        assertThat(byDefault.positions().getFirst().basis()).isEqualTo(ScoringBasis.DOCUMENTED);
         // The essay stays a manual row: no machine score.
         assertThat(byDefault.positions().get(1).rule().mode()).isEqualTo(ScoringMode.MANUAL);
 
@@ -273,6 +311,14 @@ class ScoringScenariosTest {
         // A 5-level table no longer fits 3 statements: the row is blocked until it is fixed.
         assertThat(ScoringEvaluation.evaluate(after, changed).allIssues())
                 .extracting(ScoringEvaluation.Issue::code).contains("SCORING_NEEDS_REVIEW", "SCORING_LEVELS_SIZE");
+        // "Cần kiểm tra lại" blocks publishing on its own (BA 08/12), even once the rule fits the new shape again.
+        ExamScoringSheet fitted = changed.withRows(List.of(b1.withRule(ScoringRule.countTable(List.of(dec("0"),
+                dec("0.25"), dec("0.5"), dec("1")))), changed.row("b2").orElseThrow()));
+        ScoringEvaluation.Result fittedResult = ScoringEvaluation.evaluate(after, fitted);
+        assertThat(fittedResult.blocking()).isTrue();
+        assertThat(fittedResult.allIssues()).filteredOn(ScoringEvaluation.Issue::blocking)
+                .extracting(ScoringEvaluation.Issue::code, ScoringEvaluation.Issue::blockId)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("SCORING_NEEDS_REVIEW", "b1"));
 
         ExamScoringSheet reverted = ScoringSync.reconcile(changed, before);
         assertThat(reverted.row("b1").orElseThrow().isNeedsReview()).isFalse();
@@ -343,19 +389,36 @@ class ScoringScenariosTest {
         assertThat(ScoringEvaluation.evaluate(doc, withRule).blocking()).isFalse();
     }
 
-    /** Bands are closed ranges at the display precision: [0; 4,99] then [5; 10]. */
+    /** Bands are closed ranges on the exact score: [0; 4,99] then [5; 10]; a wider hole is flagged. */
     @Test
-    void bandsAreCheckedForOverlapAndAssignedOnTheConfiguredBasis() {
-        ScoringSettings settings = new ScoringSettings(2, "HALF_UP", List.of(
+    void bandsAreCheckedForOverlapAndGapsAndAssignedOnTheExactScore() {
+        ScoringSettings settings = new ScoringSettings(List.of(
                 new ScoringSettings.Band(dec("0"), dec("4.99"), "Chưa đạt"),
-                new ScoringSettings.Band(dec("5"), dec("10"), "Đạt")), "ROUNDED");
+                new ScoringSettings.Band(dec("5"), dec("10"), "Đạt")));
         assertThat(settings.bandOf(dec("4.99"))).isEqualTo("Chưa đạt");
         assertThat(settings.bandOf(dec("5"))).isEqualTo("Đạt");
+        ExamStructureDocument doc = doc("{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\",\"questionCount\":1}");
+        assertThat(ScoringEvaluation.evaluate(doc, new ExamScoringSheet(null, ScoringRule.whole(BigDecimal.ONE),
+                List.of(), List.of(), settings)).sheetIssues()).isEmpty();
         ExamScoringSheet overlap = new ExamScoringSheet(null, ScoringRule.whole(BigDecimal.ONE), List.of(), List.of(),
-                new ScoringSettings(2, "HALF_UP", List.of(new ScoringSettings.Band(dec("0"), dec("6"), "A"),
-                        new ScoringSettings.Band(dec("5"), dec("10"), "B")), "RAW"));
-        assertThat(ScoringEvaluation.evaluate(doc("{\"id\":\"b1\",\"questionType\":\"SINGLE_CHOICE\","
-                + "\"questionCount\":1}"), overlap).sheetIssues()).extracting(ScoringEvaluation.Issue::code)
+                new ScoringSettings(List.of(new ScoringSettings.Band(dec("0"), dec("6"), "A"),
+                        new ScoringSettings.Band(dec("5"), dec("10"), "B"))));
+        assertThat(ScoringEvaluation.evaluate(doc, overlap).sheetIssues()).extracting(ScoringEvaluation.Issue::code)
                 .contains("SCORING_BAND_OVERLAP");
+        ExamScoringSheet gap = new ExamScoringSheet(null, ScoringRule.whole(BigDecimal.ONE), List.of(), List.of(),
+                new ScoringSettings(List.of(new ScoringSettings.Band(dec("0"), dec("4.9"), "A"),
+                        new ScoringSettings.Band(dec("5"), dec("10"), "B"))));
+        assertThat(ScoringEvaluation.evaluate(doc, gap).sheetIssues()).extracting(ScoringEvaluation.Issue::code)
+                .containsExactly("SCORING_BAND_GAP");
+    }
+
+    /** Drafts and versions saved before UNI-3077 still carry the rounding fields: they read without error. */
+    @Test
+    void settingsSavedWithTheOldRoundingFieldsStillRead() throws Exception {
+        ScoringSettings old = MAPPER.readValue("{\"scale\":1,\"roundingMode\":\"HALF_EVEN\",\"bandBasis\":"
+                + "\"ROUNDED\",\"bands\":[{\"from\":0,\"to\":5,\"label\":\"A\"}]}", ScoringSettings.class);
+        assertThat(old.bands()).extracting(ScoringSettings.Band::label).containsExactly("A");
+        assertThat(MAPPER.readValue("{}", ScoringSettings.class).bands()).isEmpty();
+        assertThat(MAPPER.writeValueAsString(old)).isEqualTo("{\"bands\":[{\"from\":0,\"to\":5,\"label\":\"A\"}]}");
     }
 }

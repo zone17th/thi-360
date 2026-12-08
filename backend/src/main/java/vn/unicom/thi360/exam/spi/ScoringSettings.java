@@ -1,28 +1,26 @@
 package vn.unicom.thi360.exam.spi;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Thiết lập điểm cấp bài của biểu điểm: làm tròn điểm cuối và band. Điểm thành phần được cộng chính xác, chỉ làm
- * tròn một lần ở {@code scale} chữ số lẻ theo {@code roundingMode} (UNI-3061).
+ * Thiết lập điểm cấp bài của biểu điểm: band theo điểm (UNI-3061). Điểm cuối không làm tròn (BA chốt 08/12, UNI-3077):
+ * điểm thành phần được cộng chính xác, band lấy trên đúng điểm đó. Dữ liệu cũ còn {@code scale}, {@code roundingMode},
+ * {@code bandBasis} vẫn đọc được; các trường đó bị bỏ qua.
  *
- * @param scale        số chữ số lẻ của điểm cuối (0..4)
- * @param roundingMode {@code HALF_UP}, {@code HALF_EVEN} hoặc {@code DOWN}
- * @param bands        các band theo điểm; rỗng khi bài không dùng band
- * @param bandBasis    {@code RAW} (band lấy trên điểm trước làm tròn) hoặc {@code ROUNDED}
+ * @param bands các band theo điểm; rỗng khi bài không dùng band
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record ScoringSettings(Integer scale, String roundingMode, List<Band> bands, String bandBasis) {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record ScoringSettings(List<Band> bands) {
 
-    public static final int DEFAULT_SCALE = 2;
-    public static final List<String> ROUNDING_MODES = List.of("HALF_UP", "HALF_EVEN", "DOWN");
-
+    @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
     public ScoringSettings {
         bands = bands == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(bands));
     }
@@ -33,28 +31,10 @@ public record ScoringSettings(Integer scale, String roundingMode, List<Band> ban
     }
 
     public static ScoringSettings defaults() {
-        return new ScoringSettings(DEFAULT_SCALE, "HALF_UP", List.of(), "RAW");
+        return new ScoringSettings(List.of());
     }
 
-    public int effectiveScale() {
-        return scale == null ? DEFAULT_SCALE : Math.max(0, Math.min(4, scale));
-    }
-
-    public RoundingMode effectiveRoundingMode() {
-        if (roundingMode == null) return RoundingMode.HALF_UP;
-        return switch (roundingMode) {
-            case "HALF_EVEN" -> RoundingMode.HALF_EVEN;
-            case "DOWN" -> RoundingMode.DOWN;
-            default -> RoundingMode.HALF_UP;
-        };
-    }
-
-    /** Làm tròn một điểm theo thiết lập; {@code null} giữ nguyên. */
-    public BigDecimal round(BigDecimal value) {
-        return value == null ? null : value.setScale(effectiveScale(), effectiveRoundingMode());
-    }
-
-    /** Nhãn band của điểm (đã chọn đúng cơ sở RAW/ROUNDED bởi người gọi); {@code null} khi không thuộc band nào. */
+    /** Nhãn band của điểm; {@code null} khi không thuộc band nào. */
     public String bandOf(BigDecimal score) {
         if (score == null) return null;
         for (Band band : bands) {

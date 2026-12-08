@@ -144,7 +144,6 @@ public final class ExamScoringApi {
     }
 
     @Schema(name = "ExamScoringTrialResponse")
-    public record TrialResponse(List<TrialLine> lines, BigDecimal total, BigDecimal max, BigDecimal rounded,
-            String band) {
+    public record TrialResponse(List<TrialLine> lines, BigDecimal total, BigDecimal max, String band) {
     }
 }

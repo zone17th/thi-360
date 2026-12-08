@@ -109,8 +109,10 @@ object ResultFormat {
         return DATE_TIME_FORMATTER.format(instant.atZone(HO_CHI_MINH_ZONE))
     }
 
+    internal const val SCORE_MAX_FRACTION_DIGITS = 4
+
     fun formatScore(value: BigDecimal, locale: AppLocale): String {
-        val rounded = value.setScale(2, RoundingMode.HALF_UP)
+        val rounded = value.setScale(SCORE_MAX_FRACTION_DIGITS, RoundingMode.HALF_UP)
         val normalized = if (rounded.compareTo(BigDecimal.ZERO) == 0) BigDecimal.ZERO else rounded
         val symbols = DecimalFormatSymbols(Locale.US).apply {
             if (locale == AppLocale.VI) {
@@ -121,7 +123,7 @@ object ResultFormat {
                 groupingSeparator = ','
             }
         }
-        val formatter = DecimalFormat("#,##0.##", symbols).apply {
+        val formatter = DecimalFormat("#,##0.####", symbols).apply {
             roundingMode = RoundingMode.HALF_UP
         }
         return formatter.format(normalized)

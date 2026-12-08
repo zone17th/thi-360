@@ -4,6 +4,7 @@ import { Button, Card, Checkbox, FormField, IconButton, Input, Select } from "@t
 import { CircleAlert, Play, Plus, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { formatDisplayScore } from "../display-number";
 import type { LiveRow } from "./model";
 import { useTrialExamScoring } from "./queries";
 import type { ScoringDraft, ScoringRow, TrialAnswer, TrialResult } from "./types";
@@ -55,7 +56,7 @@ export function ScoringTrialCard({
 }) {
   const t = useTranslations("exams.scoring.trial");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const trial = useTrialExamScoring(examId);
   const scoredRows = rows.filter((row) => !row.omitted);
   const [inputs, setInputs] = useState<TrialInput[]>([]);
@@ -227,7 +228,7 @@ export function ScoringTrialCard({
         </p>
       ) : null}
       {result ? (
-        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 sm:grid-cols-4" data-testid="scoring-trial-total" aria-live="polite">
+        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 sm:grid-cols-3" data-testid="scoring-trial-total" aria-live="polite">
           <div>
             <dt className="text-caption text-text-muted">{t("total")}</dt>
             <dd className="font-semibold tabular-nums">{n(result.total)}</dd>
@@ -235,10 +236,6 @@ export function ScoringTrialCard({
           <div>
             <dt className="text-caption text-text-muted">{t("max")}</dt>
             <dd className="font-semibold tabular-nums">{n(result.max)}</dd>
-          </div>
-          <div>
-            <dt className="text-caption text-text-muted">{t("rounded")}</dt>
-            <dd className="font-semibold tabular-nums">{n(result.rounded)}</dd>
           </div>
           <div>
             <dt className="text-caption text-text-muted">{t("band")}</dt>

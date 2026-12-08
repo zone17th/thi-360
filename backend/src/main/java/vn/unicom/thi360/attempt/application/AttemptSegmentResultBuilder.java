@@ -1,7 +1,6 @@
 package vn.unicom.thi360.attempt.application;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -238,9 +237,7 @@ public class AttemptSegmentResultBuilder {
         int fromPos = seg.fromPosition() != null ? seg.fromPosition() : 0;
         int toPos = seg.toPosition() != null ? seg.toPosition() : 0;
         int blankCount = (fromPos >= 1 && toPos >= fromPos) ? (toPos - fromPos + 1) : 0;
-        BigDecimal maxPoints = seg.maxPoints() != null
-                ? seg.maxPoints().setScale(2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal maxPoints = seg.maxPoints() != null ? ExactRational.of(seg.maxPoints()).toDecimal() : BigDecimal.ZERO;
         return new SegmentResultView(
                 seg.code(),
                 seg.name(),
@@ -248,7 +245,7 @@ public class AttemptSegmentResultBuilder {
                 fromPos,
                 toPos,
                 false,
-                BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP),
+                BigDecimal.ZERO,
                 maxPoints,
                 new UnitStatsView(0, 0, 0, blankCount, 0, blankCount));
     }
@@ -280,10 +277,8 @@ public class AttemptSegmentResultBuilder {
             }
         }
 
-        BigDecimal score = acc.pendingReview ? null : acc.earned.toBigDecimal(2);
-        BigDecimal maxPoints = seg.maxPoints() != null
-                ? seg.maxPoints().setScale(2, RoundingMode.HALF_UP)
-                : acc.itemsMax.toBigDecimal(2);
+        BigDecimal score = acc.pendingReview ? null : acc.earned.toDecimal();
+        BigDecimal maxPoints = (seg.maxPoints() != null ? ExactRational.of(seg.maxPoints()) : acc.itemsMax).toDecimal();
 
         return new SegmentResultView(
                 seg.code(),

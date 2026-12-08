@@ -3,6 +3,7 @@
 import { cn, focusRing } from "@thi360/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { DISPLAY_NUMBER_FORMAT, formatDisplayScore } from "../display-number";
 import type { ExamDetail, ExamPart, ExamTemplate, StructureOverviewPolicy } from "../types";
 import { ChoiceCardGroup, type ChoiceCardOption } from "./choice-card-group";
 import { ReloadDialogShell } from "./reload-structure-dialog";
@@ -73,8 +74,14 @@ export function StructureOverviewConfirmDialog({
     },
   ].filter((row) => row.template !== null || row.edited !== null || row.next !== null);
 
-  const cell = (value: number | null, minutes: boolean) =>
-    value === null ? "—" : minutes ? t("valueMinutes", { count: value }) : format.number(value, { maximumFractionDigits: 2 });
+  const cell = (value: number | null, minutes: boolean, score = false) =>
+    value === null
+      ? "—"
+      : minutes
+        ? t("valueMinutes", { count: value })
+        : score
+          ? formatDisplayScore(format, value)
+          : format.number(value, DISPLAY_NUMBER_FORMAT);
   const options: ChoiceCardOption<StructureOverviewPolicy>[] = [
     {
       value: "KEEP_EDITED",
@@ -125,15 +132,16 @@ export function StructureOverviewConfirmDialog({
             <tbody>
               {rows.map((row) => {
                 const changed = row.template !== null && row.edited !== null && row.template !== row.edited;
+                const isScore = row.key === "score";
                 return (
                   <tr key={row.key} className="border-t border-border">
                     <th scope="row" className="px-3 py-2 text-left font-semibold text-text">{row.label}</th>
-                    <td className="px-2 py-2 text-right text-text-secondary">{cell(row.template, row.minutes)}</td>
+                    <td className="px-2 py-2 text-right text-text-secondary">{cell(row.template, row.minutes, isScore)}</td>
                     <td className={cn("px-2 py-2 text-right", changed ? "font-bold text-warning" : "text-text-secondary")}>
-                      {cell(row.edited, row.minutes)}
+                      {cell(row.edited, row.minutes, isScore)}
                       {changed && <span> · {t("edited")}</span>}
                     </td>
-                    <td className="px-3 py-2 text-right text-text-secondary">{cell(row.next, row.minutes)}</td>
+                    <td className="px-3 py-2 text-right text-text-secondary">{cell(row.next, row.minutes, isScore)}</td>
                   </tr>
                 );
               })}

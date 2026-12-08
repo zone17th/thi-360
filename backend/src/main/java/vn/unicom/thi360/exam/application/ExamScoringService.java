@@ -199,11 +199,8 @@ public class ExamScoringService {
                     scored.reason(), position.level() == null ? null : position.level().name(), position.rule()));
         }
         if (!unknown.isEmpty()) throw invalid(unknown);
-        ScoringSettings settings = sheet.settings();
-        BigDecimal rounded = settings.round(total);
-        String band = settings.bandOf("ROUNDED".equals(settings.bandBasis()) ? rounded : total);
-        return new ExamScoringApi.TrialResponse(lines, total.stripTrailingZeros(), max.stripTrailingZeros(), rounded,
-                band);
+        return new ExamScoringApi.TrialResponse(lines, total.stripTrailingZeros(), max.stripTrailingZeros(),
+                sheet.settings().bandOf(total));
     }
 
     static ScoringRules.Tally tally(ExamScoringApi.TrialAnswer answer, ScoringEvaluation.Evaluated position) {
@@ -418,15 +415,6 @@ public class ExamScoringService {
     }
 
     private void validateSettings(ScoringSettings settings, List<FieldError> errors) {
-        if (settings.scale() != null && (settings.scale() < 0 || settings.scale() > 4)) {
-            errors.add(error("settings.scale", "INVALID"));
-        }
-        if (settings.roundingMode() != null && !ScoringSettings.ROUNDING_MODES.contains(settings.roundingMode())) {
-            errors.add(error("settings.roundingMode", "INVALID"));
-        }
-        if (settings.bandBasis() != null && !Set.of("RAW", "ROUNDED").contains(settings.bandBasis())) {
-            errors.add(error("settings.bandBasis", "INVALID"));
-        }
         if (settings.bands().size() > 50) errors.add(error("settings.bands", "TOO_MANY"));
     }
 
@@ -533,7 +521,6 @@ public class ExamScoringService {
         view.put("rows", sheet.rows().size());
         view.put("scopeRules", sheet.scopeRules().size());
         view.put("examRule", sheet.examRule() != null);
-        view.put("scale", sheet.settings().effectiveScale());
         view.put("bands", sheet.settings().bands().size());
         return view;
     }

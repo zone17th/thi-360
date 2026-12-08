@@ -103,24 +103,28 @@ class ScoringAttemptScenariosTest {
     }
 
     @Test
-    void roundingAndBandComeFromTheFrozenSettings() {
+    void scoresAreNotRoundedAndTheBandComesFromTheFrozenSettings() {
         UUID part = UUID.randomUUID();
         ScoreAggregator.PartInput partInput = new ScoreAggregator.PartInput(part, "P1", "P1", 1,
                 vn.unicom.thi360.attempt.domain.PartState.CLOSED, null, null);
         List<ScoreAggregator.ItemInput> items = List.of(
-                item(part, "0.125", "1/8"), item(part, "0.125", "1/8"));
-        ScoringSettings settings = new ScoringSettings(1, "HALF_UP",
-                List.of(new ScoringSettings.Band(BigDecimal.ZERO, new BigDecimal("0.2"), "Thấp"),
-                        new ScoringSettings.Band(new BigDecimal("0.3"), BigDecimal.TEN, "Cao")), "ROUNDED");
+                item(part, "0.125", "1/8"), item(part, "0.125", "1/8"), item(part, "0.125", "1/8"));
+        ScoringSettings settings = new ScoringSettings(
+                List.of(new ScoringSettings.Band(BigDecimal.ZERO, new BigDecimal("0.37"), "Thấp"),
+                        new ScoringSettings.Band(new BigDecimal("0.375"), BigDecimal.TEN, "Cao")));
         ScoreAggregator.AggregatedScore score = ScoreAggregator.aggregate(new ScoreAggregator.Input("HSCA", "RAW",
                 null, List.of(partInput), items, List.of(), settings));
-        assertThat(score.displayScore()).isEqualByComparingTo("0.3");
+        // UNI-3077: 0,125 × 3 = 0,375 stays exact (no 0,38 or 0,4), trailing zeros only are dropped.
+        assertThat(score.displayScore()).isEqualTo(new BigDecimal("0.375"));
+        assertThat(score.rawScore()).isEqualTo(new BigDecimal("0.375"));
+        assertThat(score.rawMaxScore()).isEqualTo(new BigDecimal("0.75"));
+        assertThat(score.partBreakdowns().getFirst().score()).isEqualTo(new BigDecimal("0.375"));
         assertThat(score.band()).isEqualTo("Cao");
         assertThat(score.toResultJson()).containsEntry("band", "Cao");
 
         ScoreAggregator.AggregatedScore old = ScoreAggregator.aggregate(new ScoreAggregator.Input("HSCA", "RAW",
                 null, List.of(partInput), items, List.of()));
-        assertThat(old.displayScore()).isEqualByComparingTo("0.25");
+        assertThat(old.displayScore()).isEqualTo(new BigDecimal("0.375"));
         assertThat(old.toResultJson()).doesNotContainKey("band");
     }
 

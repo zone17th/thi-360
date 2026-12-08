@@ -1,11 +1,12 @@
 "use client";
 
 import { Card } from "@thi360/ui";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { indexKnowledge, knowledgeName } from "@/features/content/knowledge-tree";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import type { QuestionVersion } from "../editor-types";
 import { blankNumberStartOf } from "../types";
 import { diffSnapshots, SNAPSHOT_FIELDS, type QuestionVersionChange } from "../editor-versioning";
@@ -19,6 +20,7 @@ export function QuestionVersionsCompare({ before, after }: { before: QuestionVer
   const t = useTranslations("questions.versions.compare");
   const tBody = useTranslations("questions.detail.body");
   const tType = useTranslations("content.questionType");
+  const format = useFormatter();
   const referenceQuery = useContentReference();
   const lookup = useReferenceLookup(referenceQuery.data);
   const knowledgeIndex = useMemo(() => indexKnowledge(referenceQuery.data?.knowledgeTree ?? []), [referenceQuery.data]);
@@ -84,7 +86,7 @@ export function QuestionVersionsCompare({ before, after }: { before: QuestionVer
         if (body.type === "QUESTION_SET") return <RichTextView html={body.passage} blankNumberStart={blankNumberStartOf(body)} />;
         return (
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-            {describeBody(body, tBody).map((line, index) => (
+            {describeBody(body, tBody, (score) => formatDisplayScore(format, score)).map((line, index) => (
               <li key={index}>{line}</li>
             ))}
           </ul>

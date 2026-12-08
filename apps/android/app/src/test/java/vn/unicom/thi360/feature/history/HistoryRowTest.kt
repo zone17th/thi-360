@@ -156,7 +156,7 @@ class HistoryRowTest {
 
         val r5Id = roundedRow.attemptId.toString()
         composeRule.onNodeWithTag(HistoryTestTags.LIST).performScrollToNode(hasTestTag(HistoryTestTags.rowCard(r5Id)))
-        composeRule.onNodeWithTag(HistoryTestTags.rowScore(r5Id)).assertTextEquals("8,33")
+        composeRule.onNodeWithTag(HistoryTestTags.rowScore(r5Id)).assertTextEquals("8,3333")
     }
 
     @Test

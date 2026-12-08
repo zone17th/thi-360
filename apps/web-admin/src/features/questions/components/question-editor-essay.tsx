@@ -5,6 +5,7 @@ import { PenLine, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { emptyCriterion, rubricTotal, type QuestionEditorValues } from "../editor-form";
 import {
   FieldErrorText,
@@ -93,7 +94,7 @@ export function EssayEditor({ prefix }: { prefix: BodyPath }) {
           </Button>
           {rubric.length > 0 && (
             <p className="flex items-center gap-1.5 text-caption font-medium text-text-secondary">
-              {t("totalOnly", { total: format.number(total) })}
+              {t("totalOnly", { total: formatDisplayScore(format, total) })}
             </p>
           )}
         </div>

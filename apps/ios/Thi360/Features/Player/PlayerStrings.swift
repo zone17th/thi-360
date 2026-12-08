@@ -91,12 +91,7 @@ enum PlayerStrings {
     }
 
     static func formatPoints(_ value: Double, locale: AppLocale) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
-        formatter.locale = locale.locale
-        return formatter.string(from: NSNumber(value: value)) ?? String(value)
+        ResultFormat.formatScore(value, locale: locale)
     }
 
     static func formatClosedDateTime(_ date: Date?) -> String? {

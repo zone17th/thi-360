@@ -23,7 +23,7 @@ import {
 import { strandTable } from "../reference-distribution";
 import { yearsNeedConfirmation } from "../check";
 import { matchingTemplates } from "../create-exam-schema";
-import { DISPLAY_NUMBER_FORMAT, roundForDisplay } from "../display-number";
+import { formatDisplayScore, roundForDisplay } from "../display-number";
 import { examTabFromPathname, examTabHref, isFromReview, REVIEW_ROW_PARAM, reviewReturnHref } from "../editor-tabs";
 import { readReviewRow, revealReviewRow } from "../review-row-location";
 import { addPoolSection } from "../coded-part";
@@ -967,7 +967,7 @@ function StructureEditor({
           data-scale-change
           className={cn(scale && "border-b border-border bg-info-bg px-4 py-2.5 text-body text-info sm:px-5")}
         >
-          {scale && t("scaleChange", { from: format.number(scale.from, DISPLAY_NUMBER_FORMAT), to: format.number(scale.to, DISPLAY_NUMBER_FORMAT) })}
+          {scale && t("scaleChange", { from: formatDisplayScore(format, scale.from), to: formatDisplayScore(format, scale.to) })}
         </p>
 
         {showTopStrip && (
@@ -1065,7 +1065,7 @@ function StructureEditor({
                   count: roundForDisplay(totals.totalQuestions),
                   minutes: roundForDisplay(totals.totalMinutes),
                   shared: shared ? "yes" : "no",
-                  points: format.number(totals.totalPoints, DISPLAY_NUMBER_FORMAT),
+                  points: formatDisplayScore(format, totals.totalPoints),
                 })}
                 parts={draft}
                 quotas={quotas}

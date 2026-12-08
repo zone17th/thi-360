@@ -3,8 +3,6 @@ import { createBrowserApiClient } from "@/lib/api/client";
 import { toExamsApiError } from "../errors";
 import { requestRows } from "./model";
 import {
-  BAND_BASES,
-  ROUNDING_MODES,
   SCORING_BASES,
   SCORING_MODES,
   type ExamScoring,
@@ -87,18 +85,12 @@ function toApiRule(rule: ScoringRule): ApiRule {
 
 function mapSettings(settings: ApiSettings | undefined | null): ScoringSettings {
   return {
-    scale: settings?.scale ?? 2,
-    roundingMode: oneOf(ROUNDING_MODES, settings?.roundingMode) ?? "HALF_UP",
     bands: (settings?.bands ?? []).map((band) => ({ from: num(band.from), to: num(band.to), label: band.label ?? "" })),
-    bandBasis: oneOf(BAND_BASES, settings?.bandBasis) ?? "RAW",
   };
 }
 
 function toApiSettings(settings: ScoringSettings): ApiSettings {
   return {
-    scale: settings.scale,
-    roundingMode: settings.roundingMode,
-    bandBasis: settings.bandBasis,
     bands: settings.bands.map((band) => ({
       ...(band.from !== null ? { from: band.from } : {}),
       ...(band.to !== null ? { to: band.to } : {}),
@@ -296,7 +288,6 @@ export async function trialExamScoring(
     })),
     total: num(data.total) ?? 0,
     max: num(data.max) ?? 0,
-    rounded: num(data.rounded) ?? 0,
     band: data.band ?? null,
   };
 }

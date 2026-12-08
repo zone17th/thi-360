@@ -32,7 +32,7 @@ import {
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "@/features/exams/display-number";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { usePermissions } from "@/features/session/session-provider";
 import { useSetBreadcrumbLeaf } from "@/features/shell/breadcrumb-leaf";
 import { getErrorStatus } from "@/lib/api/query-client";
@@ -405,10 +405,10 @@ function AttemptMetadataCard({
   const scoreValue = hasAttemptScore(attempt)
     ? attempt.maxScore != null && Number.isFinite(attempt.maxScore)
       ? t("list.scoreValue", {
-          score: format.number(attempt.displayScore!, DISPLAY_NUMBER_FORMAT),
-          max: format.number(attempt.maxScore, DISPLAY_NUMBER_FORMAT),
+          score: formatDisplayScore(format, attempt.displayScore!),
+          max: formatDisplayScore(format, attempt.maxScore),
         })
-      : format.number(attempt.displayScore!, DISPLAY_NUMBER_FORMAT)
+      : formatDisplayScore(format, attempt.displayScore!)
     : "—";
 
   const endReasonText = isKnownEndReason(attempt.endReason)
@@ -599,7 +599,7 @@ function AttemptPartsSection({
           if (part.maxPoints != null) {
             metaParts.push(
               t("detail.parts.maxPoints", {
-                points: format.number(part.maxPoints, DISPLAY_NUMBER_FORMAT),
+                points: formatDisplayScore(format, part.maxPoints),
               }),
             );
           }

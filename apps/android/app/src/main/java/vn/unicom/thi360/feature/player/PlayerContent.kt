@@ -53,6 +53,7 @@ import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.AnswerValue
 import vn.unicom.thi360.core.network.generated.model.AttemptItemView
 import vn.unicom.thi360.core.network.generated.model.AttemptStateResponse
+import vn.unicom.thi360.core.theme.LocalAppLocale
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.feature.attemptengine.ItemId
 import vn.unicom.thi360.feature.attemptengine.PartId
@@ -60,6 +61,7 @@ import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.QuestionMode
 import vn.unicom.thi360.feature.question.ui.QuestionSetView
 import vn.unicom.thi360.feature.question.ui.QuestionView
+import vn.unicom.thi360.feature.result.ResultFormat
 import vn.unicom.thi360.feature.richcontent.assets.AttemptAssetSource
 import vn.unicom.thi360.feature.richcontent.formula.FormulaEngine
 import vn.unicom.thi360.feature.richcontent.model.RichParseOptions
@@ -605,6 +607,7 @@ private fun GroupHeaderCard(
     subjectsByCode: Map<String, vn.unicom.thi360.core.network.generated.model.ChoiceSubjectView>,
 ) {
     val colors = Thi360Theme.colors
+    val locale = LocalAppLocale.current
 
     when (header) {
         is UnitGroupHeader.Segment -> {
@@ -661,7 +664,7 @@ private fun GroupHeaderCard(
                         Text(
                             text = stringResource(
                                 R.string.attempt_segments_maxPoints,
-                                points.stripTrailingZeros().toPlainString(),
+                                ResultFormat.formatScore(points, locale),
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.primaryText,

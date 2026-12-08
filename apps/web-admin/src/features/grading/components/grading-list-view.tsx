@@ -24,9 +24,9 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { defaultGradingApiDeps, resolveGradingErrorMessage, type GradingApiDeps } from "../api";
 import { useGradingCounts, useGradingExamKinds, useGradingItems } from "../queries";
-import { SCORE_NUMBER_FORMAT } from "../scoring";
 import { GRADING_STATUS_TONE, gradingItemHref, shortAttemptCode } from "../status";
 import type { GradingQueueItemView, GradingQueueState } from "../types";
 import { GradingFiltersBar, resolveExamKindLabel } from "./grading-filters";
@@ -424,12 +424,12 @@ export function GradingListView({ deps }: GradingListViewProps) {
 function ScoreText({ item }: { item: GradingQueueItemView }) {
   const t = useTranslations("grading.list");
   const format = useFormatter();
-  const max = format.number(item.pointsMax ?? 0, SCORE_NUMBER_FORMAT);
+  const max = formatDisplayScore(format, item.pointsMax ?? 0);
   if (item.state === "DONE" && item.earnedPoints !== undefined && item.earnedPoints !== null) {
     return (
       <span className="font-semibold whitespace-nowrap text-text tabular-nums">
         {t("scoreValue", {
-          score: format.number(item.earnedPoints, SCORE_NUMBER_FORMAT),
+          score: formatDisplayScore(format, item.earnedPoints),
           max,
         })}
       </span>

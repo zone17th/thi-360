@@ -2,11 +2,12 @@
 
 import { Button, cn, focusRing, FormField, Input } from "@thi360/ui";
 import { Lock, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { rowAddState } from "../literature-rows";
 import { AddRowButton } from "./add-row-button";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { formatDisplayScore } from "../display-number";
 import { examTabHref } from "../editor-tabs";
 import { countOf, type MatrixAxes, sectionsPoints, sum, type StructureIssue } from "../matrix";
 import { configuredCount, resolveCounts } from "../row-counts";
@@ -95,6 +96,7 @@ export function ExamStructurePartPanel({
 }: PartPanelProps) {
   const partLocked = templateLocked && !part.sections.some(unlockedSection);
   const t = useTranslations("exams.structure.part");
+  const format = useFormatter();
   const partIssues = issues.filter((issue) => issue.code !== "BLOCK");
   const countInvalid = partIssues.some((issue) => issue.code === "PART_COUNT_NOT_POSITIVE");
   const durationInvalid = partIssues.some((issue) => issue.code === "PART_DURATION_NOT_POSITIVE");
@@ -158,7 +160,7 @@ export function ExamStructurePartPanel({
         )}
         <FormField
           label={t("points")}
-          hint={blockPoints !== null ? t("pointsHintFixed", { points: blockPoints }) : t("pointsHint")}
+          hint={blockPoints !== null ? t("pointsHintFixed", { points: formatDisplayScore(format, blockPoints) }) : t("pointsHint")}
           error={pointsInvalid ? t("pointsInvalid") : undefined}
         >
           {(controlProps) => <OptionalNumberInput {...controlProps} value={part.maxPoints ?? null} onValueChange={onPoints} />}

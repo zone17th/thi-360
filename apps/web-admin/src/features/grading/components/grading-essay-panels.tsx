@@ -7,8 +7,9 @@ import { CircleCheckBig, History, Lock, RefreshCw, RotateCcw, Save, UserCheck } 
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, type Ref } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { criteriaInputTotal, type GradingItemFormValues } from "../grading-form";
-import { COMMENT_MAX, SCORE_NUMBER_FORMAT } from "../scoring";
+import { COMMENT_MAX } from "../scoring";
 import { GRADING_STATUS_TONE } from "../status";
 import type { EssayGradeView, GradingItemDetailResponse } from "../types";
 
@@ -38,7 +39,7 @@ export function EssayItemContentPanel({ detail }: { detail: GradingItemDetailRes
           </h2>
           <p className="text-caption text-text-muted tabular-nums">
             {t("maxPoints", {
-              points: format.number(detail.pointsMax ?? 0, SCORE_NUMBER_FORMAT),
+              points: formatDisplayScore(format, detail.pointsMax ?? 0),
             })}
           </p>
         </header>
@@ -203,7 +204,7 @@ export function ClaimActionCard({
                     <span data-exam-content>{criterion.description}</span>
                   </span>
                   <span className="shrink-0 text-text-muted tabular-nums">
-                    {format.number(criterion.points ?? 0, SCORE_NUMBER_FORMAT)}
+                    {formatDisplayScore(format, criterion.points ?? 0)}
                   </span>
                 </li>
               ))}
@@ -292,8 +293,8 @@ export function ReadOnlyGradingCard({
                   </dt>
                   <dd className="m-0 shrink-0 text-body font-medium text-text-muted tabular-nums">
                     {saved?.points != null
-                      ? `${format.number(saved.points, SCORE_NUMBER_FORMAT)} / ${format.number(criterion.points ?? 0, SCORE_NUMBER_FORMAT)}`
-                      : `— / ${format.number(criterion.points ?? 0, SCORE_NUMBER_FORMAT)}`}
+                      ? `${formatDisplayScore(format, saved.points)} / ${formatDisplayScore(format, criterion.points ?? 0)}`
+                      : `— / ${formatDisplayScore(format, criterion.points ?? 0)}`}
                   </dd>
                 </div>
               );
@@ -361,9 +362,9 @@ export function ActiveDraftGradingForm({
   const translateError = (key: string | undefined, max?: number) => {
     if (!key) return undefined;
     return validationT(key, {
-      max: format.number(max ?? pointsMax, SCORE_NUMBER_FORMAT),
+      max: formatDisplayScore(format, max ?? pointsMax),
       limit: format.number(COMMENT_MAX),
-      sum: format.number(criteriaInputTotal(watchedCriteria), SCORE_NUMBER_FORMAT),
+      sum: formatDisplayScore(format, criteriaInputTotal(watchedCriteria)),
     });
   };
 
@@ -377,7 +378,7 @@ export function ActiveDraftGradingForm({
             {t("rubric.title")}
           </h2>
           <p className="text-caption text-text-muted tabular-nums">
-            {t("rubric.max", { max: format.number(pointsMax, SCORE_NUMBER_FORMAT) })}
+            {t("rubric.max", { max: formatDisplayScore(format, pointsMax) })}
           </p>
         </header>
 
@@ -413,12 +414,12 @@ export function ActiveDraftGradingForm({
                       className="w-28"
                     />
                     <span aria-hidden className="text-body text-text-muted tabular-nums">
-                      / {format.number(criterionMax, SCORE_NUMBER_FORMAT)}
+                      / {formatDisplayScore(format, criterionMax)}
                     </span>
                   </div>
                   <p id={hintId} className="text-caption text-text-muted">
                     {t("rubric.criterionHint", {
-                      max: format.number(criterionMax, SCORE_NUMBER_FORMAT),
+                      max: formatDisplayScore(format, criterionMax),
                     })}
                   </p>
                   {errorMsg && (
@@ -433,8 +434,8 @@ export function ActiveDraftGradingForm({
               <span>{t("rubric.criteriaSum")}</span>
               <strong className="font-semibold tabular-nums">
                 {t("rubric.subtotalValue", {
-                  score: format.number(criteriaInputTotal(watchedCriteria), SCORE_NUMBER_FORMAT),
-                  max: format.number(pointsMax, SCORE_NUMBER_FORMAT),
+                  score: formatDisplayScore(format, criteriaInputTotal(watchedCriteria)),
+                  max: formatDisplayScore(format, pointsMax),
                 })}
               </strong>
             </p>
@@ -444,7 +445,7 @@ export function ActiveDraftGradingForm({
         <FormField
           label={t("rubric.totalPointsLabel")}
           hint={t("rubric.totalPointsHint", {
-            max: format.number(pointsMax, SCORE_NUMBER_FORMAT),
+            max: formatDisplayScore(format, pointsMax),
           })}
           error={translateError(errors.totalPoints?.message, pointsMax)}
         >
@@ -458,7 +459,7 @@ export function ActiveDraftGradingForm({
                 className="w-28"
               />
               <span aria-hidden className="text-body text-text-muted tabular-nums">
-                / {format.number(pointsMax, SCORE_NUMBER_FORMAT)}
+                / {formatDisplayScore(format, pointsMax)}
               </span>
             </div>
           )}
@@ -563,7 +564,7 @@ export function ActiveDraftGradingForm({
                 <p className="text-body text-text-secondary">
                   {t("finish.confirmDescription", {
                     score: watchedTotal || "0",
-                    max: format.number(pointsMax, SCORE_NUMBER_FORMAT),
+                    max: formatDisplayScore(format, pointsMax),
                   })}
                 </p>
               </div>
@@ -634,8 +635,8 @@ export function FinalizedGradingCard({
           </h2>
           <p className="text-h3 font-bold text-text tabular-nums">
             {t("rubric.subtotalValue", {
-              score: format.number(active?.points ?? 0, SCORE_NUMBER_FORMAT),
-              max: format.number(pointsMax, SCORE_NUMBER_FORMAT),
+              score: formatDisplayScore(format, active?.points ?? 0),
+              max: formatDisplayScore(format, pointsMax),
             })}
           </p>
         </header>
@@ -654,8 +655,8 @@ export function FinalizedGradingCard({
                   </dt>
                   <dd className="m-0 shrink-0 font-semibold whitespace-nowrap text-text tabular-nums">
                     {t("rubric.subtotalValue", {
-                      score: format.number(saved?.points ?? 0, SCORE_NUMBER_FORMAT),
-                      max: format.number(criterion.points ?? 0, SCORE_NUMBER_FORMAT),
+                      score: formatDisplayScore(format, saved?.points ?? 0),
+                      max: formatDisplayScore(format, criterion.points ?? 0),
                     })}
                   </dd>
                 </div>
@@ -754,7 +755,7 @@ export function GradingHistoryCard({
                 </span>
                 <span className="text-body font-semibold text-text tabular-nums">
                   {entry.points != null
-                    ? `${format.number(entry.points, SCORE_NUMBER_FORMAT)} / ${format.number(pointsMax, SCORE_NUMBER_FORMAT)}`
+                    ? `${formatDisplayScore(format, entry.points)} / ${formatDisplayScore(format, pointsMax)}`
                     : "—"}
                 </span>
               </div>

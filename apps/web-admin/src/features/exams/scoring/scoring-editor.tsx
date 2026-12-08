@@ -10,10 +10,12 @@ import { getErrorStatus } from "@/lib/api/query-client";
 import { EditorStepToolbar } from "../components/editor-step-toolbar";
 import { ExamDraftLeaveDialog } from "../components/exam-draft-leave-dialog";
 import { reviewHref } from "../components/exam-review-shared";
+import { formatDisplayScore } from "../display-number";
 import { examTabHref, isFromReview, reviewReturnHref } from "../editor-tabs";
 import { ExamsApiError } from "../errors";
 import type { ExamDetail } from "../types";
 import {
+  blocksPublish,
   draftOf,
   effectiveRuleOf,
   examTotalOf,
@@ -52,7 +54,7 @@ type EditTarget =
 export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: ScoringEditorProps) {
   const t = useTranslations("exams.scoring");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const saved = useMemo(() => draftOf(scoring), [scoring]);
   const [draft, setDraft] = useState<ScoringDraft>(saved);
   const [fromReview] = useState(() => (typeof window !== "undefined" ? isFromReview(window.location.search) : false));
@@ -70,7 +72,7 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
   const liveById = new Map(lives.map((live) => [live.row.blockId, live]));
   // Tính ngay trên màn hình theo cùng quy tắc với máy chủ; bài có phương án tự chọn lấy phương án lớn nhất.
   const examTotal = examTotalOf(lives);
-  const blockingRows = lives.filter((live) => !live.row.omitted && (live.missing.length > 0 || hasBlockingIssue(live, scoring.issues, dirty)));
+  const blockingRows = lives.filter((live) => blocksPublish(live, scoring.issues, dirty));
   const reviewRows = lives.filter((live) => live.needsReview);
   const confirmRows = lives.filter((live) => live.row.basis === "NEEDS_CONFIRMATION" || live.rule?.mode === "QUESTION_POINTS");
   const parts = groupRows(scoring.rows);
@@ -253,7 +255,7 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Metric label={t("metrics.examTotal")} value={examTotal.complete ? n(examTotal.total) : t("metrics.partial", { total: n(examTotal.total) })} />
           <Metric label={t("metrics.blocking")} value={String(blockingRows.length)} tone={blockingRows.length ? "danger" : "success"} />
-          <Metric label={t("metrics.review")} value={String(reviewRows.length)} tone={reviewRows.length ? "warning" : "neutral"} />
+          <Metric label={t("metrics.review")} value={String(reviewRows.length)} tone={reviewRows.length ? "danger" : "neutral"} />
           <Metric label={t("metrics.confirm")} value={String(confirmRows.length)} tone={confirmRows.length ? "warning" : "neutral"} />
         </dl>
         {draft.examRule ? (
@@ -438,11 +440,6 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
   );
 }
 
-function hasBlockingIssue(live: LiveRow, issues: readonly ScoringIssue[], dirty: boolean): boolean {
-  if (dirty) return false;
-  return issues.some((issue) => issue.blocking && issue.blockId === live.row.blockId) || live.row.issues.some((issue) => issue.blocking);
-}
-
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 function issueText(issue: ScoringIssue, t: Translate): string {
@@ -497,14 +494,14 @@ function ScoringRowLine({
 }) {
   const t = useTranslations("exams.scoring");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const { row } = live;
   const units = row.unitsPerQuestion;
   const chips: { tone: StatusTone; text: string }[] = [];
   if (row.omitted) chips.push({ tone: "neutral", text: t("status.omitted") });
   else if (!live.rule) chips.push({ tone: "danger", text: t("status.unset") });
   else if (live.missing.length) chips.push({ tone: "danger", text: t("status.incomplete") });
-  if (live.needsReview) chips.push({ tone: "warning", text: t("status.review") });
+  if (live.needsReview) chips.push({ tone: "danger", text: t("status.review") });
   if (row.basis === "NEEDS_CONFIRMATION" || live.rule?.mode === "QUESTION_POINTS") chips.push({ tone: "warning", text: t("status.confirm") });
   if (issues.some((issue) => issue.blocking) && !chips.some((chip) => chip.tone === "danger")) chips.push({ tone: "danger", text: t("status.invalid") });
   if (!chips.length) chips.push({ tone: "success", text: t("status.ok") });

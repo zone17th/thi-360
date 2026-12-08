@@ -211,7 +211,7 @@ class HalfCreditMultipleChoiceTest {
     }
 
     @Test
-    void eighthPointKeptUntilFinalRounding() {
+    void eighthPointKeptExactInTheTotal() {
         GradingPolicy hsca = GradingPolicies.forKind("HSCA");
         BigDecimal quarter = new BigDecimal("0.25");
         JsonNode threeCorrect = multipleChoiceSnapshot(quarter, "PARTIAL", 3, 1);
@@ -228,19 +228,19 @@ class HalfCreditMultipleChoiceTest {
         assertThat(graded.earnedPoints().scale()).isEqualTo(4);
         assertThat(graded.gradingDetail()).containsEntry("exactFraction", "1/8");
 
-        // Verify rounding once HALF_UP for 1, 2, 3, 4 eighth-point items, BOTH with and without exactFraction
-        assertRoundedSum(graded, 1, "0.13", true);
-        assertRoundedSum(graded, 2, "0.25", true);
-        assertRoundedSum(graded, 3, "0.38", true);
-        assertRoundedSum(graded, 4, "0.50", true);
+        // UNI-3077: the total is the exact sum for 1, 2, 3, 4 eighth-point items, BOTH with and without exactFraction
+        assertSum(graded, 1, "0.125", true);
+        assertSum(graded, 2, "0.25", true);
+        assertSum(graded, 3, "0.375", true);
+        assertSum(graded, 4, "0.5", true);
 
-        assertRoundedSum(graded, 1, "0.13", false);
-        assertRoundedSum(graded, 2, "0.25", false);
-        assertRoundedSum(graded, 3, "0.38", false);
-        assertRoundedSum(graded, 4, "0.50", false);
+        assertSum(graded, 1, "0.125", false);
+        assertSum(graded, 2, "0.25", false);
+        assertSum(graded, 3, "0.375", false);
+        assertSum(graded, 4, "0.5", false);
 
-        // All-half 40-question H-SCA exam (40 * 0.125 = 5.00 / 10.00)
-        assertRoundedSum(graded, 40, "5.00", false);
+        // All-half 40-question H-SCA exam (40 * 0.125 = 5 / 10)
+        assertSum(graded, 40, "5", false);
 
         // All-blank 40-question H-SCA exam (0.00 / 10.00)
         UUID partId = UUID.randomUUID();
@@ -263,7 +263,7 @@ class HalfCreditMultipleChoiceTest {
         assertThat(blankRes.statistics().blankCount()).isEqualTo(40);
     }
 
-    private static void assertRoundedSum(
+    private static void assertSum(
             ItemGradeResult graded, int count, String expectedScore, boolean includeExactFraction) {
         UUID partId = UUID.randomUUID();
         Map<String, Object> detail = includeExactFraction ? graded.gradingDetail() : Map.of();

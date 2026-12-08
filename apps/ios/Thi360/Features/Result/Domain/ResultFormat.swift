@@ -31,16 +31,30 @@ enum ResultFormat {
         "VIETNAMESE", "ANH", "TOAN", "SCIENTIFIC_THINKING"
     ]
 
-    static func formatScore(_ value: Double, locale: AppLocale) -> String {
-        let rounded = (value * 100).rounded() / 100
-        let normalized = rounded == 0 ? 0 : rounded
+    static let scoreMaxFractionDigits = 4
+
+    static func formatScore(decimal value: Decimal, locale: AppLocale) -> String {
+        var input = value
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &input, scoreMaxFractionDigits, .plain)
+        let normalized: Decimal = rounded == .zero ? .zero : rounded
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = Locale(identifier: locale == .en ? "en_US" : "vi_VN")
         formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
+        formatter.maximumFractionDigits = scoreMaxFractionDigits
+        formatter.roundingMode = .halfUp
         formatter.usesGroupingSeparator = true
-        return formatter.string(from: NSNumber(value: normalized)) ?? String(normalized)
+        return formatter.string(from: NSDecimalNumber(decimal: normalized))
+            ?? NSDecimalNumber(decimal: normalized).stringValue
+    }
+
+    static func formatScore(_ value: Double, locale: AppLocale) -> String {
+        guard value.isFinite else { return "0" }
+        if let exact = Decimal(string: String(value), locale: Locale(identifier: "en_US_POSIX")) {
+            return formatScore(decimal: exact, locale: locale)
+        }
+        return formatScore(decimal: Decimal(value), locale: locale)
     }
 
     static func formatAttemptDateTime(_ date: Date?) -> String? {

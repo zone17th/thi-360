@@ -1,3 +1,4 @@
+import { roundScoreValue } from "@thi360/ui/question";
 import type { AttemptPrepareResponse, ChoiceOptionWithMetrics } from "./api";
 
 export interface SelectedPathMetrics {
@@ -35,7 +36,7 @@ export function resolveSelectedPathMetrics(
   }
 
   const fallbackQuestions = hasQuestionCount ? questionSum : null;
-  const fallbackPoints = hasMaxPoints ? Math.round(pointsSum * 1000) / 1000 : null;
+  const fallbackPoints = hasMaxPoints ? roundScoreValue(pointsSum) : null;
   const fallbackDuration =
     typeof prepare.durationMinutes === "number"
       ? prepare.durationMinutes

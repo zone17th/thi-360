@@ -4,6 +4,7 @@ import { Card, Skeleton, StatusChip } from "@thi360/ui";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { ExamName, richNodes } from "../components/exam-review-shared";
+import { formatDisplayScore } from "../display-number";
 import { examTabHref, withFromReview } from "../editor-tabs";
 import { useExamScoring } from "./queries";
 
@@ -14,7 +15,7 @@ import { useExamScoring } from "./queries";
 export function ScoringReviewSummary({ examId }: { examId: string }) {
   const t = useTranslations("exams.scoring.review");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const query = useExamScoring(examId);
 
   if (query.isPending) return <Skeleton className="h-24" aria-label={t("loading")} />;
@@ -42,7 +43,7 @@ export function ScoringReviewSummary({ examId }: { examId: string }) {
           ) : (
             <StatusChip tone="success">{t("ready")}</StatusChip>
           )}
-          {review > 0 ? <StatusChip tone="warning">{t("review", { count: review })}</StatusChip> : null}
+          {review > 0 ? <StatusChip tone="danger">{t("review", { count: review })}</StatusChip> : null}
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">

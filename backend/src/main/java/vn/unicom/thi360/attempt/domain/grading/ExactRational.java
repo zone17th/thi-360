@@ -9,13 +9,16 @@ import java.util.Objects;
  * Immutable exact rational number backed by reduced {@link BigInteger} numerator/denominator.
  *
  * <p>Prevents intermediate rounding drift when summing non-terminating decimals such as {@code 1/3}
- * before the single final HALF_UP rounding step at scale 2 (BE §8, LT §9.1).
+ * (BE §8, LT §9.1).
  */
 public record ExactRational(BigInteger numerator, BigInteger denominator)
         implements Comparable<ExactRational> {
 
     public static final ExactRational ZERO = new ExactRational(BigInteger.ZERO, BigInteger.ONE);
     public static final ExactRational ONE = new ExactRational(BigInteger.ONE, BigInteger.ONE);
+
+    /** Places kept for a fraction that never terminates (such as 1/3), as the trial grader does. */
+    public static final int MAX_DECIMALS = 10;
 
     public ExactRational {
         Objects.requireNonNull(numerator, "numerator must not be null");
@@ -126,8 +129,20 @@ public record ExactRational(BigInteger numerator, BigInteger denominator)
         return new BigDecimal(numerator).divide(new BigDecimal(denominator), scale, RoundingMode.HALF_UP);
     }
 
-    public BigDecimal toBigDecimal(int scale, RoundingMode mode) {
-        return new BigDecimal(numerator).divide(new BigDecimal(denominator), scale, mode);
+    /**
+     * The value as a decimal without rounding (UNI-3077: final scores are not rounded): exact when the fraction
+     * terminates, otherwise {@link #MAX_DECIMALS} places; trailing zeros dropped, never in exponent form.
+     */
+    public BigDecimal toDecimal() {
+        BigDecimal value;
+        try {
+            value = new BigDecimal(numerator).divide(new BigDecimal(denominator));
+        } catch (ArithmeticException nonTerminating) {
+            value = new BigDecimal(numerator).divide(new BigDecimal(denominator), MAX_DECIMALS, RoundingMode.HALF_UP);
+        }
+        if (value.signum() == 0) return BigDecimal.ZERO;
+        value = value.stripTrailingZeros();
+        return value.scale() < 0 ? value.setScale(0) : value;
     }
 
     public String toFractionString() {

@@ -2,9 +2,10 @@
 
 import { Badge, Chip, cn } from "@thi360/ui";
 import { CircleCheck, CircleX, PenLine } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
+import { formatDisplayScore, roundScoreForDisplay } from "@/features/exams/display-number";
 import { ClozePassage } from "./cloze-passage";
 import { blankNumberStartOf, type QuestionBody, type QuestionDetail } from "../types";
 import { optionLetter, statementLetter } from "./question-editor-shared";
@@ -111,6 +112,7 @@ export function ManualGradingBadge() {
 
 export function AnswersView({ body }: { body: QuestionBody }) {
   const t = useTranslations("questions.detail.body");
+  const format = useFormatter();
   const distractorsLabelId = useId();
   switch (body.type) {
     case "SINGLE_CHOICE":
@@ -193,7 +195,7 @@ export function AnswersView({ body }: { body: QuestionBody }) {
                       html={criterion.description || t("noContent")}
                     />
                     <span className="shrink-0 text-caption font-semibold text-text-secondary">
-                      {t("points", { points: criterion.points })}
+                      {t("points", { points: formatDisplayScore(format, criterion.points), value: roundScoreForDisplay(criterion.points) })}
                     </span>
                   </li>
                 ))}
@@ -291,7 +293,11 @@ export function AnswersView({ body }: { body: QuestionBody }) {
 }
 
 /** Mô tả ngắn phần đáp án dạng chữ (so sánh phiên bản). */
-export function describeBody(body: QuestionBody, t: (key: string, values?: Record<string, string | number>) => string): string[] {
+export function describeBody(
+  body: QuestionBody,
+  t: (key: string, values?: Record<string, string | number>) => string,
+  formatScore?: (value: number) => string,
+): string[] {
   switch (body.type) {
     case "SINGLE_CHOICE":
     case "MULTIPLE_CHOICE":
@@ -311,7 +317,11 @@ export function describeBody(body: QuestionBody, t: (key: string, values?: Recor
       return [
         `${t("gradingGuideTitle")}: ${questionHtmlText(body.gradingGuide) || t("noGradingGuide")}`,
         ...body.rubric.map(
-          (criterion, index) => `${index + 1}. ${questionHtmlText(criterion.description)} (${t("points", { points: criterion.points })})`,
+          (criterion, index) =>
+            `${index + 1}. ${questionHtmlText(criterion.description)} (${t("points", {
+              points: formatScore ? formatScore(criterion.points) : roundScoreForDisplay(criterion.points),
+              value: roundScoreForDisplay(criterion.points),
+            })})`,
         ),
         ...(body.sampleAnswer ? [`${t("sampleAnswer")}: ${questionHtmlText(body.sampleAnswer)}`] : []),
         ...(body.wordLimit !== null ? [t("wordLimit", { count: body.wordLimit })] : []),

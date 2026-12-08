@@ -16,7 +16,7 @@ import {
 import { ListOrdered, PenLine } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "../display-number";
+import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import type { PreviewBlock, PreviewDisplaySegment, PreviewItem, PreviewPaper, PreviewPart, PreviewQuestion } from "../review-types";
 import type { ExamPart } from "../types";
 import { PreviewAudioList } from "./exam-preview-audio";
@@ -152,6 +152,7 @@ export interface ExamPreviewPaperProps {
 export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamPreviewPaperProps) {
   const t = useTranslations("exams.preview");
   const tTsa = useTranslations("exams.tsa.check.preview");
+  const format = useFormatter();
   const skills = useMemo(() => skillLabelsOf(parts), [parts]);
   const [partId, setPartId] = useState(paper.parts[0]?.partId ?? "");
   const partTabs = kind === "TSA" && paper.parts.length > 1;
@@ -160,7 +161,8 @@ export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamP
       <p className="text-body text-text-secondary">
         {t("paperSummary", {
           questions: paper.totalQuestions,
-          points: paper.totalPoints,
+          points: formatDisplayScore(format, paper.totalPoints),
+          pointsValue: roundScoreForDisplay(paper.totalPoints),
           minutes: paper.totalMinutes,
           shared: paper.sharedDuration ? "yes" : "no",
         })}
@@ -205,6 +207,7 @@ export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamP
 
 function PreviewPartSection({ part, original, skills }: { part: PreviewPart; original: boolean; skills: SkillLabels }) {
   const t = useTranslations("exams.preview");
+  const format = useFormatter();
   return (
     <section aria-labelledby={`preview-part-${part.partId}`} className="flex flex-col gap-4">
       <h3 id={`preview-part-${part.partId}`} className="text-title font-semibold text-text">
@@ -219,8 +222,14 @@ function PreviewPartSection({ part, original, skills }: { part: PreviewPart; ori
           })}{" "}
           ·{" "}
           {part.maxPoints !== null
-            ? t("partPointsOf", { points: part.points, max: part.maxPoints })
-            : t("partPoints", { points: part.points })}
+            ? t("partPointsOf", {
+                points: formatDisplayScore(format, part.points),
+                max: formatDisplayScore(format, part.maxPoints),
+              })
+            : t("partPoints", {
+                points: formatDisplayScore(format, part.points),
+                pointsValue: roundScoreForDisplay(part.points),
+              })}
         </span>
       </h3>
       <PreviewPartBody part={part} original={original} skills={skills} />
@@ -247,7 +256,7 @@ function PreviewPartBody({ part, original, skills }: { part: PreviewPart; origin
               first: part.firstNumber + segment.fromPosition - 1,
               last: part.firstNumber + segment.toPosition - 1,
               commands: segment.commandCount,
-              points: format.number(segment.maxPoints, DISPLAY_NUMBER_FORMAT),
+              points: formatDisplayScore(format, segment.maxPoints),
             })}
           </span>
         </h4>
@@ -516,7 +525,7 @@ function PreviewQuestionCard({
         {filterAudioAttachments(question.attachments).length > 0 && <StatusChip tone="info">{t("audio.badge")}</StatusChip>}
         {/* R-112: điểm tối đa của câu (chip thông tin, như bản vẽ `SinhThuVact2B`). */}
         <StatusChip tone="info">
-          {t("questionPoints", { points: format.number(question.points, DISPLAY_NUMBER_FORMAT), value: question.points })}
+          {t("questionPoints", { points: formatDisplayScore(format, question.points), value: question.points })}
         </StatusChip>
         {/* Mã câu dài được xuống dòng (V-7): hàng đã wrap, chip không giữ nowrap. */}
         <Badge className="whitespace-normal wrap-anywhere">
@@ -560,7 +569,8 @@ function PreviewQuestionCard({
                 <li key={criterion.id}>
                   {richNodes(t, "rubricItem", {
                     description: <ExamName>{criterion.description}</ExamName>,
-                    points: criterion.points,
+                    points: formatDisplayScore(format, criterion.points),
+                    pointsValue: roundScoreForDisplay(criterion.points),
                   })}
                 </li>
               ))}

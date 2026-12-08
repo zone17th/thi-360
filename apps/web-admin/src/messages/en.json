@@ -3470,6 +3470,7 @@
           "CHEM_EQUATION": "Chemical equation"
         },
         "noRubric": "No rubric yet.",
+        "points": "{value, plural, one {{points} point} other {{points} points}}",
         "sampleAnswer": "Sample answer"
       }
     },
@@ -4196,7 +4197,7 @@
         "noSample": "This question has no sample answer.",
         "guide": "Grading guide",
         "noGuide": "This question has no grading guide.",
-        "criterionPoints": "{points, plural, one {# point} other {# points}}"
+        "criterionPoints": "{value, plural, one {{points} point} other {{points} points}}"
       },
       "result": {
         "title": "Trial grading result",
@@ -4508,7 +4509,7 @@
       },
       "rubric": "Rubric",
       "noRubric": "No rubric yet; the question stays Draft until one is added.",
-      "criterionPoints": "{points, number} pts",
+      "criterionPoints": "{points} pts",
       "sampleAnswer": "Sample answer",
       "scoringLabel": "Scoring",
       "scoringRules": {
@@ -5150,7 +5151,7 @@
         "sharedHint": "The exam uses a shared duration, so parts have no duration of their own. Change it in General.",
         "points": "Part maximum points",
         "pointsHint": "Leave empty if the part has no points of its own. When set, the blocks on every path must add up to the part points.",
-        "pointsHintFixed": "The blocks currently total {points, number} points; they must equal the part points.",
+        "pointsHintFixed": "The blocks currently total {points} points; they must equal the part points.",
         "pointsInvalid": "The block points do not add up to the part points.",
         "commonTitle": "Common to every branch",
         "commonHint": "Every learner takes the common sections, then picks one branch.",
@@ -5383,9 +5384,9 @@
           "title": "Conditions of each set"
         },
         "summary": {
-          "flexible": "{count, plural, one {# sub-question} other {# sub-questions}} · up to {points, plural, one {# point} other {# points}}",
-          "sets": "{sets, plural, one {# set} other {# sets}} × {size, plural, one {# sub-question} other {# sub-questions}} = {count, plural, one {# sub-question} other {# sub-questions}} · up to {points, plural, one {# point} other {# points}}",
-          "trueFalse": "{count, plural, one {# question} other {# questions}} · {statements, plural, one {# statement} other {# statements}} · up to {points, plural, one {# point} other {# points}}"
+          "flexible": "{count, plural, one {# sub-question} other {# sub-questions}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}",
+          "sets": "{sets, plural, one {# set} other {# sets}} × {size, plural, one {# sub-question} other {# sub-questions}} = {count, plural, one {# sub-question} other {# sub-questions}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}",
+          "trueFalse": "{count, plural, one {# question} other {# questions}} · {statements, plural, one {# statement} other {# statements}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}"
         },
         "switches": {
           "alwaysShuffle": "Questions in the group are always shuffled for each paper; the group keeps its position.",
@@ -6033,7 +6034,7 @@
           "SOURCE": "Every matrix quota has enough matching questions in the bank.",
           "QUESTION_SET": "Question-set blocks (if any) have enough matching sets, taken whole.",
           "OVERLAP": "No question has to serve more than one quota.",
-          "POINTS": "{hasScale, select, yes {{points, number} points in total, matching the {scale, number}-point scale; every part matches its block points.} other {No fixed total score is configured; the total is {points, number} points.}}",
+          "POINTS": "{hasScale, select, yes {{points} points in total, matching the {scale}-point scale; every part matches its block points.} other {No fixed total score is configured; the total is {points} points.}}",
           "DISPLAY": "Passages, formulas, images and answers of the source render correctly."
         }
       },
@@ -6083,8 +6084,8 @@
         "OVERLAP_UNCONFIRMED": "Block {block}: {available, number} questions are shared between knowledge groups; no solution was found within the processing limit ({seconds, number} seconds, sample). This does not mean the bank lacks questions.",
         "YEARS_UNCONFIRMED": "The structure year ({required}) differs from the matrix year ({available}) and is not confirmed.",
         "OPTION_UNCONFIRMED": "{part}: the per-subject counts of this option await expert confirmation.",
-        "PART_POINTS_MISMATCH": "{part}: the blocks are worth {available, number} points; the part needs {required, number}.",
-        "POINTS_TOTAL_MISMATCH": "The path totals {available, number} points; the exam scale is {required, number}.",
+        "PART_POINTS_MISMATCH": "{part}: the blocks are worth {available} points; the part needs {required}.",
+        "POINTS_TOTAL_MISMATCH": "The path totals {available} points; the exam scale is {required}.",
         "COMPETENCY_SHORTAGE": "Block {block} needs {required, number} questions for {competency}; {available, number} matching questions are available.",
         "RUBRIC_MISSING": "Block {block}: {available, plural, one {# essay source question has} other {# essay source questions have}} no rubric ({codes}).",
         "SCORING_MISMATCH": "Block {block}: {available, plural, one {# source question uses} other {# source questions use}} a scoring rule different from the block's expected rule ({codes}). Warning only; publishing is not blocked.",
@@ -6125,8 +6126,8 @@
         "POINTS_SHORTAGE": "Block {block}: not enough source with the row's points per question{hasCount, select, yes {: needs {required, number}, only {available, number} have the right points} other {}}.",
         "BLOCK_COUNT_LOCKED": "Block {block}: the template locks the {dimension, select, COUNT {row's question count} SET_COUNT {row's set count} SET_SIZE {row's set size} TYPE {row's question type} other {row's type and counts}}{hasCount, select, yes {; the template keeps {required, number}, the row has {available, number}} other {}}. Set the row back to the template.",
         "OMITTED_BLOCK_LOCKED": "Block {block}: a group omitted by the template is not in V1 and cannot be turned back on. Turn this group off.",
-        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {The scale is {required, number}, the total points of the exam are {available, number}. The {excluded, number}-point difference equals the points of the omitted part {part}. Set the scale to {available, number}.} other {The scale includes the points of the omitted part {part}.}}",
-        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {segment {segment}} other {a segment}} {dimension, select, COMMANDS {has {available, number} commands while {required, number} are declared} POINTS {has {available, number} points while {required, number} are declared} other {differs from its declared value}}.",
+        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {The scale is {required}, the total points of the exam are {available}. The {excluded}-point difference equals the points of the omitted part {part}. Set the scale to {available}.} other {The scale includes the points of the omitted part {part}.}}",
+        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {segment {segment}} other {a segment}} {dimension, select, COMMANDS {has {available, number} commands while {required, number} are declared} POINTS {has {available} points while {required} are declared} other {differs from its declared value}}.",
         "SECTION_SET_COUNT_RANGE": "Subject {subject}: the number of sets must be 1 to 2, with 3 sub-questions per set.",
         "SHORT_ANSWER_MIN": "Subject {subject}: at least 1 short-answer question is required.",
         "STORED_ID_COLLISION": "The stored id \"{id}\" is the name reserved for the direct blocks of an option (the option id followed by :blocks), so no path of this exam can be checked or published. Rename or recreate the item with this id, then check again.",
@@ -6349,7 +6350,7 @@
         "review": "Needs re-check",
         "confirm": "Needs confirmation"
       },
-      "blockingNote": "Some rows are not set or incomplete. You can still save the draft, but the exam can't be published yet.",
+      "blockingNote": "Some rows are not set, incomplete or need a re-check. You can still save the draft, but the exam can't be published yet.",
       "empty": "This exam has no question groups to score yet.",
       "emptyAction": "Open Structure and matrix",
       "partTotal": "Part total: {total}",
@@ -6530,21 +6531,8 @@
         "conflict": "The exam just changed. Close this dialog, reload and try again."
       },
       "settings": {
-        "title": "Rounding and bands",
-        "description": "Component points add up exactly; only the final score is rounded, once.",
-        "scale": "Decimals of the final score",
-        "scaleOption": "{scale} decimals",
-        "roundingMode": "Rounding",
-        "roundingModes": {
-          "HALF_UP": "Round half up",
-          "HALF_EVEN": "Round half to even",
-          "DOWN": "Truncate"
-        },
-        "bandBasis": "Band based on",
-        "bandBases": {
-          "RAW": "Score before rounding",
-          "ROUNDED": "Rounded score"
-        },
+        "title": "Score bands",
+        "description": "The final score is the exact sum of the component points, never rounded. Bands use that exact score.",
         "bands": "Bands",
         "noBands": "This exam uses no bands.",
         "bandFrom": "From",
@@ -6591,7 +6579,6 @@
         },
         "total": "Total",
         "max": "Maximum",
-        "rounded": "After rounding",
         "band": "Band",
         "noBand": "No band"
       },
@@ -6712,7 +6699,7 @@
       },
       "footer": "A successful trial run does not replace checking the whole configuration.",
       "footerLink": "View check result",
-      "paperSummary": "{questions, plural, one {# question} other {# questions}} · {points, plural, one {# point} other {# points}} · {minutes, plural, one {# minute} other {# minutes}}{shared, select, yes {, shared} other {}}",
+      "paperSummary": "{questions, plural, one {# question} other {# questions}} · {pointsValue, plural, one {{points} point} other {{points} points}} · {minutes, plural, one {# minute} other {# minutes}}{shared, select, yes {, shared} other {}}",
       "partRange": "questions {first, number}–{last, number}{hasMinutes, select, yes { · {minutes, plural, one {# minute} other {# minutes}}} other {}}",
       "blockHeading": "Block {block}",
       "blockRange": "questions {first, number}–{last, number} · {count, plural, one {# question} other {# questions}}",
@@ -6799,12 +6786,12 @@
         "empty": "No question is tagged with knowledge"
       },
       "manualGradingNote": "The paper has essay questions graded manually against each question's rubric; their points are known after a teacher grades them.",
-      "partPoints": "{points, plural, one {# point} other {# points}}",
-      "partPointsOf": "{points, number} / {max, number} points",
+      "partPoints": "{pointsValue, plural, one {{points} point} other {{points} points}}",
+      "partPointsOf": "{points} / {max} points",
       "manualGrading": "Manual grading",
       "rubricTitle": "Rubric",
       "rubricEmpty": "This question has no rubric yet.",
-      "rubricItem": "{description}: {points, plural, one {# point} other {# points}}",
+      "rubricItem": "{description}: {pointsValue, plural, one {{points} point} other {{points} points}}",
       "clozePosition": "Question {number, number} → blank ({blank, number}) · {type}",
       "compliance": {
         "actualAssigned": "{value} · assigned to question {numbers}",
@@ -8191,8 +8178,8 @@
           "editAria": "Edit row {name}",
           "empty": "This subject has no question rows.",
           "figures": {
-            "plainPoints": "{count, plural, one {# question} other {# questions}} · {points, plural, one {# point} other {# points}}",
-            "trueFalse": "{count, plural, one {# true/false question} other {# true/false questions}}{hasStatements, select, yes { · {statements, plural, one {# statement} other {# statements}}} other {}}{hasPoints, select, yes { · {points, number} point scale} other {}}"
+            "plainPoints": "{count, plural, one {# question} other {# questions}} · {pointsValue, plural, one {{points} point} other {{points} points}}",
+            "trueFalse": "{count, plural, one {# true/false question} other {# true/false questions}}{hasStatements, select, yes { · {statements, plural, one {# statement} other {# statements}}} other {}}{hasPoints, select, yes { · {points} point scale} other {}}"
           },
           "kind": {
             "set": "Set",
