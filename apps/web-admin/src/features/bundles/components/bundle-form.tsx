@@ -588,7 +588,7 @@ export function BundleForm({
   };
 
   const onValidSubmit = async (submitted: BundleFormValues) => {
-    if (isReadOnly || isSaving) return;
+    if (isReadOnly || isSaving || coverField.uploading) return;
     setSubmitError(null);
     try {
       if (mode === "create") {

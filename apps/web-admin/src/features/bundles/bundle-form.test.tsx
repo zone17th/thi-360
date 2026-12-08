@@ -1181,4 +1181,77 @@ describe("Ảnh bìa bộ đề (UNI-1786)", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Ảnh bìa bộ đề" })).toHaveAttribute("src", COVER_URL_1);
   });
+
+  it("chặn gửi biểu mẫu bằng phím Enter khi ảnh bìa đang tải lên", async () => {
+    let resolveUpload!: () => void;
+    fakeApi.post(
+      "/api/v1/admin/bundles/covers",
+      () =>
+        new Promise((resolve) => {
+          resolveUpload = () => resolve(ok({ assetId: COVER_ASSET_1, url: COVER_URL_1 }, { status: 201 }));
+        }),
+    );
+    let createCalls = 0;
+    fakeApi.post("/api/v1/admin/bundles", () => {
+      createCalls += 1;
+      return ok(makeBundleDetail({ id: BUNDLE_ID_1, coverAssetId: COVER_ASSET_1, coverUrl: COVER_URL_1 }), {
+        status: 201,
+      });
+    });
+
+    const user = userEvent.setup();
+    renderBundlesUi(<BundleCreatePage />);
+
+    await user.click(screen.getByRole("combobox", { name: /Kỳ thi/ }));
+    await user.click(await screen.findByRole("option", { name: "Đánh giá năng lực ĐH Sư phạm Hà Nội 2" }));
+    await user.type(screen.getByLabelText(/Mã bộ/), "BO-SP2E-UPLOADING");
+    const nameInput = screen.getByLabelText(/Tên bộ/);
+    await user.type(nameInput, "Bộ đề đang tải ảnh");
+    await user.click(await screen.findByLabelText("Chọn SP2E-TOAN-01"));
+    await user.click(screen.getByLabelText("Chọn SP2E-LY-01"));
+
+    const fileInput = screen.getByLabelText(/Ảnh bìa/) as HTMLInputElement;
+    await user.upload(fileInput, new File(["fake-png"], "slow.png", { type: "image/png" }));
+    expect(await screen.findByText("Đang tải ảnh lên")).toBeInTheDocument();
+
+    await user.type(nameInput, "{Enter}");
+    expect(createCalls).toBe(0);
+
+    resolveUpload();
+    await screen.findByRole("img", { name: "Ảnh bìa bộ đề" });
+  });
+
+  it("422 BUNDLE_COVER_NOT_FOUND khi lưu: hiện cảnh báo bản dịch và đưa focus tới ô chọn ảnh", async () => {
+    resetBundleNavigation(`/bundles/${BUNDLE_ID_1}`, "");
+    fakeApi.get("/api/v1/admin/bundles/{id}", () =>
+      ok(
+        makeBundleDetail({
+          id: BUNDLE_ID_1,
+          coverAssetId: COVER_ASSET_1,
+          coverUrl: COVER_URL_1,
+          status: "DRAFT",
+          revision: 2,
+        }),
+      ),
+    );
+    fakeApi.put("/api/v1/admin/bundles/{id}", () =>
+      fail(422, {
+        code: "BUNDLE_COVER_NOT_FOUND",
+        message: "raw server message",
+        fieldErrors: [{ field: "coverAssetId", code: "COVER_NOT_FOUND", message: "raw server message" }],
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderBundlesUi(<BundleEditPage bundleId={BUNDLE_ID_1} />);
+
+    await screen.findByRole("img", { name: "Ảnh bìa bộ đề" });
+    await user.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+
+    expect(
+      await screen.findByText("Ảnh bìa đã chọn không còn hợp lệ. Hãy chọn lại ảnh khác hoặc bỏ ảnh."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("raw server message")).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('[data-listing-field="cover"]'));
+  });
 });

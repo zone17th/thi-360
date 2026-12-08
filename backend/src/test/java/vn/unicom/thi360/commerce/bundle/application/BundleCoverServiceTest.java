@@ -3,8 +3,10 @@ package vn.unicom.thi360.commerce.bundle.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +17,7 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -48,6 +51,7 @@ import vn.unicom.thi360.shared.security.CurrentUser;
 import vn.unicom.thi360.shared.security.CurrentUserProvider;
 import vn.unicom.thi360.shared.security.PermissionSet;
 import vn.unicom.thi360.shared.security.Realm;
+import vn.unicom.thi360.shared.storage.CoverImages;
 import vn.unicom.thi360.shared.storage.ObjectStorage;
 import vn.unicom.thi360.shared.web.AppMessages;
 
@@ -124,6 +128,50 @@ class BundleCoverServiceTest {
                     BusinessRuleException bre = (BusinessRuleException) ex;
                     assertThat(bre.getFieldErrors().get(0).code()).isEqualTo("UNSUPPORTED_TYPE");
                 });
+        verify(storage, never()).put(anyString(), any(), anyString());
+    }
+
+    @Test
+    void uploadRejectsEmptyOversizedTooLargeDimensionsAndCorruptPayload() throws Exception {
+        MockMultipartFile empty = new MockMultipartFile("file", "empty.png", "image/png", new byte[0]);
+        assertThatThrownBy(() -> service.upload(empty))
+                .isInstanceOf(BusinessRuleException.class)
+                .satisfies(ex -> assertThat(((BusinessRuleException) ex).getFieldErrors().get(0).code()).isEqualTo("EMPTY"));
+
+        byte[] overLimit = new byte[(int) CoverImages.MAX_BYTES + 1];
+        MockMultipartFile tooBig = new MockMultipartFile("file", "big.png", "image/png", overLimit);
+        assertThatThrownBy(() -> service.upload(tooBig))
+                .isInstanceOf(BusinessRuleException.class)
+                .satisfies(ex -> assertThat(((BusinessRuleException) ex).getFieldErrors().get(0).code()).isEqualTo("TOO_LARGE"));
+
+        byte[] tooWide = pngBytes(4097, 480);
+        MockMultipartFile wideFile = new MockMultipartFile("file", "wide.png", "image/png", tooWide);
+        assertThatThrownBy(() -> service.upload(wideFile))
+                .isInstanceOf(BusinessRuleException.class)
+                .satisfies(ex -> assertThat(((BusinessRuleException) ex).getFieldErrors().get(0).code()).isEqualTo("DIMENSIONS_TOO_LARGE"));
+
+        byte[] validPng = pngBytes(600, 600);
+        byte[] truncated = Arrays.copyOf(validPng, 60);
+        MockMultipartFile corruptFile = new MockMultipartFile("file", "cut.png", "image/png", truncated);
+        assertThatThrownBy(() -> service.upload(corruptFile))
+                .isInstanceOf(BusinessRuleException.class)
+                .satisfies(ex -> assertThat(((BusinessRuleException) ex).getFieldErrors().get(0).code()).isEqualTo("CORRUPT"));
+
+        verify(storage, never()).put(anyString(), any(), anyString());
+    }
+
+    @Test
+    void uploadDeletesStoredObjectWhenDatabaseSaveFails() throws Exception {
+        byte[] png = pngBytes(640, 480);
+        MockMultipartFile file = new MockMultipartFile("file", "thumb.png", "image/png", png);
+        when(repository.saveAndFlush(any(BundleCoverAsset.class))).thenThrow(new IllegalStateException("db down"));
+
+        assertThatThrownBy(() -> service.upload(file))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("db down");
+
+        verify(storage).put(anyString(), eq(png), eq("image/png"));
+        verify(storage).delete(anyString());
     }
 
     @Test

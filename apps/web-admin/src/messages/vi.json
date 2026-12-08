@@ -2881,6 +2881,7 @@
     },
     "auditActions": {
       "AUTHZ_BULK_APPLIED": "Cập nhật phân quyền hàng loạt",
+      "BUNDLE_COVER_UPLOADED": "Tải ảnh bìa bộ đề",
       "BUNDLE_CREATED": "Tạo bộ đề",
       "BUNDLE_DISCONTINUED": "Ngừng bán bộ đề",
       "BUNDLE_PUBLISHED": "Công bố bộ đề",
@@ -10481,7 +10482,6 @@
       "AUDIT_ARCHIVED": "Lưu trữ nhật ký",
       "AVATAR_CHANGED": "Đổi ảnh đại diện",
       "AVATAR_REMOVED": "Xóa ảnh đại diện",
-      "BUNDLE_COVER_UPLOADED": "Tải ảnh bìa bộ đề",
       "CATALOG_GROUP_CREATED": "Tạo nhóm danh mục",
       "CATALOG_GROUP_DEACTIVATED": "Ngừng sử dụng nhóm danh mục",
       "CATALOG_GROUP_DELETED": "Xóa nhóm danh mục",

@@ -35,6 +35,9 @@ function BundleGroupThumb({ coverUrl }: { coverUrl?: string | null }) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- public same-origin cover with default icon fallback */}
         <img
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth === 0) setFailedUrl(src);
+          }}
           alt=""
           loading="lazy"
           src={src}

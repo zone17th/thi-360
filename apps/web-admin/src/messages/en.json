@@ -2881,6 +2881,7 @@
     },
     "auditActions": {
       "AUTHZ_BULK_APPLIED": "Bulk authorization applied",
+      "BUNDLE_COVER_UPLOADED": "Bundle cover uploaded",
       "BUNDLE_CREATED": "Bundle created",
       "BUNDLE_DISCONTINUED": "Bundle discontinued",
       "BUNDLE_PUBLISHED": "Bundle published",
@@ -10479,7 +10480,6 @@
       "AUDIT_ARCHIVED": "Archive audit records",
       "AVATAR_CHANGED": "Change profile picture",
       "AVATAR_REMOVED": "Remove profile picture",
-      "BUNDLE_COVER_UPLOADED": "Upload a bundle cover",
       "CATALOG_GROUP_CREATED": "Create a catalog group",
       "CATALOG_GROUP_DEACTIVATED": "Deactivate a catalog group",
       "CATALOG_GROUP_DELETED": "Delete a catalog group",
