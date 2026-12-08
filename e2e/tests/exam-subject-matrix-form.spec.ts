@@ -66,13 +66,13 @@ async function checkSection(admin: AdminApi, examId: string, sectionId: string):
 
 async function saveInUi(page: Page, examId: string): Promise<void> {
   const returnUrl = page.url();
-  const next = page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true });
+  const next = page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true });
   const [response] = await Promise.all([
     page.waitForResponse((item) => item.url().endsWith(`/exams/${examId}/structure`) && item.request().method() === "PUT", { timeout: SOLVER_TIMEOUT_MS }),
     next.click(),
   ]);
   expect(response.status(), await response.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
   await page.goto(returnUrl);
 }
 
@@ -316,7 +316,6 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       name: "Trả lời ngắn",
       questionType: "SHORT_ANSWER",
       questionCount: 1,
-      requiredPointsPerQuestion: 1,
       // fit.ts chỉ cho phép tagCodes ở nhóm chùm (SET); nhóm điền đáp án phải để [] để khớp MT.
       tagCodes: [],
     });
@@ -343,7 +342,6 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       id: fillId,
       name: "Trả lời ngắn",
       questionCount: 0,
-      requiredPointsPerQuestion: 1,
       tagCodes: [],
     });
     expect(afterZero?.templateGroupCode ?? null).toBe(beforeUi.templateGroupCode ?? null);
@@ -357,7 +355,6 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       id: fillId,
       name: "Trả lời ngắn",
       questionCount: 1,
-      requiredPointsPerQuestion: 1,
       tagCodes: [],
     });
     expect(afterRestore?.templateGroupCode ?? null).toBe(beforeUi.templateGroupCode ?? null);
@@ -391,7 +388,6 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       subjectCode: "TOAN",
       gradeCode: "G12",
       difficultyCode: idx % 2 === 0 ? "TH" : "VD",
-      points: 1,
       knowledge: [{ nodeId: leafX, primary: true }],
       content: `<p>${UNIT_LABEL}MT X ${RUN_ID} ${idx}.</p>`,
       body: idx % 2 === 0 ? mcBody() : { type: "SHORT_ANSWER", answers: ["1"], inputHint: null, answerFormat: null },
@@ -402,14 +398,13 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       subjectCode: "TOAN",
       gradeCode: "G10",
       difficultyCode: "TH",
-      points: 3,
       knowledge: [{ nodeId: leafA, primary: true }],
       content: `<p>${UNIT_LABEL}Chùm MT ${RUN_ID} ${idx}.</p>`,
       body: {
         type: "QUESTION_SET",
         passage: `<p>${UNIT_LABEL}Ngữ liệu MT ${RUN_ID} ${idx}.</p>`,
         blankNumberStart: 1,
-        children: [1, 2, 3].map((child) => ({ type: "SINGLE_CHOICE", content: `<p>${UNIT_LABEL}Con ${child}.</p>`, body: mcBody(), points: 1, knowledgeItemIds: [leafA] })),
+        children: [1, 2, 3].map((child) => ({ type: "SINGLE_CHOICE", content: `<p>${UNIT_LABEL}Con ${child}.</p>`, body: mcBody(), knowledgeItemIds: [leafA] })),
       },
       sourceCode: `HSAMT-${RUN_ID}-A${idx}`.slice(0, 60),
     }));

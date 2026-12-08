@@ -78,7 +78,6 @@ export function apiSummary(web: QuestionSummary, overrides: Partial<ApiSummary> 
     subjectCode: web.subjectCode,
     gradeCode: web.gradeCode,
     difficultyCode: web.difficultyCode,
-    points: web.points,
     knowledge: apiKnowledge(web.knowledge),
     ...(web.competencyCode != null && { competencyCode: web.competencyCode }),
     ...(web.taskTypeCode != null && { taskTypeCode: web.taskTypeCode }),
@@ -109,11 +108,43 @@ const toChildRequests = (children: QuestionDetail[]): SaveChildQuestionRequest[]
     content: child.content,
     body: child.body,
     solution: child.solution,
-    points: child.points,
     gradeCode: child.gradeCode,
     difficultyCode: child.difficultyCode,
     knowledgeIds: child.knowledge.map((ref) => ref.nodeId),
   }));
+
+/**
+ * Như `QuestionPointsGuard` của máy chủ (UNI-3061): yêu cầu ghi câu hỏi còn mang điểm (câu, câu con, ý Đúng/Sai, bảng
+ * điểm, ô trống, cặp ghép) thì 422 `QUESTION_POINTS_REMOVED` kèm tên trường. Điểm tiêu chí Tự luận vẫn nhận.
+ */
+function pointsFieldErrors(request: Record<string, unknown>): Array<{ field: string; code: string }> {
+  const errors: Array<{ field: string; code: string }> = [];
+  const add = (field: string) => errors.push({ field, code: "QUESTION_POINTS_REMOVED" });
+  const has = (value: unknown) => value !== undefined && value !== null;
+  const scan = (body: unknown, path: string) => {
+    if (typeof body !== "object" || body === null) return;
+    const record = body as Record<string, unknown>;
+    const each = (key: string, visit: (item: Record<string, unknown>, at: string) => void) => {
+      const list = record[key];
+      if (!Array.isArray(list)) return;
+      list.forEach((item: unknown, index) => visit((item ?? {}) as Record<string, unknown>, `${path}.${key}[${index}]`));
+    };
+    const pointsOn = (item: Record<string, unknown>, at: string) => {
+      if (has(item.points)) add(`${at}.points`);
+    };
+    each("statements", pointsOn);
+    each("blanks", pointsOn);
+    each("pairs", pointsOn);
+    if (Array.isArray(record.scoreTable) && record.scoreTable.length > 0) add(`${path}.scoreTable`);
+    each("children", (item, at) => {
+      pointsOn(item, at);
+      scan(item.body, `${at}.body`);
+    });
+  };
+  if (has(request.points)) add("points");
+  scan(request.body, "body");
+  return errors;
+}
 
 /** `item-<mã>` (id giá trị danh mục do `stubCatalogOptions` sinh) -> mã. */
 const codeOfItem = (itemId: string | null | undefined): string | null => (itemId ? itemId.replace(/^item-/, "") : null);
@@ -151,7 +182,6 @@ function applyWireBody(target: QuestionDetail, rawBody: unknown, nextChildId: ()
       content: child.content ?? "",
       body: child.body ? fromWireBody(child.body) : base.body,
       solution: child.solution ?? null,
-      points: child.points ?? 1,
       gradeCode: codeOfItem(child.gradeItemId) ?? target.gradeCode,
       difficultyCode: codeOfItem(child.levelItemId) ?? target.difficultyCode,
       knowledge: child.knowledgeItemIds
@@ -216,7 +246,6 @@ export function apiSnapshot(web: QuestionDetail): ApiSnapshot {
     ...(web.gradeCode ? { gradeItemId: `item-${web.gradeCode}` } : {}),
     knowledge: web.knowledge.map((ref) => ({ itemId: ref.nodeId, primary: ref.primary })) as unknown as ApiSnapshot["knowledge"],
     ...(web.difficultyCode ? { levelItemId: `item-${web.difficultyCode}` } : {}),
-    points: web.points,
     ...(web.solution != null && { solution: web.solution }),
     ...(web.sourceCode != null && { sourceCode: web.sourceCode }),
     ...(web.subjectCode ? { subjectItemId: `item-${web.subjectCode}` } : {}),
@@ -483,6 +512,8 @@ export function installQuestionsApi(
 
   fakeApi.post("/api/v1/admin/questions", (call) => {
     const body = bodyOf(call);
+    const pointsErrors = pointsFieldErrors(body);
+    if (pointsErrors.length > 0) return fail(422, { code: "QUESTION_POINTS_REMOVED", fieldErrors: pointsErrors });
     const id = `q-new-${server.nextCode++}`;
     const detail: QuestionDetail = {
       id,
@@ -493,7 +524,6 @@ export function installQuestionsApi(
       subjectCode: String(body.subjectCode ?? ""),
       gradeCode: String(body.gradeCode ?? ""),
       difficultyCode: String(body.difficultyCode ?? ""),
-      points: typeof body.points === "number" ? body.points : 1,
       knowledge: (body.knowledge as QuestionDetail["knowledge"] | undefined) ?? [],
       competencyCode: (body.competencyCode as string | undefined) ?? null,
       taskTypeCode: (body.taskTypeCode as string | undefined) ?? null,
@@ -523,6 +553,8 @@ export function installQuestionsApi(
     const question = questions.get(pathId(call));
     if (!question) return fail(404, { code: "NOT_FOUND" });
     const body = bodyOf(call);
+    const pointsErrors = pointsFieldErrors(body);
+    if (pointsErrors.length > 0) return fail(422, { code: "QUESTION_POINTS_REMOVED", fieldErrors: pointsErrors });
     if (body.expectedRevision !== revisionOf(question)) {
       return fail(412, { code: "QUESTION_REVISION_CONFLICT", message: "revision conflict" });
     }
@@ -535,7 +567,6 @@ export function installQuestionsApi(
     // Máy chủ coi trường vắng là xóa giá trị (yêu cầu sửa gửi đủ trạng thái cuối).
     question.competencyCode = (body.competencyCode as string | undefined) ?? null;
     question.taskTypeCode = (body.taskTypeCode as string | undefined) ?? null;
-    question.points = typeof body.points === "number" ? body.points : question.points;
     question.knowledge = (body.knowledge as QuestionDetail["knowledge"] | undefined) ?? question.knowledge;
     question.tagCodes = (body.tagCodes as string[] | undefined) ?? question.tagCodes;
     question.content = String(body.content ?? question.content);

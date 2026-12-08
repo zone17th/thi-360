@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,11 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import vn.unicom.thi360.AbstractIntegrationTest;
+import vn.unicom.thi360.exam.application.ExamScoringStore;
+import vn.unicom.thi360.exam.domain.Exam;
+import vn.unicom.thi360.exam.domain.ExamStructureCodec;
+import vn.unicom.thi360.exam.domain.scoring.ScoringDefaults;
+import vn.unicom.thi360.exam.infrastructure.ExamRepository;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.shared.storage.ObjectStorage;
 import vn.unicom.thi360.support.PublishedExamSetSupport;
@@ -45,6 +51,8 @@ abstract class AbstractBaselineIT extends AbstractIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired ObjectMapper mapper;
     @Autowired ObjectStorage storage;
+    @Autowired ExamScoringStore scoringStore;
+    @Autowired ExamRepository examRepository;
 
     @DynamicPropertySource
     static void ownDatabase(DynamicPropertyRegistry registry) {
@@ -108,8 +116,22 @@ abstract class AbstractBaselineIT extends AbstractIntegrationTest {
                 decimal(file, "maxScore"), decimal(file, "referenceMax"));
         jdbc.update("INSERT INTO exam.exam_structure(exam_id,parts,structure_hash) VALUES (?,?::jsonb,'unsaved')", id,
                 "{\"parts\":[]}");
+        migrateScoring(id, file);
         save(base, structure(base), file);
         return base;
+    }
+
+    /**
+     * The frozen structure is an exam made before UNI-3061: its scoring sheet is what the backfill
+     * (V202612071001__ExamScoringBackfill) makes of the points of its rows.
+     */
+    private void migrateScoring(UUID id, JsonNode file) {
+        Exam exam = examRepository.findById(id).orElseThrow();
+        ObjectNode frozen = mapper.createObjectNode();
+        frozen.set("parts", file.path("parts"));
+        var doc = new ExamStructureCodec(mapper).read(frozen);
+        scoringStore.save(id, ScoringDefaults.migratedDraft(scoringStore.source(exam, true), doc,
+                scoringStore.kindDefaults(exam)), null, Instant.now());
     }
 
     /** A new exam of the template, by the choice that selects it as the default. */

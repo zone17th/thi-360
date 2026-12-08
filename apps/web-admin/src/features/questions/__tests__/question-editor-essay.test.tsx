@@ -16,26 +16,18 @@ beforeEach(() => {
 
 function seedEssay(gradingGuide: string) {
   return seedQuestion("ESSAY", (values) => {
-    values.points = "2";
     values.body.gradingGuide = gradingGuide;
   });
 }
 
-describe("trinh soan Tu luan: diem toi da theo so it/so nhieu (en)", () => {
-  it("1 diem la 'point', 1.5 va 2 la 'points'", async () => {
-    for (const [points, text] of [
-      ["1", "Maximum 1 point (the question's Points field)."],
-      ["1.5", "Maximum 1.5 points (the question's Points field)."],
-      ["2", "Maximum 2 points (the question's Points field)."],
-    ] as const) {
-      const id = await seedQuestion("ESSAY", (values) => {
-        values.points = points;
-        values.body.gradingGuide = "Guide";
-      });
-      const { unmount } = renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-      expect(await screen.findByText(text)).toBeInTheDocument();
-      unmount();
-    }
+describe("trinh soan Tu luan: khong con diem toi da cua cau (UNI-3061)", () => {
+  it("khong hien diem toi da hay o Diem; goi y tieu chi noi diem dat o bai thi", async () => {
+    const id = await seedEssay("Guide");
+    renderEn(<QuestionEditorView mode="edit" questionId={id} />);
+    expect(await screen.findByText("Graded by hand")).toBeInTheDocument();
+    expect(screen.queryByText(/^Maximum/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Points/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/The question points are set in the exam's Scoring step/)).toBeInTheDocument();
   });
 });
 
@@ -59,9 +51,9 @@ describe("trinh soan Tu luan: huong dan cham bat buoc", () => {
     rich(guide).set("<p>Diem noi dung 1, trinh bay 1</p>");
     await user.click(screen.getByRole("button", { name: "Save question" }));
     await waitFor(() => expect(navigation.push).toHaveBeenCalledWith(`/questions/${id}`));
-    // Tiêu chí chấm là tùy chọn (D20): không có tiêu chí vẫn lưu được; điểm tối đa là điểm của câu.
+    // Tiêu chí chấm là tùy chọn (D20): không có tiêu chí vẫn lưu được; câu không mang điểm (UNI-3061).
+    expect(storedQuestion(id)).not.toHaveProperty("points");
     expect(storedQuestion(id)).toMatchObject({
-      points: 2,
       body: { type: "ESSAY", gradingGuide: "<p>Diem noi dung 1, trinh bay 1</p>", rubric: [], wordLimit: null },
     });
   });

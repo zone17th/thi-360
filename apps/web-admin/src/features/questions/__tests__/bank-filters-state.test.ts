@@ -12,7 +12,7 @@ import {
 describe("bo loc Ngan hang cau hoi tren URL", () => {
   it("doc URL, bo gia tri khong hop le", () => {
     const filters = parseQuestionFilters(
-      "?q=lim&status=DRAFT&subject=MATH&type=BAD&knowledge=kn-1D4-2,kn-1D5&solution=has&createdFrom=2026-11-01&createdTo=x&page=3&size=7&sort=points,asc",
+      "?q=lim&status=DRAFT&subject=MATH&type=BAD&knowledge=kn-1D4-2,kn-1D5&solution=has&createdFrom=2026-11-01&createdTo=x&page=3&size=7&sort=code,asc",
     );
     expect(filters).toMatchObject({
       q: "lim",
@@ -25,8 +25,10 @@ describe("bo loc Ngan hang cau hoi tren URL", () => {
       createdTo: null,
       page: 3,
       size: 20,
-      sort: "points,asc",
+      sort: "code,asc",
     });
+    // Câu hỏi không còn điểm (UNI-3061): sắp xếp theo điểm ở đường dẫn cũ bị bỏ.
+    expect(parseQuestionFilters("?sort=points,asc").sort).toBeNull();
     expect(parseQuestionFilters("?sort=contentPreview,asc").sort).toBeNull();
   });
 

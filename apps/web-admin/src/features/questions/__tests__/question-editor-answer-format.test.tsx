@@ -21,7 +21,7 @@ beforeEach(() => {
 
 function shortAnswer(answerFormat?: string) {
   const body = emptyBody("SHORT_ANSWER");
-  body.blanks = [{ id: "b", answers: [{ id: "a1", value: "12" }], points: "1" }];
+  body.blanks = [{ id: "b", answers: [{ id: "a1", value: "12" }] }];
   if (answerFormat !== undefined) body.answerFormat = answerFormat;
   return body;
 }
@@ -109,7 +109,6 @@ const BASE_SNAPSHOT: QuestionSnapshot = {
   difficultyCode: "D",
   competencyCode: null,
   taskTypeCode: null,
-  points: 1,
   knowledge: [],
   tagCodes: [],
   content: "c",

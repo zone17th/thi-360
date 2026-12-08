@@ -575,24 +575,26 @@ internal fun ShortAnswerQuestionView(
                     }
                 }
 
-                val hintPrefix = stringResource(R.string.question_hintPrefix)
-                val shortNote = stringResource(R.string.question_shortAnswerNote)
-                Text(
-                    text = buildAnnotatedString {
-                        if (hints.isNotEmpty()) {
+                // Như web (UNI-3065): câu không có gợi ý nhập hay định dạng thì không hiện đoạn hướng dẫn.
+                if (hints.isNotEmpty()) {
+                    val hintPrefix = stringResource(R.string.question_hintPrefix)
+                    val shortNote = stringResource(R.string.question_shortAnswerNote)
+                    Text(
+                        text = buildAnnotatedString {
                             append(hintPrefix)
                             append(' ')
                             withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = brand.text)) {
                                 append(hints.joinToString(" · "))
                             }
                             append(". ")
-                        }
-                        append(shortNote)
-                    },
-                    color = brand.textSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
+                            append(shortNote)
+                        },
+                        color = brand.textSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.testTag(QuestionTestTags.SHORT_ANSWER_NOTE),
+                    )
+                }
             }
         }
     }

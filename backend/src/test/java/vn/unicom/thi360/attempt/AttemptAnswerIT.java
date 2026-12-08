@@ -1314,13 +1314,13 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
         UUID adminId = UUID.randomUUID();
         List<UUID> createdIds = new ArrayList<>();
 
-        UUID scId = createAndReadyQuestion(adminId, QuestionType.SINGLE_CHOICE, BigDecimal.ONE, "<p>SC</p>",
+        UUID scId = createAndReadyQuestion(adminId, QuestionType.SINGLE_CHOICE, "<p>SC</p>",
                 new QuestionBody.SingleChoiceBody(QuestionType.SINGLE_CHOICE, List.of(
                         new QuestionBody.ChoiceOption("o1", "<p>A</p>", true),
                         new QuestionBody.ChoiceOption("o2", "<p>B</p>", false)), true));
         createdIds.add(scId);
 
-        UUID mcId = createAndReadyQuestion(adminId, QuestionType.MULTIPLE_CHOICE, BigDecimal.ONE, "<p>MC</p>",
+        UUID mcId = createAndReadyQuestion(adminId, QuestionType.MULTIPLE_CHOICE, "<p>MC</p>",
                 new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
                         new QuestionBody.ChoiceOption("m1", "<p>1</p>", true),
                         new QuestionBody.ChoiceOption("m2", "<p>2</p>", false),
@@ -1328,47 +1328,47 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
                         QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING, true));
         createdIds.add(mcId);
 
-        UUID saId = createAndReadyQuestion(adminId, QuestionType.SHORT_ANSWER, BigDecimal.ONE, "<p>SA</p>",
+        UUID saId = createAndReadyQuestion(adminId, QuestionType.SHORT_ANSWER, "<p>SA</p>",
                 new QuestionBody.ShortAnswerBody(QuestionType.SHORT_ANSWER, List.of("42"), "hint", null));
         createdIds.add(saId);
 
-        UUID clozeId = createAndReadyQuestion(adminId, QuestionType.CLOZE, BigDecimal.ONE, "<p>Cloze</p>",
+        UUID clozeId = createAndReadyQuestion(adminId, QuestionType.CLOZE, "<p>Cloze</p>",
                 new QuestionBody.ClozeBody(QuestionType.CLOZE, "<p>[[b1]] [[b2]]</p>", List.of(
-                        new QuestionBody.ClozeBlank("b1", List.of("a"), BigDecimal.ONE),
-                        new QuestionBody.ClozeBlank("b2", List.of("b"), BigDecimal.ONE))));
+                        new QuestionBody.ClozeBlank("b1", List.of("a"), null),
+                        new QuestionBody.ClozeBlank("b2", List.of("b"), null))));
         createdIds.add(clozeId);
 
-        UUID tfId = createAndReadyQuestion(adminId, QuestionType.TRUE_FALSE, BigDecimal.ONE, "<p>TF</p>",
+        UUID tfId = createAndReadyQuestion(adminId, QuestionType.TRUE_FALSE, "<p>TF</p>",
                 new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-                        new QuestionBody.TrueFalseStatement("s1", "<p>S1</p>", true, new BigDecimal("0.5")),
-                        new QuestionBody.TrueFalseStatement("s2", "<p>S2</p>", false, new BigDecimal("0.5"))),
+                        new QuestionBody.TrueFalseStatement("s1", "<p>S1</p>", true, null),
+                        new QuestionBody.TrueFalseStatement("s2", "<p>S2</p>", false, null)),
                         QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, null));
         createdIds.add(tfId);
 
-        UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, BigDecimal.ONE, "<p>Match</p>",
+        UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, "<p>Match</p>",
                 new QuestionBody.MatchingBody(QuestionType.MATCHING,
                         List.of(new QuestionBody.MatchingSide("l1", "<p>L1</p>"), new QuestionBody.MatchingSide("l2", "<p>L2</p>")),
                         List.of(new QuestionBody.MatchingSide("r1", "<p>R1</p>"), new QuestionBody.MatchingSide("r2", "<p>R2</p>")),
-                        List.of(new QuestionBody.MatchingPair("l1", "r1", new BigDecimal("0.5")), new QuestionBody.MatchingPair("l2", "r2", new BigDecimal("0.5"))),
+                        List.of(new QuestionBody.MatchingPair("l1", "r1", null), new QuestionBody.MatchingPair("l2", "r2", null)),
                         false));
         createdIds.add(matchId);
 
-        UUID essayId = createAndReadyQuestion(adminId, QuestionType.ESSAY, BigDecimal.ONE, "<p>Essay</p>",
+        UUID essayId = createAndReadyQuestion(adminId, QuestionType.ESSAY, "<p>Essay</p>",
                 new QuestionBody.EssayBody(QuestionType.ESSAY, "<p>Guide</p>", List.of(), null, 100));
         createdIds.add(essayId);
 
         UUID child1Id = UUID.randomUUID();
         UUID child2Id = UUID.randomUUID();
-        UUID setId = createAndReadyQuestion(adminId, QuestionType.QUESTION_SET, new BigDecimal("2"), "<p>Set</p>",
+        UUID setId = createAndReadyQuestion(adminId, QuestionType.QUESTION_SET, "<p>Set</p>",
                 new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>Passage</p>", 1, List.of(
                         new QuestionBody.ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>C1</p>",
                                 new QuestionBody.SingleChoiceBody(QuestionType.SINGLE_CHOICE, List.of(
                                         new QuestionBody.ChoiceOption("c1a", "<p>A</p>", true),
                                         new QuestionBody.ChoiceOption("c1b", "<p>B</p>", false)), true),
-                                null, BigDecimal.ONE, null, null, List.of(), child1Id),
+                                null, null, null, null, List.of(), child1Id),
                         new QuestionBody.ChildQuestion(QuestionType.SHORT_ANSWER, "<p>C2</p>",
                                 new QuestionBody.ShortAnswerBody(QuestionType.SHORT_ANSWER, List.of("9"), null, null),
-                                null, BigDecimal.ONE, null, null, List.of(), child2Id))));
+                                null, null, null, null, List.of(), child2Id))));
         createdIds.add(setId);
 
         jdbc.update("DELETE FROM attempt.attempt_item WHERE part_id = ?", partId);
@@ -1391,11 +1391,11 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
     }
 
     private UUID createAndReadyQuestion(
-            UUID adminId, QuestionType type, BigDecimal points, String content, QuestionBody body)
+            UUID adminId, QuestionType type, String content, QuestionBody body)
             throws Exception {
         SaveQuestionRequest req =
                 new SaveQuestionRequest(
-                        type, "TOAN", "G12", "TH", null, null, points,
+                        type, "TOAN", "G12", "TH", null, null, null,
                         List.of(), List.of(), content, null, List.of(), List.of(), body,
                         "AT3-8T-" + UUID.randomUUID().toString().substring(0, 8));
         MvcResult createRes =

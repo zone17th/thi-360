@@ -24,25 +24,20 @@ export interface EditorStatement {
   id: string;
   content: string;
   answer: StatementAnswer;
-  /** Điểm của ý khi chấm `PER_STATEMENT` (chuỗi như ô Điểm); chấm theo bảng thì không dùng. */
-  points: string;
 }
 
 export interface EditorBlank {
   id: string;
   /** Đối tượng thay cho chuỗi để `useFieldArray` giữ được khóa của từng dòng. */
   answers: { id: string; value: string }[];
-  /** Điểm của ô (Điền khuyết; chuỗi như ô Điểm, mặc định 1). Trả lời ngắn không dùng. */
-  points: string;
 }
 
-/** Mục cột trái của câu Ghép đôi, kèm lựa chọn đúng ở cột phải và điểm của cặp. */
+/** Mục cột trái của câu Ghép đôi, kèm lựa chọn đúng ở cột phải. */
 export interface EditorMatchLeft {
   id: string;
   content: string;
   /** Id lựa chọn đúng ở cột phải; chuỗi rỗng: chưa chọn. */
   rightId: string;
-  points: string;
 }
 
 export interface EditorMatchRight {
@@ -50,7 +45,7 @@ export interface EditorMatchRight {
   content: string;
 }
 
-/** Một tiêu chí chấm của câu Tự luận; điểm là chuỗi như ô Điểm của câu. */
+/** Một tiêu chí chấm của câu Tự luận (hướng dẫn chấm tay); điểm là chuỗi để giữ đúng điều người dùng gõ ("1,5"). */
 export interface EditorCriterion {
   id: string;
   description: string;
@@ -64,12 +59,10 @@ export interface EditorBody {
   /** Nhiều đáp án: đúng hết mới có điểm hay chấm từng phần. */
   scoringRule: MultipleChoiceRule;
   statements: EditorStatement[];
-  /** Đúng/Sai: cộng điểm từng ý hay tra bảng theo số ý đúng. */
+  /** Đúng/Sai: cộng điểm từng ý hay tra bảng theo số ý đúng; mức điểm đặt ở bước Thiết lập điểm của bài thi (UNI-3061). */
   scoringMethod: TrueFalseMethod;
-  /** Đúng/Sai: điểm khi đúng 1, 2, … ý (chuỗi như ô Điểm); rỗng: chia đều theo ý. */
-  scoreTable: string[];
   blanks: EditorBlank[];
-  /** Ghép đôi: cột trái (kèm đáp án và điểm từng cặp), cột phải (có thể nhiều hơn cột trái). */
+  /** Ghép đôi: cột trái (kèm đáp án), cột phải (có thể nhiều hơn cột trái). */
   left: EditorMatchLeft[];
   right: EditorMatchRight[];
   /** Ghép đôi: một lựa chọn dùng cho nhiều mục trái (`true`) hay một lần (`false`). */
@@ -95,7 +88,6 @@ export interface EditorChild {
   type: ChildQuestionType;
   content: string;
   solution: string;
-  points: string;
   /** Khối lớp, độ khó riêng của câu con; chuỗi rỗng: kế thừa của bộ. */
   gradeCode: string;
   difficultyCode: string;
@@ -114,8 +106,6 @@ export interface QuestionEditorValues {
   competencyCode: string;
   /** Dạng bài; chuỗi rỗng: không gắn. */
   taskTypeCode: string;
-  /** Chuỗi để giữ đúng điều người dùng gõ ("1,5"); đổi sang số khi lưu. */
-  points: string;
   knowledge: KnowledgeRef[];
   tagCodes: string[];
   /** Đề bài; câu chùm: đoạn dẫn chung. */
@@ -216,9 +206,6 @@ export function parseBlankNumberStart(value: string): number {
   return isBlankNumberStart(value) ? Number(value.trim()) : BLANK_NUMBER_START_MIN;
 }
 
-/** Điểm mặc định của câu đơn và câu con (UniNote PBI-03 mục 4.1). */
-export const DEFAULT_POINTS = 1;
-
 let rowSequence = 0;
 /** Id tạm cho dòng mới trong biểu mẫu; máy chủ giữ hoặc thay khi lưu. */
 export function draftRowId(prefix: string): string {
@@ -236,19 +223,19 @@ export function emptyOption(): EditorOption {
 }
 
 export function emptyStatement(): EditorStatement {
-  return { id: draftRowId("s"), content: "", answer: "", points: "" };
+  return { id: draftRowId("s"), content: "", answer: "" };
 }
 
 export function emptyBlank(): EditorBlank {
-  return { id: draftRowId("b"), answers: [{ id: draftRowId("a"), value: "" }], points: String(DEFAULT_POINTS) };
+  return { id: draftRowId("b"), answers: [{ id: draftRowId("a"), value: "" }] };
 }
 
 export function emptyMatchRight(): EditorMatchRight {
   return { id: draftRowId("mr"), content: "" };
 }
 
-export function emptyMatchLeft(rightId = "", points = ""): EditorMatchLeft {
-  return { id: draftRowId("ml"), content: "", rightId, points };
+export function emptyMatchLeft(rightId = ""): EditorMatchLeft {
+  return { id: draftRowId("ml"), content: "", rightId };
 }
 
 export function emptyCriterion(points = ""): EditorCriterion {
@@ -256,14 +243,11 @@ export function emptyCriterion(points = ""): EditorCriterion {
 }
 
 /**
- * Phần thân trống theo dạng: 4 phương án, 2 ý Đúng/Sai (bảng điểm chia đều, điểm từng ý chia đều), 2 cặp ghép chia
- * đều điểm, 1 tiêu chí chấm mang đủ điểm mặc định; Điền đáp án thêm ô cùng lúc với chỗ trống.
+ * Phần thân trống theo dạng: 4 phương án, 2 ý Đúng/Sai, 2 cặp ghép; Điền đáp án thêm ô cùng lúc với chỗ trống. Câu hỏi
+ * không mang điểm (UNI-3061): điểm đặt ở bước Thiết lập điểm của bài thi.
  */
-export function emptyBody(type: QuestionType, locale: AppLocale = "vi"): EditorBody {
+export function emptyBody(type: QuestionType): EditorBody {
   const matchRight = type === "MATCHING" ? [emptyMatchRight(), emptyMatchRight()] : [];
-  const matchShare = evenSplitText(matchRight.length, DEFAULT_POINTS, locale);
-  const statements = type === "TRUE_FALSE" ? [emptyStatement(), emptyStatement()] : [];
-  const statementShare = evenSplitText(statements.length, DEFAULT_POINTS, locale);
   return {
     options:
       type === "SINGLE_CHOICE" || type === "MULTIPLE_CHOICE"
@@ -271,11 +255,10 @@ export function emptyBody(type: QuestionType, locale: AppLocale = "vi"): EditorB
         : [],
     keepOptionOrder: false,
     scoringRule: "ALL_OR_NOTHING",
-    statements: statements.map((statement, index) => ({ ...statement, points: statementShare[index] ?? "" })),
+    statements: type === "TRUE_FALSE" ? [emptyStatement(), emptyStatement()] : [],
     scoringMethod: "COUNT_TABLE",
-    scoreTable: type === "TRUE_FALSE" ? evenScoreTableText(2, DEFAULT_POINTS, locale) : [],
     blanks: type === "SHORT_ANSWER" ? [emptyBlank()] : [],
-    left: matchRight.map((right, index) => emptyMatchLeft(right.id, matchShare[index] ?? "")),
+    left: matchRight.map((right) => emptyMatchLeft(right.id)),
     right: matchRight,
     reuseRight: false,
     gradingGuide: "",
@@ -288,23 +271,22 @@ export function emptyBody(type: QuestionType, locale: AppLocale = "vi"): EditorB
   };
 }
 
-export function emptyChild(type: ChildQuestionType, locale: AppLocale = "vi"): EditorChild {
+export function emptyChild(type: ChildQuestionType): EditorChild {
   return {
     key: draftRowId("c"),
     existingId: null,
     type,
     content: "",
     solution: "",
-    points: String(DEFAULT_POINTS),
     gradeCode: "",
     difficultyCode: "",
     knowledgeOverride: false,
     knowledge: [],
-    body: emptyBody(type, locale),
+    body: emptyBody(type),
   };
 }
 
-export function emptyEditorValues(type: QuestionType, locale: AppLocale = "vi"): QuestionEditorValues {
+export function emptyEditorValues(type: QuestionType): QuestionEditorValues {
   return {
     type,
     subjectCode: "",
@@ -312,19 +294,18 @@ export function emptyEditorValues(type: QuestionType, locale: AppLocale = "vi"):
     difficultyCode: "",
     competencyCode: "",
     taskTypeCode: "",
-    points: String(DEFAULT_POINTS),
     knowledge: [],
     tagCodes: [],
     content: "",
     solution: "",
     commonMistakes: "",
     attachmentIds: [],
-    body: emptyBody(type, locale),
+    body: emptyBody(type),
     children: [],
   };
 }
 
-/** 1.5 → "1,5" (vi) hoặc "1.5" (en): cách viết của ô Điểm theo ngôn ngữ giao diện. Khi đọc ô, cả hai dấu đều được nhận. */
+/** 1.5 → "1,5" (vi) hoặc "1.5" (en): cách viết của ô điểm tiêu chí theo ngôn ngữ giao diện. Khi đọc ô, cả hai dấu đều được nhận. */
 export function formatPoints(points: number, locale: AppLocale = "vi"): string {
   return locale === "en" ? String(points) : String(points).replace(".", ",");
 }
@@ -357,26 +338,16 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
         keepOptionOrder: body.shuffleOptions === false,
         scoringRule: body.scoringRule,
       };
-    case "TRUE_FALSE": {
-      const perStatement = body.scoringMethod === "PER_STATEMENT";
-      const questionPoints = perStatement
-        ? roundPoints(body.statements.reduce((sum, statement) => sum + (statement.points ?? 0), 0))
-        : (body.scoreTable.at(-1) ?? DEFAULT_POINTS);
-      const share = evenSplitText(body.statements.length, questionPoints > 0 ? questionPoints : DEFAULT_POINTS, locale);
+    case "TRUE_FALSE":
       return {
         ...base,
         scoringMethod: body.scoringMethod,
-        statements: body.statements.map((statement, index) => ({
+        statements: body.statements.map((statement) => ({
           id: statement.id,
           content: statement.content,
           answer: statement.answer ? "TRUE" : "FALSE",
-          points: statement.points === null ? (share[index] ?? "") : formatPoints(statement.points, locale),
         })),
-        scoreTable: perStatement
-          ? evenScoreTableText(body.statements.length, questionPoints > 0 ? questionPoints : DEFAULT_POINTS, locale)
-          : body.scoreTable.map((value) => formatPoints(value, locale)),
       };
-    }
     case "SHORT_ANSWER":
       return {
         ...base,
@@ -384,7 +355,6 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
           {
             id: draftRowId("b"),
             answers: answerRows(body.answers),
-            points: String(DEFAULT_POINTS),
           },
         ],
         inputHint: body.inputHint ?? "",
@@ -396,7 +366,6 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
         blanks: body.blanks.map((blank) => ({
           id: blank.id,
           answers: answerRows(blank.answers),
-          points: formatPoints(blank.points, locale),
         })),
       };
     case "MATCHING": {
@@ -405,7 +374,7 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
         ...base,
         left: body.left.map((item) => {
           const pair = rightOf.get(item.id);
-          return { id: item.id, content: item.content, rightId: pair?.rightId ?? "", points: pair ? formatPoints(pair.points, locale) : "" };
+          return { id: item.id, content: item.content, rightId: pair?.rightId ?? "" };
         }),
         right: body.right.map((item) => ({ ...item })),
         reuseRight: body.reuseRight,
@@ -436,7 +405,6 @@ export function toEditorValues(question: QuestionDetail, locale: AppLocale = "vi
     difficultyCode: question.difficultyCode,
     competencyCode: question.competencyCode ?? "",
     taskTypeCode: question.taskTypeCode ?? "",
-    points: formatPoints(question.points, locale),
     knowledge: normalizePrimary(question.knowledge),
     tagCodes: [...question.tagCodes],
     content: question.body.type === "CLOZE" ? clozeToEditorContent(question.body.passage) : question.content,
@@ -452,7 +420,6 @@ export function toEditorValues(question: QuestionDetail, locale: AppLocale = "vi
         type: isChildQuestionType(child.type) ? child.type : "SINGLE_CHOICE",
         content: child.content,
         solution: child.solution ?? "",
-        points: formatPoints(child.points, locale),
         // Máy chủ trả phân loại đã kế thừa: giống câu cha thì hiện là "kế thừa".
         gradeCode: child.gradeCode === question.gradeCode ? "" : child.gradeCode,
         difficultyCode: child.difficultyCode === question.difficultyCode ? "" : child.difficultyCode,
@@ -486,10 +453,10 @@ export function clozePassage(content: string, blankIds: readonly string[]): stri
 }
 
 /**
- * Phần thân gửi lên theo dạng câu. `points` là điểm của câu: Đúng/Sai không có bảng điểm thì chia đều theo ý; Tự luận
- * lấy làm điểm tối đa.
+ * Phần thân gửi lên theo dạng câu. Không mang điểm (UNI-3061: máy chủ trả 422 `QUESTION_POINTS_REMOVED` khi còn gửi điểm
+ * của ý, ô, cặp hay bảng điểm); điểm tiêu chí Tự luận là hướng dẫn chấm tay nên vẫn gửi.
  */
-export function editorToBody(type: QuestionType, body: EditorBody, content: string, points: number = DEFAULT_POINTS): QuestionBody {
+export function editorToBody(type: QuestionType, body: EditorBody, content: string): QuestionBody {
   switch (type) {
     case "SINGLE_CHOICE":
       return {
@@ -505,24 +472,16 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
         scoringRule: body.scoringRule,
         ...(body.keepOptionOrder ? { shuffleOptions: false } : {}),
       };
-    case "TRUE_FALSE": {
-      const perStatement = body.scoringMethod === "PER_STATEMENT";
+    case "TRUE_FALSE":
       return {
         type,
         statements: body.statements.map((statement) => ({
           id: statement.id,
           content: trimmed(statement.content),
           answer: statement.answer === "TRUE",
-          points: perStatement ? parsePoints(statement.points) : null,
         })),
         scoringMethod: body.scoringMethod,
-        scoreTable: perStatement
-          ? []
-          : body.scoreTable.length === body.statements.length
-            ? body.scoreTable.map(parsePoints)
-            : evenScoreTable(body.statements.length, points),
       };
-    }
     case "SHORT_ANSWER":
       return {
         type,
@@ -538,7 +497,6 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
         blanks: body.blanks.map((blank) => ({
           id: blank.id,
           answers: blank.answers.map((answer) => trimmed(answer.value)).filter(Boolean),
-          points: parsePoints(blank.points),
         })),
       };
     case "MATCHING":
@@ -548,7 +506,7 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
         right: body.right.map((item) => ({ id: item.id, content: trimmed(item.content) })),
         pairs: body.left
           .filter((item) => item.rightId)
-          .map((item) => ({ leftId: item.id, rightId: item.rightId, points: parsePoints(item.points) })),
+          .map((item) => ({ leftId: item.id, rightId: item.rightId })),
         reuseRight: body.reuseRight,
       };
     case "QUESTION_SET":
@@ -570,64 +528,14 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
   }
 }
 
-/**
- * Chia `points` đều cho `count` phần (làm tròn 2 chữ số); phần cuối nhận số dư để tổng đúng bằng `points`
- * (ví dụ 1 chia 3 ra 0,33 / 0,33 / 0,34).
- */
-export function evenSplit(count: number, points: number): number[] {
-  if (count <= 0) return [];
-  const share = Math.round((points * 100) / count) / 100;
-  return Array.from({ length: count }, (_, index) => (index === count - 1 ? roundPoints(points - share * (count - 1)) : share));
-}
-
-/** Như `evenSplit`, viết theo ô Điểm ("0,5"). */
-export function evenSplitText(count: number, points: number, locale: AppLocale = "vi"): string[] {
-  return evenSplit(count, points).map((value) => formatPoints(value, locale));
-}
-
-/** Tổng các điểm hợp lệ trong danh sách ô Điểm. */
-export function pointsTotal(values: readonly string[]): number {
-  return roundPoints(
-    values.reduce((sum, value) => {
-      const points = parsePoints(value);
-      return Number.isFinite(points) ? sum + points : sum;
-    }, 0),
-  );
-}
-
-function sameNodeIds(left: readonly { nodeId: string }[], right: readonly { nodeId: string }[]): boolean {
-  const ids = new Set(right.map((ref) => ref.nodeId));
-  return left.length === right.length && left.every((ref) => ids.has(ref.nodeId));
-}
-
-/** Bảng điểm Đúng/Sai chia đều: đúng `i + 1` ý được `(i + 1) / n` điểm của câu, làm tròn 2 chữ số. */
-export function evenScoreTable(statementCount: number, points: number): number[] {
-  return Array.from({ length: statementCount }, (_, index) => Math.round((points * (index + 1) * 100) / statementCount) / 100);
-}
-
-/** Như `evenScoreTable`, viết theo ô Điểm ("0,5"). */
-export function evenScoreTableText(statementCount: number, points: number, locale: AppLocale = "vi"): string[] {
-  return evenScoreTable(statementCount, points).map((value) => formatPoints(value, locale));
-}
-
 /** Làm tròn điểm tới 3 chữ số thập phân (0,125). */
 export function roundPoints(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-/** Hai giá trị điểm coi là bằng nhau (bỏ qua sai số làm tròn của số thực). */
-export function samePoints(left: number, right: number): boolean {
-  return Math.abs(left - right) < 0.0005;
-}
-
-/**
- * Bảng điểm mẫu của kỳ thi (tính theo câu 1 điểm, ví dụ THPTQG 0,1 / 0,25 / 0,5 / 1) đổi theo điểm của câu: nhân tỉ lệ
- * `points / phần tử cuối`, phần tử cuối đúng bằng `points`.
- */
-export function scaleScoreTable(table: readonly number[], points: number): number[] {
-  const last = table.at(-1);
-  if (!last || !Number.isFinite(points) || points <= 0) return [...table];
-  return table.map((value, index) => (index === table.length - 1 ? points : roundPoints((value * points) / last)));
+function sameNodeIds(left: readonly { nodeId: string }[], right: readonly { nodeId: string }[]): boolean {
+  const ids = new Set(right.map((ref) => ref.nodeId));
+  return left.length === right.length && left.every((ref) => ids.has(ref.nodeId));
 }
 
 /** Tổng điểm các tiêu chí chấm có điểm hợp lệ. */
@@ -645,9 +553,8 @@ function toChildRequest(child: EditorChild): SaveChildQuestionRequest {
     id: child.existingId,
     type: child.type,
     content: trimmed(child.content),
-    body: editorToBody(child.type, child.body, child.content, parsePoints(child.points)),
+    body: editorToBody(child.type, child.body, child.content),
     solution: trimmed(child.solution) || null,
-    points: parsePoints(child.points),
     gradeCode: child.gradeCode || null,
     difficultyCode: child.difficultyCode || null,
     knowledgeIds: child.knowledgeOverride ? child.knowledge.map((ref) => ref.nodeId) : null,
@@ -665,11 +572,6 @@ export function toSaveRequest(values: QuestionEditorValues): SaveQuestionRequest
     difficultyCode: values.difficultyCode,
     taskTypeCode: values.taskTypeCode || null,
     competencyCode: values.competencyCode || null,
-    points: isSet
-      ? children.reduce((sum, child) => sum + child.points, 0)
-      : values.type === "CLOZE"
-        ? pointsTotal(values.body.blanks.map((blank) => blank.points))
-        : parsePoints(values.points),
     knowledge: normalizePrimary(values.knowledge),
     tagCodes: [...values.tagCodes],
     content:
@@ -679,17 +581,9 @@ export function toSaveRequest(values: QuestionEditorValues): SaveQuestionRequest
     solution: isSet ? null : trimmed(values.solution) || null,
     commonMistakes: trimmed(values.commonMistakes) || null,
     attachmentIds: [...values.attachmentIds],
-    body: editorToBody(values.type, values.body, values.content, parsePoints(values.points)),
+    body: editorToBody(values.type, values.body, values.content),
     children,
   };
-}
-
-/** Tổng điểm câu chùm (chỉ đọc): cộng điểm hợp lệ của câu con. */
-export function questionSetPoints(children: readonly Pick<EditorChild, "points">[]): number {
-  return children.reduce((sum, child) => {
-    const points = parsePoints(child.points);
-    return Number.isFinite(points) ? sum + points : sum;
-  }, 0);
 }
 
 /** Bỏ chỗ trống thứ `index` (tính từ 0) khỏi đề bài; không có thì giữ nguyên. */

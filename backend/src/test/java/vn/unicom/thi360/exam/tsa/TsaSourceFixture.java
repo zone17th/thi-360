@@ -144,16 +144,6 @@ public final class TsaSourceFixture {
                 .insert();
     }
 
-    public InsertedQuestion insertTwoPointStandaloneMatching(String subjectCode, List<UUID> knowledgeIds) {
-        JsonNode template = readJson("attempt/tsa-grading/two-point-items.json").path("standaloneMatching");
-        return single(subjectCode)
-                .type(QuestionType.MATCHING)
-                .points(template.path("points").decimalValue())
-                .knowledge(knowledgeIds)
-                .customSnapshot(template.deepCopy())
-                .insert();
-    }
-
     public InsertedSet insertTwoPointQuestionSet(String subjectCode, List<UUID> knowledgeIds) {
         JsonNode rootTemplate = readJson("attempt/tsa-grading/two-point-items.json").path("questionSet");
         SetBuilder builder = set(subjectCode)

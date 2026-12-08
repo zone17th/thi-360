@@ -16,7 +16,7 @@ public record SaveQuestionRequest(
         String difficultyCode,
         String taskTypeCode,
         String competencyCode,
-        @Schema(description = "Điểm; mặc định 1. Bộ câu hỏi và Điền khuyết: tổng thành phần") BigDecimal points,
+        @Schema(deprecated = true, description = "Bỏ từ UNI-3061: điểm đặt ở bước Thiết lập điểm của bài thi; gửi giá trị trả 422 QUESTION_POINTS_REMOVED") BigDecimal points,
         @Valid List<KnowledgeRef> knowledge,
         List<String> tagCodes,
         String content,

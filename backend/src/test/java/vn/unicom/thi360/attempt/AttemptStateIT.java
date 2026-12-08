@@ -61,7 +61,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
         UUID adminId = UUID.randomUUID();
         List<UUID> createdIds = new java.util.ArrayList<>();
         try {
-        UUID scId = createAndReadyQuestion(adminId, QuestionType.SINGLE_CHOICE, null, "<p>SC prompt</p>",
+        UUID scId = createAndReadyQuestion(adminId, QuestionType.SINGLE_CHOICE, "<p>SC prompt</p>",
                 "<p>SENTINEL_SOLUTION_SC</p>",
                 new QuestionBody.SingleChoiceBody(
                         QuestionType.SINGLE_CHOICE,
@@ -71,7 +71,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                         true));
         createdIds.add(scId);
 
-        UUID mcId = createAndReadyQuestion(adminId, QuestionType.MULTIPLE_CHOICE, null, "<p>MC prompt</p>",
+        UUID mcId = createAndReadyQuestion(adminId, QuestionType.MULTIPLE_CHOICE, "<p>MC prompt</p>",
                 "<p>SENTINEL_SOLUTION_MC</p>",
                 new QuestionBody.MultipleChoiceBody(
                         QuestionType.MULTIPLE_CHOICE,
@@ -83,7 +83,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                         true));
         createdIds.add(mcId);
 
-        UUID saId = createAndReadyQuestion(adminId, QuestionType.SHORT_ANSWER, null, "<p>SA prompt</p>",
+        UUID saId = createAndReadyQuestion(adminId, QuestionType.SHORT_ANSWER, "<p>SA prompt</p>",
                 "<p>SENTINEL_SOLUTION_SA</p>",
                 new QuestionBody.ShortAnswerBody(
                         QuestionType.SHORT_ANSWER,
@@ -92,26 +92,26 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                         null));
         createdIds.add(saId);
 
-        UUID clozeId = createAndReadyQuestion(adminId, QuestionType.CLOZE, BigDecimal.ONE, "<p>Cloze prompt</p>",
+        UUID clozeId = createAndReadyQuestion(adminId, QuestionType.CLOZE, "<p>Cloze prompt</p>",
                 "<p>SENTINEL_SOLUTION_CLOZE</p>",
                 new QuestionBody.ClozeBody(
                         QuestionType.CLOZE,
                         "<p>Fill [[b1]] here</p>",
-                        List.of(new QuestionBody.ClozeBlank("b1", List.of("SENTINEL_CLOZE_ANSWER"), BigDecimal.ONE))));
+                        List.of(new QuestionBody.ClozeBlank("b1", List.of("SENTINEL_CLOZE_ANSWER"), null))));
         createdIds.add(clozeId);
 
-        UUID tfId = createAndReadyQuestion(adminId, QuestionType.TRUE_FALSE, BigDecimal.ONE, "<p>TF prompt</p>",
+        UUID tfId = createAndReadyQuestion(adminId, QuestionType.TRUE_FALSE, "<p>TF prompt</p>",
                 "<p>SENTINEL_SOLUTION_TF</p>",
                 new QuestionBody.TrueFalseBody(
                         QuestionType.TRUE_FALSE,
                         List.of(
-                                new QuestionBody.TrueFalseStatement("s1", "<p>Stmt 1</p>", true, new BigDecimal("0.5")),
-                                new QuestionBody.TrueFalseStatement("s2", "<p>Stmt 2</p>", false, new BigDecimal("0.5"))),
+                                new QuestionBody.TrueFalseStatement("s1", "<p>Stmt 1</p>", true, null),
+                                new QuestionBody.TrueFalseStatement("s2", "<p>Stmt 2</p>", false, null)),
                         QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
                         null));
         createdIds.add(tfId);
 
-        UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, BigDecimal.ONE, "<p>Match prompt</p>",
+        UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, "<p>Match prompt</p>",
                 "<p>SENTINEL_SOLUTION_MATCH</p>",
                 new QuestionBody.MatchingBody(
                         QuestionType.MATCHING,
@@ -122,12 +122,12 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                 new QuestionBody.MatchingSide("r1", "<p>Right 1</p>"),
                                 new QuestionBody.MatchingSide("r2", "<p>Right 2</p>")),
                         List.of(
-                                new QuestionBody.MatchingPair("l1", "r1", new BigDecimal("0.5")),
-                                new QuestionBody.MatchingPair("l2", "r2", new BigDecimal("0.5"))),
+                                new QuestionBody.MatchingPair("l1", "r1", null),
+                                new QuestionBody.MatchingPair("l2", "r2", null)),
                         false));
         createdIds.add(matchId);
 
-        UUID essayId = createAndReadyQuestion(adminId, QuestionType.ESSAY, BigDecimal.ONE, "<p>Essay prompt</p>",
+        UUID essayId = createAndReadyQuestion(adminId, QuestionType.ESSAY, "<p>Essay prompt</p>",
                 "<p>SENTINEL_SOLUTION_ESSAY</p>",
                 new QuestionBody.EssayBody(
                         QuestionType.ESSAY,
@@ -139,7 +139,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
 
         UUID child1Id = UUID.randomUUID();
         UUID child2Id = UUID.randomUUID();
-        UUID setId = createAndReadyQuestion(adminId, QuestionType.QUESTION_SET, new BigDecimal("2"),
+        UUID setId = createAndReadyQuestion(adminId, QuestionType.QUESTION_SET,
                 "<p>Set prompt</p>", "<p>SENTINEL_SOLUTION_SET</p>",
                 new QuestionBody.QuestionSetBody(
                         QuestionType.QUESTION_SET,
@@ -156,7 +156,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                         new QuestionBody.ChoiceOption("c1b", "<p>CB</p>", false)),
                                                 true),
                                         "<p>SENTINEL_CHILD1_SOLUTION</p>",
-                                        BigDecimal.ONE,
+                                        null,
                                         null,
                                         null,
                                         List.of(),
@@ -170,7 +170,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                 "text",
                                                 null),
                                         "<p>SENTINEL_CHILD2_SOLUTION</p>",
-                                        BigDecimal.ONE,
+                                        null,
                                         null,
                                         null,
                                         List.of(),
@@ -384,7 +384,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.CLOZE,
-                            BigDecimal.ONE,
                             "<p>Cloze asset prompt</p>",
                             null,
                             new QuestionBody.ClozeBody(
@@ -392,7 +391,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                     "<p>Fill [[b1]] <img data-asset-id=\"" + imageAssetId + "\"></p>",
                                     List.of(
                                             new QuestionBody.ClozeBlank(
-                                                    "b1", List.of("ans"), BigDecimal.ONE))));
+                                                    "b1", List.of("ans"), null))));
             createdIds.add(clozeId);
             jdbc.update(
                     "UPDATE questionbank.question_version SET snapshot = jsonb_set(snapshot, '{body,passage}', to_jsonb(?::text), true) WHERE question_id = ?",
@@ -403,7 +402,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.QUESTION_SET,
-                            new BigDecimal("2"),
                             "<p>Set prompt</p>",
                             null,
                             new QuestionBody.QuestionSetBody(
@@ -423,7 +421,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                                             "c1b", "<p>B</p>", false)),
                                                             false),
                                                     null,
-                                                    BigDecimal.ONE,
+                                                    null,
                                                     null,
                                                     null,
                                                     null,
@@ -437,7 +435,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                             null,
                                                             null),
                                                     null,
-                                                    BigDecimal.ONE,
+                                                    null,
                                                     null,
                                                     null,
                                                     null,
@@ -454,7 +452,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.TRUE_FALSE,
-                            BigDecimal.ONE,
                             "<p>TF prompt</p>",
                             null,
                             new QuestionBody.TrueFalseBody(
@@ -466,12 +463,12 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                             + imageAssetId
                                                             + "\"></p>",
                                                     true,
-                                                    new BigDecimal("0.5")),
+                                                    null),
                                             new QuestionBody.TrueFalseStatement(
                                                     "s2",
                                                     "<p>TF stmt 2</p>",
                                                     false,
-                                                    new BigDecimal("0.5"))),
+                                                    null)),
                                     QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
                                     null));
             createdIds.add(tfId);
@@ -480,7 +477,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.MATCHING,
-                            BigDecimal.ONE,
                             "<p>Match prompt</p>",
                             null,
                             new QuestionBody.MatchingBody(
@@ -501,9 +497,9 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                             new QuestionBody.MatchingSide("r2", "<p>Right 2</p>")),
                                     List.of(
                                             new QuestionBody.MatchingPair(
-                                                    "l1", "r1", new BigDecimal("0.5")),
+                                                    "l1", "r1", null),
                                             new QuestionBody.MatchingPair(
-                                                    "l2", "r2", new BigDecimal("0.5"))),
+                                                    "l2", "r2", null)),
                                     false));
             createdIds.add(matchId);
 
@@ -578,7 +574,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
     private UUID createAndReadyQuestion(
             UUID adminId,
             QuestionType type,
-            BigDecimal points,
             String content,
             String solution,
             QuestionBody body)
@@ -591,7 +586,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                         "TH",
                         null,
                         null,
-                        points,
+                        null,
                         List.of(),
                         List.of(),
                         content,

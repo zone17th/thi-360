@@ -2,7 +2,6 @@ package vn.unicom.thi360.questionbank;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,23 +21,23 @@ class QuestionCompositePointsIT extends AbstractIntegrationTest {
     @Autowired private ObjectMapper mapper;
 
     @Test
-    void clozePointsAreSumOfBlankPointsIncludingDefaults() throws Exception {
+    void clozePointsDefaultToOnePerBlank() throws Exception {
         assertDerivedPoints("""
-                {"type":"CLOZE","points":99,"body":{"type":"CLOZE",
+                {"type":"CLOZE","body":{"type":"CLOZE",
                  "passage":"<p>[[a]] [[b]]</p>","blanks":[
-                 {"id":"a","answers":["x"],"points":0.5},
+                 {"id":"a","answers":["x"]},
                  {"id":"b","answers":["y"]}]}}
-                """, "1.5");
+                """, "2");
     }
 
     @Test
-    void setPointsAreSumOfChildPointsIncludingDefaults() throws Exception {
+    void setPointsDefaultToOnePerChild() throws Exception {
         assertDerivedPoints("""
-                {"type":"QUESTION_SET","points":99,"body":{"type":"QUESTION_SET",
+                {"type":"QUESTION_SET","body":{"type":"QUESTION_SET",
                  "passage":"<p>Context</p>","children":[
                  {"type":"SHORT_ANSWER","content":"<p>A</p>","body":{"type":"SHORT_ANSWER","answers":["a"]}},
-                 {"type":"SHORT_ANSWER","content":"<p>B</p>","points":2,"body":{"type":"SHORT_ANSWER","answers":["b"]}}]}}
-                """, "3");
+                 {"type":"SHORT_ANSWER","content":"<p>B</p>","body":{"type":"SHORT_ANSWER","answers":["b"]}}]}}
+                """, "2");
     }
 
     private void assertDerivedPoints(String request, String expected) throws Exception {
@@ -47,7 +46,6 @@ class QuestionCompositePointsIT extends AbstractIntegrationTest {
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.summary.points").value(new BigDecimal(expected).doubleValue()))
                 .andReturn();
         UUID id = UUID.fromString(mapper.readTree(response.getResponse().getContentAsString())
                 .at("/summary/id").asText());

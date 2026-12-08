@@ -177,7 +177,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     });
 
     const editedName = await editFirstRowName(page, id, firstSectionId, "500-retry");
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
 
     await expect(page.getByText(SAVE_ERROR_TEXT).first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
@@ -209,7 +209,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     });
 
     const editedName = await editFirstRowName(page, id, firstSectionId, "412-conflict");
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
 
     await expect(page.getByText(CONFLICT_TEXT).first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: /^Tên nhóm/ })).toHaveValue(editedName);
@@ -236,7 +236,7 @@ test.describe("TSA AC-4: xử lý lỗi 500 / 412 / mất phản hồi khi lưu 
     });
 
     const editedName = await editFirstRowName(page, id, firstSectionId, "lost-reply");
-    const saveButton = page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true });
+    const saveButton = page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true });
     await saveButton.click();
 
     await expect(page.getByText(SAVE_ERROR_TEXT).first()).toBeVisible();

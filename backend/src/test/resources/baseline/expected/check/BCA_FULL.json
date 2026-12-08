@@ -206,7 +206,7 @@
   "partCount" : "n:3",
   "paths" : [ {
     "blocks" : [ {
-      "available" : "n:3",
+      "available" : "n:6",
       "availableSets" : null,
       "blockId" : "uuid-1",
       "blockName" : "Nghị luận xã hội từ 500 chữ",
@@ -252,7 +252,7 @@
       "setSize" : null,
       "subjectCode" : "VAN"
     }, {
-      "available" : "n:39",
+      "available" : "n:84",
       "availableSets" : null,
       "blockId" : "uuid-11",
       "blockName" : "Trắc nghiệm độc lập",
@@ -270,8 +270,8 @@
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:36",
-      "availableSets" : "n:12",
+      "available" : "n:100",
+      "availableSets" : "n:20",
       "blockId" : "uuid-13",
       "blockName" : "Chùm trắc nghiệm",
       "issues" : [ ],
@@ -288,7 +288,7 @@
       "setSize" : "n:3",
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:27",
+      "available" : "n:60",
       "availableSets" : null,
       "blockId" : "uuid-14",
       "blockName" : "Trả lời ngắn",
@@ -934,7 +934,7 @@
     "totalQuestions" : "n:81"
   }, {
     "blocks" : [ {
-      "available" : "n:3",
+      "available" : "n:6",
       "availableSets" : null,
       "blockId" : "uuid-1",
       "blockName" : "Nghị luận xã hội từ 500 chữ",
@@ -980,7 +980,7 @@
       "setSize" : null,
       "subjectCode" : "VAN"
     }, {
-      "available" : "n:39",
+      "available" : "n:84",
       "availableSets" : null,
       "blockId" : "uuid-11",
       "blockName" : "Trắc nghiệm độc lập",
@@ -998,8 +998,8 @@
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:36",
-      "availableSets" : "n:12",
+      "available" : "n:100",
+      "availableSets" : "n:20",
       "blockId" : "uuid-13",
       "blockName" : "Chùm trắc nghiệm",
       "issues" : [ ],
@@ -1016,7 +1016,7 @@
       "setSize" : "n:3",
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:27",
+      "available" : "n:60",
       "availableSets" : null,
       "blockId" : "uuid-14",
       "blockName" : "Trả lời ngắn",

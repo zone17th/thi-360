@@ -168,7 +168,7 @@ public class SolverInputBuilder {
             var filter = filters.get(group);
             if (filter == null || filter.subjectId() == null) return -1;
             var singles = new QuestionSourcePort.Filter(filter.subjectId(), filter.knowledgeGroups(), List.of(), null,
-                    null, null, List.of(), List.of(), null, null, List.of(), List.of(), List.of(),
+                    null, null, List.of(), List.of(), null, List.of(), List.of(), List.of(),
                     filter.additionalKnowledgeGroups(), List.of(), null, filter.additionalEveryChildInScope(),
                     QuestionSourcePort.AudioRequirement.ANY, filter.excludedKnowledge(), null,
                     filter.additionalEveryChildSameNode());
@@ -177,7 +177,7 @@ public class SolverInputBuilder {
             return found.stream().filter(candidate -> candidate.setId() == null).count();
         }
 
-        public enum FilterDimension { ITEM_SHAPE, ANSWER_FORMAT, CHILD_CONDITION, AUDIO, POINTS }
+        public enum FilterDimension { ITEM_SHAPE, ANSWER_FORMAT, CHILD_CONDITION, AUDIO }
 
         /** Source counts in selection units, with one declared filter removed at a time. */
         public record FilterCount(FilterDimension dimension, int required, long withoutFilter, long withFilter) { }
@@ -201,23 +201,19 @@ public class SolverInputBuilder {
             if (!filter.answerFormats().isEmpty()) dimensions.add(FilterDimension.ANSWER_FORMAT);
             if (!filter.childConditions().isEmpty()) dimensions.add(FilterDimension.CHILD_CONDITION);
             if (filter.audioRequirement() != QuestionSourcePort.AudioRequirement.ANY) dimensions.add(FilterDimension.AUDIO);
-            if (filter.requiredPointsPerQuestion() != null || filter.statementPoints() != null) {
-                dimensions.add(FilterDimension.POINTS);
-            }
             if (dimensions.isEmpty()) return List.of();
             try {
                 if (stop.getAsBoolean()) return List.of();
                 var filtered = source.findCandidates(filter, fetchLimit);
                 // If the source was truncated, it cannot establish the exact shortfall.
                 if (filtered.size() >= fetchLimit) return List.of();
-                long available = eligibleUnits(group, filtered, required, true, stop);
+                long available = eligibleUnits(group, filtered, required, stop);
                 if (available >= required) return List.of();
                 List<FilterCount> counts = new ArrayList<>();
                 for (var dimension : dimensions) {
                     if (stop.getAsBoolean()) return List.of();
                     var relaxed = relaxed(filter, dimension);
-                    long without = eligibleUnits(group, source.findCandidates(relaxed, fetchLimit), required,
-                            dimension != FilterDimension.POINTS, stop);
+                    long without = eligibleUnits(group, source.findCandidates(relaxed, fetchLimit), required, stop);
                     if (without >= required) counts.add(new FilterCount(dimension, required, without, available));
                 }
                 return List.copyOf(counts);
@@ -231,7 +227,6 @@ public class SolverInputBuilder {
             return new QuestionSourcePort.Filter(filter.subjectId(), filter.knowledgeGroups(),
                     filter.answerTypes(), filter.questionType(), filter.taskTypeCode(), filter.childAnswerType(),
                     filter.tagCodes(), filter.competencyCodes(),
-                    dimension == FilterDimension.POINTS ? null : filter.requiredPointsPerQuestion(),
                     dimension == FilterDimension.ITEM_SHAPE ? null : filter.itemShape(),
                     dimension == FilterDimension.ANSWER_FORMAT ? List.of() : filter.answerFormats(),
                     dimension == FilterDimension.CHILD_CONDITION ? List.of() : filter.childConditions(),
@@ -242,7 +237,7 @@ public class SolverInputBuilder {
                             : filter.audioRequirement(),
                     filter.excludedKnowledge(), filter.everyChildSameNode(),
                     filter.additionalEveryChildSameNode(),
-                    dimension == FilterDimension.POINTS ? null : filter.statementPoints(), filter.unitRules());
+                    filter.unitRules());
         }
 
         /**
@@ -252,14 +247,14 @@ public class SolverInputBuilder {
          * only when the relaxed pool can actually compose the target.
          */
         private static long eligibleUnits(GroupQuota group, List<QuestionSourcePort.Candidate> candidates,
-                int required, boolean checkPoints, java.util.function.BooleanSupplier stop) {
+                int required, java.util.function.BooleanSupplier stop) {
             if (stop.getAsBoolean()) throw new DiagnosticStopped();
             if (group.kind() != GroupQuota.GroupKind.FLEXIBLE_SET && group.kind() != GroupQuota.GroupKind.RANGED_SET) {
-                return candidates.stream().filter(candidate -> eligible(group, candidate, checkPoints)).count();
+                return candidates.stream().filter(candidate -> eligible(group, candidate)).count();
             }
             long supply = 0;
             for (var candidate : candidates) {
-                if (eligible(group, candidate, checkPoints)) supply += candidate.units().size();
+                if (eligible(group, candidate)) supply += candidate.units().size();
             }
             if (supply == 0) return 0;
             // The target can never be composed beyond the supply, so bound the state by it.
@@ -268,7 +263,7 @@ public class SolverInputBuilder {
             reachable[0] = true;
             for (var candidate : candidates) {
                 if (stop.getAsBoolean()) throw new DiagnosticStopped();
-                if (!eligible(group, candidate, checkPoints)) continue;
+                if (!eligible(group, candidate)) continue;
                 int size = candidate.units().size();
                 for (int sum = limit; sum >= size; sum--) {
                     reachable[sum] |= reachable[sum - size];
@@ -280,7 +275,7 @@ public class SolverInputBuilder {
             return 0;
         }
 
-        private static boolean eligible(GroupQuota group, QuestionSourcePort.Candidate candidate, boolean checkPoints) {
+        private static boolean eligible(GroupQuota group, QuestionSourcePort.Candidate candidate) {
             var units = candidate.units();
             if (units.isEmpty()) return false;
             if (group.kind() == GroupQuota.GroupKind.SET && units.size() != group.setSize()) return false;
@@ -292,8 +287,6 @@ public class SolverInputBuilder {
             for (var unit : units) {
                 if (group.childAnswerType() != null && !group.childAnswerType().equals(unit.answerType().name())) return false;
                 if (group.answerType() != null && !group.answerType().equals(unit.answerType().name())) return false;
-                if (checkPoints && group.requiredPointsPerUnit() != null && (unit.points() == null
-                        || group.requiredPointsPerUnit().compareTo(unit.points()) != 0)) return false;
             }
             return true;
         }
@@ -583,19 +576,12 @@ public class SolverInputBuilder {
             return new QuestionSourcePort.Filter(subject, subtrees,
                     block.questionType() == null ? lockedAnswerTypes(section) : List.of(), block.questionType(), null,
                     block.childAnswerType(), block.tagCodes(), scope == null ? List.of() : scope.competencyCodes(),
-                    points(block), shape(block.itemShape()), answerFormats(block), childConditions(block),
+                    shape(block.itemShape()), answerFormats(block), childConditions(block),
                     slotTags, additionalKnowledge, slotCompetencies, scope == null ? null : scope.everyChildInScope(),
                     additionalEvery, audio(section.audioRequirement()), excluded,
                     // BA 5: a set counts for a SOURCE rule when all its children carry the SAME code of it.
                     allSources.isEmpty() ? null : Boolean.TRUE, additionalSameNode,
-                    evenStatementPoints(kindCode, block) ? SP2E_STATEMENT_POINTS : null, unitRules);
-        }
-
-        /** Points every numbered unit of the group must carry: the block's own, else 1 on a kind with pointsPerQuestion (P-6). */
-        private BigDecimal points(QuestionBlock block) {
-            if (block.requiredPointsPerQuestion() != null) return block.requiredPointsPerQuestion();
-            return rules == null || rules.pointsPerQuestion() == null ? null
-                    : BigDecimal.valueOf(rules.pointsPerQuestion());
+                    unitRules);
         }
 
         GroupQuota group(QuestionBlock block, ResolvedCounts counts, boolean mapid) {
@@ -610,18 +596,18 @@ public class SolverInputBuilder {
                 return new GroupQuota(block.id(), GroupQuota.GroupKind.SINGLE,
                         BlockCounts.rowForm(block) == RowForm.REMAINDER ? null : count,
                         block.questionType() == null ? null : block.questionType().name(), null, null, null,
-                        matrix.quota(), matrix.competencies(), List.of(), points(block), null, null, topics);
+                        matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null, topics);
             }
             String childType = block.childAnswerType() == null ? null : block.childAnswerType().name();
             return switch (BlockCounts.setForm(block)) {
                 case FIXED -> new GroupQuota(block.id(), GroupQuota.GroupKind.SET, null, null, block.setCount(),
-                        block.setSize(), childType, matrix.quota(), matrix.competencies(), List.of(), points(block),
+                        block.setSize(), childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(),
                         null, null, topics);
                 case FLEXIBLE -> new GroupQuota(block.id(), GroupQuota.GroupKind.FLEXIBLE_SET, count, null, null,
-                        null, childType, matrix.quota(), matrix.competencies(), List.of(), points(block), null, null,
+                        null, childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null,
                         topics);
                 case RANGED -> new GroupQuota(block.id(), GroupQuota.GroupKind.RANGED_SET, count, null, null, null,
-                        childType, matrix.quota(), matrix.competencies(), List.of(), points(block), null, null,
+                        childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null,
                         topics, setRange(block));
             };
         }
@@ -808,41 +794,6 @@ public class SolverInputBuilder {
         }
     }
 
-    /** SP2E scores a True/False question 0.2 a statement (UNI-2700, FU-BE9-2): the points each statement must carry. */
-    static final BigDecimal SP2E_STATEMENT_POINTS = new BigDecimal("0.2");
-
-    /**
-     * Whether the group takes only True/False questions that split their points evenly, 0.2 a statement: the exam kind
-     * is SP2E and the block itself is scored per statement. Both conditions are read: the kind alone does not decide
-     * (a COUNT_TABLE block of an SP2E exam keeps the approved table), and the scoring method alone does not either
-     * (the same question stays usable in THPTQG). Applied by the source filter and by the check.
-     */
-    static boolean evenStatementPoints(String kindCode, QuestionBlock block) {
-        return "SP2E".equals(kindCode) && block.questionType() == QuestionType.TRUE_FALSE
-                && block.expectedScoring() != null && "PER_STATEMENT".equals(block.expectedScoring().trueFalseMethod());
-    }
-
-    /** The ids of the blocks of a draft that take statements of equal points (see {@link #evenStatementPoints}); empty off SP2E. */
-    static Set<String> evenStatementBlockIds(String kindCode, ExamStructureDocument document) {
-        Set<String> ids = new HashSet<>();
-        if (!"SP2E".equals(kindCode)) return ids;
-        for (ExamPart part : document.parts()) {
-            List<ExamSection> sections = new ArrayList<>(part.sections());
-            sections.addAll(part.subjectPool());
-            for (ExamPartOption option : part.options()) {
-                sections.addAll(option.sections());
-                for (QuestionBlock block : option.blocks()) {
-                    if (evenStatementPoints(kindCode, block)) ids.add(block.id());
-                }
-            }
-            for (ExamSection section : sections) {
-                for (QuestionBlock block : section.blocks()) {
-                    if (evenStatementPoints(kindCode, block)) ids.add(block.id());
-                }
-            }
-        }
-        return ids;
-    }
 
     static QuestionSourcePort.ItemShape shape(vn.unicom.thi360.exam.domain.ItemShape shape) {
         return shape == null ? null : new QuestionSourcePort.ItemShape(shape.statements(), shape.leftItems(),

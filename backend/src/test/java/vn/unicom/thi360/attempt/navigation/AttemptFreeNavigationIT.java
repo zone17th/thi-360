@@ -17,7 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -1787,7 +1786,7 @@ class AttemptFreeNavigationIT extends AbstractIntegrationTest {
                                     "NB",
                                     null,
                                     null,
-                                    BigDecimal.ONE,
+                                    null,
                                     List.of(),
                                     List.of(),
                                     "<p>AT-8 audio question</p>",

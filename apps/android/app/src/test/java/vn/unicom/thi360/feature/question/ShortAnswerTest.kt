@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -25,6 +26,7 @@ import vn.unicom.thi360.core.network.generated.model.ShortAnswerValue
 import vn.unicom.thi360.feature.question.model.AnswerFormat
 import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.QuestionMode
+import vn.unicom.thi360.feature.question.ui.QuestionTestTags
 import vn.unicom.thi360.feature.question.ui.QuestionView
 
 @RunWith(RobolectricTestRunner::class)
@@ -111,6 +113,32 @@ class ShortAnswerTest {
         }
         composeRule.waitForIdle()
         assertEquals(ShortAnswerValue(text = verbatim), emitted.last())
+    }
+
+    @Test
+    fun noteIsHiddenWhenTheQuestionHasNoInputHintOrFormatHintAndShownOtherwise() {
+        var item by mutableStateOf(
+            QuestionItem.ShortAnswer(
+                id = "sa-plain",
+                displayNo = 10,
+                stem = "<p>Thủ đô của Việt Nam?</p>",
+                answerFormat = AnswerFormat.TEXT,
+                inputHint = null,
+            ),
+        )
+        composeRule.setContent {
+            QuestionTestHost {
+                QuestionView(item = item, answer = null, mode = QuestionMode.Answering, onAnswer = {})
+            }
+        }
+        composeRule.onNodeWithTag(QuestionTestTags.SHORT_ANSWER_NOTE).assertDoesNotExist()
+
+        composeRule.runOnIdle { item = item.copy(inputHint = "Viết hoa chữ cái đầu") }
+        composeRule.onNodeWithTag(QuestionTestTags.SHORT_ANSWER_NOTE).assertIsDisplayed()
+        composeRule.onNodeWithText("Viết hoa chữ cái đầu", substring = true).assertIsDisplayed()
+
+        composeRule.runOnIdle { item = item.copy(inputHint = " ", answerFormat = AnswerFormat.INTEGER) }
+        composeRule.onNodeWithTag(QuestionTestTags.SHORT_ANSWER_NOTE).assertIsDisplayed()
     }
 
     @Test

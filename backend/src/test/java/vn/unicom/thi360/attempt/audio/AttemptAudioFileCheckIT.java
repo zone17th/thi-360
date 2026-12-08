@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -563,7 +562,7 @@ class AttemptAudioFileCheckIT extends AbstractIntegrationTest {
                         "TH",
                         null,
                         null,
-                        BigDecimal.ONE,
+                        null,
                         List.of(),
                         List.of(),
                         "<p>Audio test " + prefix + "</p>",

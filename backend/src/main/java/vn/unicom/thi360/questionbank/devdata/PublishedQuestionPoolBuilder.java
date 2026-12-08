@@ -240,7 +240,8 @@ public class PublishedQuestionPoolBuilder {
 
     /**
      * The fixed families plus the H-SCA chemistry short answers: their answers are ions and symbol strings and are listed
-     * in the constants file, so a test can type them.
+     * in the constants file, so a test can type them; their tag scopes the short-answer group of the H-SCA chemistry
+     * exam to them.
      */
     private List<PoolSpec> specs() {
         JsonNode chemistry = constants().path("hscaChemistry");
@@ -250,7 +251,8 @@ public class PublishedQuestionPoolBuilder {
         if (!answers.isEmpty()) {
             specs.add(PoolSpec.of(chemistry.path("familyCode").asText(), "HOA", QuestionType.SHORT_ANSWER, answers.size(),
                     "0.25").formats(vn.unicom.thi360.questionbank.spi.AnswerFormat.valueOf(
-                            chemistry.path("answerFormat").asText())).chemAnswers(answers));
+                            chemistry.path("answerFormat").asText())).chemAnswers(answers)
+                    .tags(chemistry.path("tagCode").asText()));
         }
         return specs;
     }

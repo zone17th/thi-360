@@ -76,9 +76,12 @@ class ExamCheckUnitEvidenceTests {
         assertThat(facts.get(1).hasScoringRule()).isFalse();
     }
 
-    /** FU-BE9-2: a True/False question of an SP2E block scored per statement must carry 0.2 a statement; no other block is asked. */
+    /**
+     * UNI-3061: points no longer belong to the bank; statement points stored on old versions are not checked any more
+     * (FU-BE9-2 is replaced by the exam's scoring sheet): uneven statements raise no witness issue.
+     */
     @Test
-    void unevenStatementPointsAreReportedOnlyInAPerStatementSp2eBlock() throws Exception {
+    void statementPointsOfTheBankAreNoLongerChecked() throws Exception {
         var mapper = new ObjectMapper();
         String structure = """
                 {"parts":[{"id":"p","sections":[{"id":"s","subjectCode":"LY","questionCount":1,"blocks":[
@@ -106,18 +109,14 @@ class ExamCheckUnitEvidenceTests {
 
         var sp2e = ExamCheckUnitEvidence.ownedWitnessFacts(source, attachments, document, List.of(path), Map.of(), "SP2E")
                 .get(0L).stream().map(ExamCheckUnitEvidence.OwnedFact::fact).toList();
-        assertThat(sp2e).extracting(fact -> fact.location().blockId() + ":" + fact.questionCode() + ":" + fact.statementPointsEven())
-                .containsExactly("per:EVEN:true", "per:UNEVEN:false", "table:UNEVEN:null");
+        assertThat(sp2e).extracting(fact -> fact.location().blockId() + ":" + fact.questionCode())
+                .containsExactly("per:EVEN", "per:UNEVEN", "table:UNEVEN");
         var rules = new ExamCheckRules(mapper, new vn.unicom.thi360.exam.domain.Exam(UUID.randomUUID(), "E", "E", null,
                 "FULL", "SHARED", 60, null, "RAW", java.time.Instant.now(), UUID.randomUUID()), document);
-        var issues = rules.witnessIssues(sp2e);
-        assertThat(issues).hasSize(1);
-        assertThat(issues.getFirst().path("code").asText()).isEqualTo("STATEMENT_POINTS_UNEVEN");
-        assertThat(issues.getFirst().path("severity").asText()).isEqualTo("ERROR");
-        assertThat(issues.getFirst().path("blockId").asText()).isEqualTo("per");
+        assertThat(rules.witnessIssues(sp2e)).isEmpty();
 
         var thptqg = ExamCheckUnitEvidence.ownedWitnessFacts(source, attachments, document, List.of(path), Map.of(), "THPTQG")
                 .get(0L).stream().map(ExamCheckUnitEvidence.OwnedFact::fact).toList();
-        assertThat(thptqg).extracting(ExamCheckRules.WitnessFact::statementPointsEven).containsOnlyNulls();
+        assertThat(rules.witnessIssues(thptqg)).isEmpty();
     }
 }

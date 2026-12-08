@@ -141,8 +141,7 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
             UUID competencyId = rs.getObject("competency_id", UUID.class);
             String competency = codes.get(competencyId);
             if (!scoringByUnit.containsKey(unitId)) {
-                scoringByUnit.put(unitId, scoring(rs.getString("unit_tf_method"), rs.getString("unit_tf_table"),
-                        rs.getString("unit_mc_rule")));
+                scoringByUnit.put(unitId, scoring(rs.getString("unit_tf_method"), rs.getString("unit_mc_rule")));
             }
             String answerFormat = rs.getString("answer_format");
             Unit unit = new Unit(unitId, rs.getString("reference"),
@@ -160,19 +159,14 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
             grouped.computeIfAbsent(root, ignored -> new ArrayList<>()).add(unit);
             if (!candidates.containsKey(root)) {
                 String type = rs.getString("root_type");
-                ScoringDetails rootScoring = root.equals(unitId) ? scoringByUnit.get(unitId)
-                        : scoring(rs.getString("root_tf_method"), rs.getString("root_tf_table"), rs.getString("root_mc_rule"));
                 candidates.put(root, new Candidate(root, rs.getInt("version_no"),
                         type.equals("QUESTION_SET") || type.equals("CLOZE") ? root : null,
                         grouped.get(root), codes.get(rs.getObject("task_type_item_id", UUID.class)),
-                        rs.getString("scoring_rule"), rootScoring == null ? null : rootScoring.trueFalseMethod(),
-                        rootScoring == null ? null : rootScoring.trueFalseTable(),
-                        rootScoring == null ? null : rootScoring.multipleChoiceRule(), rs.getString("root_code")));
+                        rs.getString("scoring_rule"), rs.getString("root_code")));
             }
         });
         return candidates.values().stream().map(c -> new Candidate(c.questionId(), c.versionNo(), c.setId(),
-                List.copyOf(c.units()), c.taskTypeCode(), c.scoringRule(), c.trueFalseMethod(),
-                c.trueFalseTable(), c.multipleChoiceRule(), c.code())).toList();
+                List.copyOf(c.units()), c.taskTypeCode(), c.scoringRule(), c.code())).toList();
     }
 
     @Override
@@ -202,21 +196,20 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
         if (filter == null || limit <= 0 || filter.questionType() != QuestionType.QUESTION_SET) return List.of();
         List<ChildCondition> conditions = filter.childConditions() == null ? List.of() : filter.childConditions();
         UnitRules unitRules = filter.unitRules();
-        BigDecimal requiredPoints = filter.requiredPointsPerQuestion();
-        if (conditions.isEmpty() && !hasUnitRules(unitRules) && requiredPoints == null) return List.of();
+        if (conditions.isEmpty() && !hasUnitRules(unitRules)) return List.of();
 
         Filter relaxed = new Filter(filter.subjectId(), filter.knowledgeGroups(), filter.answerTypes(),
                 filter.questionType(), filter.taskTypeCode(), filter.childAnswerType(), filter.tagCodes(),
-                filter.competencyCodes(), null, filter.itemShape(), filter.answerFormats(), List.of(),
+                filter.competencyCodes(), filter.itemShape(), filter.answerFormats(), List.of(),
                 filter.additionalTagGroups(), filter.additionalKnowledgeGroups(), filter.additionalCompetencyGroups(),
                 filter.everyChildInScope(), filter.additionalEveryChildInScope(), filter.audioRequirement(),
                 filter.excludedKnowledge(), filter.everyChildSameNode(), filter.additionalEveryChildSameNode(),
-                filter.statementPoints(), null);
+                null);
         var params = new MapSqlParameterSource();
         String sql = roots(List.of(relaxed), params, limit, " and q.type = 'QUESTION_SET'") + """
                 children as (
                   select r.id root_id, r.code root_code, c.id child_id, c.position, c.type child_type,
-                         c.level_item_id own_level_id, c.points,
+                         c.level_item_id own_level_id,
                          """ + jsonArrayLength("cv.snapshot", "{body,statements}") + " as statement_count,\n"
                          + "         " + jsonArrayLength("cv.snapshot", "{body,options}") + " as option_count,\n"
                          + "         " + jsonArrayLength("cv.snapshot", "{body,left}") + " as left_count,\n"
@@ -252,7 +245,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                 set.children().put(rs.getInt("position") + 1, new ChildRow(
                         QuestionType.valueOf(rs.getString("child_type")),
                         rs.getObject("own_level_id", UUID.class),
-                        rs.getBigDecimal("points"),
                         rs.getInt("statement_count"),
                         rs.getInt("option_count"),
                         rs.getInt("left_count"),
@@ -290,18 +282,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                             byPos.computeIfAbsent(entry.getKey(), ignored -> new LinkedHashMap<>()));
                 }
             }
-            if (requiredPoints != null) {
-                for (var entry : set.children().entrySet()) {
-                    ChildRow child = entry.getValue();
-                    if (child.points() != null && child.points().compareTo(requiredPoints) != 0) {
-                        int pos = entry.getKey();
-                        byPos.computeIfAbsent(pos, ignored -> new LinkedHashMap<>())
-                                .putIfAbsent(RejectionDimension.POINTS, new SetRejection(
-                                        set.code(), pos, RejectionDimension.POINTS,
-                                        formatDecimal(requiredPoints), formatDecimal(child.points())));
-                    }
-                }
-            }
             for (Map<RejectionDimension, SetRejection> byDim : byPos.values()) {
                 rejections.addAll(byDim.values());
             }
@@ -309,7 +289,7 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
         return List.copyOf(rejections);
     }
 
-    private record ChildRow(QuestionType type, UUID ownLevelId, BigDecimal points, int statementCount,
+    private record ChildRow(QuestionType type, UUID ownLevelId, int statementCount,
             int optionCount, int leftCount, int rightCount, List<UUID> knowledgeIds) {}
 
     private record SetData(String code, Map<Integer, ChildRow> children) {}
@@ -430,29 +410,8 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
         return values.stream().map(Enum::name).collect(Collectors.joining(","));
     }
 
-    private static String formatDecimal(BigDecimal value) {
-        return value.compareTo(BigDecimal.ZERO) == 0 ? "0" : value.stripTrailingZeros().toPlainString();
-    }
-
-    private ScoringDetails scoring(String method, String tableJson, String multipleChoiceRule) throws SQLException {
-        List<BigDecimal> table = null;
-        if (tableJson != null) {
-            try {
-                JsonNode node = mapper.readTree(tableJson);
-                if (!node.isNull()) {
-                    if (!node.isArray()) throw new SQLException("Invalid serving scoring table");
-                    table = new ArrayList<>(node.size());
-                    for (JsonNode value : node) {
-                        if (!value.isNumber()) throw new SQLException("Invalid serving scoring table value");
-                        table.add(value.decimalValue());
-                    }
-                }
-            } catch (JsonProcessingException e) {
-                throw new SQLException("Invalid serving scoring table", e);
-            }
-        }
-        return method == null && table == null && multipleChoiceRule == null
-                ? null : new ScoringDetails(method, table, multipleChoiceRule);
+    private static ScoringDetails scoring(String method, String multipleChoiceRule) {
+        return method == null && multipleChoiceRule == null ? null : new ScoringDetails(method, multipleChoiceRule);
     }
 
     @Override
@@ -646,26 +605,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
             for (int j = 0; j < f.childConditions().size(); j++) {
                 parts.add(childConditionPredicate(f.childConditions().get(j), p, j, params));
             }
-        }
-        if (f.requiredPointsPerQuestion() != null) {
-            params.addValue(p + "points", f.requiredPointsPerQuestion());
-            parts.add("(case when q.type='QUESTION_SET' then not exists (select 1 "
-                    + "from questionbank.question c where c.parent_id=q.id and c.deleted_at is null "
-                    + "and c.points <> :" + p + "points) when q.type='CLOZE' then not exists "
-                    + "(select 1 from jsonb_array_elements(v.snapshot #> '{body,blanks}') b "
-                    + "where (b->>'points')::numeric <> :" + p + "points) else q.points = :" + p + "points end)");
-        }
-        if (f.statementPoints() != null) {
-            // FU-BE9-2: every statement of a TRUE_FALSE question carries exactly this many points (SP2E, 0.2 each).
-            params.addValue(p + "statementPoints", f.statementPoints());
-            parts.add("(q.type <> 'TRUE_FALSE' or (jsonb_typeof(v.snapshot #> '{body,statements}') = 'array' "
-                    + "and jsonb_array_length(case when jsonb_typeof(v.snapshot #> '{body,statements}') = 'array' "
-                    + "then v.snapshot #> '{body,statements}' else '[]'::jsonb end) > 0 "
-                    + "and not exists (select 1 from jsonb_array_elements(case "
-                    + "when jsonb_typeof(v.snapshot #> '{body,statements}') = 'array' "
-                    + "then v.snapshot #> '{body,statements}' else '[]'::jsonb end) st "
-                    + "where case when jsonb_typeof(st->'points') = 'number' "
-                    + "then (st->>'points')::numeric <> :" + p + "statementPoints else true end)))");
         }
         if (f.audioRequirement() == AudioRequirement.REQUIRED) {
             parts.add(rootHasAudio());
@@ -957,7 +896,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          q.competency_item_id, q.points, q.task_type_item_id,
                          coalesce(v.snapshot #>> '{body,scoringRule}', v.snapshot #>> '{body,scoringMethod}') scoring_rule,
                          v.snapshot #>> '{body,scoringMethod}' root_tf_method,
-                         (v.snapshot #> '{body,scoreTable}')::text root_tf_table,
                          v.snapshot #>> '{body,scoringRule}' root_mc_rule,
                          case when q.type = 'TRUE_FALSE' then case when jsonb_typeof(v.snapshot #> '{body,statements}') = 'array'
                                    then jsonb_array_length(v.snapshot #> '{body,statements}') else 0 end
@@ -985,8 +923,7 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          r.grade_item_id own_grade_id, r.level_item_id own_level_id,
                          r.competency_item_id competency_id, r.points, 0::bigint unit_order,
                          r.task_type_item_id, r.code root_code, r.code unit_code,
-                         r.scoring_rule, r.root_tf_method, r.root_tf_table, r.root_mc_rule,
-                         r.root_tf_method unit_tf_method, r.root_tf_table unit_tf_table, r.root_mc_rule unit_mc_rule,
+                         r.scoring_rule, r.root_tf_method unit_tf_method, r.root_mc_rule unit_mc_rule,
                          r.root_command_count command_count, r.root_statement_count statement_count,
                          r.root_left_count left_count, r.root_right_count right_count,
                          r.root_answer_format answer_format, r.root_has_attachment has_attachment
@@ -997,9 +934,8 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          c.grade_item_id, c.level_item_id,
                          coalesce(c.competency_item_id, r.competency_item_id), c.points, c.position::bigint,
                          r.task_type_item_id, r.code, c.code,
-                         r.scoring_rule, r.root_tf_method, r.root_tf_table, r.root_mc_rule,
+                         r.scoring_rule,
                          cv.snapshot #>> '{body,scoringMethod}',
-                         (cv.snapshot #> '{body,scoreTable}')::text,
                          cv.snapshot #>> '{body,scoringRule}',
                          case when c.type = 'TRUE_FALSE' then case when jsonb_typeof(cv.snapshot #> '{body,statements}') = 'array'
                                    then jsonb_array_length(cv.snapshot #> '{body,statements}') else 0 end
@@ -1023,8 +959,7 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          r.competency_item_id,
                          (b.value->>'points')::numeric, b.ordinality,
                          r.task_type_item_id, r.code, r.code,
-                         r.scoring_rule, r.root_tf_method, r.root_tf_table, r.root_mc_rule,
-                         r.root_tf_method, r.root_tf_table, r.root_mc_rule,
+                         r.scoring_rule, r.root_tf_method, r.root_mc_rule,
                          1, null::integer, null::integer, null::integer, null::text, r.root_has_attachment
                   from roots r
                   cross join lateral jsonb_array_elements(r.cloze_blanks) with ordinality b(value, ordinality)

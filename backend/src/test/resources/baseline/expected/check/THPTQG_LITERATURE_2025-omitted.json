@@ -274,7 +274,7 @@
         "setSize" : "n:5",
         "subjectCode" : "VAN"
       }, {
-        "available" : "n:3",
+        "available" : "n:12",
         "availableSets" : null,
         "blockId" : "uuid-4",
         "blockName" : "Viết đoạn văn (khoảng 200 chữ)",

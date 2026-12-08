@@ -30,15 +30,16 @@ class ExamCheckDiagnosticTests {
     }
 
     @Test
-    void servingScoringComparesMethodsTablesAndMultipleChoiceRules() {
+    void servingScoringComparesMethodsAndMultipleChoiceRules() {
+        // UNI-3061: the block's True/False table is points (the exam's scoring sheet) and is not compared.
         var expected = new BlockExpectedScoring("TABLE", List.of(new BigDecimal("0.50"), BigDecimal.ONE), "PARTIAL");
         assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE,
-                new ScoringDetails("TABLE", List.of(new BigDecimal("0.5"), new BigDecimal("1.0")), null)))).isFalse();
+                new ScoringDetails("TABLE", null)))).isFalse();
         assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE,
-                new ScoringDetails("TABLE", List.of(new BigDecimal("0.25"), BigDecimal.ONE), null)))).isTrue();
+                new ScoringDetails("PER_STATEMENT", null)))).isTrue();
         assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE, null))).isTrue();
         assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.MULTIPLE_CHOICE,
-                new ScoringDetails(null, null, "ALL_OR_NOTHING")))).isTrue();
+                new ScoringDetails(null, "ALL_OR_NOTHING")))).isTrue();
         assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.SINGLE_CHOICE, null))).isFalse();
     }
 

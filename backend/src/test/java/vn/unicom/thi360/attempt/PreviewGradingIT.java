@@ -719,6 +719,10 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                   "sections":[{"id":"s1","subjectCode":"%s","questionCount":1,
                     "blocks":[{"id":"b1","name":"MC","questionType":"MULTIPLE_CHOICE","questionCount":1,"requiredPointsPerQuestion":1}]}],"options":[]}]
                 """.formatted(subject.code()), 1);
+        // UNI-3061: the exam's scoring gives half the points to one of the two correct options.
+        insertScoring(bcaExam, """
+                [{"blockId":"b1","rule":{"mode":"MULTI_ANSWER","points":1,
+                  "multiAnswer":{"oneCorrect":0.5,"missing":0.5,"mixed":0}}}]""");
         jdbc.update("UPDATE exam.exam SET max_score = 1.0 WHERE id = ?", bcaExam);
         UUID bcaPreview = generatePreview(bcaExam);
         JsonNode bcaRes = gradeOk(
@@ -840,7 +844,7 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
     }
 
     @Test
-    void vsatTrialKeepsProportional() throws Exception {
+    void vsatTrialUsesTheExamsMultiAnswerLevels() throws Exception {
         Subject s1 = createSubject();
         Subject s2 = createSubject();
         UUID qThreePt = insertMultipleChoicePartialThreeCorrect(s1, new BigDecimal("3.00"));
@@ -855,6 +859,12 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                       "blocks":[{"id":"b2","name":"MC 1pt","questionType":"MULTIPLE_CHOICE","questionCount":1,"requiredPointsPerQuestion":1.0}]}
                   ]}]
                 """.formatted(s1.code(), s2.code()), 2);
+        // UNI-3061: partial credit for two of three correct options is a level of the exam's scoring.
+        insertScoring(vsatExam, """
+                [{"blockId":"b1","rule":{"mode":"MULTI_ANSWER","points":3,
+                  "multiAnswer":{"oneCorrect":1,"missing":2,"mixed":0}}},
+                 {"blockId":"b2","rule":{"mode":"MULTI_ANSWER","points":1,
+                  "multiAnswer":{"oneCorrect":0.3333,"missing":0.6667,"mixed":0}}}]""");
 
         UUID previewId = generatePreview(vsatExam);
         Map<String, Object> answers = new LinkedHashMap<>();
@@ -867,12 +877,12 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
 
         JsonNode threePtItem = findGradedItem(res.path("items"), qThreePt);
         assertThat(threePtItem.path("outcome").asText()).isEqualTo("PARTIAL");
-        // Proportional 2/3 of 3.00 = 2.00 (NOT half-credit 1.50)
+        // Level "missing" of b1: 2.00
         assertThat(threePtItem.path("earnedPoints").decimalValue()).isEqualByComparingTo("2.00");
 
         JsonNode onePtItem = findGradedItem(res.path("items"), qOnePt);
         assertThat(onePtItem.path("outcome").asText()).isEqualTo("PARTIAL");
-        // Proportional 2/3 of 1.00 = 0.6667
+        // Level "missing" of b2: 0.6667
         assertThat(onePtItem.path("earnedPoints").decimalValue()).isEqualByComparingTo("0.6667");
 
         // Exact 2 + 2/3 = 8/3 -> rounded HALF_UP once to 2.67
@@ -999,6 +1009,11 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                 examId,
                 "{\"parts\":" + partsJson + "}");
         return examId;
+    }
+
+    private void insertScoring(UUID examId, String rowsJson) {
+        jdbc.update("insert into exam.exam_scoring (exam_id, sheet) values (?, cast(? as jsonb))",
+                examId, "{\"rows\":" + rowsJson + "}");
     }
 
     private Subject createSubject() {

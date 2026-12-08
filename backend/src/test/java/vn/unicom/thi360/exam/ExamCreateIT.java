@@ -283,7 +283,7 @@ class ExamCreateIT extends AbstractIntegrationTest {
                 """, UUID.class);
         var filter = new QuestionSourcePort.Filter(english, List.of(List.of(node)), List.of(),
                 QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE, List.of("ANH_DOC_HIEU"), List.of(),
-                new java.math.BigDecimal("0.25"), null, List.of(), List.of());
+                null, List.of(), List.of());
         var candidates = questionSource.findCandidates(filter, 100_000);
         org.assertj.core.api.Assertions.assertThat(candidates).isNotEmpty();
         org.assertj.core.api.Assertions.assertThat(candidates.stream().mapToInt(c -> c.units().size()).sum())
@@ -825,17 +825,8 @@ class ExamCreateIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
         String id = exam.path("id").asText();
         org.assertj.core.api.Assertions.assertThat(checkCodes(id)).doesNotContain("POINTS_TOTAL_MISMATCH");
-        var structure = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", id)
-                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
-        var parts = (com.fasterxml.jackson.databind.node.ArrayNode) structure.path("parts").deepCopy();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) parts.get(0).path("sections").get(0).path("blocks").get(0))
-                .put("requiredPointsPerQuestion", 11);
-        var request = mapper.createObjectNode().put("expectedRevision", structure.path("revision").asLong());
-        request.set("parts", parts);
-        mockMvc.perform(put("/api/v1/admin/exams/{id}/structure", id).with(asUser(Permissions.EXAM_MODIFY))
-                        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
-                .andExpect(status().isOk());
+        // UNI-3061: points per question come from the scoring sheet (the structure value is mirrored from it).
+        setFirstBlockPoints(id, 11);
         org.assertj.core.api.Assertions.assertThat(checkCodes(id)).contains("POINTS_TOTAL_MISMATCH");
     }
 
@@ -909,17 +900,8 @@ class ExamCreateIT extends AbstractIntegrationTest {
         assertThat(loaded.path("referenceMax").decimalValue()).isEqualByComparingTo("300");
         assertThat(loaded.path("maxScore").decimalValue()).isEqualByComparingTo("300");
         assertThat(checkCodes(id)).doesNotContain("POINTS_TOTAL_MISMATCH");
-        var structure = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", id)
-                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
-        var parts = (com.fasterxml.jackson.databind.node.ArrayNode) structure.path("parts").deepCopy();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) parts.get(0).path("sections").get(0).path("blocks").get(0))
-                .put("requiredPointsPerQuestion", 11);
-        var request = mapper.createObjectNode().put("expectedRevision", structure.path("revision").asLong());
-        request.set("parts", parts);
-        mockMvc.perform(put("/api/v1/admin/exams/{id}/structure", id).with(asUser(Permissions.EXAM_MODIFY))
-                        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
-                .andExpect(status().isOk());
+        // UNI-3061: points per question come from the scoring sheet (the structure value is mirrored from it).
+        setFirstBlockPoints(id, 11);
         assertThat(checkCodes(id)).contains("POINTS_TOTAL_MISMATCH");
     }
 
@@ -995,6 +977,41 @@ class ExamCreateIT extends AbstractIntegrationTest {
                 + "\"expectedRevision\":" + part.path("revision").asLong() + "}");
         assertThat(subject.path("maxScore").decimalValue()).isEqualByComparingTo("150");
         assertThat(subject.path("referenceMax").decimalValue()).isEqualByComparingTo("200");
+    }
+
+    /** Gives the first block of the structure its own WHOLE_ITEM rule worth {@code points}; other rules are kept. */
+    private void setFirstBlockPoints(String id, int points) throws Exception {
+        var structure = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", id)
+                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        String blockId = structure.path("parts").get(0).path("sections").get(0).path("blocks").get(0).path("id").asText();
+        var scoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", id)
+                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        var request = mapper.createObjectNode().put("expectedRevision", scoring.path("revision").asLong());
+        if (!scoring.path("examRule").isMissingNode() && !scoring.path("examRule").isNull()) {
+            request.set("examRule", scoring.path("examRule"));
+        }
+        request.set("scopeRules", scoring.path("scopeRules"));
+        var rows = request.putArray("rows");
+        boolean found = false;
+        for (var row : scoring.path("rows")) {
+            boolean target = blockId.equals(row.path("blockId").asText());
+            found |= target;
+            if (!target && (row.path("rule").isMissingNode() || row.path("rule").isNull())) continue;
+            var out = rows.addObject().put("blockId", row.path("blockId").asText());
+            if (target) {
+                out.putObject("rule").put("mode", "WHOLE_ITEM").put("points", points).put("wrongPoints", 0)
+                        .put("blankPoints", 0);
+            } else {
+                out.set("rule", row.path("rule"));
+                if (row.hasNonNull("groupTotal")) out.set("groupTotal", row.path("groupTotal"));
+            }
+        }
+        assertThat(found).as("scoring row for block %s", blockId).isTrue();
+        mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", id).with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
+                .andExpect(status().isOk());
     }
 
     private java.util.Set<String> checkCodes(String id) throws Exception {

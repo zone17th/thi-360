@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
@@ -110,7 +109,7 @@ abstract class AbstractAttemptAssetCacheIT extends AbstractAttemptDsIT {
                         "TH",
                         null,
                         null,
-                        BigDecimal.ONE,
+                        null,
                         List.of(),
                         List.of(),
                         contentHtml,

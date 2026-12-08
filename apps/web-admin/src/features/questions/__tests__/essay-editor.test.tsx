@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe("soan cau Tu luan", () => {
-  it("tieu chi tuy chon, co thi tong diem phai khop diem cua cau; huong dan cham bat buoc", async () => {
+  it("tieu chi tuy chon, chi hien tong diem tieu chi, khong so voi diem cau (UNI-3061); huong dan cham bat buoc", async () => {
     const user = userEvent.setup();
     renderEn(<QuestionEditorView mode="create" type="ESSAY" />);
     const section = (await screen.findByRole("heading", { name: "Grading guide" })).closest("section");
@@ -32,11 +32,12 @@ describe("soan cau Tu luan", () => {
     expect(first).toHaveFocus();
     rich(first).set("<p>Lap luan</p>");
     await user.type(within(section).getByRole("textbox", { name: "Criterion 1 points" }), "0,5");
-    expect(within(section).getByText("Criteria total 0.5 / 1: does not match the question points yet")).toBeInTheDocument();
+    expect(within(section).getByText("Criteria total 0.5")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Points/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Save draft" }));
-    expect(await screen.findByText("The criteria must add up to the question points.")).toBeInTheDocument();
-    expect(screen.getByText("Enter the grading guide.")).toBeInTheDocument();
+    expect(await screen.findByText("Enter the grading guide.")).toBeInTheDocument();
+    expect(screen.queryByText(/must add up/)).not.toBeInTheDocument();
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
@@ -51,53 +52,16 @@ describe("soan cau Tu luan", () => {
     );
     await user.click(screen.getByRole("button", { name: "Delete criterion 4" }));
     expect(screen.queryByRole("textbox", { name: "Criterion 4 description" })).not.toBeInTheDocument();
-    expect(screen.getByText("Criteria total 1.5 / 2: does not match the question points yet")).toBeInTheDocument();
+    expect(screen.getByText(/^Criteria total \d/)).toBeInTheDocument();
   });
 });
 
-describe("bang diem Dung/Sai va quy tac nhieu dap an", () => {
-  it("them y thi bang chia deu lai; nap bang mau THPTQG cho cau 4 y", async () => {
-    const user = userEvent.setup();
+describe("cach cham Dung/Sai va quy tac nhieu dap an", () => {
+  it("Dung/Sai chi chon cach cham, khong con bang diem hay o Diem (UNI-3061)", async () => {
     renderEn(<QuestionEditorView mode="create" type="TRUE_FALSE" />);
-    const table = await screen.findByRole("group", { name: "Score by number of correct statements" });
-    expect(within(table).getAllByRole("textbox").map((input) => (input as HTMLInputElement).value)).toEqual(["0.5", "1"]);
-
-    await user.click(within(table).getByRole("button", { name: "From exam template…" }));
-    expect(await screen.findByRole("menuitem", { name: /THPTQG/ })).toHaveAttribute("aria-disabled", "true");
-    await user.keyboard("{Escape}");
-
-    await user.click(screen.getByRole("button", { name: "Add statement" }));
-    await user.click(screen.getByRole("button", { name: "Add statement" }));
-    expect(within(table).getAllByRole("textbox").map((input) => (input as HTMLInputElement).value)).toEqual([
-      "0.25",
-      "0.5",
-      "0.75",
-      "1",
-    ]);
-
-    await user.click(within(table).getByRole("button", { name: "From exam template…" }));
-    await user.click(await screen.findByRole("menuitem", { name: /THPTQG/ }));
-    expect(within(table).getAllByRole("textbox").map((input) => (input as HTMLInputElement).value)).toEqual([
-      "0.1",
-      "0.25",
-      "0.5",
-      "1",
-    ]);
-  });
-
-  it("doi diem cua cau thi bang diem nhan theo ti le", async () => {
-    const user = userEvent.setup();
-    renderEn(<QuestionEditorView mode="edit" questionId="q-8004" />);
-    const table = await screen.findByRole("group", { name: "Score by number of correct statements" });
-    const points = screen.getByRole("textbox", { name: /^Points/ });
-    await user.clear(points);
-    await user.type(points, "2");
-    expect(within(table).getAllByRole("textbox").map((input) => (input as HTMLInputElement).value)).toEqual([
-      "0.2",
-      "0.5",
-      "1",
-      "2",
-    ]);
+    expect(await screen.findByRole("radio", { name: /By number of correct statements/ })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Score by number of correct statements" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^Points/ })).not.toBeInTheDocument();
   });
 
   it("cau nhieu dap an chon cach cham, mac dinh dung het moi co diem", async () => {
@@ -129,15 +93,16 @@ describe("chi tiet cau Tu luan va Dung/Sai", () => {
     expect(screen.getByText("Rubric")).toBeInTheDocument();
     expect(screen.getByText("Triển khai vấn đề: lí lẽ rõ ràng, dẫn chứng phù hợp")).toBeInTheDocument();
     expect(screen.getByText("Sample answer")).toBeInTheDocument();
-    expect(screen.getByText(/Maximum 2 points · about 200 words/)).toBeInTheDocument();
+    expect(screen.getByText("about 200 words")).toBeInTheDocument();
+    expect(screen.queryByText(/Maximum \d+ points/)).not.toBeInTheDocument();
   });
 
-  it("hien bang diem theo so y dung va nang luc", async () => {
+  it("Dung/Sai khong hien bang diem (UNI-3061)", async () => {
     navigation.pathname = "/questions/q-8004";
     renderEn(<QuestionDetailContent questionId="q-8004" />);
-    expect(await screen.findByText("Score by number of correct statements")).toBeInTheDocument();
-    expect(screen.getByText("4 correct")).toBeInTheDocument();
-    expect(screen.getByText("0.25")).toBeInTheDocument();
+    expect((await screen.findAllByText("True")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Score by number of correct statements")).not.toBeInTheDocument();
+    expect(screen.queryByText("4 correct")).not.toBeInTheDocument();
   });
 
   it("hien nang luc o thong tin", async () => {

@@ -98,7 +98,6 @@ function carrierDraft(index: number, leaf: Node): QuestionDraft {
     type,
     subjectCode: "TOAN",
     ...cell,
-    points: 1,
     knowledge: [{ nodeId: leaf.id, primary: true }],
     content: `<p>${UNIT_LABEL}MAPID X ${RUN_ID} câu ${index}.</p>`,
     body: type === "SINGLE_CHOICE" ? singleChoiceBody() : shortAnswerBody(),
@@ -113,7 +112,6 @@ function setDraft(tag: string, index: number, leaf: Node): QuestionDraft {
     subjectCode: "TOAN",
     gradeCode: "G10",
     difficultyCode: "TH",
-    points: 3,
     knowledge: [{ nodeId: leaf.id, primary: true }],
     content: `<p>${UNIT_LABEL}Chùm ${tag} ${RUN_ID} số ${index}.</p>`,
     body: {
@@ -124,7 +122,6 @@ function setDraft(tag: string, index: number, leaf: Node): QuestionDraft {
         type: "SINGLE_CHOICE",
         content: `<p>${UNIT_LABEL}Câu con ${child} của chùm ${tag} ${index}.</p>`,
         body: singleChoiceBody(),
-        points: 1,
         knowledgeItemIds: [leaf.id],
       })),
     },
@@ -223,10 +220,10 @@ async function saveStructure(page: Page) {
   const returnUrl = page.url();
   const [response] = await Promise.all([
     page.waitForResponse((res) => /\/exams\/[^/]+\/structure$/.test(res.url()) && res.request().method() === "PUT", { timeout: 60_000 }),
-    page.getByRole("button", { name: /^(Tiếp tục: Thông tin bán|Lưu và quay lại kiểm tra)$/ }).click(),
+    page.getByRole("button", { name: /^(Tiếp tục: Thiết lập điểm|Lưu và quay lại kiểm tra)$/ }).click(),
   ]);
   expect(response.status(), await response.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/(listing|review)/, { timeout: 60_000 });
+  await page.waitForURL(/\/exams\/[^/]+\/(scoring|review)/, { timeout: 60_000 });
   await page.goto(returnUrl);
   await expect(page.getByText("Có thay đổi chưa lưu")).not.toBeVisible({ timeout: 60_000 });
 }

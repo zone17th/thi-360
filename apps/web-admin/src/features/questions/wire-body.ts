@@ -7,6 +7,10 @@ import { isAnswerFormat, type QuestionBody } from "./types";
  * Phần thân câu hỏi trên dây (JSON của `QuestionBody` phía Java, spec 4.3). OpenAPI sinh ra kiểu lỏng và tự mâu thuẫn
  * (`type` vừa là tên lớp vừa là mã dạng), nên đọc và ghi đi qua các kiểu dưới đây, một chỗ duy nhất ép kiểu.
  * Trường thiếu hoặc `null` được điền giá trị mặc định khi đọc; web luôn gửi đủ trường khi ghi.
+ *
+ * UNI-3061: điểm không còn thuộc câu hỏi. Khi đọc, điểm cũ (nếu có) bị bỏ; khi ghi, thân câu được dựng lại từng trường
+ * nên không bao giờ mang điểm của câu con, ý Đúng/Sai, ô trống, cặp ghép hay bảng điểm (máy chủ trả 422
+ * `QUESTION_POINTS_REMOVED`). Điểm tiêu chí Tự luận là hướng dẫn chấm tay nên vẫn gửi.
  */
 
 export type ApiQuestionBody = NonNullable<components["schemas"]["QuestionDetail"]["body"]>;
@@ -116,11 +120,7 @@ export function fromWireBody(wire: WireBody, childIds: readonly string[] = []): 
       return {
         type: "CLOZE",
         passage: wire.passage ?? "",
-        blanks: (wire.blanks ?? []).map((blank) => ({
-          id: blank.id ?? "",
-          answers: blank.answers ?? [],
-          points: blank.points ?? 1,
-        })),
+        blanks: (wire.blanks ?? []).map((blank) => ({ id: blank.id ?? "", answers: blank.answers ?? [] })),
       };
     case "QUESTION_SET":
       return {
@@ -136,21 +136,15 @@ export function fromWireBody(wire: WireBody, childIds: readonly string[] = []): 
           id: statement.id ?? "",
           content: statement.content ?? "",
           answer: statement.answer ?? false,
-          points: statement.points ?? null,
         })),
         scoringMethod: wire.scoringMethod ?? "PER_STATEMENT",
-        scoreTable: wire.scoreTable ?? [],
       };
     case "MATCHING":
       return {
         type: "MATCHING",
         left: (wire.left ?? []).map(side),
         right: (wire.right ?? []).map(side),
-        pairs: (wire.pairs ?? []).map((pair) => ({
-          leftId: pair.leftId ?? "",
-          rightId: pair.rightId ?? "",
-          points: pair.points ?? 0,
-        })),
+        pairs: (wire.pairs ?? []).map((pair) => ({ leftId: pair.leftId ?? "", rightId: pair.rightId ?? "" })),
         reuseRight: wire.reuseRight ?? false,
       };
     case "ESSAY":
@@ -181,26 +175,76 @@ function toWireChild(child: SaveChildQuestionRequest, ids: ChildClassificationId
     content: child.content,
     body: toWireBody(child.body, [], ids),
     solution: child.solution,
-    points: child.points,
     gradeItemId: child.gradeCode ? ids.gradeItemId(child.gradeCode) : null,
     levelItemId: child.difficultyCode ? ids.levelItemId(child.difficultyCode) : null,
     knowledgeItemIds: child.knowledgeIds,
   };
 }
 
-/** Phần thân của web -> trên dây. Bộ câu hỏi mang câu con trong `body.children`, không có `childIds`. */
+/**
+ * Phần thân của web -> trên dây. Bộ câu hỏi mang câu con trong `body.children`, không có `childIds`. Dựng lại từng
+ * trường (không chép nguyên đối tượng) để điểm cũ còn sót trong dữ liệu (câu sao chép, bản cũ) không lọt lên máy chủ.
+ */
 export function toWireBody(
   body: QuestionBody,
   children: readonly SaveChildQuestionRequest[],
   ids: ChildClassificationIds,
 ): WireBody {
-  if (body.type === "QUESTION_SET") {
-    return {
-      type: "QUESTION_SET",
-      passage: body.passage,
-      blankNumberStart: body.blankNumberStart,
-      children: children.map((child) => toWireChild(child, ids)),
-    };
+  switch (body.type) {
+    case "QUESTION_SET":
+      return {
+        type: "QUESTION_SET",
+        passage: body.passage,
+        blankNumberStart: body.blankNumberStart,
+        children: children.map((child) => toWireChild(child, ids)),
+      };
+    case "SINGLE_CHOICE":
+      return {
+        type: "SINGLE_CHOICE",
+        options: body.options.map(({ id, content, correct }) => ({ id, content, correct })),
+        ...(body.shuffleOptions === undefined ? {} : { shuffleOptions: body.shuffleOptions }),
+      };
+    case "MULTIPLE_CHOICE":
+      return {
+        type: "MULTIPLE_CHOICE",
+        options: body.options.map(({ id, content, correct }) => ({ id, content, correct })),
+        scoringRule: body.scoringRule,
+        ...(body.shuffleOptions === undefined ? {} : { shuffleOptions: body.shuffleOptions }),
+      };
+    case "SHORT_ANSWER":
+      return {
+        type: "SHORT_ANSWER",
+        answers: [...body.answers],
+        inputHint: body.inputHint,
+        ...(body.answerFormat === undefined ? {} : { answerFormat: body.answerFormat }),
+      };
+    case "CLOZE":
+      return {
+        type: "CLOZE",
+        passage: body.passage,
+        blanks: body.blanks.map(({ id, answers }) => ({ id, answers: [...answers] })),
+      };
+    case "TRUE_FALSE":
+      return {
+        type: "TRUE_FALSE",
+        statements: body.statements.map(({ id, content, answer }) => ({ id, content, answer })),
+        scoringMethod: body.scoringMethod,
+      };
+    case "MATCHING":
+      return {
+        type: "MATCHING",
+        left: body.left.map(({ id, content }) => ({ id, content })),
+        right: body.right.map(({ id, content }) => ({ id, content })),
+        pairs: body.pairs.map(({ leftId, rightId }) => ({ leftId, rightId })),
+        reuseRight: body.reuseRight,
+      };
+    case "ESSAY":
+      return {
+        type: "ESSAY",
+        gradingGuide: body.gradingGuide,
+        rubric: body.rubric.map(({ id, description, points }) => ({ id, description, points })),
+        sampleAnswer: body.sampleAnswer,
+        wordLimit: body.wordLimit,
+      };
   }
-  return body;
 }

@@ -27,8 +27,8 @@ import vn.unicom.thi360.identity.spi.Permissions;
 /**
  * BE-17 (UNI-2689): shortage evidence through the check API. Row numbers refer to plan 2026-11-18
  * section 2 "BE-17": 6 (count equals solver units), 7 (AUDIO_SHORTAGE), 9 (CHILD_CONDITION_SHORTAGE),
- * 11 (ITEM_SHAPE_SHORTAGE), 12 (POINTS_SHORTAGE). The generic-shortage assertions prove
- * {@code ExamCheckPathPresenter} presents AUDIO_SHORTAGE and POINTS_SHORTAGE in place of the plain
+ * 11 (ITEM_SHAPE_SHORTAGE), 12 (points; UNI-3061: no longer a source filter). The generic-shortage assertions prove
+ * {@code ExamCheckPathPresenter} presents AUDIO_SHORTAGE in place of the plain
  * shortage of the same block (FU-BE16-PRESENTER).
  */
 @Transactional
@@ -300,45 +300,25 @@ class ExamAudioChildTypeShortageIT extends AbstractIntegrationTest {
         assertThat(picksAt("four")).containsExactlyInAnyOrderElementsOf(fourOptions);
     }
 
-    /** Row 12: enough questions, but each is worth 1 point and the template needs 6. */
+    /** Row 12 (UNI-3061): points belong to the exam's scoring sheet; a block's points do not filter the bank. */
     @Test
-    void row12PointsShortageInsteadOfGenericSourceShortage() throws Exception {
+    void row12PointsNoLongerFilterSources() throws Exception {
         var subject = subject();
         single(subject, SC4, 1);
         single(subject, SC4, 1);
         var result = check(subject, 2, null, """
                 {"id":"worth","questionType":"SINGLE_CHOICE","questionCount":2,"requiredPointsPerQuestion":6}""");
-        var issue = findIssue(result, "POINTS_SHORTAGE");
-        assertThat(issue.path("required").asInt()).isEqualTo(2);
-        assertThat(issue.path("available").asLong()).isZero();
-        assertThat(issue.path("blockId").asText()).isEqualTo("worth");
-        assertThat(issue.path("sectionId").asText()).isEqualTo("s");
         assertThat(codes(result)).doesNotContain("SOURCE_SHORTAGE", "CELL_SHORTAGE");
-        assertThat(result.path("status").asText()).isEqualTo("INVALID");
     }
 
-    /** Row 12: some of the questions have the right points; the available count is the matching ones. */
-    @Test
-    void row12PartlyMatchingPointsReportTheMatchingCount() throws Exception {
-        var subject = subject();
-        single(subject, SC4, 6);
-        single(subject, SC4, 1);
-        single(subject, SC4, 1);
-        var result = check(subject, 2, null, """
-                {"id":"worth","questionType":"SINGLE_CHOICE","questionCount":2,"requiredPointsPerQuestion":6}""");
-        var issue = findIssue(result, "POINTS_SHORTAGE");
-        assertThat(issue.path("required").asInt()).isEqualTo(2);
-        assertThat(issue.path("available").asLong()).isEqualTo(1);
-    }
-
-    /** Row 12 negative: too few questions even ignoring points keeps the generic shortage. */
+    /** Row 12 negative: too few questions keeps the generic shortage. */
     @Test
     void row12GenuinelyShortPoolIsNotBlamedOnPoints() throws Exception {
         var subject = subject();
         single(subject, SC4, 6);
         var result = check(subject, 2, null, """
                 {"id":"worth","questionType":"SINGLE_CHOICE","questionCount":2,"requiredPointsPerQuestion":6}""");
-        assertThat(codes(result)).doesNotContain("POINTS_SHORTAGE").containsAnyOf("CELL_SHORTAGE", "SOURCE_SHORTAGE");
+        assertThat(codes(result)).containsAnyOf("CELL_SHORTAGE", "SOURCE_SHORTAGE");
     }
 
     /**

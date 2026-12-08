@@ -587,7 +587,6 @@ export function BlockEditor({
         onChange={update}
         onAddMapid={() => setMapidRequest((count) => count + 1)}
         mapidManaged={mapidMode !== null}
-        count={questionCount}
       />
 
       {isSet && <BlockSetConditions block={block} reference={reference} subjectCode={subjectCode} onChange={update} commandCount={commandCount} locked={rowsLocked} />}

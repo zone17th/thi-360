@@ -5,7 +5,6 @@ import {
   defaultTrueFalseTable,
   evenTrueFalseTable,
   expectedScoringFor,
-  trueFalseTableIssues,
 } from "../components/block-scoring-editor";
 import {
   addBranch,
@@ -249,11 +248,6 @@ describe("quy tắc chấm mong đợi của khối", () => {
     expect(defaultTrueFalseTable(thptqg, 1)).toEqual([0.1, 0.25, 0.5, 1]);
     expect(defaultTrueFalseTable(thptqg, 2)).toEqual([0.2, 0.5, 1, 2]);
     expect(defaultTrueFalseTable(null, 1)).toEqual(evenTrueFalseTable(4, 1));
-  });
-
-  it("bảng phải không giảm và phần tử cuối bằng điểm của câu", () => {
-    expect(trueFalseTableIssues([0.1, 0.25, 0.5, 1], 1)).toEqual([]);
-    expect(trueFalseTableIssues([0.5, 0.25, 0.5, 0.9], 1)).toEqual(["LAST_NOT_POINTS", "DECREASING"]);
   });
 
   it("đổi dạng khối nạp quy tắc của kỳ thi; dạng không có quy tắc thì bỏ", () => {

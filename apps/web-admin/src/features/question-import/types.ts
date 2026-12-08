@@ -138,6 +138,8 @@ export const IMPORT_ISSUE_CODES = [
   "CHILD_FIELD_IGNORED",
   "CHILD_SOURCE_CODE_IGNORED",
   "KEEP_OPTION_ORDER_IGNORED",
+  /** UNI-3061: tệp cũ có điểm (cột Điểm, điểm trong cột Cách chấm); giá trị bị bỏ qua, điểm đặt ở bài thi. Cảnh báo. */
+  "POINTS_IGNORED",
 ] as const;
 export type ImportIssueCode = (typeof IMPORT_ISSUE_CODES)[number];
 
@@ -180,11 +182,10 @@ export interface ImportDraftStatement {
   answer: boolean | null;
 }
 
-/** Một ô trống của câu Điền khuyết: mã ô trong ngữ liệu, đáp án (chuẩn đứng đầu) và điểm (`null`: mặc định 1). */
+/** Một ô trống của câu Điền khuyết: mã ô trong ngữ liệu và đáp án (chuẩn đứng đầu). */
 export interface ImportDraftBlank {
   id: string;
   answers: string[];
-  points: number | null;
 }
 
 export interface ImportDraftMatchItem {
@@ -201,10 +202,9 @@ export interface ImportDraftMatching {
   reuseRight: boolean;
 }
 
-/** Cách chấm Đúng/Sai đọc từ cột Cách chấm; `points` là điểm từng ý (`PER_STATEMENT`) hoặc bảng theo số ý đúng (`COUNT_TABLE`). */
+/** Cách chấm Đúng/Sai đọc từ cột Cách chấm. Điểm trong cột (tệp cũ) bị bỏ qua: điểm đặt ở bài thi (UNI-3061). */
 export interface ImportDraftTrueFalseScoring {
   method: TrueFalseMethod;
-  points: number[];
 }
 
 /** Một tiêu chí chấm của câu Tự luận đọc từ cột Tiêu chí chấm ("Mô tả: điểm", các tiêu chí cách nhau dấu ;). */
@@ -238,8 +238,6 @@ export interface ImportQuestionDraft {
   taskTypeCode: string | null;
   /** Một đáp án / Nhiều đáp án: cột Giữ thứ tự phương án (`true`: giữ thứ tự khi sinh đề); dạng khác `false`. */
   keepOptionOrder: boolean;
-  /** Điểm của câu (cột Điểm); `null`: mặc định 1. */
-  points: number | null;
   /** Trả lời ngắn: hướng dẫn nhập (cột Hướng dẫn nhập). */
   inputHint: string | null;
   /** Tự luận: hướng dẫn chấm (cột Hướng dẫn chấm; thiếu thì câu ở Nháp), tiêu chí chấm tùy chọn và bài làm mẫu (cột Đáp án). */

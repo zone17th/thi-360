@@ -156,10 +156,10 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   const qdaReturnUrl = page.url();
   const [saveRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${qdaId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(saveRes.status(), await saveRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
 
   // Sau tải lại trang bước 2: giờ đã khớp MT nên mở MT và mất dòng thông báo MD.
   await page.goto(qdaReturnUrl);
@@ -189,10 +189,10 @@ test("R-2 lùi MD có thông báo, ghim hết phiên, tải lại về MT và gi
   await nameInput.fill(`${currentRowName} QA`);
   const [anhSaveRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${hsaAnhId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(anhSaveRes.status(), await anhSaveRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
   const anhAfter = await getStructure(admin, hsaAnhId);
   expect(allSections(anhAfter)[0]!.blocks?.[0]?.name).toBe(`${currentRowName} QA`);
   expect(allSections(anhAfter)[0]!.matrix?.gradeEnforcement).toBe("REFERENCE");
@@ -411,10 +411,10 @@ test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID,
   await expect(ruleDialog).toBeHidden();
   const [bcaSaveRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${bcaVanId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(bcaSaveRes.status(), await bcaSaveRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
   const bcaAfter = await getStructure(admin, bcaVanId);
   const bcaSection = allSections(bcaAfter)[0]!;
   expect(bcaSection.mapidMode).toBe("MATRIX");
@@ -461,10 +461,10 @@ test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID,
   const vsatReturnUrl = page.url();
   const [vsatSaveRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${vsatId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(vsatSaveRes.status(), await vsatSaveRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
 
   const vsatSaved = await getStructure(admin, vsatId);
   expect(vsatSaved.parts[1]!.sections![0]!.matrix?.difficultyEnforcement).toBe("REQUIRED");
@@ -541,7 +541,7 @@ test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài 
   const [putReq, putRes] = await Promise.all([
     page.waitForRequest((req) => req.url().endsWith(`/exams/${sptId}/structure`) && req.method() === "PUT"),
     page.waitForResponse((res) => res.url().endsWith(`/exams/${sptId}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(putRes.status(), await putRes.text()).toBe(200);
   const putBody = putReq.postDataJSON() as { parts: StructurePart[] };

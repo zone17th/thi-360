@@ -98,7 +98,7 @@ class QuestionApiIT extends AbstractIntegrationTest {
         String body = """
                 {"type":"SINGLE_CHOICE","subjectCode":"TOAN","gradeCode":"G10",
                  "difficultyCode":"NB","taskTypeCode":"SINGLE",
-                 "points":2,"knowledge":[{"nodeId":"%s","primary":true}],
+                 "knowledge":[{"nodeId":"%s","primary":true}],
                  "content":"<p>2+2=?</p>","solution":"<p>Bang 4</p>",
                  "commonMistakes":["<p>Nham cong</p>"],
                  "body":%s}""".formatted(
@@ -114,7 +114,6 @@ class QuestionApiIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.summary.subjectCode").value("TOAN"))
                 .andExpect(jsonPath("$.summary.gradeCode").value("G10"))
                 .andExpect(jsonPath("$.summary.difficultyCode").value("NB"))
-                .andExpect(jsonPath("$.summary.points").value(2))
                 .andExpect(jsonPath("$.summary.hasSolution").value(true))
                 .andExpect(jsonPath("$.summary.knowledge[0].primary").value(true))
                 .andExpect(jsonPath("$.summary.workingVersion").value(1))
@@ -230,7 +229,7 @@ class QuestionApiIT extends AbstractIntegrationTest {
         request.set("body", objectMapper.readTree("""
                 {"type":"MATCHING","left":[{"id":"l1","content":"Left"}],
                  "right":[{"id":"r1","content":"Right"}],
-                 "pairs":[{"leftId":"l1","rightId":"r1","points":1}],
+                 "pairs":[{"leftId":"l1","rightId":"r1"}],
                  "reuseRight":false,"shuffleLeft":true,"shuffleRight":true}
                 """));
         MvcResult created = mockMvc.perform(post(BASE)
@@ -258,7 +257,6 @@ class QuestionApiIT extends AbstractIntegrationTest {
                         .content(QuestionTestSupport.createQuestionSetRequest()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.summary.type").value("QUESTION_SET"))
-                .andExpect(jsonPath("$.summary.points").value(3)) // 1 + 2 mặc định
                 .andExpect(jsonPath("$.children", hasSize(2)))
                 .andReturn();
         UUID parentId = UUID.fromString(read(result).at("/summary/id").asText());
@@ -487,7 +485,6 @@ class QuestionApiIT extends AbstractIntegrationTest {
         request.put("expectedRevision", currentRevision(id));
         request.put("gradeCode", "G11");
         request.put("sourceCode", "source-new");
-        request.put("points", 2);
         request.put("content", "<p>new private content</p>");
         request.putArray("tagCodes").add("AUDIT-B");
         request.putArray("knowledge").addObject()

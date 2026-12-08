@@ -527,7 +527,6 @@ export interface AvailableQuestionsQuery {
   knowledgeScope: CountKnowledgeScope | null;
   tagCodes?: string[];
   competencyCodes?: string[];
-  requiredPointsPerQuestion?: number | null;
   itemShape?: ItemShape | null;
   answerFormats?: string[];
   childConditions?: ChildCondition[];

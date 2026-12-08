@@ -178,11 +178,12 @@ describe("API nhập câu hỏi (nhánh thật, client giả)", () => {
       rowNumber: 2,
       sourceCode: "TOAN11-0001",
       status: "VALID",
-      draft: { type: "SINGLE_CHOICE", points: 0.75, options: [{ letter: "A", content: "1", correct: true }], knowledge: [] },
+      draft: { type: "SINGLE_CHOICE", options: [{ letter: "A", content: "1", correct: true }], knowledge: [] },
       isSetPassage: false,
       parentRowNumber: null,
       duplicateOf: null,
     });
+    expect(validation.rows[0]?.draft).not.toHaveProperty("points");
     expect(validation.rows[1]).toMatchObject({ status: "ERROR", sourceCode: null, issues: [{ code: "REQUIRED", severity: "error" }] });
   });
 

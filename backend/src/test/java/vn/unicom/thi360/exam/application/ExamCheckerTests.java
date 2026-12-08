@@ -64,17 +64,17 @@ class ExamCheckerTests {
         assertThat(issueCodes(result.result())).contains("POINTS_TOTAL_MISMATCH");
     }
 
+    /** UNI-3061: a True/False score table is points (the exam's scoring sheet); a different table is no mismatch. */
     @Test
-    void scoringMismatchIsAWarningUsingCompactServingCodes() throws Exception {
+    void trueFalseTableNoLongerCountsAsScoringMismatch() throws Exception {
         Exam exam = exam(1, null, "RAW");
         subject("MATH", 0);
         UUID id = UUID.randomUUID();
-        var actual = new QuestionSourcePort.ScoringDetails("COUNT_TABLE",
-                List.of(new BigDecimal("0.5"), BigDecimal.ONE), null);
+        var actual = new QuestionSourcePort.ScoringDetails("COUNT_TABLE", null);
         var unit = new Unit(id, null, QuestionType.TRUE_FALSE, "G", "D", List.of(), List.of(),
                 BigDecimal.ONE, actual, "Q-SERVING");
         candidates.put(subjects.get("MATH"), List.of(new Candidate(id, 1, null, List.of(unit), null,
-                "COUNT_TABLE", "COUNT_TABLE", actual.trueFalseTable(), null, "Q-SERVING")));
+                "COUNT_TABLE", "Q-SERVING")));
         String doc = """
                 {"parts":[{"id":"p","name":"Part","questionCount":1,"sections":[{"id":"s","subjectCode":"MATH",
                 "questionCount":1,"blocks":[{"id":"b","questionType":"TRUE_FALSE","questionCount":1,
@@ -82,9 +82,7 @@ class ExamCheckerTests {
                 """;
         var result = check(exam, document(doc)).result();
         assertThat(result.path("status").asText()).isEqualTo("VALID");
-        assertThat(issueCodes(result)).contains("SCORING_MISMATCH");
-        assertThat(result.path("paths").get(0).path("issues").findValues("questionCodes").getFirst().get(0).asText())
-                .isEqualTo("Q-SERVING");
+        assertThat(issueCodes(result)).doesNotContain("SCORING_MISMATCH");
     }
 
     @Test

@@ -89,7 +89,7 @@ describe("Bài ôn theo môn ở bước 2 (uniworkos 1771)", () => {
     await user.type(within(settings).getByRole("textbox", { name: "Thời lượng (phút)" }), "30");
     await user.type(within(settings).getByRole("textbox", { name: "Thang điểm" }), "10");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(server.calls("PUT", STRUCTURE)).toHaveLength(1));
     expect(server.calls("PATCH", EXAM_PATH)).toHaveLength(1);
     expect(server.calls("PATCH", EXAM_PATH)[0]!.body).toEqual({ durationMinutes: 30, maxScore: 10, expectedRevision: 7 });
@@ -107,7 +107,7 @@ describe("Bài ôn theo môn ở bước 2 (uniworkos 1771)", () => {
     await user.type(within(settings).getByRole("textbox", { name: "Thời lượng (phút)" }), "45");
     await user.type(within(settings).getByRole("textbox", { name: "Thang điểm" }), "10");
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(server.calls("PUT", STRUCTURE)).toHaveLength(1));
     expect(server.calls("PATCH", EXAM_PATH)[0]!.body).toEqual({ maxScore: 10, expectedRevision: 7 });
     expect((server.calls("PUT", STRUCTURE)[0]!.body as Sent).parts[0]!.durationMinutes).toBe(45);
@@ -122,7 +122,7 @@ describe("Bài ôn theo môn ở bước 2 (uniworkos 1771)", () => {
     await user.type(within(settings).getByRole("textbox", { name: "Thời lượng (phút)" }), "0");
     expect(await within(settings).findByText("Nhập số phút nguyên từ 1 trở lên")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(await screen.findByText(/Thời lượng hoặc thang điểm của bài ôn chưa hợp lệ/)).toBeInTheDocument();
     expect(server.calls("PATCH", EXAM_PATH)).toHaveLength(0);
     expect(server.calls("PUT", STRUCTURE)).toHaveLength(0);

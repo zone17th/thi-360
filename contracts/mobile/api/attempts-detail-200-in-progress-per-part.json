@@ -93,7 +93,7 @@
       "questionBody" : {
         "type" : "QUESTION_SET",
         "passage" : "<p>Mapid context</p>",
-        "blankNumberStart" : null
+        "blankNumberStart" : 1
       },
       "attachments" : [ ]
     }, {
@@ -119,6 +119,12 @@
         }, {
           "id" : "a",
           "content" : "<p>One</p>"
+        }, {
+          "id" : "d",
+          "content" : "<p>Option d</p>"
+        }, {
+          "id" : "a",
+          "content" : "<p>Option a</p>"
         } ]
       },
       "attachments" : [ ]
@@ -145,6 +151,12 @@
         }, {
           "id" : "b",
           "content" : "<p>Two</p>"
+        }, {
+          "id" : "d",
+          "content" : "<p>Option d</p>"
+        }, {
+          "id" : "b",
+          "content" : "<p>Option b</p>"
         } ]
       },
       "attachments" : [ ]
@@ -171,6 +183,12 @@
         }, {
           "id" : "a",
           "content" : "<p>One</p>"
+        }, {
+          "id" : "b",
+          "content" : "<p>Option b</p>"
+        }, {
+          "id" : "c",
+          "content" : "<p>Option c</p>"
         } ]
       },
       "attachments" : [ ]

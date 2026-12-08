@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redis.testcontainers.RedisContainer;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -121,8 +120,9 @@ class CatalogSeedUpgradeIT {
         assertThat(qd05.subjects()).extracting(subject -> subject.code()).containsExactly("ANH");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.combination_version WHERE id = '4df2381e-c78c-5577-805b-818bf8a76373' AND item_id = 'ffbd8a8b-e696-54c4-b87f-fd2e3033f0fe'", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForList("SELECT value FROM catalog.catalog_item WHERE group_id = ? AND code IN ('TEST-HIEM', 'USER-TAG') ORDER BY value", Integer.class, TAG_GROUP)).containsExactly(1, 2);
-        // 42 from before UNI-2688 plus the four Địa lí tags DIA_BANG_SO_LIEU, DIA_BIEU_DO, DIA_BAN_DO, DIA_ATLAT (ids ...8601-...47 to ...50).
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item WHERE group_id = ? AND id::text LIKE '00000000-0000-7000-8601-%'", Integer.class, TAG_GROUP)).isEqualTo(46);
+        // 42 from before UNI-2688 plus the four Địa lí tags DIA_BANG_SO_LIEU, DIA_BIEU_DO, DIA_BAN_DO, DIA_ATLAT (ids ...8601-...47 to ...50)
+        // and HOA_ION_KY_HIEU (UNI-3061, id ...8601-...51).
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item WHERE group_id = ? AND id::text LIKE '00000000-0000-7000-8601-%'", Integer.class, TAG_GROUP)).isEqualTo(47);
         int highWater = jdbc.queryForObject("SELECT max(value) FROM catalog.catalog_item WHERE group_id = ?", Integer.class, TAG_GROUP);
         assertThat(jdbc.queryForObject("SELECT last_value FROM catalog.catalog_group WHERE id = ?", Integer.class, TAG_GROUP)).isGreaterThanOrEqualTo(highWater);
         var result = mockMvc.perform(post("/api/v1/admin/catalog/groups/{id}/items", TAG_GROUP)
@@ -170,7 +170,7 @@ class CatalogSeedUpgradeIT {
                 "ANH_DIEN_DAT_TUONG_DUONG", "11111111-1111-4111-8111-111111111142").entrySet()) {
             var filter = new QuestionSourcePort.Filter(english, List.of(), List.of(),
                     QuestionType.SINGLE_CHOICE, null, null, List.of(entry.getKey()), List.of("VACT-NN-TA"),
-                    new BigDecimal("10"), null, List.of(), List.of());
+                    null, List.of(), List.of());
             assertThat(source.count(filter).total()).as(entry.getKey()).isGreaterThanOrEqualTo(5);
             assertThat(jdbc.queryForObject("""
                     select count(*) from questionbank.question_tag t
@@ -201,7 +201,7 @@ class CatalogSeedUpgradeIT {
             var filter = new QuestionSourcePort.Filter(subject, List.of(), List.of(),
                     QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE,
                     List.of(entry.getKey()), List.of("VACT-TD-LOGIC"),
-                    new BigDecimal("10"), null, List.of(), List.of());
+                    null, List.of(), List.of());
             var sets = source.findCandidates(filter, 1000).stream()
                     .filter(candidate -> candidate.code().startsWith("SEED-BE14-VACT-TD-LOGIC-"))
                     .filter(candidate -> candidate.units().size() == 3).toList();

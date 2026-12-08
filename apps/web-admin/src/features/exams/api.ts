@@ -267,7 +267,6 @@ function toCountBody(query: AudioCountQuery): ApiAvailableQuestionsQuery {
       : undefined,
     tagCodes: query.tagCodes?.length ? query.tagCodes : undefined,
     competencyCodes: query.competencyCodes?.length ? query.competencyCodes : undefined,
-    requiredPointsPerQuestion: query.requiredPointsPerQuestion ?? undefined,
     itemShape: query.itemShape ?? undefined,
     answerFormats: query.answerFormats?.length
       ? (query.answerFormats as ApiAvailableQuestionsQuery["answerFormats"])

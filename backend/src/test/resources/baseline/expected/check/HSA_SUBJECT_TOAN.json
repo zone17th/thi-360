@@ -13,35 +13,8 @@
     "status" : "PASS"
   }, {
     "group" : "SOURCE",
-    "issues" : [ {
-      "affectedCodes" : [ ],
-      "answerType" : null,
-      "available" : null,
-      "blockId" : null,
-      "blockName" : null,
-      "code" : "SUBJECT_QUOTA_INFEASIBLE",
-      "competencyCode" : null,
-      "difficultyCode" : null,
-      "dimension" : null,
-      "excludedPoints" : null,
-      "gradeCode" : null,
-      "group" : "SOURCE",
-      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|||||||",
-      "location" : {
-        "partId" : "uuid-2",
-        "sectionId" : "uuid-1"
-      },
-      "optionId" : null,
-      "partId" : "uuid-2",
-      "partName" : "Toán",
-      "questionCodes" : null,
-      "required" : null,
-      "sectionId" : "uuid-1",
-      "severity" : "ERROR",
-      "subjectCode" : "TOAN",
-      "subjectCount" : null
-    } ],
-    "status" : "FAIL"
+    "issues" : [ ],
+    "status" : "PASS"
   }, {
     "group" : "QUESTION_SET",
     "issues" : [ ],
@@ -60,14 +33,14 @@
     "status" : "PASS"
   } ],
   "invalidReason" : null,
-  "issueCount" : "n:1",
+  "issueCount" : "n:0",
   "maxScore" : "n:50",
   "partCount" : "n:1",
   "paths" : [ {
     "blocks" : [ {
-      "available" : "n:39",
+      "available" : "n:84",
       "availableSets" : null,
-      "blockId" : "uuid-3",
+      "blockId" : "uuid-1",
       "blockName" : "Trắc nghiệm độc lập",
       "issues" : [ ],
       "optionId" : null,
@@ -78,12 +51,12 @@
       "required" : "n:32",
       "requirement" : null,
       "result" : "FOUND",
-      "sectionId" : "uuid-1",
+      "sectionId" : "uuid-3",
       "setCount" : null,
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:27",
+      "available" : "n:60",
       "availableSets" : null,
       "blockId" : "uuid-4",
       "blockName" : "Trả lời ngắn",
@@ -96,13 +69,13 @@
       "required" : "n:15",
       "requirement" : null,
       "result" : "FOUND",
-      "sectionId" : "uuid-1",
+      "sectionId" : "uuid-3",
       "setCount" : null,
       "setSize" : null,
       "subjectCode" : "TOAN"
     }, {
-      "available" : "n:36",
-      "availableSets" : "n:12",
+      "available" : "n:100",
+      "availableSets" : "n:20",
       "blockId" : "uuid-5",
       "blockName" : "Chùm cuối",
       "issues" : [ ],
@@ -114,43 +87,16 @@
       "required" : "n:3",
       "requirement" : null,
       "result" : "FOUND",
-      "sectionId" : "uuid-1",
+      "sectionId" : "uuid-3",
       "setCount" : "n:1",
       "setSize" : "n:3",
       "subjectCode" : "TOAN"
     } ],
     "choices" : [ ],
-    "issues" : [ {
-      "affectedCodes" : [ ],
-      "answerType" : null,
-      "available" : null,
-      "blockId" : null,
-      "blockName" : null,
-      "code" : "SUBJECT_QUOTA_INFEASIBLE",
-      "competencyCode" : null,
-      "difficultyCode" : null,
-      "dimension" : null,
-      "excludedPoints" : null,
-      "gradeCode" : null,
-      "group" : "SOURCE",
-      "key" : "SUBJECT_QUOTA_INFEASIBLE|uuid-1|||||||",
-      "location" : {
-        "partId" : "uuid-2",
-        "sectionId" : "uuid-1"
-      },
-      "optionId" : null,
-      "partId" : "uuid-2",
-      "partName" : "Toán",
-      "questionCodes" : null,
-      "required" : null,
-      "sectionId" : "uuid-1",
-      "severity" : "ERROR",
-      "subjectCode" : "TOAN",
-      "subjectCount" : null
-    } ],
+    "issues" : [ ],
     "partIds" : [ "uuid-2" ],
     "pathId" : "default",
-    "result" : "INVALID",
+    "result" : "VALID",
     "selections" : [ ],
     "subjects" : [ {
       "answerQuotas" : [ {
@@ -198,7 +144,7 @@
       } ],
       "optionId" : null,
       "questionCount" : "n:50",
-      "sectionId" : "uuid-1",
+      "sectionId" : "uuid-3",
       "subjectCode" : "TOAN"
     } ],
     "totalMinutes" : "n:0",
@@ -208,11 +154,11 @@
   "printedQuestions" : "n:50",
   "sectionStates" : [ {
     "partId" : "uuid-2",
-    "sectionId" : "uuid-1",
-    "state" : "INCOMPLETE",
+    "sectionId" : "uuid-3",
+    "state" : "CHECKED",
     "subjectCode" : "TOAN"
   } ],
   "stale" : false,
-  "status" : "INVALID",
+  "status" : "VALID",
   "totalPoints" : "n:50"
 }

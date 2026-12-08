@@ -67,7 +67,7 @@ describe("UNI-1721: bỏ 3 khối thông tin dư ở màn Kiểm tra cấu hình
 });
 
 describe("UNI-1720 §6: kịch bản nghiệm thu luồng 4 bước & lưu nháp thống nhất", () => {
-  it("Kịch bản 1: sửa Toán (51/50), sang Ngữ văn không hỏi rời, quay lại Toán còn nguyên, Kiểm tra cấu trúc báo vượt 1 câu không gọi PUT, Tiếp tục lưu 1 lần sang bước 3", async () => {
+  it("Kịch bản 1: sửa Toán (51/50), sang Ngữ văn không hỏi rời, quay lại Toán còn nguyên, Kiểm tra cấu trúc báo vượt 1 câu không gọi PUT, Tiếp tục lưu 1 lần sang bước Thiết lập điểm", async () => {
     const user = userEvent.setup();
     const parts = [
       {
@@ -142,9 +142,9 @@ describe("UNI-1720 §6: kịch bản nghiệm thu luồng 4 bước & lưu nháp
     expect(server.calls("PUT", `${EXAM_PATH}/structure`)).toHaveLength(0);
     expect(server.calls("POST", `${EXAM_PATH}/check`)).toHaveLength(0);
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(server.calls("PUT", `${EXAM_PATH}/structure`)).toHaveLength(1));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/listing`));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/scoring`));
   });
 
   it("Kịch bản 2: cấu trúc hợp lệ + thiếu 3 thông tin bán -> Bước 4 báo đúng 3 lỗi, khóa Công bố bài thi, mở Xem trước đề và gắn link sửa từng ô", async () => {

@@ -29,7 +29,7 @@ class VsatSampleSourceIT extends SampleSourceSupport {
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN"})
     void spec51PartITrueFalseFourStatementsSixPointsNine(String subject) {
-        var filter = filter(subject, Block.of(TRUE_FALSE).points("6").shape(FOUR_STATEMENTS));
+        var filter = filter(subject, Block.of(TRUE_FALSE).shape(FOUR_STATEMENTS));
         assertUnits("5.1 part I " + subject, filter, 9);
     }
 
@@ -43,14 +43,14 @@ class VsatSampleSourceIT extends SampleSourceSupport {
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN"})
     void spec51PartIIIMatchingFourItemsSixPointsFive(String subject) {
-        var filter = filter(subject, Block.of(MATCHING).points("6").shape(FOUR_LEFT_ITEMS));
+        var filter = filter(subject, Block.of(MATCHING).shape(FOUR_LEFT_ITEMS));
         assertUnits("5.1 part III " + subject, filter, 5);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH", "SU", "DIA"})
     void spec51PartIVShortAnswerSixPointsFive(String subject) {
-        assertUnits("5.1 part IV " + subject, filter(subject, Block.of(SHORT_ANSWER).points("6")), 5);
+        assertUnits("5.1 part IV " + subject, filter(subject, Block.of(SHORT_ANSWER)), 5);
     }
 
     // ---- spec 5.1: Ngu van I-III, part II is one poetry set and one prose set ---------------
@@ -91,21 +91,21 @@ class VsatSampleSourceIT extends SampleSourceSupport {
     }
 
     private static Block partTwoSet() {
-        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).points("6");
+        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE);
     }
 
     // ---- spec 5.2: Tieng Anh FULL ----------------------------------------------------------
 
     @Test
     void spec52IndependentTrueFalseFourStatementsSixPointsSeven() {
-        var filter = filter("ANH", Block.of(TRUE_FALSE).points("6").shape(FOUR_STATEMENTS));
+        var filter = filter("ANH", Block.of(TRUE_FALSE).shape(FOUR_STATEMENTS));
         assertUnits("5.2 true/false", filter, 7);
     }
 
     /** One shared passage of eight: positions 1-2 true/false with four statements, 3-8 single choice. */
     @Test
     void spec52SharedReadingOneSetOfEightTwoTrueFalseThenSixSingleChoice() {
-        var block = Block.of(QUESTION_SET).points("6").children(
+        var block = Block.of(QUESTION_SET).children(
                 new ChildCondition(1, 2, List.of(), TRUE_FALSE, FOUR_STATEMENTS),
                 new ChildCondition(3, 8, List.of(), SINGLE_CHOICE, null));
         var sets = assertSets("5.2 shared reading", filter("ANH", block), 1, 8);
@@ -120,12 +120,12 @@ class VsatSampleSourceIT extends SampleSourceSupport {
 
     @Test
     void spec52MatchingFourItemsSixPointsFive() {
-        var filter = filter("ANH", Block.of(MATCHING).points("6").shape(FOUR_LEFT_ITEMS));
+        var filter = filter("ANH", Block.of(MATCHING).shape(FOUR_LEFT_ITEMS));
         assertUnits("5.2 matching", filter, 5);
     }
 
     @Test
     void spec52ClozeOnePassageFivePositionsSixPoints() {
-        assertSets("5.2 cloze", filter("ANH", Block.of(CLOZE).points("6")), 1, 5);
+        assertSets("5.2 cloze", filter("ANH", Block.of(CLOZE)), 1, 5);
     }
 }

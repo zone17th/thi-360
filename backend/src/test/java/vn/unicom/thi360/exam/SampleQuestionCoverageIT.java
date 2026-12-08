@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -64,14 +63,14 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 """, UUID.class);
         for (AnswerFormat format : List.of(AnswerFormat.INTEGER, AnswerFormat.DECIMAL, AnswerFormat.CHEM_FORMULA)) {
             var filter = new QuestionSourcePort.Filter(chemistry, List.of(), List.of(),
-                    QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null,
+                    QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(),
                     null, List.of(format), List.of());
             assertThat(source.findCandidates(filter, 100)).as(format.name()).isNotEmpty();
         }
         for (var shape : List.of(new QuestionSourcePort.ItemShape(null, 4, 6),
                                  new QuestionSourcePort.ItemShape(null, 3, 5))) {
             var filter = new QuestionSourcePort.Filter(chemistry, List.of(), List.of(),
-                    QuestionType.MATCHING, null, null, List.of(), List.of(), null, shape, List.of(), List.of());
+                    QuestionType.MATCHING, null, null, List.of(), List.of(), shape, List.of(), List.of());
             assertThat(source.findCandidates(filter, 100)).as(shape.toString()).isNotEmpty();
         }
         UUID math = jdbc.queryForObject("""
@@ -85,7 +84,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 """, UUID.class);
         assertThat(mapids).hasSize(2);
         var positioned = new QuestionSourcePort.Filter(math, List.of(), List.of(),
-                QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE, List.of(), List.of(), null, null,
+                QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE, List.of(), List.of(), null,
                 List.of(), List.of(new QuestionSourcePort.ChildCondition(1, 1, List.of(mapids.get(0))),
                                    new QuestionSourcePort.ChildCondition(2, 2, List.of(mapids.get(1)))));
         assertThat(source.findCandidates(positioned, 100)).anyMatch(c -> c.code().startsWith("SEED-2B-MAPID-"));
@@ -118,7 +117,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void technologyAndLegacyScienceHaveExactPointSources() {
+    void technologyAndLegacyScienceHaveSources() {
         for (String code : List.of("TECH_INDUSTRY", "TECH_AGRICULTURE", "LY", "HOA", "SINH")) {
             UUID subject = jdbc.queryForObject("""
                     select id from catalog.catalog_item
@@ -127,7 +126,6 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
             boolean technology = code.startsWith("TECH_");
             var filter = new QuestionSourcePort.Filter(subject, List.of(), List.of(),
                     technology ? QuestionType.SHORT_ANSWER : QuestionType.TRUE_FALSE, null, null, List.of(), List.of(),
-                    new BigDecimal(technology ? "0.25" : "0.8"),
                     technology ? null : new QuestionSourcePort.ItemShape(4, null, null), List.of(), List.of());
             assertThat(source.findCandidates(filter, 100)).as(code).hasSizeGreaterThanOrEqualTo(technology ? 4 : 5);
         }
@@ -158,25 +156,25 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 """, UUID.class);
         for (String code : codes.subList(0, 4)) {
             var filter = new QuestionSourcePort.Filter(english, List.of(), List.of(),
-                    QuestionType.SINGLE_CHOICE, null, null, List.of(code), List.of(), null, null, List.of(), List.of());
+                    QuestionType.SINGLE_CHOICE, null, null, List.of(code), List.of(), null, List.of(), List.of());
             assertThat(source.findCandidates(filter, 100)).as(code)
                     .anyMatch(c -> c.code().startsWith("SEED-2B-TAGGED-"));
         }
         var wordFormation = new QuestionSourcePort.Filter(english, List.of(), List.of(),
-                QuestionType.CLOZE, null, null, List.of("ANH_WORD_FORMATION"), List.of(), null, null, List.of(), List.of());
+                QuestionType.CLOZE, null, null, List.of("ANH_WORD_FORMATION"), List.of(), null, List.of(), List.of());
         assertThat(source.findCandidates(wordFormation, 100)).anyMatch(c -> c.units().size() == 4);
         UUID literature = jdbc.queryForObject("""
                 select id from catalog.catalog_item
                 where group_id = '00000000-0000-7000-8100-000000000002' and code = 'VAN'
                 """, UUID.class);
         var poetry = new QuestionSourcePort.Filter(literature, List.of(), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of("VAN_THO"), List.of(), null, null, List.of(), List.of());
+                QuestionType.QUESTION_SET, null, null, List.of("VAN_THO"), List.of(), null, List.of(), List.of());
         assertThat(source.findCandidates(poetry, 100).stream().filter(c -> c.units().size() == 5)).hasSizeGreaterThanOrEqualTo(3);
         Set<String> sptPassages = new HashSet<>();
         for (String tag : List.of("VAN_KHOA_HOC", "VAN_THONG_TIN")) {
             var spt = new QuestionSourcePort.Filter(literature, List.of(), List.of(),
                     QuestionType.QUESTION_SET, null, QuestionType.SINGLE_CHOICE, List.of(tag), List.of(),
-                    new BigDecimal("0.3"), null, List.of(), List.of());
+                    null, List.of(), List.of());
             var candidates = source.findCandidates(spt, 100);
             assertThat(candidates).hasSizeGreaterThanOrEqualTo(3);
             for (Candidate candidate : candidates) {
@@ -193,7 +191,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 where group_id = '00000000-0000-7000-8100-000000000002' and code = 'DIA'
                 """, UUID.class);
         var geoSkill = new QuestionSourcePort.Filter(geography, List.of(), List.of(),
-                QuestionType.TRUE_FALSE, null, null, List.of("DIA_CAU_KY_NANG"), List.of(), null,
+                QuestionType.TRUE_FALSE, null, null, List.of("DIA_CAU_KY_NANG"), List.of(),
                 new QuestionSourcePort.ItemShape(4, null, null), List.of(), List.of());
         assertThat(source.findCandidates(geoSkill, 100)).isNotEmpty();
         UUID math = jdbc.queryForObject("""
@@ -201,7 +199,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 where group_id = '00000000-0000-7000-8100-000000000002' and code = 'TOAN'
                 """, UUID.class);
         var synthesis = new QuestionSourcePort.Filter(math, List.of(), List.of(),
-                QuestionType.SINGLE_CHOICE, null, null, List.of("TOAN_DU_LIEU_TONG_HOP"), List.of(), null, null,
+                QuestionType.SINGLE_CHOICE, null, null, List.of("TOAN_DU_LIEU_TONG_HOP"), List.of(), null,
                 List.of(), List.of());
         assertThat(source.findCandidates(synthesis, 100)).isNotEmpty();
         UUID edited = jdbc.queryForObject("""
@@ -271,7 +269,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                   "subjectCode":"LY","blocks":[
                     {"name":"fixed","questionType":"SINGLE_CHOICE","questionCount":6},
                     {"name":"remainder","questionType":"SINGLE_CHOICE","questionCount":null,
-                     "requiredPointsPerQuestion":987}]}]}
+                     "knowledgeScope":{"nodeIds":["00000000-0000-0000-0000-000000000001"]}}]}]}
                 """);
         inspect(choice, null, "choice", failures, checked);
         assertThat(failures).anyMatch(s -> s.contains("remainder") && s.contains("11 units"));
@@ -294,8 +292,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
         JsonNode quota = mapper.readTree("""
                 {"subjectCode":"LY","questionCount":1,
                  "answerQuotas":{"items":[{"answerType":"ESSAY","value":1}]},
-                 "blocks":[{"name":"quota","questionType":null,"questionCount":1,
-                            "requiredPointsPerQuestion":0.25}]}
+                 "blocks":[{"name":"quota","questionType":null,"questionCount":1,"tagCodes":["NO_SUCH_TAG"]}]}
                 """);
         inspect(quota, null, "quota", failures, checked);
         assertThat(failures).anyMatch(s -> s.contains("quota") && s.contains("0 units"));
@@ -577,8 +574,6 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
                 ? block.path("knowledgeScope") : section.path("knowledgeScope");
         String type = text(block, "questionType", null);
         String childType = text(block, "childAnswerType", null);
-        BigDecimal points = block.hasNonNull("requiredPointsPerQuestion")
-                ? block.get("requiredPointsPerQuestion").decimalValue() : null;
         List<QuestionType> answerTypes = new ArrayList<>();
         if (type == null) {
             for (JsonNode quota : section.path("answerQuotas").path("items")) {
@@ -605,7 +600,7 @@ class SampleQuestionCoverageIT extends AbstractIntegrationTest {
         return new QuestionSourcePort.Filter(subject, subtrees(scope), answerTypes,
                 type == null ? null : QuestionType.valueOf(type), text(block, "taskTypeCode", null),
                 childType == null ? null : QuestionType.valueOf(childType), strings(block.path("tagCodes")),
-                strings(scope.path("competencyCodes")), points, shape(block.path("itemShape")), formats, children,
+                strings(scope.path("competencyCodes")), shape(block.path("itemShape")), formats, children,
                 additionalTags, additionalKnowledge, additionalCompetencies,
                 scope.hasNonNull("everyChildInScope") ? scope.get("everyChildInScope").asBoolean() : null,
                 List.of(), audio);

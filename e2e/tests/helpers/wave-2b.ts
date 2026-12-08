@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type APIResponse, type Locator, type Page } from "@playwright/test";
-import { ADMIN_URL, type AdminApi, RUN_ID, UNIT_LABEL } from "./editor-qa";
+import { ADMIN_URL, adminApi, type AdminApi, RUN_ID, UNIT_LABEL } from "./editor-qa";
+import { ensureExamScoring, recheckExam } from "./exam-scoring";
 
 /**
  * Dùng chung cho các kịch bản E2E của nghiệm thu đợt 2B (`wave-2b-*.spec.ts`). Các kịch bản đi qua giao diện: bước 1 tạo
@@ -375,6 +376,8 @@ export function pathWithChoice(check: CheckResult, code: string): CheckPath {
 
 /** Công bố các đường `pathIds` ở bản hiện tại; trả phản hồi thô để kịch bản khẳng định mã trạng thái và mã lỗi. */
 export async function publishApi(admin: AdminApi, id: string, pathIds: string[]): Promise<APIResponse> {
+  // UNI-3061: biểu điểm thiếu quy tắc chặn công bố; vừa đặt quy tắc thì cấu trúc đổi nên kiểm tra lại trước khi công bố.
+  if (await ensureExamScoring(admin, id)) await recheckExam(admin, id, SOLVER_TIMEOUT_MS);
   const exam = await getExam(admin, id);
   return admin.api.post(`${ADMIN_URL}/api/v1/admin/exams/${id}/publish`, {
     headers: { ...admin.headers, "idempotency-key": crypto.randomUUID() },
@@ -624,10 +627,10 @@ export async function expectStructureQuestions(page: Page, questions: RegExp): P
   await expect(summary.locator("div").filter({ has: page.locator("dt", { hasText: /^Số câu$/ }) }).locator("dd")).toHaveText(questions);
 }
 
-/** Lưu bản nháp bước 2 bằng "Tiếp tục: Thông tin bán" (PUT 200), rồi quay lại đúng URL bước 2 để kịch bản làm tiếp. */
+/** Lưu bản nháp bước 2 bằng "Tiếp tục: Thiết lập điểm" (PUT 200), rồi quay lại đúng URL bước 2 để kịch bản làm tiếp. */
 export async function saveStructureInUi(page: Page, examId: string): Promise<void> {
   const returnUrl = page.url();
-  const next = page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true });
+  const next = page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true });
   const [response] = await Promise.all([
     page.waitForResponse((item) => item.url().endsWith(`/exams/${examId}/structure`) && item.request().method() === "PUT", {
       timeout: SOLVER_TIMEOUT_MS,
@@ -635,7 +638,7 @@ export async function saveStructureInUi(page: Page, examId: string): Promise<voi
     next.click(),
   ]);
   expect(response.status(), await response.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/, { timeout: 30_000 });
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: 30_000 });
   await page.goto(returnUrl, { timeout: 45_000 });
 }
 
@@ -739,11 +742,15 @@ export async function renameFirstBlockAndSaveInUi(page: Page, admin: AdminApi, e
 }
 
 /**
- * Đi tiếp qua luồng 4 bước (Cấu trúc -> Thông tin bán -> Kiểm tra) rồi chạy "Kiểm tra cấu hình" / "Kiểm tra lại" ở bước 4.
+ * Đi tiếp qua luồng các bước (Cấu trúc -> Thiết lập điểm -> Thông tin bán -> Kiểm tra) rồi chạy "Kiểm tra cấu hình" / "Kiểm tra lại" ở bước 4.
  * Trả kết quả kiểm tra mà giao diện nhận từ máy chủ.
  */
 export async function continueToReviewInUi(page: Page, examId: string): Promise<CheckResult> {
   if (/\/exams\/[^/]+\/structure/.test(page.url())) {
+    await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
+    await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: SOLVER_TIMEOUT_MS });
+  }
+  if (/\/exams\/[^/]+\/scoring/.test(page.url())) {
     await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
     await page.waitForURL(/\/exams\/[^/]+\/listing/, { timeout: SOLVER_TIMEOUT_MS });
   }
@@ -770,7 +777,7 @@ export async function openEditorTab(page: Page, label: string, url: RegExp): Pro
     await page.waitForURL(url, { timeout: 30_000 });
     return;
   }
-  const normalized = label === "Kiểm tra và xem trước" ? "4. Kiểm tra, xem trước và công bố" : label;
+  const normalized = label === "Kiểm tra và xem trước" ? "5. Kiểm tra, xem trước và công bố" : label;
   await page.getByRole("navigation", { name: "Các phần của bài thi" }).getByRole("link", { name: normalized }).click();
   await page.waitForURL(url, { timeout: 30_000 });
 }
@@ -911,7 +918,18 @@ export async function publishInUi(
 ): Promise<{ version: number; publishedPathIds: string[] }> {
   await ensureListingFilledInUi(page, examId);
 
+  // UNI-3061: biểu điểm thiếu quy tắc chặn công bố; vừa đặt quy tắc thì kiểm tra lại và nạp lại trang để hộp thoại đọc kết quả mới.
+  const admin = await adminApi();
+  let rescored = false;
+  try {
+    rescored = await ensureExamScoring(admin, examId);
+    if (rescored) await recheckExam(admin, examId, SOLVER_TIMEOUT_MS);
+  } finally {
+    await admin.api.dispose();
+  }
+
   await openEditorTab(page, "Phiên bản và công bố", /\/exams\/[^/]+\/versions/);
+  if (rescored) await page.reload();
   await page.getByRole("button", { name: "Công bố", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -1044,7 +1062,6 @@ export interface QuestionSummaryLite {
   difficultyCode?: string | null;
   taskTypeCode?: string | null;
   competencyCode?: string | null;
-  points?: number;
   knowledge?: unknown[];
   tagCodes?: string[];
   version?: number;
@@ -1095,7 +1112,6 @@ async function changeQuestionAttachments(
       difficultyCode: summary.difficultyCode,
       taskTypeCode: summary.taskTypeCode,
       competencyCode: summary.competencyCode,
-      points: summary.points,
       knowledge: summary.knowledge ?? [],
       tagCodes: summary.tagCodes ?? [],
       content: detail.content,
@@ -1161,7 +1177,6 @@ export interface QuestionDraft {
   difficultyCode: string;
   taskTypeCode?: string | null;
   competencyCode?: string | null;
-  points: number;
   knowledge: Array<{ nodeId: string; primary: boolean }>;
   tagCodes?: string[];
   content: string;
@@ -1254,7 +1269,7 @@ function blockCounts(block: StructureBlock, remain: { units: number }): { roots:
 /**
  * Dựng danh sách bản thân câu đủ lấp mọi mục `subjectCode` của cấu trúc (đã thu hẹp về `leafId`): phân phối
  * khối lớp/độ khó/năng lực theo ma trận, dạng trả lời theo `answerQuotas`, MAPID chủ đề theo `topicQuotas`,
- * điểm theo `requiredPointsPerQuestion`, hình dạng theo `itemShape`/`childConditions`, dạng con theo
+ * hình dạng (câu hỏi không mang điểm, UNI-3061) theo `itemShape`/`childConditions`, dạng con theo
  * `childAnswerType`/`slots`. Mọi câu và câu con gắn `leafId` để bộ lọc MAPID thu hẹp chỉ còn câu của luồng.
  */
 export function planQuestionsForSections(structure: Structure, subjectCode: string, leafId: string, tag: string): QuestionDraft[] {
@@ -1315,7 +1330,6 @@ export function planQuestionsForSections(structure: Structure, subjectCode: stri
         const mapids = [...quotaNodes, ...((block.slots ?? []).find((slot) => slot.index === rootIndex + 1)?.knowledgeScope?.nodeIds ?? [])];
         seq += 1;
         const code = `W2BATT-${tag}-${seq}`.toUpperCase().replace(/[^A-Z0-9-]/g, "X").slice(0, 40);
-        const points = block.requiredPointsPerQuestion ?? 1;
         const base = {
           subjectCode,
           gradeCode: grade,
@@ -1337,25 +1351,22 @@ export function planQuestionsForSections(structure: Structure, subjectCode: stri
             return {
               type: childType,
               content: `<p>${UNIT_LABEL}câu con ${childIndex + 1} của ${code}.</p>`,
-              body: bodyOf(childType, condition?.itemShape ?? null, points, null),
-              points,
+              body: bodyOf(childType, condition?.itemShape ?? null, null),
               knowledgeItemIds: [...new Set([leafId, ...childMapids])],
             };
           });
           drafts.push({
             ...base,
             type,
-            points: points * size,
             body: type === "CLOZE"
-              ? { type: "CLOZE", passage: `<p>${UNIT_LABEL}đoạn có ${size} chỗ trống của ${code}: ${children.map((_, index) => `[[b${index + 1}]]`).join(" ")}.</p>`, blanks: children.map((_, index) => ({ id: `b${index + 1}`, answers: ["1"], points })) }
+              ? { type: "CLOZE", passage: `<p>${UNIT_LABEL}đoạn có ${size} chỗ trống của ${code}: ${children.map((_, index) => `[[b${index + 1}]]`).join(" ")}.</p>`, blanks: children.map((_, index) => ({ id: `b${index + 1}`, answers: ["1"] })) }
               : { type: "QUESTION_SET", passage: `<p>${UNIT_LABEL}ngữ liệu chung của ${code}.</p>`, blankNumberStart: 1, children },
           });
         } else {
           drafts.push({
             ...base,
             type,
-            points,
-            body: bodyOf(type, block.itemShape ?? null, points, block),
+            body: bodyOf(type, block.itemShape ?? null, block),
           });
         }
         unitCursor += size;
@@ -1366,11 +1377,13 @@ export function planQuestionsForSections(structure: Structure, subjectCode: stri
 }
 
 
-/** Phần thân tối thiểu hợp lệ của một dạng câu, bám `itemShape` và `expectedScoring` khi khối khai. */
+/**
+ * Phần thân tối thiểu hợp lệ của một dạng câu, bám `itemShape` và cách chấm Đúng/Sai khi khối khai. Không mang điểm
+ * (UNI-3061: điểm đặt ở bước Thiết lập điểm của bài thi; API trả 422 `QUESTION_POINTS_REMOVED` khi còn gửi điểm).
+ */
 function bodyOf(
   type: string,
   shape: ChildConditionLite["itemShape"] | null,
-  points: number,
   block: StructureBlock | null,
 ): Record<string, unknown> {
   const option = (label: string, correct: boolean) => ({ id: crypto.randomUUID(), content: `<p>${label}</p>`, correct });
@@ -1383,7 +1396,6 @@ function bodyOf(
       return { type, answers: ["1"], inputHint: null, answerFormat: block?.answerFormats?.[0] ?? null };
     case "TRUE_FALSE": {
       const count = Math.max(2, Math.min(8, shape?.statements ?? 4));
-      const table = block?.expectedScoring?.trueFalseTable;
       const method = block?.expectedScoring?.trueFalseMethod ?? "PER_STATEMENT";
       return {
         type,
@@ -1391,10 +1403,8 @@ function bodyOf(
           id: crypto.randomUUID(),
           content: `<p>Mệnh đề ${index + 1}.</p>`,
           answer: index % 2 === 0,
-          points: method === "PER_STATEMENT" ? points / count : null,
         })),
         scoringMethod: method,
-        scoreTable: method === "COUNT_TABLE" ? (table?.length === count ? table : Array.from({ length: count }, (_, i) => ((i + 1) * points) / count)) : [],
       };
     }
     case "MATCHING": {
@@ -1403,7 +1413,7 @@ function bodyOf(
         type,
         left: Array.from({ length: count }, (_, index) => ({ id: `l${index + 1}`, content: `<p>Trái ${index + 1}</p>` })),
         right: Array.from({ length: count + 1 }, (_, index) => ({ id: `r${index + 1}`, content: `<p>Phải ${index + 1}</p>` })),
-        pairs: Array.from({ length: count }, (_, index) => ({ leftId: `l${index + 1}`, rightId: `r${index + 1}`, points: points / count })),
+        pairs: Array.from({ length: count }, (_, index) => ({ leftId: `l${index + 1}`, rightId: `r${index + 1}` })),
         reuseRight: false,
       };
     }

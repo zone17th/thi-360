@@ -623,7 +623,7 @@ final class ExamCheckPathPresenter {
         for (ObjectNode specific : issues) {
             boolean filterShortage = switch (specific.path("code").asText()) {
                 case "ITEM_SHAPE_SHORTAGE", "ANSWER_FORMAT_SHORTAGE", "CHILD_CONDITION_SHORTAGE",
-                        "AUDIO_SHORTAGE", "POINTS_SHORTAGE" -> true;
+                        "AUDIO_SHORTAGE" -> true;
                 default -> false;
             };
             boolean sameSection = specific.path("sectionId").equals(generic.path("sectionId"));
@@ -671,7 +671,7 @@ final class ExamCheckPathPresenter {
     private record SectionInfo(ExamPart part, String optionId, ExamSection section) { }
 
     private static final Set<String> ROW_SHORTAGES = Set.of("CELL_SHORTAGE", "SET_SHORTAGE", "SLOT_SOURCE_SHORTAGE",
-            "ITEM_SHAPE_SHORTAGE", "ANSWER_FORMAT_SHORTAGE", "CHILD_CONDITION_SHORTAGE", "AUDIO_SHORTAGE", "POINTS_SHORTAGE");
+            "ITEM_SHAPE_SHORTAGE", "ANSWER_FORMAT_SHORTAGE", "CHILD_CONDITION_SHORTAGE", "AUDIO_SHORTAGE");
     /** Shortages that reach the presenter from the solver or the source evidence, so the kind's own codes apply to them. */
     private static final Set<String> SOLVER_SHORTAGES = java.util.stream.Stream.concat(ROW_SHORTAGES.stream(),
             Set.of("SUBJECT_QUOTA_INFEASIBLE", "TOPIC_CELL_SHORTAGE", "ANSWER_AT_LEAST_SHORTAGE", "SET_TOTAL_SHORTAGE")

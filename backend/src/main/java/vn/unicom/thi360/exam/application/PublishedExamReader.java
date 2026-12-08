@@ -120,6 +120,19 @@ public class PublishedExamReader implements PublishedExamPort {
                 .map(row -> version(examId, row));
     }
 
+    /**
+     * UNI-3061: the scoring frozen with the version. A version published before scoring existed (and not backfilled)
+     * has none: its attempts keep the old grading by question points.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<PublishedScoring> loadScoring(UUID examId, int versionNo) {
+        List<String> found = jdbc.queryForList("SELECT (v.config->'scoring')::text FROM exam.exam_version v "
+                + "WHERE v.exam_id = ? AND v.version_no = ? AND v.config->'scoring' IS NOT NULL", String.class, examId, versionNo);
+        if (found.isEmpty() || found.getFirst() == null) return Optional.empty();
+        return Optional.of(vn.unicom.thi360.exam.domain.scoring.ScoringSnapshot.read(mapper, json(found.getFirst())));
+    }
+
     @Override
     @Transactional(readOnly = true)
     public boolean cardDetails(UUID examId) {

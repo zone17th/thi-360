@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 import vn.unicom.thi360.exam.spi.PaperOrdering;
 import vn.unicom.thi360.exam.spi.PaperSolverPort;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
+import vn.unicom.thi360.attempt.domain.grading.ItemGrader;
+import vn.unicom.thi360.exam.spi.ScoringMode;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
@@ -34,7 +37,16 @@ public class AttemptPaperAssembler {
             String componentCode,
             String blockId,
             BigDecimal pointsMax,
-            List<String> optionOrder) {
+            List<String> optionOrder,
+            ScoringRule scoringRule) {
+
+        /** An item graded the old way, by the points of the issued question version. */
+        public AssembledItem(Integer parentIndex, int ord, Integer displayNo, int unitCount, UUID questionId,
+                int questionVersionNo, QuestionType questionType, UUID subjectItemId, String sectionId,
+                String componentCode, String blockId, BigDecimal pointsMax, List<String> optionOrder) {
+            this(parentIndex, ord, displayNo, unitCount, questionId, questionVersionNo, questionType, subjectItemId,
+                    sectionId, componentCode, blockId, pointsMax, optionOrder, null);
+        }
     }
 
     public record AssembledPart(
@@ -58,6 +70,22 @@ public class AttemptPaperAssembler {
             Map<String, Boolean> blockShuffleUnits,
             long partSeed,
             int startingDisplayNo) {
+        return assemble(generatedPart, versions, blockShuffleUnits, partSeed, startingDisplayNo, Map.of());
+    }
+
+    /**
+     * UNI-3061: as {@link #assemble(PaperSolverPort.GeneratedPart, Map, Map, long, int)}, with the scoring rule of
+     * each block frozen on its items. The maximum of an item comes from its block's rule; a block without a rule (a
+     * version published before scoring existed) keeps the points of the issued question version.
+     */
+    public AssembledPart assemble(
+            PaperSolverPort.GeneratedPart generatedPart,
+            Map<QuestionSourcePort.VersionKey, QuestionSourcePort.Version> versions,
+            Map<String, Boolean> blockShuffleUnits,
+            long partSeed,
+            int startingDisplayNo,
+            Map<String, ScoringRule> blockRules) {
+        Map<String, ScoringRule> rules = blockRules == null ? Map.of() : blockRules;
         Objects.requireNonNull(generatedPart, "generatedPart must not be null");
         Objects.requireNonNull(versions, "versions must not be null");
         if (startingDisplayNo < 1) {
@@ -126,7 +154,11 @@ public class AttemptPaperAssembler {
                                     new QuestionSourcePort.VersionKey(childId, gq.versionNo()));
                             JsonNode childSnap = childVersion != null ? childVersion.snapshot() : null;
                             QuestionType childType = resolveChildType(childSnap, childNode);
-                            BigDecimal childPoints = resolveChildPoints(childSnap, childNode);
+                            ScoringRule setRule = rules.get(blockId);
+                            ScoringRule childRule = setRule == null ? null : setRule.forChild(childType);
+                            BigDecimal childPoints = pointsMax(childRule, childType,
+                                    childSnap != null ? childSnap.path("body") : childNode.path("body"),
+                                    resolveChildPoints(childSnap, childNode));
                             UUID childSubject = childSnap != null && childSnap.hasNonNull("subjectItemId")
                                     ? uuidOrNull(childSnap, "subjectItemId")
                                     : rootSubjectItemId;
@@ -150,7 +182,8 @@ public class AttemptPaperAssembler {
                                     componentCode,
                                     blockId,
                                     childPoints,
-                                    childOptionOrder));
+                                    childOptionOrder,
+                                    childRule));
                         }
                         items.add(new AssembledItem(
                                 null,
@@ -173,12 +206,17 @@ public class AttemptPaperAssembler {
                         if (unitCount <= 0) {
                             throw new IllegalStateException("CLOZE question has no blanks: " + gq.questionId());
                         }
-                        BigDecimal clozePoints = BigDecimal.ZERO;
+                        BigDecimal legacyClozePoints = BigDecimal.ZERO;
                         for (JsonNode blank : blanks) {
-                            clozePoints = clozePoints.add(blank.hasNonNull("points")
+                            legacyClozePoints = legacyClozePoints.add(blank.hasNonNull("points")
                                     ? blank.path("points").decimalValue()
                                     : BigDecimal.ONE);
                         }
+                        ScoringRule clozeRule = rules.get(blockId);
+                        BigDecimal clozePoints = clozeRule != null && clozeRule.mode() == ScoringMode.QUESTION_POINTS
+                                && clozeRule.points() != null
+                                ? clozeRule.points().multiply(BigDecimal.valueOf(unitCount))
+                                : pointsMax(clozeRule, QuestionType.CLOZE, body, legacyClozePoints);
                         int displayNo = nextDisplayNo;
                         nextDisplayNo += unitCount;
                         totalMaxPoints = totalMaxPoints.add(clozePoints);
@@ -196,11 +234,13 @@ public class AttemptPaperAssembler {
                                 componentCode,
                                 blockId,
                                 clozePoints,
-                                null));
+                                null,
+                                clozeRule));
                     } else {
-                        BigDecimal points = snapshot.hasNonNull("points")
+                        ScoringRule rule = rules.get(blockId);
+                        BigDecimal points = pointsMax(rule, type, body, snapshot.hasNonNull("points")
                                 ? snapshot.path("points").decimalValue()
-                                : BigDecimal.ONE;
+                                : null);
                         List<String> optionOrder = needsOptionOrder(type)
                                 ? optionOrders.get(gq.questionId().toString())
                                 : null;
@@ -220,7 +260,8 @@ public class AttemptPaperAssembler {
                                 componentCode,
                                 blockId,
                                 points,
-                                optionOrder));
+                                optionOrder,
+                                rule));
                     }
                 }
             }
@@ -236,6 +277,23 @@ public class AttemptPaperAssembler {
             throw new IllegalStateException("Missing question version: " + key);
         }
         return version;
+    }
+
+    /**
+     * The maximum of one issued item. With a rule: from the rule and the units of the issued question. Without one
+     * (a version published before scoring existed): the points of the issued version, 1 when it has none, as before.
+     * {@link ScoringMode#QUESTION_POINTS} (a migrated version) takes the group's points per question, which the old
+     * source filter made every drawn question carry; a group that had none keeps the issued version's points.
+     *
+     * @param versionPoints points of the issued question version, {@code null} when it has none
+     */
+    static BigDecimal pointsMax(ScoringRule rule, QuestionType type, JsonNode body, BigDecimal versionPoints) {
+        if (rule == null || rule.mode() == null) return versionPoints != null ? versionPoints : BigDecimal.ONE;
+        if (rule.mode() == ScoringMode.QUESTION_POINTS) {
+            return rule.points() != null ? rule.points() : versionPoints != null ? versionPoints : BigDecimal.ONE;
+        }
+        BigDecimal max = rule.maxPerQuestion(ItemGrader.unitsOf(type, body));
+        return max != null ? max : versionPoints != null ? versionPoints : BigDecimal.ONE;
     }
 
     private static QuestionType resolveChildType(JsonNode childSnap, JsonNode childNode) {
@@ -255,7 +313,7 @@ public class AttemptPaperAssembler {
         if (childNode.hasNonNull("points")) {
             return childNode.path("points").decimalValue();
         }
-        return BigDecimal.ONE;
+        return null;
     }
 
     private static boolean needsOptionOrder(QuestionType type) {

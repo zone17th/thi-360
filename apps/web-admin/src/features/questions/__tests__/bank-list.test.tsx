@@ -152,12 +152,13 @@ describe("QuestionBankView", () => {
     await expectCount("1 câu hỏi khớp bộ lọc");
   });
 
-  it("bang co cot Diem va dong hien diem cua cau", async () => {
+  it("bang khong con cot Diem: diem dat o buoc Thiet lap diem cua bai thi (UNI-3061)", async () => {
     setUrl("?q=CH-000001");
     renderWithProviders(<QuestionBankView />);
     const table = await screen.findByRole("table", { name: "Danh sách câu hỏi khớp bộ lọc" });
-    expect(await within(table).findByRole("columnheader", { name: /Điểm/ })).toBeInTheDocument();
-    const row = within(table).getByRole("link", { name: "Tính giới hạn lim (2n + 1)/(n + 3)." }).closest("tr")!;
-    expect(row).toHaveTextContent(`${fakeQuestions.require("q-0001").points}`);
+    const row = (await within(table).findByRole("link", { name: "Tính giới hạn lim (2n + 1)/(n + 3)." })).closest("tr")!;
+    expect(within(table).queryByRole("columnheader", { name: /Điểm/ })).not.toBeInTheDocument();
+    expect(row).toHaveTextContent("CH-000001");
+    expect(row).not.toHaveTextContent(/điểm/i);
   });
 });

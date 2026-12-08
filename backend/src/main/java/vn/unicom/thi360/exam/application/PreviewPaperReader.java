@@ -27,10 +27,27 @@ class PreviewPaperReader implements PreviewPaperPort {
 
     private final PreviewSnapshotStore snapshots;
     private final Clock clock;
+    private final ExamScoringService scoring;
+    private final PublishedExamReader published;
 
-    PreviewPaperReader(PreviewSnapshotStore snapshots, Clock clock) {
+    PreviewPaperReader(PreviewSnapshotStore snapshots, Clock clock, ExamScoringService scoring,
+            PublishedExamReader published) {
         this.snapshots = snapshots;
         this.clock = clock;
+        this.scoring = scoring;
+        this.published = published;
+    }
+
+    /** UNI-3061: the version's frozen scoring, or the draft's current scoring for a draft preview. */
+    @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.Map<String, vn.unicom.thi360.exam.spi.ScoringRule> scoringRules(UUID examId, Integer versionNo) {
+        if (versionNo != null) {
+            return published.loadScoring(examId, versionNo)
+                    .map(vn.unicom.thi360.exam.spi.PublishedExamPort.PublishedScoring::rules)
+                    .orElse(java.util.Map.of());
+        }
+        return scoring.draftRules(examId);
     }
 
     @Override

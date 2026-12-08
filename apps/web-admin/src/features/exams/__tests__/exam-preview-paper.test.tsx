@@ -121,8 +121,8 @@ function buildAllEightTypesPaper(): PreviewPaper {
       type: "CLOZE",
       passage: "<p>Nước sôi ở [[b1]] độ C và đóng băng ở [[b2]] độ C.</p>",
       blanks: [
-        { id: "b1", answers: ["100", "100.0"], points: 1 },
-        { id: "b2", answers: ["0"], points: 1 },
+        { id: "b1", answers: ["100", "100.0"] },
+        { id: "b2", answers: ["0"] },
       ],
     },
   });
@@ -134,10 +134,9 @@ function buildAllEightTypesPaper(): PreviewPaper {
     body: {
       type: "TRUE_FALSE",
       scoringMethod: "PER_STATEMENT",
-      scoreTable: [],
       statements: [
-        { id: "st-1", content: "<p>2 + 2 = 4</p>", answer: true, points: 0.5 },
-        { id: "st-2", content: "<p>3 > 5</p>", answer: false, points: 0.5 },
+        { id: "st-1", content: "<p>2 + 2 = 4</p>", answer: true },
+        { id: "st-2", content: "<p>3 > 5</p>", answer: false },
       ],
     },
   });
@@ -159,8 +158,8 @@ function buildAllEightTypesPaper(): PreviewPaper {
         { id: "r2", content: "<p>Năng lượng</p>" },
       ],
       pairs: [
-        { leftId: "l1", rightId: "r1", points: 0.5 },
-        { leftId: "l2", rightId: "r2", points: 0.5 },
+        { leftId: "l1", rightId: "r1" },
+        { leftId: "l2", rightId: "r2" },
       ],
       reuseRight: false,
     },
@@ -568,7 +567,7 @@ describe("tám dạng câu", () => {
                   body: {
                     type: "CLOZE",
                     passage: sharedPassage,
-                    blanks: [{ id: "b1", answers: ["nhiệt đới"], points: 1 }],
+                    blanks: [{ id: "b1", answers: ["nhiệt đới"] }],
                   },
                 }),
               },
@@ -645,7 +644,7 @@ describe("tám dạng câu", () => {
                       { id: "r-b", content: "<p>Phải B</p>" },
                       { id: "r-a", content: "<p>Phải A</p>" },
                     ],
-                    pairs: [{ leftId: "l-1", rightId: "r-a", points: 1 }],
+                    pairs: [{ leftId: "l-1", rightId: "r-a" }],
                     reuseRight: false,
                   },
                 }),

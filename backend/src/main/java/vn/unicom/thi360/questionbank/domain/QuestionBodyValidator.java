@@ -433,37 +433,13 @@ public final class QuestionBodyValidator {
                         errors.add(QuestionFieldError.of("STATEMENT_ANSWER_REQUIRED", "body.statements[" + i + "].answer"));
                     }
                 }
-                if (b.scoringMethod() == QuestionBody.TrueFalseScoringMethod.PER_STATEMENT) {
-                    for (int i = 0; i < b.statements().size(); i++) {
-                        if (b.statements().get(i).points() == null) {
-                            errors.add(QuestionFieldError.of("POINTS_REQUIRED", "body.statements[" + i + "].points"));
-                        }
-                    }
-                    boolean allPoints = b.statements().stream().allMatch(s -> s.points() != null);
-                    if (allPoints && !b.statements().isEmpty()) {
-                        BigDecimal total = b.statements().stream()
-                            .map(QuestionBody.TrueFalseStatement::points)
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                        if (points != null && total.subtract(points).abs().compareTo(SCORE_TOLERANCE) >= 0) {
-                            errors.add(QuestionFieldError.of("SCORE_TABLE_INVALID", "body.statements"));
-                        }
-                    }
-                } else if (b.scoringMethod() == QuestionBody.TrueFalseScoringMethod.COUNT_TABLE) {
-                    if (!isValidScoreTable(b.scoreTable(), b.statements().size(), points)) {
-                        errors.add(QuestionFieldError.of("SCORE_TABLE_INVALID", "body.scoreTable"));
-                    }
-                }
+                // UNI-3061: points and the true/false score table belong to the exam's scoring step, not the bank.
             }
             case QuestionBody.MatchingBody b -> {
                 Set<String> leftIds = idsOfSides(b.left());
                 Set<String> rightIds = idsOfSides(b.right());
                 Map<String, Integer> rightUse = new HashMap<>();
                 Set<String> pairedLeft = new HashSet<>();
-                for (int i = 0; i < b.pairs().size(); i++) {
-                    if (b.pairs().get(i).points() == null) {
-                        errors.add(QuestionFieldError.of("POINTS_REQUIRED", "body.pairs[" + i + "].points"));
-                    }
-                }
                 for (QuestionBody.MatchingPair pair : b.pairs()) {
                     if (pair.leftId() != null && leftIds.contains(pair.leftId())) {
                         pairedLeft.add(pair.leftId());
@@ -495,13 +471,6 @@ public final class QuestionBodyValidator {
                         }
                     }
                 }
-                BigDecimal total = b.pairs().stream()
-                    .map(QuestionBody.MatchingPair::points)
-                    .filter(p -> p != null)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                if (points != null && total.subtract(points).abs().compareTo(SCORE_TOLERANCE) >= 0) {
-                    errors.add(QuestionFieldError.of("QUESTION_PAIR_POINTS_MISMATCH", "body.pairs"));
-                }
             }
             case QuestionBody.EssayBody b -> {
                 // D20: hướng dẫn chấm bắt buộc; tiêu chí chấm tùy chọn, có thì tổng = điểm câu.
@@ -516,17 +485,7 @@ public final class QuestionBodyValidator {
                         errors.add(QuestionFieldError.of("POINTS_REQUIRED", "body.rubric[" + i + "].points"));
                     }
                 }
-                if (!b.rubric().isEmpty() && points != null) {
-                    boolean allPoints = b.rubric().stream().allMatch(c -> c.points() != null);
-                    if (allPoints) {
-                        BigDecimal total = b.rubric().stream()
-                            .map(QuestionBody.EssayCriterion::points)
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                        if (total.subtract(points).abs().compareTo(SCORE_TOLERANCE) >= 0) {
-                            errors.add(QuestionFieldError.of("RUBRIC_TOTAL_MISMATCH", "body.rubric"));
-                        }
-                    }
-                }
+                // UNI-3061: the question has no points of its own, so the rubric total is not compared to one.
             }
         }
         // Trường được nhận nhãn gạch chân: chỉ đề bài (content) của câu Trắc nghiệm 1 đáp án

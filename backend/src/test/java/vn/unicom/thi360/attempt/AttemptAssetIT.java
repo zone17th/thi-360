@@ -64,7 +64,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Prompt <img data-asset-id=\"" + promptAssetId + "\"></p>",
                             null,
                             List.of(attAssetId),
@@ -147,7 +146,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Visible <img data-asset-id=\"" + promptAssetId + "\"></p>",
                             "<p>Secret <img data-asset-id=\"" + solAssetId + "\"></p>",
                             List.of(),
@@ -163,7 +161,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.ESSAY,
-                            BigDecimal.ONE,
                             "<p>Write essay</p>",
                             null,
                             List.of(),
@@ -217,7 +214,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Part 1 img <img data-asset-id=\"" + part1AssetId + "\"></p>",
                             null,
                             List.of(),
@@ -279,7 +275,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Owner <img data-asset-id=\"" + assetId + "\"></p>",
                             null,
                             List.of(),
@@ -348,7 +343,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>OOS <img data-asset-id=\"" + oosAssetId + "\"></p>",
                             null,
                             List.of(),
@@ -371,7 +365,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Out <img data-asset-id=\"" + outAssetId + "\"></p>",
                             null,
                             List.of(),
@@ -430,7 +423,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Stem <img data-asset-id=\"" + stemAssetId + "\"></p>",
                             null,
                             List.of(),
@@ -501,7 +493,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Range <img data-asset-id=\"" + promptAssetId + "\"></p>",
                             null,
                             List.of(),
@@ -574,7 +565,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.QUESTION_SET,
-                            new BigDecimal("2"),
                             "<p>Set stem</p>",
                             null,
                             List.of(),
@@ -597,7 +587,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                                     new QuestionBody.ChoiceOption("c1b", "<p>B</p>", false)),
                                                             true),
                                                     "<p>Child sol <img data-asset-id=\"" + childSolId + "\"></p>",
-                                                    BigDecimal.ONE,
+                                                    null,
                                                     null,
                                                     null,
                                                     List.of(),
@@ -608,7 +598,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                     new QuestionBody.ShortAnswerBody(
                                                             QuestionType.SHORT_ANSWER, List.of("9"), null, null),
                                                     null,
-                                                    BigDecimal.ONE,
+                                                    null,
                                                     null,
                                                     null,
                                                     List.of(),
@@ -632,7 +622,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.CLOZE,
-                            BigDecimal.ONE,
                             "<p>Cloze</p>",
                             null,
                             List.of(),
@@ -644,7 +633,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                             new QuestionBody.ClozeBlank(
                                                     "b1",
                                                     List.of("ans <img data-asset-id=\"" + clozeAnsId + "\">"),
-                                                    BigDecimal.ONE))),
+                                                    null))),
                             createdQuestions);
 
             // R1-29: also test mixed-case admin asset URL without data-asset-id, with entity-encoded query separator
@@ -652,7 +641,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SHORT_ANSWER,
-                            BigDecimal.ONE,
                             "<p>Mixed</p>",
                             null,
                             List.of(),
@@ -673,7 +661,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.TRUE_FALSE,
-                            BigDecimal.ONE,
                             "<p>TF</p>",
                             null,
                             List.of(),
@@ -685,9 +672,9 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                     "s1",
                                                     "<p>Stmt <img data-asset-id=\"" + tfStmtId + "\"></p>",
                                                     true,
-                                                    new BigDecimal("0.5")),
+                                                    null),
                                             new QuestionBody.TrueFalseStatement(
-                                                    "s2", "<p>S2</p>", false, new BigDecimal("0.5"))),
+                                                    "s2", "<p>S2</p>", false, null)),
                                     QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
                                     null),
                             createdQuestions);
@@ -696,7 +683,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.MATCHING,
-                            BigDecimal.ONE,
                             "<p>Match</p>",
                             null,
                             List.of(),
@@ -712,8 +698,8 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                     "r1", "<p>R1 <img data-asset-id=\"" + matchRightId + "\"></p>"),
                                             new QuestionBody.MatchingSide("r2", "<p>R2</p>")),
                                     List.of(
-                                            new QuestionBody.MatchingPair("l1", "r1", new BigDecimal("0.5")),
-                                            new QuestionBody.MatchingPair("l2", "r2", new BigDecimal("0.5"))),
+                                            new QuestionBody.MatchingPair("l1", "r1", null),
+                                            new QuestionBody.MatchingPair("l2", "r2", null)),
                                     false),
                             createdQuestions);
 
@@ -721,7 +707,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.ESSAY,
-                            BigDecimal.ONE,
                             "<p>Essay prompt</p>",
                             null,
                             List.of("<p>Mistake <img data-asset-id=\"" + mistakeId + "\"></p>"),
@@ -742,7 +727,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                     createAndReadyQuestion(
                             adminId,
                             QuestionType.SINGLE_CHOICE,
-                            BigDecimal.ONE,
                             "<p>Skipped <img data-asset-id=\"" + skippedId + "\"></p>",
                             null,
                             List.of(),
@@ -900,7 +884,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
     private UUID createAndReadyQuestion(
             UUID adminId,
             QuestionType type,
-            BigDecimal points,
             String content,
             String solution,
             List<UUID> attachmentIds,
@@ -908,13 +891,12 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
             List<UUID> createdQuestions)
             throws Exception {
         return createAndReadyQuestion(
-                adminId, type, points, content, solution, List.of(), attachmentIds, body, createdQuestions);
+                adminId, type, content, solution, List.of(), attachmentIds, body, createdQuestions);
     }
 
     private UUID createAndReadyQuestion(
             UUID adminId,
             QuestionType type,
-            BigDecimal points,
             String content,
             String solution,
             List<String> commonMistakes,
@@ -930,7 +912,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                         "TH",
                         null,
                         null,
-                        points,
+                        null,
                         List.of(),
                         List.of(),
                         content,

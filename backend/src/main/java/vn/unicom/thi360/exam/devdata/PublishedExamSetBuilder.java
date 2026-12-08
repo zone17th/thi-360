@@ -23,6 +23,7 @@ import vn.unicom.thi360.exam.api.CreateExamRequest;
 import vn.unicom.thi360.exam.api.ExamDetailResponse;
 import vn.unicom.thi360.exam.api.ExamOverviewRequest;
 import vn.unicom.thi360.exam.api.ExamPublishRequest;
+import vn.unicom.thi360.exam.api.ExamScoringApi;
 import vn.unicom.thi360.exam.api.ExamStructureResponse;
 import vn.unicom.thi360.exam.api.ExamVersionLifecycleController.DiscontinueRequest;
 import vn.unicom.thi360.exam.api.LoadExamTemplateRequest;
@@ -35,10 +36,12 @@ import vn.unicom.thi360.exam.application.ExamCheckScope;
 import vn.unicom.thi360.exam.application.ExamDiscontinueService;
 import vn.unicom.thi360.exam.application.ExamListingService;
 import vn.unicom.thi360.exam.application.ExamPublishService;
+import vn.unicom.thi360.exam.application.ExamScoringService;
 import vn.unicom.thi360.exam.application.ExamService;
 import vn.unicom.thi360.exam.application.ExamTemplateService;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.ExamTemplate;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.identity.spi.UserDirectory;
 import vn.unicom.thi360.shared.security.Access;
 import vn.unicom.thi360.shared.security.CurrentUser;
@@ -74,11 +77,12 @@ public class PublishedExamSetBuilder {
     private final ObjectMapper mapper;
     private final TransactionTemplate transaction;
     private final EntityManager entityManager;
+    private final ExamScoringService scoring;
 
     public PublishedExamSetBuilder(ExamService exams, ExamListingService listings, ExamCheckOrchestrator checks,
             ExamPublishService publisher, ExamDiscontinueService discontinuer, ExamTemplateService templates,
             UserDirectory users, JdbcTemplate jdbc, ObjectMapper mapper, PlatformTransactionManager transactionManager,
-            EntityManager entityManager) {
+            EntityManager entityManager, ExamScoringService scoring) {
         this.exams = exams;
         this.listings = listings;
         this.checks = checks;
@@ -90,6 +94,7 @@ public class PublishedExamSetBuilder {
         this.mapper = mapper;
         this.transaction = new TransactionTemplate(transactionManager);
         this.entityManager = entityManager;
+        this.scoring = scoring;
     }
 
     /** What one build did: the exams it built and the ones that were already there. */
@@ -145,7 +150,9 @@ public class PublishedExamSetBuilder {
         try {
             UUID id = found.isEmpty() ? create(def) : found.getFirst();
             fill(def, id);
+            scopeChemistry(definition.hscaChemistry(), def, id);
             fillListing(def, id);
+            confirmScoring(id);
             publish(def, id, actor);
             if (def.code().equals(definition.discontinuedExam())) {
                 sync();
@@ -222,6 +229,27 @@ public class PublishedExamSetBuilder {
         sync();
     }
 
+    /** The short-answer group of the H-SCA chemistry exam draws only the tagged ion and symbol questions. */
+    private void scopeChemistry(PublishedExamSetDefinition.HscaChemistry chemistry, PublishedExamSetDefinition.Exam def,
+            UUID id) {
+        if (chemistry == null || !def.code().equals(chemistry.examCode())) {
+            return;
+        }
+        ExamStructureResponse structure = exams.getExamStructure(id);
+        ObjectNode root = mapper.valueToTree(new UpdateExamStructureRequest(structure.parts(), structure.examQuotas(),
+                structure.revision()));
+        for (JsonNode part : root.path("parts")) {
+            for (JsonNode section : part.path("sections")) {
+                for (JsonNode block : section.path("blocks")) {
+                    if ("SHORT_ANSWER".equals(block.path("questionType").asText())) {
+                        ((ObjectNode) block).putArray("tagCodes").add(chemistry.tagCode());
+                    }
+                }
+            }
+        }
+        write(id, mapper.convertValue(root, UpdateExamStructureRequest.class));
+    }
+
     private void write(UUID id, UpdateExamStructureRequest request) {
         exams.updateStructure(id, request);
         sync();
@@ -253,6 +281,42 @@ public class PublishedExamSetBuilder {
         paths.forEach(path -> ids.add(path.asText()));
         publisher.publish(id, key("publish", def), new ExamPublishRequest(ids, "Published exam set", revision(id)));
         sync();
+    }
+
+    /**
+     * UNI-3061: a template row the documents leave open (BCA wrong/blank, SP2E 2026 multi-answer levels) blocks
+     * publishing. Sample data completes it the most neutral way, no penalty and no partial credit, and labels it a
+     * practice convention, the same thing an admin does in the Scoring step.
+     */
+    private void confirmScoring(UUID id) {
+        ExamScoringApi.Response sheet = scoring.get(id);
+        if (!sheet.blocking()) {
+            return;
+        }
+        List<ExamScoringApi.RowInput> rows = new ArrayList<>();
+        for (ExamScoringApi.Row row : sheet.rows()) {
+            if (row.rule() == null) {
+                continue;
+            }
+            boolean blocked = row.issues().stream().anyMatch(ExamScoringApi.Issue::blocking);
+            rows.add(new ExamScoringApi.RowInput(row.blockId(), blocked ? neutral(row.rule()) : row.rule(),
+                    row.groupTotal(), blocked ? "PRACTICE" : row.basis(), Boolean.FALSE));
+        }
+        scoring.update(id, new ExamScoringApi.UpdateRequest(sheet.revision(), sheet.examRule(), sheet.scopeRules(),
+                rows, sheet.settings()));
+        sync();
+    }
+
+    private static ScoringRule neutral(ScoringRule rule) {
+        java.math.BigDecimal zero = java.math.BigDecimal.ZERO;
+        ScoringRule.MultiAnswerLevels levels = rule.multiAnswer();
+        if (levels != null) {
+            levels = new ScoringRule.MultiAnswerLevels(levels.oneCorrect() == null ? zero : levels.oneCorrect(),
+                    levels.missing() == null ? zero : levels.missing(), levels.mixed() == null ? zero : levels.mixed());
+        }
+        return new ScoringRule(rule.mode(), rule.points(), rule.unitPoints(), rule.levels(), levels,
+                rule.wrongPoints() == null ? zero : rule.wrongPoints(),
+                rule.blankPoints() == null ? zero : rule.blankPoints(), rule.children());
     }
 
     // ------------------------------------------------------------------------------------------ helpers

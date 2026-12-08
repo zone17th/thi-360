@@ -170,15 +170,15 @@ describe("lỗi soạn đề 2B", () => {
 
       nav.pathname = `/exams/${EXAM_ID}/review`;
       rerender(<ExamEditorLayout examId={EXAM_ID}>nội dung</ExamEditorLayout>);
-      // Tab thứ 4 chiếm x=474..624; thanh chỉ tới x=366, cộng phần lộ của tab kế bên (40px).
-      await waitFor(() => expect(list.scrollLeft).toBe(298));
-      const active = within(bar).getByRole("link", { name: "4. Kiểm tra, xem trước và công bố" });
+      // Tab thứ 5 chiếm x=624..774; thanh chỉ tới x=366, cộng phần lộ của tab kế bên (40px).
+      await waitFor(() => expect(list.scrollLeft).toBe(448));
+      const active = within(bar).getByRole("link", { name: "5. Kiểm tra, xem trước và công bố" });
       expect(active).toHaveAttribute("aria-current", "page");
       expect(active.getBoundingClientRect().right).toBeLessThanOrEqual(366);
 
       nav.pathname = `/exams/${EXAM_ID}`;
       rerender(<ExamEditorLayout examId={EXAM_ID}>nội dung</ExamEditorLayout>);
-      // Tab đầu chiếm x=24..174 khi đã cuộn 298: cần lùi quá đầu, trình duyệt giới hạn về 0.
+      // Tab đầu chiếm x=24..174 khi đã cuộn 448: cần lùi quá đầu, trình duyệt giới hạn về 0.
       await waitFor(() => expect(list.scrollLeft).toBeLessThanOrEqual(0));
     });
   });

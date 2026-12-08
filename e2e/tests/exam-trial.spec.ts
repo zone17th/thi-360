@@ -493,7 +493,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 1,
         knowledge: [{ nodeId: tree.leafId, primary: true }],
         content: `<p>FA4 SC khong dao ${RUN_ID}</p>`,
         body: {
@@ -508,7 +507,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 1,
         knowledge: [{ nodeId: treeShuf.leafId, primary: true }],
         content: `<p>FA4 SC co dao ${RUN_ID}</p>`,
         body: {
@@ -523,7 +521,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 2,
         knowledge: [{ nodeId: tree.leafId, primary: true }],
         content: `<p>FA4 Chum khong dao con ${RUN_ID}</p>`,
         body: {
@@ -534,7 +531,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
             {
               type: "SINGLE_CHOICE",
               content: `<p>FA4 Con 1 khong dao ${RUN_ID}</p>`,
-              points: 1,
               knowledgeItemIds: [tree.leafId],
               body: {
                 type: "SINGLE_CHOICE",
@@ -549,7 +545,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
             {
               type: "MULTIPLE_CHOICE",
               content: `<p>FA4 Con 2 khong dao ${RUN_ID}</p>`,
-              points: 1,
               knowledgeItemIds: [tree.leafId],
               body: {
                 type: "MULTIPLE_CHOICE",
@@ -571,7 +566,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 3,
         knowledge: [{ nodeId: tree.leafId, primary: true }],
         content: `<p>FA4 Ghep doi ${RUN_ID}</p>`,
         body: {
@@ -588,9 +582,9 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
             { id: "r4", content: "<p>Phai Bon</p>" },
           ],
           pairs: [
-            { leftId: "l1", rightId: "r1", points: 1 },
-            { leftId: "l2", rightId: "r2", points: 1 },
-            { leftId: "l3", rightId: "r3", points: 1 },
+            { leftId: "l1", rightId: "r1" },
+            { leftId: "l2", rightId: "r2" },
+            { leftId: "l3", rightId: "r3" },
           ],
           reuseRight: false,
         },

@@ -40,8 +40,8 @@ test("HSA Tự thiết lập (uniworkos 1771): bước 2 đặt số câu, thờ
   await settings.getByRole("textbox", { name: "Thang điểm" }).fill("10");
   await page.getByRole("textbox", { name: /^Số câu của / }).first().fill("10");
 
-  await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
-  await page.waitForURL(/\/exams\/[^/]+\/listing/, { timeout: 60_000 });
+  await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: 60_000 });
   const admin = await adminApi();
   const exam = (await (await admin.api.get(`${ADMIN_URL}/api/v1/admin/exams/${id}`, { headers: admin.headers })).json()) as { maxScore: number };
   expect(exam.maxScore).toBe(10);

@@ -2,7 +2,6 @@ package vn.unicom.thi360.questionbank.seed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,37 +38,34 @@ abstract class SampleSourceSupport extends AbstractIntegrationTest {
     }
 
     /** One template block; {@code null} fields are the ones the spec line does not state. */
-    record Block(QuestionType type, QuestionType childType, List<String> tags, String points, ItemShape shape,
+    record Block(QuestionType type, QuestionType childType, List<String> tags, ItemShape shape,
                  List<ChildCondition> children, List<List<String>> slotTagGroups, AudioRequirement audio) {
         static Block of(QuestionType type) {
-            return new Block(type, null, List.of(), null, null, List.of(), List.of(), null);
+            return new Block(type, null, List.of(), null, List.of(), List.of(), null);
         }
         Block childType(QuestionType value) {
-            return new Block(type, value, tags, points, shape, children, slotTagGroups, audio);
+            return new Block(type, value, tags, shape, children, slotTagGroups, audio);
         }
         Block tag(String code) {
-            return new Block(type, childType, List.of(code), points, shape, children, slotTagGroups, audio);
-        }
-        Block points(String value) {
-            return new Block(type, childType, tags, value, shape, children, slotTagGroups, audio);
+            return new Block(type, childType, List.of(code), shape, children, slotTagGroups, audio);
         }
         Block shape(ItemShape value) {
-            return new Block(type, childType, tags, points, value, children, slotTagGroups, audio);
+            return new Block(type, childType, tags, value, children, slotTagGroups, audio);
         }
         Block children(ChildCondition... value) {
-            return new Block(type, childType, tags, points, shape, List.of(value), slotTagGroups, audio);
+            return new Block(type, childType, tags, shape, List.of(value), slotTagGroups, audio);
         }
         Block slot(String code) {
-            return new Block(type, childType, tags, points, shape, children, List.of(List.of(code)), audio);
+            return new Block(type, childType, tags, shape, children, List.of(List.of(code)), audio);
         }
         Block audio(AudioRequirement value) {
-            return new Block(type, childType, tags, points, shape, children, slotTagGroups, value);
+            return new Block(type, childType, tags, shape, children, slotTagGroups, value);
         }
     }
 
     Filter filter(String subjectCode, Block block) {
         return new Filter(subject(subjectCode), List.of(), List.of(), block.type(), null, block.childType(),
-                block.tags(), List.of(), block.points() == null ? null : new BigDecimal(block.points()),
+                block.tags(), List.of(),
                 block.shape(), List.of(), block.children(), block.slotTagGroups(), List.of(), List.of(), null,
                 List.of(), block.audio());
     }

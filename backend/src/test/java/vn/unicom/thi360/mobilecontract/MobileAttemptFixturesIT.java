@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -1054,10 +1053,10 @@ public class MobileAttemptFixturesIT extends AbstractIntegrationTest {
             if (partSeed != 42L) {
                 return attemptPaperAssembler.assemble(
                         inv.getArgument(0), inv.getArgument(1), inv.getArgument(2),
-                        42L, inv.getArgument(4));
+                        42L, inv.getArgument(4), inv.getArgument(5));
             }
             return inv.callRealMethod();
-        }).when(attemptPaperAssembler).assemble(any(), any(), any(), anyLong(), anyInt());
+        }).when(attemptPaperAssembler).assemble(any(), any(), any(), anyLong(), anyInt(), any());
     }
 
     private void pinCandidateOrder() {
@@ -1108,7 +1107,7 @@ public class MobileAttemptFixturesIT extends AbstractIntegrationTest {
                 "TH",
                 null,
                 null,
-                BigDecimal.ONE,
+                null,
                 List.of(),
                 List.of(),
                 "<p>Nghe đoạn hội thoại và chọn đáp án đúng.</p>",

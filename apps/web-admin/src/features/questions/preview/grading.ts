@@ -1,8 +1,11 @@
 import type { QuestionDetail } from "../types";
 
 /**
- * Chấm thử trong xem trước câu hỏi (UniNote PBI-03 mục 8.5, spec mục 8): cùng quy tắc chấm của lượt thi, chạy trong
- * trình duyệt trên bản câu đang xem. Hàm thuần, không đụng kho dữ liệu mẫu.
+ * Chấm thử trong xem trước câu hỏi (UniNote PBI-03 mục 8.5, spec mục 8): cùng quy tắc khớp đáp án của lượt thi, chạy
+ * trong trình duyệt trên bản câu đang xem. Hàm thuần, không đụng kho dữ liệu mẫu.
+ *
+ * UNI-3061: câu hỏi không mang điểm (điểm đặt ở bước Thiết lập điểm của bài thi), nên xem trước đếm theo ý đúng: mỗi ý
+ * được chấm (phương án, ô trống, mệnh đề, cặp ghép) tính 1; Nhiều đáp án chấm từng phần tính theo tỉ lệ của 1.
  */
 
 /** Bài làm thử theo dạng câu. */
@@ -21,13 +24,11 @@ export type PreviewAnswer =
 
 export type PartState = "correct" | "wrong" | "blank";
 
-/** Kết quả một ý (ô trống, mệnh đề, cặp ghép). Điểm `null` khi dạng chấm không chia điểm theo ý (bảng theo số ý đúng). */
+/** Kết quả một ý (ô trống, mệnh đề, cặp ghép). */
 export interface PartResult {
   /** Id ô trống, mệnh đề hoặc mục trái. */
   key: string;
   state: PartState;
-  earned: number | null;
-  max: number | null;
 }
 
 /** `manual`: câu chỉ chấm tay (Tự luận), chưa có điểm. */
@@ -35,8 +36,9 @@ export type QuestionResultState = PartState | "partial" | "manual";
 
 export interface QuestionResult {
   state: QuestionResultState;
-  /** Điểm đạt trên phần chấm tự động. */
+  /** Số ý đúng trên phần chấm tự động (Nhiều đáp án chấm từng phần: phần lẻ của 1). */
   earned: number;
+  /** Số ý được chấm. */
   max: number;
   /** Có phần chấm tay: điểm đạt chưa gồm phần đó. */
   hasManualPart: boolean;
@@ -53,6 +55,10 @@ export function normalizeAnswer(value: string): string {
 /** Cắt nhiễu dấu phẩy động; việc làm tròn hai chữ số để cho bước hiển thị. */
 function clean(value: number): number {
   return Math.round(value * 1e6) / 1e6;
+}
+
+function correctCount(parts: readonly PartResult[]): number {
+  return parts.filter((part) => part.state === "correct").length;
 }
 
 function sum(values: number[]): number {
@@ -130,10 +136,10 @@ function emptyResult(max: number, state: QuestionResultState, extra: Partial<Que
   return { state, earned: 0, max, hasManualPart: false, parts: [], children: {}, ...extra };
 }
 
-/** Chấm một câu theo bảng điểm của spec mục 8. Bài làm khác dạng với câu thì coi như bỏ trống. */
+/** Chấm một câu, đếm theo ý đúng. Bài làm khác dạng với câu thì coi như bỏ trống. */
 export function gradePreview(question: QuestionDetail, answer: PreviewAnswer): QuestionResult {
   const body = question.body;
-  const max = question.points;
+  const max = 1;
 
   if (body.type === "SINGLE_CHOICE") {
     const selected = answer.type === "SINGLE_CHOICE" ? answer.selected : null;
@@ -170,12 +176,11 @@ export function gradePreview(question: QuestionDetail, answer: PreviewAnswer): Q
     const values = answer.type === "CLOZE" ? answer.values : {};
     const parts = body.blanks.map<PartResult>((blank) => {
       const value = values[blank.id] ?? "";
-      if (value.trim() === "") return { key: blank.id, state: "blank", earned: 0, max: blank.points };
-      const right = matchesAny(value, blank.answers);
-      return { key: blank.id, state: right ? "correct" : "wrong", earned: right ? blank.points : 0, max: blank.points };
+      if (value.trim() === "") return { key: blank.id, state: "blank" };
+      return { key: blank.id, state: matchesAny(value, blank.answers) ? "correct" : "wrong" };
     });
-    const total = sum(body.blanks.map((blank) => blank.points));
-    const earned = sum(parts.map((part) => part.earned ?? 0));
+    const total = parts.length;
+    const earned = correctCount(parts);
     return emptyResult(total, overallState(earned, total, parts.some((part) => part.state !== "blank")), {
       earned,
       parts,
@@ -184,40 +189,27 @@ export function gradePreview(question: QuestionDetail, answer: PreviewAnswer): Q
 
   if (body.type === "TRUE_FALSE") {
     const values = answer.type === "TRUE_FALSE" ? answer.values : {};
-    const perStatement = body.scoringMethod === "PER_STATEMENT";
     const parts = body.statements.map<PartResult>((statement) => {
       const value = values[statement.id] ?? null;
       const state: PartState = value === null ? "blank" : value === statement.answer ? "correct" : "wrong";
-      const statementMax = perStatement ? (statement.points ?? 0) : null;
-      return {
-        key: statement.id,
-        state,
-        earned: statementMax === null ? null : state === "correct" ? statementMax : 0,
-        max: statementMax,
-      };
+      return { key: statement.id, state };
     });
-    const answered = parts.some((part) => part.state !== "blank");
-    const correctCount = parts.filter((part) => part.state === "correct").length;
-    const earned = perStatement
-      ? sum(parts.map((part) => part.earned ?? 0))
-      : correctCount === 0
-        ? 0
-        : (body.scoreTable[correctCount - 1] ?? 0);
-    return emptyResult(max, overallState(earned, max, answered), { earned, parts });
+    const total = parts.length;
+    const earned = correctCount(parts);
+    return emptyResult(total, overallState(earned, total, parts.some((part) => part.state !== "blank")), { earned, parts });
   }
 
   if (body.type === "MATCHING") {
     const picks = answer.type === "MATCHING" ? answer.picks : {};
     const parts = body.left.map<PartResult>((item) => {
       const pair = body.pairs.find((candidate) => candidate.leftId === item.id);
-      const pairMax = pair?.points ?? 0;
       const pick = picks[item.id] ?? null;
-      if (pick === null) return { key: item.id, state: "blank", earned: 0, max: pairMax };
-      const right = pair !== undefined && pair.rightId === pick;
-      return { key: item.id, state: right ? "correct" : "wrong", earned: right ? pairMax : 0, max: pairMax };
+      if (pick === null) return { key: item.id, state: "blank" };
+      return { key: item.id, state: pair !== undefined && pair.rightId === pick ? "correct" : "wrong" };
     });
-    const earned = sum(parts.map((part) => part.earned ?? 0));
-    return emptyResult(max, overallState(earned, max, parts.some((part) => part.state !== "blank")), { earned, parts });
+    const total = parts.length;
+    const earned = correctCount(parts);
+    return emptyResult(total, overallState(earned, total, parts.some((part) => part.state !== "blank")), { earned, parts });
   }
 
   if (body.type === "QUESTION_SET") {

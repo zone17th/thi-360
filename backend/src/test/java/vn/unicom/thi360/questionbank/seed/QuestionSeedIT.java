@@ -20,6 +20,7 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.spi.Permissions;
+import vn.unicom.thi360.questionbank.api.QuestionPointsGuard;
 import vn.unicom.thi360.questionbank.domain.QuestionBody;
 import vn.unicom.thi360.questionbank.domain.QuestionBodyValidator;
 import vn.unicom.thi360.questionbank.domain.QuestionHtmlSanitizer;
@@ -108,7 +109,7 @@ class QuestionSeedIT extends AbstractIntegrationTest {
                     .with(asUser(Permissions.QUESTION_VIEW))).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
                 assertThat(mapper.treeToValue(mapper.readTree(response).get("body"), QuestionBody.class))
-                    .as(code).isEqualTo(body);
+                    .as(code).isEqualTo(QuestionPointsGuard.strip(body)); // UNI-3061: the API returns no points
                 if (body instanceof QuestionBody.QuestionSetBody set) {
                     var units = QuestionUnits.units((UUID) row.get("id"),
                         ((Number) row.get("current_version_no")).intValue(), body);

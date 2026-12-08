@@ -41,13 +41,19 @@ export function parseLabeledLines(value: string, fallback: "letter" | "number"):
   });
 }
 
-/** Đáp án Đúng/Sai: `PER_STATEMENT: 0,25 / 0,25` hoặc `COUNT_TABLE: 0,1 / 0,25 / 0,5 / 1`; sai cú pháp thì `null`. */
-export function parseTrueFalseScoring(value: string): ImportDraftTrueFalseScoring | null {
-  const match = /^\s*(PER_STATEMENT|COUNT_TABLE)\s*:\s*(.+)$/i.exec(value);
+/**
+ * Cách chấm Đúng/Sai: `PER_STATEMENT` hoặc `COUNT_TABLE`; sai cú pháp thì `null`. Tệp cũ ghi kèm điểm sau dấu `:`
+ * (`COUNT_TABLE: 0,1 / 0,25 / 0,5 / 1`): `pointsIgnored` báo phần điểm đó bị bỏ qua (UNI-3061).
+ */
+export function parseTrueFalseScoring(
+  value: string,
+): { scoring: ImportDraftTrueFalseScoring; pointsIgnored: boolean } | null {
+  const match = /^\s*(PER_STATEMENT|COUNT_TABLE)\s*(?::\s*(.*))?$/i.exec(value);
   if (!match) return null;
-  const points = match[2]!.split("/").map((part) => parseDecimal(part));
-  if (points.some((point) => point === null)) return null;
-  return { method: match[1]!.toUpperCase() as ImportDraftTrueFalseScoring["method"], points: points as number[] };
+  return {
+    scoring: { method: match[1]!.toUpperCase() as ImportDraftTrueFalseScoring["method"] },
+    pointsIgnored: (match[2] ?? "").trim() !== "",
+  };
 }
 
 export interface KeyedLine {

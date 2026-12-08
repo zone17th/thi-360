@@ -9,9 +9,8 @@ import type { QuestionDetail } from "./types";
  *
  * Thứ tự điều kiện theo UniNote:
  * 1. CONTENT: đủ nội dung bắt buộc (đề bài, phương án, mệnh đề, ngữ liệu và câu con của câu chùm).
- * 2. ANSWER: có đáp án hợp lệ cho mọi câu được chấm. Đúng/Sai có bảng điểm hợp lệ (đủ số ý, không giảm, ô cuối bằng
- *    điểm của câu); Tự luận có hướng dẫn chấm (bắt buộc), tiêu chí chấm là tùy chọn và có thì tổng điểm tiêu chí bằng
- *    điểm của câu (D20).
+ * 2. ANSWER: có đáp án hợp lệ cho mọi câu được chấm; Tự luận có hướng dẫn chấm (bắt buộc), tiêu chí chấm là tùy chọn
+ *    (D20). Câu hỏi không mang điểm (UNI-3061): điểm ý, bảng điểm, điểm cặp đặt ở bước Thiết lập điểm của bài thi.
  * 3. CLASSIFICATION: đủ môn, khối lớp, độ khó. Kiến thức chính và MAPID không bắt buộc (D20): thiếu thì chỉ cảnh báo.
  * 4. CATALOG_VALUES: giá trị phân loại có trong danh mục và kiến thức thuộc đúng môn.
  * 5. NO_GAPS: không có câu con hoặc vị trí (ô trống, ô thả) khuyết đáp án.
@@ -69,13 +68,9 @@ export type ReadinessIssueCode =
   | "NO_ANSWERS"
   | "NO_BLANKS"
   | "NO_PAIRS"
-  | "SCORE_TABLE_INVALID"
-  | "STATEMENT_POINTS_MISMATCH"
   | "BLANK_MARKER_MISMATCH"
   | "PAIR_INVALID"
-  | "PAIR_POINTS_MISMATCH"
   | "NO_GRADING_GUIDE"
-  | "RUBRIC_TOTAL_MISMATCH"
   // CLASSIFICATION
   | "SUBJECT_MISSING"
   | "GRADE_MISSING"
@@ -150,20 +145,7 @@ export interface ReadinessContext {
   unavailableResources?: ReadonlyArray<{ name: string; child?: number }>;
 }
 
-type QuestionPart = Pick<QuestionDetail, "type" | "content" | "body" | "children" | "points">;
-
-const sameScore = (left: number, right: number) => Math.abs(left - right) < 0.0005;
-
-/** Bảng điểm Đúng/Sai hợp lệ: đủ số ý, số không âm, không giảm, phần tử cuối bằng điểm của câu. */
-export function isValidScoreTable(table: readonly number[] | undefined, statementCount: number, points: number): boolean {
-  if (!table || table.length !== statementCount || statementCount === 0) return false;
-  for (let index = 0; index < table.length; index += 1) {
-    const value = table[index]!;
-    if (!Number.isFinite(value) || value < 0) return false;
-    if (index > 0 && value < table[index - 1]!) return false;
-  }
-  return sameScore(table.at(-1)!, points);
-}
+type QuestionPart = Pick<QuestionDetail, "type" | "content" | "body" | "children">;
 
 const blank = (value: string | null | undefined) => !value || value.trim() === "";
 
@@ -230,21 +212,10 @@ function answerIssues(question: QuestionPart, child?: number): ReadinessIssue[] 
     }
     case "MULTIPLE_CHOICE":
       return body.options.some((option) => option.correct) ? [] : [at("NO_CORRECT_OPTION")];
-    case "TRUE_FALSE": {
-      if (body.statements.length === 0) return [at("NO_STATEMENTS")];
-      if (body.scoringMethod === "PER_STATEMENT") {
-        const total = body.statements.reduce((sum, statement) => sum + (statement.points ?? 0), 0);
-        const valid = body.statements.every((statement) => (statement.points ?? 0) >= 0) && sameScore(total, question.points);
-        return valid ? [] : [at("STATEMENT_POINTS_MISMATCH")];
-      }
-      return isValidScoreTable(body.scoreTable, body.statements.length, question.points) ? [] : [at("SCORE_TABLE_INVALID")];
-    }
-    case "ESSAY": {
-      if (blank(body.gradingGuide)) return [at("NO_GRADING_GUIDE")];
-      if (body.rubric.length === 0) return [];
-      const total = body.rubric.reduce((sum, criterion) => sum + criterion.points, 0);
-      return sameScore(total, question.points) ? [] : [at("RUBRIC_TOTAL_MISMATCH")];
-    }
+    case "TRUE_FALSE":
+      return body.statements.length === 0 ? [at("NO_STATEMENTS")] : [];
+    case "ESSAY":
+      return blank(body.gradingGuide) ? [at("NO_GRADING_GUIDE")] : [];
     case "SHORT_ANSWER":
       return body.answers.some((answer) => !blank(answer)) ? [] : [at("NO_ANSWERS")];
     case "CLOZE": {
@@ -272,9 +243,7 @@ function answerIssues(question: QuestionPart, child?: number): ReadinessIssue[] 
         pairedLeft.add(pair.leftId);
         pairedRight.add(pair.rightId);
       }
-      const issues = invalid ? [at("PAIR_INVALID")] : [];
-      const total = body.pairs.reduce((sum, pair) => sum + pair.points, 0);
-      return sameScore(total, question.points) ? issues : [...issues, at("PAIR_POINTS_MISMATCH")];
+      return invalid ? [at("PAIR_INVALID")] : [];
     }
     case "QUESTION_SET":
       return question.children.flatMap((item, index) => answerIssues(item, index + 1));

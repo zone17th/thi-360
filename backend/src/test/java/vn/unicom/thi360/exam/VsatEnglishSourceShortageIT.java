@@ -68,8 +68,8 @@ class VsatEnglishSourceShortageIT extends AbstractIntegrationTest {
     @Test
     void missingSixChildSetReportsShortageAtThePartTwoBlock() throws Exception {
         // Every six-child set of subject ANH (BE-19 choice sets, generic reading sets, tagged
-        // English sets) must go: any survivor would satisfy the size at the wrong points and the
-        // row would report POINTS_SHORTAGE instead of the missing-set shortage.
+        // English sets) must go: any survivor would satisfy the size (UNI-3061: points no longer
+        // filter sources) and the row would report no shortage at all.
         retireAnhSetsWithChildren(6);
         String id = created(create("PART", "P2"));
         JsonNode result = check(id);

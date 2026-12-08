@@ -52,6 +52,12 @@
       }, {
         "id" : "b",
         "content" : "<p>Two</p>"
+      }, {
+        "id" : "a",
+        "content" : "<p>Option a</p>"
+      }, {
+        "id" : "c",
+        "content" : "<p>Option c</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -81,7 +87,8 @@
       "clozeKeys" : null,
       "trueFalseKeys" : null,
       "matchingKeys" : null
-    }
+    },
+    "solution" : "<p>DS-Q-HSCA-TOAN-SC-029 solution</p>"
   }, {
     "itemId" : "00000000-0000-7000-8000-000000000007",
     "partId" : "00000000-0000-7000-8000-000000000008",
@@ -271,7 +278,7 @@
       "options" : null,
       "scoringRule" : null,
       "inputHint" : "",
-      "answerFormat" : null,
+      "answerFormat" : "INTEGER",
       "blanks" : null,
       "statements" : null,
       "left" : null,
@@ -618,6 +625,12 @@
       }, {
         "id" : "b",
         "content" : "<p>Two</p>"
+      }, {
+        "id" : "a",
+        "content" : "<p>Option a</p>"
+      }, {
+        "id" : "b",
+        "content" : "<p>Option b</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -641,7 +654,8 @@
       "clozeKeys" : null,
       "trueFalseKeys" : null,
       "matchingKeys" : null
-    }
+    },
+    "solution" : "<p>DS-Q-ANH-BCA-TVNP-016 solution</p>"
   }, {
     "itemId" : "00000000-0000-7000-8000-000000000039",
     "partId" : "00000000-0000-7000-8000-000000000040",
@@ -655,7 +669,7 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>DS-Q-ANH-BCA-DOC-DIEN-004 passage</p>",
-      "blankNumberStart" : 1,
+      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -674,8 +688,7 @@
     "gradingDetail" : {
       "itemType" : "QUESTION_SET",
       "childCount" : 5
-    },
-    "solution" : "<p>DS-Q-ANH-BCA-DOC-DIEN-004 solution</p>"
+    }
   }, {
     "itemId" : "00000000-0000-7000-8000-000000000041",
     "partId" : "00000000-0000-7000-8000-000000000042",
@@ -698,12 +711,6 @@
       }, {
         "id" : "c",
         "content" : "<p>Option c</p>"
-      }, {
-        "id" : "a",
-        "content" : "<p>Option a</p>"
-      }, {
-        "id" : "b",
-        "content" : "<p>Option b</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -750,12 +757,6 @@
       }, {
         "id" : "a",
         "content" : "<p>Option a</p>"
-      }, {
-        "id" : "c",
-        "content" : "<p>Option c</p>"
-      }, {
-        "id" : "b",
-        "content" : "<p>Option b</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -802,12 +803,6 @@
       }, {
         "id" : "c",
         "content" : "<p>Option c</p>"
-      }, {
-        "id" : "b",
-        "content" : "<p>Option b</p>"
-      }, {
-        "id" : "d",
-        "content" : "<p>Option d</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -854,12 +849,6 @@
       }, {
         "id" : "a",
         "content" : "<p>Option a</p>"
-      }, {
-        "id" : "b",
-        "content" : "<p>Option b</p>"
-      }, {
-        "id" : "d",
-        "content" : "<p>Option d</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -906,12 +895,6 @@
       }, {
         "id" : "d",
         "content" : "<p>Option d</p>"
-      }, {
-        "id" : "c",
-        "content" : "<p>Option c</p>"
-      }, {
-        "id" : "b",
-        "content" : "<p>Option b</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,

@@ -36,7 +36,7 @@ const open = async (kind: string, wire: Wire[], { search = "?section=sec", ...op
 const openRow = (user: UserEvent, name: string) => user.click(screen.getByRole("button", { name: `Sửa dòng ${name}` }));
 const rowEditor = () => document.querySelector<HTMLElement>("[data-form-row-editor]")!;
 const rowTable = () => within(rowEditor()).getByTestId("mapid-rules-table");
-const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
 const saved = async (server: Parameters<typeof putCalls>[0]) => {
   await waitFor(() => expect(putCalls(server)).toHaveLength(1));
   return sectionsOf(putCalls(server)[0]!.body).sec!;

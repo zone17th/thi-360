@@ -143,8 +143,9 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
         List<AttemptItem> mcPartialCandidates = new ArrayList<>();
         List<AttemptItem> mcOther = new ArrayList<>();
 
-        // AttemptStartService draws with SecureRandom from the seeded TOAN 0.25 MC pool (14 PARTIAL + 8 ALL_OR_NOTHING),
-        // giving ~0.2% probability of 0 PARTIAL draws on a single attempt; retry up to 5 times so AC-4 is never vacuous.
+        // UNI-3061: the H-SCA scoring gives half points to a multiple-choice answer that picks some correct options and
+        // no wrong one, whatever rule the bank question carried. Retry up to 5 draws so at least one MC item has >= 2
+        // correct options and AC-4 is never vacuous.
         for (int draw = 0; draw < 5; draw++) {
             student = createStudent("hsca-math");
             GrantOrderResult.Line grant = grant(student, "DS-HSCA-TOAN");
@@ -170,8 +171,7 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
             mcOther.clear();
             for (AttemptItem item : mcItems) {
                 JsonNode snap = snaps.get(key(item));
-                if ("PARTIAL".equals(snap.path("body").path("scoringRule").asText())
-                        && countCorrectOptions(snap) >= 2) {
+                if (countCorrectOptions(snap) >= 2) {
                     mcPartialCandidates.add(item);
                 } else {
                     mcOther.add(item);
@@ -182,7 +182,7 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
             }
         }
         assertThat(mcPartialCandidates)
-                .as("DS-HSCA-TOAN must draw at least 1 PARTIAL MULTIPLE_CHOICE item with >= 2 correct options")
+                .as("DS-HSCA-TOAN must draw at least 1 MULTIPLE_CHOICE item with >= 2 correct options")
                 .isNotEmpty();
 
         UUID sessionId = claimSession(student, attempt.getId());
@@ -199,7 +199,7 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
             answers.put(item.getId(), wrongSingleChoice(snaps.get(key(item))));
         }
 
-        // 5 MC (0.25 each): pick up to 2 PARTIAL (>=2 correct options) items to test 0.125 half-credit
+        // 5 MC (0.25 each): pick up to 2 items with >= 2 correct options to test 0.125 half-credit
         List<AttemptItem> mcChosenPartial = new ArrayList<>();
         while (mcChosenPartial.size() < 2 && !mcPartialCandidates.isEmpty()) {
             mcChosenPartial.add(mcPartialCandidates.removeFirst());
@@ -247,9 +247,8 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
         Map<UUID, BigDecimal> expectedPartialEarned = new HashMap<>();
         for (AttemptItem mc : List.of(mcPartialA, mcPartialB)) {
             JsonNode snap = snaps.get(key(mc));
-            boolean isPartialRule = "PARTIAL".equals(snap.path("body").path("scoringRule").asText());
             int correctOptCount = countCorrectOptions(snap);
-            if (isPartialRule && correctOptCount >= 2) {
+            if (correctOptCount >= 2) {
                 expectedPartialOutcome.put(mc.getId(), ItemOutcome.PARTIAL);
                 expectedPartialEarned.put(mc.getId(), new BigDecimal("0.1250"));
                 expectedMcScore = expectedMcScore.add(new BigDecimal("0.1250"));
@@ -266,9 +265,10 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
             }
         }
         assertThat(expectedMcPartial)
-                .as("DS-HSCA-TOAN must draw at least 1 PARTIAL MULTIPLE_CHOICE item with >= 2 correct options")
+                .as("DS-HSCA-TOAN must draw at least 1 MULTIPLE_CHOICE item with >= 2 correct options")
                 .isGreaterThanOrEqualTo(1);
-        BigDecimal expectedTotal = new BigDecimal("4.25").add(expectedMcScore).setScale(2, RoundingMode.HALF_UP);
+        // UNI-3061: H-SCA rounds the total to 0.1 (spec), not 0.01.
+        BigDecimal expectedTotal = new BigDecimal("4.25").add(expectedMcScore).setScale(1, RoundingMode.HALF_UP);
 
         Attempt scored = attemptRepository.findById(attempt.getId()).orElseThrow();
         assertThat(scored.getState()).isEqualTo(AttemptState.SCORED);

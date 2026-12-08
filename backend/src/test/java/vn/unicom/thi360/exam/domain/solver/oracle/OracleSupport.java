@@ -302,7 +302,7 @@ final class OracleSupport {
     // ------------------------------------------------------------ điều kiện nguồn của nhóm
 
     /**
-     * Ứng viên đủ điều kiện của nhóm theo spec 5.4/5.2: quy tắc chấm mong đợi, điểm từng đơn vị,
+     * Ứng viên đủ điều kiện của nhóm theo spec 5.4/5.2: quy tắc chấm mong đợi,
      * dạng trả lời (SINGLE) / dạng câu con và kích thước chùm (SET). Lọc phạm vi MAPID/dạng bài do
      * {@code CandidateSource} đảm nhận; oracle không lọc lại.
      */
@@ -311,14 +311,7 @@ final class OracleSupport {
                 && !group.expectedScoringRule().equals(candidate.scoringRule())) {
             return false;
         }
-        if (group.requiredPointsPerUnit() != null) {
-            for (CountingUnit unit : candidate.units()) {
-                if (unit.points() == null
-                        || unit.points().compareTo(group.requiredPointsPerUnit()) != 0) {
-                    return false;
-                }
-            }
-        }
+        // UNI-3061: điểm thuộc biểu điểm của bài, không còn lọc câu theo điểm từng đơn vị.
         return switch (group.kind()) {
             case SINGLE -> {
                 if (group.answerType() != null) {

@@ -3155,7 +3155,7 @@
       "result": "accept"
     },
     {
-      "name": "TSA điểm mỗi câu bằng 2 bị từ chối KIND_POINTS_FIXED",
+      "name": "TSA điểm mỗi câu bằng 2 không còn bị từ chối: điểm đặt ở bước Thiết lập điểm (UNI-3061)",
       "kind": "TSA",
       "scope": "SUBJECT",
       "sent": {
@@ -3196,10 +3196,10 @@
           }
         ]
       },
-      "result": {"code": "KIND_POINTS_FIXED", "target": {"sectionId": "s-toan", "blockId": "b-sc", "field": "requiredPointsPerQuestion"}}
+      "result": "accept"
     },
     {
-      "name": "TSA điểm mỗi câu bằng 0,5 bị từ chối KIND_POINTS_FIXED",
+      "name": "TSA điểm mỗi câu bằng 0,5 không còn bị từ chối: điểm đặt ở bước Thiết lập điểm (UNI-3061)",
       "kind": "TSA",
       "scope": "SUBJECT",
       "sent": {
@@ -3240,7 +3240,7 @@
           }
         ]
       },
-      "result": {"code": "KIND_POINTS_FIXED", "target": {"sectionId": "s-toan", "blockId": "b-sc", "field": "requiredPointsPerQuestion"}}
+      "result": "accept"
     },
     {
       "name": "TSA AC 99: tỷ lệ 37,55 hai chữ số thập phân bị validator từ chối STRUCTURE_FIELD_INVALID",

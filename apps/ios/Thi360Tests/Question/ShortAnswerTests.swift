@@ -46,6 +46,33 @@ final class ShortAnswerTests: XCTestCase {
         XCTAssertEqual(emitted.last?.shortAnswerText, "  56 ", "Must preserve exact leading/trailing spaces")
     }
 
+    func testNoteIsHiddenWithoutInputOrFormatHint() throws {
+        func strings(inputHint: String?, format: AnswerFormat?) -> String {
+            let item = QuestionItem.shortAnswer(
+                id: "sa-plain",
+                displayNo: 10,
+                points: 1,
+                stem: "<p>Thủ đô của Việt Nam?</p>",
+                answerFormat: format,
+                inputHint: inputHint,
+                answers: []
+            )
+            let (window, _) = QuestionViewTestHelper.host(
+                QuestionView(item: item, answer: nil, mode: .answering, onAnswer: { _ in }, locale: .vi, fixedWidth: 358).padding(16),
+                size: CGSize(width: 390, height: 640)
+            )
+            defer { window.isHidden = true }
+            return QuestionViewTestHelper.allAccessibilityStrings(in: window).joined(separator: "\n")
+        }
+        let note = "Đáp số được so khớp đúng cách viết"
+        XCTAssertFalse(strings(inputHint: nil, format: .text).contains(note))
+        XCTAssertFalse(strings(inputHint: "", format: nil).contains(note))
+        let withHint = strings(inputHint: "Viết hoa chữ cái đầu", format: .text)
+        XCTAssertTrue(withHint.contains("Viết hoa chữ cái đầu"))
+        XCTAssertTrue(withHint.contains(note))
+        XCTAssertTrue(strings(inputHint: nil, format: .integer).contains(note))
+    }
+
     func testDecimalUsesDecimalPadAndFractionUsesNumbersAndPunctuation() throws {
         let cases: [(AnswerFormat, UIKeyboardType)] = [
             (.decimal, .decimalPad),

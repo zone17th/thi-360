@@ -122,8 +122,7 @@ class AvailableQuestionCountServiceTest {
     }
 
     private static Query query(KnowledgeScope scope) {
-        return new Query("MATH", QuestionType.SINGLE_CHOICE, null, null, scope, null, null, null, null, null, null,
-                null);
+        return new Query("MATH", QuestionType.SINGLE_CHOICE, null, null, scope, null, null, null, null, null, null);
     }
 
     private static CatalogItemView item(UUID id, String path) {

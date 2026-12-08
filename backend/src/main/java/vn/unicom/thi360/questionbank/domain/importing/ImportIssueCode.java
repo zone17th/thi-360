@@ -55,7 +55,9 @@ public enum ImportIssueCode {
     KNOWLEDGE_MISSING,
     CHILD_FIELD_IGNORED,
     CHILD_SOURCE_CODE_IGNORED,
-    KEEP_OPTION_ORDER_IGNORED;
+    KEEP_OPTION_ORDER_IGNORED,
+    /** UNI-3061: tệp cũ có điểm (cột Điểm, điểm trong Cách chấm): bỏ qua; điểm đặt ở bước Thiết lập điểm. */
+    POINTS_IGNORED;
 
     /** Mã mà API trả trong {@code ImportRowIssue.code}; giữ đúng tên enum như mock. */
     public String code() {

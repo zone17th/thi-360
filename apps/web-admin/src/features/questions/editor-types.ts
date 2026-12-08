@@ -40,7 +40,6 @@ export interface SaveChildQuestionRequest {
   content: string;
   body: QuestionBody;
   solution: string | null;
-  points: number;
   gradeCode: string | null;
   difficultyCode: string | null;
   knowledgeIds: string[] | null;
@@ -56,8 +55,6 @@ export interface SaveQuestionRequest {
   taskTypeCode?: string | null;
   /** Năng lực (V-ACT); `null` hoặc bỏ trống: không gắn. Câu con lấy theo câu cha. */
   competencyCode?: string | null;
-  /** Điểm của câu đơn. Bộ câu hỏi và Điền khuyết: máy chủ tính bằng tổng điểm thành phần, giá trị gửi lên bị bỏ qua. */
-  points: number;
   knowledge: KnowledgeRef[];
   tagCodes: string[];
   /** Đề bài; Bộ câu hỏi: ngữ liệu chung. */
@@ -102,7 +99,6 @@ export type QuestionSnapshot = Pick<
   | "difficultyCode"
   | "competencyCode"
   | "taskTypeCode"
-  | "points"
   | "knowledge"
   | "tagCodes"
   | "content"

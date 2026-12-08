@@ -90,7 +90,7 @@ test("?block= mở màn nhóm đầy đủ khi cặp không có biểu mẫu the
   part.name = part.name || "Phần 1";
   part.participation = part.participation ?? { mode: "ALL", choose: null };
   part.sections![0]!.blocks = [
-    { id: blockId, name: "Nhóm MD", questionType: "SINGLE_CHOICE", questionCount: 5, requiredPointsPerQuestion: 1 },
+    { id: blockId, name: "Nhóm MD", questionType: "SINGLE_CHOICE", questionCount: 5 },
   ];
   const saved = await admin.api.put(`${ADMIN_URL}/api/v1/admin/exams/${id}/structure`, {
     headers: admin.headers,
@@ -253,9 +253,9 @@ test("PUT wire giữ nguyên GET đã nạp, chỉ đổi ô đã sửa (HSA FUL
     const edited = (await points.inputValue()) === "77" ? "78" : "77";
     await points.fill(edited);
     await expect(page.getByText("Có thay đổi chưa lưu")).toBeVisible();
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click();
     await expect.poll(() => putRequests.length, { timeout: 20_000 }).toBe(1);
-    await page.waitForURL(/\/exams\/[^/]+\/listing/);
+    await page.waitForURL(/\/exams\/[^/]+\/scoring/);
 
     const sent = putRequests[0]!.postDataJSON() as { parts: Wire[]; examQuotas?: unknown[]; expectedRevision: number };
     expect(sent.expectedRevision, `${item.name}: expectedRevision`).toBe(before.revision);

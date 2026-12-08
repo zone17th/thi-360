@@ -157,21 +157,15 @@ function Controls({ question, answer, onChange, result, headingLevel, number = 1
   }
 }
 
-/** Nhãn kết quả của một ý: chữ và icon, kèm điểm của ý khi có. */
-export function ResultMark({ part, state, className }: { part?: PartResult; state: PartState; className?: string }) {
+/** Nhãn kết quả của một ý: chữ và icon. */
+export function ResultMark({ state, className }: { state: PartState; className?: string }) {
   const t = useTranslations("questions.preview.result");
-  const scoreText = useScoreFormat();
   const Icon = state === "correct" ? CircleCheck : state === "wrong" ? CircleX : CircleMinus;
   const tone = state === "correct" ? "text-success" : state === "wrong" ? "text-danger" : "text-text-muted";
   return (
     <span className={cn("inline-flex items-center gap-1 text-caption font-semibold", tone, className)}>
       <Icon aria-hidden className="size-4" />
       {t(state)}
-      {part?.earned != null && part.max != null && (
-        <span className="font-normal text-text-secondary">
-          {t("partPoints", { earned: scoreText(part.earned), max: roundScore(part.max) })}
-        </span>
-      )}
     </span>
   );
 }
@@ -342,7 +336,7 @@ function ClozeInputs({
             return (
               <li key={blank.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-secondary">
                 <span className="font-semibold text-text">{t("blankLabel", { number: index + 1 })}</span>
-                {part && <ResultMark part={part} state={part.state} />}
+                {part && <ResultMark state={part.state} />}
                 {part?.state !== "correct" && (
                   <span>{t("result.standardAnswer", { answer: blank.answers.join(" / ") })}</span>
                 )}
@@ -393,7 +387,7 @@ function TrueFalseInputs({
                   {option ? t("true") : t("false")}
                 </label>
               ))}
-              {part && <ResultMark part={part} state={part.state} className="ms-auto" />}
+              {part && <ResultMark state={part.state} className="ms-auto" />}
             </fieldset>
             {part && part.state !== "correct" && (
               <p className="text-caption text-text-secondary">
@@ -424,7 +418,7 @@ function MatchingResult({
         return (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-caption font-semibold text-text">{t("matchItem", { number: index + 1 })}</span>
-            {part && <ResultMark part={part} state={part.state} />}
+            {part && <ResultMark state={part.state} />}
             {part?.state !== "correct" && key !== undefined && (
               <span className="flex max-w-full min-w-0 items-baseline gap-1 text-caption text-text-secondary">
                 <span className="shrink-0">{t("result.matchKeyLabel")}</span>
@@ -463,7 +457,6 @@ function QuestionSetPlayer({
             <div className="flex flex-wrap items-center gap-2">
               <Heading className="text-label font-semibold text-text">{t("childTitle", { number: index + 1 })}</Heading>
               <span className="text-caption text-text-secondary">{tType(child.type)}</span>
-              <span className="text-caption text-text-muted">{t("points", { points: roundScore(child.points) })}</span>
             </div>
             <QuestionPlayer
               question={child}

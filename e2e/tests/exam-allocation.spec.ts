@@ -43,10 +43,10 @@ test("QDA FULL: phần 3 liệt kê đủ 6 môn từ mẫu, thêm chỉ tiêu c
   const returnUrl = page.url();
   const [putRes] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith(`/exams/${id}/structure`) && res.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(putRes.status(), await putRes.text()).toBe(200);
-  await page.waitForURL(/\/exams\/[^/]+\/listing/);
+  await page.waitForURL(/\/exams\/[^/]+\/scoring/);
 
   await page.goto(returnUrl);
   await expect(page.getByRole("radio", { name: /Theo ma trận MAPID/ })).toBeChecked();
@@ -79,7 +79,7 @@ test("bài ôn theo môn (uniworkos 1771): bước 1 không khai số, bước 2
   const [patch, put] = await Promise.all([
     page.waitForResponse((item) => item.url().endsWith(`/exams/${id}`) && item.request().method() === "PATCH"),
     page.waitForResponse((item) => item.url().endsWith(`/exams/${id}/structure`) && item.request().method() === "PUT"),
-    page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+    page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
   ]);
   expect(patch.status(), await patch.text()).toBe(200);
   expect(put.status(), await put.text()).toBe(200);

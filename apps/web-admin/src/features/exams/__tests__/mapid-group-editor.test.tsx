@@ -108,7 +108,7 @@ describe("nhóm lấy câu của môn HSA dùng ma trận MAPID", () => {
     expect(within(summary).queryByText(/Phải có/)).not.toBeInTheDocument();
   });
 
-  it("giữ bộ lọc năng lực và các điều kiện khác; menu Thêm điều kiện không có MAPID", async () => {
+  it("giữ bộ lọc năng lực và các điều kiện khác; menu Thêm điều kiện không có MAPID và Điểm mỗi câu", async () => {
     const user = userEvent.setup();
     renderEditor(makeSection());
 
@@ -117,7 +117,7 @@ describe("nhóm lấy câu của môn HSA dùng ma trận MAPID", () => {
     const menu = await screen.findByRole("menu");
     expect(within(menu).queryByRole("menuitem", { name: /Kiến thức \(MAPID\)/ })).not.toBeInTheDocument();
     expect(within(menu).getByRole("menuitem", { name: /Nhãn hoặc loại văn bản/ })).toBeInTheDocument();
-    expect(within(menu).getByRole("menuitem", { name: /Điểm mỗi câu/ })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitem", { name: /Điểm mỗi câu/ })).not.toBeInTheDocument();
   });
 
   it("nhóm chưa có quy tắc nào: một dòng nói rõ; môn ở Toàn bài: nói không giới hạn MAPID", () => {
