@@ -2904,6 +2904,7 @@
     },
     "auditActions": {
       "AUTHZ_BULK_APPLIED": "Cập nhật phân quyền hàng loạt",
+      "BUNDLE_COVER_UPLOADED": "Tải ảnh bìa bộ đề",
       "BUNDLE_CREATED": "Tạo bộ đề",
       "BUNDLE_DISCONTINUED": "Ngừng bán bộ đề",
       "BUNDLE_PUBLISHED": "Công bố bộ đề",
@@ -10119,6 +10120,8 @@
       "BUNDLE_ALREADY_DISCONTINUED": "Bộ đề đã ngừng bán, không thể chỉnh sửa hoặc công bố lại.",
       "BUNDLE_ATTEMPTS_INVALID": "Số lượt mỗi bài phải nằm trong khoảng từ 1 đến 100.",
       "BUNDLE_CODE_TAKEN": "Mã bộ đề này đã tồn tại trên hệ thống.",
+      "BUNDLE_COVER_INVALID": "Ảnh bìa bộ đề không hợp lệ. Vui lòng chọn lại.",
+      "BUNDLE_COVER_NOT_FOUND": "Ảnh bìa đã chọn không còn hợp lệ. Hãy chọn lại ảnh khác hoặc bỏ ảnh.",
       "BUNDLE_DESCRIPTION_REQUIRED": "Vui lòng nhập mô tả bộ đề trước khi công bố.",
       "BUNDLE_EXAM_KIND_INVALID": "Kỳ thi được chọn không hợp lệ hoặc đã ngừng hoạt động.",
       "BUNDLE_ITEMS_COUNT_INVALID": "Bộ đề phải có từ 2 đến 12 bài thi.",
@@ -10223,6 +10226,11 @@
         "tableAria": "Danh sách bài thi đang bán cùng kỳ thi"
       },
       "counter": "{count, number} / {max, number} ký tự",
+      "cover": {
+        "alt": "Ảnh bìa bộ đề",
+        "fallbackLabel": "Bộ đề",
+        "hint": "JPG, PNG hoặc WEBP · tối đa {max, number} MB · cạnh ngắn từ 480 px, tối đa 4.096 × 4.096 px. Không có ảnh thì thẻ dùng ảnh mặc định."
+      },
       "currency": "đ",
       "examKindsError": "Không tải được danh sách kỳ thi.",
       "examKindsOffline": "Thiết bị đang ngoại tuyến nên tạm dừng tải danh sách kỳ thi.",

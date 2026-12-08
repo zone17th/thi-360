@@ -27,6 +27,7 @@ import vn.unicom.thi360.shared.api.FieldError;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.CurrentUserProvider;
+import vn.unicom.thi360.shared.storage.CoverImages;
 import vn.unicom.thi360.shared.storage.ObjectStorage;
 import vn.unicom.thi360.shared.web.AppMessages;
 
@@ -38,9 +39,9 @@ import vn.unicom.thi360.shared.web.AppMessages;
 @Service
 public class ExamCoverService {
     private static final Logger log = LoggerFactory.getLogger(ExamCoverService.class);
-    static final long MAX_BYTES = 2L * 1024 * 1024;
-    static final int MAX_SIDE_PX = 4096;
-    static final int MIN_SHORT_SIDE_PX = 480;
+    static final long MAX_BYTES = CoverImages.MAX_BYTES;
+    static final int MAX_SIDE_PX = CoverImages.MAX_SIDE_PX;
+    static final int MIN_SHORT_SIDE_PX = CoverImages.MIN_SHORT_SIDE_PX;
 
     private final ExamRepository exams;
     private final ExamCoverAssetRepository covers;
@@ -83,7 +84,7 @@ public class ExamCoverService {
             throw invalid("UNREADABLE", "EXAM_COVER_UNSUPPORTED_TYPE");
         }
         if (content.length > MAX_BYTES) throw invalid("TOO_LARGE", "EXAM_COVER_TOO_LARGE");
-        ExamCoverImages.Probe probe = ExamCoverImages.probe(content)
+        CoverImages.Probe probe = CoverImages.probe(content)
                 .orElseThrow(() -> invalid("UNSUPPORTED_TYPE", "EXAM_COVER_UNSUPPORTED_TYPE"));
         if (probe.width() > MAX_SIDE_PX || probe.height() > MAX_SIDE_PX) {
             throw invalid("DIMENSIONS_TOO_LARGE", "EXAM_COVER_DIMENSIONS_TOO_LARGE");
@@ -92,7 +93,7 @@ public class ExamCoverService {
             throw invalid("DIMENSIONS_TOO_SMALL", "EXAM_COVER_DIMENSIONS_TOO_SMALL");
         }
         // The header can be intact over a truncated payload: the whole image has to decode before anything is stored.
-        if (!ExamCoverImages.decodes(content, probe)) throw invalid("CORRUPT", "EXAM_COVER_CORRUPT");
+        if (!CoverImages.decodes(content, probe)) throw invalid("CORRUPT", "EXAM_COVER_CORRUPT");
         UUID assetId = Ids.newId();
         UUID actor = currentUser.requireCurrentUser().id();
         String key = ExamCoverAsset.KEY_PREFIX + assetId;

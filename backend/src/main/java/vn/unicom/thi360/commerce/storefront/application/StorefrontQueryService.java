@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.catalog.spi.CatalogItemView;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.catalog.spi.CatalogStatus;
+import vn.unicom.thi360.commerce.bundle.application.BundleCoverService;
 import vn.unicom.thi360.commerce.pricing.PriceCalculator;
 import vn.unicom.thi360.commerce.pricing.PriceCalculator.PriceResult;
 import vn.unicom.thi360.commerce.pricing.PriceCalculator.PricedProduct;
@@ -60,15 +61,18 @@ public class StorefrontQueryService {
     private final CatalogLookup catalog;
     private final PriceCalculator prices;
     private final PublishedExamPort port;
+    private final BundleCoverService bundleCovers;
     private final ObjectMapper mapper;
     private final AppMessages messages;
 
     public StorefrontQueryService(StorefrontProductRepository repository, CatalogLookup catalog,
-            PriceCalculator prices, PublishedExamPort port, ObjectMapper mapper, AppMessages messages) {
+            PriceCalculator prices, PublishedExamPort port, BundleCoverService bundleCovers,
+            ObjectMapper mapper, AppMessages messages) {
         this.repository = repository;
         this.catalog = catalog;
         this.prices = prices;
         this.port = port;
+        this.bundleCovers = bundleCovers;
         this.mapper = mapper;
         this.messages = messages;
     }
@@ -233,7 +237,10 @@ public class StorefrontQueryService {
         if (!repository.isCurrentCover(assetId)) {
             throw new NotFoundException("NOT_FOUND", null);
         }
-        return port.openCover(assetId).orElseThrow(() -> new NotFoundException("NOT_FOUND", null));
+        return port.openCover(assetId)
+                .or(() -> bundleCovers.open(assetId)
+                        .map(c -> new PublishedExamPort.CoverImage(c.contentType(), c.content())))
+                .orElseThrow(() -> new NotFoundException("NOT_FOUND", null));
     }
 
     // ------------------------------------------------------------------ helpers

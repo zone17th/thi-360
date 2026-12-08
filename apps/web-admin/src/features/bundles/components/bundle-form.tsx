@@ -54,6 +54,8 @@ import {
 import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 
 import { ChoiceCardGroup } from "@/features/exams/components/choice-card-group";
+import { COVER_IMAGE_MAX_BYTES } from "@/features/exams/create-exam-schema";
+import { ListingCover, useCoverFieldState, type CoverValue } from "@/features/exams/listing/listing-cover";
 
 import {
   bundleErrorCode,
@@ -74,6 +76,7 @@ import {
   useCreateBundleMutation,
   useExamKindOptionsQuery,
   useUpdateBundleMutation,
+  useUploadBundleCoverMutation,
 } from "../queries";
 import {
   BUNDLE_LIMITS,
@@ -233,7 +236,16 @@ export function BundleForm({
 
   const createMutation = useCreateBundleMutation();
   const updateMutation = useUpdateBundleMutation(initialDetail?.id ?? "");
+  const uploadCoverMutation = useUploadBundleCoverMutation();
   const isSaving = createMutation.isPending || updateMutation.isPending;
+
+  const initialCover: CoverValue | null =
+    initialDetail?.coverAssetId && initialDetail.coverUrl
+      ? { assetId: initialDetail.coverAssetId, url: initialDetail.coverUrl }
+      : null;
+  const coverField = useCoverFieldState(initialCover, uploadCoverMutation, (next) => {
+    setValue("coverAssetId", next?.assetId ?? null, { shouldDirty: true });
+  });
 
   const [submitError, setSubmitError] = useState<unknown>(null);
   const [orderLiveMessage, setOrderLiveMessage] = useState("");
@@ -576,7 +588,7 @@ export function BundleForm({
   };
 
   const onValidSubmit = async (submitted: BundleFormValues) => {
-    if (isReadOnly || isSaving) return;
+    if (isReadOnly || isSaving || coverField.uploading) return;
     setSubmitError(null);
     try {
       if (mode === "create") {
@@ -637,6 +649,9 @@ export function BundleForm({
             }
             focused = true;
           }
+        }
+        if (!focused && srvFields.some((fe) => fe.field === "coverAssetId")) {
+          document.querySelector<HTMLElement>('[data-listing-field="cover"]')?.focus();
         }
       }
 
@@ -980,6 +995,14 @@ export function BundleForm({
                 />
               )}
             </FormField>
+
+            <ListingCover
+              value={coverField}
+              fallbackLabel={values.code.trim() || t("form.cover.fallbackLabel")}
+              readOnly={isReadOnly}
+              alt={t("form.cover.alt")}
+              hint={t("form.cover.hint", { max: COVER_IMAGE_MAX_BYTES / (1024 * 1024) })}
+            />
 
             <FormField
               label={t("form.fields.summary")}
@@ -1586,7 +1609,7 @@ export function BundleForm({
 
             {!isReadOnly && (
               <div className="flex justify-end border-t border-border pt-4">
-                <Button type="submit" loading={isSaving}>
+                <Button type="submit" loading={isSaving} disabled={coverField.uploading}>
                   <Save />
                   <span>
                     {mode === "create"

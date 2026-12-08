@@ -21,6 +21,7 @@ import { keepPreviousWhileSameScope } from "@/lib/api/keep-previous";
 
 const KNOWN_AUDIT_ACTIONS: Record<string, true> = {
   AUTHZ_BULK_APPLIED: true,
+  BUNDLE_COVER_UPLOADED: true,
   BUNDLE_CREATED: true,
   BUNDLE_DISCONTINUED: true,
   BUNDLE_PUBLISHED: true,

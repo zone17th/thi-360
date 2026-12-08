@@ -28,10 +28,21 @@ export interface CoverField {
   reset: () => void;
 }
 
-export function useCoverField(examId: string, initial: CoverValue | null): CoverField {
+export interface CoverUploadMutation {
+  isPending: boolean;
+  mutate: (
+    file: File,
+    callbacks: { onSuccess: (uploaded: CoverValue) => void; onError: (error: unknown) => void },
+  ) => void;
+}
+
+export function useCoverFieldState(
+  initial: CoverValue | null,
+  upload: CoverUploadMutation,
+  onChange?: (next: CoverValue | null) => void,
+): CoverField {
   const [cover, setCover] = useState<CoverValue | null>(initial);
   const [failure, setFailure] = useState<CoverFailure | null>(null);
-  const upload = useUploadExamCover(examId);
 
   return {
     cover,
@@ -45,19 +56,30 @@ export function useCoverField(examId: string, initial: CoverValue | null): Cover
         return;
       }
       upload.mutate(file, {
-        onSuccess: (uploaded) => setCover({ assetId: uploaded.assetId, url: uploaded.url }),
+        onSuccess: (uploaded) => {
+          const next = { assetId: uploaded.assetId, url: uploaded.url };
+          setCover(next);
+          onChange?.(next);
+        },
         onError: (error) => setFailure({ key: coverErrorKeyOf(error), fileName: file.name }),
       });
     },
     remove() {
       setFailure(null);
       setCover(null);
+      onChange?.(null);
     },
     reset() {
       setFailure(null);
       setCover(initial);
+      onChange?.(initial);
     },
   };
+}
+
+export function useCoverField(examId: string, initial: CoverValue | null): CoverField {
+  const upload = useUploadExamCover(examId);
+  return useCoverFieldState(initial, upload);
 }
 
 /** Ảnh mặc định của thẻ khi bài chưa có ảnh bìa: mã kỳ thi trên nền màu chủ đạo. */
@@ -79,9 +101,13 @@ export interface ListingCoverProps {
   value: CoverField;
   fallbackLabel: string;
   readOnly: boolean;
+  /** Văn bản mô tả ảnh (mặc định: "Ảnh bìa bài thi"). */
+  alt?: string;
+  /** Gợi ý kích thước/định dạng dưới ô chọn ảnh (mặc định theo thông tin bán bài thi). */
+  hint?: string;
 }
 
-export function ListingCover({ value, fallbackLabel, readOnly }: ListingCoverProps) {
+export function ListingCover({ value, fallbackLabel, readOnly, alt, hint }: ListingCoverProps) {
   const t = useTranslations("exams.listing.cover");
   const inputId = useId();
   const labelId = useId();
@@ -96,7 +122,7 @@ export function ListingCover({ value, fallbackLabel, readOnly }: ListingCoverPro
       <div className="flex flex-wrap items-center gap-4">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- ảnh bản nháp lấy qua API quản trị cùng gốc, không qua trình tối ưu ảnh
-          <img src={cover.url} alt={t("alt")} className="aspect-video w-48 rounded-lg border border-border object-cover" />
+          <img src={cover.url} alt={alt ?? t("alt")} className="aspect-video w-48 rounded-lg border border-border object-cover" />
         ) : (
           <CoverFallback label={fallbackLabel} className="w-48 rounded-lg" />
         )}
@@ -156,7 +182,7 @@ export function ListingCover({ value, fallbackLabel, readOnly }: ListingCoverPro
         </div>
       </div>
       <p id={hintId} className="text-caption text-text-muted">
-        {t("hint", { max: COVER_IMAGE_MAX_BYTES / (1024 * 1024) })}
+        {hint ?? t("hint", { max: COVER_IMAGE_MAX_BYTES / (1024 * 1024) })}
       </p>
       {failure && (
         <p role="alert" className="flex items-start gap-1.5 text-caption text-danger">

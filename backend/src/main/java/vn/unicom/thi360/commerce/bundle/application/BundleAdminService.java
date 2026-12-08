@@ -41,6 +41,7 @@ import vn.unicom.thi360.commerce.bundle.domain.BundleSnapshot.BundleBenefits;
 import vn.unicom.thi360.commerce.bundle.domain.BundleSnapshot.SnapshotItem;
 import vn.unicom.thi360.commerce.bundle.domain.BundleStatus;
 import vn.unicom.thi360.commerce.bundle.domain.BundleVersion;
+import vn.unicom.thi360.commerce.bundle.infrastructure.BundleCoverAssetRepository;
 import vn.unicom.thi360.commerce.bundle.infrastructure.BundleItemRepository;
 import vn.unicom.thi360.commerce.bundle.infrastructure.BundleRepository;
 import vn.unicom.thi360.commerce.bundle.infrastructure.BundleVersionRepository;
@@ -52,6 +53,7 @@ import vn.unicom.thi360.exam.spi.PublishedExamPort.PublishedVersion;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingExam;
 import vn.unicom.thi360.shared.api.BusinessRuleException;
 import vn.unicom.thi360.shared.api.ConflictException;
+import vn.unicom.thi360.shared.api.FieldError;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.api.PageQuery;
 import vn.unicom.thi360.shared.api.PageResponse;
@@ -81,6 +83,7 @@ public class BundleAdminService {
     private final BundleRepository bundleRepository;
     private final BundleItemRepository bundleItemRepository;
     private final BundleVersionRepository bundleVersionRepository;
+    private final BundleCoverAssetRepository coverAssetRepository;
     private final StorefrontProductRepository storefrontRepository;
     private final PublishedExamPort publishedExamPort;
     private final BundleExamSnapshotSupport snapshotSupport;
@@ -95,6 +98,7 @@ public class BundleAdminService {
             BundleRepository bundleRepository,
             BundleItemRepository bundleItemRepository,
             BundleVersionRepository bundleVersionRepository,
+            BundleCoverAssetRepository coverAssetRepository,
             StorefrontProductRepository storefrontRepository,
             PublishedExamPort publishedExamPort,
             BundleExamSnapshotSupport snapshotSupport,
@@ -107,6 +111,7 @@ public class BundleAdminService {
         this.bundleRepository = bundleRepository;
         this.bundleItemRepository = bundleItemRepository;
         this.bundleVersionRepository = bundleVersionRepository;
+        this.coverAssetRepository = coverAssetRepository;
         this.storefrontRepository = storefrontRepository;
         this.publishedExamPort = publishedExamPort;
         this.snapshotSupport = snapshotSupport;
@@ -219,6 +224,10 @@ public class BundleAdminService {
         validateDraftFields(request.listPriceVnd(), request.attemptsPerExam());
         BundleResultView resultView = parseResultView(request.resultView());
         Map<UUID, ServingExam> verifiedExams = validateMemberExams(request.examIds(), kindItem);
+        if (request.coverAssetId() != null
+                && coverAssetRepository.lockAttachableForCreate(request.coverAssetId()).isEmpty()) {
+            throw coverNotFound();
+        }
 
         Instant now = clock.instant();
         CurrentUser actor = currentUserProvider.requireCurrentUser();
@@ -230,6 +239,7 @@ public class BundleAdminService {
                 request.name(),
                 trimToNull(request.summary()),
                 trimToNull(request.description()),
+                request.coverAssetId(),
                 kindItem.id(),
                 request.listPriceVnd(),
                 request.attemptsPerExam(),
@@ -242,6 +252,9 @@ public class BundleAdminService {
                 actor.id(),
                 actor.username());
         bundle = saveBundleHandlingCodeConflict(bundle);
+        if (request.coverAssetId() != null) {
+            coverAssetRepository.attachToBundle(request.coverAssetId(), bundleId);
+        }
         List<BundleItem> savedItems = replaceItems(bundleId, request.examIds(), false);
 
         auditRecorder.record(AuditEvent.builder(AUDIT_MODULE, "BUNDLE_CREATED")
@@ -276,6 +289,10 @@ public class BundleAdminService {
                 ? bundle.getResultView()
                 : parseResultView(request.resultView());
         Map<UUID, ServingExam> verifiedExams = validateMemberExams(request.examIds(), kindItem);
+        if (request.coverAssetId() != null
+                && coverAssetRepository.lockAttachableForUpdate(request.coverAssetId(), id).isEmpty()) {
+            throw coverNotFound();
+        }
 
         List<BundleItem> oldItems = bundleItemRepository.findByBundleIdOrderByPositionAsc(id);
         Map<String, Object> beforeState = auditState(bundle, oldItems.stream().map(BundleItem::getExamId).toList());
@@ -287,6 +304,7 @@ public class BundleAdminService {
                 request.name(),
                 trimToNull(request.summary()),
                 trimToNull(request.description()),
+                request.coverAssetId(),
                 kindItem.id(),
                 request.listPriceVnd(),
                 request.attemptsPerExam(),
@@ -299,6 +317,9 @@ public class BundleAdminService {
                 actor.id(),
                 actor.username());
         bundle = saveBundleHandlingCodeConflict(bundle);
+        if (request.coverAssetId() != null) {
+            coverAssetRepository.attachToBundle(request.coverAssetId(), id);
+        }
         List<BundleItem> savedItems = replaceItems(id, request.examIds(), true);
 
         auditRecorder.record(AuditEvent.builder(AUDIT_MODULE, "BUNDLE_UPDATED")
@@ -368,6 +389,7 @@ public class BundleAdminService {
                 bundle.getName(),
                 bundle.getSummary(),
                 bundle.getDescription(),
+                bundle.getCoverAssetId(),
                 price,
                 attempts,
                 new BundleBenefits(
@@ -641,6 +663,8 @@ public class BundleAdminService {
                 bundle.getName(),
                 bundle.getSummary(),
                 bundle.getDescription(),
+                bundle.getCoverAssetId(),
+                bundle.getCoverAssetId() == null ? null : BundleCoverService.urlOf(bundle.getCoverAssetId()),
                 bundle.getExamKindItemId(),
                 kindCode,
                 kindNameVi,
@@ -669,10 +693,19 @@ public class BundleAdminService {
                 bundle.getDiscontinuedBy());
     }
 
+    private BusinessRuleException coverNotFound() {
+        String message = messages.get(BundleErrorCodes.BUNDLE_COVER_NOT_FOUND);
+        return new BusinessRuleException(
+                BundleErrorCodes.BUNDLE_COVER_NOT_FOUND,
+                message,
+                List.of(new FieldError("coverAssetId", "COVER_NOT_FOUND", message)));
+    }
+
     private static Map<String, Object> auditState(Bundle bundle, List<UUID> examIds) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("code", bundle.getCode());
         map.put("name", bundle.getName());
+        map.put("coverAssetId", bundle.getCoverAssetId() == null ? null : bundle.getCoverAssetId().toString());
         map.put("examKindItemId", bundle.getExamKindItemId().toString());
         map.put("listPriceVnd", bundle.getListPriceVnd());
         map.put("attemptsPerExam", bundle.getAttemptsPerExam());

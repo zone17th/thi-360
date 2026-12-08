@@ -15,11 +15,12 @@ const VIETNAMESE_DIACRITIC_RE =
   /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
 
 describe("Nhãn nhật ký BUNDLE_* (AC-16)", () => {
-  it("vi.json và en.json có đủ 4 khóa BUNDLE_* dưới users.auditActions, khác rỗng, phân biệt vi/en", () => {
+  it("vi.json và en.json có đủ 5 khóa BUNDLE_* dưới users.auditActions, khác rỗng, phân biệt vi/en", () => {
     const viActions = viMessages.users.auditActions as Record<string, string>;
     const enActions = en.users.auditActions as Record<string, string>;
 
     expect(BUNDLE_AUDIT_ACTIONS).toEqual([
+      "BUNDLE_COVER_UPLOADED",
       "BUNDLE_CREATED",
       "BUNDLE_UPDATED",
       "BUNDLE_PUBLISHED",
@@ -37,7 +38,7 @@ describe("Nhãn nhật ký BUNDLE_* (AC-16)", () => {
     }
   });
 
-  it("UserHistoryTab dịch đầy đủ cả 4 mã BUNDLE_* ở cả vi và en", async () => {
+  it("UserHistoryTab dịch đầy đủ cả 5 mã BUNDLE_* ở cả vi và en", async () => {
     installContainerWidth(900);
     const userId = "00000000-0000-4000-8000-000000000101";
     const events: AuditEvent[] = BUNDLE_AUDIT_ACTIONS.map((action, idx) => ({
