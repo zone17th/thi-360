@@ -1,5 +1,7 @@
 # PROGRESS — Thi 360
 
+- **08/12/2026 · UNI-3069 (FIX-IPAD r2):** Checklist mật khẩu giữ hai cột khi đủ chỗ và xuống một cột trong ngăn Tài khoản hẹp. `ChangePasswordUITests` kiểm đủ năm điều kiện ở hai cột trên biểu mẫu toàn màn hình, bên cạnh ca chạm cả ba nút hiện mật khẩu từ Tài khoản. Ảnh base/bản sửa và kết quả theo thiết bị nằm ở mục r2 của báo cáo lane FIX-IPAD.
+
 - **08/12/2026 · UNI-3069–UNI-3072 (iOS):** Trên iPad Air 11″, đã tái hiện nút hiện mật khẩu ở x = 835 pt trong cửa sổ 820 pt; lưới điều kiện mật khẩu thích ứng đưa cả ba nút vào vùng bấm. Ca Portal chờ câu hỏi phần mới trước khi đọc lưới; fixture chuyển từ 25 câu sang một câu Ghép đôi. Hai ca Waiting và Review vuốt từ mép vật lý thay vì 2% chiều rộng; giữ kiểm tra dừng polling, tải lại Result và trở về Bài thi của tôi. Hai smoke với backend thật chưa chạy vì không có stack QA riêng. Lệnh và kết quả theo thiết bị nằm trong báo cáo lane FIX-IPAD.
 
 - **07/12/2026 · UNI-3065 (kèm uniworkos 1774):** Sửa ở bộ dựng dùng chung `packages/ui`. (1) `normalizeLatex` nối dấu phẩy trên bị tách (`f ' '`) và đổi `\overset{◌̄}` thành `\bar` trước KaTeX, dùng ở `RichTextView` và trình soạn admin; dữ liệu lưu giữ nguyên. (2–3) Ảnh trong dòng chữ nằm trong dòng (ghi đè `display: block` của preflight), chế độ tối có nền token mới `image-plate`; nền xám và chữ chồng nằm sẵn trong ảnh PNG của 55 câu nhập HSAEDU ngày 30/11, cần nhập lại công thức. (4) Câu Trả lời ngắn không có hướng dẫn nhập thì ẩn cả đoạn. Vitest liên quan, typecheck, ESLint đạt; chưa xem trên trình duyệt; chưa commit.

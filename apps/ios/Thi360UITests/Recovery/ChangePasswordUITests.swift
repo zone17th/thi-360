@@ -58,6 +58,11 @@ final class ChangePasswordUITests: XCTestCase {
             "Change password form must open"
         )
 
+        let rules = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'password.rule.'"))
+        let ruleFrames = rules.allElementsBoundByAccessibilityElement.map(\.frame)
+        XCTAssertEqual(ruleFrames.count, 5)
+        XCTAssertEqual(Set(ruleFrames.map(\.minX)).count, 2, "The full-width form must keep its two columns")
+
         app.buttons["password.oldToggle"].tap()
         app.buttons["password.newToggle"].tap()
         app.buttons["password.confirmToggle"].tap()
