@@ -1,4 +1,5 @@
 name: NVDA · student support filters
+# ci-only commit: full run on the mirror
 on:
   pull_request:
     branches: [develop]

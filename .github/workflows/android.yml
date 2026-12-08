@@ -31,7 +31,7 @@ jobs:
         id: scope
         working-directory: .
         env:
-          ANDROID_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ANDROID_SCOPE_BASE: ""
         run: node apps/android/ci/test-scope.mjs plan
       - uses: actions/setup-java@v4
         with:
@@ -84,7 +84,7 @@ jobs:
         id: scope
         working-directory: .
         env:
-          ANDROID_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ANDROID_SCOPE_BASE: ""
         run: node apps/android/ci/test-scope.mjs plan
       - uses: actions/setup-java@v4
         with:
