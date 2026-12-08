@@ -1,82 +1,167 @@
 import type {
   ExamScoring,
-  RowDraft,
-  ScopeRule,
+  InputMode,
+  MultiAnswerConfig,
+  OverrideScope,
+  ScoringCell,
   ScoringDraft,
-  ScoringLevel,
   ScoringMode,
-  ScoringIssue,
-  ScoringRow,
+  ScoringOverride,
   ScoringRule,
+  ScoringStatus,
+  ScoringUnit,
 } from "./types";
 
 /**
- * Tính toán phía giao diện của bước "Thiết lập điểm" (UNI-3061). Máy chủ là nguồn đúng (sau khi lưu, bảng lấy lại số
- * của máy chủ); các hàm ở đây chỉ để xem ngay điểm tối đa và tổng khi đang soạn, theo cùng quy tắc với
- * `ScoringRule.maxPerQuestion` và `ScoringEvaluation` ở backend.
+ * Logic thuần phía giao diện cho bước 3 "Thiết lập điểm" (UNI-1744 v2): tính toán tức thì điểm câu/phần,
+ * chia đều nhiều đáp án theo tỷ lệ, phân tích chuỗi lựa chọn xem thử ("A, C") và mô phỏng cùng công thức chấm
+ * với `ScoringRules.apply` ở backend.
  */
 
 export function emptyRule(mode: ScoringMode | null = null): ScoringRule {
-  return { mode, points: null, unitPoints: null, levels: null, multiAnswer: null, wrongPoints: null, blankPoints: null, children: null };
-}
-
-/**
- * Quy tắc mới khi đổi cách chấm: giữ điểm tối đa và mặc định sai/bỏ trống bằng 0 như mẫu. Quy tắc riêng của các dạng
- * câu con giữ nguyên.
- */
-export function ruleForMode(mode: ScoringMode, previous: ScoringRule | null, units: number | null): ScoringRule {
-  return { ...baseRuleForMode(mode, previous, units), children: previous?.children ?? null };
-}
-
-function baseRuleForMode(mode: ScoringMode, previous: ScoringRule | null, units: number | null): ScoringRule {
-  const points = previous ? maxPerQuestion(previous, units) : null;
-  switch (mode) {
-    case "WHOLE_ITEM":
-      return { ...emptyRule(mode), points, wrongPoints: 0, blankPoints: 0 };
-    case "PER_UNIT":
-      return { ...emptyRule(mode), points, blankPoints: 0 };
-    case "COUNT_TABLE": {
-      const size = Math.max(2, units ?? 4) + 1;
-      return { ...emptyRule(mode), levels: Array.from({ length: size }, (_, index) => (index === 0 ? 0 : null)), blankPoints: 0 };
-    }
-    case "MULTI_ANSWER":
-      return { ...emptyRule(mode), points, multiAnswer: { oneCorrect: null, missing: null, mixed: null }, blankPoints: 0 };
-    case "MANUAL":
-      return { ...emptyRule(mode), points };
-    case "QUESTION_POINTS":
-      return { ...emptyRule(mode), points };
-  }
+  return {
+    mode,
+    points: null,
+    unitPoints: null,
+    levels: null,
+    multiAnswer: null,
+    partMaxPoints: null,
+    wrongPoints: null,
+    blankPoints: null,
+  };
 }
 
 export function roundPoints(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-/** Điểm tối đa của một câu theo quy tắc; `null` khi chưa tính được (thiếu giá trị hoặc thiếu số ý). */
+export function round4(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
+/** Sinh bảng điểm chia đều theo tỷ lệ cho câu có 2, 3, 4 đáp án đúng: điểm tối đa × k ÷ N. */
+export function proportionalTables(maxPoints: number | null): Record<number, (number | null)[]> {
+  const out: Record<number, (number | null)[]> = {};
+  for (const n of [2, 3, 4]) {
+    if (maxPoints === null || maxPoints <= 0) {
+      out[n] = Array.from({ length: n }, () => null);
+    } else {
+      out[n] = Array.from({ length: n }, (_, idx) => {
+        const k = idx + 1;
+        return k === n ? roundPoints(maxPoints) : round4((maxPoints * k) / n);
+      });
+    }
+  }
+  return out;
+}
+
+export function emptyMultiAnswerTables(): Record<number, (number | null)[]> {
+  return {
+    2: [null, null],
+    3: [null, null, null],
+    4: [null, null, null, null],
+  };
+}
+
+/** Khởi tạo quy tắc mới khi đổi phương thức chấm, giữ lại điểm tối đa nếu có. */
+export function ruleForMode(mode: ScoringMode, previous: ScoringRule | null, units: number | null): ScoringRule {
+  const points = previous ? maxPerQuestion(previous, units) : null;
+  switch (mode) {
+    case "FIXED_POINTS":
+    case "ALL_OR_NOTHING":
+      return { ...emptyRule(mode), points, wrongPoints: 0, blankPoints: 0 };
+    case "PER_UNIT": {
+      const unitPts = points !== null && units && units > 0 ? round4(points / units) : null;
+      return { ...emptyRule(mode), unitPoints: unitPts, points: unitPts === null ? points : null, blankPoints: 0 };
+    }
+    case "COUNT_TABLE": {
+      const size = Math.max(2, units ?? 4) + 1;
+      return {
+        ...emptyRule(mode),
+        levels: Array.from({ length: size }, (_, idx) => (idx === 0 ? 0 : idx === size - 1 ? points : null)),
+        blankPoints: 0,
+      };
+    }
+    case "MULTI_ANSWER": {
+      const tables = emptyMultiAnswerTables();
+      if (points !== null) {
+        tables[2] = [null, points];
+        tables[3] = [null, null, points];
+        tables[4] = [null, null, null, points];
+      }
+      return {
+        ...emptyRule(mode),
+        points,
+        multiAnswer: { tables, wrongPolicy: "ZERO_QUESTION", wrongPenalty: null, nonNegative: true },
+        blankPoints: 0,
+      };
+    }
+    case "IRT":
+      return { ...emptyRule(mode), partMaxPoints: previous?.partMaxPoints ?? 300, blankPoints: 0 };
+    case "MANUAL":
+      return { ...emptyRule(mode), points };
+    case "QUESTION_POINTS":
+      return { ...emptyRule(mode), points };
+  }
+}
+
+/** Các phương thức chấm hợp lệ cho từng dạng câu hỏi (UNI-1744 v2 mục 3). */
+export function modesForQuestionType(questionType: string | null, current?: ScoringMode | null): ScoringMode[] {
+  let modes: ScoringMode[];
+  switch (questionType) {
+    case "ESSAY":
+      modes = ["MANUAL"];
+      break;
+    case "MULTIPLE_CHOICE":
+      modes = ["MULTI_ANSWER", "ALL_OR_NOTHING"];
+      break;
+    case "TRUE_FALSE":
+    case "MATCHING":
+    case "CLOZE":
+      modes = ["COUNT_TABLE", "PER_UNIT", "ALL_OR_NOTHING"];
+      break;
+    case "SINGLE_CHOICE":
+    case "SHORT_ANSWER":
+      modes = ["FIXED_POINTS", "IRT"];
+      break;
+    default:
+      modes = ["FIXED_POINTS", "COUNT_TABLE", "PER_UNIT", "ALL_OR_NOTHING", "IRT", "MULTI_ANSWER", "MANUAL"];
+      break;
+  }
+  if (current === "QUESTION_POINTS" && !modes.includes("QUESTION_POINTS")) {
+    modes = [...modes, "QUESTION_POINTS"];
+  }
+  return modes;
+}
+
 export function maxPerQuestion(rule: ScoringRule | null, units: number | null): number | null {
   if (!rule?.mode) return null;
   switch (rule.mode) {
-    case "WHOLE_ITEM":
-    case "MULTI_ANSWER":
+    case "FIXED_POINTS":
+    case "ALL_OR_NOTHING":
     case "MANUAL":
     case "QUESTION_POINTS":
+      return rule.points;
+    case "MULTI_ANSWER":
       return rule.points;
     case "PER_UNIT":
       if (rule.unitPoints !== null) return units === null ? null : roundPoints(rule.unitPoints * units);
       return rule.points;
     case "COUNT_TABLE": {
-      const values = (rule.levels ?? []).filter((value): value is number => value !== null);
-      return values.length ? Math.max(...values) : null;
+      const vals = (rule.levels ?? []).filter((v): v is number => v !== null);
+      return vals.length ? Math.max(...vals) : null;
     }
+    case "IRT":
+      return null;
   }
 }
 
-/** Mã các giá trị còn thiếu để quy tắc chấm được ("Chưa đủ quy tắc"); rỗng khi đủ. */
 export function missingValues(rule: ScoringRule | null): string[] {
   if (!rule?.mode) return ["mode"];
   const missing: string[] = [];
   switch (rule.mode) {
-    case "WHOLE_ITEM":
+    case "FIXED_POINTS":
+    case "ALL_OR_NOTHING":
       if (rule.points === null) missing.push("points");
       if (rule.wrongPoints === null) missing.push("wrongPoints");
       if (rule.blankPoints === null) missing.push("blankPoints");
@@ -85,13 +170,27 @@ export function missingValues(rule: ScoringRule | null): string[] {
       if (rule.points === null && rule.unitPoints === null) missing.push("unitPoints");
       break;
     case "COUNT_TABLE":
-      if (!rule.levels?.length || rule.levels.some((value) => value === null)) missing.push("levels");
+      if (!rule.levels?.length || rule.levels.some((v) => v === null)) missing.push("levels");
       break;
-    case "MULTI_ANSWER":
+    case "MULTI_ANSWER": {
       if (rule.points === null) missing.push("points");
-      if (rule.multiAnswer?.oneCorrect == null) missing.push("multiAnswer.oneCorrect");
-      if (rule.multiAnswer?.missing == null) missing.push("multiAnswer.missing");
-      if (rule.multiAnswer?.mixed == null) missing.push("multiAnswer.mixed");
+      const ma = rule.multiAnswer;
+      const entries = Object.entries(ma?.tables ?? {});
+      const badTables =
+        !entries.length ||
+        entries.some(([k, row]) => {
+          const n = Number(k);
+          return !Number.isInteger(n) || n < 2 || row.length !== n || row.some((v) => v === null);
+        });
+      if (badTables) missing.push("multiAnswer.tables");
+      if (!ma?.wrongPolicy) missing.push("multiAnswer.wrongPolicy");
+      else if (ma.wrongPolicy === "DEDUCT_PER_WRONG" && ma.wrongPenalty === null) {
+        missing.push("multiAnswer.wrongPenalty");
+      }
+      break;
+    }
+    case "IRT":
+      if (rule.partMaxPoints === null || rule.partMaxPoints <= 0) missing.push("partMaxPoints");
       break;
     case "MANUAL":
       if (rule.points === null) missing.push("points");
@@ -99,244 +198,351 @@ export function missingValues(rule: ScoringRule | null): string[] {
     case "QUESTION_POINTS":
       break;
   }
-  if (Object.values(rule.children ?? {}).some((child) => missingValues(child ?? null).length > 0)) missing.push("children");
   return missing;
 }
 
-/** Dạng câu được chấm của dòng: câu chùm chấm theo dạng câu con. */
-export function scoredType(row: Pick<ScoringRow, "questionType" | "childAnswerType">): string | null {
-  return row.questionType === "QUESTION_SET" ? row.childAnswerType : row.questionType;
-}
-
-/** Cách chấm hợp với dạng câu của dòng (cùng quy tắc với `ScoringEvaluation.modeMismatch`). */
-export function modesFor(row: Pick<ScoringRow, "questionType" | "childAnswerType"> | null, current?: ScoringMode | null): ScoringMode[] {
-  const type = row ? scoredType(row) : null;
-  let modes: ScoringMode[];
-  if (type === "ESSAY") modes = ["MANUAL"];
-  else if (type === "MULTIPLE_CHOICE") modes = ["WHOLE_ITEM", "MULTI_ANSWER"];
-  else if (type === "TRUE_FALSE" || type === "MATCHING" || type === "CLOZE") modes = ["WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE"];
-  else if (type === null) modes = ["WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE", "MULTI_ANSWER", "MANUAL"];
-  else modes = ["WHOLE_ITEM"];
-  // Dữ liệu chuyển đổi giữ được cách "điểm theo câu" cho tới khi người soạn đổi sang quy tắc mới.
-  if (current === "QUESTION_POINTS") modes = [...modes, "QUESTION_POINTS"];
-  return modes;
-}
-
-export function draftOf(scoring: ExamScoring): ScoringDraft {
-  const rows: Record<string, RowDraft> = {};
-  for (const row of scoring.rows) {
-    if (row.rule || row.groupTotal !== null || row.needsReview) {
-      rows[row.blockId] = { rule: row.rule, groupTotal: row.groupTotal, needsReview: row.needsReview };
-    }
-  }
-  return {
-    examRule: scoring.examRule,
-    scopeRules: scoring.scopeRules,
-    rows,
-    settings: scoring.settings,
-  };
-}
-
-function scopeRuleOf(scopes: readonly ScopeRule[], partId: string, sectionId: string | null): ScoringRule | null {
-  return scopes.find((scope) => scope.partId === partId && scope.sectionId === sectionId)?.rule ?? null;
-}
-
-/** Quy tắc đang áp cho dòng: riêng của nhóm → môn → phần → toàn bài. */
-export function effectiveRuleOf(draft: ScoringDraft, row: ScoringRow): { rule: ScoringRule | null; level: ScoringLevel | null } {
-  const own = draft.rows[row.blockId]?.rule ?? null;
-  if (own) return { rule: withGroupTotal(own, draft.rows[row.blockId]?.groupTotal ?? null, row.scoredCount), level: "ROW" };
-  if (row.sectionId) {
-    const section = scopeRuleOf(draft.scopeRules, row.partId, row.sectionId);
-    if (section) return { rule: section, level: "SECTION" };
-  }
-  const part = scopeRuleOf(draft.scopeRules, row.partId, null);
-  if (part) return { rule: part, level: "PART" };
-  if (draft.examRule) return { rule: draft.examRule, level: "EXAM" };
-  return { rule: null, level: null };
-}
-
-/** Tổng nhóm chia đều cho số câu được chấm (cùng cách với `ScoringEvaluation.applyGroupTotal`). */
-export function withGroupTotal(rule: ScoringRule, groupTotal: number | null, scoredCount: number | null): ScoringRule {
-  if (groupTotal === null || !scoredCount || scoredCount <= 0) return rule;
-  if (rule.mode !== "WHOLE_ITEM" && rule.mode !== "MULTI_ANSWER" && rule.mode !== "MANUAL" && rule.mode !== "PER_UNIT") return rule;
-  const each = roundPoints(groupTotal / scoredCount);
-  return rule.mode === "PER_UNIT" ? { ...rule, points: each, unitPoints: null } : { ...rule, points: each };
-}
-
-/** Tổng nhóm chia đều có chính xác tới 6 chữ số lẻ không (0,125 được; 1/3 thì không). */
-export function splitExact(groupTotal: number, count: number): boolean {
-  if (count <= 0) return true;
-  const each = roundPoints(groupTotal / count);
-  return Math.abs(each * count - groupTotal) < 1e-9;
-}
-
-export interface LiveRow {
-  row: ScoringRow;
-  rule: ScoringRule | null;
-  level: ScoringLevel | null;
-  maxPerQuestion: number | null;
-  rowMax: number | null;
-  missing: string[];
-  customized: boolean;
-  needsReview: boolean;
-}
-
-/** Dòng như đang soạn: quy tắc hiệu lực, điểm tối đa mỗi câu và của nhóm, giá trị còn thiếu. */
-export function liveRow(draft: ScoringDraft, row: ScoringRow, saved: ScoringDraft): LiveRow {
-  const { rule, level } = effectiveRuleOf(draft, row);
-  const max = maxPerQuestion(rule, row.unitsPerQuestion);
-  const counted = row.omitted ? 0 : (row.scoredCount ?? 0);
-  const ownDraft = draft.rows[row.blockId];
-  const changed = JSON.stringify(ownDraft ?? null) !== JSON.stringify(saved.rows[row.blockId] ?? null);
-  return {
-    row,
-    rule,
-    level,
-    maxPerQuestion: max,
-    rowMax: max === null ? null : roundPoints(max * counted),
-    missing: rule ? missingValues(rule) : ["mode"],
-    customized: changed ? Boolean(ownDraft?.rule) : row.customized,
-    needsReview: ownDraft?.needsReview ?? row.needsReview,
-  };
-}
-
-/**
- * Dòng chặn công bố: chưa thiết lập hoặc chưa đủ quy tắc, còn "Cần kiểm tra lại" (BA chốt 08/12, bỏ chặn khi bấm "Đã
- * kiểm tra"), hoặc máy chủ báo lỗi chặn ở bản đã lưu (bỏ qua khi đang có thay đổi chưa lưu).
- */
-export function blocksPublish(live: LiveRow, issues: readonly ScoringIssue[], dirty: boolean): boolean {
-  if (live.row.omitted) return false;
-  if (live.missing.length > 0 || live.needsReview) return true;
-  if (dirty) return false;
-  return issues.some((issue) => issue.blocking && issue.blockId === live.row.blockId) || live.row.issues.some((issue) => issue.blocking);
-}
-
-export interface ScoringGroup {
-  key: string;
-  partId: string;
-  partName: string;
-  sectionId: string | null;
-  optionName: string | null;
-  subjectCode: string | null;
-  rows: ScoringRow[];
-}
-
-export interface ScoringPart {
-  partId: string;
-  partName: string;
-  groups: ScoringGroup[];
-}
-
-/** Gom dòng theo cây cấu trúc đã thiết lập: phần → môn/phương án → nhóm, giữ thứ tự của máy chủ. */
-export function groupRows(rows: readonly ScoringRow[]): ScoringPart[] {
-  const parts: ScoringPart[] = [];
-  for (const row of rows) {
-    let part = parts.find((candidate) => candidate.partId === row.partId);
-    if (!part) {
-      part = { partId: row.partId, partName: row.partName, groups: [] };
-      parts.push(part);
-    }
-    const key = `${row.partId}|${row.optionId ?? ""}|${row.sectionId ?? ""}`;
-    let group = part.groups.find((candidate) => candidate.key === key);
-    if (!group) {
-      group = {
-        key,
-        partId: row.partId,
-        partName: row.partName,
-        sectionId: row.sectionId,
-        optionName: row.optionName,
-        subjectCode: row.subjectCode,
-        rows: [],
-      };
-      part.groups.push(group);
-    }
-    group.rows.push(row);
-  }
-  return parts;
-}
-
-/** Tổng điểm tối đa đang soạn của một tập dòng; `complete=false` khi có dòng chưa tính được. */
-export function totalOf(rows: readonly LiveRow[]): { total: number; complete: boolean } {
-  let total = 0;
-  let complete = true;
-  for (const live of rows) {
-    if (live.row.omitted) continue;
-    if (live.rowMax === null) complete = false;
-    else total += live.rowMax;
-  }
-  return { total: roundPoints(total), complete };
-}
-
-/** Tổng của bài: phương án/môn tự chọn chỉ tính một lần (lấy phương án lớn nhất), như tổng của máy chủ. */
-export function examTotalOf(lives: readonly LiveRow[]): { total: number; complete: boolean } {
-  const byPart = new Map<string, LiveRow[]>();
-  for (const live of lives) byPart.set(live.row.partId, [...(byPart.get(live.row.partId) ?? []), live]);
-  let total = 0;
-  let complete = true;
-  for (const partRows of byPart.values()) {
-    const shared = partRows.filter((live) => !live.row.optionId);
-    const options = new Map<string, LiveRow[]>();
-    for (const live of partRows) {
-      if (live.row.optionId) options.set(live.row.optionId, [...(options.get(live.row.optionId) ?? []), live]);
-    }
-    const base = totalOf(shared);
-    total += base.total;
-    complete &&= base.complete;
-    if (options.size) {
-      const optionTotals = [...options.values()].map(totalOf);
-      total += Math.max(...optionTotals.map((option) => option.total));
-      complete &&= optionTotals.every((option) => option.complete);
-    }
-  }
-  return { total: roundPoints(total), complete };
-}
-
-/** Thân yêu cầu lưu: mọi dòng có quy tắc riêng (kể cả giá trị mặc định nạp từ mẫu). */
-export function requestRows(draft: ScoringDraft): { blockId: string; rule?: ScoringRule; groupTotal?: number; needsReview?: boolean }[] {
-  return Object.entries(draft.rows).flatMap(([blockId, row]) =>
-    row.rule
-      ? [
-          {
-            blockId,
-            rule: row.rule,
-            ...(row.groupTotal !== null ? { groupTotal: row.groupTotal } : {}),
-            ...(row.needsReview ? {} : { needsReview: false }),
-          },
-        ]
-      : [],
+export function supportsPartTotal(mode: ScoringMode | null | undefined): boolean {
+  return (
+    mode === "FIXED_POINTS" ||
+    mode === "ALL_OR_NOTHING" ||
+    mode === "MULTI_ANSWER" ||
+    mode === "MANUAL" ||
+    mode === "PER_UNIT"
   );
 }
 
-export function isDraftDirty(draft: ScoringDraft, saved: ScoringDraft): boolean {
-  return JSON.stringify(normalize(draft)) !== JSON.stringify(normalize(saved));
+export function splitExact(total: number, count: number): boolean {
+  if (count <= 0) return true;
+  const each = roundPoints(total / count);
+  return Math.abs(each * count - total) < 1e-9;
 }
 
-function normalize(draft: ScoringDraft) {
+/** Phân tích chuỗi lựa chọn mẫu ở ô xem thử câu nhiều đáp án, ví dụ `"A, C"` với đáp án đúng 2 phương án `["A", "B"]`. */
+export function parseChoiceSelection(
+  input: string,
+  totalCorrect: number,
+): { selected: string[]; correctSelected: number; wrongSelected: number; blank: boolean } {
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  const correctSet = new Set(letters.slice(0, Math.max(1, Math.min(totalCorrect, letters.length))));
+  const tokens = input
+    .toUpperCase()
+    .split(/[\s,;+/]+/)
+    .map((s) => s.trim())
+    .filter((s) => /^[A-F]$/.test(s));
+  const unique = [...new Set(tokens)];
+  if (unique.length === 0) return { selected: [], correctSelected: 0, wrongSelected: 0, blank: true };
+  let correctSelected = 0;
+  let wrongSelected = 0;
+  for (const ch of unique) {
+    if (correctSet.has(ch)) correctSelected++;
+    else wrongSelected++;
+  }
+  return { selected: unique, correctSelected, wrongSelected, blank: false };
+}
+
+export interface LocalPreviewResult {
+  earned: number | null;
+  max: number | null;
+  outcome: "CORRECT" | "PARTIAL" | "WRONG" | "BLANK" | "PENDING_REVIEW" | "INCOMPLETE";
+}
+
+/** Tính điểm xem thử tức thì trong Ngăn sửa quy tắc (khớp công thức `ScoringRules.apply` ở backend). */
+export function previewRuleScore(
+  rule: ScoringRule | null,
+  input: {
+    units?: number;
+    correctUnits?: number;
+    blank?: boolean;
+    correctSelected?: number;
+    wrongSelected?: number;
+    totalCorrect?: number;
+  },
+): LocalPreviewResult {
+  if (!rule?.mode) return { earned: null, max: null, outcome: "INCOMPLETE" };
+  const units = Math.max(1, input.units ?? 1);
+  if (rule.mode === "IRT") {
+    if (input.blank) return { earned: 0, max: 1, outcome: "BLANK" };
+    const ok = (input.correctUnits ?? 0) >= units;
+    return { earned: ok ? 1 : 0, max: 1, outcome: ok ? "CORRECT" : "WRONG" };
+  }
+  const max = maxPerQuestion(rule, units);
+  if (rule.mode === "MANUAL") {
+    return { earned: 0, max, outcome: input.blank ? "BLANK" : "PENDING_REVIEW" };
+  }
+  if (input.blank) {
+    return { earned: rule.blankPoints ?? 0, max, outcome: "BLANK" };
+  }
+  switch (rule.mode) {
+    case "FIXED_POINTS":
+    case "ALL_OR_NOTHING": {
+      const ok = (input.correctUnits ?? 0) >= units;
+      if (ok) return rule.points === null ? { earned: null, max, outcome: "INCOMPLETE" } : { earned: rule.points, max, outcome: "CORRECT" };
+      if (rule.wrongPoints === null) return { earned: null, max, outcome: "INCOMPLETE" };
+      return { earned: rule.wrongPoints, max, outcome: "WRONG" };
+    }
+    case "PER_UNIT": {
+      const correct = Math.max(0, Math.min(units, input.correctUnits ?? 0));
+      let earned: number | null = null;
+      if (rule.unitPoints !== null) earned = roundPoints(rule.unitPoints * correct);
+      else if (rule.points !== null) earned = roundPoints((rule.points * correct) / units);
+      if (earned === null) return { earned: null, max, outcome: "INCOMPLETE" };
+      const outcome = correct >= units ? "CORRECT" : earned > 0 ? "PARTIAL" : "WRONG";
+      return { earned, max, outcome };
+    }
+    case "COUNT_TABLE": {
+      const levels = rule.levels ?? [];
+      const correct = Math.max(0, Math.min(levels.length - 1, input.correctUnits ?? 0));
+      const val = levels[correct] ?? null;
+      if (val === null) return { earned: null, max, outcome: "INCOMPLETE" };
+      const outcome = correct >= units ? "CORRECT" : val > 0 ? "PARTIAL" : "WRONG";
+      return { earned: val, max, outcome };
+    }
+    case "MULTI_ANSWER": {
+      const cfg: MultiAnswerConfig | null = rule.multiAnswer;
+      if (!cfg?.wrongPolicy) return { earned: null, max, outcome: "INCOMPLETE" };
+      const totalCorrect = Math.max(1, input.totalCorrect ?? 2);
+      const correctSelected = Math.max(0, Math.min(totalCorrect, input.correctSelected ?? 0));
+      const rawWrong = Math.max(0, input.wrongSelected ?? 0);
+      const excess = Math.max(0, correctSelected + rawWrong - totalCorrect);
+      const effectiveWrong = Math.max(rawWrong, excess);
+
+      let base: number | null;
+      if (correctSelected === 0) {
+        base = 0;
+      } else {
+        const table = cfg.tables[totalCorrect];
+        base = table?.[correctSelected - 1] ?? null;
+      }
+      if (base === null) return { earned: null, max, outcome: "INCOMPLETE" };
+
+      let earned: number;
+      if (effectiveWrong > 0) {
+        if (cfg.wrongPolicy === "IGNORE") earned = base;
+        else if (cfg.wrongPolicy === "ZERO_QUESTION") earned = 0;
+        else {
+          if (cfg.wrongPenalty === null) return { earned: null, max, outcome: "INCOMPLETE" };
+          earned = roundPoints(base - cfg.wrongPenalty * effectiveWrong);
+        }
+      } else {
+        earned = base;
+      }
+      if (cfg.nonNegative !== false && earned < 0) earned = 0;
+      const outcome =
+        effectiveWrong === 0 && correctSelected >= totalCorrect && (max === null || earned >= max)
+          ? "CORRECT"
+          : earned > 0
+            ? "PARTIAL"
+            : "WRONG";
+      return { earned, max, outcome };
+    }
+    case "QUESTION_POINTS":
+      return { earned: rule.points, max, outcome: "CORRECT" };
+  }
+}
+
+export function overrideKey(scope: OverrideScope, partId: string | null, subjectCode: string | null, questionType: string): string {
+  return `${scope}|${partId ?? ""}|${subjectCode ?? ""}|${questionType}`;
+}
+
+export function draftOf(scoring: ExamScoring): ScoringDraft {
+  return {
+    examRule: scoring.examRule,
+    overrides: scoring.overrides.map((ov) => ({ ...ov })),
+    reviewedCellKeys: [],
+    settings: { bands: scoring.settings.bands.map((b) => ({ ...b })) },
+  };
+}
+
+export function isDraftDirty(draft: ScoringDraft, saved: ScoringDraft): boolean {
+  return JSON.stringify(normalizeDraft(draft)) !== JSON.stringify(normalizeDraft(saved));
+}
+
+function normalizeDraft(draft: ScoringDraft) {
   return {
     examRule: draft.examRule,
-    scopeRules: [...draft.scopeRules].sort((a, b) => `${a.partId}|${a.sectionId}`.localeCompare(`${b.partId}|${b.sectionId}`)),
-    rows: Object.fromEntries(Object.entries(draft.rows).filter(([, row]) => row.rule || row.needsReview).sort(([a], [b]) => a.localeCompare(b))),
+    overrides: [...draft.overrides].sort((a, b) =>
+      overrideKey(a.scope, a.partId, a.subjectCode, a.questionType).localeCompare(
+        overrideKey(b.scope, b.partId, b.subjectCode, b.questionType),
+      ),
+    ),
+    reviewedCellKeys: [...new Set(draft.reviewedCellKeys)].sort(),
     settings: draft.settings,
   };
 }
 
-/** Đặt (hoặc bỏ khi `rule=null`) quy tắc chung của một phần hoặc một môn. */
-export function withScopeRule(draft: ScoringDraft, partId: string, sectionId: string | null, rule: ScoringRule | null): ScoringDraft {
-  const others = draft.scopeRules.filter((scope) => !(scope.partId === partId && scope.sectionId === sectionId));
-  return { ...draft, scopeRules: rule ? [...others, { partId, sectionId, rule }] : others };
+export function upsertOverride(draft: ScoringDraft, next: ScoringOverride): ScoringDraft {
+  const key = overrideKey(next.scope, next.partId, next.subjectCode, next.questionType);
+  const rest = draft.overrides.filter((ov) => overrideKey(ov.scope, ov.partId, ov.subjectCode, ov.questionType) !== key);
+  return { ...draft, overrides: [...rest, next] };
 }
 
-export function withRowRule(draft: ScoringDraft, blockId: string, rule: ScoringRule | null, groupTotal: number | null): ScoringDraft {
-  const previous = draft.rows[blockId];
-  const rows = { ...draft.rows };
-  if (!rule && !previous?.needsReview) delete rows[blockId];
-  else rows[blockId] = { rule, groupTotal: rule ? groupTotal : null, needsReview: previous?.needsReview ?? false };
-  return { ...draft, rows };
+export function removeOverrideForCell(
+  draft: ScoringDraft,
+  cell: ScoringCell,
+  effectiveLevel: ScoringCell["level"] = cell.level,
+): ScoringDraft {
+  return {
+    ...draft,
+    overrides: draft.overrides.filter((ov) => {
+      if (ov.questionType !== cell.questionType) return true;
+      if (ov.scope === "PART" && ov.partId === cell.partId && (ov.subjectCode === null || ov.subjectCode === cell.subjectCode)) {
+        return false;
+      }
+      if (effectiveLevel === "SUBJECT_OVERRIDE" && ov.scope === "SUBJECT" && ov.subjectCode === cell.subjectCode) {
+        return false;
+      }
+      return true;
+    }),
+  };
 }
 
-/** Người soạn xác nhận dòng "Cần kiểm tra lại" sau khi đổi cấu trúc. */
-export function withRowReviewed(draft: ScoringDraft, blockId: string): ScoringDraft {
-  const previous = draft.rows[blockId];
-  if (!previous) return draft;
-  return { ...draft, rows: { ...draft.rows, [blockId]: { ...previous, needsReview: false } } };
+export function markCellReviewed(draft: ScoringDraft, cellKey: string): ScoringDraft {
+  if (draft.reviewedCellKeys.includes(cellKey)) return draft;
+  return { ...draft, reviewedCellKeys: [...draft.reviewedCellKeys, cellKey] };
+}
+
+export interface LiveCell {
+  cell: ScoringCell;
+  rule: ScoringRule | null;
+  level: ScoringCell["level"];
+  ruleTemplateCode: string | null;
+  inputMode: InputMode;
+  partTotal: number | null;
+  maxPerQuestion: number | null;
+  cellMax: number | null;
+  status: ScoringStatus | null;
+  source: string | null;
+  overridden: boolean;
+  needsReview: boolean;
+  missing: string[];
+}
+
+export function evaluateLiveCells(scoring: ExamScoring, draft: ScoringDraft): LiveCell[] {
+  const tplByCode = new Map(scoring.templates.map((t) => [t.code, t]));
+  const defByType = new Map(scoring.kindDefaults.map((d) => [d.questionType, d]));
+  const reviewedSet = new Set(draft.reviewedCellKeys);
+
+  return scoring.cells.map((cell) => {
+    const partSub = cell.subjectCode
+      ? draft.overrides.find(
+          (o) => o.scope === "PART" && o.partId === cell.partId && o.subjectCode === cell.subjectCode && o.questionType === cell.questionType,
+        )
+      : undefined;
+    const partWide = draft.overrides.find(
+      (o) => o.scope === "PART" && o.partId === cell.partId && o.subjectCode === null && o.questionType === cell.questionType,
+    );
+    const subOv = cell.subjectCode
+      ? draft.overrides.find((o) => o.scope === "SUBJECT" && o.subjectCode === cell.subjectCode && o.questionType === cell.questionType)
+      : undefined;
+    const chosen = partSub ?? partWide ?? subOv ?? null;
+    const kindDef = defByType.get(cell.questionType) ?? null;
+
+    let baseRule: ScoringRule | null = null;
+    let level: ScoringCell["level"] = null;
+    let ruleTemplateCode: string | null = null;
+    let status: ScoringStatus | null = null;
+    let source: string | null = null;
+    let inputMode: InputMode = "PER_QUESTION";
+    let partTotal: number | null = null;
+
+    if (chosen) {
+      level = chosen.scope === "PART" ? "PART_OVERRIDE" : "SUBJECT_OVERRIDE";
+      const tpl = chosen.ruleTemplateCode ? tplByCode.get(chosen.ruleTemplateCode) : undefined;
+      ruleTemplateCode = tpl ? tpl.code : null;
+      baseRule = tpl ? tpl.rule : chosen.rule;
+      status = chosen.status ?? tpl?.status ?? "CONVENTION";
+      source = chosen.source ?? tpl?.source ?? null;
+      inputMode = chosen.inputMode;
+      partTotal = inputMode === "PART_TOTAL" ? chosen.partTotal : null;
+    } else if (kindDef?.rule) {
+      baseRule = kindDef.rule;
+      level = "KIND_DEFAULT";
+      ruleTemplateCode = kindDef.ruleTemplateCode;
+      status = kindDef.status;
+      source = kindDef.source;
+    } else if (draft.examRule) {
+      baseRule = draft.examRule;
+      level = "EXAM_FALLBACK";
+      status = "CONVENTION";
+    }
+
+    let effectiveRule = baseRule;
+    if (baseRule && inputMode === "PART_TOTAL" && partTotal !== null && cell.requiredCount > 0 && supportsPartTotal(baseRule.mode)) {
+      const each = roundPoints(partTotal / cell.requiredCount);
+      effectiveRule = baseRule.mode === "PER_UNIT" ? { ...baseRule, points: each, unitPoints: null } : { ...baseRule, points: each };
+    }
+
+    const maxPerQ = maxPerQuestion(effectiveRule, cell.unitsPerQuestion);
+    let cellMax: number | null;
+    if (cell.omitted) cellMax = null;
+    else if (effectiveRule?.mode === "IRT") cellMax = effectiveRule.partMaxPoints;
+    else if (inputMode === "PART_TOTAL" && partTotal !== null) cellMax = roundPoints(partTotal);
+    else if (maxPerQ !== null) cellMax = roundPoints(maxPerQ * cell.requiredCount);
+    else cellMax = null;
+
+    return {
+      cell,
+      rule: effectiveRule,
+      level,
+      ruleTemplateCode,
+      inputMode,
+      partTotal,
+      maxPerQuestion: maxPerQ,
+      cellMax,
+      status,
+      source,
+      overridden: level === "PART_OVERRIDE" || level === "SUBJECT_OVERRIDE",
+      needsReview: cell.needsReview && !reviewedSet.has(cell.cellKey),
+      missing: effectiveRule ? missingValues(effectiveRule) : ["mode"],
+    };
+  });
+}
+
+export function evaluateLiveUnits(scoring: ExamScoring, liveCells: readonly LiveCell[]): ScoringUnit[] {
+  return scoring.units.map((unit) => {
+    const unitCells = liveCells.filter((lc) => lc.cell.unitId === unit.unitId && !lc.cell.omitted);
+    const irt = unitCells.length > 0 && unitCells.every((lc) => lc.rule?.mode === "IRT");
+    const hasOverride = unitCells.some((lc) => lc.overridden);
+    const needsReview = unitCells.some((lc) => lc.needsReview);
+    const missingRuleCount = unitCells.filter((lc) => lc.missing.length > 0).length;
+
+    let actualTotal: number | null = null;
+    if (!irt) {
+      const byPart = new Map<string, LiveCell[]>();
+      for (const lc of unitCells) {
+        byPart.set(lc.cell.partId, [...(byPart.get(lc.cell.partId) ?? []), lc]);
+      }
+      let sum = 0;
+      let complete = true;
+      for (const partCells of byPart.values()) {
+        let shared = 0;
+        const byOpt = new Map<string, number>();
+        for (const lc of partCells) {
+          if (lc.cellMax === null) {
+            complete = false;
+            continue;
+          }
+          if (!lc.cell.optionId) shared += lc.cellMax;
+          else byOpt.set(lc.cell.optionId, (byOpt.get(lc.cell.optionId) ?? 0) + lc.cellMax);
+        }
+        sum += shared + (byOpt.size ? Math.max(...byOpt.values()) : 0);
+      }
+      actualTotal = complete ? roundPoints(sum) : null;
+    }
+
+    const scaleMatch =
+      irt || unit.targetScale === null
+        ? true
+        : actualTotal !== null && Math.abs(actualTotal - unit.targetScale) <= 0.0001;
+
+    return {
+      ...unit,
+      actualTotal,
+      irt,
+      scaleMatch,
+      hasOverride,
+      needsReview,
+      missingRuleCount,
+    };
+  });
 }

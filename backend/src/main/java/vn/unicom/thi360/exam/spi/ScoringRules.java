@@ -3,15 +3,12 @@ package vn.unicom.thi360.exam.spi;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Bộ xử lý điểm thuần dùng chung cho chấm thật (module attempt), xem trước và chấm thử ở bước "Thiết lập điểm"
- * (module exam): cùng một quy tắc và cùng một kết quả trả lời luôn ra cùng điểm (UNI-3061).
- *
- * <p>Đầu vào là {@link Tally} — kết quả đối chiếu đáp án đã đếm sẵn (số ý đúng, đã chọn đúng/sai...). Việc đối
- * chiếu đáp án của câu thuộc người gọi; lớp này chỉ áp quy tắc điểm. Điểm trả về dạng phân số
- * {@code numerator / divisor} để người gọi cộng chính xác trước khi làm tròn một lần ở cấp đã cấu hình.
+ * (module exam): cùng một quy tắc và cùng một kết quả trả lời luôn ra cùng điểm (UNI-1744 v2).
  */
 public final class ScoringRules {
 
@@ -47,9 +44,7 @@ public final class ScoringRules {
     public enum Outcome { CORRECT, PARTIAL, WRONG, BLANK, PENDING_REVIEW }
 
     /**
-     * Điểm một câu theo quy tắc. {@code reason} là mã lý do hiển thị ở chấm thử và chi tiết chấm: {@code CORRECT},
-     * {@code WRONG}, {@code BLANK}, {@code UNITS}, {@code LEVEL}, {@code MULTI_FULL}, {@code MULTI_ONE_CORRECT},
-     * {@code MULTI_MISSING}, {@code MULTI_MIXED}, {@code MANUAL}, {@code RULE_MISSING}.
+     * Điểm một câu theo quy tắc. {@code reason} là mã lý do hiển thị ở chấm thử và chi tiết chấm.
      */
     public record Scored(BigDecimal numerator, int divisor, BigDecimal max, Outcome outcome, String reason) {
 
@@ -67,8 +62,7 @@ public final class ScoringRules {
     }
 
     /**
-     * Áp quy tắc cho một câu (hoặc một câu con). Với {@link ScoringMode#QUESTION_POINTS} người gọi phải dùng cách
-     * chấm cũ theo điểm của phiên bản câu; hàm này báo {@code RULE_MISSING}.
+     * Áp quy tắc cho một câu (hoặc một câu con).
      */
     public static Scored apply(ScoringRule rule, Tally tally) {
         Objects.requireNonNull(tally, "tally");
@@ -77,11 +71,19 @@ public final class ScoringRules {
             return new Scored(BigDecimal.ZERO, 1, null, tally.blank() ? Outcome.BLANK : Outcome.WRONG, "RULE_MISSING");
         }
         if (rule.mode() == ScoringMode.QUESTION_POINTS) {
-            // Ước lượng cho chấm thử: điểm dự phòng của nhóm chia đều cho số ý. Chấm thật dùng điểm của phiên bản câu.
             ScoringRule approx = tally.units() > 1 ? ScoringRule.perUnit(rule.points(), null)
-                    : ScoringRule.whole(rule.points());
+                    : ScoringRule.fixed(rule.points());
             Scored scored = apply(approx, tally);
             return new Scored(scored.numerator(), scored.divisor(), scored.max(), scored.outcome(), "QUESTION_POINTS");
+        }
+        if (rule.mode() == ScoringMode.IRT) {
+            // Chưa có tham số hiệu chuẩn IRT: đếm số câu đúng (1 điểm thô cho câu đúng, 0 cho sai/bỏ trống).
+            if (tally.blank()) {
+                return new Scored(BigDecimal.ZERO, 1, BigDecimal.ONE, Outcome.BLANK, "IRT_RAW_COUNT");
+            }
+            boolean correct = tally.allCorrect();
+            return new Scored(correct ? BigDecimal.ONE : BigDecimal.ZERO, 1, BigDecimal.ONE,
+                    correct ? Outcome.CORRECT : Outcome.WRONG, "IRT_RAW_COUNT");
         }
         BigDecimal max = rule.maxPerQuestion(tally.units());
         if (rule.mode() == ScoringMode.MANUAL) {
@@ -93,11 +95,11 @@ public final class ScoringRules {
             return new Scored(blank, 1, max, Outcome.BLANK, "BLANK");
         }
         return switch (rule.mode()) {
-            case WHOLE_ITEM -> whole(rule, tally, max);
+            case FIXED_POINTS, ALL_OR_NOTHING -> whole(rule, tally, max);
             case PER_UNIT -> perUnit(rule, tally, max);
             case COUNT_TABLE -> countTable(rule, tally, max);
             case MULTI_ANSWER -> tally.totalCorrect() > 0 ? multi(rule, tally, max) : whole(rule, tally, max);
-            case MANUAL, QUESTION_POINTS -> throw new IllegalStateException("unreachable");
+            case IRT, MANUAL, QUESTION_POINTS -> throw new IllegalStateException("unreachable");
         };
     }
 
@@ -137,22 +139,67 @@ public final class ScoringRules {
     }
 
     private static Scored multi(ScoringRule rule, Tally tally, BigDecimal max) {
-        ScoringRule.MultiAnswerLevels levels = rule.multiAnswer();
-        if (tally.wrongSelected() > 0) {
-            BigDecimal mixed = levels == null ? null : levels.mixed();
-            if (mixed == null) return missing(tally, max);
-            return new Scored(mixed, 1, max, mixed.signum() > 0 ? Outcome.PARTIAL : Outcome.WRONG, "MULTI_MIXED");
-        }
-        if (tally.correctSelected() >= tally.totalCorrect()) {
+        ScoringRule.MultiAnswerConfig config = rule.multiAnswer();
+        if (config == null || config.wrongPolicy() == null) return missing(tally, max);
+        int totalCorrect = tally.totalCorrect();
+        int correctSelected = Math.max(0, Math.min(tally.correctSelected(), totalCorrect));
+        int excess = Math.max(0, (tally.correctSelected() + tally.wrongSelected()) - totalCorrect);
+        int effectiveWrong = Math.max(Math.max(0, tally.wrongSelected()), excess);
+
+        BigDecimal base;
+        if (correctSelected == 0) {
+            base = BigDecimal.ZERO;
+        } else if (totalCorrect == 1) {
             if (rule.points() == null) return missing(tally, max);
-            return new Scored(rule.points(), 1, max, Outcome.CORRECT, "MULTI_FULL");
+            base = rule.points();
+        } else {
+            Map<Integer, List<BigDecimal>> tables = config.tables();
+            List<BigDecimal> table = tables == null ? null : tables.get(totalCorrect);
+            if (table == null || correctSelected > table.size() || table.get(correctSelected - 1) == null) {
+                return missing(tally, max);
+            }
+            base = table.get(correctSelected - 1);
         }
-        BigDecimal value = tally.correctSelected() == 1
-                ? (levels == null ? null : levels.oneCorrect())
-                : (levels == null ? null : levels.missing());
-        if (value == null) return missing(tally, max);
-        return new Scored(value, 1, max, value.signum() > 0 ? Outcome.PARTIAL : Outcome.WRONG,
-                tally.correctSelected() == 1 ? "MULTI_ONE_CORRECT" : "MULTI_MISSING");
+
+        BigDecimal earned;
+        String reason;
+        if (effectiveWrong > 0) {
+            switch (config.wrongPolicy()) {
+                case IGNORE -> {
+                    earned = base;
+                    reason = "MULTI_WRONG_IGNORED";
+                }
+                case DEDUCT_PER_WRONG -> {
+                    if (config.wrongPenalty() == null) return missing(tally, max);
+                    earned = base.subtract(config.wrongPenalty().multiply(BigDecimal.valueOf(effectiveWrong)));
+                    reason = "MULTI_WRONG_DEDUCTED";
+                }
+                case ZERO_QUESTION -> {
+                    earned = BigDecimal.ZERO;
+                    reason = "MULTI_WRONG_ZERO";
+                }
+                default -> {
+                    return missing(tally, max);
+                }
+            }
+        } else {
+            earned = base;
+            reason = correctSelected >= totalCorrect ? "MULTI_FULL" : "MULTI_PARTIAL";
+        }
+
+        if (config.isNonNegative() && earned.signum() < 0) {
+            earned = BigDecimal.ZERO;
+        }
+
+        Outcome out;
+        if (effectiveWrong == 0 && correctSelected >= totalCorrect && (max == null || earned.compareTo(max) >= 0)) {
+            out = Outcome.CORRECT;
+        } else if (earned.signum() > 0) {
+            out = Outcome.PARTIAL;
+        } else {
+            out = Outcome.WRONG;
+        }
+        return new Scored(earned, 1, max, out, reason);
     }
 
     private static Outcome outcome(int correct, int units, BigDecimal earned) {

@@ -1,7 +1,12 @@
 package vn.unicom.thi360.exam.domain.scoring;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import vn.unicom.thi360.exam.domain.BlockCounts;
 import vn.unicom.thi360.exam.domain.ChildCondition;
 import vn.unicom.thi360.exam.domain.ExamPart;
@@ -14,8 +19,9 @@ import vn.unicom.thi360.exam.domain.ResolvedCounts;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
- * Các vị trí chấm điểm của một cấu trúc: mỗi nhóm câu (block) của các môn, môn tự chọn, nhánh/mã và nhóm cấp
- * phương án, theo đúng thứ tự cây cấu trúc (UNI-3061).
+ * Các vị trí và ô chấm điểm của một cấu trúc (UNI-1744 v2): ánh xạ cây cấu trúc (phần → môn/phương án → nhóm) thành
+ * các vị trí nhóm ({@link Position}) và các ô cấp phần theo dạng câu ({@link Cell}). Câu chùm không có quy tắc riêng:
+ * mỗi câu con được gom về ô của đúng dạng câu con.
  */
 public final class ScoringPositions {
 
@@ -23,11 +29,7 @@ public final class ScoringPositions {
     }
 
     /**
-     * Một vị trí chấm.
-     *
-     * @param scoredCount      số câu được chấm theo quy tắc: câu đơn, câu con của câu chùm, câu điền khuyết
-     * @param unitsPerQuestion số ý/vị trí của mỗi câu được chấm; null khi cấu trúc không cố định
-     * @param structureCount   số câu theo cách đếm của cấu trúc (điền khuyết đếm từng ô)
+     * Một vị trí nhóm câu trong cấu trúc (dùng để ánh xạ blockId khi sinh đề, đóng băng bản chụp và mirror điểm).
      */
     public record Position(ExamPart part, ExamSection section, ExamPartOption option, boolean pool,
             QuestionBlock block, Integer scoredCount, Integer unitsPerQuestion, Integer structureCount) {
@@ -56,12 +58,45 @@ public final class ScoringPositions {
         public QuestionType scoredType() {
             return block.questionType() == QuestionType.QUESTION_SET ? block.childAnswerType() : block.questionType();
         }
+    }
+
+    /**
+     * Một ô điểm cấp phần × (môn) × dạng câu hỏi (UNI-1744 v2): đây là đơn vị hiển thị một dòng trong bảng điểm bước 3
+     * và là khóa ghi đè cấp phần.
+     *
+     * @param part             phần thi
+     * @param subjectCode      mã môn (có thể null với nhóm cấp phương án không gắn môn)
+     * @param option           phương án tự chọn khi các phương án tách môn/mã (null khi chung hoặc đã gộp nhánh cùng môn)
+     * @param questionType     dạng câu hỏi được chấm (không bao giờ là {@code QUESTION_SET})
+     * @param requiredCount    số câu phải làm tính vào tổng điểm (đã trừ câu tự chọn ngoài nhánh như Tin học 4/6)
+     * @param onPaperCount     tổng số câu in trên đề thuộc ô này (có thể lớn hơn {@code requiredCount} ở phần tự chọn)
+     * @param unitsPerQuestion số ý/cặp/ô mỗi câu khi cố định được
+     * @param omitted          toàn bộ các nhóm trong ô đều bị bỏ khỏi bài
+     * @param fromCluster      có ít nhất một nhóm là câu chùm (gợi ý hiển thị: câu con theo dạng câu con)
+     * @param blockIds         danh sách mã nhóm đóng góp vào ô này
+     */
+    public record Cell(
+            ExamPart part,
+            String subjectCode,
+            ExamPartOption option,
+            QuestionType questionType,
+            int requiredCount,
+            int onPaperCount,
+            Integer unitsPerQuestion,
+            boolean omitted,
+            boolean fromCluster,
+            List<String> blockIds) {
+
+        public String partId() {
+            return part.id();
+        }
+
+        public String cellKey() {
+            return ExamScoringSheet.ReviewTrack.cellKeyOf(partId(), subjectCode, questionType);
+        }
 
         public ExamScoringSheet.Fingerprint fingerprint() {
-            return new ExamScoringSheet.Fingerprint(
-                    block.questionType() == null ? null : block.questionType().name(),
-                    block.childAnswerType() == null ? null : block.childAnswerType().name(),
-                    structureCount, unitsPerQuestion, omitted() ? Boolean.TRUE : null);
+            return new ExamScoringSheet.Fingerprint(requiredCount, unitsPerQuestion, omitted ? Boolean.TRUE : null);
         }
     }
 
@@ -82,6 +117,231 @@ public final class ScoringPositions {
             }
         }
         return out;
+    }
+
+    /**
+     * Gom cấu trúc thành các ô {@code (phần, môn, dạng câu)} giữ nguyên thứ tự cây cấu trúc. Câu tự chọn (Tin học
+     * làm 2 trong 6 câu Đúng/Sai, Công nghệ, mã CA/QĐ, HSA phần 3) chỉ tính số câu phải làm vào {@code requiredCount}.
+     */
+    public static List<Cell> cells(ExamStructureDocument doc) {
+        if (doc == null) return List.of();
+        List<Cell> result = new ArrayList<>();
+        for (ExamPart part : doc.parts()) {
+            if (part == null) continue;
+            List<Position> partPositions = ofPart(part);
+            if (partPositions.isEmpty()) continue;
+
+            List<Position> shared = new ArrayList<>();
+            List<Position> pool = new ArrayList<>();
+            Map<String, List<Position>> byOption = new LinkedHashMap<>();
+            Map<String, ExamPartOption> optionById = new LinkedHashMap<>();
+            for (Position pos : partPositions) {
+                if (pos.option() != null) {
+                    String optId = pos.option().id() != null ? pos.option().id()
+                            : (pos.option().code() != null ? pos.option().code() : "opt");
+                    byOption.computeIfAbsent(optId, ignored -> new ArrayList<>()).add(pos);
+                    optionById.putIfAbsent(optId, pos.option());
+                } else if (pos.pool()) {
+                    pool.add(pos);
+                } else {
+                    shared.add(pos);
+                }
+            }
+
+            // Kiểm tra xem các nhánh/phương án có chung đúng một cặp (môn, dạng câu) như Tin học THPTQG Phần II không.
+            boolean singleBranchSubject = !byOption.isEmpty() && allOptionsShareSameSubjectAndType(shared, byOption);
+
+            if (singleBranchSubject) {
+                // Gộp chung + nhánh vào cùng một ô: số câu phải làm = chung + 1 nhánh (lớn nhất); số câu trên đề = tổng.
+                Map<String, CellBuilder> sharedMap = accumulate(part, shared, null);
+                Map<String, List<CellBuilder>> optionBuilders = new LinkedHashMap<>();
+                for (List<Position> optPositions : byOption.values()) {
+                    Map<String, CellBuilder> one = accumulate(part, optPositions, null);
+                    one.forEach((key, b) -> optionBuilders.computeIfAbsent(key, ignored -> new ArrayList<>()).add(b));
+                }
+                Set<String> allKeys = new LinkedHashSet<>(sharedMap.keySet());
+                allKeys.addAll(optionBuilders.keySet());
+                for (String key : allKeys) {
+                    CellBuilder base = sharedMap.get(key);
+                    List<CellBuilder> branches = optionBuilders.getOrDefault(key, List.of());
+                    CellBuilder merged = base != null ? base : branches.getFirst().copyEmpty();
+                    int optReq = 0;
+                    int optPaper = 0;
+                    for (CellBuilder b : branches) {
+                        optReq = Math.max(optReq, b.requiredCount);
+                        optPaper += b.onPaperCount;
+                        merged.blockIds.addAll(b.blockIds);
+                        merged.fromCluster |= b.fromCluster;
+                        if (merged.units == null) merged.units = b.units;
+                        if (!b.omitted) merged.omitted = false;
+                    }
+                    merged.requiredCount += optReq;
+                    merged.onPaperCount += optPaper;
+                    result.add(merged.build());
+                }
+            } else {
+                accumulate(part, shared, null).values().forEach(b -> result.add(b.build()));
+                if (!pool.isEmpty()) {
+                    Map<String, CellBuilder> poolMap = accumulate(part, pool, null);
+                    // Nếu phần có questionCountRequired (vd. HSA chọn 3 trong 5 môn Khoa học = 50 câu), ghi chú tỷ lệ.
+                    int poolTotal = poolMap.values().stream().mapToInt(b -> b.requiredCount).sum();
+                    int sharedTotal = shared.stream().filter(p -> !p.omitted())
+                            .mapToInt(p -> p.scoredCount() == null ? 0 : p.scoredCount()).sum();
+                    Integer partReq = part.questionCountRequired();
+                    if (partReq != null && partReq > sharedTotal && poolTotal > partReq - sharedTotal
+                            && poolMap.size() == 1) {
+                        CellBuilder only = poolMap.values().iterator().next();
+                        only.requiredCount = partReq - sharedTotal;
+                    }
+                    poolMap.values().forEach(b -> result.add(b.build()));
+                }
+                for (Map.Entry<String, List<Position>> entry : byOption.entrySet()) {
+                    ExamPartOption opt = optionById.get(entry.getKey());
+                    Map<String, CellBuilder> optMap = accumulate(part, entry.getValue(), opt);
+                    // Nếu option có countsByPick (vd. HSA Khoa học 17+17+16=50 trên 5 môn), điều chỉnh về số câu phải làm.
+                    if (opt != null && opt.countsByPick() != null && !opt.countsByPick().isEmpty()) {
+                        int required = opt.countsByPick().stream().mapToInt(Integer::intValue).sum();
+                        int rawSum = optMap.values().stream().filter(b -> !b.omitted)
+                                .mapToInt(b -> b.requiredCount).sum();
+                        if (rawSum > required && required > 0) {
+                            // Nếu tất cả cùng một dạng (vd. SINGLE_CHOICE 1 đ/câu), thu gọn thành 1 ô đại diện phương án.
+                            Set<QuestionType> types = new LinkedHashSet<>();
+                            optMap.values().forEach(b -> types.add(b.type));
+                            if (types.size() == 1) {
+                                CellBuilder first = optMap.values().iterator().next();
+                                List<String> allBlocks = new ArrayList<>();
+                                boolean anyCluster = false;
+                                for (CellBuilder b : optMap.values()) {
+                                    allBlocks.addAll(b.blockIds);
+                                    anyCluster |= b.fromCluster;
+                                }
+                                result.add(new Cell(part, null, opt, first.type, required, rawSum,
+                                        first.units, false, anyCluster, List.copyOf(allBlocks)));
+                                continue;
+                            }
+                        }
+                    }
+                    optMap.values().forEach(b -> result.add(b.build()));
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean allOptionsShareSameSubjectAndType(List<Position> shared,
+            Map<String, List<Position>> byOption) {
+        if (byOption.size() < 2) return false;
+        Set<String> signatures = new LinkedHashSet<>();
+        for (List<Position> positions : byOption.values()) {
+            Set<String> subjects = new LinkedHashSet<>();
+            for (Position pos : positions) {
+                if (pos.subjectCode() == null) return false;
+                subjects.add(pos.subjectCode());
+            }
+            if (subjects.size() != 1) return false;
+            signatures.add(subjects.iterator().next());
+        }
+        if (signatures.size() != 1) return false;
+        String sharedSubject = signatures.iterator().next();
+        return shared.isEmpty() || shared.stream().allMatch(p -> Objects.equals(sharedSubject, p.subjectCode()));
+    }
+
+    private static Map<String, CellBuilder> accumulate(ExamPart part, List<Position> positions, ExamPartOption option) {
+        Map<String, CellBuilder> map = new LinkedHashMap<>();
+        for (Position pos : positions) {
+            QuestionBlock block = pos.block();
+            boolean omitted = pos.omitted();
+            if (block.questionType() == QuestionType.QUESTION_SET && block.childAnswerType() == null
+                    && !block.childConditions().isEmpty()) {
+                int setCount = block.setCount() == null ? 1 : block.setCount();
+                for (ChildCondition condition : block.childConditions()) {
+                    QuestionType childType = condition.answerType() == null ? QuestionType.SINGLE_CHOICE
+                            : condition.answerType();
+                    int count = condition.from() != null && condition.to() != null
+                            ? (condition.to() - condition.from() + 1) * setCount : 0;
+                    Integer units = childUnits(block, condition);
+                    addContribution(map, part, pos.subjectCode(), option, childType, count, units, omitted, true,
+                            block.id());
+                }
+            } else {
+                QuestionType type = effectiveCellType(pos);
+                int count = pos.scoredCount() == null ? 0 : pos.scoredCount();
+                boolean fromCluster = block.questionType() == QuestionType.QUESTION_SET;
+                addContribution(map, part, pos.subjectCode(), option, type, count, pos.unitsPerQuestion(), omitted,
+                        fromCluster, block.id());
+            }
+        }
+        return map;
+    }
+
+    private static void addContribution(Map<String, CellBuilder> map, ExamPart part, String subjectCode,
+            ExamPartOption option, QuestionType type, int count, Integer units, boolean omitted, boolean fromCluster,
+            String blockId) {
+        String key = (subjectCode == null ? "" : subjectCode) + "|" + type.name();
+        CellBuilder builder = map.computeIfAbsent(key,
+                ignored -> new CellBuilder(part, subjectCode, option, type, units, omitted));
+        if (!omitted) {
+            builder.requiredCount += count;
+            builder.omitted = false;
+        }
+        builder.onPaperCount += count;
+        if (builder.units == null) builder.units = units;
+        builder.fromCluster |= fromCluster;
+        if (blockId != null && !builder.blockIds.contains(blockId)) builder.blockIds.add(blockId);
+    }
+
+    /** Dạng câu đại diện cho một vị trí khi gom vào ô: câu chùm không định rõ dạng câu con quy về SINGLE_CHOICE. */
+    public static QuestionType effectiveCellType(Position pos) {
+        QuestionType scored = pos.scoredType();
+        if (scored == null || scored == QuestionType.QUESTION_SET) return QuestionType.SINGLE_CHOICE;
+        return scored;
+    }
+
+    private static List<Position> ofPart(ExamPart part) {
+        List<Position> out = new ArrayList<>();
+        for (ExamSection section : part.sections()) collect(out, part, section, null, false);
+        for (ExamSection section : part.subjectPool()) collect(out, part, section, null, true);
+        for (ExamPartOption option : part.options()) {
+            if (option == null) continue;
+            for (ExamSection section : option.sections()) collect(out, part, section, option, false);
+            for (QuestionBlock block : option.blocks()) {
+                if (block == null || block.id() == null) continue;
+                out.add(position(part, null, option, false, block, BlockCounts.configured(block)));
+            }
+        }
+        return out;
+    }
+
+    private static final class CellBuilder {
+        final ExamPart part;
+        final String subjectCode;
+        final ExamPartOption option;
+        final QuestionType type;
+        Integer units;
+        boolean omitted;
+        boolean fromCluster;
+        int requiredCount;
+        int onPaperCount;
+        final List<String> blockIds = new ArrayList<>();
+
+        CellBuilder(ExamPart part, String subjectCode, ExamPartOption option, QuestionType type, Integer units,
+                boolean omitted) {
+            this.part = part;
+            this.subjectCode = subjectCode;
+            this.option = option;
+            this.type = type;
+            this.units = units;
+            this.omitted = omitted;
+        }
+
+        CellBuilder copyEmpty() {
+            return new CellBuilder(part, subjectCode, option, type, units, true);
+        }
+
+        Cell build() {
+            return new Cell(part, subjectCode, option, type, requiredCount, onPaperCount, units, omitted, fromCluster,
+                    List.copyOf(blockIds));
+        }
     }
 
     private static void collect(List<Position> out, ExamPart part, ExamSection section, ExamPartOption option,

@@ -130,8 +130,8 @@ abstract class AbstractBaselineIT extends AbstractIntegrationTest {
         ObjectNode frozen = mapper.createObjectNode();
         frozen.set("parts", file.path("parts"));
         var doc = new ExamStructureCodec(mapper).read(frozen);
-        scoringStore.save(id, ScoringDefaults.migratedDraft(scoringStore.source(exam, true), doc,
-                scoringStore.kindDefaults(exam)), null, Instant.now());
+        scoringStore.save(id, ScoringDefaults.fromTemplate(scoringStore.source(exam, true), doc,
+                scoringStore.scoringCatalog()), null, Instant.now());
     }
 
     /** A new exam of the template, by the choice that selects it as the default. */

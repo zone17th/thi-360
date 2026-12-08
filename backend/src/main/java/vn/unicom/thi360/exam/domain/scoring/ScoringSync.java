@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -16,15 +17,13 @@ import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
 
 /**
- * Giữ biểu điểm khớp với cấu trúc (UNI-3061).
- *
+ * Giữ biểu điểm khớp với cấu trúc (UNI-1744 v2):
  * <ul>
- *   <li>{@link #reconcile}: dòng của nhóm bị xóa được bỏ; nhóm đổi dạng câu, số câu hoặc số ý mang "Cần kiểm tra
- *       lại" kèm cấu trúc cũ để hiện chênh lệch; đổi thứ tự không đổi gì vì dòng gắn theo mã nhóm; các dòng tùy
- *       chỉnh hợp lệ khác giữ nguyên.</li>
- *   <li>{@link #mirror}: ghi điểm tối đa mỗi câu tính từ biểu điểm vào {@code requiredPointsPerQuestion} của cấu
- *       trúc. Trường này chỉ còn là bản đọc của biểu điểm (tổng điểm của kiểm tra cấu trúc, xem trước, bảng chiếu);
- *       không còn là điều kiện lọc câu trong ngân hàng.</li>
+ *   <li>{@link #reconcile}: đối chiếu các ô {@code (phần, môn, dạng câu)} sau khi bước 2 sửa cấu trúc; ô bị đổi số
+ *       câu hoặc số ý mang "Cần kiểm tra lại" kèm cấu trúc cũ; quay lại như cũ thì bỏ nhãn; ghi đè của phần/môn bị
+ *       xóa được loại bỏ, các ghi đè hợp lệ còn lại giữ nguyên.</li>
+ *   <li>{@link #mirror}: phản chiếu điểm tối đa mỗi câu hiệu lực sang {@code requiredPointsPerQuestion} của cấu trúc.</li>
+ *   <li>{@link #remap}: ánh xạ mã phần khi nhân bản bài thi.</li>
  * </ul>
  */
 public final class ScoringSync {
@@ -34,53 +33,63 @@ public final class ScoringSync {
 
     public static ExamScoringSheet reconcile(ExamScoringSheet sheet, ExamStructureDocument doc) {
         ExamScoringSheet current = sheet == null ? ExamScoringSheet.empty() : sheet;
-        Map<String, ScoringPositions.Position> positions = new HashMap<>();
+        List<ScoringPositions.Cell> cells = ScoringPositions.cells(doc);
         Set<String> partIds = new HashSet<>();
-        Set<String> sectionKeys = new HashSet<>();
-        for (ScoringPositions.Position position : ScoringPositions.of(doc)) {
-            positions.put(position.blockId(), position);
-            partIds.add(position.partId());
-            if (position.sectionId() != null) sectionKeys.add(position.partId() + "/" + position.sectionId());
+        Set<String> subjectCodes = new HashSet<>();
+        Map<String, ScoringPositions.Cell> cellByKey = new LinkedHashMap<>();
+        for (ScoringPositions.Cell cell : cells) {
+            partIds.add(cell.partId());
+            if (cell.subjectCode() != null) subjectCodes.add(cell.subjectCode());
+            cellByKey.putIfAbsent(cell.cellKey(), cell);
         }
-        if (doc != null) doc.parts().stream().filter(Objects::nonNull).map(ExamPart::id).forEach(partIds::add);
-        List<ExamScoringSheet.Row> rows = new ArrayList<>();
-        for (ExamScoringSheet.Row row : current.rows()) {
-            ScoringPositions.Position position = positions.get(row.blockId());
-            if (position == null) continue;
-            ExamScoringSheet.Fingerprint now = position.fingerprint();
-            if (row.fingerprint() == null) {
-                rows.add(row.withFingerprint(now));
-            } else if (!row.fingerprint().equals(now)) {
-                ExamScoringSheet.Fingerprint before = row.isNeedsReview() && row.previous() != null
-                        ? row.previous() : row.fingerprint();
-                rows.add(before.equals(now) ? clearReview(row, now) : row.withReview(now, before));
+        if (doc != null) {
+            doc.parts().stream().filter(Objects::nonNull).map(ExamPart::id).forEach(partIds::add);
+        }
+
+        Map<String, ExamScoringSheet.ReviewTrack> existingTracks = new HashMap<>();
+        current.tracks().forEach(t -> existingTracks.put(t.cellKey(), t));
+
+        List<ExamScoringSheet.ReviewTrack> nextTracks = new ArrayList<>();
+        for (ScoringPositions.Cell cell : cellByKey.values()) {
+            ExamScoringSheet.Fingerprint now = cell.fingerprint();
+            ExamScoringSheet.ReviewTrack prev = existingTracks.get(cell.cellKey());
+            if (prev == null || prev.fingerprint() == null) {
+                nextTracks.add(new ExamScoringSheet.ReviewTrack(cell.partId(), cell.subjectCode(), cell.questionType(),
+                        null, now, null));
+            } else if (!prev.fingerprint().equals(now)) {
+                ExamScoringSheet.Fingerprint before = prev.isNeedsReview() && prev.previous() != null
+                        ? prev.previous() : prev.fingerprint();
+                nextTracks.add(before.equals(now) ? prev.clearReview(now) : prev.withReview(now, before));
             } else {
-                rows.add(row);
+                nextTracks.add(prev);
             }
         }
-        List<ExamScoringSheet.ScopeRule> scopes = current.scopeRules().stream()
-                .filter(scope -> partIds.contains(scope.partId()) && (scope.sectionId() == null
-                        || sectionKeys.contains(scope.partId() + "/" + scope.sectionId())))
+
+        List<ExamScoringSheet.Override> nextOverrides = current.overrides().stream()
+                .filter(ov -> {
+                    if (ov.scope() == ExamScoringSheet.OverrideScope.PART) {
+                        return partIds.contains(ov.partId())
+                                && (ov.subjectCode() == null || subjectCodes.contains(ov.subjectCode()));
+                    }
+                    return ov.subjectCode() != null && subjectCodes.contains(ov.subjectCode());
+                })
                 .toList();
-        return new ExamScoringSheet(current.source(), current.examRule(), scopes, rows, current.settings());
+
+        return new ExamScoringSheet(current.source(), current.examRule(), nextOverrides, nextTracks, current.settings());
     }
 
-    /** Cấu trúc trở lại đúng như lúc xác nhận: bỏ nhãn "Cần kiểm tra lại". */
-    private static ExamScoringSheet.Row clearReview(ExamScoringSheet.Row row, ExamScoringSheet.Fingerprint now) {
-        return new ExamScoringSheet.Row(row.blockId(), row.rule(), row.groupTotal(), row.basis(), row.customized(),
-                null, now, null);
-    }
-
-    /** Cấu trúc với {@code requiredPointsPerQuestion} của mọi nhóm lấy từ biểu điểm (null khi chưa tính được). */
-    public static ExamStructureDocument mirror(ExamStructureDocument doc, ExamScoringSheet sheet) {
-        Map<String, BigDecimal> points = ScoringEvaluation.evaluate(doc, sheet).pointsByBlock();
+    /** Phản chiếu điểm mỗi câu từ biểu điểm vào {@code requiredPointsPerQuestion} của cấu trúc. */
+    public static ExamStructureDocument mirror(ExamStructureDocument doc, ExamScoringSheet sheet,
+            ScoringCatalog catalog, ScoringEvaluation.Context ctx) {
+        Map<String, BigDecimal> points = ScoringEvaluation.evaluate(doc, sheet, catalog, ctx).pointsByBlock();
         return mapBlocks(doc, block -> withPoints(block, points.get(block.id())));
     }
 
-    /**
-     * Nhóm mang điểm mỗi câu {@code value} ở dạng gọn như điểm người soạn gửi trước UNI-3061 (10, không phải 10.0 hay
-     * 1E+1), để mã băm cấu trúc không đổi khi biểu điểm đọc lại số từ JSON.
-     */
+    public static ExamStructureDocument mirror(ExamStructureDocument doc, ExamScoringSheet sheet) {
+        String kindCode = sheet != null && sheet.source() != null ? sheet.source().kindCode() : null;
+        return mirror(doc, sheet, ScoringCatalog.standard(), ScoringEvaluation.Context.minimal(kindCode));
+    }
+
     public static QuestionBlock withPoints(QuestionBlock b, BigDecimal value) {
         BigDecimal points = value == null ? null : plain(value);
         if (Objects.equals(b.requiredPointsPerQuestion(), points)) return b;
@@ -136,53 +145,30 @@ public final class ScoringSync {
         return out;
     }
 
-    /** Ánh xạ mã nhóm cũ → mới khi nhân bản bài (cùng thứ tự cây cấu trúc). */
-    public static Map<String, String> blockIdMapping(ExamStructureDocument before, ExamStructureDocument after) {
-        List<ScoringPositions.Position> a = ScoringPositions.of(before);
-        List<ScoringPositions.Position> b = ScoringPositions.of(after);
-        Map<String, String> mapping = new HashMap<>();
-        for (int i = 0; i < Math.min(a.size(), b.size()); i++) mapping.put(a.get(i).blockId(), b.get(i).blockId());
-        return mapping;
-    }
-
-    /** Biểu điểm của bản sao: đổi mã nhóm, mã phần và mã môn theo cấu trúc mới. */
+    /** Biểu điểm của bản sao khi nhân bản bài: ánh xạ mã phần cũ → mới. */
     public static ExamScoringSheet remap(ExamScoringSheet sheet, ExamStructureDocument before,
             ExamStructureDocument after) {
         if (sheet == null) return null;
-        Map<String, String> blocks = blockIdMapping(before, after);
-        Map<String, String> ids = new HashMap<>(blocks);
+        Map<String, String> partIds = new HashMap<>();
         List<ExamPart> oldParts = before.parts();
         List<ExamPart> newParts = after.parts();
         for (int i = 0; i < Math.min(oldParts.size(), newParts.size()); i++) {
             ExamPart o = oldParts.get(i);
             ExamPart n = newParts.get(i);
-            if (o == null || n == null) continue;
-            ids.put(o.id(), n.id());
-            mapSections(ids, o.sections(), n.sections());
-            mapSections(ids, o.subjectPool(), n.subjectPool());
-            for (int j = 0; j < Math.min(o.options().size(), n.options().size()); j++) {
-                ExamPartOption oo = o.options().get(j);
-                ExamPartOption no = n.options().get(j);
-                if (oo != null && no != null) mapSections(ids, oo.sections(), no.sections());
-            }
+            if (o != null && n != null) partIds.put(o.id(), n.id());
         }
-        List<ExamScoringSheet.Row> rows = sheet.rows().stream()
-                .filter(row -> blocks.containsKey(row.blockId()))
-                .map(row -> new ExamScoringSheet.Row(blocks.get(row.blockId()), row.rule(), row.groupTotal(),
-                        row.basis(), row.customized(), row.needsReview(), row.fingerprint(), row.previous()))
+        List<ExamScoringSheet.Override> overrides = sheet.overrides().stream()
+                .filter(ov -> ov.scope() == ExamScoringSheet.OverrideScope.SUBJECT || partIds.containsKey(ov.partId()))
+                .map(ov -> new ExamScoringSheet.Override(ov.scope(),
+                        ov.partId() == null ? null : partIds.get(ov.partId()),
+                        ov.subjectCode(), ov.questionType(), ov.rule(), ov.ruleTemplateCode(),
+                        ov.inputMode(), ov.partTotal(), ov.status(), ov.source()))
                 .toList();
-        List<ExamScoringSheet.ScopeRule> scopes = sheet.scopeRules().stream()
-                .filter(scope -> ids.containsKey(scope.partId())
-                        && (scope.sectionId() == null || ids.containsKey(scope.sectionId())))
-                .map(scope -> new ExamScoringSheet.ScopeRule(ids.get(scope.partId()),
-                        scope.sectionId() == null ? null : ids.get(scope.sectionId()), scope.rule()))
+        List<ExamScoringSheet.ReviewTrack> tracks = sheet.tracks().stream()
+                .filter(tr -> partIds.containsKey(tr.partId()))
+                .map(tr -> new ExamScoringSheet.ReviewTrack(partIds.get(tr.partId()), tr.subjectCode(),
+                        tr.questionType(), tr.needsReview(), tr.fingerprint(), tr.previous()))
                 .toList();
-        return new ExamScoringSheet(sheet.source(), sheet.examRule(), scopes, rows, sheet.settings());
-    }
-
-    private static void mapSections(Map<String, String> ids, List<ExamSection> before, List<ExamSection> after) {
-        for (int i = 0; i < Math.min(before.size(), after.size()); i++) {
-            if (before.get(i) != null && after.get(i) != null) ids.put(before.get(i).id(), after.get(i).id());
-        }
+        return new ExamScoringSheet(sheet.source(), sheet.examRule(), overrides, tracks, sheet.settings());
     }
 }

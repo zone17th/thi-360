@@ -223,9 +223,10 @@ public class PublishedExamSetBuilder {
         ExamDetailResponse detail = exams.getExamDetail(id);
         boolean shared = "SHARED".equals(detail.timing());
         boolean linear = "LINEAR".equals(detail.practiceScoring());
+        java.math.BigDecimal miniMax = mini.maxPoints().signum() > 0 ? mini.maxPoints() : null;
         exams.updateExamInfo(id, new UpdateExamInfoRequest(null, null, null, null, null, null, null, null, null, null,
                 shared ? (def.durationMinutes() == null ? MINI_MINUTES : def.durationMinutes()) : mini.minutes(),
-                linear ? null : mini.maxPoints(), null, linear ? mini.maxPoints() : null, null, null, null, detail.revision()));
+                linear ? null : miniMax, null, linear ? miniMax : null, null, null, null, detail.revision()));
         sync();
     }
 
@@ -284,37 +285,51 @@ public class PublishedExamSetBuilder {
     }
 
     /**
-     * UNI-3061: a template row the documents leave open (SP2E 2026 multi-answer levels) blocks
-     * publishing. Sample data completes it the most neutral way, no penalty and no partial credit, and labels it a
-     * practice convention, the same thing an admin does in the Scoring step.
+     * UNI-1744 v2: a template cell the documents leave open (SP2E 2026 multi-answer levels) blocks publishing. Sample
+     * data completes it with an even proportional split and zero-on-wrong, labelled CONVENTION, the same thing an
+     * admin does in the Scoring step.
      */
     private void confirmScoring(UUID id) {
         ExamScoringApi.Response sheet = scoring.get(id);
         if (!sheet.blocking()) {
             return;
         }
-        List<ExamScoringApi.RowInput> rows = new ArrayList<>();
-        for (ExamScoringApi.Row row : sheet.rows()) {
-            if (row.rule() == null) {
-                continue;
-            }
-            boolean blocked = row.issues().stream().anyMatch(ExamScoringApi.Issue::blocking);
-            rows.add(new ExamScoringApi.RowInput(row.blockId(), blocked ? neutral(row.rule()) : row.rule(),
-                    row.groupTotal(), blocked ? "PRACTICE" : row.basis(), Boolean.FALSE));
+        List<ExamScoringApi.Override> overrides = new ArrayList<>(sheet.overrides());
+        List<String> reviewed = new ArrayList<>();
+        for (ExamScoringApi.Cell cell : sheet.cells()) {
+            if (cell.needsReview()) reviewed.add(cell.cellKey());
+            boolean blocked = cell.issues().stream().anyMatch(ExamScoringApi.Issue::blocking);
+            if (!blocked || cell.effectiveRule() == null) continue;
+            ScoringRule fixed = neutral(cell.effectiveRule());
+            overrides.removeIf(ov -> "PART".equals(ov.scope())
+                    && java.util.Objects.equals(ov.partId(), cell.partId())
+                    && java.util.Objects.equals(ov.subjectCode(), cell.subjectCode())
+                    && java.util.Objects.equals(ov.questionType(), cell.questionType()));
+            overrides.add(new ExamScoringApi.Override("PART", cell.partId(), cell.subjectCode(),
+                    cell.questionType(), fixed, null, "PER_QUESTION", null, "CONVENTION", "Dữ liệu mẫu"));
         }
-        scoring.update(id, new ExamScoringApi.UpdateRequest(sheet.revision(), sheet.examRule(), sheet.scopeRules(),
-                rows, sheet.settings()));
+        scoring.update(id, new ExamScoringApi.UpdateRequest(sheet.revision(), sheet.examRule(), overrides,
+                reviewed, sheet.settings()));
         sync();
     }
 
     private static ScoringRule neutral(ScoringRule rule) {
         java.math.BigDecimal zero = java.math.BigDecimal.ZERO;
-        ScoringRule.MultiAnswerLevels levels = rule.multiAnswer();
-        if (levels != null) {
-            levels = new ScoringRule.MultiAnswerLevels(levels.oneCorrect() == null ? zero : levels.oneCorrect(),
-                    levels.missing() == null ? zero : levels.missing(), levels.mixed() == null ? zero : levels.mixed());
+        ScoringRule.MultiAnswerConfig multi = rule.multiAnswer();
+        if (rule.mode() == vn.unicom.thi360.exam.spi.ScoringMode.MULTI_ANSWER) {
+            java.math.BigDecimal max = rule.points() == null ? new java.math.BigDecimal("0.25") : rule.points();
+            java.util.Map<Integer, java.util.List<java.math.BigDecimal>> tables =
+                    multi != null && multi.tables() != null && !multi.tables().isEmpty()
+                            ? multi.tables() : ScoringRule.MultiAnswerConfig.proportionalTables(max);
+            ScoringRule.WrongSelectionPolicy policy = multi != null && multi.wrongPolicy() != null
+                    ? multi.wrongPolicy() : ScoringRule.WrongSelectionPolicy.ZERO_QUESTION;
+            multi = new ScoringRule.MultiAnswerConfig(tables, policy,
+                    policy == ScoringRule.WrongSelectionPolicy.DEDUCT_PER_WRONG
+                            ? (multi != null && multi.wrongPenalty() != null ? multi.wrongPenalty() : zero) : null,
+                    Boolean.TRUE);
         }
-        return new ScoringRule(rule.mode(), rule.points(), rule.unitPoints(), rule.levels(), levels,
+        return new ScoringRule(rule.mode(), rule.points(), rule.unitPoints(), rule.levels(), multi,
+                rule.partMaxPoints(),
                 rule.wrongPoints() == null ? zero : rule.wrongPoints(),
                 rule.blankPoints() == null ? zero : rule.blankPoints(), rule.children());
     }

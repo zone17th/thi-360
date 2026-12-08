@@ -1,0 +1,356 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import en from "@/messages/en.json";
+import { renderWithProviders } from "@/test/render";
+import type { ExamDetail } from "../../types";
+import { emptyRule } from "../model";
+import { ScoringEditor } from "../scoring-editor";
+import type { ExamScoring, ScoringRule } from "../types";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/exams/e-thptqg-toan/scoring",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
+
+function rule(patch: Partial<ScoringRule>): ScoringRule {
+  return { ...emptyRule(), ...patch };
+}
+
+const FIXED_025 = rule({ mode: "FIXED_POINTS", points: 0.25, wrongPoints: 0, blankPoints: 0 });
+const FIXED_050 = rule({ mode: "FIXED_POINTS", points: 0.5, wrongPoints: 0, blankPoints: 0 });
+const TF_BGD = rule({ mode: "COUNT_TABLE", levels: [0, 0.1, 0.25, 0.5, 1], blankPoints: 0 });
+
+const MOCK_EXAM = {
+  id: "e-thptqg-toan",
+  code: "THPTQG-TOAN-01",
+  name: "THPTQG Math 2025",
+  status: "DRAFT",
+  revision: 3,
+} as unknown as ExamDetail;
+
+function thptqgMathScoring(): ExamScoring {
+  return {
+    examId: "e-thptqg-toan",
+    revision: 3,
+    setupMode: "BY_SUBJECT",
+    source: {
+      kindCode: "THPTQG",
+      kindName: "THPTQG",
+      templateCode: "THPTQG_MATH_2025",
+      templateLabel: "THPTQG Math 2025",
+      scope: "SUBJECT",
+      partCode: null,
+      subjectCode: "TOAN",
+      structureYear: 2025,
+      migrated: false,
+    },
+    kindDefaultsStatus: "OFFICIAL",
+    kindDefaults: [
+      {
+        questionType: "SINGLE_CHOICE",
+        rule: FIXED_025,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+      {
+        questionType: "TRUE_FALSE",
+        rule: TF_BGD,
+        ruleTemplateCode: "TF_STAIRCASE_BGD_2025",
+        ruleTemplateName: "True/False staircase MOET 2025",
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+      {
+        questionType: "SHORT_ANSWER",
+        rule: FIXED_025,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 1,
+        revision: 1,
+      },
+    ],
+    templates: [
+      {
+        code: "TF_STAIRCASE_BGD_2025",
+        name: "Đúng/Sai bậc thang BGD 2025",
+        nameEn: "True/False staircase MOET 2025",
+        questionType: "TRUE_FALSE",
+        rule: TF_BGD,
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        usedByKinds: ["SPT", "THPTQG"],
+        revision: 1,
+      },
+    ],
+    units: [
+      {
+        unitId: "TOAN",
+        unitKind: "SUBJECT",
+        name: "Mathematics",
+        subjectCodes: ["TOAN"],
+        questionCount: 22,
+        actualTotal: 10,
+        targetScale: 10,
+        irt: false,
+        scaleMatch: true,
+        hasOverride: true,
+        needsReview: false,
+        missingRuleCount: 0,
+      },
+    ],
+    cells: [
+      {
+        cellKey: "p1|TOAN|SINGLE_CHOICE",
+        unitId: "TOAN",
+        partId: "p1",
+        partName: "Part I",
+        partOrder: 1,
+        subjectCode: "TOAN",
+        optionId: null,
+        optionCode: null,
+        optionName: null,
+        blockIds: ["b1"],
+        questionType: "SINGLE_CHOICE",
+        requiredCount: 12,
+        onPaperCount: 12,
+        unitsPerQuestion: 1,
+        omitted: false,
+        fromCluster: false,
+        effectiveRule: FIXED_025,
+        defaultRule: FIXED_025,
+        level: "KIND_DEFAULT",
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        inputMode: "PER_QUESTION",
+        partTotal: null,
+        maxPerQuestion: 0.25,
+        cellMax: 3,
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        overridden: false,
+        needsReview: false,
+        fingerprint: null,
+        previous: null,
+        issues: [],
+      },
+      {
+        cellKey: "p2|TOAN|TRUE_FALSE",
+        unitId: "TOAN",
+        partId: "p2",
+        partName: "Part II",
+        partOrder: 2,
+        subjectCode: "TOAN",
+        optionId: null,
+        optionCode: null,
+        optionName: null,
+        blockIds: ["b2"],
+        questionType: "TRUE_FALSE",
+        requiredCount: 4,
+        onPaperCount: 4,
+        unitsPerQuestion: 4,
+        omitted: false,
+        fromCluster: false,
+        effectiveRule: TF_BGD,
+        defaultRule: TF_BGD,
+        level: "KIND_DEFAULT",
+        ruleTemplateCode: "TF_STAIRCASE_BGD_2025",
+        ruleTemplateName: "True/False staircase MOET 2025",
+        inputMode: "PER_QUESTION",
+        partTotal: null,
+        maxPerQuestion: 1,
+        cellMax: 4,
+        status: "OFFICIAL",
+        source: "MOET 2025",
+        overridden: false,
+        needsReview: false,
+        fingerprint: null,
+        previous: null,
+        issues: [],
+      },
+      {
+        cellKey: "p3|TOAN|SHORT_ANSWER",
+        unitId: "TOAN",
+        partId: "p3",
+        partName: "Part III",
+        partOrder: 3,
+        subjectCode: "TOAN",
+        optionId: null,
+        optionCode: null,
+        optionName: null,
+        blockIds: ["b3"],
+        questionType: "SHORT_ANSWER",
+        requiredCount: 6,
+        onPaperCount: 6,
+        unitsPerQuestion: 1,
+        omitted: false,
+        fromCluster: false,
+        effectiveRule: FIXED_050,
+        defaultRule: FIXED_025,
+        level: "PART_OVERRIDE",
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        inputMode: "PER_QUESTION",
+        partTotal: null,
+        maxPerQuestion: 0.5,
+        cellMax: 3,
+        status: "OFFICIAL",
+        source: "THPTQG_MATH_2025",
+        overridden: true,
+        needsReview: false,
+        fingerprint: null,
+        previous: null,
+        issues: [],
+      },
+    ],
+    overrides: [
+      {
+        scope: "PART",
+        partId: "p3",
+        subjectCode: "TOAN",
+        questionType: "SHORT_ANSWER",
+        rule: FIXED_050,
+        ruleTemplateCode: null,
+        inputMode: "PER_QUESTION",
+        partTotal: null,
+        status: "OFFICIAL",
+        source: "THPTQG_MATH_2025",
+      },
+    ],
+    examRule: null,
+    settings: { bands: [] },
+    checks: {
+      scaleMatched: true,
+      questionCountMatched: true,
+      allTypesHaveRules: true,
+      conventionRuleCount: 0,
+      undefinedRuleCount: 0,
+      needsReviewCount: 0,
+      mismatchedUnitIds: [],
+      canCompleteStep3: true,
+    },
+    issues: [],
+    examTotal: 10,
+    examTargetScale: 10,
+    examComplete: true,
+    blocking: false,
+    hasOverrides: true,
+  };
+}
+
+function multiAnswerScoring(): ExamScoring {
+  const base = thptqgMathScoring();
+  const hscaMulti = rule({
+    mode: "MULTI_ANSWER",
+    points: 0.25,
+    multiAnswer: {
+      tables: {
+        2: [0.125, 0.25],
+        3: [0.125, 0, 0.25],
+        4: [0.125, 0, 0, 0.25],
+      },
+      wrongPolicy: "ZERO_QUESTION",
+      wrongPenalty: null,
+      nonNegative: true,
+    },
+    blankPoints: 0,
+  });
+  return {
+    ...base,
+    source: { ...base.source!, kindCode: "HSCA", kindName: "H-SCA" },
+    kindDefaults: [
+      {
+        questionType: "MULTIPLE_CHOICE",
+        rule: hscaMulti,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "H-SCA",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+    ],
+    units: [{ ...base.units[0]!, questionCount: 5, actualTotal: 1.25, targetScale: 1.25, hasOverride: false }],
+    cells: [
+      {
+        ...base.cells[0]!,
+        cellKey: "p1|TOAN|MULTIPLE_CHOICE",
+        questionType: "MULTIPLE_CHOICE",
+        requiredCount: 5,
+        onPaperCount: 5,
+        effectiveRule: hscaMulti,
+        defaultRule: hscaMulti,
+        maxPerQuestion: 0.25,
+        cellMax: 1.25,
+      },
+    ],
+    overrides: [],
+    hasOverrides: false,
+  };
+}
+
+describe("ScoringEditor 3-column UI (UNI-1744 v2)", () => {
+  it("hiển thị đủ 3 cột cho ví dụ THPTQG Toán (3 + 4 + 3 = 10), khôi phục Phần III làm lệch 8,5/10 và khóa Hoàn tất bước 3", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ScoringEditor exam={MOCK_EXAM} scoring={thptqgMathScoring()} canEdit onConflict={vi.fn()} onSaved={vi.fn()} />,
+    );
+
+    expect(screen.getByTestId("scoring-left-column")).toBeInTheDocument();
+    expect(screen.getByTestId("scoring-kind-defaults")).toBeInTheDocument();
+    expect(screen.getByTestId("scoring-unit-table-card")).toBeInTheDocument();
+    expect(screen.getByTestId("scoring-right-column")).toBeInTheDocument();
+
+    expect(screen.getByTestId("scoring-unit-total")).toHaveTextContent("10 / 10");
+    expect(screen.getByTestId("scoring-complete-step3-btn")).toBeEnabled();
+
+    // Khôi phục dòng Phần III (Trả lời ngắn 0,5 -> mặc định 0,25) -> tổng 8,5 / 10 -> khóa nút Hoàn tất bước 3
+    await user.click(screen.getByTestId("restore-cell-SHORT_ANSWER"));
+    expect(screen.getByTestId("scoring-unit-total")).toHaveTextContent("8,5 / 10");
+    expect(screen.getByTestId("scoring-complete-step3-btn")).toBeDisabled();
+  });
+
+  it("Ngăn sửa quy tắc nhiều đáp án: nút Chia đều theo tỷ lệ + xem thử A, C dưới 3 chính sách xử lý sai", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ScoringEditor exam={MOCK_EXAM} scoring={multiAnswerScoring()} canEdit onConflict={vi.fn()} onSaved={vi.fn()} />,
+    );
+
+    await user.click(screen.getByTestId("edit-cell-MULTIPLE_CHOICE"));
+    const drawer = screen.getByTestId("scoring-rule-drawer");
+    expect(within(drawer).getByTestId("scoring-multi-answer-editor")).toBeInTheDocument();
+
+    // Mặc định ô xem thử là "A, C" (1 đúng, 1 sai) với ZERO_QUESTION -> 0 điểm
+    expect(within(drawer).getByTestId("scoring-preview-earned")).toHaveTextContent("0 điểm");
+
+    // Đổi chính sách sang "Không trừ điểm" -> "A, C" được 0,125 điểm
+    await user.click(within(drawer).getByRole("radio", { name: /Không trừ điểm/i }));
+    expect(within(drawer).getByTestId("scoring-preview-earned")).toHaveTextContent("0,125 điểm");
+
+    // Bấm Chia đều theo tỷ lệ không lỗi và giữ nguyên 0,125 cho 1/2
+    await user.click(within(drawer).getByTestId("scoring-multi-proportional"));
+    expect(within(drawer).getByTestId("scoring-preview-earned")).toHaveTextContent("0,125 điểm");
+  });
+
+  it("bản tiếng Anh không còn rò chữ Việt có dấu ở giao diện chính", () => {
+    const { container } = renderWithProviders(
+      <ScoringEditor exam={MOCK_EXAM} scoring={thptqgMathScoring()} canEdit onConflict={vi.fn()} onSaved={vi.fn()} />,
+      { locale: "en", messages: en },
+    );
+    const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+    expect(container.textContent ?? "").not.toMatch(VIETNAMESE);
+  });
+});

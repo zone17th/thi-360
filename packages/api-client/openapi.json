@@ -6212,6 +6212,28 @@
         "required" : [ "combinations", "competencies", "difficulties", "examKinds", "grades", "knowledgeTree", "questionTypes", "subjects", "tags", "taskTypes" ],
         "type" : "object"
       },
+      "CopyUnitScoringRequest" : {
+        "description" : "Sao chép quy tắc ghi đè từ một môn/phần sang nhiều môn/phần khác",
+        "properties" : {
+          "expectedRevision" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sourceUnitId" : {
+            "type" : "string"
+          },
+          "targetUnitIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "expectedRevision", "sourceUnitId", "targetUnitIds" ],
+        "type" : "object"
+      },
       "Correction" : {
         "properties" : {
           "amountVnd" : {
@@ -10250,21 +10272,167 @@
         },
         "type" : "object"
       },
-      "ExamScoringFingerprint" : {
-        "description" : "Những gì của nhóm ảnh hưởng tới điểm",
+      "ExamScoringAutoChecks" : {
+        "description" : "Kết quả kiểm tra tự động ở cột phải bước 3",
         "properties" : {
-          "childAnswerType" : {
+          "allTypesHaveRules" : {
+            "type" : "boolean"
+          },
+          "canCompleteStep3" : {
+            "type" : "boolean"
+          },
+          "conventionRuleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "mismatchedUnitIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "needsReviewCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questionCountMatched" : {
+            "type" : "boolean"
+          },
+          "scaleMatched" : {
+            "type" : "boolean"
+          },
+          "undefinedRuleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ExamScoringCell" : {
+        "description" : "Một dòng điểm cấp phần × dạng câu trong bảng điểm môn/phần đang chọn",
+        "properties" : {
+          "blockIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "cellKey" : {
             "type" : "string"
           },
+          "cellMax" : {
+            "type" : "number"
+          },
+          "defaultRule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "effectiveRule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "fingerprint" : {
+            "$ref" : "#/components/schemas/ExamScoringFingerprint"
+          },
+          "fromCluster" : {
+            "type" : "boolean"
+          },
+          "inputMode" : {
+            "description" : "PER_QUESTION hoặc PART_TOTAL",
+            "type" : "string"
+          },
+          "issues" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringIssue"
+            },
+            "type" : "array"
+          },
+          "level" : {
+            "description" : "PART_OVERRIDE, SUBJECT_OVERRIDE, KIND_DEFAULT, EXAM_FALLBACK hoặc null",
+            "type" : "string"
+          },
+          "maxPerQuestion" : {
+            "type" : "number"
+          },
+          "needsReview" : {
+            "type" : "boolean"
+          },
+          "omitted" : {
+            "type" : "boolean"
+          },
+          "onPaperCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "optionCode" : {
+            "type" : "string"
+          },
+          "optionId" : {
+            "type" : "string"
+          },
+          "optionName" : {
+            "type" : "string"
+          },
+          "overridden" : {
+            "type" : "boolean"
+          },
+          "partId" : {
+            "type" : "string"
+          },
+          "partName" : {
+            "type" : "string"
+          },
+          "partOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "partTotal" : {
+            "type" : "number"
+          },
+          "previous" : {
+            "$ref" : "#/components/schemas/ExamScoringFingerprint"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "requiredCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ruleTemplateCode" : {
+            "type" : "string"
+          },
+          "ruleTemplateName" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "subjectCode" : {
+            "type" : "string"
+          },
+          "unitId" : {
+            "type" : "string"
+          },
+          "unitsPerQuestion" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cellKey", "partId", "questionType", "unitId" ],
+        "type" : "object"
+      },
+      "ExamScoringFingerprint" : {
+        "description" : "Dấu vân tay cấu trúc của một ô điểm",
+        "properties" : {
           "omitted" : {
             "type" : "boolean"
           },
           "questionCount" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "questionType" : {
-            "type" : "string"
           },
           "unitsPerQuestion" : {
             "format" : "int32",
@@ -10282,11 +10450,11 @@
             },
             "type" : "array"
           },
-          "blockId" : {
-            "type" : "string"
-          },
           "blocking" : {
             "type" : "boolean"
+          },
+          "cellKey" : {
+            "type" : "string"
           },
           "code" : {
             "type" : "string"
@@ -10297,9 +10465,99 @@
         },
         "type" : "object"
       },
+      "ExamScoringKindDefault" : {
+        "description" : "Một dòng trong bộ quy tắc mặc định của loại đề theo dạng câu",
+        "properties" : {
+          "overriddenUnitCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "ruleTemplateCode" : {
+            "type" : "string"
+          },
+          "ruleTemplateName" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "usedByUnitCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "questionType", "status" ],
+        "type" : "object"
+      },
+      "ExamScoringOverride" : {
+        "description" : "Một ghi đè ở cấp phần hoặc cấp môn theo dạng câu",
+        "properties" : {
+          "inputMode" : {
+            "description" : "PER_QUESTION hoặc PART_TOTAL",
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "string"
+          },
+          "partTotal" : {
+            "type" : "number"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "ruleTemplateCode" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "description" : "PART hoặc SUBJECT",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "subjectCode" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "questionType", "scope" ],
+        "type" : "object"
+      },
       "ExamScoringResponse" : {
         "properties" : {
           "blocking" : {
+            "type" : "boolean"
+          },
+          "cells" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringCell"
+            },
+            "type" : "array"
+          },
+          "checks" : {
+            "$ref" : "#/components/schemas/ExamScoringAutoChecks"
+          },
+          "examComplete" : {
             "type" : "boolean"
           },
           "examId" : {
@@ -10309,52 +10567,71 @@
           "examRule" : {
             "$ref" : "#/components/schemas/ScoringRule"
           },
+          "examTargetScale" : {
+            "type" : "number"
+          },
+          "examTotal" : {
+            "type" : "number"
+          },
+          "hasOverrides" : {
+            "type" : "boolean"
+          },
           "issues" : {
             "items" : {
               "$ref" : "#/components/schemas/ExamScoringIssue"
             },
             "type" : "array"
           },
+          "kindDefaults" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringKindDefault"
+            },
+            "type" : "array"
+          },
+          "kindDefaultsStatus" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "overrides" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringOverride"
+            },
+            "type" : "array"
+          },
           "revision" : {
-            "description" : "Revision của bài, dùng làm expectedRevision",
             "format" : "int64",
             "type" : "integer"
-          },
-          "rows" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ExamScoringRow"
-            },
-            "type" : "array"
-          },
-          "scopeRules" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ExamScoringScopeRule"
-            },
-            "type" : "array"
           },
           "settings" : {
             "$ref" : "#/components/schemas/ScoringSettings"
           },
+          "setupMode" : {
+            "description" : "BY_SUBJECT hoặc BY_PART",
+            "type" : "string"
+          },
           "source" : {
             "$ref" : "#/components/schemas/ExamScoringSource"
           },
-          "templateDefaults" : {
-            "type" : "boolean"
+          "templates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringRuleTemplate"
+            },
+            "type" : "array"
           },
-          "totals" : {
-            "$ref" : "#/components/schemas/ExamScoringTotals"
+          "units" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringUnit"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "examId", "revision" ],
+        "required" : [ "examId", "revision", "setupMode" ],
         "type" : "object"
       },
       "ExamScoringRestoreChange" : {
-        "description" : "Một dòng sẽ đổi khi khôi phục mặc định",
+        "description" : "Một ô sẽ đổi khi khôi phục mặc định",
         "properties" : {
-          "blockId" : {
-            "type" : "string"
-          },
-          "blockName" : {
+          "cellKey" : {
             "type" : "string"
           },
           "current" : {
@@ -10368,6 +10645,9 @@
           },
           "defaults" : {
             "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "label" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -10389,157 +10669,52 @@
         },
         "type" : "object"
       },
-      "ExamScoringRow" : {
+      "ExamScoringRuleTemplate" : {
+        "description" : "Mẫu quy tắc chấm tái sử dụng (sửa một chỗ đổi mọi nơi dùng)",
         "properties" : {
-          "basis" : {
-            "description" : "DOCUMENTED, PRACTICE, INCOMPLETE, NEEDS_CONFIRMATION",
+          "code" : {
             "type" : "string"
           },
-          "blockId" : {
+          "name" : {
             "type" : "string"
           },
-          "blockName" : {
+          "nameEn" : {
             "type" : "string"
-          },
-          "childAnswerType" : {
-            "type" : "string"
-          },
-          "customized" : {
-            "type" : "boolean"
-          },
-          "defaultMaxPerQuestion" : {
-            "type" : "number"
-          },
-          "effectiveRule" : {
-            "$ref" : "#/components/schemas/ScoringRule",
-            "description" : "Quy tắc đang áp cho nhóm"
-          },
-          "fingerprint" : {
-            "$ref" : "#/components/schemas/ExamScoringFingerprint"
-          },
-          "groupTotal" : {
-            "type" : "number"
-          },
-          "hasDefault" : {
-            "type" : "boolean"
-          },
-          "issues" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ExamScoringIssue"
-            },
-            "type" : "array"
-          },
-          "level" : {
-            "description" : "ROW, SECTION, PART, EXAM; null khi thiếu quy tắc",
-            "type" : "string"
-          },
-          "maxPerQuestion" : {
-            "type" : "number"
-          },
-          "needsReview" : {
-            "type" : "boolean"
-          },
-          "omitted" : {
-            "type" : "boolean"
-          },
-          "optionCode" : {
-            "type" : "string"
-          },
-          "optionId" : {
-            "type" : "string"
-          },
-          "optionName" : {
-            "type" : "string"
-          },
-          "partId" : {
-            "type" : "string"
-          },
-          "partName" : {
-            "type" : "string"
-          },
-          "partOrder" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "pool" : {
-            "type" : "boolean"
-          },
-          "previous" : {
-            "$ref" : "#/components/schemas/ExamScoringFingerprint"
-          },
-          "questionCount" : {
-            "format" : "int32",
-            "type" : "integer"
           },
           "questionType" : {
             "type" : "string"
           },
-          "rowMax" : {
-            "type" : "number"
-          },
-          "rule" : {
-            "$ref" : "#/components/schemas/ScoringRule",
-            "description" : "Quy tắc riêng của nhóm; null thì lấy theo môn/phần/bài"
-          },
-          "scoredCount" : {
-            "format" : "int32",
+          "revision" : {
+            "format" : "int64",
             "type" : "integer"
-          },
-          "sectionId" : {
-            "type" : "string"
-          },
-          "subjectCode" : {
-            "type" : "string"
-          },
-          "unitsPerQuestion" : {
-            "format" : "int32",
-            "type" : "integer"
-          }
-        },
-        "required" : [ "blockId", "partId" ],
-        "type" : "object"
-      },
-      "ExamScoringRowInput" : {
-        "properties" : {
-          "basis" : {
-            "type" : "string"
-          },
-          "blockId" : {
-            "type" : "string"
-          },
-          "groupTotal" : {
-            "type" : "number"
-          },
-          "needsReview" : {
-            "type" : "boolean"
-          },
-          "rule" : {
-            "$ref" : "#/components/schemas/ScoringRule"
-          }
-        },
-        "required" : [ "blockId" ],
-        "type" : "object"
-      },
-      "ExamScoringScopeRule" : {
-        "description" : "Quy tắc của một phần (sectionId null) hoặc một môn",
-        "properties" : {
-          "partId" : {
-            "type" : "string"
           },
           "rule" : {
             "$ref" : "#/components/schemas/ScoringRule"
           },
-          "sectionId" : {
+          "source" : {
             "type" : "string"
+          },
+          "status" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "usedByKinds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "partId", "rule" ],
+        "required" : [ "code", "name", "questionType", "rule", "status" ],
         "type" : "object"
       },
       "ExamScoringSource" : {
-        "description" : "Nguồn biểu điểm: mẫu, phiên bản cấu trúc, phạm vi, môn",
+        "description" : "Nguồn bài thi: mẫu, loại đề, phạm vi, môn",
         "properties" : {
           "kindCode" : {
+            "type" : "string"
+          },
+          "kindName" : {
             "type" : "string"
           },
           "migrated" : {
@@ -10567,42 +10742,15 @@
         },
         "type" : "object"
       },
-      "ExamScoringTotals" : {
-        "description" : "Tổng điểm tối đa theo môn, phương án, phần và bài",
-        "properties" : {
-          "exam" : {
-            "type" : "number"
-          },
-          "examComplete" : {
-            "type" : "boolean"
-          },
-          "options" : {
-            "additionalProperties" : {
-              "type" : "number"
-            },
-            "type" : "object"
-          },
-          "parts" : {
-            "additionalProperties" : {
-              "type" : "number"
-            },
-            "type" : "object"
-          },
-          "sections" : {
-            "additionalProperties" : {
-              "type" : "number"
-            },
-            "type" : "object"
-          }
-        },
-        "type" : "object"
-      },
       "ExamScoringTrialAnswer" : {
         "properties" : {
           "blank" : {
             "type" : "boolean"
           },
           "blockId" : {
+            "type" : "string"
+          },
+          "cellKey" : {
             "type" : "string"
           },
           "correctSelected" : {
@@ -10612,6 +10760,9 @@
           "correctUnits" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
           },
           "totalCorrect" : {
             "format" : "int32",
@@ -10626,12 +10777,11 @@
             "type" : "integer"
           }
         },
-        "required" : [ "blockId" ],
         "type" : "object"
       },
       "ExamScoringTrialLine" : {
         "properties" : {
-          "blockId" : {
+          "cellKey" : {
             "type" : "string"
           },
           "earned" : {
@@ -10656,7 +10806,7 @@
         "type" : "object"
       },
       "ExamScoringTrialRequest" : {
-        "description" : "Chấm thử theo biểu điểm đang soạn (chưa lưu) hoặc đã lưu",
+        "description" : "Chấm thử quy tắc trực tiếp hoặc theo biểu điểm đang soạn/đã lưu",
         "properties" : {
           "answers" : {
             "items" : {
@@ -10691,6 +10841,55 @@
             "type" : "number"
           }
         },
+        "type" : "object"
+      },
+      "ExamScoringUnit" : {
+        "description" : "Một đơn vị (Môn hoặc Phần) ở cột trái bước 3",
+        "properties" : {
+          "actualTotal" : {
+            "type" : "number"
+          },
+          "hasOverride" : {
+            "type" : "boolean"
+          },
+          "irt" : {
+            "type" : "boolean"
+          },
+          "missingRuleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "needsReview" : {
+            "type" : "boolean"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "scaleMatch" : {
+            "type" : "boolean"
+          },
+          "subjectCodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "targetScale" : {
+            "type" : "number"
+          },
+          "unitId" : {
+            "type" : "string"
+          },
+          "unitKind" : {
+            "description" : "SUBJECT hoặc PART",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "unitId", "unitKind" ],
         "type" : "object"
       },
       "ExamSection" : {
@@ -18269,10 +18468,10 @@
         "type" : "object"
       },
       "RestoreExamScoringRequest" : {
-        "description" : "Khôi phục mặc định cho cả bài, một phần, một môn hoặc một nhóm",
+        "description" : "Khôi phục mặc định cho toàn bài (EXAM), một môn/phần (UNIT) hoặc một dòng (CELL)",
         "properties" : {
           "apply" : {
-            "description" : "false: chỉ xem trước phạm vi và giá trị sắp thay",
+            "description" : "false: chỉ xem trước các dòng sẽ đổi",
             "type" : "boolean"
           },
           "expectedRevision" : {
@@ -18280,7 +18479,7 @@
             "type" : "integer"
           },
           "scope" : {
-            "description" : "EXAM, PART, SECTION hoặc ROW",
+            "description" : "EXAM, UNIT hoặc CELL",
             "type" : "string"
           },
           "targetId" : {
@@ -18902,16 +19101,26 @@
         },
         "type" : "object"
       },
-      "ScoringMultiAnswerLevels" : {
+      "ScoringMultiAnswerConfig" : {
         "properties" : {
-          "missing" : {
+          "nonNegative" : {
+            "type" : "boolean"
+          },
+          "tables" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "number"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
+          "wrongPenalty" : {
             "type" : "number"
           },
-          "mixed" : {
-            "type" : "number"
-          },
-          "oneCorrect" : {
-            "type" : "number"
+          "wrongPolicy" : {
+            "enum" : [ "IGNORE", "DEDUCT_PER_WRONG", "ZERO_QUESTION" ],
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -18954,11 +19163,14 @@
             "type" : "array"
           },
           "mode" : {
-            "enum" : [ "WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE", "MULTI_ANSWER", "MANUAL", "QUESTION_POINTS" ],
+            "enum" : [ "FIXED_POINTS", "COUNT_TABLE", "PER_UNIT", "ALL_OR_NOTHING", "IRT", "MULTI_ANSWER", "MANUAL", "QUESTION_POINTS" ],
             "type" : "string"
           },
           "multiAnswer" : {
-            "$ref" : "#/components/schemas/ScoringMultiAnswerLevels"
+            "$ref" : "#/components/schemas/ScoringMultiAnswerConfig"
+          },
+          "partMaxPoints" : {
+            "type" : "number"
           },
           "points" : {
             "type" : "number"
@@ -20761,17 +20973,17 @@
             "format" : "int64",
             "type" : "integer"
           },
-          "rows" : {
+          "overrides" : {
             "items" : {
-              "$ref" : "#/components/schemas/ExamScoringRowInput"
+              "$ref" : "#/components/schemas/ExamScoringOverride"
             },
-            "maxItems" : 2000,
+            "maxItems" : 500,
             "minItems" : 0,
             "type" : "array"
           },
-          "scopeRules" : {
+          "reviewedCellKeys" : {
             "items" : {
-              "$ref" : "#/components/schemas/ExamScoringScopeRule"
+              "type" : "string"
             },
             "maxItems" : 500,
             "minItems" : 0,
@@ -20807,6 +21019,29 @@
           }
         },
         "required" : [ "expectedRevision", "parts" ],
+        "type" : "object"
+      },
+      "UpdateKindScoringDefaultRequest" : {
+        "description" : "Cập nhật mặc định loại đề (hoặc mẫu dùng chung)",
+        "properties" : {
+          "rule" : {
+            "$ref" : "#/components/schemas/ScoringRule"
+          },
+          "ruleTemplateCode" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
+            "type" : "string"
+          },
+          "updateSharedTemplate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "status" ],
         "type" : "object"
       },
       "UpdatePromotionRequest" : {
@@ -33358,6 +33593,170 @@
         "tags" : [ "Exam" ]
       }
     },
+    "/api/v1/admin/exams/scoring-defaults/{kindCode}/{questionType}" : {
+      "put" : {
+        "operationId" : "updateExamKindScoringDefault",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "kindCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionType",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateKindScoringDefaultRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamScoringKindDefault"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Cập nhật quy tắc mặc định cho cặp (loại đề × dạng câu) hoặc cập nhật mẫu quy tắc dùng chung",
+        "tags" : [ "Exam scoring" ]
+      }
+    },
     "/api/v1/admin/exams/suggested-code" : {
       "get" : {
         "operationId" : "suggestCode",
@@ -35115,11 +35514,11 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Biểu điểm của bản nháp: dòng theo nhóm câu, quy tắc hiệu lực, tổng điểm, vấn đề chặn công bố",
+        "summary" : "Biểu điểm bước 3: bộ mặc định loại đề, danh sách môn/phần, bảng điểm theo phần × dạng câu, kiểm tra tự động",
         "tags" : [ "Exam scoring" ]
       },
       "put" : {
-        "description" : "Lỗi định dạng trả 422 EXAM_SCORING_INVALID kèm trường. Dòng thiếu quy tắc vẫn lưu được nhưng chặn công bố. Sai revision trả 409.",
+        "description" : "Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Quy tắc Quy ước/Chưa xác định vẫn lưu được. Sai revision trả 412.",
         "operationId" : "updateExamScoring",
         "parameters" : [ {
           "in" : "path",
@@ -35272,7 +35671,165 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Lưu biểu điểm (thay toàn bộ quy tắc của bài, phần/môn và nhóm)",
+        "summary" : "Lưu ghi đè biểu điểm của bài (cấp môn và cấp phần theo dạng câu)",
+        "tags" : [ "Exam scoring" ]
+      }
+    },
+    "/api/v1/admin/exams/{examId}/scoring/copy-unit" : {
+      "post" : {
+        "operationId" : "copyExamScoringUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CopyUnitScoringRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamScoringResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Sao chép quy tắc ghi đè từ một môn/phần sang nhiều môn/phần khác trong cùng bài",
         "tags" : [ "Exam scoring" ]
       }
     },
@@ -35431,7 +35988,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Khôi phục mặc định của mẫu cho cả bài, một phần, một môn hoặc một nhóm",
+        "summary" : "Khôi phục mặc định cho toàn bài (EXAM), một môn/phần (UNIT) hoặc một dòng (CELL)",
         "tags" : [ "Exam scoring" ]
       }
     },
@@ -35589,7 +36146,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Chấm thử theo biểu điểm đang soạn hoặc đã lưu; dùng cùng bộ chấm với bài làm thật",
+        "summary" : "Chấm thử quy tắc trực tiếp hoặc theo biểu điểm đang soạn/đã lưu; dùng cùng bộ chấm với bài làm thật",
         "tags" : [ "Exam scoring" ]
       }
     },
@@ -72008,9 +72565,6 @@
     "description" : "Bài thi, cấu trúc và mẫu",
     "name" : "Exam"
   }, {
-    "description" : "Biểu điểm của bản nháp bài thi: quy tắc, mặc định theo mẫu, chấm thử",
-    "name" : "Exam scoring"
-  }, {
     "description" : "Báo giá mua bài thi cho học viên",
     "name" : "Price quote"
   }, {
@@ -72067,6 +72621,9 @@
   }, {
     "description" : "Quản trị khuyến mãi tự động và voucher",
     "name" : "Promotions"
+  }, {
+    "description" : "Biểu điểm của bản nháp bài thi: mặc định loại đề, ghi đè môn/phần, chấm thử",
+    "name" : "Exam scoring"
   }, {
     "description" : "Hàng chờ chấm tự luận ẩn danh cho người chấm",
     "name" : "Admin Grading"

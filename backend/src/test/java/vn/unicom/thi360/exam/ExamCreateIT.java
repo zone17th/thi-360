@@ -979,36 +979,39 @@ class ExamCreateIT extends AbstractIntegrationTest {
         assertThat(subject.path("referenceMax").decimalValue()).isEqualByComparingTo("200");
     }
 
-    /** Gives the first block of the structure its own WHOLE_ITEM rule worth {@code points}; other rules are kept. */
+    /** Gives the first cell of the structure its own FIXED_POINTS part override worth {@code points}. */
     private void setFirstBlockPoints(String id, int points) throws Exception {
-        var structure = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", id)
-                        .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
-        String blockId = structure.path("parts").get(0).path("sections").get(0).path("blocks").get(0).path("id").asText();
         var scoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", id)
                         .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
+        var firstCell = scoring.path("cells").get(0);
+        assertThat(firstCell).isNotNull();
         var request = mapper.createObjectNode().put("expectedRevision", scoring.path("revision").asLong());
         if (!scoring.path("examRule").isMissingNode() && !scoring.path("examRule").isNull()) {
             request.set("examRule", scoring.path("examRule"));
         }
-        request.set("scopeRules", scoring.path("scopeRules"));
-        var rows = request.putArray("rows");
-        boolean found = false;
-        for (var row : scoring.path("rows")) {
-            boolean target = blockId.equals(row.path("blockId").asText());
-            found |= target;
-            if (!target && (row.path("rule").isMissingNode() || row.path("rule").isNull())) continue;
-            var out = rows.addObject().put("blockId", row.path("blockId").asText());
-            if (target) {
-                out.putObject("rule").put("mode", "WHOLE_ITEM").put("points", points).put("wrongPoints", 0)
-                        .put("blankPoints", 0);
-            } else {
-                out.set("rule", row.path("rule"));
-                if (row.hasNonNull("groupTotal")) out.set("groupTotal", row.path("groupTotal"));
+        var overrides = request.putArray("overrides");
+        String targetPartId = firstCell.path("partId").asText();
+        String targetSubject = firstCell.hasNonNull("subjectCode") ? firstCell.path("subjectCode").asText() : null;
+        String targetType = firstCell.path("questionType").asText();
+        for (var ov : scoring.path("overrides")) {
+            if ("PART".equals(ov.path("scope").asText())
+                    && targetPartId.equals(ov.path("partId").asText())
+                    && java.util.Objects.equals(targetSubject, ov.hasNonNull("subjectCode") ? ov.path("subjectCode").asText() : null)
+                    && targetType.equals(ov.path("questionType").asText())) {
+                continue;
             }
+            overrides.add(ov);
         }
-        assertThat(found).as("scoring row for block %s", blockId).isTrue();
+        var out = overrides.addObject()
+                .put("scope", "PART")
+                .put("partId", targetPartId)
+                .put("questionType", targetType)
+                .put("inputMode", "PER_QUESTION")
+                .put("status", "CONVENTION");
+        if (targetSubject != null) out.put("subjectCode", targetSubject);
+        out.putObject("rule").put("mode", "FIXED_POINTS").put("points", points).put("wrongPoints", 0)
+                .put("blankPoints", 0);
         mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", id).with(asUser(Permissions.EXAM_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
                 .andExpect(status().isOk());
