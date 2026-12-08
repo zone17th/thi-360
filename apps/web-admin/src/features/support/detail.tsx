@@ -2,7 +2,7 @@
 
 import * as api from "@thi360/api-client";
 import {useQuery} from "@tanstack/react-query";
-import {Button, DetailHeader, Dialog, DialogContent, DialogTitle, DialogDescription, StatusChip} from "@thi360/ui";
+import {Button, DetailHeader, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, FormField, Input, Select, StatusChip, Textarea} from "@thi360/ui";
 import {useSearchParams} from "next/navigation";
 import {useRef,useState} from "react";
 import {EventTime} from "@/features/audit/event-time";
@@ -46,9 +46,11 @@ export function Detail({id}:{id:string}){
   return {record,messages,history:history?.items??[],editable:history!==null};
  }});
  const [lost,setLost]=useState(false);
- if(!user||query.isError||!query.data||lost) return <Notice desk={desk} error={lost?new api.DeskHttpError(403):query.error} reload={()=>{setLost(false);void query.refetch();}}/>;
+ // A failed poll keeps the open case (and any dialog draft); lost access removes it.
+ if(!user||!query.data||lost||(query.isError&&denied(query.error))) return <Notice desk={desk} error={lost?new api.DeskHttpError(403):query.error} reload={()=>{setLost(false);void query.refetch();}}/>;
  const {record,messages,history,editable}=query.data;
  return <section className="grid w-full min-w-0 gap-5 break-words">
+ {query.isError&&<Notice desk={desk} error={query.error} reload={()=>void query.refetch()}/>}
  <DetailHeader back={{href:listHref(filters,id),label:t("back")}} title={t("ticket")}
    chips={<StatusChip tone={record.ticket.state==="RESOLVED"?"success":record.ticket.state==="IN_PROGRESS"?"info":"neutral"}>{t(record.ticket.state)}</StatusChip>}
    description={<><span className="wrap-anywhere">{id}</span> · {t(record.ticket.category)}</>}/>
@@ -125,14 +127,18 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
  {user?.permissions.includes("AUDIT.VIEW")&&<a href={"/audit?"+new URLSearchParams({targetType:"TICKET",targetId:id,returnTo:"/support/"+id+(queue?"?"+queue:"")})}>{t("audit")}</a>}
  {status&&<p role="status">{t(status)} {status!=="recorded"&&<Button onClick={()=>void readAgain()}>{t("retry")}</Button>}</p>}
  {!readonly&&<div className="flex flex-wrap gap-2">{commands.map(c=><Button key={c} disabled={pending||status==="conflict"||status==="uncertain"} onClick={()=>{setVersion(record.version);setCmd(c);setReason("");setTarget("");setRealm("APP");}}>{t(c)}</Button>)}</div>}
- <Dialog open={!!cmd} onOpenChange={open=>{if(!open&&!pending)setCmd(null);}}><DialogContent>{cmd&&<><DialogTitle>{t(cmd)}</DialogTitle><DialogDescription>{t("ticket")}: {id} · {t("account")}: {record.ownerId}</DialogDescription>
- {requiresTarget&&<label>{t(cmd==="transfer"?"dest":cmd==="assign"?"assignee":"incidentId")}<input value={target} onChange={e=>setTarget(e.target.value)} required/></label>}
- {cmd==="assign"&&<label>{t("realm")}<select value={realm} onChange={e=>setRealm(e.target.value==="MASTER"?"MASTER":"APP")}>{realms.map(v=><option key={v} value={v}>{t(v)}</option>)}</select></label>}
- {(cmd==="reply"||cmd==="close")&&<label>{t("reply")}<textarea maxLength={8000} required value={reply} onChange={e=>{if(reply!==e.target.value)keys.current.reply="";setReply(e.target.value);}}/></label>}
- {cmd==="note"&&<label>{t("note")}<textarea maxLength={8000} required value={note} onChange={e=>{if(note!==e.target.value)keys.current.note="";setNote(e.target.value);}}/></label>}
- {requiresReason&&<label>{t(cmd==="close"?"conclusion":cmd==="newIncident"?"title":"reason")}<textarea value={reason} required maxLength={cmd==="newIncident"?160:2000} onChange={e=>setReason(e.target.value)}/></label>}
+ <Dialog open={!!cmd} onOpenChange={open=>{if(!open&&!pending)setCmd(null);}}><DialogContent>{cmd&&<>
+ <DialogHeader><DialogTitle>{t(cmd)}</DialogTitle><DialogDescription>{t("ticket")}: {id} · {t("account")}: {record.ownerId}</DialogDescription></DialogHeader>
+ <div className="flex flex-col gap-4">
+ {requiresTarget&&<FormField label={t(cmd==="transfer"?"dest":cmd==="assign"?"assignee":"incidentId")}>{f=><Input {...f} required value={target} onChange={e=>setTarget(e.target.value)}/>}</FormField>}
+ {cmd==="assign"&&<FormField label={t("realm")}>{f=><Select {...f} value={realm} options={realms.map(v=>({value:v,label:t(v)}))} onValueChange={v=>setRealm(v==="MASTER"?"MASTER":"APP")}/>}</FormField>}
+ {(cmd==="reply"||cmd==="close")&&<FormField label={t("reply")}>{f=><Textarea {...f} maxLength={8000} required value={reply} onChange={e=>{if(reply!==e.target.value)keys.current.reply="";setReply(e.target.value);}}/>}</FormField>}
+ {cmd==="note"&&<FormField label={t("note")}>{f=><Textarea {...f} maxLength={8000} required value={note} onChange={e=>{if(note!==e.target.value)keys.current.note="";setNote(e.target.value);}}/>}</FormField>}
+ {requiresReason&&<FormField label={t(cmd==="close"?"conclusion":cmd==="newIncident"?"title":"reason")}>{f=><Textarea {...f} required maxLength={cmd==="newIncident"?160:2000} value={reason} onChange={e=>setReason(e.target.value)}/>}</FormField>}
  {changed||status==="conflict"||status==="uncertain"?<p role="alert">{t(status==="uncertain"?"uncertain":"conflict")} <Button onClick={()=>void readAgain()}>{t("retry")}</Button></p>:null}
- <Button disabled={!valid||pending||status==="conflict"||status==="uncertain"} onClick={()=>void submit()}>{t("confirm")}</Button><Button disabled={pending} onClick={()=>setCmd(null)}>{t("cancel")}</Button></>}</DialogContent></Dialog>
+ </div>
+ <DialogFooter><Button variant="secondary" disabled={pending} onClick={()=>setCmd(null)}>{t("cancel")}</Button>
+ <Button disabled={!valid||pending||status==="conflict"||status==="uncertain"} onClick={()=>void submit()}>{t("confirm")}</Button></DialogFooter></>}</DialogContent></Dialog>
  </>;
 }
 
@@ -149,16 +155,17 @@ function GrantDeadline({desk,clock}:{desk:Desk;clock:NonNullable<NonNullable<Rec
  <dt>{t("state")}</dt><dd>{clock.state&&clock.state!=="UNKNOWN"?t(clock.state):unknown}</dd>
  {clock.ruleVersion&&<><dt>{t("rule")}</dt><dd>{label(t,rules,clock.ruleVersion,"otherDeadlineRule")}</dd></>}
  {calendars.length>0&&<CalendarList t={t} entries={calendars}/>}
- </dl>{clock.missingYear!=null&&<p>{t("missingYear").replace("{year}",String(clock.missingYear))}</p>}</section>;
+ </dl>{clock.missingYear!=null&&<p>{t("missingYear",{year:clock.missingYear})}</p>}</section>;
 }
 
 function RefundDeadlines({desk,id}:{desk:Desk;id:string}){
  const {client,t,user}=desk;
  const q=useQuery({...scopeOptions,queryKey:["desk-refund-clock",user?.realm,user?.id,id],queryFn:()=>api.getRefundCorrespondenceClock(client(),id)});
- if(!q.data||q.isError)return <Notice desk={desk} error={q.error} reload={()=>void q.refetch()}/>;
+ const notice=<Notice desk={desk} error={q.error} reload={()=>void q.refetch()}/>;
+ if(!q.data||(q.isError&&denied(q.error)))return notice;
  const clock=q.data, unknown=t("unknown");
  const calendars=Object.entries(clock.calendars??{});
- return <section><h2>{t("correspondence")}</h2><dl>
+ return <section><h2>{t("correspondence")}</h2>{q.isError&&notice}<dl>
  <TimeField label={t("incidentTime")} value={clock.incident?.effectiveAt} unknown={unknown}/>
  <TimeField label={t("firstEmail")} value={clock.firstEmail?.effectiveAt} unknown={unknown}/>
  <TimeField label={t("supplement")} value={clock.firstSupplementRequest?.effectiveAt} unknown={unknown}/>
@@ -170,5 +177,5 @@ function RefundDeadlines({desk,id}:{desk:Desk;id:string}){
  <dt>{t("responseState")}</dt><dd>{clock.response&&clock.response!=="UNKNOWN"?t(clock.response):unknown}</dd>
  <dt>{t("rule")}</dt><dd>{clock.ruleVersion?label(t,rules,clock.ruleVersion,"otherDeadlineRule"):unknown}</dd>
  {calendars.length>0&&<CalendarList t={t} entries={calendars}/>}
- </dl>{clock.missingCalendarYear!=null&&<p>{t("missingYear").replace("{year}",String(clock.missingCalendarYear))}</p>}</section>;
+ </dl>{clock.missingCalendarYear!=null&&<p>{t("missingYear",{year:clock.missingCalendarYear})}</p>}</section>;
 }

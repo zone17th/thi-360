@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { composeLink, returnPath } from "./context";
-import { deliver, openJournal, supportApi, validFile, type Intent } from "./submission";
+import { AttemptActive, deliver, openJournal, supportApi, supportError, validFile, type Intent } from "./submission";
 
 const A = "e18a59a6-ec34-4c72-b69e-bae3c06f1609";
 const B = "74bed9ed-e361-4121-9728-9234dcd5f926";
@@ -55,4 +55,9 @@ it("accepts exactly 10 MiB and rejects empty, unsupported or oversized uploads",
   expect(validFile(file(10*1024*1024+1,"image/png"))).toBe(false);
   expect(validFile(file(1,"text/html"))).toBe(false);
   expect(validFile(file(0,"application/pdf"))).toBe(false);
+});
+
+it("reports an attempt in progress as its own reason, not a connection failure", () => {
+  expect(supportError(new AttemptActive())).toBe("active");
+  expect(supportError(new Error())).toBe("failed");
 });

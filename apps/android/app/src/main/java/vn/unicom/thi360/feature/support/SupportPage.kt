@@ -20,32 +20,46 @@ import vn.unicom.thi360.core.ui.*
 import vn.unicom.thi360.feature.result.ResultFormat
 import vn.unicom.thi360.shell.routes.*
 
+private sealed interface SupportChannel {
+    data object Opening : SupportChannel
+    data object Closed : SupportChannel
+    data class Open(val repo: SupportRepository) : SupportChannel
+}
+
+/** One repository per active account session: connectivity changes must not rebuild it (or the editor). */
 @Composable
-private fun supportRepository(): SupportRepository? {
-    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as? vn.unicom.thi360.Thi360Application ?: return null
+private fun supportChannel(): SupportChannel {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as? vn.unicom.thi360.Thi360Application
+        ?: return SupportChannel.Closed
     val stack = remember(app) { vn.unicom.thi360.core.session.AppSessionContainer.get(app) }
     val generation by stack.sessionManager.sessionGeneration.collectAsState()
-    val state by stack.sessionManager.state.collectAsState()
-    return key(stack, generation, state) {
-        produceState<SupportRepository?>(null) {
+    val active = stack.sessionManager.state.collectAsState().value is vn.unicom.thi360.core.session.SessionState.Active
+    val account = stack.sessionManager.currentAccountIdOrNull()
+    return key(stack, generation, account, active) {
+        produceState<SupportChannel>(SupportChannel.Opening) {
             value = SupportRepository.openForCurrentSession(stack, app.accountScopedStoreProvider)
+                ?.let(SupportChannel::Open) ?: SupportChannel.Closed
         }.value
     }
 }
 
 @Composable
-internal fun SupportEntry(category: String? = null, id: String? = null) {
+internal fun SupportEntry(category: String, id: String?) {
     val navigator = LocalAppNavigator.current ?: return
     val source = id?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-    TextButton(onClick = { navigator.openSupport(if (category == null) AppRoute.Support else AppRoute.SupportForm(category, source)) },
-        modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(stringResource(if (category == null) R.string.support_title else R.string.support_report))
+    TextButton(onClick = { navigator.openSupport(AppRoute.SupportForm(category, source)) }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.support_report))
     }
 }
 
 @Composable
 internal fun SupportPage(route: AppRoute?, navigator: AppNavigator) {
-    val repo = supportRepository()
+    val channel = supportChannel()
+    if (channel == SupportChannel.Opening) {
+        LoadStateView(LoadState.Loading, onRetry = {}, emptyContent = {}) {}
+        return
+    }
+    val repo = (channel as? SupportChannel.Open)?.repo
     // Ticket and form routes hold an editor: they keep it and show their own error and retry instead.
     val unavailable = repo != null && repo.closed.collectAsState().value && route == AppRoute.Support
     if (repo == null || unavailable || !repo.permitted() || route == null) {
@@ -111,7 +125,8 @@ internal fun TicketList(repo: SupportRepository, navigator: AppNavigator) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SupportAction(R.string.support_back) { navigator.back() }
             Text(stringResource(R.string.support_title), style = MaterialTheme.typography.headlineSmall)
-            if (stale) Notice(stringResource(R.string.support_offline, java.text.DateFormat.getDateTimeInstance().format(java.util.Date(snapshot.checkedAt))))
+            if (stale) Notice(stringResource(R.string.support_offline, ResultFormat.formatDateTime(
+                java.time.Instant.ofEpochMilli(snapshot.checkedAt).atOffset(java.time.ZoneOffset.UTC)).orEmpty()))
             SupportAction(R.string.support_new) { navigator.openSupport(AppRoute.SupportForm()) }
             SupportAction(R.string.common_retry, click = reload)
             var expanded by remember { mutableStateOf(false) }
@@ -142,7 +157,7 @@ internal fun TicketList(repo: SupportRepository, navigator: AppNavigator) {
                 if (failed) Notice(stringResource(R.string.support_error))
                 receipts.forEach { receipt ->
                     receipt.ticketId?.let { id -> TextButton({ navigator.openSupport(AppRoute.SupportTicket(id)) }) {
-                        Text(id.toString() + " · " + receipt.receivedAt)
+                        Text(listOfNotNull(id.toString(), ResultFormat.formatDateTime(receipt.receivedAt)).joinToString(" · "))
                     } }
                 }
             }
@@ -151,7 +166,7 @@ internal fun TicketList(repo: SupportRepository, navigator: AppNavigator) {
             visible.forEach { ticket ->
                 TextButton(onClick = { navigator.openSupport(AppRoute.SupportTicket(ticket.ticketId)) }) {
                     Text(listOfNotNull(ticket.shortTitle, ticket.ticketId.toString(), stringResource(categoryLabel(ticket.category.name)),
-                        stringResource(stateLabel(ticket.state)), ticket.receivedAt.toString(), deadlineLabel(ticket)).joinToString("\n"))
+                        stringResource(stateLabel(ticket.state)), ResultFormat.formatDateTime(ticket.receivedAt), deadlineLabel(ticket)).joinToString("\n"))
                 }
             }
         }
@@ -185,7 +200,7 @@ internal fun TicketDetail(repo: SupportRepository, id: UUID, navigator: AppNavig
                     TextButton({ navigator.openSupport(AppRoute.SupportTicket(related)) }) { Text(stringResource(R.string.support_related) + ": " + related) }
                 }
                 messages.forEach { message ->
-                    Text(stringResource(if (message.author == PublicMessage.Author.LEARNER) R.string.support_you else R.string.support_team) + " · " + message.receivedAt)
+                    Text(stringResource(if (message.author == PublicMessage.Author.LEARNER) R.string.support_you else R.string.support_team) + " · " + ResultFormat.formatDateTime(message.receivedAt))
                     Text(message.text)
                     message.files.forEach { file -> SupportFileView(repo, file) }
                     HorizontalDivider()

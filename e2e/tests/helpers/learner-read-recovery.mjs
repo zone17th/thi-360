@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {join} from "node:path";
 import {expect} from "@playwright/test";
 
-export async function tabTo(page, target) {
+export async function tabTo(page, target, limit=32) {
   await expect(target).toBeVisible();
-  for (let i=0;i<32;i++) {
+  for (let i=0;i<limit;i++) {
     if (await target.evaluate(el=>el===document.activeElement)) return;
     await page.keyboard.press("Tab");
   }

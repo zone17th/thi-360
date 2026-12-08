@@ -45,7 +45,7 @@ import type {
   RefundResponse,
 } from "../types";
 import { ContinueFulfillDialog } from "./continue-fulfill-dialog";
-import { RefundCreditSlot } from "./refund-credit-slot";
+import { RefundCreditConfirmation } from "./refund-credit-confirmation";
 import { LateSuccessDialog } from "./late-success-dialog";
 import {
   GrantStateChip,
@@ -1326,7 +1326,7 @@ export function OrderDetailView({ code }: { code: string }) {
       </Card>
 
       {canRefund && allRefunds.map(({ refund, payment }) => refund.decisionId ? (
-        <RefundCreditSlot key={refund.id} orderCode={order.code} orderId={refund.orderId}
+        <RefundCreditConfirmation key={refund.id} orderId={refund.orderId}
           paymentId={payment.id} decisionId={refund.decisionId} refundId={refund.id} />
       ) : null)}
 

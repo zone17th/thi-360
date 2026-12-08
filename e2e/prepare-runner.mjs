@@ -2,15 +2,17 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import net from "node:net";
+import { waitForNext } from "./tests/helpers/next-ready.mjs";
+// The Java fixture owns EXAM_BOX; without it there is nowhere to stage apps or write runner.json.
+if(!process.env.EXAM_BOX)throw Error("EXAM_BOX is required; start this runner from its Java fixture");
 const box=process.env.EXAM_BOX,root=process.cwd(),uis=[],urls=[process.env.THI360_WEB_URL,process.env.THI360_ADMIN_URL].map(u=>new URL(u));let browserExit=null,cleanupExit=1;
 const correction = process.argv[2] === "correction-denial";
 const approval = process.argv[2] === "correction-approval";
 const fault = process.argv[2] === "fault";
-const separateWebs = !correction;
 let ownedApps = false;
 function fixtureBox() {
   const target=fs.realpathSync(path.join(root,"backend","target")),actual=fs.realpathSync(box);
-  const name=approval ? /^correction-approved-\d+$/ : fault ? /^fault-browser-\d+$/ : /^eligible-grant-\d+$/;
+  const name=approval ? /^correction-approved-\d+$/ : correction ? /^correction-denied-\d+$/ : fault ? /^fault-browser-\d+$/ : /^eligible-grant-\d+$/;
   if(path.dirname(actual)!==target || !name.test(path.basename(actual)))throw Error("unexpected fixture directory");
   return actual;
 }
@@ -35,23 +37,18 @@ async function main(){
   if(correction || approval) appenv.NEXT_PUBLIC_SCORE_CORRECTIONS_ENABLED="true";
   for(const u of urls)await vacant(+u.port);
   // Ordinary Playwright may already have Next running. Never share its .next or lock.
-  if(separateWebs) {
-    const actual=fixtureBox();
-    fs.mkdirSync(path.join(actual,"apps")); ownedApps=true;
-    for(const dep of ["packages","node_modules","contracts"])fs.symlinkSync(path.join(root,dep),path.join(actual,dep),"junction");
-  }
+  const actual=fixtureBox();
+  fs.mkdirSync(path.join(actual,"apps")); ownedApps=true;
+  for(const dep of ["packages","node_modules","contracts"])fs.symlinkSync(path.join(root,dep),path.join(actual,dep),"junction");
   for(const [i,app] of ["web-student","web-admin"].entries()){
-    const source=path.join(root,"apps",app),cwd=separateWebs?path.join(box,"apps",app):source,u=urls[i];
-    if(separateWebs){
-      fs.mkdirSync(cwd);
-      for(const entry of ["src","public","package.json","tsconfig.json","next.config.ts","postcss.config.mjs","next-env.d.ts"])
-        if(fs.existsSync(path.join(source,entry)))fs.cpSync(path.join(source,entry),path.join(cwd,entry),{recursive:true});
-      fs.symlinkSync(path.join(source,"node_modules"),path.join(cwd,"node_modules"),"junction");
-    }
+    const source=path.join(root,"apps",app),cwd=path.join(box,"apps",app),u=urls[i];
+    fs.mkdirSync(cwd);
+    for(const entry of ["src","public","package.json","tsconfig.json","next.config.ts","postcss.config.mjs","next-env.d.ts"])
+      if(fs.existsSync(path.join(source,entry)))fs.cpSync(path.join(source,entry),path.join(cwd,entry),{recursive:true});
+    fs.symlinkSync(path.join(source,"node_modules"),path.join(cwd,"node_modules"),"junction");
     const c=spawn(process.execPath,[path.join(cwd,"node_modules/next/dist/bin/next"),"dev","--webpack","-H","127.0.0.1","-p",u.port],{cwd,env:appenv,stdio:"inherit",windowsHide:true});
-    uis.push(c);let ready=false;
-    for(let n=0;n<120&&!ready;n++){if(c.exitCode!==null)throw Error("app exited");try{ready=(await fetch(new URL("/logo.svg",u),{redirect:"manual",signal:AbortSignal.timeout(1000)})).ok;}catch{}if(!ready)await pause(250);}
-    if(!ready)throw Error("app unavailable");
+    uis.push(c);
+    await waitForNext(c,u);
   }
   const cwd=path.join(root,"e2e"),env={...process.env};delete env.THI360_CTX_SECRET;
   if(fault)env.EXAM_FAULT_FIXTURE="1";

@@ -3,7 +3,7 @@ import type { operations } from "@thi360/api-client";
 type Filter = NonNullable<operations["searchSupportQueue"]["parameters"]["query"]>;
 export const states = ["NEW", "IN_PROGRESS", "RESOLVED"] as const;
 export const categories = ["ORDER", "ATTEMPT", "RESULT", "AI", "OTHER"] as const;
-export const filterKeys = ["code","accountId","category","state","from","until","assigneeId","assigneeRealm","unassigned","oldestFirst","cursor"] as const;
+const filterKeys = ["code","accountId","category","state","from","until","assigneeId","assigneeRealm","unassigned","oldestFirst","cursor"] as const;
 
 export function cleanFilter(params: URLSearchParams) {
   const out = new URLSearchParams();
@@ -12,6 +12,13 @@ export function cleanFilter(params: URLSearchParams) {
     if (value) out.set(key,value);
   }
   return out;
+}
+
+/** A YYYY-MM-DD business day in Vietnam time as an ISO instant: its start, or the next day's start when `end`. */
+export function vietnamDay(value: string, end: boolean) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const ms=Date.parse(value+"T00:00:00+07:00");
+  return Number.isFinite(ms) ? new Date(ms+(end?86400000:0)).toISOString() : null;
 }
 
 export function queueQuery(params: URLSearchParams): Filter {
@@ -27,9 +34,9 @@ export function queueQuery(params: URLSearchParams): Filter {
   for (const key of ["from","until"] as const) {
     const value=selected.get(key);
     if(value) {
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid date");
-      const ms=Date.parse(value+"T00:00:00+07:00");
-      q[key]=new Date(ms+(key==="until"?86400000:0)).toISOString();
+      const instant=vietnamDay(value,key==="until");
+      if(!instant) throw new Error("Invalid date");
+      q[key]=instant;
     }
   }
   if(selected.get("unassigned")==="1") q.unassigned=true;

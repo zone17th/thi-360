@@ -8,7 +8,7 @@ export async function login(browser: Browser, role: "BUYER"|"READER"|"MAKER"|"RE
   const ctx=await browser.newContext();
   try{
     const reply=await ctx.request.post(WEB_URL+"/api/v1/auth/login",{headers:{origin:WEB_URL},data:{identifier,password},maxRedirects:0});
-    if(reply.status()!==200) throw new Error("Fixture login refused: "+role);
+    if(reply.status()!==200) throw new Error("Fixture login refused: "+role+" (HTTP "+reply.status()+")");
     return ctx;
-  }catch{await ctx.close(); throw new Error("Private login failed: "+role);}
+  }catch(error){await ctx.close(); throw error;}
 }

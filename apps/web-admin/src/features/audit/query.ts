@@ -1,4 +1,5 @@
 import type { AuditListQuery } from "@thi360/api-client";
+import { vietnamDay } from "../support/filters";
 
 export const fields = [
   "targetType",
@@ -38,14 +39,19 @@ export function readFilters(params: URLSearchParams): AuditListQuery | null {
     q[key] = +value;
   }
   if (q.size! < 1 || q.size! > 100 || q.page! > 2147483647) return null;
-  for (const time of [q.from, q.to])
-    if (
-      time &&
-      (!/(Z|[+-]\d\d:\d\d)$/i.test(time) || !Number.isFinite(Date.parse(time)))
-    )
-      return null;
-  if (q.from && q.to && Date.parse(q.from) > Date.parse(q.to)) return null;
+  const { from, to } = apiQuery(q);
+  if ((q.from && !from) || (q.to && !to)) return null;
+  if (from && to && Date.parse(from) > Date.parse(to)) return null;
   return q;
+}
+/** Date filters stay as typed in the URL; the API receives instants (a date means that whole Vietnam day). */
+export function apiQuery(query: AuditListQuery): AuditListQuery {
+  return { ...query, from: instant(query.from, false), to: instant(query.to, true) };
+}
+function instant(value: string | undefined, end: boolean) {
+  if (!value) return undefined;
+  if (/(Z|[+-]\d\d:\d\d)$/i.test(value)) return Number.isFinite(Date.parse(value)) ? value : undefined;
+  return vietnamDay(value, end) ?? undefined;
 }
 export function listParams(query: AuditListQuery) {
   return new URLSearchParams(

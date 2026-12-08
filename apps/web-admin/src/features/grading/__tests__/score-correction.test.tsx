@@ -1,4 +1,4 @@
-﻿import { screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { fail, fakeApi, ok, withRealApi } from "@/test/fake-api";

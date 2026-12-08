@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import enMessages from "@/messages/en.json";
 import { expect, it, vi } from "vitest";
 import { QuestionEntry } from "./question-entry";
 
@@ -11,7 +12,7 @@ vi.mock("@/features/session/session-provider", () => ({
 
 function draw() {
   return render(
-    <NextIntlClientProvider locale="en" messages={{}} timeZone="Asia/Ho_Chi_Minh">
+    <NextIntlClientProvider locale="en" messages={enMessages} timeZone="Asia/Ho_Chi_Minh">
       <QuestionEntry id="q1" />
     </NextIntlClientProvider>,
   );

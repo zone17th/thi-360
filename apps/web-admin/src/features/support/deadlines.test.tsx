@@ -1,6 +1,8 @@
 import {afterEach, expect, it, vi} from "vitest";
 import {act, screen, within} from "@testing-library/react";
 import * as api from "@thi360/api-client";
+import en from "@/messages/en.json";
+import viMessages from "@/messages/vi.json";
 import {renderWithProviders} from "@/test/render";
 import {Detail} from "./detail";
 
@@ -20,7 +22,7 @@ function setup(clock:Clock,locale="vi",rows:Rows=[]){
     occurredAt:"2026-12-04T09:40:00Z",originalReceipt:"2026-12-04T09:30:00Z",receiptChannel:"EMAIL",
     technicalDueAt:"2026-12-09T05:00:00Z",ruleVersion:"TECHNICAL_24_WEEKDAY_V1"},...rows]});
   const request=vi.spyOn(api,"getRefundCorrespondenceClock").mockResolvedValue(clock);
-  return {request,...renderWithProviders(<Detail id={id}/>,{locale})};
+  return {request,...renderWithProviders(<Detail id={id}/>,{locale,messages:locale==="en"?en:viMessages})};
 }
 const evidence=(effectiveAt:string)=>({effectiveAt,recordedAt:"2026-12-16T02:00:00Z"});
 it("distinguishes a late human reply from an out-of-window email in English",async()=>{

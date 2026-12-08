@@ -9,4 +9,12 @@ docker build -t thi360-local/uni3017-shell-check:1 .
 docker run --rm --init --shm-size=512m --security-opt=no-new-privileges thi360-local/uni3017-shell-check:1
 ```
 
+Cùng Dockerfile dựng ảnh Firefox cho ca đọc Nhật ký (`tests/helpers/journal-reader`, chạy trong `operations-audit.spec.ts` khi fixture JOURNAL đặt `JOURNAL_SPEECH=1`). Ảnh này cài firefox-esr và geckodriver đã kiểm SHA-256. Các runner chạy với `--pull never` nên phải dựng trước:
+
+```sh
+docker build --build-arg BROWSER=firefox -t thi360-local/uni3017-reader:gecko .
+```
+
+Hai ca dùng chung `boot.sh` (màn hình ảo, Orca, nhật ký tiếng nói) và `speech.py` (chờ nhật ký ngừng tăng rồi mới lấy mốc đọc). `READER_FORWARD` liệt kê các cặp `<cổng loopback>:<cổng máy chủ>` cần chuyển tiếp.
+
 Trước khi vào ứng dụng, Tab/Tab/Shift+Tab phải cho đúng tên hai nút ngẫu nhiên và trả về đúng nút đầu tiên. Trên trang đơn hàng tiếng Anh, ca thử kiểm thứ tự giữa ngôn ngữ và tài khoản, lời đọc mục Support, trạng thái đóng và focus trên chính nút mở sau Escape. Kết quả JSON ghi rõ lời đọc, phím và phiên bản. Đây là bằng chứng Orca trên Linux, không phải một lượt Windows Narrator. Tệp chẩn đoán của trình đọc chỉ ở trong container và được bỏ cùng container.

@@ -1,6 +1,7 @@
 import {afterEach, expect, it, vi} from "vitest";
-import {fireEvent,screen} from "@testing-library/react";
+import {fireEvent,screen,within} from "@testing-library/react";
 import * as api from "@thi360/api-client";
+import userEvent from "@testing-library/user-event";
 import {renderWithProviders} from "@/test/render";
 import {Detail} from "./detail";
 
@@ -70,11 +71,28 @@ it("assigns the ticket to the chosen account realm",async()=>{
   const assign=vi.spyOn(api,"assignSupportTicket").mockResolvedValue(undefined as never);
   renderWithProviders(<Detail id={id}/>);
   fireEvent.click(await screen.findByRole("button",{name:"Giao cho nhân viên"}));
-  const realm=screen.getByLabelText("Loại tài khoản phụ trách");
-  expect(realm).toHaveValue("APP");
-  expect(screen.getByRole("option",{name:"Nền tảng"})).toBeInTheDocument();
+  const user=userEvent.setup();
+  const realm=screen.getByRole("combobox",{name:"Loại tài khoản phụ trách"});
+  expect(realm).toHaveTextContent("Ứng dụng");
   fireEvent.change(screen.getByLabelText("Mã người phụ trách"),{target:{value:staff}});
-  fireEvent.change(realm,{target:{value:"MASTER"}});
+  await user.click(realm);
+  await user.click(await screen.findByRole("option",{name:"Nền tảng"}));
   fireEvent.click(screen.getByRole("button",{name:"Xác nhận"}));
   await vi.waitFor(()=>expect(assign).toHaveBeenCalledWith(expect.anything(),id,{expectedVersion:5,recipient:{realm:"MASTER",id:staff}}));
+});
+
+it("keeps the open case and its reply draft when a background read fails",async()=>{
+  operator.permissions=["SUPPORT.VIEW","SUPPORT.MODIFY"];
+  const ticket=vi.spyOn(api,"getSupportDeskTicket").mockResolvedValue({version:6,ownerId:"owner",queueId:"team",
+    ticket:{ticketId:id,category:"OTHER",state:"IN_PROGRESS",receivedAt:"2026-12-02T10:00:00Z"}});
+  vi.spyOn(api,"listSupportDeskMessages").mockResolvedValue({publicMessages:[],internalNotes:[],nextCursor:undefined});
+  vi.spyOn(api,"getSupportTicketHistory").mockResolvedValue({items:[]});
+  const {client}=renderWithProviders(<Detail id={id}/>);
+  fireEvent.click(await screen.findByRole("button",{name:"Phản hồi công khai"}));
+  const draft=within(screen.getByRole("dialog")).getByRole("textbox");
+  fireEvent.change(draft,{target:{value:"typed draft"}});
+  ticket.mockRejectedValue(new api.DeskHttpError(500));
+  await client.refetchQueries({queryKey:["desk-ticket"]});
+  expect(await screen.findByText("Không tải được dữ liệu.",{exact:false})).toBeVisible();
+  expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue("typed draft");
 });

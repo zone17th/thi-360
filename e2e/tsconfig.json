@@ -9,6 +9,7 @@
     "playwright.config.ts",
     "correction-denial.config.ts",
     "tests",
-    "fixtures/correction-denial"
+    "fixtures/correction-denial",
+    "fixtures/ios-support"
   ]
 }

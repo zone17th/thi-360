@@ -25,19 +25,23 @@ internal fun SupportFileView(repo: SupportRepository, file: VisibleFile) {
     TextButton({ page = 0 }) { Text(file.name) }
     if (page < 0) return
     val dir = LocalContext.current.cacheDir
+    // One download per opening; every page renders from the same bytes.
+    var bytes by remember(repo, file.id) { mutableStateOf<ByteArray?>(null) }
     var preview by remember(page) { mutableStateOf<Pair<Bitmap, Int>?>(null) }
     var failed by remember(page) { mutableStateOf(false) }
     LaunchedEffect(repo, file.id, page) {
         try {
-            val result = withContext(Dispatchers.IO) { renderPage(dir, repo.readVisibleFile(file), page) }
-            if (repo.permitted()) preview = result else page = -1
+            val content = bytes ?: withContext(Dispatchers.IO) { repo.readVisibleFile(file) }.also { bytes = it }
+            val result = withContext(Dispatchers.IO) { renderPage(dir, content, page) }
+            if (repo.permitted()) preview = result else { page = -1; bytes = null }
         } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
     }
-    AlertDialog(onDismissRequest = { page = -1 }, text = {
+    val dismiss = { page = -1; bytes = null }
+    AlertDialog(onDismissRequest = dismiss, text = {
         val image = preview
         if (image != null && repo.permitted()) Image(image.first.asImageBitmap(), file.name, Modifier.fillMaxWidth())
         else Text(stringResource(if (failed) R.string.support_error else R.string.common_loading))
-    }, confirmButton = { SupportAction(R.string.common_close) { page = -1 } },
+    }, confirmButton = { SupportAction(R.string.common_close, click = dismiss) },
         dismissButton = {
             if (page + 1 < (preview?.second ?: 0)) SupportAction(R.string.support_next_page) { page++ }
         })

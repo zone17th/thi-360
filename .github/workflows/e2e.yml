@@ -38,6 +38,7 @@ jobs:
       desk_incident: ${{ steps.sel.outputs.desk_incident }}
       shared: ${{ steps.sel.outputs.shared }}
       receipt: ${{ steps.sel.outputs.receipt }}
+      exam: ${{ steps.sel.outputs.exam }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,8 +54,9 @@ jobs:
           IN_FULL: ${{ inputs.full }}
         run: |
           set -euo pipefail
+          all_exam="FaultAttemptsBrowserIT EligibleGrantBrowserIT ScoreCorrectionApprovalBrowserIT ScoreCorrectionDenialBrowserIT"
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_FULL" = "true" ]; then
-            { echo "args="; echo "refund=true"; echo "shared=true"; echo "board=true"; echo "desk_journal=true"; echo "student_order=true"; echo "receipt=true"; echo "desk_layout=true"; echo "desk_transfer=true"; echo "desk_incident=true"; } >> "$GITHUB_OUTPUT"
+            { echo "args="; echo "refund=true"; echo "shared=true"; echo "board=true"; echo "desk_journal=true"; echo "student_order=true"; echo "receipt=true"; echo "desk_layout=true"; echo "desk_transfer=true"; echo "desk_incident=true"; echo "exam=$all_exam"; } >> "$GITHUB_OUTPUT"
             echo "Full suite (manual run)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -75,6 +77,10 @@ jobs:
           desk_transfer=false
           desk_incident=false
           receipt=false
+          exam=""
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/prepare-runner.mjs e2e/prepare-result.mjs e2e/prepare.config.ts e2e/fault.config.ts e2e/correction-approval.config.ts e2e/correction-denial.config.ts e2e/fixtures/correction-denial/; then
+            exam="$all_exam"
+          fi
           if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/fixtures/web-receipt/; then
             receipt=true
           fi
@@ -102,6 +108,9 @@ jobs:
                 student-support.spec.ts) student_order=true ;; # @legacy stays in the shared suite
                 admin-support-desk.spec.ts) desk_transfer=true; continue ;;
                 operations/desk-incident-membership.spec.ts) desk_incident=true; continue ;;
+                grading-attempts.spec.ts) exam="$exam FaultAttemptsBrowserIT" ;; # the other grading tests stay shared
+                published-score-correction.spec.ts) exam="$exam ScoreCorrectionApprovalBrowserIT"; continue ;;
+                operations/eligible-grant-prepare.spec.ts) exam="$exam EligibleGrantBrowserIT"; continue ;;
               esac
               if [ "$n" = "operations/support-audit-layout.spec.ts" ]; then
                 desk_layout=true
@@ -120,6 +129,7 @@ jobs:
           echo "board=$board" >> "$GITHUB_OUTPUT"
           echo "desk_journal=$desk_journal" >> "$GITHUB_OUTPUT"
           echo "student_order=$student_order" >> "$GITHUB_OUTPUT"
+          echo "exam=$(printf '%s\n' $exam | sort -u | xargs)" >> "$GITHUB_OUTPUT"
           if [ "$board" = true ] && [ "$board_host" = false ]; then
             echo "board_scope=header-filter" >> "$GITHUB_OUTPUT"
           fi
@@ -288,6 +298,44 @@ jobs:
       - name: Stop Compose dev services
         if: always()
         run: docker compose -f infra/docker-compose.yml down
+
+  exam:
+    needs: select
+    if: needs.select.outputs.exam != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @thi360/e2e exec playwright install --with-deps chromium
+      - name: Verify exam journeys on their own realm, database and web servers
+        working-directory: backend
+        env:
+          CLASSES: ${{ needs.select.outputs.exam }}
+          EXAM_PRIVATE_STAGE: ${{ github.workspace }}
+          EXAM_WEB_PORT: "23241"
+          EXAM_ADMIN_PORT: "23242"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          set -euo pipefail
+          for c in $CLASSES; do
+            ./mvnw -B -ntp "-Dtest=$c" test
+            python3 - "$c" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          x = ET.parse(f"target/surefire-reports/TEST-vn.unicom.thi360.attempt.{sys.argv[1]}.xml").getroot()
+          assert int(x.get("tests")) > 0 and [x.get(k) for k in ("errors","failures","skipped")] == ["0","0","0"], sys.argv[1]
+          PY
+          done
 
   isolated-admin:
     needs: select

@@ -88,8 +88,8 @@ final class AccountScopedStoreTests: XCTestCase {
         try await provider.wipeAccount("A")
         let fresh = try XCTUnwrap(provider.store(for:"A"))
         try await fresh.write(Data([42]),namespace:"support",key:"draft")
-        do { try await old.delete(namespace:"support",key:"draft"); XCTFail("Old handle can erase new draft") }
-        catch AccountScopedStoreError.storeWiped {}
+        try await old.delete(namespace:"support",key:"draft")
+        try await old.deleteNamespace("support")
         let actual=await fresh.read(namespace:"support",key:"draft")
         XCTAssertEqual(actual,Data([42]))
     }

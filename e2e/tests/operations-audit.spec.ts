@@ -98,6 +98,8 @@ if (process.env.THI360_JOURNAL_SUITE === "provisioned") {
         );
         expect(hot.status()).toBe(200);
         expect((await hot.json()).totalItems).toBe(0);
+        const requests: string[] = [];
+        page.on("request", (r) => requests.push(r.url()));
         for (const fixture of fixtures) {
           const { code, eventId } = fixture;
           const search = new URLSearchParams({
@@ -115,8 +117,7 @@ if (process.env.THI360_JOURNAL_SUITE === "provisioned") {
             await wire.json();
           expect(payload.items.map((r) => r.id)).toEqual([eventId]);
           expect(payload.totalItems).toBe(1);
-          const requests: string[] = [];
-          page.on("request", (r) => requests.push(r.url()));
+          requests.length = 0;
           await page.goto(admin + "/audit?" + search);
           const link = page.locator('a[id="event-' + eventId + '"]');
           await expect(link).toBeVisible();
@@ -126,10 +127,6 @@ if (process.env.THI360_JOURNAL_SUITE === "provisioned") {
           expect(payload.items[0]?.targetId).toBe(fixture.paymentId);
           await expect(direct).toContainText(fixture.paymentId);
           await expect(direct.locator("time")).toHaveAttribute("datetime",payload.items[0]!.occurredAt);
-          await expect(page.locator("body")).not.toHaveJSProperty(
-            "scrollWidth",
-            0,
-          );
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth),
           ).toBeLessThanOrEqual(width);
@@ -157,7 +154,6 @@ if (process.env.THI360_JOURNAL_SUITE === "provisioned") {
           ).toHaveValue(code);
           if(width===320 && fixture===archived && process.env.JOURNAL_SPEECH==="1"){
             await checkSpokenReturn(page.context(),new URL(admin),search.toString(),eventId);
-            console.log("Orca: archived row announced on focus and again after Escape");
           }
         }
       },

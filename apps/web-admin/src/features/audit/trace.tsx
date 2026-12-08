@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import {
   openAuditEventChain,
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { StatusFilterTabs } from "@/components/list-filter/status-filter-tabs";
 import { usePermissions } from "@/features/session/session-provider";
-import { Gate, Back, Notice, auditOptions, useLabels } from "./shared";
+import { Gate, Back, Notice, auditOptions } from "./shared";
 import { listParams, readFilters } from "./query";
 import { EventTime } from "./event-time";
 
@@ -25,7 +26,7 @@ export function Branch({
   step: (q: AuditChainQuery) => void;
   onOpen?: (link: string) => void;
 }) {
-  const t = useLabels(),
+  const t = useTranslations("journal"),
     { can } = usePermissions();
   if ("branches" in node)
     return node.branches.length ? (
@@ -37,9 +38,9 @@ export function Branch({
         ))}
       </ol>
     ) : (
-      <p>{t.empty}</p>
+      <p>{t("empty")}</p>
     );
-  if (node.state !== "PRESENT") return <StatusChip tone="neutral">{t[node.state]}</StatusChip>;
+  if (node.state !== "PRESENT") return <StatusChip tone="neutral">{t(node.state)}</StatusChip>;
   const kind = node.targets[0]?.kind;
   return (
     <>
@@ -49,7 +50,7 @@ export function Branch({
           if (!dest?.id || !dest.kind || !edge.evidenceId) return null;
           if ((dest.kind === "ATTEMPT" && !can("ATTEMPT.VIEW")) ||
               (dest.kind === "ORDER" && !can("ORDER.VIEW")))
-            return <li key={i}><StatusChip tone="neutral">{t.RESTRICTED}</StatusChip></li>;
+            return <li key={i}><StatusChip tone="neutral">{t("RESTRICTED")}</StatusChip></li>;
           const path = [dest.kind, edge.evidenceId, dest.id, query.after]
             .filter(Boolean)
             .join(":");
@@ -65,8 +66,8 @@ export function Branch({
             <li key={i} className="my-2 space-y-2 rounded-lg border p-3">
               <ListCard
                 title={edge.relation ?? dest.kind}
-                status={<StatusChip tone="info">{t.PRESENT}</StatusChip>}
-                meta={edge.evidenceOccurredAt ? [{label:t.linkTime,value:<EventTime value={edge.evidenceOccurredAt}/>}]:undefined}
+                status={<StatusChip tone="info">{t("PRESENT")}</StatusChip>}
+                meta={edge.evidenceOccurredAt ? [{label:t("linkTime"),value:<EventTime value={edge.evidenceOccurredAt}/>}]:undefined}
               >
                 <p className="wrap-anywhere">
                   {dest.kind} · {dest.id}
@@ -79,12 +80,12 @@ export function Branch({
                       onClick={e => {
                         if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) onOpen?.(e.currentTarget.id);
                       }}>
-                      {t.open}
+                      {t("open")}
                     </a>
                   )}
                   {dest.kind !== "AUDIT_EVENT" && (query.via?.length ?? 0) < 8 && (
                     <Button onClick={() => step({ direction: query.direction, via: [...(query.via ?? []), path] })}>
-                      {t.more}
+                      {t("more")}
                     </Button>
                   )}
                 </div>
@@ -94,7 +95,7 @@ export function Branch({
         })}
       </ol>
       {node.unavailable?.map((v, i) => (
-        <StatusChip key={i} tone="neutral">{t[v.state]}</StatusChip>
+        <StatusChip key={i} tone="neutral">{t(v.state)}</StatusChip>
       ))}
       {node.nextAfter && kind && (
         <Button
@@ -102,7 +103,7 @@ export function Branch({
             step({ ...query, requestedKind: kind, after: node.nextAfter })
           }
         >
-          {t.next}
+          {t("next")}
         </Button>
       )}
     </>
@@ -112,7 +113,7 @@ export function Trace({ search }: { search: string }) {
   return <Gate>{(scope) => <Graph scope={scope} search={search} />}</Gate>;
 }
 function Graph({ scope, search }: { scope: string; search: string }) {
-  const t = useLabels(),
+  const t = useTranslations("journal"),
     p = new URLSearchParams(search),
     id = p.get("eventId") ?? "";
   const [stack, updateStack] = useState<AuditChainQuery[]>(() => {
@@ -163,7 +164,7 @@ function Graph({ scope, search }: { scope: string; search: string }) {
     window.addEventListener("pageshow",onShow);
     return () => window.removeEventListener("pageshow",onShow);
   },[scope,id,req.data]);
-  if (!id) return <p role="alert">{t.bad}</p>;
+  if (!id) return <p role="alert">{t("bad")}</p>;
   if (req.isError)
     return <Notice error={req.error} retry={() => void req.refetch()} />;
   const back =
@@ -173,22 +174,22 @@ function Graph({ scope, search }: { scope: string; search: string }) {
     listParams(readFilters(p) ?? {});
   return (
     <>
-      <DetailHeader title={t.trace} back={{href:back,label:t.back}} linkComponent={Back}/>
+      <DetailHeader title={t("trace")} back={{href:back,label:t("back")}} linkComponent={Back}/>
       <div className="flex flex-wrap items-center gap-2">
         <StatusFilterTabs
-          legend={t.direction}
+          legend={t("direction")}
           value={q.direction ?? "FORWARD"}
           options={[
-            { value: "FORWARD", label: t.FORWARD },
-            { value: "REVERSE", label: t.REVERSE },
+            { value: "FORWARD", label: t("FORWARD") },
+            { value: "REVERSE", label: t("REVERSE") },
           ] as const}
           onChange={(direction) => setStack([{ direction }])}
         />
         {stack.length > 1 && (
-          <Button onClick={() => setStack(stack.slice(0, -1))}>{t.back}</Button>
+          <Button onClick={() => setStack(stack.slice(0, -1))}>{t("back")}</Button>
         )}
         {stack.length > 2 && (
-          <Button variant="outline" onClick={() => setStack([{ direction: q.direction }])}>{t.chainStart}</Button>
+          <Button variant="outline" onClick={() => setStack([{ direction: q.direction }])}>{t("chainStart")}</Button>
         )}
       </div>
       {req.data ? (
@@ -199,7 +200,7 @@ function Graph({ scope, search }: { scope: string; search: string }) {
           onOpen={link => history.replaceState({...history.state,journalLink:{scope,event:id,link}},"")}
         />
       ) : (
-        <p role="status">{t.loading}</p>
+        <p role="status">{t("loading")}</p>
       )}
     </>
   );

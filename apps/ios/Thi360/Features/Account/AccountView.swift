@@ -315,13 +315,19 @@ struct AccountView: View {
 
     private var accountQuickLinksSection: some View {
         VStack(spacing: 0) {
-            Button { router.openSupport() } label: {
-                Label(SupportStrings.text("support.title", locale), systemImage: "questionmark.circle")
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.horizontal)
+            navigationRow(
+                icon: "questionmark.circle",
+                title: SupportStrings.text("support.title", locale),
+                selection: nil,
+                identifier: "account.support"
+            ) {
+                router.openSupport()
             }
-            .accessibilityIdentifier("account.support")
+
             Divider()
+                .overlay(palette.borderColor)
+                .padding(.leading, 58)
+
             navigationRow(
                 icon: "person.crop.circle",
                 title: ProfileStrings.text("header.nav.profile", locale: locale),
@@ -640,11 +646,11 @@ struct AccountView: View {
     private func navigationRow(
         icon: String,
         title: String,
-        selection: AccountDetailSelection,
+        selection: AccountDetailSelection?,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
-        let isHighlighted = isTwoPaneBook && viewModel.selectedDetail == selection
+        let isHighlighted = selection != nil && isTwoPaneBook && viewModel.selectedDetail == selection
 
         return Button(action: action) {
             HStack(spacing: 12) {

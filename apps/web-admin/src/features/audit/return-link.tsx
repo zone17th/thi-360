@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { cleanFilter, ticketContext } from "../support/filters";
 
 function allowedReturn(path:string){
-  if(/^\/(?:attempts|orders|users|support\/tickets|questions)\/[\w-]+(?:\/versions)?$/.test(path))return true;
+  if(/^\/(?:attempts|orders|users|questions)\/[\w-]+(?:\/versions)?$/.test(path))return true;
   const [route,search,...rest]=path.split("?");
   if(route && /^\/(?:orders|attempts)\/[\w-]+$/.test(route) && search && !rest.length)
     return ticketContext(new URLSearchParams(search)) === "?"+search;

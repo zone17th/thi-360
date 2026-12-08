@@ -231,19 +231,15 @@ struct HistoryScreen: View {
                                 },
                                 onViewResult: { attemptId in
                                     navigationHandler.handleViewResult(attemptId: attemptId)
+                                },
+                                onSupport: UUID(uuidString: item.attemptId).map { id -> (String) -> Void in
+                                    { _ in router.openSupport(.compose(.init(kind: .attempt, id: id), nil)) }
                                 }
                             )
                             .onAppear {
                                 if index >= max(0, page.items.count - 2), page.hasMore, !page.isLoadingMore {
                                     Task { await feed.loadNextPageIfNeeded() }
                                 }
-                            }
-                            if let id = UUID(uuidString: item.attemptId) {
-                                Button(SupportStrings.text("support.attempt",locale)) {
-                                    router.openSupport(.compose(.init(kind:.attempt,id:id),nil))
-                                }
-                                .frame(minHeight:44)
-                                .accessibilityIdentifier("history.support." + item.attemptId)
                             }
                         }
 

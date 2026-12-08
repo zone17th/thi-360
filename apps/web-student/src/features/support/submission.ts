@@ -7,6 +7,8 @@ import { loadSession } from "@/features/session/api";
 export class IntakeDenied extends Error {
   constructor(readonly decision: "closed" | "unavailable") { super(decision); }
 }
+/** The learner started an attempt; support writes wait until it ends. */
+export class AttemptActive extends Error {}
 
 export const supportApi = (marker: string | null, revoke?: () => void, beforeWrite?: () => Promise<void>) => {
   const client = createBrowserApiClient();
@@ -24,7 +26,6 @@ export const supportApi = (marker: string | null, revoke?: () => void, beforeWri
 };
 export type SupportApi = ReturnType<typeof supportApi>;
 export type Category = components["schemas"]["CreateTicket"]["category"];
-export type Source = components["schemas"]["SourceRef"];
 const categories = z.enum(["ORDER", "ATTEMPT", "RESULT", "AI", "OTHER"]);
 const ids = z.array(z.uuid()).max(3);
 const intentSchema = z.discriminatedUnion("kind", [
@@ -50,6 +51,7 @@ export function isSessionDenial(error: unknown) {
 }
 export function supportError(error: unknown) {
   if (error instanceof IntakeDenied) return error.decision === "closed" ? "closed" : "failed";
+  if (error instanceof AttemptActive) return "active";
   if (error instanceof SupportHttpError || error instanceof ApiStatusError) {
     switch (error.status) {
       case 401: return "expired";

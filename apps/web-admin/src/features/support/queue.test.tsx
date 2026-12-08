@@ -1,5 +1,5 @@
 import {afterEach, expect, it, vi} from "vitest";
-import {act, fireEvent, screen, within} from "@testing-library/react";
+import {act, fireEvent, screen, waitFor, within} from "@testing-library/react";
 import * as api from "@thi360/api-client";
 import {renderWithProviders} from "@/test/render";
 import {Queue} from "./queue";
@@ -61,4 +61,19 @@ it.each([
   read.mockResolvedValue({items:[{ticketId:id,state:"IN_PROGRESS"}],total:1});
   await act(async()=>{await client.invalidateQueries({queryKey:["desk-queue"]});});
   expect(filter).toHaveFocus();
+});
+
+it("keeps the listed tickets when one background read fails and drops them on lost access",async()=>{
+  nav.search="";
+  const id=crypto.randomUUID();
+  const read=vi.spyOn(api,"searchSupportQueue").mockResolvedValue({items:[{ticketId:id}],total:1});
+  const {client}=renderWithProviders(<Queue/>);
+  await screen.findByRole("link",{name:id});
+  read.mockRejectedValue(new api.DeskHttpError(500));
+  await act(async()=>{await client.refetchQueries({queryKey:["desk-queue"]});});
+  expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được dữ liệu.");
+  expect(screen.getByRole("link",{name:id})).toBeVisible();
+  read.mockRejectedValue(new api.DeskHttpError(403));
+  await act(async()=>{await client.refetchQueries({queryKey:["desk-queue"]});});
+  await waitFor(()=>expect(screen.queryByRole("link",{name:id})).toBeNull());
 });

@@ -1,12 +1,13 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { listAuditEvents, type components } from "@thi360/api-client";
 import { createBrowserApiClient } from "@/lib/api/client";
-import { auditOptions, Notice, useLabels } from "./shared";
+import { auditOptions, Notice } from "./shared";
 
 type Event = components["schemas"]["AuditEventSummary"];
 export function EventFields({ row, scope }: { row: Event; scope: string }) {
-  const t = useLabels();
+  const t = useTranslations("journal");
   const q = useQuery({
     queryKey: ["journal", scope, "published-fields", row.id],
     enabled: !!(row.id && row.occurredAt && row.targetType && row.targetId),
@@ -57,7 +58,7 @@ export function EventFields({ row, scope }: { row: Event; scope: string }) {
             : undefined;
         return revisionId || versionNo !== undefined ? (
           <div key={k}>
-            <dt>{t[k]}</dt>
+            <dt>{t(k)}</dt>
             <dd>
               {versionNo !== undefined && <span>{versionNo}</span>}{" "}
               {revisionId && <code>{revisionId}</code>}
@@ -67,13 +68,13 @@ export function EventFields({ row, scope }: { row: Event; scope: string }) {
       })}
       {matched.reason && (
         <div>
-          <dt>{t.reason}</dt>
+          <dt>{t("reason")}</dt>
           <dd>{matched.reason}</dd>
         </div>
       )}
       {matched.errorCode && (
         <div>
-          <dt>{t.errorCode}</dt>
+          <dt>{t("errorCode")}</dt>
           <dd>{matched.errorCode}</dd>
         </div>
       )}

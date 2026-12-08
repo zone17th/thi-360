@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // Browser and NVDA are owned by the calibrated job; no system keyboard or network service here.
-export async function adminCases({browser,repo,eb,smoke,result,spoken,cursor,sleep,hash}) {
+export async function adminCases({browser,repo,eb,smoke,result,spoken,settled,hash}) {
  const dir=path.dirname(fileURLToPath(import.meta.url)),app=path.join(repo,'apps/web-admin');
  const built=await eb.build({absWorkingDir:app,tsconfig:path.join(app,'tsconfig.json'),stdin:{loader:'tsx',resolveDir:app,contents:fs.readFileSync(path.join(dir,'admin.tsx'),'utf8')},alias:{'@':path.join(app,'src')},platform:'browser',bundle:true,minify:true,jsx:'automatic',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"','process.env.__NEXT_ROUTER_BASEPATH':'""','process.env.__NEXT_TRAILING_SLASH':'false','process.env.__NEXT_I18N_SUPPORT':'false','process.env.__NEXT_CROSS_ORIGIN':'""'},banner:{js:'var process={env:{NODE_ENV:"production"},browser:true};'},write:false,metafile:true});
  const sources=Object.keys(built.metafile.inputs).map(n=>path.resolve(app,n));
@@ -30,9 +30,9 @@ export async function adminCases({browser,repo,eb,smoke,result,spoken,cursor,sle
   if(!Object.hasOwn(data,p)){bad.push(p);return r.abort();}
   reads.push(u);return r.fulfill({json:data[p]});
  });
- // Each speech observation starts at a separate log offset, immediately before the real keyboard action.
+ // Each speech observation starts once earlier speech has settled, immediately before the real keyboard action.
  async function focus(key,target,label,negative,kind,role){
-   const offset=cursor();await page.keyboard.press(key);await target.waitFor({timeout:10000});
+   const offset=await settled();await page.keyboard.press(key);await target.waitFor({timeout:10000});
    await page.waitForFunction(e=>document.hasFocus()&&document.activeElement===e,await target.elementHandle(),{timeout:5000});
    await spoken(offset,label,negative,role);
    result.tests.push({case:kind,key,expectedLabel:label,focusMatched:true,labelSpoken:smoke?null:true,...(role?{expectedRole:role,roleSpoken:smoke?null:true}:{})});
@@ -42,24 +42,24 @@ export async function adminCases({browser,repo,eb,smoke,result,spoken,cursor,sle
    await page.bringToFront();result.phase='deskReturn';
    await page.goto(origin+'/support/'+ticket+'?state=NEW');
    const back=link('Về hàng chờ'),out=link('Mở đơn hàng liên quan'),ticketLink=link('Hồ sơ hỗ trợ');
-   await back.focus();await sleep(650);await focus('Tab',out,'Mở đơn hàng liên quan','Hồ sơ hỗ trợ','VH-04: order destination');
+   await back.focus();await focus('Tab',out,'Mở đơn hàng liên quan','Hồ sơ hỗ trợ','VH-04: order destination');
    await page.keyboard.press('Enter');await ticketLink.waitFor();assert.equal(new URL(page.url()).pathname,'/orders/'+order);
-   await sleep(650);await focus('Tab',ticketLink,'Hồ sơ hỗ trợ','Mở đơn hàng liên quan','VH-04: link back to originating ticket');
+   await focus('Tab',ticketLink,'Hồ sơ hỗ trợ','Mở đơn hàng liên quan','VH-04: link back to originating ticket');
    await page.keyboard.press('Enter');await back.waitFor();assert.equal(page.url(),origin+'/support/'+ticket+'?state=NEW');
    result.phase='journalFilter';await page.goto(origin+'/audit');
    const code=page.getByRole('searchbox',{name:'Mã đối tượng'}).or(page.getByRole('textbox',{name:'Mã đối tượng'}));
-   await code.focus();await sleep(650);const action=page.getByRole('textbox',{name:'Hành động',exact:true});
+   await code.focus();const action=page.getByRole('textbox',{name:'Hành động',exact:true});
    await focus('Tab',action,'Hành động','Mã người thực hiện','NK-01: action filter');
    await action.fill('READER_CHECK');await page.keyboard.press('Enter');await page.waitForURL(u=>u.searchParams.get('action')==='READER_CHECK');
    await page.getByText('Không có bản ghi phù hợp',{exact:true}).waitFor();assert(reads.some(u=>u.pathname==='/api/v1/admin/audit-events'&&u.searchParams.get('action')==='READER_CHECK'));
    result.phase='reportPreview';await page.goto(origin+'/reports?snapshot=speech-cut&mode=totals');
    await page.locator('#report-result table').waitFor();
    const apply=button('Áp dụng tại mốc mới'),level=page.getByRole('combobox',{name:/Mức dữ liệu/});
-   await level.focus();await sleep(650);await focus('Tab',apply,'Áp dụng tại mốc mới','Xuất CSV','BC-01: apply at new cut');
+   await level.focus();await focus('Tab',apply,'Áp dụng tại mốc mới','Xuất CSV','BC-01: apply at new cut');
    const trigger=button('Xuất CSV'),create=button('Tạo tệp riêng');
-   await trigger.focus();await sleep(650);await focus('Enter',create,'Tạo tệp riêng',null,'BC-03: open preview');
+   await trigger.focus();await focus('Enter',create,'Tạo tệp riêng',null,'BC-03: open preview');
    assert(await page.getByRole('dialog').isVisible());
-   await sleep(650);await focus('Escape',trigger,'Xuất CSV',null,'BC-03: close preview restores focus','button');
+   await focus('Escape',trigger,'Xuất CSV',null,'BC-03: close preview restores focus','button');
    assert.equal(await page.getByRole('dialog').count(),0);assert.deepEqual(bad,[]);assert(reads.length>0);
  } finally {await page.close();}
 }

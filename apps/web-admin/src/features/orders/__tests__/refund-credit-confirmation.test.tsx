@@ -8,7 +8,7 @@ import { renderOrdersUi } from "./order-fixtures";
 vi.mock("@/lib/api/client", async () => ({createBrowserApiClient:(await import("@/test/fake-api")).fakeBrowserApiClient}));
 withRealApi();
 const route = "/api/v1/admin/orders/{order}/payments/{payment}/refund-decisions/{decision}/refunds/{refund}/credit-evidence";
-const props = {orderCode:"O-1",orderId:"order-1",paymentId:"payment-1",decisionId:"decision-1",refundId:"refund-1"};
+const props = {orderId:"order-1",paymentId:"payment-1",decisionId:"decision-1",refundId:"refund-1"};
 const evidenceId = "aaaa0000-1111-2222-3333-444455556666";
 const pending = {status:"DUE_UNCONFIRMED",canConfirm:true,approvedAt:"2026-12-15T05:00:00Z",
   dueAt:"2026-12-24T10:30:00Z",recordedAt:"2026-12-15T05:30:00Z",verification:null};

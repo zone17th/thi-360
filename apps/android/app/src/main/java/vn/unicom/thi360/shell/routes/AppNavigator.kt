@@ -30,7 +30,7 @@ class AppNavigator(
         return resolved
     }
 
-    fun openSupport(route: AppRoute = AppRoute.Support) {
+    fun openSupport(route: AppRoute) {
         require(route is AppRoute.SupportForm || route is AppRoute.SupportTicket || route == AppRoute.Support)
         navigateInTab(currentTab(), route)
     }

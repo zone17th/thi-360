@@ -7,10 +7,16 @@ import { useState, type FormEvent } from "react";
 import { confirmRefundCredit, readRefundCredit, type CreditPath } from "../credit-api";
 import { OrderApiError } from "../errors";
 import { formatOrderDateTime } from "../format";
-import type { RefundCreditConfirmationProps } from "./refund-credit-slot";
 
 const idPattern = "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}";
 const hidden = (e: unknown) => e instanceof OrderApiError && [401,403,404].includes(e.status);
+
+interface RefundCreditConfirmationProps {
+  readonly orderId: string;
+  readonly paymentId: string;
+  readonly decisionId: string;
+  readonly refundId: string;
+}
 
 export function RefundCreditConfirmation({ orderId, paymentId, decisionId, refundId }: RefundCreditConfirmationProps) {
   const t = useTranslations("orders.credit");

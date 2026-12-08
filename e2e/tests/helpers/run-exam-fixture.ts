@@ -1,11 +1,12 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, open, readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { test } from "@playwright/test";
+import { runMaven } from "./maven-run";
 
-// Both ordinary Playwright entries own an isolated realm, database and web servers.
+// Each Java fixture owns its realm, database and web servers, then runs the spec again through prepare-runner.mjs.
 const fixtures = {
   correction: {testClass: "ScoreCorrectionApprovalBrowserIT#issuerGrantsOnlyTheCommittedPreviewAndReviewerPublishesThroughTheUi", verified: "EXAM correction verified "},
   rejection: {testClass: "ScoreCorrectionApprovalBrowserIT#reviewerRejectsAndTheStaleTabCannotPublish", verified: "EXAM rejection verified "},
@@ -51,26 +52,20 @@ export async function runExamFixture(kind: keyof typeof fixtures, log: string) {
   const fixture = fixtures[kind];
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const target = resolve(root, "backend", "target");
+  // Every attempt shares the calling test's budget, less a minute to report.
+  const deadline = Date.now() + test.info().timeout - 60_000;
   await mkdir(dirname(log), {recursive:true});
   for (let attempt = 1; ; attempt++) {
     const before = await fixtureBoxes(target), ports = await freePorts(), file = attempt === 1 ? log : log + "." + attempt;
-    if (await runOnce(fixture, root, file, ports)) return;
+    if (await runOnce(fixture, root, file, ports, deadline - Date.now())) return;
     if (attempt === 3 || !(await portsLost(target, before, ports)))
       throw new Error("The isolated " + kind + " journey did not finish. See " + file);
   }
 }
 
-async function runOnce(fixture: (typeof fixtures)[keyof typeof fixtures], root: string, log: string, numbers: string[]) {
+async function runOnce(fixture: (typeof fixtures)[keyof typeof fixtures], root: string, log: string, ports: string[], limitMs: number) {
   const id = randomUUID();
-  const file = await open(log, "wx"), win = process.platform === "win32";
-  try {
-    const command = win ? "cmd.exe" : "./mvnw";
-    const mavenArgs = ["-B", "-ntp", "-Dtest=" + fixture.testClass, "test"];
-    const args = win ? ["/d","/c",".\\mvnw.cmd " + mavenArgs.join(" ")] : mavenArgs;
-    const proc = spawn(command, args, {cwd:resolve(root,"backend"), windowsHide:true,
-      env:{...process.env, EXAM_PRIVATE_STAGE:root, EXAM_WEB_PORT:numbers[0], EXAM_ADMIN_PORT:numbers[1], EXAM_CALL_ID:id},
-      stdio:["ignore",file.fd,file.fd]});
-    const code = await new Promise<number | null>((ok, fail) => {proc.once("error",fail);proc.once("exit",ok);});
-    return code === 0 && (await readFile(log,"utf8")).split(/\r?\n/).includes(fixture.verified + id);
-  } finally { await file.close(); }
+  const code = await runMaven(["-B", "-ntp", "-Dtest=" + fixture.testClass, "test"], {log, limitMs,
+    env: {...process.env, EXAM_PRIVATE_STAGE: root, EXAM_WEB_PORT: ports[0], EXAM_ADMIN_PORT: ports[1], EXAM_CALL_ID: id}});
+  return code === 0 && (await readFile(log, "utf8")).split(/\r?\n/).includes(fixture.verified + id);
 }

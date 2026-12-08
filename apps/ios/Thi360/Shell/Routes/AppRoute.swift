@@ -27,7 +27,7 @@ enum AppRoute: Hashable, Sendable {
         case .result: "shell.route.name.result"
         case .review: "shell.route.name.review"
         case .profile: "shell.route.name.profile"
-        case .support: "support.title"
+        case .support: "shell.route.name.support"
         case .profileVerifyEmail: "shell.route.name.profileVerifyEmail"
         case .deleteAccount: "shell.route.name.deleteAccount"
         case .legal: "shell.route.name.legal"

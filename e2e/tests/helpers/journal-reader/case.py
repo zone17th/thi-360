@@ -1,18 +1,17 @@
 """Observe spoken labels from the isolated browser's screen reader, without retaining cookies."""
-import json, os, re, subprocess, sys, time
-from pathlib import Path
+import json, os, re, subprocess, sys
 from xml.etree import ElementTree
 from selenium import webdriver
 from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
+from speech import settled_offset, speech_log
 
 port=int(os.environ['JOURNAL_PORT'])
 origin=f'http://localhost:{port}'
 seed=json.load(sys.stdin)
-speech=Path('/tmp/speechd-debug/espeak-ng.log')
 def spoken(offset, phrase):
-    with speech.open('rb') as f:
+    with speech_log.open('rb') as f:
         f.seek(offset)
         data=f.read().decode(errors='replace')
     rows=re.findall(r'Requested data: \|(<speak>.*?</speak>)\|',data,re.S)
@@ -56,8 +55,7 @@ with webdriver.Firefox(service=Service('/usr/local/bin/geckodriver',log_path='/t
     d.execute_script('arguments[0].focus()',link)
     subprocess.run(['xdotool','key','shift+Tab'],check=True)
     wait.until(lambda b:b.execute_script('return document.activeElement.id')!=link.get_attribute('id'))
-    time.sleep(.5)
-    offset=speech.stat().st_size
+    offset=settled_offset()
     subprocess.run(['xdotool','key','Tab'],check=True)
     wait.until(lambda b:b.execute_script('return document.activeElement.id')==link.get_attribute('id'))
     try: wait.until(lambda _:spoken(offset,label))
@@ -65,7 +63,7 @@ with webdriver.Firefox(service=Service('/usr/local/bin/geckodriver',log_path='/t
     subprocess.run(['xdotool','key','Return'],check=True)
     heading=wait.until(lambda b: next((e for e in b.find_elements(By.CSS_SELECTOR,'h1,h2,[role=heading]') if e.text==seed['detail']),False))
     assert heading.is_displayed()
-    offset=speech.stat().st_size
+    offset=settled_offset()
     subprocess.run(['xdotool','key','Escape'],check=True)
     wait.until(lambda b:b.execute_script('return document.activeElement.id')=='event-'+seed['eventId'])
     wait.until(measured_card)

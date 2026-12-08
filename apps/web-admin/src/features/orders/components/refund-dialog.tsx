@@ -15,6 +15,7 @@ import {
   DialogTitle,
   FormField,
   Input,
+  Select,
   Textarea,
   cn,
   focusRing,
@@ -39,10 +40,14 @@ import type {
   PaymentDetailView,
   RefundKind,
 } from "../types";
+import { RefundRowStateChip } from "./order-status-chips";
 import { handleRadioGroupKeyDown } from "./radio-group-key";
 
 type Step1FieldName = "amount" | "externalRef" | "source" | "previous" | "reason";
 type AmountErrorKey = "amountInvalid" | "amountExceeded" | "amountMismatch";
+
+/** Select cannot hold an empty value; this stands for "nothing chosen". */
+const NO_CHOICE = "__none__";
 
 const SOURCE_ERROR_CODES = new Set([
   "REFUND_CLAIM_NOT_VERIFIED",
@@ -109,7 +114,7 @@ function RefundDialogBody({
   const activeRefund = unknownRefund ?? processingRefund;
   const hasFailedApiRefund = payment.refunds.some(
     (r) => r.kind === "API" && r.state === "FAILED" && r.decisionId === existing?.id && Boolean(existing?.id) &&
-      "verifiedGatewayDecline" in r && r.verifiedGatewayDecline === true && !r.requiresReconciliation,
+      r.verifiedGatewayDecline === true && !r.requiresReconciliation,
   );
   const canManual = hasFailedApiRefund && !activeRefund;
   const isExcessPayment = payment.duplicate || Boolean(payment.excessReason);
@@ -145,8 +150,9 @@ function RefundDialogBody({
 
   const amountRef = useRef<HTMLInputElement>(null);
   const externalRefInputRef = useRef<HTMLInputElement>(null);
-  const sourceRef = useRef<HTMLSelectElement>(null);
-  const previousRef = useRef<HTMLSelectElement>(null);
+  // The shared Select renders a button trigger; these wrappers locate it for focus.
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const previousRef = useRef<HTMLDivElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   const markEvidenceRef = useRef<HTMLInputElement>(null);
   const markReasonRef = useRef<HTMLTextAreaElement>(null);
@@ -221,8 +227,8 @@ function RefundDialogBody({
   const focusStep1Field = (field: Step1FieldName) => {
     if (field === "amount") amountRef.current?.focus();
     else if (field === "externalRef") externalRefInputRef.current?.focus();
-    else if (field === "source") sourceRef.current?.focus();
-    else if (field === "previous") previousRef.current?.focus();
+    else if (field === "source") sourceRef.current?.querySelector("button")?.focus();
+    else if (field === "previous") previousRef.current?.querySelector("button")?.focus();
     else reasonRef.current?.focus();
   };
 
@@ -346,8 +352,13 @@ function RefundDialogBody({
       amountRef.current?.focus();
       return null;
     }
-    if (parsedAmount > Math.min(payment.refundableAmountVnd, summary?.availableAmountVnd ?? payment.refundableAmountVnd, chosenClaim?.ceilingVnd ?? Infinity) || (existing && existing.amountVnd !== parsedAmount)) {
+    if (parsedAmount > Math.min(payment.refundableAmountVnd, summary?.availableAmountVnd ?? payment.refundableAmountVnd, chosenClaim?.ceilingVnd ?? Infinity)) {
       setAmountErrorKey("amountExceeded");
+      amountRef.current?.focus();
+      return null;
+    }
+    if (existing && existing.amountVnd !== parsedAmount) {
+      setAmountErrorKey("amountMismatch");
       amountRef.current?.focus();
       return null;
     }
@@ -361,7 +372,7 @@ function RefundDialogBody({
 
     if (!summary || summary.requiresReconciliation || (!chosenClaim && !documentId.trim())) {
       setSourceInvalid(true);
-      sourceRef.current?.focus();
+      focusStep1Field("source");
       return null;
     }
 
@@ -572,7 +583,7 @@ function RefundDialogBody({
               onChange={(e) => setLinkReason(e.target.value)} />}
           </FormField>}
           <ul className="text-sm">{decisions.map((d) => <li key={d.id}>{d.id} · {formatVnd(d.amountVnd ?? 0, locale)}
-            {payment.refunds.filter((r) => r.decisionId === d.id).map((r) => <span key={r.id}> · {r.id} ({r.state})</span>)}
+            {payment.refunds.filter((r) => r.decisionId === d.id).map((r) => <span key={r.id}> · {r.id} <RefundRowStateChip state={r.state} /></span>)}
             {ticketId && d.id && !summary?.requiresReconciliation && <Button type="button" variant="secondary"
               disabled={isBusy || !linkReason.trim() || linkedId === d.id}
               onClick={() => void linkRecorded(d.id!)}>{t("linkTicket")}</Button>}
@@ -916,9 +927,11 @@ function RefundDialogBody({
 
             <FormField label={t("verifiedClaim")} error={sourceInvalid ? t("sourceRequired") : undefined}>
               {({ id, ...a11y }) => (
-                <select {...a11y} id={id} ref={sourceRef} className="rounded border p-2" value={claimId}
-                  onChange={(event) => {
-                    const id = event.target.value;
+                <div ref={sourceRef} className="contents"><Select {...a11y} id={id} value={claimId || NO_CHOICE}
+                  options={[{ value: NO_CHOICE, label: t("chooseSource") }, ...claims.filter((c) => c.id).map((c) => ({
+                    value: c.id!, label: `${c.sourceCaseId} · ${formatVnd(c.ceilingVnd ?? 0, locale)}` }))]}
+                  onValueChange={(value) => {
+                    const id = value === NO_CHOICE ? "" : value;
                     setClaimId(id); setDocumentId(""); setSourceInvalid(false);
                     const same = decisions.find((d) => d.verifiedClaimId === id);
                     const claim = claims.find((c) => c.id === id);
@@ -926,12 +939,7 @@ function RefundDialogBody({
                       amountEditedRef.current = true;
                       setAmountInput(String(same?.amountVnd ?? Math.min(claim.ceilingVnd ?? 0, summary.availableAmountVnd ?? payment.refundableAmountVnd)));
                     }
-                  }}>
-                  <option value="">{t("chooseSource")}</option>
-                  {claims.filter((c) => c.id).map((c) => <option key={c.id} value={c.id}>
-                    {c.sourceCaseId} · {formatVnd(c.ceilingVnd ?? 0, locale)}
-                  </option>)}
-                </select>
+                  }} /></div>
               )}
             </FormField>
             {!claimId && <FormField label={t("documentId")} hint={t("documentHint")}>
@@ -940,11 +948,10 @@ function RefundDialogBody({
             </FormField>}
             {previousShown && <FormField label={t("previousDecision")}
               error={previousInvalid ? t("previousRequired") : undefined}>
-              {({ id, ...a11y }) => <select {...a11y} id={id} ref={previousRef} value={previousId} className="rounded border p-2"
-                onChange={(e) => { setPreviousId(e.target.value); setPreviousInvalid(false); }}>
-                <option value="">{t("chooseSource")}</option>
-                {decisions.map((d) => <option key={d.id} value={d.id}>{d.id} · {formatVnd(d.amountVnd ?? 0, locale)}</option>)}
-              </select>}
+              {({ id, ...a11y }) => <div ref={previousRef} className="contents"><Select {...a11y} id={id} value={previousId || NO_CHOICE}
+                options={[{ value: NO_CHOICE, label: t("chooseSource") }, ...decisions.filter((d) => d.id).map((d) => ({
+                  value: d.id!, label: `${d.id} · ${formatVnd(d.amountVnd ?? 0, locale)}` }))]}
+                onValueChange={(value) => { setPreviousId(value === NO_CHOICE ? "" : value); setPreviousInvalid(false); }} /></div>}
             </FormField>}
 
             <FormField label={t("reasonLabel")} required error={reasonError}>
@@ -969,7 +976,7 @@ function RefundDialogBody({
               <Button type="button" variant="secondary" disabled={isBusy} onClick={onClose}>
                 {tDialogs("cancel")}
               </Button>
-              <Button type="submit" variant="primary" loading={createMutation.isPending}>
+              <Button type="submit" variant="primary" loading={approve.isPending} disabled={isBusy}>
                 {t("reviewDecision")}
               </Button>
             </DialogFooter>

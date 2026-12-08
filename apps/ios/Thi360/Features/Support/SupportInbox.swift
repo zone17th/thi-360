@@ -18,7 +18,7 @@ struct SupportInbox: View {
                 ForEach(["ALL","NEW","IN_PROGRESS","RESOLVED"], id: \.self) { Text(s("support." + $0)).tag($0) }
             }
             if failed { Button(s("support.retry")) { Task { await load(reset: true) } } }
-            if let lastRead { LabeledContent(s("support.lastRead")) { Text(lastRead,style:.time) } }
+            if let lastRead { LabeledContent(s("support.lastRead")) { Text(verbatim: Self.time(lastRead)) } }
             if loading { ProgressView() }
             let visible = rows.filter { filter == "ALL" || $0.state == filter }
             if visible.isEmpty && !loading && !failed { Text(s("support.empty")).accessibilityIdentifier("support.empty") }
@@ -27,7 +27,7 @@ struct SupportInbox: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if let title = row.shortTitle { Text(verbatim: title).font(.headline) }
                         Text(s("support." + row.category.rawValue) + " · " + s("support." + row.state))
-                        Text((row.latestVisibleAt ?? row.receivedAt).formatted(date: .abbreviated, time: .shortened))
+                        Text(verbatim: Self.time(row.latestVisibleAt ?? row.receivedAt))
                         Text(verbatim: row.id.uuidString.lowercased()).font(.caption)
                     }.frame(minHeight: 44)
                 }.accessibilityIdentifier("support.ticket." + row.id.uuidString.lowercased())
@@ -37,6 +37,8 @@ struct SupportInbox: View {
         .refreshable { await load(reset: true) }
     }
     private func s(_ key: String) -> String { SupportStrings.text(key,locale) }
+    /// Same Vietnam-time format as results and Android support.
+    nonisolated static func time(_ date: Date) -> String { ResultFormat.formatAttemptDateTime(date) ?? "" }
     @MainActor private func load(reset: Bool) async {
         guard !loading else { return }
         loading = true; defer { loading = false }
@@ -45,7 +47,7 @@ struct SupportInbox: View {
             try Task.checkCancellation()
             rows = reset ? result.items : rows + result.items.filter { item in !rows.contains { $0.id == item.id } }
             cursor = result.nextCursor; lastRead = Date(); failed = false
-        } catch let error as URLError where [.notConnectedToInternet, .networkConnectionLost, .timedOut].contains(error.code) {
+        } catch where MobileApiError.classify(error).isOfflineOrConnectivity {
             failed = true // Keep the last successful read time with its account-scoped rows.
         } catch { rows = []; cursor = nil; lastRead = nil; failed = true }
     }

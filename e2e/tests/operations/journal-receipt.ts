@@ -1,12 +1,12 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page, type Request, type TestInfo } from "@playwright/test";
 import {randomUUID} from "node:crypto";
-import vi from "../../../apps/web-admin/src/features/audit/vi.json" with {type:"json"};
-import en from "../../../apps/web-admin/src/features/audit/en.json" with {type:"json"};
+import viMessages from "../../../apps/web-admin/src/messages/vi.json" with {type:"json"};
+import enMessages from "../../../apps/web-admin/src/messages/en.json" with {type:"json"};
 
 type Sample={id:string;eventId:string;before:string;after:string};
 
 export async function inspectReceipt(page:Page,info:TestInfo,admin:string,q:Sample,width:320|1280) {
-  const lang=width===320?"vi":"en", theme=width===320?"dark":"light", t=lang==="vi"?vi:en;
+  const lang=width===320?"vi":"en", theme=width===320?"dark":"light", t=(lang==="vi"?viMessages:enMessages).journal;
   await page.setViewportSize({width,height:800});
   await page.context().addCookies([{name:"thi360_locale",value:lang,url:admin},{name:"thi360_theme",value:theme,url:admin}]);
   const api="/api/v1/admin/audit-events", url=admin+api+"/"+q.eventId;
@@ -55,32 +55,35 @@ export async function inspectReceipt(page:Page,info:TestInfo,admin:string,q:Samp
   await expect(page.getByRole("alert").filter({hasText:t.error})).toBeVisible();
   await expect(page.getByText(t.empty,{exact:true})).toHaveCount(0);await png("error");
   const pages:number[]=[];
-  page.on("request",r=>{const u=new URL(r.url());if(u.pathname===api && u.searchParams.get("targetId")===q.id)
-    pages.push(Number(u.searchParams.get("page")));});
-  const readback=page.waitForResponse(r=>r.request().method()==="GET"&&r.url()===url);
-  const retry=page.getByRole("button",{name:t.retry,exact:true});
-  await retry.focus();await retry.press("Enter");expect((await readback).status()).toBe(200);
-  const panel=page.getByRole("article").filter({has:page.getByRole("heading",{name:t.detail,exact:true})});
-  for(const [name,expected] of [[t.before,q.before],[t.after,q.after],[t.id,q.eventId],[t.actorType,t.USER],[t.outcome,t.SUCCESS]] as const)
-    await expect(panel.locator("dt").filter({hasText:new RegExp("^"+name+"$")}).locator("+ dd")).toHaveText(new RegExp(expected));
-  await expect(panel.locator("time")).toHaveAttribute("datetime",row.occurredAt);
-  await expect(panel.locator("time")).toHaveText(clock);
-  await expect(panel.getByText("Adjacent fixture receipt",{exact:true})).toHaveCount(0);
-  expect(pages.slice(0,2)).toEqual([0,1]);await png("detail");
-  await page.keyboard.press("Escape");await expect(focus).toBeFocused();
-  await expect(page.getByLabel(t.targetId,{exact:true})).toHaveValue(q.id);
-  expect(new URL(page.url()).searchParams.get("page")).toBe("1");
-  const unused=randomUUID();const empty=page.waitForResponse(r=>new URL(r.url()).pathname===api&&new URL(r.url()).searchParams.get("targetId")===unused);
-  await page.goto(admin+"/audit?"+new URLSearchParams({targetType:"QUESTION",targetId:unused}));
-  const response=await empty;expect(response.status()).toBe(200);
-  expect(await response.json()).toMatchObject({items:[],totalItems:0});
-  const emptyMessage=page.getByRole("status").filter({hasText:t.empty});
-  await emptyMessage.scrollIntoViewIfNeeded();
-  await expect(emptyMessage).toBeInViewport();
-  await expect(page.getByText(t.error,{exact:true})).toHaveCount(0);await png("empty");
-  await info.attach("historical-receipt",{contentType:"application/json",body:JSON.stringify({
-    event:q.eventId,question:q.id,before:q.before,after:q.after,serverTime:row.occurredAt,display:clock,
-    totalItems:list.totalItems,receiptPage:list.page,fieldPages:pages.slice(0,2),lang,theme,width,layout,
-    statuses:{injectedRead:503,realRetry:200,emptySearch:200},escapeFocus:true,
-  })});
+  const onRequest=(r:Request)=>{const u=new URL(r.url());if(u.pathname===api && u.searchParams.get("targetId")===q.id)
+    pages.push(Number(u.searchParams.get("page")));};
+  page.on("request",onRequest);
+  try {
+    const readback=page.waitForResponse(r=>r.request().method()==="GET"&&r.url()===url);
+    const retry=page.getByRole("button",{name:t.retry,exact:true});
+    await retry.focus();await retry.press("Enter");expect((await readback).status()).toBe(200);
+    const panel=page.getByRole("article").filter({has:page.getByRole("heading",{name:t.detail,exact:true})});
+    for(const [name,expected] of [[t.before,q.before],[t.after,q.after],[t.id,q.eventId],[t.actorType,t.USER],[t.outcome,t.SUCCESS]] as const)
+      await expect(panel.locator("dt").filter({hasText:new RegExp("^"+name+"$")}).locator("+ dd")).toHaveText(new RegExp(expected));
+    await expect(panel.locator("time")).toHaveAttribute("datetime",row.occurredAt);
+    await expect(panel.locator("time")).toHaveText(clock);
+    await expect(panel.getByText("Adjacent fixture receipt",{exact:true})).toHaveCount(0);
+    expect(pages.slice(0,2)).toEqual([0,1]);await png("detail");
+    await page.keyboard.press("Escape");await expect(focus).toBeFocused();
+    await expect(page.getByLabel(t.targetId,{exact:true})).toHaveValue(q.id);
+    expect(new URL(page.url()).searchParams.get("page")).toBe("1");
+    const unused=randomUUID();const empty=page.waitForResponse(r=>new URL(r.url()).pathname===api&&new URL(r.url()).searchParams.get("targetId")===unused);
+    await page.goto(admin+"/audit?"+new URLSearchParams({targetType:"QUESTION",targetId:unused}));
+    const response=await empty;expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({items:[],totalItems:0});
+    const emptyMessage=page.getByRole("status").filter({hasText:t.empty});
+    await emptyMessage.scrollIntoViewIfNeeded();
+    await expect(emptyMessage).toBeInViewport();
+    await expect(page.getByText(t.error,{exact:true})).toHaveCount(0);await png("empty");
+    await info.attach("historical-receipt",{contentType:"application/json",body:JSON.stringify({
+      event:q.eventId,question:q.id,before:q.before,after:q.after,serverTime:row.occurredAt,display:clock,
+      totalItems:list.totalItems,receiptPage:list.page,fieldPages:pages.slice(0,2),lang,theme,width,layout,
+      statuses:{injectedRead:503,realRetry:200,emptySearch:200},escapeFocus:true,
+    })});
+  } finally { page.off("request",onRequest); }
 }

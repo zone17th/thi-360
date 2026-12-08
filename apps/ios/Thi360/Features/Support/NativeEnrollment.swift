@@ -33,10 +33,8 @@ struct NativeEnrollment: Decodable, Sendable {
         guard let file = Bundle.main.url(forResource: "NativeEnrollment", withExtension: "plist"),
               let data = try? Data(contentsOf: file),
               let config = try? PropertyListDecoder().decode(Self.self, from: data),
-              origin(config.apiOrigin) == origin(server), origin(server) != nil,
-              (server.scheme == "https" || ["localhost","127.0.0.1","::1"].contains(server.host)),
-              origin(config.issuer) != nil, config.issuer.scheme == "https",
-              config.certificateSHA256.count == 64 else { return nil }
+              origin(config.apiOrigin) == origin(server),
+              (server.scheme == "https" || ["localhost","127.0.0.1","::1"].contains(server.host)) else { return nil }
         return config
     }
 

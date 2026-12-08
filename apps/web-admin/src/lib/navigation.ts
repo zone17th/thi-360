@@ -175,7 +175,7 @@ export const NAVIGATION: readonly NavGroup[] = [
 export const HIDDEN_NAV_ITEMS: readonly string[] = [];
 
 /** Intersection of mounted routes and the current server-confirmed read scopes. */
-export interface OperationAccess {
+interface OperationAccess {
   readonly entries: ReadonlySet<OperationId>;
   readonly permissions: ReadonlySet<string>;
 }

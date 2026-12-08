@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { realpath,readFile,writeFile,rm,open } from "node:fs/promises";
 import path from "node:path";
-import { setTimeout as pause } from "node:timers/promises";
+import { waitForNext } from "../next-ready.mjs";
 import { once } from "node:events";
 import { createServer } from "node:net";
 
@@ -25,9 +25,7 @@ const log=await open(path.join(out,"admin.log"),"wx");
 const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","localhost","-p","39361"],{cwd:app,env,windowsHide:true,stdio:["ignore",log.fd,log.fd]});
 const states=[];
 try {
- let ok=false;
- for(let n=0;n<100&&!ok;n++){if(server.exitCode!==null)throw Error("admin process exited");try{ok=(await fetch(origin+"/logo.svg",{redirect:"error",signal:AbortSignal.timeout(1500)})).ok;}catch{}if(!ok)await pause(350);}
- assert.ok(ok && server.exitCode===null,"new private admin did not start");
+ await waitForNext(server,origin);
  for(const [i,[name,password,id]] of actors.entries()){
    const r=await request.newContext();
    try {

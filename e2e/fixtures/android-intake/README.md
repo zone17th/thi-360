@@ -22,11 +22,9 @@ For the screen and accessibility checks, use an API 34 test device and the enrol
 
 `SupportSpeechInstrumentedTest` requires the installed TalkBack service and the test APK's speech engine. Use an isolated emulator, select the test engine and restore the previous engine when finished. The test relay replaces one successful source-list response with a 503. The test must observe TalkBack requesting the error announcement and the real receipt announcement after a successful reply. The engine logs only predefined markers, never general speech text; this checks what TalkBack asks to say, not audio quality.
 
-The optional source journey uses one normal SCORE sample. Supply a fixture classpath copy of `devdata/published-exam-set.json` containing just the original `DS-HSA-MATH-SCORE-ONLY` entry, set `HT_SINGLE_SCORE_FIXTURE=1`, and turn off the full published-exam seed. The dev builder still checks and publishes that sample through its normal code. The web lifecycle emits only IDs for its order, scored attempt, quarantined files and closed ticket; Android signs in separately to check those sources. Do not reuse IDs after a test database is released.
-
 If the previous test inspection JAR is unavailable, build the provider in this directory from source. Run `python -B e2e/fixtures/android-intake/build_file_fixture.py <fixture-output>` with Java 21 after packaging the candidate backend. It compiles against the JAR's own dependencies offline, checks both repository samples, wrong MIME, modified bytes, bucket separation, profile and expiry, and writes the provider plus input hashes. It accepts only the two known sample digests. Nothing in this directory is installed in a normal backend.
 
-The provider requires the disposable loopback project, dedicated evidence bucket and unexpired lease described above. `PrivateBucket` checks that storage is empty before creating that bucket and verifies anonymous listing is denied. Use the source host's `--built-file-provider --native-interop --source-journeys` mode for this artifact; its checksum is independent of historical WEB105. Pass the actual first web ticket and request key (`HT_PRIOR_WEB_TICKET`, `HT_PRIOR_WEB_KEY`) to the subsequent lifecycle on the same database. The second session must see both receipts exactly once.
+The provider requires the disposable loopback project, dedicated evidence bucket and unexpired lease described above. `PrivateBucket` checks that storage is empty before creating that bucket and verifies anonymous listing is denied.
 
 ## One web writer, two enrolled native devices
 
@@ -48,6 +46,8 @@ python3 e2e/tests/operations/read_web_on_devices.py --register-accounts \
 ```
 
 The output directory for the Chromium writer must be new. The command requires exactly one passing writer test, reads the single resulting receipt, signs A and B into Android separately and checks both reader tests, then runs the iOS reader against that same receipt. It writes the packet only after the named iOS test passed in the new xcresult. For a separately controlled live run, `ios_receipt.py read` accepts `--receipt`, `--run-id`, `--simulator`, `--derived` and `--result`; it never creates a ticket. A host HTTP client, old device logs or two successful runs on different databases cannot substitute for this run. Record the candidate SHA and build inputs alongside the packet and retain only redacted logs.
+
+For `SupportFlowUITests/testAccessibleReturnToOrigin` on the same stack, first give learner A a real order and scored attempt from the web: from `e2e`, run `pnpm exec playwright test -c fixtures/ios-support/playwright.config.ts` with `HT_A_USER`, `HT_A_PASSWORD` and `THI360_WEB_URL=http://127.0.0.1:23104`. Pass `orderCode` and `attemptId` from its `w5-origins.json` attachment to the UI test as `TEST_RUNNER_HT_ORDER_CODE` and `TEST_RUNNER_HT_ATTEMPT_ID`. It creates no support ticket.
 
 For the separate iOS **incoming message** speech check, use another disposable W5 lease and a fresh A account. In that private copy only, add `ios-speech/SpeechReceiptProbe.m` to the Thi360 app target before XcodeGen; keep it and the holder plist out of ordinary builds. Build for testing. Supply the private account environment and run:
 

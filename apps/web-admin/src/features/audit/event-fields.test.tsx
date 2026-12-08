@@ -3,7 +3,12 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { EventFields } from "./event-fields";
 const list = vi.hoisted(() => vi.fn());
-vi.mock("next-intl", () => ({ useLocale: () => "en" }));
+vi.mock("next-intl", async (importActual) => {
+  const actual = await importActual<typeof import("next-intl")>();
+  const messages: import("next-intl").AbstractIntlMessages = (await import("@/messages/en.json")).default;
+  return { ...actual, useLocale: () => "en",
+    useTranslations: (namespace: string) => actual.createTranslator({ locale: "en", messages, namespace }) };
+});
 vi.mock("@thi360/api-client", async (actual) => ({
   ...(await actual<typeof import("@thi360/api-client")>()),
   listAuditEvents: list,

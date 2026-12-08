@@ -16,9 +16,11 @@ export async function checkSpokenReturn(context:BrowserContext,origin:URL,query:
   try{
     const port=(relay.address() as AddressInfo).port;
     const child=spawn("docker",["run","--rm","--pull","never","-i","--shm-size=256m",
-      "-e","JOURNAL_PORT="+origin.port,"-e","JOURNAL_HOST_PORT="+port,
+      "-e","JOURNAL_PORT="+origin.port,"-e","READER_FORWARD="+origin.port+":"+port,
       "--mount","type=bind,source="+resolve("tests/helpers/journal-reader")+",target=/runner,readonly",
-      "thi360-local/uni3017-reader:gecko","dbus-run-session","--","timeout","80","bash","/runner/boot.sh"],
+      // Built from e2e/accessibility/orca with BROWSER=firefox; see its README.
+      "--entrypoint","dbus-run-session",
+      "thi360-local/uni3017-reader:gecko","--","timeout","80","bash","/opt/reader/boot.sh"],
       {windowsHide:true,stdio:["pipe","pipe","pipe"]});
     let output="",status="";
     child.stdout.on("data",b=>output+=b);
@@ -30,6 +32,5 @@ export async function checkSpokenReturn(context:BrowserContext,origin:URL,query:
     const cookies=await context.cookies(origin.origin);
     child.stdin.end(JSON.stringify({cookies,query,eventId,detail:"Event details"}));
     await done;
-    console.log("Orca/Firefox: archive card at 500 CSS px announced on focus and return");
   }finally{relay.close();}
 }

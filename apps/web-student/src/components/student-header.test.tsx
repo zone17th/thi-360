@@ -1,8 +1,10 @@
 import { focusRing } from "@thi360/ui";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
+import * as support from "@/features/support/submission";
 import { StudentHeader } from "./student-header";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
@@ -150,4 +152,34 @@ describe("StudentHeader", () => {
       expect(logoLink).toHaveClass(...focusRing.split(" "), "pointer-coarse:min-h-11");
     },
   );
+
+  it.each([
+    [true, "/account/support"],
+    [false, "/#support"],
+  ])("menu Hỗ trợ theo trạng thái tiếp nhận (mở: %s)", async (intakeAllowed, href) => {
+    const api = support.supportApi(null);
+    vi.spyOn(api, "getMySupportIntakeState").mockResolvedValue({ intakeAllowed });
+    const factory = vi.spyOn(support, "supportApi").mockReturnValue(api);
+    try {
+      renderWithProviders(<StudentHeader account={{ kind: "user", session: STUDENT }} />);
+      await waitFor(() => expect(factory).toHaveBeenCalled());
+      const user = userEvent.setup();
+      screen.getByRole("button", { name: "Menu tài khoản" }).focus();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("menuitem", { name: "Hỗ trợ" })).toHaveAttribute("href", href));
+    } finally { vi.restoreAllMocks(); }
+  });
+
+  it("trên trang hỗ trợ, menu Hỗ trợ trỏ về chính trang và không đọc lại quyền gửi phiếu", async () => {
+    nav.pathname = "/account/support";
+    const factory = vi.spyOn(support, "supportApi");
+    try {
+      renderWithProviders(<StudentHeader account={{ kind: "user", session: STUDENT }} />);
+      const user = userEvent.setup();
+      screen.getByRole("button", { name: "Menu tài khoản" }).focus();
+      await user.keyboard("{Enter}");
+      expect(screen.getByRole("menuitem", { name: "Hỗ trợ" })).toHaveAttribute("href", "/account/support");
+      expect(factory).not.toHaveBeenCalled();
+    } finally { vi.restoreAllMocks(); nav.pathname = "/"; }
+  });
 });

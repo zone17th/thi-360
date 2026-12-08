@@ -1,7 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useQuestion } from "@/features/questions/queries";
 import { usePermissions } from "@/features/session/session-provider";
-import { useLabels } from "./shared";
 
 export function QuestionEntry({ id }: { id: string }) {
   const { can } = usePermissions();
@@ -11,7 +11,7 @@ export function QuestionEntry({ id }: { id: string }) {
 }
 function VerifiedQuestion({ id }: { id: string }) {
   const q = useQuestion(id),
-    t = useLabels();
+    t = useTranslations("journal");
   if (q.isPending || q.isError || q.data.id !== id) return null;
   const returnTo = "/questions/" + encodeURIComponent(id) + "/versions";
   return (
@@ -22,7 +22,7 @@ function VerifiedQuestion({ id }: { id: string }) {
         new URLSearchParams({ targetType: "QUESTION", targetId: id, returnTo })
       }
     >
-      {t.title}
+      {t("title")}
     </a>
   );
 }

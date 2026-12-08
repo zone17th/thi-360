@@ -1,6 +1,4 @@
 import * as api from "@thi360/api-client";
-import en from "./en.json";
-import vi from "./vi.json";
 
 type Schema = api.components["schemas"];
 export type Summary = Schema["ReportSnapshotSummary"];
@@ -8,9 +6,9 @@ export type Filter = Schema["ReportFilter"];
 export type Group = NonNullable<Filter["group"]>;
 export type Mode = "totals" | "cash" | "received" | "resolved";
 export type T = (key: string) => string;
-export function language(locale: string): T {
-  const labels: Record<string, string> = locale.startsWith("vi") ? vi : en;
-  return (key) => (Object.hasOwn(labels, key) ? labels[key]! : key);
+/** Wraps the `reports` translator so a server code without a label shows as the code itself. */
+export function reportLabels(tr: { (key: string): string; has(key: string): boolean }): T {
+  return (key) => (tr.has(key) ? tr(key) : key);
 }
 export function failure(e: unknown) {
   if (e instanceof api.ReportHttpError) {

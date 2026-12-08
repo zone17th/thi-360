@@ -1,10 +1,10 @@
 import {expect, test} from "@playwright/test";
-import {spawn} from "node:child_process";
-import {mkdir, open, readFile} from "node:fs/promises";
+import {mkdir, readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createPlatformApiContext} from "../helpers/platform";
 import {captureFilterLayout} from "../helpers/filter-layout";
+import {runMaven} from "../helpers/maven-run";
 
 const title = "return from order and attempt journals to their own support tickets and filtered rows";
 
@@ -15,25 +15,17 @@ test(title, async ({page}, info) => {
     const root = fileURLToPath(new URL("../../../", import.meta.url));
     const out = info.outputPath("desk-fixture");
     await mkdir(out, {recursive:true});
-    const log = await open(resolve(out,"fixture.log"), "wx");
-    try {
-      const windows = process.platform === "win32";
-      const args = ["-B","-ntp","-Dit.test=DeskBrowserIT#journalReturnsToFilteredSource",
-        "test-compile","failsafe:integration-test","failsafe:verify"];
-      const child = spawn(windows ? "cmd.exe" : "./mvnw",
-        windows ? ["/d","/c",".\\mvnw.cmd " + args.join(" ")] : args, {
-          cwd:resolve(root,"backend"), windowsHide:true, stdio:["ignore",log.fd,log.fd],
-          env:{...process.env, DESK_BROWSER_STAGE:root, DESK_BROWSER_RESULTS:out, DESK_BROWSER_SCOPE:"journal"},
-        });
-      expect(await new Promise<number|null>((ok,bad) => {child.once("error",bad); child.once("exit",ok);})).toBe(0);
-      // Also reject an absent, skipped or undiscovered browser test.
-      type Spec = {title:string; tests:{results:{status:string;attachments:{name:string}[]}[]}[]};
-      const report:{suites:{specs:Spec[]}[]} = JSON.parse(await readFile(resolve(out,"browser.json"),"utf8"));
-      const observed = report.suites.flatMap(s => s.specs).filter(s => s.title === title);
-      expect(observed.flatMap(s => s.tests.flatMap(t => t.results.map(r => r.status)))).toEqual(["passed"]);
-      const attachments = observed.flatMap(s => s.tests.flatMap(t => t.results.flatMap(r => r.attachments.map(a => a.name))));
-      expect(attachments).toEqual(expect.arrayContaining(["order-roundtrip","attempt-roundtrip","order-chain","attempt-chain","attempt-access-change"]));
-    } finally { await log.close(); }
+    const args = ["-B","-ntp","-Dit.test=DeskBrowserIT#journalReturnsToFilteredSource",
+      "test-compile","failsafe:integration-test","failsafe:verify"];
+    expect(await runMaven(args, {log:resolve(out,"fixture.log"), limitMs:11 * 60_000,
+      env:{...process.env, DESK_BROWSER_STAGE:root, DESK_BROWSER_RESULTS:out, DESK_BROWSER_SCOPE:"journal"}})).toBe(0);
+    // Also reject an absent, skipped or undiscovered browser test.
+    type Spec = {title:string; tests:{results:{status:string;attachments:{name:string}[]}[]}[]};
+    const report:{suites:{specs:Spec[]}[]} = JSON.parse(await readFile(resolve(out,"browser.json"),"utf8"));
+    const observed = report.suites.flatMap(s => s.specs).filter(s => s.title === title);
+    expect(observed.flatMap(s => s.tests.flatMap(t => t.results.map(r => r.status)))).toEqual(["passed"]);
+    const attachments = observed.flatMap(s => s.tests.flatMap(t => t.results.flatMap(r => r.attachments.map(a => a.name))));
+    expect(attachments).toEqual(expect.arrayContaining(["order-roundtrip","attempt-roundtrip","order-chain","attempt-chain","attempt-access-change"]));
     return;
   }
 

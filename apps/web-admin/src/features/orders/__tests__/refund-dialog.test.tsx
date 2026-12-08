@@ -27,6 +27,10 @@ withRealApi();
 const decisionPath = "/api/v1/admin/orders/{code}/payments/{paymentId}/refund-decisions";
 const source = { id: "claim-1", sourceCaseId: "source-1", ceilingVnd: 299000 };
 const recorded = { id: "decision-1", verifiedClaimId: source.id, amountVnd: 299000 };
+async function chooseClaim(user: ReturnType<typeof userEvent.setup>, trigger: HTMLElement) {
+  await user.click(trigger);
+  await user.click(await screen.findByRole("option", { name: new RegExp(source.sourceCaseId) }));
+}
 function verifiedSources(withDecision = false) {
   fakeApi.get(decisionPath, () => ok({
     paymentId: makePayment().id, collectedAmountVnd: 299000, availableAmountVnd: 299000,
@@ -218,7 +222,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
 
     const manualRadio = await screen.findByRole("radio", { name: /Ghi nhận hoàn tiền thủ công/ });
     expect(manualRadio).toBeDisabled();
-    await user.selectOptions(screen.getByLabelText("Căn cứ đã đối chiếu"), source.id);
+    await chooseClaim(user, screen.getByLabelText("Căn cứ đã đối chiếu"));
     expect(manualRadio).toBeEnabled();
     await user.click(manualRadio);
 
@@ -299,7 +303,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     ).toBeInTheDocument();
     expect(postCalls).toBe(0);
     expect(document.activeElement).toBe(screen.getByLabelText("Căn cứ đã đối chiếu"));
-    await user.selectOptions(screen.getByLabelText("Căn cứ đã đối chiếu"), source.id);
+    await chooseClaim(user, screen.getByLabelText("Căn cứ đã đối chiếu"));
 
     // ArrowRight radio keyboard navigation moves focus to MANUAL radio (R1-37, R1-38, R1-40)
     const apiRadio = screen.getByRole("radio", { name: /Hoàn tiền tự động qua VNPAY/ });
@@ -498,7 +502,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
       <RefundDialog open onOpenChange={vi.fn()} order={makeOrderDetail()}
         payment={makePayment({ refunds: [], refundableAmountVnd: 299000 })} />,
     );
-    await user.selectOptions(await screen.findByLabelText("Căn cứ đã đối chiếu"), source.id);
+    await chooseClaim(user, await screen.findByLabelText("Căn cứ đã đối chiếu"));
     await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Hoan do loi he thong");
     await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
     await screen.findByRole("button", { name: "Gửi yêu cầu hoàn tiền" });
@@ -518,7 +522,7 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
       <RefundDialog open onOpenChange={vi.fn()} order={makeOrderDetail()}
         payment={makePayment({ refunds: [], refundableAmountVnd: 299000 })} />,
     );
-    await user.selectOptions(await screen.findByLabelText("Căn cứ đã đối chiếu"), source.id);
+    await chooseClaim(user, await screen.findByLabelText("Căn cứ đã đối chiếu"));
     expect(screen.getByLabelText(/Số tiền hoàn/)).toHaveValue("299000");
     await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Hoan do loi he thong");
     await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));

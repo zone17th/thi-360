@@ -1,5 +1,6 @@
 import { render as renderDOM, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import enMessages from "@/messages/en.json";
 import type { ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { it, expect, vi } from "vitest";
@@ -19,7 +20,7 @@ vi.mock("@/features/session/api", () => ({
   loadSession: mocks.session,
 }));
 function render(view:ReactElement) {
-  return renderDOM(<NextIntlClientProvider locale="en" messages={{}} timeZone="Asia/Ho_Chi_Minh">{view}</NextIntlClientProvider>);
+  return renderDOM(<NextIntlClientProvider locale="en" messages={enMessages} timeZone="Asia/Ho_Chi_Minh">{view}</NextIntlClientProvider>);
 }
 it("keeps a rejected account filter editable", async () => {
   mocks.session.mockResolvedValue({
@@ -165,7 +166,7 @@ it("restores only the verified source of a reloaded event row for the same viewe
   }
 });
 
-it("leaves Escape to an open menu or dialog instead of navigating back", () => {
+it("leaves Escape to an open menu, dialog or form field instead of navigating back", () => {
   const ref = vi.spyOn(document, "referrer", "get").mockReturnValue(location.origin + "/audit/trace?eventId=e1");
   const back = vi.spyOn(history, "back").mockImplementation(() => {});
   const handled = (e: KeyboardEvent) => e.preventDefault();
@@ -174,9 +175,11 @@ it("leaves Escape to an open menu or dialog instead of navigating back", () => {
       <>
         <Back href="/audit/events/e1" />
         <div role="menu"><button type="button">Menu item</button></div>
+        <input aria-label="Filter" />
       </>,
     );
     fireEvent.keyDown(screen.getByRole("button", { name: "Menu item" }), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Filter" }), { key: "Escape" });
     document.addEventListener("keydown", handled, { capture: true });
     fireEvent.keyDown(document.body, { key: "Escape" });
     document.removeEventListener("keydown", handled, { capture: true });

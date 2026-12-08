@@ -17,6 +17,16 @@ const sleep=n=>new Promise(r=>setTimeout(r,n)),hash=b=>createHash('sha256').upda
 const result={scope:'Student support filters and admin desk, journal and reports; real components, fixture services; no physical audio measurement',mode:smoke?'DOM-only':'NVDA-speech-output',commit:process.env.GITHUB_SHA??null,runId:process.env.GITHUB_RUN_ID??null,calibrated:false,passed:false,tests:[]};
 const log=path.join(out,'speech.log');
 const cursor=()=>smoke?0:fs.statSync(log).size;
+// The log offset for the next observation, taken once NVDA has said nothing new for `still` ms.
+async function settled(still=400,limit=10000){
+  if(smoke)return 0;
+  let size=cursor(),since=Date.now();const until=since+limit;
+  while(Date.now()-since<still){
+    if(Date.now()>until)throw new Error('Reader speech did not settle.');
+    await sleep(50);const now=cursor();if(now!==size){size=now;since=Date.now();}
+  }
+  return size;
+}
 const text=start=>fs.readFileSync(log).subarray(start).toString('utf8').split(/\r?\n/).filter(l=>l.startsWith('Speaking '));
 async function spoken(start,expected,negative,role) {
   if(smoke)return;
@@ -57,17 +67,17 @@ try {
     return r.abort();
  });
  await page.goto(base+'/control');await page.bringToFront();await page.locator('#start').focus();
- await page.evaluate(()=>{window.trail=[];document.addEventListener('focusin',e=>window.trail.push(e.target.id))});await sleep(500);
- const p=cursor();await page.keyboard.press('Tab');assert.deepEqual(await page.evaluate(()=>[document.hasFocus(),document.activeElement.id,window.trail]),[true,'yes',['yes']]);
- await spoken(p,pos,neg);if(!smoke){await sleep(800);assert(!text(p).some(l=>l.includes(neg)));result.calibrated=true;}
+ await page.evaluate(()=>{window.trail=[];document.addEventListener('focusin',e=>window.trail.push(e.target.id))});
+ const p=await settled();await page.keyboard.press('Tab');assert.deepEqual(await page.evaluate(()=>[document.hasFocus(),document.activeElement.id,window.trail]),[true,'yes',['yes']]);
+ await spoken(p,pos,neg);if(!smoke){await settled();assert(!text(p).some(l=>l.includes(neg)));result.calibrated=true;}
  result.phase='supportFilter';await page.goto(base+'/account/support');
  const all=page.getByRole('button',{name:vi.all,exact:true}),next=page.getByRole('button',{name:vi.NEW,exact:true});
- await all.waitFor();await all.focus();assert.equal(await all.getAttribute('aria-pressed'),'true');await sleep(650);
- const start=cursor();await page.keyboard.press('Tab');assert(await next.evaluate(el=>el===document.activeElement));await spoken(start,vi.NEW);
+ await all.waitFor();await all.focus();assert.equal(await all.getAttribute('aria-pressed'),'true');
+ const start=await settled();await page.keyboard.press('Tab');assert(await next.evaluate(el=>el===document.activeElement));await spoken(start,vi.NEW);
  await page.keyboard.press('Space');await page.waitForFunction(()=>window.fixtureReads.join(',')==='all,NEW');assert.equal(await next.getAttribute('aria-pressed'),'true');assert.equal(await all.getAttribute('aria-pressed'),'false');
  assert.equal(new URL(page.url()).searchParams.get('state'),'NEW');
  result.tests.push({case:'Tab to New and apply support filter',expectedLabel:vi.NEW,focusMatched:true,labelSpoken:smoke?null:true,selected:true,reads:['all','NEW']});
- await adminCases({browser,repo,eb,smoke,result,spoken,cursor,sleep,hash});
+ await adminCases({browser,repo,eb,smoke,result,spoken,settled,hash});
  result.passed=true;result.phase='complete';
 } finally {
  if(browser)await browser.close();

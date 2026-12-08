@@ -48,11 +48,7 @@ class DeviceEnrollment : NativeClientEnrollment {
             override fun chooseClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?) =
                 select(types)
             override fun chooseEngineClientAlias(types:Array<out String>?,issuers:Array<out Principal>?,engine:SSLEngine?) = select(types)
-            private fun select(types:Array<out String>?):String? {
-                val match=types?.contains("EC")==true
-                android.util.Log.i("LeaseTls","EC client alias selected: "+match)
-                return alias.takeIf { match }
-            }
+            private fun select(types:Array<out String>?):String? = alias.takeIf { types?.contains("EC") == true }
             override fun getServerAliases(type: String?, issuers: Array<out Principal>?): Array<String>? = null
             override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: Socket?): String? = null
         }

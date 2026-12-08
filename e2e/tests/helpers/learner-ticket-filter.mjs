@@ -4,9 +4,9 @@ import {once} from "node:events";
 import {open, readFile, writeFile} from "node:fs/promises";
 import {createServer} from "node:net";
 import {resolve, join} from "node:path";
-import {setTimeout as delay} from "node:timers/promises";
 import {chromium, expect} from "@playwright/test";
 import {readRecovery, tabTo} from "./learner-read-recovery.mjs";
+import {waitForNext} from "./next-ready.mjs";
 import {checkClosedIntake} from "./learner-intake-recovery.mjs";
 
 const backend = new URL(process.env.SUPPORT_FILTER_BACKEND);
@@ -27,13 +27,7 @@ const server = spawn(process.execPath, ["node_modules/next/dist/bin/next","start
 let browser;
 const viewports=[];
 try {
-  let ready=false;
-  for (let i=0;i<120 && !ready;i++) {
-    assert.equal(server.exitCode,null,"test web server stopped");
-    try { ready=(await fetch(origin+"/login",{signal:AbortSignal.timeout(2000)})).ok; } catch {}
-    if(!ready) await delay(500);
-  }
-  assert.ok(ready,"test web server did not start");
+  await waitForNext(server,origin);
   browser=await chromium.launch();
   async function login(ctx, name) {
     const auth=await ctx.request.post(origin+"/api/v1/auth/login",{headers:{origin},data:{identifier:name,password},maxRedirects:0});

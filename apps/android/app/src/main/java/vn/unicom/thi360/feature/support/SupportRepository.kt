@@ -181,8 +181,7 @@ internal class SupportRepository(
             check(receipt.requestKey == draft.key)
             if (receipt.result == TicketReceipt.Result.RECORDED) checkNotNull(receipt.ticketId) else null
         } else {
-            val receipt = body { api.getMySupportMessageReceipt(ticket, draft.key) }
-            check(receipt.messageKey == draft.key && receipt.ticketId == ticket)
+            val receipt = messageReceipt(ticket, draft.key)
             if (receipt.result == MessageReceipt.Result.RECORDED) { checkNotNull(receipt.messageId); ticket } else null
         }
     }

@@ -1,4 +1,5 @@
 import {expect,type Browser,type BrowserContext,type TestInfo} from "@playwright/test";
+import {tabTo} from "../helpers/learner-read-recovery.mjs";
 
 // Both staff members may read the original queue. Only the creator can still
 // read an empty incident. A previously open page must drop its old links.
@@ -31,34 +32,34 @@ export async function verifyLastIncidentRemoval(f:{
     expect(original.status()).toBe(200);expect((await original.json()).ticket.ticketId).toBe(f.first);
 
     const fresh=await f.context.newPage();
-    let entered=false,release!:()=>void;
-    const gate=new Promise<void>(resolve=>{release=resolve;});
-    await fresh.route(url,async request=>{entered=true;await gate;await request.continue();},{times:1});
-    const response=fresh.waitForResponse(r=>r.url()===url && r.request().method()==="GET");
-    const area=fresh.getByRole("main");
     try {
-      await fresh.goto(route,{waitUntil:"domcontentloaded"});
-      await expect.poll(()=>entered).toBe(true);
-      await expect(area.getByRole("status").filter({hasText:"Đang tải"})).toBeVisible();
-      await expect(area.getByText("Không có kết quả.",{exact:true})).toHaveCount(0);
-      await area.screenshot({path:f.info.outputPath("last-link-loading-320.png")});
-    } finally { release(); }
-    const allowed=await response;expect(allowed.status()).toBe(200);
-    expect(await allowed.json()).toMatchObject({incident:{incidentId:f.incidentId,title:f.title},ticketIds:[]});
-    await expect(area.getByRole("heading",{name:f.title})).toBeVisible();
-    await expect(area.getByText("Không có kết quả.",{exact:true})).toBeVisible();
-    await expect(area.locator('a[href^="/support/"]')).toHaveCount(0);
-    expect(await fresh.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    const back=area.getByRole("link",{name:"Về hàng chờ",exact:true});
-    for(let i=0;i<60 && !(await back.evaluate(el=>el===document.activeElement));i++) await fresh.keyboard.press("Tab");
-    await expect(back).toBeFocused();
-    await area.screenshot({path:f.info.outputPath("last-link-empty-320.png")});
-    await fresh.keyboard.press("Enter");await expect(fresh).toHaveURL(f.origin+"/support");
-    await expect(fresh.getByRole("main").getByRole("heading",{name:"Hàng chờ hỗ trợ"})).toBeVisible();
-    await f.info.attach("last-incident-removal",{contentType:"application/json",body:JSON.stringify({
-      incidentId:f.incidentId,remainingBefore:[f.first],unlinkTransition:unlinked,creatorStatus:allowed.status(),
-      creatorTickets:[],colleagueBefore:200,colleagueAfter:denied.status(),ticketStillReadable:original.status(),
-      staleLinksRemoved:true,keyboardReturnedToQueue:true,viewports:[{width:320,locale:"vi"},{width:1280,locale:"en"}]})});
-    await fresh.close();
+      let entered=false,release!:()=>void;
+      const gate=new Promise<void>(resolve=>{release=resolve;});
+      await fresh.route(url,async request=>{entered=true;await gate;await request.continue();},{times:1});
+      const response=fresh.waitForResponse(r=>r.url()===url && r.request().method()==="GET");
+      const area=fresh.getByRole("main");
+      try {
+        await fresh.goto(route,{waitUntil:"domcontentloaded"});
+        await expect.poll(()=>entered).toBe(true);
+        await expect(area.getByRole("status").filter({hasText:"Đang tải"})).toBeVisible();
+        await expect(area.getByText("Không có kết quả.",{exact:true})).toHaveCount(0);
+        await area.screenshot({path:f.info.outputPath("last-link-loading-320.png")});
+      } finally { release(); }
+      const allowed=await response;expect(allowed.status()).toBe(200);
+      expect(await allowed.json()).toMatchObject({incident:{incidentId:f.incidentId,title:f.title},ticketIds:[]});
+      await expect(area.getByRole("heading",{name:f.title})).toBeVisible();
+      await expect(area.getByText("Không có kết quả.",{exact:true})).toBeVisible();
+      await expect(area.locator('a[href^="/support/"]')).toHaveCount(0);
+      expect(await fresh.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      const back=area.getByRole("link",{name:"Về hàng chờ",exact:true});
+      await tabTo(fresh,back,60);
+      await area.screenshot({path:f.info.outputPath("last-link-empty-320.png")});
+      await fresh.keyboard.press("Enter");await expect(fresh).toHaveURL(f.origin+"/support");
+      await expect(fresh.getByRole("main").getByRole("heading",{name:"Hàng chờ hỗ trợ"})).toBeVisible();
+      await f.info.attach("last-incident-removal",{contentType:"application/json",body:JSON.stringify({
+        incidentId:f.incidentId,remainingBefore:[f.first],unlinkTransition:unlinked,creatorStatus:allowed.status(),
+        creatorTickets:[],colleagueBefore:200,colleagueAfter:denied.status(),ticketStillReadable:original.status(),
+        staleLinksRemoved:true,keyboardReturnedToQueue:true,viewports:[{width:320,locale:"vi"},{width:1280,locale:"en"}]})});
+    } finally {await fresh.close();}
   } finally {await peer.close();}
 }

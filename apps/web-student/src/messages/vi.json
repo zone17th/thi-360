@@ -2034,8 +2034,6 @@
   },
   "support": {
     "menuLabel": "Hỗ trợ",
-    "list": "Yêu cầu hỗ trợ",
-    "create": "Gửi yêu cầu hỗ trợ",
     "detail": "Yêu cầu {code}"
   },
   "supportFlow": {
@@ -2113,7 +2111,6 @@
     "notReady": "Kiểm tra hoặc bỏ tệp chưa sẵn sàng trước khi gửi.",
     "sessionChanged": "Phiên đã thay đổi. Tải lại để tiếp tục.",
     "entry": "Trở về đối tượng liên quan",
-    "saved": "Máy chủ đã tiếp nhận.",
     "expired": "Không thể tiếp tục với phiên hiện tại.",
     "deadlineUnavailable": "Hiện chưa có hạn phản hồi riêng cho yêu cầu này.",
     "latest": "Trao đổi gần nhất"

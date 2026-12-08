@@ -31,6 +31,7 @@ import vn.unicom.thi360.shell.routes.AppRoute
 internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm, ticket: UUID?, navigator: AppNavigator, afterReply: () -> Unit = {}) {
     val slot = ticket?.let { "reply:$it" } ?: "new:${route.category}:${route.source}:${route.related}"
     var draft by remember { mutableStateOf<SupportDraft?>(null) }
+    var baseline by remember { mutableStateOf<SupportDraft?>(null) }
     var editingText by remember { mutableStateOf("") }
     var sources by remember { mutableStateOf(emptyList<SourceRef>()) }
     var error by remember { mutableStateOf(false) }
@@ -47,26 +48,33 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
     }
     suspend fun reload() {
         val category = CreateTicket.Category.entries.find { it.name == route.category } ?: CreateTicket.Category.OTHER
-        val hint = route.source?.takeIf { id -> repo.sources(category).any { it.id == id } }
         val initial = SupportDraft(ticket = ticket?.toString(), related = route.related?.toString(),
-            source = hint?.toString(), category = category)
+            source = route.source?.toString(), category = category)
+        // The stored draft comes first: it is local and must open even when the network does not.
         var stored = withContext(Dispatchers.IO) { repo.restore(slot, initial) }
         editingText = stored.text
+        draft = stored
+        baseline = initial
         if (stored.checking) {
-            draft = stored
             val recorded = withContext(Dispatchers.IO) { repo.reconcile(slot, stored.key) }
             if (recorded != null) { finish(recorded); return }
             stored = withContext(Dispatchers.IO) { repo.restore(slot, initial) }
+            draft = stored
         }
-        if (ticket == null && !stored.retryOriginal) {
-            sources = repo.sources(stored.category)
-            if (stored.category == CreateTicket.Category.AI && sources.isEmpty()) {
-                stored = withContext(Dispatchers.IO) { repo.edit(slot, stored.key) { it.changeCategory(CreateTicket.Category.OTHER) } }
-            } else if (stored.source != null && sources.none { it.id.toString() == stored.source }) {
-                stored = withContext(Dispatchers.IO) { repo.edit(slot, stored.key) { it.copy(source = null) } }
-            }
+        if (ticket != null || stored.retryOriginal) return
+        // An unreachable source list leaves the references as they are; only a list that loaded can drop one.
+        val options = (try { withContext(Dispatchers.IO) { repo.sources(stored.category) } }
+            catch (e: CancellationException) { throw e } catch (_: Exception) { null }) ?: return
+        sources = options
+        val fix: ((SupportDraft) -> SupportDraft)? = when {
+            stored.category == CreateTicket.Category.AI && options.isEmpty() -> { it -> it.changeCategory(CreateTicket.Category.OTHER) }
+            stored.source != null && options.none { it.id.toString() == stored.source } -> { it -> it.copy(source = null) }
+            else -> null
         }
-        draft = stored
+        if (fix != null) {
+            baseline = fix(initial)
+            draft = withContext(Dispatchers.IO) { repo.edit(slot, stored.key, fix) }
+        }
     }
     LaunchedEffect(repo, slot, retry) {
         busy = true
@@ -85,6 +93,7 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
         if (busy || !repo.permitted()) return
         busy = true
         error = false
+        notify = 0
         queue.trySend { try { block() } finally { busy = false } }
     }
     val d = draft
@@ -107,7 +116,9 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
             draft = withContext(Dispatchers.IO) { repo.upload(slot, key, selected.files.last().key) }
         }
     }
-    val dirty = d != null && (editingText.isNotBlank() || d.files.isNotEmpty() || d.source != null || d.checking)
+    val base = baseline
+    val dirty = d != null && (editingText.isNotBlank() || d.files.isNotEmpty() || d.checking ||
+        d.source != base?.source || d.category != base?.category)
     fun back() { if (dirty) leave = true else navigator.back() }
     BackHandler(enabled = dirty) { leave = true }
     if (leave) AlertDialog(onDismissRequest = { leave = false }, text = { Text(stringResource(R.string.support_leave)) },
@@ -145,10 +156,10 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
             }
             var choosing by remember { mutableStateOf(false) }
             Box {
-                TextButton(onClick = { choosing = true }, enabled = canEdit) { Text(d.source ?: stringResource(R.string.support_source)) }
+                TextButton(onClick = { choosing = true }, enabled = canEdit) { Text(d.source?.let { sourceLabel(d.category.name, it) } ?: stringResource(R.string.support_source)) }
                 DropdownMenu(choosing, { choosing = false }) {
                     (listOf(null) + sources).forEach { ref ->
-                        DropdownMenuItem({ Text(ref?.id?.toString() ?: stringResource(R.string.support_none)) }, onClick = {
+                        DropdownMenuItem({ Text(ref?.let { sourceLabel(it.kind.name, it.id.toString()) } ?: stringResource(R.string.support_none)) }, onClick = {
                             choosing = false
                             action { draft = withContext(Dispatchers.IO) { repo.edit(slot, d.key) { it.copy(source = ref?.id?.toString()) } } }
                         })
@@ -159,6 +170,7 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
         OutlinedTextField(value = editingText, onValueChange = { value ->
             if (value.length <= 8000 && repo.permitted()) {
                 editingText = value
+                notify = 0
                 queue.trySend { draft = withContext(Dispatchers.IO) { repo.edit(slot, d.key) { it.copy(text = value) } } }
             }
         }, enabled = canEdit, label = { Text(stringResource(R.string.support_description)) }, modifier = Modifier.fillMaxWidth())
@@ -177,7 +189,10 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
                 null -> R.string.support_unsent
                 else -> R.string.support_unsafe
             }))
-            SupportAction(R.string.common_retry, canEdit) { action { draft = withContext(Dispatchers.IO) { repo.upload(slot, d.key, file.key) } } }
+            // Only an unsent file or one still being scanned has anything left to check.
+            if (file.state == null || file.state == SupportUploadStatus.State.PENDING) {
+                SupportAction(R.string.common_retry, canEdit) { action { draft = withContext(Dispatchers.IO) { repo.upload(slot, d.key, file.key) } } }
+            }
             SupportAction(R.string.support_remove, canEdit) { action { draft = withContext(Dispatchers.IO) { repo.remove(slot, d.key, file.key) } } }
         }
         Notice(stringResource(if (d.checking) R.string.support_checking else R.string.support_unsent))
@@ -188,3 +203,7 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
         }
     }
 }
+
+/** References carry only a kind and an id: show the localized kind with a short id, never a raw UUID. */
+@Composable
+private fun sourceLabel(kind: String, id: String) = stringResource(categoryLabel(kind)) + " · " + id.take(8)

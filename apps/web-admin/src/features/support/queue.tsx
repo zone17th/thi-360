@@ -10,7 +10,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useRef} from "react";
 import {EventTime} from "@/features/audit/event-time";
 import {categories,cleanFilter,listHref,queueQuery,states} from "./filters";
-import {scopeOptions,useDesk,Notice,type Desk} from "./shared";
+import {denied,scopeOptions,useDesk,Notice,type Desk} from "./shared";
 
 type Item=NonNullable<Awaited<ReturnType<typeof searchSupportQueue>>["items"]>[number];
 type Row=Item & {ticketId:string};
@@ -77,7 +77,8 @@ export function Queue(){
  <QuerySelect name="assigneeRealm" initial={params.get("assigneeRealm")??"APP"} label={t("realm")} options={(["APP","MASTER"] as const).map(v=>({value:v,label:t(v)}))}/>
  <div className={FILTER_TOGGLES}>{(["unassigned","oldestFirst"] as const).map(key=><label className="inline-flex items-center gap-2 text-label" key={key}><input name={key} type="checkbox" value="1" defaultChecked={params.get(key)==="1"}/>{t(key==="oldestFirst"?"oldest":key)}</label>)}</div>
  </div></details></form></Card>
- {query.isError||!items?<Notice desk={desk} error={query.error} reload={()=>void query.refetch()}/>:<>
+ {!items||(query.isError&&denied(query.error))?<Notice desk={desk} error={query.error} reload={()=>void query.refetch()}/>:<>
+ {query.isError&&<Notice desk={desk} error={query.error} reload={()=>void query.refetch()}/>}
  <p role="status">{t("total")}: {query.data?.total} · {t(params.get("oldestFirst")==="1"?"oldest":"latest")}</p>
  <QueueRows items={items} filters={filters} t={t}/>
  {query.data?.nextCursor&&<a href={listHref(next.toString())}>{t("next")}</a>}</>}

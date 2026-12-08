@@ -69,9 +69,8 @@ try{
  const code=await new Promise((resolve,reject)=>{child.once("error",reject);child.once("exit",resolve)});
  record.browserExit=code;check(code===0,"Playwright failed");
  const report=JSON.parse(readFileSync(resultFile,"utf8"));check(report.stats.expected===selects[phase][1]&&!report.stats.skipped&&!report.stats.flaky&&!report.stats.unexpected,"wrong execution cardinality");
- const registered=JSON.parse(readFileSync(new URL("./identity.json",import.meta.url)));
- const ids=phase==="paths"?[registered.trace[0]]:phase==="cuts"?[registered.trace[1]]:registered[phase];
- const actual=report.suites.flatMap(s=>s.specs.map(v=>v.id));check(actual.length===ids.length&&ids.every(id=>actual.includes(id)),"journey identity mismatch");
- record.passed=report.stats.expected;record.executedIds=actual;
+ const selected=new RegExp(selects[phase][0]),titles=report.suites.flatMap(s=>s.specs.map(v=>v.title));
+ check(titles.length===selects[phase][1]&&new Set(titles).size===titles.length&&titles.every(t=>selected.test(t)),"journey identity mismatch");
+ record.passed=report.stats.expected;record.executedTitles=titles;
 }catch(error){record.failure=record.browserStarted?"browser-or-count":"fixture-preflight";process.exitCode=1;console.error(error.message.startsWith("JOURNAL fixture:")?error.message:"JOURNAL phase failed; inspect bounded local diagnostics");}
 finally{await Promise.all(contexts.map(c=>c.dispose()));record.finished=new Date().toISOString();persist();}

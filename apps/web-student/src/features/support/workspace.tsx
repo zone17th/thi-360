@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryCache, QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
+import { XSRF_COOKIE_NAME } from "@thi360/web-kit/client";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { DetailHeader, PageHeader } from "@thi360/ui";
@@ -15,7 +16,7 @@ import { returnPath } from "./context";
 import { SupportList } from "./list";
 import { SupportForm } from "./support-form";
 import { SupportHttpError } from "@thi360/api-client";
-import { IntakeDenied, isSessionDenial, openJournal, sessionMarker, supportApi, verifyOwner, type Category, type SupportApi } from "./submission";
+import { AttemptActive, IntakeDenied, isSessionDenial, openJournal, sessionMarker, supportApi, verifyOwner, type Category, type SupportApi } from "./submission";
 import { linkStyle, QueryNotice, SupportThread } from "./thread";
 
 type Screen = { view: "list" } | { view: "new" } | { view: "detail"; id: string };
@@ -58,7 +59,7 @@ export function SupportWorkspace({ screen }: { screen: Screen }) {
     void check();
     function changed(event: Event) {
       const mutation = event as Event & { changed?: { name: string }[]; deleted?: { name: string }[] };
-      if ([...(mutation.changed ?? []), ...(mutation.deleted ?? [])].some(cookie => cookie.name === "thi360_xsrf")) { hide(); void check(); }
+      if ([...(mutation.changed ?? []), ...(mutation.deleted ?? [])].some(cookie => cookie.name === XSRF_COOKIE_NAME)) { hide(); void check(); }
     }
     const cookies = "cookieStore" in window ? window.cookieStore : null;
     cookies?.addEventListener("change", changed);
@@ -120,7 +121,7 @@ function Views({ identity: { session, marker }, screen, revoke }: {
   const authorize = async () => {
     await verify();
     const exams = await loadMyExams();
-    if (exams.items.some(item => !!item.activeAttemptId)) throw new Error();
+    if (exams.items.some(item => !!item.activeAttemptId)) throw new AttemptActive();
     await verify();
   };
   const kind = params.get("kind");

@@ -62,7 +62,7 @@ struct SupportConversation: View {
                             .disabled(fetchingReceipt).accessibilityIdentifier("support.receipt.read")
                         if receiptFailed { Text(s("support.failed")) }
                     }
-                    if let due = ticket.publicDeadlineAt { LabeledContent(s("support.deadline")) { Text(due,style: .date) } }
+                    if let due = ticket.publicDeadlineAt { LabeledContent(s("support.deadline")) { Text(verbatim: SupportInbox.time(due)) } }
                     if let linked = ticket.relatedTicketId {
                         Button(s("support.related")) { open(.detail(linked)) }
                     }
@@ -71,7 +71,7 @@ struct SupportConversation: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(s("support." + m.author)).font(.headline)
                         Text(verbatim: m.text).accessibilityIdentifier("support.message." + m.id.uuidString.lowercased())
-                        Text(m.receivedAt, style: .date).font(.caption)
+                        Text(verbatim: SupportInbox.time(m.receivedAt)).font(.caption)
                         ForEach(m.files) { file in
                             Button { show(file) } label: {
                                 Label(file.name, systemImage: "paperclip").frame(minHeight:44)

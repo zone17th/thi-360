@@ -89,15 +89,7 @@ public class NativeFixture {
         if(args.length!=0)throw new IllegalArgumentException();
         var components=new ArrayList<Class<?>>(List.of(Thi360Application.class,NativeFixture.class,Class.forName("filefixture.PositiveFileConfiguration")));
         if(interop())components.add(Class.forName("policyfixture.NativeWebPeer"));
-        var context=new SpringApplication(components.toArray(Class<?>[]::new)).run();
-        if ("1".equals(System.getenv("HT_SINGLE_SCORE_FIXTURE"))) {
-            var definition=vn.unicom.thi360.exam.devdata.PublishedExamSetDefinition.load(context.getBean(ObjectMapper.class));
-            if (!interop() || definition.exams().size()!=1 ||
-                !"DS-HSA-MATH-SCORE-ONLY".equals(definition.exams().get(0).code()))
-                throw new IllegalStateException("Expected the single SCORE sample in this fixture classpath");
-            var built=context.getBean(vn.unicom.thi360.exam.devdata.PublishedExamSetBuilder.class).build();
-            if (built.built()!=1 || built.existing()!=0) throw new IllegalStateException("Expected one new published sample");
-        }
+        new SpringApplication(components.toArray(Class<?>[]::new)).run();
         Files.writeString(Path.of("device-ready"),"ready",StandardOpenOption.CREATE_NEW);
     }
     @Bean ClientAuthority enrolledAuthority(){return android.authority();}

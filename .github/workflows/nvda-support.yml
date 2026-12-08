@@ -31,6 +31,7 @@ jobs:
           node-version: 22
       - run: pnpm --filter @thi360/web-student... --filter @thi360/web-admin... --filter @thi360/e2e... install --frozen-lockfile
       - run: pnpm --filter @thi360/e2e exec playwright install chromium
+      - run: pnpm --filter @thi360/e2e run test:nvda-unit
       - name: Verify NV Access software and check the focused controls
         shell: pwsh
         env:

@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getReportDictionary } from "@thi360/api-client";
 import { Button, Card, DetailHeader, NavTabs, NavTab, PageHeader } from "@thi360/ui";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/features/session/session-provider";
@@ -11,8 +11,8 @@ import { createBrowserApiClient } from "@/lib/api/client";
 import {
   apply,
   failure,
-  language,
   reopen,
+  reportLabels,
   type Filter,
   type Group,
   type Mode,
@@ -33,7 +33,7 @@ function ReturnLink(props: React.ComponentProps<typeof Link>) {
 export function Board({ reconcile = false }: { reconcile?: boolean }) {
   const session = useSession(),
     locale = useLocale(),
-    t = language(locale);
+    t = reportLabels(useTranslations("reports"));
   const params = useSearchParams();
   if (
     session.status !== "ready" ||

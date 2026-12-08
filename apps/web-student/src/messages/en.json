@@ -2034,8 +2034,6 @@
   },
   "support": {
     "menuLabel": "Support",
-    "list": "Support requests",
-    "create": "Send a support request",
     "detail": "Request {code}"
   },
   "supportFlow": {
@@ -2113,7 +2111,6 @@
     "notReady": "Check or remove files that are not ready before sending.",
     "sessionChanged": "Your session changed. Reload to continue.",
     "entry": "Return to related item",
-    "saved": "Received by the server.",
     "expired": "Cannot continue with the current session.",
     "deadlineUnavailable": "There is no published response deadline for this request.",
     "latest": "Latest public activity"

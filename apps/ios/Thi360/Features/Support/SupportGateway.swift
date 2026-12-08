@@ -58,7 +58,6 @@ struct SupportGateway: SupportSubmissionService {
         return try await MobileAPIClient.decodeJSONBody(SupportPage<SupportMessage>.self, from: r.body.any)
     }
 
-    private func queryEnum(_ value: String) -> String { value }
     private func queryEnum<T: RawRepresentable>(_ value: String) throws -> T where T.RawValue == String {
         guard let result = T(rawValue:value) else { throw SupportFailure.service }
         return result

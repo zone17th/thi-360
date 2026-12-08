@@ -1,10 +1,10 @@
 import { strict as assert } from "node:assert";
-import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, open, readFile, rm } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { TestInfo } from "@playwright/test";
+import { runMaven } from "../maven-run";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const helper = join(root, "e2e/tests/helpers/board-browser");
@@ -17,18 +17,6 @@ function specs(suite: Suite): Spec[] {
   return [...suite.specs ?? [], ...(suite.suites ?? []).flatMap(specs)];
 }
 
-async function stopTree(child: ChildProcess) {
-  if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
-  if (process.platform === "win32") {
-    const kill = spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"],
-      {windowsHide: true, stdio: "ignore"});
-    await new Promise<void>(resolve => { kill.once("error", () => resolve()); kill.once("exit", () => resolve()); });
-  } else {
-    try { process.kill(-child.pid, "SIGKILL"); }
-    catch (err) { if ((err as NodeJS.ErrnoException).code !== "ESRCH") throw err; }
-  }
-}
-
 /** The standard Playwright suite has no report actor or isolated database.
  * BoardJourneyIT owns those fixtures and launches the inner browser config. */
 export async function runBoardHost(info: TestInfo) {
@@ -39,36 +27,13 @@ export async function runBoardHost(info: TestInfo) {
   const buildId = (await readFile(join(root, "apps/web-admin/.next/BUILD_ID"), "utf8")
     .catch(() => { throw Error("Build @thi360/web-admin before running the report journey."); })).trim();
   assert.ok(buildId, "Missing web-admin build ID");
-  const log = await open(join(out, "maven.log"), "wx");
-  const windows = process.platform === "win32";
   const args = ["-B", "-ntp", "-Dit.test=BoardJourneyIT", "test-compile", "failsafe:integration-test", "failsafe:verify"];
   try {
-    const child = spawn(windows ? "cmd.exe" : "./mvnw",
-      windows ? ["/d", "/c", ".\\mvnw.cmd " + args.join(" ")] : args, {
-        cwd: join(root, "backend"), windowsHide: true, detached: !windows,
-        stdio: ["ignore", log.fd, log.fd],
-        env: {...process.env, BOARD_HOST_STAGE: root, BOARD_HOST_OUTPUT: out,
-          BOARD_HOST_DRIVER: join(helper, "driver.mjs"), BOARD_HOST_CONFIG: join(helper, "playwright.config.mjs"),
-          BOARD_EXPECT_BUILD_ID: buildId, THI360_CTX_SECRET: randomBytes(32).toString("hex"),
-          NEXT_TELEMETRY_DISABLED: "1"},
-      });
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      const code = await Promise.race([
-        new Promise<number | null>((resolve, reject) => {
-          child.once("error", reject); child.once("close", resolve);
-        }),
-        new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(Error("Report fixture exceeded its time limit")), limitMs);
-        }),
-      ]);
-      assert.equal(code, 0, "BoardJourneyIT failed; see board-fixture/maven.log");
-    } finally {
-      clearTimeout(timer);
-      await stopTree(child);
-    }
+    const code = await runMaven(args, {log: join(out, "maven.log"), limitMs, env: {...process.env, BOARD_HOST_STAGE: root,
+      BOARD_HOST_OUTPUT: out, BOARD_HOST_DRIVER: join(helper, "driver.mjs"), BOARD_HOST_CONFIG: join(helper, "playwright.config.mjs"),
+      BOARD_EXPECT_BUILD_ID: buildId, THI360_CTX_SECRET: randomBytes(32).toString("hex"), NEXT_TELEMETRY_DISABLED: "1"}});
+    assert.equal(code, 0, "BoardJourneyIT failed; see board-fixture/maven.log");
   } finally {
-    await log.close();
     for (const name of ["owner.state", "foreign.state"]) await rm(join(out, name), {force: true});
   }
 

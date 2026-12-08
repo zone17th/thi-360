@@ -391,7 +391,7 @@ class ContractFixturesTest {
                 override fun warn(tag: String, message: String) = Unit
             },
         )
-        val api = stack.supportEvidenceApi()
+        val api = stack.supportEvidenceApi(stack.authenticatedOkHttpClient)
         for ((ext, media) in mapOf("png" to "image/png", "jpeg" to "image/jpeg", "pdf" to "application/pdf")) {
             val selected = File(ContractFixtureLoader.openApiSpecFile().parentFile, "evidence/sample.$ext")
             val bytes = selected.readBytes()

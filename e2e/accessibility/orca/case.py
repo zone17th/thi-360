@@ -5,16 +5,15 @@ import re
 import secrets
 import subprocess
 import time
-from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
+from speech import settled_offset, speech_log
 
 
-speech_log = Path("/tmp/speechd-debug/espeak-ng.log")
 origin = "http://localhost:3000"
 
 
@@ -42,8 +41,7 @@ def press(key):
 
 
 def hear(key, pattern):
-    time.sleep(.45)
-    offset = speech_log.stat().st_size
+    offset = settled_offset()
     press(key)
     return wait(f"No matching fresh speech after {key}: {pattern}", lambda: next(
         (phrase for phrase in speech_after(offset) if re.fullmatch(pattern, phrase, re.I)), None))
@@ -99,8 +97,9 @@ def run(driver):
     for _ in range(32):
         if focused(language):
             break
+        before = driver.execute_script("return document.activeElement")
         press("Tab")
-        time.sleep(.24)
+        wait("Tab did not move focus", lambda: driver.execute_script("return document.activeElement") != before)
     assert focused(language), "Cannot tab to language control"
     button = r"Account menu collapsed push button\.?"
     header = [step("Tab", button, trigger), step("shift+Tab", r"Change language collapsed push button\.?", language),

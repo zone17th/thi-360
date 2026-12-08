@@ -3,7 +3,7 @@ export function check(ok,msg){if(!ok)throw Error("JOURNAL fixture: "+msg)}
 export function uuid(v){check(typeof v==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v),"expected receipt/object UUID");return v}
 function shape(o,keys){check(o && !Array.isArray(o) && typeof o==="object" && Object.keys(o).sort().join()===keys.slice().sort().join(),"wrong relay fields")}
 const root="/api/v1/admin/audit-events";
-const labels=JSON.parse(readFileSync(new URL('../../../../apps/web-admin/src/features/audit/vi.json',import.meta.url)));
+const labels=JSON.parse(readFileSync(new URL('../../../../apps/web-admin/src/messages/vi.json',import.meta.url))).journal;
 export const plans={
   correctionForward:["FORWARD","REFUND_CONFIRMED",["AUDIT_EVENT"]],
   correctionReverse:["REVERSE","REFUND_REVERSED",["AUDIT_EVENT"]],

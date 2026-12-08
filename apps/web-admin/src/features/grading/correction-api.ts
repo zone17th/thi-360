@@ -1,10 +1,10 @@
-﻿import type { paths } from "@thi360/api-client";
+import type { paths } from "@thi360/api-client";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { toGradingApiError } from "./errors";
 
 const root = "/api/v1/admin/grading/corrections";
 const byId = "/api/v1/admin/grading/corrections/{id}";
-export type Creation = paths[typeof root]["post"]["requestBody"]["content"]["application/json"];
+type Creation = paths[typeof root]["post"]["requestBody"]["content"]["application/json"];
 
 function result<T>(reply: { data?: T; error?: unknown; response: Response }): T {
   if (!reply.response.ok || !reply.data) throw toGradingApiError(reply.response.status, reply.error);

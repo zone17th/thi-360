@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 import XCTest
 @testable import Thi360
 
@@ -27,6 +28,25 @@ final class SupportChannelTests: XCTestCase {
         XCTAssertNil(config.httpCookieStorage)
         XCTAssertFalse(config.httpShouldSetCookies)
         XCTAssertTrue(NativeRedirectPolicy.session.delegate is NativeRedirectPolicy)
+    }
+
+    func testOfflineInboxReadIsRecognisedThroughTheClientErrorWrapper() {
+        let wrapped = ClientError(operationID: "listMySupportTickets", operationInput: "", causeDescription: "Transport threw an error.",
+                                  underlyingError: URLError(.notConnectedToInternet))
+        XCTAssertTrue(MobileApiError.classify(wrapped).isOfflineOrConnectivity)
+        XCTAssertFalse(MobileApiError.classify(SupportFailure.service).isOfflineOrConnectivity)
+    }
+
+    func testSupportTimesUseTheVietnamFormat() {
+        XCTAssertEqual(SupportInbox.time(Date(timeIntervalSince1970: 0)), "07:00, 01/01/1970")
+    }
+
+    func testSourceLabelShowsTheKindAndAShortReference() throws {
+        let id = try XCTUnwrap(UUID(uuidString: "3F2A9C1B-0000-4000-8000-000000000001"))
+        let label = SupportSource(kind: .order, id: id).label(.en)
+        XCTAssertTrue(label.hasSuffix(" · 3f2a9c1b"))
+        XCTAssertFalse(label.contains(id.uuidString.lowercased()))
+        XCTAssertNotEqual(label, "support.ORDER · 3f2a9c1b")
     }
 
     func testPresentationUsesOnlyTheSessionIdentifier() {

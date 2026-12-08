@@ -1,17 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@thi360/ui";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { loadSession, SESSION_QUERY_KEY } from "@/features/session/api";
 import { getErrorStatus } from "@/lib/api/query-client";
 import { rememberEventReturn } from "./return-link";
-import en from "./en.json";
-import vi from "./vi.json";
-
-export function useLabels() {
-  return useLocale().startsWith("en") ? en : vi;
-}
 export const auditOptions = {
   gcTime: 0,
   retry: false,
@@ -27,7 +21,7 @@ export function Notice({
   error: unknown;
   retry?: () => void;
 }) {
-  const t = useLabels(),
+  const t = useTranslations("journal"),
     status = getErrorStatus(error);
   const denied = status === 403 || status === 404 || status === 401;
   useEffect(() => {
@@ -35,8 +29,8 @@ export function Notice({
   }, [denied]);
   return (
     <div role="alert">
-      {status === 401 ? t.expired : denied ? t.denied : t.error}{" "}
-      {retry && !denied && <Button onClick={retry}>{t.retry}</Button>}
+      {status === 401 ? t("expired") : denied ? t("denied") : t("error")}{" "}
+      {retry && !denied && <Button onClick={retry}>{t("retry")}</Button>}
     </div>
   );
 }
@@ -53,13 +47,13 @@ export function Gate({ children }: { children: (scope: string) => ReactNode }) {
     queryFn: loadSession,
     ...auditOptions,
   });
-  const t = useLabels();
+  const t = useTranslations("journal");
   if (session.isError)
     return (
       <Notice error={session.error} retry={() => void session.refetch()} />
     );
   if (!session.data || (!session.isFetchedAfterMount && session.isFetching))
-    return <p role="status">{t.loading}</p>;
+    return <p role="status">{t("loading")}</p>;
   if (!session.data.permissions.includes("AUDIT.VIEW"))
     return <Notice error={{ status: 403 }} />;
   const scope = JSON.stringify([
@@ -73,7 +67,7 @@ export function Gate({ children }: { children: (scope: string) => ReactNode }) {
   );
 }
 export function Back({ href, className="underline", children }: { href: string; className?:string; children?:ReactNode }) {
-  const t = useLabels();
+  const t = useTranslations("journal");
   function go(target: string) {
     const previous = document.referrer ? new URL(document.referrer) : null;
     const fallback = new URL(target, location.href);
@@ -94,9 +88,10 @@ export function Back({ href, className="underline", children }: { href: string; 
   }
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      // An open menu, dialog or popover handles Escape itself (Radix marks it handled).
-      const layer = e.target instanceof Element && e.target.closest('[role="dialog"],[role="alertdialog"],[role="menu"],[data-radix-popper-content-wrapper]');
-      if (e.key === "Escape" && !e.defaultPrevented && !layer) {
+      // An open menu, dialog or popover handles Escape itself (Radix marks it handled),
+      // and Escape inside a form field belongs to that field.
+      const owner = e.target instanceof Element && e.target.closest('[role="dialog"],[role="alertdialog"],[role="menu"],[data-radix-popper-content-wrapper],input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+      if (e.key === "Escape" && !e.defaultPrevented && !owner) {
         e.preventDefault();
         go(href);
       }
@@ -115,7 +110,7 @@ export function Back({ href, className="underline", children }: { href: string; 
         }
       }}
     >
-      {children ?? t.back}
+      {children ?? t("back")}
     </a>
   );
 }

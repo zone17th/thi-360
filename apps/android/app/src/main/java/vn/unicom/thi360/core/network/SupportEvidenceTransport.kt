@@ -13,7 +13,7 @@ import vn.unicom.thi360.core.network.generated.api.EvidenceControllerApi
 import vn.unicom.thi360.core.network.generated.infrastructure.ApiClient
 import vn.unicom.thi360.core.network.generated.infrastructure.Serializer
 
-fun Thi360SessionStack.supportEvidenceApi(callFactory: okhttp3.Call.Factory = authenticatedOkHttpClient): EvidenceControllerApi = ApiClient(
+fun Thi360SessionStack.supportEvidenceApi(callFactory: okhttp3.Call.Factory): EvidenceControllerApi = ApiClient(
     baseUrl = baseUrl,
     callFactory = callFactory,
     converterFactories = listOf(

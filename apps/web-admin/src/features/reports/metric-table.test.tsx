@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createApiClient } from "@thi360/api-client";
 import { Board } from "./board";
-import { language, type Summary } from "./model";
+import { createTranslator, type AbstractIntlMessages } from "next-intl";
+import enMessages from "@/messages/en.json";
+import viMessages from "@/messages/vi.json";
+import { reportLabels, type Summary } from "./model";
 import { MetricTable, ReportRows } from "./metric-table";
 
 async function selectFilter(label:string,option:string){
@@ -22,7 +25,12 @@ vi.mock("@/features/session/session-provider", () => ({
     session: { ...session, id: "owner", realm: "MASTER" },
   }),
 }));
-vi.mock("next-intl", () => ({ useLocale: () => "en" }));
+vi.mock("next-intl", async (importActual) => {
+  const actual = await importActual<typeof import("next-intl")>();
+  const messages: import("next-intl").AbstractIntlMessages = (await import("@/messages/en.json")).default;
+  return { ...actual, useLocale: () => "en",
+    useTranslations: (namespace: string) => actual.createTranslator({ locale: "en", messages, namespace }) };
+});
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(location.search),
 }));
@@ -179,6 +187,8 @@ it("preserves a queued ticket job on the next protected page", async () => {
   ).toBeNull();
   expect(calls.filter((r) => r.method === "POST")).toHaveLength(1);
 });
+const language = (locale: "vi" | "en") =>
+  reportLabels(createTranslator({ locale, messages: (locale === "vi" ? viMessages : enMessages) as AbstractIntlMessages, namespace: "reports" }));
 const t = language("en");
 it("opens a different draft group without changing the retained result or export intent", async () => {
   const calls=board("received",{"snapshots/original/tickets":()=>Response.json({snapshotId:"original",

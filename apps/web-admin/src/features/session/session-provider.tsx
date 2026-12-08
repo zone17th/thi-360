@@ -7,6 +7,7 @@ import { hasPermission, type PermissionRequirement } from "./permissions";
 import type { Session } from "./types";
 import type { OperationId } from "@/lib/navigation";
 import { createBrowserApiClient } from "@/lib/api/client";
+import { ApiStatusError, getErrorStatus } from "@/lib/api/query-client";
 
 export type SessionState =
   | { status: "loading" }
@@ -41,13 +42,15 @@ export function SessionProvider({
     enabled: !!mayOpen && !error,
     queryFn: async () => {
       const r = await createBrowserApiClient().GET("/api/v1/admin/operations/entries",{cache:"no-store"});
-      if (!r.response.ok || !r.data) throw new Error("Navigation unavailable");
+      if (!r.response.ok || !r.data) throw new ApiStatusError(r.response.status, "Navigation unavailable");
       return (["desk","reports","journal"] as const).filter(entry=>r.data?.[entry]===true);
     },
     retry:false, gcTime:0, refetchInterval:15000, refetchOnWindowFocus:"always",
   });
-  const entries = useMemo(()=>mayOpen && !error && !navigation.isError && navigation.data
-    ? new Set(navigation.data) : undefined,[mayOpen,error,navigation.isError,navigation.data]);
+  // A failed poll keeps the last confirmed entries; only a refused read (401/403) withdraws them.
+  const refused = navigation.isError && [401, 403].includes(getErrorStatus(navigation.error) ?? 0);
+  const entries = useMemo(()=>mayOpen && !error && !refused && navigation.data
+    ? new Set(navigation.data) : undefined,[mayOpen,error,refused,navigation.data]);
 
   const value = useMemo<SessionContextValue>(() => {
     if (data) {
