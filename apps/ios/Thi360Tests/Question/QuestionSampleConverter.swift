@@ -130,15 +130,13 @@ enum QuestionTestFixtures {
                     correct: opt["correct"] as? Bool
                 )
             }
-            let rule = (body["scoringRule"] as? String).flatMap(MultipleChoiceRule.init(rawValue:))
             return .multipleChoice(
                 id: id,
                 displayNo: displayNo,
                 points: points,
                 stem: stem,
                 optionOrder: optionOrder,
-                options: opts,
-                scoringRule: rule
+                options: opts
             )
         case .shortAnswer:
             let fmt = (body["answerFormat"] as? String).flatMap(AnswerFormat.init(rawValue:))

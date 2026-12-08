@@ -51,8 +51,7 @@ final class AnswerValueFuzzTests: XCTestCase {
                 ChoiceOption(id: "m2", content: "<p>2</p>"),
                 ChoiceOption(id: "m3", content: "<p>3</p>"),
                 ChoiceOption(id: "m4", content: "<p>4</p>")
-            ],
-            scoringRule: .partial
+            ]
         )
         let shortItem = QuestionItem.shortAnswer(
             id: "fuzz-short",
@@ -253,7 +252,7 @@ final class AnswerValueFuzzTests: XCTestCase {
                 XCTAssertTrue(validIds.contains(optionId), "Step \(step): unknown optionId \(optionId)")
             }
 
-        case let .multipleChoice(_, _, _, _, _, options, _):
+        case let .multipleChoice(_, _, _, _, _, options):
             let validIds = Set(options.map(\.id))
             let optionIds = payload["optionIds"] as? [String] ?? []
             XCTAssertEqual(Set(optionIds).count, optionIds.count, "Step \(step): duplicate optionIds")

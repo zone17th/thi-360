@@ -56,6 +56,7 @@ public sealed interface QuestionBody {
      * Trắc nghiệm nhiều đáp án: 2-10 phương án, ít nhất 2 phương án đúng (PBI-03 mục 10). Cách chấm thuộc biểu điểm
      * của bài thi (UNI-3077); {@code scoringRule} trong snapshot cũ được bỏ qua khi đọc.
      */
+    @JsonIgnoreProperties("scoringRule")
     record MultipleChoiceBody(
         QuestionType type,
         List<ChoiceOption> options,
@@ -136,6 +137,7 @@ public sealed interface QuestionBody {
      * Đúng/Sai: 2-8 mệnh đề, mỗi mệnh đề có đáp án. Cách chấm thuộc biểu điểm của bài thi (UNI-3077);
      * {@code scoringMethod}/{@code scoreTable} trong snapshot cũ được bỏ qua khi đọc.
      */
+    @JsonIgnoreProperties({"scoringMethod", "scoreTable"})
     record TrueFalseBody(
         QuestionType type,
         List<TrueFalseStatement> statements) implements QuestionBody {

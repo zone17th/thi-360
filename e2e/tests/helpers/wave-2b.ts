@@ -1390,13 +1390,12 @@ function bodyOf(
   switch (type) {
     case "MULTIPLE_CHOICE": {
       const count = Math.max(2, Math.min(10, shape?.options ?? 4));
-      return { type, options: Array.from({ length: count }, (_, index) => option(String.fromCharCode(65 + index), index < 2)), scoringRule: "ALL_OR_NOTHING", shuffleOptions: true };
+      return { type, options: Array.from({ length: count }, (_, index) => option(String.fromCharCode(65 + index), index < 2)), shuffleOptions: true };
     }
     case "SHORT_ANSWER":
       return { type, answers: ["1"], inputHint: null, answerFormat: block?.answerFormats?.[0] ?? null };
     case "TRUE_FALSE": {
       const count = Math.max(2, Math.min(8, shape?.statements ?? 4));
-      const method = block?.expectedScoring?.trueFalseMethod ?? "PER_STATEMENT";
       return {
         type,
         statements: Array.from({ length: count }, (_, index) => ({
@@ -1404,7 +1403,6 @@ function bodyOf(
           content: `<p>Mệnh đề ${index + 1}.</p>`,
           answer: index % 2 === 0,
         })),
-        scoringMethod: method,
       };
     }
     case "MATCHING": {

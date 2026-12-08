@@ -622,4 +622,61 @@ class QuestionBodyValidationTests {
         assertTrue(QuestionBodyValidator.validateSave(
             input(QuestionType.QUESTION_SET, questionSetBody(200)), null).isEmpty());
     }
+
+    /** UNI-3077: bản ghi JSON cũ còn scoringRule/scoringMethod/scoreTable vẫn đọc được bằng ObjectMapper mặc định (Hibernate). */
+    @Test
+    void legacyScoringFieldsIgnoredByStrictObjectMapper() throws Exception {
+        var strictMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        QuestionBody multiple = strictMapper.readValue("""
+            {
+              "type": "MULTIPLE_CHOICE",
+              "scoringRule": "PARTIAL",
+              "shuffleOptions": false,
+              "options": [
+                {"id": "a", "content": "<p>A</p>", "correct": true},
+                {"id": "b", "content": "<p>B</p>", "correct": true}
+              ]
+            }
+            """, QuestionBody.class);
+        assertTrue(multiple instanceof QuestionBody.MultipleChoiceBody);
+        assertEquals(false, ((QuestionBody.MultipleChoiceBody) multiple).shuffleOptions());
+        assertEquals(2, ((QuestionBody.MultipleChoiceBody) multiple).options().size());
+        String reserializedMultiple = strictMapper.writeValueAsString(multiple);
+        assertFalse(reserializedMultiple.contains("scoringRule"), reserializedMultiple);
+
+        QuestionBody trueFalse = strictMapper.readValue("""
+            {
+              "type": "TRUE_FALSE",
+              "scoringMethod": "COUNT_TABLE",
+              "scoreTable": [0.1, 0.25, 0.5, 1],
+              "statements": [
+                {"id": "s1", "content": "<p>Ý 1</p>", "answer": true},
+                {"id": "s2", "content": "<p>Ý 2</p>", "answer": false}
+              ]
+            }
+            """, QuestionBody.class);
+        assertTrue(trueFalse instanceof QuestionBody.TrueFalseBody);
+        assertEquals(2, ((QuestionBody.TrueFalseBody) trueFalse).statements().size());
+        String reserializedTf = strictMapper.writeValueAsString(trueFalse);
+        assertFalse(reserializedTf.contains("scoringMethod"), reserializedTf);
+        assertFalse(reserializedTf.contains("scoreTable"), reserializedTf);
+
+        QuestionSnapshot snapshot = strictMapper.readValue("""
+            {
+              "content": "<p>Đề cũ</p>",
+              "body": {
+                "type": "TRUE_FALSE",
+                "scoringMethod": "PER_STATEMENT",
+                "scoreTable": [0.5, 1],
+                "statements": [
+                  {"id": "s1", "content": "<p>1</p>", "answer": true, "points": 0.5},
+                  {"id": "s2", "content": "<p>2</p>", "answer": false, "points": 0.5}
+                ]
+              }
+            }
+            """, QuestionSnapshot.class);
+        assertTrue(snapshot.body() instanceof QuestionBody.TrueFalseBody);
+        assertEquals(2, ((QuestionBody.TrueFalseBody) snapshot.body()).statements().size());
+    }
 }

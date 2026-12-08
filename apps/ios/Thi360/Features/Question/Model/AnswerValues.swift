@@ -18,7 +18,7 @@ enum AnswerValues {
     }
 
     static func multipleChoice(item: QuestionItem, optionIds: [String]) -> AnswerValue {
-        guard case let .multipleChoice(_, _, _, _, _, options, _) = item else {
+        guard case let .multipleChoice(_, _, _, _, _, options) = item else {
             return .multipleChoice(optionIds: [])
         }
         let validIds = Set(options.map(\.id))

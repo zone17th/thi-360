@@ -112,7 +112,6 @@ function makeFullReview(resultView: "FULL_SOLUTION" | "SCORE_AND_ANSWERS" = "FUL
         earnedPoints: 0.5,
         outcome: "PARTIAL",
         body: {
-          scoringRule: "PARTIAL",
           options: [
             { id: "m1", content: "<p>2</p>" },
             { id: "m2", content: "<p>3</p>" },
@@ -178,7 +177,6 @@ function makeFullReview(resultView: "FULL_SOLUTION" | "SCORE_AND_ANSWERS" = "FUL
         earnedPoints: 0.5,
         outcome: "PARTIAL",
         body: {
-          scoringRule: "PER_STATEMENT",
           statements: [
             { id: "s1", content: "<p>1 &lt; 2</p>" },
             { id: "s2", content: "<p>3 &lt; 2</p>" },

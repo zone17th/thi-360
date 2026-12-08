@@ -434,8 +434,7 @@ public class PreviewGradingService {
             }
             case MULTIPLE_CHOICE -> {
                 List<OptionView> options = reorderById(readOptions(body.path("options")), optionOrder, OptionView::id);
-                String scoringRule = textOrNull(body, "scoringRule");
-                yield new AttemptQuestionBody.MultipleChoice(QuestionType.MULTIPLE_CHOICE, options, scoringRule);
+                yield new AttemptQuestionBody.MultipleChoice(QuestionType.MULTIPLE_CHOICE, options, null);
             }
             case SHORT_ANSWER -> new AttemptQuestionBody.ShortAnswer(
                     QuestionType.SHORT_ANSWER,

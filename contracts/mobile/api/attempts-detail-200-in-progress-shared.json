@@ -699,7 +699,7 @@
           "id" : "a",
           "content" : "<p>Option a</p>"
         } ],
-        "scoringRule" : "PARTIAL"
+        "scoringRule" : null
       },
       "attachments" : [ ]
     }, {
@@ -729,7 +729,7 @@
           "id" : "a",
           "content" : "<p>H-SCA TOAN multiple 2 option A</p>"
         } ],
-        "scoringRule" : "ALL_OR_NOTHING"
+        "scoringRule" : null
       },
       "attachments" : [ ]
     }, {
@@ -759,7 +759,7 @@
           "id" : "b",
           "content" : "<p>Two</p>"
         } ],
-        "scoringRule" : "ALL_OR_NOTHING"
+        "scoringRule" : null
       },
       "attachments" : [ ]
     }, {
@@ -789,7 +789,7 @@
           "id" : "a",
           "content" : "<p>H-SCA TOAN multiple 1 option A</p>"
         } ],
-        "scoringRule" : "ALL_OR_NOTHING"
+        "scoringRule" : null
       },
       "attachments" : [ ]
     }, {
@@ -819,7 +819,7 @@
           "id" : "d",
           "content" : "<p>Option d</p>"
         } ],
-        "scoringRule" : "ALL_OR_NOTHING"
+        "scoringRule" : null
       },
       "attachments" : [ ]
     } ]

@@ -56,8 +56,6 @@ public final class QuestionBodyValidator {
     static final int POINTS_SCALE = 4;
     private static final BigDecimal MAX_POINTS = new BigDecimal("9999.9999");
 
-    /** Sai số so điểm tổng (bảng điểm, tiêu chí, cặp) so với điểm câu. */
-
     private static final Pattern BLANK_MARKER = Pattern.compile("\\[\\[([^\\[\\]]+)\\]\\]");
     private static final Pattern OPTION_REFERENCE = Pattern.compile(
         "\\b(?:[a-j]\\s*(?:,\\s*[a-j]\\s*)*(?:va|hoac|and|or)\\s+[a-j]"

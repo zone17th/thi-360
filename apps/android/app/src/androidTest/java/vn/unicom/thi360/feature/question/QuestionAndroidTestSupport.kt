@@ -37,7 +37,6 @@ import vn.unicom.thi360.feature.question.model.ItemOutcome
 import vn.unicom.thi360.feature.question.model.ItemReview
 import vn.unicom.thi360.feature.question.model.ItemReviewKey
 import vn.unicom.thi360.feature.question.model.MatchingSideItem
-import vn.unicom.thi360.feature.question.model.MultipleChoiceScoringRule
 import vn.unicom.thi360.feature.question.model.PartReviewResult
 import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.ReviewLevel
@@ -171,7 +170,6 @@ internal object QuestionAndroidTestSupport {
                     val o = opt.jsonObject
                     ChoiceOptionItem(o["id"]!!.jsonPrimitive.content, o["content"]!!.jsonPrimitive.content)
                 },
-                scoringRule = MultipleChoiceScoringRule.fromWire(body["scoringRule"]?.jsonPrimitive?.contentOrNull),
             )
             "SHORT_ANSWER" -> QuestionItem.ShortAnswer(
                 id = id,

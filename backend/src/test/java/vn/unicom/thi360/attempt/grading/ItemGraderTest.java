@@ -767,4 +767,55 @@ class ItemGraderTest {
         assertThat(threeOfFour.outcome()).isEqualTo(ItemOutcome.PARTIAL);
         assertThat(threeOfFour.earnedPoints()).isEqualByComparingTo("0.75");
     }
+
+    /**
+     * UNI-3077: khi chấm theo quy tắc biểu điểm của đề ({@code gradeWithRule}), các trường chấm cũ trên snapshot
+     * câu hỏi ({@code scoringRule}, {@code scoringMethod}, {@code scoreTable}) bị bỏ qua hoàn toàn cả khi tính điểm
+     * lẫn khi ghi {@code gradingDetail}.
+     */
+    @Test
+    void gradeWithRuleIgnoresLegacyBankScoringFieldsInDetail() throws Exception {
+        JsonNode legacyMc = MAPPER.readTree("""
+                {"type": "MULTIPLE_CHOICE", "body": {"scoringRule": "PARTIAL", "options": [
+                  {"id": "a", "correct": true}, {"id": "b", "correct": true}, {"id": "c", "correct": false}]}}
+                """);
+        ItemGradeResult mcRes = ItemGrader.gradeWithRule(
+                QuestionType.MULTIPLE_CHOICE,
+                legacyMc,
+                new AnswerValue.MultipleChoice(List.of("a")),
+                vn.unicom.thi360.exam.spi.ScoringRule.whole(new BigDecimal("1")),
+                new BigDecimal("1"),
+                GradingPolicy.standard());
+        assertThat(mcRes.outcome()).isEqualTo(ItemOutcome.WRONG);
+        assertThat(mcRes.earnedPoints()).isEqualByComparingTo("0");
+        assertThat(mcRes.gradingDetail()).doesNotContainKey("scoringRule");
+
+        JsonNode legacyTf = MAPPER.readTree("""
+                {"type": "TRUE_FALSE", "body": {"scoringMethod": "COUNT_TABLE", "scoreTable": [0.1, 0.25, 0.5, 1],
+                  "statements": [
+                    {"id": "s1", "answer": true}, {"id": "s2", "answer": false},
+                    {"id": "s3", "answer": true}, {"id": "s4", "answer": false}]}}
+                """);
+        ItemGradeResult tfWhole = ItemGrader.gradeWithRule(
+                QuestionType.TRUE_FALSE,
+                legacyTf,
+                new AnswerValue.TrueFalse(Map.of("s1", true, "s2", false, "s3", true, "s4", true)),
+                vn.unicom.thi360.exam.spi.ScoringRule.whole(new BigDecimal("1")),
+                new BigDecimal("1"),
+                GradingPolicy.standard());
+        assertThat(tfWhole.outcome()).isEqualTo(ItemOutcome.WRONG);
+        assertThat(tfWhole.earnedPoints()).isEqualByComparingTo("0");
+        assertThat(tfWhole.gradingDetail()).doesNotContainKey("scoringMethod");
+
+        ItemGradeResult tfPerUnit = ItemGrader.gradeWithRule(
+                QuestionType.TRUE_FALSE,
+                legacyTf,
+                new AnswerValue.TrueFalse(Map.of("s1", true, "s2", false, "s3", true, "s4", true)),
+                vn.unicom.thi360.exam.spi.ScoringRule.perUnit(new BigDecimal("1"), new BigDecimal("0.25")),
+                new BigDecimal("1"),
+                GradingPolicy.standard());
+        assertThat(tfPerUnit.outcome()).isEqualTo(ItemOutcome.PARTIAL);
+        assertThat(tfPerUnit.earnedPoints()).isEqualByComparingTo("0.75");
+        assertThat(tfPerUnit.gradingDetail()).containsEntry("scoringMethod", "PER_STATEMENT");
+    }
 }

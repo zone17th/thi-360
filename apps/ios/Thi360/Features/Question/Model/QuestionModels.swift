@@ -60,11 +60,6 @@ enum AnswerFormat: String, Codable, Hashable, Sendable, CaseIterable {
     }
 }
 
-enum MultipleChoiceRule: String, Codable, Hashable, Sendable {
-    case allOrNothing = "ALL_OR_NOTHING"
-    case partial = "PARTIAL"
-}
-
 enum TrueFalseScoringMethod: String, Codable, Hashable, Sendable {
     case perStatement = "PER_STATEMENT"
     case countTable = "COUNT_TABLE"
@@ -140,8 +135,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
         points: Double,
         stem: String?,
         optionOrder: [String]?,
-        options: [ChoiceOption],
-        scoringRule: MultipleChoiceRule?
+        options: [ChoiceOption]
     )
     case shortAnswer(
         id: String,
@@ -200,7 +194,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
     var id: String {
         switch self {
         case let .singleChoice(id, _, _, _, _, _),
-             let .multipleChoice(id, _, _, _, _, _, _),
+             let .multipleChoice(id, _, _, _, _, _),
              let .shortAnswer(id, _, _, _, _, _, _),
              let .cloze(id, _, _, _, _, _, _),
              let .trueFalse(id, _, _, _, _, _),
@@ -214,7 +208,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
     var displayNo: Int {
         switch self {
         case let .singleChoice(_, displayNo, _, _, _, _),
-             let .multipleChoice(_, displayNo, _, _, _, _, _),
+             let .multipleChoice(_, displayNo, _, _, _, _),
              let .shortAnswer(_, displayNo, _, _, _, _, _),
              let .cloze(_, displayNo, _, _, _, _, _),
              let .trueFalse(_, displayNo, _, _, _, _),
@@ -228,7 +222,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
     var points: Double {
         switch self {
         case let .singleChoice(_, _, points, _, _, _),
-             let .multipleChoice(_, _, points, _, _, _, _),
+             let .multipleChoice(_, _, points, _, _, _),
              let .shortAnswer(_, _, points, _, _, _, _),
              let .cloze(_, _, points, _, _, _, _),
              let .trueFalse(_, _, points, _, _, _),
@@ -242,7 +236,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
     var stem: String? {
         switch self {
         case let .singleChoice(_, _, _, stem, _, _),
-             let .multipleChoice(_, _, _, stem, _, _, _),
+             let .multipleChoice(_, _, _, stem, _, _),
              let .shortAnswer(_, _, _, stem, _, _, _),
              let .cloze(_, _, _, stem, _, _, _),
              let .trueFalse(_, _, _, stem, _, _),
@@ -256,7 +250,7 @@ indirect enum QuestionItem: Identifiable, Hashable, Sendable {
     var optionOrder: [String]? {
         switch self {
         case let .singleChoice(_, _, _, _, optionOrder, _),
-             let .multipleChoice(_, _, _, _, optionOrder, _, _),
+             let .multipleChoice(_, _, _, _, optionOrder, _),
              let .matching(_, _, _, _, optionOrder, _, _, _, _):
             optionOrder
         default:

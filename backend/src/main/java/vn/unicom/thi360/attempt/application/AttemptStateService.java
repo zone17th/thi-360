@@ -595,7 +595,7 @@ public class AttemptStateService {
                     new MultipleChoice(
                             type,
                             projectOrderedOptions(attemptId, body.path("options"), item.getOptionOrder()),
-                            textOrNull(body, "scoringRule"));
+                            null);
             case SHORT_ANSWER ->
                     new ShortAnswer(
                             type, textOrNull(body, "inputHint"), textOrNull(body, "answerFormat"));

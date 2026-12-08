@@ -553,7 +553,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
                   content: `<p>${txt}</p>`,
                   correct: idx < 2,
                 })),
-                scoringRule: "ALL_OR_NOTHING",
                 shuffleOptions: false,
               },
             },

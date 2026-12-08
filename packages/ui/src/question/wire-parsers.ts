@@ -5,10 +5,8 @@ import type {
   EssayCriterion,
   MatchingItem,
   MatchingPair,
-  MultipleChoiceRule,
   QuestionBody,
   QuestionType,
-  TrueFalseMethod,
   TrueFalseStatement,
 } from "./types";
 
@@ -52,7 +50,6 @@ export interface RawQuestionBodyShape {
   type?: string | null;
   options?: readonly RawChoiceOptionShape[] | null;
   shuffleOptions?: boolean | null;
-  scoringRule?: string | null;
   answers?: readonly (string | null | undefined)[] | null;
   inputHint?: string | null;
   answerFormat?: string | null;
@@ -61,8 +58,6 @@ export interface RawQuestionBodyShape {
   blankNumberStart?: number | null;
   childIds?: readonly (string | null | undefined)[] | null;
   statements?: readonly RawTrueFalseStatementShape[] | null;
-  scoringMethod?: string | null;
-  scoreTable?: readonly (number | null | undefined)[] | null;
   left?: readonly RawMatchingItemShape[] | null;
   right?: readonly RawMatchingItemShape[] | null;
   pairs?: readonly RawMatchingPairShape[] | null;
@@ -148,16 +143,6 @@ export function asAnswerFormat(raw: string | undefined | null): AnswerFormat | n
   return null;
 }
 
-export function asScoringRule(raw: string | undefined | null): MultipleChoiceRule | undefined {
-  if (raw === "ALL_OR_NOTHING" || raw === "PARTIAL") return raw;
-  return undefined;
-}
-
-export function asTrueFalseMethod(raw: string | undefined | null): TrueFalseMethod | undefined {
-  if (raw === "PER_STATEMENT" || raw === "COUNT_TABLE") return raw;
-  return undefined;
-}
-
 export function isAudioMime(mime: string | undefined | null): boolean {
   return Boolean(mime?.trim().toLowerCase().startsWith("audio/"));
 }
@@ -235,7 +220,6 @@ export function parseRawQuestionBody(
           includeAnswers,
           html,
         ),
-        scoringRule: asScoringRule(matchingRaw?.scoringRule),
         ...(includeAnswers && typeof matchingRaw?.shuffleOptions === "boolean"
           ? { shuffleOptions: matchingRaw.shuffleOptions }
           : {}),
@@ -310,15 +294,9 @@ export function parseRawQuestionBody(
               points: null,
             }))
           : [];
-      const scoringMethod = asTrueFalseMethod(matchingRaw?.scoringMethod);
-      const scoreTable = Array.isArray(matchingRaw?.scoreTable)
-        ? matchingRaw.scoreTable.filter((entry): entry is number => typeof entry === "number")
-        : undefined;
       return {
         type: "TRUE_FALSE",
         statements,
-        ...(includeAnswers && scoringMethod ? { scoringMethod } : {}),
-        ...(includeAnswers && scoreTable ? { scoreTable } : {}),
       };
     }
     case "MATCHING": {

@@ -6,7 +6,6 @@ import {
   type KitQuestion,
   type MatchingAnswer,
   type MatchingPair,
-  type MultipleChoiceRule,
   type PartResult,
   type QuestionBody,
   type QuestionOutcome,
@@ -65,13 +64,6 @@ function resolveAnswerFormat(fmt: string | undefined): AnswerFormat | null {
   return null;
 }
 
-function resolveScoringRule(rule: string | undefined): MultipleChoiceRule | undefined {
-  if (rule === "ALL_OR_NOTHING" || rule === "PARTIAL") {
-    return rule;
-  }
-  return undefined;
-}
-
 function resolveTrueFalseMethod(method: string | undefined): TrueFalseMethod | undefined {
   if (method === "PER_STATEMENT" || method === "COUNT_TABLE") {
     return method;
@@ -120,7 +112,6 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "MULTIPLE_CHOICE",
         options,
-        scoringRule: resolveScoringRule(body?.scoringRule ?? detail?.scoringRule),
         shuffleOptions: Boolean(item.optionOrder && item.optionOrder.length > 0),
       };
     }
@@ -173,7 +164,7 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "TRUE_FALSE",
         statements,
-        scoringMethod: resolveTrueFalseMethod(detail?.scoringMethod ?? body?.scoringRule),
+        scoringMethod: resolveTrueFalseMethod(detail?.scoringMethod),
       };
     }
 
