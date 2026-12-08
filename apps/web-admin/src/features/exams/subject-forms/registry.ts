@@ -132,11 +132,12 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: ["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN", "ANH"],
   },
   TSA: {
-    enforcement: "FIXED_REQUIRED",
+    enforcement: "REFERENCE_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: ["VAN"],
     // Cả 5 môn TSA dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu không khai khối lớp (R-4).
+    // Giữ REFERENCE_WITH_APPLY (không khóa công tắc Bắt buộc ↔ Chỉ đối chiếu, khớp hướng bỏ khóa theo mẫu uniworkos 1769).
     matrix: ["TOAN", "VAN", "LY", "HOA", "SINH"],
     rows: [],
   },

@@ -353,6 +353,12 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
 
     const backSingle = changeMatrixBlockType(backFixed, "su-single", "TRUE_FALSE");
     expect(valueOf(backSingle, "su-single")).toMatchObject({ questionType: "TRUE_FALSE", setCount: null, setSize: null, childAnswerType: null });
+
+    // TSA chùm hỗn hợp nhiều dạng câu con: truyền childAnswerType: null giữ nguyên null khi thêm hoặc đổi sang QUESTION_SET.
+    const tsaAddedSet = addMatrixBlock(backSingle, "QUESTION_SET", "Bài đọc mới", { childAnswerType: null });
+    expect(tsaAddedSet.blocks.at(-1)).toMatchObject({ questionType: "QUESTION_SET", childAnswerType: null });
+    const tsaSwitchedSet = changeMatrixBlockType(backSingle, "su-single", "QUESTION_SET", { childAnswerType: null });
+    expect(valueOf(tsaSwitchedSet, "su-single")).toMatchObject({ questionType: "QUESTION_SET", childAnswerType: null });
   });
 
   it("resolveMatrixDefaultSnapshot & resetMatrixSectionBlocks: khôi phục từ bản lưu gốc về đúng dòng, answerQuotas và mixBlocks ban đầu", () => {

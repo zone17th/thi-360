@@ -5,8 +5,9 @@ import { allSections, examCode, getStructure, issueCodes, saveStructureInUi, typ
 test.setTimeout(180_000);
 
 /**
- * UNI-3060 (uniworkos 1764): Toán và Khoa học TSA thiết lập như Toán HSA (dạng câu, khối lớp × độ khó, quy tắc MAPID của môn);
- * không còn danh sách 40 vị trí, bảng chuyên đề hay chùm trong khoảng. Bản đã lưu theo cách cũ mở bằng thiết lập đầy đủ, giữ dữ liệu.
+ * UNI-3060 (uniworkos 1764): cả 5 môn TSA (Toán, Đọc hiểu, Lý, Hóa, Sinh) thiết lập như Toán HSA (ma trận dạng câu,
+ * khối lớp × độ khó, mặc định Không giới hạn MAPID); Đọc hiểu ẩn Khối lớp và dùng 2 bài đọc × 10 câu con.
+ * Bản đã lưu theo cách cũ mở bằng thiết lập đầy đủ, giữ dữ liệu.
  */
 
 const MATRIX_STRUCTURE_HEADING = "Cấu trúc thành phần câu hỏi";
@@ -38,16 +39,16 @@ function sectionOf(structure: Structure, subjectCode: string): StructureSection 
 
 const rowCounts = (section: StructureSection) => (section.blocks ?? []).map((block) => [block.name, block.questionType, block.questionCount]);
 
-async function expectMatrixForm(page: Page): Promise<void> {
+async function expectMatrixForm(page: Page, options: { hideGrade?: boolean } = {}): Promise<void> {
   await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: MATRIX_STRUCTURE_HEADING })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "Khối lớp và độ khó" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: options.hideGrade ? "Độ khó" : "Khối lớp và độ khó" })).toBeVisible();
   await expect(page.locator('[data-subject-form="ROWS"]')).toHaveCount(0);
   await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
 }
 
-test.describe("TSA: Toán và Khoa học dùng ma trận như Toán HSA (UNI-3060)", () => {
-  test("Toán: bốn dạng 20/11/7/2 và quy tắc MAPID của môn; sửa số câu lưu PUT 200, tải lại giữ, không có dòng vị trí", async ({ context, page }) => {
+test.describe("TSA: cả 5 môn dùng ma trận như Toán HSA, không mặc định MAPID (UNI-1764)", () => {
+  test("Toán: bốn dạng 20/11/7/2, mặc định Không giới hạn MAPID; sửa số câu lưu PUT 200, tải lại giữ, không có dòng vị trí", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await openAdmin();
     const id = await createTsaExam(admin, { scope: "PART", partCode: "MATH" }, "TSA-TOAN");
@@ -58,11 +59,12 @@ test.describe("TSA: Toán và Khoa học dùng ma trận như Toán HSA (UNI-306
       ["Đúng/Sai", "TRUE_FALSE", 7],
       ["Kéo thả", "MATCHING", 2],
     ]);
-    expect(before.mapidMode).toBe("MATRIX");
+    expect(before.mapidMode ?? null).toBeNull();
+    expect(before.mapidRules ?? []).toEqual([]);
 
     await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${before.id}`);
     await expectMatrixForm(page);
-    await expect(page.getByRole("radio", { name: /Theo ma trận MAPID/ })).toBeChecked();
+    await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
     for (const [name, count] of [["Một lựa chọn", "20"], ["Điền đáp án", "11"], ["Đúng/Sai", "7"], ["Kéo thả", "2"]] as const) {
       await expect(page.getByRole("textbox", { name: `Số câu của ${name}`, exact: true })).toHaveValue(count);
     }
@@ -79,7 +81,27 @@ test.describe("TSA: Toán và Khoa học dùng ma trận như Toán HSA (UNI-306
     await expect(page.getByRole("textbox", { name: "Số câu của Một lựa chọn", exact: true })).toHaveValue("19");
   });
 
-  test("Khoa học: Hóa học có hai dòng chùm 2 × 4 và 1 × 5, lớp 3/5/5, mức độ 3/6/4; kiểm tra môn không báo lỗi luật của kỳ", async ({ context, page }) => {
+  test("Đọc hiểu (Ngữ văn): dùng form ma trận như Toán HSA, 2 bài đọc × 10 câu con, ẩn Khối lớp, mặc định Không giới hạn MAPID", async ({ context, page }) => {
+    await loginAdmin(context, "vi");
+    const admin = await openAdmin();
+    const id = await createTsaExam(admin, { scope: "PART", partCode: "READING" }, "TSA-VAN");
+    const van = sectionOf(await getStructure(admin, id), "VAN");
+    expect((van.blocks ?? []).map((block) => [block.name, block.questionType, block.setCount, block.setSize, block.questionCount])).toEqual([
+      ["Bài đọc", "QUESTION_SET", 2, 10, 20],
+    ]);
+    expect(van.mapidMode ?? null).toBeNull();
+    expect(van.mapidRules ?? []).toEqual([]);
+
+    await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${van.id}`);
+    await expectMatrixForm(page, { hideGrade: true });
+    await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
+    await expect(page.getByRole("textbox", { name: "Số chùm của Bài đọc", exact: true })).toHaveValue("2");
+    await expect(page.getByRole("textbox", { name: "Số câu mỗi chùm của Bài đọc", exact: true })).toHaveValue("10");
+    await expect(page.getByRole("heading", { level: 4, name: "Khối lớp" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 4, name: "Độ khó" })).toBeVisible();
+  });
+
+  test("Khoa học: Hóa học có hai dòng chùm 2 × 4 và 1 × 5, lớp 3/5/5, mức độ 3/6/4; mặc định Không giới hạn MAPID", async ({ context, page }) => {
     await loginAdmin(context, "vi");
     const admin = await openAdmin();
     const id = await createTsaExam(admin, { scope: "SUBJECT", subjectCode: "HOA" }, "TSA-HOA");
@@ -89,9 +111,12 @@ test.describe("TSA: Toán và Khoa học dùng ma trận như Toán HSA (UNI-306
       ["Chùm 5 câu", 1, 5],
     ]);
     expect(hoa.topicMatrix ?? null).toBeNull();
+    expect(hoa.mapidMode ?? null).toBeNull();
+    expect(hoa.mapidRules ?? []).toEqual([]);
 
     await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${hoa.id}`);
     await expectMatrixForm(page);
+    await expect(page.getByTestId("mapid-mode-all")).toBeChecked();
     await expect(page.getByRole("textbox", { name: "Số chùm của Chùm 4 câu", exact: true })).toHaveValue("2");
     await expect(page.getByRole("textbox", { name: "Số chùm của Chùm 5 câu", exact: true })).toHaveValue("1");
 

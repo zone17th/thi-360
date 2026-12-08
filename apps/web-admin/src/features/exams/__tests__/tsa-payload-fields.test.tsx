@@ -1,12 +1,14 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { getExamKindRules } from "../api";
 import { mapExamTemplate } from "../api-mapping";
 import { useExamKindRules } from "../queries";
 import { EXAM_KINDS_PATH, examKindsWire, TSA_STRUCTURE_RULES } from "./fake-exams-server";
-import { boot, openStructure, qdaParts, type Wire } from "./subject-form-harness";
+import { boot, openStructure, putCalls, qdaParts, type Wire } from "./subject-form-harness";
 import {
+  bootTsa,
   diffTsaWire,
   openTsaMatrixAndSaveUnchanged,
   patchTsaReference,
@@ -171,6 +173,43 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
       expect(diffTsaWire(loadedParts, dropped).length, `Phải báo khác biệt khi thiếu trường ${field}`).toBeGreaterThan(0);
     }
   }, 30_000);
+
+  it.each([
+    ["Toán theo vị trí", 0, 0, "KIND_LAYOUT"],
+    ["Toán dòng theo tỷ lệ %", 0, 1, "KIND_LAYOUT"],
+    ["Đọc hiểu cũ (childConditions)", 1, 0, "POSITION_CONDITION"],
+    ["Vật lí cũ (topicMatrix + chùm trong khoảng)", 2, 0, "KIND_LAYOUT"],
+  ] as const)(
+    "bài nháp TSA cũ (%s) mở trực tiếp được trên bước 2 (màn đầy đủ) và lưu lại không mất dữ liệu",
+    async (_label, partIdx, sectionIdx, expectedReason) => {
+      const user = userEvent.setup({ delay: null });
+      const parts = compositeAllB1Parts();
+      const targetSection = (parts[partIdx]!.sections as Wire[])[sectionIdx]!;
+      const sectionId = targetSection.id as string;
+      const hoaSectionId = ((parts[2]!.sections as Wire[])[1]!).id as string;
+      const { server, wireParts } = bootTsa({ templateCode: "TSA_FULL", parts });
+
+      const view = openStructure(`?section=${sectionId}`);
+      const notice = await screen.findByTestId("full-form-notice");
+      expect(notice).toHaveAttribute("data-reason", expectedReason);
+      expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull();
+      expect(screen.queryByText(/content\.questionType\./)).toBeNull();
+
+      // Chuyển sang Hóa để tạo thay đổi nhỏ có thể hoàn nguyên rồi bấm Lưu nháp, xác nhận các môn cũ đã mở vẫn giữ đủ 14 trường B1.
+      await user.click(screen.getByRole("button", { name: /Hóa học/ }));
+      const nameField = await screen.findByRole("textbox", { name: "Tên hiển thị dòng 1" });
+      await user.type(nameField, "X");
+      await user.click(screen.getByRole("button", { name: "Lưu nháp và thoát" }));
+      await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+      const sentParts = structuredClone((putCalls(server)[0]!.body as { parts: Wire[] }).parts);
+      const hoaBlocks = (sentParts.flatMap((part) => (part.sections as Wire[]) ?? []).find((s) => s.id === hoaSectionId)?.blocks as Wire[]) ?? [];
+      expect(hoaBlocks[0]!.name).toMatch(/X$/);
+      hoaBlocks[0]!.name = (hoaBlocks[0]!.name as string).slice(0, -1);
+      expect(diffTsaWire(wireParts, sentParts)).toEqual([]);
+      view.unmount();
+    },
+    30_000,
+  );
 
   it("chiều mẫu mapExamTemplate giữ nguyên các trường B1 của mẫu TSA và của bản lưu theo cách cũ", () => {
     const full = mapExamTemplate(tsaTemplateWire("TSA_FULL"));

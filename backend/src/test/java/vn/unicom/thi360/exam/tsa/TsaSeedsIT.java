@@ -75,6 +75,9 @@ class TsaSeedsIT extends AbstractIntegrationTest {
         UUID fullExamId = TsaPaperReader.lookupExamId(jdbc, contract.fullExam());
         ServingExam serving = publishedExams.findServing(fullExamId).orElseThrow();
         String mathPartId = serving.version().parts().getFirst().id();
+        PublishedExamPort.PublishedScoring frozenScoring = publishedExams
+                .loadScoring(fullExamId, serving.version().versionNo())
+                .orElseThrow();
 
         List<Long> seeds = TsaPaperReader.loadSeeds();
         Set<UUID> pos1Picks = new LinkedHashSet<>();
@@ -85,6 +88,7 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                     fullExamId, serving.version().versionNo(), List.of(mathPartId), List.of(), seed, Set.of());
             List<NumberedQuestion> units = TsaPaperReader.readPaper(jdbc, mapper, paper);
             TsaPaperReader.assertMathMatrix(units, seed);
+            TsaPaperReader.assertScoringOnePointPerQuestion(frozenScoring, units, seed);
 
             Set<UUID> seen = new LinkedHashSet<>();
             for (int p = 0; p < units.size(); p++) {
@@ -112,6 +116,9 @@ class TsaSeedsIT extends AbstractIntegrationTest {
         ServingExam serving = publishedExams.findServing(readingExamId).orElseThrow();
         assertThat(serving.version().parts()).hasSize(1);
         String partId = serving.version().parts().getFirst().id();
+        PublishedExamPort.PublishedScoring frozenScoring = publishedExams
+                .loadScoring(readingExamId, serving.version().versionNo())
+                .orElseThrow();
 
         List<Long> seeds = TsaPaperReader.loadSeeds();
         for (int i = 0; i < seeds.size(); i++) {
@@ -120,6 +127,7 @@ class TsaSeedsIT extends AbstractIntegrationTest {
                     readingExamId, serving.version().versionNo(), List.of(partId), List.of(), seed, Set.of());
             List<NumberedQuestion> units = TsaPaperReader.readPaper(jdbc, mapper, paper);
             assertThat(units).as("seed %d reading units", seed).hasSize(20);
+            TsaPaperReader.assertScoringOnePointPerQuestion(frozenScoring, units, seed);
 
             Map<UUID, List<NumberedQuestion>> byRoot = new LinkedHashMap<>();
             Map<String, Integer> levels = new LinkedHashMap<>();

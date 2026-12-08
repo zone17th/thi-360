@@ -423,11 +423,17 @@ export function MatrixStructureBlock({
     onChange((current) => resetMatrixSectionBlocks(current, defaultSnapshot));
   };
 
+  const setChildAnswerType: QuestionType | null = kindCode === "TSA" ? null : "SINGLE_CHOICE";
+
   const handleAddRow = (questionType: QuestionType) => {
     setPercentDraft({});
     setPercentTexts({});
     raw.clear(MATRIX_FIELDS.structure);
-    onChange((current) => addMatrixBlock(current, questionType, t(`defaultRowName.${questionType}`)));
+    onChange((current) =>
+      addMatrixBlock(current, questionType, t(`defaultRowName.${questionType}`), {
+        childAnswerType: setChildAnswerType,
+      }),
+    );
   };
 
   const handleRemoveRow = (blockId: string) => {
@@ -444,7 +450,10 @@ export function MatrixStructureBlock({
     const trimmed = block.name.trim();
     const shouldRename = trimmed === "" || autoNames.has(trimmed);
     onChange((current) =>
-      changeMatrixBlockType(current, block.id, nextType, shouldRename ? { nextName: t(`defaultRowName.${nextType}`) } : {}),
+      changeMatrixBlockType(current, block.id, nextType, {
+        ...(shouldRename ? { nextName: t(`defaultRowName.${nextType}`) } : {}),
+        childAnswerType: setChildAnswerType,
+      }),
     );
   };
 

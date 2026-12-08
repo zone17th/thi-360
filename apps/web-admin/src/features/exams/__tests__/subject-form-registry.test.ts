@@ -49,11 +49,11 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(listed.toSorted()).toEqual([...TABLE, ...TSA_TABLE].map(([kind, subject]) => `${kind}:${subject}`).toSorted());
   });
 
-  it("TSA: cả 5 môn dùng MT như Toán HSA (Bắt buộc cố định, quy tắc MAPID của môn, không nhập %); Đọc hiểu ẩn khối lớp và không phải môn Ngữ văn tự cộng thang (uniworkos 1764)", () => {
+  it("TSA: cả 5 môn dùng MT như Toán HSA (không khóa công tắc Bắt buộc ↔ Chỉ đối chiếu, quy tắc MAPID của môn, không nhập %); Đọc hiểu ẩn khối lớp và không phải môn Ngữ văn tự cộng thang (uniworkos 1764, 1769)", () => {
     for (const subject of ["TOAN", "LY", "HOA", "SINH"]) {
-      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", enforcement: "FIXED_REQUIRED", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
+      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", enforcement: "REFERENCE_WITH_APPLY", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     }
-    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "MATRIX", enforcement: "FIXED_REQUIRED", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: true, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
+    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "MATRIX", enforcement: "REFERENCE_WITH_APPLY", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: true, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     expect(isLiteratureSection("TSA", "VAN")).toBe(false);
     for (const kind of ["BCA", "THPTQG"]) {
       expect(subjectFormFor(kind, "VAN")!.rowsEditable, kind).toBe("ADD_AND_REMOVE");

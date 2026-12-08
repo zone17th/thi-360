@@ -117,6 +117,9 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
         }
 
         List<String> partIds = serving.version().parts().stream().map(PublishedExamPort.Part::id).toList();
+        PublishedExamPort.PublishedScoring frozenScoring = publishedExams
+                .loadScoring(examId, serving.version().versionNo())
+                .orElseThrow(() -> new AssertionError(contract.fullExam() + " must freeze a scoring sheet"));
         List<Long> seeds = TsaPaperReader.loadSeeds();
         long[] genMs = new long[seeds.size()];
         long maxGenMs = 0;
@@ -137,6 +140,7 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
                 assertThat(unit.number()).isEqualTo(qIdx + 1);
                 unit.assertValidTsaShape();
             }
+            TsaPaperReader.assertScoringOnePointPerQuestion(frozenScoring, units, seed);
             Set<UUID> uniqueQuestionIds = new HashSet<>();
             units.forEach(u -> uniqueQuestionIds.add(u.questionId()));
             assertThat(uniqueQuestionIds).as("seed %d distinct question IDs", seed).hasSize(100);
@@ -276,24 +280,31 @@ class TsaPublishedExamIT extends AbstractIntegrationTest {
 
     private static void assertScienceUnits(List<NumberedQuestion> scienceUnits, long seed) {
         assertThat(scienceUnits).hasSize(40);
-        Map<String, List<NumberedQuestion>> bySubject = new LinkedHashMap<>();
-        for (NumberedQuestion unit : scienceUnits) {
-            bySubject.computeIfAbsent(unit.subjectCode(), ignored -> new ArrayList<>()).add(unit);
-        }
-        assertThat(bySubject.keySet()).containsExactlyElementsOf(SCIENCE_SUBJECTS);
-
+        // Exact contiguous ranges: Lý 60–73 (0..14), Hóa 74–86 (14..27), Sinh 87–99 (27..40).
+        int cursor = 0;
         for (String subject : SCIENCE_SUBJECTS) {
-            List<NumberedQuestion> units = bySubject.get(subject);
-            assertThat(units).as("seed %d %s total", seed, subject).hasSize(SCIENCE_TOTALS.get(subject));
+            int expectedCount = SCIENCE_TOTALS.get(subject);
+            List<NumberedQuestion> units = scienceUnits.subList(cursor, cursor + expectedCount);
+            cursor += expectedCount;
 
             Map<UUID, List<NumberedQuestion>> sets = new LinkedHashMap<>();
             Map<String, Integer> gradeCounts = new HashMap<>();
             Map<String, Integer> levelCounts = new HashMap<>();
+            UUID previousRoot = null;
             for (NumberedQuestion unit : units) {
+                assertThat(unit.subjectCode())
+                        .as("seed %d question %d must belong to %s slice", seed, unit.number(), subject)
+                        .isEqualTo(subject);
                 assertThat(unit.rootType())
                         .as("seed %d %s question %d must come from a QUESTION_SET (R-5)", seed, subject, unit.number())
                         .isEqualTo(QuestionType.QUESTION_SET);
-                sets.computeIfAbsent(unit.rootQuestionId(), ignored -> new ArrayList<>()).add(unit);
+                UUID rootId = unit.rootQuestionId();
+                if (!rootId.equals(previousRoot)) {
+                    assertThat(sets).as("seed %d %s set %s must stay contiguous", seed, subject, rootId)
+                            .doesNotContainKey(rootId);
+                    previousRoot = rootId;
+                }
+                sets.computeIfAbsent(rootId, ignored -> new ArrayList<>()).add(unit);
                 gradeCounts.merge(unit.effectiveGradeCode(), 1, Integer::sum);
                 levelCounts.merge(unit.effectiveLevelCode(), 1, Integer::sum);
             }

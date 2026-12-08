@@ -185,8 +185,14 @@ function inferUniformPoints(blocks: readonly QuestionBlock[]): number | null {
 }
 
 /** Thêm một dòng thành phần mới vào cuối bảng Bước 1. */
-export function addMatrixBlock(section: ExamSection, questionType: QuestionType, name: string): ExamSection {
+export function addMatrixBlock(
+  section: ExamSection,
+  questionType: QuestionType,
+  name: string,
+  options: { childAnswerType?: QuestionType | null } = {},
+): ExamSection {
   const isSet = questionType === "QUESTION_SET";
+  const setChildType = options.childAnswerType !== undefined ? options.childAnswerType : "SINGLE_CHOICE";
   const block: QuestionBlock = {
     id: draftId("block"),
     name,
@@ -198,7 +204,7 @@ export function addMatrixBlock(section: ExamSection, questionType: QuestionType,
     knowledgeScope: null,
     tagCodes: [],
     matrix: null,
-    childAnswerType: isSet ? "SINGLE_CHOICE" : null,
+    childAnswerType: isSet ? setChildType : null,
     templateGroupCode: null,
     answerTypeLocked: false,
     shuffleUnits: true,
@@ -248,8 +254,9 @@ export function changeMatrixBlockType(
   section: ExamSection,
   blockId: string,
   nextType: QuestionType,
-  options: { nextName?: string } = {},
+  options: { nextName?: string; childAnswerType?: QuestionType | null } = {},
 ): ExamSection {
+  const setChildType = options.childAnswerType !== undefined ? options.childAnswerType : "SINGLE_CHOICE";
   const nextBlocks = section.blocks.map((item) => {
     if (item.id !== blockId) return item;
     const currentEffective = item.questionType ?? "SINGLE_CHOICE";
@@ -269,7 +276,7 @@ export function changeMatrixBlockType(
         setCount: 1,
         setSize: 3,
         questionCount: 3,
-        childAnswerType: "SINGLE_CHOICE" as const,
+        childAnswerType: setChildType,
       };
     }
     delete base.childConditions;
