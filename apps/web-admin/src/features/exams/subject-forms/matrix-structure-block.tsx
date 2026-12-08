@@ -260,7 +260,7 @@ export function MatrixStructureBlock({
   renderRoleFooter,
   ...props
 }: MatrixBlockProps & { compact?: boolean; renderRoleFooter?: (block: QuestionBlock) => ReactNode }) {
-  const { section, entry, total, reference, raw, onChange, defaultSnapshot = null } = props;
+  const { section, entry, kindCode, total, reference, raw, onChange, defaultSnapshot = null } = props;
   const locale = useLocale();
   const t = useTranslations("exams.subjectForm.matrix.structure");
   const tErrors = useTranslations("exams.subjectForm.matrix.errors");

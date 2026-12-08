@@ -110,18 +110,18 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     const original = hsaFull();
     const { server, state } = boot({ kind: "HSA", parts: original });
     openStructure("?part=part-1");
-    const points = await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ });
+    const name = await screen.findByRole("textbox", { name: /Tên phần/ });
     expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull();
 
-    // Sửa một trường do người dùng nhập: chỉ trường đó đổi, không có tự động chuyển enforcement.
-    await user.clear(points);
-    await user.type(points, "55");
+    // Sửa một trường do người dùng nhập: chỉ trường đó đổi, không có tự động chuyển enforcement (giữ nguyên durationMinutes và displaySegments).
+    await user.clear(name);
+    await user.type(name, "Toan 1");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const body = putCalls(server)[0]!.body as { parts: Wire[]; examQuotas: unknown[]; expectedRevision: number };
     expect(body.expectedRevision).toBe(7);
     expect(body.examQuotas).toEqual([]);
-    expect(diffWire(original, body.parts)).toEqual(["$[0].maxPoints: undefined -> 55"]);
+    expect(diffWire(original, body.parts)).toEqual(['$[0].name: "Toan" -> "Toan 1"']);
     // Các trường B4 gọi tên có mặt trong thân gửi lên.
     expect(sectionsOf(body)["sec-listen"]).toMatchObject({ audioRequirement: "REQUIRED" });
     expect(sectionsOf(body)["sec-read"]).toMatchObject({ audioRequirement: "FORBIDDEN" });

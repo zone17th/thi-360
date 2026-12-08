@@ -553,7 +553,7 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
     const next = editMatrixCell(
       existing,
       { dimension: "difficulty", code: "NB", unit: "COUNT", value: 6 },
-      { total: 20, axes: { grades: ["G10", "G11", "G12"], difficulties: ["NB", "TH", "VD", "VDC"] }, enforcement: initialEnforcement("REQUIRED_WITH_APPLY") },
+      { total: 20, axes: { grades: ["G10", "G11", "G12"], difficulties: ["NB", "TH", "VD", "VDC"] }, enforcement: initialEnforcement("REQUIRED") },
     );
     expect(next).toMatchObject({
       difficultyEnforcement: "REFERENCE",

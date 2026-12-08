@@ -63,6 +63,7 @@ public final class ExamCheckRules {
     private final Map<String, Map<String, List<String>>> combinationsByPart;
     private final Map<UUID, UUID> topicParents;
     private final TemplateFacts template;
+    private final String kindCode;
     private final KindHook kindHook;
     private final Map<String, SectionContext> sections = new LinkedHashMap<>();
     private final Map<String, ExamPartOption> options = new LinkedHashMap<>();
@@ -101,6 +102,7 @@ public final class ExamCheckRules {
     public ExamCheckRules(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
                           Map<String, Map<String, List<String>>> combinationsByPart,
                           Map<UUID, UUID> topicParents, TemplateFacts template, String kindCode, KindHook kindHook) {
+        this.kindCode = kindCode;
         this.kindHook = kindHook;
         this.template = template;
         this.topicParents = topicParents;

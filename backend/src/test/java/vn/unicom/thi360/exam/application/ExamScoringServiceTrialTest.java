@@ -40,7 +40,7 @@ class ExamScoringServiceTrialTest {
     @Test
     void plainDecimalAvoidsScientificNotationForMultiplesOfTen() {
         ScoringRules.Scored ten = ScoringRules.apply(
-                ScoringRule.whole(new BigDecimal("10.00")), ScoringRules.Tally.single(false, true));
+                ScoringRule.fixed(new BigDecimal("10.00")), ScoringRules.Tally.single(false, true));
         assertThat(ten.earned().toString()).isEqualTo("10");
 
         BigInteger[] sum = ExamScoringService.addFraction(BigInteger.ZERO, BigInteger.ONE, new BigDecimal("10.00"), 1);

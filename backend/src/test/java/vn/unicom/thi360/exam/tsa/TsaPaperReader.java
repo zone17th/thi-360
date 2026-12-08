@@ -176,13 +176,14 @@ final class TsaPaperReader {
             assertThat(rule)
                     .as("seed %d question %d group %s frozen scoring rule", seed, unit.number(), unit.groupId())
                     .isNotNull();
-            assertThat(rule.mode())
+            ScoringRule effective = rule.forChild(unit.type());
+            assertThat(effective.mode())
                     .as("seed %d question %d group %s scoring mode", seed, unit.number(), unit.groupId())
-                    .isEqualTo(ScoringMode.WHOLE_ITEM);
-            assertThat(rule.points())
+                    .isIn(ScoringMode.FIXED_POINTS, ScoringMode.ALL_OR_NOTHING);
+            assertThat(effective.points())
                     .as("seed %d question %d group %s scoring points", seed, unit.number(), unit.groupId())
                     .isEqualByComparingTo(BigDecimal.ONE);
-            total = total.add(rule.points());
+            total = total.add(effective.points());
         }
         assertThat(total).as("seed %d total paper points", seed)
                 .isEqualByComparingTo(BigDecimal.valueOf(units.size()));
