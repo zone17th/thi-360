@@ -31,8 +31,6 @@ function lockedTemplate(code: string, kindCode: string): Wire {
     isDefault: true,
     buildMode: "STANDARD",
     publishable: true,
-    fixedCounts: false,
-    fixedBlockCounts: true,
     structure: { parts: [] },
     parts: [],
   };
@@ -126,7 +124,7 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
   });
 
-  it("UNI-1769: mẫu fixedBlockCounts phạm vi SUBJECT vẫn hiện '+ Thêm nhóm' ở cả PartPanel và SubjectPanel", async () => {
+  it("UNI-1769: phạm vi SUBJECT (MD fallback) vẫn hiện '+ Thêm nhóm' ở cả PartPanel và SubjectPanel", async () => {
     boot({
       kind: "VSAT",
       parts: [wirePart([mdFallbackSection()], { name: "Phần V-SAT khóa dòng" })],

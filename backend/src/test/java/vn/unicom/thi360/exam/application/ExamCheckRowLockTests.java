@@ -70,7 +70,7 @@ class ExamCheckRowLockTests {
 
     @Test
     void changingRowCountsSetsTypesOrAddingRemovingRowsIsNotLockedByTemplate() throws Exception {
-        templateWith(true, true, false, ROWS);
+        templateWith(false, ROWS);
         String edited = ROWS.replace("\"questionCount\":20", "\"questionCount\":22")
                 .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"SHORT_ANSWER\",\"questionCount\":3")
                 .replace("\"setCount\":3", "\"setCount\":4")
@@ -138,7 +138,7 @@ class ExamCheckRowLockTests {
         String writing = WRITING.replace("\"id\":\"s2\",\"subjectCode\":\"VAN\"", "\"id\":\"s2\",\"subjectCode\":\"OTHER\"");
         ExamStructureDocument copy = ExamStructureOps.regenerateIds(document(writing
                 .replace("\"omitted\":true", "\"omitted\":false").replace("\"questionCount\":0", "\"questionCount\":1")));
-        templateWith(false, false, true, writing);
+        templateWith(true, writing);
         String reading = copy.parts().get(0).sections().get(0).id();
         String reenabled = copy.parts().get(1).sections().get(0).id();
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), mapper.writeValueAsString(copy)))
@@ -272,8 +272,8 @@ class ExamCheckRowLockTests {
     // ---- section states: V1 omitted lock still marks its section; count/row locks no longer do ---------------
 
     @Test
-    void aChangedRowUnderFixedCountsOrFixedBlockCountsStaysUnlockedInSectionStates() throws Exception {
-        templateWith(true, true, false, ROWS);
+    void aChangedRowStaysUnlockedInSectionStates() throws Exception {
+        templateWith(false, ROWS);
         String edited = ROWS.replace("\"questionCount\":20", "\"questionCount\":22")
                 .replace("\"MULTIPLE_CHOICE\",\"questionCount\":5", "\"MULTIPLE_CHOICE\",\"questionCount\":3");
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), edited)).containsExactly("s1=NEEDS_CHECK");
@@ -287,18 +287,16 @@ class ExamCheckRowLockTests {
         // Switched back on with its counts raised to match, so only the template lock can mark the section.
         String reenabled = writing.replace("\"omitted\":true", "\"omitted\":false")
                 .replace("\"questionCount\":0", "\"questionCount\":1");
-        templateWith(false, false, true, writing);
+        templateWith(true, writing);
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), reenabled)).containsExactly("s1=NEEDS_CHECK", "s2=INCOMPLETE");
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), writing)).containsExactly("s1=NEEDS_CHECK", "s2=NEEDS_CHECK");
-        templateWith(false, false, false, writing);
+        templateWith(false, writing);
         assertThat(sectionStates(scopedExam("SUBJECT", "T"), reenabled)).containsExactly("s1=NEEDS_CHECK", "s2=NEEDS_CHECK");
     }
 
-    private void templateWith(boolean fixedCounts, boolean fixedBlockCounts, boolean omittedLocked, String structure) {
+    private void templateWith(boolean omittedLocked, String structure) {
         ExamTemplate template = mock(ExamTemplate.class);
         when(template.getCode()).thenReturn("T");
-        when(template.isFixedCounts()).thenReturn(fixedCounts);
-        when(template.isFixedBlockCounts()).thenReturn(fixedBlockCounts);
         when(template.isOmittedLocked()).thenReturn(omittedLocked);
         when(template.getStructure()).thenReturn(readTree(structure));
         TemplateFactsStubs.provenance(templates, "T", template);

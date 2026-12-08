@@ -5,6 +5,5 @@ package vn.unicom.thi360.exam.domain;
  * publishing and which locks the template turns on (FU-BE15-R1-5).
  */
 public record ExamTemplateCheckFacts(String code, boolean defaultTemplate, String partCode, Integer structureYear,
-                                     boolean publishable, boolean fixedCounts, boolean fixedBlockCounts,
-                                     boolean omittedLocked) {
+                                     boolean publishable, boolean omittedLocked) {
 }

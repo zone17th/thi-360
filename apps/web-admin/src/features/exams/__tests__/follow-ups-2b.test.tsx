@@ -885,8 +885,6 @@ describe("xem trước và đổi phiên bản 2B", () => {
     const wireTemplate = {
       active: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: false,
       omittedLocked: false,
       buildMode: "STANDARD",
       isDefault: true,

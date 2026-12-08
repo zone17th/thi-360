@@ -179,7 +179,7 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
     });
   });
 
-  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null, fixedBlockCounts: true) khóa phạm vi, không có bảng tổng quan (uniworkos 1771)", async () => {
+  it("AC-12 (R-08.1): bài REVIEW H42 đã công bố (servingVersion !== null) khóa phạm vi, không có bảng tổng quan (uniworkos 1771)", async () => {
     const reviewPart = { ...FIXED_PART, name: "Bài ôn", questionCount: 20, questionCountOnPaper: 20, durationMinutes: 45 };
     const publishedReview = examDetailWire({
       code: "HSCA-REV-001",
@@ -220,8 +220,6 @@ describe("Red-first B-01 / B-02 / B-06 (AC-09, AC-10, AC-12)", () => {
             timing: "PER_PART",
             buildMode: "REVIEW",
             isDefault: true,
-            fixedCounts: false,
-            fixedBlockCounts: true,
             parts: [],
             structure: {
               parts: [

@@ -9521,10 +9521,6 @@ export interface components {
             durationMinutes?: number;
             /** @description Ghi chú của chuyên gia khi dựng mẫu */
             expertNote?: string;
-            /** @description Mẫu khóa dạng, số câu, số chùm, cỡ chùm từng nhóm của bài phạm vi SUBJECT (kiểm tra báo BLOCK_COUNT_LOCKED); bài PART và bài ôn từ cùng mẫu không bị khóa */
-            fixedBlockCounts: boolean;
-            /** @description Mẫu khóa số câu từng phần/mục (kiểm tra báo STRUCTURE_COUNT_LOCKED) */
-            fixedCounts: boolean;
             /** @description Phiên bản mặc định */
             isDefault: boolean;
             /** @description Mã kỳ thi áp dụng */

@@ -10,8 +10,6 @@ function template(parts: unknown[]): Template {
   return {
     active: true,
     publishable: true,
-    fixedCounts: false,
-    fixedBlockCounts: false,
     omittedLocked: false,
     buildMode: "STANDARD",
     isDefault: true,

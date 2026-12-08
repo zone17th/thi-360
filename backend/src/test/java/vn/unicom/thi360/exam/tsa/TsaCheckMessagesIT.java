@@ -209,7 +209,7 @@ class TsaCheckMessagesIT extends AbstractIntegrationTest {
      * subject naming its set limits and total.
      */
     @Test
-    void physicsRowsThatTogetherTakeTooManySetsNameTheSubjectLimit() throws Exception {
+    void physicsRowsWithFourSetsPassCheckWithoutKindSetTotalLock() throws Exception {
         UUID node = fixture.knowledgeRoot("LY", "Vật lí");
         for (int i = 0; i < 3; i++) scienceSet("LY", node, 3, AnswerFormat.DECIMAL, "G12", "TH");
         scienceSet("LY", node, 5, AnswerFormat.DECIMAL, "G12", "TH");
@@ -227,19 +227,10 @@ class TsaCheckMessagesIT extends AbstractIntegrationTest {
         TsaCheckSupport.save(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), jdbc, entityManager, examId,
                 TsaCheckSupport.onePart("Tư duy Khoa học", section));
 
+        // UNI-1769: kind-level 2-3 set total limit is no longer enforced; 3 sets of 3 + 1 set of 5 (= 4 sets, 14 questions) is VALID.
         JsonNode result = check(examId);
-        List<JsonNode> errors = errors(result);
-        assertThat(errors).as(result.toPrettyString()).hasSize(1);
-        JsonNode issue = errors.getFirst();
-        assertThat(issue.path("code").asText()).isEqualTo("SET_TOTAL_SHORTAGE");
-        assertThat(issue.path("target").path("sectionId").asText()).isEqualTo("tsa-ly");
-        assertThat(issue.path("target").has("blockId")).isFalse();
-        assertThat(issue.path("required").asInt()).isEqualTo(14);
-        assertThat(issue.path("message").path("vi").asText())
-                .isEqualTo("Vật lí cần 2–3 chùm × 3–5 câu con, tổng 14 câu. Chưa ghép được từ các chùm hiện có.");
-        String en = issue.path("message").path("en").asText();
-        assertThat(en).startsWith("Physics needs 2–3 set(s) × 3–5 sub-questions, 14 questions in total.");
-        assertThat(TsaCheckSupport.VIETNAMESE.matcher(en).find()).isFalse();
+        assertThat(result.path("status").asText()).as(result.toPrettyString()).isEqualTo("VALID");
+        assertThat(errors(result)).isEmpty();
     }
 
     /** TSA AC 23: Hóa has no numeric-answer question; the error points at Hóa and names the "at least" item. */

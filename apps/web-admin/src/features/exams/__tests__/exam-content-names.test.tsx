@@ -406,8 +406,6 @@ describe("R1-4 / F-VIS-04: tên mẫu/DB ở cấu trúc, tổng quan, phiên b�
       mapExamTemplate({
         active: true,
         publishable: true,
-        fixedCounts: false,
-        fixedBlockCounts: false,
         omittedLocked: false,
         buildMode: "STANDARD",
         isDefault: code === "QDA_2026",

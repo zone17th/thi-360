@@ -1,6 +1,7 @@
 import { type OverviewRow, omittedRow, overviewDiff, sectionCompetency } from "./create-exam-overview";
 import { isAllOmittedStructurePart } from "./matrix";
 import { configuredCount } from "./row-counts";
+import { syncDisplaySegments } from "./structure-rules";
 import type { ExamPart, ExamSection } from "./types";
 
 export function overviewRowsFromParts(parts: readonly ExamPart[]): OverviewRow[] {
@@ -66,7 +67,6 @@ export function applyOverviewToParts(parts: readonly ExamPart[], rows: readonly 
     if (own.length === 0) return part;
     const partChange = own.find((change) => change.sectionId === undefined);
     const sectionCount = (section: ExamSection) => own.find((change) => change.sectionId === section.id)?.questionCount;
-    const questionCount = partChange?.questionCount ?? part.questionCount;
     const single = part.sections[0];
     const propagate =
       partChange?.questionCount !== undefined &&
@@ -78,21 +78,37 @@ export function applyOverviewToParts(parts: readonly ExamPart[], rows: readonly 
     const sections = part.sections.map((section) => {
       const edited = sectionCount(section);
       if (edited !== undefined) return { ...section, questionCount: edited };
-      return propagate ? { ...section, questionCount } : section;
+      return propagate ? { ...section, questionCount: partChange!.questionCount! } : section;
     });
-    const countChanged = partChange?.questionCount !== undefined;
+    const fixed = !part.codeSource && part.participation?.mode !== "CHOICE" && part.mode !== "CHOICE";
+    const sectionEdited = part.sections.some((section) => sectionCount(section) !== undefined);
+    const rollUpGroup =
+      partChange?.questionCount === undefined &&
+      fixed &&
+      part.options.length === 0 &&
+      !part.subjectPool?.length &&
+      sections.length > 1 &&
+      sectionEdited &&
+      sections.every((section) => section.questionCount !== null);
+    const questionCount =
+      partChange?.questionCount ?? (rollUpGroup ? sections.reduce((sum, section) => sum + (section.questionCount ?? 0), 0) : part.questionCount);
+    const countChanged = partChange?.questionCount !== undefined || rollUpGroup;
     // Khớp ExamOverview.onPaper của backend: phần có codeSource (QDA/BCA) hoặc CHOICE lấy số câu trên đề theo đường lựa chọn;
     // phần FIXED không mã tăng số câu vượt questionCountOnPaper cũ thì kéo questionCountOnPaper lên theo.
-    const fixed = !part.codeSource && part.participation?.mode !== "CHOICE" && part.mode !== "CHOICE";
     const questionCountOnPaper =
       countChanged && fixed && part.questionCountOnPaper < questionCount ? questionCount : part.questionCountOnPaper;
-    return {
+    // Giữ questionCountRequired khớp số câu vừa sửa ở Tổng quan (cùng quy tắc ExamOverview.required phía backend, UNI-1769)
+    // để bước Kiểm tra / Xem trước không so nhầm với số câu cũ của mẫu.
+    const questionCountRequired =
+      countChanged && (fixed || questionCount <= questionCountOnPaper) ? questionCount : part.questionCountRequired;
+    return syncDisplaySegments({
       ...part,
       questionCount,
       questionCountOnPaper,
+      questionCountRequired,
       durationMinutes: partChange?.durationMinutes ?? part.durationMinutes,
       maxPoints: partChange?.maxPoints ?? part.maxPoints,
       sections,
-    };
+    });
   });
 }

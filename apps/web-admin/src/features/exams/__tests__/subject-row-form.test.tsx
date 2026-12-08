@@ -137,8 +137,6 @@ const wireTemplate = (code: string, fields: Wire = {}, blocks: Wire[] = []): Wir
   buildMode: "STANDARD",
   isDefault: true,
   publishable: true,
-  fixedCounts: false,
-  fixedBlockCounts: false,
   omittedLocked: false,
   kindCode: "HSCA",
   maxScore: 10,
@@ -152,9 +150,9 @@ const readOnlyCount = () => screen.getByRole("textbox", { name: /^(Số câu c�
 describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
   const hscaMath = (count = 25): Wire[] => oneSection(wireSection("sec-toan", "TOAN", [wireBlock("toan-b1", { name: "Trac nghiem", questionCount: count, templateGroupCode: "HSCA_TOAN_B1" })]));
 
-  it.each(["HSCA", "VSAT"])("UNI-1769: %s SUBJECT và PART từ mẫu fixedBlockCounts đều sửa được số lượng và dạng câu", async (kind) => {
+  it.each(["HSCA", "VSAT"])("UNI-1769: %s SUBJECT và PART đều sửa được số lượng và dạng câu", async (kind) => {
     const user = userEvent.setup();
-    const templates = [wireTemplate("EXAM_TOAN", { kindCode: kind, fixedBlockCounts: true })];
+    const templates = [wireTemplate("EXAM_TOAN", { kindCode: kind })];
     boot({ kind, parts: hscaMath(), templates, examOverrides: { scope: "SUBJECT", templateCode: "EXAM_TOAN" } });
     const subject = openStructure("?section=sec-toan");
     await subject.findByRole("heading", { name: "Các dòng lấy câu" });
@@ -174,9 +172,9 @@ describe("Danh sách dòng: khóa theo nguồn (R-7)", () => {
     expect(screen.getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
   });
 
-  it("UNI-1769: mẫu có fixedCounts không khóa số câu của mục hay dòng", async () => {
+  it("UNI-1769: mẫu chuẩn không khóa số câu của mục hay dòng", async () => {
     const user = userEvent.setup();
-    boot({ kind: "HSCA", parts: hscaMath(), templates: [wireTemplate("HSCA_TOAN", { fixedCounts: true })], examOverrides: { scope: "SUBJECT", templateCode: "HSCA_TOAN" } });
+    boot({ kind: "HSCA", parts: hscaMath(), templates: [wireTemplate("HSCA_TOAN", {})], examOverrides: { scope: "SUBJECT", templateCode: "HSCA_TOAN" } });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     expect(screen.queryByText("Số câu của mục theo mẫu, không đổi")).toBeNull();

@@ -25,7 +25,6 @@ function template(kind: string, blocks: ExamTemplateBlock[][]): ExamTemplate {
     timing: "SHARED",
     durationMinutes: 90,
     maxScore: 150,
-    fixedBlockCounts: true,
     parts: blocks.map((partBlocks, index) => ({
       name: `Phần ${index + 1}`,
       questionCount: partBlocks.reduce((total, item) => total + (item.questionCount ?? 0), 0),
@@ -150,14 +149,9 @@ describe("ô thời lượng nằm trên bảng (dòng 13, 14, 15)", () => {
 describe("ghi chú dưới bảng: nơi sửa số câu của từng dòng", () => {
   const NOTE = "Số câu của từng dòng sửa ở bước 2.";
 
-  it("có dòng lấy câu và mẫu chưa khóa: hiện ghi chú sửa ở bước 2", () => {
-    renderTable(overviewRowsFromTemplate({ ...VSAT_MATH, fixedBlockCounts: false }, "SUBJECT"));
-    expect(screen.getByText(NOTE)).toBeInTheDocument();
-  });
-
-  it("mẫu khóa dòng lấy câu: không hiện ghi chú", () => {
+  it("có dòng lấy câu: luôn hiện ghi chú sửa ở bước 2 (UNI-1769)", () => {
     renderTable(overviewRowsFromTemplate(VSAT_MATH, "SUBJECT"));
-    expect(screen.queryByText(NOTE)).toBeNull();
+    expect(screen.getByText(NOTE)).toBeInTheDocument();
   });
 
   it("kỳ thi cũ không có dòng lấy câu: không hiện ghi chú", () => {
@@ -168,7 +162,7 @@ describe("ghi chú dưới bảng: nơi sửa số câu của từng dòng", () 
   it("tiếng Anh", () => {
     renderWithProviders(
       <ExamOverviewTable
-        rows={overviewRowsFromTemplate({ ...VSAT_MATH, fixedBlockCounts: false }, "SUBJECT")}
+        rows={overviewRowsFromTemplate(VSAT_MATH, "SUBJECT")}
         timing="SHARED"
         showPoints={false}
         onCellChange={vi.fn()}
@@ -178,5 +172,48 @@ describe("ghi chú dưới bảng: nơi sửa số câu của từng dòng", () 
       { locale: "en", messages: en },
     );
     expect(screen.getByText("Edit the question count of each row in step 2.")).toBeInTheDocument();
+  });
+
+  it("phần cố định nhiều môn (V-ACT): sửa số câu môn con cập nhật lại tỷ lệ trong phần và tỷ lệ toàn bài", () => {
+    const vact: ExamTemplate = {
+      code: "VACT_FULL",
+      kind: "VACT",
+      scope: "FULL",
+      name: "V-ACT",
+      timing: "SHARED",
+      durationMinutes: 150,
+      maxScore: 1200,
+      parts: [
+        {
+          name: "Sử dụng ngôn ngữ",
+          questionCount: 60,
+          durationMinutes: null,
+          mode: "FIXED",
+          sections: [
+            { subjectCode: "VIETNAMESE", questionCount: 30, blocks: [] },
+            { subjectCode: "ENGLISH", questionCount: 30, blocks: [] },
+          ],
+        },
+        {
+          name: "Toán học",
+          questionCount: 50,
+          durationMinutes: null,
+          mode: "FIXED",
+          sections: [{ subjectCode: "MATH", questionCount: 50, blocks: [] }],
+        },
+      ],
+    };
+    const edited = overviewRowsFromTemplate(vact, "FULL").map((row) =>
+      row.key === "p:0/s:0" ? { ...row, questionCount: "20" } : row,
+    );
+    renderTable(edited, { showCommands: false, showPartPercent: true, showPercents: true });
+    const table = screen.getByRole("table");
+    const grid = within(table)
+      .getAllByRole("row")
+      .map((row) => Array.from(row.querySelectorAll("th,td"), (cell) => cell.textContent?.replace(/\s+/g, " ").trim()));
+    // Tổng phần Sử dụng ngôn ngữ = 20 + 30 = 50, tổng toàn bài = 100 → phần: 50%, Tiếng Việt: 40% trong phần / 20% toàn bài.
+    expect(grid.find((cells) => cells[0] === "Sử dụng ngôn ngữ")?.[3]).toBe("50%");
+    expect(grid.find((cells) => cells[0]?.includes("VIETNAMESE"))?.slice(2, 4)).toEqual(["40%", "20%"]);
+    expect(grid.find((cells) => cells[0]?.includes("ENGLISH"))?.slice(2, 4)).toEqual(["60%", "30%"]);
   });
 });

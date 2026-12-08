@@ -462,7 +462,7 @@ describe("Tab Thông tin chung hợp nhất ở chế độ sửa (/exams/<id>, 
   it("R1-21 / UNI-1769: GET /exam-templates về sau khi biểu mẫu dựng giữ nguyên phạm vi đã lưu và không khóa ô số câu", async () => {
     const hsaFull = FIXTURE_TEMPLATES.find((item) => item.code === "HSA_FULL")!;
     setup({}, (server) => {
-      server.server.on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [{ ...toWireTemplate(hsaFull), fixedCounts: true }] });
+      server.server.on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [toWireTemplate(hsaFull)] });
       server.server.hold("GET", "/api/v1/admin/exam-templates");
     });
     const user = userEvent.setup();

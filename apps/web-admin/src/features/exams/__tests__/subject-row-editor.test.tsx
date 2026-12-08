@@ -190,8 +190,6 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
       buildMode: "STANDARD",
       isDefault: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: true,
       omittedLocked: false,
       kindCode: "VSAT",
       maxScore: 10,
@@ -469,7 +467,7 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
     expect(item).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  it("UNI-1769: SP2E:ANH kể cả mẫu fixedBlockCounts vẫn cho phép bỏ/thêm điều kiện Theo vị trí câu con", async () => {
+  it("UNI-1769: SP2E:ANH vẫn cho phép bỏ/thêm điều kiện Theo vị trí câu con", async () => {
     const user = userEvent.setup();
     const lockedRow = wireBlock("set-1", { name: "Doc hieu", questionType: "QUESTION_SET", setCount: 1, setSize: 8, questionCount: 8, childConditions });
     const template = {
@@ -479,8 +477,6 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
       buildMode: "STANDARD",
       isDefault: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: true,
       omittedLocked: false,
       kindCode: "SP2E",
       maxScore: 10,

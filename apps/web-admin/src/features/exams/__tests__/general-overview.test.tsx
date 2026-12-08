@@ -94,7 +94,7 @@ function setup(options: { lockCounts?: boolean; servingVersion?: number; checkSt
   backend = new ExamsBackend();
   if (options.lockCounts) {
     const hsaFull = FIXTURE_TEMPLATES.find((item) => item.code === "HSA_FULL")!;
-    backend.server.on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [{ ...toWireTemplate(hsaFull), fixedCounts: true }] });
+    backend.server.on("GET", "/api/v1/admin/exam-templates", { status: 200, body: [toWireTemplate(hsaFull)] });
   }
   options.configure?.(backend);
   backend.install();
@@ -260,7 +260,7 @@ describe("Thông tin chung: bảng Cấu trúc tổng quan (UNI-2751)", () => {
     expect(countOf(MATH)).toHaveFocus();
   }, 30_000);
 
-  it("AC-6 / UNI-1769: kể cả mẫu fixedCounts=true, ô số câu và thời lượng đều sửa được, không có chip khóa", async () => {
+  it("AC-6 / UNI-1769: mẫu chuẩn không khóa ô số câu và thời lượng, không có chip khóa", async () => {
     setup({ lockCounts: true });
     open();
     const table = await tableRegion();

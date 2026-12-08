@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import vn.unicom.thi360.exam.spi.PaperSolverPort;
 import vn.unicom.thi360.identity.spi.Permissions;
 
 /**
@@ -24,6 +25,7 @@ import vn.unicom.thi360.identity.spi.Permissions;
  */
 class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
     @Autowired private EntityManager entityManager;
+    @Autowired private PaperSolverPort paperSolver;
 
     @ParameterizedTest(name = "{0} sets={1} size={2} shortAnswer={3} -> no template limits")
     @CsvSource({
@@ -49,6 +51,52 @@ class ExamCheckSubjectLimitsIT extends AbstractSubjectLimitsIT {
 
         JsonNode result = check(base);
         assertThat(codes(result)).doesNotContain(SET_CODE, SHORT_CODE);
+    }
+
+    /** UNI-1769: a custom structure diverging from template defaults checks VALID, publishes, and generates a paper. */
+    @Test
+    void customHsaPhysicsWithZeroSetsAndZeroShortAnswersChecksPublishesAndGenerates() throws Exception {
+        String base = create("HSA", "SUBJECT", null, "LY", null);
+        UUID examId = UUID.fromString(base.substring(base.lastIndexOf('/') + 1));
+        JsonNode before = structure(base);
+        ObjectNode edited = before.deepCopy();
+        ObjectNode part = (ObjectNode) edited.at("/parts/0");
+        part.put("questionCount", 10);
+        if (part.has("questionCountOnPaper")) part.put("questionCountOnPaper", 10);
+        if (part.has("questionCountRequired")) part.put("questionCountRequired", 10);
+        part.remove("maxPoints");
+        ObjectNode physics = section(edited, "LY");
+        physics.put("questionCount", 10);
+        physics.remove("matrix");
+        physics.remove("answerQuotas");
+        ArrayNode blocks = physics.putArray("blocks");
+        blocks.addObject().put("id", "ly-custom-single").put("name", "Câu đơn tùy chỉnh")
+                .put("questionType", "SINGLE_CHOICE").put("questionCount", 10);
+        save(base, before, edited);
+        entityManager.flush();
+        entityManager.clear();
+        jdbc.update("UPDATE exam.exam SET question_count = 10, max_score = NULL WHERE id = ?", examId);
+        entityManager.clear();
+
+        JsonNode checked = check(base);
+        assertThat(checked.path("status").asText()).as(checked.toPrettyString()).isEqualTo("VALID");
+        assertThat(codes(checked)).doesNotContain(SET_CODE, SHORT_CODE, "STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
+
+        ExamListingFixture.fill(jdbc, examId);
+        JsonNode exam = json(get(base).with(asUser(Permissions.EXAM_VIEW)), 200);
+        ObjectNode publishReq = mapper.createObjectNode().put("expectedRevision", exam.path("revision").asLong());
+        publishReq.putArray("pathIds").add("default");
+        JsonNode published = json(post(base + "/publish").with(asUser(Permissions.EXAM_PUBLISH))
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content(publishReq.toString()), 200);
+        int versionNo = published.path("versionNo").asInt();
+
+        String partId = part.path("id").asText();
+        PaperSolverPort.GeneratedPaper paper = paperSolver.generate(examId, versionNo, List.of(partId), List.of(), 42L, java.util.Set.of());
+        assertThat(paper.parts()).hasSize(1);
+        assertThat(paper.parts().getFirst().sections()).hasSize(1);
+        assertThat(paper.parts().getFirst().sections().getFirst().questionCount()).isEqualTo(10);
+        assertThat(paper.parts().getFirst().sections().getFirst().groups().getFirst().questions()).hasSize(10);
     }
 
     // ---- AC-9 (green first: the 2B rules stay as they are) ------------------------------------------------

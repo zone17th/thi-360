@@ -227,7 +227,6 @@ describe("AC-B4 xóa dòng", () => {
 describe("AC-B5 không khóa số câu theo mẫu ở Ngữ văn", () => {
   const template = {
     kind: "HSA",
-    fixedCounts: true,
     parts: [
       {
         name: "P",
@@ -242,7 +241,7 @@ describe("AC-B5 không khóa số câu theo mẫu ở Ngữ văn", () => {
     ],
   } as never;
 
-  it("bước 1: không khóa số câu của bất kỳ phần hay môn nào kể cả mẫu có fixedCounts", () => {
+  it("bước 1: không khóa số câu của bất kỳ phần hay môn nào", () => {
     const rows = overviewRowsFromParts([part("p", [van(), english()])]);
     expect(rows.map((row) => row.key)).toEqual(["p:0", "p:0/s:0", "p:0/s:1"]);
     expect(overviewRowsFromTemplate(template, "FULL").map((row) => row.key)).toEqual(["p:0", "p:0/s:0", "p:0/s:1"]);

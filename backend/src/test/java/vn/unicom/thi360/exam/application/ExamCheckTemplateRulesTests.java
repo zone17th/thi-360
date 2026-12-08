@@ -37,7 +37,7 @@ import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Candidate;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Unit;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
-/** BE-15 rules on fixtures that set the template flags directly (publishable, fixed_counts). */
+/** BE-15 rules on fixtures that set the template flags directly (publishable). */
 class ExamCheckTemplateRulesTests {
     private static final UUID KIND = UUID.randomUUID();
     private static final UUID SUBJECT_ITEM = UUID.randomUUID();
@@ -95,7 +95,7 @@ class ExamCheckTemplateRulesTests {
     void templateFlagsAreReadFromTheExamsOwnSubjectOnlyAndTheLoadedRowIsReused() throws Exception {
         Exam exam = subjectExam("SUBJECT", "STANDARD");
         exam.applyTemplate("VAN_STANDARD", null, null, null, null, null, UUID.randomUUID(), clock.instant());
-        ExamTemplate standard = template(false, true, "{\"parts\":[]}");
+        ExamTemplate standard = template(true, "{\"parts\":[]}");
         when(standard.getCode()).thenReturn("VAN_STANDARD");
         TemplateFactsStubs.standard(templates, "THPTQG", "VAN", "VAN_STANDARD", standard);
         subject("VAN", 1);
@@ -126,15 +126,22 @@ class ExamCheckTemplateRulesTests {
             """;
 
     @Test
-    void editingCountsUnderAFixedCountTemplateDoesNotRaiseStructureCountLocked() throws Exception {
-        Exam exam = fullExam("VACT_FULL");
-        ExamTemplate loaded = template(true, true, TEMPLATE_DOC);
+    void editingCountsAwayFromTemplatePassesCheckAsValid() throws Exception {
+        Exam exam = exam(20);
+        exam.applyTemplate("VACT_FULL", null, null, "SHARED", 60, null, UUID.randomUUID(), clock.instant());
+        ExamTemplate loaded = template(true, TEMPLATE_DOC);
         TemplateFactsStubs.provenance(templates, "VACT_FULL", loaded);
-        subject("SCIENTIFIC_THINKING", 30);
-        String edited = TEMPLATE_DOC.replace("\"questionCount\":30", "\"questionCount\":28")
-                .replace("\"questionCount\":12,", "\"questionCount\":10,")
-                .replace("\"setCount\":4,\"setSize\":3", "\"questionCount\":10");
+        subject("SCIENTIFIC_THINKING", 25);
+        String edited = """
+                {"parts":[{"id":"p","name":"Thinking","questionCount":20,"sections":[
+                  {"id":"s-logic","subjectCode":"SCIENTIFIC_THINKING","questionCount":8,
+                   "blocks":[{"id":"b-logic","questionType":"SINGLE_CHOICE","questionCount":8}]},
+                  {"id":"s-reason","subjectCode":"SCIENTIFIC_THINKING","questionCount":12,
+                   "blocks":[{"id":"b-reason","questionType":"SINGLE_CHOICE","questionCount":12}]}
+                ]}]}
+                """;
         JsonNode result = check(exam, document(edited)).result();
+        assertThat(result.path("status").asText()).as(result.toPrettyString()).isEqualTo("VALID");
         assertThat(issueCodes(result)).doesNotContain("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
     }
 
@@ -294,14 +301,13 @@ class ExamCheckTemplateRulesTests {
     }
 
     private void standardTemplate(boolean publishable) {
-        ExamTemplate standard = template(false, publishable, "{\"parts\":[]}");
+        ExamTemplate standard = template(publishable, "{\"parts\":[]}");
         TemplateFactsStubs.standard(templates, "THPTQG", "VAN", "VAN_STANDARD", standard);
     }
 
-    private ExamTemplate template(boolean fixedCounts, boolean publishable, String structure) {
+    private ExamTemplate template(boolean publishable, String structure) {
         try {
             ExamTemplate template = mock(ExamTemplate.class);
-            when(template.isFixedCounts()).thenReturn(fixedCounts);
             when(template.isPublishable()).thenReturn(publishable);
             when(template.isDefaultTemplate()).thenReturn(true);
             when(template.getStructure()).thenReturn(mapper.readTree(structure));

@@ -59,8 +59,6 @@ const wireTemplate = (code: string, fields: Wire, parts: Wire[]): Wire => ({
   buildMode: "STANDARD",
   isDefault: true,
   publishable: true,
-  fixedCounts: false,
-  fixedBlockCounts: false,
   omittedLocked: false,
   ...fields,
   code,
@@ -76,7 +74,7 @@ const hscaSciencePart = (order: number, name: string, count: number) => part(ord
 const vsatPart = (order: number, name: string, count: number, subject = "MATH") => part(order, name, count, [section(subject, count)]);
 
 const TEMPLATES: Wire[] = [
-  wireTemplate("HSCA_MATH", { ...HSCA, subjectCode: "MATH", durationMinutes: 90, fixedBlockCounts: true }, [
+  wireTemplate("HSCA_MATH", { ...HSCA, subjectCode: "MATH", durationMinutes: 90 }, [
     hscaSciencePart(1, "Phần 1 · Trắc nghiệm", 25),
     hscaSciencePart(2, "Phần 2 · Dữ liệu tổng hợp", 5),
     hscaSciencePart(3, "Phần 3 · Điền đáp án", 10),
@@ -90,19 +88,19 @@ const TEMPLATES: Wire[] = [
     omittedPart(2, "Viết đoạn", "LITERATURE"),
     omittedPart(3, "Viết bài", "LITERATURE"),
   ]),
-  wireTemplate("VSAT_MATH", { ...VSAT, subjectCode: "MATH", durationMinutes: 90, fixedBlockCounts: true }, [
+  wireTemplate("VSAT_MATH", { ...VSAT, subjectCode: "MATH", durationMinutes: 90 }, [
     vsatPart(1, "Phần I · Đúng/Sai", 9),
     vsatPart(2, "Phần II · Một đáp án", 6),
     vsatPart(3, "Phần III · Ghép đôi", 5),
     vsatPart(4, "Phần IV · Trả lời ngắn", 5),
   ]),
-  wireTemplate("VSAT_LITERATURE", { ...VSAT, subjectCode: "LITERATURE", durationMinutes: null, omittedLocked: true, fixedBlockCounts: true }, [
+  wireTemplate("VSAT_LITERATURE", { ...VSAT, subjectCode: "LITERATURE", durationMinutes: null, omittedLocked: true }, [
     vsatPart(1, "Phần I · Đúng/Sai", 9, "LITERATURE"),
     vsatPart(2, "Phần II · Một đáp án", 6, "LITERATURE"),
     vsatPart(3, "Phần III · Ghép đôi", 5, "LITERATURE"),
     omittedPart(4, "Phần IV · Viết", "LITERATURE"),
   ]),
-  wireTemplate("VSAT_ENGLISH", { ...VSAT, subjectCode: "ENGLISH", durationMinutes: 60, fixedBlockCounts: true }, [
+  wireTemplate("VSAT_ENGLISH", { ...VSAT, subjectCode: "ENGLISH", durationMinutes: 60 }, [
     part(1, "Tiếng Anh · cả bài", 25, [section("ENGLISH", 25)], {
       displaySegments: [{ code: "I", name: "Phần I", fromPosition: 1, toPosition: 25, commandCount: 67, maxPoints: 150 }],
     }),
@@ -438,7 +436,7 @@ describe("bước 1 cho H-SCA, V-SAT: thời lượng theo mẫu và phạm vi",
 });
 
 describe("bước 1 cho H-SCA, V-SAT: không còn khóa dòng theo mẫu (UNI-1769)", () => {
-  it("dòng 11 · bài cả môn kể cả mẫu có fixedBlockCounts: ô số câu vẫn sửa được, không có chip khóa", async () => {
+  it("dòng 11 · bài cả môn: ô số câu vẫn sửa được, không có chip khóa", async () => {
     const user = await renderPage();
     await pickKind(user, "HSCA");
     await pickSubject(user, "Toán");

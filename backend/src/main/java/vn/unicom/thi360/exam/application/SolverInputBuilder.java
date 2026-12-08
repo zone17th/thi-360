@@ -649,12 +649,12 @@ public class SolverInputBuilder {
                             item.operator() == AnswerQuotaOperator.AT_LEAST)).toList());
         }
 
-        /** The kind's limit on the sets of the whole subject (spec R-5), null when the kind sets none. */
+        /**
+         * Kind-level section set-count locks (TSA R-5) were removed in UNI-1769: template values are reference
+         * defaults only. Individual ranged-set and fixed-set rows still enforce their own authored set bounds.
+         */
         SectionOnPath.SetTotal setTotal(ExamSection section) {
-            if (rules == null) return null;
-            var subject = rules.sections().get(section.subjectCode());
-            if (subject == null || subject.sets() == null || subject.sets().size() != 2) return null;
-            return new SectionOnPath.SetTotal(subject.sets().get(0), subject.sets().get(1));
+            return null;
         }
 
         /** One cell per positive count of a required topic row (spec R-5, D-16); a reference row is no constraint. */

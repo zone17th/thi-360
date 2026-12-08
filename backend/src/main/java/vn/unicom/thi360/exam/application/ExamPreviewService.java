@@ -266,7 +266,7 @@ public class ExamPreviewService {
         for (PreviewPart part : paper.parts()) parts.put(part.partId(), part);
         List<PreviewIssue> issues = new ArrayList<>();
         for (ExamPart part : document.parts()) {
-            Integer required = part.questionCountRequired() == null ? part.questionCount() : part.questionCountRequired();
+            Integer required = part.questionCount() != null ? part.questionCount() : part.questionCountRequired();
             if (required == null) continue;
             PreviewPart generated = parts.get(part.id());
             int actual = generated == null ? 0 : generated.blocks().stream().mapToInt(PreviewBlock::questionCount).sum();

@@ -106,12 +106,11 @@ class ExamTemplateIT extends AbstractIntegrationTest {
             String code = template.path("code").asText();
             codes.add(code);
             assertThat(template.path("publishable").isBoolean()).as(code).isTrue();
-            assertThat(template.path("fixedCounts").isBoolean()).as(code).isTrue();
-            // The literature draft cannot be published yet. No template fixes its counts any more: the full V-ACT
-            // exam was the only one, and uniworkos 1765 lets its author change the structure like a part exam.
+            assertThat(template.has("fixedCounts")).as(code).isFalse();
+            assertThat(template.has("fixedBlockCounts")).as(code).isFalse();
+            // The literature draft cannot be published yet.
             assertThat(template.path("publishable").asBoolean()).as(code + " publishable")
                     .isEqualTo(!code.equals("THPTQG_LITERATURE_2025"));
-            assertThat(template.path("fixedCounts").asBoolean()).as(code + " fixedCounts").isFalse();
         }
         assertThat(codes).contains("THPTQG_LITERATURE_2025", "VACT_FULL", "VACT_PART_LOGIC", "HSA_FULL");
     }

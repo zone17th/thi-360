@@ -443,7 +443,6 @@ const wireTemplate = (code: string, fields: Wire, parts: Wire[]): Wire => ({
   buildMode: "STANDARD",
   isDefault: true,
   publishable: true,
-  fixedCounts: false,
   ...fields,
   code,
   structure: { parts },
@@ -455,10 +454,10 @@ const ENGLISH = section("ANH", 30, competency("VACT-NN-TA"));
 const MATH = section("TOAN", 30, competency("VACT-TOAN"));
 const LOGIC = section("SCIENTIFIC_THINKING", 12, competency("VACT-TD-LOGIC"));
 const REASONING = section("SCIENTIFIC_THINKING", 18, competency("VACT-TD-SL"));
-const PRIVATE = { timing: "SHARED", durationMinutes: null, fixedCounts: false };
+const PRIVATE = { timing: "SHARED", durationMinutes: null };
 const VACT_TEMPLATES = [
   // uniworkos 1765: mẫu Toàn bài V-ACT không còn khóa số câu (V202612071511__exam_templates_not_locked.sql).
-  wireTemplate("VACT_FULL", { kindCode: "VACT", scope: "FULL", durationMinutes: 150, maxScore: 1200, fixedCounts: false }, [
+  wireTemplate("VACT_FULL", { kindCode: "VACT", scope: "FULL", durationMinutes: 150, maxScore: 1200 }, [
     part(1, "Sử dụng ngôn ngữ", 60, null, [VIETNAMESE, ENGLISH], { maxPoints: 600 }),
     part(2, "Toán học", 30, null, [MATH], { maxPoints: 300 }),
     part(3, "Tư duy khoa học", 30, null, [LOGIC, REASONING], { maxPoints: 300 }),
@@ -837,9 +836,8 @@ describe("trang Tạo bài thi, bước 1: bỏ ghi chú nạp mẫu, năm và c
     expectNoRemovedBlocks();
   }, 20_000);
 
-  it("mẫu có fixedCounts=true (UNI-1769): không còn chip khóa số câu, ô số câu sửa được", async () => {
-    const locked = VACT_TEMPLATES.map((template) => (template.code === "VACT_FULL" ? { ...template, fixedCounts: true } : template));
-    const user = await renderWithTemplates(locked);
+  it("mẫu VACT_FULL (UNI-1769): không còn chip khóa số câu, ô số câu sửa được", async () => {
+    const user = await renderWithTemplates(VACT_TEMPLATES);
     await pickKind(user, "V-ACT");
     await screen.findByRole("textbox", { name: /^Điểm của Sử dụng ngôn ngữ/ });
     expect(screen.queryByText("Mẫu đã khóa số câu")).toBeNull();

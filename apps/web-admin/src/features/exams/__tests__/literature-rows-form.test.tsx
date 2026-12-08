@@ -244,9 +244,9 @@ describe("AC-B5 khóa theo mẫu không áp cho Ngữ văn", () => {
   const locked = (kind: string, over: Wire, blocks?: Wire[]) =>
     boot({ kind, parts: vanParts(blocks), templates: [template(kind, over)], examOverrides: { scope: "SUBJECT", subjectCode: "VAN", templateCode: `${kind}_VAN` } });
 
-  it.each([["fixedBlockCounts", "VSAT"], ["fixedCounts", "HSA"]])("%s (%s): thêm, đổi số câu được, không còn ổ khóa", async (lock, kind) => {
+  it.each(["VSAT", "HSA"])("%s: thêm, đổi số câu được, không còn ổ khóa", async (kind) => {
     const user = userEvent.setup();
-    const { server } = locked(kind, { [lock]: true });
+    const { server } = locked(kind, {});
     openStructure("?section=sec-van");
     await openRow(user, "Dong 1");
     expect(document.querySelector('[data-lock-reason="rowCounts"], [data-lock-reason="templateTotal"]')).toBeNull();
@@ -259,7 +259,7 @@ describe("AC-B5 khóa theo mẫu không áp cho Ngữ văn", () => {
 
   it("UNI-1769: answerTypeLocked không còn khóa Cách lấy của dòng mẫu", async () => {
     const user = userEvent.setup();
-    locked("VSAT", { fixedBlockCounts: true }, rows(2, { answerTypeLocked: true }));
+    locked("VSAT", {}, rows(2, { answerTypeLocked: true }));
     openStructure("?section=sec-van");
     await openRow(user, "Dong 1");
     expect(editor().getByRole("radio", { name: "Câu chùm" })).toBeEnabled();
