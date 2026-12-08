@@ -12,7 +12,7 @@ docker run --rm --init --shm-size=512m --security-opt=no-new-privileges thi360-l
 Cùng Dockerfile dựng ảnh Firefox cho ca đọc Nhật ký (`tests/helpers/journal-reader`, chạy trong `operations-audit.spec.ts` khi fixture JOURNAL đặt `JOURNAL_SPEECH=1`). Ảnh này cài firefox-esr và geckodriver đã kiểm SHA-256. Các runner chạy với `--pull never` nên phải dựng trước:
 
 ```sh
-docker build --build-arg BROWSER=firefox -t thi360-local/uni3017-reader:gecko .
+docker build --build-arg BROWSER=firefox -t thi360-local/uni3017-reader:gecko-2 .
 ```
 
 Hai ca dùng chung `boot.sh` (màn hình ảo, Orca, nhật ký tiếng nói) và `speech.py` (chờ nhật ký ngừng tăng rồi mới lấy mốc đọc). `READER_FORWARD` liệt kê các cặp `<cổng loopback>:<cổng máy chủ>` cần chuyển tiếp.

@@ -18,7 +18,16 @@ export function cleanFilter(params: URLSearchParams) {
 export function vietnamDay(value: string, end: boolean) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const ms=Date.parse(value+"T00:00:00+07:00");
-  return Number.isFinite(ms) ? new Date(ms+(end?86400000:0)).toISOString() : null;
+  // Date.parse dồn ngày không có thật (31/02 → 02/03); so lại để từ chối.
+  if(!Number.isFinite(ms) || vietnamDate(new Date(ms).toISOString())!==value) return null;
+  return new Date(ms+(end?86400000:0)).toISOString();
+}
+
+/** Ngày (YYYY-MM-DD) theo giờ Việt Nam của một mốc ISO; giữ nguyên nếu đã là ngày. */
+export function vietnamDate(value: string) {
+  if(/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const ms=Date.parse(value);
+  return Number.isFinite(ms) ? new Date(ms+7*3600000).toISOString().slice(0,10) : "";
 }
 
 export function queueQuery(params: URLSearchParams): Filter {

@@ -20,7 +20,7 @@ export async function checkSpokenReturn(context:BrowserContext,origin:URL,query:
       "--mount","type=bind,source="+resolve("tests/helpers/journal-reader")+",target=/runner,readonly",
       // Built from e2e/accessibility/orca with BROWSER=firefox; see its README.
       "--entrypoint","dbus-run-session",
-      "thi360-local/uni3017-reader:gecko","--","timeout","80","bash","/opt/reader/boot.sh"],
+      "thi360-local/uni3017-reader:gecko-2","--","timeout","80","bash","/opt/reader/boot.sh"],
       {windowsHide:true,stdio:["pipe","pipe","pipe"]});
     let output="",status="";
     child.stdout.on("data",b=>output+=b);

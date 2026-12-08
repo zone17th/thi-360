@@ -78,7 +78,7 @@ jobs:
           desk_incident=false
           receipt=false
           exam=""
-          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/prepare-runner.mjs e2e/prepare-result.mjs e2e/prepare.config.ts e2e/fault.config.ts e2e/correction-approval.config.ts e2e/correction-denial.config.ts e2e/fixtures/correction-denial/; then
+          if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/prepare-runner.mjs e2e/prepare-result.mjs e2e/prepare.config.ts e2e/fault.config.ts e2e/correction-approval.config.ts e2e/correction-denial.config.ts e2e/fixtures/correction-denial/ e2e/tests/helpers/run-exam-fixture.ts e2e/tests/helpers/maven-run.ts e2e/tests/helpers/next-ready.mjs e2e/tests/helpers/scored-attempt.ts e2e/tests/helpers/prepare-login.ts backend/src/test/java/vn/unicom/thi360/attempt/FaultAttemptsBrowserIT.java backend/src/test/java/vn/unicom/thi360/attempt/EligibleGrantBrowserIT.java backend/src/test/java/vn/unicom/thi360/attempt/ScoreCorrectionApprovalBrowserIT.java backend/src/test/java/vn/unicom/thi360/attempt/ScoreCorrectionDenialBrowserIT.java; then
             exam="$all_exam"
           fi
           if [ "$EVENT" = "pull_request" ] && ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- e2e/fixtures/web-receipt/; then

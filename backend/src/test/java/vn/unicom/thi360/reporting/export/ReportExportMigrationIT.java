@@ -22,8 +22,8 @@ class ReportExportMigrationIT extends ExportHttpFixture {
         config.target("202612031116").load().migrate();
         var id=UUID.randomUUID();
         try (var conn=DriverManager.getConnection(server+name,user,secret); var stmt=conn.prepareStatement("""
-                INSERT INTO reporting.applied_snapshot(id,principal_id,realm,metric_group,summary)
-                VALUES (?,?,'APP','COMMERCE','{"fixture":true}'::jsonb)
+                INSERT INTO reporting.applied_snapshot(id,principal_id,realm,metric_group,has_order_details,summary)
+                VALUES (?,?,'APP','COMMERCE',false,'{"fixture":true}'::jsonb)
                 """)) {
             stmt.setObject(1,id); stmt.setObject(2,UUID.randomUUID()); assertEquals(1,stmt.executeUpdate());
         }

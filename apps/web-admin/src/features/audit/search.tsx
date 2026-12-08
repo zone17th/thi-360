@@ -13,6 +13,7 @@ import { Gate, Notice, auditOptions } from "./shared";
 import { useReturnPath } from "./return-link";
 import { getErrorStatus } from "@/lib/api/query-client";
 import { EventTime } from "./event-time";
+import { vietnamDate } from "@/features/support/filters";
 
 export function Search({ search }: { search: string }) {
   return <Gate>{(scope) => <Results scope={scope} search={search} />}</Gate>;
@@ -88,8 +89,11 @@ function Results({ scope, search }: { scope: string; search: string }) {
         </div>
         <details open={otherFields.some(k=>Boolean(params.get(k)))} className="border-t border-border pt-3">
           <summary className="cursor-pointer text-label font-medium">{t("moreFilters")}</summary>
-          <div className={FILTER_FORM+" mt-3"}>{otherFields.map(k=><FilterInput key={k} name={k} label={t(k)} defaultValue={params.get(k)??""}
-            type={k==="from"||k==="to"?"date":"text"}/>)}</div>
+          <div className={FILTER_FORM+" mt-3"}>{otherFields.map(k=>{
+            const day=k==="from"||k==="to";
+            return <FilterInput key={k} name={k} label={t(k)} type={day?"date":"text"}
+              defaultValue={day?vietnamDate(params.get(k)??""):params.get(k)??""}/>;
+          })}</div>
         </details>
       </form></Card>
       {!q ? (
