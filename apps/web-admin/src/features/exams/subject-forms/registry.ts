@@ -18,7 +18,7 @@ export interface SubjectFormEntry {
   rowsEditable: "NONE" | "ADD_AND_SPLIT" | "ADD_AND_REMOVE" | "FULL";
   /** Tiếng Anh SP2E, SPT, THPTQG, H-SCA (uniworkos 1746, 1761): xóa được dòng, kể cả dòng của mẫu; môn còn ít nhất một dòng. */
   rowsRemovable: boolean;
-  /** SP2E, SPT, THPTQG, H-SCA (uniworkos 1759, 1761): dòng thêm mới hoặc tách ra không mang sẵn điều kiện, kể cả điểm mỗi câu. */
+  /** Mọi môn dạng danh sách dòng (uniworkos 1759): dòng mới, tách hoặc nhân bản không mang sẵn điều kiện lọc. */
   rowsPlain: boolean;
 }
 
@@ -174,7 +174,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     rowsEditable:
       kind === "TSA" && !matrix ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
     rowsRemovable: !matrix && subject === "ANH" && ROW_ADJUSTED_KINDS.includes(kind),
-    rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
+    rowsPlain: !matrix,
   };
 }
 

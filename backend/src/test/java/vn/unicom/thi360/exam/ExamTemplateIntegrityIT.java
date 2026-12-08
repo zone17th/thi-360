@@ -56,10 +56,10 @@ class ExamTemplateIntegrityIT extends AbstractIntegrationTest {
         }
     }
 
-    /** UNI-3060 (uniworkos 1759, 1761): row-list templates of these kinds carry no default label condition. */
+    /** UNI-1759 (redo 08/12): row-list templates of every exam kind carry no default row conditions. */
     @Test
-    void rowTemplatesOfSp2eSptThptqgHscaCarryNoDefaultLabels() {
-        Integer labelled = jdbc.queryForObject("""
+    void allRowTemplatesCarryNoDefaultConditions() {
+        Integer conditioned = jdbc.queryForObject("""
                 select count(*) from exam.exam_template t
                 cross join lateral jsonb_array_elements(t.structure->'parts') part
                 cross join lateral (
@@ -68,22 +68,31 @@ class ExamTemplateIntegrityIT extends AbstractIntegrationTest {
                     union all select s from jsonb_array_elements(coalesce(part->'options', '[]'::jsonb)) o,
                         jsonb_array_elements(coalesce(o->'sections', '[]'::jsonb)) s) section(s)
                 cross join lateral jsonb_array_elements(coalesce(section.s->'blocks', '[]'::jsonb)) block
-                where t.kind_code in ('SP2E', 'SPT', 'THPTQG', 'HSCA')
-                  and not (t.kind_code in ('SP2E', 'SPT') and section.s->>'subjectCode' = 'TOAN')
+                where t.build_mode = 'STANDARD'
+                  and (
+                      (t.kind_code in ('HSA', 'QDA', 'BCA') and section.s->>'subjectCode' in ('VAN', 'ANH'))
+                      or (t.kind_code in ('SP2E', 'SPT') and section.s->>'subjectCode' is distinct from 'TOAN')
+                      or t.kind_code in ('THPTQG', 'HSCA', 'VSAT')
+                  )
                   and (jsonb_array_length(coalesce(block->'tagCodes', '[]'::jsonb)) > 0
+                       or (block ? 'matrix' and jsonb_typeof(block->'matrix') <> 'null')
+                       or (block ? 'knowledgeScope' and jsonb_typeof(block->'knowledgeScope') <> 'null')
+                       or jsonb_array_length(coalesce(block->'topicQuotas', '[]'::jsonb)) > 0
                        or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(block->'slots') = 'array'
                                   then block->'slots' else '[]'::jsonb end) slot
-                                  where jsonb_array_length(coalesce(slot->'tagCodes', '[]'::jsonb)) > 0))
+                                  where jsonb_array_length(coalesce(slot->'tagCodes', '[]'::jsonb)) > 0
+                                     or (slot ? 'knowledgeScope' and jsonb_typeof(slot->'knowledgeScope') <> 'null')))
                 """, Integer.class);
-        assertThat(labelled).as("labelled rows in SP2E/SPT/THPTQG/HSCA row templates").isZero();
-        Integer untouched = jdbc.queryForObject("""
+        assertThat(conditioned).as("default conditions on ROWS template blocks across all kinds").isZero();
+        Integer matrixUntouched = jdbc.queryForObject("""
                 select count(*) from exam.exam_template t,
                     jsonb_array_elements(t.structure->'parts') part,
                     jsonb_array_elements(coalesce(part->'sections', '[]'::jsonb)) section,
                     jsonb_array_elements(coalesce(section->'blocks', '[]'::jsonb)) block
-                where t.kind_code = 'HSA' and jsonb_array_length(coalesce(block->'tagCodes', '[]'::jsonb)) > 0
+                where t.kind_code = 'BCA' and section->>'subjectCode' = 'SU'
+                  and jsonb_array_length(coalesce(block->'tagCodes', '[]'::jsonb)) > 0
                 """, Integer.class);
-        assertThat(untouched).as("other kinds keep their template labels").isPositive();
+        assertThat(matrixUntouched).as("matrix form BCA:SU keeps its set-source tag").isPositive();
     }
 
     private void assertIds(JsonNode node, String code, Set<String> ids) {

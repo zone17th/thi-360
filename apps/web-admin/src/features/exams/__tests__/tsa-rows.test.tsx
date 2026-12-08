@@ -86,7 +86,7 @@ describe("row-operations.ts: hàm thuần thao tác dòng FULL (AC-2, AC-3)", ()
     expect(next.answerQuotas).toEqual(base.answerQuotas);
   });
 
-  it("duplicateFullRow chèn ngay sau, clone điều kiện & quy tắc MAPID trừ ONLY_IN_GROUP, cập nhật topicQuotas.groupIds", () => {
+  it("duplicateFullRow (uniworkos 1759) chèn ngay sau, giữ cấu trúc/số lượng/điểm nhưng không tự gắn điều kiện lọc hay quy tắc MAPID của dòng gốc", () => {
     const base: ExamSection = {
       ...section("sec", "VAN", [
         block("b1", {
@@ -97,6 +97,9 @@ describe("row-operations.ts: hàm thuần thao tác dòng FULL (AC-2, AC-3)", ()
           questionCount: 20,
           templateGroupCode: "TSA_VAN_1",
           tagCodes: ["DOC_HIEU"],
+          knowledgeScope: { nodeIds: ["n1"] },
+          matrix: { mode: "SEPARATE", unit: "COUNT", cells: [], byGrade: [], byDifficulty: [{ code: "NB", value: 4 }] },
+          slots: [{ index: 1, tagCodes: ["VAN_THO"] }],
           positionRange: { from: 1, to: 20 },
           topicQuotas: [{ id: "tq-blk", name: "Chùm", nodeIds: ["n1"], count: 2, enforcement: "REQUIRED" }],
         }),
@@ -123,16 +126,18 @@ describe("row-operations.ts: hàm thuần thao tác dòng FULL (AC-2, AC-3)", ()
     expect(copy.id).not.toBe("b1");
     expect(copy.positionRange).toBeUndefined();
     expect(copy.templateGroupCode).toBe("TSA_VAN_1");
-    expect(copy.tagCodes).toEqual(["DOC_HIEU"]);
-    expect(copy.topicQuotas?.[0]?.id).not.toBe("tq-blk");
+    expect(copy.questionCount).toBe(20);
+    expect(copy.setCount).toBe(2);
+    expect(copy.setSize).toBe(10);
+    expect(copy.tagCodes).toEqual([]);
+    expect(copy.knowledgeScope).toBeNull();
+    expect(copy.matrix).toBeNull();
+    expect(copy.slots).toBeUndefined();
+    expect(copy.topicQuotas).toBeUndefined();
     expect(next.questionCount).toBe(25);
 
-    const copyRules = next.mapidRules!.filter((r) => r.groupId === copy.id);
-    expect(copyRules).toHaveLength(1);
-    expect(copyRules[0]).toMatchObject({ type: "PRESENT", nodeIds: ["n1"], groupId: copy.id });
-    expect(copyRules[0]!.id).not.toBe("r-present");
-
-    expect(next.topicQuotas![0]!.groupIds).toEqual(["b1", copy.id]);
+    expect(next.mapidRules!.filter((r) => r.groupId === copy.id)).toEqual([]);
+    expect(next.topicQuotas![0]!.groupIds).toEqual(["b1"]);
     expect(next.topicQuotas![1]!.groupIds).toEqual(["b2"]);
   });
 

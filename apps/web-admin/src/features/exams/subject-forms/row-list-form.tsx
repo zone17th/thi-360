@@ -35,7 +35,7 @@ import { COUNT_FIELD, SPLIT_FIELD } from "./row-fields";
 import { conditionSummary, lockReasonsOf, readRow, rowAnswerType, rowFigures, rowLocks, rowsLockedOf, writeRow, type RowContext } from "./row-list-model";
 import { addFullRow, canRemoveFullRow, duplicateFullRow, moveFullRow, newFullRow, partRowLimitReached, removeFullRow } from "./row-operations";
 import { replaceWithSplit, splitBlock, splitState } from "./row-split";
-import { followsKindRules, subjectFormFor } from "./registry";
+import { followsKindRules, rowsWithoutDefaultConditions, subjectFormFor } from "./registry";
 import { SubjectFormHeader } from "./subject-form-header";
 import { SubjectTargetField } from "./subject-target-field";
 
@@ -254,7 +254,7 @@ export function RowListForm({
   const fullLimit = maxPartRows(rules);
   const fullPartReached = fullEditable && partRowLimitReached(part, rules);
   const addRow = () => {
-    const row = newLiteratureRow(section, t("newRowName", { index: section.blocks.length + 1 }), entry.rowsPlain);
+    const row = newLiteratureRow(section, t("newRowName", { index: section.blocks.length + 1 }), rowsWithoutDefaultConditions(kindCode));
     cancelCloseFocus();
     onChange((current) => addLiteratureRow(current, row));
     setOpenId(row.id);
@@ -270,7 +270,7 @@ export function RowListForm({
   };
   const duplicateRow = (blockId: string) => {
     if (fullPartReached) return;
-    const result = duplicateFullRow(section, blockId, (name) => tTsa("copyName", { name: name || t("table.untitled") }));
+    const result = duplicateFullRow(section, blockId, (name) => tTsa("copyName", { name: name || t("table.untitled") }), entry.rowsPlain);
     if (!result) return;
     cancelCloseFocus();
     onChange(() => result.section);

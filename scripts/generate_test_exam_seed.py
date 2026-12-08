@@ -172,20 +172,32 @@ def apply_answer_quota_question_set(code, doc):
                 section["answerQuotas"] = copy.deepcopy(NEW_TOAN_QUOTAS)
 
 
-ROW_TEMPLATE_KINDS = ("SP2E", "SPT", "THPTQG", "HSCA")
+ROW_TEMPLATE_KINDS = ("HSA", "QDA", "BCA", "SP2E", "SPT", "THPTQG", "HSCA", "VSAT")
+
+
+def _is_row_section(kind, section):
+    subject = section.get("subjectCode")
+    if kind in ("HSA", "QDA", "BCA"):
+        return subject in ("VAN", "ANH")
+    if kind in ("SP2E", "SPT"):
+        return subject != "TOAN"
+    return kind in ("THPTQG", "HSCA", "VSAT")
 
 
 def _plain_row(block):
     if "tagCodes" in block:
         block["tagCodes"] = []
+    block.pop("matrix", None)
+    block.pop("knowledgeScope", None)
+    block.pop("topicQuotas", None)
     slots = block.get("slots")
     if not isinstance(slots, list):
         return
     kept = []
     for slot in slots:
-        rest = {k: v for k, v in slot.items() if k not in ("tagCodes", "index")}
-        if any(not (k == "knowledgeScope" and len((v or {}).get("nodeIds") or []) == 0) for k, v in rest.items()):
-            kept.append({k: v for k, v in slot.items() if k != "tagCodes"})
+        rest = {k: v for k, v in slot.items() if k not in ("tagCodes", "knowledgeScope", "index")}
+        if rest:
+            kept.append({k: v for k, v in slot.items() if k not in ("tagCodes", "knowledgeScope")})
     if kept:
         block["slots"] = kept
     else:
@@ -193,15 +205,15 @@ def _plain_row(block):
 
 
 def apply_row_templates_no_default_conditions(code, doc):
-    """V202612071200 (UNI-3060, uniworkos 1759, 1761): row templates of SP2E, SPT, THPTQG, H-SCA carry no row or
-    cluster labels; Toán of SP2E, SPT is a matrix and stays as it is."""
+    """V202612071200 + V202612081545 (uniworkos 1759): row-list sections of every exam kind carry no default row
+    conditions (tagCodes, matrix, knowledgeScope, topicQuotas, slots tags/scope); matrix subjects stay as they are."""
     kind = code.split("_")[0]
     if kind not in ROW_TEMPLATE_KINDS:
         return
 
     def sections(items):
         for section in items:
-            if kind in ("SP2E", "SPT") and section.get("subjectCode") == "TOAN":
+            if not _is_row_section(kind, section):
                 continue
             if isinstance(section.get("blocks"), list):
                 for block in section["blocks"]:
@@ -243,12 +255,31 @@ def apply_vact_anh_matrix(code, doc):
                 block.pop("tagCodes", None)
 
 
+def apply_bca_grade_reference(code, doc):
+    """V202611200710: BCA section matrices use gradeEnforcement = REFERENCE."""
+    if not code.startswith("BCA_"):
+        return
+
+    def patch(sections):
+        for section in sections or []:
+            matrix = section.get("matrix")
+            if isinstance(matrix, dict) and matrix.get("gradeEnforcement") == "REQUIRED":
+                matrix["gradeEnforcement"] = "REFERENCE"
+
+    for part in doc.get("parts") or []:
+        patch(part.get("sections"))
+        patch(part.get("subjectPool"))
+        for option in part.get("options") or []:
+            patch(option.get("sections"))
+
+
 def template_row(code):
     """The template as the database holds it after every migration, as an independent copy."""
     row = copy.deepcopy(TEMPLATE_ROWS[code])
     if code in ("SP2E_ANH_2026", "SP2E_SU_2026", "SP2E_ECON_LAW_2026"):
         apply_sp2e_points_fix(code, row["doc"])
     apply_answer_quota_question_set(code, row["doc"])
+    apply_bca_grade_reference(code, row["doc"])
     apply_row_templates_no_default_conditions(code, row["doc"])
     apply_vact_anh_matrix(code, row["doc"])
     return row
@@ -960,10 +991,12 @@ def err10(doc):
 
 
 def err11(doc):
-    doc["parts"][0]["sections"][0]["blocks"][0]["matrix"] = {
+    first = doc["parts"][0]["sections"][0]["blocks"][0]
+    first["matrix"] = {
         "mode": "COMBINED", "unit": "COUNT",
         "cells": [{"gradeCode": "G12", "difficultyCode": "VDC", "value": 12}],
         "byGrade": [], "byDifficulty": []}
+    first["knowledgeScope"] = scope_nodes([KNOW_TOAN_HEP])
 
 
 def err12(doc):

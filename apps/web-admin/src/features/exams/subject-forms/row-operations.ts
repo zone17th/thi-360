@@ -43,11 +43,14 @@ export function addFullRow(section: ExamSection, row: QuestionBlock): ExamSectio
 /**
  * Nhân bản dòng đứng ngay sau bản gốc; giữ `templateGroupCode` vì `ExamStructureValidator` không cấm trùng
  * và `ExamStructureOps.restoreBlock` tự bỏ mã mẫu khi id dòng chưa có trong bản lưu.
+ * `plain` (mặc định `true`, uniworkos 1759): bản sao giữ dạng, số câu, điểm, hình dạng câu; không tự mang điều kiện lọc
+ * (nhãn, phạm vi MAPID, ma trận, điều kiện từng chùm, chỉ tiêu chủ đề, quy tắc MAPID của dòng gốc).
  */
 export function duplicateFullRow(
   section: ExamSection,
   blockId: string,
   copyName: (sourceName: string) => string,
+  plain = true,
 ): { section: ExamSection; copy: QuestionBlock } | null {
   const index = section.blocks.findIndex((block) => block.id === blockId);
   if (index < 0) return null;
@@ -56,12 +59,35 @@ export function duplicateFullRow(
   copy.id = draftId("blk");
   copy.name = copyName(source.name);
   delete copy.positionRange;
-  if (copy.topicQuotas) {
+  if (plain) {
+    copy.tagCodes = [];
+    copy.knowledgeScope = null;
+    copy.matrix = null;
+    delete copy.slots;
+    delete copy.topicQuotas;
+    if (copy.childConditions) {
+      const typed = copy.childConditions
+        .filter((condition) => condition.answerType !== undefined)
+        .map((condition) => ({ ...condition, nodeIds: [] }));
+      if (typed.length > 0) copy.childConditions = typed;
+      else delete copy.childConditions;
+    }
+  } else if (copy.topicQuotas) {
     copy.topicQuotas = copy.topicQuotas.map((quota) => ({ ...quota, id: draftId("tq") }));
   }
 
   const blocks = [...section.blocks];
   blocks.splice(index + 1, 0, copy);
+
+  if (plain) {
+    return {
+      copy,
+      section: {
+        ...section,
+        blocks,
+      },
+    };
+  }
 
   const copiedRules = (section.mapidRules ?? [])
     .filter((rule) => rule.groupId === blockId && rule.type !== "ONLY_IN_GROUP")

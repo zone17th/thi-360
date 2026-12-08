@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "576989058e8d03cc0bd5130344739c9acab38d9230730d5b27b2fdc645faaf88",
+  "checkFingerprint" : "e7c9366bb52411354e46d78dbc5be3032932924a586fa57fa21e5622dc1b3acf",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:21",
@@ -62,26 +62,6 @@
           "itemShape" : {
             "options" : "n:4"
           },
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:3"
-            }, {
-              "code" : "VD",
-              "value" : "n:0"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Văn bản thông tin",
           "omitted" : false,
           "questionCount" : "n:5",
@@ -104,26 +84,6 @@
           "itemShape" : {
             "options" : "n:4"
           },
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:3"
-            }, {
-              "code" : "VD",
-              "value" : "n:2"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Văn bản nghị luận",
           "omitted" : false,
           "questionCount" : "n:7",
@@ -145,26 +105,6 @@
           "id" : "ba5e0000-0000-7000-9000-000000000005",
           "itemShape" : {
             "options" : "n:4"
-          },
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:4"
-            }, {
-              "code" : "VD",
-              "value" : "n:2"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
           },
           "name" : "Thơ",
           "omitted" : false,
@@ -273,5 +213,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "6305276761785ea1d5a41a695388006e6d856ccf5e8018036def41c9fcc41d27"
+  "structureHash" : "22bd8a786904a3a397b8eb1fd86ed0f9c68ae6da8a81b26b8241cf674ce0ac53"
 }

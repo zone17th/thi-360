@@ -46,8 +46,9 @@ class PaperGenerationHsaIT extends PaperGenerationBaseIT {
                 List.of(parts.get(0), parts.get(1)), List.of(), 11L, Set.of());
 
         // The Literature passage block (five passages of five children) is one group, not five synthetic slot groups.
+        // UNI-1759: HSA_FULL literature passage block carries no default per-slot conditions.
         assertGroupsAreAuthoredBlocks(published, paper);
-        assertThat(slottedBlocks(published)).isNotEmpty();
+        assertThat(slottedBlocks(published)).isEmpty();
     }
 
     @Test

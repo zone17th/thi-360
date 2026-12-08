@@ -1,6 +1,5 @@
 import { difficultyBudget, difficultyMismatches } from "../difficulty-budget";
 import {
-  emptyMatrix,
   type MatrixAxes,
   type SectionLocation,
   sectionGroups as storedSectionGroups,
@@ -132,7 +131,7 @@ export function updateBlock(
   }));
 }
 
-/** Khối mới để trống ở cuối môn: kết hợp theo số câu, không giới hạn kiến thức, khớp ít nhất một, không lấy mã con. */
+/** Khối mới để trống ở cuối môn: không gắn sẵn điều kiện (nhãn, phạm vi kiến thức, ma trận đều trống). */
 export function newBlock(name: string): QuestionBlock {
   return {
     id: draftId("blk"),
@@ -144,7 +143,7 @@ export function newBlock(name: string): QuestionBlock {
     requiredPointsPerQuestion: null,
     knowledgeScope: null,
     tagCodes: [],
-    matrix: emptyMatrix(),
+    matrix: null,
     childAnswerType: null,
     templateGroupCode: null,
     answerTypeLocked: false,

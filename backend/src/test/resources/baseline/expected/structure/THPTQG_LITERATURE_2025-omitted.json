@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "a3772d05ec3ddf5f2fabcebfc2ef3dcebf87f3c22581aaf7eb2e964d386a154d",
+  "checkFingerprint" : "87e5eeb615278674dcd210653528dd8d8f860bf60f42a9471c777aaa29d6937c",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:10",
@@ -40,26 +40,6 @@
           "childAnswerType" : "ESSAY",
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000003",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:2"
-            }, {
-              "code" : "VD",
-              "value" : "n:1"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Đọc hiểu",
           "omitted" : false,
           "questionCount" : "n:5",
@@ -114,5 +94,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "5bafe826420bba7fd58af45c7b270aa6b3746507b8146f0670762f869a2ed567"
+  "structureHash" : "016ddd3c14b49f1429ead58ff44e464508c2d7360840901f3fef6c3cca5a36b4"
 }

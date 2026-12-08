@@ -252,22 +252,7 @@
         "partOrder" : "n:1",
         "questionType" : "QUESTION_SET",
         "required" : "n:5",
-        "requirement" : {
-          "byCompetency" : [ ],
-          "byDifficulty" : [ {
-            "code" : "NB",
-            "required" : "n:2"
-          }, {
-            "code" : "TH",
-            "required" : "n:2"
-          }, {
-            "code" : "VD",
-            "required" : "n:1"
-          } ],
-          "byGrade" : [ ],
-          "cells" : [ ],
-          "mode" : "SEPARATE"
-        },
+        "requirement" : null,
         "result" : "FOUND",
         "sectionId" : "uuid-3",
         "setCount" : "n:1",

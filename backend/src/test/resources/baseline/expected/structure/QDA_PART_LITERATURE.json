@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "0b7b82277710118a2e72034c83ac08d929c77c9ec58703134f65e9a80defc485",
+  "checkFingerprint" : "a9ad724c4860a8bfcc73fb4f8cbda028a03d6219227d74f8a5402c6cc04ff8de",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:50",
@@ -46,7 +46,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_ODD_WORD",
           "topicQuotas" : [ ]
         }, {
@@ -61,7 +61,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_WORD_PAIR",
           "topicQuotas" : [ ]
         }, {
@@ -76,7 +76,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_SAI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_WORD_USAGE",
           "topicQuotas" : [ ]
         }, {
@@ -91,7 +91,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_PASSAGE_SINGLE",
           "topicQuotas" : [ ]
         }, {
@@ -108,22 +108,7 @@
           "setSize" : "n:5",
           "shuffleEditable" : true,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_THONG_TIN_NGHI_LUAN" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_NGHI_LUAN" ]
-          }, {
-            "index" : "n:3",
-            "tagCodes" : [ "VAN_THO" ]
-          }, {
-            "index" : "n:4",
-            "tagCodes" : [ "VAN_THIEU_NHI" ]
-          }, {
-            "index" : "n:5",
-            "tagCodes" : [ "VAN_TRUYEN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_PASSAGE",
           "topicQuotas" : [ ]
@@ -136,5 +121,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "9fca9436eb66a3ea46c59e16a733e3de8fdd0ed4cae5918b237dde876f3072ee"
+  "structureHash" : "584dfc7d82d49b1d73a2b62cca735b092baf56f365e5dba05d4ea75f677ed451"
 }

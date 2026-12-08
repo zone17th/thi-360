@@ -17,7 +17,7 @@
   },
   "step" : "new",
   "stored" : {
-    "checkFingerprint" : "7d74db526a9782ebd06a7d95ea9da1965d96a912e7f9c7e617bc6be5f736655c",
+    "checkFingerprint" : "6c291b61a2be32c03e1bce03207c41d25938e4349bfe3f884958dcd71dd01f6b",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -47,7 +47,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "BCA_VAN_ESSAY",
             "topicQuotas" : [ ]
           } ],
@@ -59,7 +59,7 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "b5bade39d4005105f33fe3c64255ebfddb9176d10f3bc0885a8ae2905ce61d19"
+    "structureHash" : "7ea4bd8e8a92089842a4ad025cb7909974df7f2b997e344faddd78ccac63a83f"
   },
   "verdict" : {
     "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],
@@ -84,7 +84,7 @@
   },
   "step" : "added",
   "stored" : {
-    "checkFingerprint" : "cbdd5304c7a06534786a642c9f23dd328eca6329640e69488efe7dab93cc3874",
+    "checkFingerprint" : "d83203e6f4dcc9ebee1aada2090f35beb7f96b77fae8ef6f8c6c0db2b8574842",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -115,7 +115,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "BCA_VAN_ESSAY",
             "topicQuotas" : [ ]
           }, {
@@ -142,7 +142,7 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "d18a91aee040c0b638147f190dd8c0ec5e721fde7186b16d15aff4fb67535bda"
+    "structureHash" : "15175c8df2abd33c2a0af63482fe00703390e170339163fecc4ee2d1def07042"
   },
   "verdict" : {
     "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],
@@ -167,7 +167,7 @@
   },
   "step" : "reloaded",
   "stored" : {
-    "checkFingerprint" : "7d74db526a9782ebd06a7d95ea9da1965d96a912e7f9c7e617bc6be5f736655c",
+    "checkFingerprint" : "6c291b61a2be32c03e1bce03207c41d25938e4349bfe3f884958dcd71dd01f6b",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -197,7 +197,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "BCA_VAN_ESSAY",
             "topicQuotas" : [ ]
           } ],
@@ -209,7 +209,7 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "b5bade39d4005105f33fe3c64255ebfddb9176d10f3bc0885a8ae2905ce61d19"
+    "structureHash" : "7ea4bd8e8a92089842a4ad025cb7909974df7f2b997e344faddd78ccac63a83f"
   },
   "verdict" : {
     "codes" : [ "WARNING MANUAL_GRADING_REQUIRED" ],

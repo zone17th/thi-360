@@ -64,11 +64,6 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
     void hscaGradeAndLevelTablesAndTheSampleVariantMatchSpecification41() {
         int[][] grades = {{0, 14, 26}, {0, 12, 28}, {10, 18, 12}, {5, 5, 30}};
         int[][] levels = {{9, 15, 16}, {11, 14, 15}, {12, 15, 13}, {10, 16, 14}};
-        int[][][] sample = {
-                {{9, 10, 1}, {0, 1, 4}, {0, 2, 3}, {0, 2, 8}},
-                {{11, 9, 0}, {0, 3, 2}, {0, 2, 3}, {0, 0, 10}},
-                {{12, 8, 0}, {0, 4, 1}, {0, 2, 3}, {0, 1, 9}},
-                {{10, 9, 1}, {0, 4, 1}, {0, 2, 3}, {0, 1, 9}}};
         for (int i = 0; i < HSCA_SCIENCES.size(); i++) {
             String subject = HSCA_SCIENCES.get(i);
             for (String code : List.of("HSCA_SUBJECT_" + subject, "HSCA_SUBJECT_" + subject + "_SAMPLE")) {
@@ -83,23 +78,8 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
             assertThat(plain.path("isDefault").asBoolean()).as(subject + " default").isTrue();
             assertThat(variant.path("isDefault").asBoolean()).as(subject + " variant is not the default").isFalse();
             assertThat(blocks(plain)).allSatisfy(b -> assertThat(b.has("matrix")).as("plain block matrix").isFalse());
-            List<JsonNode> rows = blocks(variant);
-            int[] total = new int[3];
-            for (int row = 0; row < 4; row++) {
-                JsonNode matrix = rows.get(row).path("matrix");
-                assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
-                assertThat(matrix.path("gradeEnforcement").asText()).isEqualTo("REFERENCE");
-                assertThat(matrix.path("byGrade")).as("grade is off in the sample matrix").isEmpty();
-                for (int level = 0; level < 3; level++) {
-                    JsonNode value = matrix.path("byDifficulty").get(level);
-                    assertThat(value.path("code").asText()).isEqualTo(List.of("NB", "TH", "VD").get(level));
-                    assertThat(value.path("value").asInt()).as(subject + " row " + row).isEqualTo(sample[i][row][level]);
-                    total[level] += value.path("value").asInt();
-                }
-                assertThat(sample[i][row][0] + sample[i][row][1] + sample[i][row][2])
-                        .as(subject + " row " + row + " covers its row").isEqualTo(rows.get(row).path("questionCount").asInt());
-            }
-            assertThat(total).as(subject + " sample rows add up to the whole-subject levels").isEqualTo(levels[i]);
+            // UNI-1759: row-list templates carry no default row-level matrix condition even on sample variants.
+            assertThat(blocks(variant)).allSatisfy(b -> assertThat(b.has("matrix")).as("sample block matrix").isFalse());
         }
     }
 
@@ -131,8 +111,11 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
         parts.get(0).path("sections").get(0).path("blocks").forEach(sets::add);
         assertThat(sets.stream().map(b -> b.path("setCount").asInt() + "x" + b.path("setSize").asInt()).toList())
                 .containsExactly("1x5", "1x7", "1x8");
-        // UNI-3060 (uniworkos 1759): rows of the template carry no default label condition.
-        assertThat(sets).allSatisfy(b -> assertThat(b.path("tagCodes")).isEmpty());
+        // UNI-1759: rows of the template carry no default label or row-level matrix condition.
+        assertThat(sets).allSatisfy(b -> {
+            assertThat(b.path("tagCodes")).isEmpty();
+            assertThat(b.has("matrix")).isFalse();
+        });
         assertThat(sets).allSatisfy(b -> {
             assertThat(b.path("childAnswerType").asText()).isEqualTo("SINGLE_CHOICE");
             assertThat(b.path("itemShape").path("options").asInt()).isEqualTo(4);
@@ -251,8 +234,8 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
         assertThat(blocks.get(0).path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("30");
         JsonNode poems = parts.get(1).path("sections").get(0).path("blocks").get(0);
         assertThat(poems.path("setCount").asInt()).isEqualTo(2);
-        assertThat(poems.path("slots").get(0).path("tagCodes").get(0).asText()).isEqualTo("VAN_THO");
-        assertThat(poems.path("slots").get(1).path("tagCodes").get(0).asText()).isEqualTo("VAN_TRUYEN");
+        // UNI-1759: row-list templates carry no default slot tag conditions.
+        assertThat(poems.path("slots")).isEmpty();
     }
 
     @Test
@@ -305,8 +288,8 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
         }
         JsonNode geography = template("VSAT_SUBJECT_DIA").path("structure").path("parts").get(1)
                 .path("sections").get(0).path("blocks").get(0);
-        assertThat(geography.path("slots").get(0).path("tagCodes").get(0).asText()).isEqualTo("DIA_BANG_SO_LIEU");
-        assertThat(geography.path("slots").get(1).path("tagCodes").get(0).asText()).isEqualTo("DIA_BIEU_DO");
+        // UNI-1759: row-list templates carry no default slot tag conditions.
+        assertThat(geography.path("slots")).isEmpty();
     }
 
     @Test

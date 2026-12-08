@@ -42,3 +42,9 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
 - 2026-12-08, UNI-3078 PR2 (gộp UNI-3077 chấm điểm theo bài, bỏ quy tắc chấm khỏi câu hỏi, UNI-1766 V-ACT Tiếng Anh ma trận).
   Chỉ `expected/grading/` đổi: `displayScore` không còn làm tròn 2 chữ số (giữ tối đa 10 chữ số lẻ của `ExactRational.toDecimal`),
   `gradingDetail` bỏ `scoringRule` của câu hỏi và mang `scoringMethod` của biểu điểm bài (Đúng/Sai `PER_STATEMENT`/`COUNT_TABLE`).
+- 2026-12-08, UNI-1759 (bỏ mọi điều kiện mặc định trên các dòng của cấu trúc sửa từng dòng; migration
+  `V202612081545__all_row_templates_no_default_conditions.sql`). `productSha256` là cây `src/main` lúc ghi.
+  Chỉ `expected/structure/` và `expected/check/` đổi cho các mẫu có phần sửa từng dòng (HSA, QDA, BCA, THPTQG Văn, H-SCA Văn, V-SAT Văn):
+  các dòng không còn `tagCodes`, `slots`, và `block.matrix` mặc định; nguồn câu khả dụng rộng hơn nên hết các lỗi thiếu nguồn theo nhãn/vị trí
+  (`CELL_SHORTAGE`, `SLOT_SOURCE_SHORTAGE`) và bỏ `requirement` độ khó trên `THPTQG_LITERATURE_2025`/`HSCA_SUBJECT_VAN`.
+  `paper/`, `grading/`, `solver/` không đổi.
