@@ -67,10 +67,10 @@ class ExamCheckDistributionTests {
                 "G12", "D", List.of(), List.of(), BigDecimal.ONE);
         var otherUnit = new QuestionSourcePort.Unit(otherId, null, QuestionType.SHORT_ANSWER,
                 "G10", "D", List.of(), List.of(), BigDecimal.ONE);
-        var pickedCandidate = new QuestionSourcePort.Candidate(pickedId, 1, null, List.of(pickedUnit), null, null);
-        var otherCandidate = new QuestionSourcePort.Candidate(otherId, 1, null, List.of(otherUnit), null, null);
+        var pickedCandidate = new QuestionSourcePort.Candidate(pickedId, 1, null, List.of(pickedUnit), null);
+        var otherCandidate = new QuestionSourcePort.Candidate(otherId, 1, null, List.of(otherUnit), null);
         var group = new GroupQuota("b", GroupQuota.GroupKind.SINGLE, 1, null,
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         var section = new SectionOnPath("MATH", "s", 1, null, List.of(group));
         var witness = new SubjectWitness("MATH", 1, List.of(new GroupWitness("b",
                 List.of(new QuestionPick(pickedId.toString(), 1)))));
@@ -149,9 +149,9 @@ class ExamCheckDistributionTests {
                 {"id":"b2","questionType":"SINGLE_CHOICE","questionCount":2}]}]}]}
                 """);
         var g1 = new GroupQuota("b1", GroupQuota.GroupKind.SINGLE, 2, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         var g2 = new GroupQuota("b2", GroupQuota.GroupKind.SINGLE, 2, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         var section = new SectionOnPath("MATH", "s", 4, null, List.of(g1, g2));
         var witness = new SubjectWitness("MATH", 4, List.of(
                 new GroupWitness("b1", List.of(pick("q1"), pick("q2"))),
@@ -183,9 +183,9 @@ class ExamCheckDistributionTests {
                 {"id":"s2","subjectCode":"PHY","questionCount":2,"blocks":[{"id":"b2","questionType":"SINGLE_CHOICE","questionCount":2}]}]}]}
                 """);
         var g1 = new GroupQuota("b1", GroupQuota.GroupKind.SINGLE, 2, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         var g2 = new GroupQuota("b2", GroupQuota.GroupKind.SINGLE, 2, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         var s1 = new SectionOnPath("MATH", "s1", 2, null, List.of(g1));
         var s2 = new SectionOnPath("PHY", "s2", 2, null, List.of(g2));
         var witness = new SubjectWitness("MATH", 2, List.of(new GroupWitness("b1", List.of(pick("q1"), pick("q2")))));
@@ -325,7 +325,7 @@ class ExamCheckDistributionTests {
 
     private static SectionOnPath section(String subject, String sectionId, int count) {
         var group = new GroupQuota("b", GroupQuota.GroupKind.SINGLE, count, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         return new SectionOnPath(subject, sectionId, count, null, List.of(group));
     }
 
@@ -356,7 +356,7 @@ class ExamCheckDistributionTests {
         UUID id = UUID.nameUUIDFromBytes(questionId.getBytes());
         var unit = new QuestionSourcePort.Unit(id, null, QuestionType.SINGLE_CHOICE, grade, "D",
                 List.of(), List.of(), BigDecimal.ONE);
-        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null);
+        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null);
     }
 
     private ExamStructureDocument document(String json) throws Exception {

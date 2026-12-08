@@ -6,18 +6,29 @@ enum RichContentMode: Equatable, Hashable, Sendable {
     case review
 }
 
+func resolveBlankNumber(ordinal: Int, blankNumbers: [Int]) -> Int {
+    let index = ordinal - 1
+    if index >= 0, index < blankNumbers.count, blankNumbers[index] > 0 {
+        return blankNumbers[index]
+    }
+    if let first = blankNumbers.first, first > 0 {
+        return first + ordinal - 1
+    }
+    return ordinal
+}
+
 struct RichParseOptions: Equatable, Hashable, Sendable {
     var allowImages: Bool
-    var blankNumberStart: Int
+    var blankNumbers: [Int]
     var slotMarkers: Bool
 
     init(
         allowImages: Bool = true,
-        blankNumberStart: Int = 1,
+        blankNumbers: [Int] = [],
         slotMarkers: Bool = false
     ) {
         self.allowImages = allowImages
-        self.blankNumberStart = blankNumberStart
+        self.blankNumbers = blankNumbers
         self.slotMarkers = slotMarkers
     }
 }
@@ -207,16 +218,16 @@ struct SanitizeViolation: Equatable, Hashable, Sendable {
 struct RichDocument: Equatable, Sendable {
     let blocks: [RichBlock]
     let violations: [SanitizeViolation]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
 
     init(
         blocks: [RichBlock],
         violations: [SanitizeViolation] = [],
-        blankNumberStart: Int = 1
+        blankNumbers: [Int] = []
     ) {
         self.blocks = blocks
         self.violations = violations
-        self.blankNumberStart = blankNumberStart
+        self.blankNumbers = blankNumbers
     }
 
     var isEmpty: Bool {

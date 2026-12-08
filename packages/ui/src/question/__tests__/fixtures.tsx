@@ -25,7 +25,6 @@ export const multiple: KitQuestion = {
   stem: "<p>Những số nào là số nguyên tố?</p>",
   body: {
     type: "MULTIPLE_CHOICE",
-    scoringRule: "ALL_OR_NOTHING",
     options: [
       { id: "m1", content: "<p>2</p>", correct: true },
       { id: "m2", content: "<p>4</p>" },

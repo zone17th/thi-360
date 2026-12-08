@@ -200,15 +200,12 @@ enum QuestionItemMapper {
 
         case .multipleChoice:
             let options: [ChoiceOption]
-            let rule: MultipleChoiceRule?
             if case let .multipleChoice(payload) = body {
                 options = (payload.value2.options ?? []).map {
                     ChoiceOption(id: $0.id ?? "", content: $0.content ?? "")
                 }
-                rule = payload.value2.scoringRule.flatMap(MultipleChoiceRule.init(rawValue:))
             } else {
                 options = []
-                rule = nil
             }
             return .multipleChoice(
                 id: id,
@@ -216,8 +213,7 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 optionOrder: optionOrder,
-                options: options,
-                scoringRule: rule
+                options: options
             )
 
         case .shortAnswer:
@@ -256,8 +252,7 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: passage,
-                blanks: blanks,
-                blankNumberStart: nil
+                blanks: blanks
             )
 
         case .trueFalse:
@@ -324,13 +319,10 @@ enum QuestionItemMapper {
 
         case .questionSet:
             let passage: String
-            let blankStart: Int?
             if case let .questionSet(payload) = body {
                 passage = payload.value2.passage ?? ""
-                blankStart = payload.value2.blankNumberStart.map(Int.init)
             } else {
                 passage = ""
-                blankStart = nil
             }
             return .questionSet(
                 id: id,
@@ -338,7 +330,6 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: passage,
-                blankNumberStart: blankStart,
                 children: children
             )
         }
@@ -392,15 +383,13 @@ enum QuestionItemMapper {
                     correct: hasExpected ? expectedSet.contains(optId) : nil
                 )
             }
-            let ruleRaw = body?.scoringRule ?? detail?.scoringRule
             return .multipleChoice(
                 id: id,
                 displayNo: displayNo,
                 points: points,
                 stem: stem,
                 optionOrder: optionOrder,
-                options: options,
-                scoringRule: ruleRaw.flatMap(MultipleChoiceRule.init(rawValue:))
+                options: options
             )
 
         case .shortAnswer:
@@ -431,8 +420,7 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: body?.passage ?? "",
-                blanks: blanks,
-                blankNumberStart: body?.blankNumberStart.map(Int.init)
+                blanks: blanks
             )
 
         case .trueFalse:
@@ -450,7 +438,7 @@ enum QuestionItemMapper {
                     answer: keyByStmt[stmtId]
                 )
             }
-            let methodRaw = detail?.scoringMethod ?? body?.scoringRule
+            let methodRaw = detail?.scoringMethod
             return .trueFalse(
                 id: id,
                 displayNo: displayNo,
@@ -499,7 +487,6 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: body?.passage ?? "",
-                blankNumberStart: body?.blankNumberStart.map(Int.init),
                 children: children
             )
         }

@@ -30,6 +30,7 @@ import vn.unicom.thi360.feature.richcontent.formula.RaTeXDrawable
 import vn.unicom.thi360.feature.richcontent.model.RichBlock
 import vn.unicom.thi360.feature.richcontent.model.RichInline
 import vn.unicom.thi360.feature.richcontent.model.RichParseOptions
+import vn.unicom.thi360.feature.richcontent.model.resolveBlankNumber
 import vn.unicom.thi360.feature.richcontent.model.RichTextStyle
 import vn.unicom.thi360.feature.richcontent.parser.RichHtmlParser
 
@@ -502,7 +503,7 @@ object RichContentPrewarmer {
             formulaEngine = formulaEngine,
             palette = palette,
             density = density,
-            effectiveBlankStart = document.blankNumberStart,
+            effectiveBlankNumbers = document.blankNumbers,
             textSizePx = textSizePx,
             textColorArgb = textColorArgb,
         )
@@ -513,7 +514,7 @@ object RichContentPrewarmer {
         formulaEngine: FormulaEngine,
         palette: RichContentPalette,
         density: Float,
-        effectiveBlankStart: Int,
+        effectiveBlankNumbers: List<Int>,
         textSizePx: Float,
         textColorArgb: Int,
     ) {
@@ -524,7 +525,7 @@ object RichContentPrewarmer {
                     formulaEngine = formulaEngine,
                     palette = palette,
                     density = density,
-                    effectiveBlankStart = effectiveBlankStart,
+                    effectiveBlankNumbers = effectiveBlankNumbers,
                     textSizePx = textSizePx,
                     textColorArgb = textColorArgb,
                 )
@@ -537,11 +538,11 @@ object RichContentPrewarmer {
                 }
 
                 is RichBlock.BulletList -> block.items.forEach { itemBlocks ->
-                    prewarmBlocks(itemBlocks, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                    prewarmBlocks(itemBlocks, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
                 }
 
                 is RichBlock.OrderedList -> block.items.forEach { itemBlocks ->
-                    prewarmBlocks(itemBlocks, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                    prewarmBlocks(itemBlocks, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
                 }
 
                 is RichBlock.Table -> prewarmTable(
@@ -549,21 +550,21 @@ object RichContentPrewarmer {
                     formulaEngine,
                     palette,
                     density,
-                    effectiveBlankStart,
+                    effectiveBlankNumbers,
                     textSizePx,
                     textColorArgb,
                 )
 
                 is RichBlock.DataTableFigure -> {
                     block.caption?.let {
-                        prewarmInlines(it, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                        prewarmInlines(it, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
                     }
                     prewarmTable(
                         block.table.rows,
                         formulaEngine,
                         palette,
                         density,
-                        effectiveBlankStart,
+                        effectiveBlankNumbers,
                         textSizePx,
                         textColorArgb,
                     )
@@ -574,19 +575,19 @@ object RichContentPrewarmer {
                     formulaEngine,
                     palette,
                     density,
-                    effectiveBlankStart,
+                    effectiveBlankNumbers,
                     textSizePx,
                     textColorArgb,
                 )
 
                 is RichBlock.ImageFigure -> {
                     block.caption?.let {
-                        prewarmInlines(it, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                        prewarmInlines(it, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
                     }
                 }
 
                 is RichBlock.Quote -> block.paragraphs.forEach { para ->
-                    prewarmInlines(para, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                    prewarmInlines(para, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
                 }
             }
         }
@@ -597,13 +598,13 @@ object RichContentPrewarmer {
         formulaEngine: FormulaEngine,
         palette: RichContentPalette,
         density: Float,
-        effectiveBlankStart: Int,
+        effectiveBlankNumbers: List<Int>,
         textSizePx: Float,
         textColorArgb: Int,
     ) {
         for (row in rows) {
             for (cell in row.cells) {
-                prewarmBlocks(cell.blocks, formulaEngine, palette, density, effectiveBlankStart, textSizePx, textColorArgb)
+                prewarmBlocks(cell.blocks, formulaEngine, palette, density, effectiveBlankNumbers, textSizePx, textColorArgb)
             }
         }
     }
@@ -613,7 +614,7 @@ object RichContentPrewarmer {
         formulaEngine: FormulaEngine,
         palette: RichContentPalette,
         density: Float,
-        effectiveBlankStart: Int,
+        effectiveBlankNumbers: List<Int>,
         textSizePx: Float,
         textColorArgb: Int,
     ) {
@@ -622,7 +623,7 @@ object RichContentPrewarmer {
             inlines = inlines,
             palette = palette,
             density = density,
-            effectiveBlankStart = effectiveBlankStart,
+            effectiveBlankNumbers = effectiveBlankNumbers,
             formulaEngine = formulaEngine,
             textSizePx = textSizePx,
             baseTextColorArgb = textColorArgb,
@@ -656,7 +657,7 @@ internal object RichInlineLayoutPlanner {
         val inlines: List<RichInline>,
         val palette: RichContentPalette,
         val densityBits: Int,
-        val effectiveBlankStart: Int,
+        val effectiveBlankNumbers: List<Int>,
         val textSizePxBits: Int,
         val baseTextColorArgb: Int,
     )
@@ -665,7 +666,7 @@ internal object RichInlineLayoutPlanner {
         val inlines: List<RichInline>,
         val palette: RichContentPalette,
         val densityBits: Int,
-        val effectiveBlankStart: Int,
+        val effectiveBlankNumbers: List<Int>,
         val textSizePxBits: Int,
         val baseTextColorArgb: Int,
     ) {
@@ -673,7 +674,7 @@ internal object RichInlineLayoutPlanner {
             var h = System.identityHashCode(inlines)
             h = 31 * h + System.identityHashCode(palette)
             h = 31 * h + densityBits
-            h = 31 * h + effectiveBlankStart
+            h = 31 * h + effectiveBlankNumbers.hashCode()
             h = 31 * h + textSizePxBits
             h = 31 * h + baseTextColorArgb
             h
@@ -687,7 +688,7 @@ internal object RichInlineLayoutPlanner {
             return inlines === other.inlines &&
                 palette === other.palette &&
                 densityBits == other.densityBits &&
-                effectiveBlankStart == other.effectiveBlankStart &&
+                effectiveBlankNumbers == other.effectiveBlankNumbers &&
                 textSizePxBits == other.textSizePxBits &&
                 baseTextColorArgb == other.baseTextColorArgb
         }
@@ -707,7 +708,7 @@ internal object RichInlineLayoutPlanner {
         inlines: List<RichInline>,
         palette: RichContentPalette,
         density: Float,
-        effectiveBlankStart: Int,
+        effectiveBlankNumbers: List<Int>,
         formulaEngine: FormulaEngine,
         textSizePx: Float,
         baseTextColorArgb: Int,
@@ -718,7 +719,7 @@ internal object RichInlineLayoutPlanner {
             inlines = inlines,
             palette = palette,
             densityBits = densityBits,
-            effectiveBlankStart = effectiveBlankStart,
+            effectiveBlankNumbers = effectiveBlankNumbers,
             textSizePxBits = textSizePxBits,
             baseTextColorArgb = baseTextColorArgb,
         )
@@ -729,7 +730,7 @@ internal object RichInlineLayoutPlanner {
             inlines = inlines,
             palette = palette,
             densityBits = densityBits,
-            effectiveBlankStart = effectiveBlankStart,
+            effectiveBlankNumbers = effectiveBlankNumbers,
             textSizePxBits = textSizePxBits,
             baseTextColorArgb = baseTextColorArgb,
         )
@@ -788,7 +789,7 @@ internal object RichInlineLayoutPlanner {
                         preRenderedFormulas = only.preRenderedFormulas,
                         palette = palette,
                         density = density,
-                        effectiveBlankStart = effectiveBlankStart,
+                        effectiveBlankNumbers = effectiveBlankNumbers,
                         slotSizes = emptyMap(),
                         formulaEngine = formulaEngine,
                         textSizePx = textSizePx,
@@ -938,7 +939,7 @@ internal object RichInlineLayoutPlanner {
         preRenderedFormulas: Map<Int, FormulaRenderResult>,
         palette: RichContentPalette,
         density: Float,
-        effectiveBlankStart: Int,
+        effectiveBlankNumbers: List<Int>,
         slotSizes: Map<String, Pair<Int, Int>>,
         formulaEngine: FormulaEngine,
         textSizePx: Float,
@@ -949,7 +950,7 @@ internal object RichInlineLayoutPlanner {
                 inlines = inlines,
                 palette = palette,
                 densityBits = density.toRawBits(),
-                effectiveBlankStart = effectiveBlankStart,
+                effectiveBlankNumbers = effectiveBlankNumbers,
                 textSizePxBits = textSizePx.toRawBits(),
                 baseTextColorArgb = baseTextColorArgb,
             )
@@ -1030,7 +1031,7 @@ internal object RichInlineLayoutPlanner {
                     }
                 }
                 is RichInline.Blank -> {
-                    val displayNumber = effectiveBlankStart + inline.rawNumber - 1
+                    val displayNumber = resolveBlankNumber(inline.rawNumber, effectiveBlankNumbers)
                     val chipText = "($displayNumber) ____"
                     val start = sb.length
                     sb.append(chipText)

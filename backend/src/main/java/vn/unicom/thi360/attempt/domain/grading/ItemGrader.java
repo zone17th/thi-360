@@ -99,8 +99,12 @@ public final class ItemGrader {
         ItemGradeResult shaped = policy == COUNTING ? base : grade(type, snapshotOrBody, answer, max, policy);
         Map<String, Object> detail = new LinkedHashMap<>(shaped.gradingDetail());
         detail.remove("exactFraction");
-        String method = trueFalseMethod(rule.mode());
-        if (method != null && detail.containsKey("scoringMethod")) detail.put("scoringMethod", method);
+        detail.remove("scoringRule");
+        if (type == QuestionType.TRUE_FALSE) {
+            String method = trueFalseMethod(rule.mode());
+            if (method != null) detail.put("scoringMethod", method);
+            else detail.remove("scoringMethod");
+        }
         detail.put("scoringMode", rule.mode().name());
         detail.put("scoringReason", scored.reason());
         if (scored.outcome() == ScoringRules.Outcome.PENDING_REVIEW) {

@@ -35,7 +35,6 @@ final class PoolSpec {
     /** Answers of the {@code CHEM_FORMULA} format, cycled by question number. */
     List<String> chemAnswers = List.of();
     boolean audio;
-    boolean partialMultiple;
     /** Whether the very hard level is spread too (only the exam kinds with a four-level matrix need it). */
     boolean veryHard;
 
@@ -74,11 +73,6 @@ final class PoolSpec {
 
     PoolSpec options(int count) {
         this.options = count;
-        return this;
-    }
-
-    PoolSpec partial() {
-        this.partialMultiple = true;
         return this;
     }
 

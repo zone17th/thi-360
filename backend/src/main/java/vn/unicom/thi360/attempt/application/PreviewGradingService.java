@@ -377,7 +377,6 @@ public class PreviewGradingService {
         JsonNode body = snapshot.path("body");
         String content = AdminHtmlAssetHelper.ensureAdminImgSrc(textOrNull(snapshot, "content"));
         String passage = AdminHtmlAssetHelper.ensureAdminImgSrc(textOrNull(body, "passage"));
-        Integer blankNumberStart = intOrNull(body, "blankNumberStart");
         List<PreviewPaperAttachmentView> attachments = mapAttachments(set.attachments());
         List<PreviewPaperQuestionView> children = set.children() == null
                 ? List.of()
@@ -388,7 +387,6 @@ public class PreviewGradingService {
                 set.versionNo(),
                 content,
                 passage,
-                blankNumberStart,
                 attachments,
                 children);
     }
@@ -434,8 +432,7 @@ public class PreviewGradingService {
             }
             case MULTIPLE_CHOICE -> {
                 List<OptionView> options = reorderById(readOptions(body.path("options")), optionOrder, OptionView::id);
-                String scoringRule = textOrNull(body, "scoringRule");
-                yield new AttemptQuestionBody.MultipleChoice(QuestionType.MULTIPLE_CHOICE, options, scoringRule);
+                yield new AttemptQuestionBody.MultipleChoice(QuestionType.MULTIPLE_CHOICE, options, null);
             }
             case SHORT_ANSWER -> new AttemptQuestionBody.ShortAnswer(
                     QuestionType.SHORT_ANSWER,
@@ -454,8 +451,7 @@ public class PreviewGradingService {
             }
             case QUESTION_SET -> new AttemptQuestionBody.QuestionSet(
                     QuestionType.QUESTION_SET,
-                    AdminHtmlAssetHelper.ensureAdminImgSrc(textOrNull(body, "passage")),
-                    intOrNull(body, "blankNumberStart"));
+                    AdminHtmlAssetHelper.ensureAdminImgSrc(textOrNull(body, "passage")));
             case TRUE_FALSE -> {
                 List<StatementView> statements = new ArrayList<>();
                 JsonNode rawStatements = body.path("statements");

@@ -18,7 +18,7 @@ import { ExamEditorActionsSlot } from "./exam-editor-actions";
 import { listingErrorCount } from "./exam-review-listing";
 import { draftTotals } from "./exam-structure-draft";
 
-const DISPLAY_NUMBER_FORMAT = { maximumFractionDigits: 2 } as const;
+import { DISPLAY_NUMBER_FORMAT, formatDisplayScore } from "../display-number";
 
 /**
  * Chỗ đặt nút của trang con (`ExamEditorActions` gắn vào bằng portal). Khi trang con chưa gắn nút, ẩn luôn khung nút của
@@ -233,8 +233,8 @@ function ExamEditorHeader({
           {showScoreMismatch && exam.maxScore !== null && (
             <StatusChip tone="warning">
               {t("editor.scoreMismatchWarning", {
-                actual: format.number(totals.totalPoints, DISPLAY_NUMBER_FORMAT),
-                expected: format.number(exam.maxScore, DISPLAY_NUMBER_FORMAT),
+                actual: formatDisplayScore(format, totals.totalPoints),
+                expected: formatDisplayScore(format, exam.maxScore),
               })}
             </StatusChip>
           )}

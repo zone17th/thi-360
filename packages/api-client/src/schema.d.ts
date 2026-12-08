@@ -258,6 +258,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bundles/covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tải ảnh bìa bộ đề (jpg, png, webp; tối đa 2 MB, 4.096 px; cạnh ngắn từ 480 px)
+         * @description Chỉ tạo ảnh. POST hoặc PUT bộ đề với coverAssetId mới gắn ảnh vào bộ đề.
+         */
+        post: operations["uploadBundleCover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bundles/covers/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xem ảnh bìa bộ đề bản nháp */
+        get: operations["getBundleCover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bundles/{id}": {
         parameters: {
             query?: never;
@@ -625,6 +662,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/classes/{classId}/assignable-bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách các bộ đề đang xuất bản có thể giao cho lớp học */
+        get: operations["listAssignableBundles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/classes/{classId}/assignable-exams": {
         parameters: {
             query?: never;
@@ -652,7 +706,7 @@ export interface paths {
         /** Danh sách các đợt giao bài thi của lớp học */
         get: operations["listAssignments"];
         put?: never;
-        /** Giao một hoặc nhiều bài thi đang xuất bản cho lớp học */
+        /** Giao một hoặc nhiều bài thi hoặc bộ đề đang xuất bản cho lớp học */
         post: operations["assignExams"];
         delete?: never;
         options?: never;
@@ -5098,13 +5152,16 @@ export interface components {
             expectedVersion: number;
             recipient?: components["schemas"]["Recipient"];
         };
-        /** @description Yêu cầu giao một hoặc nhiều bài thi cho lớp học (UNI-2774) */
+        /** @description Yêu cầu giao một hoặc nhiều bài thi hoặc bộ đề cho lớp học (UNI-2774, UNI-1785) */
         AssignClassExamsRequest: {
             /** Format: int32 */
             attemptsGranted: number;
             /** @description Tự động cấp cho học viên vào lớp sau; mặc định true */
             autoGrantNewMembers?: boolean;
-            examIds: string[];
+            /** @description Danh sách mã bộ đề đang xuất bản cần giao (mỗi bài trong bộ sẽ được cấp cho lớp) */
+            bundleIds?: string[];
+            /** @description Danh sách mã bài thi lẻ cần giao (phải có ít nhất một bài thi hoặc một bộ đề) */
+            examIds?: string[];
             note?: string | null;
             /** @enum {string} */
             resultView: "SCORE" | "SCORE_AND_ANSWERS" | "FULL_SOLUTION";
@@ -5114,6 +5171,31 @@ export interface components {
             assignments: components["schemas"]["ClassExamAssignmentItem"][];
             /** Format: int32 */
             totalGrantsCreated: number;
+        };
+        /** @description Bài thi thành phần thuộc bộ đề có thể giao cho lớp học (UNI-1785) */
+        AssignableBundleExamRef: {
+            activeInClass: boolean;
+            code: string;
+            /** Format: uuid */
+            examId: string;
+            name: string;
+            /** Format: int32 */
+            versionNo: number;
+        };
+        /** @description Bộ đề đang xuất bản có thể chọn giao cho lớp học (UNI-1785) */
+        AssignableBundleItem: {
+            activeInClass: boolean;
+            /** Format: uuid */
+            bundleId: string;
+            code: string;
+            defaultResultView: string;
+            /** Format: int32 */
+            examCount: number;
+            examKind: components["schemas"]["ExamKindRef"];
+            exams: components["schemas"]["AssignableBundleExamRef"][];
+            name: string;
+            /** Format: int32 */
+            versionNo: number;
         };
         /** @description Bài thi đang xuất bản có thể chọn giao cho lớp học (UNI-2774) */
         AssignableExamItem: {
@@ -5256,6 +5338,7 @@ export interface components {
             gradedAt?: string;
             maxScore?: number;
             partCode?: string;
+            partName?: string;
             practiceScoring?: string;
             rawScore?: number;
             regrading?: boolean;
@@ -5452,6 +5535,7 @@ export interface components {
              */
             officialRevisionId?: string;
             partCode?: string;
+            partName?: string;
             parts?: components["schemas"]["AttemptResultPart"][];
             pendingReviewLabel?: string;
             /** @description Ghi chú cố định dưới điểm luyện tập V-ACT (BS §3) */
@@ -5640,8 +5724,6 @@ export interface components {
         };
         AttemptReviewQuestionBody: {
             answerFormat?: string;
-            /** Format: int32 */
-            blankNumberStart?: number;
             blanks?: components["schemas"]["AttemptReviewClozeBlank"][];
             inputHint?: string;
             left?: components["schemas"]["AttemptReviewMatchingSide"][];
@@ -6270,6 +6352,12 @@ export interface components {
             /** Format: int32 */
             versionNo: number;
         };
+        BundleCoverUpload: {
+            /** Format: uuid */
+            assetId: string;
+            /** @description Opens the uploaded cover; the cover is attached when creating or updating the bundle */
+            url: string;
+        };
         /** @description Thông tin một bài thi thành phần trong chi tiết bộ đề (TM 16.4, BS 2) */
         BundleDetailItem: {
             /** Format: int32 */
@@ -6284,6 +6372,7 @@ export interface components {
             maxPoints?: components["schemas"]["DecimalRange"] | null;
             name: string;
             partCode?: string | null;
+            partName?: string | null;
             questionCount?: components["schemas"]["IntRange"] | null;
             /** @description SCORE, SCORE_AND_ANSWERS hoặc FULL_SOLUTION */
             resultView?: string | null;
@@ -6299,6 +6388,9 @@ export interface components {
             attemptsPerExam?: number | null;
             benefits: components["schemas"]["BundleBenefitsView"];
             code: string;
+            /** Format: uuid */
+            coverAssetId?: string | null;
+            coverUrl?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -7105,6 +7197,10 @@ export interface components {
             /** Format: int32 */
             attemptsGranted: number;
             autoGrantNewMembers: boolean;
+            bundleCode?: string | null;
+            /** Format: uuid */
+            bundleId?: string | null;
+            bundleName?: string | null;
             /** Format: uuid */
             classId: string;
             examCode: string;
@@ -7449,6 +7545,11 @@ export interface components {
             benefitPractice?: boolean;
             benefitStrengthWeakness?: boolean;
             code: string;
+            /**
+             * Format: uuid
+             * @description Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; bỏ trống dùng ảnh mặc định
+             */
+            coverAssetId?: string;
             description?: string;
             /** @description Danh sách 2–12 bài thi trong bộ theo thứ tự */
             examIds: string[];
@@ -9249,7 +9350,6 @@ export interface components {
             band?: string;
             lines?: components["schemas"]["ExamScoringTrialLine"][];
             max?: number;
-            rounded?: number;
             total?: number;
         };
         ExamSection: {
@@ -9983,7 +10083,7 @@ export interface components {
              */
             rowNo: number;
         };
-        /** @description Chi tiết một dòng trong đợt cấp tài khoản hàng loạt (không bao giờ trả mật khẩu) */
+        /** @description Chi tiết một dòng trong đợt cấp tài khoản hàng loạt */
         ImportRowResponse: {
             /** @description Mã lớp */
             classCode?: string;
@@ -10007,6 +10107,8 @@ export interface components {
              * @description ID dòng
              */
             id: string;
+            /** @description Mật khẩu người quản trị nhập trong tệp (chỉ có ở bước xem trước trước khi xử lý xong) */
+            password?: string;
             /** @description Có phải dòng để trống mật khẩu (hệ thống tự sinh) */
             passwordGenerated: boolean;
             /** @description Số điện thoại */
@@ -10414,8 +10516,6 @@ export interface components {
             type: "MultipleChoiceBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
             options?: components["schemas"]["ChoiceOption"][];
-            /** @enum {string} */
-            scoringRule?: "ALL_OR_NOTHING" | "PARTIAL";
             shuffleOptions?: boolean;
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
@@ -10425,6 +10525,8 @@ export interface components {
             /** Format: uuid */
             bundleId: string;
             code: string;
+            /** @description Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định */
+            coverUrl?: string | null;
             name: string;
         };
         /** @description Thẻ một bài thi trong "Bài thi của tôi" (TM 12, 16.4, UNI-2774): một quyền dùng nguồn mua hoặc lớp học, hoặc một đơn đã thu tiền chưa cấp quyền (state CHECKING, không có entitlementId) */
@@ -11812,8 +11914,6 @@ export interface components {
         };
         PreviewTrialQuestionSet: {
             attachments?: components["schemas"]["PreviewTrialAttachment"][];
-            /** Format: int32 */
-            blankNumberStart?: number;
             children?: components["schemas"]["PreviewTrialQuestion"][];
             code?: string;
             content?: string;
@@ -12412,8 +12512,6 @@ export interface components {
             usedIn: components["schemas"]["LedgerRef"][];
         };
         QuestionSet: components["schemas"]["AttemptQuestionBody"] & {
-            /** Format: int32 */
-            blankNumberStart?: number;
             passage?: string;
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
@@ -12421,8 +12519,6 @@ export interface components {
         QuestionSetBody: {
             type: "QuestionSetBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
-            /** Format: int32 */
-            blankNumberStart?: number;
             children?: components["schemas"]["ChildQuestion"][];
             passage?: string;
             /** @enum {string} */
@@ -13256,11 +13352,7 @@ export interface components {
             wrongPoints?: number;
         };
         ScoringSettings: {
-            bandBasis?: string;
             bands?: components["schemas"]["ScoringBand"][];
-            roundingMode?: string;
-            /** Format: int32 */
-            scale?: number;
         };
         SectionRules: {
             lockedCount?: {
@@ -13807,9 +13899,6 @@ export interface components {
         TrueFalseBody: {
             type: "TrueFalseBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
-            scoreTable?: number[];
-            /** @enum {string} */
-            scoringMethod?: "PER_STATEMENT" | "COUNT_TABLE";
             statements?: components["schemas"]["TrueFalseStatement"][];
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
@@ -13858,6 +13947,11 @@ export interface components {
             benefitPractice?: boolean;
             benefitStrengthWeakness?: boolean;
             code: string;
+            /**
+             * Format: uuid
+             * @description Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; null để gỡ ảnh về mặc định
+             */
+            coverAssetId?: string;
             description?: string;
             /** @description Danh sách 2–12 bài thi trong bộ theo thứ tự */
             examIds: string[];
@@ -16846,6 +16940,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BundleCandidateResponse"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    uploadBundleCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Tệp ảnh; loại nhận theo chữ ký byte, không theo đuôi
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BundleCoverUpload"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getBundleCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
                 };
             };
             /** @description Bad Request */
@@ -20948,6 +21310,136 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ClassDetailResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listAssignableBundles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignableBundleItem"][];
                 };
             };
             /** @description Bad Request */
@@ -42901,6 +43393,8 @@ export interface operations {
                 status?: "PROVISIONING" | "ACTIVE" | "INACTIVE";
                 /** @description Lọc theo vai trò */
                 roleId?: string;
+                /** @description Lọc theo phạm vi truy cập hiệu lực (MANAGE hoặc EXAM) */
+                access?: "MANAGE" | "EXAM";
                 /** @description Lọc theo lớp học */
                 classId?: string;
                 /** @description Lọc tài khoản chưa từng đăng nhập */

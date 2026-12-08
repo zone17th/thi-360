@@ -4,7 +4,7 @@
  * đang import từ `rich-text/{view,sanitize,math-render,html-contract}`.
  */
 
-export { RichTextView, type RichTextViewProps } from "./rich-text-view";
+export { resolveBlankNumber, RichTextView, type RichTextViewProps } from "./rich-text-view";
 export { hasUnbalancedMath, questionHtmlText, sanitizeQuestionHtml } from "./sanitize";
 export type { SanitizeResult, SanitizeViolation } from "./sanitize";
 export { deferUntilMhchem, markChargeSigns, normalizeLatex, renderMath } from "./math-render";

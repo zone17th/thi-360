@@ -5,10 +5,8 @@ import type {
   EssayCriterion,
   MatchingItem,
   MatchingPair,
-  MultipleChoiceRule,
   QuestionBody,
   QuestionType,
-  TrueFalseMethod,
   TrueFalseStatement,
 } from "./types";
 
@@ -52,17 +50,13 @@ export interface RawQuestionBodyShape {
   type?: string | null;
   options?: readonly RawChoiceOptionShape[] | null;
   shuffleOptions?: boolean | null;
-  scoringRule?: string | null;
   answers?: readonly (string | null | undefined)[] | null;
   inputHint?: string | null;
   answerFormat?: string | null;
   passage?: string | null;
   blanks?: readonly RawClozeBlankShape[] | null;
-  blankNumberStart?: number | null;
   childIds?: readonly (string | null | undefined)[] | null;
   statements?: readonly RawTrueFalseStatementShape[] | null;
-  scoringMethod?: string | null;
-  scoreTable?: readonly (number | null | undefined)[] | null;
   left?: readonly RawMatchingItemShape[] | null;
   right?: readonly RawMatchingItemShape[] | null;
   pairs?: readonly RawMatchingPairShape[] | null;
@@ -87,8 +81,6 @@ export interface ParseRawQuestionBodyOptions {
   rewriteHtml?: (html: string | undefined | null) => string;
   /** Explicit child question IDs for `QUESTION_SET` (overrides `rawBody.childIds` when provided). */
   childIds?: readonly string[];
-  /** Explicit `blankNumberStart` fallback when `rawBody.blankNumberStart` is absent. */
-  blankNumberStart?: number;
   /**
    * When `true` (admin preview), retains answer keys, rubrics, scoring tables, and shuffle flags.
    * Defaults to `false` so student and trial mappers never leak answer keys.
@@ -146,16 +138,6 @@ export function asAnswerFormat(raw: string | undefined | null): AnswerFormat | n
     return raw as AnswerFormat;
   }
   return null;
-}
-
-export function asScoringRule(raw: string | undefined | null): MultipleChoiceRule | undefined {
-  if (raw === "ALL_OR_NOTHING" || raw === "PARTIAL") return raw;
-  return undefined;
-}
-
-export function asTrueFalseMethod(raw: string | undefined | null): TrueFalseMethod | undefined {
-  if (raw === "PER_STATEMENT" || raw === "COUNT_TABLE") return raw;
-  return undefined;
 }
 
 export function isAudioMime(mime: string | undefined | null): boolean {
@@ -235,7 +217,6 @@ export function parseRawQuestionBody(
           includeAnswers,
           html,
         ),
-        scoringRule: asScoringRule(matchingRaw?.scoringRule),
         ...(includeAnswers && typeof matchingRaw?.shuffleOptions === "boolean"
           ? { shuffleOptions: matchingRaw.shuffleOptions }
           : {}),
@@ -279,15 +260,10 @@ export function parseRawQuestionBody(
         : includeAnswers && options?.fallbackAnswer
           ? [{ id: "blank-1", answers: [options.fallbackAnswer] }]
           : [];
-      const blankNumberStart =
-        typeof matchingRaw?.blankNumberStart === "number"
-          ? matchingRaw.blankNumberStart
-          : options?.blankNumberStart;
       return {
         type: "CLOZE",
         passage: html(passageSource),
         blanks,
-        ...(typeof blankNumberStart === "number" ? { blankNumberStart } : {}),
       };
     }
     case "TRUE_FALSE": {
@@ -310,15 +286,9 @@ export function parseRawQuestionBody(
               points: null,
             }))
           : [];
-      const scoringMethod = asTrueFalseMethod(matchingRaw?.scoringMethod);
-      const scoreTable = Array.isArray(matchingRaw?.scoreTable)
-        ? matchingRaw.scoreTable.filter((entry): entry is number => typeof entry === "number")
-        : undefined;
       return {
         type: "TRUE_FALSE",
         statements,
-        ...(includeAnswers && scoringMethod ? { scoringMethod } : {}),
-        ...(includeAnswers && scoreTable ? { scoreTable } : {}),
       };
     }
     case "MATCHING": {
@@ -390,10 +360,6 @@ export function parseRawQuestionBody(
         matchingRaw?.passage !== undefined && matchingRaw.passage !== null
           ? matchingRaw.passage
           : (options?.fallbackPassage ?? "");
-      const blankNumberStart =
-        typeof matchingRaw?.blankNumberStart === "number"
-          ? matchingRaw.blankNumberStart
-          : options?.blankNumberStart;
       const childIds = options?.childIds
         ? [...options.childIds]
         : matchingRaw?.childIds
@@ -404,7 +370,6 @@ export function parseRawQuestionBody(
       return {
         type: "QUESTION_SET",
         passage: html(passageSource),
-        ...(typeof blankNumberStart === "number" ? { blankNumberStart } : {}),
         ...(childIds !== undefined ? { childIds } : {}),
       };
     }

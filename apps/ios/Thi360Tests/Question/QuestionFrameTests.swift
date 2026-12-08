@@ -12,8 +12,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 2,
             stem: "<p>Điền khuyết</p>",
             passage: "<p>Ô [[b1]] và [[b2]]</p>",
-            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2")],
-            blankNumberStart: 22
+            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2")]
         )
         XCTAssertEqual(QuestionStrings.questionTitle(for: item, locale: .vi), "Câu 22–23")
         XCTAssertEqual(QuestionStrings.typeChipLabel(for: item, locale: .vi), "Điền khuyết · 2")
@@ -28,8 +27,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 1,
             stem: nil,
             passage: "<p>Chỉ có [[b1]]</p>",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 7
+            blanks: [ClozeBlank(id: "b1")]
         )
         XCTAssertEqual(QuestionStrings.questionTitle(for: item, locale: .vi), "Câu 7")
         XCTAssertEqual(QuestionStrings.typeChipLabel(for: item, locale: .vi), "Điền khuyết · 1")
@@ -42,8 +40,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 1,
             stem: "<p>Chọn nhiều</p>",
             optionOrder: nil,
-            options: [ChoiceOption(id: "a", content: "<p>A</p>")],
-            scoringRule: .allOrNothing
+            options: [ChoiceOption(id: "a", content: "<p>A</p>")]
         )
         XCTAssertEqual(QuestionStrings.questionTitle(for: item, locale: .vi), "Câu 5")
         XCTAssertEqual(QuestionStrings.typeChipLabel(for: item, locale: .vi), "Chọn một hoặc nhiều đáp án")
@@ -56,8 +53,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 1,
             stem: "<p>Kiểm thử đánh dấu xem lại.</p>",
             optionOrder: nil,
-            options: [ChoiceOption(id: "o1", content: "<p>Phương án A</p>")],
-            scoringRule: .allOrNothing
+            options: [ChoiceOption(id: "o1", content: "<p>Phương án A</p>")]
         )
 
         let (ansWindow, _) = QuestionViewTestHelper.host(
@@ -111,8 +107,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 2,
             stem: "<p>Câu hỏi điền khuyết đang được đánh dấu xem lại.</p>",
             passage: "<p>[[b1]] và [[b2]]</p>",
-            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2")],
-            blankNumberStart: 22
+            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2")]
         )
 
         for mode in ThemeMode.allCases {

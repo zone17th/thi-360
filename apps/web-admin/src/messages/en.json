@@ -283,7 +283,7 @@
       "partsEmpty": "No part records found for this attempt.",
       "partsTitle": "Parts & deadlines",
       "retry": "Retry",
-      "sessionBadge": "Session {code}",
+      "sessionBadge": "Session <mono>{code}</mono>",
       "title": "Attempt details"
     },
     "dialogs": {
@@ -1074,15 +1074,23 @@
       "errorTitle": "Could not load preview data",
       "errorsRemainHint": "{count, number} error rows remain. Fix the file and re-upload; confirmation is enabled only when no errors remain.",
       "footnote": "Download the result file in step 4 after processing finishes. It only contains system-generated passwords; download it before leaving this page.",
+      "hideAllPasswords": "Hide all passwords",
+      "hidePassword": "Hide password",
+      "hidePasswordFor": "Hide password for {target}",
       "mustChangePasswordLabel": "Require password change on first sign-in:",
       "no": "No",
       "onlyErrors": "Show error rows only",
       "passwordGenerated": "Blank, system-generated",
+      "passwordHidden": "Password hidden",
+      "passwordInvalid": "Provided, does not meet rules",
       "passwordProvided": "Provided, meets rules",
       "readyHint": "All {count, number} rows are valid. Ready to proceed to confirmation.",
       "reupload": "Re-upload file",
       "rowErrorItem": "{column}: {message}",
       "sectionTitle": "Preview",
+      "showAllPasswords": "Show all passwords",
+      "showPassword": "Show password",
+      "showPasswordFor": "Show password for {target}",
       "statusInvalid": "Error",
       "statusValid": "Valid",
       "table": {
@@ -1270,25 +1278,34 @@
       "attemptsLabel": "Attempts per student",
       "autoGrantDescription": "Students added or transferred into this class later will automatically receive this exam.",
       "autoGrantLabel": "Automatically grant to future members",
+      "bundleExamCount": "{count, plural, one {# exam} other {# exams}}",
+      "bundleIncludes": "Includes: {items}",
+      "bundleTag": "Bundle",
       "cancel": "Cancel",
       "clearSelection": "Clear selection",
       "close": "Close",
-      "description": "Select one or more published exams to grant attempts to all active students in this class.",
-      "emptyDescription": "No published exams are currently available to assign.",
-      "emptyFilteredDescription": "No exams match your search query.",
-      "emptyFilteredTitle": "No matching exams",
-      "emptyTitle": "No published exams",
-      "errorDescription": "Could not load assignable exams. Please try again.",
-      "errorTitle": "Could not load exams",
-      "examRequired": "Please select at least one exam to assign.",
-      "listAriaLabel": "Assignable exams",
+      "description": "Select one or more published exams or bundles to grant attempts to all active students in this class.",
+      "emptyDescription": "No published exams or bundles are currently available to assign.",
+      "emptyFilteredDescription": "No exams or bundles match your filter or search query.",
+      "emptyFilteredTitle": "No matching items",
+      "emptyTitle": "No published exams or bundles",
+      "errorDescription": "Could not load assignable exams and bundles. Please try again.",
+      "errorTitle": "Could not load items",
+      "examRequired": "Please select at least one exam or bundle to assign.",
+      "filterAll": "All ({count, number})",
+      "filterAriaLabel": "Filter assignable item type",
+      "filterBundles": "Bundles ({count, number})",
+      "filterExams": "Single exams ({count, number})",
+      "listAriaLabel": "Assignable exams and bundles",
       "noteLabel": "Assignment note",
       "noteMax": "Note must be at most 500 characters.",
       "notePlaceholder": "Optional (for example: Week 3 practice test)",
       "resultViewLabel": "Result visibility",
-      "searchLabel": "Search exams",
-      "searchPlaceholder": "Search by exam code or name",
+      "searchLabel": "Search exams or bundles",
+      "searchPlaceholder": "Search by exam or bundle code or name",
+      "selectedBundlesOnly": "{bundleCount, plural, one {# bundle} other {# bundles}} selected ({examCount, plural, one {# exam} other {# exams}})",
       "selectedCount": "{count, number} exams selected",
+      "selectedMixed": "{bundleCount, plural, one {# bundle} other {# bundles}}, {singleCount, plural, one {# single exam} other {# single exams}} selected ({examCount, plural, one {# total exam} other {# total exams}})",
       "submit": "Assign {count, number} exams",
       "submitEmpty": "Assign exams",
       "success": "Assigned {examCount, number} exams ({grants, number} student grants created).",
@@ -1328,13 +1345,18 @@
       "title": "Class details"
     },
     "errorCodes": {
+      "BUNDLE_NOT_FOUND": "Exam bundle was not found.",
       "CLASS_ALREADY_MEMBER": "Student is already enrolled in the target class.",
+      "CLASS_BUNDLE_NOT_PUBLISHED": "Bundle is not published or has been discontinued.",
+      "CLASS_BUNDLE_UNAVAILABLE": "Bundle contains a member exam that is no longer published.",
       "CLASS_CODE_INVALID": "Class code must be 2–30 ASCII letters, digits, '.', '_', or '-', starting with a letter or digit.",
       "CLASS_CODE_TAKEN": "Class code is already taken.",
       "CLASS_EXAM_ASSIGNMENT_NOT_FOUND": "Class exam assignment not found.",
       "CLASS_EXAM_ASSIGNMENT_REVOKED": "This class exam assignment has already been revoked.",
       "CLASS_EXAM_RESULT_VIEW_INVALID": "Invalid result visibility option.",
+      "CLASS_EXAM_TARGETS_REQUIRED": "Please select at least one exam or bundle to assign.",
       "CLASS_INACTIVE": "Class is inactive and cannot accept added or transferred students.",
+      "CLASS_OWNER_REQUIRES_MANAGE": "Student accounts cannot be assigned as class owner; choose an account with a management role.",
       "CLASS_TRANSFER_SAME_CLASS": "Target class must be different from the current class.",
       "EXAM_NOT_FOUND": "One or more selected exams could not be found.",
       "EXAM_NOT_PUBLISHED": "Only published exams can be assigned to a class.",
@@ -1369,6 +1391,7 @@
       "errorDescription": "Could not load class exam assignments. Please try again.",
       "errorTitle": "Could not load assignments",
       "footnote": "Revoking an assignment or removing a student only revokes unused attempts; active attempts and submitted results are always preserved.",
+      "fromBundle": "Bundle {code} · {name}",
       "resultViews": {
         "FULL_SOLUTION": "Score, answers & solutions",
         "SCORE": "Score only",
@@ -2954,6 +2977,7 @@
     },
     "auditActions": {
       "AUTHZ_BULK_APPLIED": "Bulk authorization applied",
+      "BUNDLE_COVER_UPLOADED": "Bundle cover uploaded",
       "BUNDLE_CREATED": "Bundle created",
       "BUNDLE_DISCONTINUED": "Bundle discontinued",
       "BUNDLE_PUBLISHED": "Bundle published",
@@ -3521,11 +3545,6 @@
         "distractorsLabel": "Extra choices:",
         "noDistractors": "No extra choices.",
         "manualGrading": "Graded by hand",
-        "scoringRule": "Scoring:",
-        "scoringRules": {
-          "ALL_OR_NOTHING": "All correct or nothing",
-          "PARTIAL": "Partial credit (proportional; any wrong pick gives 0)"
-        },
         "wordLimit": "{count, plural, one {about # word} other {about # words}}",
         "rubricTitle": "Rubric",
         "gradingGuideTitle": "Grading guide",
@@ -3543,6 +3562,7 @@
           "CHEM_EQUATION": "Chemical equation"
         },
         "noRubric": "No rubric yet.",
+        "points": "{value, plural, one {{points} point} other {{points} points}}",
         "sampleAnswer": "Sample answer"
       }
     },
@@ -3716,19 +3736,7 @@
         "add": "Add statement",
         "added": "Added statement {letter}.",
         "removed": "Deleted statement {letter}.",
-        "moved": "Moved statement {letter} to position {position}.",
-        "methodLegend": "Scoring method",
-        "method": {
-          "COUNT_TABLE": {
-            "label": "By number of correct statements",
-            "description": "Graded by how many statements the learner answers correctly (for example THPTQG). Set the points in the exam's Scoring step."
-          },
-          "PER_STATEMENT": {
-            "label": "Points per statement",
-            "description": "Each correct statement earns its own points. Set the points in the exam's Scoring step."
-          }
-        },
-        "methodChosen": "Scoring method set to: {method}."
+        "moved": "Moved statement {letter} to position {position}."
       },
       "blanks": {
         "hint": "Each blank may accept several answers; matching any of them is correct. Deleting a blank also removes its gap from the text.",
@@ -3816,8 +3824,6 @@
           "edit": "Edit sub-question {number}",
           "empty": "The passage has no blanks yet. Press Blank in the passage toolbar to insert one.",
           "noChild": "No sub-question {number}",
-          "startHint": "Blank n shows Number from + n − 1 (1–200).",
-          "startLabel": "Number from",
           "title": "Blanks and sub-questions",
           "updated": "The blanks in the passage were renumbered to follow the sub-question order.",
           "without": "Sub-questions without a blank: {numbers}."
@@ -3849,7 +3855,6 @@
         "childKnowledgeRequired": "Choose at least one own knowledge item or use the set's knowledge.",
         "childrenMin": "A question set needs at least 2 sub-questions.",
         "childContentRequired": "Enter the sub-question text.",
-        "blankNumberStartInvalid": "Enter a whole number from 1 to 200.",
         "gradingGuideRequired": "Enter the grading guide.",
         "criterionRequired": "Enter the criterion description.",
         "criterionPointsInvalid": "Criterion points must be a number greater than 0.",
@@ -3872,13 +3877,9 @@
           "QUESTION_PAIR_DUPLICATE_LEFT": "A left item is matched twice.",
           "QUESTION_ATTACHMENT_UNKNOWN": "The attachment no longer exists. Upload it again.",
           "QUESTION_WORD_LIMIT_INVALID": "The suggested word count must be greater than 0.",
-          "QUESTION_BLANK_NUMBER_START_INVALID": "Blank numbering must start between 1 and 200.",
-          "QUESTION_SCORING_METHOD_MISSING": "No scoring method is chosen.",
-          "QUESTION_SCORING_RULE_MISSING": "No scoring rule is chosen.",
           "POINTS_NOT_POSITIVE": "Points must be greater than 0.",
           "POINTS_TOO_MANY_DECIMALS": "Points allow at most 4 decimal places.",
           "POINTS_TOO_LARGE": "Points are too large.",
-          "SCORE_TABLE_INVALID": "The score table is not valid.",
           "QUESTION_POINTS_REMOVED": "Questions no longer store points; set points in the exam's Scoring step. Reload the page and save again.",
           "MATH_UNBALANCED": "A formula is missing a closing delimiter.",
           "CATALOG_VALUE_UNKNOWN": "The value is not in the catalog or has been retired.",
@@ -3904,18 +3905,6 @@
           "RATE_LIMITED": "{name}: you uploaded too many files in a short time (up to 60 files per 10 minutes). Try again later.",
           "TOO_LARGE": "{name}: the file is larger than 20 MB.",
           "UNSUPPORTED_TYPE": "{name}: this file type is not supported."
-        }
-      },
-      "scoringRule": {
-        "legend": "Scoring",
-        "chosen": "Scoring set to: {rule}.",
-        "ALL_OR_NOTHING": {
-          "label": "All correct or nothing",
-          "description": "Full points only when the learner picks every correct option and nothing else; otherwise 0."
-        },
-        "PARTIAL": {
-          "label": "Partial credit",
-          "description": "Points in proportion to the correct options picked; picking any wrong option gives 0."
         }
       },
       "shortAnswer": {
@@ -4269,7 +4258,7 @@
         "noSample": "This question has no sample answer.",
         "guide": "Grading guide",
         "noGuide": "This question has no grading guide.",
-        "criterionPoints": "{points, plural, one {# point} other {# points}}"
+        "criterionPoints": "{value, plural, one {{points} point} other {{points} points}}"
       },
       "result": {
         "title": "Trial grading result",
@@ -4428,7 +4417,7 @@
         "options": "One item per line in the cell, as “A. text”: Choice options (up to 10), the statements of a True / False question (a., b., … up to 8) or the left-hand items of a Matching question (1., 2., …).",
         "matchRight": "Matching only: the right-hand choices, one per line (A. …); there may be more choices than left-hand items.",
         "correctAnswer": "Choice: letter of the correct option (A; several answers A, C). Short answer: one accepted answer per line, the first is the standard answer. Cloze: one line per blank, “b1 = answer 1 | answer 2”. True / False: T or F per statement (T, F, T). Matching: one line per pair, “1 = A”. Essay: a sample answer (optional). Leave empty on a Question set row.",
-        "scoring": "Multiple choice: ALL_OR_NOTHING or PARTIAL. True / False: PER_STATEMENT or COUNT_TABLE. Matching: ONCE (each choice used once) or REUSE (a choice can be reused). Points are set in the exam's Scoring step.",
+        "scoring": "Matching: ONCE (each choice used once) or REUSE (a choice can be reused). Multiple choice and True / False need no value here; old values are ignored. Points are set in the exam's Scoring step.",
         "inputHint": "Short answer: the input hint shown to learners, optional.",
         "gradingGuide": "Essay: the grading guide. Leave empty and the question stays Draft until one is added.",
         "rubric": "Essay questions only, optional: write each criterion as “Description: points”, separated by ; or a new line (for example Opening: 0.25; Body: 1). Criterion points guide the grader.",
@@ -4581,17 +4570,8 @@
       },
       "rubric": "Rubric",
       "noRubric": "No rubric yet; the question stays Draft until one is added.",
-      "criterionPoints": "{points, number} pts",
+      "criterionPoints": "{points} pts",
       "sampleAnswer": "Sample answer",
-      "scoringLabel": "Scoring",
-      "scoringRules": {
-        "ALL_OR_NOTHING": "All correct or no points",
-        "PARTIAL": "Partial credit"
-      },
-      "trueFalseScoring": {
-        "PER_STATEMENT": "Graded per statement",
-        "COUNT_TABLE": "Graded by correct statements"
-      },
       "blanksLabel": "Blanks",
       "pairsLabel": "Matched pairs",
       "pairWith": "matched with {key}.",
@@ -4695,7 +4675,7 @@
       },
       "SCORING_INVALID": {
         "message": "The scoring “{value}” is not valid",
-        "fix": "{type, select, MULTIPLE_CHOICE {Write ALL_OR_NOTHING or PARTIAL.} TRUE_FALSE {Write PER_STATEMENT or COUNT_TABLE.} MATCHING {Write REUSE or ONCE.} other {Check the Scoring column.}}"
+        "fix": "{type, select, MATCHING {Write REUSE or ONCE.} other {Check the Scoring column.}}"
       },
       "ANSWER_MISSING": {
         "message": "Answers are incomplete",
@@ -5223,7 +5203,7 @@
         "sharedHint": "The exam uses a shared duration, so parts have no duration of their own. Change it in General.",
         "points": "Part maximum points",
         "pointsHint": "Leave empty if the part has no points of its own. When set, the blocks on every path must add up to the part points.",
-        "pointsHintFixed": "The blocks currently total {points, number} points; they must equal the part points.",
+        "pointsHintFixed": "The blocks currently total {points} points; they must equal the part points.",
         "pointsInvalid": "The block points do not add up to the part points.",
         "commonTitle": "Common to every branch",
         "commonHint": "Every learner takes the common sections, then picks one branch.",
@@ -5456,9 +5436,9 @@
           "title": "Conditions of each set"
         },
         "summary": {
-          "flexible": "{count, plural, one {# sub-question} other {# sub-questions}} · up to {points, plural, one {# point} other {# points}}",
-          "sets": "{sets, plural, one {# set} other {# sets}} × {size, plural, one {# sub-question} other {# sub-questions}} = {count, plural, one {# sub-question} other {# sub-questions}} · up to {points, plural, one {# point} other {# points}}",
-          "trueFalse": "{count, plural, one {# question} other {# questions}} · {statements, plural, one {# statement} other {# statements}} · up to {points, plural, one {# point} other {# points}}"
+          "flexible": "{count, plural, one {# sub-question} other {# sub-questions}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}",
+          "sets": "{sets, plural, one {# set} other {# sets}} × {size, plural, one {# sub-question} other {# sub-questions}} = {count, plural, one {# sub-question} other {# sub-questions}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}",
+          "trueFalse": "{count, plural, one {# question} other {# questions}} · {statements, plural, one {# statement} other {# statements}} · up to {pointsValue, plural, one {{points} point} other {{points} points}}"
         },
         "switches": {
           "alwaysShuffle": "Questions in the group are always shuffled for each paper; the group keeps its position.",
@@ -5672,8 +5652,8 @@
       "scoring": {
         "title": "Expected scoring rule",
         "essay": "Essay questions are graded manually against each question's rubric. The configuration check reports source questions without a rubric.",
-        "compare": "Compare with the scoring rule of source questions",
-        "compareHint": "The actual rule is stored on each question. Turn this on so the configuration check warns about source questions whose rule differs from the one below.",
+        "compare": "Set an expected scoring rule for the block",
+        "compareHint": "The rule below becomes the block's default in the Scoring step.",
         "ruleLegend": "Multiple-answer scoring rule",
         "rules": {
           "ALL_OR_NOTHING": "All or nothing",
@@ -5681,7 +5661,7 @@
         },
         "ruleHints": {
           "ALL_OR_NOTHING": "Points only when every correct answer is selected and nothing else.",
-          "PARTIAL": "Partial points for the correct answers selected, following the rule stored on the question."
+          "PARTIAL": "Partial points for the correct answers selected; one wrong pick gives 0 points."
         }
       },
       "back": "Back",
@@ -6106,7 +6086,7 @@
           "SOURCE": "Every matrix quota has enough matching questions in the bank.",
           "QUESTION_SET": "Question-set blocks (if any) have enough matching sets, taken whole.",
           "OVERLAP": "No question has to serve more than one quota.",
-          "POINTS": "{hasScale, select, yes {{points, number} points in total, matching the {scale, number}-point scale; every part matches its block points.} other {No fixed total score is configured; the total is {points, number} points.}}",
+          "POINTS": "{hasScale, select, yes {{points} points in total, matching the {scale}-point scale; every part matches its block points.} other {No fixed total score is configured; the total is {points} points.}}",
           "DISPLAY": "Passages, formulas, images and answers of the source render correctly."
         }
       },
@@ -6156,11 +6136,10 @@
         "OVERLAP_UNCONFIRMED": "Block {block}: {available, number} questions are shared between knowledge groups; no solution was found within the processing limit ({seconds, number} seconds, sample). This does not mean the bank lacks questions.",
         "YEARS_UNCONFIRMED": "The structure year ({required}) differs from the matrix year ({available}) and is not confirmed.",
         "OPTION_UNCONFIRMED": "{part}: the per-subject counts of this option await expert confirmation.",
-        "PART_POINTS_MISMATCH": "{part}: the blocks are worth {available, number} points; the part needs {required, number}.",
-        "POINTS_TOTAL_MISMATCH": "The path totals {available, number} points; the exam scale is {required, number}.",
+        "PART_POINTS_MISMATCH": "{part}: the blocks are worth {available} points; the part needs {required}.",
+        "POINTS_TOTAL_MISMATCH": "The path totals {available} points; the exam scale is {required}.",
         "COMPETENCY_SHORTAGE": "Block {block} needs {required, number} questions for {competency}; {available, number} matching questions are available.",
         "RUBRIC_MISSING": "Block {block}: {available, plural, one {# essay source question has} other {# essay source questions have}} no rubric ({codes}).",
-        "SCORING_MISMATCH": "Block {block}: {available, plural, one {# source question uses} other {# source questions use}} a scoring rule different from the block's expected rule ({codes}). Warning only; publishing is not blocked.",
         "ANSWER_QUOTA_TOTAL_MISMATCH": "Subject {subject}: the answer-type quotas add up to {available, number} questions; they must add up to the subject's {required, number}.",
         "SUBJECT_MATRIX_TOTAL_MISMATCH": "Subject {subject}: the quotas {dimension, select, GRADE {by grade} DIFFICULTY {by difficulty} other {by grade and difficulty}} add up to {available, number} questions; they must add up to the subject's {required, number}.",
         "SECTION_ROW_DIFFICULTY_MISMATCH": "{subject}: the subject has {required, plural, one {# question} other {# questions}} at {difficulty}, the rows use {available, number}.",
@@ -6198,8 +6177,8 @@
         "POINTS_SHORTAGE": "Block {block}: not enough source with the row's points per question{hasCount, select, yes {: needs {required, number}, only {available, number} have the right points} other {}}.",
         "BLOCK_COUNT_LOCKED": "Block {block}: the template locks the {dimension, select, COUNT {row's question count} SET_COUNT {row's set count} SET_SIZE {row's set size} TYPE {row's question type} other {row's type and counts}}{hasCount, select, yes {; the template keeps {required, number}, the row has {available, number}} other {}}. Set the row back to the template.",
         "OMITTED_BLOCK_LOCKED": "Block {block}: a group omitted by the template is not in V1 and cannot be turned back on. Turn this group off.",
-        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {The scale is {required, number}, the total points of the exam are {available, number}. The {excluded, number}-point difference equals the points of the omitted part {part}. Set the scale to {available, number}.} other {The scale includes the points of the omitted part {part}.}}",
-        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {segment {segment}} other {a segment}} {dimension, select, COMMANDS {has {available, number} commands while {required, number} are declared} POINTS {has {available, number} points while {required, number} are declared} other {differs from its declared value}}.",
+        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {The scale is {required}, the total points of the exam are {available}. The {excluded}-point difference equals the points of the omitted part {part}. Set the scale to {available}.} other {The scale includes the points of the omitted part {part}.}}",
+        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {segment {segment}} other {a segment}} {dimension, select, COMMANDS {has {available, number} commands while {required, number} are declared} POINTS {has {available} points while {required} are declared} other {differs from its declared value}}.",
         "SECTION_SET_COUNT_RANGE": "Subject {subject}: the number of sets must be 1 to 2, with 3 sub-questions per set.",
         "SHORT_ANSWER_MIN": "Subject {subject}: at least 1 short-answer question is required.",
         "STORED_ID_COLLISION": "The stored id \"{id}\" is the name reserved for the direct blocks of an option (the option id followed by :blocks), so no path of this exam can be checked or published. Rename or recreate the item with this id, then check again.",
@@ -6422,7 +6401,7 @@
         "review": "Needs re-check",
         "confirm": "Needs confirmation"
       },
-      "blockingNote": "Some rows are not set or incomplete. You can still save the draft, but the exam can't be published yet.",
+      "blockingNote": "Some rows are not set, incomplete or need a re-check. You can still save the draft, but the exam can't be published yet.",
       "empty": "This exam has no question groups to score yet.",
       "emptyAction": "Open Structure and matrix",
       "partTotal": "Part total: {total}",
@@ -6603,21 +6582,8 @@
         "conflict": "The exam just changed. Close this dialog, reload and try again."
       },
       "settings": {
-        "title": "Rounding and bands",
-        "description": "Component points add up exactly; only the final score is rounded, once.",
-        "scale": "Decimals of the final score",
-        "scaleOption": "{scale} decimals",
-        "roundingMode": "Rounding",
-        "roundingModes": {
-          "HALF_UP": "Round half up",
-          "HALF_EVEN": "Round half to even",
-          "DOWN": "Truncate"
-        },
-        "bandBasis": "Band based on",
-        "bandBases": {
-          "RAW": "Score before rounding",
-          "ROUNDED": "Rounded score"
-        },
+        "title": "Score bands",
+        "description": "The final score is the exact sum of the component points, never rounded. Bands use that exact score.",
         "bands": "Bands",
         "noBands": "This exam uses no bands.",
         "bandFrom": "From",
@@ -6664,7 +6630,6 @@
         },
         "total": "Total",
         "max": "Maximum",
-        "rounded": "After rounding",
         "band": "Band",
         "noBand": "No band"
       },
@@ -6785,7 +6750,7 @@
       },
       "footer": "A successful trial run does not replace checking the whole configuration.",
       "footerLink": "View check result",
-      "paperSummary": "{questions, plural, one {# question} other {# questions}} · {points, plural, one {# point} other {# points}} · {minutes, plural, one {# minute} other {# minutes}}{shared, select, yes {, shared} other {}}",
+      "paperSummary": "{questions, plural, one {# question} other {# questions}} · {pointsValue, plural, one {{points} point} other {{points} points}} · {minutes, plural, one {# minute} other {# minutes}}{shared, select, yes {, shared} other {}}",
       "partRange": "questions {first, number}–{last, number}{hasMinutes, select, yes { · {minutes, plural, one {# minute} other {# minutes}}} other {}}",
       "blockHeading": "Block {block}",
       "blockRange": "questions {first, number}–{last, number} · {count, plural, one {# question} other {# questions}}",
@@ -6872,12 +6837,12 @@
         "empty": "No question is tagged with knowledge"
       },
       "manualGradingNote": "The paper has essay questions graded manually against each question's rubric; their points are known after a teacher grades them.",
-      "partPoints": "{points, plural, one {# point} other {# points}}",
-      "partPointsOf": "{points, number} / {max, number} points",
+      "partPoints": "{pointsValue, plural, one {{points} point} other {{points} points}}",
+      "partPointsOf": "{points} / {max} points",
       "manualGrading": "Manual grading",
       "rubricTitle": "Rubric",
       "rubricEmpty": "This question has no rubric yet.",
-      "rubricItem": "{description}: {points, plural, one {# point} other {# points}}",
+      "rubricItem": "{description}: {pointsValue, plural, one {{points} point} other {{points} points}}",
       "clozePosition": "Question {number, number} → blank ({blank, number}) · {type}",
       "compliance": {
         "actualAssigned": "{value} · assigned to question {numbers}",
@@ -7089,7 +7054,10 @@
         "LANGUAGE": "Language use",
         "THINKING": "Scientific thinking",
         "LOGIC": "Logic and data analysis",
-        "REASONING": "Scientific reasoning"
+        "REASONING": "Scientific reasoning",
+        "VAN_TU_LUAN": "Literature essay",
+        "TN_BAT_BUOC": "Mandatory multiple-choice",
+        "TN_TU_CHON": "Elective multiple-choice"
       },
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Introduce the exam's content and goals",
@@ -8264,8 +8232,8 @@
           "editAria": "Edit row {name}",
           "empty": "This subject has no question rows.",
           "figures": {
-            "plainPoints": "{count, plural, one {# question} other {# questions}} · {points, plural, one {# point} other {# points}}",
-            "trueFalse": "{count, plural, one {# true/false question} other {# true/false questions}}{hasStatements, select, yes { · {statements, plural, one {# statement} other {# statements}}} other {}}{hasPoints, select, yes { · {points, number} point scale} other {}}"
+            "plainPoints": "{count, plural, one {# question} other {# questions}} · {pointsValue, plural, one {{points} point} other {{points} points}}",
+            "trueFalse": "{count, plural, one {# true/false question} other {# true/false questions}}{hasStatements, select, yes { · {statements, plural, one {# statement} other {# statements}}} other {}}{hasPoints, select, yes { · {points} point scale} other {}}"
           },
           "kind": {
             "set": "Set",
@@ -10211,6 +10179,8 @@
       "BUNDLE_ALREADY_DISCONTINUED": "This bundle is already discontinued and can no longer be edited or republished.",
       "BUNDLE_ATTEMPTS_INVALID": "Attempts per exam must be between 1 and 100.",
       "BUNDLE_CODE_TAKEN": "This bundle code is already taken.",
+      "BUNDLE_COVER_INVALID": "The bundle cover image is invalid. Please choose another image.",
+      "BUNDLE_COVER_NOT_FOUND": "The selected cover image is no longer valid. Choose another image or remove it.",
       "BUNDLE_DESCRIPTION_REQUIRED": "Please enter a bundle description before publishing.",
       "BUNDLE_EXAM_KIND_INVALID": "The selected exam kind is invalid or inactive.",
       "BUNDLE_ITEMS_COUNT_INVALID": "A bundle must contain between 2 and 12 exams.",
@@ -10315,6 +10285,11 @@
         "tableAria": "Eligible on-sale exams for this exam kind"
       },
       "counter": "{count, number} / {max, number} characters",
+      "cover": {
+        "alt": "Bundle cover image",
+        "fallbackLabel": "Bundle",
+        "hint": "JPG, PNG or WEBP · up to {max, number} MB · short side at least 480 px, at most 4,096 × 4,096 px. Without an image the card uses a default one."
+      },
       "currency": "VND",
       "examKindsError": "Could not load exam kinds.",
       "examKindsOffline": "Your device is offline, so loading exam kinds is paused.",

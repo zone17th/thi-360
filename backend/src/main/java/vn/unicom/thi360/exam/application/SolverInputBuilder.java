@@ -282,8 +282,6 @@ public class SolverInputBuilder {
             if (group.kind() == GroupQuota.GroupKind.SINGLE && units.size() != 1) return false;
             if (group.kind() == GroupQuota.GroupKind.RANGED_SET && (units.size() < group.setRange().minSize()
                     || units.size() > group.setRange().maxSize())) return false;
-            if (group.expectedScoringRule() != null
-                    && !group.expectedScoringRule().equals(candidate.scoringRule())) return false;
             for (var unit : units) {
                 if (group.childAnswerType() != null && !group.childAnswerType().equals(unit.answerType().name())) return false;
                 if (group.answerType() != null && !group.answerType().equals(unit.answerType().name())) return false;
@@ -512,7 +510,7 @@ public class SolverInputBuilder {
                         GroupQuota group = shared == null ? parent : new GroupQuota(
                                 block.id() + ":slot:" + index, GroupQuota.GroupKind.SET, null, null,
                                 1, parent.setSize(), parent.childAnswerType(), null, List.of(), List.of(),
-                                parent.requiredPointsPerUnit(), null, shared);
+                                parent.requiredPointsPerUnit(), shared);
                         if (AnswerQuotaCounting.countsInSetRow(section, block)) setRowGroups.add(group);
                         filters.put(group, sources.filter(section, compiled, block, slot(block, index), subject));
                         groups.add(group);
@@ -585,7 +583,6 @@ public class SolverInputBuilder {
         }
 
         GroupQuota group(QuestionBlock block, ResolvedCounts counts, boolean mapid) {
-            // expectedScoring is NOT a source filter: SCORING_MISMATCH is a warning, it never blocks solve/preview.
             Integer count = counts.of(block.id());
             Matrix matrix = Matrix.of(block.matrix(), count, true);
             List<TopicQuota> topics = topics(block.topicQuotas(), mapid);
@@ -596,18 +593,18 @@ public class SolverInputBuilder {
                 return new GroupQuota(block.id(), GroupQuota.GroupKind.SINGLE,
                         BlockCounts.rowForm(block) == RowForm.REMAINDER ? null : count,
                         block.questionType() == null ? null : block.questionType().name(), null, null, null,
-                        matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null, topics);
+                        matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, topics);
             }
             String childType = block.childAnswerType() == null ? null : block.childAnswerType().name();
             return switch (BlockCounts.setForm(block)) {
                 case FIXED -> new GroupQuota(block.id(), GroupQuota.GroupKind.SET, null, null, block.setCount(),
                         block.setSize(), childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(),
-                        null, null, topics);
+                        null, topics);
                 case FLEXIBLE -> new GroupQuota(block.id(), GroupQuota.GroupKind.FLEXIBLE_SET, count, null, null,
-                        null, childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null,
+                        null, childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null,
                         topics);
                 case RANGED -> new GroupQuota(block.id(), GroupQuota.GroupKind.RANGED_SET, count, null, null, null,
-                        childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null, null,
+                        childType, matrix.quota(), matrix.competencies(), List.of(), block.requiredPointsPerQuestion(), null,
                         topics, setRange(block));
             };
         }
@@ -858,7 +855,6 @@ public class SolverInputBuilder {
                     item.ownDifficultyCode()));
         }
         return new PathCandidate(candidate.questionId().toString(), candidate.versionNo(),
-                candidate.setId() == null ? null : candidate.setId().toString(),
-                candidate.scoringRule(), units);
+                candidate.setId() == null ? null : candidate.setId().toString(), units);
     }
 }

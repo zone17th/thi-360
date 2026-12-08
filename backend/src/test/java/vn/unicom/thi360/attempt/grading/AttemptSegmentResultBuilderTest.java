@@ -221,7 +221,7 @@ class AttemptSegmentResultBuilderTest {
         part3.skip(PartCloseReason.TIME_UP, NOW);
 
         // Part 1: three 0.125 MC items without exactFraction (relying on persisted 0.1250 BigDecimal)
-        // Seg A (1..1): 0.125 -> 0.13; Seg B (2..3): 0.125 + 0.125 = 0.25
+        // Seg A (1..1): 0.125, not rounded (UNI-3077); Seg B (2..3): 0.125 + 0.125 = 0.25
         AttemptItem p1i1 = gradedItem(attemptId, part1Id, null, 1, QuestionType.MULTIPLE_CHOICE, 1,
                 new BigDecimal("0.25"), new BigDecimal("0.1250"), ItemOutcome.PARTIAL, Map.of());
         AttemptItem p1i2 = gradedItem(attemptId, part1Id, null, 2, QuestionType.MULTIPLE_CHOICE, 1,
@@ -253,7 +253,7 @@ class AttemptSegmentResultBuilderTest {
         assertThat(segments).hasSize(5);
 
         assertThat(segments.get(0).code()).isEqualTo("P1A");
-        assertThat(segments.get(0).score()).isEqualByComparingTo("0.13");
+        assertThat(segments.get(0).score()).isEqualTo(new BigDecimal("0.125"));
         assertThat(segments.get(0).maxPoints()).isEqualByComparingTo("0.25");
 
         assertThat(segments.get(1).code()).isEqualTo("P1B");

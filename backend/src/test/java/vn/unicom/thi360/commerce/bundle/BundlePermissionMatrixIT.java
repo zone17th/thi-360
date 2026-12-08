@@ -2,22 +2,33 @@ package vn.unicom.thi360.commerce.bundle;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import vn.unicom.thi360.identity.spi.Permissions;
+import vn.unicom.thi360.shared.storage.ObjectStorage;
 
 /**
  * AC-29: Ma trận phân quyền tách biệt EXAM.VIEW, EXAM.MODIFY, EXAM.PUBLISH trên tất cả endpoint bộ đề.
  */
 class BundlePermissionMatrixIT extends AbstractBundleIT {
+
+    @Autowired
+    private ObjectStorage storage;
 
     @Test
     void enforcesDistinctPermissionsAcrossAllSevenEndpointsAndRejectsMutationsOn403() throws Exception {
@@ -123,6 +134,54 @@ class BundlePermissionMatrixIT extends AbstractBundleIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(Map.of("expectedRevision", revAfterPub))))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void enforcesPermissionsOnBundleCoverUploadAndPreviewEndpoints() throws Exception {
+        byte[] png = pngBytes(500, 500);
+        MockMultipartFile file = new MockMultipartFile("file", "thumb.png", "image/png", png);
+
+        // 1. Unauthenticated -> 401
+        mockMvc.perform(multipart(ADMIN_BASE + "/covers").file(file)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(ADMIN_BASE + "/covers/" + UUID.randomUUID())).andExpect(status().isUnauthorized());
+
+        // 2. Thiếu EXAM.MODIFY -> 403 khi tải ảnh lên và không ghi bản ghi nào
+        long coversBefore = jdbc.queryForObject("SELECT count(*) FROM commerce.bundle_cover_asset", Long.class);
+        mockMvc.perform(multipart(ADMIN_BASE + "/covers")
+                        .file(file)
+                        .with(asUser(Permissions.EXAM_VIEW, Permissions.EXAM_PUBLISH)))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM commerce.bundle_cover_asset", Long.class))
+                .isEqualTo(coversBefore);
+
+        // 3. Có đúng EXAM.MODIFY -> 201 Created
+        String uploadJson = mockMvc.perform(multipart(ADMIN_BASE + "/covers")
+                        .file(file)
+                        .with(asUser(Permissions.EXAM_MODIFY)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        UUID assetId = UUID.fromString(mapper.readTree(uploadJson).path("assetId").asText());
+        try {
+            // 4. Thiếu EXAM.VIEW -> 403 khi xem trước ảnh
+            mockMvc.perform(get(ADMIN_BASE + "/covers/" + assetId)
+                            .with(asUser(Permissions.EXAM_MODIFY, Permissions.EXAM_PUBLISH)))
+                    .andExpect(status().isForbidden());
+
+            // 5. Có đúng EXAM.VIEW -> 200 OK
+            mockMvc.perform(get(ADMIN_BASE + "/covers/" + assetId)
+                            .with(asUser(Permissions.EXAM_VIEW)))
+                    .andExpect(status().isOk());
+        } finally {
+            storage.delete("bundle-covers/" + assetId);
+            jdbc.update("DELETE FROM commerce.bundle_cover_asset WHERE id = ?", assetId);
+        }
+    }
+
+    private static byte[] pngBytes(int width, int height) throws IOException {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", out);
+        return out.toByteArray();
     }
 
     private Map<String, Object> updatePayload(long expectedRevision, String code, UUID examKindItemId, List<UUID> examIds) {

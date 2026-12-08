@@ -32,7 +32,7 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "../display-number";
+import { formatDisplayScore } from "../display-number";
 import { reviewPreviewHref } from "./api";
 import {
   computeObjectiveTotals,
@@ -225,8 +225,8 @@ export function TrialResultView({
             {row.original.pendingReview
               ? t("result.scorePendingCell")
               : t("result.pointsPair", {
-                  earned: format.number(row.original.earnedPoints, DISPLAY_NUMBER_FORMAT),
-                  max: format.number(row.original.maxPoints, DISPLAY_NUMBER_FORMAT),
+                  earned: formatDisplayScore(format, row.original.earnedPoints),
+                  max: formatDisplayScore(format, row.original.maxPoints),
                 })}
           </span>
         ),
@@ -260,8 +260,8 @@ export function TrialResultView({
               value: row.pendingReview
                 ? t("result.scorePendingCell")
                 : t("result.pointsPair", {
-                    earned: format.number(row.earnedPoints, DISPLAY_NUMBER_FORMAT),
-                    max: format.number(row.maxPoints, DISPLAY_NUMBER_FORMAT),
+                    earned: formatDisplayScore(format, row.earnedPoints),
+                    max: formatDisplayScore(format, row.maxPoints),
                   }),
             },
           ]}
@@ -303,12 +303,12 @@ export function TrialResultView({
           <p className="text-h2 font-bold text-text tabular-nums">
             {hasPending
               ? t("result.scorePendingSummary", {
-                  earned: format.number(objective.earnedPoints, DISPLAY_NUMBER_FORMAT),
-                  max: format.number(objective.maxPoints, DISPLAY_NUMBER_FORMAT),
+                  earned: formatDisplayScore(format, objective.earnedPoints),
+                  max: formatDisplayScore(format, objective.maxPoints),
                 })
               : t("result.scoreValue", {
-                  score: format.number(grade.rawScore ?? 0, DISPLAY_NUMBER_FORMAT),
-                  max: format.number(grade.maxScore ?? 0, DISPLAY_NUMBER_FORMAT),
+                  score: formatDisplayScore(format, grade.rawScore ?? 0),
+                  max: formatDisplayScore(format, grade.maxScore ?? 0),
                 })}
           </p>
           <p className="text-caption text-text-secondary">
@@ -361,12 +361,12 @@ export function TrialResultView({
                     ? summary.objectiveCount === 0
                       ? t("result.partEssayOnlyPending")
                       : t("result.partPendingSummary", {
-                          earned: format.number(summary.earnedPoints, DISPLAY_NUMBER_FORMAT),
-                          max: format.number(summary.maxPoints, DISPLAY_NUMBER_FORMAT),
+                          earned: formatDisplayScore(format, summary.earnedPoints),
+                          max: formatDisplayScore(format, summary.maxPoints),
                         })
                     : t("result.pointsPair", {
-                        earned: format.number(summary.earnedPoints, DISPLAY_NUMBER_FORMAT),
-                        max: format.number(summary.maxPoints, DISPLAY_NUMBER_FORMAT),
+                        earned: formatDisplayScore(format, summary.earnedPoints),
+                        max: formatDisplayScore(format, summary.maxPoints),
                       })}
                 </span>
               </div>

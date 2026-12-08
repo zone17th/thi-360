@@ -81,11 +81,11 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
   VACT: {
     enforcement: "REFERENCE_WITH_APPLY",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "TWO_COLUMNS", ROWS: "COUNT_OR_PERCENT" },
-    // Tiếng Anh theo dòng, không khai khối lớp (uniworkos 1766); Tư duy khoa học dùng ma trận như Tiếng Việt, Toán (uniworkos 1767).
+    percent: { MATRIX: "TWO_COLUMNS", ROWS: "NONE" },
+    // Cả 4 môn V-ACT dùng ma trận (uniworkos 1766, 1767); Tiếng Anh không khai khối lớp.
     hideGrade: ["ANH"],
-    matrix: ["TOAN", "VIETNAMESE", "SCIENTIFIC_THINKING"],
-    rows: ["ANH"],
+    matrix: ["TOAN", "VIETNAMESE", "ANH", "SCIENTIFIC_THINKING"],
+    rows: [],
   },
   SP2E: {
     enforcement: "REFERENCE_WITH_APPLY",

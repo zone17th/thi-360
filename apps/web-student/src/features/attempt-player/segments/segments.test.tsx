@@ -529,4 +529,37 @@ describe("phân đoạn hiển thị và chùm cắt ngang ranh giới (AC-9, BS
     const navAside2 = screen.getByRole("complementary", { name: "Danh sách câu hỏi" });
     expect(within(navAside2).getByRole("button", { name: /^8,/ })).toHaveAttribute("aria-current", "step");
   });
+
+  it("chùm có chỗ trống bị cắt qua hai phân đoạn vẫn giữ đúng displayNo của mọi câu con ở cả lát cắt thứ hai", async () => {
+    const state = makeVsatEnglish25State();
+    const setParent = state.parts![0]!.items!.find((item) => item.itemId === "shared-reading-set")!;
+    setParent.questionBody = {
+      type: "QUESTION_SET",
+      passage:
+        '<p>Ô đầu <span class="blank" data-blank="1"></span>, ô hai <span class="blank" data-blank="2"></span>, ô ba <span class="blank" data-blank="3"></span>.</p>',
+    };
+
+    const { container } = renderWithProviders(
+      <AttemptPlayer
+        attemptId="att-vsat-1"
+        userId="user-1"
+        deps={makeDeps({ loadAttemptStateFn: vi.fn(async () => state) })}
+      />,
+    );
+
+    expect(await screen.findByText("Câu 10 trắc nghiệm trong chùm chung")).toBeInTheDocument();
+    // Chùm chung có 8 câu con displayNo 8..15 bị cắt thành 2 lát cắt (8..9 ở Phần I và 10..15 ở Phần II);
+    // cả hai lát cắt đều phải giữ (8), (9), (10) — lát cắt Phần II không bị lệch thành (10), (11), (12).
+    await waitFor(() => {
+      const blanks = [...container.querySelectorAll("span.blank")].map((node) => node.textContent);
+      expect(blanks).toEqual([
+        "(8) ____",
+        "(9) ____",
+        "(10) ____",
+        "(8) ____",
+        "(9) ____",
+        "(10) ____",
+      ]);
+    });
+  });
 });

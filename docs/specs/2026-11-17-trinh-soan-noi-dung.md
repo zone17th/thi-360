@@ -84,12 +84,11 @@ Luật theo ngữ cảnh trường (kiểm tra sẵn sàng, mục 6, vì bộ l�
 - `span.blank` chỉ ở ngữ liệu câu chùm.
 - `u[data-label]` chỉ ở đề bài câu Trắc nghiệm 1 đáp án (kể cả câu con dạng này).
 
-### 3.4 `blankNumberStart`
+### 3.4 Đánh số chỗ trống ngữ liệu câu chùm (cập nhật 2026-12-08)
 
-- Trường mới của phần thân câu chùm (`QUESTION_SET`): số nguyên 1–200, mặc định 1. API nhận và trả; câu cũ không có thì đọc ra 1. Ngoài khoảng: 422 lỗi trường `body.blankNumberStart`, dùng lại mã lỗi trường số sẵn có của body (không thêm mã mới).
-- Chỉ dùng cho **soạn và xem trước trong ngân hàng câu hỏi**. Khi câu chùm nằm trong một đề, số chỗ trống lấy theo vị trí câu con trong đề (đợt 3, lượt thi), không theo trường này.
-- Số hiển thị của chỗ trống thứ n = `blankNumberStart` + n − 1.
-- Mọi chỗ dựng lại `QuestionSetBody` phải mang trường này: `QuestionService` (tạo, phiên bản mới, sao chép, gán id câu con), `QuestionImportDraftMapper`.
+- Trường `blankNumberStart` và ô "Đánh số từ" đã bỏ khỏi mô hình câu hỏi (`QuestionSetBody`) và trình soạn (dữ liệu cũ còn trường này được bỏ qua khi đọc).
+- Trong **ngân hàng câu hỏi** (trình soạn, chi tiết, so sánh phiên bản, xem trước câu lẻ, xem trước nhập tệp) không có vị trí trong đề: chỗ trống thứ n hiện `(n) ____` (1, 2, 3…).
+- Khi câu chùm nằm **trong đề thi** (xem trước đề, làm thử, làm bài, xem lại trên web và app): chỗ trống thứ n hiện đúng `displayNo` của câu con thứ n trong đề đó; thiếu câu con tương ứng thì lấy `displayNo` của câu con đầu + `(n − 1)`.
 
 ### 3.5 Chỗ trống và câu con
 
@@ -161,7 +160,7 @@ Luật theo ngữ cảnh trường (kiểm tra sẵn sàng, mục 6, vì bộ l�
 
 - Gạch chân đánh nhãn (đề bài câu Trắc nghiệm 1 đáp án, kể cả câu con dạng này): bôi đen một cụm, bấm "Gạch chân đánh nhãn", nhãn tự lấy chữ kế tiếp chưa dùng (A, B, C, D…). Chọn một cụm đã gạch: khung "Cụm đang chọn: nhãn C" có "Đổi nhãn", "Bỏ gạch chân".
 - "Phương án tự lấy theo các cụm gạch chân" (chỉ Trắc nghiệm 1 đáp án; form `question-editor-choice.tsx` dùng chung cho Nhiều đáp án thì không hiện): không lưu thành trường riêng. Khi tạo cụm thứ hai trong câu mới thì bật. Khi mở câu đã lưu thì chỉ bật nếu mọi phương án đang có chữ đúng bằng chữ của cụm cùng nhãn. Bật thì phương án A–D lấy chữ thuần (bỏ định dạng) của cụm cùng nhãn và cập nhật khi sửa cụm; số phương án khác số cụm thì báo ngay dưới danh sách phương án. Tắt thì phương án soạn tay như cũ.
-- Chỗ trống đánh số (ngữ liệu câu chùm): bấm "Chỗ trống" chèn `span.blank` gắn với câu con đầu tiên chưa có chỗ trống (không còn câu con nào chưa có chỗ trống thì báo "Thêm câu con trước"). Ô "Đánh số từ" (`blankNumberStart`) cạnh ngữ liệu. Bảng "Chỗ trống và câu con" liệt kê từng chỗ trống, câu con gắn với nó, dạng và đáp án. Giữ khớp theo 3.5.
+- Chỗ trống đánh số (ngữ liệu câu chùm): bấm "Chỗ trống" chèn `span.blank` gắn với câu con đầu tiên chưa có chỗ trống (không còn câu con nào chưa có chỗ trống thì báo "Thêm câu con trước"). Bảng "Chỗ trống và câu con" liệt kê từng chỗ trống, câu con gắn với nó, dạng và đáp án. Giữ khớp theo 3.5.
 - Dựng: `span.blank` hiện "(31) ____"; `u[data-label]` hiện gạch chân và nhãn chữ nhỏ phía dưới như bản vẽ.
 
 ### 4.9 Sơ đồ lai (E9)
@@ -185,7 +184,7 @@ Luật theo ngữ cảnh trường (kiểm tra sẵn sàng, mục 6, vì bộ l�
 - Dựng đủ các khối mục 3 với token của `DESIGN.md`, sáng và tối, vi/en (nhãn như "Nguồn", "Đơn vị" lấy từ HTML đã lưu, không dịch).
 - KaTeX nạp thêm mhchem. Công thức lỗi hiện mã gốc trong khung cảnh báo, không làm vỡ trang.
 - Đợt 3 chuyển `RichTextView` sang `packages/ui` (plan đợt 3, B8); đợt này giữ ở web admin nhưng không phụ thuộc gì riêng của web admin để chuyển được nguyên khối.
-- `RichTextView` nhận prop `blankNumberStart` (mặc định 1). Nơi dựng câu chùm truyền giá trị của câu: chi tiết câu, xem trước câu, so sánh phiên bản, xem trước đề (trong xem trước đề tạm dùng giá trị của câu; đợt 3 đổi sang vị trí trong đề).
+- `RichTextView` nhận prop `blankNumbers` (danh sách `displayNo` của các câu con; không truyền thì đánh 1, 2, 3…). Các màn ngân hàng không truyền; `QuestionSet` trong đề truyền danh sách `displayNo` của câu con.
 
 ## 6. Kiểm tra sẵn sàng
 

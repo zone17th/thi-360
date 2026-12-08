@@ -3,10 +3,11 @@
 import { Badge, Button, cn, IconButton } from "@thi360/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Copy, Lock, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { flushSync } from "react-dom";
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { QuestionType } from "@/features/content/types";
+import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import { answerQuotaKey } from "../answer-quota-plan";
 import { AudioChip, sectionAudio } from "../components/block-row-metrics";
 import { ExamName, labelBeforeName, richNodes } from "../components/exam-review-shared";
@@ -61,6 +62,7 @@ export function RowListForm({
   kindPanels = KIND_PANELS,
 }: SubjectFormRendererProps) {
   const t = useTranslations("exams.subjectForm.rows");
+  const format = useFormatter();
   const tTsa = useTranslations("exams.tsa.rows");
   const tSubject = useTranslations("exams.structure.subject");
   const tContent = useTranslations("content");
@@ -234,8 +236,10 @@ export function RowListForm({
     const resolved = !kindRules || block.omitted === true ? (configuredCount(block) ?? 0) : counts.of(block.id);
     if (resolved === null) return null;
     const figures = rowFigures({ ...block, questionCount: resolved });
-    if (figures.trueFalse) return t("table.figures.trueFalse", { count: figures.questions, statements: figures.statements ?? 0, hasStatements: figures.statements === null ? "no" : "yes", points: figures.points ?? 0, hasPoints: figures.points === null ? "no" : "yes" });
-    return figures.points === null ? null : t("table.figures.plainPoints", { count: figures.questions, points: figures.points });
+    const pointsText = figures.points === null ? "" : formatDisplayScore(format, figures.points);
+    const pointsValue = figures.points === null ? 0 : roundScoreForDisplay(figures.points);
+    if (figures.trueFalse) return t("table.figures.trueFalse", { count: figures.questions, statements: figures.statements ?? 0, hasStatements: figures.statements === null ? "no" : "yes", points: pointsText, hasPoints: figures.points === null ? "no" : "yes" });
+    return figures.points === null ? null : t("table.figures.plainPoints", { count: figures.questions, points: pointsText, pointsValue });
   };
   const conditionsText = (block: QuestionBlock) => {
     const summary = conditionSummary(block, mapidMode === null ? undefined : section);

@@ -27,6 +27,10 @@ public record CreateBundleRequest(
         @Size(max = 4000, message = "{validation.bundle.description.size}")
         String description,
 
+        @Schema(description = "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; bỏ trống dùng ảnh mặc định",
+                nullable = true)
+        UUID coverAssetId,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "{validation.bundle.examKindItemId.notNull}")
         UUID examKindItemId,

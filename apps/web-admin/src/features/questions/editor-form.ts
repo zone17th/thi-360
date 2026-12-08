@@ -1,5 +1,5 @@
 import type { AppLocale } from "@thi360/web-kit/preferences";
-import type { KnowledgeRef, MultipleChoiceRule, QuestionType, TrueFalseMethod } from "@/features/content/types";
+import type { KnowledgeRef, QuestionType } from "@/features/content/types";
 import { normalizePrimary } from "@/features/content/knowledge-tree";
 import { isChildQuestionType, type ChildQuestionType, type SaveChildQuestionRequest, type SaveQuestionRequest } from "./editor-types";
 import { clozeMarker, isAnswerFormat, type QuestionBody, type QuestionDetail } from "./types";
@@ -56,11 +56,8 @@ export interface EditorBody {
   options: EditorOption[];
   /** Một đáp án / Nhiều đáp án: giữ thứ tự phương án khi sinh đề (ô "Giữ thứ tự phương án", spec 2026-11-17 mục 2). */
   keepOptionOrder: boolean;
-  /** Nhiều đáp án: đúng hết mới có điểm hay chấm từng phần. */
-  scoringRule: MultipleChoiceRule;
+  /** Đúng/Sai: các ý; cách chấm và điểm đặt ở bước Thiết lập điểm của bài thi (UNI-3061, UNI-3077). */
   statements: EditorStatement[];
-  /** Đúng/Sai: cộng điểm từng ý hay tra bảng theo số ý đúng; mức điểm đặt ở bước Thiết lập điểm của bài thi (UNI-3061). */
-  scoringMethod: TrueFalseMethod;
   blanks: EditorBlank[];
   /** Ghép đôi: cột trái (kèm đáp án), cột phải (có thể nhiều hơn cột trái). */
   left: EditorMatchLeft[];
@@ -76,8 +73,6 @@ export interface EditorBody {
   inputHint: string;
   /** Trả lời ngắn: định dạng đáp án (H11); chuỗi rỗng: không đặt. */
   answerFormat: string;
-  /** Câu chùm: số bắt đầu đánh chỗ trống của ngữ liệu (chuỗi như ô nhập; 1–200, mặc định "1"); dạng khác không dùng. */
-  blankNumberStart: string;
 }
 
 export interface EditorChild {
@@ -189,23 +184,6 @@ export function findRemovedBlankIndices(previousContent: string, nextContent: st
   return Array.from({ length: removed }, (_, offset) => first + offset);
 }
 
-/** Khoảng hợp lệ của `blankNumberStart` (spec UNI-2638 mục 3.4). */
-export const BLANK_NUMBER_START_MIN = 1;
-export const BLANK_NUMBER_START_MAX = 200;
-
-/** Ô "Đánh số từ" là số nguyên 1–200 không? */
-export function isBlankNumberStart(value: string): boolean {
-  const text = value.trim();
-  if (!/^\d{1,3}$/.test(text)) return false;
-  const number = Number(text);
-  return number >= BLANK_NUMBER_START_MIN && number <= BLANK_NUMBER_START_MAX;
-}
-
-/** Giá trị gửi lên: ô hợp lệ thì lấy, không thì 1 (kiểm tra đã chặn lúc lưu). */
-export function parseBlankNumberStart(value: string): number {
-  return isBlankNumberStart(value) ? Number(value.trim()) : BLANK_NUMBER_START_MIN;
-}
-
 let rowSequence = 0;
 /** Id tạm cho dòng mới trong biểu mẫu; máy chủ giữ hoặc thay khi lưu. */
 export function draftRowId(prefix: string): string {
@@ -254,9 +232,7 @@ export function emptyBody(type: QuestionType): EditorBody {
         ? [emptyOption(), emptyOption(), emptyOption(), emptyOption()]
         : [],
     keepOptionOrder: false,
-    scoringRule: "ALL_OR_NOTHING",
     statements: type === "TRUE_FALSE" ? [emptyStatement(), emptyStatement()] : [],
-    scoringMethod: "COUNT_TABLE",
     blanks: type === "SHORT_ANSWER" ? [emptyBlank()] : [],
     left: matchRight.map((right) => emptyMatchLeft(right.id)),
     right: matchRight,
@@ -267,7 +243,6 @@ export function emptyBody(type: QuestionType): EditorBody {
     wordLimit: "",
     inputHint: "",
     answerFormat: "",
-    blankNumberStart: "1",
   };
 }
 
@@ -336,12 +311,10 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
         ...base,
         options: body.options.map((option) => ({ ...option })),
         keepOptionOrder: body.shuffleOptions === false,
-        scoringRule: body.scoringRule,
       };
     case "TRUE_FALSE":
       return {
         ...base,
-        scoringMethod: body.scoringMethod,
         statements: body.statements.map((statement) => ({
           id: statement.id,
           content: statement.content,
@@ -381,7 +354,7 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
       };
     }
     case "QUESTION_SET":
-      return { ...base, blankNumberStart: String(body.blankNumberStart) };
+      return base;
     case "ESSAY":
       return {
         ...base,
@@ -469,7 +442,6 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
       return {
         type,
         options: body.options.map((option) => ({ id: option.id, content: trimmed(option.content), correct: option.correct })),
-        scoringRule: body.scoringRule,
         ...(body.keepOptionOrder ? { shuffleOptions: false } : {}),
       };
     case "TRUE_FALSE":
@@ -480,7 +452,6 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
           content: trimmed(statement.content),
           answer: statement.answer === "TRUE",
         })),
-        scoringMethod: body.scoringMethod,
       };
     case "SHORT_ANSWER":
       return {
@@ -510,7 +481,7 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
         reuseRight: body.reuseRight,
       };
     case "QUESTION_SET":
-      return { type, passage: trimmed(content), blankNumberStart: parseBlankNumberStart(body.blankNumberStart), childIds: [] };
+      return { type, passage: trimmed(content), childIds: [] };
     case "ESSAY": {
       const wordLimit = Number.parseInt(body.wordLimit.trim(), 10);
       return {

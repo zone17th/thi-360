@@ -572,7 +572,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                             new QuestionBody.QuestionSetBody(
                                     QuestionType.QUESTION_SET,
                                     "<p>Ngữ liệu <img data-asset-id=\"" + setPassageId + "\"></p>",
-                                    1,
                                     List.of(
                                             new QuestionBody.ChildQuestion(
                                                     QuestionType.SINGLE_CHOICE,
@@ -674,9 +673,7 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                                                     true,
                                                     null),
                                             new QuestionBody.TrueFalseStatement(
-                                                    "s2", "<p>S2</p>", false, null)),
-                                    QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
-                                    null),
+                                                    "s2", "<p>S2</p>", false, null))),
                             createdQuestions);
 
             UUID matchQ =

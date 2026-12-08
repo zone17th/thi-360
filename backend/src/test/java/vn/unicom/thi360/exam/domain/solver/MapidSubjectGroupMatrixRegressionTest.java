@@ -23,16 +23,16 @@ class MapidSubjectGroupMatrixRegressionTest {
         SubjectQuota quota = new SubjectQuota(null, matrix, List.of(subjectMin), List.of(),
                 List.of(new TopicCap("exact", null, List.of("X"), 3)), true);
         GroupQuota sc = new GroupQuota("SC", GroupQuota.GroupKind.SINGLE, 32, "SINGLE_CHOICE", null, null, null,
-                null, List.of(), List.of(), null, null);
+                null, List.of(), List.of(), null);
         GroupQuota sa = new GroupQuota("SA", GroupQuota.GroupKind.SINGLE, 15, "SHORT_ANSWER", null, null, null,
-                null, List.of(), List.of(), null, null, null, List.of(groupMin));
+                null, List.of(), List.of(), null, null, List.of(groupMin));
         GroupQuota set = GroupQuota.set("SET", 1, 3, "SINGLE_CHOICE");
         SectionOnPath section = new SectionOnPath("MATH", "SEC", 50, quota, List.of(sc, sa, set));
         List<PathCandidate> scPool = singles("sc", "SINGLE_CHOICE");
         List<PathCandidate> saPool = singles("sa", "SHORT_ANSWER");
         List<CountingUnit> children = new ArrayList<>();
         for (int i = 0; i < 3; i++) children.add(new CountingUnit("child" + i, "SINGLE_CHOICE", "G10", "TH", List.of(), List.of(), null));
-        List<PathCandidate> sets = List.of(new PathCandidate("set", 1, "set", null, children));
+        List<PathCandidate> sets = List.of(new PathCandidate("set", 1, "set", children));
         CandidateSource source = g -> switch (g.groupId()) { case "SC" -> scPool; case "SA" -> saPool; default -> sets; };
         long start = System.nanoTime();
         SolverLimits limits = new SolverLimits(200, 20_000, Duration.ofSeconds(2), 8);
@@ -51,7 +51,7 @@ class MapidSubjectGroupMatrixRegressionTest {
         String[] difficulties = {"NB", "TH", "VD", "VDC"};
         for (int i = 0; i < 150; i++) {
             List<String> nodes = i < 30 ? List.of("X") : List.of();
-            pool.add(new PathCandidate(prefix + i, 1, null, null, List.of(new CountingUnit(null, type,
+            pool.add(new PathCandidate(prefix + i, 1, null, List.of(new CountingUnit(null, type,
                     grades[(i / 4) % 2], difficulties[i % 4], nodes, List.of(), null))));
         }
         return pool;

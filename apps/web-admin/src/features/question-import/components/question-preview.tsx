@@ -2,10 +2,11 @@
 
 import { Card, StatusChip, type StatusTone } from "@thi360/ui";
 import { Check, CircleX, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type RefObject, useId } from "react";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { useReferenceLookup } from "@/features/content/queries";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import type { ContentReference } from "@/features/content/types";
 import type { IssueText } from "../error-report";
 import type { ImportRowIssue, ImportRowResult, ImportRowStatus } from "../types";
@@ -29,20 +30,19 @@ function HtmlOrNone({
   html,
   none,
   className,
-  blankNumberStart,
 }: {
   html: string | null | undefined;
   none: string;
   className: string;
-  blankNumberStart?: number;
 }) {
-  return html ? <RichTextView html={html} className={className} blankNumberStart={blankNumberStart} /> : <div className={className}>{none}</div>;
+  return html ? <RichTextView html={html} className={className} /> : <div className={className}>{none}</div>;
 }
 
 /** Xem trước một dòng như câu hỏi học viên sẽ thấy, kèm phân loại và lỗi của dòng (bản vẽ `NhapCauHoiKiemTra`). */
 export function QuestionPreview({ row, rows, reference, headingRef, describe }: QuestionPreviewProps) {
   const t = useTranslations("questionImport");
   const tc = useTranslations("content");
+  const format = useFormatter();
   const lookup = useReferenceLookup(reference);
   const headingId = useId();
   const rightChoicesLabelId = useId();
@@ -86,7 +86,6 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
               html={draft.content}
               none={none}
               className="text-body wrap-anywhere text-text"
-              blankNumberStart={draft.blankNumberStart}
             />
 
             {draft.options.length > 0 && (
@@ -134,24 +133,10 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
               </ul>
             )}
 
-            {draft.type === "MULTIPLE_CHOICE" && (
-              <p className="text-caption text-text-secondary">
-                <span className="font-semibold">{t("preview.scoringLabel")}: </span>
-                {t(`preview.scoringRules.${draft.scoringRule ?? "ALL_OR_NOTHING"}`)}
-              </p>
-            )}
-
             {(draft.type === "SINGLE_CHOICE" || draft.type === "MULTIPLE_CHOICE") && (
               <p className="text-caption text-text-secondary">
                 <span className="font-semibold">{t("preview.keepOrderLabel")}: </span>
                 {draft.keepOptionOrder ? t("preview.keepOrderYes") : t("preview.keepOrderNo")}
-              </p>
-            )}
-
-            {draft.type === "TRUE_FALSE" && (
-              <p className="text-caption text-text-secondary">
-                <span className="font-semibold">{t("preview.scoringLabel")}: </span>
-                {t(`preview.trueFalseScoring.${draft.trueFalseScoring?.method ?? "PER_STATEMENT"}`)}
               </p>
             )}
 
@@ -239,7 +224,7 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
                         </span>
                         <span className="min-w-0 flex-1 wrap-anywhere">{criterion.description}</span>
                         <span className="shrink-0 text-caption font-semibold text-text-secondary">
-                          {t("preview.criterionPoints", { points: criterion.points })}
+                          {t("preview.criterionPoints", { points: formatDisplayScore(format, criterion.points) })}
                         </span>
                       </li>
                     ))}

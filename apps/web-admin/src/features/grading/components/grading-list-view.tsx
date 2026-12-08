@@ -25,9 +25,9 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { defaultGradingApiDeps, resolveGradingErrorMessage, type GradingApiDeps } from "../api";
 import { useGradingCounts, useGradingExamKinds, useGradingItems } from "../queries";
-import { SCORE_NUMBER_FORMAT } from "../scoring";
 import { GRADING_STATUS_TONE, gradingItemHref, shortAttemptCode } from "../status";
 import type { GradingQueueItemView, GradingQueueState } from "../types";
 import { GradingFiltersBar, resolveExamKindLabel } from "./grading-filters";
@@ -125,11 +125,12 @@ export function GradingListView({ deps }: GradingListViewProps) {
                 <Link
                   href={gradingItemHref(itemId)}
                   className={cn(
-                    "w-fit rounded-sm font-mono text-label font-semibold text-text hover:text-primary-text hover:underline",
+                    "w-fit rounded-sm text-label font-semibold text-text tabular-nums hover:text-primary-text hover:underline",
                     focusRing,
                   )}
                 >
-                  #{attemptCode} · {t("list.questionNo", { number: item.displayNo ?? 0 })}
+                  <span className="font-mono">#{attemptCode}</span> ·{" "}
+                  {t("list.questionNo", { number: item.displayNo ?? 0 })}
                 </Link>
                 {item.regrading && (
                   <StatusChip tone="warning">{t("list.regrading")}</StatusChip>
@@ -236,7 +237,8 @@ export function GradingListView({ deps }: GradingListViewProps) {
           <ListCard
             title={
               <ListCardTitleLink linkComponent={Link} href={gradingItemHref(itemId)}>
-                #{attemptCode} · {t("list.questionNo", { number: item.displayNo ?? 0 })}
+                <span className="font-mono">#{attemptCode}</span> ·{" "}
+                {t("list.questionNo", { number: item.displayNo ?? 0 })}
               </ListCardTitleLink>
             }
             caption={
@@ -427,12 +429,12 @@ export function GradingListView({ deps }: GradingListViewProps) {
 function ScoreText({ item }: { item: GradingQueueItemView }) {
   const t = useTranslations("grading.list");
   const format = useFormatter();
-  const max = format.number(item.pointsMax ?? 0, SCORE_NUMBER_FORMAT);
+  const max = formatDisplayScore(format, item.pointsMax ?? 0);
   if (item.state === "DONE" && item.earnedPoints !== undefined && item.earnedPoints !== null) {
     return (
       <span className="font-semibold whitespace-nowrap text-text tabular-nums">
         {t("scoreValue", {
-          score: format.number(item.earnedPoints, SCORE_NUMBER_FORMAT),
+          score: formatDisplayScore(format, item.earnedPoints),
           max,
         })}
       </span>

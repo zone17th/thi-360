@@ -15,8 +15,11 @@ export interface QuestionSetProps
   extends KitQuestionProps<KitQuestionOf<QuestionSetBody>, QuestionSetAnswer> {
   /** Câu con theo id, đã cùng `displayNo` của riêng nó. */
   children: KitQuestion[];
-  /** Số bắt đầu đánh chỗ trống trong ngữ liệu (BE 3.4); mặc định `blankNumberStart` của thân, rồi 1. */
-  blankNumberStart?: number;
+  /**
+   * Danh sách đầy đủ `displayNo` của mọi câu con trong câu chùm (dùng khi `children` chỉ là một lát cắt
+   * theo phân đoạn hiển thị hoặc đã lọc câu con `PENDING_REVIEW`). Mặc định lấy từ `children`.
+   */
+  blankNumbers?: readonly number[];
   /** Cờ đánh dấu xem lại của từng câu con theo id (cờ lưu theo `attempt_item` của câu con, LT 7.3). */
   flaggedIds?: Record<string, boolean>;
   /** Bấm cờ của câu con `childId`; có hàm này thì mỗi câu con hiện nút cờ ở chế độ làm bài. */
@@ -35,7 +38,7 @@ export function QuestionSet({
   onChange,
   review,
   children,
-  blankNumberStart,
+  blankNumbers,
   headingLevel,
   className,
   renderQuestion,
@@ -47,8 +50,8 @@ export function QuestionSet({
 }) {
   const strings = useUiStrings().question;
   const childAnswers = value?.children ?? {};
-  const numberStart = blankNumberStart ?? question.body.blankNumberStart ?? 1;
   const nos = children.map((child) => child.displayNo);
+  const passageBlankNumbers = blankNumbers && blankNumbers.length > 0 ? blankNumbers : nos;
   const from = nos.length === 0 ? question.displayNo : Math.min(...nos);
   const to = nos.length === 0 ? question.displayNo : Math.max(...nos);
   const HeadingTag = `h${headingLevel ?? 2}` as const;
@@ -76,7 +79,7 @@ export function QuestionSet({
             <span>{strings.questionRangeLabel(from, to)}</span>
           </div>
           <div data-exam-content>
-            <RichTextView html={question.body.passage} blankNumberStart={numberStart} />
+            <RichTextView html={question.body.passage} blankNumbers={passageBlankNumbers} />
           </div>
         </aside>
         <div className="flex min-w-0 flex-col gap-6">

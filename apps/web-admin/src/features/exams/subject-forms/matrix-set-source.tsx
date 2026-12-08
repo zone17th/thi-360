@@ -8,16 +8,18 @@ import { BlockTagPicker } from "../components/block-tag-picker";
 import type { QuestionBlock } from "../types";
 import type { MatrixBlockProps } from "./matrix-block-props";
 import { MATRIX_FIELDS } from "./matrix-blocking";
-import { roleBlocks } from "./matrix-form-model";
 
 export function MatrixSetSource({ section, reference, onChange }: MatrixBlockProps) {
   const t = useTranslations("exams.subjectForm.matrix.setSource");
-  const set = roleBlocks(section).set;
-  const [shown, setShown] = useState((set?.tagCodes.length ?? 0) > 0);
-  if (!set) return null;
+  const sets = section.blocks.filter((block) => !block.omitted && block.questionType === "QUESTION_SET");
+  const tagCodes = Array.from(new Set(sets.flatMap((block) => block.tagCodes)));
+  const [shown, setShown] = useState(tagCodes.length > 0);
+  const visible = shown || tagCodes.length > 0;
+  if (sets.length === 0) return null;
 
+  const setIds = new Set(sets.map((block) => block.id));
   const patchSet = (patch: Partial<QuestionBlock>) =>
-    onChange((current) => ({ ...current, blocks: current.blocks.map((block) => (block.id === set.id ? { ...block, ...patch } : block)) }));
+    onChange((current) => ({ ...current, blocks: current.blocks.map((block) => (setIds.has(block.id) ? { ...block, ...patch } : block)) }));
   const scopeLabel = t("groupName");
 
   return (
@@ -35,18 +37,18 @@ export function MatrixSetSource({ section, reference, onChange }: MatrixBlockPro
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent aria-label={t("menuLabel")} className="w-72 max-w-[calc(100vw-2rem)]">
-            <DropdownMenuItem disabled={shown} className="h-auto min-h-10 flex-col items-start gap-0 py-1.5" onSelect={() => setShown(true)}>
+            <DropdownMenuItem disabled={visible} className="h-auto min-h-10 flex-col items-start gap-0 py-1.5" onSelect={() => setShown(true)}>
               <span>{t("kind.TAGS")}</span>
-              <span className="text-caption font-normal text-text-muted">{shown ? t("added") : t("kindHint.TAGS")}</span>
+              <span className="text-caption font-normal text-text-muted">{visible ? t("added") : t("kindHint.TAGS")}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {!shown && <p className="text-body text-text-muted">{t("empty")}</p>}
-      {shown && (
+      {!visible && <p className="text-body text-text-muted">{t("empty")}</p>}
+      {visible && (
         <div className="flex flex-col gap-2" data-condition="TAGS">
           <h5 className="text-label font-semibold text-text">{t("kind.TAGS")}</h5>
-          <BlockTagPicker value={set.tagCodes} onChange={(tagCodes) => patchSet({ tagCodes })} options={reference.tags} scopeName={scopeLabel} />
+          <BlockTagPicker value={tagCodes} onChange={(nextTags) => patchSet({ tagCodes: nextTags })} options={reference.tags} scopeName={scopeLabel} />
           <Button
             type="button"
             variant="link"

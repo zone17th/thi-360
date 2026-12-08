@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.unicom.thi360.commerce.entitlement.access.api.MyExamBundleRef;
 import vn.unicom.thi360.commerce.order.domain.ProductType;
+import vn.unicom.thi360.commerce.storefront.application.StorefrontProjector;
 import vn.unicom.thi360.commerce.storefront.domain.SaleState;
 
 /**
@@ -41,7 +42,11 @@ public class ExamAccessReadRepository {
     public Map<UUID, List<MyExamBundleRef>> findPurchasedBundlesByUser(UUID userId) {
         Map<UUID, List<MyExamBundleRef>> result = new HashMap<>();
         jdbc.query("""
-                SELECT exam_id, bundle_id, product_code, product_name
+                SELECT latest_bundles.exam_id,
+                       latest_bundles.bundle_id,
+                       latest_bundles.product_code,
+                       latest_bundles.product_name,
+                       sp.cover_asset_id
                 FROM (
                     SELECT DISTINCT ON (i.exam_id, o.bundle_id)
                            i.exam_id,
@@ -56,14 +61,20 @@ public class ExamAccessReadRepository {
                       AND o.state IN ('PAID', 'FULFILLED')
                     ORDER BY i.exam_id, o.bundle_id, o.paid_at DESC NULLS LAST, o.created_at DESC, o.id DESC
                 ) latest_bundles
-                ORDER BY product_code ASC, bundle_id ASC
+                LEFT JOIN commerce.storefront_product sp ON sp.bundle_id = latest_bundles.bundle_id
+                ORDER BY latest_bundles.product_code ASC, latest_bundles.bundle_id ASC
                 """,
                 rs -> {
                     UUID examId = rs.getObject("exam_id", UUID.class);
+                    UUID coverAssetId = rs.getObject("cover_asset_id", UUID.class);
+                    String coverUrl = coverAssetId == null
+                            ? null
+                            : StorefrontProjector.COVER_URL_PREFIX + coverAssetId;
                     MyExamBundleRef ref = new MyExamBundleRef(
                             rs.getObject("bundle_id", UUID.class),
                             rs.getString("product_code"),
-                            rs.getString("product_name"));
+                            rs.getString("product_name"),
+                            coverUrl);
                     result.computeIfAbsent(examId, ignored -> new ArrayList<>()).add(ref);
                 },
                 userId);

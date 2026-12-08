@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { usePartNames } from "../components/create-exam-fields";
+import { useTemplateLabel } from "../template-name";
 import type { ContentReference } from "@/features/content/types";
 import { useIssueText, useIssueWithPath } from "../components/exam-review-shared";
 import type { CheckIssue, ExamPathRef } from "../review-types";
+import type { ExamTemplate } from "../types";
 
 // Danh mục theo mã môn của dữ liệu thật (TOAN, VAN) và tên theo ngôn ngữ như máy chủ trả theo Accept-Language.
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -23,9 +25,15 @@ vi.mock(import("@/features/content/api"), async (importOriginal) => {
   return { ...(await importOriginal()), getContentReference, defaultContentApiDeps: { getContentReference } };
 });
 
-function PartNames({ codes }: { codes: string[] }) {
-  const { partName } = usePartNames();
-  return <p>{codes.map(partName).join(" | ")}</p>;
+function PartNames({ codes, kind, templates }: { codes: string[]; kind?: string; templates?: readonly ExamTemplate[] }) {
+  const { partName, partNameFor } = usePartNames();
+  const resolve = kind ? partNameFor(kind, templates) : partName;
+  return <p>{codes.map(resolve).join(" | ")}</p>;
+}
+
+function TemplateLabelProbe({ template }: { template: ExamTemplate }) {
+  const label = useTemplateLabel();
+  return <p>{label(template)}</p>;
 }
 
 describe("tên phần của bài Theo phần", () => {
@@ -39,6 +47,81 @@ describe("tên phần của bài Theo phần", () => {
     renderWithProviders(<PartNames codes={["TOAN", "VAN", "SCIENCE"]} />, { locale: "en", messages: en });
 
     expect(await screen.findByText("Mathematics | Literature | Science")).toBeInTheDocument();
+  });
+
+  it("UNI-1787 · mã phần của BCA hiện tên phần thi song ngữ vi/en, không hiện mã thô", async () => {
+    renderWithProviders(<PartNames kind="BCA" codes={["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]} />);
+    expect(await screen.findByText("Tự luận Ngữ văn | Trắc nghiệm bắt buộc | Trắc nghiệm tự chọn")).toBeInTheDocument();
+
+    renderWithProviders(<PartNames kind="BCA" codes={["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]} />, {
+      locale: "en",
+      messages: en,
+    });
+    expect(
+      await screen.findByText("Literature essay | Mandatory multiple-choice | Elective multiple-choice"),
+    ).toBeInTheDocument();
+  });
+
+  it("mã phần mới chưa có khóa dịch lấy tên phần khai báo trong mẫu (kể cả mẫu ngừng hoạt động) thay vì mã thô", async () => {
+    const customTemplate = {
+      code: "BCA_PART_EXTRA",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "EXTRA_PART",
+      subjectCode: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "Phần mở rộng" }],
+    } as unknown as ExamTemplate;
+    const retiredTemplate = {
+      code: "BCA_PART_OLD",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "OLD_PART",
+      subjectCode: null,
+      active: false,
+      isDefault: false,
+      parts: [{ name: "Phần cũ" }],
+    } as unknown as ExamTemplate;
+
+    renderWithProviders(
+      <PartNames kind="BCA" codes={["EXTRA_PART", "OLD_PART"]} templates={[customTemplate, retiredTemplate]} />,
+    );
+    expect(await screen.findByText("Phần mở rộng | Phần cũ")).toBeInTheDocument();
+  });
+
+  it("useTemplateLabel dùng tên phần TSA đúng kỳ thi và rơi về partCode khi tên phần rỗng/khoảng trắng", async () => {
+    const tsaMath = {
+      code: "TSA_PART_MATH",
+      kind: "TSA",
+      scope: "PART",
+      partCode: "MATH",
+      subjectCode: null,
+      structureYear: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "Tư duy Toán học" }],
+    } as unknown as ExamTemplate;
+    const blankName = {
+      code: "BCA_PART_BLANK",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "BLANK_PART",
+      subjectCode: null,
+      structureYear: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "   " }],
+    } as unknown as ExamTemplate;
+
+    renderWithProviders(
+      <>
+        <TemplateLabelProbe template={tsaMath} />
+        <TemplateLabelProbe template={blankName} />
+      </>,
+    );
+    expect(await screen.findByText(/Tư duy Toán học/)).toBeInTheDocument();
+    expect(await screen.findByText(/BLANK_PART/)).toBeInTheDocument();
   });
 });
 
@@ -117,13 +200,13 @@ describe("câu mô tả vấn đề thiếu nguồn khi máy chủ điền hoặ
     expect(text.textContent).toMatch(/cần 2,5 câu, hiện có 1,25 câu phù hợp\.$/);
   });
 
-  it("tối đa 2 chữ số thập phân, không đệm số 0: 1,2345 → 1,23 và 3,0 → 3", async () => {
+  it("điểm tối đa 4 chữ số thập phân, không đệm số 0: 1,23454 → 1,2345 và 3,0 → 3 (UNI-3077)", async () => {
     renderWithProviders(
-      <IssueLine issue={issueOf({ code: "PART_POINTS_MISMATCH", partName: "Phần 1", required: 3, available: 1.2345 })} />,
+      <IssueLine issue={issueOf({ code: "PART_POINTS_MISMATCH", partName: "Phần 1", required: 3, available: 1.23454 })} />,
     );
 
     const text = await screen.findByText(/các khối có tổng/);
-    expect(text.textContent).toBe("Phần 1: các khối có tổng 1,23 điểm, phần cần 3 điểm.");
+    expect(text.textContent).toBe("Phần 1: các khối có tổng 1,2345 điểm, phần cần 3 điểm.");
   });
 
   it("bản en dùng dấu chấm: 2.5 và 1.25", async () => {

@@ -85,7 +85,7 @@ describe("OrderListView (AC-1, AC-2, AC-18, AC-19)", () => {
       "Thao tác",
     ]);
 
-    const bodyRows = Array.from(table.querySelectorAll("tbody tr"));
+    const bodyRows = Array.from(table.querySelectorAll<HTMLElement>("tbody tr"));
     expect(bodyRows[0]).toHaveTextContent("DH-261121-0099");
     expect(bodyRows[1]).toHaveTextContent("DH-261120-0010");
     expect(screen.getAllByText("Tổng 2 đơn hàng").length).toBeGreaterThanOrEqual(1);
@@ -97,6 +97,15 @@ describe("OrderListView (AC-1, AC-2, AC-18, AC-19)", () => {
     expect(timestampsCell).not.toBeNull();
     expect(timestampsCell).toHaveTextContent("Tạo lúc:");
     expect(timestampsCell).toHaveTextContent("Thanh toán:");
+    expect(timestampsCell).not.toHaveClass("font-mono");
+    expect(timestampsCell).toHaveClass("text-caption", "tabular-nums");
+
+    expect(within(table).getByRole("link", { name: "DH-261121-0099" })).toHaveClass("font-mono");
+    expect(within(table).getByText("VSTEP-B2")).toHaveClass("font-mono");
+    expect(within(table).getByText("minh.tran")).not.toHaveClass("font-mono");
+    const amountEl = within(bodyRows[0]!).getByText(/299\.000/);
+    expect(amountEl).not.toHaveClass("font-mono");
+    expect(amountEl).toHaveClass("tabular-nums");
 
     const viewIconLink = within(table).getByRole("link", {
       name: "Xem giao dịch đơn DH-261121-0099",

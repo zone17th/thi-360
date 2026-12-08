@@ -79,7 +79,7 @@ final class PrepareMetricsTests: XCTestCase {
         XCTAssertEqual(partialMetrics.maxPoints, Decimal(string: "2.25"))
     }
 
-    func testFloatingPointRoundingToThreeDecimalsAndFormatting() throws {
+    func testFloatingPointRoundingToFourDecimalsAndFormatting() throws {
         // Plan A6 derivation: sets `parts[*].maxPoints` on certified `shared` fixture to floating-point values (0.1 + 0.2 + 0.3336) matching web metrics.ts rounding tests.
         let (_, resp) = try PrepareTestFixtures.mutatePrepare(variant: "shared") { root in
             var parts = (root["parts"] as? [[String: Any]]) ?? []
@@ -89,11 +89,15 @@ final class PrepareMetricsTests: XCTestCase {
             root["parts"] = parts
         }
         let metrics = PrepareMetrics.of(resp)
-        XCTAssertEqual(metrics.maxPoints, Decimal(string: "0.634"))
-        XCTAssertEqual(PrepareFormatting.formatPoints(metrics.maxPoints!, locale: .vi), "0,634")
-        XCTAssertEqual(PrepareFormatting.formatPoints(metrics.maxPoints!, locale: .en), "0.634")
+        XCTAssertEqual(metrics.maxPoints, Decimal(string: "0.6336"))
+        XCTAssertEqual(PrepareFormatting.formatPoints(metrics.maxPoints!, locale: .vi), "0,6336")
+        XCTAssertEqual(PrepareFormatting.formatPoints(metrics.maxPoints!, locale: .en), "0.6336")
+        XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(string: "2.6666666667")!, locale: .vi), "2,6667")
+        XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(string: "2.6666666667")!, locale: .en), "2.6667")
         XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(10), locale: .vi), "10")
         XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(string: "2.50")!, locale: .vi), "2,5")
+        XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(1200), locale: .vi), "1.200")
+        XCTAssertEqual(PrepareFormatting.formatPoints(Decimal(1200), locale: .en), "1,200")
     }
 
     func testAllNilPartMetricsProduceNilTotals() throws {

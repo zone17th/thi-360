@@ -8,7 +8,7 @@ import { MatchingQuestion, type QuestionProps } from "@thi360/ui/question";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { ClozePassage } from "../components/cloze-passage";
 import { optionLetter, statementLetter } from "../components/question-editor-shared";
-import { blankNumberStartOf, type QuestionDetail } from "../types";
+import type { QuestionDetail } from "../types";
 import { countWords, emptyAnswer, type PartResult, type PartState, type PreviewAnswer, type QuestionResult } from "./grading";
 import { roundScore, useScoreFormat } from "./score-format";
 
@@ -45,7 +45,7 @@ export function QuestionPlayer({ question, answer, onChange, result, headingLeve
             body.type === "QUESTION_SET" && "rounded-lg border border-border bg-subtle p-3.5",
           )}
         >
-          {passage ? <RichTextView html={passage} blankNumberStart={blankNumberStartOf(body)} /> : t("noContent")}
+          {passage ? <RichTextView html={passage} /> : t("noContent")}
         </div>
       )}
       {question.attachmentIds.length > 0 && (
@@ -507,6 +507,7 @@ function EssayInput({
 /** Đối chiếu bài làm với hướng dẫn chấm, tiêu chí và bài mẫu (câu Tự luận chấm tay, UniNote 8.5). */
 function EssayCompare({ body, text }: { body: Extract<QuestionDetail["body"], { type: "ESSAY" }>; text: string }) {
   const t = useTranslations("questions.preview.essay");
+  const scoreText = useScoreFormat();
   const block = "rounded-lg border border-border bg-subtle p-3.5 text-body wrap-break-word text-text";
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 @container">
@@ -532,7 +533,7 @@ function EssayCompare({ body, text }: { body: Extract<QuestionDetail["body"], { 
               <span className="font-semibold">{index + 1}.</span>
               <RichTextView className="min-w-0 flex-1 wrap-break-word" html={criterion.description} />
               <span className="text-caption font-semibold text-text-secondary">
-                {t("criterionPoints", { points: roundScore(criterion.points) })}
+                {t("criterionPoints", { points: scoreText(criterion.points), value: roundScore(criterion.points) })}
               </span>
             </li>
           ))}

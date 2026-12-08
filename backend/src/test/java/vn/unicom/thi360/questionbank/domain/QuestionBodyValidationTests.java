@@ -48,8 +48,7 @@ class QuestionBodyValidationTests {
         return new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
             new ChoiceOption("a1", "<p>A</p>", true),
             new ChoiceOption("a2", "<p>B</p>", true),
-            new ChoiceOption("a3", "<p>C</p>", false)),
-            QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING);
+            new ChoiceOption("a3", "<p>C</p>", false)));
     }
 
     static QuestionBody shortAnswerBody() {
@@ -68,7 +67,6 @@ class QuestionBodyValidationTests {
     static QuestionBody questionSetBody() {
         return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
             "<p>Đọc đoạn sau và trả lời.</p>",
-            null,
             List.of(
                 new ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>Câu con 1</p>", singleChoiceBody(), null, null, null, null, List.of(), null),
                 new ChildQuestion(QuestionType.SHORT_ANSWER, "<p>Câu con 2</p>", shortAnswerBody(), null, new BigDecimal("2"), null, null, List.of(), null)));
@@ -79,9 +77,7 @@ class QuestionBodyValidationTests {
             new TrueFalseStatement("s1", "<p>Ý 1</p>", true, null),
             new TrueFalseStatement("s2", "<p>Ý 2</p>", false, null),
             new TrueFalseStatement("s3", "<p>Ý 3</p>", true, null),
-            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), new BigDecimal("1")));
+            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)));
     }
 
     static QuestionBody matchingBody() {
@@ -271,13 +267,13 @@ class QuestionBodyValidationTests {
     void clozeAndSetCannotBeChildren() {
         // D19: không cho Bộ câu hỏi hay Điền khuyết làm câu con.
         QuestionBody setWithCloze = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-            "<p>p</p>", null, List.of(
+            "<p>p</p>", List.of(
             new ChildQuestion(QuestionType.CLOZE, "<p>c</p>", clozeBody(), null, null, null, null, List.of(), null)));
         assertTrue(codes(QuestionBodyValidator.validateSave(
             input(QuestionType.QUESTION_SET, setWithCloze), null)).contains("QUESTION_CHILD_TYPE_NOT_ALLOWED"));
 
         QuestionBody nestedSet = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-            "<p>p</p>", null, List.of(
+            "<p>p</p>", List.of(
             new ChildQuestion(QuestionType.QUESTION_SET, "<p>c</p>", questionSetBody(), null, null, null, null, List.of(), null)));
         assertTrue(codes(QuestionBodyValidator.validateSave(
             input(QuestionType.QUESTION_SET, nestedSet), null)).contains("QUESTION_CHILD_TYPE_NOT_ALLOWED"));
@@ -361,8 +357,7 @@ class QuestionBodyValidationTests {
     @Test
     void multipleChoiceNeedsTwoCorrect() {
         QuestionBody one = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, List.of(
-            new ChoiceOption("a1", "<p>A</p>", true), new ChoiceOption("a2", "<p>B</p>", false)),
-            QuestionBody.MultipleChoiceRule.PARTIAL);
+            new ChoiceOption("a1", "<p>A</p>", true), new ChoiceOption("a2", "<p>B</p>", false)));
         assertTrue(codes(readyErrors(input(QuestionType.MULTIPLE_CHOICE, one)))
             .contains("TOO_FEW_CORRECT_OPTIONS"));
     }
@@ -395,14 +390,14 @@ class QuestionBodyValidationTests {
     @Test
     void questionSetNeedsTwoReadyChildren() {
         QuestionBody oneChild = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-            "<p>p</p>", null, List.of(
+            "<p>p</p>", List.of(
             new ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>c</p>", singleChoiceBody(), null, null, null, null, List.of(), null)));
         assertTrue(codes(readyErrors(input(QuestionType.QUESTION_SET, oneChild)))
             .contains("SET_WITHOUT_CHILDREN"));
 
         // Câu con chưa đạt điều kiện của dạng mình thì bộ không Sẵn sàng được.
         QuestionBody childNotReady = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-            "<p>p</p>", null, List.of(
+            "<p>p</p>", List.of(
             new ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>c</p>", singleChoiceBody(), null, null, null, null, List.of(), null),
             new ChildQuestion(QuestionType.SHORT_ANSWER, "<p>c2</p>",
                 new QuestionBody.ShortAnswerBody(QuestionType.SHORT_ANSWER, List.of(), null), null, null, null, null, List.of(), null)));
@@ -415,12 +410,10 @@ class QuestionBodyValidationTests {
     void componentPointsAreNoLongerRequiredExceptEssayRubric() {
         QuestionBody statements = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null),
-            new TrueFalseStatement("s2", "b", false, BigDecimal.ONE)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s2", "b", false, BigDecimal.ONE)));
         QuestionBody allMissing = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, null),
-            new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s2", "b", false, null)));
         QuestionBody pairs = new QuestionBody.MatchingBody(QuestionType.MATCHING,
             List.of(new MatchingSide("l1", "a"), new MatchingSide("l2", "b")),
             List.of(new MatchingSide("r1", "x"), new MatchingSide("r2", "y")),
@@ -441,41 +434,22 @@ class QuestionBodyValidationTests {
         }
     }
 
-    /** UNI-3061: statement points and the score table of the bank are not checked any more (the exam scores). */
+    /** UNI-3077: a True/False body carries no scoring method or score table; statement points are not required. */
     @Test
-    void trueFalseStatementPointsAndScoreTableAreNoLongerChecked() {
-        QuestionBody perStatement = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
+    void trueFalseNeedsNoScoringFields() {
+        QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
             new TrueFalseStatement("s1", "a", true, new BigDecimal("0.4")),
-            new TrueFalseStatement("s2", "b", false, new BigDecimal("0.4"))),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
-        QuestionBody decreasing = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-            new TrueFalseStatement("s1", "a", true, null), new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.5"), new BigDecimal("0.25")));
-        for (QuestionBody body : List.of(perStatement, decreasing)) {
-            assertFalse(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("SCORE_TABLE_INVALID"));
-        }
-        QuestionInput noParentPoints = new QuestionInput(QuestionType.TRUE_FALSE, decreasing, null, "content", null,
+            new TrueFalseStatement("s2", "b", false, null)));
+        QuestionInput noParentPoints = new QuestionInput(QuestionType.TRUE_FALSE, body, null, "content", null,
             List.of(), List.of());
         assertTrue(QuestionBodyValidator.validateSave(noParentPoints, null).isEmpty());
-        assertFalse(codes(readyErrors(noParentPoints)).contains("SCORE_TABLE_INVALID"));
+        assertTrue(readyErrors(noParentPoints).isEmpty());
     }
-
-    @Test
-    void exactToleranceBoundaryIsNotEqual() {
-        assertTrue(!QuestionBodyValidator.isValidScoreTable(
-            List.of(BigDecimal.ZERO, new BigDecimal("0.001")), 2, new BigDecimal("0.0005")));
-        assertTrue(QuestionBodyValidator.isValidScoreTable(
-            List.of(BigDecimal.ZERO, new BigDecimal("0.001")), 2, new BigDecimal("0.0006")));
-    }
-
-
 
     @Test
     void statementWithoutAnswerFailsReady() {
         QuestionBody body = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, List.of(
-            new TrueFalseStatement("s1", "a", null, null), new TrueFalseStatement("s2", "b", false, null)),
-            QuestionBody.TrueFalseScoringMethod.PER_STATEMENT, List.of());
+            new TrueFalseStatement("s1", "a", null, null), new TrueFalseStatement("s2", "b", false, null)));
         assertTrue(codes(readyErrors(input(QuestionType.TRUE_FALSE, body))).contains("STATEMENT_ANSWER_REQUIRED"));
     }
 
@@ -560,8 +534,7 @@ class QuestionBodyValidationTests {
         QuestionBody multiple = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE,
             List.of(new ChoiceOption("a1", bad, true),
                 new ChoiceOption("a2", "<p>\\(y\\)</p>", true),
-                new ChoiceOption("a3", "<p>C</p>", false)),
-            QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING);
+                new ChoiceOption("a3", "<p>C</p>", false)));
         QuestionInput multipleInput = input(QuestionType.MULTIPLE_CHOICE, multiple);
         assertTrue(QuestionBodyValidator.validateSave(multipleInput, null).isEmpty());
         var multipleErrors = readyErrors(multipleInput);
@@ -574,9 +547,7 @@ class QuestionBodyValidationTests {
             new TrueFalseStatement("s1", bad, true, null),
             new TrueFalseStatement("s2", "<p>\\(y\\)</p>", false, null),
             new TrueFalseStatement("s3", "<p>Ý 3</p>", true, null),
-            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)),
-            QuestionBody.TrueFalseScoringMethod.COUNT_TABLE,
-            List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), new BigDecimal("1")));
+            new TrueFalseStatement("s4", "<p>Ý 4</p>", false, null)));
         QuestionInput trueFalseInput = input(QuestionType.TRUE_FALSE, trueFalse);
         assertTrue(QuestionBodyValidator.validateSave(trueFalseInput, null).isEmpty());
         var trueFalseErrors = readyErrors(trueFalseInput);
@@ -617,37 +588,60 @@ class QuestionBodyValidationTests {
             errors.stream().filter(e -> e.code().equals("OPTION_EMPTY")).findFirst().orElseThrow().path());
     }
 
-    // ------------------------------------------------------------- blankNumberStart (spec 3.4)
-
-    private static QuestionBody questionSetBody(Integer blankNumberStart) {
-        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-            "<p>Đọc đoạn sau.</p>", blankNumberStart, List.of(
-                new ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>Câu con 1</p>", singleChoiceBody(), null, null, null, null, List.of(), null),
-                new ChildQuestion(QuestionType.SHORT_ANSWER, "<p>Câu con 2</p>", shortAnswerBody(), null, null, null, null, List.of(), null)));
-    }
-
+    /** UNI-3077: bản ghi JSON cũ còn scoringRule/scoringMethod/scoreTable vẫn đọc được bằng ObjectMapper mặc định (Hibernate). */
     @Test
-    void blankNumberStartDefaultsToOneForLegacyBodies() {
-        QuestionBody body = questionSetBody(null);
-        assertEquals(Integer.valueOf(1),
-            ((QuestionBody.QuestionSetBody) body).blankNumberStart());
-        assertTrue(QuestionBodyValidator.validateSave(
-            input(QuestionType.QUESTION_SET, body), null).isEmpty());
-    }
+    void legacyScoringFieldsIgnoredByStrictObjectMapper() throws Exception {
+        var strictMapper = new com.fasterxml.jackson.databind.ObjectMapper();
 
-    @Test
-    void blankNumberStartOutOfRangeRejected() {
-        for (Integer value : new Integer[] {0, -1, 201, 500}) {
-            List<QuestionFieldError> errors = QuestionBodyValidator.validateSave(
-                input(QuestionType.QUESTION_SET, questionSetBody(value)), null);
-            assertTrue(errors.stream().anyMatch(e ->
-                e.code().equals("QUESTION_BLANK_NUMBER_START_INVALID")
-                    && e.path().equals("body.blankNumberStart")),
-                () -> "value " + value + " → " + errors);
-        }
-        assertTrue(QuestionBodyValidator.validateSave(
-            input(QuestionType.QUESTION_SET, questionSetBody(1)), null).isEmpty());
-        assertTrue(QuestionBodyValidator.validateSave(
-            input(QuestionType.QUESTION_SET, questionSetBody(200)), null).isEmpty());
+        QuestionBody multiple = strictMapper.readValue("""
+            {
+              "type": "MULTIPLE_CHOICE",
+              "scoringRule": "PARTIAL",
+              "shuffleOptions": false,
+              "options": [
+                {"id": "a", "content": "<p>A</p>", "correct": true},
+                {"id": "b", "content": "<p>B</p>", "correct": true}
+              ]
+            }
+            """, QuestionBody.class);
+        assertTrue(multiple instanceof QuestionBody.MultipleChoiceBody);
+        assertEquals(false, ((QuestionBody.MultipleChoiceBody) multiple).shuffleOptions());
+        assertEquals(2, ((QuestionBody.MultipleChoiceBody) multiple).options().size());
+        String reserializedMultiple = strictMapper.writeValueAsString(multiple);
+        assertFalse(reserializedMultiple.contains("scoringRule"), reserializedMultiple);
+
+        QuestionBody trueFalse = strictMapper.readValue("""
+            {
+              "type": "TRUE_FALSE",
+              "scoringMethod": "COUNT_TABLE",
+              "scoreTable": [0.1, 0.25, 0.5, 1],
+              "statements": [
+                {"id": "s1", "content": "<p>Ý 1</p>", "answer": true},
+                {"id": "s2", "content": "<p>Ý 2</p>", "answer": false}
+              ]
+            }
+            """, QuestionBody.class);
+        assertTrue(trueFalse instanceof QuestionBody.TrueFalseBody);
+        assertEquals(2, ((QuestionBody.TrueFalseBody) trueFalse).statements().size());
+        String reserializedTf = strictMapper.writeValueAsString(trueFalse);
+        assertFalse(reserializedTf.contains("scoringMethod"), reserializedTf);
+        assertFalse(reserializedTf.contains("scoreTable"), reserializedTf);
+
+        QuestionSnapshot snapshot = strictMapper.readValue("""
+            {
+              "content": "<p>Đề cũ</p>",
+              "body": {
+                "type": "TRUE_FALSE",
+                "scoringMethod": "PER_STATEMENT",
+                "scoreTable": [0.5, 1],
+                "statements": [
+                  {"id": "s1", "content": "<p>1</p>", "answer": true, "points": 0.5},
+                  {"id": "s2", "content": "<p>2</p>", "answer": false, "points": 0.5}
+                ]
+              }
+            }
+            """, QuestionSnapshot.class);
+        assertTrue(snapshot.body() instanceof QuestionBody.TrueFalseBody);
+        assertEquals(2, ((QuestionBody.TrueFalseBody) snapshot.body()).statements().size());
     }
 }

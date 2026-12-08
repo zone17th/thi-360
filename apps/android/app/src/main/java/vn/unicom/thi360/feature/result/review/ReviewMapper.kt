@@ -244,8 +244,14 @@ object ReviewMapper {
                     continue
                 }
 
-                val parentQuestion = QuestionItemMapper.mapReviewItem(item, children = childQuestionItems)
+                val rawParentQuestion = QuestionItemMapper.mapReviewItem(item, children = childQuestionItems)
                     ?: continue
+                val allBlankNumbers = rawChildren.map { it.displayNo ?: 0 }
+                val parentQuestion = if (rawParentQuestion is QuestionItem.QuestionSet) {
+                    rawParentQuestion.copy(blankNumbers = allBlankNumbers)
+                } else {
+                    rawParentQuestion
+                }
 
                 val hasFilteredChildren = visibleChildren.size != rawChildren.size
                 val groupOutcome = if (
@@ -416,7 +422,7 @@ object ReviewMapper {
         val key = if (level.showsAnswers) mapExpectedKey(item) else null
         val detail = mapPartDetails(item)
         val scoringMethod = TrueFalseScoringMethod.fromWire(
-            item.gradingDetail?.scoringMethod ?: item.body?.scoringRule,
+            item.gradingDetail?.scoringMethod,
         )
         val solutionHtml = if (includeSolution) item.solution?.takeIf { it.isNotBlank() } else null
         val essay = if (item.questionType == AttemptReviewItem.QuestionType.ESSAY) {

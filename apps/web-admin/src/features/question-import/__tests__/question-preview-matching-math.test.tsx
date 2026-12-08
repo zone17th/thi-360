@@ -12,8 +12,6 @@ const draft: ImportQuestionDraft = {
   options: [],
   statements: [],
   acceptedAnswers: [],
-  scoringRule: null,
-  trueFalseScoring: null,
   blanks: [],
   matching: {
     left: [

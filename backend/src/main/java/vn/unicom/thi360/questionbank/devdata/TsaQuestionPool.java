@@ -23,7 +23,6 @@ import vn.unicom.thi360.questionbank.domain.QuestionBody.ChildQuestion;
 import vn.unicom.thi360.questionbank.domain.QuestionBody.ChoiceOption;
 import vn.unicom.thi360.questionbank.domain.QuestionBody.MatchingPair;
 import vn.unicom.thi360.questionbank.domain.QuestionBody.MatchingSide;
-import vn.unicom.thi360.questionbank.domain.QuestionBody.TrueFalseScoringMethod;
 import vn.unicom.thi360.questionbank.domain.QuestionBody.TrueFalseStatement;
 import vn.unicom.thi360.questionbank.spi.AnswerFormat;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
@@ -412,7 +411,7 @@ final class TsaQuestionPool {
                     List.of(childNode),
                     null));
         }
-        return new QuestionBody.QuestionSetBody(QUESTION_SET, "<p>" + q.code() + " passage</p>", null, children);
+        return new QuestionBody.QuestionSetBody(QUESTION_SET, "<p>" + q.code() + " passage</p>", children);
     }
 
     private static QuestionBody leafBody(QuestionType type, AnswerFormat format, int tfStatements) {
@@ -442,10 +441,7 @@ final class TsaQuestionPool {
             String id = String.valueOf((char) ('a' + i));
             statements.add(new TrueFalseStatement(id, "<p>Statement " + id + "</p>", i % 2 == 0, null));
         }
-        List<BigDecimal> table = statementCount == 3
-                ? List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), BigDecimal.ONE)
-                : List.of(new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), BigDecimal.ONE);
-        return new QuestionBody.TrueFalseBody(TRUE_FALSE, statements, TrueFalseScoringMethod.COUNT_TABLE, table);
+        return new QuestionBody.TrueFalseBody(TRUE_FALSE, statements);
     }
 
     private static QuestionBody shortAnswerBody(AnswerFormat format) {

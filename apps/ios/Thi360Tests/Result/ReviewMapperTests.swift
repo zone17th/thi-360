@@ -12,7 +12,7 @@ final class ReviewMapperTests: XCTestCase {
         XCTAssertEqual(fullModel.groups.count, 3)
         let setGroup = try XCTUnwrap(fullModel.groups.last)
         XCTAssertEqual(setGroup.badgeText, "3–5")
-        if case let .questionSet(_, _, _, _, _, _, children) = setGroup.item {
+        if case let .questionSet(_, _, _, _, _, children) = setGroup.item {
             XCTAssertEqual(children.count, 3)
         } else {
             XCTFail("Expected last group to be a QUESTION_SET")
@@ -362,11 +362,12 @@ final class ReviewMapperTests: XCTestCase {
 
         let mixedSet = try XCTUnwrap(model.groups.first)
         XCTAssertEqual(mixedSet.outcome, .correct, "Derived from the sole graded child")
-        if case let .questionSet(_, _, _, _, _, _, children) = mixedSet.item {
+        if case let .questionSet(_, _, _, _, _, children) = mixedSet.item {
             XCTAssertEqual(children.map(\.id), ["set-mixed-graded"])
         } else {
             XCTFail("Expected set-mixed to remain a QUESTION_SET")
         }
+        XCTAssertEqual(mixedSet.blankNumbers, [4, 5], "Preserves full child displayNos before PENDING_REVIEW filtering")
 
         let summary = ReviewModel.paletteSummary(for: model.groups)
         XCTAssertEqual(summary, ReviewPaletteSummary(correct: 1, partial: 0, wrong: 1, blank: 0))

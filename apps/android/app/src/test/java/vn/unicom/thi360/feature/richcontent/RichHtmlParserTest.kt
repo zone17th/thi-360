@@ -212,10 +212,18 @@ class RichHtmlParserTest {
         val listDoc = RichHtmlParser.parse(deepLists)
         assertTrue(flattenDocumentText(listDoc).contains("leaf"))
 
-        val blanksHtml = """<p><span class="blank" data-blank="1"></span> <span class="blank" data-blank="20"></span> <span class="blank" data-blank="21"></span> <span class="blank" data-blank="0"></span></p>"""
-        val blanksDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumberStart = 10))
+        val blanksHtml = """<p><span class="blank" data-blank="1"></span> <span class="blank" data-blank="2"></span> <span class="blank" data-blank="20"></span> <span class="blank" data-blank="21"></span> <span class="blank" data-blank="0"></span></p>"""
+        val blanksDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumbers = listOf(10, 15)))
         val blanks = (blanksDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
-        assertEquals(listOf(10, 29), blanks.map { it.number })
+        assertEquals(listOf(10, 15, 29), blanks.map { it.number })
+
+        val zeroBlanksDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumbers = listOf(0, -2)))
+        val zeroBlanks = (zeroBlanksDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
+        assertEquals(listOf(1, 2, 20), zeroBlanks.map { it.number })
+
+        val partialZeroDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumbers = listOf(10, 0)))
+        val partialZeroBlanks = (partialZeroDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
+        assertEquals(listOf(10, 11, 29), partialZeroBlanks.map { it.number })
 
         val slotHtml = "<p>Water boils at [[b1]] C and freezes at [[b2]] C.</p>"
         val withSlots = RichHtmlParser.parse(slotHtml, RichParseOptions(slotMarkers = true))

@@ -247,9 +247,6 @@ public interface QuestionSourcePort {
         }
     }
 
-    /** Scoring information from the serving snapshot; null fields do not apply to that type. */
-    record ScoringDetails(String trueFalseMethod, String multipleChoiceRule) {}
-
     /**
      * One numbered unit of a candidate. {@code gradeCode} and {@code difficultyCode} fall back to the set's for a child
      * that declares none (every legacy criterion); {@code ownGradeCode} and {@code ownDifficultyCode} are the unit's
@@ -257,46 +254,38 @@ public interface QuestionSourcePort {
      */
     record Unit(UUID questionId, String reference, QuestionType answerType, String gradeCode,
                 String difficultyCode, List<UUID> mapidIds, List<String> competencyCodes,
-                BigDecimal points, ScoringDetails scoring, String code, int commandCount,
+                BigDecimal points, String code, int commandCount,
                 Integer statementCount, Integer leftCount, Integer rightCount,
                 AnswerFormat answerFormat, boolean hasAttachment, String ownGradeCode, String ownDifficultyCode) {
         public Unit(UUID questionId, String reference, QuestionType answerType, String gradeCode,
                     String difficultyCode, List<UUID> mapidIds, List<String> competencyCodes,
-                    BigDecimal points, ScoringDetails scoring, String code, int commandCount,
+                    BigDecimal points, String code, int commandCount,
                     Integer statementCount, Integer leftCount, Integer rightCount,
                     AnswerFormat answerFormat, boolean hasAttachment) {
             this(questionId, reference, answerType, gradeCode, difficultyCode, mapidIds, competencyCodes, points,
-                    scoring, code, commandCount, statementCount, leftCount, rightCount, answerFormat, hasAttachment,
+                    code, commandCount, statementCount, leftCount, rightCount, answerFormat, hasAttachment,
                     null, null);
         }
 
         public Unit(UUID questionId, String reference, QuestionType answerType, String gradeCode,
                     String difficultyCode, List<UUID> mapidIds, List<String> competencyCodes,
-                    BigDecimal points, ScoringDetails scoring, String code) {
+                    BigDecimal points, String code) {
             this(questionId, reference, answerType, gradeCode, difficultyCode, mapidIds, competencyCodes,
-                    points, scoring, code, 1, null, null, null, null, false);
-        }
-
-        public Unit(UUID questionId, String reference, QuestionType answerType, String gradeCode,
-                    String difficultyCode, List<UUID> mapidIds, List<String> competencyCodes,
-                    BigDecimal points, ScoringDetails scoring) {
-            this(questionId, reference, answerType, gradeCode, difficultyCode, mapidIds, competencyCodes,
-                    points, scoring, null);
+                    points, code, 1, null, null, null, null, false);
         }
 
         public Unit(UUID questionId, String reference, QuestionType answerType, String gradeCode,
                     String difficultyCode, List<UUID> mapidIds, List<String> competencyCodes, BigDecimal points) {
             this(questionId, reference, answerType, gradeCode, difficultyCode, mapidIds, competencyCodes,
-                    points, null, null);
+                    points, null);
         }
     }
 
-    /** A serving root and its numbered units; the scoring method of each unit is on {@link Unit#scoring()}. */
+    /** A serving root and its numbered units. */
     record Candidate(UUID questionId, int versionNo, UUID setId, List<Unit> units,
-                     String taskTypeCode, String scoringRule, String code) {
-        public Candidate(UUID questionId, int versionNo, UUID setId, List<Unit> units,
-                         String taskTypeCode, String scoringRule) {
-            this(questionId, versionNo, setId, units, taskTypeCode, scoringRule, null);
+                     String taskTypeCode, String code) {
+        public Candidate(UUID questionId, int versionNo, UUID setId, List<Unit> units, String taskTypeCode) {
+            this(questionId, versionNo, setId, units, taskTypeCode, null);
         }
     }
     record VersionKey(UUID questionId, int versionNo) {}

@@ -39,6 +39,29 @@ class PaperGenerationVactIT extends PaperGenerationBaseIT {
     }
 
     @Test
+    void englishMatrixTemplateGeneratesDistinctSinglesAndTwoReadingClusters() throws Exception {
+        Published published = publishTemplate("VACT", "SUBJECT", null, "ANH", null);
+        String part = partIds(published).getFirst();
+
+        GeneratedPaper paper = port.generate(published.examId(), published.versionNo(), List.of(part), List.of(), 17L,
+                Set.of());
+
+        GeneratedSection english = paper.parts().getFirst().sections().getFirst();
+        assertThat(english.subjectCode()).isEqualTo("ANH");
+        assertThat(english.questionCount()).isEqualTo(30);
+        assertThat(english.groups()).hasSize(5);
+        for (int i = 0; i < 3; i++) {
+            assertThat(english.groups().get(i).questions()).hasSize(5)
+                    .allSatisfy(question -> assertThat(units(question.questionId())).isEqualTo(1));
+        }
+        assertThat(english.groups().get(3).questions()).hasSize(1);
+        assertThat(units(english.groups().get(3).questions().getFirst().questionId())).isEqualTo(7);
+        assertThat(english.groups().get(4).questions()).hasSize(1);
+        assertThat(units(english.groups().get(4).questions().getFirst().questionId())).isEqualTo(8);
+        assertThat(roots(paper)).doesNotHaveDuplicates();
+    }
+
+    @Test
     void flexibleClustersKeepTotalAndStayWhole() throws Exception {
         Subject subject = newSubject();
         // Clusters of 5, 4, 3 and 2 children: 12 can be made of 5+4+3, 5+3+2+2 ... and never needs a split.

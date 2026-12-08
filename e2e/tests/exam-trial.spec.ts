@@ -526,7 +526,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
         body: {
           type: "QUESTION_SET",
           passage: `<p>Ngu lieu chum FA4 ${RUN_ID}</p>`,
-          blankNumberStart: 1,
           children: [
             {
               type: "SINGLE_CHOICE",
@@ -553,7 +552,6 @@ test.describe("FA-4 Làm thử đề xem trước (Preview Trial)", () => {
                   content: `<p>${txt}</p>`,
                   correct: idx < 2,
                 })),
-                scoringRule: "ALL_OR_NOTHING",
                 shuffleOptions: false,
               },
             },

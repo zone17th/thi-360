@@ -132,8 +132,7 @@ public class ExamScoringStore {
             if (row != null) rows.add(row.withFingerprint(position.fingerprint()));
         }
         ScoringRule examRule = "REVIEW".equals(exam.getBuildMode()) ? ScoringRule.whole(BigDecimal.ONE) : null;
-        ScoringSettings settings = ScoringDefaults.settingsFor(source.kindCode());
-        return new ExamScoringSheet(source, examRule, List.of(), rows, settings);
+        return new ExamScoringSheet(source, examRule, List.of(), rows, ScoringSettings.defaults());
     }
 
     /** Các nhóm của mẫu đang gắn, theo mã nhóm (bài nạp từ mẫu giữ mã nhóm của mẫu). */

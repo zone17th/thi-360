@@ -25,7 +25,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "@/features/exams/display-number";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { defaultAttemptApiDeps, resolveAttemptErrorMessage, type AttemptApiDeps } from "../api";
 import {
   hasAttemptScore,
@@ -132,11 +132,11 @@ export function AttemptListView({ deps }: AttemptListViewProps) {
   const formatScore = useMemo(
     () => (item: AdminAttemptSummary) => {
       if (!hasAttemptScore(item)) return "—";
-      const earned = format.number(item.displayScore!, DISPLAY_NUMBER_FORMAT);
+      const earned = formatDisplayScore(format, item.displayScore!);
       if (item.maxScore != null && Number.isFinite(item.maxScore)) {
         return t("list.scoreValue", {
           score: earned,
-          max: format.number(item.maxScore, DISPLAY_NUMBER_FORMAT),
+          max: formatDisplayScore(format, item.maxScore),
         });
       }
       return earned;

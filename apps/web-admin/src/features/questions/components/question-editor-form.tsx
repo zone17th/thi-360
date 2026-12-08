@@ -20,7 +20,6 @@ import { applyServerFieldErrors, serverErrorKey } from "../editor-field-errors";
 import {
   emptyEditorValues,
   emptyOption,
-  parseBlankNumberStart,
   toEditorValues,
   toSaveRequest,
   type QuestionEditorValues,
@@ -343,8 +342,6 @@ function ContentSection({ formId, type, onWordPaste }: { formId: string; type: Q
   const key = type === "QUESTION_SET" ? "passage" : type === "TRUE_FALSE" ? "sharedContent" : "content";
   const hintKey = CONTENT_HINT_KEY[type];
   const titleId = `${formId}-content-title`;
-  const { control } = useFormContext<QuestionEditorValues>();
-  const blankStart = useWatch({ control, name: "body.blankNumberStart" });
   return (
     <EditorSection title={t(`contentTitle.${key}`)} titleId={titleId} required>
       <div className="flex flex-col gap-1.5">
@@ -358,7 +355,6 @@ function ContentSection({ formId, type, onWordPaste }: { formId: string; type: Q
           fieldContext={
             type === "QUESTION_SET" ? "set-passage" : type === "SINGLE_CHOICE" ? "stem-single-choice" : "default"
           }
-          blankNumberStart={type === "QUESTION_SET" ? parseBlankNumberStart(blankStart ?? "1") : undefined}
           // Nội dung Word vào ô đề bài: `onRichPaste` chạy trước bộ lọc HTML, nên OMML còn nguyên (spec 4.10).
           onRichPaste={(clipboardData) => {
             const html = clipboardData?.getData("text/html") ?? "";

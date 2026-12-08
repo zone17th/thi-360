@@ -2,11 +2,12 @@
 
 import { Badge, Chip, cn } from "@thi360/ui";
 import { CircleCheck, CircleX, PenLine } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
+import { formatDisplayScore, roundScoreForDisplay } from "@/features/exams/display-number";
 import { ClozePassage } from "./cloze-passage";
-import { blankNumberStartOf, type QuestionBody, type QuestionDetail } from "../types";
+import type { QuestionBody, QuestionDetail } from "../types";
 import { optionLetter, statementLetter } from "./question-editor-shared";
 
 type BodySource = Pick<QuestionDetail, "type" | "content" | "body" | "children" | "solution">;
@@ -42,7 +43,7 @@ function QuestionSetView({ question, headingLevel }: { question: BodySource; hea
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-lg border border-border bg-subtle p-3.5 text-body text-text">
-        <RichTextView html={passage} blankNumberStart={blankNumberStartOf(question.body)} />
+        <RichTextView html={passage} />
       </div>
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {question.children.map((child, index) => (
@@ -111,6 +112,7 @@ export function ManualGradingBadge() {
 
 export function AnswersView({ body }: { body: QuestionBody }) {
   const t = useTranslations("questions.detail.body");
+  const format = useFormatter();
   const distractorsLabelId = useId();
   switch (body.type) {
     case "SINGLE_CHOICE":
@@ -132,11 +134,6 @@ export function AnswersView({ body }: { body: QuestionBody }) {
               </li>
             ))}
           </ol>
-          {body.type === "MULTIPLE_CHOICE" && (
-            <p className="text-caption text-text-secondary">
-              <span className="font-semibold">{t("scoringRule")}</span> {t(`scoringRules.${body.scoringRule}`)}
-            </p>
-          )}
         </div>
       );
     case "TRUE_FALSE":
@@ -193,7 +190,7 @@ export function AnswersView({ body }: { body: QuestionBody }) {
                       html={criterion.description || t("noContent")}
                     />
                     <span className="shrink-0 text-caption font-semibold text-text-secondary">
-                      {t("points", { points: criterion.points })}
+                      {t("points", { points: formatDisplayScore(format, criterion.points), value: roundScoreForDisplay(criterion.points) })}
                     </span>
                   </li>
                 ))}
@@ -291,16 +288,17 @@ export function AnswersView({ body }: { body: QuestionBody }) {
 }
 
 /** Mô tả ngắn phần đáp án dạng chữ (so sánh phiên bản). */
-export function describeBody(body: QuestionBody, t: (key: string, values?: Record<string, string | number>) => string): string[] {
+export function describeBody(
+  body: QuestionBody,
+  t: (key: string, values?: Record<string, string | number>) => string,
+  formatScore?: (value: number) => string,
+): string[] {
   switch (body.type) {
     case "SINGLE_CHOICE":
     case "MULTIPLE_CHOICE":
-      return [
-        ...body.options.map(
-          (option, index) => `${optionLetter(index)}. ${questionHtmlText(option.content)}${option.correct ? ` (${t("correct")})` : ""}`,
-        ),
-        ...(body.type === "MULTIPLE_CHOICE" ? [`${t("scoringRule")} ${t(`scoringRules.${body.scoringRule}`)}`] : []),
-      ];
+      return body.options.map(
+        (option, index) => `${optionLetter(index)}. ${questionHtmlText(option.content)}${option.correct ? ` (${t("correct")})` : ""}`,
+      );
     case "TRUE_FALSE":
       return [
         ...body.statements.map(
@@ -311,7 +309,11 @@ export function describeBody(body: QuestionBody, t: (key: string, values?: Recor
       return [
         `${t("gradingGuideTitle")}: ${questionHtmlText(body.gradingGuide) || t("noGradingGuide")}`,
         ...body.rubric.map(
-          (criterion, index) => `${index + 1}. ${questionHtmlText(criterion.description)} (${t("points", { points: criterion.points })})`,
+          (criterion, index) =>
+            `${index + 1}. ${questionHtmlText(criterion.description)} (${t("points", {
+              points: formatScore ? formatScore(criterion.points) : roundScoreForDisplay(criterion.points),
+              value: roundScoreForDisplay(criterion.points),
+            })})`,
         ),
         ...(body.sampleAnswer ? [`${t("sampleAnswer")}: ${questionHtmlText(body.sampleAnswer)}`] : []),
         ...(body.wordLimit !== null ? [t("wordLimit", { count: body.wordLimit })] : []),

@@ -28,7 +28,7 @@ class TopicMatrixTest {
     }
 
     private static PathCandidate singleOwn(String id, String ownGrade, String ownDiff, String... nodes) {
-        return new PathCandidate(id, 1, null, null,
+        return new PathCandidate(id, 1, null,
                 List.of(unitWithOwn(null, ownGrade, ownDiff, ownGrade, ownDiff, nodes)));
     }
 
@@ -143,7 +143,7 @@ class TopicMatrixTest {
         TopicCell cell = new TopicCell("row-11", Set.of("SINH11-12819"), G11, TH, 1);
         SectionOnPath sec = sectionWithMatrix("SINH", 1, List.of(cell), GroupQuota.single("g", 1));
 
-        PathCandidate wrongOwnGrade = new PathCandidate("q-wrong", 1, null, null,
+        PathCandidate wrongOwnGrade = new PathCandidate("q-wrong", 1, null,
                 List.of(unitWithOwn(null, G11, TH, G10, TH, "SINH11-12819")));
         PathResult invalid = solver.solvePath(path(sec), source(List.of(wrongOwnGrade)), SolveMode.check());
 
@@ -318,7 +318,7 @@ class TopicMatrixTest {
     }
 
     private static PathCandidate ownUnit(String id, String grade, String node) {
-        return new PathCandidate(id, 1, null, null, List.of(new CountingUnit(null, "SINGLE_CHOICE", grade, "NB",
+        return new PathCandidate(id, 1, null, List.of(new CountingUnit(null, "SINGLE_CHOICE", grade, "NB",
                 List.of(node), List.of(), null, null, null, grade, "NB")));
     }
 }

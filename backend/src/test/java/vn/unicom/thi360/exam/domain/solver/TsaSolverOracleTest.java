@@ -197,13 +197,13 @@ class TsaSolverOracleTest {
         SectionOnPath secTopic = new SectionOnPath("CHEM", "sec-t", 2, topicQuota,
                 List.of(GroupQuota.single("gt", 2)));
 
-        PathCandidate onlyOwn = new PathCandidate("u1", 1, null, null,
+        PathCandidate onlyOwn = new PathCandidate("u1", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G10", "NB", List.of("n2"),
                         List.of(), BigDecimal.ONE, "SINGLE_CHOICE", null, "G12", "VD")));
-        PathCandidate missingOwn = new PathCandidate("u2", 1, null, null,
+        PathCandidate missingOwn = new PathCandidate("u2", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G12", "VD", List.of("n2"),
                         List.of(), BigDecimal.ONE, "SINGLE_CHOICE", null, null, null)));
-        PathCandidate secondOwn = new PathCandidate("u3", 1, null, null,
+        PathCandidate secondOwn = new PathCandidate("u3", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G12", "VD", List.of("n1"),
                         List.of(), BigDecimal.ONE, "SINGLE_CHOICE", null, "G12", "VD")));
 
@@ -236,8 +236,8 @@ class TsaSolverOracleTest {
     @DisplayName("danh sách toàn \"Đúng\" (hai và ba tham số) có tổng nhỏ hơn số câu: oracle, bộ giải, validator cùng từ chối")
     void exactOnlyListsBelowTotalAreInfeasibleEverywhere() {
         List<PathCandidate> pool = List.of(sa("i1", "INTEGER"), sa("i2", "INTEGER"),
-                new PathCandidate("tf1", 1, null, null, List.of(CountingUnit.standalone("TRUE_FALSE", "G10", "NB", BigDecimal.ONE))),
-                new PathCandidate("tf2", 1, null, null, List.of(CountingUnit.standalone("TRUE_FALSE", "G10", "NB", BigDecimal.ONE))));
+                new PathCandidate("tf1", 1, null, List.of(CountingUnit.standalone("TRUE_FALSE", "G10", "NB", BigDecimal.ONE))),
+                new PathCandidate("tf2", 1, null, List.of(CountingUnit.standalone("TRUE_FALSE", "G10", "NB", BigDecimal.ONE))));
         CandidateSource src = g -> pool;
         List<SubjectQuota.AnswerQuotas> lists = List.of(
                 new SubjectQuota.AnswerQuotas(List.of(new DimensionQuota("SHORT_ANSWER", 2)), QuotaUnit.COUNT),
@@ -257,7 +257,7 @@ class TsaSolverOracleTest {
     }
 
     private static PathCandidate sa(String id, String format) {
-        return new PathCandidate(id, 1, null, null, List.of(
+        return new PathCandidate(id, 1, null, List.of(
                 new CountingUnit(null, "SHORT_ANSWER", "G10", "NB", List.of(), List.of(),
                         BigDecimal.ONE, "SHORT_ANSWER", format, "G10", "NB")));
     }
@@ -268,7 +268,7 @@ class TsaSolverOracleTest {
             units.add(new CountingUnit(id + "-c" + i, "SINGLE_CHOICE", "G10", "NB", List.of(),
                     List.of(), BigDecimal.ONE, "SINGLE_CHOICE", null, "G10", "NB"));
         }
-        return new PathCandidate(id, 1, id, null, units);
+        return new PathCandidate(id, 1, id, units);
     }
 
     private static Set<String> codes(List<Violation> violations) {

@@ -144,7 +144,6 @@ async function ensureQuestions(admin, leafId, subjectCode, plan) {
           ? {
               type: "QUESTION_SET",
               passage,
-              blankNumberStart: 1,
               children: Array.from({ length: q.size }, (_, c) => ({
                 type: q.childType,
                 content: `<p>Câu con ${c + 1}.</p>`,

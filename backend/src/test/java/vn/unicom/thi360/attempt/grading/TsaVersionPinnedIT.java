@@ -459,7 +459,6 @@ class TsaVersionPinnedIT extends AbstractIntegrationTest {
                 "body", Map.of(
                         "type", "QUESTION_SET",
                         "passage", "<p>Ngữ liệu dùng chung phiên bản " + verLabel + "</p>",
-                        "blankNumberStart", 1,
                         "children", children)));
     }
 

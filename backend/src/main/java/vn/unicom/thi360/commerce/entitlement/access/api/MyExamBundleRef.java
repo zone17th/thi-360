@@ -7,5 +7,11 @@ import java.util.UUID;
 public record MyExamBundleRef(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID bundleId,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String code,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
+        @Schema(types = {"string", "null"}, description = "Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định")
+        String coverUrl) {
+
+    public MyExamBundleRef(UUID bundleId, String code, String name) {
+        this(bundleId, code, name, null);
+    }
 }

@@ -26,6 +26,33 @@ struct QuestionDisplayUnit: Identifiable, Equatable, Sendable {
     let displayEnd: Int
     let segment: Components.Schemas.AttemptDisplaySegmentView?
     let positionOffset: Int
+    let blankNumbers: [Int]?
+
+    init(
+        key: String,
+        kind: DisplayUnitKind,
+        parentItem: Components.Schemas.AttemptItemView,
+        childItems: [Components.Schemas.AttemptItemView],
+        leafItems: [Components.Schemas.AttemptItemView],
+        questionItem: QuestionItem,
+        displayStart: Int,
+        displayEnd: Int,
+        segment: Components.Schemas.AttemptDisplaySegmentView?,
+        positionOffset: Int,
+        blankNumbers: [Int]? = nil
+    ) {
+        self.key = key
+        self.kind = kind
+        self.parentItem = parentItem
+        self.childItems = childItems
+        self.leafItems = leafItems
+        self.questionItem = questionItem
+        self.displayStart = displayStart
+        self.displayEnd = displayEnd
+        self.segment = segment
+        self.positionOffset = positionOffset
+        self.blankNumbers = blankNumbers
+    }
 
     var id: String { key }
 
@@ -167,12 +194,14 @@ enum UnitGrouping {
                         displayStart: unit.displayStart,
                         displayEnd: unit.displayEnd,
                         segment: onlySeg,
-                        positionOffset: offset
+                        positionOffset: offset,
+                        blankNumbers: unit.blankNumbers
                     )
                 )
                 continue
             }
 
+            let fullBlankNumbers = unit.childItems.map { Int($0.displayNo ?? 0) }
             for (sliceIdx, segKey) in bucketOrder.enumerated() {
                 let seg = bucketSegments[segKey] ?? nil
                 let sliceChildren = bucketChildren[segKey] ?? []
@@ -204,7 +233,8 @@ enum UnitGrouping {
                         displayStart: displayStart,
                         displayEnd: displayEnd,
                         segment: seg,
-                        positionOffset: offset
+                        positionOffset: offset,
+                        blankNumbers: fullBlankNumbers
                     )
                 )
             }
@@ -501,7 +531,8 @@ enum UnitGrouping {
                         displayStart: start,
                         displayEnd: end,
                         segment: nil,
-                        positionOffset: 0
+                        positionOffset: 0,
+                        blankNumbers: mappedChildren.map(\.displayNo)
                     )
                 )
             } else {

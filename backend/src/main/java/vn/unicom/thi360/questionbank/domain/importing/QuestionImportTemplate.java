@@ -28,7 +28,7 @@ public final class QuestionImportTemplate {
                 "options", "A. hello\nB. goodbye", "correctAnswer", "A",
                 "subject", "ANH", "grade", "G12", "difficulty", "NB"),
             Map.of("sourceCode", "EX-2", "type", "MULTIPLE_CHOICE", "content", "Chọn đáp án đúng.",
-                "options", "A. Một\nB. Hai\nC. Ba", "correctAnswer", "A, C", "scoring", "PARTIAL",
+                "options", "A. Một\nB. Hai\nC. Ba", "correctAnswer", "A, C",
                 "subject", "TOAN", "grade", "G11", "difficulty", "NB"),
             Map.of("sourceCode", "EX-3", "type", "SHORT_ANSWER", "content", "Một nửa là bao nhiêu?",
                 "correctAnswer", "0,5\n1/2",

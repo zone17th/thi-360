@@ -198,7 +198,6 @@ function singleQuestionBody(type: string): Record<string, unknown> {
           content: `<p>Statement ${idx + 1}</p>`,
           answer: idx % 2 === 0,
         })),
-        scoringMethod: "PER_STATEMENT",
       };
     case "MATCHING":
       return {
@@ -284,7 +283,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
       body: {
         type: "QUESTION_SET",
         passage: `<p>${UNIT_LABEL}TSA Reading passage ${copy} ${RUN_ID}</p>`,
-        blankNumberStart: 1,
         children,
       },
       sourceCode: nextSource(`R${copy}`),
@@ -329,7 +327,6 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
           body: {
             type: "QUESTION_SET",
             passage: `<p>${UNIT_LABEL}TSA ${subject} passage ${copy}-${setIdx + 1} ${RUN_ID}</p>`,
-            blankNumberStart: 1,
             children,
           },
           sourceCode: nextSource(`${subject}${copy}`),

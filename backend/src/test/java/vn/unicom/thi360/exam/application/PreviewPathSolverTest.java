@@ -139,11 +139,11 @@ class PreviewPathSolverTest {
 
         SolvePath path() {
             GroupQuota g1 = new GroupQuota("g1", GroupQuota.GroupKind.SINGLE, 9, null, null, null, null,
-                    null, List.of(), List.of(), null, null);
+                    null, List.of(), List.of(), null);
             GroupQuota g2 = new GroupQuota("g2", GroupQuota.GroupKind.SINGLE, 6, null, null, null, null,
-                    null, List.of(), List.of(), null, null);
+                    null, List.of(), List.of(), null);
             GroupQuota g3 = new GroupQuota("g3", GroupQuota.GroupKind.SET, null, null, 1, 2, null,
-                    null, List.of(), List.of(), null, null);
+                    null, List.of(), List.of(), null);
             SubjectQuota quota = new SubjectQuota(null, null, List.of(
                     new TopicQuota("qx", List.of("X"), 9, List.of(), List.of(), List.of("g1")),
                     new TopicQuota("qv", List.of("V"), 7, List.of(), List.of(), List.of("g2", "g3"))),
@@ -185,7 +185,7 @@ class PreviewPathSolverTest {
         }
 
         private static PathCandidate single(String id, String node) {
-            return new PathCandidate(id, 1, null, null,
+            return new PathCandidate(id, 1, null,
                     List.of(new CountingUnit(null, "SHORT_ANSWER", null, null, List.of(node), List.of(), null)));
         }
 
@@ -195,7 +195,7 @@ class PreviewPathSolverTest {
                 units.add(new CountingUnit(id + "-c" + i, "SHORT_ANSWER", null, null, List.of(children[i]),
                         List.of(), null));
             }
-            return new PathCandidate(id, 1, id, null, units);
+            return new PathCandidate(id, 1, id, units);
         }
     }
 

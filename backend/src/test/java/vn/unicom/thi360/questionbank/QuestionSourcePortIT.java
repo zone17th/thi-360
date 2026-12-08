@@ -179,7 +179,8 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void candidatesExposeServingScoringForStandaloneAndSetChildren() {
+    /** UNI-3077: old snapshots still carry bank scoring fields; candidates read codes and counts and ignore them. */
+    void candidatesExposeServingCodesAndCountsForStandaloneAndSetChildren() {
         UUID subject = UUID.randomUUID();
         UUID root = question(subject, "READY", 1, 2);
         jdbc.update("UPDATE questionbank.question SET type = 'TRUE_FALSE' WHERE id = ?", root);
@@ -193,24 +194,10 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         assertThat(source.findCandidates(trueFalse, 10)).singleElement().satisfies(candidate -> {
             assertThat(candidate.code()).isEqualTo("TEST-" + root);
             assertThat(candidate.units().getFirst().code()).isEqualTo("TEST-" + root);
-            assertThat(candidate.units().getFirst().scoring().trueFalseMethod()).isEqualTo("COUNT_TABLE");
-            assertThat(candidate.units().getFirst().scoring().multipleChoiceRule()).isNull();
             assertThat(candidate.units().getFirst().statementCount()).isEqualTo(4);
             assertThat(candidate.units().getFirst().commandCount()).isEqualTo(4);
         });
         assertThat(source.count(trueFalse).commandCount()).isEqualTo(4);
-
-        UUID multiple = question(subject, "READY", 1, 2);
-        jdbc.update("UPDATE questionbank.question SET type = 'MULTIPLE_CHOICE' WHERE id = ?", multiple);
-        jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 1",
-                "{\"body\":{\"scoringRule\":\"PARTIAL\"}}", multiple);
-        jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 2",
-                "{\"body\":{\"scoringRule\":\"ALL_OR_NOTHING\"}}", multiple);
-        var multipleChoice = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.MULTIPLE_CHOICE, null, null, List.of(), List.of(), null, null, null);
-        assertThat(source.findCandidates(multipleChoice, 10)).singleElement().satisfies(candidate -> {
-            assertThat(candidate.units().getFirst().scoring().multipleChoiceRule()).isEqualTo("PARTIAL");
-        });
 
         UUID set = UUID.randomUUID();
         UUID child = UUID.randomUUID();
@@ -230,7 +217,6 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
             assertThat(candidate.units()).singleElement().satisfies(unit -> {
                 assertThat(unit.questionId()).isEqualTo(child);
                 assertThat(unit.code()).isEqualTo("CHILD-" + child);
-                assertThat(unit.scoring().trueFalseMethod()).isEqualTo("COUNT_TABLE");
             });
         });
     }

@@ -132,7 +132,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
         Map<UUID, String> codes = catalogCodes();
         Map<UUID, List<Unit>> grouped = new LinkedHashMap<>();
         Map<UUID, Candidate> candidates = new LinkedHashMap<>();
-        Map<UUID, ScoringDetails> scoringByUnit = new HashMap<>();
         jdbc.query(sql, params, rs -> {
             UUID root = rs.getObject("root_id", UUID.class);
             UUID unitId = rs.getObject("unit_id", UUID.class);
@@ -140,16 +139,13 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
             List<UUID> ids = mapids == null ? List.of() : List.of((UUID[]) mapids.getArray());
             UUID competencyId = rs.getObject("competency_id", UUID.class);
             String competency = codes.get(competencyId);
-            if (!scoringByUnit.containsKey(unitId)) {
-                scoringByUnit.put(unitId, scoring(rs.getString("unit_tf_method"), rs.getString("unit_mc_rule")));
-            }
             String answerFormat = rs.getString("answer_format");
             Unit unit = new Unit(unitId, rs.getString("reference"),
                     QuestionType.valueOf(rs.getString("answer_type")),
                     codes.get(rs.getObject("grade_id", UUID.class)),
                     codes.get(rs.getObject("level_id", UUID.class)), ids,
                     competency == null ? List.of() : List.of(competency), rs.getBigDecimal("points"),
-                    scoringByUnit.get(unitId), rs.getString("unit_code"), rs.getInt("command_count"),
+                    rs.getString("unit_code"), rs.getInt("command_count"),
                     (Integer) rs.getObject("statement_count"), (Integer) rs.getObject("left_count"),
                     (Integer) rs.getObject("right_count"),
                     answerFormat == null ? null : AnswerFormat.valueOf(answerFormat),
@@ -162,11 +158,11 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                 candidates.put(root, new Candidate(root, rs.getInt("version_no"),
                         type.equals("QUESTION_SET") || type.equals("CLOZE") ? root : null,
                         grouped.get(root), codes.get(rs.getObject("task_type_item_id", UUID.class)),
-                        rs.getString("scoring_rule"), rs.getString("root_code")));
+                        rs.getString("root_code")));
             }
         });
         return candidates.values().stream().map(c -> new Candidate(c.questionId(), c.versionNo(), c.setId(),
-                List.copyOf(c.units()), c.taskTypeCode(), c.scoringRule(), c.code())).toList();
+                List.copyOf(c.units()), c.taskTypeCode(), c.code())).toList();
     }
 
     @Override
@@ -408,10 +404,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
 
     private static String joinEnums(List<QuestionType> values) {
         return values.stream().map(Enum::name).collect(Collectors.joining(","));
-    }
-
-    private static ScoringDetails scoring(String method, String multipleChoiceRule) {
-        return method == null && multipleChoiceRule == null ? null : new ScoringDetails(method, multipleChoiceRule);
     }
 
     @Override
@@ -906,9 +898,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                 with roots as (
                   select q.id, q.current_version_no, q.type, q.code, q.grade_item_id, q.level_item_id,
                          q.competency_item_id, q.points, q.task_type_item_id,
-                         coalesce(v.snapshot #>> '{body,scoringRule}', v.snapshot #>> '{body,scoringMethod}') scoring_rule,
-                         v.snapshot #>> '{body,scoringMethod}' root_tf_method,
-                         v.snapshot #>> '{body,scoringRule}' root_mc_rule,
                          case when q.type = 'TRUE_FALSE' then case when jsonb_typeof(v.snapshot #> '{body,statements}') = 'array'
                                    then jsonb_array_length(v.snapshot #> '{body,statements}') else 0 end
                               when q.type = 'MATCHING' then coalesce(jsonb_array_length(v.snapshot #> '{body,left}'), 0)
@@ -935,7 +924,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          r.grade_item_id own_grade_id, r.level_item_id own_level_id,
                          r.competency_item_id competency_id, r.points, 0::bigint unit_order,
                          r.task_type_item_id, r.code root_code, r.code unit_code,
-                         r.scoring_rule, r.root_tf_method unit_tf_method, r.root_mc_rule unit_mc_rule,
                          r.root_command_count command_count, r.root_statement_count statement_count,
                          r.root_left_count left_count, r.root_right_count right_count,
                          r.root_answer_format answer_format, r.root_has_attachment has_attachment
@@ -946,9 +934,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          c.grade_item_id, c.level_item_id,
                          coalesce(c.competency_item_id, r.competency_item_id), c.points, c.position::bigint,
                          r.task_type_item_id, r.code, c.code,
-                         r.scoring_rule,
-                         cv.snapshot #>> '{body,scoringMethod}',
-                         cv.snapshot #>> '{body,scoringRule}',
                          case when c.type = 'TRUE_FALSE' then case when jsonb_typeof(cv.snapshot #> '{body,statements}') = 'array'
                                    then jsonb_array_length(cv.snapshot #> '{body,statements}') else 0 end
                               when c.type = 'MATCHING' then coalesce(jsonb_array_length(cv.snapshot #> '{body,left}'), 0)
@@ -971,7 +956,6 @@ public class QuestionSourceAdapter implements QuestionSourcePort {
                          r.competency_item_id,
                          (b.value->>'points')::numeric, b.ordinality,
                          r.task_type_item_id, r.code, r.code,
-                         r.scoring_rule, r.root_tf_method, r.root_mc_rule,
                          1, null::integer, null::integer, null::integer, null::text, r.root_has_attachment
                   from roots r
                   cross join lateral jsonb_array_elements(r.cloze_blanks) with ordinality b(value, ordinality)

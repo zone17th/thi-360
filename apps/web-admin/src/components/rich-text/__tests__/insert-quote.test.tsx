@@ -193,14 +193,14 @@ describe("RichTextView poem lines", () => {
     const poem = fixture("quote-poem");
     const { container, rerender } = render(
       <StrictMode>
-        <RichTextView html={poem} blankNumberStart={1} />
+        <RichTextView html={poem} blankNumbers={[1]} />
       </StrictMode>,
     );
     await waitFor(() => expect(container.querySelectorAll(".quote-line")).toHaveLength(6));
-    // Đổi blankNumberStart chạy lại effect trên DOM đã dựng.
+    // Đổi blankNumbers chạy lại effect trên DOM đã dựng.
     rerender(
       <StrictMode>
-        <RichTextView html={poem} blankNumberStart={7} />
+        <RichTextView html={poem} blankNumbers={[7]} />
       </StrictMode>,
     );
 

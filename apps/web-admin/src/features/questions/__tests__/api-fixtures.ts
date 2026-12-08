@@ -135,7 +135,6 @@ function pointsFieldErrors(request: Record<string, unknown>): Array<{ field: str
     each("statements", pointsOn);
     each("blanks", pointsOn);
     each("pairs", pointsOn);
-    if (Array.isArray(record.scoreTable) && record.scoreTable.length > 0) add(`${path}.scoreTable`);
     each("children", (item, at) => {
       pointsOn(item, at);
       scan(item.body, `${at}.body`);

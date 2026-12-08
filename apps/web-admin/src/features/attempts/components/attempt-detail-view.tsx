@@ -33,7 +33,7 @@ import {
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "@/features/exams/display-number";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { usePermissions, useSession } from "@/features/session/session-provider";
 import { ticketContext } from "@/features/support/filters";
 import { gradingItemHref } from "@/features/grading/status";
@@ -423,10 +423,10 @@ function AttemptMetadataCard({
   const scoreValue = hasAttemptScore(attempt)
     ? attempt.maxScore != null && Number.isFinite(attempt.maxScore)
       ? t("list.scoreValue", {
-          score: format.number(attempt.displayScore!, DISPLAY_NUMBER_FORMAT),
-          max: format.number(attempt.maxScore, DISPLAY_NUMBER_FORMAT),
+          score: formatDisplayScore(format, attempt.displayScore!),
+          max: formatDisplayScore(format, attempt.maxScore),
         })
-      : format.number(attempt.displayScore!, DISPLAY_NUMBER_FORMAT)
+      : formatDisplayScore(format, attempt.displayScore!)
     : "—";
 
   const endReasonText = isKnownEndReason(attempt.endReason)
@@ -617,7 +617,7 @@ function AttemptPartsSection({
           if (part.maxPoints != null) {
             metaParts.push(
               t("detail.parts.maxPoints", {
-                points: format.number(part.maxPoints, DISPLAY_NUMBER_FORMAT),
+                points: formatDisplayScore(format, part.maxPoints),
               }),
             );
           }
@@ -1043,8 +1043,11 @@ function AttemptTimelineSection({
                       {title}
                     </span>
                     {sessionCode && (
-                      <span className="inline-flex h-5.5 items-center rounded-full border border-border px-2 font-mono text-caption text-text-muted">
-                        {t("detail.sessionBadge", { code: sessionCode })}
+                      <span className="inline-flex h-5.5 items-center rounded-full border border-border px-2 text-caption text-text-muted">
+                        {t.rich("detail.sessionBadge", {
+                          code: sessionCode,
+                          mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                        })}
                       </span>
                     )}
                   </div>

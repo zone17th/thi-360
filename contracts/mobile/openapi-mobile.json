@@ -431,6 +431,9 @@
           "partCode" : {
             "type" : "string"
           },
+          "partName" : {
+            "type" : "string"
+          },
           "practiceScoring" : {
             "type" : "string"
           },
@@ -859,6 +862,9 @@
             "type" : "string"
           },
           "partCode" : {
+            "type" : "string"
+          },
+          "partName" : {
             "type" : "string"
           },
           "parts" : {
@@ -1376,10 +1382,6 @@
           "answerFormat" : {
             "type" : "string"
           },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "blanks" : {
             "items" : {
               "$ref" : "#/components/schemas/AttemptReviewClozeBlank"
@@ -1806,6 +1808,9 @@
             "type" : "string"
           },
           "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "partName" : {
             "type" : [ "string", "null" ]
           },
           "questionCount" : {
@@ -3001,6 +3006,10 @@
           },
           "code" : {
             "type" : "string"
+          },
+          "coverUrl" : {
+            "description" : "Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định",
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -4546,10 +4555,6 @@
           "$ref" : "#/components/schemas/AttemptQuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "passage" : {
               "type" : "string"
             }

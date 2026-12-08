@@ -34,6 +34,7 @@ import vn.unicom.thi360.commerce.storefront.api.ExamKindRef;
 import vn.unicom.thi360.commerce.storefront.api.IntRange;
 import vn.unicom.thi360.commerce.storefront.api.ProductCard;
 import vn.unicom.thi360.commerce.storefront.api.ProductDetail;
+import vn.unicom.thi360.commerce.storefront.application.StorefrontProjector;
 import vn.unicom.thi360.commerce.storefront.domain.SaleState;
 import vn.unicom.thi360.commerce.storefront.domain.StorefrontRow;
 import vn.unicom.thi360.commerce.storefront.domain.StorefrontSearchText;
@@ -114,6 +115,7 @@ public class BundleStorefrontProjector {
             String name = snapItem.name();
             String scope = snapItem.scope();
             String partCode = snapItem.partCode();
+            String partName = snapItem.partName();
             var subjectName = snapItem.subjectName();
             String buildMode = snapItem.buildMode();
             int itemVersionNo = snapItem.versionNo();
@@ -129,6 +131,7 @@ public class BundleStorefrontProjector {
                 name = v.name();
                 scope = v.scope();
                 partCode = v.partCode();
+                partName = BundleExamSnapshotSupport.resolvePartName(v);
                 subjectName = liveSubject.name();
                 buildMode = "REVIEW".equals(v.buildMode()) ? "REVIEW" : "STANDARD";
                 itemVersionNo = v.versionNo();
@@ -137,6 +140,9 @@ public class BundleStorefrontProjector {
                 pRange = liveMetrics.maxPoints();
                 subjectIds.addAll(snapshotSupport.collectSubjectIds(live, subjects));
             } else {
+                if ((partName == null || partName.isBlank()) && live != null && live.version() != null) {
+                    partName = BundleExamSnapshotSupport.resolvePartName(live.version());
+                }
                 if (snapItem.subjectItemId() != null) {
                     subjectIds.add(snapItem.subjectItemId());
                 } else if (snapItem.subjectCode() != null) {
@@ -175,6 +181,7 @@ public class BundleStorefrontProjector {
                     name,
                     scope,
                     partCode,
+                    partName,
                     subjectName,
                     buildMode == null ? "STANDARD" : buildMode,
                     qRange,
@@ -190,12 +197,14 @@ public class BundleStorefrontProjector {
         IntRange totalMinutes = anyMinutes ? new IntRange(minMinutes, maxMinutes) : null;
         DecimalRange totalPoints = anyPoints ? new DecimalRange(minPoints, maxPoints) : null;
         String bundleBuildMode = hasReviewItem ? "REVIEW" : "STANDARD";
+        UUID coverAssetId = snap.coverAssetId();
+        String coverUrl = coverAssetId == null ? null : StorefrontProjector.COVER_URL_PREFIX + coverAssetId;
 
         ProductCard card = new ProductCard(
                 effectiveCode,
                 snap.name(),
                 snap.summary(),
-                null,
+                coverUrl,
                 kindRef,
                 "BUNDLE",
                 null,
@@ -213,7 +222,7 @@ public class BundleStorefrontProjector {
                 effectiveCode,
                 snap.name(),
                 snap.summary(),
-                null,
+                coverUrl,
                 kindRef,
                 "BUNDLE",
                 null,
@@ -264,7 +273,7 @@ public class BundleStorefrontProjector {
                 bundleBuildMode,
                 snap.listPriceVnd(),
                 snap.attemptsPerExam(),
-                null,
+                coverAssetId,
                 json(card),
                 json(detail),
                 "",

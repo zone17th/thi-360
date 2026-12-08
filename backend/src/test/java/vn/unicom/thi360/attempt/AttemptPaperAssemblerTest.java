@@ -306,7 +306,6 @@ class AttemptPaperAssemblerTest {
         ObjectNode setBody = setSnap.putObject("body");
         setBody.put("type", "QUESTION_SET");
         setBody.put("passage", "<p>Passage <img src=\"/api/v1/admin/question-assets/" + passageAsset + "\"></p>");
-        setBody.put("blankNumberStart", 4);
         ArrayNode children = setBody.putArray("children");
 
         UUID scId = UUID.randomUUID();
@@ -406,8 +405,15 @@ class AttemptPaperAssemblerTest {
         for (JsonNode blank : clozeJson.path("questionBody").path("blanks")) {
             assertThat(blank.fieldNames()).toIterable().containsExactly("id");
         }
-        // Verify preserved fields
-        assertThat(((AttemptQuestionBody.QuestionSet) setView.questionBody()).blankNumberStart()).isEqualTo(4);
+        // Verify preserved fields (blankNumberStart removed from QUESTION_SET)
+        assertThat(stateJson.path("parts").get(0).path("items").get(0).path("questionBody").has("blankNumberStart"))
+                .isFalse();
+        // Verify legacy AttemptQuestionBody.QuestionSet JSON containing blankNumberStart still deserializes cleanly
+        AttemptQuestionBody.QuestionSet legacySet = mapper.readValue(
+                "{\"type\":\"QUESTION_SET\",\"passage\":\"<p>Legacy</p>\",\"blankNumberStart\":31}",
+                AttemptQuestionBody.QuestionSet.class);
+        assertThat(legacySet).isEqualTo(new AttemptQuestionBody.QuestionSet(QuestionType.QUESTION_SET, "<p>Legacy</p>"));
+        assertThat(mapper.readTree(mapper.writeValueAsString(legacySet)).has("blankNumberStart")).isFalse();
         assertThat(scChildView.points()).isEqualByComparingTo("0.125");
         assertThat(((AttemptQuestionBody.SingleChoice) scChildView.questionBody()).options())
                 .extracting(AttemptQuestionBody.OptionView::id)

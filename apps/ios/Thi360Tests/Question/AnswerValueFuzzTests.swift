@@ -51,8 +51,7 @@ final class AnswerValueFuzzTests: XCTestCase {
                 ChoiceOption(id: "m2", content: "<p>2</p>"),
                 ChoiceOption(id: "m3", content: "<p>3</p>"),
                 ChoiceOption(id: "m4", content: "<p>4</p>")
-            ],
-            scoringRule: .partial
+            ]
         )
         let shortItem = QuestionItem.shortAnswer(
             id: "fuzz-short",
@@ -69,8 +68,7 @@ final class AnswerValueFuzzTests: XCTestCase {
             points: 2,
             stem: nil,
             passage: "<p>[[b1]] [[b2]] [[b3]]</p>",
-            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2"), ClozeBlank(id: "b3")],
-            blankNumberStart: 4
+            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2"), ClozeBlank(id: "b3")]
         )
         let tfItem = QuestionItem.trueFalse(
             id: "fuzz-tf",
@@ -253,7 +251,7 @@ final class AnswerValueFuzzTests: XCTestCase {
                 XCTAssertTrue(validIds.contains(optionId), "Step \(step): unknown optionId \(optionId)")
             }
 
-        case let .multipleChoice(_, _, _, _, _, options, _):
+        case let .multipleChoice(_, _, _, _, _, options):
             let validIds = Set(options.map(\.id))
             let optionIds = payload["optionIds"] as? [String] ?? []
             XCTAssertEqual(Set(optionIds).count, optionIds.count, "Step \(step): duplicate optionIds")
@@ -266,7 +264,7 @@ final class AnswerValueFuzzTests: XCTestCase {
             XCTAssertNotNil(text, "Step \(step): SHORT_ANSWER text missing")
             XCTAssertFalse(text?.contains("\u{0000}") ?? true)
 
-        case let .cloze(_, _, _, _, _, blanks, _):
+        case let .cloze(_, _, _, _, _, blanks):
             let validIds = Set(blanks.map(\.id))
             let map = payload["blanks"] as? [String: String] ?? [:]
             for (k, v) in map {

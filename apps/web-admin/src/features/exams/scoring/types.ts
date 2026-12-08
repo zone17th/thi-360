@@ -3,12 +3,6 @@
 export const SCORING_MODES = ["WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE", "MULTI_ANSWER", "MANUAL", "QUESTION_POINTS"] as const;
 export type ScoringMode = (typeof SCORING_MODES)[number];
 
-export const ROUNDING_MODES = ["HALF_UP", "HALF_EVEN", "DOWN"] as const;
-export type RoundingMode = (typeof ROUNDING_MODES)[number];
-
-export const BAND_BASES = ["RAW", "ROUNDED"] as const;
-export type BandBasis = (typeof BAND_BASES)[number];
-
 export const SCORING_BASES = ["DOCUMENTED", "PRACTICE", "INCOMPLETE", "NEEDS_CONFIRMATION"] as const;
 export type ScoringBasis = (typeof SCORING_BASES)[number];
 
@@ -91,11 +85,9 @@ export interface ScoringBand {
   label: string;
 }
 
+/** Thiết lập cấp bài: chỉ còn band; điểm cuối không làm tròn (UNI-3077). */
 export interface ScoringSettings {
-  scale: number;
-  roundingMode: RoundingMode;
   bands: ScoringBand[];
-  bandBasis: BandBasis;
 }
 
 export interface ScopeRule {
@@ -192,6 +184,5 @@ export interface TrialResult {
   lines: TrialLine[];
   total: number;
   max: number;
-  rounded: number;
   band: string | null;
 }

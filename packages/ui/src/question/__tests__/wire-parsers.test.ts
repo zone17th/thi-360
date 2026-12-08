@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   asAnswerFormat,
   asQuestionType,
-  asScoringRule,
-  asTrueFalseMethod,
   filterAudioAttachments,
   isAudioMime,
   parseRawQuestionBody,
@@ -11,7 +9,7 @@ import {
 } from "../index";
 
 describe("question wire-parsers (@thi360/ui/question)", () => {
-  it("validates enum helpers (asQuestionType, asAnswerFormat, asScoringRule, asTrueFalseMethod)", () => {
+  it("validates enum helpers (asQuestionType, asAnswerFormat)", () => {
     expect(asQuestionType("SINGLE_CHOICE")).toBe("SINGLE_CHOICE");
     expect(asQuestionType("MCQ_SINGLE")).toBe("SINGLE_CHOICE");
     expect(asQuestionType("MCQ_MULTI")).toBe("MULTIPLE_CHOICE");
@@ -27,14 +25,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     expect(asAnswerFormat("CHEM_EQUATION")).toBe("CHEM_EQUATION");
     expect(asAnswerFormat("INVALID")).toBeNull();
     expect(asAnswerFormat(undefined)).toBeNull();
-
-    expect(asScoringRule("ALL_OR_NOTHING")).toBe("ALL_OR_NOTHING");
-    expect(asScoringRule("PARTIAL")).toBe("PARTIAL");
-    expect(asScoringRule("OTHER")).toBeUndefined();
-
-    expect(asTrueFalseMethod("PER_STATEMENT")).toBe("PER_STATEMENT");
-    expect(asTrueFalseMethod("COUNT_TABLE")).toBe("COUNT_TABLE");
-    expect(asTrueFalseMethod("OTHER")).toBeUndefined();
 
     expect(readRawQuestionBody(null)).toBeUndefined();
     expect(readRawQuestionBody(["not-an-object"])).toBeUndefined();
@@ -76,7 +66,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
       }),
     ).toEqual({
       type: "MULTIPLE_CHOICE",
-      scoringRule: "PARTIAL",
       options: [{ id: "m1", content: "Opt 1" }],
     });
 
@@ -94,7 +83,7 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
       answerFormat: "INTEGER",
     });
 
-    // Specifically pins CLOZE blankNumberStart preservation and stripping of answers
+    // Strips answers and ignores legacy blankNumberStart on CLOZE
     expect(
       parseRawQuestionBody(
         {
@@ -111,7 +100,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "CLOZE",
       passage: '<p>Fill [[b1]] and [[b2]] <img src="/attempt/p.png"></p>',
-      blankNumberStart: 12,
       blanks: [
         { id: "b1", answers: [] },
         { id: "b2", answers: [] },
@@ -170,7 +158,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "QUESTION_SET",
       passage: '<p>Shared <img src="/attempt/s.png"></p>',
-      blankNumberStart: 21,
       childIds: ["c-1", "c-2"],
     });
   });
@@ -216,8 +203,22 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "CLOZE",
       passage: "Value [[b1]]",
-      blankNumberStart: 5,
       blanks: [{ id: "b1", answers: ["3.14", "3,14"], points: 2 }],
+    });
+
+    expect(
+      parseRawQuestionBody(
+        {
+          type: "TRUE_FALSE",
+          scoringMethod: "COUNT_TABLE",
+          scoreTable: [0.1, 0.25, 0.5, 1],
+          statements: [{ id: "s1", content: "S1", answer: true }],
+        },
+        { includeAnswers: true },
+      ),
+    ).toEqual({
+      type: "TRUE_FALSE",
+      statements: [{ id: "s1", content: "S1", answer: true, points: null }],
     });
 
     expect(

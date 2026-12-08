@@ -5,7 +5,7 @@ import Link from "next/link";
 import { coarseTextHitArea, studentContainer } from "@/lib/styles";
 import { BundleBuyPanel } from "./bundle-buy-panel";
 import { SectionHeading, SupportLine, YesNo } from "./exam-detail-view";
-import { REVIEW_BUILD_MODE, rangeText } from "./format";
+import { REVIEW_BUILD_MODE, rangeText, scoreRangeText } from "./format";
 import { FormatChip } from "./product-card";
 import { ProductCover } from "./product-cover";
 import type { BundleDetailItem, ProductDetail } from "./types";
@@ -20,8 +20,9 @@ function BundleExamRow({ item, index }: { item: BundleDetailItem; index: number 
 
   const questions = rangeText(item.questionCount, locale);
   const duration = rangeText(item.durationMinutes, locale);
-  const maxPoints = rangeText(item.maxPoints, locale);
+  const maxPoints = scoreRangeText(item.maxPoints, locale);
   const subjectLabel = item.subjectName ? pickName(item.subjectName, locale) : "";
+  const partLabel = item.partName?.trim() || item.partCode?.trim() || "";
   const scopeLabel =
     item.scope === "PART" ? t("partScope") : item.scope === "SUBJECT" ? t("subjectScope") : item.scope;
 
@@ -57,10 +58,10 @@ function BundleExamRow({ item, index }: { item: BundleDetailItem; index: number 
             {subjectLabel && <span>{subjectLabel}</span>}
             {subjectLabel && scopeLabel && <span aria-hidden>·</span>}
             {scopeLabel && <span>{scopeLabel}</span>}
-            {item.partCode && (
+            {partLabel && (
               <>
                 <span aria-hidden>·</span>
-                <span data-exam-content>{item.partCode}</span>
+                <span data-exam-content>{partLabel}</span>
               </>
             )}
           </p>

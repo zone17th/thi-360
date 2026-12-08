@@ -153,7 +153,7 @@ export function OrderBuyersView() {
               <span className="text-sm font-medium text-text" data-exam-content>
                 {buyer.fullName}
               </span>
-              <span className="font-mono text-xs text-text-secondary">{buyer.username}</span>
+              <span className="text-caption text-text-secondary">{buyer.username}</span>
             </div>
           );
         },
@@ -187,7 +187,7 @@ export function OrderBuyersView() {
         id: "paidAmount",
         header: t("buyers.colPaidAmount"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold whitespace-nowrap text-text">
+          <span className="font-semibold whitespace-nowrap text-text tabular-nums">
             {formatVnd(sumBuyerPaidVnd(row.original), locale)}
           </span>
         ),
@@ -198,7 +198,7 @@ export function OrderBuyersView() {
         cell: ({ row }) => {
           const buyer = row.original;
           return (
-            <span className="font-mono text-xs text-text">
+            <span className="whitespace-nowrap text-text tabular-nums">
               {formatNumber(buyer.attemptsRemaining, locale)} /{" "}
               {formatNumber(buyer.attemptsTotal, locale)}
             </span>
@@ -209,7 +209,7 @@ export function OrderBuyersView() {
         id: "lastPaid",
         header: t("buyers.colLastPaid"),
         cell: ({ row }) => (
-          <span className="font-mono text-xs whitespace-nowrap text-text-secondary">
+          <span className="text-caption whitespace-nowrap text-text-secondary tabular-nums">
             {row.original.lastPaidAt ? formatOrderDateTime(row.original.lastPaidAt, locale) : "—"}
           </span>
         ),
@@ -228,7 +228,7 @@ export function OrderBuyersView() {
                   code: latest.orderCode,
                   username: row.original.username,
                 })}
-                className={cn("font-mono text-xs font-medium text-primary-text hover:underline", focusRing)}
+                className={cn("font-medium text-primary-text hover:underline", focusRing)}
               >
                 {t("buyers.latestOrderLink")}
               </Link>
@@ -341,7 +341,7 @@ export function OrderBuyersView() {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <dl className="flex flex-wrap items-baseline gap-2">
                   <dt className="text-sm text-text-secondary">{t("buyers.summaryTotalBuyers")}:</dt>
-                  <dd className="font-mono text-xl font-bold text-text">
+                  <dd className="text-xl font-bold text-text tabular-nums">
                     {formatNumber(totalBuyers, locale)}
                   </dd>
                 </dl>

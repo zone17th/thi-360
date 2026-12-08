@@ -1472,3 +1472,159 @@ describe("Bước 4 cấp hàng loạt: tiến độ và thông báo (U-21)", ()
     expect(screen.getAllByRole("status")).toHaveLength(1);
   }, 20_000);
 });
+
+describe("Bước 2 cấp hàng loạt: hiển thị/ẩn mật khẩu trong bảng xem trước (UNI-1783)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const weakPasswordRow: ImportRow = {
+    id: "row-weak",
+    rowNo: 2,
+    username: "student05@thi360.vn",
+    fullName: "Nguyễn Văn A",
+    email: "nguyen.van.a@example.com",
+    classCode: "LOP-A",
+    passwordGenerated: false,
+    password: "weak123",
+    status: "INVALID",
+    errors: [
+      {
+        rowNo: 2,
+        column: "Mật khẩu",
+        columnKey: "PASSWORD",
+        code: "PASSWORD_WEAK",
+        message: "raw",
+      },
+    ],
+  };
+
+  const strongPasswordRow: ImportRow = {
+    id: "row-strong",
+    rowNo: 3,
+    username: "student06@thi360.vn",
+    fullName: "Trần Thị B",
+    email: "tran.thi.b@example.com",
+    classCode: "LOP-A",
+    passwordGenerated: false,
+    password: "Strong@2026",
+    status: "VALID",
+    errors: [],
+  };
+
+  const generatedRow: ImportRow = {
+    id: "row-gen",
+    rowNo: 4,
+    username: "student07@thi360.vn",
+    fullName: "Lê Văn C",
+    classCode: "LOP-A",
+    passwordGenerated: true,
+    status: "VALID",
+    errors: [],
+  };
+
+  function passwordPreviewDeps() {
+    return makeDeps({
+      getImportBatch: vi.fn(async () =>
+        makeBatch({ totalRows: 3, validRows: 2, invalidRows: 1, canConfirm: false, hasErrors: true }),
+      ),
+      listImportBatchRows: vi.fn(async () => ({
+        items: [weakPasswordRow, strongPasswordRow, generatedRow],
+        page: 0,
+        size: 20,
+        totalItems: 3,
+        totalPages: 1,
+      })),
+    });
+  }
+
+  it("ẩn mật khẩu mặc định và bật/tắt từng dòng hoặc tất cả ở bảng xem trước", async () => {
+    installContainerWidth(1100);
+    const user = userEvent.setup();
+    renderBatch(passwordPreviewDeps());
+
+    const table = await screen.findByRole("table", { name: "Bảng xem trước dữ liệu cấp hàng loạt" });
+    await within(table).findByText("student05@thi360.vn");
+
+    // Không hiển thị nhãn sai "Đã nhập, đạt quy tắc" và mặc định che mật khẩu
+    expect(within(table).queryByText("Đã nhập, đạt quy tắc")).toBeNull();
+    expect(within(table).queryByText("weak123")).toBeNull();
+    expect(within(table).queryByText("Strong@2026")).toBeNull();
+    expect(within(table).getByText("Để trống, hệ thống sinh")).toBeInTheDocument();
+
+    // Bật hiện mật khẩu của dòng lỗi
+    await user.click(
+      within(table).getByRole("button", { name: "Hiện mật khẩu của student05@thi360.vn" }),
+    );
+    expect(within(table).getByText("weak123")).toBeInTheDocument();
+    expect(within(table).queryByText("Strong@2026")).toBeNull();
+
+    // Bật hiện tất cả từ tiêu đề cột Mật khẩu -> hiện cả hai dòng có mật khẩu
+    await user.click(within(table).getByRole("button", { name: "Hiện tất cả mật khẩu" }));
+    expect(within(table).getByText("weak123")).toBeInTheDocument();
+    expect(within(table).getByText("Strong@2026")).toBeInTheDocument();
+
+    // Bấm ẩn tất cả -> ẩn cả hai dòng
+    await user.click(within(table).getByRole("button", { name: "Ẩn tất cả mật khẩu" }));
+    expect(within(table).queryByText("weak123")).toBeNull();
+    expect(within(table).queryByText("Strong@2026")).toBeNull();
+  });
+
+  it("màn hình hẹp (danh sách thẻ): bật/tắt hiện mật khẩu từng dòng hoạt động bình thường", async () => {
+    installContainerWidth(358);
+    const user = userEvent.setup();
+    renderBatch(passwordPreviewDeps());
+
+    const list = await screen.findByRole("list", { name: "Bảng xem trước dữ liệu cấp hàng loạt" });
+    await within(list).findByText("student05@thi360.vn");
+    expect(within(list).queryByText("weak123")).toBeNull();
+
+    await user.click(
+      within(list).getByRole("button", { name: "Hiện mật khẩu của student05@thi360.vn" }),
+    );
+    expect(within(list).getByText("weak123")).toBeInTheDocument();
+
+    await user.click(
+      within(list).getByRole("button", { name: "Ẩn mật khẩu của student05@thi360.vn" }),
+    );
+    expect(within(list).queryByText("weak123")).toBeNull();
+  });
+
+  it("giữ nguyên khoảng trắng khi hiện mật khẩu từ tệp Excel", async () => {
+    installContainerWidth(1100);
+    const user = userEvent.setup();
+    const spacedRow: ImportRow = {
+      ...weakPasswordRow,
+      id: "row-spaced",
+      password: "  Weak  123 ",
+    };
+    renderBatch(
+      makeDeps({
+        getImportBatch: vi.fn(async () =>
+          makeBatch({ totalRows: 1, validRows: 0, invalidRows: 1, canConfirm: false, hasErrors: true }),
+        ),
+        listImportBatchRows: vi.fn(async () => ({
+          items: [spacedRow],
+          page: 0,
+          size: 20,
+          totalItems: 1,
+          totalPages: 1,
+        })),
+      }),
+    );
+
+    const table = await screen.findByRole("table", { name: "Bảng xem trước dữ liệu cấp hàng loạt" });
+    await within(table).findByText("student05@thi360.vn");
+
+    await user.click(
+      within(table).getByRole("button", { name: "Hiện mật khẩu của student05@thi360.vn" }),
+    );
+    const revealed = within(table).getByText(
+      (_, el) =>
+        el?.tagName === "SPAN" &&
+        el.childElementCount === 0 &&
+        el.textContent === "  Weak  123 ",
+    );
+    expect(revealed).toHaveClass("whitespace-pre-wrap");
+  });
+});

@@ -547,7 +547,7 @@ public final class QuestionImportParser {
         if (type == null || type == QuestionType.QUESTION_SET) {
             return type == null ? null
                 : new QuestionBody.QuestionSetBody(
-                    QuestionType.QUESTION_SET, row.content, null, List.of());
+                    QuestionType.QUESTION_SET, row.content, List.of());
         }
         return switch (type) {
             case SINGLE_CHOICE -> parseChoice(row, raw, false);
@@ -646,19 +646,9 @@ public final class QuestionImportParser {
                 letters.contains(item.label())));
         }
         if (multiple) {
-            QuestionBody.MultipleChoiceRule rule = QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING;
-            String scoring = raw.get(ImportField.SCORING);
-            if (!scoring.isBlank()) {
-                if (ImportCellSyntax.sameCode(scoring, "ALL_OR_NOTHING")) {
-                    rule = QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING;
-                } else if (ImportCellSyntax.sameCode(scoring, "PARTIAL")) {
-                    rule = QuestionBody.MultipleChoiceRule.PARTIAL;
-                } else {
-                    row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, scoring, null, row.type);
-                }
-            }
-            return new QuestionBody.MultipleChoiceBody(
-                QuestionType.MULTIPLE_CHOICE, options, rule, !keepOrder);
+            // UNI-3077: cách chấm nhiều đáp án thuộc biểu điểm của bài thi; cột Cách chấm của tệp cũ bị bỏ qua.
+            ignoreScoring(row, raw);
+            return new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, options, !keepOrder);
         }
         return new QuestionBody.SingleChoiceBody(QuestionType.SINGLE_CHOICE, options, !keepOrder);
     }
@@ -812,24 +802,8 @@ public final class QuestionImportParser {
             }
         }
 
-        // Cách chấm: PER_STATEMENT hoặc COUNT_TABLE. UNI-3061: điểm từng mệnh đề và bảng điểm thuộc bước Thiết lập
-        // điểm của bài thi; giá trị điểm của tệp cũ bị bỏ qua (cảnh báo POINTS_IGNORED), chỉ giữ cách chấm.
-        QuestionBody.TrueFalseScoringMethod method = QuestionBody.TrueFalseScoringMethod.PER_STATEMENT;
-        String scoring = raw.get(ImportField.SCORING);
-        if (!scoring.isBlank()) {
-            String trimmed = scoring.trim();
-            int colon = trimmed.indexOf(':');
-            String head = colon < 0 ? trimmed : trimmed.substring(0, colon).trim();
-            String tail = colon < 0 ? "" : trimmed.substring(colon + 1).trim();
-            if (ImportCellSyntax.sameCode(head, "COUNT_TABLE")) {
-                method = QuestionBody.TrueFalseScoringMethod.COUNT_TABLE;
-            } else if (!ImportCellSyntax.sameCode(head, "PER_STATEMENT")) {
-                row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, scoring, null, row.type);
-            }
-            if (!tail.isBlank()) {
-                row.add(ImportIssueCode.POINTS_IGNORED, ImportField.SCORING, scoring, null, row.type);
-            }
-        }
+        // UNI-3077: cách chấm và điểm Đúng/Sai thuộc biểu điểm của bài thi; cột Cách chấm của tệp cũ bị bỏ qua.
+        ignoreScoring(row, raw);
 
         List<QuestionBody.TrueFalseStatement> statements = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
@@ -840,24 +814,14 @@ public final class QuestionImportParser {
                 i < answers.size() ? answers.get(i) : null,
                 null));
         }
-        return new QuestionBody.TrueFalseBody(
-            QuestionType.TRUE_FALSE, statements, method, List.of());
+        return new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, statements);
     }
 
-    /** "0,25 / 0,5 / 1" → danh sách số; {@code null} khi có phần tử không phải số. */
-    private static List<BigDecimal> parseScoringValues(String value) {
-        List<BigDecimal> values = new ArrayList<>();
-        if (value == null || value.isBlank()) {
-            return null;
+    private static void ignoreScoring(RowParse row, Raw raw) {
+        String scoring = raw.get(ImportField.SCORING);
+        if (!scoring.isBlank()) {
+            row.add(ImportIssueCode.POINTS_IGNORED, ImportField.SCORING, scoring, null, row.type);
         }
-        for (String part : value.split("/")) {
-            BigDecimal number = ImportCellSyntax.parseNumber(part);
-            if (number == null) {
-                return null;
-            }
-            values.add(number);
-        }
-        return values;
     }
 
     private static QuestionBody parseMatching(RowParse row, Raw raw) {

@@ -119,8 +119,17 @@ class HistoryRowFormatTest {
             scaleMax = null,
             maxScore = null,
         )
-        assertEquals("8,33", HistoryRowFormat.formatScore(rounded, AppLocale.VI))
-        assertEquals("8.33", HistoryRowFormat.formatScore(rounded, AppLocale.EN))
+        assertEquals("8,3333", HistoryRowFormat.formatScore(rounded, AppLocale.VI))
+        assertEquals("8.3333", HistoryRowFormat.formatScore(rounded, AppLocale.EN))
+
+        val hsca = HistoryTestFixtures.makeAttempt(
+            idSeed = "s6",
+            state = AttemptHistoryItem.State.SCORED,
+            displayScore = BigDecimal("7.375"),
+            scaleMax = BigDecimal("10"),
+        )
+        assertEquals("7,375/10", HistoryRowFormat.formatScore(hsca, AppLocale.VI))
+        assertEquals("7.375/10", HistoryRowFormat.formatScore(hsca, AppLocale.EN))
     }
 
     @Test
@@ -155,6 +164,28 @@ class HistoryRowFormatTest {
         assertEquals(
             FormattedScopeDetail.Part("P1"),
             HistoryRowFormat.resolveScopeDetail(partAttempt, subjects, AppLocale.VI),
+        )
+
+        val partWithNameAttempt = HistoryTestFixtures.makeAttempt(
+            idSeed = "p-named",
+            scope = "PART",
+            partCode = "VAN_TU_LUAN",
+            partName = "Tự luận Ngữ văn",
+        )
+        assertEquals(
+            FormattedScopeDetail.Part("Tự luận Ngữ văn"),
+            HistoryRowFormat.resolveScopeDetail(partWithNameAttempt, subjects, AppLocale.VI),
+        )
+
+        val partWithBlankNameAttempt = HistoryTestFixtures.makeAttempt(
+            idSeed = "p-blank-name",
+            scope = "PART",
+            partCode = "TN_BAT_BUOC",
+            partName = "   ",
+        )
+        assertEquals(
+            FormattedScopeDetail.Part("TN_BAT_BUOC"),
+            HistoryRowFormat.resolveScopeDetail(partWithBlankNameAttempt, subjects, AppLocale.VI),
         )
 
         val subjectAttempt = HistoryTestFixtures.makeAttempt(idSeed = "sub", scope = "SUBJECT", subjectCode = "TOAN")

@@ -1,4 +1,4 @@
-package vn.unicom.thi360.exam.application;
+package vn.unicom.thi360.shared.storage;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -9,14 +9,23 @@ import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
-/** Recognises a cover image by its signature bytes (never by the extension or Content-Type) and reads its size. */
-final class ExamCoverImages {
-    private ExamCoverImages() { }
+/**
+ * Recognises a cover image (jpg, png or webp) by its signature bytes — never by extension or Content-Type — and
+ * verifies its dimensions and pixel payload decode completely (TM 6.2).
+ */
+public final class CoverImages {
+    public static final long MAX_BYTES = 2L * 1024 * 1024;
+    public static final int MAX_SIDE_PX = 4096;
+    public static final int MIN_SHORT_SIDE_PX = 480;
 
-    record Probe(String contentType, int width, int height) { }
+    private static final int SUBSAMPLE_TARGET_PX = 512;
+
+    private CoverImages() { }
+
+    public record Probe(String contentType, int width, int height) { }
 
     /** Content type of a jpg, png or webp by signature; empty for anything else. */
-    static Optional<String> contentType(byte[] head) {
+    public static Optional<String> contentType(byte[] head) {
         if (head == null) return Optional.empty();
         if (head.length >= 8 && (head[0] & 0xFF) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G'
                 && head[4] == 0x0D && head[5] == 0x0A && head[6] == 0x1A && head[7] == 0x0A) {
@@ -32,10 +41,8 @@ final class ExamCoverImages {
         return Optional.empty();
     }
 
-    private static final int SUBSAMPLE_TARGET_PX = 512;
-
     /** Signature and size; empty when the bytes are not a readable jpg, png or webp. Reads the header only. */
-    static Optional<Probe> probe(byte[] content) {
+    public static Optional<Probe> probe(byte[] content) {
         Optional<String> type = contentType(content);
         if (type.isEmpty()) return Optional.empty();
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
@@ -59,7 +66,7 @@ final class ExamCoverImages {
      * are read subsampled so the check does not hold the full bitmap; a JPEG that the decoder only warns about
      * (premature end of file, corrupt data) counts as corrupt, because the decoder then fills the rest with grey.
      */
-    static boolean decodes(byte[] content, Probe probe) {
+    public static boolean decodes(byte[] content, Probe probe) {
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) return false;
@@ -67,7 +74,9 @@ final class ExamCoverImages {
             boolean[] warned = {false};
             try {
                 reader.setInput(input, true, true);
-                if ("image/jpeg".equals(probe.contentType())) reader.addIIOReadWarningListener((source, warning) -> warned[0] = true);
+                if ("image/jpeg".equals(probe.contentType())) {
+                    reader.addIIOReadWarningListener((source, warning) -> warned[0] = true);
+                }
                 ImageReadParam param = reader.getDefaultReadParam();
                 if (!"image/webp".equals(probe.contentType())) {
                     int step = Math.max(1, Math.max(probe.width(), probe.height()) / SUBSAMPLE_TARGET_PX);

@@ -66,7 +66,6 @@ export interface EssayCriterion {
   points: number;
 }
 
-export type MultipleChoiceRule = "ALL_OR_NOTHING" | "PARTIAL";
 export type TrueFalseMethod = "PER_STATEMENT" | "COUNT_TABLE";
 export type AnswerFormat = "INTEGER" | "DECIMAL" | "FRACTION" | "TEXT" | "CHEM_FORMULA" | "CHEM_EQUATION";
 
@@ -80,20 +79,18 @@ export type QuestionBody =
   | {
       type: "MULTIPLE_CHOICE";
       options: ChoiceOption[];
-      scoringRule?: MultipleChoiceRule;
       shuffleOptions?: boolean;
     }
   | { type: "SHORT_ANSWER"; answers: string[]; inputHint?: string | null; answerFormat?: AnswerFormat | null }
-  | { type: "CLOZE"; passage: string; blanks: ClozeBlank[]; blankNumberStart?: number }
+  | { type: "CLOZE"; passage: string; blanks: ClozeBlank[] }
   | {
       type: "QUESTION_SET";
       /** Ngữ liệu chung (HTML; `span.blank` cho câu con dạng điền chỗ trống). */
       passage: string;
-      /** Số bắt đầu đánh chỗ trống của ngữ liệu, 1–200 (BE spec mục 3.4). */
-      blankNumberStart?: number;
       childIds?: string[];
     }
-  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod?: TrueFalseMethod; scoreTable?: number[] }
+  /** Chế độ xem lại lấy `scoringMethod` từ `gradingDetail` (suy từ biểu điểm của đề, UNI-3077). */
+  | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod?: TrueFalseMethod }
   | {
       type: "MATCHING";
       left: MatchingItem[];

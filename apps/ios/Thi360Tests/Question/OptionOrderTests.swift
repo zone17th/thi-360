@@ -60,4 +60,15 @@ final class OptionOrderTests: XCTestCase {
         let ordered = OptionOrder.order(options, by: ["unknown", "c", "a", "c", "b"])
         XCTAssertEqual(ordered.map(\.id), ["c", "a", "b"])
     }
+
+    func testFormatScoreSupportsUpToFourDecimalsPerLocale() {
+        XCTAssertEqual(OptionOrder.formatScore(7, locale: .vi), "7")
+        XCTAssertEqual(OptionOrder.formatScore(7.5, locale: .vi), "7,5")
+        XCTAssertEqual(OptionOrder.formatScore(0.125, locale: .vi), "0,125")
+        XCTAssertEqual(OptionOrder.formatScore(0.125, locale: .en), "0.125")
+        XCTAssertEqual(OptionOrder.formatScore(7.375, locale: .vi), "7,375")
+        XCTAssertEqual(OptionOrder.formatScore(8.0 / 3.0, locale: .vi), "2,6667")
+        XCTAssertEqual(OptionOrder.formatScore(8.0 / 3.0, locale: .en), "2.6667")
+        XCTAssertEqual(OptionOrder.formatScore(-0.00001, locale: .vi), "0")
+    }
 }

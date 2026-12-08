@@ -457,7 +457,6 @@ class AttemptReviewIT extends AbstractAttemptDsIT {
                     new QuestionBody.QuestionSetBody(
                             QuestionType.QUESTION_SET,
                             passage,
-                            1,
                             List.of(
                                     new QuestionBody.ChildQuestion(
                                             QuestionType.SINGLE_CHOICE,

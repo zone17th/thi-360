@@ -1336,7 +1336,7 @@
         "type" : "object"
       },
       "AssignClassExamsRequest" : {
-        "description" : "Yêu cầu giao một hoặc nhiều bài thi cho lớp học (UNI-2774)",
+        "description" : "Yêu cầu giao một hoặc nhiều bài thi hoặc bộ đề cho lớp học (UNI-2774, UNI-1785)",
         "properties" : {
           "attemptsGranted" : {
             "format" : "int32",
@@ -1348,7 +1348,16 @@
             "description" : "Tự động cấp cho học viên vào lớp sau; mặc định true",
             "type" : "boolean"
           },
+          "bundleIds" : {
+            "description" : "Danh sách mã bộ đề đang xuất bản cần giao (mỗi bài trong bộ sẽ được cấp cho lớp)",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "examIds" : {
+            "description" : "Danh sách mã bài thi lẻ cần giao (phải có ít nhất một bài thi hoặc một bộ đề)",
             "items" : {
               "format" : "uuid",
               "type" : "string"
@@ -1365,7 +1374,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attemptsGranted", "examIds", "resultView" ],
+        "required" : [ "attemptsGranted", "resultView" ],
         "type" : "object"
       },
       "AssignClassExamsResponse" : {
@@ -1383,6 +1392,70 @@
           }
         },
         "required" : [ "assignments", "totalGrantsCreated" ],
+        "type" : "object"
+      },
+      "AssignableBundleExamRef" : {
+        "description" : "Bài thi thành phần thuộc bộ đề có thể giao cho lớp học (UNI-1785)",
+        "properties" : {
+          "activeInClass" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "examId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "versionNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeInClass", "code", "examId", "name", "versionNo" ],
+        "type" : "object"
+      },
+      "AssignableBundleItem" : {
+        "description" : "Bộ đề đang xuất bản có thể chọn giao cho lớp học (UNI-1785)",
+        "properties" : {
+          "activeInClass" : {
+            "type" : "boolean"
+          },
+          "bundleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "defaultResultView" : {
+            "type" : "string"
+          },
+          "examCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "examKind" : {
+            "$ref" : "#/components/schemas/ExamKindRef"
+          },
+          "exams" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssignableBundleExamRef"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "versionNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeInClass", "bundleId", "code", "defaultResultView", "examCount", "examKind", "exams", "name", "versionNo" ],
         "type" : "object"
       },
       "AssignableExamItem" : {
@@ -1664,6 +1737,9 @@
             "type" : "number"
           },
           "partCode" : {
+            "type" : "string"
+          },
+          "partName" : {
             "type" : "string"
           },
           "practiceScoring" : {
@@ -2108,6 +2184,9 @@
             "type" : "string"
           },
           "partCode" : {
+            "type" : "string"
+          },
+          "partName" : {
             "type" : "string"
           },
           "parts" : {
@@ -2638,10 +2717,6 @@
         "properties" : {
           "answerFormat" : {
             "type" : "string"
-          },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
           },
           "blanks" : {
             "items" : {
@@ -4030,6 +4105,20 @@
         "required" : [ "buildMode", "code", "examId", "name", "scope", "versionNo" ],
         "type" : "object"
       },
+      "BundleCoverUpload" : {
+        "properties" : {
+          "assetId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "url" : {
+            "description" : "Opens the uploaded cover; the cover is attached when creating or updating the bundle",
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetId", "url" ],
+        "type" : "object"
+      },
       "BundleDetailItem" : {
         "description" : "Thông tin một bài thi thành phần trong chi tiết bộ đề (TM 16.4, BS 2)",
         "properties" : {
@@ -4069,6 +4158,9 @@
             "type" : "string"
           },
           "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "partName" : {
             "type" : [ "string", "null" ]
           },
           "questionCount" : {
@@ -4113,6 +4205,13 @@
           },
           "code" : {
             "type" : "string"
+          },
+          "coverAssetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -5488,6 +5587,16 @@
           "autoGrantNewMembers" : {
             "type" : "boolean"
           },
+          "bundleCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "bundleId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "bundleName" : {
+            "type" : [ "string", "null" ]
+          },
           "classId" : {
             "format" : "uuid",
             "type" : "string"
@@ -6183,6 +6292,11 @@
           "code" : {
             "maxLength" : 50,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "coverAssetId" : {
+            "description" : "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; bỏ trống dùng ảnh mặc định",
+            "format" : "uuid",
             "type" : "string"
           },
           "description" : {
@@ -10573,9 +10687,6 @@
           "max" : {
             "type" : "number"
           },
-          "rounded" : {
-            "type" : "number"
-          },
           "total" : {
             "type" : "number"
           }
@@ -12098,7 +12209,7 @@
         "type" : "object"
       },
       "ImportRowResponse" : {
-        "description" : "Chi tiết một dòng trong đợt cấp tài khoản hàng loạt (không bao giờ trả mật khẩu)",
+        "description" : "Chi tiết một dòng trong đợt cấp tài khoản hàng loạt",
         "properties" : {
           "classCode" : {
             "description" : "Mã lớp",
@@ -12135,6 +12246,10 @@
           "id" : {
             "description" : "ID dòng",
             "format" : "uuid",
+            "type" : "string"
+          },
+          "password" : {
+            "description" : "Mật khẩu người quản trị nhập trong tệp (chỉ có ở bước xem trước trước khi xử lý xong)",
             "type" : "string"
           },
           "passwordGenerated" : {
@@ -13037,10 +13152,6 @@
               },
               "type" : "array"
             },
-            "scoringRule" : {
-              "enum" : [ "ALL_OR_NOTHING", "PARTIAL" ],
-              "type" : "string"
-            },
             "shuffleOptions" : {
               "type" : "boolean"
             },
@@ -13061,6 +13172,10 @@
           },
           "code" : {
             "type" : "string"
+          },
+          "coverUrl" : {
+            "description" : "Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định",
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -15567,10 +15682,6 @@
             },
             "type" : "array"
           },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "children" : {
             "items" : {
               "$ref" : "#/components/schemas/PreviewTrialQuestion"
@@ -16983,10 +17094,6 @@
           "$ref" : "#/components/schemas/AttemptQuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "passage" : {
               "type" : "string"
             },
@@ -17003,10 +17110,6 @@
           "$ref" : "#/components/schemas/QuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "children" : {
               "items" : {
                 "$ref" : "#/components/schemas/ChildQuestion"
@@ -18871,21 +18974,11 @@
       },
       "ScoringSettings" : {
         "properties" : {
-          "bandBasis" : {
-            "type" : "string"
-          },
           "bands" : {
             "items" : {
               "$ref" : "#/components/schemas/ScoringBand"
             },
             "type" : "array"
-          },
-          "roundingMode" : {
-            "type" : "string"
-          },
-          "scale" : {
-            "format" : "int32",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -20038,16 +20131,6 @@
           "$ref" : "#/components/schemas/QuestionBody"
         }, {
           "properties" : {
-            "scoreTable" : {
-              "items" : {
-                "type" : "number"
-              },
-              "type" : "array"
-            },
-            "scoringMethod" : {
-              "enum" : [ "PER_STATEMENT", "COUNT_TABLE" ],
-              "type" : "string"
-            },
             "statements" : {
               "items" : {
                 "$ref" : "#/components/schemas/TrueFalseStatement"
@@ -20169,6 +20252,11 @@
           "code" : {
             "maxLength" : 50,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "coverAssetId" : {
+            "description" : "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; null để gỡ ảnh về mặc định",
+            "format" : "uuid",
             "type" : "string"
           },
           "description" : {
@@ -24583,6 +24671,312 @@
           }
         },
         "summary" : "Danh sách bài thi đang bán (PART hoặc SUBJECT, gồm cả bài ôn) có thể đưa vào bộ đề",
+        "tags" : [ "Bundles" ]
+      }
+    },
+    "/api/v1/admin/bundles/covers" : {
+      "post" : {
+        "description" : "Chỉ tạo ảnh. POST hoặc PUT bộ đề với coverAssetId mới gắn ảnh vào bộ đề.",
+        "operationId" : "uploadBundleCover",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "description" : "Tệp ảnh; loại nhận theo chữ ký byte, không theo đuôi",
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BundleCoverUpload"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Tải ảnh bìa bộ đề (jpg, png, webp; tối đa 2 MB, 4.096 px; cạnh ngắn từ 480 px)",
+        "tags" : [ "Bundles" ]
+      }
+    },
+    "/api/v1/admin/bundles/covers/{assetId}" : {
+      "get" : {
+        "operationId" : "getBundleCover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Image bytes"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Xem ảnh bìa bộ đề bản nháp",
         "tags" : [ "Bundles" ]
       }
     },
@@ -29473,6 +29867,157 @@
         "tags" : [ "Admin Classes" ]
       }
     },
+    "/api/v1/admin/classes/{classId}/assignable-bundles" : {
+      "get" : {
+        "operationId" : "listAssignableBundles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssignableBundleItem"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Danh sách các bộ đề đang xuất bản có thể giao cho lớp học",
+        "tags" : [ "Admin Classes" ]
+      }
+    },
     "/api/v1/admin/classes/{classId}/assignable-exams" : {
       "get" : {
         "operationId" : "listAssignableExams",
@@ -29935,7 +30480,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Giao một hoặc nhiều bài thi đang xuất bản cho lớp học",
+        "summary" : "Giao một hoặc nhiều bài thi hoặc bộ đề đang xuất bản cho lớp học",
         "tags" : [ "Admin Classes" ]
       }
     },
@@ -55620,6 +56165,15 @@
           "required" : false,
           "schema" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Lọc theo phạm vi truy cập hiệu lực (MANAGE hoặc EXAM)",
+          "in" : "query",
+          "name" : "access",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "MANAGE", "EXAM" ],
             "type" : "string"
           }
         }, {

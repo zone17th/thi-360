@@ -116,6 +116,8 @@ Khi sinh đề, gắn mã vị trí hoặc nhóm với câu thực tế được
 
 Dùng số thập phân với độ chính xác đủ cho điểm thành phần như 0,125. Cộng điểm trước, làm tròn ở cấp và số chữ số đã cấu hình. Band ghi rõ lấy trên điểm trước hay sau làm tròn. Không có quy tắc quy đổi thì dùng kết quả thô đã xác định.
 
+> BA chốt 08/12 (UNI-3077): không làm tròn điểm cuối, cho mọi kỳ thi. Điểm cuối là tổng chính xác của điểm thành phần, chỉ bỏ số 0 thừa ở cuối; band lấy trên đúng điểm đó. Biểu điểm bỏ thiết lập số chữ số lẻ, cách làm tròn và "band trước/sau làm tròn".
+
 Thiết lập điểm theo cấu trúc bài thi     •     3
 
 THIẾT LẬP BÀI THI     /     YÊU CẦU PHÁT TRIỂN
@@ -129,6 +131,8 @@ Cấu hình nạp và điều kiện
 BCA
 
 Thang tham chiếu 100: tự luận Văn 25; phần tự động 75 gồm Toán 35, Sử 10, Anh 15 và một môn tự chọn 15. Trên cấu trúc 35 / 10 / 20 / 15 câu tương ứng, mức chia đều là 1 / 1 / 0,75 / 1. Chỉ tính mã CA đã chọn. V1 báo điểm trắc nghiệm trên 75. Ảnh chưa nêu trừ điểm sai/bỏ trống hoặc làm tròn câu ngắn: yêu cầu xác nhận quy tắc luyện trước khi công bố điểm.
+
+> BA chốt 08/12 (UNI-3077): câu sai và câu bỏ trống của BCA được 0 điểm, đây là quy tắc chính thức; dòng mặc định mang nguồn "theo tài liệu".
 
 HSA
 
@@ -193,6 +197,8 @@ Tiếng Anh · 2026
 Giáo dục kinh tế và pháp luật · mã 473
 
 26 lựa chọn tối đa 5,2; 6 câu đúng/sai tối đa 4,8. Suy ra 0,2/ý nếu chia đều; cần xác nhận cách chấm một phần trước khi sử dụng.
+
+> BA chốt 08/12 (UNI-3077): câu Đúng/Sai chấm theo bảng đếm ý đúng như THPTQG, quy về 0,8 điểm/câu: 0 / 0,08 / 0,2 / 0,4 / 0,8 cho 0–4 ý đúng. Mẫu SP2E_ECON_LAW_2026 đã đổi theo bảng này.
 
 Nguồn: tệp SP2E (2025+2026), mục 1.3 từng môn và bảng đối chiếu cấu trúc 2026; ảnh Cấu trúc tổng quan SP2E Toán cho giá trị đang hiển thị trong sản phẩm.
 
@@ -320,6 +326,8 @@ Câu nhiều đáp án trong bốn môn trên
 
 Câu 21–25: chọn duy nhất một phương án và phương án đó đúng được nửa điểm câu (0,125 trên thang luyện); chọn đủ và chính xác được 0,25. Chọn lẫn sai hoặc chọn nhiều đáp án đúng nhưng còn thiếu phải có quy tắc được duyệt.
 
+> BA chốt 08/12 (UNI-3077), áp cho câu nhiều đáp án H-SCA: chỉ chọn đúng một phương án và phương án đó đúng được nửa điểm; chọn đủ các phương án đúng được điểm tối đa; mọi trường hợp khác (chọn thiếu từ hai phương án đúng trở lên, chọn lẫn sai) được 0. Nhóm nhiều đáp án của SP2E Toán 2026 vẫn không có mức mặc định, người soạn tự nhập.
+
 Ngữ văn
 
 20 câu đọc hiểu và 2 bài viết. Chưa có điểm từng phần. V1 cho làm đọc hiểu, báo số đúng trên 20 hoặc dùng biểu điểm luyện riêng đã khai báo.
@@ -366,6 +374,8 @@ Kiểm tra điểm nhập, thứ tự và giới hạn từng mức, số câu t
 
 Đổi thứ tự nhóm giữ nguyên quy tắc theo mã nhóm. Thêm, xóa, tách nhóm, đổi dạng hoặc số ý thì hiện chênh lệch cũ/mới và trạng thái “Cần kiểm tra lại” cho dòng bị ảnh hưởng. Mọi dòng tùy chỉnh hợp lệ khác được giữ lại. Khi đổi hẳn mẫu/môn, cho xem trước phần sẽ thay và xác nhận.
 
+> BA chốt 08/12 (UNI-3077): dòng "Cần kiểm tra lại" chặn công bố như dòng chưa đủ quy tắc, tới khi người soạn bấm "Đã kiểm tra" và lưu.
+
 Bước kiểm tra cuối hiển thị thang toàn bài, thang phần V1, điểm tối đa theo nhánh và kết quả chấm thử. Dùng cùng cấu hình trong xem trước, sinh đề và chấm thật. Khi lưu lỗi, giữ bản đang nhập; khi xuất bản lỗi, phiên bản trước tiếp tục có hiệu lực.
 
 Trước khi bỏ trường điểm cũ, chuyển các giá trị và quy tắc thực tế đã dùng của từng phiên bản đề sang biểu điểm riêng của phiên bản đó. Đối chiếu cả điểm tối đa và kết quả chấm thử. Với nhóm ngẫu nhiên từng phụ thuộc điểm của từng câu, bảo toàn các mức khác nhau trong cấu hình của phiên bản đề cũ. Đề thiếu dữ liệu để tái tạo chính xác được đánh dấu “Cần xác nhận biểu điểm” trước khi mở lượt mới.
@@ -408,7 +418,7 @@ HSA chỉ chấm 3 môn đã chọn hoặc Tiếng Anh. QDA chỉ chấm mã đ�
 
 V-ACT đủ 120 câu, thiếu mô hình IRT: cho xem số đúng, chặn kết quả mang nhãn IRT. BCA thiếu quy tắc sai/bỏ trống: đánh dấu đúng dòng cần xác nhận.
 
-> Ghi chú triển khai (2026-12-07, UNI-3061): trong lúc chờ BA xác nhận (câu hỏi 1), mặc định BCA tạm đặt câu sai và câu bỏ trống 0 điểm, dòng mang nhãn quy ước luyện tập. Có quy tắc chính thức thì đổi lại theo tài liệu.
+> Ghi chú triển khai (2026-12-07, UNI-3061): trong lúc chờ BA xác nhận (câu hỏi 1), mặc định BCA tạm đặt câu sai và câu bỏ trống 0 điểm, dòng mang nhãn quy ước luyện tập. BA chốt 08/12 (UNI-3077): sai và bỏ trống 0 điểm là quy tắc chính thức, dòng mang nguồn "theo tài liệu".
 
 07. Chỉ làm phần tự động
 

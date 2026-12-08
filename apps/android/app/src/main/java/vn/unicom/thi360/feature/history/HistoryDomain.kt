@@ -1,20 +1,18 @@
 package vn.unicom.thi360.feature.history
 
 import java.math.BigDecimal
-import java.math.RoundingMode
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import vn.unicom.thi360.core.catalog.CatalogOptionItem
 import vn.unicom.thi360.core.network.generated.model.AttemptChoiceSummary
 import vn.unicom.thi360.core.network.generated.model.AttemptHistoryItem
 import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.feature.myexams.DISPLAY_TIME_ZONE
 import vn.unicom.thi360.feature.myexams.pickLocalizedOrCode
+import vn.unicom.thi360.feature.result.ResultFormat
 
 private val HISTORY_DATE_TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm, dd/MM/yyyy")
 private val HISTORY_DATE_DISPLAY_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -130,7 +128,7 @@ data class FormattedChoiceEntry(
 )
 
 sealed interface FormattedScopeDetail {
-    data class Part(val partCode: String) : FormattedScopeDetail
+    data class Part(val partLabel: String) : FormattedScopeDetail
     data class Subject(val subjectName: String) : FormattedScopeDetail
 }
 
@@ -174,17 +172,8 @@ object HistoryRowFormat {
             (item.state == AttemptHistoryItem.State.PENDING_REVIEW && item.regrading == true)
     }
 
-    fun formatScoreNumber(value: BigDecimal, locale: AppLocale): String {
-        val rounded = value.setScale(2, RoundingMode.HALF_UP)
-        val normalized = if (rounded.compareTo(BigDecimal.ZERO) == 0) BigDecimal.ZERO else rounded
-        val numberLocale = if (locale == AppLocale.EN) Locale.US else Locale.forLanguageTag("vi-VN")
-        val formatter = NumberFormat.getNumberInstance(numberLocale).apply {
-            maximumFractionDigits = 2
-            minimumFractionDigits = 0
-            roundingMode = RoundingMode.HALF_UP
-        }
-        return formatter.format(normalized)
-    }
+    fun formatScoreNumber(value: BigDecimal, locale: AppLocale): String =
+        ResultFormat.formatScore(value, locale)
 
     fun formatScore(item: AttemptHistoryItem, locale: AppLocale): String? {
         if (!shouldShowScore(item)) return null
@@ -206,8 +195,12 @@ object HistoryRowFormat {
         subjectMap: Map<String, CatalogOptionItem>,
         locale: AppLocale,
     ): FormattedScopeDetail? {
-        if (item.scope == HistoryScope.PART.wireValue && !item.partCode.isNullOrBlank()) {
-            return FormattedScopeDetail.Part(item.partCode)
+        if (item.scope == HistoryScope.PART.wireValue) {
+            val partLabel = item.partName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: item.partCode?.trim()?.takeIf { it.isNotEmpty() }
+            if (partLabel != null) {
+                return FormattedScopeDetail.Part(partLabel)
+            }
         }
         if (item.scope == HistoryScope.SUBJECT.wireValue && !item.subjectCode.isNullOrBlank()) {
             val subjectName = resolveCatalogLabel(item.subjectCode, subjectMap, locale)

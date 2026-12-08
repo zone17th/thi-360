@@ -9,7 +9,7 @@ import vn.unicom.thi360.shared.api.FieldError;
 
 /**
  * UNI-3061: điểm không còn thuộc câu hỏi. API ghi câu hỏi trả lỗi rõ tên trường khi còn gửi điểm: điểm của câu, câu
- * con, từng ý Đúng/Sai, từng chỗ trống, từng cặp ghép và bảng điểm Đúng/Sai. Điểm tiêu chí tự luận là hướng dẫn chấm
+ * con, từng ý Đúng/Sai, từng chỗ trống và từng cặp ghép. Điểm tiêu chí tự luận là hướng dẫn chấm
  * tay, không phải điểm của câu, nên vẫn nhận.
  */
 public final class QuestionPointsGuard {
@@ -36,7 +36,6 @@ public final class QuestionPointsGuard {
                         errors.add(error(path + ".statements[" + i + "].points"));
                     }
                 }
-                if (!b.scoreTable().isEmpty()) errors.add(error(path + ".scoreTable"));
             }
             case QuestionBody.ClozeBody b -> {
                 for (int i = 0; i < b.blanks().size(); i++) {
@@ -65,14 +64,13 @@ public final class QuestionPointsGuard {
         }
     }
 
-    /** Thân câu như trả cho trình soạn: bỏ điểm cũ của câu con, từng ý, chỗ trống, cặp ghép và bảng điểm. */
+    /** Thân câu như trả cho trình soạn: bỏ điểm cũ của câu con, từng ý, chỗ trống và cặp ghép. */
     public static QuestionBody strip(QuestionBody body) {
         return switch (body) {
             case null -> null;
             case QuestionBody.TrueFalseBody b -> new QuestionBody.TrueFalseBody(b.type(),
                     b.statements().stream().map(st -> st == null ? null
-                            : new QuestionBody.TrueFalseStatement(st.id(), st.content(), st.answer(), null)).toList(),
-                    b.scoringMethod(), List.of());
+                            : new QuestionBody.TrueFalseStatement(st.id(), st.content(), st.answer(), null)).toList());
             case QuestionBody.ClozeBody b -> new QuestionBody.ClozeBody(b.type(), b.passage(),
                     b.blanks().stream().map(bl -> bl == null ? null
                             : new QuestionBody.ClozeBlank(bl.id(), bl.answers(), null)).toList());
@@ -81,7 +79,7 @@ public final class QuestionPointsGuard {
                             : new QuestionBody.MatchingPair(pair.leftId(), pair.rightId(), null)).toList(),
                     b.reuseRight());
             case QuestionBody.QuestionSetBody b -> new QuestionBody.QuestionSetBody(b.type(), b.passage(),
-                    b.blankNumberStart(), b.children().stream().map(c -> c == null ? null
+                    b.children().stream().map(c -> c == null ? null
                             : new QuestionBody.ChildQuestion(c.type(), c.content(), strip(c.body()), c.solution(),
                                     null, c.gradeItemId(), c.levelItemId(), c.knowledgeItemIds(), c.id())).toList());
             default -> body;

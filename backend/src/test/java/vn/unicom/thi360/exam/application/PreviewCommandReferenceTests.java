@@ -58,9 +58,9 @@ class PreviewCommandReferenceTests {
         for (int i = 0; i < count; i++) {
             UUID id = UUID.randomUUID();
             var unit = new QuestionSourcePort.Unit(id, id.toString(), type, grade, difficulty, List.of(), List.of(),
-                    BigDecimal.ONE, null, null, commands, null, null, null, null, false);
+                    BigDecimal.ONE, null, commands, null, null, null, null, false);
             byBlock.computeIfAbsent(block, ignored -> new ArrayList<>())
-                    .add(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null));
+                    .add(new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null));
         }
     }
 

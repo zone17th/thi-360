@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useMemo } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "@/features/exams/display-number";
+import { formatDisplayScore } from "@/features/exams/display-number";
 import { usePermissions } from "@/features/session/session-provider";
 import { ProfileSupportEntry } from "@/features/support/profile-entry";
 import { type StudentLearning, type UsersApiDeps, USERS_QUERY_KEYS } from "../api";
@@ -111,9 +111,9 @@ function formatAttemptScore(
   if (attempt.status !== "SCORED" || attempt.score == null || !Number.isFinite(attempt.score)) {
     return "—";
   }
-  const formattedScore = format.number(attempt.score, DISPLAY_NUMBER_FORMAT);
+  const formattedScore = formatDisplayScore(format, attempt.score);
   if (attempt.maxScore != null && Number.isFinite(attempt.maxScore)) {
-    return `${formattedScore} / ${format.number(attempt.maxScore, DISPLAY_NUMBER_FORMAT)}`;
+    return `${formattedScore} / ${formatDisplayScore(format, attempt.maxScore)}`;
   }
   return formattedScore;
 }

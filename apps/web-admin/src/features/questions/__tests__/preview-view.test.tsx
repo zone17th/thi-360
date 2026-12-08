@@ -189,40 +189,47 @@ describe("xem trước câu hỏi", () => {
     expect(screen.getByText("1 / 1 part correct")).toBeInTheDocument();
   });
 
-  it("tiêu chí chấm của câu con Bộ câu hỏi: điểm 0,125 hiện 0,13 (vi) và 0.13 (en); câu con không hiện điểm", async () => {
+  it("tiêu chí chấm của câu con Bộ câu hỏi: điểm 0,125 và 8/3 hiện đúng tới 4 chữ số lẻ (vi và en); câu con không hiện điểm", async () => {
     const essayBase = fakeQuestions.require("q-8001");
     if (essayBase.body.type !== "ESSAY") throw new Error("fixture body type changed");
     const essay: QuestionDetail = {
       ...essayBase,
       id: "q-tiny-essay",
-      body: { ...essayBase.body, rubric: [{ id: "r1", description: "Mở bài", points: 0.125 }] },
+      body: {
+        ...essayBase.body,
+        rubric: [
+          { id: "r1", description: "Mở bài", points: 0.125 },
+          { id: "r2", description: "Thân bài", points: 8 / 3 },
+        ],
+      },
     };
     fakeQuestions.insert(essay);
     const set: QuestionDetail = {
       ...fakeQuestions.require("q-0027"),
       id: "q-tiny-set",
-      body: { type: "QUESTION_SET", passage: "Đọc.", blankNumberStart: 1, childIds: [essay.id] },
+      body: { type: "QUESTION_SET", passage: "Đọc.", childIds: [essay.id] },
       children: [essay],
     };
     fakeQuestions.insert(set);
 
     const viewVi = renderWithProviders(<QuestionPreviewView questionId="q-tiny-set" />);
     await screen.findByRole("group", { name: "Xem trước trên trình duyệt máy tính" });
-    expect(screen.queryByText("0,13 điểm")).not.toBeInTheDocument();
     expect(screen.queryByText(/0,125/)).not.toBeInTheDocument();
     await userEvent.type(screen.getByRole("textbox", { name: "Bài làm" }), "Mở bài ngắn");
     await userEvent.click(grade());
     const compare = await screen.findByRole("region", { name: "Đối chiếu với hướng dẫn chấm" });
-    expect(within(compare).getByText("0,13 điểm")).toBeInTheDocument();
+    expect(within(compare).getByText("0,125 điểm")).toBeInTheDocument();
+    expect(within(compare).getByText("2,6667 điểm")).toBeInTheDocument();
     viewVi.unmount();
 
     renderWithProviders(<QuestionPreviewView questionId="q-tiny-set" />, { locale: "en", messages: en });
     await screen.findByRole("group", { name: "Preview in a desktop browser" });
-    expect(screen.queryByText("0.13 points")).not.toBeInTheDocument();
+    expect(screen.queryByText("0.125 points")).not.toBeInTheDocument();
     await userEvent.type(screen.getByRole("textbox", { name: "Your answer" }), "Short opening");
     await userEvent.click(screen.getByRole("button", { name: "Try grading" }));
     const enCompare = await screen.findByRole("region", { name: "Compare with the grading guide" });
-    expect(within(enCompare).getByText("0.13 points")).toBeInTheDocument();
+    expect(within(enCompare).getByText("0.125 points")).toBeInTheDocument();
+    expect(within(enCompare).getByText("2.6667 points")).toBeInTheDocument();
   });
 
   it("Tự luận: không có điểm tự động, hiện Chờ chấm và bảng đối chiếu với hướng dẫn chấm và bài mẫu", async () => {
@@ -257,7 +264,7 @@ describe("xem trước câu hỏi", () => {
     const set: QuestionDetail = {
       ...fakeQuestions.require("q-0027"),
       id: "q-essay-set",
-      body: { type: "QUESTION_SET", passage: "Đọc đoạn trích.", blankNumberStart: 1, childIds: [essay.id] },
+      body: { type: "QUESTION_SET", passage: "Đọc đoạn trích.", childIds: [essay.id] },
       children: [essay],
     };
     fakeQuestions.insert(set);

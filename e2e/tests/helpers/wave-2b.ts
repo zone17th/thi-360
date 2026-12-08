@@ -646,7 +646,7 @@ const MATRIX_SUBJECTS_BY_KIND: Readonly<Record<string, ReadonlySet<string>>> = {
   HSA: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA"]),
   QDA: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA"]),
   BCA: new Set(["TOAN", "SU", "LY", "HOA", "SINH", "DIA"]),
-  VACT: new Set(["TOAN", "VIETNAMESE"]),
+  VACT: new Set(["TOAN", "VIETNAMESE", "ANH", "SCIENTIFIC_THINKING"]),
   // UNI-2876: Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID).
   SP2E: new Set(["TOAN"]),
   SPT: new Set(["TOAN"]),
@@ -1360,7 +1360,7 @@ export function planQuestionsForSections(structure: Structure, subjectCode: stri
             type,
             body: type === "CLOZE"
               ? { type: "CLOZE", passage: `<p>${UNIT_LABEL}đoạn có ${size} chỗ trống của ${code}: ${children.map((_, index) => `[[b${index + 1}]]`).join(" ")}.</p>`, blanks: children.map((_, index) => ({ id: `b${index + 1}`, answers: ["1"] })) }
-              : { type: "QUESTION_SET", passage: `<p>${UNIT_LABEL}ngữ liệu chung của ${code}.</p>`, blankNumberStart: 1, children },
+              : { type: "QUESTION_SET", passage: `<p>${UNIT_LABEL}ngữ liệu chung của ${code}.</p>`, children },
           });
         } else {
           drafts.push({
@@ -1390,13 +1390,12 @@ function bodyOf(
   switch (type) {
     case "MULTIPLE_CHOICE": {
       const count = Math.max(2, Math.min(10, shape?.options ?? 4));
-      return { type, options: Array.from({ length: count }, (_, index) => option(String.fromCharCode(65 + index), index < 2)), scoringRule: "ALL_OR_NOTHING", shuffleOptions: true };
+      return { type, options: Array.from({ length: count }, (_, index) => option(String.fromCharCode(65 + index), index < 2)), shuffleOptions: true };
     }
     case "SHORT_ANSWER":
       return { type, answers: ["1"], inputHint: null, answerFormat: block?.answerFormats?.[0] ?? null };
     case "TRUE_FALSE": {
       const count = Math.max(2, Math.min(8, shape?.statements ?? 4));
-      const method = block?.expectedScoring?.trueFalseMethod ?? "PER_STATEMENT";
       return {
         type,
         statements: Array.from({ length: count }, (_, index) => ({
@@ -1404,7 +1403,6 @@ function bodyOf(
           content: `<p>Mệnh đề ${index + 1}.</p>`,
           answer: index % 2 === 0,
         })),
-        scoringMethod: method,
       };
     }
     case "MATCHING": {

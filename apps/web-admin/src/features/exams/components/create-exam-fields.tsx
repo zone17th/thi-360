@@ -16,6 +16,7 @@ import {
   kindOptionFor,
   scopesForKind,
   type TakenCodes,
+  templatePartName,
   yearsDiffer,
 } from "../create-exam-schema";
 import type { ExamKind, ExamScope, ExamTemplate } from "../types";
@@ -73,16 +74,25 @@ export function usePartNames() {
   const tTsa = useTranslations("exams.tsa.rows.partName");
   const subjects = useReferenceLookup(useContentReference().data);
   const resolvePart = useCallback(
-    (code: string, kind?: string) => {
+    (code: string, kind?: string, templates?: readonly ExamTemplate[]) => {
       if (kind === "TSA" && tTsa.has(code)) return tTsa(code);
       if (isPartCode(code) || t.has(code)) return t(code);
       if (tTsa.has(code)) return tTsa(code);
-      return subjects.subject(code);
+      const subject = subjects.subject(code);
+      if (subject !== code) return subject;
+      if (kind && templates) {
+        const declared = templatePartName(templates, kind, code);
+        if (declared) return declared;
+      }
+      return code;
     },
     [t, tTsa, subjects],
   );
   const partName = useCallback((code: string) => resolvePart(code), [resolvePart]);
-  const partNameFor = useCallback((kind?: string) => (code: string) => resolvePart(code, kind), [resolvePart]);
+  const partNameFor = useCallback(
+    (kind?: string, templates?: readonly ExamTemplate[]) => (code: string) => resolvePart(code, kind, templates),
+    [resolvePart],
+  );
   return { partName, partNameFor };
 }
 

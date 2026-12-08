@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { MULTIPLE_CHOICE_RULES, QUESTION_TYPES, TRUE_FALSE_METHODS } from "@/features/content/types";
+import { QUESTION_TYPES } from "@/features/content/types";
 import { questionHtmlText } from "@thi360/ui/rich-text";
-import { countBlankMarkers, isBlankNumberStart, parsePoints, type EditorBody, type QuestionEditorValues } from "./editor-form";
+import { countBlankMarkers, parsePoints, type EditorBody, type QuestionEditorValues } from "./editor-form";
 import { CHILD_QUESTION_TYPES } from "./editor-types";
 
 /**
@@ -52,7 +52,6 @@ export type EditorErrorKey =
   | "childKnowledgeRequired"
   | "childrenMin"
   | "childContentRequired"
-  | "blankNumberStartInvalid"
   | "gradingGuideRequired"
   | "criterionRequired"
   | "criterionPointsInvalid"
@@ -155,9 +154,6 @@ export function validateBody(
       return;
     }
     case "QUESTION_SET":
-      if (!isBlankNumberStart(body.blankNumberStart)) {
-        issues.push({ path: [...prefix, "blankNumberStart"], message: "blankNumberStartInvalid" });
-      }
       return;
     case "ESSAY": {
       if (blankHtml(body.gradingGuide)) issues.push({ path: [...prefix, "gradingGuide"], message: "gradingGuideRequired" });
@@ -216,15 +212,12 @@ const bodySchema = z.object({
   left: z.array(z.object({ id: z.string(), content: z.string(), rightId: z.string() })),
   right: z.array(z.object({ id: z.string(), content: z.string() })),
   reuseRight: z.boolean(),
-  scoringMethod: z.enum(TRUE_FALSE_METHODS),
-  scoringRule: z.enum(MULTIPLE_CHOICE_RULES),
   gradingGuide: z.string(),
   inputHint: z.string(),
   answerFormat: z.string(),
   rubric: z.array(z.object({ id: z.string(), description: z.string(), points: z.string() })),
   sampleAnswer: z.string(),
   wordLimit: z.string(),
-  blankNumberStart: z.string(),
 });
 
 /** Lược đồ của biểu mẫu: kiểu dữ liệu ở `z.object`, quy tắc nghiệp vụ trong `validateQuestionEditor`. */

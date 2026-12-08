@@ -335,7 +335,7 @@ class MixedQuotaCheckRulesTest {
             String childId = spec.child() ? UUID.randomUUID().toString() : null;
             CountingUnit cu = new CountingUnit(childId, spec.type().name(), "G12", "NB", List.of(), List.of(),
                     BigDecimal.ONE, spec.type().name(), spec.format() == null ? null : spec.format().name(), null, null);
-            poolCandidates.add(new PathCandidate(qId.toString(), 1, null, null, List.of(cu)));
+            poolCandidates.add(new PathCandidate(qId.toString(), 1, null, List.of(cu)));
         }
 
         List<QuestionPick> picks = new ArrayList<>();
@@ -344,11 +344,11 @@ class MixedQuotaCheckRulesTest {
             List<QuestionSourcePort.Unit> units = new ArrayList<>();
             for (UnitSpec spec : witnessSpecs) {
                 units.add(new QuestionSourcePort.Unit(UUID.randomUUID(), null, spec.type(), "G12", "NB",
-                        List.of(), List.of(), BigDecimal.ONE, null, null, 1, null, null, null,
+                        List.of(), List.of(), BigDecimal.ONE, null, 1, null, null, null,
                         spec.format(), false));
             }
             loaded.put(new QuestionSourcePort.VersionKey(setId, 1),
-                    new QuestionSourcePort.Candidate(setId, 1, setId, units, null, null));
+                    new QuestionSourcePort.Candidate(setId, 1, setId, units, null));
             picks.add(new QuestionPick(setId.toString(), 1));
         }
 

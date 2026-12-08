@@ -303,3 +303,154 @@ describe("V-ACT Tư duy khoa học MT như Tiếng Việt, Toán (uniworkos 1767
     expect((sent.blocks as Wire[])[0]).toMatchObject({ questionType: "QUESTION_SET", questionCount: 12, setCount: 4, setSize: 3 });
   });
 });
+
+describe("V-ACT Tiếng Anh MT, không khai khối lớp (uniworkos 1766)", () => {
+  const english = (matrix: Wire | null = matrixOf({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 6 }, { code: "COMPREHENSION", value: 16 }, { code: "APPLICATION", value: 8 }], ...reference })) =>
+    wireSection(
+      "sec-anh",
+      "ANH",
+      [
+        wireBlock("anh-1", { name: "Điền khuyết", questionCount: 5 }),
+        wireBlock("anh-2", { name: "Phát hiện lỗi sai", questionCount: 5 }),
+        wireBlock("anh-3", { name: "Diễn đạt tương đương", questionCount: 5 }),
+        wireBlock("anh-4", { name: "Đọc hiểu – bài đọc 1", questionType: "QUESTION_SET", questionCount: 7, setCount: 1, setSize: 7, childAnswerType: "SINGLE_CHOICE" }),
+        wireBlock("anh-5", { name: "Đọc hiểu – bài đọc 2", questionType: "QUESTION_SET", questionCount: 8, setCount: 1, setSize: 8, childAnswerType: "SINGLE_CHOICE" }),
+      ],
+      { questionCount: 30, matrix, knowledgeScope: { nodeIds: [], competencyCodes: ["VACT-NN-TA"] } },
+    );
+
+  it("mở MT từ mẫu VACT_SUBJECT_ANH: không có bảng Khối lớp và không có nút Thêm điều kiện thêm khối lớp; độ khó nhập ở hai cột Số câu / Tỷ lệ, lưu PERCENT", async () => {
+    const user = userEvent.setup();
+    const { server } = boot({ kind: "VACT", parts: [wirePart([english(matrixOf({ byGrade: [], byDifficulty: [], ...reference }))])] });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull();
+    expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-form-field="GRADE"]')).toBeNull();
+    const difficultySection = screen.getByRole("region", { name: "Độ khó" });
+    expect(within(difficultySection).queryByRole("button", { name: "Thêm điều kiện" })).not.toBeInTheDocument();
+    const difficulty = dimension("Độ khó");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Nhận biết" }), "20");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Thông hiểu" }), "50");
+    await type(user, difficulty.getByRole("textbox", { name: "Tỷ lệ của Vận dụng" }), "30");
+    expect(difficulty.getByLabelText("Nhận biết")).toHaveValue("6");
+    expect(difficulty.getByLabelText("Thông hiểu")).toHaveValue("15");
+    expect(difficulty.getByLabelText("Vận dụng")).toHaveValue("9");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const sent = sectionsOf(putCalls(server)[0]!.body)["sec-anh"]!;
+    expect(sent.matrix).toMatchObject({ unit: "PERCENT", byGrade: [] });
+    expect((sent.blocks as Wire[])[3]).toMatchObject({ questionType: "QUESTION_SET", questionCount: 7, setCount: 1, setSize: 7 });
+    expect((sent.blocks as Wire[])[4]).toMatchObject({ questionType: "QUESTION_SET", questionCount: 8, setCount: 1, setSize: 8 });
+  });
+
+  it("mở trực tiếp từ mẫu chuẩn VACT_SUBJECT_ANH vào MT; chọn nhãn ở Nguồn chùm áp cho cả hai dòng chùm đọc hiểu", async () => {
+    const user = userEvent.setup();
+    const template = rawTemplate("VACT_SUBJECT_ANH");
+    const wireParts = template.structure.parts as unknown as Wire[];
+    const sectionId = (wireParts[0]!.sections as Wire[])[0]!.id as string;
+    const { server } = boot({ kind: "VACT", parts: wireParts, templates: [template], examOverrides: { templateCode: "VACT_SUBJECT_ANH", scope: "SUBJECT" } });
+    openStructure(`?section=${sectionId}`);
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("full-form-notice")).not.toBeInTheDocument();
+    const setSource = document.querySelector('[data-form-field="SET_SOURCE"]') as HTMLElement;
+    expect(setSource).not.toBeNull();
+    await user.click(within(setSource).getByRole("button", { name: "Thêm điều kiện" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Nhãn nguồn/ }));
+    const firstTag = within(setSource).getAllByRole("checkbox")[0]!;
+    await user.click(firstTag);
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const blocks = sectionsOf(putCalls(server)[0]!.body)[sectionId]!.blocks as Wire[];
+    expect(blocks[0]!.tagCodes).toEqual([]);
+    expect((blocks[3]!.tagCodes as string[]).length).toBe(1);
+    expect(blocks[4]!.tagCodes).toEqual(blocks[3]!.tagCodes);
+  });
+
+  it("bài nháp V-ACT Tiếng Anh cũ dạng dòng (có ma trận và nhãn trên từng dòng) mở thiết lập đầy đủ kèm thông báo, không lỗi", async () => {
+    const legacy = wireSection(
+      "sec-anh-legacy",
+      "ANH",
+      [
+        wireBlock("old-1", {
+          name: "Điền khuyết",
+          questionCount: 5,
+          tagCodes: ["ANH_HOAN_THANH_CAU"],
+          matrix: matrixOf({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 3 }, { code: "COMPREHENSION", value: 2 }], ...reference }),
+        }),
+        wireBlock("old-2", {
+          name: "Đọc hiểu – bài đọc 1",
+          questionType: "QUESTION_SET",
+          questionCount: 7,
+          setCount: 1,
+          setSize: 7,
+          childAnswerType: "SINGLE_CHOICE",
+          tagCodes: ["ANH_DOC_HIEU"],
+          matrix: matrixOf({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 1 }, { code: "COMPREHENSION", value: 4 }, { code: "APPLICATION", value: 2 }], ...reference }),
+        }),
+      ],
+      { questionCount: 12, matrix: null, knowledgeScope: { nodeIds: [], competencyCodes: ["VACT-NN-TA"] } },
+    );
+    boot({ kind: "VACT", parts: [wirePart([legacy])] });
+    openStructure("?section=sec-anh-legacy");
+    const notice = await screen.findByTestId("full-form-notice");
+    expect(notice).toHaveAttribute("data-reason", "BLOCK_MATRIX");
+    expect(document.querySelector('[data-form-kind="MATRIX"]')).toBeNull();
+    expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
+  });
+
+  it("nhập tỷ lệ (%) ở Cấu trúc thành phần của V-ACT Tiếng Anh tính kèm 50% của hai chùm cố định (7 + 8 / 30)", async () => {
+    const user = userEvent.setup();
+    const { server } = boot({ kind: "VACT", parts: [wirePart([english()])] });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Điền khuyết" }), "20");
+    expect(await screen.findByText("Tổng tỷ lệ 70%, cần 100%")).toBeInTheDocument();
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Phát hiện lỗi sai" }), "20");
+    expect(await screen.findByText("Tổng tỷ lệ 90%, cần 100%")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    expect(putCalls(server)).toHaveLength(0);
+
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Diễn đạt tương đương" }), "10");
+    await waitFor(() => expect(screen.queryByText(/cần 100%/)).not.toBeInTheDocument());
+    expect(screen.getByRole("textbox", { name: "Số câu của Điền khuyết" })).toHaveValue("6");
+    expect(screen.getByRole("textbox", { name: "Số câu của Phát hiện lỗi sai" })).toHaveValue("6");
+    expect(screen.getByRole("textbox", { name: "Số câu của Diễn đạt tương đương" })).toHaveValue("3");
+
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const blocks = sectionsOf(putCalls(server)[0]!.body)["sec-anh"]!.blocks as Wire[];
+    expect(blocks.map((item) => item.questionCount)).toEqual([6, 6, 3, 7, 8]);
+  });
+
+  it("ẩn khối lớp: sửa độ khó xóa byGrade REFERENCE đã lưu nhưng không xóa âm thầm byGrade REQUIRED", async () => {
+    const user = userEvent.setup();
+    const withRefGrade = english(matrixOf({ byGrade: [{ code: "GRADE_12", value: 30 }], byDifficulty: [{ code: "RECOGNITION", value: 6 }], ...reference }));
+    const { server: serverRef } = boot({ kind: "VACT", parts: [wirePart([withRefGrade])] });
+    const first = openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    await type(user, dimension("Độ khó").getByLabelText("Nhận biết"), "8");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(serverRef)).toHaveLength(1));
+    expect((sectionsOf(putCalls(serverRef)[0]!.body)["sec-anh"]!.matrix as Wire).byGrade).toEqual([]);
+    first.unmount();
+
+    const withReqGrade = english(matrixOf({ byGrade: [{ code: "GRADE_12", value: 30 }], byDifficulty: [{ code: "RECOGNITION", value: 6 }], gradeEnforcement: "REQUIRED", difficultyEnforcement: "REFERENCE" }));
+    const { server: serverReq } = boot({ kind: "VACT", parts: [wirePart([withReqGrade])] });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    await type(user, dimension("Độ khó").getByLabelText("Nhận biết"), "8");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(serverReq)).toHaveLength(1));
+    expect(sectionsOf(putCalls(serverReq)[0]!.body)["sec-anh"]!.matrix).toMatchObject({
+      gradeEnforcement: "REQUIRED",
+      byGrade: [{ code: "GRADE_12", value: 30 }],
+    });
+  });
+});

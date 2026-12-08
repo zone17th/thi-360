@@ -28,8 +28,7 @@ final class ChoiceQuestionTests: XCTestCase {
             ChoiceOption(id: "m2", content: "<p>B</p>"),
             ChoiceOption(id: "m3", content: "<p>C</p>", correct: true),
             ChoiceOption(id: "m4", content: "<p>D</p>")
-        ],
-        scoringRule: .allOrNothing
+        ]
     )
 
     func testLetterMapsToServerId() {
@@ -97,8 +96,7 @@ final class AnswerValueJSONTests: XCTestCase {
             points: 1,
             stem: nil,
             optionOrder: nil,
-            options: [ChoiceOption(id: "m1", content: "1"), ChoiceOption(id: "m3", content: "3")],
-            scoringRule: .partial
+            options: [ChoiceOption(id: "m1", content: "1"), ChoiceOption(id: "m3", content: "3")]
         )
         let clozeItem = QuestionItem.cloze(
             id: "j-cl",
@@ -106,8 +104,7 @@ final class AnswerValueJSONTests: XCTestCase {
             points: 2,
             stem: nil,
             passage: "[[b1]]",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 3
+            blanks: [ClozeBlank(id: "b1")]
         )
         let tfItem = QuestionItem.trueFalse(
             id: "j-tf",

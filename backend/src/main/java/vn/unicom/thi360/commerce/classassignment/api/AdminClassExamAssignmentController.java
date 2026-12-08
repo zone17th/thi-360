@@ -45,10 +45,17 @@ public class AdminClassExamAssignmentController {
         return assignmentService.listAssignableExams(classId);
     }
 
+    @GetMapping("/assignable-bundles")
+    @RequirePermission(Permissions.CLASS_MODIFY)
+    @Operation(summary = "Danh sách các bộ đề đang xuất bản có thể giao cho lớp học")
+    public List<AssignableBundleItem> listAssignableBundles(@PathVariable UUID classId) {
+        return assignmentService.listAssignableBundles(classId);
+    }
+
     @PostMapping("/exam-assignments")
     @ResponseStatus(HttpStatus.CREATED)
     @RequirePermission(Permissions.CLASS_MODIFY)
-    @Operation(summary = "Giao một hoặc nhiều bài thi đang xuất bản cho lớp học")
+    @Operation(summary = "Giao một hoặc nhiều bài thi hoặc bộ đề đang xuất bản cho lớp học")
     public AssignClassExamsResponse assignExams(
             @PathVariable UUID classId,
             @Parameter(description = "Khóa chống gửi trùng (bắt buộc)")

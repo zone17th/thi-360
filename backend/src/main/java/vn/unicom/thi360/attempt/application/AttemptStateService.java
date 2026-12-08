@@ -595,7 +595,7 @@ public class AttemptStateService {
                     new MultipleChoice(
                             type,
                             projectOrderedOptions(attemptId, body.path("options"), item.getOptionOrder()),
-                            textOrNull(body, "scoringRule"));
+                            null);
             case SHORT_ANSWER ->
                     new ShortAnswer(
                             type, textOrNull(body, "inputHint"), textOrNull(body, "answerFormat"));
@@ -607,8 +607,7 @@ public class AttemptStateService {
             case QUESTION_SET ->
                     new QuestionSet(
                             type,
-                            sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")),
-                            intOrNull(body, "blankNumberStart"));
+                            sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")));
             case TRUE_FALSE ->
                     new TrueFalse(type, projectStatements(attemptId, body.path("statements")));
             case MATCHING ->

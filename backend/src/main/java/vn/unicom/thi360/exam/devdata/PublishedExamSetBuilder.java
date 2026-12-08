@@ -284,7 +284,7 @@ public class PublishedExamSetBuilder {
     }
 
     /**
-     * UNI-3061: a template row the documents leave open (BCA wrong/blank, SP2E 2026 multi-answer levels) blocks
+     * UNI-3061: a template row the documents leave open (SP2E 2026 multi-answer levels) blocks
      * publishing. Sample data completes it the most neutral way, no penalty and no partial credit, and labels it a
      * practice convention, the same thing an admin does in the Scoring step.
      */

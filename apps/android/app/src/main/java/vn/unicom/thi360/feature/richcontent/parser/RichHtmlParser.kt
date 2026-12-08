@@ -25,6 +25,7 @@ import vn.unicom.thi360.feature.richcontent.model.RichTableCell
 import vn.unicom.thi360.feature.richcontent.model.RichTableRow
 import vn.unicom.thi360.feature.richcontent.model.RichTextStyle
 import vn.unicom.thi360.feature.richcontent.model.TableHeaderScope
+import vn.unicom.thi360.feature.richcontent.model.resolveBlankNumber
 
 object RichHtmlParser {
     private val ALLOWED_TAGS = setOf(
@@ -75,7 +76,7 @@ object RichHtmlParser {
         options: RichParseOptions = RichParseOptions(),
     ): RichDocument {
         if (html.isEmpty()) {
-            return RichDocument(blocks = emptyList(), blankNumberStart = options.blankNumberStart)
+            return RichDocument(blocks = emptyList(), blankNumbers = options.blankNumbers)
         }
         if (html.length > MAX_CACHEABLE_HTML_LENGTH) {
             return parseWithViolations(html, options).document
@@ -95,7 +96,7 @@ object RichHtmlParser {
     ): RichParseResult {
         if (html.isEmpty()) {
             return RichParseResult(
-                document = RichDocument(blocks = emptyList(), blankNumberStart = options.blankNumberStart),
+                document = RichDocument(blocks = emptyList(), blankNumbers = options.blankNumbers),
                 violations = emptyList(),
             )
         }
@@ -116,7 +117,7 @@ object RichHtmlParser {
 
         val blocks = buildBlocksFromContainer(body, options, depth = 0)
         return RichParseResult(
-            document = RichDocument(blocks = blocks, blankNumberStart = options.blankNumberStart),
+            document = RichDocument(blocks = blocks, blankNumbers = options.blankNumbers),
             violations = violations,
         )
     }
@@ -872,7 +873,7 @@ object RichHtmlParser {
                         val raw = el.attr("data-blank").trim().toIntOrNull()
                         if (raw != null && raw in 1..20) {
                             out += RichInline.Blank(
-                                number = options.blankNumberStart + raw - 1,
+                                number = resolveBlankNumber(raw, options.blankNumbers),
                                 rawNumber = raw,
                             )
                         }

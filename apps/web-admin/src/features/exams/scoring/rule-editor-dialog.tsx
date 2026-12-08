@@ -15,6 +15,7 @@ import {
 import { CircleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { formatDisplayScore } from "../display-number";
 import { DecimalInput } from "./decimal-input";
 import { maxPerQuestion, missingValues, modesFor, roundPoints, ruleForMode, splitExact, withGroupTotal } from "./model";
 import { ruleSummary } from "./rule-summary";
@@ -67,7 +68,7 @@ function RuleEditorBody({ target, onClose, onSave }: { target: RuleEditorTarget 
   const applied = rule && canSplit && splitTotal ? withGroupTotal(rule, groupTotal, scoredCount) : rule;
   const max = maxPerQuestion(applied, units);
   const missing = applied ? missingValues(applied) : ["mode"];
-  const n = (value: number | null) => (value === null ? t("notSet") : format.number(value, { maximumFractionDigits: 6 }));
+  const n = (value: number | null) => (value === null ? t("notSet") : formatDisplayScore(format, value));
   const levelsId = useId();
 
   const patch = (next: Partial<ScoringRule>) => setRule((current) => (current ? { ...current, ...next } : current));

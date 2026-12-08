@@ -50,7 +50,7 @@ class TopicQuotaTest {
         TopicQuota sectionTopic = quota("section-topic", "A");
         TopicQuota groupTopic = quota("group-topic", "A");
         GroupQuota group = new GroupQuota("g", GroupQuota.GroupKind.SINGLE, 1, null, null,
-                null, null, null, List.of(), List.of(), null, null, null, List.of(groupTopic));
+                null, null, null, List.of(), List.of(), null, null, List.of(groupTopic));
         SectionOnPath section = SolverTestFixtures.section("MATH", 1,
                 new SubjectQuota(null, null, List.of(sectionTopic)), group);
         List<PathCandidate> candidates = List.of(candidate("a", "A"), candidate("b", "A"));
@@ -67,7 +67,7 @@ class TopicQuotaTest {
         var section = SolverTestFixtures.section("MATH", 2,
                 new SubjectQuota(null, null, List.of(quota("a", "A"), quota("b", "B"))),
                 GroupQuota.set("set", 1, 2, null));
-        var candidate = new PathCandidate("set1", 1, "set1", null, List.of(
+        var candidate = new PathCandidate("set1", 1, "set1", List.of(
                 new CountingUnit("child1", "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null),
                 new CountingUnit("child2", "SINGLE_CHOICE", null, null, List.of("B"), List.of(), null)));
         var result = solve(section, List.of(candidate));
@@ -79,7 +79,7 @@ class TopicQuotaTest {
     @Test
     void groupQuotasDoNotDoubleCountOneQuestion() {
         GroupQuota group = new GroupQuota("g", GroupQuota.GroupKind.SINGLE, 2, null, null,
-                null, null, null, List.of(), List.of(), null, null, null,
+                null, null, null, List.of(), List.of(), null, null,
                 List.of(quota("a", "A"), quota("b", "B")));
         var section = SolverTestFixtures.section("MATH", 2, group);
         // BE4B-R1-02: chỉ tiêu chủ đề của nhóm là chỉ tiêu riêng → thất bại phía nhóm báo
@@ -96,13 +96,13 @@ class TopicQuotaTest {
         var parent = new SlotParentQuota("parent", null, List.of(), List.of(),
                 List.of(new TopicQuota("topic", List.of("A"), 2, List.of(), List.of(), List.of())));
         var first = new GroupQuota("slot1", GroupQuota.GroupKind.SET, null, null, 1, 1,
-                null, null, List.of(), List.of(), null, null, parent);
+                null, null, List.of(), List.of(), null, parent);
         var second = new GroupQuota("slot2", GroupQuota.GroupKind.SET, null, null, 1, 1,
-                null, null, List.of(), List.of(), null, null, parent);
+                null, null, List.of(), List.of(), null, parent);
         var section = SolverTestFixtures.section("MATH", 2, first, second);
-        var a = new PathCandidate("set1", 1, "set1", null,
+        var a = new PathCandidate("set1", 1, "set1",
                 List.of(new CountingUnit("child1", "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null)));
-        var b = new PathCandidate("set2", 1, "set2", null,
+        var b = new PathCandidate("set2", 1, "set2",
                 List.of(new CountingUnit("child2", "SINGLE_CHOICE", null, null, List.of("A"), List.of(), null)));
         var result = solver.solvePath(SolverTestFixtures.path(section),
                 g -> List.of(g.groupId().equals("slot1") ? a : b), SolveMode.check());
@@ -178,19 +178,19 @@ class TopicQuotaTest {
 
     private static GroupQuota groupWithTopics(String id, int count, TopicQuota... quotas) {
         return new GroupQuota(id, GroupQuota.GroupKind.SINGLE, count, null, null, null, null,
-                null, List.of(), List.of(), null, null, null, List.of(quotas));
+                null, List.of(), List.of(), null, null, List.of(quotas));
     }
     private static TopicQuota quota(String id, String node) {
         return new TopicQuota(id, List.of(node), 1, List.of(), List.of(), List.of());
     }
 
     private static PathCandidate candidate(String id, String... nodes) {
-        return new PathCandidate(id, 1, null, null,
+        return new PathCandidate(id, 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G12", "HARD", List.of(nodes), List.of(), null)));
     }
 
     private static PathCandidate classified(String id, String grade, String difficulty) {
-        return new PathCandidate(id, 1, null, null,
+        return new PathCandidate(id, 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", grade, difficulty, List.of("A"), List.of(), null)));
     }
 }

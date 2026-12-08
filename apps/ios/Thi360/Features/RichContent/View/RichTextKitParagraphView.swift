@@ -443,7 +443,7 @@ enum RichInlineBuilder {
         alignment: NSTextAlignment,
         lineSpacing: CGFloat,
         tabularDigits: Bool,
-        blankNumberStart: Int,
+        blankNumbers: [Int],
         tokens: RichContentTokens,
         traitCollection: UITraitCollection,
         formulaEngine: any FormulaEngine,
@@ -550,7 +550,7 @@ enum RichInlineBuilder {
                 a11yParts.append("\(plainChildren) (\(label))")
 
             case let .blank(ordinal):
-                let displayNumber = blankNumberStart + ordinal - 1
+                let displayNumber = resolveBlankNumber(ordinal: ordinal, blankNumbers: blankNumbers)
                 let chipText = "(\(displayNumber)) ____"
                 let attachment = makeBlankChipAttachment(
                     text: chipText,
@@ -763,7 +763,7 @@ struct RichTextKitParagraphRepresentable: UIViewRepresentable {
     let alignment: NSTextAlignment
     let lineSpacing: CGFloat
     let tabularDigits: Bool
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     var mode: RichContentMode = .answering
     let tokens: RichContentTokens
     let formulaEngine: any FormulaEngine
@@ -780,7 +780,7 @@ struct RichTextKitParagraphRepresentable: UIViewRepresentable {
         let alignment: NSTextAlignment
         let lineSpacing: CGFloat
         let tabularDigits: Bool
-        let blankNumberStart: Int
+        let blankNumbers: [Int]
         let mode: RichContentMode
         let tokens: RichContentTokens
         let contentSizeCategory: UIContentSizeCategory
@@ -829,7 +829,7 @@ struct RichTextKitParagraphRepresentable: UIViewRepresentable {
             alignment: alignment,
             lineSpacing: lineSpacing,
             tabularDigits: tabularDigits,
-            blankNumberStart: blankNumberStart,
+            blankNumbers: blankNumbers,
             tokens: tokens,
             traitCollection: traits,
             formulaEngine: formulaEngine,
@@ -872,7 +872,7 @@ struct RichTextKitParagraphRepresentable: UIViewRepresentable {
             alignment: alignment,
             lineSpacing: lineSpacing,
             tabularDigits: tabularDigits,
-            blankNumberStart: blankNumberStart,
+            blankNumbers: blankNumbers,
             mode: mode,
             tokens: tokens,
             contentSizeCategory: traits.preferredContentSizeCategory,

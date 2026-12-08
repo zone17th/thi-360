@@ -1,5 +1,4 @@
 import type { components } from "@thi360/api-client";
-import type { MultipleChoiceRule, TrueFalseMethod } from "@/features/content/types";
 import type { ChildQuestionType, SaveChildQuestionRequest } from "./editor-types";
 import { isAnswerFormat, type QuestionBody } from "./types";
 
@@ -11,6 +10,7 @@ import { isAnswerFormat, type QuestionBody } from "./types";
  * UNI-3061: điểm không còn thuộc câu hỏi. Khi đọc, điểm cũ (nếu có) bị bỏ; khi ghi, thân câu được dựng lại từng trường
  * nên không bao giờ mang điểm của câu con, ý Đúng/Sai, ô trống, cặp ghép hay bảng điểm (máy chủ trả 422
  * `QUESTION_POINTS_REMOVED`). Điểm tiêu chí Tự luận là hướng dẫn chấm tay nên vẫn gửi.
+ * UNI-3077: cách chấm Nhiều đáp án và Đúng/Sai cũng thuộc biểu điểm của bài; trường cũ trong dữ liệu đọc vào bị bỏ qua.
  */
 
 export type ApiQuestionBody = NonNullable<components["schemas"]["QuestionDetail"]["body"]>;
@@ -40,26 +40,19 @@ export interface WireChild {
 
 export type WireBody =
   | { type: "SINGLE_CHOICE"; options?: WireChoice[] | null; shuffleOptions?: boolean | null }
-  | {
-      type: "MULTIPLE_CHOICE";
-      options?: WireChoice[] | null;
-      scoringRule?: MultipleChoiceRule | null;
-      shuffleOptions?: boolean | null;
-    }
+  | { type: "MULTIPLE_CHOICE"; options?: WireChoice[] | null; shuffleOptions?: boolean | null }
   | { type: "SHORT_ANSWER"; answers?: string[] | null; inputHint?: string | null; answerFormat?: string | null }
   | {
       type: "CLOZE";
       passage?: string | null;
       blanks?: { id?: string | null; answers?: string[] | null; points?: number | null }[] | null;
     }
-  | { type: "QUESTION_SET"; passage?: string | null; blankNumberStart?: number | null; children?: WireChild[] | null }
+  | { type: "QUESTION_SET"; passage?: string | null; children?: WireChild[] | null }
   | {
       type: "TRUE_FALSE";
       statements?:
         | { id?: string | null; content?: string | null; answer?: boolean | null; points?: number | null }[]
         | null;
-      scoringMethod?: TrueFalseMethod | null;
-      scoreTable?: number[] | null;
     }
   | {
       type: "MATCHING";
@@ -105,7 +98,6 @@ export function fromWireBody(wire: WireBody, childIds: readonly string[] = []): 
       return {
         type: "MULTIPLE_CHOICE",
         options: (wire.options ?? []).map(choice),
-        scoringRule: wire.scoringRule ?? "ALL_OR_NOTHING",
         ...(wire.shuffleOptions === false ? { shuffleOptions: false } : {}),
       };
     case "SHORT_ANSWER":
@@ -126,7 +118,6 @@ export function fromWireBody(wire: WireBody, childIds: readonly string[] = []): 
       return {
         type: "QUESTION_SET",
         passage: wire.passage ?? "",
-        blankNumberStart: wire.blankNumberStart ?? 1,
         childIds: childIds.length > 0 ? [...childIds] : (wire.children ?? []).flatMap((child) => (child.id ? [child.id] : [])),
       };
     case "TRUE_FALSE":
@@ -137,7 +128,6 @@ export function fromWireBody(wire: WireBody, childIds: readonly string[] = []): 
           content: statement.content ?? "",
           answer: statement.answer ?? false,
         })),
-        scoringMethod: wire.scoringMethod ?? "PER_STATEMENT",
       };
     case "MATCHING":
       return {
@@ -195,7 +185,6 @@ export function toWireBody(
       return {
         type: "QUESTION_SET",
         passage: body.passage,
-        blankNumberStart: body.blankNumberStart,
         children: children.map((child) => toWireChild(child, ids)),
       };
     case "SINGLE_CHOICE":
@@ -208,7 +197,6 @@ export function toWireBody(
       return {
         type: "MULTIPLE_CHOICE",
         options: body.options.map(({ id, content, correct }) => ({ id, content, correct })),
-        scoringRule: body.scoringRule,
         ...(body.shuffleOptions === undefined ? {} : { shuffleOptions: body.shuffleOptions }),
       };
     case "SHORT_ANSWER":
@@ -228,7 +216,6 @@ export function toWireBody(
       return {
         type: "TRUE_FALSE",
         statements: body.statements.map(({ id, content, answer }) => ({ id, content, answer })),
-        scoringMethod: body.scoringMethod,
       };
     case "MATCHING":
       return {

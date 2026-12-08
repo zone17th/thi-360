@@ -398,9 +398,9 @@ class TestExamSeedIT extends AbstractIntegrationTest {
             softly.assertThat(result.path("status").asText()).as("%s: %s", code, codes(result)).isEqualTo("VALID");
             Set<String> expected = EXPECTED_VALID_CODES.getOrDefault(code, Set.of());
             if ("TEST-VACT-01".equals(code)) {
-                // VACT_FULL distribution tables are all REFERENCE (spec 2B 5.1): the ANH section's
-                // block matrices and the section matrices are advisory, so the solver's witness may or may
-                // not hit them. Every emitted issue must be a WARNING DISTRIBUTION_DEVIATION; none is allowed.
+                // VACT_FULL distribution tables are all REFERENCE (spec 2B 5.1; ANH matrix moved to section level in
+                // V202612081300): the section matrices are advisory, so the solver's witness may or may not hit them.
+                // Every emitted issue must be a WARNING DISTRIBUTION_DEVIATION; none is allowed.
                 softly.assertThat(codes(result)).as(code).isSubsetOf("DISTRIBUTION_DEVIATION");
                 softly.assertThat(result.path("groups").findValues("issues").stream()
                         .flatMap(issues -> java.util.stream.StreamSupport.stream(issues.spliterator(), false))

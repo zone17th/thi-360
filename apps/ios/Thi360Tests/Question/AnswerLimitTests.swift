@@ -26,8 +26,7 @@ final class AnswerLimitTests: XCTestCase {
             points: 1,
             stem: nil,
             passage: "[[b1]]",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 1
+            blanks: [ClozeBlank(id: "b1")]
         )
         let clozeVal = AnswerValues.cloze(item: clozeItem, blanks: ["b1": "10\u{0000}0"])
         XCTAssertEqual(clozeVal.clozeBlanks["b1"], "100")

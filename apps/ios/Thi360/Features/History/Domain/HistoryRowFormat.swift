@@ -80,15 +80,7 @@ enum HistoryRowFormat {
     }
 
     static func formatScoreNumber(_ value: Double, locale: AppLocale) -> String {
-        let rounded = (value * 100.0).rounded() / 100.0
-        let normalized = rounded == 0 ? 0.0 : rounded
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
-        formatter.usesGroupingSeparator = false
-        formatter.decimalSeparator = (locale == .en) ? "." : ","
-        return formatter.string(from: NSNumber(value: normalized)) ?? String(normalized)
+        ResultFormat.formatScore(value, locale: locale)
     }
 
     static func formatScore(
@@ -164,13 +156,14 @@ enum HistoryRowFormat {
         }
 
         if rawScope == "PART",
-           let partCode = item.partCode?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !partCode.isEmpty
+           let partLabel = [item.partName, item.partCode]
+               .compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) })
+               .first(where: { !$0.isEmpty })
         {
             let detail = MyExamsStrings.text(
                 "history.scopeDetails.PART",
                 locale: locale,
-                replacements: ["code": partCode],
+                replacements: ["code": partLabel],
                 bundle: bundle
             )
             return "\(scopeLabel) · \(detail)"

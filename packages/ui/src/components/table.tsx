@@ -324,7 +324,8 @@ export function Table<TData>({
       {...(overflows ? { role: "region", ...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": ariaLabel }), tabIndex: 0 } : null)}
       data-overflows={overflows || undefined}
       className={cn(
-        "overflow-x-auto",
+        // `relative`: giữ phần tử `position: absolute` (như `sr-only` trong ô bảng) nằm trong khung cuộn ngang.
+        "relative overflow-x-auto",
         // `isolate`: ô ghim (`z-1`) không trồi lên phần tử bên ngoài bảng, và vòng focus của khung vẽ trên ô ghim.
         pinned && "group/table isolate [container-type:scroll-state]",
         focusRingInset,

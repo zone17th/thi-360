@@ -92,8 +92,7 @@
       "content" : "<p>Mapid set</p>",
       "questionBody" : {
         "type" : "QUESTION_SET",
-        "passage" : "<p>Mapid context</p>",
-        "blankNumberStart" : 1
+        "passage" : "<p>Mapid context</p>"
       },
       "attachments" : [ ]
     }, {
@@ -328,8 +327,7 @@
       "content" : "<p>Reading set</p>",
       "questionBody" : {
         "type" : "QUESTION_SET",
-        "passage" : "<p>Reading context literature_social 1 1</p>",
-        "blankNumberStart" : null
+        "passage" : "<p>Reading context literature_social 1 1</p>"
       },
       "attachments" : [ ]
     }, {

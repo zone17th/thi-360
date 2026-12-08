@@ -31,7 +31,7 @@ class PreviewSnapshotStoreTest {
         UUID questionId = UUID.randomUUID();
         var unit = new QuestionSourcePort.Unit(questionId, "ref", QuestionType.SINGLE_CHOICE, "G12",
                 "EASY", List.of(), List.of(), java.math.BigDecimal.ONE);
-        var candidate = new QuestionSourcePort.Candidate(questionId, 3, null, List.of(unit), null, null);
+        var candidate = new QuestionSourcePort.Candidate(questionId, 3, null, List.of(unit), null);
         var version = new QuestionSourcePort.Version(new QuestionSourcePort.VersionKey(questionId, 3),
                 new ObjectMapper().createObjectNode().put("content", "snapshot"), "CODE", Map.of());
         var part = new PreviewSnapshotStore.PartSnapshot(

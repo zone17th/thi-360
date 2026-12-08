@@ -95,6 +95,7 @@ class UnitGroupingTest {
         assertEquals(2, groups[1].units.size)
         val setSliceB = groups[1].units[0].questionItem as QuestionItem.QuestionSet
         assertEquals(listOf(c2.toString()), setSliceB.children.map { it.id })
+        assertEquals(listOf(51, 52), setSliceB.effectiveBlankNumbers)
         assertEquals("<p>Ngữ liệu chung</p>", setSliceB.passage)
         assertEquals(leaf3.toString(), groups[1].units[1].questionItem.id)
     }

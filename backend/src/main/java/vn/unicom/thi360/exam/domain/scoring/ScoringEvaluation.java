@@ -78,6 +78,12 @@ public final class ScoringEvaluation {
         }
     }
 
+    /**
+     * Khoảng hở lớn hơn mức này giữa hai band liền nhau được cảnh báo. Điểm cuối không làm tròn nên không còn "chữ số
+     * lẻ hiển thị" để suy ra mức liền kề; band viết tới 0,01 ([0; 4,99] rồi [5; 10]) được coi là liền nhau.
+     */
+    static final BigDecimal BAND_GAP_STEP = new BigDecimal("0.01");
+
     private ScoringEvaluation() {
     }
 
@@ -210,7 +216,7 @@ public final class ScoringEvaluation {
             return issues;
         }
         if (row != null && row.isNeedsReview()) {
-            issues.add(new Issue("SCORING_NEEDS_REVIEW", blockId, null, false, List.of()));
+            issues.add(new Issue("SCORING_NEEDS_REVIEW", blockId, null, true, List.of()));
         }
         if (rule.mode() == ScoringMode.QUESTION_POINTS || basis == ScoringBasis.NEEDS_CONFIRMATION) {
             issues.add(new Issue("SCORING_NEEDS_CONFIRMATION", blockId, null, false, List.of()));
@@ -289,7 +295,6 @@ public final class ScoringEvaluation {
         if (settings == null) return issues;
         List<ScoringSettings.Band> bands = settings.bands().stream()
                 .sorted((a, b) -> compareNullable(a.from(), b.from())).toList();
-        BigDecimal step = BigDecimal.ONE.movePointLeft(settings.effectiveScale());
         for (int i = 0; i < bands.size(); i++) {
             ScoringSettings.Band band = bands.get(i);
             String field = "settings.bands[" + i + "]";
@@ -304,7 +309,7 @@ public final class ScoringEvaluation {
             if (band.from().compareTo(previous.to()) <= 0) {
                 issues.add(new Issue("SCORING_BAND_OVERLAP", null, field, true,
                         List.of(previous.label(), band.label())));
-            } else if (band.from().subtract(previous.to()).compareTo(step) > 0) {
+            } else if (band.from().subtract(previous.to()).compareTo(BAND_GAP_STEP) > 0) {
                 issues.add(new Issue("SCORING_BAND_GAP", null, field, false,
                         List.of(previous.to().toPlainString(), band.from().toPlainString())));
             }

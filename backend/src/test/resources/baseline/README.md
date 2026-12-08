@@ -35,3 +35,10 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
     hoặc hết lỗi (HSA, QDA, V-SAT Toán, HSA Toán theo môn).
   - Cảnh báo `SCORING_MISMATCH` cho câu mồi lệch điểm (`BASE-SP2E-DECOY-UNEVEN`, câu nhiều đáp án SP2E) nay lọt vào nguồn.
   - Bộ giải chọn câu khác: đề SP2E-structure, kết quả chấm SP2E-structure và lệch chỉ tiêu khối lớp của H-SCA Toán.
+- 2026-12-08, UNI-3077 (bỏ quy tắc chấm khỏi câu hỏi: `scoringRule` câu nhiều đáp án, `scoringMethod`/`scoreTable` câu Đúng/Sai;
+  bỏ kiểm tra `SCORING_MISMATCH`). `productSha256` là cây `src/main` lúc ghi. Chỉ `expected/check/` đổi:
+  HSCA_SUBJECT_TOAN, SPT_MATH_2025, THPTQG_MATH_2025, VSAT_SUBJECT_TOAN mất cảnh báo `SCORING_MISMATCH` (nhóm POINTS thành PASS,
+  `issueCount` giảm); mã `uuid-n` đánh lại theo thứ tự xuất hiện. `paper/`, `grading/`, `solver/` không đổi.
+- 2026-12-08, UNI-3078 PR2 (gộp UNI-3077 chấm điểm theo bài, bỏ quy tắc chấm khỏi câu hỏi, UNI-1766 V-ACT Tiếng Anh ma trận).
+  Chỉ `expected/grading/` đổi: `displayScore` không còn làm tròn 2 chữ số (giữ tối đa 10 chữ số lẻ của `ExactRational.toDecimal`),
+  `gradingDetail` bỏ `scoringRule` của câu hỏi và mang `scoringMethod` của biểu điểm bài (Đúng/Sai `PER_STATEMENT`/`COUNT_TABLE`).

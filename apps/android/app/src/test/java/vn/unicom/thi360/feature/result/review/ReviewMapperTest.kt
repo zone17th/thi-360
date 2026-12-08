@@ -340,6 +340,7 @@ class ReviewMapperTest {
         val mixedSet = groups[1].item as QuestionItem.QuestionSet
         assertEquals(1, mixedSet.children.size)
         assertEquals(gradedChildId.toString(), mixedSet.children.single().id)
+        assertEquals(listOf(4, 5), mixedSet.effectiveBlankNumbers)
         assertEquals(ItemOutcome.WRONG, groups[1].outcome)
 
         assertFalse(groups.any { it.id == pendingEssayId.toString() })

@@ -331,7 +331,6 @@ function makeVsatReviewPartialFixture() {
         content: "<p>Match each term in column A with its best description in column B.</p>",
         attachments: [],
         body: {
-          scoringRule: "PARTIAL",
           left: [
             { id: "l1", content: "<p>Solar grid</p>" },
             { id: "l2", content: "<p>Rain garden</p>" },

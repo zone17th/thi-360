@@ -16,7 +16,7 @@ import {
 import { AlertCircle, ArrowLeft, ChevronLeft, ChevronRight, Send } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "../display-number";
+import { formatDisplayScore } from "../display-number";
 import {
   buildSetAnswerValue,
   extractTrialScoring,
@@ -487,7 +487,7 @@ function TrialPartBody({
           )}
           {part.points != null && (
             <span>
-              · {t("partPoints", { points: format.number(part.points, DISPLAY_NUMBER_FORMAT) })}
+              · {t("partPoints", { points: formatDisplayScore(format, part.points) })}
             </span>
           )}
         </div>

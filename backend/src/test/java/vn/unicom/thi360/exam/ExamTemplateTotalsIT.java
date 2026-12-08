@@ -181,17 +181,18 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
             assertThat(quota.path("count").asInt()).isEqualTo(quotaCounts[i]);
             assertThat(quota.path("difficultyCodes").get(0).asText()).isEqualTo(quotaLevels[i]);
         }
-        JsonNode englishBlocks = sections.get(1).path("blocks");
-        int[][] englishDifficulties = {{3, 2, 0}, {0, 5, 0}, {0, 1, 4}, {1, 4, 2}, {2, 4, 2}};
+        // uniworkos 1766: V-ACT English moved its reference difficulty matrix to section level (no grade row) and dropped
+        // default row matrix/tags so it opens in the matrix form like the other V-ACT subjects.
+        JsonNode english = sections.get(1);
+        JsonNode englishBlocks = english.path("blocks");
         assertThat(englishBlocks.size()).isEqualTo(5);
-        for (int i = 0; i < englishDifficulties.length; i++) {
-            JsonNode matrix = englishBlocks.get(i).path("matrix");
-            assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
-            int[] values = englishDifficulties[i];
-            assertMatrix(matrix.path("byDifficulty"), List.of("NB", "TH", "VD"),
-                    List.of(values[0], values[1], values[2]));
+        for (JsonNode block : englishBlocks) {
+            assertThat(block.path("matrix").isMissingNode() || block.path("matrix").isNull()).isTrue();
+            assertThat(block.path("tagCodes")).isEmpty();
         }
-        for (int i : new int[]{0, 2, 3, 4}) {
+        assertThat(english.path("matrix").path("byGrade")).isEmpty();
+        assertMatrix(english.path("matrix").path("byDifficulty"), List.of("NB", "TH", "VD"), List.of(6, 16, 8));
+        for (int i : new int[]{0, 1, 2, 3, 4}) {
             JsonNode matrix = sections.get(i).path("matrix");
             assertThat(matrix.path("difficultyEnforcement").asText()).as("section %d", i).isEqualTo("REFERENCE");
             assertThat(matrix.path("unit").asText()).as("section %d", i).isEqualTo("COUNT");
@@ -392,7 +393,7 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void sp2e2026HistoryAndEconomicsUsePerStatementScoring() throws Exception {
+    void sp2e2026HistoryScoresPerStatementAndEconomicsByTheCountTable() throws Exception {
         for (String code : List.of("SP2E_SU_2026", "SP2E_ECON_LAW_2026")) {
             var row = jdbc.queryForMap("SELECT expert_note, structure::text AS document FROM exam.exam_template WHERE code=?", code);
             assertThat(row.get("expert_note")).isNotNull();
@@ -401,7 +402,14 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
             assertThat(block.path("questionCount").asInt()).isEqualTo(6);
             assertThat(block.path("itemShape").path("statements").asInt()).isEqualTo(4);
             assertThat(block.path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("0.8");
-            assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("PER_STATEMENT");
+            if ("SP2E_SU_2026".equals(code)) {
+                assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("PER_STATEMENT");
+            } else {
+                // UNI-3077 (BA 08/12): the THPTQG count table, 0 / 0,08 / 0,2 / 0,4 / 0,8 on 0,8 per question.
+                assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("COUNT_TABLE");
+                assertThat(block.path("expectedScoring").path("trueFalseTable").toString())
+                        .isEqualTo("[0.1,0.25,0.5,1]");
+            }
             assertThat(parts.get(0).path("maxPoints").decimalValue()).isEqualByComparingTo("5.2");
             assertThat(parts.get(1).path("maxPoints").decimalValue()).isEqualByComparingTo("4.8");
         }

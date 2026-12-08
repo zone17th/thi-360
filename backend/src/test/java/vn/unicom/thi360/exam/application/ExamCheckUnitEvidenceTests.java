@@ -119,4 +119,35 @@ class ExamCheckUnitEvidenceTests {
                 .get(0L).stream().map(ExamCheckUnitEvidence.OwnedFact::fact).toList();
         assertThat(rules.witnessIssues(thptqg)).isEmpty();
     }
+
+    /** UNI-3077: multiple choice and True/False carry no scoring rule in the bank; a body without one is playable. */
+    @Test
+    void choiceAndTrueFalseWithoutBankScoringArePlayable() throws Exception {
+        var mapper = new ObjectMapper();
+        var document = new ExamStructureCodec(mapper).read("""
+                {"parts":[{"id":"p","sections":[{"id":"s","subjectCode":"TOAN","questionCount":2,
+                  "blocks":[{"id":"b","questionType":"MULTIPLE_CHOICE","questionCount":2}]}]}]}
+                """);
+        UUID multiple = UUID.randomUUID(), trueFalse = UUID.randomUUID();
+        var source = mock(QuestionSourcePort.class);
+        when(source.loadVersions(anyList())).thenReturn(List.of(
+                new QuestionSourcePort.Version(new QuestionSourcePort.VersionKey(multiple, 1), mapper.readTree(
+                        "{\"body\":{\"type\":\"MULTIPLE_CHOICE\",\"options\":[{\"correct\":true},{\"correct\":true},"
+                                + "{\"correct\":false}]}}"), "MC", Map.of()),
+                new QuestionSourcePort.Version(new QuestionSourcePort.VersionKey(trueFalse, 1), mapper.readTree(
+                        "{\"body\":{\"type\":\"TRUE_FALSE\",\"statements\":[{\"answer\":true},{\"answer\":false}]}}"),
+                        "TF", Map.of())));
+        var witness = new SubjectWitness("TOAN", 2, List.of(new GroupWitness("b",
+                List.of(new QuestionPick(multiple.toString(), 1), new QuestionPick(trueFalse.toString(), 1)))));
+        var path = new PathResult(SolvePath.of(0, List.of()), SolveStatus.VALID, null, null, null,
+                List.of(witness), List.of(), null);
+        var facts = ExamCheckUnitEvidence.witnessFacts(source,
+                mock(vn.unicom.thi360.questionbank.spi.QuestionAttachmentPort.class), document, List.of(path), Map.of())
+                .get(0L);
+        assertThat(facts).extracting(ExamCheckRules.WitnessFact::hasAnswerKey).containsExactly(true, true);
+        assertThat(facts).extracting(ExamCheckRules.WitnessFact::hasScoringRule).containsOnlyNulls();
+        var rules = new ExamCheckRules(mapper, new vn.unicom.thi360.exam.domain.Exam(UUID.randomUUID(), "E", "E", null,
+                "FULL", "SHARED", 60, null, "RAW", java.time.Instant.now(), UUID.randomUUID()), document);
+        assertThat(rules.witnessIssues(facts)).isEmpty();
+    }
 }

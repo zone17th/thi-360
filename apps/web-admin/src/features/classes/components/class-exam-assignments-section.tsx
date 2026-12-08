@@ -38,6 +38,7 @@ export interface ClassExamAssignmentsSectionProps {
     ClassesApiDeps,
     | "listClassExamAssignments"
     | "listAssignableClassExams"
+    | "listAssignableClassBundles"
     | "assignClassExams"
     | "updateClassExamAssignment"
     | "revokeClassExamAssignment"
@@ -69,6 +70,7 @@ export function ClassExamAssignmentsSection({
   const refreshAssignments = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: CLASSES_QUERY_KEYS.examAssignments(classId) });
     void queryClient.invalidateQueries({ queryKey: CLASSES_QUERY_KEYS.assignableExams(classId) });
+    void queryClient.invalidateQueries({ queryKey: CLASSES_QUERY_KEYS.assignableBundles(classId) });
   }, [classId, queryClient]);
 
   const updateMutation = useMutation({
@@ -175,6 +177,14 @@ export function ClassExamAssignmentsSection({
                   .filter(Boolean)
                   .join(" · ")}
               </span>
+              {item.bundleCode && item.bundleName && (
+                <span className="line-clamp-1 text-caption text-primary-text">
+                  {t("examAssignments.fromBundle", {
+                    code: item.bundleCode,
+                    name: item.bundleName,
+                  })}
+                </span>
+              )}
               {item.note && (
                 <span className="line-clamp-1 text-caption text-text-secondary">{item.note}</span>
               )}
@@ -357,6 +367,14 @@ export function ClassExamAssignmentsSection({
               ) : undefined
             }
             meta={[
+              ...(item.bundleCode && item.bundleName
+                ? [
+                    {
+                      label: t("assignExamsDialog.bundleTag"),
+                      value: `${item.bundleCode} · ${item.bundleName}`,
+                    },
+                  ]
+                : []),
               {
                 label: t("examAssignments.tableAttempts"),
                 value: String(item.attemptsGranted),
@@ -466,6 +484,7 @@ export function ClassExamAssignmentsSection({
         classId={classId}
         classCode={classCode}
         listAssignableClassExams={deps.listAssignableClassExams}
+        listAssignableClassBundles={deps.listAssignableClassBundles}
         assignClassExams={deps.assignClassExams}
         onAssigned={refreshAssignments}
       />

@@ -2,14 +2,14 @@
 
 import { cn, focusRing, StatusChip, Tooltip, type StatusTone } from "@thi360/ui";
 import { CircleCheck, CircleHelp, CircleX } from "lucide-react";
-import { useLocale, useTranslations, type RichTranslationValues, type TranslationValues } from "next-intl";
+import { useFormatter, useLocale, useTranslations, type RichTranslationValues, type TranslationValues } from "next-intl";
 import Link from "next/link";
 import { cloneElement, Fragment, isValidElement, useCallback, useId, useMemo, type ReactNode } from "react";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
 import { normalizeUiLocale } from "@thi360/web-kit/preferences";
 import { blockFilterConfig, combinationLabel, findBlockContext, findSectionById, type ChoiceNameResolver } from "../check";
 import { type ChangeLevel, parseChangeWhere } from "../change-where";
-import { roundForDisplay } from "../display-number";
+import { formatDisplayScore, roundForDisplay } from "../display-number";
 import { useExamStructure } from "../queries";
 import type { BlockCheckResult, CheckIssue, CheckIssueCode, ExamPathRef, PathCheckResult } from "../review-types";
 import { ExamContentText } from "./exam-content-text";
@@ -217,6 +217,7 @@ function useIssueTranslate(exam?: Pick<ExamDetail, "parts">, marked = false) {
   const competencies = useContentReference().data?.competencies;
   const mapidIssue = useMapidIssueText(exam, marked);
   const answerQuotaLabel = useAnswerQuotaLabel();
+  const format = useFormatter();
   const uiLocale = normalizeUiLocale(useLocale());
   return useMemo(() => {
     const build = (issue: CheckIssue, rich: boolean, partOverride?: ReactNode) => {
@@ -266,6 +267,11 @@ function useIssueTranslate(exam?: Pick<ExamDetail, "parts">, marked = false) {
       const segment = issue.segmentCode
         ? ((exam?.parts.find((part) => part.id === issue.partId)?.displaySegments ?? []).find((item) => item.code === issue.segmentCode)?.name ?? "")
         : "";
+      const isScoreIssue =
+        issue.code === "PART_POINTS_MISMATCH" ||
+        issue.code === "POINTS_TOTAL_MISMATCH" ||
+        issue.code === "SCALE_INCLUDES_EXCLUDED_PART" ||
+        (issue.code === "DISPLAY_SEGMENT_MISMATCH" && issue.dimension === "POINTS");
       const values: Record<string, ReactNode> = {
         block: blockText,
         subject,
@@ -280,11 +286,11 @@ function useIssueTranslate(exam?: Pick<ExamDetail, "parts">, marked = false) {
         bucket,
         hasBucket: bucket ? "yes" : "no",
         dimension: issue.dimension ?? "NONE",
-        required: roundForDisplay(required),
-        available: roundForDisplay(available),
+        required: isScoreIssue ? formatDisplayScore(format, required) : roundForDisplay(required),
+        available: isScoreIssue ? formatDisplayScore(format, available) : roundForDisplay(available),
         missing: roundForDisplay(Math.max(0, required - available)),
         hasCount: issue.required == null || issue.available == null ? "no" : "yes",
-        excluded: roundForDisplay(issue.excludedPoints ?? 0),
+        excluded: formatDisplayScore(format, issue.excludedPoints ?? 0),
         hasExcluded: issue.required == null || issue.available == null || issue.excludedPoints == null ? "no" : "yes",
         seconds: issue.timeLimitSeconds ?? 0,
         answerType: issue.answerType ? answerQuotaLabel(issue.answerType, issue.answerFormats ?? []) : "",
@@ -337,7 +343,7 @@ function useIssueTranslate(exam?: Pick<ExamDetail, "parts">, marked = false) {
         return marked ? markedContent(rich) : rich;
       },
     };
-  }, [t, tNoCount, tReview, tFormat, lookup, competencies, exam, mapidIssue, marked, uiLocale, answerQuotaLabel]);
+  }, [t, tNoCount, tReview, tFormat, lookup, competencies, exam, mapidIssue, marked, uiLocale, answerQuotaLabel, format]);
 }
 
 function issueSection(exam: Pick<ExamDetail, "parts"> | undefined, issue: CheckIssue): ExamSection | null {

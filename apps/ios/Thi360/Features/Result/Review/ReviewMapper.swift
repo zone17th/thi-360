@@ -56,6 +56,7 @@ enum ReviewMapper {
 
             if item.questionType == .QUESTION_SET {
                 let rawChildren = (childrenByParent[itemId] ?? []).sorted(by: sortByOrdAndDisplay)
+                let allBlankNumbers = rawChildren.map { Int($0.displayNo ?? 0) }
                 let visibleChildren = rawChildren.filter { $0.outcome != .PENDING_REVIEW }
 
                 if (!rawChildren.isEmpty && visibleChildren.isEmpty)
@@ -140,7 +141,8 @@ enum ReviewMapper {
                         studentAnswer: nil,
                         childAnswers: childAnswers,
                         mode: .review(parentReview),
-                        essayCriteria: childCriteriaSections
+                        essayCriteria: childCriteriaSections,
+                        blankNumbers: allBlankNumbers
                     )
                 )
                 continue

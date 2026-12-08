@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@thi360/ui";
 import { useFormatter, useTranslations } from "next-intl";
+import { DISPLAY_NUMBER_FORMAT, formatDisplayScore } from "../display-number";
 import { MAX_CHANGE_LINES, type StructureChange } from "./exam-structure-changes";
 
 export type LeaveDestination =
@@ -47,13 +48,16 @@ export function ExamStructureLeaveDialog({
   const t = useTranslations("exams.structure.leave");
   const format = useFormatter();
   const shown = changes.slice(0, MAX_CHANGE_LINES);
-  const value = (input: number | null) => (input === null ? t("change.empty") : format.number(input, { maximumFractionDigits: 2 }));
+  const value = (input: number | null) => (input === null ? t("change.empty") : format.number(input, DISPLAY_NUMBER_FORMAT));
+  const scoreValue = (input: number | null) => (input === null ? t("change.empty") : formatDisplayScore(format, input));
   const line = (change: StructureChange): string => {
     switch (change.kind) {
       case "partRenamed":
         return t("change.partRenamed", { from: change.from, to: change.to });
-      case "partNumber":
-        return t(`change.partNumber.${change.field}`, { part: change.part, from: value(change.from), to: value(change.to) });
+      case "partNumber": {
+        const fmt = change.field === "maxPoints" ? scoreValue : value;
+        return t(`change.partNumber.${change.field}`, { part: change.part, from: fmt(change.from), to: fmt(change.to) });
+      }
       case "partSettings":
         return t("change.partSettings", { part: change.part });
       case "sectionCount":

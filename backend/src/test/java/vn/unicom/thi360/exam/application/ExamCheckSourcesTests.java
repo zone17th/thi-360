@@ -112,12 +112,12 @@ class ExamCheckSourcesTests {
 
     private static GroupQuota flexible(String id, int questionCount) {
         return new GroupQuota(id, GroupQuota.GroupKind.FLEXIBLE_SET, questionCount, null, null, null,
-                "SINGLE_CHOICE", null, List.of(), List.of(), null, null);
+                "SINGLE_CHOICE", null, List.of(), List.of(), null);
     }
 
     private static GroupQuota fixed(String id, int setCount, int setSize) {
         return new GroupQuota(id, GroupQuota.GroupKind.SET, null, null, setCount, setSize,
-                "SINGLE_CHOICE", null, List.of(), List.of(), null, null);
+                "SINGLE_CHOICE", null, List.of(), List.of(), null);
     }
 
     private static PathCandidate set(String id, int size) {
@@ -126,6 +126,6 @@ class ExamCheckSourcesTests {
             children.add(new CountingUnit(id + "-c" + i, "SINGLE_CHOICE", null, null, List.of(), List.of(), null,
                     AnswerQuotaCounting.QUESTION_SET));
         }
-        return new PathCandidate(id, 1, id, null, children);
+        return new PathCandidate(id, 1, id, children);
     }
 }

@@ -74,7 +74,7 @@ final class HistoryRowViewTests: XCTestCase {
             XCTAssertTrue(text1.contains("Đang chấm lại"))
             XCTAssertTrue(text1.contains("Điểm trước khi chấm lại"))
             XCTAssertTrue(text1.contains("Điểm luyện tập"))
-            XCTAssertTrue(text1.contains("8,33/10"))
+            XCTAssertTrue(text1.contains("8,3333/10"))
             XCTAssertTrue(text1.contains("Lần 2 · 09:05, 20/11/2026"))
             XCTAssertTrue(text1.contains("Khoa học: Vật lý, Hóa học"))
             XCTAssertTrue(text1.contains(MyExamsStrings.text("history.fault.compensated", locale: .vi)))

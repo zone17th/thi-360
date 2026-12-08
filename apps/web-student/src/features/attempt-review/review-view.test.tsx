@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore, type ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -112,7 +112,6 @@ function makeFullReview(resultView: "FULL_SOLUTION" | "SCORE_AND_ANSWERS" = "FUL
         earnedPoints: 0.5,
         outcome: "PARTIAL",
         body: {
-          scoringRule: "PARTIAL",
           options: [
             { id: "m1", content: "<p>2</p>" },
             { id: "m2", content: "<p>3</p>" },
@@ -178,7 +177,6 @@ function makeFullReview(resultView: "FULL_SOLUTION" | "SCORE_AND_ANSWERS" = "FUL
         earnedPoints: 0.5,
         outcome: "PARTIAL",
         body: {
-          scoringRule: "PER_STATEMENT",
           statements: [
             { id: "s1", content: "<p>1 &lt; 2</p>" },
             { id: "s2", content: "<p>3 &lt; 2</p>" },
@@ -1081,5 +1079,89 @@ describe("AttemptReviewView · AC-10..AC-12, AC-17, AC-23", () => {
       "border-warning",
       "bg-warning-bg",
     );
+  });
+
+  it("xem lại câu chùm có ô trống vẫn giữ đúng displayNo của mọi câu con khi câu con đầu đang PENDING_REVIEW", async () => {
+    const attemptId = "22222222-2222-4222-8222-222222222211";
+    const pendingSetReview: AttemptReviewResponse = {
+      attemptId,
+      state: "PENDING_REVIEW",
+      resultView: "SCORE_AND_ANSWERS",
+      parts: [{ partId: "p-1", partCode: "P1", partName: "Phần 1", ord: 1, state: "CLOSED" }],
+      items: [
+        {
+          itemId: "set-blanks-1",
+          partId: "p-1",
+          partCode: "P1",
+          ord: 1,
+          questionType: "QUESTION_SET",
+          body: {
+            passage:
+              '<p>Chỗ <span class="blank" data-blank="1"></span> và <span class="blank" data-blank="2"></span> và <span class="blank" data-blank="3"></span>.</p>',
+          },
+          pointsMax: 3,
+          earnedPoints: 1,
+          outcome: "PENDING_REVIEW",
+        },
+        {
+          itemId: "set-blanks-c1",
+          partId: "p-1",
+          partCode: "P1",
+          parentItemId: "set-blanks-1",
+          displayNo: 31,
+          ord: 2,
+          questionType: "ESSAY",
+          content: "<p>Tự luận chờ chấm</p>",
+          pointsMax: 1,
+          outcome: "PENDING_REVIEW",
+        },
+        {
+          itemId: "set-blanks-c2",
+          partId: "p-1",
+          partCode: "P1",
+          parentItemId: "set-blanks-1",
+          displayNo: 32,
+          ord: 3,
+          questionType: "SINGLE_CHOICE",
+          content: "<p>Chọn từ 32</p>",
+          body: { options: [{ id: "a", content: "<p>A</p>" }] },
+          studentAnswer: { type: "SINGLE_CHOICE", optionId: "a" },
+          expectedAnswer: { expectedOptionIds: ["a"] },
+          pointsMax: 1,
+          earnedPoints: 1,
+          outcome: "CORRECT",
+        },
+        {
+          itemId: "set-blanks-c3",
+          partId: "p-1",
+          partCode: "P1",
+          parentItemId: "set-blanks-1",
+          displayNo: 35,
+          ord: 4,
+          questionType: "SINGLE_CHOICE",
+          content: "<p>Chọn từ 35</p>",
+          body: { options: [{ id: "b", content: "<p>B</p>" }] },
+          studentAnswer: { type: "SINGLE_CHOICE", optionId: "b" },
+          expectedAnswer: { expectedOptionIds: ["b"] },
+          pointsMax: 1,
+          earnedPoints: 1,
+          outcome: "CORRECT",
+        },
+      ],
+    };
+
+    const { container } = renderWithProviders(
+      <AttemptReviewView
+        attemptId={attemptId}
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadReview={async () => pendingSetReview}
+      />,
+    );
+
+    expect(await screen.findByText("Chọn từ 32")).toBeInTheDocument();
+    await waitFor(() => {
+      const blanks = [...container.querySelectorAll("span.blank")].map((node) => node.textContent);
+      expect(blanks).toEqual(["(31) ____", "(32) ____", "(35) ____"]);
+    });
   });
 });

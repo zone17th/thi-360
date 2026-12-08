@@ -1,10 +1,10 @@
 package vn.unicom.thi360.feature.question.logic
 
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 import vn.unicom.thi360.core.preferences.AppLocale
+import vn.unicom.thi360.feature.result.ResultFormat
 
 object OptionOrdering {
     fun optionLetter(index: Int): String = ('A'.code + (index % 26)).toChar().toString()
@@ -39,15 +39,8 @@ object OptionOrdering {
         return formatter.format(value)
     }
 
-    fun formatScore(value: BigDecimal, appLocale: AppLocale): String {
-        val rounded = value.setScale(2, RoundingMode.HALF_UP)
-        val formatter = NumberFormat.getNumberInstance(appLocale.toJavaLocale()).apply {
-            maximumFractionDigits = 2
-            minimumFractionDigits = 0
-            roundingMode = RoundingMode.HALF_UP
-        }
-        return formatter.format(rounded.toDouble())
-    }
+    fun formatScore(value: BigDecimal, appLocale: AppLocale): String =
+        ResultFormat.formatScore(value, appLocale)
 
     fun formatScore(value: Double, appLocale: AppLocale): String =
         formatScore(BigDecimal.valueOf(value), appLocale)

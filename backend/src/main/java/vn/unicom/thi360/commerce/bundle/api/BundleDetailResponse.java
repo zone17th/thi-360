@@ -15,6 +15,8 @@ public record BundleDetailResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
         @Schema(types = {"string", "null"}) String summary,
         @Schema(types = {"string", "null"}) String description,
+        @Schema(types = {"string", "null"}) UUID coverAssetId,
+        @Schema(types = {"string", "null"}) String coverUrl,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID examKindItemId,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String examKindCode,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String examKindNameVi,

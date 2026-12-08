@@ -80,7 +80,7 @@ export function CreateExamScopeFields({
     : selection.scope === "PART"
       ? partCodesForKind(templates, kinds, selection.kind).map((code) => ({
           value: code,
-          label: partNames.partNameFor(selection.kind)(code),
+          label: partNames.partNameFor(selection.kind, templates)(code),
         }))
       : [];
   const counts = templateCountBySubject(templates, selection.kind);

@@ -6,7 +6,6 @@ import {
   type KitQuestion,
   type MatchingAnswer,
   type MatchingPair,
-  type MultipleChoiceRule,
   type PartResult,
   type QuestionBody,
   type QuestionOutcome,
@@ -37,6 +36,8 @@ export interface ReviewItemGroup {
   outcome: QuestionOutcome;
   question: KitQuestion;
   children: KitQuestion[];
+  /** Danh sách đầy đủ `displayNo` của mọi câu con trong câu chùm trước khi lọc `PENDING_REVIEW`. */
+  blankNumbers?: number[];
   value: AnswerValue | null;
   review: QuestionReview;
   essayFeedback: AttemptReviewEssayFeedback | null;
@@ -63,13 +64,6 @@ function resolveAnswerFormat(fmt: string | undefined): AnswerFormat | null {
     return fmt as AnswerFormat;
   }
   return null;
-}
-
-function resolveScoringRule(rule: string | undefined): MultipleChoiceRule | undefined {
-  if (rule === "ALL_OR_NOTHING" || rule === "PARTIAL") {
-    return rule;
-  }
-  return undefined;
 }
 
 function resolveTrueFalseMethod(method: string | undefined): TrueFalseMethod | undefined {
@@ -120,7 +114,6 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "MULTIPLE_CHOICE",
         options,
-        scoringRule: resolveScoringRule(body?.scoringRule ?? detail?.scoringRule),
         shuffleOptions: Boolean(item.optionOrder && item.optionOrder.length > 0),
       };
     }
@@ -173,7 +166,7 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "TRUE_FALSE",
         statements,
-        scoringMethod: resolveTrueFalseMethod(detail?.scoringMethod ?? body?.scoringRule),
+        scoringMethod: resolveTrueFalseMethod(detail?.scoringMethod),
       };
     }
 
@@ -212,7 +205,6 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "QUESTION_SET",
         passage: body?.passage ?? "",
-        blankNumberStart: body?.blankNumberStart,
       };
     }
   }
@@ -404,6 +396,7 @@ export function mapAttemptReview(response: AttemptReviewResponse): MappedAttempt
     if (item.questionType === "QUESTION_SET") {
       const rawChildren = (item.itemId ? rawChildrenByParent.get(item.itemId) : undefined) ?? [];
       const sortedRawChildren = [...rawChildren].sort(sortByOrdAndDisplay);
+      const allBlankNumbers = sortedRawChildren.map((child, cIdx) => child.displayNo ?? cIdx + 1);
       const visibleChildren = sortedRawChildren.filter((child) => child.outcome !== "PENDING_REVIEW");
 
       if (
@@ -471,6 +464,7 @@ export function mapAttemptReview(response: AttemptReviewResponse): MappedAttempt
         outcome: groupOutcome,
         question: parentKit,
         children: childQuestions,
+        blankNumbers: allBlankNumbers,
         value: setValue,
         review: parentReview,
         essayFeedback: null,

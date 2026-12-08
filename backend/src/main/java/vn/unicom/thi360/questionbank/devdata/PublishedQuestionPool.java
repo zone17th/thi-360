@@ -60,8 +60,8 @@ final class PublishedQuestionPool {
             // H-SCA.
             PoolSpec.of("HSCA-TOAN-SC", "TOAN", SINGLE_CHOICE, 40, "0.25"),
             PoolSpec.of("HSCA-HOA-SC", "HOA", SINGLE_CHOICE, 40, "0.25"),
-            PoolSpec.of("HSCA-HOA-NDA", "HOA", MULTIPLE_CHOICE, 6, "0.25").partial(),
-            PoolSpec.of("HSCA-TOAN-NDA", "TOAN", MULTIPLE_CHOICE, 6, "0.25").partial(),
+            PoolSpec.of("HSCA-HOA-NDA", "HOA", MULTIPLE_CHOICE, 6, "0.25"),
+            PoolSpec.of("HSCA-TOAN-NDA", "TOAN", MULTIPLE_CHOICE, 6, "0.25"),
             PoolSpec.of("HSCA-ANH-NGHE", "ANH", SINGLE_CHOICE, 18, "1").audio(),
             PoolSpec.set("HSCA-ANH-NGHE4", "ANH", 7, 4, "1").audio(),
             PoolSpec.set("HSCA-ANH-NGHE5", "ANH", 7, 5, "1").audio(),

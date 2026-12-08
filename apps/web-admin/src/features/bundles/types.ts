@@ -2,6 +2,7 @@ import type { components } from "@thi360/api-client";
 
 export type BundleSummaryResponse = components["schemas"]["BundleSummaryResponse"];
 export type BundleDetailResponse = components["schemas"]["BundleDetailResponse"];
+export type BundleCoverUpload = components["schemas"]["BundleCoverUpload"];
 export type BundleItemView = components["schemas"]["BundleItemView"];
 export type BundleBenefitsView = components["schemas"]["BundleBenefitsView"];
 export type BundleCandidateResponse = components["schemas"]["BundleCandidateResponse"];

@@ -355,7 +355,7 @@ class MapidCapSolverTest {
     /** The candidate keeps its own id as the name so the tests can read the witness. */
     private static Candidate candidate(String name, QuestionType type, UUID... nodes) {
         UUID id = named(name);
-        return new Candidate(id, 1, null, List.of(unit(id, type, List.of(nodes))), null, null);
+        return new Candidate(id, 1, null, List.of(unit(id, type, List.of(nodes))), null);
     }
 
     private static Candidate set(String name, List<UUID> first, List<UUID> second, List<UUID> third) {
@@ -364,7 +364,7 @@ class MapidCapSolverTest {
         for (List<UUID> nodes : List.of(first, second, third)) {
             units.add(unit(UUID.randomUUID(), QuestionType.SHORT_ANSWER, nodes));
         }
-        return new Candidate(id, 1, id, units, null, null);
+        return new Candidate(id, 1, id, units, null);
     }
 
     private static Unit unit(UUID id, QuestionType type, List<UUID> nodes) {

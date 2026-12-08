@@ -32,9 +32,9 @@ class MapidCapPerfTest {
         SubjectQuota quota = new SubjectQuota(null, null, quotas, List.of(), caps);
         SectionOnPath math = new SectionOnPath("MATH", "SEC-MATH", 50, quota, List.of(
                 new GroupQuota("SC", GroupQuota.GroupKind.SINGLE, 32, "SINGLE_CHOICE", null, null, null,
-                        null, List.of(), List.of(), null, null),
+                        null, List.of(), List.of(), null),
                 new GroupQuota("SA", GroupQuota.GroupKind.SINGLE, 15, "SHORT_ANSWER", null, null, null,
-                        null, List.of(), List.of(), null, null),
+                        null, List.of(), List.of(), null),
                 GroupQuota.set("SET", 1, 3, null)));
         Random random = new Random(2758);
         List<PathCandidate> sc = pool(random, "sc", "SINGLE_CHOICE", 2000);
@@ -69,9 +69,9 @@ class MapidCapPerfTest {
                 List.of(new TopicCap("exactN0", null, List.of("n0"), 3)));
         SectionOnPath math = new SectionOnPath("MATH", "SEC-MATH", 50, quota, List.of(
                 new GroupQuota("SC", GroupQuota.GroupKind.SINGLE, 32, "SINGLE_CHOICE", null, null, null,
-                        null, List.of(), List.of(), null, null),
+                        null, List.of(), List.of(), null),
                 new GroupQuota("SA", GroupQuota.GroupKind.SINGLE, 15, "SHORT_ANSWER", null, null, null,
-                        null, List.of(), List.of(), null, null),
+                        null, List.of(), List.of(), null),
                 GroupQuota.set("SET", 1, 3, null)));
         Random random = new Random(2758);
         List<PathCandidate> sc = pool(random, "sc", "SINGLE_CHOICE", 2000);
@@ -126,7 +126,7 @@ class MapidCapPerfTest {
     private static List<PathCandidate> pool(Random random, String prefix, String type, int size) {
         List<PathCandidate> pool = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            pool.add(new PathCandidate(prefix + i, 1, null, null, List.of(
+            pool.add(new PathCandidate(prefix + i, 1, null, List.of(
                     new CountingUnit(null, type, null, null, nodes(random), List.of(), null))));
         }
         return pool;
@@ -140,7 +140,7 @@ class MapidCapPerfTest {
                 units.add(new CountingUnit("set" + i + "c" + child, "SHORT_ANSWER", null, null, nodes(random),
                         List.of(), null));
             }
-            pool.add(new PathCandidate("set" + i, 1, "set" + i, null, units));
+            pool.add(new PathCandidate("set" + i, 1, "set" + i, units));
         }
         return pool;
     }

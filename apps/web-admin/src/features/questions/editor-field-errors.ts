@@ -27,13 +27,9 @@ export const SERVER_FIELD_ERROR_CODES = [
   "QUESTION_PAIR_DUPLICATE_LEFT",
   "QUESTION_ATTACHMENT_UNKNOWN",
   "QUESTION_WORD_LIMIT_INVALID",
-  "QUESTION_BLANK_NUMBER_START_INVALID",
-  "QUESTION_SCORING_METHOD_MISSING",
-  "QUESTION_SCORING_RULE_MISSING",
   "POINTS_NOT_POSITIVE",
   "POINTS_TOO_MANY_DECIMALS",
   "POINTS_TOO_LARGE",
-  "SCORE_TABLE_INVALID",
   /** UNI-3061: yêu cầu còn mang điểm; biểu mẫu không có ô điểm nên lỗi hiện ở dải thông báo. */
   "QUESTION_POINTS_REMOVED",
   "MATH_UNBALANCED",
@@ -64,7 +60,6 @@ const RENDERED_FORM_PATHS: readonly RegExp[] = [
   /^(content|solution|commonMistakes|subjectCode|gradeCode|difficultyCode|knowledge|children)$/,
   /^children\.\d+\.(content|solution|knowledge)$/,
   /^(children\.\d+\.)?body\.(options|statements|blanks|left|rubric|sampleAnswer|gradingGuide|wordLimit)$/,
-  /^body\.blankNumberStart$/,
   /^(children\.\d+\.)?body\.options\.\d+\.content$/,
   /^(children\.\d+\.)?body\.statements\.\d+\.(content|answer)$/,
   /^(children\.\d+\.)?body\.blanks\.\d+\.answers$/,
@@ -82,7 +77,7 @@ const BODY_SECTIONS: Record<string, readonly string[]> = {
   CLOZE: ["blanks"],
   MATCHING: ["left"],
   ESSAY: ["rubric", "sampleAnswer", "gradingGuide", "wordLimit"],
-  QUESTION_SET: ["blankNumberStart"],
+  QUESTION_SET: [],
 };
 
 /**

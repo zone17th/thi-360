@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -343,5 +345,19 @@ describe("AppShell", () => {
     await waitFor(() => expect(breadcrumb).not.toHaveTextContent("LOP-A"));
     expect(within(breadcrumb).queryByRole("link", { name: "Lớp học" })).toBeNull();
     expect(within(breadcrumb).getByText("Lớp học")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("chỉ có một vùng cuộn dọc ở #main: .shell và .main đặt position:relative để sr-only không làm trình duyệt sinh thanh cuộn thứ hai", () => {
+    const css = readFileSync(path.join(import.meta.dirname, "shell.module.css"), "utf8");
+    const shellBlock = css.match(/\.shell\s*\{[^}]*\}/)?.[0] ?? "";
+    const mainBlock = css.match(/\.main\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(shellBlock).toMatch(/position:\s*relative/);
+    expect(shellBlock).toMatch(/overflow:\s*clip/);
+    expect(shellBlock).toMatch(/height:\s*100dvh/);
+    expect(mainBlock).toMatch(/position:\s*relative/);
+    expect(mainBlock).toMatch(/overflow:\s*auto/);
+    expect(mainBlock).toMatch(/overscroll-behavior:\s*contain/);
+    expect(mainBlock).toMatch(/scrollbar-gutter:\s*stable/);
+    expect(css).toMatch(/:global\(html\):has\(\.shell\)\s*\{[^}]*scrollbar-gutter:\s*auto/);
   });
 });

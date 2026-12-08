@@ -57,6 +57,8 @@ export {
   htmlToText,
   plainTextToHtml,
   htmlToPlainText,
+  SCORE_MAX_FRACTION_DIGITS,
+  roundScoreValue,
   formatScore,
 } from "./helpers";
 export type {
@@ -74,7 +76,6 @@ export type {
   MatchingItem,
   MatchingPair,
   MultipleChoiceAnswer,
-  MultipleChoiceRule,
   PartResult,
   QuestionBody,
   QuestionMode,
@@ -91,8 +92,6 @@ export type {
 export {
   asAnswerFormat,
   asQuestionType,
-  asScoringRule,
-  asTrueFalseMethod,
   filterAudioAttachments,
   isAudioMime,
   parseRawQuestionBody,

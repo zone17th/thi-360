@@ -629,6 +629,12 @@ describe("Table: ghim cột (stickyColumns)", () => {
     expect(cellsOfRow(1)[0]).toHaveClass("border-b", "border-border", "group-last/row:border-b-0");
     expect(screen.getAllByRole("row")[1]).toHaveClass("group/row");
   });
+
+  it("khung cuộn ngang đặt relative để phần tử position:absolute (như sr-only trong ô) không thoát ra ngoài bảng", () => {
+    render(<Harness />);
+    const scroller = screen.getByRole("table").parentElement as HTMLElement;
+    expect(scroller).toHaveClass("relative", "overflow-x-auto");
+  });
 });
 
 describe("Table: bấm cả dòng mở chi tiết (rowHref)", () => {

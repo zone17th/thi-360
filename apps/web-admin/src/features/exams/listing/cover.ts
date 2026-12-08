@@ -40,6 +40,15 @@ export function coverErrorKeyOf(error: unknown): CoverErrorKey {
     if (error.status === 403) return "forbidden";
     const reason = error.fieldErrors.find((item) => item.field === "file")?.code;
     if (reason && SERVER_CODES[reason]) return SERVER_CODES[reason];
+  } else if (typeof error === "object" && error !== null && "status" in error && typeof error.status === "number") {
+    if (error.status === 413) return "tooLarge";
+    if (error.status === 403) return "forbidden";
+    if ("fieldErrors" in error && Array.isArray(error.fieldErrors)) {
+      const match = (error.fieldErrors as readonly { field?: string; code?: string }[]).find(
+        (item) => item.field === "file",
+      )?.code;
+      if (match && SERVER_CODES[match]) return SERVER_CODES[match];
+    }
   }
   return "generic";
 }

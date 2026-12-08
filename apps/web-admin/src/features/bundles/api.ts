@@ -3,6 +3,7 @@ import { createBrowserApiClient } from "@/lib/api/client";
 import { toBundleApiError } from "./errors";
 import type {
   BundleCandidateResponse,
+  BundleCoverUpload,
   BundleDetailResponse,
   BundlesListQueryParams,
   CreateBundleRequest,
@@ -125,6 +126,25 @@ export async function discontinueBundle(
     throw toBundleApiError(response.status, error);
   }
   return data;
+}
+
+export async function uploadBundleCover(file: File): Promise<BundleCoverUpload> {
+  const client = createBrowserApiClient();
+  const { data, error, response } = await client.POST("/api/v1/admin/bundles/covers", {
+    body: { file: file as unknown as string },
+    bodySerializer: () => {
+      const formData = new FormData();
+      formData.append("file", file);
+      return formData;
+    },
+  });
+  if (!response.ok || !data?.assetId) {
+    throw toBundleApiError(response.status, error);
+  }
+  return {
+    assetId: data.assetId,
+    url: data.url || `/api/v1/admin/bundles/covers/${encodeURIComponent(data.assetId)}`,
+  };
 }
 
 export async function fetchExamKindOptions(signal?: AbortSignal): Promise<ExamKindOption[]> {

@@ -27,7 +27,6 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "correctSelectedCount" : "n:0",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:1"
@@ -246,7 +245,6 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -261,7 +259,6 @@
       "earnedPoints" : "n:0.25",
       "gradingDetail" : {
         "correctSelectedCount" : "n:2",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:2",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -306,6 +303,7 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "matchedCount" : "n:0",
+        "scoringMethod" : "PER_STATEMENT",
         "statementCount" : "n:4",
         "statementResults" : [ {
           "answered" : false,
@@ -481,7 +479,6 @@
       "earnedPoints" : "n:0.25",
       "gradingDetail" : {
         "correctSelectedCount" : "n:2",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:2",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -526,6 +523,7 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "matchedCount" : "n:0",
+        "scoringMethod" : "PER_STATEMENT",
         "statementCount" : "n:4",
         "statementResults" : [ {
           "answered" : false,
@@ -692,7 +690,6 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "correctSelectedCount" : "n:1",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:0"
@@ -707,7 +704,6 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "correctSelectedCount" : "n:0",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:1"
@@ -917,7 +913,6 @@
       "earnedPoints" : "n:0",
       "gradingDetail" : {
         "correctSelectedCount" : "n:0",
-        "scoringRule" : "ALL_OR_NOTHING",
         "selectedCount" : "n:1",
         "totalExpectedCount" : "n:2",
         "wrongSelectedCount" : "n:1"

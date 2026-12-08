@@ -64,7 +64,7 @@ class GroupPercentRemainderTest {
                     new CellQuota("G2", "TH", 50)), QuotaUnit.PERCENT);
         };
         GroupQuota remainder = new GroupQuota(code + "-remainder", GroupQuota.GroupKind.SINGLE,
-                null, null, null, null, null, matrix, competencies, List.of(), null, null);
+                null, null, null, null, null, matrix, competencies, List.of(), null);
         return new SectionOnPath(code, "section-" + code, null, SubjectQuota.NONE,
                 List.of(GroupQuota.single(code + "-fixed", 6), remainder));
     }
@@ -74,7 +74,7 @@ class GroupPercentRemainderTest {
         for (int i = 0; i < count; i++) {
             CountingUnit unit = new CountingUnit(null, "SINGLE_CHOICE", first ? "G1" : "G2",
                     first ? "NB" : "TH", List.of(), List.of(first ? "P" : "Q"), BigDecimal.ONE);
-            candidates.add(new PathCandidate(subject + "-" + label + "-" + i, 1, null, null,
+            candidates.add(new PathCandidate(subject + "-" + label + "-" + i, 1, null,
                     List.of(unit)));
         }
         return candidates;

@@ -139,6 +139,6 @@ class PreviewComplianceMapidTest {
     private static QuestionSourcePort.Candidate candidate(UUID id, UUID... nodes) {
         var unit = new QuestionSourcePort.Unit(id, id.toString(), QuestionType.SINGLE_CHOICE, "G12", "EASY",
                 List.of(nodes), List.of(), BigDecimal.ONE);
-        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null, null);
+        return new QuestionSourcePort.Candidate(id, 1, null, List.of(unit), null);
     }
 }

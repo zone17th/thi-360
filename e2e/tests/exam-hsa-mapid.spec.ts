@@ -117,7 +117,6 @@ function setDraft(tag: string, index: number, leaf: Node): QuestionDraft {
     body: {
       type: "QUESTION_SET",
       passage: `<p>${UNIT_LABEL}Ngữ liệu chùm ${tag} ${index}.</p>`,
-      blankNumberStart: 1,
       children: [1, 2, 3].map((child) => ({
         type: "SINGLE_CHOICE",
         content: `<p>${UNIT_LABEL}Câu con ${child} của chùm ${tag} ${index}.</p>`,

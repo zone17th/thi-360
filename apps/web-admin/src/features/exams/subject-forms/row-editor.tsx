@@ -20,6 +20,7 @@ import { KnowledgeScopeField } from "../components/knowledge-scope-field";
 import { MapidRulesTable } from "../components/mapid-rules-table";
 import { LOCKED_FIELD } from "../components/locked-field";
 import { TopicQuotaTable, type TopicQuotaServerError } from "../components/topic-quota-table";
+import { formatDisplayScore } from "../display-number";
 import { mapidViewMode } from "../mapid-rules";
 import { configuredCount, configuredSets, resolveCounts, rowMatrixBlock, type ResolvedCounts } from "../row-counts";
 import { allowedAnswerTypes } from "../structure-rules";
@@ -309,7 +310,7 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
   const countEntry = sectionCount !== null && sectionCount > 0 ? "COUNT_OR_PERCENT" : "NONE";
   const splitReason = split.status === "LOCKED" && !["rowCounts", "answerType"].includes(split.reason) ? split.reason : null;
   // Dòng chữ chỉ đọc của các trường do mẫu đặt (R-7, R-13): loại câu, số ý, điểm mỗi câu, định dạng đáp án, cách chấm dự kiến.
-  const number = (value: number) => format.number(value, { maximumFractionDigits: 4 });
+  const number = (value: number) => formatDisplayScore(format, value);
   const factParts: string[] = [];
   if (answerType) factParts.push(typeLabel(answerType));
   const shape = block.itemShape;

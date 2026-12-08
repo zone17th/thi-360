@@ -15,6 +15,7 @@ import { CircleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { getErrorStatus } from "@/lib/api/query-client";
+import { formatDisplayScore } from "../display-number";
 import { useRestoreExamScoring } from "./queries";
 import { ruleSummary } from "./rule-summary";
 import type { RestorePreview, RestoreScope } from "./types";
@@ -43,7 +44,7 @@ export function RestoreDialog({
   const t = useTranslations("exams.scoring.restore");
   const tScoring = useTranslations("exams.scoring");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const preview = useRestoreExamScoring(examId);
   const apply = useRestoreExamScoring(examId);
   // Kết quả xem trước và lỗi gắn với đích đang mở: mở đích khác thì giá trị cũ tự hết hiệu lực.

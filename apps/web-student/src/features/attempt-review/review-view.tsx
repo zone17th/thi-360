@@ -608,6 +608,7 @@ function LoadedReviewContent({
                     mode="review"
                     headingLevel={2}
                     question={group.question}
+                    blankNumbers={group.blankNumbers}
                     value={group.value}
                     review={group.review}
                     scoring={reviewData.scoringPresentation}

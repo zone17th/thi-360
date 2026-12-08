@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { MyExamCardData } from "@/features/my-exams/api";
 import enMessages from "@/messages/en.json";
@@ -187,5 +187,34 @@ describe("groupMyExams & MyExamsView bundle grouping (AC-14)", () => {
     const clone = container.cloneNode(true) as HTMLElement;
     clone.querySelectorAll("[data-exam-content]").forEach((node) => node.remove());
     expect(clone.textContent).not.toMatch(/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i);
+  });
+
+  it("hiển thị ảnh thumbnail của bộ đề khi có coverUrl và tự quay về biểu tượng mặc định khi ảnh lỗi", async () => {
+    const coverUrl = "/api/v1/public/storefront/covers/019a0000-0000-7000-8000-000000000901";
+    const bundleWithCover = {
+      bundleId: "bnd-cover",
+      code: "BO-SP2E-COVER",
+      name: "Bộ đề có ảnh bìa",
+      coverUrl,
+    };
+    const card = makeCard({
+      entitlementId: "ent-cover",
+      bundles: [bundleWithCover],
+    });
+
+    renderWithProviders(
+      <MyExamsView session={STUDENT_SESSION} loadExams={async () => ({ items: [card] })} />,
+    );
+
+    const heading = await screen.findByRole("heading", { level: 3, name: "Bộ đề có ảnh bìa" });
+    const bundleSection = heading.closest("section")!;
+    const header = heading.closest("div")?.parentElement?.parentElement as HTMLElement;
+    const img = header.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img).toHaveAttribute("src", coverUrl);
+
+    fireEvent.error(img!);
+    expect(header.querySelector("img")).toBeNull();
+    expect(within(bundleSection).getByRole("heading", { level: 3, name: "Bộ đề có ảnh bìa" })).toBeInTheDocument();
   });
 });

@@ -331,17 +331,15 @@ public class PublishedQuestionPoolBuilder {
             children.add(new QuestionBody.ChildQuestion(type, "<p>" + code + " child " + (i + 1) + "</p>", childBody,
                     null, spec.points, GRADE_IDS[childCell % 3], LEVEL_IDS[(childCell / 3) % levels], null, null));
         }
-        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>" + code + " passage</p>", null, children);
+        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>" + code + " passage</p>", children);
     }
 
     private static QuestionBody body(QuestionType type, PoolSpec spec, BigDecimal points, int cell) {
         return switch (type) {
             case SINGLE_CHOICE -> new QuestionBody.SingleChoiceBody(type, options(spec.options, 1), true);
-            case MULTIPLE_CHOICE -> new QuestionBody.MultipleChoiceBody(type, options(spec.options, 2),
-                    spec.partialMultiple ? QuestionBody.MultipleChoiceRule.PARTIAL
-                            : QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING, true);
+            case MULTIPLE_CHOICE -> new QuestionBody.MultipleChoiceBody(type, options(spec.options, 2), true);
             case SHORT_ANSWER -> shortAnswer(spec, cell);
-            case TRUE_FALSE -> trueFalse(spec.statements, points);
+            case TRUE_FALSE -> trueFalse(spec.statements);
             case MATCHING -> matching(spec.matchingSide, points);
             case CLOZE -> cloze("DS", spec.blanks, points);
             default -> throw new IllegalArgumentException("Unsupported sample type " + type);
@@ -371,24 +369,13 @@ public class PublishedQuestionPoolBuilder {
         return options;
     }
 
-    private static QuestionBody trueFalse(int statements, BigDecimal points) {
+    private static QuestionBody trueFalse(int statements) {
         List<QuestionBody.TrueFalseStatement> list = new ArrayList<>();
         for (int i = 0; i < statements; i++) {
             String id = String.valueOf((char) ('a' + i));
             list.add(new QuestionBody.TrueFalseStatement(id, "<p>Statement " + id + "</p>", i % 2 == 0, null));
         }
-        // Count table: 10%, 25%, 50% and the whole of the points, as the sample bank of 2B does.
-        List<BigDecimal> table = new ArrayList<>();
-        BigDecimal[] shares = {new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), BigDecimal.ONE};
-        if (points.compareTo(new BigDecimal("6")) == 0) {
-            table = List.of(BigDecimal.ONE, new BigDecimal("2"), new BigDecimal("3"), new BigDecimal("6"));
-        } else {
-            for (int i = 0; i < statements; i++) {
-                table.add(i == statements - 1 ? points : points.multiply(shares[Math.min(i, 2)]));
-            }
-        }
-        return new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, list,
-                QuestionBody.TrueFalseScoringMethod.COUNT_TABLE, table);
+        return new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE, list);
     }
 
     private static QuestionBody matching(int side, BigDecimal points) {

@@ -419,6 +419,7 @@ class ImportBatchAdminIT extends AbstractKeycloakIntegrationTest {
                 .andReturn();
         JsonNode items = objectMapper.readTree(rowsRes.getResponse().getContentAsString()).get("items");
         assertThat(items).hasSize(1);
+        assertThat(items.get(0).path("password").asText()).isEqualTo("weak");
         assertRowHasError(items.get(0), 3, "Mật khẩu", "PASSWORD", "PASSWORD_WEAK");
 
         // R1-4: Revalidation at confirm MUST preserve PASSWORD_WEAK and reject repeated confirms with 409
@@ -1360,6 +1361,17 @@ class ImportBatchAdminIT extends AbstractKeycloakIntegrationTest {
             assertThat(node.path("passwordEnc").isNull() || node.path("passwordEnc").isMissingNode()).isTrue();
             assertThat(rawJson).doesNotContain(explicitPwd1).doesNotContain(explicitPwd2);
             assertThat(dbRow.get("generated_password_enc")).isNull();
+        }
+
+        // 4b. GET /{id}/rows after completion returns null password for every row
+        MvcResult completedRowsRes = mockMvc.perform(get("/api/v1/admin/import-batches/{id}/rows", batchId)
+                        .with(asUser(Permissions.USER_MODIFY)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode completedItems = objectMapper.readTree(completedRowsRes.getResponse().getContentAsString()).get("items");
+        assertThat(completedItems).hasSize(4);
+        for (JsonNode item : completedItems) {
+            assertThat(item.path("password").isNull() || item.path("password").isMissingNode()).isTrue();
         }
 
         // 5. Logs contain NO passwords (neither user-supplied nor system-generated)

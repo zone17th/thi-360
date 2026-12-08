@@ -2,14 +2,13 @@ package vn.unicom.thi360.feature.prepare
 
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.text.NumberFormat
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import vn.unicom.thi360.core.network.generated.model.AttemptPrepareResponse
 import vn.unicom.thi360.core.network.generated.model.ChoiceOptionView
 import vn.unicom.thi360.core.preferences.AppLocale
+import vn.unicom.thi360.feature.result.ResultFormat
 
 val PREPARE_DISPLAY_TIME_ZONE: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
 private val PREPARE_DAY_MONTH_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
@@ -71,7 +70,7 @@ object PrepareMetrics {
     }
 
     internal fun normalizePoints(value: BigDecimal): BigDecimal {
-        val rounded = value.setScale(3, RoundingMode.HALF_UP).stripTrailingZeros()
+        val rounded = value.setScale(ResultFormat.SCORE_MAX_FRACTION_DIGITS, RoundingMode.HALF_UP).stripTrailingZeros()
         return when {
             rounded.compareTo(BigDecimal.ZERO) == 0 -> BigDecimal.ZERO
             rounded.scale() < 0 -> rounded.setScale(0)
@@ -80,17 +79,8 @@ object PrepareMetrics {
     }
 }
 
-fun formatPreparePoints(value: BigDecimal, locale: AppLocale): String {
-    val normalized = PrepareMetrics.normalizePoints(value)
-    val javaLocale = if (locale == AppLocale.EN) Locale.US else Locale.forLanguageTag("vi-VN")
-    val formatter = NumberFormat.getNumberInstance(javaLocale).apply {
-        maximumFractionDigits = 3
-        minimumFractionDigits = 0
-        isGroupingUsed = false
-        roundingMode = RoundingMode.HALF_UP
-    }
-    return formatter.format(normalized)
-}
+fun formatPreparePoints(value: BigDecimal, locale: AppLocale): String =
+    ResultFormat.formatScore(value, locale)
 
 fun formatPrepareDayMonth(timestamp: OffsetDateTime): String =
     timestamp.atZoneSameInstant(PREPARE_DISPLAY_TIME_ZONE).format(PREPARE_DAY_MONTH_FORMATTER)
