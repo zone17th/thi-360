@@ -693,6 +693,7 @@ describe("Table: bấm cả dòng mở chi tiết (rowHref)", () => {
     expect(onDelete).toHaveBeenCalledWith("a");
     await userEvent.click(within(rowA).getByRole("checkbox", { name: /Chọn dòng 1/ }));
     const checkboxCell = within(rowA).getByRole("checkbox", { name: /Chọn dòng 1/ }).closest("td")!;
+    expect(checkboxCell).toHaveClass("cursor-default");
     fireEvent.click(checkboxCell);
     await userEvent.click(within(rowA).getByRole("link", { name: "Cường" }));
     expect(onRowNavigate).toHaveBeenCalledTimes(1);

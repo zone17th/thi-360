@@ -53,6 +53,44 @@ describe("getClickableRowProps", () => {
     expect(anchorClick).toHaveBeenCalledTimes(1);
   });
 
+  it("kích hoạt thẻ <a> để bộ chặn rời trang (capture click trên document như useUnsavedChangesGuard) chặn được", () => {
+    const interceptedHrefs: string[] = [];
+    const anchorClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const captureGuard = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      interceptedHrefs.push(anchor.getAttribute("href") ?? "");
+    };
+    document.addEventListener("click", captureGuard, true);
+
+    try {
+      render(
+        <table>
+          <tbody>
+            <tr {...getClickableRowProps("/users/9")}>
+              <td>
+                <a href="/users/9" onClick={(event) => anchorClick(event.nativeEvent)}>
+                  student09
+                </a>
+              </td>
+              <td>Học viên 09</td>
+            </tr>
+          </tbody>
+        </table>,
+      );
+
+      fireEvent.click(screen.getByText("Học viên 09"));
+      expect(interceptedHrefs).toEqual(["/users/9"]);
+      expect(anchorClick).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("click", captureGuard, true);
+    }
+  });
+
   it("Ctrl+click, Cmd+click và chuột giữa mở tab mới với noopener,noreferrer", () => {
     const onNavigate = vi.fn();
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);

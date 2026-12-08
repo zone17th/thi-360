@@ -447,7 +447,13 @@ export function Table<TData>({
                     <td
                       key={cell.id}
                       data-row-click-ignore={cell.column.id === SELECT_COLUMN_ID ? "" : undefined}
-                      className={bodyCellClass(cellIndex, "group-last/row:border-b-0")}
+                      className={bodyCellClass(
+                        cellIndex,
+                        cn(
+                          "group-last/row:border-b-0",
+                          href && cell.column.id === SELECT_COLUMN_ID && "cursor-default",
+                        ),
+                      )}
                     >
                       {cell.column.id === SELECT_COLUMN_ID && selection ? (
                         <Checkbox
