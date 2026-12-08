@@ -1018,8 +1018,11 @@ function AttemptTimelineSection({
                       {title}
                     </span>
                     {sessionCode && (
-                      <span className="inline-flex h-5.5 items-center rounded-full border border-border px-2 font-mono text-caption text-text-muted">
-                        {t("detail.sessionBadge", { code: sessionCode })}
+                      <span className="inline-flex h-5.5 items-center rounded-full border border-border px-2 text-caption text-text-muted">
+                        {t.rich("detail.sessionBadge", {
+                          code: sessionCode,
+                          mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                        })}
                       </span>
                     )}
                   </div>

@@ -123,7 +123,10 @@ describe("AttemptDetailView", () => {
     const eventsCard = eventsHeading.closest("div")!.parentElement!;
     expect(within(eventsCard).getByText("Bắt đầu lượt")).toBeInTheDocument();
     expect(within(eventsCard).getByText("Mở phần")).toBeInTheDocument();
-    expect(within(eventsCard).getByText("Phiên SESS1234")).toBeInTheDocument();
+    const sessionCodeEl = within(eventsCard).getByText("SESS1234");
+    expect(sessionCodeEl).toHaveClass("font-mono");
+    expect(sessionCodeEl.parentElement).toHaveTextContent("Phiên SESS1234");
+    expect(sessionCodeEl.parentElement).not.toHaveClass("font-mono");
 
     // Câu trả lời cuối kèm answerReceivedAt & answerSeq + phân trang & lọc phần
     const answersTable = screen.getByRole("table", { name: "Câu trả lời cuối của lượt 7C1E4B9A" });

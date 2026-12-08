@@ -281,7 +281,7 @@
       "partsEmpty": "No part records found for this attempt.",
       "partsTitle": "Parts & deadlines",
       "retry": "Retry",
-      "sessionBadge": "Session {code}",
+      "sessionBadge": "Session <mono>{code}</mono>",
       "title": "Attempt details"
     },
     "dialogs": {
