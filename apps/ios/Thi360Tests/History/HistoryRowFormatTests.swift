@@ -98,7 +98,10 @@ final class HistoryRowFormatTests: XCTestCase {
 
             XCTAssertEqual(HistoryRowFormat.resolveStatus(state: regradingItem.state, regrading: regradingItem.regrading).localizationKey, "history.states.REGRADING")
             XCTAssertTrue(HistoryRowFormat.showsRegradingNote(for: regradingItem))
-            XCTAssertEqual(HistoryRowFormat.formatScore(for: regradingItem, locale: .vi).text, "8,33")
+            XCTAssertEqual(HistoryRowFormat.formatScore(for: regradingItem, locale: .vi).text, "8,3333")
+            XCTAssertEqual(HistoryRowFormat.formatScore(for: regradingItem, locale: .en).text, "8.3333")
+            XCTAssertEqual(HistoryRowFormat.formatScoreNumber(0.125, locale: .vi), "0,125")
+            XCTAssertEqual(HistoryRowFormat.formatScoreNumber(7.375, locale: .en), "7.375")
 
             let geStatus = HistoryRowFormat.resolveStatus(state: gradingErrorItem.state, regrading: gradingErrorItem.regrading)
             XCTAssertEqual(MyExamsStrings.text(geStatus.localizationKey, locale: .vi), "Đang xử lý kết quả")

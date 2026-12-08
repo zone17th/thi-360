@@ -4,6 +4,7 @@ import { cn, focusRing, StatusChip } from "@thi360/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import type { QuestionType } from "@/features/content/types";
+import { formatDisplayScore } from "../display-number";
 import type { StrandTable } from "../reference-distribution";
 import type { ExamPart, QuestionBlock } from "../types";
 import { ScrollableTable } from "./scrollable-table";
@@ -104,7 +105,7 @@ function VsatExamples({ types }: { types: Map<QuestionType, number | null> }) {
   const format = useFormatter();
   const name = useId();
   const [correct, setCorrect] = useState(3);
-  const number = (value: number) => format.number(value, { maximumFractionDigits: 4 });
+  const number = (value: number) => formatDisplayScore(format, value);
   const hasTrueFalse = types.has("TRUE_FALSE");
   const hasMatching = types.has("MATCHING");
   const trueFalseMax = types.get("TRUE_FALSE") ?? VSAT_POINTS;

@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback } from "react";
+import { formatDisplayScore } from "../display-number";
 import type { BlockIssue, MatrixDimension, StructureIssue } from "../matrix";
 import type { BlockingIssue } from "../subject-forms/blocking";
 import type { ExamPart, ExamPartOption, ExamSection } from "../types";
@@ -84,7 +85,7 @@ export function useStructureIssueText(parts: readonly ExamPart[], names: Structu
         return t("sectionsTotal", { part: prefix, actual: issue.actual, expected: issue.expected });
       }
       if (issue.code === "PART_POINTS") {
-        const number = (value: number) => format.number(value, { maximumFractionDigits: 2 });
+        const number = (value: number) => formatDisplayScore(format, value);
         return t("partPoints", { part: prefix, actual: number(issue.actual), expected: number(issue.expected) });
       }
       const sections = option ? option.sections : [...(part?.sections ?? []), ...(part?.subjectPool ?? [])];

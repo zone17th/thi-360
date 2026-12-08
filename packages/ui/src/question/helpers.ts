@@ -44,14 +44,18 @@ export function htmlToText(html: string): string {
   return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 }
 
+const SCORE_MAX_FRACTION_DIGITS = 4;
+
 const SCORE_FORMATTERS: Record<UiLocale, Intl.NumberFormat> = {
-  vi: new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }),
-  en: new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }),
+  vi: new Intl.NumberFormat("vi-VN", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS }),
+  en: new Intl.NumberFormat("en-US", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS }),
 };
 
-/** Điểm hiển thị làm tròn nửa lên tới 2 chữ số, theo dấu thập phân của ngôn ngữ đang dùng. */
+/** Hiển thị điểm chính xác tới tối đa 4 chữ số thập phân, bỏ số 0 thừa, theo dấu thập phân của ngôn ngữ đang dùng. */
 export function formatScore(value: number, locale: UiLocale): string {
-  return SCORE_FORMATTERS[locale].format(Number(value.toFixed(2)));
+  const factor = 10 ** SCORE_MAX_FRACTION_DIGITS;
+  const rounded = Math.round((value + Math.sign(value) * Number.EPSILON) * factor) / factor;
+  return SCORE_FORMATTERS[locale].format(rounded === 0 ? 0 : rounded);
 }
 
 const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };

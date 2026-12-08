@@ -9,7 +9,7 @@ import { useContentReference, useReferenceLookup } from "@/features/content/quer
 import { normalizeUiLocale } from "@thi360/web-kit/preferences";
 import { blockFilterConfig, combinationLabel, findBlockContext, findSectionById, type ChoiceNameResolver } from "../check";
 import { type ChangeLevel, parseChangeWhere } from "../change-where";
-import { roundForDisplay } from "../display-number";
+import { roundForDisplay, roundScoreForDisplay } from "../display-number";
 import { useExamStructure } from "../queries";
 import type { BlockCheckResult, CheckIssue, CheckIssueCode, ExamPathRef, PathCheckResult } from "../review-types";
 import { ExamContentText } from "./exam-content-text";
@@ -284,7 +284,7 @@ function useIssueTranslate(exam?: Pick<ExamDetail, "parts">, marked = false) {
         available: roundForDisplay(available),
         missing: roundForDisplay(Math.max(0, required - available)),
         hasCount: issue.required == null || issue.available == null ? "no" : "yes",
-        excluded: roundForDisplay(issue.excludedPoints ?? 0),
+        excluded: roundScoreForDisplay(issue.excludedPoints ?? 0),
         hasExcluded: issue.required == null || issue.available == null || issue.excludedPoints == null ? "no" : "yes",
         seconds: issue.timeLimitSeconds ?? 0,
         answerType: issue.answerType ? answerQuotaLabel(issue.answerType, issue.answerFormats ?? []) : "",

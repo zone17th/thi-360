@@ -16,7 +16,7 @@ import {
 import { ListOrdered, PenLine } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState } from "react";
-import { DISPLAY_NUMBER_FORMAT } from "../display-number";
+import { formatDisplayScore } from "../display-number";
 import type { PreviewBlock, PreviewDisplaySegment, PreviewItem, PreviewPaper, PreviewPart, PreviewQuestion } from "../review-types";
 import type { ExamPart } from "../types";
 import { PreviewAudioList } from "./exam-preview-audio";
@@ -247,7 +247,7 @@ function PreviewPartBody({ part, original, skills }: { part: PreviewPart; origin
               first: part.firstNumber + segment.fromPosition - 1,
               last: part.firstNumber + segment.toPosition - 1,
               commands: segment.commandCount,
-              points: format.number(segment.maxPoints, DISPLAY_NUMBER_FORMAT),
+              points: formatDisplayScore(format, segment.maxPoints),
             })}
           </span>
         </h4>
@@ -516,7 +516,7 @@ function PreviewQuestionCard({
         {filterAudioAttachments(question.attachments).length > 0 && <StatusChip tone="info">{t("audio.badge")}</StatusChip>}
         {/* R-112: điểm tối đa của câu (chip thông tin, như bản vẽ `SinhThuVact2B`). */}
         <StatusChip tone="info">
-          {t("questionPoints", { points: format.number(question.points, DISPLAY_NUMBER_FORMAT), value: question.points })}
+          {t("questionPoints", { points: formatDisplayScore(format, question.points), value: question.points })}
         </StatusChip>
         {/* Mã câu dài được xuống dòng (V-7): hàng đã wrap, chip không giữ nowrap. */}
         <Badge className="whitespace-normal wrap-anywhere">

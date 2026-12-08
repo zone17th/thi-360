@@ -4196,7 +4196,7 @@
         "noSample": "Câu chưa có bài làm mẫu.",
         "guide": "Hướng dẫn chấm",
         "noGuide": "Câu chưa có hướng dẫn chấm.",
-        "criterionPoints": "{points, number} điểm"
+        "criterionPoints": "{points} điểm"
       },
       "result": {
         "title": "Kết quả chấm thử",

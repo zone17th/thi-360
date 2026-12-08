@@ -4,6 +4,7 @@ import { Button, Card, Checkbox, FormField, IconButton, Input, Select } from "@t
 import { CircleAlert, Play, Plus, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { formatDisplayScore } from "../display-number";
 import type { LiveRow } from "./model";
 import { useTrialExamScoring } from "./queries";
 import type { ScoringDraft, ScoringRow, TrialAnswer, TrialResult } from "./types";
@@ -55,7 +56,7 @@ export function ScoringTrialCard({
 }) {
   const t = useTranslations("exams.scoring.trial");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const trial = useTrialExamScoring(examId);
   const scoredRows = rows.filter((row) => !row.omitted);
   const [inputs, setInputs] = useState<TrialInput[]>([]);

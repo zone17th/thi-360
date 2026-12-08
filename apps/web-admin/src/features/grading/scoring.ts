@@ -1,6 +1,8 @@
-export const SCORE_DECIMALS = 4;
+import { SCORE_DISPLAY_DECIMALS, SCORE_DISPLAY_FORMAT } from "@/features/exams/display-number";
+
+export const SCORE_DECIMALS = SCORE_DISPLAY_DECIMALS;
 export const COMMENT_MAX = 2000;
-export const SCORE_NUMBER_FORMAT = { maximumFractionDigits: SCORE_DECIMALS } as const;
+export const SCORE_NUMBER_FORMAT = SCORE_DISPLAY_FORMAT;
 
 const SCORE_PATTERN = new RegExp(`^\\d+([.,]\\d{1,${SCORE_DECIMALS}})?$`);
 

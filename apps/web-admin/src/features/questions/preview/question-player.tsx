@@ -507,6 +507,7 @@ function EssayInput({
 /** Đối chiếu bài làm với hướng dẫn chấm, tiêu chí và bài mẫu (câu Tự luận chấm tay, UniNote 8.5). */
 function EssayCompare({ body, text }: { body: Extract<QuestionDetail["body"], { type: "ESSAY" }>; text: string }) {
   const t = useTranslations("questions.preview.essay");
+  const scoreText = useScoreFormat();
   const block = "rounded-lg border border-border bg-subtle p-3.5 text-body wrap-break-word text-text";
   return (
     <section aria-label={t("title")} className="flex flex-col gap-3 @container">
@@ -532,7 +533,7 @@ function EssayCompare({ body, text }: { body: Extract<QuestionDetail["body"], { 
               <span className="font-semibold">{index + 1}.</span>
               <RichTextView className="min-w-0 flex-1 wrap-break-word" html={criterion.description} />
               <span className="text-caption font-semibold text-text-secondary">
-                {t("criterionPoints", { points: roundScore(criterion.points) })}
+                {t("criterionPoints", { points: scoreText(criterion.points), value: roundScore(criterion.points) })}
               </span>
             </li>
           ))}

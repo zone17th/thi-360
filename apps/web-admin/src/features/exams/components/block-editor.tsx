@@ -13,7 +13,7 @@ import {
 } from "@/features/content/types";
 import { applyTopicTotal, countFromPercent, ratePercent } from "../allocation";
 import type { MatrixAxes } from "../matrix";
-import { roundForDisplay } from "../display-number";
+import { roundScoreForDisplay } from "../display-number";
 import { blockPointsEach, emptyMatrix, isFlexibleSet, isSetBlock, validateBlock } from "../matrix";
 import { useSupportsMapidRules } from "../hsa-enforcement";
 import { mapidViewMode } from "../mapid-rules";
@@ -299,7 +299,7 @@ export function BlockEditor({
   );
 
   // Dòng tổng của nhóm (bản vẽ `NhomChumLinhHoat2B`): số câu, số ý (Đúng/Sai) và điểm tối đa = số câu × điểm mỗi câu.
-  const maxPoints = roundForDisplay(questionCount * blockPointsEach(block));
+  const maxPoints = roundScoreForDisplay(questionCount * blockPointsEach(block));
   const statements = block.itemShape?.statements ?? 0;
   const summaryText =
     isSet && questionCount > 0

@@ -1,6 +1,6 @@
 import { APP_TIME_ZONE, normalizeUiLocale } from "@thi360/web-kit/preferences";
 
-import { roundForDisplay } from "@/features/exams/display-number";
+import { roundScoreForDisplay, SCORE_DISPLAY_FORMAT } from "@/features/exams/display-number";
 
 import type { DecimalRange, IntRange } from "./types";
 
@@ -23,9 +23,7 @@ export function formatNumber(value: number, locale = "vi"): string {
 
 export function formatDecimal(value: number, locale = "vi"): string {
   const isEn = normalizeUiLocale(locale) === "en";
-  return new Intl.NumberFormat(isEn ? "en-GB" : "vi-VN", {
-    maximumFractionDigits: 2,
-  }).format(roundForDisplay(value));
+  return new Intl.NumberFormat(isEn ? "en-GB" : "vi-VN", SCORE_DISPLAY_FORMAT).format(roundScoreForDisplay(value));
 }
 
 export function formatVnd(amount: number | null | undefined, locale = "vi"): string {

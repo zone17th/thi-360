@@ -4196,7 +4196,7 @@
         "noSample": "This question has no sample answer.",
         "guide": "Grading guide",
         "noGuide": "This question has no grading guide.",
-        "criterionPoints": "{points, plural, one {# point} other {# points}}"
+        "criterionPoints": "{value, plural, one {{points} point} other {{points} points}}"
       },
       "result": {
         "title": "Trial grading result",

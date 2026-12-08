@@ -25,8 +25,9 @@ const DATE_TIME_PARTS = new Intl.DateTimeFormat("en-GB", {
   timeZone: APP_TIME_ZONE,
 });
 
-const VI_SCORE_FORMAT = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
-const EN_SCORE_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const SCORE_MAX_FRACTION_DIGITS = 4;
+const VI_SCORE_FORMAT = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS });
+const EN_SCORE_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS });
 
 /** Formats an ISO timestamp as "HH:mm, dd/MM/yyyy" in Asia/Ho_Chi_Minh. */
 export function formatAttemptDateTime(iso: string | null | undefined): string | null {
@@ -37,10 +38,12 @@ export function formatAttemptDateTime(iso: string | null | undefined): string | 
   return `${parts.hour}:${parts.minute}, ${parts.day}/${parts.month}/${parts.year}`;
 }
 
-/** Formats numeric scores with locale separators, max 2 decimal digits, and no trailing zero padding. */
+/** Formats numeric scores with locale separators, max 4 decimal digits, and no trailing zero padding. */
 export function formatScoreValue(value: number, locale: string): string {
   const formatter = normalizeUiLocale(locale) === "en" ? EN_SCORE_FORMAT : VI_SCORE_FORMAT;
-  return formatter.format(Number(value.toFixed(2)));
+  const factor = 10 ** SCORE_MAX_FRACTION_DIGITS;
+  const rounded = Math.round((value + Math.sign(value) * Number.EPSILON) * factor) / factor;
+  return formatter.format(rounded === 0 ? 0 : rounded);
 }
 
 /**

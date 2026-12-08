@@ -62,7 +62,10 @@ class ResultFormatTest {
     }
 
     @Test
-    fun scoreFormatsPerLocaleWithUpToTwoDecimalsAndNoTrailingZeros() {
+    fun scoreFormatsPerLocaleWithUpToFourDecimalsAndNoTrailingZeros() {
+        assertEquals("7", ResultFormat.formatScore(BigDecimal("7"), AppLocale.VI))
+        assertEquals("7", ResultFormat.formatScore(BigDecimal("7"), AppLocale.EN))
+
         assertEquals("7,5", ResultFormat.formatScore(BigDecimal("7.5"), AppLocale.VI))
         assertEquals("7.5", ResultFormat.formatScore(BigDecimal("7.5"), AppLocale.EN))
 
@@ -72,14 +75,24 @@ class ResultFormatTest {
         assertEquals("10", ResultFormat.formatScore(BigDecimal("10.00"), AppLocale.VI))
         assertEquals("10", ResultFormat.formatScore(BigDecimal("10.00"), AppLocale.EN))
 
-        assertEquals("3,46", ResultFormat.formatScore(BigDecimal("3.456"), AppLocale.VI))
-        assertEquals("3.46", ResultFormat.formatScore(BigDecimal("3.456"), AppLocale.EN))
+        assertEquals("0,125", ResultFormat.formatScore(BigDecimal("0.125"), AppLocale.VI))
+        assertEquals("0.125", ResultFormat.formatScore(BigDecimal("0.125"), AppLocale.EN))
+
+        assertEquals("7,375", ResultFormat.formatScore(BigDecimal("7.375"), AppLocale.VI))
+        assertEquals("7.375", ResultFormat.formatScore(BigDecimal("7.375"), AppLocale.EN))
+
+        assertEquals("3,456", ResultFormat.formatScore(BigDecimal("3.456"), AppLocale.VI))
+        assertEquals("3.456", ResultFormat.formatScore(BigDecimal("3.456"), AppLocale.EN))
+
+        assertEquals("2,6667", ResultFormat.formatScore(BigDecimal("2.6666666667"), AppLocale.VI))
+        assertEquals("2.6667", ResultFormat.formatScore(BigDecimal("2.6666666667"), AppLocale.EN))
 
         assertEquals("1.200", ResultFormat.formatScore(BigDecimal("1200.0"), AppLocale.VI))
         assertEquals("1,200", ResultFormat.formatScore(BigDecimal("1200.0"), AppLocale.EN))
 
         assertEquals("0", ResultFormat.formatScore(BigDecimal("0.00"), AppLocale.VI))
         assertEquals("0", ResultFormat.formatScore(BigDecimal("-0.00"), AppLocale.EN))
+        assertEquals("0", ResultFormat.formatScore(BigDecimal("-0.00001"), AppLocale.VI))
     }
 
     @Test

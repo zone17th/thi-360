@@ -41,14 +41,7 @@ enum OptionOrder {
     }
 
     static func formatScore(_ value: Double, locale: AppLocale) -> String {
-        let rounded = (value * 100).rounded(.toNearestOrAwayFromZero) / 100
-        let normalized = rounded == -0.0 ? 0.0 : rounded
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
-        formatter.locale = locale == .vi ? Locale(identifier: "vi_VN") : Locale(identifier: "en_US")
-        return formatter.string(from: NSNumber(value: normalized)) ?? String(normalized)
+        ResultFormat.formatScore(value, locale: locale)
     }
 
     static func formatInteger(_ value: Int, locale: AppLocale) -> String {

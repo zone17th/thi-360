@@ -119,8 +119,17 @@ class HistoryRowFormatTest {
             scaleMax = null,
             maxScore = null,
         )
-        assertEquals("8,33", HistoryRowFormat.formatScore(rounded, AppLocale.VI))
-        assertEquals("8.33", HistoryRowFormat.formatScore(rounded, AppLocale.EN))
+        assertEquals("8,3333", HistoryRowFormat.formatScore(rounded, AppLocale.VI))
+        assertEquals("8.3333", HistoryRowFormat.formatScore(rounded, AppLocale.EN))
+
+        val hsca = HistoryTestFixtures.makeAttempt(
+            idSeed = "s6",
+            state = AttemptHistoryItem.State.SCORED,
+            displayScore = BigDecimal("7.375"),
+            scaleMax = BigDecimal("10"),
+        )
+        assertEquals("7,375/10", HistoryRowFormat.formatScore(hsca, AppLocale.VI))
+        assertEquals("7.375/10", HistoryRowFormat.formatScore(hsca, AppLocale.EN))
     }
 
     @Test

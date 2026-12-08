@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatScoreValue } from "@/features/attempt-result/format";
 import { discountPercent, formatLocaleNumber, isBundleProduct, REVIEW_BUILD_MODE, rangeText } from "./format";
 import { ProductCover } from "./product-cover";
 import { ProductPrice } from "./product-price";
@@ -46,7 +47,7 @@ export function ProductCard({ product, action }: { product: ProductCardData; act
   const meta = [
     questions !== null && t("units.questions", { value: questions, count: product.questionCount?.max ?? 0 }),
     minutes !== null && t("units.minutes", { value: minutes, count: product.durationMinutes?.max ?? 0 }),
-    product.maxPoints != null && t("cardDetails.maxPoints", { value: formatLocaleNumber(product.maxPoints, locale) }),
+    product.maxPoints != null && t("cardDetails.maxPoints", { value: formatScoreValue(product.maxPoints, locale) }),
     isBundleProduct(product)
       ? t("units.attemptsPerExam", { count: product.attemptsGranted })
       : t("units.attempts", { count: product.attemptsGranted }),

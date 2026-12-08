@@ -10,6 +10,7 @@ import { getErrorStatus } from "@/lib/api/query-client";
 import { EditorStepToolbar } from "../components/editor-step-toolbar";
 import { ExamDraftLeaveDialog } from "../components/exam-draft-leave-dialog";
 import { reviewHref } from "../components/exam-review-shared";
+import { formatDisplayScore } from "../display-number";
 import { examTabHref, isFromReview, reviewReturnHref } from "../editor-tabs";
 import { ExamsApiError } from "../errors";
 import type { ExamDetail } from "../types";
@@ -53,7 +54,7 @@ type EditTarget =
 export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: ScoringEditorProps) {
   const t = useTranslations("exams.scoring");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const saved = useMemo(() => draftOf(scoring), [scoring]);
   const [draft, setDraft] = useState<ScoringDraft>(saved);
   const [fromReview] = useState(() => (typeof window !== "undefined" ? isFromReview(window.location.search) : false));
@@ -493,7 +494,7 @@ function ScoringRowLine({
 }) {
   const t = useTranslations("exams.scoring");
   const format = useFormatter();
-  const n = (value: number) => format.number(value, { maximumFractionDigits: 6 });
+  const n = (value: number) => formatDisplayScore(format, value);
   const { row } = live;
   const units = row.unitsPerQuestion;
   const chips: { tone: StatusTone; text: string }[] = [];

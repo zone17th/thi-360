@@ -36,8 +36,12 @@ class OptionOrderTest {
 
         assertEquals("0,5", OptionOrdering.formatScore(BigDecimal("0.5"), AppLocale.VI))
         assertEquals("0,25", OptionOrdering.formatScore(BigDecimal("0.25"), AppLocale.VI))
+        assertEquals("0,125", OptionOrdering.formatScore(BigDecimal("0.125"), AppLocale.VI))
+        assertEquals("2,6667", OptionOrdering.formatScore(BigDecimal("2.6666666667"), AppLocale.VI))
         assertEquals("1", OptionOrdering.formatScore(BigDecimal("1.00"), AppLocale.VI))
         assertEquals("0.5", OptionOrdering.formatScore(BigDecimal("0.5"), AppLocale.EN))
         assertEquals("0.25", OptionOrdering.formatScore(BigDecimal("0.25"), AppLocale.EN))
+        assertEquals("0.125", OptionOrdering.formatScore(BigDecimal("0.125"), AppLocale.EN))
+        assertEquals("2.6667", OptionOrdering.formatScore(BigDecimal("2.6666666667"), AppLocale.EN))
     }
 }
