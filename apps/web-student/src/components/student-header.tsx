@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { withCallbackUrl } from "@/features/account/account-links";
 import { StudentUserMenu, StudentUserMenuPlaceholder } from "@/features/home/student-user-menu";
 import type { StudentSession } from "@/features/session/api";
+import { studentContainer } from "@/lib/styles";
 
 /**
  * Tài khoản ở góc phải thanh đầu trang. `loading`: phiên đang tải (giữ chỗ cùng cỡ nút tài khoản); `guest`: khách
@@ -47,14 +48,16 @@ export function StudentHeader({
   const workspace = variant === "workspace";
   const studentNav = account.kind === "user" && account.session.access === "EXAM";
   const ordered = workspace ? [NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[3], NAV_ITEMS[2]] : NAV_ITEMS;
+  const exploreActive = pathname === "/";
   return (
     <header className={cn("border-b border-border bg-surface", workspace && "workspace-head")}>
       {(workspace || isLanding) && <a href={workspace ? "#student-work" : "#landing-main"} className="sr-only focus:not-sr-only focus:absolute focus:top-1 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3">{ws("skip")}</a>}
       <div
         className={cn(
-          workspace ? "workspace-head-inner" : "mx-auto flex flex-wrap items-center gap-y-1",
-          isLanding && "min-h-15 w-(--landing-width) gap-x-1 py-2 sm:gap-x-6 md:min-h-19 lg:gap-x-11",
-          variant === "default" && "max-w-[1440px] gap-x-6 px-4 py-3 sm:px-6",
+          studentContainer,
+          workspace ? "workspace-head-inner" : "flex flex-wrap items-center gap-y-1",
+          isLanding && "min-h-15 gap-x-1 py-2 sm:gap-x-6 md:min-h-19 lg:gap-x-11",
+          variant === "default" && "gap-x-6 py-3",
         )}
       >
         <Link href="/" className={cn("inline-flex items-center rounded-sm pointer-coarse:min-h-11", focusRing, workspace && "workspace-brand")}>
@@ -97,8 +100,21 @@ export function StudentHeader({
         )}
 
         <div className={cn("ml-auto flex items-center", isLanding ? "gap-1 sm:gap-3" : "gap-3", workspace && "workspace-tools")}>
-          {workspace && account.kind === "user" && account.session.access === "EXAM" && (
-            <Link href="/#exams" className={cn("hidden min-h-11 items-center gap-2 rounded-md px-2 text-label font-semibold text-text-secondary hover:bg-subtle sm:inline-flex", focusRing)}><Compass aria-hidden className="size-4" />{t("explore")}</Link>
+          {workspace && studentNav && (
+            <Button
+              asChild
+              variant="primary"
+              size="sm"
+              className={cn(
+                "w-9 rounded-full px-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.25 sm:w-auto sm:px-3.5",
+                exploreActive && "ring-2 ring-primary-text ring-offset-2 ring-offset-surface underline underline-offset-4",
+              )}
+            >
+              <Link href="/#exams" aria-current={exploreActive ? "page" : undefined}>
+                <Compass aria-hidden />
+                <span className="sr-only sm:not-sr-only">{t("explore")}</span>
+              </Link>
+            </Button>
           )}
           <div className={cn("flex items-center", isLanding ? "gap-0.5 sm:gap-2" : "gap-2")}>
             <ThemeToggle className={isLanding ? "border-transparent bg-transparent" : undefined} />

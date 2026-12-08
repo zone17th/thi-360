@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import en from "@/messages/en.json";
 import referenceFixture from "@/test/fixtures/content-reference.json";
 import { renderWithProviders } from "@/test/render";
 import type { ContentReference } from "@/features/content/types";
@@ -67,7 +68,7 @@ function makeSection(over: Partial<ExamSection> = {}): ExamSection {
 const makePart = (section: ExamSection): ExamPart => ({ id: "p1", sections: [section], options: [] }) as unknown as ExamPart;
 
 /** Giữ môn trong state như `ExamStructureView` và ghi lại môn mới nhất. */
-function renderPanel(initial: ExamSection, { hsa = true, kind = "HSA" }: { hsa?: boolean; kind?: string | null } = {}) {
+function renderPanel(initial: ExamSection, { hsa = true, kind = "HSA", locale = "vi" }: { hsa?: boolean; kind?: string | null; locale?: "vi" | "en" } = {}) {
   const latest = { section: initial };
   function Harness() {
     const [section, setSection] = useState(initial);
@@ -92,12 +93,13 @@ function renderPanel(initial: ExamSection, { hsa = true, kind = "HSA" }: { hsa?:
       </HsaExamContext.Provider>
     );
   }
-  renderWithProviders(<Harness />);
+  renderWithProviders(<Harness />, locale === "en" ? { locale: "en", messages: en } : {});
   return latest;
 }
 
 const user = () => userEvent.setup();
 const table = () => screen.getByTestId("mapid-rules-table");
+const ruleCells = (row: HTMLElement) => within(row).getAllByRole("cell");
 const ruleDialog = (name = "Thêm quy tắc") => screen.getByRole("dialog", { name });
 
 async function pickTopic(u: UserEvent) {
@@ -135,7 +137,13 @@ describe("Chế độ MAPID của môn HSA", () => {
     expect(screen.getByTestId("mapid-paused-note")).toHaveTextContent("1 quy tắc tạm ngừng áp dụng");
     await u.click(screen.getByRole("radio", { name: "Theo ma trận MAPID" }));
     expect(latest.section.mapidMode).toBe("MATRIX");
-    expect(within(table()).getByTestId("mapid-rule-row-r1")).toHaveTextContent("Toàn môn · Phải có Mệnh đề và tập hợp");
+    const scopeFieldset = screen.getByRole("group", { name: "Phạm vi kiến thức" });
+    expect(within(scopeFieldset).getByTestId("mapid-rules-table")).toBe(table());
+    expect(within(scopeFieldset).queryByRole("heading", { name: "Quy tắc MAPID" })).not.toBeInTheDocument();
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId("mapid-rule-row-r1"));
+    expect(scopeCell).toHaveTextContent("Toàn môn");
+    expect(scopeCell).toHaveTextContent("50 câu");
+    expect(ruleCell).toHaveTextContent("Phải có Mệnh đề và tập hợp");
     expect(screen.queryByTestId("mapid-paused-note")).not.toBeInTheDocument();
     await u.click(screen.getByRole("radio", { name: "Không giới hạn MAPID" }));
     expect(latest.section.mapidMode).toBe("ALL");
@@ -158,7 +166,10 @@ describe("Thêm quy tắc qua hộp thoại", () => {
     await u.click(within(dialog).getByTestId("mapid-rule-save"));
     expect(latest.section.mapidRules).toEqual([expect.objectContaining({ type: "PRESENT", groupId: null, nodeIds: [TOPIC.id] })]);
     expect(latest.section.mapidRules![0]).not.toHaveProperty("count");
-    expect(table()).toHaveTextContent("Toàn môn · Phải có Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId(`mapid-rule-row-${latest.section.mapidRules![0]!.id}`));
+    expect(scopeCell).toHaveTextContent("Toàn môn");
+    expect(scopeCell).toHaveTextContent("50 câu");
+    expect(ruleCell).toHaveTextContent("Phải có Mệnh đề và tập hợp");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -176,7 +187,10 @@ describe("Thêm quy tắc qua hộp thoại", () => {
     await u.type(count, "3");
     await u.click(within(dialog).getByTestId("mapid-rule-save"));
     expect(latest.section.mapidRules).toEqual([expect.objectContaining({ type: "COUNT", groupId: "b-short", comparator: "EXACT", count: 3 })]);
-    expect(table()).toHaveTextContent("Trả lời ngắn · Đúng 3/15 câu thuộc Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId(`mapid-rule-row-${latest.section.mapidRules![0]!.id}`));
+    expect(scopeCell).toHaveTextContent("Trả lời ngắn");
+    expect(scopeCell).toHaveTextContent("15 câu");
+    expect(ruleCell).toHaveTextContent("Đúng 3/15 câu thuộc Mệnh đề và tập hợp");
   });
 
   it("Số lượng theo tỷ lệ: 20% của nhóm 15 câu là 3 câu, lưu cả percent và count", async () => {
@@ -213,7 +227,10 @@ describe("Thêm quy tắc qua hộp thoại", () => {
     await u.click(within(within(dialog).getByTestId("mapid-rule-comparator")).getByRole("radio", { name: "Bằng" }));
     await u.click(within(dialog).getByTestId("mapid-rule-save"));
     expect(latest.section.mapidRules![0]).toMatchObject({ type: "ONLY_IN_GROUP", groupId: "b-short", comparator: "EXACT", count: 3 });
-    expect(table()).toHaveTextContent("Mệnh đề và tập hợp chỉ xuất hiện ở nhóm Trả lời ngắn · Đúng 3/15 câu");
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId(`mapid-rule-row-${latest.section.mapidRules![0]!.id}`));
+    expect(scopeCell).toHaveTextContent("Trả lời ngắn");
+    expect(scopeCell).toHaveTextContent("15 câu");
+    expect(ruleCell).toHaveTextContent("Chỉ nhóm này có Mệnh đề và tập hợp · Đúng 3/15 câu");
   });
 
   it("Chỉ lấy nguồn từ các MAPID: không có ô số; chùm cuối hiện 1 chùm × 3 câu con và 3/50 câu", async () => {
@@ -227,7 +244,10 @@ describe("Thêm quy tắc qua hộp thoại", () => {
     expect(within(dialog).queryByTestId("mapid-rule-count")).not.toBeInTheDocument();
     await u.click(within(dialog).getByTestId("mapid-rule-save"));
     expect(latest.section.mapidRules).toEqual([expect.objectContaining({ type: "SOURCE", groupId: "b-set", nodeIds: [TOPIC.id] })]);
-    expect(table()).toHaveTextContent("Chùm cuối · Chỉ lấy từ Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId(`mapid-rule-row-${latest.section.mapidRules![0]!.id}`));
+    expect(scopeCell).toHaveTextContent("Chùm cuối");
+    expect(scopeCell).toHaveTextContent("3 câu");
+    expect(ruleCell).toHaveTextContent("Chỉ lấy từ Mệnh đề và tập hợp");
   });
 
   it("hai quy tắc dễ nhầm có câu tóm tắt phân biệt rõ ràng khi chọn", async () => {
@@ -269,7 +289,10 @@ describe("Mẫu số của nhóm lấy phần còn lại (R1-5)", () => {
     expect(within(dialog).getByTestId("mapid-rule-percent-result")).toHaveTextContent("= 3 câu trên mẫu số 6");
     await u.click(within(dialog).getByTestId("mapid-rule-save"));
     expect(latest.section.mapidRules![0]).toMatchObject({ type: "COUNT", groupId: "b-rem", comparator: "EXACT", count: 3, percent: 50 });
-    expect(table()).toHaveTextContent("Phần còn lại · Đúng 3/6 (50%) câu thuộc Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = ruleCells(within(table()).getByTestId(`mapid-rule-row-${latest.section.mapidRules![0]!.id}`));
+    expect(scopeCell).toHaveTextContent("Phần còn lại");
+    expect(scopeCell).toHaveTextContent("6 câu");
+    expect(ruleCell).toHaveTextContent("Đúng 3/6 (50%) câu thuộc Mệnh đề và tập hợp");
   });
 
   it("môn chưa có số câu: tỷ lệ báo chưa biết mẫu số và khóa nút Lưu; nhập theo số câu thì lưu được", async () => {
@@ -344,6 +367,59 @@ describe("Bảng quy tắc", () => {
   it("Toàn bài còn quy tắc của nhóm đã xóa: ghi chú báo phải chuyển lại để sửa", () => {
     renderPanel(makeSection({ mapidMode: "ALL", mapidRules: [{ id: "r9", type: "PRESENT", groupId: "gone", nodeIds: [TOPIC.id] }] }));
     expect(screen.getByTestId("mapid-paused-note")).toHaveTextContent("1 quy tắc trỏ tới nhóm đã xóa");
+  });
+
+  it("uniworkos UNI-1776: bảng gộp trong Phạm vi kiến thức, tách cột Phạm vi và Quy tắc, hiện số câu của phạm vi khi có và ẩn khi chưa rõ", () => {
+    renderPanel(
+      makeSection({
+        questionCount: null,
+        mapidMode: "MATRIX",
+        mapidRules: [
+          { id: "r-sub", type: "PRESENT", groupId: null, nodeIds: [TOPIC.id] },
+          { id: "r-grp", type: "SOURCE", groupId: "b-short", nodeIds: [TOPIC.id] },
+        ],
+      }),
+    );
+    const scopeFieldset = screen.getByRole("group", { name: "Phạm vi kiến thức" });
+    const rulesTable = within(scopeFieldset).getByTestId("mapid-rules-table");
+    const headers = within(rulesTable).getAllByRole("columnheader").map((header) => header.textContent?.trim());
+    expect(headers).toEqual(["Phạm vi", "Quy tắc", "Thao tác"]);
+
+    const [subScope, subRule] = ruleCells(within(rulesTable).getByTestId("mapid-rule-row-r-sub"));
+    expect(subScope).toHaveTextContent(/^Toàn môn$/);
+    expect(subRule).toHaveTextContent("Phải có Mệnh đề và tập hợp");
+
+    const [grpScope, grpRule] = ruleCells(within(rulesTable).getByTestId("mapid-rule-row-r-grp"));
+    expect(grpScope).toHaveTextContent("Trả lời ngắn");
+    expect(grpScope).toHaveTextContent("15 câu");
+    expect(grpRule).toHaveTextContent("Chỉ lấy từ Mệnh đề và tập hợp");
+  });
+
+  it("uniworkos UNI-1776 (en): cột Scope và Rule cùng số ít/số nhiều tiếng Anh, không lẫn tiếng Việt", () => {
+    renderPanel(
+      makeSection({
+        questionCount: 1,
+        mapidMode: "MATRIX",
+        mapidRules: [
+          { id: "r-one", type: "PRESENT", groupId: null, nodeIds: [TOPIC.id] },
+          { id: "r-many", type: "SOURCE", groupId: "b-short", nodeIds: [TOPIC.id] },
+        ],
+      }),
+      { locale: "en" },
+    );
+    const scopeFieldset = screen.getByRole("group", { name: "Knowledge scope" });
+    const rulesTable = within(scopeFieldset).getByTestId("mapid-rules-table");
+    const headers = within(rulesTable).getAllByRole("columnheader").map((header) => header.textContent?.trim());
+    expect(headers).toEqual(["Scope", "Rule", "Actions"]);
+
+    const [oneScope, oneRule] = ruleCells(within(rulesTable).getByTestId("mapid-rule-row-r-one"));
+    expect(oneScope).toHaveTextContent("Whole subject");
+    expect(oneScope).toHaveTextContent("1 question");
+    expect(oneScope).not.toHaveTextContent("1 questions");
+    expect(oneRule).toHaveTextContent("Must include Mệnh đề và tập hợp");
+
+    const [manyScope] = ruleCells(within(rulesTable).getByTestId("mapid-rule-row-r-many"));
+    expect(manyScope).toHaveTextContent("15 questions");
   });
 });
 

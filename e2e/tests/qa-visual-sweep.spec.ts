@@ -232,7 +232,7 @@ test.describe("AC-19 quét trực quan 12 màn hình x 8 ô ma trận", () => {
       const submitDialog = page.getByRole("dialog");
       await expect(submitDialog).toBeVisible();
       await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
-      await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
       const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
       await expect(viewResultLink).toHaveAttribute("href", `/attempts/${scoredAttemptId}/result`);
       await viewResultLink.click();

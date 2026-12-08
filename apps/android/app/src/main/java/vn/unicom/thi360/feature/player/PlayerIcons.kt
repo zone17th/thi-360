@@ -344,4 +344,132 @@ internal object PlayerIcons {
             }
         }.build()
     }
+
+    val ArrowForward: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "PlayerArrowForward",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 12f)
+                horizontalLineTo(19f)
+                moveTo(12f, 5f)
+                lineTo(19f, 12f)
+                lineTo(12f, 19f)
+            }
+        }.build()
+    }
+
+    val Calendar: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "PlayerCalendar",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(8f, 2f)
+                verticalLineTo(6f)
+                moveTo(16f, 2f)
+                verticalLineTo(6f)
+                moveTo(5f, 4f)
+                horizontalLineTo(19f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, 2f)
+                verticalLineTo(20f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, 2f)
+                horizontalLineTo(5f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, -2f)
+                verticalLineTo(6f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, -2f)
+                close()
+                moveTo(3f, 10f)
+                horizontalLineTo(21f)
+            }
+        }.build()
+    }
+
+    val CheckSquare: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "PlayerCheckSquare",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 3f)
+                horizontalLineTo(19f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, 2f)
+                verticalLineTo(19f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, 2f)
+                horizontalLineTo(5f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, -2f)
+                verticalLineTo(5f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, -2f)
+                close()
+                moveTo(8.5f, 12.5f)
+                lineTo(11f, 15f)
+                lineTo(16f, 9.5f)
+            }
+        }.build()
+    }
+
+    val ExamList: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "PlayerExamList",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 3f)
+                horizontalLineTo(19f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, 2f)
+                verticalLineTo(19f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, 2f)
+                horizontalLineTo(5f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, -2f)
+                verticalLineTo(5f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, -2f)
+                close()
+                moveTo(11f, 8f)
+                horizontalLineTo(17f)
+                moveTo(11f, 12f)
+                horizontalLineTo(17f)
+                moveTo(11f, 16f)
+                horizontalLineTo(17f)
+                moveTo(7.5f, 8f)
+                horizontalLineTo(7.51f)
+                moveTo(7.5f, 12f)
+                horizontalLineTo(7.51f)
+                moveTo(7.5f, 16f)
+                horizontalLineTo(7.51f)
+            }
+        }.build()
+    }
 }

@@ -2,6 +2,8 @@ import { Button, cn, focusRing } from "@thi360/ui";
 import { ArrowRight, Headset } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useId } from "react";
+import { SITE_CONTACT } from "@/lib/contact";
 import { CATALOG_ANCHOR_ID, EMPTY_CATALOG_QUERY, catalogSearch } from "./catalog-query";
 import { PracticeHistory, PracticeSections, PracticeStructure } from "./landing-art/benefits";
 import { ExamSheet } from "./landing-art/hero";
@@ -147,11 +149,40 @@ export function FaqSection() {
   );
 }
 
+function SupportChatBubbles() {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 80 72" className={styles.supportArt} aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="var(--color-primary-fill)" />
+          <stop offset="100%" stopColor="var(--color-primary-fill-hover)" />
+        </linearGradient>
+      </defs>
+      <path
+        className={styles.supportBubbleBack}
+        d="M34 24H62A10 10 0 0 1 72 34V48A10 10 0 0 1 64.5 57.7L68 65L57 58H34A10 10 0 0 1 24 48V34A10 10 0 0 1 34 24Z"
+      />
+      <path
+        fill={`url(#${id})`}
+        d="M18 8H48A12 12 0 0 1 60 20V36A12 12 0 0 1 48 48H24L11 56L15 47.6A12 12 0 0 1 6 36V20A12 12 0 0 1 18 8Z"
+      />
+      <circle cx="23" cy="28" r="3" fill="var(--color-on-primary)" />
+      <circle cx="33" cy="28" r="3" fill="var(--color-on-primary)" />
+      <circle cx="43" cy="28" r="3" fill="var(--color-on-primary)" />
+    </svg>
+  );
+}
+
 export function SupportSection() {
   const t = useTranslations("landing.support");
   const contact = readSupportContact();
   const configured = hasSupportContact(contact);
-  const contactHref = contact.email ? `mailto:${contact.email}` : contact.phone ? `tel:${contact.phone}` : null;
+  const contactHref = contact.email
+    ? `mailto:${contact.email}`
+    : contact.phone
+      ? `tel:${contact.phone}`
+      : `mailto:${SITE_CONTACT.email}`;
   const rows = [
     { key: "phone", value: contact.phone, href: `tel:${contact.phone}` },
     { key: "email", value: contact.email, href: `mailto:${contact.email}` },
@@ -159,26 +190,31 @@ export function SupportSection() {
   ] as const;
   return (
     <section id="support" aria-labelledby="support-title" className={styles.support}>
-      <div className={cn(styles.wrap, styles.supportBox)}>
-        <div>
-          <h2 className={styles.heading} id="support-title">{t("title")}</h2>
-          <p>{t(configured ? "description" : "pending")}</p>
-          {contactHref && (
-            <Button asChild size="lg" variant="outline" className={styles.contactLink}>
+      <div className={styles.wrap}>
+        <div className={styles.supportCard}>
+          <div className={styles.supportMain}>
+            <div className={styles.supportLead}>
+              <SupportChatBubbles />
+              <div className={styles.supportCopy}>
+                <h2 className={styles.supportTitle} id="support-title">{t("title")}</h2>
+                <p>{t("description")}</p>
+              </div>
+            </div>
+            <Button asChild size="lg" variant="primary" className={styles.contactButton}>
               <a href={contactHref}><Headset aria-hidden />{t("contact")}</a>
             </Button>
+          </div>
+          {configured && (
+            <dl className={styles.contacts}>
+              {rows.filter(({ value }) => value).map(({ key, value, href }) => (
+                <div key={key}>
+                  <dt>{t(`labels.${key}`)}</dt>
+                  <dd>{href ? <a href={href} className={focusRing}>{value}</a> : value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
-        {configured ? (
-          <dl className={styles.contacts}>
-            {rows.filter(({ value }) => value).map(({ key, value, href }) => (
-              <div key={key}>
-                <dt>{t(`labels.${key}`)}</dt>
-                <dd>{href ? <a href={href} className={focusRing}>{value}</a> : value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : <Headset aria-hidden className={styles.supportIcon} strokeWidth={1.6} />}
       </div>
     </section>
   );

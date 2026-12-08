@@ -793,103 +793,12 @@ struct PlayerView: View {
     }
 
     private func closedView(ui: PlayerUI) -> some View {
-        let headingKey: String
-        switch ui.closedReason {
-        case .timeUp:
-            headingKey = "attempt.closed.headingTimeUp"
-        case .choiceTimeout:
-            headingKey = "attempt.closed.headingChoiceTimeout"
-        default:
-            headingKey = "attempt.closed.heading"
-        }
-
-        let headingText = PlayerStrings.text(headingKey, locale: locale)
-        let descText = PlayerStrings.text("attempt.closed.description", locale: locale)
-        let viewResultText = PlayerStrings.text("attempt.closed.viewResult", locale: locale)
-        let backText = PlayerStrings.text("attempt.closed.backToMyExams", locale: locale)
-
-        return ScrollView {
-            VStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(statusPalette.successBgColor)
-                        .frame(width: 58, height: 58)
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(statusPalette.successColor)
-                }
-                .accessibilityHidden(true)
-
-                Text(headingText)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(palette.textColor)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    .playerProbe("player.closed.heading", label: headingText)
-
-                if !ui.examTitle.isEmpty {
-                    Text(ui.examTitle)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.primaryTextColor)
-                        .multilineTextAlignment(.center)
-                        .playerProbe("player.closed.examTitle", label: ui.examTitle)
-                }
-
-                Text(descText)
-                    .font(.body)
-                    .foregroundStyle(palette.textSecondaryColor)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .playerProbe("player.closed.description", label: descText)
-
-                VStack(spacing: 10) {
-                    Button(action: onViewResult) {
-                        Text(viewResultText)
-                            .font(.body.weight(.bold))
-                            .foregroundStyle(palette.onPrimaryColor)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(palette.primaryFillColor)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .playerProbe("player.closed.viewResultButton", label: viewResultText, isButton: true)
-
-                    Button(action: onBackToMyExams) {
-                        Text(backText)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(palette.textColor)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(palette.bgSurfaceColor)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .strokeBorder(palette.borderStrongColor, lineWidth: 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .playerProbe("player.closed.backToMyExamsButton", label: backText, isButton: true)
-                }
-                .padding(.top, 4)
-            }
-            .padding(24)
-            .frame(maxWidth: 480)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.bgSurfaceColor)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(palette.borderColor, lineWidth: 1)
-            )
-            .frame(maxWidth: .infinity)
-            .padding(20)
-        }
-        .accessibilityElement(children: .contain)
-        .playerProbe("player.closed")
+        PlayerClosedView(
+            ui: ui,
+            locale: locale,
+            onViewResult: onViewResult,
+            onBackToMyExams: onBackToMyExams
+        )
     }
 
     private func evictedView(ui: PlayerUI) -> some View {

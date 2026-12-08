@@ -142,6 +142,7 @@ export function QuestionUsageView({ questionId }: { questionId: string }) {
           columns={columns}
           data={usage?.exams ?? []}
           getRowId={(exam) => exam.examId}
+          rowHref={examHref}
           loading={usageQuery.isPending}
           loadingRows={3}
           cards={cards}

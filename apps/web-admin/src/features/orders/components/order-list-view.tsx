@@ -768,6 +768,7 @@ export function OrderListView() {
             columns={columns}
             data={items}
             getRowId={(row) => row.orderId}
+            rowHref={(row) => `/orders/${encodeURIComponent(row.code)}`}
             stickyColumns={{ start: true, end: true }}
             loading={listQuery.isPending}
             loadingRows={params.size}

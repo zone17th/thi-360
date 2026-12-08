@@ -79,7 +79,10 @@ describe("MyExamsView · 4 trạng thái AC-17 & AC-18", () => {
 
     expect(await screen.findByRole("heading", { name: "Bài đã mua" })).toBeInTheDocument();
     expect(screen.getByText("2 bài")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Khám phá bài thi" })).toHaveAttribute("href", "/#exams");
+    const exploreButton = screen.getByRole("link", { name: "Khám phá bài thi" });
+    expect(exploreButton).toHaveAttribute("href", "/#exams");
+    expect(exploreButton).toHaveClass("bg-primary-fill", "text-on-primary", "h-11");
+    expect(exploreButton).not.toHaveClass("border-primary-200");
 
     const checkingHeading = screen.getByRole("heading", { name: "Đang kiểm tra" });
     const ownedCardHeading = screen.getByRole("heading", { name: "Đề thi thử ĐGNL HSA số 3" });

@@ -1,4 +1,10 @@
 export { cn } from "./lib/cn";
+export {
+  getClickableRowProps,
+  isInteractiveRowTarget,
+  type ClickableRowOptions,
+  type ClickableRowProps,
+} from "./lib/row-click";
 export { focusRing, focusRingInset } from "./lib/styles";
 
 export { Badge } from "./components/badge";

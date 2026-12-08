@@ -421,6 +421,7 @@ function ClassesListContent({
           columns={columns}
           data={items}
           getRowId={(row) => row.id}
+          rowHref={(row) => `/classes/${row.id}`}
           loading={classesQuery.isLoading}
           refreshing={classesQuery.isPlaceholderData}
           sorting={{

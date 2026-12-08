@@ -38,6 +38,7 @@ import { type HeaderAccount, StudentHeader } from "@/components/student-header";
 import { loadSession, SESSION_QUERY_KEY, type SessionLoader } from "@/features/session/api";
 import { ApiStatusError } from "@/lib/api/client";
 import { adminUrl } from "@/lib/env";
+import { studentContainer } from "@/lib/styles";
 import {
   ATTEMPT_RESULT_QUERY_KEY,
   CATALOG_OPTIONS_QUERY_KEY,
@@ -553,7 +554,7 @@ export function AttemptResultView({
     <div className="min-h-screen bg-page text-text">
       <StudentHeader account={account} />
 
-      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className={cn(studentContainer, "flex flex-col gap-6 py-8 sm:py-10")}>
         <Link
           href="/history"
           className={cn(

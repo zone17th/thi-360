@@ -595,6 +595,7 @@ function UsageTable({ question, exams }: { question: QuestionSummary; exams: Que
         columns={columns}
         data={exams}
         getRowId={(exam) => exam.examId}
+        rowHref={(exam) => `/exams/${encodeURIComponent(exam.examId)}`}
         cards={cards}
         empty={<p className="p-3.5 text-body text-text-secondary">{t("usageNone")}</p>}
       />

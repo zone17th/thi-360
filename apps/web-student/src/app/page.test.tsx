@@ -53,7 +53,7 @@ describe("web-student landing page", () => {
       "Vì sao luyện thi tại đây?",
       "Từ chọn bài đến xem kết quả",
       "Câu hỏi thường gặp",
-      "Bạn cần hỗ trợ?",
+      "Bạn cần hỗ trợ về bài thi?",
     ]) {
       expect(main).toContainElement(screen.getByRole("heading", { level: 2, name }));
     }

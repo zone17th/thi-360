@@ -27,24 +27,26 @@ export function MapidSection({ section, subjectName, reference, onChange, subjec
   const mode = mapidViewMode(section);
   if (mode === null) return null;
   return (
-    <div data-form-field={MATRIX_MAPID_RULES_FIELD} className={cn("flex flex-col gap-4 rounded-md", focusRing)}>
+    <div data-form-field={MATRIX_MAPID_RULES_FIELD} className={cn("rounded-md", focusRing)}>
       <MapidModeField
         mode={mode}
         onModeChange={(mapidMode) => onChange((current) => ({ ...current, mapidMode }))}
         ruleCount={section.mapidRules?.length ?? 0}
         invalidCount={deletedGroupRules(section).length}
-      />
-      {children}
-      {mode === "MATRIX" && (
-        <MapidRulesTable
-          section={section}
-          groups={section.blocks}
-          subjectName={subjectName}
-          reference={reference}
-          scope={subjectOnly ? null : undefined}
-          onChange={(mapidRules) => onChange((current) => ({ ...current, mapidRules }))}
-        />
-      )}
+      >
+        {children}
+        {mode === "MATRIX" && (
+          <MapidRulesTable
+            section={section}
+            groups={section.blocks}
+            subjectName={subjectName}
+            reference={reference}
+            scope={subjectOnly ? null : undefined}
+            embedded
+            onChange={(mapidRules) => onChange((current) => ({ ...current, mapidRules }))}
+          />
+        )}
+      </MapidModeField>
     </div>
   );
 }

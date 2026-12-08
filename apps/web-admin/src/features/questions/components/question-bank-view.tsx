@@ -445,6 +445,7 @@ export function QuestionBankView({ deps }: QuestionBankViewProps) {
             columns={columns}
             data={items}
             getRowId={(row) => row.id}
+            rowHref={(row) => `/questions/${encodeURIComponent(row.id)}`}
             loading={listQuery.isLoading}
             loadingRows={filters.size}
             refreshing={listQuery.isPlaceholderData}

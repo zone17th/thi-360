@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionProvider } from "@/features/session/session-provider";
@@ -925,6 +925,38 @@ describe("ClassDetailView: dùng được từ 360px (UNI-2586, UNI-2587)", () =
     expect(link).not.toHaveClass("after:absolute");
     // Ô tìm học viên rộng hết hàng ở thẻ hẹp, 18rem từ @lg.
     expect(screen.getByLabelText("Tìm học viên trong lớp").closest(".\\@lg\\:w-72")).not.toBeNull();
+  });
+
+  it("bảng Học viên trong lớp: bấm cả dòng mở chi tiết học viên, Ctrl+click mở tab mới, bấm nút thao tác không điều hướng", async () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    renderDetail(makeDeps());
+
+    const table = await screen.findByRole("table", { name: "Học viên trong lớp" });
+    const link = await within(table).findByRole("link", { name: "student01" });
+    const row = link.closest("tr")!;
+    expect(row).toHaveClass("cursor-pointer", "hover:bg-subtle");
+    expect(row).not.toHaveAttribute("tabindex");
+
+    const onLinkClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    link.addEventListener("click", onLinkClick);
+
+    // Bấm vào ô họ tên (không phải link username) → kích hoạt link chi tiết.
+    fireEvent.click(within(row).getByText("Học viên 01"));
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
+
+    // Ctrl+click → mở tab mới, không kích hoạt lại link hiện tại.
+    fireEvent.click(within(row).getByText("Học viên 01"), { ctrlKey: true });
+    expect(openSpy).toHaveBeenCalledWith(
+      "/users/00000000-0000-4000-8000-000000000101",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
+
+    // Bấm nút Loại khỏi lớp trong dòng → mở hộp thoại, không điều hướng dòng.
+    await userEvent.click(within(row).getByRole("button", { name: "Loại student01 khỏi lớp" }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent("student01");
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
   });
 
   it("khung 358px: mỗi học viên một thẻ: tên đăng nhập dẫn tới tài khoản, họ tên, chip trạng thái, ngày vào lớp", async () => {

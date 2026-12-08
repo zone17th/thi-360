@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { OperationsDashboard } from "./operations-dashboard";
@@ -30,4 +30,45 @@ it("shows the real grading queue to a grader without requesting financial or att
   expect(attempts).not.toHaveBeenCalled();
   expect(receipts).not.toHaveBeenCalled();
   expect(attention).not.toHaveBeenCalled();
+});
+
+it("bảng Hồ sơ đang chờ: bấm cả dòng mở chi tiết hồ sơ, Ctrl+click mở tab mới", async () => {
+  const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+  vi.spyOn(grades, "listGradingItems").mockResolvedValue({
+    items: [
+      {
+        itemId: "item-42",
+        attemptId: "00000000-0000-4000-8000-000000000042",
+        examName: "Đề HSA Văn 01",
+        submittedAt: "2026-12-08T02:00:00Z",
+      },
+    ],
+    page: 0,
+    size: 5,
+    totalItems: 1,
+    totalPages: 1,
+  });
+  vi.spyOn(grades, "getGradingItemCounts").mockResolvedValue({
+    waiting: 1,
+    inProgress: 0,
+    done: 0,
+    total: 1,
+  });
+
+  renderWithProviders(<OperationsDashboard permissions={new Set(["GRADING.VIEW"])} />);
+  const table = await screen.findByRole("table", { name: "Hồ sơ đang chờ" });
+  const link = await within(table).findByRole("link");
+  const row = link.closest("tr")!;
+  expect(row).toHaveClass("cursor-pointer", "hover:bg-subtle");
+  expect(row).not.toHaveAttribute("tabindex");
+
+  const onLinkClick = vi.fn((event: MouseEvent) => event.preventDefault());
+  link.addEventListener("click", onLinkClick);
+
+  fireEvent.click(within(row).getByText("Đề HSA Văn 01"));
+  expect(onLinkClick).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(within(row).getByText("Đề HSA Văn 01"), { ctrlKey: true });
+  expect(openSpy).toHaveBeenCalledWith("/grading/item-42", "_blank", "noopener,noreferrer");
+  expect(onLinkClick).toHaveBeenCalledTimes(1);
 });

@@ -119,7 +119,7 @@ test.describe("Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33)", () 
     await expect(page.getByText("Đã chọn 3/3")).toBeVisible();
     await page.getByRole("button", { name: "Xác nhận chọn phần 3" }).click();
 
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toHaveCount(0);
     await expect(page.locator("main fieldset[data-attempt-question-fieldset]")).toBeVisible({ timeout: 45_000 });
     await expect(page.getByRole("button", { name: "Hoàn thành phần" })).toHaveCount(0);
     await expect(page.locator("[data-subject-group]")).toHaveCount(3);
@@ -133,7 +133,7 @@ test.describe("Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33)", () 
     await expect(submitDialog).toContainText("Còn thiếu");
     await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
 
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("main input:not([disabled]), main [contenteditable='true']")).toHaveCount(0);
 
     const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
@@ -249,7 +249,7 @@ test.describe("Luồng chuẩn bị & làm bài (AC-1, AC-9, AC-13, AC-33)", () 
     const submitDialog = page.getByRole("dialog");
     await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
 
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 20_000 });
     await page.getByRole("link", { name: "Xem kết quả" }).click();
     await expect(page).toHaveURL(new RegExp(`/attempts/${attemptId}/result`, "i"));
   });

@@ -63,6 +63,7 @@ class AttemptEngine(
     private var currentCommandState: CommandState = CommandState.Idle
     private var currentClosedReason: AttemptClosedReason? = null
     private var closedHint: AttemptClosedReason? = null
+    private var closedFinishedAt: OffsetDateTime? = null
     private var attemptClosedEventEmitted = false
     private var isForeground = true
     private var isStopped = false
@@ -312,6 +313,12 @@ class AttemptEngine(
 
             override fun onClosedHint(reason: AttemptClosedReason) {
                 closedHint = reason
+            }
+
+            override fun onClosedFinishedAt(finishedAt: OffsetDateTime?) {
+                if (finishedAt != null) {
+                    closedFinishedAt = finishedAt
+                }
             }
 
             override fun clearAllLocalDataForSubmittedAttempt() {
@@ -596,6 +603,7 @@ class AttemptEngine(
         when (fresh.state) {
             AttemptStateResponse.State.IN_PROGRESS -> {
                 currentClosedReason = null
+                closedFinishedAt = null
                 if (!isInitialLoad && currentSessionState is EditSessionState.ReadOnly) {
                     editSession.startClaim()
                 }
@@ -898,6 +906,7 @@ class AttemptEngine(
             network = if (connectivity.online.value) NetworkStatus.Online else NetworkStatus.Offline,
             command = currentCommandState,
             closed = currentClosedReason,
+            closedFinishedAt = closedFinishedAt,
         )
     }
 
