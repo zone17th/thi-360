@@ -7,12 +7,14 @@ enum RichContentMode: Equatable, Hashable, Sendable {
 }
 
 func resolveBlankNumber(ordinal: Int, blankNumbers: [Int]) -> Int {
-    guard let first = blankNumbers.first else { return ordinal }
     let index = ordinal - 1
-    if index >= 0, index < blankNumbers.count {
+    if index >= 0, index < blankNumbers.count, blankNumbers[index] > 0 {
         return blankNumbers[index]
     }
-    return first + ordinal - 1
+    if let first = blankNumbers.first, first > 0 {
+        return first + ordinal - 1
+    }
+    return ordinal
 }
 
 struct RichParseOptions: Equatable, Hashable, Sendable {

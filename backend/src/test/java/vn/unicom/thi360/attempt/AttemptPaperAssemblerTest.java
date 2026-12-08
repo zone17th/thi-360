@@ -408,6 +408,12 @@ class AttemptPaperAssemblerTest {
         // Verify preserved fields (blankNumberStart removed from QUESTION_SET)
         assertThat(stateJson.path("parts").get(0).path("items").get(0).path("questionBody").has("blankNumberStart"))
                 .isFalse();
+        // Verify legacy AttemptQuestionBody.QuestionSet JSON containing blankNumberStart still deserializes cleanly
+        AttemptQuestionBody.QuestionSet legacySet = mapper.readValue(
+                "{\"type\":\"QUESTION_SET\",\"passage\":\"<p>Legacy</p>\",\"blankNumberStart\":31}",
+                AttemptQuestionBody.QuestionSet.class);
+        assertThat(legacySet).isEqualTo(new AttemptQuestionBody.QuestionSet(QuestionType.QUESTION_SET, "<p>Legacy</p>"));
+        assertThat(mapper.readTree(mapper.writeValueAsString(legacySet)).has("blankNumberStart")).isFalse();
         assertThat(scChildView.points()).isEqualByComparingTo("0.125");
         assertThat(((AttemptQuestionBody.SingleChoice) scChildView.questionBody()).options())
                 .extracting(AttemptQuestionBody.OptionView::id)

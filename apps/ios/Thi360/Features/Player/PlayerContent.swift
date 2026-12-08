@@ -442,7 +442,8 @@ struct PlayerContent: View {
                     formulaEngine: formulaEngine,
                     locale: locale,
                     fixedWidth: cardWidth,
-                    forceTwoColumn: useTwoColumnForQuestionSet
+                    forceTwoColumn: useTwoColumnForQuestionSet,
+                    blankNumbers: unit.blankNumbers
                 ) {
                     questionSetAttachmentsSlot(unit: unit, partId: partId, mode: setMode)
                 }
@@ -614,7 +615,12 @@ struct DuoPassagePane: View {
         if let unit = activeQuestionSetUnit,
            case let .questionSet(_, _, _, stem, passage, children) = unit.questionItem
         {
-            let blankNumbers = children.map(\.displayNo)
+            let blankNumbers: [Int] = {
+                if let unitBlanks = unit.blankNumbers, !unitBlanks.isEmpty {
+                    return unitBlanks
+                }
+                return children.map(\.displayNo)
+            }()
             let range = unit.questionItem.displayRange
             let rangeText = QuestionStrings.questionRangeLabel(from: range.from, to: range.to, locale: locale)
             let caption = QuestionStrings.setPassageCaption(from: range.from, to: range.to, locale: locale)

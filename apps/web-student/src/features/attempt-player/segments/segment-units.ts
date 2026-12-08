@@ -161,6 +161,7 @@ export function buildSegmentedQuestionUnits(
         leafItems: sliceChildren,
         kitQuestion: toKitQuestion(unit.parentItem, attemptId, sliceChildIds),
         childKitQuestions: sliceChildKits,
+        blankNumbers: unit.blankNumbers ?? unit.childKitQuestions.map((c) => c.displayNo),
         attachments: unit.attachments,
         displayStart,
         displayEnd,

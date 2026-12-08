@@ -16,6 +16,7 @@ struct QuestionView<Attachments: View>: View {
     let locale: AppLocale
     let fixedWidth: CGFloat?
     let forceTwoColumn: Bool?
+    let blankNumbers: [Int]?
     @ViewBuilder let attachments: () -> Attachments
 
     init(
@@ -34,6 +35,7 @@ struct QuestionView<Attachments: View>: View {
         locale: AppLocale = .vi,
         fixedWidth: CGFloat? = nil,
         forceTwoColumn: Bool? = nil,
+        blankNumbers: [Int]? = nil,
         @ViewBuilder attachments: @escaping () -> Attachments = { EmptyView() }
     ) {
         self.item = item
@@ -51,6 +53,7 @@ struct QuestionView<Attachments: View>: View {
         self.locale = locale
         self.fixedWidth = fixedWidth
         self.forceTwoColumn = forceTwoColumn
+        self.blankNumbers = blankNumbers
         self.attachments = attachments
     }
 
@@ -218,6 +221,7 @@ struct QuestionView<Attachments: View>: View {
                 item: item,
                 passage: passage,
                 children: children,
+                blankNumbers: blankNumbers,
                 answers: answers,
                 mode: mode,
                 flaggedIds: flaggedIds,

@@ -53,6 +53,37 @@ struct ReviewGroup: Identifiable, Equatable, Hashable, Sendable {
     let childAnswers: [String: AnswerValue]
     let mode: QuestionMode
     let essayCriteria: [ReviewEssayCriteriaSectionModel]
+    let blankNumbers: [Int]?
+
+    init(
+        id: String,
+        partId: String?,
+        partCode: String?,
+        displayNo: Int,
+        rangeFrom: Int?,
+        rangeTo: Int?,
+        outcome: QuestionOutcome,
+        item: QuestionItem,
+        studentAnswer: AnswerValue?,
+        childAnswers: [String: AnswerValue],
+        mode: QuestionMode,
+        essayCriteria: [ReviewEssayCriteriaSectionModel],
+        blankNumbers: [Int]? = nil
+    ) {
+        self.id = id
+        self.partId = partId
+        self.partCode = partCode
+        self.displayNo = displayNo
+        self.rangeFrom = rangeFrom
+        self.rangeTo = rangeTo
+        self.outcome = outcome
+        self.item = item
+        self.studentAnswer = studentAnswer
+        self.childAnswers = childAnswers
+        self.mode = mode
+        self.essayCriteria = essayCriteria
+        self.blankNumbers = blankNumbers
+    }
 
     var badgeText: String {
         if let rangeFrom, let rangeTo {

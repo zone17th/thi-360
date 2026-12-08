@@ -175,8 +175,72 @@ describe("số chỗ trống: 1, 2, 3… ở Ngân hàng và theo displayNo câu
         },
       ],
     };
-    renderEn(<ExamPreviewPaper paper={paper} />);
+    const view = renderEn(<ExamPreviewPaper paper={paper} />);
     await expectBlanks(["(31) ____", "(32) ____", "(33) ____"]);
+
+    // Bật chế độ thứ tự gốc: số ô trống cập nhật theo originalNumber của câu con.
+    view.rerender(<ExamPreviewPaper paper={paper} original />);
+    await expectBlanks(["(5) ____", "(6) ____", "(7) ____"]);
+  });
+
+  it("xem trước đề thi (ExamPreviewPaper) giữ đúng số ô trống của cả bộ khi câu chùm cắt qua hai phân đoạn", async () => {
+    const paper: PreviewPaper = {
+      totalQuestions: 2,
+      totalPoints: 2,
+      totalMinutes: 0,
+      sharedDuration: false,
+      hasManualGrading: false,
+      subjects: [],
+      checks: [],
+      knowledgeStats: [],
+      parts: [
+        {
+          partId: "p1",
+          name: "Part 1",
+          order: 1,
+          durationMinutes: null,
+          firstNumber: 31,
+          lastNumber: 32,
+          points: 2,
+          maxPoints: null,
+          displaySegments: [
+            { code: "SEG_1", name: "Đoạn 1", fromPosition: 1, toPosition: 1, commandCount: 1, maxPoints: 1 },
+            { code: "SEG_2", name: "Đoạn 2", fromPosition: 2, toPosition: 2, commandCount: 1, maxPoints: 1 },
+          ],
+          blocks: [
+            {
+              blockId: "b1",
+              blockName: "Block",
+              subjectCode: "ENGLISH",
+              questionType: "QUESTION_SET",
+              manualGrading: false,
+              pointsEach: 1,
+              firstNumber: 31,
+              lastNumber: 32,
+              questionCount: 2,
+              setCount: 1,
+              setSize: 2,
+              requirement: { mode: "COMBINED", cells: [], byGrade: [], byDifficulty: [], byCompetency: [] },
+              allocation: [],
+              items: [
+                {
+                  kind: "SET",
+                  setId: "s1",
+                  code: "CH-1",
+                  version: 1,
+                  simulated: false,
+                  passage: PASSAGE,
+                  children: [makePreviewChild("c1", 31, 5), makePreviewChild("c2", 32, 6)],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    renderEn(<ExamPreviewPaper paper={paper} />);
+    // Cả 2 lát cắt phân đoạn đều hiện đúng (31) (32), lát cắt 2 không bị lệch thành (32) (33).
+    await expectBlanks(["(31) ____", "(32) ____", "(31) ____", "(32) ____"]);
   });
 
   it("xem trước dòng nhập (QuestionPreview) đánh 1, 2", async () => {

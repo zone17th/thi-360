@@ -565,8 +565,7 @@ private suspend fun prewarmQuestionItem(
             for (right in item.right) warm(right.content)
         }
         is QuestionItem.QuestionSet -> {
-            val blankNumbers = item.children.map { it.displayNo }
-            warm(item.passage, RichParseOptions(blankNumbers = blankNumbers))
+            warm(item.passage, RichParseOptions(blankNumbers = item.effectiveBlankNumbers))
             for (child in item.children) {
                 prewarmQuestionItem(child, formulaEngine, palette, density, textSizePx)
             }

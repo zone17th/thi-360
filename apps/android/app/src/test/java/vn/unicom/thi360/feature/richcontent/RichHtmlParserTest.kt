@@ -217,6 +217,14 @@ class RichHtmlParserTest {
         val blanks = (blanksDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
         assertEquals(listOf(10, 15, 29), blanks.map { it.number })
 
+        val zeroBlanksDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumbers = listOf(0, -2)))
+        val zeroBlanks = (zeroBlanksDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
+        assertEquals(listOf(1, 2, 20), zeroBlanks.map { it.number })
+
+        val partialZeroDoc = RichHtmlParser.parse(blanksHtml, RichParseOptions(blankNumbers = listOf(10, 0)))
+        val partialZeroBlanks = (partialZeroDoc.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Blank>()
+        assertEquals(listOf(10, 11, 29), partialZeroBlanks.map { it.number })
+
         val slotHtml = "<p>Water boils at [[b1]] C and freezes at [[b2]] C.</p>"
         val withSlots = RichHtmlParser.parse(slotHtml, RichParseOptions(slotMarkers = true))
         val slots = (withSlots.blocks.single() as RichBlock.Paragraph).inlines.filterIsInstance<RichInline.Slot>()

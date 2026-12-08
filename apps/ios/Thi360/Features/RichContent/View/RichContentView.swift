@@ -30,7 +30,11 @@ struct RichContentView: View {
         self.assets = assets
         self.mode = mode
         self.slots = slots
-        self.blankNumbers = blankNumbers ?? document.blankNumbers
+        if let blankNumbers, !blankNumbers.isEmpty {
+            self.blankNumbers = blankNumbers
+        } else {
+            self.blankNumbers = document.blankNumbers
+        }
         self.formulaEngine = formulaEngine
         self.locale = locale
         self.fixedWidth = fixedWidth

@@ -127,6 +127,16 @@ describe("RichTextView renders every fixture block", () => {
       "(1) ____",
       "(2) ____",
     ]);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[0, Number.NaN]} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(1) ____",
+      "(2) ____",
+    ]);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[31, 0]} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(31) ____",
+      "(32) ____",
+    ]);
   });
 
   it("renders a cross diagram as a figure table with row headers", () => {

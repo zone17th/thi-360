@@ -23,6 +23,8 @@ import type {
 export interface QuestionProps extends KitQuestionProps<KitQuestion, AnswerValue> {
   /** Câu con của `QUESTION_SET` theo `body.childIds` (bắt buộc với dạng chùm). */
   children?: KitQuestion[];
+  /** Bộ câu hỏi: danh sách đầy đủ `displayNo` của các câu con khi `children` chỉ là một phần (cắt phân đoạn / lọc chờ chấm). */
+  blankNumbers?: readonly number[];
   /** Ghép đôi: "select" (mặc định) hay "drag". */
   matchUi?: MatchUiMode;
   /** Ghép đôi kéo thả: khóa tương tác khi phần thi đã đóng, hết giờ hoặc chỉ đọc. */
@@ -46,6 +48,7 @@ export interface QuestionProps extends KitQuestionProps<KitQuestion, AnswerValue
 export function Question({
   question,
   children,
+  blankNumbers,
   matchUi,
   locked,
   renderEditor,
@@ -142,6 +145,7 @@ export function Question({
           onChange={rest.onChange as ((value: QuestionSetAnswer) => void) | undefined}
           review={rest.review}
           children={children ?? []}
+          blankNumbers={blankNumbers}
           headingLevel={rest.headingLevel}
           flaggedIds={flaggedIds}
           onToggleChildFlag={onToggleChildFlag}

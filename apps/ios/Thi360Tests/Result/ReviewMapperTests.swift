@@ -367,6 +367,7 @@ final class ReviewMapperTests: XCTestCase {
         } else {
             XCTFail("Expected set-mixed to remain a QUESTION_SET")
         }
+        XCTAssertEqual(mixedSet.blankNumbers, [4, 5], "Preserves full child displayNos before PENDING_REVIEW filtering")
 
         let summary = ReviewModel.paletteSummary(for: model.groups)
         XCTAssertEqual(summary, ReviewPaletteSummary(correct: 1, partial: 0, wrong: 1, blank: 0))

@@ -25,9 +25,11 @@ const serverSnapshot = () => false;
 
 /** Tính số hiển thị cho chỗ trống thứ `ordinal` (1-based) từ danh sách `displayNo` của câu con. */
 export function resolveBlankNumber(ordinal: number, blankNumbers?: readonly number[]): number {
+  const direct = blankNumbers?.[ordinal - 1];
+  if (typeof direct === "number" && Number.isInteger(direct) && direct > 0) return direct;
   const first = blankNumbers?.[0];
-  if (first === undefined) return ordinal;
-  return blankNumbers?.[ordinal - 1] ?? first + ordinal - 1;
+  if (typeof first === "number" && Number.isInteger(first) && first > 0) return first + ordinal - 1;
+  return ordinal;
 }
 
 /** Chỗ trống hiện "(số) ____" theo vị trí câu con trong đề (không có danh sách thì 1, 2, 3…). */

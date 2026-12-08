@@ -244,8 +244,14 @@ object ReviewMapper {
                     continue
                 }
 
-                val parentQuestion = QuestionItemMapper.mapReviewItem(item, children = childQuestionItems)
+                val rawParentQuestion = QuestionItemMapper.mapReviewItem(item, children = childQuestionItems)
                     ?: continue
+                val allBlankNumbers = rawChildren.map { it.displayNo ?: 0 }
+                val parentQuestion = if (rawParentQuestion is QuestionItem.QuestionSet) {
+                    rawParentQuestion.copy(blankNumbers = allBlankNumbers)
+                } else {
+                    rawParentQuestion
+                }
 
                 val hasFilteredChildren = visibleChildren.size != rawChildren.size
                 val groupOutcome = if (

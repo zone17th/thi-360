@@ -201,8 +201,11 @@ sealed interface QuestionItem {
         override val points: BigDecimal? = null,
         val passage: String,
         val children: List<QuestionItem>,
+        val blankNumbers: List<Int> = emptyList(),
     ) : QuestionItem {
         override val type: QuestionType = QuestionType.QUESTION_SET
+        val effectiveBlankNumbers: List<Int>
+            get() = blankNumbers.ifEmpty { children.map { it.displayNo } }
     }
 }
 

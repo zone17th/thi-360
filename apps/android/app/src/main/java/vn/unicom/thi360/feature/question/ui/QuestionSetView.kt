@@ -79,7 +79,7 @@ fun QuestionSetView(
     val review = (mode as? QuestionMode.Review)?.review
     val fromNo = item.children.minOfOrNull { it.displayNo } ?: item.displayNo
     val toNo = item.children.maxOfOrNull { it.displayNo } ?: item.displayNo
-    val blankNumbers = remember(item.children) { item.children.map { it.displayNo } }
+    val blankNumbers = remember(item.blankNumbers, item.children) { item.effectiveBlankNumbers }
     val passageDoc = remember(item.passage, blankNumbers) {
         RichHtmlParser.parse(item.passage, RichParseOptions(blankNumbers = blankNumbers))
     }

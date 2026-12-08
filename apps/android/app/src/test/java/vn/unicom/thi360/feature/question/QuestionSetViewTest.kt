@@ -267,4 +267,48 @@ class QuestionSetViewTest {
         assertTrue("Expected blank (35) ____ in '$combinedText'", combinedText.contains("(35) ____"))
         assertTrue("Expected fallback blank (33) ____ in '$combinedText'", combinedText.contains("(33) ____"))
     }
+
+    @Test
+    fun passageBlanksHonorExplicitBlankNumbersWhenChildrenAreSliced() {
+        val child2 = QuestionItem.SingleChoice(
+            id = "c-32",
+            displayNo = 32,
+            stem = "<p>Câu 32</p>",
+            options = listOf(ChoiceOptionItem("b", "<p>B</p>")),
+        )
+        val setItem = QuestionItem.QuestionSet(
+            id = "set-sliced",
+            displayNo = 31,
+            stem = "",
+            passage = """<p>A <span class="blank" data-blank="1"></span> B <span class="blank" data-blank="2"></span></p>""",
+            children = listOf(child2),
+            blankNumbers = listOf(31, 32),
+        )
+
+        composeRule.setContent {
+            QuestionTestHost {
+                QuestionSetView(
+                    item = setItem,
+                    answers = emptyMap(),
+                    mode = QuestionMode.Answering,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        val passageNode = composeRule.onNodeWithTag(QuestionTestTags.SET_PASSAGE_PANE)
+            .fetchSemanticsNode()
+        val combinedText = buildString {
+            fun walk(node: androidx.compose.ui.semantics.SemanticsNode) {
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)
+                    ?.forEach { append(it).append(' ') }
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+                    ?.forEach { append(it.text).append(' ') }
+                node.children.forEach { walk(it) }
+            }
+            walk(passageNode)
+        }
+        assertTrue("Expected blank (31) ____ in '$combinedText'", combinedText.contains("(31) ____"))
+        assertTrue("Expected blank (32) ____ in '$combinedText'", combinedText.contains("(32) ____"))
+    }
 }

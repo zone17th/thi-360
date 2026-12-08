@@ -173,8 +173,11 @@ sealed interface RichBlock {
 }
 
 fun resolveBlankNumber(ordinal: Int, blankNumbers: List<Int>): Int {
-    if (blankNumbers.isEmpty()) return ordinal
-    return blankNumbers.getOrNull(ordinal - 1) ?: (blankNumbers.first() + ordinal - 1)
+    val direct = blankNumbers.getOrNull(ordinal - 1)
+    if (direct != null && direct > 0) return direct
+    val first = blankNumbers.firstOrNull()
+    if (first != null && first > 0) return first + ordinal - 1
+    return ordinal
 }
 
 @Immutable

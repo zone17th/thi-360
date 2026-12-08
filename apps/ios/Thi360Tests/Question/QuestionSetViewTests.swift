@@ -135,4 +135,47 @@ final class QuestionSetViewTests: XCTestCase {
         XCTAssertFalse(renderedStrings.contains("(1)"), "Reading-cloze passage must not misnumber blank 1 as (1)")
         XCTAssertFalse(renderedStrings.contains("(2)"), "Reading-cloze passage must not misnumber blank 2 as (2)")
     }
+
+    func testReadingClozeSetHonorsExplicitBlankNumbersWhenChildrenSliced() throws {
+        let child32 = QuestionItem.singleChoice(
+            id: "set-cloze-slice-32",
+            displayNo: 32,
+            points: 1,
+            stem: "<p>Chọn từ cho ô 32.</p>",
+            optionOrder: nil,
+            options: [
+                ChoiceOption(id: "a", content: "<p>however</p>")
+            ]
+        )
+        let slicedSet = QuestionItem.questionSet(
+            id: "set-cloze-sliced",
+            displayNo: 31,
+            points: 1,
+            stem: nil,
+            passage: #"<p>First <span class="blank" data-blank="1"></span> second <span class="blank" data-blank="2"></span>.</p>"#,
+            children: [child32]
+        )
+
+        let (window, _) = QuestionViewTestHelper.host(
+            ScrollView {
+                QuestionView(
+                    item: slicedSet,
+                    answers: [:],
+                    mode: .answering,
+                    onAnswer: { _, _ in },
+                    locale: .vi,
+                    fixedWidth: 358,
+                    blankNumbers: [31, 32]
+                )
+                .padding(16)
+            },
+            size: CGSize(width: 390, height: 844),
+            sizeClass: .compact
+        )
+        defer { window.isHidden = true }
+
+        let renderedStrings = QuestionViewTestHelper.allAccessibilityStrings(in: window).joined(separator: "\n")
+        XCTAssertTrue(renderedStrings.contains("(31)"), "Expected blank chip (31) from explicit blankNumbers, got:\n\(renderedStrings)")
+        XCTAssertTrue(renderedStrings.contains("(32)"), "Expected blank chip (32) from explicit blankNumbers, got:\n\(renderedStrings)")
+    }
 }

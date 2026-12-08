@@ -4,6 +4,7 @@ struct QuestionSetView<Attachments: View>: View {
     let item: QuestionItem
     let passage: String
     let children: [QuestionItem]
+    let blankNumbers: [Int]?
     let answers: [String: AnswerValue]
     let mode: QuestionMode
     let flaggedIds: Set<String>
@@ -23,6 +24,7 @@ struct QuestionSetView<Attachments: View>: View {
         item: QuestionItem,
         passage: String,
         children: [QuestionItem],
+        blankNumbers: [Int]? = nil,
         answers: [String: AnswerValue],
         mode: QuestionMode,
         flaggedIds: Set<String>,
@@ -38,6 +40,7 @@ struct QuestionSetView<Attachments: View>: View {
         self.item = item
         self.passage = passage
         self.children = children
+        self.blankNumbers = blankNumbers
         self.answers = answers
         self.mode = mode
         self.flaggedIds = flaggedIds
@@ -196,11 +199,17 @@ struct QuestionSetView<Attachments: View>: View {
             }
 
             if !passage.isEmpty {
+                let effectiveBlankNumbers: [Int] = {
+                    if let blankNumbers, !blankNumbers.isEmpty {
+                        return blankNumbers
+                    }
+                    return children.map(\.displayNo)
+                }()
                 QuestionRichText(
                     document: RichHTMLParser.parse(passage),
                     assets: assets,
                     mode: mode.richContentMode,
-                    blankNumbers: children.map(\.displayNo),
+                    blankNumbers: effectiveBlankNumbers,
                     formulaEngine: formulaEngine,
                     locale: locale,
                     fixedWidth: contentWidth

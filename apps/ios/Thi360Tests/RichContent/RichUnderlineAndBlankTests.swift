@@ -117,4 +117,40 @@ final class RichUnderlineAndBlankTests: XCTestCase {
             ["(31) ____", "(35) ____", "(50) ____"]
         )
     }
+
+    func testEmptyBlankNumbersFallsBackToDocumentBlankNumbersAndGuardsNonPositive() throws {
+        XCTAssertEqual(resolveBlankNumber(ordinal: 1, blankNumbers: [0, -1]), 1)
+        XCTAssertEqual(resolveBlankNumber(ordinal: 2, blankNumbers: [31, 0]), 32)
+
+        let html = #"<p>A <span class="blank" data-blank="1"></span> B <span class="blank" data-blank="2"></span></p>"#
+        let doc = RichHTMLParser.parse(html, options: RichParseOptions(blankNumbers: [31, 35]))
+        let view = RichContentView(document: doc, blankNumbers: [], fixedWidth: 358)
+            .padding(16)
+            .background(BrandPalette.defaultLight.bgSurfaceColor)
+            .environment(\.brandPalette, .defaultLight)
+            .environment(\.statusPalette, .light)
+
+        let (window, controller) = RecoveryViewTestHelper.host(
+            view,
+            size: CGSize(width: 390, height: 220),
+            sizeClass: .compact,
+            themeMode: .light
+        )
+        defer { window.isHidden = true }
+
+        let tv = try XCTUnwrap(RecoveryViewTestHelper.findViews(ofType: RichTextKitTextView.self, in: controller.view).first)
+        var chipAttachments: [NSTextAttachment] = []
+        tv.attributedText.enumerateAttribute(
+            .attachment,
+            in: NSRange(location: 0, length: tv.attributedText.length)
+        ) { value, _, _ in
+            if let att = value as? NSTextAttachment {
+                chipAttachments.append(att)
+            }
+        }
+        XCTAssertEqual(
+            chipAttachments.map(\.accessibilityLabel),
+            ["(31) ____", "(35) ____"]
+        )
+    }
 }
