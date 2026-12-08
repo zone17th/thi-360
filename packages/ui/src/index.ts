@@ -6,6 +6,7 @@ export {
   type ClickableRowProps,
 } from "./lib/row-click";
 export { focusRing, focusRingInset } from "./lib/styles";
+export { randomUuid } from "./lib/random-uuid";
 
 export { Badge } from "./components/badge";
 export {

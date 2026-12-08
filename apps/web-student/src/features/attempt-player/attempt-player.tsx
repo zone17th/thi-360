@@ -30,7 +30,7 @@ import {
 import { ApiStatusError } from "@/lib/api/client";
 import { webUrl } from "@/lib/env";
 import { useQuery } from "@tanstack/react-query";
-import { Button, cn, focusRing } from "@thi360/ui";
+import { Button, cn, focusRing, randomUuid } from "@thi360/ui";
 import {
   AttemptAudioPlayer,
   type AudioClosedReason,
@@ -322,13 +322,6 @@ function formatStaticDeadlineRemaining(
   if (!Number.isFinite(deadlineMs)) return null;
   const baseMs = clock ? clock.serverNowMs : deadlineMs;
   return Math.max(0, deadlineMs - baseMs);
-}
-
-function makeUuid(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function getUnitAttachments(unit: SegmentedQuestionUnit, attemptId: string): AttemptAttachmentView[] {
@@ -1584,7 +1577,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
             entitlementId: startCtx.entitlementId,
             ...(startCtx.preChoice ? { preChoice: startCtx.preChoice } : {}),
           },
-          makeUuid(),
+          randomUuid(),
         );
         await resolvedDepsRef.current
           .saveAttemptStartContextFn(userId, started.attemptId, startCtx)
@@ -1784,7 +1777,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
 
     const targetSig = `${partId}:${optionCode}:${(selectedSubjects ?? []).join(",")}`;
     if (!choiceIdempotencyRef.current || choiceIdempotencyRef.current.target !== targetSig) {
-      choiceIdempotencyRef.current = { target: targetSig, key: makeUuid() };
+      choiceIdempotencyRef.current = { target: targetSig, key: randomUuid() };
     }
 
     setChoiceSubmitting(true);
@@ -1843,7 +1836,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
     setChoiceErrorCode(null);
     setChoiceBusySec(null);
     try {
-      await resolvedDepsRef.current.retryPartGenerationFn(attemptId, partId, sessionId, makeUuid(), {});
+      await resolvedDepsRef.current.retryPartGenerationFn(attemptId, partId, sessionId, randomUuid(), {});
       await reloadServerState();
     } catch (error) {
       if (error instanceof ApiStatusError && error.status === 401) {
@@ -1936,7 +1929,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
     if (!sessionId || !queue) return;
 
     if (!submitIdempotencyRef.current) {
-      submitIdempotencyRef.current = makeUuid();
+      submitIdempotencyRef.current = randomUuid();
     }
 
     setSubmitDialogStatus("submitting");

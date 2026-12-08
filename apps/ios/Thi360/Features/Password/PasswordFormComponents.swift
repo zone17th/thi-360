@@ -264,12 +264,19 @@ struct PasswordRulesChecklistView: View {
 
     @Environment(\.brandPalette) private var palette
 
-    private let columns = [
-        GridItem(.flexible(minimum: 120), spacing: 12, alignment: .leading),
-        GridItem(.flexible(minimum: 120), spacing: 12, alignment: .leading)
-    ]
-
     var body: some View {
+        let column = GridItem(.flexible(minimum: 120), spacing: 12, alignment: .leading)
+        ViewThatFits(in: .horizontal) {
+            grid(columns: [column, column])
+            grid(columns: [GridItem(.flexible(), alignment: .leading)])
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(RecoveryStrings.text("recovery.password.rulesLabel", locale: locale))
+        .accessibilityIdentifier("password.rulesChecklist")
+    }
+
+    private func grid(columns: [GridItem]) -> some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
             ForEach(evaluation.items) { item in
                 let label = RecoveryStrings.text(item.kind.localizationKey, locale: locale)
@@ -296,10 +303,6 @@ struct PasswordRulesChecklistView: View {
                 .accessibilityIdentifier("password.rule.\(item.kind.rawValue)")
             }
         }
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(RecoveryStrings.text("recovery.password.rulesLabel", locale: locale))
-        .accessibilityIdentifier("password.rulesChecklist")
     }
 }
 

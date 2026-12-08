@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Button, EmptyState, Skeleton, StatusChip } from "@thi360/ui";
+import { Button, EmptyState, randomUuid, Skeleton, StatusChip } from "@thi360/ui";
 import { CheckCircle2, Clock, RefreshCw, TriangleAlert, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -207,7 +207,7 @@ export function CheckoutResultView({
     if (!order || inFlightRetryPayRef.current || retryingPay) return;
     inFlightRetryPayRef.current = true;
     setRetryPayError(null);
-    const key = retryPayKeyRef.current ?? crypto.randomUUID();
+    const key = retryPayKeyRef.current ?? randomUuid();
     retryPayKeyRef.current = key;
     setRetryingPay(true);
     try {

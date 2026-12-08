@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import vn.unicom.thi360.catalog.spi.CatalogReadScope;
 import vn.unicom.thi360.exam.domain.solver.SolverLimits;
 import vn.unicom.thi360.shared.web.TraceIdFilter;
 
@@ -29,11 +30,12 @@ public class ExamCheckOrchestrator {
     private final SolverLimits limits;
     private final Clock clock;
     private final ObjectMapper mapper;
+    private final CatalogReadScope catalogReads;
 
     public ExamCheckOrchestrator(ExamCheckSnapshotReader snapshots, ExamChecker checker,
             ExamCheckCompletion completion, ExamCheckJobCommands commands,
             @Qualifier("examCheckExecutor") Executor executor, SolverLimits limits,
-            Clock clock, ObjectMapper mapper) {
+            Clock clock, ObjectMapper mapper, CatalogReadScope catalogReads) {
         this.snapshots = snapshots;
         this.checker = checker;
         this.completion = completion;
@@ -42,6 +44,7 @@ public class ExamCheckOrchestrator {
         this.limits = limits;
         this.clock = clock;
         this.mapper = mapper;
+        this.catalogReads = catalogReads;
     }
 
     public ObjectNode check(UUID examId, ExamCheckScope scope, ExamCheckCompletion.Actor actor, String traceId) {
@@ -97,8 +100,11 @@ public class ExamCheckOrchestrator {
 
     private ExamCheckCompletion.Completion execute(UUID examId, UUID runId, ExamCheckScope scope,
             ExamCheckCompletion.Actor actor, String traceId, Instant started, Duration budget) {
+        // Every path, unit and rule asks for the same catalog lists and items, so each phase reads them once (UNI-3047).
+        // The completion transaction reads its own: section states must see a catalog commit made during evaluation.
         ExamCheckSnapshotReader.Snapshot snapshot = snapshots.read(examId);
-        ExamChecker.Evaluation evaluation = checker.check(snapshot, started.plus(budget), budget, scope);
+        ExamChecker.Evaluation evaluation = catalogReads.call(
+                () -> checker.check(snapshot, started.plus(budget), budget, scope));
         Instant finished = clock.instant();
         long durationMs = Math.max(0, Duration.between(started, finished).toMillis());
         ObjectNode result = evaluation.result().deepCopy();
@@ -107,8 +113,9 @@ public class ExamCheckOrchestrator {
         result.put("durationSeconds", durationMs / 1000.0);
         result.put("timeLimitSeconds", budget.toSeconds());
         result.putNull("invalidReason");
-        return completion.complete(snapshot.persistenceInput(), runId, result, evaluation.witness(),
-                evaluation.units(), evaluation.rulesEvaluated(), scope, finished, durationMs, actor, traceId);
+        return catalogReads.call(() -> completion.complete(snapshot.persistenceInput(), runId, result,
+                evaluation.witness(), evaluation.units(), evaluation.rulesEvaluated(), scope, finished, durationMs,
+                actor, traceId));
     }
 
     private static void restore(String key, String value) {

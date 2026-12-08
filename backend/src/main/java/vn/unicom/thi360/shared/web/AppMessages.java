@@ -56,6 +56,9 @@ public class AppMessages {
         source.setDefaultEncoding(StandardCharsets.UTF_8.name());
         source.setFallbackToSystemLocale(false);
         source.setDefaultLocale(LocaleConfig.DEFAULT_LOCALE);
+        // The source otherwise takes the context class loader of the thread that first loads this class, which may be an
+        // embedded Tomcat's web app loader: stopped with its context it finds no bundle, and stays reachable (UNI-3039).
+        source.setBeanClassLoader(AppMessages.class.getClassLoader());
         return source;
     }
 }

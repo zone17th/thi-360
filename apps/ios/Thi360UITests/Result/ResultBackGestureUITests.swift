@@ -80,7 +80,7 @@ final class ResultBackGestureUITests: XCTestCase {
         XCTAssertEqual(reviewCallsBeforeBack, 1)
         XCTAssertGreaterThanOrEqual(resultCallsBeforeBack, 1)
 
-        swipeBackFromLeftEdge(in: app)
+        app.swipeBackFromScreenEdge()
 
         let restoredResultNav = app.navigationBars["Kết quả lượt thi"].firstMatch
         let restoredExamName = app.staticTexts["result.header.examName"].firstMatch
@@ -102,11 +102,12 @@ final class ResultBackGestureUITests: XCTestCase {
         }
         XCTAssertTrue(didRefetch, "Returning to Result from Review must refetch /result")
 
-        swipeBackFromLeftEdge(in: app)
+        app.swipeBackFromScreenEdge()
 
         let myExamsHeading = app.staticTexts["myExams.heading"].firstMatch
         let poppedResult = waitUntilGone(restoredResultNav, timeout: 8)
-        XCTAssertTrue(poppedResult || myExamsHeading.waitForExistence(timeout: 5), "Left-edge swipe back from Result must return to My Exams")
+        XCTAssertTrue(poppedResult, "Left-edge swipe back must pop Result")
+        XCTAssertTrue(myExamsHeading.waitForExistence(timeout: 5), "Left-edge swipe back from Result must return to My Exams")
     }
 
     private func recordDiagnostics(of app: XCUIApplication, named name: String) {
@@ -125,12 +126,6 @@ final class ResultBackGestureUITests: XCTestCase {
         // The xcresult bundle may be gone from the CI host, so the hierarchy also goes to the log.
         print("[\(name)] hierarchy begin\n\(hierarchy)\n[\(name)] hierarchy end")
         fflush(stdout)
-    }
-
-    private func swipeBackFromLeftEdge(in app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: end)
     }
 
     private func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval) -> Bool {

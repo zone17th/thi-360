@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
@@ -56,11 +57,16 @@ import vn.unicom.thi360.identity.spi.Permissions;
 class ExamCheckReadCostIT extends AbstractIntegrationTest {
     private static final UUID KNOWLEDGE = UUID.fromString("00000000-0000-7000-8100-000000000009");
 
-    /** Keeps the most rows of catalog.catalog_item one statement read, counted on the statement's own connection. */
+    /**
+     * Keeps the most rows of catalog.catalog_item one statement read, counted on the statement's own connection, and
+     * how many times each statement text that reads that table ran.
+     */
     @TestConfiguration
     static class StatementReads {
+        private static final Pattern CATALOG_ITEM = Pattern.compile("catalog\\.catalog_item\\b");
         static volatile boolean measuring;
         static final AtomicLong MOST = new AtomicLong();
+        static final Map<String, Integer> CATALOG_STATEMENTS = new ConcurrentHashMap<>();
 
         @Bean
         static BeanPostProcessor statementReads() {
@@ -75,10 +81,11 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
                             return proxy(Connection.class, (method, args) -> {
                                 Object value = method.invoke(real, args);
                                 if (method.getName().equals("prepareStatement")) {
-                                    return measured(PreparedStatement.class, (PreparedStatement) value, real);
+                                    return measured(PreparedStatement.class, (PreparedStatement) value, real,
+                                            (String) args[0]);
                                 }
                                 return method.getName().equals("createStatement")
-                                        ? measured(Statement.class, (Statement) value, real) : value;
+                                        ? measured(Statement.class, (Statement) value, real, null) : value;
                             });
                         }
                     };
@@ -86,9 +93,12 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
             };
         }
 
-        private static <T extends Statement> T measured(Class<T> type, T statement, Connection connection) {
+        private static <T extends Statement> T measured(Class<T> type, T statement, Connection connection, String prepared) {
             return proxy(type, (method, args) -> {
                 if (!measuring || !method.getName().startsWith("execute")) return method.invoke(statement, args);
+                String sql = prepared != null ? prepared
+                        : args != null && args.length > 0 && args[0] instanceof String text ? text : "";
+                if (CATALOG_ITEM.matcher(sql).find()) CATALOG_STATEMENTS.merge(sql, 1, Integer::sum);
                 long before = rowsRead(connection);
                 Object value = method.invoke(statement, args);
                 MOST.accumulateAndGet(rowsRead(connection) - before, Math::max);
@@ -142,6 +152,25 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
         assertThat(check[1]).as("POST check reads the question source").isPositive();
     }
 
+    /**
+     * UNI-3047: each phase of the check (evaluation, then the completion transaction) reads the catalog once: one listing
+     * per group it needs, one read per item. Base re-read it for every path, unit and rule that asked (166 statements
+     * here, the KNOWLEDGE listing 56 times; on the demo data ~500 times and an item by id ~200 times per check). Two
+     * phases, each bounded by the same per-group/per-item reads plus the section-state lookups of the completion.
+     */
+    @Test
+    @Transactional
+    void aCheckReadsTheCatalogOncePerPhase() throws Exception {
+        String base = "/api/v1/admin/exams/" + tsaFullOnWholeTree();
+
+        reads(post(base + "/check").contentType(MediaType.APPLICATION_JSON).content("{}"), Permissions.EXAM_MODIFY);
+
+        Map<String, Integer> statements = Map.copyOf(StatementReads.CATALOG_STATEMENTS);
+        assertThat(statements.values().stream().mapToInt(Integer::intValue).sum())
+                .as("statements reading catalog.catalog_item during POST check: %s", statements)
+                .isBetween(1, 60);
+    }
+
     /** The demo-sized bank (24.000 questions) on top: both reads stay under 2 s and the check under 15 s (spec mục 9). */
     @Test
     @Tag("perf")
@@ -180,6 +209,7 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
     private long[] reads(MockHttpServletRequestBuilder request, String permission) throws Exception {
         long questions = jdbc.queryForObject(rowsReadSql("questionbank.question"), Long.class);
         StatementReads.MOST.set(0);
+        StatementReads.CATALOG_STATEMENTS.clear();
         StatementReads.measuring = true;
         try {
             call(request, permission);
