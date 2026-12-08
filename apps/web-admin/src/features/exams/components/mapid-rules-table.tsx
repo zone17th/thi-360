@@ -378,7 +378,7 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
 
   if (embedded) {
     return (
-      <div ref={setRoot} data-testid="mapid-rules-table" tabIndex={-1} className={cn("flex scroll-mt-24 flex-col gap-3 border-t border-border pt-3", focusRing)}>
+      <div ref={setRoot} data-testid="mapid-rules-table" tabIndex={-1} className={cn("flex min-w-0 scroll-mt-24 flex-col gap-3 border-t border-border pt-3", focusRing)}>
         {content}
       </div>
     );

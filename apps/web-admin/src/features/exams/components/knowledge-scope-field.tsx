@@ -204,7 +204,7 @@ export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, an
     { key: "matrix", value: "MATRIX" as const, label: t("matrix") },
   ];
   return (
-    <fieldset className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-4">
       <legend className="px-1 text-label font-semibold text-text">{t("legend")}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, index) => {
