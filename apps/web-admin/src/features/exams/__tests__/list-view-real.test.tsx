@@ -164,4 +164,38 @@ describe("danh sách bài thi, nhánh thật", () => {
     renderExamsUi(<ExamListView />);
     expect(await screen.findByRole("heading", { name: "Không tải được danh sách bài thi" })).toBeInTheDocument();
   });
+
+  it("mã bài thi dài xuống dòng theo dấu nối thay vì cắt giữa chữ và bảng dùng bố cục cột gọn cho màn ≥1440px", async () => {
+    new FakeServer()
+      .on(
+        "GET",
+        LIST_PATH,
+        page([
+          row("c1", "F2991-THPTQG-ON-TECHAGRICULTUR", "Đề ôn thi THPTQG môn Công nghệ nông nghiệp 2026", 40, 50),
+          row("c2", "THPTQG_TECH_AGRICULTURE", "Đề có mã gạch dưới", 40, 50),
+        ]),
+      )
+      .install();
+    renderExamsUi(<ExamListView />);
+
+    const table = await screen.findByRole("table", { name: "Danh sách bài thi" });
+    const hyphenCode = await within(table).findByText("F2991-THPTQG-ON-TECHAGRICULTUR");
+    expect(hyphenCode).toHaveClass("wrap-break-word");
+    expect(hyphenCode).not.toHaveClass("wrap-anywhere");
+    expect(hyphenCode.parentElement).toHaveClass("min-w-44", "max-w-[17.5rem]");
+
+    const underscoreRow = within(table).getByRole("link", { name: "Đề có mã gạch dưới" }).closest("tr")!;
+    const underscoreCode = underscoreRow.querySelector(".text-caption.wrap-break-word")!;
+    expect(underscoreCode.textContent).toBe("THPTQG_TECH_AGRICULTURE");
+    expect(underscoreCode.querySelectorAll("wbr")).toHaveLength(2);
+
+    const container = table.closest(".\\@container")!;
+    expect(container).toHaveClass(
+      "[&_:is(th,td)]:px-3",
+      "@max-[94rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
+      "@max-[84rem]:[&_:is(th,td):has([data-col=format])]:hidden",
+      "@max-[78rem]:[&_:is(th,td):has([data-col=choice])]:hidden",
+      "@max-[70rem]:[&_:is(th,td):has([data-col=kind])]:hidden",
+    );
+  });
 });
