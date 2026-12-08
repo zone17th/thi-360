@@ -1,7 +1,0 @@
-# Hồ sơ UNI-3010 · 03/12/2026
-Nguồn: 26 PBI của UniWork Thi 360, project 01M778MKSET8HE339SED9SB6ZP. Mã UNI trên UniWork không đồng nhất với UniAI. Theo dõi tài liệu: UniAI UNI-3010, con UNI-2975 (đã đọc uniai issue get).
-Checkout: D:/.Vietants_Project/cong-thi-360/.tmp-uniai/UNI-3010; nhánh docs/UNI-3010-pbi-van-hanh, gốc origin/develop 6fded3780 (git rev-parse). Checkout ban đầu có công việc khác chưa commit. Hồ sơ quá trình nằm trong workspace được cho phép, tách khỏi checkout tài liệu.
-AGENTS.md, RULES.md §§2,4,5,7: không commit/push/PR, không chuyển done; khi dừng cập nhật PROGRESS và bình luận [agent]. Phạm vi tài liệu, không làm mã sản phẩm. Tiếng Việt, docs/specs, docs/design; tra cứu offline trong docs/references. Dùng DESIGN.md; Spring Boot, PostgreSQL, Keycloak, Next.js, packages/ui, OpenAPI theo ARCHITECTURE.md, RULES.md. Máy chủ kiểm quyền; thao tác tài chính đi qua miền sở hữu. Tiền, quyền, quyền riêng tư, xuất và lượt chấm là rủi ro cao.
-
-Chỉ dẫn bổ sung ngày 03/12: các lượt giao việc tiếp theo phải mở **phiên chat con độc lập qua Orca CLI**, giữ tab, dùng **Codex GPT-6.2 Astra**, effort tùy độ phức tạp. Không thay bằng subagent trực tiếp hoặc provider khác. Lượt sửa R1: `ctx_90c2505906dd`, `xhigh`. G1 thuộc người dùng, không được suy ra từ kết quả kiểm tra.
-Theo yêu cầu, khi nguồn mâu thuẫn ưu tiên PBI 01–13. Phải phân biệt yêu cầu, quyết định được ủy quyền và phần đã có trong checkout. Kiểm tra: số PBI/từng liên kết đính kèm, hash trích, liên kết offline, R↔AC↔màn và review độc lập. Không build/deploy sản phẩm.

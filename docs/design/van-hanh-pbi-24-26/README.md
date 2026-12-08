@@ -1,6 +1,6 @@
 # Thiết kế vận hành Thi 360 · PBI-24–26
 
-[Thử bản mẫu ngoại tuyến](mau-van-hanh.html) · [Đặc tả và ca nghiệm thu](../../specs/2026-12-03-van-hanh-pbi-24-26.md) · [Biên bản kiểm tra](kiem-tra.md)
+[Thử bản mẫu ngoại tuyến](mau-van-hanh.html) · [Đặc tả và ca nghiệm thu](../../specs/2026-12-03-van-hanh-pbi-24-26.md) · Biên bản kiểm tra: bình luận UNI-3010
 
 > UNI-3010 · Bản để duyệt · 03/12/2026. Bố cục, tuyến điều hướng, nhãn và mặc định là đề xuất thiết kế. Mã, tài khoản và số liệu trong bản vẽ là ví dụ.
 
