@@ -50,8 +50,9 @@ internal class PresentationInterceptor(
         if (url != chain.call().request().url || url.scheme != origin.scheme || url.host != origin.host || url.port != origin.port) throw IOException("Origin changed")
         val proof = try {
             presenter?.forRequest(request)
-        } catch (unavailable: IOException) {
-            if (support) throw unavailable
+        } catch (unavailable: Exception) {
+            // A failing provider must not crash the dispatcher: support surfaces it as an I/O failure.
+            if (support) throw unavailable as? IOException ?: IOException("Support presentation unavailable", unavailable)
             null // Login and refresh also serve users whose intake channel is unavailable.
         }
         if (support && proof.isNullOrBlank()) throw IOException("Support presentation unavailable")

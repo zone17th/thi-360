@@ -12,7 +12,7 @@ export function QuestionEntry({ id }: { id: string }) {
 function VerifiedQuestion({ id }: { id: string }) {
   const q = useQuestion(id),
     t = useLabels();
-  if (q.isError || q.isFetching || q.data?.id !== id) return null;
+  if (q.isPending || q.isError || q.data.id !== id) return null;
   const returnTo = "/questions/" + encodeURIComponent(id) + "/versions";
   return (
     <a

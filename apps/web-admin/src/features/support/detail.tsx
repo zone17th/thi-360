@@ -16,6 +16,7 @@ type Command="claim"|"assign"|"reply"|"note"|"close"|"transfer"|"investigate"|"l
 const commands:Command[]=["claim","assign","reply","note","investigate","newIncident","link","unlink","transfer","close"];
 const actions={ASSIGN:true,TRANSFER:true,LINK:true,UNLINK:true,INVESTIGATE:true,CLOSE:true,CHANNEL_RECEIPT:true,TECHNICAL_RESPONSE:true,REFUND_CLOCK:true} satisfies Record<NonNullable<History[number]["action"]>,true>;
 const channels={EMAIL:true,HOTLINE:true};
+const realms=["APP","MASTER"] as const;
 const rules={TECHNICAL_24_WEEKDAY_V1:true,VALID_EMAIL_3D_V1:true,VERIFIED_PAYMENT_48H_V1:true,REFUND_APPROVED_7D_V1:true};
 function label<K extends Parameters<Desk["t"]>[0]>(t:Desk["t"],known:Record<K,boolean>,code:string|undefined,fallback:Parameters<Desk["t"]>[0]){
  return t(code&&Object.hasOwn(known,code)?code as K:fallback);
@@ -61,6 +62,7 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
  if(queue)sourceContext.set("queue",queue);
  const [cmd,setCmd]=useState<Command|null>(null),[version,setVersion]=useState(record.version);
  const [reply,setReply]=useState(""),[note,setNote]=useState(""),[reason,setReason]=useState(""),[target,setTarget]=useState("");
+ const [realm,setRealm]=useState<typeof realms[number]>("APP");
  const [pending,setPending]=useState(false),[status,setStatus]=useState<"conflict"|"uncertain"|"recorded"|null>(null);
  const lock=useRef(false), keys=useRef({reply:"",note:""});
  const requiresTarget=cmd==="assign"||cmd==="transfer"||cmd==="link"||cmd==="unlink";
@@ -74,7 +76,7 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
   const v={expectedVersion:version};
   try{
    if(cmd==="claim") await api.assignSupportTicket(client(),id,v);
-   else if(cmd==="assign") await api.assignSupportTicket(client(),id,{...v,recipient:{realm:"APP",id:target}});
+   else if(cmd==="assign") await api.assignSupportTicket(client(),id,{...v,recipient:{realm,id:target}});
    else if(cmd==="newIncident") {
     if(!record.queueId)return;
     const created=await api.createSupportIncident(client(),{queueId:record.queueId,title:reason});
@@ -122,9 +124,10 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
  {h.incidentId&&<a href={"/support/incidents/"+encodeURIComponent(h.incidentId)}>{t("incident")}</a>}</li>)}</ul></section>}
  {user?.permissions.includes("AUDIT.VIEW")&&<a href={"/audit?"+new URLSearchParams({targetType:"TICKET",targetId:id,returnTo:"/support/"+id+(queue?"?"+queue:"")})}>{t("audit")}</a>}
  {status&&<p role="status">{t(status)} {status!=="recorded"&&<Button onClick={()=>void readAgain()}>{t("retry")}</Button>}</p>}
- {!readonly&&<div className="flex flex-wrap gap-2">{commands.map(c=><Button key={c} disabled={pending||status==="conflict"||status==="uncertain"} onClick={()=>{setVersion(record.version);setCmd(c);setReason("");setTarget("");}}>{t(c)}</Button>)}</div>}
+ {!readonly&&<div className="flex flex-wrap gap-2">{commands.map(c=><Button key={c} disabled={pending||status==="conflict"||status==="uncertain"} onClick={()=>{setVersion(record.version);setCmd(c);setReason("");setTarget("");setRealm("APP");}}>{t(c)}</Button>)}</div>}
  <Dialog open={!!cmd} onOpenChange={open=>{if(!open&&!pending)setCmd(null);}}><DialogContent>{cmd&&<><DialogTitle>{t(cmd)}</DialogTitle><DialogDescription>{t("ticket")}: {id} · {t("account")}: {record.ownerId}</DialogDescription>
  {requiresTarget&&<label>{t(cmd==="transfer"?"dest":cmd==="assign"?"assignee":"incidentId")}<input value={target} onChange={e=>setTarget(e.target.value)} required/></label>}
+ {cmd==="assign"&&<label>{t("realm")}<select value={realm} onChange={e=>setRealm(e.target.value==="MASTER"?"MASTER":"APP")}>{realms.map(v=><option key={v} value={v}>{t(v)}</option>)}</select></label>}
  {(cmd==="reply"||cmd==="close")&&<label>{t("reply")}<textarea maxLength={8000} required value={reply} onChange={e=>{if(reply!==e.target.value)keys.current.reply="";setReply(e.target.value);}}/></label>}
  {cmd==="note"&&<label>{t("note")}<textarea maxLength={8000} required value={note} onChange={e=>{if(note!==e.target.value)keys.current.note="";setNote(e.target.value);}}/></label>}
  {requiresReason&&<label>{t(cmd==="close"?"conclusion":cmd==="newIncident"?"title":"reason")}<textarea value={reason} required maxLength={cmd==="newIncident"?160:2000} onChange={e=>setReason(e.target.value)}/></label>}

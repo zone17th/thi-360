@@ -94,7 +94,9 @@ export function Back({ href, className="underline", children }: { href: string; 
   }
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // An open menu, dialog or popover handles Escape itself (Radix marks it handled).
+      const layer = e.target instanceof Element && e.target.closest('[role="dialog"],[role="alertdialog"],[role="menu"],[data-radix-popper-content-wrapper]');
+      if (e.key === "Escape" && !e.defaultPrevented && !layer) {
         e.preventDefault();
         go(href);
       }

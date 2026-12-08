@@ -50,6 +50,7 @@ struct SupportIntent: Codable, Equatable, Sendable {
     var fileIDs: [UUID] { attachments.compactMap(\.fileID) }
 
     func validate() throws {
+        guard category != .ai || source != nil else { throw SupportFailure.missingSource }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf16.count <= 8_000,
               attachments.count <= 3, attachments.allSatisfy({ $0.state == "READY" }),
               fileIDs.count == attachments.count, Set(fileIDs).count == fileIDs.count,
@@ -78,7 +79,11 @@ struct SupportDraft: Codable, Equatable, Sendable {
 }
 
 enum SupportFailure: Error, Equatable {
-    case inactiveAccount, channelClosed, invalidIntent, lockedIntent, busy, missingDraft, inconsistentReceipt, service
+    case inactiveAccount, channelClosed, invalidIntent, missingSource, lockedIntent, busy, missingDraft, inconsistentReceipt, service
+    /// Not attempted because the device is offline.
+    case offline
+    /// The server definitely refused this payload (a 4xx answer other than auth or rate limiting).
+    case rejected
 }
 
 protocol SupportDraftStorage: Sendable {
@@ -149,7 +154,8 @@ actor SupportOutbox {
         guard busy.insert(target).inserted else { throw SupportFailure.busy }
         defer { busy.remove(target) }
         guard var item = try await draft(target) else { throw SupportFailure.missingDraft }
-        if item.phase == .recorded || !online { return item }
+        if item.phase == .recorded { return item }
+        guard online else { throw SupportFailure.offline }
         try item.intent.validate()
         guard try await service.intakeAllowed() else { throw SupportFailure.channelClosed }
         if item.phase == .checking { return try await reconcile(&item) }
@@ -162,7 +168,19 @@ actor SupportOutbox {
         // Persist the exact intent before the request. A process death after this write is ambiguous.
         item.phase = .checking
         try await storage.save(item)
-        let ack = try await service.post(item)
+        let ack: SupportConfirmation
+        do { ack = try await service.post(item) } catch SupportFailure.rejected {
+            // A refused payload never becomes ambiguous. Once the receipt confirms nothing was recorded,
+            // the learner can edit, remove files or discard instead of resending the same refused intent.
+            if let late = try await service.receipt(for: item) {
+                try confirm(late, in: &item)
+                try await storage.save(item)
+                return item
+            }
+            item.phase = .unsent
+            try await storage.save(item)
+            throw SupportFailure.rejected
+        }
         try confirm(ack, in: &item)
         try await storage.save(item)
         return item

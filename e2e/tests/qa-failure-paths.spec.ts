@@ -1,4 +1,4 @@
-import { seedFullPrincipalDocument } from "./helpers/verified-refund-claim";
+import { moneyE2eSkipReason, moneyE2eStack, seedFullPrincipalDocument } from "./helpers/verified-refund-claim";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
@@ -432,7 +432,7 @@ test.describe("AC-18 QA failure paths (IPN replay, late expiry, timeout submit, 
       try {
         await loginAdmin(staff, "vi");
         const detailPage = await staff.newPage();
-        const loaded = detailPage.waitForResponse(r => r.url() === detailUrl && r.request().method() === "GET");
+        const loaded = detailPage.waitForResponse(r => new URL(r.url()).pathname === new URL(detailUrl).pathname && r.request().method() === "GET");
         await detailPage.goto(ADMIN_URL + "/attempts/" + attemptId);
         expect((await loaded).status()).toBe(200);
         await expect(detailPage.getByRole("heading", { level: 1 })).toContainText(attemptId.slice(0, 8).toUpperCase());
@@ -464,6 +464,7 @@ test.describe("AC-18 QA failure paths (IPN replay, late expiry, timeout submit, 
   test("5. Hoàn tiền toàn bộ khi học viên đang có lượt IN_PROGRESS: lượt còn lại về 0, không thể mở lượt mới, lượt đang làm vẫn nộp SCORED", async ({
     browser,
   }) => {
+    test.skip(!moneyE2eStack, moneyE2eSkipReason);
     const { cookies } = await createVerifiedAccount("qa.fp5");
     const { context, page } = await openStudentPage(browser, cookies);
 

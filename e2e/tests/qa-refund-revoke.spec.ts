@@ -1,4 +1,4 @@
-import { seedFullPrincipalDocument } from "./helpers/verified-refund-claim";
+import { moneyE2eSkipReason, moneyE2eStack, seedFullPrincipalDocument } from "./helpers/verified-refund-claim";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
@@ -26,6 +26,7 @@ function readXsrfCookie(
 }
 
 test.describe("QA Core Flow — AC-7: Hoàn tiền toàn bộ thu hồi lượt thi chưa dùng", () => {
+  test.skip(!moneyE2eStack, moneyE2eSkipReason);
   test.setTimeout(120_000);
 
   test.beforeAll(async ({ browser }) => {

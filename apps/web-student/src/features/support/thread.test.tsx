@@ -32,3 +32,16 @@ it("announces the first public reply after an empty read and does not announce a
     expect(live).not.toHaveTextContent(one.text);
   } finally {observer.disconnect();}
 });
+
+it.each([
+  ["keeps the recorded history filters", (a:string)=>`/history?status=GRADED&page=2#support-${a}`, (a:string)=>`/history?status=GRADED&page=2#support-${a}`],
+  ["falls back to the attempt row without filters", ()=>"/account/support", (a:string)=>`/history#support-${a}`],
+  ["ignores a recorded history row of another attempt", ()=>`/history?page=2#support-${crypto.randomUUID()}`, (a:string)=>`/history#support-${a}`],
+])("ATTEMPT source link %s", async (_, from, expected) => {
+  const api = supportApi(null), id = crypto.randomUUID(), attempt = crypto.randomUUID();
+  vi.spyOn(api,"getMySupportTicket").mockResolvedValue({ticketId:id,receivedAt:"2026-12-01T02:00:00Z",category:"ATTEMPT",state:"NEW",
+    relatedTicketId:null,source:{kind:"ATTEMPT",id:attempt}});
+  vi.spyOn(api,"listMySupportMessages").mockResolvedValue({items:[],nextCursor:null});
+  renderWithProviders(<SupportThread owner="a" id={id} api={api} from={from(attempt)} verify={async()=>{}} supplement={()=>null}/>);
+  expect(await screen.findByRole("link",{name:"Trở về đối tượng liên quan"})).toHaveAttribute("href", expected(attempt));
+});

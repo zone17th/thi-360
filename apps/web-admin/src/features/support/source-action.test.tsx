@@ -59,3 +59,22 @@ it("never builds a destination from the ticket or owner when the source does not
   expect(await screen.findByText("Chưa có đích nghiệp vụ đã xác minh.")).toBeVisible();
   for(const link of screen.getAllByRole("link")) expect(link.getAttribute("href")).not.toMatch(/\/(orders|attempts|grading)\//);
 });
+
+it("assigns the ticket to the chosen account realm",async()=>{
+  operator.permissions=["SUPPORT.VIEW","SUPPORT.MODIFY"];
+  const staff="8b0d3c1e-5f2a-4c7d-9e1b-2a3c4d5e6f70";
+  vi.spyOn(api,"getSupportDeskTicket").mockResolvedValue({version:5,ownerId:"owner",queueId:"team",
+    ticket:{ticketId:id,category:"OTHER",state:"IN_PROGRESS",receivedAt:"2026-12-02T10:00:00Z"}});
+  vi.spyOn(api,"listSupportDeskMessages").mockResolvedValue({publicMessages:[],internalNotes:[],nextCursor:undefined});
+  vi.spyOn(api,"getSupportTicketHistory").mockResolvedValue({items:[]});
+  const assign=vi.spyOn(api,"assignSupportTicket").mockResolvedValue(undefined as never);
+  renderWithProviders(<Detail id={id}/>);
+  fireEvent.click(await screen.findByRole("button",{name:"Giao cho nhân viên"}));
+  const realm=screen.getByLabelText("Loại tài khoản phụ trách");
+  expect(realm).toHaveValue("APP");
+  expect(screen.getByRole("option",{name:"Nền tảng"})).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Mã người phụ trách"),{target:{value:staff}});
+  fireEvent.change(realm,{target:{value:"MASTER"}});
+  fireEvent.click(screen.getByRole("button",{name:"Xác nhận"}));
+  await vi.waitFor(()=>expect(assign).toHaveBeenCalledWith(expect.anything(),id,{expectedVersion:5,recipient:{realm:"MASTER",id:staff}}));
+});

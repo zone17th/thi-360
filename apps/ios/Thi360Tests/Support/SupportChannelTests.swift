@@ -20,6 +20,13 @@ final class SupportChannelTests: XCTestCase {
         XCTAssertThrowsError(try decode())
     }
 
+    func testRedirectPolicySharesOneSessionWithTheAppCacheAndCookies() {
+        let config = NativeRedirectPolicy.session.configuration
+        XCTAssertTrue(config.httpCookieStorage === HTTPCookieStorage.shared)
+        XCTAssertTrue(config.urlCache === URLCache.shared)
+        XCTAssertTrue(NativeRedirectPolicy.session.delegate is NativeRedirectPolicy)
+    }
+
     func testPresentationUsesOnlyTheSessionIdentifier() {
         let payload=Data(#"{"sid":"session-A","sub":"user-A","secret":"not-for-issuer"}"#.utf8).base64EncodedString()
         XCTAssertEqual(NativePrincipal.fromToken("header."+payload+".sig"),.session("session-A"))

@@ -846,6 +846,8 @@ test.describe("FA-4 Hàng chờ chấm tự luận & vận hành lượt thi", (
 
 test("đánh dấu hỏng rồi cấp bù, giữ lũy đẳng và chặn 409 khi đã hoàn tiền (AC-14, AC-15); giao diện lượt đã bù (AC-29)", async ({ browser }, info) => {
   if (process.env.EXAM_FAULT_FIXTURE === "1") {
+    // The file-level 180 s limit would override fault.config.ts.
+    test.setTimeout(240_000);
     await faultCompensation(browser);
   } else {
     test.setTimeout(12 * 60_000);

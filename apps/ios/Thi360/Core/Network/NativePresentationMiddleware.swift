@@ -93,10 +93,9 @@ struct NativePresentationMiddleware: ClientMiddleware {
 
 // URLSession follows redirects outside the OpenAPI middleware chain. Never forward a presentation.
 final class NativeRedirectPolicy: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    static func transport() -> URLSessionTransport {
-        let session = URLSession(configuration:.ephemeral,delegate:NativeRedirectPolicy(),delegateQueue:nil)
-        return URLSessionTransport(configuration:.init(session:session))
-    }
+    /// One app-wide session like `URLSession.shared` (shared cache and cookies); only presented requests lose redirects.
+    static let session = URLSession(configuration:.default,delegate:NativeRedirectPolicy(),delegateQueue:nil)
+    static let transport = URLSessionTransport(configuration:.init(session:session))
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         let presented = task.originalRequest?.value(forHTTPHeaderField:"Thi360-Client-Proof") != nil

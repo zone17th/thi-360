@@ -43,7 +43,7 @@ struct SupportRouteView: View {
 
     var body: some View {
         Group {
-            if let session, session.state == .active, scene == .active, let services,
+            if let session, session.state == .active, let services,
                services.owner == session.currentAccountId {
                 Group {
                     switch screen {
@@ -56,7 +56,7 @@ struct SupportRouteView: View {
                         SupportConversation(id: id, services: services, locale: locale, open: router.openSupport)
                     }
                 }.id(services.owner)
-            } else if !checked && scene == .active && session?.state == .active {
+            } else if !checked && session?.state == .active {
                 ProgressView()
             } else {
                 VStack(alignment: .leading, spacing: 12) {
@@ -69,16 +69,28 @@ struct SupportRouteView: View {
         }
         .navigationTitle(SupportStrings.text("support.title", locale))
         .task(id: [session?.currentAccountId ?? "", session?.state == .active ? "active" : "closed", scene == .active ? "visible" : "hidden"]) {
-            services = nil
-            checked = false
-            guard scene == .active, let session, let candidate = session.currentSupportServices() else { checked = true; return }
+            guard let session, let candidate = session.currentSupportServices() else { services = nil; checked = true; return }
+            if services?.outbox !== candidate.outbox { services = nil; checked = false }
+            // Leaving the foreground only pauses the check; the open editor keeps its unsaved text.
+            guard scene == .active else { return }
             repeat {
-                let allowed = (try? await candidate.gateway.intakeAllowed()) == true
+                let allowed: Bool?
+                do { allowed = try await candidate.gateway.intakeAllowed() } catch { allowed = nil }
                 guard !Task.isCancelled, session.state == .active, session.currentAccountId == candidate.owner else { return }
-                services = allowed ? candidate : nil
+                services = Self.admitted(current: services, candidate: candidate, allowed: allowed, decided: checked)
                 checked = true
                 do { try await Task.sleep(for: .seconds(15)) } catch { return }
             } while !Task.isCancelled
+        }
+    }
+
+    /// Only a definite answer changes the channel. A failed check keeps the last decision; before any decision
+    /// it opens the inbox, which shows its own offline state. Each send checks intake again before dispatching.
+    nonisolated static func admitted<T>(current: T?, candidate: T, allowed: Bool?, decided: Bool) -> T? {
+        switch allowed {
+        case false?: return nil
+        case true?: return candidate
+        case nil: return decided ? current : candidate
         }
     }
 }

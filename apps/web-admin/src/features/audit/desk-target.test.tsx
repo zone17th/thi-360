@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { it, expect, vi } from "vitest";
 import { Search } from "./search";
 import { rememberEventReturn, useReturnPath } from "./return-link";
+import { Back } from "./shared";
 import { SESSION_QUERY_KEY } from "@/features/session/api";
 import { act } from "@testing-library/react";
 import { fireEvent } from "@testing-library/react";
@@ -161,5 +162,30 @@ it("restores only the verified source of a reloaded event row for the same viewe
     ref.mockRestore();
     history.replaceState(null, "", "/");
     sessionStorage.clear();
+  }
+});
+
+it("leaves Escape to an open menu or dialog instead of navigating back", () => {
+  const ref = vi.spyOn(document, "referrer", "get").mockReturnValue(location.origin + "/audit/trace?eventId=e1");
+  const back = vi.spyOn(history, "back").mockImplementation(() => {});
+  const handled = (e: KeyboardEvent) => e.preventDefault();
+  try {
+    render(
+      <>
+        <Back href="/audit/events/e1" />
+        <div role="menu"><button type="button">Menu item</button></div>
+      </>,
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: "Menu item" }), { key: "Escape" });
+    document.addEventListener("keydown", handled, { capture: true });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    document.removeEventListener("keydown", handled, { capture: true });
+    expect(back).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(back).toHaveBeenCalledTimes(1);
+  } finally {
+    back.mockRestore();
+    ref.mockRestore();
   }
 });

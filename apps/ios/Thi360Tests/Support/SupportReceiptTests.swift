@@ -13,7 +13,7 @@ final class SupportReceiptTests: XCTestCase {
     }
 
     private actor Rail: SupportSubmissionService {
-        enum Loss { case none, beforeCommit, afterCommit }
+        enum Loss { case none, beforeCommit, afterCommit, refused }
         var loss: Loss
         var allowed: Bool
         var posts = [SupportDraft]()
@@ -28,6 +28,7 @@ final class SupportReceiptTests: XCTestCase {
             let current = loss
             loss = .none
             if current == .beforeCommit { throw URLError(.networkConnectionLost) }
+            if current == .refused { throw SupportFailure.rejected }
             let ack: SupportConfirmation
             switch d.target {
             case .ticket, .contextualTicket: ack = .init(key: d.key, ticketID: UUID(), messageID: nil, fileIDs: [])
@@ -87,13 +88,60 @@ final class SupportReceiptTests: XCTestCase {
         let store = MemoryStore(), rail = Rail(allowed: false)
         let box = SupportOutbox(owner: "A", storage: store, service: rail)
         let d = try await box.edit(.ticket, intent: intent)
-        let offline = try await box.send(.ticket, online: false)
-        XCTAssertEqual(offline.phase, .unsent)
-        XCTAssertNil(offline.confirmation)
+        do { _ = try await box.send(.ticket, online: false); XCTFail("Offline send reported success") }
+        catch SupportFailure.offline {}
         do { _ = try await box.send(.ticket, online: true); XCTFail("Closed channel sent") }
         catch SupportFailure.channelClosed {}
         let reloaded = try await box.draft(.ticket), count = await rail.posts.count
         XCTAssertEqual(reloaded, d); XCTAssertEqual(count, 0)
+    }
+
+    func testRefusedPayloadReturnsToAnEditableDraft() async throws {
+        let rail = Rail(.refused), box = SupportOutbox(owner: "A", storage: MemoryStore(), service: rail)
+        var value = intent
+        value.attachments = [.init(id: "expired", suffix: "pdf", fileID: UUID(), state: "READY")]
+        let initial = try await box.edit(.ticket, intent: value)
+        do { _ = try await box.send(.ticket, online: true); XCTFail("Refusal reported success") }
+        catch SupportFailure.rejected {}
+        let refused = try await box.draft(.ticket), reads = await rail.queries
+        XCTAssertEqual(refused?.phase, .unsent); XCTAssertEqual(reads, 1)
+        let edited = try await box.edit(.ticket, intent: intent)
+        XCTAssertEqual(edited.key, initial.key)
+        let sent = try await box.send(.ticket, online: true), posts = await rail.posts
+        XCTAssertEqual(sent.phase, .recorded)
+        XCTAssertEqual(posts.map(\.intent), [value, intent])
+    }
+
+    func testRefusalOfAnAlreadyRecordedKeyConfirmsInsteadOfUnlocking() async throws {
+        let rail = Rail(.refused), box = SupportOutbox(owner: "A", storage: MemoryStore(), service: rail)
+        let draft = try await box.edit(.ticket, intent: intent)
+        let ack = SupportConfirmation(key: draft.key, ticketID: UUID(), messageID: nil, fileIDs: [])
+        await rail.substitute(ack, for: draft.key)
+        let sent = try await box.send(.ticket, online: true)
+        XCTAssertEqual(sent.phase, .recorded); XCTAssertEqual(sent.confirmation, ack)
+    }
+
+    func testAIRequestNeedsItsSource() throws {
+        var value = intent
+        value.category = .ai
+        XCTAssertThrowsError(try value.validate()) { XCTAssertEqual($0 as? SupportFailure, .missingSource) }
+        value.source = SupportSource(kind: .ai, id: UUID())
+        XCTAssertNoThrow(try value.validate())
+        value.source = SupportSource(kind: .order, id: UUID())
+        XCTAssertThrowsError(try value.validate())
+    }
+
+    func testRefusalStatusesExcludeAuthTimeoutAndRateLimit() {
+        XCTAssertEqual([400, 403, 404, 409, 410, 413, 422].filter(SupportGateway.refuses).count, 7)
+        XCTAssertTrue([401, 408, 429, 500, 502, 503].allSatisfy { !SupportGateway.refuses($0) })
+    }
+
+    func testIntakeErrorKeepsTheLastDecision() {
+        XCTAssertEqual(SupportRouteView.admitted(current: "open", candidate: "next", allowed: nil, decided: true), "open")
+        XCTAssertNil(SupportRouteView.admitted(current: nil, candidate: "next", allowed: nil, decided: true))
+        XCTAssertEqual(SupportRouteView.admitted(current: nil, candidate: "next", allowed: nil, decided: false), "next")
+        XCTAssertNil(SupportRouteView.admitted(current: "open", candidate: "next", allowed: false, decided: true))
+        XCTAssertEqual(SupportRouteView.admitted(current: nil, candidate: "next", allowed: true, decided: true), "next")
     }
 
     func testLostAcknowledgementSurvivesRelaunchAndNeverReposts() async throws {

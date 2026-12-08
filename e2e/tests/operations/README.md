@@ -42,3 +42,17 @@ Phiếu và tin có hai tệp đều được gửi từ giao diện. Ca đọc 
 Sau khi build web-admin, chạy `pnpm --filter @thi360/e2e test tests/operations/desk-journal-roundtrip.spec.ts --project=chromium`. Fixture `DeskBrowserIT` tạo realm thử, ghi nhận một khoản thu, cấp lượt qua dịch vụ hoàn tất đơn và mở lượt bằng tài khoản học viên. Hai phiếu khác nhau tham chiếu đến đơn và lượt thi. Chromium đối chiếu ID ở API chi tiết, kiểm bộ lọc và focus khi quay lại từng dòng phiếu.
 
 Từ hai sự kiện thu tiền và cấp lượt, Chromium mở chuỗi, đi tới đơn hoặc lượt thi, rồi trở lại cùng liên kết và dòng sự kiện ban đầu. Báo cáo bên trong chứa bốn biên nhận `order-roundtrip`, `attempt-roundtrip`, `order-chain`, `attempt-chain` với mã nghiệp vụ thử và đường điều hướng. Lệnh bên ngoài kiểm kết quả Java và yêu cầu đủ bốn biên nhận.
+
+## Hoàn tiền cần chứng từ nguồn (stack MONEY riêng)
+
+`orders-refund.spec.ts` (AC-8, AC-16), `qa-refund-revoke.spec.ts` và ca 5 của `qa-failure-paths.spec.ts` ghi một chứng từ nguồn thử thẳng vào PostgreSQL qua `docker exec`, nên chỉ chạy trên một stack Compose dùng một lần. Thiếu biến dưới đây thì các ca này được bỏ qua trên stack dev thường. Dựng stack giống job `shared` trong `.github/workflows/e2e.yml`:
+
+```bash
+export COMPOSE_PROJECT_NAME=money-e2e-local-1   # phải khớp money-e2e-[a-z0-9-]+
+docker compose -f infra/docker-compose.yml up -d
+export MONEY_E2E_POSTGRES_CONTAINER="$(docker compose -f infra/docker-compose.yml ps -q postgres)"
+export MONEY_E2E_POSTGRES_DATABASE="${THI360_DB_NAME:-thi360}"
+export MONEY_E2E_POSTGRES_USER="${THI360_DB_USER:-thi360}"
+```
+
+Không trỏ các biến này vào cơ sở dữ liệu dùng chung; `seedRefundDocument` từ chối container không thuộc dịch vụ `postgres` của project `money-e2e-*`.

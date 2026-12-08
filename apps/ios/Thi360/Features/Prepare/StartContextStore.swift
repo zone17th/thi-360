@@ -30,7 +30,7 @@ struct StartContext: Codable, Equatable, Sendable {
         self.timing = timing
     }
 
-    func withPreChoice(_ preChoice: PreparePreChoiceInput?) -> StartContext {
+    func with(preChoice: PreparePreChoiceInput?, preparationToken: String?) -> StartContext {
         StartContext(
             entitlementId: entitlementId,
             preChoice: preChoice,

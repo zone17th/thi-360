@@ -83,16 +83,20 @@ class WaitingRetry(
             RetryPreChoiceResolution.MustReturnToPrepare -> return WaitingRetryOutcome.ReloadPrepare
         }
 
+        // A freshly loaded preparation supersedes the token saved with the waiting attempt.
+        val preparationToken = prepareResponse?.preparationToken
+            ?: inMemoryContext?.preparationToken
+            ?: savedContext?.preparationToken
         val outcome = startCommand.start(
             entitlementId = resolvedEntitlementId,
             preChoice = preChoicePayload,
-            preparationToken = inMemoryContext?.preparationToken ?: savedContext?.preparationToken ?: prepareResponse?.preparationToken,
+            preparationToken = preparationToken,
         ) ?: return WaitingRetryOutcome.AlreadyInFlight
 
         return when (outcome) {
             is StartOutcome.Opened -> {
                 val baseContext = inMemoryContext ?: savedContext ?: fallbackContextBuilder?.invoke(preChoicePayload)
-                val updatedContext = baseContext?.copy(preChoice = preChoicePayload)
+                val updatedContext = baseContext?.copy(preChoice = preChoicePayload, preparationToken = preparationToken)
                 if (updatedContext != null) {
                     startContextStore.moveTo(
                         oldAttemptId = attemptId,

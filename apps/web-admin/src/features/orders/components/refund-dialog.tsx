@@ -41,8 +41,17 @@ import type {
 } from "../types";
 import { handleRadioGroupKeyDown } from "./radio-group-key";
 
-type Step1FieldName = "amount" | "externalRef" | "source" | "reason";
-type AmountErrorKey = "amountInvalid" | "amountExceeded";
+type Step1FieldName = "amount" | "externalRef" | "source" | "previous" | "reason";
+type AmountErrorKey = "amountInvalid" | "amountExceeded" | "amountMismatch";
+
+const SOURCE_ERROR_CODES = new Set([
+  "REFUND_CLAIM_NOT_VERIFIED",
+  "REFUND_SYSTEM_ERROR_NOT_VERIFIED",
+]);
+const PREVIOUS_ERROR_CODES = new Set([
+  "REFUND_PREVIOUS_DECISION_REQUIRED",
+  "REFUND_PREVIOUS_DECISION_UNSETTLED",
+]);
 
 export interface RefundDialogProps {
   open: boolean;
@@ -125,12 +134,14 @@ function RefundDialogBody({
     null,
   );
   const [sourceInvalid, setSourceInvalid] = useState(false);
+  const [previousInvalid, setPreviousInvalid] = useState(false);
   const [reasonErrorKey, setReasonErrorKey] = useState<"reasonRequired" | null>(null);
   const [submitError, setSubmitError] = useState<unknown>(null);
 
   const amountRef = useRef<HTMLInputElement>(null);
   const externalRefInputRef = useRef<HTMLInputElement>(null);
   const sourceRef = useRef<HTMLSelectElement>(null);
+  const previousRef = useRef<HTMLSelectElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   const markEvidenceRef = useRef<HTMLInputElement>(null);
   const markReasonRef = useRef<HTMLTextAreaElement>(null);
@@ -165,6 +176,7 @@ function RefundDialogBody({
         previousDecisionId: decision.previousId, ticketId, reason: linkReason.trim(),
       });
       if (linked.id === id) setLinkedId(id);
+      void sourceQuery.refetch();
     } catch (error) {
       setSubmitError(error);
     } finally {
@@ -192,6 +204,7 @@ function RefundDialogBody({
     if (field === "amount") amountRef.current?.focus();
     else if (field === "externalRef") externalRefInputRef.current?.focus();
     else if (field === "source") sourceRef.current?.focus();
+    else if (field === "previous") previousRef.current?.focus();
     else reasonRef.current?.focus();
   };
 
@@ -315,7 +328,7 @@ function RefundDialogBody({
       amountRef.current?.focus();
       return null;
     }
-    if (parsedAmount > Math.min(payment.refundableAmountVnd, summary?.availableAmountVnd ?? 0, chosenClaim?.ceilingVnd ?? Infinity) || (existing && existing.amountVnd !== parsedAmount)) {
+    if (parsedAmount > Math.min(payment.refundableAmountVnd, summary?.availableAmountVnd ?? payment.refundableAmountVnd, chosenClaim?.ceilingVnd ?? Infinity) || (existing && existing.amountVnd !== parsedAmount)) {
       setAmountErrorKey("amountExceeded");
       amountRef.current?.focus();
       return null;
@@ -344,8 +357,43 @@ function RefundDialogBody({
     setAmountErrorKey(null);
     setExternalRefErrorKey(null);
     setSourceInvalid(false);
+    setPreviousInvalid(false);
     setReasonErrorKey(null);
     return { amountVnd: parsedAmount, trimmedReason, trimmedExternalRef };
+  };
+
+  /** Marks the step-1 fields named by a server error and returns the first one to focus. */
+  const markServerErrors = (error: unknown): Step1FieldName | null => {
+    const code = orderErrorCode(error) ?? "";
+    const fields = orderFieldErrors(error);
+    let firstInvalid: Step1FieldName | null = null;
+    const markInvalid = (field: Step1FieldName) => {
+      firstInvalid ??= field;
+    };
+    if (code === "REFUND_AMOUNT_EXCEEDED" || fields.some((f) => f.field === "amountVnd")) {
+      setAmountErrorKey("amountExceeded");
+      markInvalid("amount");
+    } else if (code === "REFUND_DECISION_MISMATCH") {
+      setAmountErrorKey("amountMismatch");
+      markInvalid("amount");
+    }
+    if (code === "REFUND_EXTERNAL_REF_REQUIRED" || fields.some((f) => f.field === "externalRef")) {
+      setExternalRefErrorKey("externalRefRequired");
+      markInvalid("externalRef");
+    }
+    if (SOURCE_ERROR_CODES.has(code) || fields.some((f) => f.field === "decisionId")) {
+      setSourceInvalid(true);
+      markInvalid("source");
+    }
+    if (PREVIOUS_ERROR_CODES.has(code)) {
+      setPreviousInvalid(true);
+      markInvalid("previous");
+    }
+    if (fields.some((f) => f.field === "reason")) {
+      setReasonErrorKey("reasonRequired");
+      markInvalid("reason");
+    }
+    return firstInvalid;
   };
 
   const submitRefund = async () => {
@@ -379,33 +427,8 @@ function RefundDialogBody({
       onClose();
     } catch (error) {
       const code = orderErrorCode(error);
-      const fields = orderFieldErrors(error);
       setSubmitError(error);
-
-      let firstInvalid: Step1FieldName | null = null;
-      const markInvalid = (field: Step1FieldName) => {
-        if (!firstInvalid) firstInvalid = field;
-      };
-
-      if (code === "REFUND_AMOUNT_EXCEEDED" || fields.some((f) => f.field === "amountVnd")) {
-        setAmountErrorKey("amountExceeded");
-        markInvalid("amount");
-      }
-      if (
-        code === "REFUND_EXTERNAL_REF_REQUIRED" ||
-        fields.some((f) => f.field === "externalRef")
-      ) {
-        setExternalRefErrorKey("externalRefRequired");
-        markInvalid("externalRef");
-      }
-      if (code === "REFUND_CLAIM_NOT_VERIFIED") {
-        setSourceInvalid(true);
-        markInvalid("source");
-      }
-      if (fields.some((f) => f.field === "reason")) {
-        setReasonErrorKey("reasonRequired");
-        markInvalid("reason");
-      }
+      const firstInvalid = markServerErrors(error);
 
       if (error instanceof ApiStatusError && error.status === 409) {
         void queryClient.invalidateQueries({ queryKey: orderKeys.detail(order.code) });
@@ -413,18 +436,10 @@ function RefundDialogBody({
         void queryClient.invalidateQueries({ queryKey: orderKeys.attention() });
       }
 
-      const shouldReturnToStep1 =
-        step === 2 &&
-        (code === "REFUND_AMOUNT_EXCEEDED" ||
-          code === "REFUND_EXTERNAL_REF_REQUIRED" ||
-          code === "REFUND_SYSTEM_ERROR_NOT_VERIFIED" ||
-          code === "VALIDATION_FAILED");
-
-      if (shouldReturnToStep1) {
+      // The confirm step has no form fields: go back so the marked field can be fixed.
+      if (firstInvalid || code === "VALIDATION_FAILED") {
         pendingFocusFieldRef.current = firstInvalid;
         setStep(1);
-      } else if (firstInvalid) {
-        focusStep1Field(firstInvalid);
       }
     } finally {
       submittingRef.current = false;
@@ -449,8 +464,11 @@ function RefundDialogBody({
       if (!result.id || result.amountVnd !== valid.amountVnd) throw new Error(t("sourceUnavailable"));
       setApprovedId(result.id);
       setStep(2);
+      void sourceQuery.refetch();
     } catch (error) {
       setSubmitError(error);
+      const firstInvalid = markServerErrors(error);
+      if (firstInvalid) focusStep1Field(firstInvalid);
       void sourceQuery.refetch();
     } finally {
       submittingRef.current = false;
@@ -872,7 +890,7 @@ function RefundDialogBody({
                     const claim = claims.find((c) => c.id === id);
                     if (claim) {
                       amountEditedRef.current = true;
-                      setAmountInput(String(same?.amountVnd ?? Math.min(claim.ceilingVnd ?? 0, summary.availableAmountVnd ?? 0)));
+                      setAmountInput(String(same?.amountVnd ?? Math.min(claim.ceilingVnd ?? 0, summary.availableAmountVnd ?? payment.refundableAmountVnd)));
                     }
                   }}>
                   <option value="">{t("chooseSource")}</option>
@@ -886,9 +904,10 @@ function RefundDialogBody({
               {({ id, ...a11y }) => <Input {...a11y} id={id} value={documentId}
                 onChange={(e) => { setDocumentId(e.target.value); setSourceInvalid(false); }} />}
             </FormField>}
-            {!existing && decisions.length > 0 && <FormField label={t("previousDecision")}>
-              {({ id, ...a11y }) => <select {...a11y} id={id} value={previousId} className="rounded border p-2"
-                onChange={(e) => setPreviousId(e.target.value)}>
+            {!existing && decisions.length > 0 && <FormField label={t("previousDecision")}
+              error={previousInvalid ? t("previousRequired") : undefined}>
+              {({ id, ...a11y }) => <select {...a11y} id={id} ref={previousRef} value={previousId} className="rounded border p-2"
+                onChange={(e) => { setPreviousId(e.target.value); setPreviousInvalid(false); }}>
                 <option value="">{t("chooseSource")}</option>
                 {decisions.map((d) => <option key={d.id} value={d.id}>{d.id} · {formatVnd(d.amountVnd ?? 0, locale)}</option>)}
               </select>}

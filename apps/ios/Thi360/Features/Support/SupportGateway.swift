@@ -113,15 +113,30 @@ struct SupportGateway: SupportSubmissionService {
             let value = TicketInput(category: draft.intent.category, description: draft.intent.text, fileIds: draft.intent.fileIDs,
                                     relatedTicketId: draft.intent.relatedTicketID, requestKey: draft.key, source: draft.intent.source)
             let req = try input(value, as: Components.Schemas.CreateTicket.self)
-            guard case let .ok(r) = try await client.createSupportTicket(body: .json(req)) else { throw SupportFailure.service }
-            body = try r.body.any
+            switch try await client.createSupportTicket(body: .json(req)) {
+            case let .ok(r): body = try r.body.any
+            case .badRequest, .forbidden, .notFound, .conflict, .preconditionFailed, .contentTooLarge, .unprocessableContent:
+                throw SupportFailure.rejected
+            case let .undocumented(status, _) where Self.refuses(status): throw SupportFailure.rejected
+            default: throw SupportFailure.service
+            }
         case let .message(id):
             let req = try input(MessageInput(fileIds: draft.intent.fileIDs, messageKey: draft.key, text: draft.intent.text), as: Components.Schemas.AddMessage.self)
-            guard case let .ok(r) = try await client.addMySupportMessage(path: .init(id: id.uuidString), body: .json(req)) else { throw SupportFailure.service }
-            body = try r.body.any
+            switch try await client.addMySupportMessage(path: .init(id: id.uuidString), body: .json(req)) {
+            case let .ok(r): body = try r.body.any
+            case .badRequest, .forbidden, .notFound, .conflict, .preconditionFailed, .contentTooLarge, .unprocessableContent:
+                throw SupportFailure.rejected
+            case let .undocumented(status, _) where Self.refuses(status): throw SupportFailure.rejected
+            default: throw SupportFailure.service
+            }
         }
         guard let ack = try await parse(body, for: draft) else { throw SupportFailure.inconsistentReceipt }
         return ack
+    }
+
+    /// A definite refusal of the payload. Auth (401), timeout (408) and rate limiting (429) stay retryable.
+    static func refuses(_ status: Int) -> Bool {
+        (400..<500).contains(status) && ![401, 408, 429].contains(status)
     }
 
     func receipt(for draft: SupportDraft) async throws -> SupportConfirmation? {

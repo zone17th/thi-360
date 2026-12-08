@@ -14,13 +14,19 @@ import vn.unicom.thi360.core.network.generated.model.MobileLoginRequest
 import vn.unicom.thi360.core.network.generated.model.MobileRefreshRequest
 
 class NativeEnrollmentTransportTest {
-    @Test fun unavailableIssuerPreservesLoginAndRefreshButStopsIntake() = runBlocking {
+    @Test fun unavailableIssuerPreservesLoginAndRefreshButStopsIntake() =
+        assertIssuerFailureStaysContained(IOException("Enrollment service unavailable"))
+
+    @Test fun malformedIssuerOutputIsContainedLikeAnUnavailableIssuer() =
+        assertIssuerFailureStaysContained(IllegalArgumentException("Malformed enrollment material"))
+
+    private fun assertIssuerFailureStaysContained(cause: Exception) = runBlocking {
         val server = MockWebServer()
         server.start()
         try {
             val origin = server.url("/")
             val client = OkHttpClient.Builder().addNetworkInterceptor(PresentationInterceptor(origin) {
-                throw IOException("Enrollment service unavailable")
+                throw cause
             }).retryOnConnectionFailure(false).build()
             val api = ApiClient(baseUrl = origin.toString(), callFactory = client)
             val auth = api.createService(AuthApi::class.java)

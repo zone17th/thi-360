@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Browser, type BrowserContext
 import { adminApi, ADMIN_URL, loginAdmin, RUN_ID, WEB_URL } from "./helpers/editor-qa";
 import { ACCOUNT_PASSWORD, createVerifiedAccount } from "./helpers/mail";
 import { createPlatformApiContext } from "./helpers/platform";
-import { seedRefundDocument } from "./helpers/verified-refund-claim";
+import { moneyE2eSkipReason, moneyE2eStack, seedRefundDocument } from "./helpers/verified-refund-claim";
 import { allExams, publishedExamSet, waitForPublishedExamSet, type PublishedExam } from "./helpers/published-exam-set";
 import { applyMatrixCookies, expectMatrixClean, launchMatrixBrowser, matrixCells, openMatrixContext } from "./helpers/visual-matrix";
 
@@ -279,6 +279,7 @@ test.describe("Web Admin Orders, Buyers & Refund (FA-3)", () => {
   test("AC-8, AC-16: hoàn tiền qua API thành công và bấm hoàn hai lần chỉ gửi 1 request với Idempotency-Key", async ({
     browser,
   }) => {
+    test.skip(!moneyE2eStack, moneyE2eSkipReason);
     const { cookies } = await createVerifiedAccount("fa3.ref");
     const orderCode = await createPaidOrderViaCheckout(browser, cookies, sharedExam);
 

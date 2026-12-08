@@ -73,15 +73,17 @@ test("two staff link two real tickets to one decision and recover a lost gateway
       prepare(first.page,f.shared.ticketA,f.shared.documentA),prepare(second.page,f.shared.ticketB,f.shared.documentB),
     ]);
     expect(a.id).toBe(b.id);
-    let committedId: string | undefined;
+    let committed: {status:number; body:string} | undefined;
     await first.page.route("**/refunds",async route => {
       const reply = await route.fetch();
-      expect(reply.status()).toBe(201);
-      committedId = (await reply.json()).id;
+      committed = {status:reply.status(), body:await reply.text()};
       await route.abort("failed");
     },{times:1});
     await a.d.getByRole("button",{name:/submit refund request/i}).click();
-    await expect.poll(() => committedId).toBeTruthy();
+    await expect.poll(() => committed).toBeTruthy();
+    expect(committed!.status, committed!.body).toBe(201);
+    const committedId = (JSON.parse(committed!.body) as {id:string}).id;
+    expect(committedId).toBeTruthy();
     const replay = second.page.waitForResponse(r => r.request().method()==="POST" && r.url().endsWith("/refunds"));
     await b.d.getByRole("button",{name:/submit refund request/i}).click();
     const reply = await replay;

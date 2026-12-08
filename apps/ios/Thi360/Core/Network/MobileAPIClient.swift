@@ -81,7 +81,7 @@ final class MobileAPIClient: MobileAuthClientProtocol, MobileRecoveryClientProto
     init(
         serverURL: URL,
         tokenStore: any TokenStore,
-        transport: any ClientTransport = NativeRedirectPolicy.transport(),
+        transport: any ClientTransport = NativeRedirectPolicy.transport,
         logger: RedactingAppLogger = RedactingAppLogger(),
         localeProvider: @escaping @Sendable () async -> AppLocale
     ) {

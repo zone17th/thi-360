@@ -4,6 +4,13 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 import { ADMIN_URL } from "./editor-qa";
 
+/** Refund specs seed their source document straight into Postgres, so they run only on the disposable MONEY stack
+ * (see tests/operations/README.md). The ordinary dev stack skips them; seedRefundDocument still enforces the guard. */
+export const moneyE2eStack = Boolean(process.env.MONEY_E2E_POSTGRES_CONTAINER && process.env.MONEY_E2E_POSTGRES_DATABASE
+  && process.env.MONEY_E2E_POSTGRES_USER && process.env.COMPOSE_PROJECT_NAME?.startsWith("money-e2e-"));
+export const moneyE2eSkipReason = "Needs the disposable MONEY E2E stack: COMPOSE_PROJECT_NAME=money-e2e-* and "
+  + "MONEY_E2E_POSTGRES_CONTAINER/_DATABASE/_USER (tests/operations/README.md)";
+
 /** Seed a synthetic verified source document in the explicitly selected disposable E2E database.
  * Decision creation, source matching, ticket authorization and settlement still go through the API. */
 export function seedRefundDocument(orderCode: string, paymentId: string, ceilingVnd: number, canonicalCase = randomUUID()) {

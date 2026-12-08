@@ -181,7 +181,9 @@ struct SupportEditor: View {
     @MainActor private func send() async {
         guard !busy else { return }
         if item?.phase == .unsent {
-            do { try intent.validate() } catch { focus=true; errorKey="support.invalid"; return }
+            do { try intent.validate() } catch {
+                focus=true; errorKey = error as? SupportFailure == .missingSource ? "support.sourceRequired" : "support.invalid"; return
+            }
         }
         focus=false; busy=true; defer { busy=false }
         errorKey=nil
@@ -196,7 +198,11 @@ struct SupportEditor: View {
             }
         } catch {
             item = (try? await services.outbox.draft(target)) ?? item
-            errorKey="support.failed"
+            switch error as? SupportFailure {
+            case .offline?: errorKey="support.offline"
+            case .rejected?: errorKey="support.notRecorded"
+            default: errorKey="support.failed"
+            }
         }
     }
     @MainActor private func discard() async {

@@ -7,7 +7,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import okhttp3.Authenticator
 import retrofit2.HttpException
 import retrofit2.Response
 import vn.unicom.thi360.core.network.Thi360SessionStack
@@ -28,11 +27,11 @@ internal class SupportRepository(
     private val current: () -> Boolean,
 ) {
     private val mutex = ledgerMutex
-    private val revoked = kotlinx.coroutines.flow.MutableStateFlow(false)
-    val denied: kotlinx.coroutines.flow.StateFlow<Boolean> = revoked
-    fun permitted() = !revoked.value && current()
+    fun permitted() = current()
     private fun guard() { if (!permitted()) throw IOException("Support session unavailable") }
 
+    // A 401/403 refuses one call (a ticket, file, source or closed intake), not the account: drafts stay.
+    // Account and session changes are detected by [current]; logout cleanup removes the account's data.
     private suspend fun <T> response(call: suspend () -> Response<T>): Response<T> {
         guard()
         val response = call()
@@ -40,12 +39,6 @@ internal class SupportRepository(
             (response.body() as? java.io.Closeable)?.close()
             response.errorBody()?.close()
             guard()
-        }
-        if (response.code() == 401 || response.code() == 403) {
-            revoked.value = true
-            store.deleteNamespace(SUMMARY)
-            store.deleteNamespace(DRAFTS)
-            store.deleteNamespace(FILES)
         }
         return response
     }
@@ -191,15 +184,25 @@ internal class SupportRepository(
         val ids = draft.files.map { UUID.fromString(it.fileId) }
         val ticket = draft.ticket?.let(UUID::fromString)
         save(slot, draft.copy(checking = true))
-        val received = if (ticket == null) {
-            val r = body { api.createSupportTicket(CreateTicket(category = draft.category, description = draft.text,
-                requestKey = key, relatedTicketId = draft.related?.let(UUID::fromString), source = source, fileIds = ids)) }
-            check(r.result == TicketReceipt.Result.RECORDED && r.requestKey == key)
-            checkNotNull(r.ticketId)
-        } else {
-            val r = body { api.addMySupportMessage(ticket, AddMessage(messageKey = key, text = draft.text, fileIds = ids)) }
-            check(r.result == MessageReceipt.Result.RECORDED && r.messageKey == key && r.ticketId == ticket && r.messageId != null)
-            ticket
+        val received = try {
+            if (ticket == null) {
+                val r = body { api.createSupportTicket(CreateTicket(category = draft.category, description = draft.text,
+                    requestKey = key, relatedTicketId = draft.related?.let(UUID::fromString), source = source, fileIds = ids)) }
+                check(r.result == TicketReceipt.Result.RECORDED && r.requestKey == key)
+                checkNotNull(r.ticketId)
+            } else {
+                val r = body { api.addMySupportMessage(ticket, AddMessage(messageKey = key, text = draft.text, fileIds = ids)) }
+                check(r.result == MessageReceipt.Result.RECORDED && r.messageKey == key && r.ticketId == ticket && r.messageId != null)
+                ticket
+            }
+        } catch (rejected: HttpException) {
+            // Only a refusal the receipt confirms as unrecorded hands the draft back for editing.
+            // Network, 5xx and unverified outcomes stay checking and resend the original payload.
+            if (rejected.code() !in 400..499) throw rejected
+            recorded(draft) ?: run {
+                save(slot, draft.copy(checking = false, retryOriginal = false))
+                throw rejected
+            }
         }
         clear(slot, draft)
         received
@@ -230,27 +233,29 @@ internal class SupportRepository(
             val generation = session.sessionGeneration.value
             if (session.state.value !is SessionState.Active ||
                 stack.authenticatedOkHttpClient.networkInterceptors.none { it is vn.unicom.thi360.core.network.PresentationInterceptor }) return null
-            val status = stack.authenticatedService(MySupportControllerApi::class.java).getMySupportIntakeState()
-            if (!status.isSuccessful) { status.errorBody()?.close(); return null }
-            if (status.body()?.intakeAllowed != true) return null
+            // Offline, the cached ticket summary stays readable; a reachable server decides whether intake is open.
+            val status = try {
+                stack.authenticatedService(MySupportControllerApi::class.java).getMySupportIntakeState()
+            } catch (_: IOException) { null }
+            if (status != null && !status.isSuccessful) { status.errorBody()?.close(); return null }
+            if (status != null && status.body()?.intakeAllowed != true) return null
             return forSession(stack, stores) {
                 owner == session.currentAccountIdOrNull() && generation == session.sessionGeneration.value
             }
         }
+        /** Each request carries the session's current token; a 401 goes through the normal refresh. */
         fun forSession(stack: Thi360SessionStack, stores: AccountScopedStoreProvider, granted: () -> Boolean): SupportRepository? {
             val session = stack.sessionManager
             val store = stores.current() ?: return null
             val generation = session.sessionGeneration.value
-            val bearer = session.currentAccessToken() ?: return null
             val active = { granted() && session.state.value is SessionState.Active &&
-                session.currentAccountIdOrNull() == store.accountId && session.sessionGeneration.value == generation &&
-                session.currentAccessToken() == bearer }
-            if (!active() || stack.publicOkHttpClient.networkInterceptors.none { it is vn.unicom.thi360.core.network.PresentationInterceptor }) return null
-            val client = stack.publicOkHttpClient.newBuilder().authenticator(Authenticator.NONE)
+                session.currentAccountIdOrNull() == store.accountId && session.sessionGeneration.value == generation }
+            if (!active() || stack.authenticatedOkHttpClient.networkInterceptors.none { it is vn.unicom.thi360.core.network.PresentationInterceptor }) return null
+            val client = stack.authenticatedOkHttpClient.newBuilder()
                 .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
                 .addInterceptor { chain ->
                     if (!active()) throw IOException("Support session changed")
-                    chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer $bearer").build())
+                    chain.proceed(chain.request())
                 }.build()
             val api = ApiClient(baseUrl = stack.baseUrl, callFactory = client).createService(MySupportControllerApi::class.java)
             return SupportRepository(api, stack.supportEvidenceApi(client), store, active)

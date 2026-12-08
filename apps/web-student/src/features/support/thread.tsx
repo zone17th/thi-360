@@ -41,6 +41,13 @@ function ConversationNotice({ latest }: { latest: string | null | undefined }) {
   return <LiveStatus message={announce ? t("newMessage") : ""}/>;
 }
 
+/** Back to the history row of the attempt, keeping the filters recorded at intake when `from` points at that row. */
+function attemptEntry(attemptId: string, from: string) {
+  const row = "#support-" + encodeURIComponent(attemptId);
+  const url = new URL(from, "https://local.invalid");
+  return url.pathname === "/history" && url.hash === row ? from : "/history" + row;
+}
+
 export function SupportThread({ owner, id, api, from, verify, supplement }: {
   owner: string; id: string; api: SupportApi; from: string; verify: () => Promise<void>;
   supplement: (resolved: boolean, refresh: () => void) => ReactNode;
@@ -81,7 +88,7 @@ export function SupportThread({ owner, id, api, from, verify, supplement }: {
       <p>{t(ticket.category)} · {t(ticket.state)}</p><p>{t("received")}: <Stamp value={ticket.receivedAt}/></p>
       <PublicTimes {...ticket}/>
       {ticket.source?.kind === "ATTEMPT" &&
-        <Link className={linkStyle} prefetch={false} href={"/history#support-" + encodeURIComponent(ticket.source.id)}>{t("entry")}</Link>}
+        <Link className={linkStyle} prefetch={false} href={attemptEntry(ticket.source.id, from)}>{t("entry")}</Link>}
       {revisionId && revision.data?.id === revisionId && revision.data.attemptId &&
         <Link className={linkStyle} prefetch={false} href={"/attempts/" + encodeURIComponent(revision.data.attemptId) + "/result"}>{t("entry")}</Link>}
       {ticket.relatedTicketId && <Link className={linkStyle} href={"/account/support/" + encodeURIComponent(ticket.relatedTicketId)}>{t("related")}</Link>}
