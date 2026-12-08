@@ -322,6 +322,8 @@ public class ClassExamAssignmentService {
             Map<String, Object> after = new LinkedHashMap<>();
             after.put("status", ClassExamAssignmentStatus.REVOKED.name());
             after.put("attemptsRevoked", attemptsRevoked);
+            // Nhật ký vận hành chỉ nhận mã lý do (plan UNI-3010, EVENT): lý do admin nhập nằm ở
+            // class_exam_assignment.revoke_reason, ghi chú khi gán nằm ở cột note.
             auditRecorder.record(AuditEvent.builder(MODULE, "CLASS_EXAM_ASSIGNMENT_REVOKED")
                     .target(TARGET_TYPE, assignment.getId().toString(), null)
                     .transition(assignment.getId())

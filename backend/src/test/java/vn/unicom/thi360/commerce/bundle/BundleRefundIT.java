@@ -271,7 +271,7 @@ class BundleRefundIT extends AbstractIntegrationTest {
         RequestPostProcessor refundAdmin = fixtures.asManager(
                 adminId, "refund-admin", Permissions.ORDER_VIEW, Permissions.ORDER_REFUND);
         String body = mapper.writeValueAsString(new CreateRefundRequest(
-                amountVnd, RefundKind.API, reason, null, null, claims.next(orderCode, paymentId, amountVnd, refundAdmin), null));
+                amountVnd, RefundKind.API, reason, null, claims.next(orderCode, paymentId, amountVnd, refundAdmin), null));
         mockMvc.perform(post("/api/v1/admin/orders/{code}/payments/{paymentId}/refunds", orderCode, paymentId)
                         .with(refundAdmin)
                         .header(HttpHeaders.ORIGIN, securityProperties.adminOrigins().getFirst())

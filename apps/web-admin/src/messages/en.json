@@ -2214,10 +2214,7 @@
         "unknownNoticeBody": "This refund request is in an unknown state. Query VNPAY first, or mark it failed after verifying on the merchant portal.",
         "unknownNoticeTitle": "Refund status is unknown",
         "unknownRefundId": "Refund request ID: {id}",
-        "verifiedClaim": "Verified claim",
-        "verifiedSystemErrorHint": "Confirm only when the refund is caused by a verified system error or excess payment.",
-        "verifiedSystemErrorLabel": "Confirm this is a verified system error or excess payment",
-        "verifiedSystemErrorRequired": "You must verify this is a system error before requesting a refund."
+        "verifiedClaim": "Verified claim"
       },
       "submitting": "Processing..."
     },
@@ -2286,6 +2283,7 @@
       "EXCESS_AFTER_COUNTED": "{hasDetail, select, yes {Excess payment received after counted settlement ({detail})} other {Excess payment received after counted settlement}}",
       "FREE_ORDER_PAID": "{hasDetail, select, yes {Free order, payment confirmed automatically ({detail})} other {Free order, payment confirmed automatically}}",
       "FULFILLED": "{hasDetail, select, yes {Entitlements granted ({detail})} other {Entitlements granted}}",
+      "FULFILLMENT_SKIPPED_PAYMENT_NOT_RECONCILED": "{hasDetail, select, yes {Entitlement not granted: payment not yet reconciled ({detail})} other {Entitlement not granted: payment not yet reconciled}}",
       "LATE_PAYMENT_RECLAIMED": "{hasDetail, select, yes {Payment settled after order expiry or cancellation ({detail})} other {Payment settled after order expiry or cancellation}}",
       "LATE_PAYMENT_REPLACED_DOUBLE_CHARGE": "{hasDetail, select, yes {Late payment caused duplicate charge on superseded order ({detail})} other {Late payment caused duplicate charge on superseded order}}",
       "LATE_PAYMENT_REPLACED_RECLAIMED": "{hasDetail, select, yes {Settled late payment on superseded order as additional purchase ({detail})} other {Settled late payment on superseded order as additional purchase}}",
@@ -2411,6 +2409,7 @@
       "DUPLICATE_UNREFUNDED": "Duplicate unrefunded payment detected",
       "FULFILLMENT_EXHAUSTED": "Fulfillment retries exhausted without completing",
       "LATE_SUCCESS_PENDING": "Late-success payment requires review",
+      "PAYMENT_NOT_RECONCILED": "Paid, but entitlement not granted because the payment is not yet reconciled",
       "PAYMENT_UNKNOWN_OVER_24H": "Payment remained unknown past 24 hours",
       "REFUND_UNKNOWN": "Refund status remains unknown"
     },

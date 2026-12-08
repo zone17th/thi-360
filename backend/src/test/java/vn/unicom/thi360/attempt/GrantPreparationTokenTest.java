@@ -42,9 +42,10 @@ class GrantPreparationTokenTest {
     void proofExpiresAtTheBoundaryAndMissingSourceNeverValidates() {
         var row = row(grant, List.of("ICT"), NOW.plusSeconds(500), 2);
         var token = tokensAt(NOW).issue(owner, entitlement, row);
-        assertThatCode(() -> tokensAt(NOW.plusSeconds(299)).verify(token, owner, entitlement, row))
+        // Một giờ: đủ để đọc hướng dẫn và thử âm thanh trên màn chuẩn bị.
+        assertThatCode(() -> tokensAt(NOW.plusSeconds(3_599)).verify(token, owner, entitlement, row))
                 .doesNotThrowAnyException();
-        stale(() -> tokensAt(NOW.plusSeconds(300)).verify(token, owner, entitlement, row));
+        stale(() -> tokensAt(NOW.plusSeconds(3_600)).verify(token, owner, entitlement, row));
         stale(() -> tokensAt(NOW).verify(token, owner, entitlement, null));
     }
 

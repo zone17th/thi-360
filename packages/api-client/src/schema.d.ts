@@ -7633,7 +7633,6 @@ export interface components {
             /** @enum {string} */
             kind?: "API" | "MANUAL";
             reason: string;
-            verifiedSystemError?: boolean;
         };
         /** @description Yêu cầu tạo vai trò mới */
         CreateRoleRequest: {

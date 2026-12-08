@@ -95,7 +95,7 @@ public class GrantStartWindowResolver {
                     sourceWindows.put(id, window);
                     Array array = rs.getArray("option_codes");
                     try {
-                        selection.history().add(new Candidate(id, kind, List.of((String[]) array.getArray()),
+                        selection.history().add(new Candidate(id, kind, optionCodes((String[]) array.getArray()),
                                 rs.getString("order_code"), rs.getObject("granted_at", OffsetDateTime.class).toInstant(),
                                 window.permits(now) ? rs.getInt("remaining") : 0, window));
                     } finally {
@@ -103,6 +103,11 @@ public class GrantStartWindowResolver {
                     }
                 });
         return selections;
+    }
+
+    /** Bỏ phần tử null trong option_codes cũ thay vì làm hỏng cả danh sách bài thi. */
+    private static List<String> optionCodes(String[] codes) {
+        return codes == null ? List.of() : java.util.Arrays.stream(codes).filter(java.util.Objects::nonNull).toList();
     }
 
     private record Assignment(UUID id, UUID classId, UUID examId) {}

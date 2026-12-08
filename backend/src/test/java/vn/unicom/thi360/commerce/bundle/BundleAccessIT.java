@@ -288,7 +288,7 @@ class BundleAccessIT extends AbstractBundleIT {
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(new CreateRefundRequest(
-                                150_000L, RefundKind.API, "Hoàn toàn bộ kiểm tra bundles[]", null, null,
+                                150_000L, RefundKind.API, "Hoàn toàn bộ kiểm tra bundles[]", null,
                                 claims.first(refundedOrderCode, paymentId, 150_000L, fixtures.asManager(adminId,
                                         "refund-acc-admin", Permissions.ORDER_REFUND)), null))))
                 .andExpect(status().isCreated())

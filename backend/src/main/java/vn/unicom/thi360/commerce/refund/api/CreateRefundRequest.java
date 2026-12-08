@@ -19,7 +19,6 @@ public record CreateRefundRequest(
         @Size(max = 1000, message = "{validation.refund.reason.size}")
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         String reason,
-        Boolean verifiedSystemError,
         @Size(max = 200, message = "{validation.refund.externalRef.size}")
         String externalRef,
         UUID decisionId,

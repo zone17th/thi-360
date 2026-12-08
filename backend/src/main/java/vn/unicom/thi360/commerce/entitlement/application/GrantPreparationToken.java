@@ -25,8 +25,11 @@ public class GrantPreparationToken {
         this.clock = clock;
     }
 
+    /** Đủ cho học viên đọc hướng dẫn và thử âm thanh; chữ ký đã gắn với lần cấp, hạn và lựa chọn. */
+    private static final long VALIDITY_SECONDS = 3_600;
+
     public String issue(UUID owner, UUID entitlement, Candidate candidate) {
-        long expires = clock.instant().plusSeconds(300).getEpochSecond();
+        long expires = clock.instant().plusSeconds(VALIDITY_SECONDS).getEpochSecond();
         return expires + "." + signature(owner, entitlement, candidate, expires);
     }
 

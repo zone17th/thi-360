@@ -241,6 +241,8 @@ public class AdminOrderQueryService {
                         refundedVnd,
                         p.getCreatedAt()));
 
+                // Dòng REVERSAL của money_transition mang payment_id của khoản thu và không bị xóa,
+                // nên có phần đảo thì requiresReconciliation luôn đúng: bỏ qua truy vấn khi không cần đối soát.
                 List<RefundResponse> refundDtos = pRefunds.stream()
                         .map(r -> RefundResponse.from(r, order, p, reconciliation, !reconciliation ? null :
                                 refundRepository.reversal(r.getId()).map(c -> new RefundResponse.Correction(

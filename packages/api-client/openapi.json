@@ -6673,9 +6673,6 @@
             "maxLength" : 1000,
             "minLength" : 0,
             "type" : "string"
-          },
-          "verifiedSystemError" : {
-            "type" : "boolean"
           }
         },
         "required" : [ "amountVnd", "reason" ],

@@ -200,7 +200,6 @@ public class LateSuccessReviewService {
                             actor.username(),
                             "AUTO_EXCESS_AFTER_COUNTED:" + other.getTxnRef(),
                             now));
-                    MoneyAudit.collection(auditRecorder, other, true);
                     auditRecorder.record(AuditEvent.builder("commerce", "PAYMENT_EXCESS_RECEIVED")
                             .target("PURCHASE_ORDER", order.getId().toString(), order.getCode())
                             .reason("AUTO_EXCESS")

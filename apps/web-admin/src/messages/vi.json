@@ -2214,10 +2214,7 @@
         "unknownNoticeBody": "Yêu cầu hoàn tiền đang ở trạng thái chưa rõ kết quả. Hãy tra cứu lại với VNPAY hoặc đánh dấu thất bại nếu đã đối chiếu trên cổng quản trị ngân hàng.",
         "unknownNoticeTitle": "Có yêu cầu hoàn tiền chưa rõ kết quả",
         "unknownRefundId": "Mã yêu cầu hoàn tiền: {id}",
-        "verifiedClaim": "Căn cứ đã đối chiếu",
-        "verifiedSystemErrorHint": "Chỉ đánh dấu khi nguyên nhân hoàn tiền xuất phát từ lỗi hệ thống hoặc thu thừa đã kiểm chứng.",
-        "verifiedSystemErrorLabel": "Xác nhận đây là lỗi hệ thống hoặc khoản thu thừa đã kiểm chứng",
-        "verifiedSystemErrorRequired": "Cần xác nhận lỗi hệ thống đã kiểm chứng trước khi tạo yêu cầu hoàn tiền."
+        "verifiedClaim": "Căn cứ đã đối chiếu"
       },
       "submitting": "Đang xử lý..."
     },
@@ -2286,6 +2283,7 @@
       "EXCESS_AFTER_COUNTED": "{hasDetail, select, yes {Thu thừa sau khi đơn đã ghi nhận đủ ({detail})} other {Thu thừa sau khi đơn đã ghi nhận đủ}}",
       "FREE_ORDER_PAID": "{hasDetail, select, yes {Đơn miễn phí, tự động xác nhận thanh toán ({detail})} other {Đơn miễn phí, tự động xác nhận thanh toán}}",
       "FULFILLED": "{hasDetail, select, yes {Đã hoàn tất cấp lượt thi ({detail})} other {Đã hoàn tất cấp lượt thi}}",
+      "FULFILLMENT_SKIPPED_PAYMENT_NOT_RECONCILED": "{hasDetail, select, yes {Chưa cấp lượt thi vì khoản thu chưa đối soát xong ({detail})} other {Chưa cấp lượt thi vì khoản thu chưa đối soát xong}}",
       "LATE_PAYMENT_RECLAIMED": "{hasDetail, select, yes {Nhận thanh toán sau khi đơn hết hạn hoặc hủy ({detail})} other {Nhận thanh toán sau khi đơn hết hạn hoặc hủy}}",
       "LATE_PAYMENT_REPLACED_DOUBLE_CHARGE": "{hasDetail, select, yes {Thanh toán muộn gây thu tiền trùng trên đơn đã thay thế ({detail})} other {Thanh toán muộn gây thu tiền trùng trên đơn đã thay thế}}",
       "LATE_PAYMENT_REPLACED_RECLAIMED": "{hasDetail, select, yes {Thanh toán muộn trên đơn đã thay thế, cấp quyền bổ sung ({detail})} other {Thanh toán muộn trên đơn đã thay thế, cấp quyền bổ sung}}",
@@ -2411,6 +2409,7 @@
       "DUPLICATE_UNREFUNDED": "Phát hiện thanh toán trùng lặp chưa hoàn",
       "FULFILLMENT_EXHAUSTED": "Hệ thống thử cấp quyền nhiều lần nhưng chưa thành công",
       "LATE_SUCCESS_PENDING": "Có giao dịch tiền về muộn cần đối soát",
+      "PAYMENT_NOT_RECONCILED": "Đã thu tiền nhưng chưa cấp lượt thi vì khoản thu chưa đối soát xong",
       "PAYMENT_UNKNOWN_OVER_24H": "Giao dịch không rõ kết quả quá 24 giờ",
       "REFUND_UNKNOWN": "Yêu cầu hoàn tiền đang chờ xác nhận kết quả"
     },

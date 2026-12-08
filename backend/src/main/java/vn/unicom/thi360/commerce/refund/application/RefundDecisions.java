@@ -57,9 +57,15 @@ public class RefundDecisions {
         this.access = access;
     }
 
-    @Transactional
+    /** Chỉ đọc: không khóa đơn và khoản thu để IPN, hoàn tiền và cấp quyền không phải chờ. */
+    @Transactional(readOnly = true)
     public Summary list(String code, UUID id) {
-        return summary(lockPayment(code, id));
+        var order = orders.findByCode(code.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new NotFoundException("ORDER_NOT_FOUND", null));
+        Payment payment = payments.findById(id)
+                .filter(p -> p.getOrderId().equals(order.getId()))
+                .orElseThrow(() -> new NotFoundException("ORDER_PAYMENT_NOT_FOUND", null));
+        return summary(payment);
     }
 
     private Payment lockPayment(String code, UUID id) {

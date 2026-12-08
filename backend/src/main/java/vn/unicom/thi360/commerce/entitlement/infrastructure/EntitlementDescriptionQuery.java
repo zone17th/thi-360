@@ -2,6 +2,7 @@ package vn.unicom.thi360.commerce.entitlement.infrastructure;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import vn.unicom.thi360.commerce.classassignment.application.AssignmentStartWindowSource.Window;
@@ -34,9 +35,25 @@ public class EntitlementDescriptionQuery {
     public Optional<Reservation> reservation(UUID owner, UUID entitlement, String token) {
         var selection = grants.selections(owner, List.of(entitlement)).get(entitlement);
         var next = selection == null ? null : selection.first();
-        if (token != null) tokens.verify(token, owner, entitlement, next);
+        // Hết lượt phải báo NO_ATTEMPTS_LEFT, không phải PREPARATION_STALE.
         if (next == null) return Optional.empty();
-        boolean ambiguous = selection.history().size() > 1 || !(next.window() instanceof Window.Unbounded);
-        return Optional.of(new Reservation(next.id(), ambiguous));
+        // Có dấu thì luôn kiểm: không âm thầm chuyển sang lần cấp khác với lần học viên đã xem.
+        if (token != null) tokens.verify(token, owner, entitlement, next);
+        return Optional.of(new Reservation(next.id(), isAmbiguous(selection, next)));
+    }
+
+    /**
+     * Lựa chọn là mơ hồ khi lần cấp kế tiếp có hạn, hoặc còn lần cấp đủ điều kiện khác có hạn
+     * hay đường thi khác. Nhiều lần cấp vô hạn cùng đường thi thì FIFO cho cùng kết quả, nên client
+     * cũ không gửi dấu vẫn bắt đầu được.
+     */
+    private static boolean isAmbiguous(GrantStartWindowResolver.Selection selection,
+            GrantStartWindowResolver.Candidate next) {
+        if (!(next.window() instanceof Window.Unbounded)) return true;
+        Set<String> options = Set.copyOf(next.options());
+        return selection.history().stream()
+                .filter(candidate -> candidate.eligibleAttempts() > 0)
+                .anyMatch(candidate -> !(candidate.window() instanceof Window.Unbounded)
+                        || !options.equals(Set.copyOf(candidate.options())));
     }
 }
