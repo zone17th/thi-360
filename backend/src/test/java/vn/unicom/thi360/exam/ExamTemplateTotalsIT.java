@@ -713,7 +713,7 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
         assertThat(codes).contains("THPTQG_MATH_2025", "THPTQG_REVIEW", "VACT_FULL", "VACT_REVIEW", "VACT_PART_LOGIC");
 
         // An unrelated template that an administrator deactivated and relabelled survives the migration.
-        // V202612081730 later dropped fixed_counts; temporarily restore it inside this @Transactional test so the
+        // V202612081735 later dropped fixed_counts; temporarily restore it inside this @Transactional test so the
         // historical V202611181305 script can still be replayed verbatim against the schema it targeted.
         jdbc.execute("ALTER TABLE exam.exam_template ADD COLUMN IF NOT EXISTS fixed_counts boolean NOT NULL DEFAULT false");
         jdbc.update("UPDATE exam.exam_template SET active = false, label = 'kept' WHERE code = 'HSA_PART_ENGLISH'");
