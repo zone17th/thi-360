@@ -59,6 +59,7 @@ export function ChoiceList({
         const isCorrect = option.correct === true;
         const letter = optionLetter(index);
         const rowId = `${name}-${option.id}`;
+        const tags = review === undefined ? [] : reviewTags(checked, isCorrect, showAnswers, multiple, strings);
         return (
           <label
             key={option.id}
@@ -103,27 +104,41 @@ export function ChoiceList({
               <OptionMarker kind={multiple ? "checkbox" : "radio"} filled={checked} correct={isCorrect && showAnswers} />
             )}
             <span className="font-semibold">{letter}.</span>
-            {/* Nền 8rem: hàng hẹp thì huy hiệu xuống dòng; nền 0 làm chữ co còn một ký tự mỗi dòng (UNI-3040). */}
-            <div data-exam-content className="min-w-0 flex-[1_1_8rem] wrap-break-word">
+            {/* Từ hai huy hiệu: nền 8rem để hàng hẹp đẩy huy hiệu xuống dòng; nền 0 làm chữ co còn một ký tự
+                mỗi dòng (UNI-3040). Không hoặc một huy hiệu giữ nền 0 để bố cục cũ không đổi. */}
+            <div data-exam-content className={cn("min-w-0 wrap-break-word", tags.length > 1 ? "flex-[1_1_8rem]" : "flex-1")}>
               <RichTextView html={option.content} />
             </div>
-            {review !== undefined && checked && (
-              <ReviewTag
-                label={isCorrect || !showAnswers ? strings.yourPickTag : strings.yourPickWrongTag}
-                tone={isCorrect || !showAnswers ? "neutral" : "wrong"}
-              />
-            )}
-            {review !== undefined && showAnswers && isCorrect && (
-              <ReviewTag label={strings.correctAnswerTag} tone="correct" />
-            )}
-            {review !== undefined && showAnswers && isCorrect && !checked && multiple && (
-              <ReviewTag label={strings.notPickedTag} tone="partial" />
-            )}
+            {tags.map((tag) => (
+              <ReviewTag key={tag.label} label={tag.label} tone={tag.tone} />
+            ))}
           </label>
         );
       })}
     </fieldset>
   );
+}
+
+type ReviewTagSpec = { label: string; tone: ReviewTagTone };
+
+function reviewTags(
+  checked: boolean,
+  correct: boolean,
+  showAnswers: boolean,
+  multiple: boolean,
+  strings: ReturnType<typeof useUiStrings>["question"],
+): ReviewTagSpec[] {
+  const tags: ReviewTagSpec[] = [];
+  if (checked) {
+    tags.push(
+      correct || !showAnswers
+        ? { label: strings.yourPickTag, tone: "neutral" }
+        : { label: strings.yourPickWrongTag, tone: "wrong" },
+    );
+  }
+  if (showAnswers && correct) tags.push({ label: strings.correctAnswerTag, tone: "correct" });
+  if (showAnswers && correct && !checked && multiple) tags.push({ label: strings.notPickedTag, tone: "partial" });
+  return tags;
 }
 
 function optionReviewClass(checked: boolean, correct: boolean, showAnswers: boolean): string {
@@ -152,7 +167,9 @@ function OptionMarker({ kind, filled, correct }: { kind: "radio" | "checkbox"; f
 }
 
 /** Nhãn nhỏ trên từng phương án/ô ở review ("Bạn chọn", "Đáp án đúng"…). */
-export function ReviewTag({ label, tone }: { label: string; tone: "correct" | "wrong" | "partial" | "neutral" | "info" }) {
+type ReviewTagTone = "correct" | "wrong" | "partial" | "neutral" | "info";
+
+export function ReviewTag({ label, tone }: { label: string; tone: ReviewTagTone }) {
   const toneClass =
     tone === "correct"
       ? "bg-success text-surface"
