@@ -81,9 +81,13 @@ public final class ScoringDefaults {
             if (kindDef != null && kindDef.rule() != null && kindDef.rule().mode() == ScoringMode.IRT) {
                 continue;
             }
-            // SP2E Toán nhiều đáp án: kế thừa mặc định UNDEFINED của SP2E (người soạn tự nhập).
+            // SP2E Toán nhiều đáp án: kế thừa mặc định UNDEFINED của SP2E (người soạn tự nhập),
+            // trừ khi khối đã khai rõ expectedScoring.multipleChoiceRule = ALL_OR_NOTHING.
             if ("SP2E".equals(ScoringCatalog.normalizeKind(kindCode))
-                    && cell.questionType() == QuestionType.MULTIPLE_CHOICE) {
+                    && cell.questionType() == QuestionType.MULTIPLE_CHOICE
+                    && cell.blockIds().stream().map(posByBlock::get).filter(Objects::nonNull)
+                            .noneMatch(p -> p.block().expectedScoring() != null
+                                    && "ALL_OR_NOTHING".equals(p.block().expectedScoring().multipleChoiceRule()))) {
                 continue;
             }
 

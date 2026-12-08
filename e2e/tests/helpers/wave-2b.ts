@@ -751,7 +751,7 @@ export async function continueToReviewInUi(page: Page, examId: string): Promise<
     await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: SOLVER_TIMEOUT_MS });
   }
   if (/\/exams\/[^/]+\/scoring/.test(page.url())) {
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: /^(Hoàn tất bước 3|Tiếp tục: Thông tin bán)$/ }).click();
     await page.waitForURL(/\/exams\/[^/]+\/listing/, { timeout: SOLVER_TIMEOUT_MS });
   }
   if (/\/exams\/[^/]+\/listing/.test(page.url())) {

@@ -126,6 +126,25 @@ class ExamScoringV2IT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(defaultReq.toString()))
                 .andExpect(status().isForbidden());
+
+        // Sai phương thức cho dạng câu (COUNT_TABLE cho SINGLE_CHOICE) → 422
+        ObjectNode badModeReq = mapper.createObjectNode().put("status", "OFFICIAL");
+        badModeReq.putObject("rule").put("mode", "COUNT_TABLE").putArray("levels").add(0).add(1);
+        mockMvc.perform(put("/api/v1/admin/exams/scoring-defaults/THPTQG/SINGLE_CHOICE")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(badModeReq.toString()))
+                .andExpect(status().isUnprocessableEntity());
+
+        // Gắn mẫu TRUE_FALSE cho SINGLE_CHOICE → 422
+        ObjectNode badTplReq = mapper.createObjectNode()
+                .put("status", "OFFICIAL")
+                .put("ruleTemplateCode", "TF_STAIRCASE_BGD_2025");
+        mockMvc.perform(put("/api/v1/admin/exams/scoring-defaults/THPTQG/SINGLE_CHOICE")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(badTplReq.toString()))
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test

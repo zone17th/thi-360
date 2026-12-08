@@ -143,7 +143,13 @@ final class ExamVersionSnapshot {
                     }
                 }
                 if (totals.questions == null) path.putNull("questionCount"); else path.put("questionCount", totals.questions);
-                if (totals.points == null) path.putNull("maxPoints"); else path.put("maxPoints", totals.points);
+                if (totals.points != null) {
+                    path.put("maxPoints", totals.points);
+                } else if (totals.questions != null && part.path("maxPoints").isNumber()) {
+                    path.put("maxPoints", part.path("maxPoints").decimalValue());
+                } else {
+                    path.putNull("maxPoints");
+                }
                 if ("PER_PART".equals(timing) && part.path("durationMinutes").isIntegralNumber()) {
                     path.put("durationMinutes", part.path("durationMinutes").intValue());
                 } else if ("SHARED".equals(timing) && document.path("parts").size() == 1 && durationMinutes != null) {

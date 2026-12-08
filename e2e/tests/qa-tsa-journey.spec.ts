@@ -629,7 +629,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       expect(putStructureRes.status(), await putStructureRes.text()).toBe(200);
       await page.waitForURL(new RegExp(`/exams/${hoaId}/scoring`), { timeout: 30_000 });
       // UNI-3061: bước 3 "Thiết lập điểm" nằm giữa Cấu trúc và Thông tin bán; không sửa gì thì đi tiếp.
-      await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+      await page.getByRole("button", { name: /^(Hoàn tất bước 3|Tiếp tục: Thông tin bán)$/ }).click();
       await page.waitForURL(new RegExp(`/exams/${hoaId}/listing`), { timeout: 30_000 });
 
       const listingForm = page.getByRole("form", { name: "Thông tin bán" });

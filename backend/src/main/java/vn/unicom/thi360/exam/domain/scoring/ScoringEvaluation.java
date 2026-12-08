@@ -392,8 +392,46 @@ public final class ScoringEvaluation {
             return new ScoringRule(rule.mode(), each, null, rule.levels(), rule.multiAnswer(),
                     rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
         }
+        if (rule.mode() == ScoringMode.MULTI_ANSWER && rule.multiAnswer() != null) {
+            ScoringRule.MultiAnswerConfig scaled = scaleMultiAnswer(rule.multiAnswer(), rule.maxPerQuestion(1), each);
+            return new ScoringRule(rule.mode(), each, rule.unitPoints(), rule.levels(), scaled,
+                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+        }
         return new ScoringRule(rule.mode(), each, rule.unitPoints(), rule.levels(), rule.multiAnswer(),
                 rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+    }
+
+    private static ScoringRule.MultiAnswerConfig scaleMultiAnswer(ScoringRule.MultiAnswerConfig config,
+            BigDecimal oldMax, BigDecimal newMax) {
+        if (config.tables() == null || config.tables().isEmpty() || newMax == null || newMax.signum() <= 0) {
+            return config;
+        }
+        if (oldMax == null || oldMax.signum() <= 0 || oldMax.compareTo(newMax) == 0) {
+            return config;
+        }
+        Map<Integer, List<BigDecimal>> scaledTables = new LinkedHashMap<>();
+        for (Map.Entry<Integer, List<BigDecimal>> entry : config.tables().entrySet()) {
+            Integer n = entry.getKey();
+            List<BigDecimal> row = entry.getValue();
+            if (row == null) {
+                scaledTables.put(n, null);
+                continue;
+            }
+            List<BigDecimal> nextRow = new ArrayList<>(row.size());
+            for (int i = 0; i < row.size(); i++) {
+                BigDecimal v = row.get(i);
+                if (v == null) {
+                    nextRow.add(null);
+                } else if (n != null && i == n - 1 && v.compareTo(oldMax) == 0) {
+                    nextRow.add(plain(newMax));
+                } else {
+                    nextRow.add(plain(v.multiply(newMax).divide(oldMax, 6, RoundingMode.HALF_UP)));
+                }
+            }
+            scaledTables.put(n, List.copyOf(nextRow));
+        }
+        return new ScoringRule.MultiAnswerConfig(scaledTables, config.wrongPolicy(), config.wrongPenalty(),
+                config.nonNegative());
     }
 
     public static BigDecimal splitTotal(BigDecimal total, int count) {
@@ -460,7 +498,7 @@ public final class ScoringEvaluation {
         return issues;
     }
 
-    static String modeMismatch(ScoringMode mode, QuestionType type) {
+    public static String modeMismatch(ScoringMode mode, QuestionType type) {
         if (mode == ScoringMode.QUESTION_POINTS || mode == ScoringMode.IRT) return null;
         boolean essay = type == QuestionType.ESSAY;
         if (essay != (mode == ScoringMode.MANUAL)) return "SCORING_MODE_TYPE";

@@ -211,6 +211,75 @@ export function supportsPartTotal(mode: ScoringMode | null | undefined): boolean
   );
 }
 
+function maxMultiAnswerTables(config: MultiAnswerConfig | null): number | null {
+  if (!config?.tables) return null;
+  let best: number | null = null;
+  for (const row of Object.values(config.tables)) {
+    for (const v of row) {
+      if (v !== null && (best === null || v > best)) best = v;
+    }
+  }
+  return best;
+}
+
+/** Áp dụng chế độ Tổng điểm phần vào quy tắc (khớp `ScoringEvaluation.applyPartTotal` ở backend, kể cả quy tỷ lệ bảng nhiều đáp án). */
+export function applyPartTotalRule(
+  baseRule: ScoringRule | null,
+  inputMode: InputMode,
+  partTotal: number | null,
+  requiredCount: number,
+): ScoringRule | null {
+  if (!baseRule || inputMode !== "PART_TOTAL" || partTotal === null || requiredCount <= 0 || !supportsPartTotal(baseRule.mode)) {
+    return baseRule;
+  }
+  const each = roundPoints(partTotal / requiredCount);
+  if (baseRule.mode === "PER_UNIT") {
+    return { ...baseRule, points: each, unitPoints: null };
+  }
+  if (baseRule.mode === "MULTI_ANSWER" && baseRule.multiAnswer) {
+    const oldMax = baseRule.points ?? maxMultiAnswerTables(baseRule.multiAnswer);
+    const tablesEntries = Object.entries(baseRule.multiAnswer.tables);
+    if (tablesEntries.length > 0 && oldMax !== null && oldMax > 0 && each > 0 && Math.abs(oldMax - each) > 1e-9) {
+      const scaledTables: Record<number, (number | null)[]> = {};
+      for (const [k, row] of tablesEntries) {
+        const n = Number(k);
+        scaledTables[n] = row.map((v, idx) => {
+          if (v === null) return null;
+          if (idx === n - 1 && Math.abs(v - oldMax) <= 1e-9) return each;
+          return roundPoints((v * each) / oldMax);
+        });
+      }
+      return {
+        ...baseRule,
+        points: each,
+        multiAnswer: { ...baseRule.multiAnswer, tables: scaledTables },
+      };
+    }
+  }
+  return { ...baseRule, points: each };
+}
+
+/** Kiểm tra lỗi hình dạng quy tắc chặn hoàn tất bước 3 (khớp `ScoringEvaluation.cellIssues`). */
+export function hasInvalidRuleShape(rule: ScoringRule | null, units: number | null): boolean {
+  if (!rule?.mode) return true;
+  if (rule.mode === "IRT") {
+    return rule.partMaxPoints !== null && rule.partMaxPoints <= 0;
+  }
+  if (rule.mode !== "QUESTION_POINTS") {
+    const max = maxPerQuestion(rule, units);
+    if (max !== null && max <= 0) return true;
+  }
+  if (rule.mode === "COUNT_TABLE" && rule.levels) {
+    if (units !== null && rule.levels.length !== units + 1) return true;
+    for (let i = 1; i < rule.levels.length; i++) {
+      const prev = rule.levels[i - 1];
+      const cur = rule.levels[i];
+      if (prev !== null && prev !== undefined && cur !== null && cur !== undefined && cur < prev) return true;
+    }
+  }
+  return false;
+}
+
 export function splitExact(total: number, count: number): boolean {
   if (count <= 0) return true;
   const each = roundPoints(total / count);
@@ -309,6 +378,8 @@ export function previewRuleScore(
       let base: number | null;
       if (correctSelected === 0) {
         base = 0;
+      } else if (totalCorrect === 1) {
+        base = rule.points;
       } else {
         const table = cfg.tables[totalCorrect];
         base = table?.[correctSelected - 1] ?? null;
@@ -466,11 +537,7 @@ export function evaluateLiveCells(scoring: ExamScoring, draft: ScoringDraft): Li
       status = "CONVENTION";
     }
 
-    let effectiveRule = baseRule;
-    if (baseRule && inputMode === "PART_TOTAL" && partTotal !== null && cell.requiredCount > 0 && supportsPartTotal(baseRule.mode)) {
-      const each = roundPoints(partTotal / cell.requiredCount);
-      effectiveRule = baseRule.mode === "PER_UNIT" ? { ...baseRule, points: each, unitPoints: null } : { ...baseRule, points: each };
-    }
+    const effectiveRule = applyPartTotalRule(baseRule, inputMode, partTotal, cell.requiredCount);
 
     const maxPerQ = maxPerQuestion(effectiveRule, cell.unitsPerQuestion);
     let cellMax: number | null;

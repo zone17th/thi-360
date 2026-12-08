@@ -472,4 +472,37 @@ class ScoringScenariosTest {
         assertThat(eval.checks().scaleMatched()).isTrue();
         assertThat(eval.checks().canCompleteStep3()).isTrue();
     }
+
+    @Test
+    void partTotalOnMultiAnswerScalesTablesProportionallySoGradingMatchesNewMax() {
+        ExamStructureDocument doc = new ExamStructureCodec(MAPPER).read("""
+                {"parts":[{"id":"p1","name":"Phần 1","order":1,"questionCount":5,"maxPoints":2.5,"sections":[
+                  {"id":"s1","subjectCode":"TOAN","questionCount":5,"blocks":[
+                    {"id":"b1","questionType":"MULTIPLE_CHOICE","questionCount":5}
+                  ]}
+                ]}]}
+                """);
+        ScoringRule baseMulti = ScoringRule.hscaMultiAnswer(dec("0.25"));
+        ExamScoringSheet sheet = new ExamScoringSheet(
+                source("HSCA", null),
+                null,
+                List.of(new ExamScoringSheet.Override(
+                        ExamScoringSheet.OverrideScope.PART, "p1", "TOAN", QuestionType.MULTIPLE_CHOICE,
+                        ScoringDefaults.shellForPartTotal(baseMulti), null,
+                        ExamScoringSheet.InputMode.PART_TOTAL, dec("2.5"),
+                        ScoringStatus.CONVENTION, "Tổng phần 2,5 đ cho 5 câu")),
+                List.of(),
+                ScoringSettings.defaults());
+
+        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(doc, sheet, STANDARD,
+                new ScoringEvaluation.Context("HSCA", "STANDARD", "SUBJECT", dec("2.5"), sheet));
+        ScoringRule effective = eval.cells().getFirst().effectiveRule();
+        assertThat(effective.points()).isEqualByComparingTo("0.5");
+        assertThat(ScoringRules.apply(effective, ScoringRules.Tally.choices(2, 0, 2)).earned())
+                .isEqualByComparingTo("0.5");
+        assertThat(ScoringRules.apply(effective, ScoringRules.Tally.choices(2, 0, 2)).outcome())
+                .isEqualTo(ScoringRules.Outcome.CORRECT);
+        assertThat(ScoringRules.apply(effective, ScoringRules.Tally.choices(1, 0, 2)).earned())
+                .isEqualByComparingTo("0.25");
+    }
 }

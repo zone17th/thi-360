@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { toUpdateRequest } from "../api";
 import { parseDecimal } from "../decimal-input";
 import {
+  applyPartTotalRule,
   draftOf,
   emptyRule,
   evaluateLiveCells,
   evaluateLiveUnits,
+  hasInvalidRuleShape,
   isDraftDirty,
   markCellReviewed,
   maxPerQuestion,
@@ -494,5 +496,28 @@ describe("công cụ quy tắc và ô nhập thập phân", () => {
     expect(parseDecimal("0.12345")).toBeUndefined();
     expect(parseDecimal("-0,25")).toBeUndefined();
     expect(parseDecimal("-0,25", true)).toBe(-0.25);
+  });
+
+  it("PART_TOTAL trên MULTI_ANSWER quy tỷ lệ bảng điểm và hasInvalidRuleShape chặn lỗi hình dạng", () => {
+    const hscaMulti = rule({
+      mode: "MULTI_ANSWER",
+      points: null,
+      multiAnswer: {
+        tables: { 2: [0.125, 0.25], 3: [0.125, 0, 0.25], 4: [0.125, 0, 0, 0.25] },
+        wrongPolicy: "ZERO_QUESTION",
+        wrongPenalty: null,
+        nonNegative: true,
+      },
+      blankPoints: 0,
+    });
+    const scaled = applyPartTotalRule(hscaMulti, "PART_TOTAL", 2.5, 5);
+    expect(scaled?.points).toBe(0.5);
+    expect(scaled?.multiAnswer?.tables[2]).toEqual([0.25, 0.5]);
+    expect(previewRuleScore(scaled, { correctSelected: 2, wrongSelected: 0, totalCorrect: 2 }).earned).toBe(0.5);
+    expect(previewRuleScore(scaled, { correctSelected: 1, wrongSelected: 0, totalCorrect: 2 }).earned).toBe(0.25);
+
+    expect(hasInvalidRuleShape(rule({ mode: "FIXED_POINTS", points: 0, wrongPoints: 0, blankPoints: 0 }), 1)).toBe(true);
+    expect(hasInvalidRuleShape(rule({ mode: "COUNT_TABLE", levels: [0, 0.5, 0.25, 0.5, 1] }), 4)).toBe(true);
+    expect(hasInvalidRuleShape(TF_BGD, 4)).toBe(false);
   });
 });

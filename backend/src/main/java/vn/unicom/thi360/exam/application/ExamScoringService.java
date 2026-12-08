@@ -135,10 +135,10 @@ public class ExamScoringService {
                 .orElseThrow(() -> invalid(List.of(error("sourceUnitId", "UNKNOWN"))));
 
         // Tập hợp quy tắc ghi đè theo dạng câu của đơn vị nguồn (ưu tiên ghi đè cấp phần, rồi cấp môn).
-        Map<QuestionType, ExamScoringSheet.Override> sourceByType = new LinkedHashMap<>();
+        Map<QuestionType, ScoringEvaluation.EvaluatedCell> sourceByType = new LinkedHashMap<>();
         for (ScoringEvaluation.EvaluatedCell ec : sourceUnit.cells()) {
             if (ec.cell().omitted() || ec.override() == null) continue;
-            sourceByType.putIfAbsent(ec.cell().questionType(), ec.override());
+            sourceByType.putIfAbsent(ec.cell().questionType(), ec);
         }
 
         List<ExamScoringSheet.Override> nextOverrides = new ArrayList<>(before.overrides());
@@ -166,8 +166,9 @@ public class ExamScoringService {
             Set<String> addedKeys = new HashSet<>();
             for (ScoringEvaluation.EvaluatedCell targetCell : targetUnit.cells()) {
                 if (targetCell.cell().omitted()) continue;
-                ExamScoringSheet.Override src = sourceByType.get(targetCell.cell().questionType());
-                if (src == null) continue;
+                ScoringEvaluation.EvaluatedCell srcCell = sourceByType.get(targetCell.cell().questionType());
+                if (srcCell == null || srcCell.override() == null) continue;
+                ExamScoringSheet.Override src = srcCell.override();
                 ExamScoringSheet.Override copied;
                 if (eval.setupMode() == ScoringEvaluation.SetupMode.BY_PART) {
                     copied = new ExamScoringSheet.Override(ExamScoringSheet.OverrideScope.PART,
@@ -175,9 +176,13 @@ public class ExamScoringService {
                             targetCell.cell().questionType(), src.rule(), src.ruleTemplateCode(),
                             src.inputMode(), src.partTotal(), src.status(), src.source());
                 } else {
+                    // Nếu nguồn dùng PART_TOTAL (rule chỉ là shell), lấy effectiveRule đã chia điểm mỗi câu cho ghi đè cấp môn.
+                    ScoringRule concreteRule = src.ruleTemplateCode() != null ? null
+                            : (src.effectiveInputMode() == ExamScoringSheet.InputMode.PART_TOTAL
+                                    ? srcCell.effectiveRule() : src.rule());
                     copied = new ExamScoringSheet.Override(ExamScoringSheet.OverrideScope.SUBJECT,
                             null, targetUnit.unitId(), targetCell.cell().questionType(),
-                            src.rule(), src.ruleTemplateCode(), ExamScoringSheet.InputMode.PER_QUESTION, null,
+                            concreteRule, src.ruleTemplateCode(), ExamScoringSheet.InputMode.PER_QUESTION, null,
                             src.status(), src.source());
                 }
                 if (addedKeys.add(copied.key())) nextOverrides.add(copied);
@@ -304,10 +309,14 @@ public class ExamScoringService {
         }
 
         List<FieldError> errors = new ArrayList<>();
-        if (request.rule() == null && request.ruleTemplateCode() == null) {
+        if (request.rule() == null && (request.ruleTemplateCode() == null || request.ruleTemplateCode().isBlank())) {
             errors.add(error("rule", "REQUIRED"));
         }
         validateRule("rule", request.rule(), null, errors);
+        if (request.rule() != null && request.rule().mode() != null
+                && ScoringEvaluation.modeMismatch(request.rule().mode(), type) != null) {
+            errors.add(error("rule.mode", "INVALID"));
+        }
         if (!errors.isEmpty()) throw invalid(errors);
 
         UUID actor = currentUser.requireCurrentUser().id();
@@ -318,6 +327,9 @@ public class ExamScoringService {
         if (templateCode != null && !templateCode.isBlank()) {
             ScoringRuleTemplate tpl = templateRepository.findById(templateCode)
                     .orElseThrow(() -> invalid(List.of(error("ruleTemplateCode", "UNKNOWN"))));
+            if (tpl.getQuestionType() != type) {
+                throw invalid(List.of(error("ruleTemplateCode", "INVALID")));
+            }
             if (request.updateSharedTemplate() && request.rule() != null) {
                 tpl.update(tpl.getName(), tpl.getNameEn(), request.rule(), status, request.source(), actor, now);
                 templateRepository.saveAndFlush(tpl);

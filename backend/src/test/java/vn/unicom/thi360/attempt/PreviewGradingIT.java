@@ -155,6 +155,14 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                       {"id":"b-es","name":"ES","questionType":"ESSAY","manualGrading":true,"questionCount":2}
                     ]}]}]
                 """.formatted(subject.code()), 3);
+        insertScoring(examId, """
+                [{"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"SINGLE_CHOICE",
+                  "inputMode":"PER_QUESTION","status":"OFFICIAL",
+                  "rule":{"mode":"FIXED_POINTS","points":1,"wrongPoints":0,"blankPoints":0}},
+                 {"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"ESSAY",
+                  "inputMode":"PER_QUESTION","status":"OFFICIAL",
+                  "rule":{"mode":"MANUAL","points":5}}]
+                """.formatted(subject.code(), subject.code()));
 
         UUID previewId = generatePreview(examId);
 

@@ -343,6 +343,16 @@ describe("ScoringEditor 3-column UI (UNI-1744 v2)", () => {
     // Bấm Chia đều theo tỷ lệ không lỗi và giữ nguyên 0,125 cho 1/2
     await user.click(within(drawer).getByTestId("scoring-multi-proportional"));
     expect(within(drawer).getByTestId("scoring-preview-earned")).toHaveTextContent("0,125 điểm");
+
+    // Kiểm tra a11y tablist/tab (role="tab", aria-selected) và aria-pressed của nút phương án
+    const tab2 = within(drawer).getByRole("tab", { name: /2/ });
+    const tab3 = within(drawer).getByRole("tab", { name: /3/ });
+    expect(tab2).toHaveAttribute("aria-selected", "true");
+    expect(tab3).toHaveAttribute("aria-selected", "false");
+    await user.click(tab3);
+    expect(tab3).toHaveAttribute("aria-selected", "true");
+    expect(within(drawer).getByRole("button", { name: "A" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(drawer).getByRole("button", { name: "B" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("bản tiếng Anh không còn rò chữ Việt có dấu ở giao diện chính", () => {

@@ -21,6 +21,7 @@ import { useId, useState } from "react";
 import { formatDisplayScore } from "../display-number";
 import { DecimalInput } from "./decimal-input";
 import {
+  applyPartTotalRule,
   emptyMultiAnswerTables,
   maxPerQuestion,
   missingValues,
@@ -178,11 +179,7 @@ function RuleEditorBody({
 
   // Quy tắc xem thử hiệu lực khi bật chế độ Tổng điểm phần
   const effectiveForPreview: ScoringRule =
-    usePartTotal && partTotal !== null && cell && cell.requiredCount > 0
-      ? rule.mode === "PER_UNIT"
-        ? { ...rule, points: roundPoints(partTotal / cell.requiredCount), unitPoints: null }
-        : { ...rule, points: roundPoints(partTotal / cell.requiredCount) }
-      : rule;
+    applyPartTotalRule(rule, usePartTotal ? "PART_TOTAL" : "PER_QUESTION", partTotal, cell?.requiredCount ?? 0) ?? rule;
 
   const missing = missingValues(effectiveForPreview);
   const maxQ = maxPerQuestion(effectiveForPreview, units);
@@ -230,12 +227,12 @@ function RuleEditorBody({
   };
 
   const applyProportionalSplit = () => {
-    const tables = proportionalTables(rule.points);
+    const tables = proportionalTables(effectiveForPreview.points);
     patchMulti({ tables });
   };
 
   // Trừ điểm khi sai: nhập số dương (mặc định 0), lưu vào `wrongPoints` dạng số âm (hoặc 0)
-  const wrongDeductValue = rule.wrongPoints === null ? 0 : Math.abs(rule.wrongPoints);
+  const wrongDeductValue = rule.wrongPoints === null ? null : Math.abs(rule.wrongPoints);
   const setWrongDeduct = (val: number | null) => {
     if (val === null) patchRule({ wrongPoints: null });
     else patchRule({ wrongPoints: val === 0 ? 0 : -Math.abs(val) });
@@ -615,7 +612,7 @@ function RuleEditorBody({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  disabled={!rule.points || rule.points <= 0}
+                  disabled={!effectiveForPreview.points || effectiveForPreview.points <= 0}
                   onClick={applyProportionalSplit}
                   data-testid="scoring-multi-proportional"
                 >
@@ -624,13 +621,30 @@ function RuleEditorBody({
                 </Button>
               </div>
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t("multi.correctCountTabs")}>
-                {([2, 3, 4] as const).map((cnt) => (
+                {([2, 3, 4] as const).map((cnt, tabIndex, all) => (
                   <Button
                     key={cnt}
                     type="button"
+                    role="tab"
+                    aria-selected={multiActiveCount === cnt}
+                    tabIndex={multiActiveCount === cnt ? 0 : -1}
                     size="sm"
                     variant={multiActiveCount === cnt ? "primary" : "secondary"}
                     onClick={() => setMultiActiveCount(cnt)}
+                    onKeyDown={(e) => {
+                      let nextIdx = -1;
+                      if (e.key === "ArrowRight") nextIdx = (tabIndex + 1) % all.length;
+                      else if (e.key === "ArrowLeft") nextIdx = (tabIndex - 1 + all.length) % all.length;
+                      else if (e.key === "Home") nextIdx = 0;
+                      else if (e.key === "End") nextIdx = all.length - 1;
+                      if (nextIdx >= 0) {
+                        e.preventDefault();
+                        const nextCnt = all[nextIdx]!;
+                        setMultiActiveCount(nextCnt);
+                        const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
+                        tabs?.[nextIdx]?.focus();
+                      }
+                    }}
                   >
                     {t("multi.correctCountOption", { count: cnt })}
                   </Button>
@@ -780,6 +794,7 @@ function RuleEditorBody({
                       key={letter}
                       type="button"
                       size="sm"
+                      aria-pressed={active}
                       variant={active ? "primary" : "secondary"}
                       onClick={() => {
                         const next = active
@@ -804,7 +819,10 @@ function RuleEditorBody({
                   />
                 )}
               </FormField>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface px-3 py-2 text-body">
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface px-3 py-2 text-body"
+                aria-live="polite"
+              >
                 <span className="text-caption text-text-secondary">
                   {parsedChoice.blank
                     ? t("preview.blank")
@@ -826,6 +844,7 @@ function RuleEditorBody({
                     key={k}
                     type="button"
                     size="sm"
+                    aria-pressed={previewUnitsCorrect === k}
                     variant={previewUnitsCorrect === k ? "primary" : "secondary"}
                     onClick={() => setPreviewUnitsCorrect(k)}
                   >
@@ -833,7 +852,11 @@ function RuleEditorBody({
                   </Button>
                 ))}
               </div>
-              <p className="rounded-md bg-surface px-3 py-2 text-body text-text-primary" data-testid="scoring-preview-earned">
+              <p
+                className="rounded-md bg-surface px-3 py-2 text-body text-text-primary"
+                data-testid="scoring-preview-earned"
+                aria-live="polite"
+              >
                 {t("preview.unitsResult", {
                   correct: previewUnitsCorrect,
                   total: units,

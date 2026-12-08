@@ -118,6 +118,7 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
 
         for (ScoringPositions.Cell cell : ScoringPositions.cells(doc)) {
             boolean anyNeedsReview = false;
+            boolean anyGroupTotal = false;
             List<ScoringRule> rules = new ArrayList<>();
             ScoringStatus worstStatus = null;
             BigDecimal sumTotal = BigDecimal.ZERO;
@@ -141,8 +142,10 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
                     if (rule == null) rule = scopeRuleByPart.get(pos.partId());
                 }
                 if (rule != null) {
+                    rule = rule.forChild(cell.questionType());
                     BigDecimal groupTotal = r != null && r.hasNonNull("groupTotal")
                             ? r.get("groupTotal").decimalValue() : null;
+                    if (groupTotal != null) anyGroupTotal = true;
                     BigDecimal eachMax = groupTotal != null && pos != null && pos.scoredCount() != null
                             && pos.scoredCount() > 0
                             ? groupTotal.divide(BigDecimal.valueOf(pos.scoredCount()), 6,
@@ -165,21 +168,25 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
 
             if (!rules.isEmpty() && !seenKeys.containsKey(ovKey)) {
                 ScoringRule first = rules.getFirst();
-                boolean uniform = rules.stream().allMatch(candidate -> ScoringDefaults.rulesEquivalent(candidate, first));
+                boolean sameMode = rules.stream().allMatch(candidate -> candidate.mode() == first.mode());
+                boolean uniform = !anyGroupTotal
+                        && rules.stream().allMatch(candidate -> ScoringDefaults.rulesEquivalent(candidate, first));
                 boolean isVactIrt = kindDef != null && kindDef.rule() != null
                         && kindDef.rule().mode() == ScoringMode.IRT;
 
                 if (!isVactIrt) {
                     if (uniform) {
                         if (kindDef == null || !ScoringDefaults.rulesEquivalent(first, kindDef.rule())) {
+                            String matchedTpl = matchTemplateCode(first, catalog);
                             seenKeys.put(ovKey, Boolean.TRUE);
                             overrides.add(new ExamScoringSheet.Override(
                                     ExamScoringSheet.OverrideScope.PART, cell.partId(), cell.subjectCode(),
-                                    cell.questionType(), first, null, ExamScoringSheet.InputMode.PER_QUESTION, null,
+                                    cell.questionType(), matchedTpl != null ? null : first, matchedTpl,
+                                    ExamScoringSheet.InputMode.PER_QUESTION, null,
                                     worstStatus != null ? worstStatus : ScoringStatus.CONVENTION,
                                     "Chuyển đổi từ biểu điểm cũ"));
                         }
-                    } else if (allTotalsKnown && sumTotal.signum() > 0
+                    } else if (sameMode && allTotalsKnown && sumTotal.signum() > 0
                             && ScoringDefaults.supportsPartTotal(first.mode())) {
                         seenKeys.put(ovKey, Boolean.TRUE);
                         overrides.add(new ExamScoringSheet.Override(
@@ -205,6 +212,14 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
         }
 
         return new ExamScoringSheet(source, examRule, overrides, tracks, settings);
+    }
+
+    private static String matchTemplateCode(ScoringRule rule, ScoringCatalog catalog) {
+        if (rule == null || catalog == null) return null;
+        for (ScoringCatalog.TemplateEntry tpl : catalog.allTemplates()) {
+            if (ScoringDefaults.rulesEquivalent(rule, tpl.rule())) return tpl.code();
+        }
+        return null;
     }
 
     private static ScoringStatus mapStatus(String legacyBasis) {

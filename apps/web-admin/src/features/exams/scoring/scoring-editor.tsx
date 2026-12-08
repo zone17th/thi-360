@@ -30,6 +30,7 @@ import {
   draftOf,
   evaluateLiveCells,
   evaluateLiveUnits,
+  hasInvalidRuleShape,
   isDraftDirty,
   markCellReviewed,
   removeOverrideForCell,
@@ -108,7 +109,14 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
   const conventionCount = liveCells.filter((lc) => !lc.cell.omitted && lc.status === "CONVENTION").length;
   const undefinedCount = liveCells.filter((lc) => !lc.cell.omitted && lc.status === "UNDEFINED").length;
   const needsReviewCount = liveCells.filter((lc) => !lc.cell.omitted && lc.needsReview).length;
-  const canCompleteStep3 = scaleMatched && allTypesHaveRules && (dirty || scoring.checks.canCompleteStep3);
+  const hasInvalidShape = liveCells
+    .filter((lc) => !lc.cell.omitted)
+    .some((lc) => hasInvalidRuleShape(lc.rule, lc.cell.unitsPerQuestion));
+  const hasBlockingBand = draft.settings.bands.some(
+    (b) => b.from === null || b.to === null || b.from > b.to || !b.label.trim(),
+  );
+  const canCompleteStep3 =
+    scaleMatched && allTypesHaveRules && !hasInvalidShape && !hasBlockingBand && (dirty || scoring.checks.canCompleteStep3);
 
   const distinctQuestionTypeCount = useMemo(
     () => new Set(scoring.cells.filter((c) => !c.omitted).map((c) => c.questionType)).size,
@@ -346,7 +354,7 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
                 {isByPart ? t("left.partsListTitle") : t("left.subjectsListTitle")}
               </h3>
               <ul className="flex flex-col gap-1.5" role="listbox" aria-label={isByPart ? t("left.partsListTitle") : t("left.subjectsListTitle")}>
-                {liveUnits.map((unit) => {
+                {liveUnits.map((unit, unitIndex) => {
                   const selected = unit.unitId === activeUnitId;
                   const scoreBadgeText = unit.irt
                     ? t("left.irtBadge", { max: unit.targetScale !== null ? n(unit.targetScale) : "—" })
@@ -362,13 +370,29 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
                       : "success";
 
                   return (
-                    <li key={unit.unitId}>
+                    <li key={unit.unitId} role="presentation">
                       <button
                         type="button"
                         role="option"
                         aria-selected={selected}
                         data-testid={`scoring-unit-${unit.unitId}`}
                         onClick={() => setSelectedUnitId(unit.unitId)}
+                        onKeyDown={(e) => {
+                          let nextIdx = -1;
+                          if (e.key === "ArrowDown") nextIdx = (unitIndex + 1) % liveUnits.length;
+                          else if (e.key === "ArrowUp") nextIdx = (unitIndex - 1 + liveUnits.length) % liveUnits.length;
+                          else if (e.key === "Home") nextIdx = 0;
+                          else if (e.key === "End") nextIdx = liveUnits.length - 1;
+                          if (nextIdx >= 0) {
+                            e.preventDefault();
+                            const nextUnit = liveUnits[nextIdx];
+                            if (nextUnit) setSelectedUnitId(nextUnit.unitId);
+                            const options = e.currentTarget
+                              .closest('[role="listbox"]')
+                              ?.querySelectorAll<HTMLElement>('[role="option"]');
+                            options?.[nextIdx]?.focus();
+                          }
+                        }}
                         className={
                           selected
                             ? "flex w-full flex-col gap-1.5 rounded-lg border border-primary-600 bg-primary-50 px-3 py-2.5 text-left transition-colors"
