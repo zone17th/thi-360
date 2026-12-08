@@ -26,7 +26,7 @@
 }
 
 :global([data-theme="dark"]) .footer.landing { --footer-base: var(--art-ink); }
-.wrap { width: 100%; max-width: var(--student-container-max, 90rem); margin-inline: auto; padding-inline: var(--student-container-pad, 1rem); }
+.wrap { width: 100%; max-width: var(--student-container-max, 1440px); margin-inline: auto; padding-inline: var(--student-container-pad, 1rem); }
 @media (min-width: 40rem) {
   .wrap { padding-inline: var(--student-container-pad, 1.5rem); }
 }

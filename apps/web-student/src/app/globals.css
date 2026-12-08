@@ -12,18 +12,21 @@ html {
 
 /*
  * Khung bề rộng nội dung thống nhất của web học viên (khớp `studentContainer` trong `lib/styles.ts` và DESIGN.md mục 4):
- * tối đa 90rem (1440px), đệm ngang 1rem (16px) dưới 40rem (640px) và 1.5rem (24px) từ 40rem → nội dung tối đa 87rem (1392px).
+ * tối đa 1440px, đệm ngang 1rem (16px) dưới 40rem (640px) và 1.5rem (24px) từ 40rem → nội dung tối đa 1392px ở cỡ chữ 16px,
+ * và luôn đồng bộ với `studentContainer` kể cả khi người dùng tăng cỡ chữ trình duyệt.
  */
 :root {
-  --student-container-max: 90rem;
+  --student-container-max: 1440px;
   --student-container-pad: 1rem;
-  --student-container-inner: min(100% - 2rem, 87rem);
+  --student-container-inner: min(
+    100% - 2 * var(--student-container-pad),
+    calc(var(--student-container-max) - 2 * var(--student-container-pad))
+  );
 }
 
 @media (min-width: 40rem) {
   :root {
     --student-container-pad: 1.5rem;
-    --student-container-inner: min(100% - 3rem, 87rem);
   }
 }
 

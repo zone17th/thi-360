@@ -13,7 +13,7 @@ export const touchFieldText = "max-sm:text-title pointer-coarse:text-title";
 
 /**
  * Khung bề rộng nội dung dùng chung cho mọi trang web học viên (thanh đầu trang, nội dung chính, chân trang):
- * tối đa 1440px (90rem), căn giữa, đệm ngang 16px dưới 640px và 24px từ 640px (DESIGN.md mục 4).
+ * tối đa 1440px, căn giữa, đệm ngang 16px (1rem) dưới 640px và 24px (1.5rem) từ 640px (DESIGN.md mục 4).
  * Đồng bộ với biến CSS `--student-container-*` trong `app/globals.css`.
  */
 export const studentContainer = "mx-auto w-full max-w-[1440px] px-4 sm:px-6";
