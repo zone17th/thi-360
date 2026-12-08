@@ -107,7 +107,7 @@
   line-height: 1.18;
   letter-spacing: -.025em;
 }
-.benefits p, .faqGrid p, .support p {
+.benefits p, .faqGrid p {
   font-size: var(--text-title);
   line-height: 1.62;
   color: var(--color-text-secondary);
@@ -233,33 +233,114 @@
 }
 
 .support {
-  padding-block: 2.625rem;
-  background: color-mix(in srgb, var(--color-subtle) 68%, transparent);
+  padding-block: clamp(2.25rem, 4vw, 3.5rem);
+  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
 }
-:global([data-theme="dark"]) .support { background: color-mix(in srgb, var(--color-subtle) 82%, transparent); }
-.supportBox { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
-.supportBox > div { min-width: 0; }
-.support .heading { margin-bottom: .5rem; font-size: clamp(1.688rem, 2.8vw, 2.625rem); }
-.support p { max-width: 67ch; }
-.contactLink { margin-top: 1rem; }
-.contacts {
-  flex: 0 1 25rem;
+:global([data-theme="dark"]) .support {
+  background: color-mix(in oklab, var(--color-page) 76%, transparent);
+}
+.supportCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-2xl);
+  padding: clamp(1.375rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.5rem);
+  background:
+    linear-gradient(
+      118deg,
+      transparent 0%,
+      transparent 60%,
+      color-mix(in oklab, var(--color-primary-100) 48%, transparent) 60.5%,
+      color-mix(in oklab, var(--color-primary-100) 24%, transparent) 100%
+    ),
+    color-mix(in oklab, var(--color-primary-50) 76%, var(--color-surface));
+  box-shadow: var(--shadow-xs);
+}
+:global([data-theme="dark"]) .supportCard {
+  background:
+    linear-gradient(
+      118deg,
+      transparent 0%,
+      transparent 60%,
+      color-mix(in oklab, var(--color-primary-100) 46%, transparent) 60.5%,
+      color-mix(in oklab, var(--color-primary-100) 20%, transparent) 100%
+    ),
+    color-mix(in oklab, var(--color-primary-50) 68%, var(--color-surface));
+}
+.supportMain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+.supportLead {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.75rem);
   min-width: 0;
-  padding-inline: 1rem;
-  border-inline-start: 1px solid var(--color-border-strong);
 }
-.contacts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding-block: .5rem; }
-.contacts dt { color: var(--color-text-secondary); }
-.contacts dd { font-weight: 600; overflow-wrap: anywhere; }
-.contacts a { color: var(--color-link); text-underline-offset: .2em; text-decoration: underline; }
-.supportIcon {
-  width: 4.75rem;
-  height: 4.75rem;
-  padding: 1.188rem;
+.supportCopy { min-width: 0; }
+.supportTitle {
+  margin: 0 0 .375rem;
+  color: var(--color-text);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.supportCopy p {
+  max-width: 60ch;
+  color: var(--color-text-secondary);
+  font-size: clamp(.9375rem, 1.05vw, 1rem);
+  line-height: 1.55;
+}
+.supportArt {
+  display: block;
+  width: 4.5rem;
+  height: 4rem;
   flex: none;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  color: var(--color-primary-text);
+}
+.supportBubbleBack {
+  fill: var(--color-primary-200);
+  opacity: .72;
+}
+:global([data-theme="dark"]) .supportBubbleBack {
+  fill: color-mix(in oklab, var(--color-primary-fill) 32%, var(--color-primary-100));
+  opacity: .9;
+}
+.contactButton {
+  flex: none;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  font-size: .9375rem;
+}
+.contactButton:focus-visible { outline: 3px solid var(--color-primary-text); outline-offset: 3px; }
+.contactButton svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border-primary);
+}
+.contacts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .625rem;
+  min-width: 0;
+}
+.contacts dt { color: var(--color-text-secondary); font-size: var(--text-body); }
+.contacts dd { font-weight: 600; font-size: var(--text-body); overflow-wrap: anywhere; }
+.contacts a { color: var(--color-primary-text); text-underline-offset: .2em; text-decoration: underline; }
+@media (prefers-contrast: more) {
+  .supportCard, .contacts { border-color: var(--color-border-strong); }
 }
 
 @media (max-width: 62.5rem) {
@@ -272,6 +353,9 @@
   .station:nth-child(odd) > svg { border-radius: var(--radius-lg) 0 0 var(--radius-lg); border-inline-start-style: solid; }
   .station:nth-child(even) > svg { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; border-inline-end-width: 1px; }
   .caption p { max-width: 40ch; }
+}
+@media (max-width: 56rem) {
+  .supportMain { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
 }
 @media (max-width: 45rem) {
   .heroGrid { grid-template-columns: minmax(0, 1fr); gap: .563rem; padding-block: 1.938rem 1.125rem; }
@@ -286,9 +370,9 @@
   .benefits h3 { margin: .813rem 0 .375rem; }
   .benefits p { font-size: var(--text-body); }
   .faqGrid { grid-template-columns: minmax(0, 1fr); gap: 1.438rem; }
-  .supportIcon { width: 3.25rem; height: 3.25rem; padding: .75rem; }
-  .supportBox:has(.contacts) { align-items: stretch; flex-direction: column; }
-  .contacts { flex-basis: auto; }
+  .support { padding-block: 2rem; }
+  .supportCard { border-radius: var(--radius-xl); }
+  .supportArt { width: 3.5rem; height: 3.125rem; }
 }
 @media (max-width: 40rem) {
   .titleLine { align-items: flex-start; }
@@ -316,10 +400,14 @@
   .caption h3 { font-size: 1.313rem; }
   .caption p { max-width: 44ch; }
 }
+@media (max-width: 30rem) {
+  .supportLead { flex-direction: column; align-items: flex-start; gap: .875rem; }
+  .supportArt { width: 3rem; height: 2.6875rem; }
+  .contactButton { width: 100%; }
+}
 @media (max-width: 23.75rem) {
   .kinds { column-gap: .25rem; }
   .kinds li:not(:last-child)::after { margin-inline-start: .25rem; }
-  .supportIcon { display: none; }
 }
 @media (pointer: coarse) {
   .kinds a { position: relative; min-height: 2.75rem; }
