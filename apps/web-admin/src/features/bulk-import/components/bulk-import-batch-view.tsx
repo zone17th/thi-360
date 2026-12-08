@@ -606,7 +606,9 @@ function BulkImportBatchContent({
         return (
           <span className="inline-flex max-w-52 items-center gap-1.5 align-middle">
             {isVisible ? (
-              <span className="font-mono break-all text-text">{item.password}</span>
+              <span className="font-mono break-all whitespace-pre-wrap text-text">
+                {item.password}
+              </span>
             ) : (
               <>
                 <span

@@ -1053,6 +1053,18 @@ class ClassroomAdminIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items", hasSize(1)))
                 .andExpect(jsonPath("$.items[0].id").value(staffUser.toString()));
 
+        // GET /api/v1/admin/users?status=ACTIVE&access=EXAM includes student and no-role user, excludes staff
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .param("q", ".own." + sfx)
+                        .param("status", "ACTIVE")
+                        .param("access", "EXAM")
+                        .with(asUser(Permissions.USER_VIEW)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(2)))
+                .andExpect(jsonPath(
+                        "$.items[*].id",
+                        containsInAnyOrder(studentUser.toString(), noRoleUser.toString())));
+
         // Create class with STUDENT owner -> 400 CLASS_OWNER_REQUIRES_MANAGE (Vietnamese default + English)
         mockMvc.perform(post("/api/v1/admin/classes")
                         .with(asUser(Permissions.CLASS_MODIFY))

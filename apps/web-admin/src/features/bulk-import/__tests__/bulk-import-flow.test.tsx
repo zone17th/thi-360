@@ -1589,4 +1589,42 @@ describe("Bước 2 cấp hàng loạt: hiển thị/ẩn mật khẩu trong b�
     );
     expect(within(list).queryByText("weak123")).toBeNull();
   });
+
+  it("giữ nguyên khoảng trắng khi hiện mật khẩu từ tệp Excel", async () => {
+    installContainerWidth(1100);
+    const user = userEvent.setup();
+    const spacedRow: ImportRow = {
+      ...weakPasswordRow,
+      id: "row-spaced",
+      password: "  Weak  123 ",
+    };
+    renderBatch(
+      makeDeps({
+        getImportBatch: vi.fn(async () =>
+          makeBatch({ totalRows: 1, validRows: 0, invalidRows: 1, canConfirm: false, hasErrors: true }),
+        ),
+        listImportBatchRows: vi.fn(async () => ({
+          items: [spacedRow],
+          page: 0,
+          size: 20,
+          totalItems: 1,
+          totalPages: 1,
+        })),
+      }),
+    );
+
+    const table = await screen.findByRole("table", { name: "Bảng xem trước dữ liệu cấp hàng loạt" });
+    await within(table).findByText("student05@thi360.vn");
+
+    await user.click(
+      within(table).getByRole("button", { name: "Hiện mật khẩu của student05@thi360.vn" }),
+    );
+    const revealed = within(table).getByText(
+      (_, el) =>
+        el?.tagName === "SPAN" &&
+        el.childElementCount === 0 &&
+        el.textContent === "  Weak  123 ",
+    );
+    expect(revealed).toHaveClass("whitespace-pre-wrap");
+  });
 });
