@@ -92,38 +92,10 @@
   },
   {
     "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "blockChange",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "compares locked and current configuration"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "childTypes",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "configured setSize bounds the child positions"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "lockedRows",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "reports the locked configured count"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
     "method": "section",
     "kind": "b",
     "owner": "T5",
     "reason": "checks questionCount against setCount x setSize as entered"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "subjectFormLimits",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "compares configured sets with the subject form limits"
   },
   {
     "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
@@ -264,13 +236,6 @@
     "kind": "b",
     "owner": "T6",
     "reason": "checks ranged-set total and rejects mixing fixed setCount or setSize with ranges"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/structure/KindStructureRuleSet.java",
-    "method": "sectionLimits",
-    "kind": "b",
-    "owner": "T6",
-    "reason": "checks entered setCount and setSize against kind section limits and names error fields"
   },
   {
     "file": "vn/unicom/thi360/exam/application/MapidRuleCompiler.java",
