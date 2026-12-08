@@ -167,11 +167,12 @@ data class EngineState(
     val network: NetworkStatus = NetworkStatus.Online,
     val command: CommandState = CommandState.Idle,
     val closed: AttemptClosedReason? = null,
+    val closedFinishedAt: OffsetDateTime? = null,
 ) {
     override fun toString(): String =
         "EngineState(load=$load, attemptId=${attempt?.attemptId}, state=${attempt?.state}, " +
             "answersCount=${answers.size}, position=$position, session=$session, clock=$clock, " +
-            "save=$save, network=$network, command=$command, closed=$closed)"
+            "save=$save, network=$network, command=$command, closed=$closed, closedFinishedAt=$closedFinishedAt)"
 }
 
 internal const val SAVE_DEBOUNCE_SHORT_MS = 800L

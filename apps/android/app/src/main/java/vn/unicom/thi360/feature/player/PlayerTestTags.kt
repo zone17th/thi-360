@@ -9,9 +9,17 @@ object PlayerTestTags {
     const val ERROR_MY_EXAMS = "player_error_my_exams"
 
     const val CLOSED_SCREEN = "player_closed_screen"
+    const val CLOSED_BACK_LINK = "player_closed_back_link"
     const val CLOSED_HEADING = "player_closed_heading"
+    const val CLOSED_SUBTITLE = "player_closed_subtitle"
     const val CLOSED_VIEW_RESULT = "player_closed_view_result"
     const val CLOSED_MY_EXAMS = "player_closed_my_exams"
+    const val CLOSED_EXAM_TITLE = "player_closed_exam_title"
+    const val CLOSED_EXAM_META = "player_closed_exam_meta"
+    const val CLOSED_STATUS_BADGE = "player_closed_status_badge"
+    const val CLOSED_STAT_SUBMITTED_AT = "player_closed_stat_submitted_at"
+    const val CLOSED_STAT_DURATION = "player_closed_stat_duration"
+    const val CLOSED_STAT_ANSWERED = "player_closed_stat_answered"
 
     const val EVICTED_SCREEN = "player_evicted_screen"
     const val EVICTED_HEADING = "player_evicted_heading"
