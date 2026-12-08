@@ -8815,7 +8815,7 @@ export interface components {
              */
             rowNo: number;
         };
-        /** @description Chi tiết một dòng trong đợt cấp tài khoản hàng loạt (không bao giờ trả mật khẩu) */
+        /** @description Chi tiết một dòng trong đợt cấp tài khoản hàng loạt */
         ImportRowResponse: {
             /** @description Mã lớp */
             classCode?: string;
@@ -8839,6 +8839,8 @@ export interface components {
              * @description ID dòng
              */
             id: string;
+            /** @description Mật khẩu người quản trị nhập trong tệp (chỉ có ở bước xem trước trước khi xử lý xong) */
+            password?: string;
             /** @description Có phải dòng để trống mật khẩu (hệ thống tự sinh) */
             passwordGenerated: boolean;
             /** @description Số điện thoại */
@@ -34951,6 +34953,8 @@ export interface operations {
                 status?: "PROVISIONING" | "ACTIVE" | "INACTIVE";
                 /** @description Lọc theo vai trò */
                 roleId?: string;
+                /** @description Lọc theo phạm vi truy cập hiệu lực (MANAGE hoặc EXAM) */
+                access?: "MANAGE" | "EXAM";
                 /** @description Lọc theo lớp học */
                 classId?: string;
                 /** @description Lọc tài khoản chưa từng đăng nhập */

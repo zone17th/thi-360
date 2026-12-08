@@ -222,9 +222,8 @@ public class ImportBatchService {
     @Transactional(readOnly = true)
     public PageResponse<ImportRowResponse> listBatchRows(
             UUID batchId, ImportRowStatus status, PageQuery pageQuery) {
-        if (!importBatchRepository.existsById(batchId)) {
-            throw new NotFoundException("NOT_FOUND", null);
-        }
+        ImportBatch batch = importBatchRepository.findById(batchId)
+                .orElseThrow(() -> new NotFoundException("NOT_FOUND", null));
         PageRequest pageable = PageRequest.of(
                 pageQuery.page(),
                 pageQuery.size(),
@@ -235,8 +234,10 @@ public class ImportBatchService {
                 ? importRowRepository.findByBatchId(batchId, pageable)
                 : importRowRepository.findByBatchIdAndStatus(batchId, status, pageable);
 
+        boolean includePreviewPassword =
+                batch.getStatus() == ImportBatchStatus.UPLOADED || batch.getStatus() == ImportBatchStatus.VALIDATED;
         List<ImportRowResponse> items = page.getContent().stream()
-                .map(ImportBatchService::toRowResponse)
+                .map(row -> toRowResponse(row, includePreviewPassword))
                 .toList();
         return PageResponse.from(new PageImpl<>(items, pageable, page.getTotalElements()));
     }
@@ -445,8 +446,15 @@ public class ImportBatchService {
                 batch.getVersion());
     }
 
-    private static ImportRowResponse toRowResponse(ImportRow row) {
+    private ImportRowResponse toRowResponse(ImportRow row, boolean includePreviewPassword) {
         ImportRowRaw raw = row.getRaw();
+        String plainPassword = null;
+        if (includePreviewPassword
+                && !row.isPasswordGenerated()
+                && raw.passwordEnc() != null
+                && !raw.passwordEnc().isBlank()) {
+            plainPassword = encryptedObjectStorage.decryptText(raw.passwordEnc());
+        }
         return new ImportRowResponse(
                 row.getId(),
                 row.getRowNo(),
@@ -456,6 +464,7 @@ public class ImportBatchService {
                 raw.phone(),
                 raw.classCode(),
                 row.isPasswordGenerated(),
+                plainPassword,
                 row.getStatus(),
                 row.getErrors(),
                 row.getCreatedUserId(),

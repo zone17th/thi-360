@@ -24,6 +24,7 @@ import vn.unicom.thi360.identity.domain.UserStatus;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.shared.api.PageQuery;
 import vn.unicom.thi360.shared.api.PageResponse;
+import vn.unicom.thi360.shared.security.Access;
 import vn.unicom.thi360.shared.security.RequirePermission;
 
 @Tag(name = "Admin Users", description = "Quản lý tài khoản người dùng")
@@ -49,6 +50,8 @@ public class AdminUserController {
             @RequestParam(required = false) UserStatus status,
             @Parameter(description = "Lọc theo vai trò")
             @RequestParam(required = false) UUID roleId,
+            @Parameter(description = "Lọc theo phạm vi truy cập hiệu lực (MANAGE hoặc EXAM)")
+            @RequestParam(required = false) Access access,
             @Parameter(description = "Lọc theo lớp học")
             @RequestParam(required = false) UUID classId,
             @Parameter(description = "Lọc tài khoản chưa từng đăng nhập")
@@ -65,7 +68,7 @@ public class AdminUserController {
                 UserAdminService.ALLOWED_SORT_FIELDS,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
         return userAdminService.listUsers(
-                q, source, status, roleId, classId, neverLoggedIn, includeDeleted, pageQuery);
+                q, source, status, roleId, access, classId, neverLoggedIn, includeDeleted, pageQuery);
     }
 
     @GetMapping("/username-availability")

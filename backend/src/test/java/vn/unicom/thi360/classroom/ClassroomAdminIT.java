@@ -332,7 +332,7 @@ class ClassroomAdminIT extends AbstractIntegrationTest {
     @Test
     void ac01_3_addRemoveTransferMembers_preservesHistoryOrderAndLeavesAccountsUntouched() throws Exception {
         String sfx = suffix();
-        UUID ownerId = insertUser("owner." + sfx, "Phụ trách " + sfx);
+        UUID ownerId = insertManageUser("owner." + sfx, "Phụ trách " + sfx);
         UUID student1 = insertUser("sv1." + sfx, "Học viên Một " + sfx);
         UUID student2 = insertUser("sv2." + sfx, "Học viên Hai " + sfx);
 
@@ -925,7 +925,7 @@ class ClassroomAdminIT extends AbstractIntegrationTest {
     @Test
     void inactiveAndPlatformAdminUsers_cannotBeAddedAsMembersOrSetAsOwner() throws Exception {
         String sfx = suffix();
-        UUID activeOwner = insertUser("act.own." + sfx, "Active Owner");
+        UUID activeOwner = insertManageUser("act.own." + sfx, "Active Owner");
         UUID inactiveUser = insertUserWithStatus("ina.usr." + sfx, "Inactive User", (short) 3);
         UUID platformAdminId = insertPlatformAdmin("plat." + sfx);
         UUID classId = createClassViaApi("OWN-" + sfx, "Lớp kiểm tra user", activeOwner);
@@ -1036,6 +1036,74 @@ class ClassroomAdminIT extends AbstractIntegrationTest {
                 memberToDeactivate)).isZero();
     }
 
+    @Test
+    void studentOrNonManageUser_cannotBeSetAsClassOwner_andUsersAccessFilterExcludesStudents() throws Exception {
+        String sfx = suffix();
+        UUID staffUser = insertManageUser("staff.own." + sfx, "Quản trị phụ trách");
+        UUID studentUser = insertStudentUser("stu.own." + sfx, "Học viên thử nghiệm");
+        UUID noRoleUser = insertUser("norole.own." + sfx, "Chưa có vai trò");
+
+        // GET /api/v1/admin/users?status=ACTIVE&access=MANAGE includes staff, excludes student and no-role user
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .param("q", ".own." + sfx)
+                        .param("status", "ACTIVE")
+                        .param("access", "MANAGE")
+                        .with(asUser(Permissions.USER_VIEW)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].id").value(staffUser.toString()));
+
+        // Create class with STUDENT owner -> 400 CLASS_OWNER_REQUIRES_MANAGE (Vietnamese default + English)
+        mockMvc.perform(post("/api/v1/admin/classes")
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "OWN-STU-%s",
+                                  "name": "Student Owner Class",
+                                  "ownerUserId": "%s"
+                                }
+                                """.formatted(sfx, studentUser)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLASS_OWNER_REQUIRES_MANAGE"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("ownerUserId"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("CLASS_OWNER_REQUIRES_MANAGE"));
+
+        mockMvc.perform(post("/api/v1/admin/classes")
+                        .header("Accept-Language", "en")
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "OWN-NR-%s",
+                                  "name": "No Role Owner Class",
+                                  "ownerUserId": "%s"
+                                }
+                                """.formatted(sfx, noRoleUser)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLASS_OWNER_REQUIRES_MANAGE"))
+                .andExpect(jsonPath("$.message").value(
+                        "Student accounts cannot be assigned as class owner; choose an account with a management role"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("ownerUserId"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("CLASS_OWNER_REQUIRES_MANAGE"));
+
+        // Create class with valid staff owner succeeds; updating owner to STUDENT fails with 400
+        UUID classId = createClassViaApi("OWN-OK-" + sfx, "Lớp phụ trách hợp lệ", staffUser);
+        mockMvc.perform(patch("/api/v1/admin/classes/{id}", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "ownerUserId": "%s",
+                                  "version": 0
+                                }
+                                """.formatted(studentUser)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLASS_OWNER_REQUIRES_MANAGE"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("ownerUserId"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("CLASS_OWNER_REQUIRES_MANAGE"));
+    }
+
     private UUID createClassViaApi(String code, String name, UUID ownerUserId) throws Exception {
         String body = ownerUserId == null
                 ? "{\"code\":\"%s\",\"name\":\"%s\"}".formatted(code, name)
@@ -1054,6 +1122,29 @@ class ClassroomAdminIT extends AbstractIntegrationTest {
 
     private UUID insertUser(String username, String fullName) {
         return insertUserWithStatus(username, fullName, (short) 2);
+    }
+
+    private UUID insertManageUser(String username, String fullName) {
+        UUID userId = insertUser(username, fullName);
+        assignRoleByCodeNormalized(userId, "operations");
+        return userId;
+    }
+
+    private UUID insertStudentUser(String username, String fullName) {
+        UUID userId = insertUser(username, fullName);
+        assignRoleByCodeNormalized(userId, "student");
+        return userId;
+    }
+
+    private void assignRoleByCodeNormalized(UUID userId, String roleCodeNormalized) {
+        UUID roleId = jdbcTemplate.queryForObject(
+                "SELECT id FROM identity.role WHERE code_normalized = ?",
+                UUID.class,
+                roleCodeNormalized);
+        jdbcTemplate.update(
+                "INSERT INTO identity.user_role (user_id, role_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                userId,
+                roleId);
     }
 
     private UUID insertUserWithStatus(String username, String fullName, short statusCode) {

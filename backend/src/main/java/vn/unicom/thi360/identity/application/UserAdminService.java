@@ -218,6 +218,7 @@ public class UserAdminService {
             UserSource source,
             UserStatus status,
             UUID roleId,
+            Access access,
             UUID classId,
             Boolean neverLoggedIn,
             Boolean includeDeleted,
@@ -241,6 +242,21 @@ public class UserAdminService {
         if (roleId != null) {
             where.append(" AND EXISTS (SELECT 1 FROM identity.user_role ur WHERE ur.user_id = u.id AND ur.role_id = ?)");
             params.add(roleId);
+        }
+        if (access == Access.MANAGE) {
+            where.append(
+                    " AND EXISTS (SELECT 1 FROM identity.user_role ur"
+                            + " JOIN identity.role r ON r.id = ur.role_id"
+                            + " WHERE ur.user_id = u.id AND r.status = ? AND r.access = ?)");
+            params.add(RoleStatus.ACTIVE.code());
+            params.add(Access.MANAGE.code());
+        } else if (access == Access.EXAM) {
+            where.append(
+                    " AND NOT EXISTS (SELECT 1 FROM identity.user_role ur"
+                            + " JOIN identity.role r ON r.id = ur.role_id"
+                            + " WHERE ur.user_id = u.id AND r.status = ? AND r.access = ?)");
+            params.add(RoleStatus.ACTIVE.code());
+            params.add(Access.MANAGE.code());
         }
         if (classId != null) {
             Set<UUID> memberUserIds = classMembershipPort.findUserIdsInClass(classId);

@@ -11434,7 +11434,7 @@
         "type" : "object"
       },
       "ImportRowResponse" : {
-        "description" : "Chi tiết một dòng trong đợt cấp tài khoản hàng loạt (không bao giờ trả mật khẩu)",
+        "description" : "Chi tiết một dòng trong đợt cấp tài khoản hàng loạt",
         "properties" : {
           "classCode" : {
             "description" : "Mã lớp",
@@ -11471,6 +11471,10 @@
           "id" : {
             "description" : "ID dòng",
             "format" : "uuid",
+            "type" : "string"
+          },
+          "password" : {
+            "description" : "Mật khẩu người quản trị nhập trong tệp (chỉ có ở bước xem trước trước khi xử lý xong)",
             "type" : "string"
           },
           "passwordGenerated" : {
@@ -46093,6 +46097,15 @@
           "required" : false,
           "schema" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Lọc theo phạm vi truy cập hiệu lực (MANAGE hoặc EXAM)",
+          "in" : "query",
+          "name" : "access",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "MANAGE", "EXAM" ],
             "type" : "string"
           }
         }, {

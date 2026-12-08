@@ -7,6 +7,7 @@ import type * as UsersApi from "@/features/users/api";
 import type { ListUsersQuery, PageResponseUserSummary, UserSummary } from "@/features/users/api";
 import { TEST_ADMIN_SESSION } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
+import { ClassesApiError } from "../api";
 import {
   ClassFormDialog,
   fetchDefaultActiveUsers,
@@ -119,10 +120,36 @@ describe("ClassFormDialog owner selector", () => {
     expect(listUsersMock).toHaveBeenCalledTimes(1);
     expect(listUsersMock).toHaveBeenCalledWith({
       status: "ACTIVE",
+      access: "MANAGE",
       page: 0,
       size: 100,
       sort: "username,asc",
     });
+  });
+
+  it("hiển thị lỗi ngay trên ô Người phụ trách khi backend từ chối tài khoản học viên", async () => {
+    const user = userEvent.setup();
+    const createClassMock = vi.fn().mockRejectedValueOnce(
+      new ClassesApiError(400, "raw", "CLASS_OWNER_REQUIRES_MANAGE", [
+        { field: "ownerUserId", code: "CLASS_OWNER_REQUIRES_MANAGE", message: "raw" },
+      ]),
+    );
+
+    renderDialog({
+      createClass: createClassMock,
+      listActiveUsers: async () => [makeUser(1)],
+    });
+
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/Mã lớp/), "LOP-TEST");
+    await user.type(within(dialog).getByLabelText(/Tên lớp/), "Lớp thử");
+    await user.click(within(dialog).getByRole("button", { name: "Tạo lớp" }));
+
+    expect(
+      await within(dialog).findByText(
+        "Tài khoản học viên không thể làm người phụ trách lớp; hãy chọn tài khoản có vai trò quản trị.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("gọi hàm tải người phụ trách không có đối số", async () => {
@@ -189,11 +216,11 @@ describe("fetchDefaultActiveUsers", () => {
     expect(fetchPage).toHaveBeenCalledTimes(2);
     expect(fetchPage).toHaveBeenNthCalledWith(
       1,
-      expect.objectContaining({ status: "ACTIVE", page: 0, size: 100 }),
+      expect.objectContaining({ status: "ACTIVE", access: "MANAGE", page: 0, size: 100 }),
     );
     expect(fetchPage).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ status: "ACTIVE", page: 1, size: 100 }),
+      expect.objectContaining({ status: "ACTIVE", access: "MANAGE", page: 1, size: 100 }),
     );
   });
 
