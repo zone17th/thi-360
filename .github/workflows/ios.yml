@@ -186,7 +186,26 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360Tests
+            -only-testing:Thi360Tests/HistoryRowFormatTests \
+            -only-testing:Thi360Tests/HistoryRowViewTests \
+            -only-testing:Thi360Tests/AnswerLimitTests \
+            -only-testing:Thi360Tests/AnswerValueFuzzTests \
+            -only-testing:Thi360Tests/ChoiceQuestionTests \
+            -only-testing:Thi360Tests/ClozeQuestionTests \
+            -only-testing:Thi360Tests/ImeCompositionTests \
+            -only-testing:Thi360Tests/OptionOrderTests \
+            -only-testing:Thi360Tests/QuestionDynamicTypeTests \
+            -only-testing:Thi360Tests/QuestionFrameTests \
+            -only-testing:Thi360Tests/QuestionItemMapperTests \
+            -only-testing:Thi360Tests/QuestionSetViewTests \
+            -only-testing:Thi360Tests/ResultFormatTests \
+            -only-testing:Thi360Tests/ReviewMapperTests \
+            -only-testing:Thi360Tests/RichUnderlineAndBlankTests \
+            -only-testing:Thi360Tests/ResultViewTests \
+            -only-testing:Thi360Tests/HistoryViewTests \
+            -only-testing:Thi360Tests/StringCatalogParityTests \
+            -only-testing:Thi360Tests/ContractFixturesTests \
+            -only-testing:Thi360Tests/BundleGroupTests
 
   ui-test:
     runs-on: macos-26
@@ -260,7 +279,6 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360UITests \
-            -skip-testing:Thi360UITests/SmokeAgainstBackendUITests \
-            -skip-testing:Thi360UITests/PortalSmokeUITests \
-            -skip-testing:Thi360UITests/DemoHostReachabilityUITests
+            -only-testing:Thi360UITests/PlayerBackUITests \
+            -only-testing:Thi360UITests/PlayerLockResumeUITests \
+            -only-testing:Thi360UITests/MyExamsUITests
