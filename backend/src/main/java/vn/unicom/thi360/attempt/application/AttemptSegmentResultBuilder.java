@@ -49,7 +49,7 @@ public class AttemptSegmentResultBuilder {
         int pendingReviewCount = 0;
 
         void recordWholeItem(AttemptItem item, int unitSpan) {
-            itemsMax = itemsMax.add(ExactRational.of(item.getPointsMax()));
+            itemsMax = itemsMax.add(exactMax(item));
             if (item.getOutcome() == ItemOutcome.PENDING_REVIEW) {
                 pendingReview = true;
             } else {
@@ -290,6 +290,18 @@ public class AttemptSegmentResultBuilder {
                 score,
                 maxPoints,
                 acc.toUnitStats());
+    }
+
+    private static ExactRational exactMax(AttemptItem item) {
+        Map<String, Object> detail = item.getGradingDetail();
+        if (detail != null && detail.get("exactMaxFraction") instanceof String s && !s.isBlank()) {
+            try {
+                return ExactRational.parse(s);
+            } catch (RuntimeException ignored) {
+                // Fall back to persisted numeric column
+            }
+        }
+        return ExactRational.of(item.getPointsMax());
     }
 
     private static ExactRational exactEarned(AttemptItem item) {

@@ -39,9 +39,11 @@ import vn.unicom.thi360.exam.domain.QuotaEnforcement;
 import vn.unicom.thi360.exam.domain.ResolvedCounts;
 import vn.unicom.thi360.exam.domain.RowForm;
 import vn.unicom.thi360.exam.domain.TopicQuota;
+import vn.unicom.thi360.exam.domain.scoring.ExactFraction;
 import vn.unicom.thi360.exam.domain.solver.PathResult;
 import vn.unicom.thi360.exam.domain.solver.SectionOnPath;
 import vn.unicom.thi360.exam.domain.solver.SubjectPick;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
@@ -65,6 +67,7 @@ public final class ExamCheckRules {
     private final TemplateFacts template;
     private final String kindCode;
     private final KindHook kindHook;
+    private final Map<String, ScoringRule> scoringRules;
     private final Map<String, SectionContext> sections = new LinkedHashMap<>();
     private final Map<String, ExamPartOption> options = new LinkedHashMap<>();
     private final Map<String, ExamPart> parts = new LinkedHashMap<>();
@@ -102,8 +105,16 @@ public final class ExamCheckRules {
     public ExamCheckRules(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
                           Map<String, Map<String, List<String>>> combinationsByPart,
                           Map<UUID, UUID> topicParents, TemplateFacts template, String kindCode, KindHook kindHook) {
+        this(mapper, exam, document, combinationsByPart, topicParents, template, kindCode, kindHook, Map.of());
+    }
+
+    public ExamCheckRules(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
+                          Map<String, Map<String, List<String>>> combinationsByPart,
+                          Map<UUID, UUID> topicParents, TemplateFacts template, String kindCode, KindHook kindHook,
+                          Map<String, ScoringRule> scoringRules) {
         this.kindCode = kindCode;
         this.kindHook = kindHook;
+        this.scoringRules = scoringRules == null ? Map.of() : scoringRules;
         this.template = template;
         this.topicParents = topicParents;
         this.combinationsByPart = combinationsByPart;
@@ -793,7 +804,7 @@ public final class ExamCheckRules {
         for (SubjectPick pick : tuple) counted.addAll(pick.resolvedSections());
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, Integer> actualCounts = new LinkedHashMap<>();
-        Map<String, BigDecimal> points = new LinkedHashMap<>();
+        Map<String, ExactFraction> points = new LinkedHashMap<>();
         Set<String> missingPoints = new LinkedHashSet<>();
         Set<String> partsWithOmitted = new LinkedHashSet<>();
         Set<String> partsWithActiveBlocks = new LinkedHashSet<>();
@@ -829,8 +840,8 @@ public final class ExamCheckRules {
                         found.add(issues.key(issue));
                     }
                 } else {
-                    points.merge(context.part.id(), block.requiredPointsPerQuestion()
-                            .multiply(BigDecimal.valueOf(groupCount)), BigDecimal::add);
+                    points.merge(context.part.id(), exactBlockPoints(block, scoringRules).multiply(groupCount),
+                            ExactFraction::add);
                 }
             }
         }
@@ -847,17 +858,18 @@ public final class ExamCheckRules {
             long natural = pick.sections().stream().filter(section -> "NATURAL".equals(section.choiceGroup())).count();
             long social = pick.sections().stream().filter(section -> "SOCIAL".equals(section.choiceGroup())).count();
             String trimmedGroup = natural == 0 || social == 0 ? null : natural < social ? "NATURAL" : "SOCIAL";
-            List<BigDecimal> singlePoints = pick.sections().stream()
+            List<ExactFraction> singlePoints = pick.sections().stream()
                     .filter(section -> trimmedGroup == null || trimmedGroup.equals(section.choiceGroup()))
                     .map(section -> sections.get(section.sectionId()))
                     .filter(Objects::nonNull).flatMap(section -> section.section.blocks().stream())
-                    .filter(block -> !Boolean.TRUE.equals(block.omitted()) && !isSet(block))
-                    .map(QuestionBlock::requiredPointsPerQuestion).filter(Objects::nonNull).distinct().toList();
+                    .filter(block -> !Boolean.TRUE.equals(block.omitted()) && !isSet(block)
+                            && block.requiredPointsPerQuestion() != null)
+                    .map(block -> exactBlockPoints(block, scoringRules)).distinct().toList();
             if (singlePoints.size() == 1) {
-                points.merge(context.part.id(), singlePoints.getFirst().multiply(BigDecimal.valueOf(-drop)), BigDecimal::add);
+                points.merge(context.part.id(), singlePoints.getFirst().multiply(-drop), ExactFraction::add);
             }
         }
-        BigDecimal totalPoints = BigDecimal.ZERO;
+        ExactFraction totalPointsFraction = ExactFraction.ZERO;
         for (ExamPart part : document.parts()) {
             int count = counts.getOrDefault(part.id(), 0);
             boolean intentionallyOmitted = count == 0 && partsWithOmitted.contains(part.id())
@@ -869,8 +881,9 @@ public final class ExamCheckRules {
                 ObjectNode issue = issue("PART_TOTAL_MISMATCH", "STRUCTURE", part, null, null);
                 issue.put("required", part.questionCount()); issue.put("available", count); found.add(issue);
             }
-            BigDecimal actual = points.getOrDefault(part.id(), BigDecimal.ZERO);
-            totalPoints = totalPoints.add(actual);
+            ExactFraction actualFraction = points.getOrDefault(part.id(), ExactFraction.ZERO);
+            totalPointsFraction = totalPointsFraction.add(actualFraction);
+            BigDecimal actual = actualFraction.toDecimal();
             if (part.maxPoints() != null && !missingPoints.contains(part.id())
                     && differs(actual, part.maxPoints())) {
                 ObjectNode issue = issue("PART_POINTS_MISMATCH", "POINTS", part, null, null);
@@ -881,12 +894,21 @@ public final class ExamCheckRules {
             ObjectNode issue = issue("PATH_TOTAL_MISMATCH", "STRUCTURE", null, null, null);
             issue.put("required", exam.getQuestionCount()); issue.put("available", total); found.add(issue);
         }
+        BigDecimal totalPoints = totalPointsFraction.toDecimal();
         BigDecimal target = pointsTarget(exam);
         if (target != null && !isReview() && missingPoints.isEmpty() && differs(totalPoints, target)) {
             ObjectNode issue = scaleIncludesExcludedPart(target, totalPoints);
             if (issue == null) issue = issue("POINTS_TOTAL_MISMATCH", "POINTS", null, null, null);
             issue.put("required", target); issue.put("available", totalPoints); found.add(issue);
         }
+    }
+
+    static ExactFraction exactBlockPoints(QuestionBlock block, Map<String, ScoringRule> scoringRules) {
+        ScoringRule rule = scoringRules == null ? null : scoringRules.get(block.id());
+        if (rule != null && rule.hasExactSplit() && block.questionType() != QuestionType.CLOZE) {
+            return ExactFraction.of(rule.splitTotal(), rule.splitCount());
+        }
+        return ExactFraction.of(block.requiredPointsPerQuestion());
     }
 
     /** V-ACT dùng phương thức IRT: chỉ khai điểm tối đa phần (300), không kiểm tổng theo từng câu (UNI-1744 v2). */

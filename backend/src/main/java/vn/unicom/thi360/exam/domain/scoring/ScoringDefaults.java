@@ -314,6 +314,8 @@ public final class ScoringDefaults {
         if (!decEq(a.partMaxPoints(), b.partMaxPoints())) return false;
         if (!decEq(a.wrongPoints(), b.wrongPoints())) return false;
         if (!decEq(a.blankPoints(), b.blankPoints())) return false;
+        if (!decEq(a.splitTotal(), b.splitTotal())) return false;
+        if (!Objects.equals(a.splitCount(), b.splitCount())) return false;
         if (!listDecEq(a.levels(), b.levels())) return false;
         return multiEq(a.multiAnswer(), b.multiAnswer());
     }

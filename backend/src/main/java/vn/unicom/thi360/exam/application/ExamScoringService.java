@@ -397,7 +397,8 @@ public class ExamScoringService {
         List<ExamScoringApi.TrialLine> lines = new ArrayList<>();
         BigInteger totalNum = BigInteger.ZERO;
         BigInteger totalDen = BigInteger.ONE;
-        BigDecimal max = BigDecimal.ZERO;
+        BigInteger maxNum = BigInteger.ZERO;
+        BigInteger maxDen = BigInteger.ONE;
         List<FieldError> unknown = new ArrayList<>();
         for (int i = 0; i < request.answers().size(); i++) {
             ExamScoringApi.TrialAnswer answer = request.answers().get(i);
@@ -414,11 +415,19 @@ public class ExamScoringService {
             Integer defaultUnits = cell == null ? null : cell.cell().unitsPerQuestion();
             ScoringRules.Scored scored = ScoringRules.apply(rule, tally(answer, defaultUnits));
             BigDecimal earned = scored.earned();
-            // Cộng chính xác theo phân số như ExactRational ở chấm thật (1/3 + 1/3 + 1/3 = 1, không lệch 0,9999999999).
+            // Cộng chính xác theo phân số như ExactRational ở chấm thật (1/3 + 1/3 + 1/3 = 1, 7 × 10/7 = 10).
             BigInteger[] added = addFraction(totalNum, totalDen, scored.numerator(), scored.divisor());
             totalNum = added[0];
             totalDen = added[1];
-            if (scored.max() != null) max = max.add(scored.max());
+            if (rule != null && rule.hasExactSplit() && rule.mode() != ScoringMode.IRT && rule.unitPoints() == null) {
+                BigInteger[] addedMax = addFraction(maxNum, maxDen, rule.splitTotal(), rule.splitCount());
+                maxNum = addedMax[0];
+                maxDen = addedMax[1];
+            } else if (scored.max() != null) {
+                BigInteger[] addedMax = addFraction(maxNum, maxDen, scored.max(), 1);
+                maxNum = addedMax[0];
+                maxDen = addedMax[1];
+            }
             String key = answer.cellKey() != null ? answer.cellKey()
                     : (cell != null ? cell.cell().cellKey() : answer.blockId());
             lines.add(new ExamScoringApi.TrialLine(key, earned, scored.max(), scored.outcome().name(),
@@ -426,6 +435,7 @@ public class ExamScoringService {
         }
         if (!unknown.isEmpty()) throw invalid(unknown);
         BigDecimal total = fractionToDecimal(totalNum, totalDen);
+        BigDecimal max = fractionToDecimal(maxNum, maxDen);
         return new ExamScoringApi.TrialResponse(lines, total, plainDecimal(max),
                 sheet.settings().bandOf(total));
     }

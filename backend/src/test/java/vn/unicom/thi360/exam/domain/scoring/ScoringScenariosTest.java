@@ -505,4 +505,81 @@ class ScoringScenariosTest {
         assertThat(ScoringRules.apply(effective, ScoringRules.Tally.choices(1, 0, 2)).earned())
                 .isEqualByComparingTo("0.25");
     }
+
+    @Test
+    void mirrorSkipsOmittedBlocksPreservingNullAndCustomPoints() {
+        ExamStructureDocument doc = new ExamStructureCodec(MAPPER).read("""
+                {"parts":[{"id":"p1","name":"Ngữ văn","order":1,"questionCount":10,"maxPoints":10,"sections":[
+                  {"id":"s1","subjectCode":"VAN","questionCount":10,"blocks":[
+                    {"id":"b-active","questionType":"SINGLE_CHOICE","questionCount":10},
+                    {"id":"b-omitted-null","questionType":"ESSAY","questionCount":1,"omitted":true},
+                    {"id":"b-omitted-4","questionType":"ESSAY","questionCount":1,"omitted":true,"requiredPointsPerQuestion":4}
+                  ]}
+                ]}]}
+                """);
+        ExamScoringSheet sheet = new ExamScoringSheet(
+                source("SP2E", null), null, List.of(), List.of(), ScoringSettings.defaults());
+
+        ExamStructureDocument mirrored = ScoringSync.mirror(doc, sheet, STANDARD,
+                ScoringEvaluation.Context.minimal("SP2E"));
+
+        List<vn.unicom.thi360.exam.domain.QuestionBlock> blocks = mirrored.parts().getFirst().sections().getFirst().blocks();
+        assertThat(blocks.get(0).requiredPointsPerQuestion()).isEqualByComparingTo("0.2");
+        assertThat(blocks.get(1).requiredPointsPerQuestion()).isNull();
+        assertThat(blocks.get(2).requiredPointsPerQuestion()).isEqualByComparingTo("4");
+    }
+
+    @Test
+    void partTotalNonTerminatingSplitKeepsExactFractionAcrossJsonAndRules() throws Exception {
+        ExamStructureDocument doc = new ExamStructureCodec(MAPPER).read("""
+                {"parts":[{"id":"p1","name":"Phần 1","order":1,"questionCount":7,"maxPoints":10,"sections":[
+                  {"id":"s1","subjectCode":"TOAN","questionCount":7,"blocks":[
+                    {"id":"b-sc","questionType":"SINGLE_CHOICE","questionCount":7}
+                  ]}
+                ]}]}
+                """);
+        ExamScoringSheet sheet = new ExamScoringSheet(
+                source("THPTQG", null),
+                null,
+                List.of(new ExamScoringSheet.Override(
+                        ExamScoringSheet.OverrideScope.PART, "p1", "TOAN", QuestionType.SINGLE_CHOICE,
+                        ScoringDefaults.shellForPartTotal(ScoringRule.fixed(dec("1"))), null,
+                        ExamScoringSheet.InputMode.PART_TOTAL, dec("10"),
+                        ScoringStatus.CONVENTION, "Tổng 10 đ chia 7 câu")),
+                List.of(),
+                ScoringSettings.defaults());
+
+        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(doc, sheet, STANDARD,
+                new ScoringEvaluation.Context("THPTQG", "STANDARD", "SUBJECT", dec("10"), sheet));
+        ScoringRule effective = eval.rulesByBlock().get("b-sc");
+        assertThat(effective.hasExactSplit()).isTrue();
+        assertThat(effective.splitTotal()).isEqualByComparingTo("10");
+        assertThat(effective.splitCount()).isEqualTo(7);
+
+        // JSON round-trip (như khi đóng băng vào exam_version / attempt_item.scoring_rule) giữ nguyên tỷ số chính xác.
+        ScoringRule roundTripped = MAPPER.readValue(MAPPER.writeValueAsString(effective), ScoringRule.class);
+        assertThat(roundTripped.hasExactSplit()).isTrue();
+        assertThat(roundTripped.splitTotal()).isEqualByComparingTo("10");
+        assertThat(roundTripped.splitCount()).isEqualTo(7);
+
+        ScoringRules.Scored scored = ScoringRules.apply(roundTripped, ScoringRules.Tally.single(false, true));
+        assertThat(scored.numerator()).isEqualByComparingTo("10");
+        assertThat(scored.divisor()).isEqualTo(7);
+        assertThat(scored.outcome()).isEqualTo(ScoringRules.Outcome.CORRECT);
+
+        // PER_UNIT chia không hết (10 đ / 7 câu, mỗi câu 4 ý đúng đủ 4 ý → 40/28 = 10/7).
+        ScoringRule perUnitEffective = ScoringEvaluation.applyPartTotal(
+                ScoringRule.perUnit(dec("1"), null), ExamScoringSheet.InputMode.PART_TOTAL, dec("10"), 7);
+        ScoringRules.Scored puScored = ScoringRules.apply(perUnitEffective, ScoringRules.Tally.units(4, 4, false));
+        assertThat(puScored.numerator()).isEqualByComparingTo("40");
+        assertThat(puScored.divisor()).isEqualTo(28);
+
+        // MULTI_ANSWER chia không hết (đủ đáp án đúng → 10/7 chính xác).
+        ScoringRule multiEffective = ScoringEvaluation.applyPartTotal(
+                ScoringRule.hscaMultiAnswer(dec("1")), ExamScoringSheet.InputMode.PART_TOTAL, dec("10"), 7);
+        ScoringRules.Scored maScored = ScoringRules.apply(multiEffective, ScoringRules.Tally.choices(2, 0, 2));
+        assertThat(maScored.numerator()).isEqualByComparingTo("10");
+        assertThat(maScored.divisor()).isEqualTo(7);
+        assertThat(maScored.outcome()).isEqualTo(ScoringRules.Outcome.CORRECT);
+    }
 }

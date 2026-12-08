@@ -117,6 +117,9 @@ public final class ScoringRules {
 
     private static Scored whole(ScoringRule rule, Tally tally, BigDecimal max) {
         if (tally.allCorrect()) {
+            if (rule.hasExactSplit()) {
+                return new Scored(rule.splitTotal(), rule.splitCount(), max, Outcome.CORRECT, "CORRECT");
+            }
             return rule.points() == null ? missing(tally, max)
                     : new Scored(rule.points(), 1, max, Outcome.CORRECT, "CORRECT");
         }
@@ -132,6 +135,9 @@ public final class ScoringRules {
         if (rule.unitPoints() != null) {
             numerator = rule.unitPoints().multiply(BigDecimal.valueOf(correct));
             divisor = 1;
+        } else if (rule.hasExactSplit()) {
+            numerator = rule.splitTotal().multiply(BigDecimal.valueOf(correct));
+            divisor = Math.multiplyExact(rule.splitCount(), units);
         } else if (rule.points() != null) {
             numerator = rule.points().multiply(BigDecimal.valueOf(correct));
             divisor = units;
@@ -173,21 +179,35 @@ public final class ScoringRules {
             base = table.get(correctSelected - 1);
         }
 
-        BigDecimal earned;
+        boolean exactFull = rule.hasExactSplit() && correctSelected >= totalCorrect;
+        BigDecimal numerator;
+        int divisor = 1;
         String reason;
         if (effectiveWrong > 0) {
             switch (config.wrongPolicy()) {
                 case IGNORE -> {
-                    earned = base;
+                    if (exactFull) {
+                        numerator = rule.splitTotal();
+                        divisor = rule.splitCount();
+                    } else {
+                        numerator = base;
+                    }
                     reason = "MULTI_WRONG_IGNORED";
                 }
                 case DEDUCT_PER_WRONG -> {
                     if (config.wrongPenalty() == null) return missing(tally, max);
-                    earned = base.subtract(config.wrongPenalty().multiply(BigDecimal.valueOf(effectiveWrong)));
+                    if (exactFull) {
+                        BigDecimal penalty = config.wrongPenalty().multiply(BigDecimal.valueOf(effectiveWrong))
+                                .multiply(BigDecimal.valueOf(rule.splitCount()));
+                        numerator = rule.splitTotal().subtract(penalty);
+                        divisor = rule.splitCount();
+                    } else {
+                        numerator = base.subtract(config.wrongPenalty().multiply(BigDecimal.valueOf(effectiveWrong)));
+                    }
                     reason = "MULTI_WRONG_DEDUCTED";
                 }
                 case ZERO_QUESTION -> {
-                    earned = BigDecimal.ZERO;
+                    numerator = BigDecimal.ZERO;
                     reason = "MULTI_WRONG_ZERO";
                 }
                 default -> {
@@ -195,23 +215,30 @@ public final class ScoringRules {
                 }
             }
         } else {
-            earned = base;
+            if (exactFull) {
+                numerator = rule.splitTotal();
+                divisor = rule.splitCount();
+            } else {
+                numerator = base;
+            }
             reason = correctSelected >= totalCorrect ? "MULTI_FULL" : "MULTI_PARTIAL";
         }
 
-        if (config.isNonNegative() && earned.signum() < 0) {
-            earned = BigDecimal.ZERO;
+        if (config.isNonNegative() && numerator.signum() < 0) {
+            numerator = BigDecimal.ZERO;
+            divisor = 1;
         }
 
         Outcome out;
-        if (effectiveWrong == 0 && correctSelected >= totalCorrect && (max == null || earned.compareTo(max) >= 0)) {
+        if (effectiveWrong == 0 && correctSelected >= totalCorrect
+                && (exactFull || max == null || numerator.compareTo(max) >= 0)) {
             out = Outcome.CORRECT;
-        } else if (earned.signum() > 0) {
+        } else if (numerator.signum() > 0) {
             out = Outcome.PARTIAL;
         } else {
             out = Outcome.WRONG;
         }
-        return new Scored(earned, 1, max, out, reason);
+        return new Scored(numerator, divisor, max, out, reason);
     }
 
     private static Outcome outcome(int correct, int units, BigDecimal earned) {

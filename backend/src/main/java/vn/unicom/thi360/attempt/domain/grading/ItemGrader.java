@@ -99,6 +99,7 @@ public final class ItemGrader {
         ItemGradeResult shaped = policy == COUNTING ? base : grade(type, snapshotOrBody, answer, max, policy);
         Map<String, Object> detail = new LinkedHashMap<>(shaped.gradingDetail());
         detail.remove("exactFraction");
+        detail.remove("exactMaxFraction");
         detail.remove("scoringRule");
         if (type == QuestionType.TRUE_FALSE) {
             String method = trueFalseMethod(rule.mode());
@@ -107,6 +108,11 @@ public final class ItemGrader {
         }
         detail.put("scoringMode", rule.mode().name());
         detail.put("scoringReason", scored.reason());
+        if (rule.hasExactSplit() && rule.mode() != ScoringMode.IRT && rule.unitPoints() == null) {
+            ExactRational exactMax = ExactRational.of(rule.splitTotal())
+                    .divide(ExactRational.of(rule.splitCount(), 1));
+            detail.put("exactMaxFraction", exactMax.toFractionString());
+        }
         if (scored.outcome() == ScoringRules.Outcome.PENDING_REVIEW) {
             return ItemGradeResult.pendingReview(max, detail);
         }

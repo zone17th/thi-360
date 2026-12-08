@@ -818,4 +818,53 @@ class ItemGraderTest {
         assertThat(tfPerUnit.earnedPoints()).isEqualByComparingTo("0.75");
         assertThat(tfPerUnit.gradingDetail()).containsEntry("scoringMethod", "PER_STATEMENT");
     }
+
+    /**
+     * UNI-3061: ô PART_TOTAL chia không hết (10 điểm / 7 câu) chấm thật đủ 7 câu đúng phải cộng ra đúng 10
+     * (cả rawScore, displayScore, rawMaxScore, scaleMax), kể cả khi cột points_max lưu DB bị làm tròn 4 chữ số lẻ.
+     */
+    @Test
+    void gradeWithRulePartTotalTenOverSevenAggregatesToExactTen() throws Exception {
+        JsonNode scSnapshot = MAPPER.readTree("""
+                {"type": "SINGLE_CHOICE", "body": {"options": [
+                  {"id": "a", "correct": true}, {"id": "b", "correct": false}]}}
+                """);
+        vn.unicom.thi360.exam.spi.ScoringRule partTotalRule = new vn.unicom.thi360.exam.spi.ScoringRule(
+                vn.unicom.thi360.exam.spi.ScoringMode.FIXED_POINTS,
+                new BigDecimal("1.4285714286"), null, null, null, null,
+                BigDecimal.ZERO, BigDecimal.ZERO, null, BigDecimal.TEN, 7);
+
+        java.util.UUID partId = java.util.UUID.randomUUID();
+        java.util.List<vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.ItemInput> items = new java.util.ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            ItemGradeResult res = ItemGrader.gradeWithRule(
+                    QuestionType.SINGLE_CHOICE,
+                    scSnapshot,
+                    new AnswerValue.SingleChoice("a"),
+                    partTotalRule,
+                    new BigDecimal("1.4286"),
+                    GradingPolicy.standard());
+            assertThat(res.outcome()).isEqualTo(ItemOutcome.CORRECT);
+            assertThat(res.gradingDetail()).containsEntry("exactFraction", "10/7");
+            assertThat(res.gradingDetail()).containsEntry("exactMaxFraction", "10/7");
+            // Giả lập cột DB numeric(10,4) làm tròn pointsMax/earnedPoints về 1.4286.
+            items.add(new vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.ItemInput(
+                    java.util.UUID.randomUUID(), partId, null, null, "s1", null,
+                    QuestionType.SINGLE_CHOICE, 1, true,
+                    new BigDecimal("1.4286"), new BigDecimal("1.4286"),
+                    res.outcome(), res.gradingDetail()));
+        }
+
+        var part = new vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.PartInput(
+                partId, "P1", "Phần 1", 1, vn.unicom.thi360.attempt.domain.PartState.CLOSED, BigDecimal.TEN, 7);
+        var agg = vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.aggregate(
+                new vn.unicom.thi360.attempt.domain.grading.ScoreAggregator.Input(
+                        "THPTQG", "RAW", null, List.of(part), items, List.of()));
+        assertThat(agg.rawScore()).isEqualTo(BigDecimal.TEN);
+        assertThat(agg.displayScore()).isEqualTo(BigDecimal.TEN);
+        assertThat(agg.rawMaxScore()).isEqualTo(BigDecimal.TEN);
+        assertThat(agg.scaleMax()).isEqualTo(BigDecimal.TEN);
+        assertThat(agg.partBreakdowns().getFirst().score()).isEqualTo(BigDecimal.TEN);
+        assertThat(agg.partBreakdowns().getFirst().maxScore()).isEqualTo(BigDecimal.TEN);
+    }
 }

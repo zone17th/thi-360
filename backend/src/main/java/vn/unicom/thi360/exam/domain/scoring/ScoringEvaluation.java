@@ -388,17 +388,22 @@ public final class ScoringEvaluation {
         }
         if (!ScoringDefaults.supportsPartTotal(rule.mode())) return rule;
         BigDecimal each = splitTotal(partTotal, count);
+        BigDecimal exactTotal = splitExact(partTotal, count) ? null : plain(partTotal);
+        Integer exactCount = exactTotal == null ? null : count;
         if (rule.mode() == ScoringMode.PER_UNIT) {
             return new ScoringRule(rule.mode(), each, null, rule.levels(), rule.multiAnswer(),
-                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children(),
+                    exactTotal, exactCount);
         }
         if (rule.mode() == ScoringMode.MULTI_ANSWER && rule.multiAnswer() != null) {
             ScoringRule.MultiAnswerConfig scaled = scaleMultiAnswer(rule.multiAnswer(), rule.maxPerQuestion(1), each);
             return new ScoringRule(rule.mode(), each, rule.unitPoints(), rule.levels(), scaled,
-                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children(),
+                    exactTotal, exactCount);
         }
         return new ScoringRule(rule.mode(), each, rule.unitPoints(), rule.levels(), rule.multiAnswer(),
-                rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+                rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children(),
+                exactTotal, exactCount);
     }
 
     private static ScoringRule.MultiAnswerConfig scaleMultiAnswer(ScoringRule.MultiAnswerConfig config,
@@ -425,7 +430,7 @@ public final class ScoringEvaluation {
                 } else if (n != null && i == n - 1 && v.compareTo(oldMax) == 0) {
                     nextRow.add(plain(newMax));
                 } else {
-                    nextRow.add(plain(v.multiply(newMax).divide(oldMax, 6, RoundingMode.HALF_UP)));
+                    nextRow.add(plain(v.multiply(newMax).divide(oldMax, 10, RoundingMode.HALF_UP)));
                 }
             }
             scaledTables.put(n, List.copyOf(nextRow));
@@ -435,7 +440,7 @@ public final class ScoringEvaluation {
     }
 
     public static BigDecimal splitTotal(BigDecimal total, int count) {
-        return total.divide(BigDecimal.valueOf(count), 6, RoundingMode.HALF_UP).stripTrailingZeros();
+        return total.divide(BigDecimal.valueOf(count), 10, RoundingMode.HALF_UP).stripTrailingZeros();
     }
 
     public static boolean splitExact(BigDecimal total, int count) {
@@ -626,7 +631,7 @@ public final class ScoringEvaluation {
             if (rule.mode() == ScoringMode.PER_UNIT && rule.unitPoints() != null) return plain(rule.unitPoints());
             Integer units = pos.unitsPerQuestion();
             return maxPerQ == null || units == null || units <= 0 ? null
-                    : plain(maxPerQ.divide(BigDecimal.valueOf(units), 6, RoundingMode.HALF_UP));
+                    : plain(maxPerQ.divide(BigDecimal.valueOf(units), 10, RoundingMode.HALF_UP));
         }
         return maxPerQ == null ? null : plain(maxPerQ);
     }

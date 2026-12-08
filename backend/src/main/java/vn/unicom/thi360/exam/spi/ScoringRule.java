@@ -28,6 +28,8 @@ import vn.unicom.thi360.questionbank.spi.QuestionType;
  * @param wrongPoints   điểm khi sai (FIXED_POINTS, ALL_OR_NOTHING); mặc định 0, số âm là trừ điểm
  * @param blankPoints   điểm khi bỏ trống; mặc định 0
  * @param children      quy tắc hiệu lực theo từng dạng câu con (dùng khi đóng băng bản chụp cho câu chùm nhiều dạng)
+ * @param splitTotal    tổng điểm gốc khi ô nhập theo {@code PART_TOTAL} chia không hết (để chấm và kiểm tổng chính xác)
+ * @param splitCount    số câu chia đều của {@code splitTotal}
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -41,7 +43,9 @@ public record ScoringRule(
         BigDecimal partMaxPoints,
         BigDecimal wrongPoints,
         BigDecimal blankPoints,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<QuestionType, ScoringRule> children) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<QuestionType, ScoringRule> children,
+        @Schema(hidden = true) BigDecimal splitTotal,
+        @Schema(hidden = true) Integer splitCount) {
 
     public ScoringRule {
         levels = levels == null ? null : Collections.unmodifiableList(new ArrayList<>(levels));
@@ -49,8 +53,21 @@ public record ScoringRule(
     }
 
     public ScoringRule(ScoringMode mode, BigDecimal points, BigDecimal unitPoints, List<BigDecimal> levels,
+            MultiAnswerConfig multiAnswer, BigDecimal partMaxPoints, BigDecimal wrongPoints, BigDecimal blankPoints,
+            Map<QuestionType, ScoringRule> children) {
+        this(mode, points, unitPoints, levels, multiAnswer, partMaxPoints, wrongPoints, blankPoints, children,
+                null, null);
+    }
+
+    public ScoringRule(ScoringMode mode, BigDecimal points, BigDecimal unitPoints, List<BigDecimal> levels,
             MultiAnswerConfig multiAnswer, BigDecimal partMaxPoints, BigDecimal wrongPoints, BigDecimal blankPoints) {
-        this(mode, points, unitPoints, levels, multiAnswer, partMaxPoints, wrongPoints, blankPoints, null);
+        this(mode, points, unitPoints, levels, multiAnswer, partMaxPoints, wrongPoints, blankPoints, null, null, null);
+    }
+
+    /** Có tỷ số chia tổng phần chính xác ({@code splitTotal / splitCount}) cho ô {@code PART_TOTAL} chia không hết. */
+    @JsonIgnore
+    public boolean hasExactSplit() {
+        return splitTotal != null && splitCount != null && splitCount > 0;
     }
 
     /** Cách xử lý khi thí sinh chọn đáp án sai (hoặc chọn thừa) trong câu nhiều đáp án đúng. */
@@ -129,7 +146,7 @@ public record ScoringRule(
     /** Cùng quy tắc, với quy tắc riêng theo dạng câu con (khi đóng băng bản chụp). */
     public ScoringRule withChildren(Map<QuestionType, ScoringRule> newChildren) {
         return new ScoringRule(mode, points, unitPoints, levels, multiAnswer, partMaxPoints, wrongPoints, blankPoints,
-                newChildren);
+                newChildren, splitTotal, splitCount);
     }
 
     public static ScoringRule fixed(BigDecimal points) {

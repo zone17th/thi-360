@@ -44,8 +44,11 @@ final class ScoringRuleDeserializer extends StdDeserializer<ScoringRule> {
         BigDecimal blankPoints = decimal(node.get("blankPoints"));
         ScoringRule.MultiAnswerConfig multiAnswer = readMultiAnswer(node.get("multiAnswer"), points);
         Map<QuestionType, ScoringRule> children = readChildren(node.get("children"), mapper);
+        BigDecimal splitTotal = decimal(node.get("splitTotal"));
+        Integer splitCount = node.hasNonNull("splitCount") && node.get("splitCount").canConvertToInt()
+                ? node.get("splitCount").asInt() : null;
         return new ScoringRule(mode, points, unitPoints, levels, multiAnswer, partMaxPoints, wrongPoints, blankPoints,
-                children);
+                children, splitTotal, splitCount);
     }
 
     private static ScoringMode readMode(JsonNode node) {

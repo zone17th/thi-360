@@ -27,7 +27,9 @@ import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.domain.QuotaBasis;
 import vn.unicom.thi360.exam.domain.QuotaEnforcement;
 import vn.unicom.thi360.exam.domain.ResolvedCounts;
+import vn.unicom.thi360.exam.domain.scoring.ExactFraction;
 import vn.unicom.thi360.exam.domain.solver.AnswerTerm;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
 import vn.unicom.thi360.exam.domain.solver.CountingUnit;
 import vn.unicom.thi360.exam.domain.solver.GroupQuota;
@@ -47,6 +49,7 @@ final class ExamCheckPathPresenter {
     private final ExamCheckSolverIssues solverIssues;
     private final ExamCheckSources sources;
     private final ExamKindStructureRules structureRules;
+    private final Map<String, ScoringRule> scoringRules;
     private final Map<String, SectionInfo> sections = new LinkedHashMap<>();
     private final Map<String, ExamPart> parts = new LinkedHashMap<>();
     private final Map<String, ExamPartOption> options = new LinkedHashMap<>();
@@ -60,6 +63,13 @@ final class ExamCheckPathPresenter {
     ExamCheckPathPresenter(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
                            ExamCheckIssues issues, ExamCheckSolverIssues solverIssues,
                            ExamCheckSources sources, ExamKindStructureRules structureRules) {
+        this(mapper, exam, document, issues, solverIssues, sources, structureRules, Map.of());
+    }
+
+    ExamCheckPathPresenter(ObjectMapper mapper, Exam exam, ExamStructureDocument document,
+                           ExamCheckIssues issues, ExamCheckSolverIssues solverIssues,
+                           ExamCheckSources sources, ExamKindStructureRules structureRules,
+                           Map<String, ScoringRule> scoringRules) {
         this.mapper = mapper;
         this.exam = exam;
         this.document = document;
@@ -67,6 +77,7 @@ final class ExamCheckPathPresenter {
         this.solverIssues = solverIssues;
         this.sources = sources;
         this.structureRules = structureRules;
+        this.scoringRules = scoringRules == null ? Map.of() : scoringRules;
         for (ExamPart part : document.parts()) {
             parts.put(part.id(), part);
             for (ExamSection section : part.subjectPool()) sections.put(section.id(), new SectionInfo(part, null, section));
@@ -256,7 +267,7 @@ final class ExamCheckPathPresenter {
         List<SectionOnPath> counted = new ArrayList<>(path.sections());
         if (!tuples.isEmpty()) for (SubjectPick pick : tuples.getFirst()) counted.addAll(pick.resolvedSections());
         int totalQuestions = 0;
-        BigDecimal totalPoints = BigDecimal.ZERO;
+        ExactFraction totalPoints = ExactFraction.ZERO;
         for (SectionOnPath section : counted) {
             SectionInfo info = sections.get(section.sectionId());
             if (info == null) continue;
@@ -270,7 +281,7 @@ final class ExamCheckPathPresenter {
                 int count = resolvedCount == null ? 0 : resolvedCount;
                 if (!subjectChoice) totalQuestions += count;
                 if (block.requiredPointsPerQuestion() != null) {
-                    totalPoints = totalPoints.add(block.requiredPointsPerQuestion().multiply(BigDecimal.valueOf(count)));
+                    totalPoints = totalPoints.add(ExamCheckRules.exactBlockPoints(block, scoringRules).multiply(count));
                 }
             }
         }
@@ -284,23 +295,24 @@ final class ExamCheckPathPresenter {
                 long natural = pick.sections().stream().filter(section -> "NATURAL".equals(section.choiceGroup())).count();
                 long social = pick.sections().stream().filter(section -> "SOCIAL".equals(section.choiceGroup())).count();
                 String trimmedGroup = natural == 0 || social == 0 ? null : natural < social ? "NATURAL" : "SOCIAL";
-                List<BigDecimal> singlePoints = pick.sections().stream()
+                List<ExactFraction> singlePoints = pick.sections().stream()
                         .filter(section -> trimmedGroup == null || trimmedGroup.equals(section.choiceGroup()))
                         .map(section -> sections.get(section.sectionId())).filter(Objects::nonNull)
                         .flatMap(info -> info.section.blocks().stream())
                         .filter(block -> !Boolean.TRUE.equals(block.omitted())
                                 && block.questionType() != vn.unicom.thi360.questionbank.spi.QuestionType.QUESTION_SET
-                                && block.questionType() != vn.unicom.thi360.questionbank.spi.QuestionType.CLOZE)
-                        .map(QuestionBlock::requiredPointsPerQuestion).filter(Objects::nonNull).distinct().toList();
+                                && block.questionType() != vn.unicom.thi360.questionbank.spi.QuestionType.CLOZE
+                                && block.requiredPointsPerQuestion() != null)
+                        .map(block -> ExamCheckRules.exactBlockPoints(block, scoringRules)).distinct().toList();
                 if (singlePoints.size() == 1) {
-                    totalPoints = totalPoints.subtract(singlePoints.getFirst().multiply(BigDecimal.valueOf(drop)));
+                    totalPoints = totalPoints.add(singlePoints.getFirst().multiply(-drop));
                 }
             }
         }
         int minutes = document.parts().stream().mapToInt(part -> part.durationMinutes() == null ? 0 : part.durationMinutes()).sum();
         out.put("totalQuestions", totalQuestions);
         out.put("totalMinutes", "SHARED".equals(exam.getTiming()) && exam.getDurationMinutes() != null ? exam.getDurationMinutes() : minutes);
-        out.put("totalPoints", totalPoints);
+        out.put("totalPoints", totalPoints.toDecimal());
         ArrayNode pathIssues = out.putArray("issues");
         allIssues.values().forEach(pathIssues::add);
         boolean error = allIssues.values().stream().anyMatch(issue -> issue.path("severity").asText().equals("ERROR"));

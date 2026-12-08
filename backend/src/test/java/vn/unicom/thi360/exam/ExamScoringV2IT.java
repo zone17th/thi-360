@@ -253,4 +253,118 @@ class ExamScoringV2IT extends AbstractIntegrationTest {
         assertThat(hscaAnhScoring.path("checks").path("scaleMatched").asBoolean()).isTrue();
         assertThat(hscaAnhScoring.path("checks").path("canCompleteStep3").asBoolean()).isTrue();
     }
+
+    @Test
+    void thptqgLiteratureCheckHasNoPointsMismatchAndPartTotalTrialSumsToExactTen() throws Exception {
+        // 1. Tạo bài THPTQG Ngữ văn từ mẫu THPTQG_LITERATURE_2025 (10đ / 7 câu tự luận — PART_TOTAL chia không hết).
+        ObjectNode createLit = mapper.createObjectNode()
+                .put("kind", "THPTQG")
+                .put("scope", "SUBJECT")
+                .put("subjectCode", "VAN")
+                .put("code", "SCV2-LIT-" + UUID.randomUUID().toString().substring(0, 6))
+                .put("name", "THPTQG Ngữ văn PART_TOTAL")
+                .put("durationMinutes", 120);
+        JsonNode litCreated = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createLit.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String litExamId = litCreated.path("id").asText();
+
+        JsonNode check = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/check", litExamId)
+                        .with(asUser(Permissions.EXAM_MODIFY)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(check.path("totalPoints").decimalValue()).isEqualByComparingTo("10");
+        for (JsonNode group : check.path("groups")) {
+            if ("POINTS".equals(group.path("group").asText())) {
+                assertThat(group.path("status").asText()).isEqualTo("PASS");
+                assertThat(group.path("issues")).isEmpty();
+            }
+        }
+
+        // 2. Chấm thử ô PART_TOTAL 10đ / 7 câu trắc nghiệm đủ 7 câu đúng phải ra đúng 10 (không 9.999997).
+        ObjectNode createMcq = mapper.createObjectNode()
+                .put("kind", "THPTQG")
+                .put("scope", "SUBJECT")
+                .put("subjectCode", "TOAN")
+                .put("code", "SCV2-PT7-" + UUID.randomUUID().toString().substring(0, 6))
+                .put("name", "PART_TOTAL 10/7 Trial")
+                .put("durationMinutes", 90);
+        JsonNode mcqCreated = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createMcq.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String mcqExamId = mcqCreated.path("id").asText();
+        JsonNode mcqStruct = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", mcqExamId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        String part1Id = mcqStruct.path("parts").get(0).path("id").asText();
+        String section1Id = mcqStruct.path("parts").get(0).path("sections").get(0).path("id").asText();
+        String block1Id = mcqStruct.path("parts").get(0).path("sections").get(0).path("blocks").get(0).path("id").asText();
+
+        // Chỉnh cấu trúc về 1 phần 7 câu SINGLE_CHOICE thang 10 để kiểm PART_TOTAL 10/7.
+        ObjectNode structPut = mapper.createObjectNode()
+                .put("expectedRevision", mcqStruct.path("revision").asLong());
+        var partsArr = structPut.putArray("parts");
+        ObjectNode p1 = partsArr.addObject()
+                .put("id", part1Id).put("order", 1).put("name", "Phần I")
+                .put("durationMinutes", 90).put("questionCount", 7).put("maxPoints", 10);
+        var secsArr = p1.putArray("sections");
+        ObjectNode s1 = secsArr.addObject().put("id", section1Id).put("subjectCode", "TOAN").put("questionCount", 7);
+        s1.putArray("blocks").addObject()
+                .put("id", block1Id).put("questionType", "SINGLE_CHOICE").put("questionCount", 7);
+        JsonNode savedStruct = mapper.readTree(mockMvc.perform(put("/api/v1/admin/exams/{id}/structure", mcqExamId)
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(structPut.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        JsonNode scoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", mcqExamId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        String cellKey = scoring.path("cells").get(0).path("cellKey").asText();
+
+        ObjectNode updateScoring = mapper.createObjectNode()
+                .put("expectedRevision", scoring.path("revision").asLong());
+        ObjectNode ov = updateScoring.putArray("overrides").addObject()
+                .put("scope", "PART")
+                .put("partId", part1Id)
+                .put("subjectCode", "TOAN")
+                .put("questionType", "SINGLE_CHOICE")
+                .put("inputMode", "PART_TOTAL")
+                .put("partTotal", 10)
+                .put("status", "CONVENTION");
+        ov.putObject("rule").put("mode", "FIXED_POINTS").put("wrongPoints", 0).put("blankPoints", 0);
+        mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", mcqExamId)
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateScoring.toString()))
+                .andExpect(status().isOk());
+
+        ObjectNode trialReq = mapper.createObjectNode();
+        var answers = trialReq.putArray("answers");
+        for (int i = 0; i < 7; i++) {
+            answers.addObject().put("cellKey", cellKey).put("units", 1).put("correctUnits", 1);
+        }
+        JsonNode trialRes = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/scoring/trial", mcqExamId)
+                        .with(asUser(Permissions.EXAM_VIEW))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(trialReq.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        assertThat(trialRes.path("total").decimalValue()).isEqualByComparingTo("10");
+        assertThat(trialRes.path("total").asText()).isEqualTo("10");
+        assertThat(trialRes.path("max").decimalValue()).isEqualByComparingTo("10");
+        assertThat(trialRes.path("max").asText()).isEqualTo("10");
+    }
 }

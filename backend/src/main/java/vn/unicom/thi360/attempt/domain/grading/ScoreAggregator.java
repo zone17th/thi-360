@@ -48,6 +48,21 @@ public final class ScoreAggregator {
             ItemOutcome outcome,
             Map<String, Object> gradingDetail) {
 
+        /** Resolves exact rational max points from {@code gradingDetail.exactMaxFraction} if present, else decimal. */
+        public ExactRational exactMax() {
+            if (gradingDetail != null) {
+                Object fraction = gradingDetail.get("exactMaxFraction");
+                if (fraction instanceof String s && !s.isBlank()) {
+                    try {
+                        return ExactRational.parse(s);
+                    } catch (RuntimeException ignored) {
+                        // Fall back to persisted numeric column
+                    }
+                }
+            }
+            return ExactRational.of(pointsMax);
+        }
+
         /** Resolves exact rational earned score from {@code gradingDetail.exactFraction} if present, else decimal. */
         public ExactRational exactEarned() {
             if (outcome == ItemOutcome.PENDING_REVIEW) {
@@ -271,7 +286,7 @@ public final class ScoreAggregator {
         int pendingReviewCount = 0;
 
         void recordItem(ItemInput item) {
-            max = max.add(ExactRational.of(item.pointsMax()));
+            max = max.add(item.exactMax());
             if (item.outcome() == ItemOutcome.PENDING_REVIEW) {
                 pendingReview = true;
             } else {

@@ -618,7 +618,7 @@ public class ExamPreviewService {
             boolean shared = "SHARED".equals(exam.timing());
             int minutes = shared && exam.durationMinutes() != null ? exam.durationMinutes() : partMinutes;
             String pointsStatus = !"RAW".equals(exam.practiceScoring()) || exam.maxScore() == null
-                    ? "NOT_APPLICABLE" : totalPoints.compareTo(exam.maxScore()) == 0 ? "PASS" : "FAIL";
+                    ? "NOT_APPLICABLE" : !ExamCheckRules.differs(totalPoints, exam.maxScore()) ? "PASS" : "FAIL";
             List<PreviewCheck> checks = List.of(new PreviewCheck("NO_DUPLICATES", "PASS", BigDecimal.ZERO),
                     new PreviewCheck("SETS_INTACT", hasSet ? "PASS" : "NOT_APPLICABLE", null),
                     new PreviewCheck("TOTAL_POINTS", pointsStatus, totalPoints));
