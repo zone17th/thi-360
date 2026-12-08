@@ -51,9 +51,10 @@ struct ShortAnswerQuestionView<Attachments: View>: View {
         return parts
     }
 
-    private var fullHintLine: String {
+    /// Như web (UNI-3065): câu không có gợi ý nhập hay định dạng thì không hiện đoạn hướng dẫn.
+    private var fullHintLine: String? {
+        guard !hintParts.isEmpty else { return nil }
         let note = QuestionStrings.text("question.shortAnswerNote", locale: locale)
-        guard !hintParts.isEmpty else { return note }
         let prefix = QuestionStrings.text("question.hintPrefix", locale: locale)
         return "\(prefix) \(hintParts.joined(separator: " · ")). \(note)"
     }
@@ -141,7 +142,7 @@ struct ShortAnswerQuestionView<Attachments: View>: View {
                     )
                 }
 
-                if !mode.isReview {
+                if !mode.isReview, let fullHintLine {
                     Text(fullHintLine)
                         .font(.caption)
                         .foregroundStyle(brandPalette.textSecondaryColor)
