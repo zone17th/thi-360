@@ -25,6 +25,10 @@ public interface UserDirectory {
         return Optional.empty();
     }
 
+    default boolean hasManageAccess(UUID userId) {
+        return false;
+    }
+
     record MailContact(
             UUID userId,
             String fullName,

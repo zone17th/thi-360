@@ -79,6 +79,7 @@ public class ClassService {
     private static final String ERROR_CLASS_INACTIVE = "CLASS_INACTIVE";
     private static final String ERROR_ALREADY_MEMBER = "CLASS_ALREADY_MEMBER";
     private static final String ERROR_TRANSFER_SAME_CLASS = "CLASS_TRANSFER_SAME_CLASS";
+    private static final String ERROR_OWNER_REQUIRES_MANAGE = "CLASS_OWNER_REQUIRES_MANAGE";
 
     private final ClassRoomRepository classRoomRepository;
     private final ClassMemberRepository classMemberRepository;
@@ -779,7 +780,15 @@ public class ClassService {
         UserDirectory.UserDetailSummary owner = userDirectory.findDetailById(ownerUserId)
                 .filter(UserDirectory.UserDetailSummary::isAvailableForMembership)
                 .orElseThrow(() -> new NotFoundException("NOT_FOUND", null));
-        Objects.requireNonNull(owner);
+        if (!userDirectory.hasManageAccess(owner.id())) {
+            throw new ValidationException(
+                    ERROR_OWNER_REQUIRES_MANAGE,
+                    null,
+                    List.of(new FieldError(
+                            "ownerUserId",
+                            ERROR_OWNER_REQUIRES_MANAGE,
+                            messages.get(ERROR_OWNER_REQUIRES_MANAGE))));
+        }
     }
 
     private long countMembers(UUID classId) {

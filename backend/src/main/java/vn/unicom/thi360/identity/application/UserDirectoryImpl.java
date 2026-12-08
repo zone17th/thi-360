@@ -11,10 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.identity.domain.Normalizer;
 import vn.unicom.thi360.identity.domain.PlatformAdmin;
+import vn.unicom.thi360.identity.domain.RoleStatus;
 import vn.unicom.thi360.identity.domain.UserAccount;
 import vn.unicom.thi360.identity.infrastructure.PlatformAdminRepository;
 import vn.unicom.thi360.identity.infrastructure.UserAccountRepository;
+import vn.unicom.thi360.identity.infrastructure.UserRoleRepository;
 import vn.unicom.thi360.identity.spi.UserDirectory;
+import vn.unicom.thi360.shared.security.Access;
 
 @Service
 @Transactional(readOnly = true)
@@ -22,12 +25,15 @@ public class UserDirectoryImpl implements UserDirectory {
 
     private final UserAccountRepository userAccountRepository;
     private final PlatformAdminRepository platformAdminRepository;
+    private final UserRoleRepository userRoleRepository;
 
     public UserDirectoryImpl(
             UserAccountRepository userAccountRepository,
-            PlatformAdminRepository platformAdminRepository) {
+            PlatformAdminRepository platformAdminRepository,
+            UserRoleRepository userRoleRepository) {
         this.userAccountRepository = userAccountRepository;
         this.platformAdminRepository = platformAdminRepository;
+        this.userRoleRepository = userRoleRepository;
     }
 
     @Override
@@ -134,6 +140,14 @@ public class UserDirectoryImpl implements UserDirectory {
         }
         return userAccountRepository.findById(userId)
                 .map(UserDirectoryImpl::toMailContact);
+    }
+
+    @Override
+    public boolean hasManageAccess(UUID userId) {
+        if (userId == null) {
+            return false;
+        }
+        return userRoleRepository.existsActiveRoleWithAccess(userId, RoleStatus.ACTIVE, Access.MANAGE);
     }
 
     private static MailContact toMailContact(UserAccount account) {

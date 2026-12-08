@@ -61,6 +61,7 @@ export async function fetchDefaultActiveUsers(
 ): Promise<UserSummary[]> {
   const pageQuery = (page: number): ListUsersQuery => ({
     status: "ACTIVE",
+    access: "MANAGE",
     page,
     size: 100,
     sort: "username,asc",
@@ -188,6 +189,7 @@ function ClassFormBody({
     control,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ClassFormValues>({
     resolver: zodResolver(schema),
@@ -244,15 +246,28 @@ function ClassFormBody({
         if (error.code === "CLASS_CODE_TAKEN" || error.code === "CLASS_CODE_INVALID") {
           const key = mapClassErrorCodeToKey(error.code);
           if (key) {
-            setError("code", { message: t(`errorCodes.${key}`) });
+            setError("code", { message: t(`errorCodes.${key}`) }, { shouldFocus: true });
             appliedFieldError = true;
           }
+        }
+        if (error.code === "CLASS_OWNER_REQUIRES_MANAGE") {
+          setError(
+            "ownerUserId",
+            { message: t("errorCodes.CLASS_OWNER_REQUIRES_MANAGE") },
+            { shouldFocus: true },
+          );
+          appliedFieldError = true;
         }
         for (const fe of error.fieldErrors) {
           const mappedKey = mapClassErrorCodeToKey(fe.code);
           const msg = mappedKey ? t(`errorCodes.${mappedKey}`) : t("errorCodes.VALIDATION_FAILED");
-          if (fe.field === "code" || fe.field === "name" || fe.field === "description") {
-            setError(fe.field, { message: msg });
+          if (
+            fe.field === "code" ||
+            fe.field === "name" ||
+            fe.field === "description" ||
+            fe.field === "ownerUserId"
+          ) {
+            setError(fe.field, { message: msg }, { shouldFocus: !appliedFieldError });
             appliedFieldError = true;
           }
         }
@@ -375,6 +390,7 @@ function ClassFormBody({
         {canListUsers ? (
           <FormField
             label={t("formDialog.ownerLabel")}
+            error={errors.ownerUserId?.message}
             hint={
               usersQuery.isLoading
                 ? t("formDialog.ownerLoading")
@@ -392,7 +408,11 @@ function ClassFormBody({
                     <Select
                       {...controlProps}
                       value={field.value || NONE_OWNER_VALUE}
-                      onValueChange={field.onChange}
+                      onValueChange={(value) => {
+                        clearErrors("ownerUserId");
+                        setSubmitError(null);
+                        field.onChange(value);
+                      }}
                       options={ownerOptions}
                       disabled={
                         mutation.isPending || usersQuery.isLoading || usersQuery.isError
