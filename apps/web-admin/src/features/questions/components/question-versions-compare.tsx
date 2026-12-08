@@ -59,8 +59,6 @@ export function QuestionVersionsCompare({ before, after }: { before: QuestionVer
         if (!code) return t("none");
         return referenceQuery.data?.competencies.find((option) => option.code === code)?.name ?? code;
       }
-      case "points":
-        return String(change[side]);
       case "content":
         return <RichTextView html={change[side]} blankNumberStart={blankNumberStartOf((side === "before" ? before : after).snapshot.body)} />;
       case "solution":

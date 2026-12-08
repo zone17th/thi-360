@@ -30,6 +30,7 @@ import {
   type MatrixLang,
 } from "./helpers/visual-matrix";
 import { SCENARIO_TIMEOUT_MS, SOLVER_TIMEOUT_MS, allSections, getStructure, publishApi, type CheckResult } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 const SHOTS_DIR = path.resolve(process.cwd(), "test-results", "qa-tsa-visual");
 process.env.THI360_VISUAL_DIR ||= SHOTS_DIR;
@@ -883,7 +884,6 @@ async function setupShortageTsaExam(
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 1,
         knowledge: [{ nodeId: tree.leafId, primary: true }],
         tagCodes: [],
         content: `<p>Câu TSA Toán QA1 vị trí ${pos} (${RUN_ID}).</p>`,
@@ -944,7 +944,6 @@ async function setupShortageTsaExam(
     name: `Vị trí ${pos}`,
     questionType: "SINGLE_CHOICE",
     questionCount: 1,
-    requiredPointsPerQuestion: 1,
     positionRow: true,
     topicLabel: `Chủ đề ${pos}`,
     itemShape: { optionsIn: [4] },
@@ -1030,6 +1029,9 @@ async function setupShortageTsaExam(
     },
   });
   expect(putListingRes.status(), await putListingRes.text()).toBe(200);
+
+  // UNI-3061: câu không còn mang điểm; biểu điểm của bài phải đủ quy tắc trước khi kiểm tra và công bố.
+  await ensureExamScoring(admin, examId);
 
   const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`, {
     headers,
@@ -1123,7 +1125,7 @@ async function createCompletedAndActiveAttempts(
     const submitDialog = page.getByRole("dialog");
     await expect(submitDialog).toBeVisible();
     await submitDialog.getByRole("button", { name: "Nộp bài", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
 
     const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
     await expect(viewResultLink).toHaveAttribute("href", `/attempts/${completedAttemptId}/result`);

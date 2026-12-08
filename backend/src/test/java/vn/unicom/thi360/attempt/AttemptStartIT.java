@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -334,7 +333,7 @@ class AttemptStartIT extends AbstractAttemptDsIT {
                         "TH",
                         null,
                         null,
-                        BigDecimal.ONE,
+                        null,
                         List.of(),
                         List.of(),
                         "<p>ISSUED_V1_CONTENT</p>",
@@ -430,7 +429,7 @@ class AttemptStartIT extends AbstractAttemptDsIT {
                             "TH",
                             null,
                             null,
-                            BigDecimal.ONE,
+                            null,
                             List.of(),
                             List.of(),
                             "<p>EDITED_V2_SENTINEL_CONTENT</p>",
@@ -515,7 +514,7 @@ class AttemptStartIT extends AbstractAttemptDsIT {
                         "TH",
                         null,
                         null,
-                        BigDecimal.ONE,
+                        null,
                         List.of(),
                         List.of(),
                         "<p>Keep option order question</p>",

@@ -747,14 +747,14 @@ function StructureEditor({
     if (item.target.quotaId) void focusExamQuotaWhenReady(item.target.quotaId);
   };
 
-  /** "Tiếp tục: Thông tin bán" (hoặc "Lưu và quay lại kiểm tra" khi đến từ bước 4): lưu toàn bộ thay đổi một lần rồi chuyển bước sau khi máy chủ xác nhận. */
+  /** "Tiếp tục: Thiết lập điểm" (hoặc "Lưu và quay lại kiểm tra" khi đến từ bước 4): lưu toàn bộ thay đổi một lần rồi chuyển bước sau khi máy chủ xác nhận. */
   const handleContinue = () => {
     if (savingRef.current || save.isPending) return;
     const nextHref = fromReview
       ? hasUnsavedChanges
         ? reviewReturnHref(exam.id)
         : reviewHref(exam.id)
-      : examTabHref(exam.id, "listing");
+      : examTabHref(exam.id, "scoring");
     if (hasUnsavedChanges) {
       runSave({ onSaved: () => guard.leaveTo(nextHref) });
       return;
@@ -907,7 +907,7 @@ function StructureEditor({
               <span>{t("quickCheck.button")}</span>
             </Button>
             <Button type="button" size="sm" loading={save.isPending} onClick={handleContinue}>
-              <span>{fromReview ? t("saveAndReturnReview") : t("continueToListing")}</span>
+              <span>{fromReview ? t("saveAndReturnReview") : t("continueToScoring")}</span>
               <ArrowRight />
             </Button>
           </div>

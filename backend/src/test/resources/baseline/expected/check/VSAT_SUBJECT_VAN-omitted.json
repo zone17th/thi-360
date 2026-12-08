@@ -353,7 +353,7 @@
         "setSize" : null,
         "subjectCode" : "VAN"
       }, {
-        "available" : "n:0",
+        "available" : "n:6",
         "availableSets" : "n:0",
         "blockId" : "uuid-8",
         "blockName" : "Chọn một, 2 chùm × 3 câu",

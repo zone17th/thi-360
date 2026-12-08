@@ -9,6 +9,12 @@ struct DeleteAccountView: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.shellWidth) private var shellWidth
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     private var locale: AppLocale { preferences.locale }
 
@@ -38,7 +44,8 @@ struct DeleteAccountView: View {
             }
             .frame(maxWidth: isEmbeddedPane ? 680 : 620, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .background(palette.bgPageColor.ignoresSafeArea())
         .navigationTitle(isEmbeddedPane ? "" : ProfileStrings.text("account.deletion.title", locale: locale))

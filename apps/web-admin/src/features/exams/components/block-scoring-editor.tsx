@@ -1,18 +1,12 @@
 "use client";
 
-import { Button, Label, Switch } from "@thi360/ui";
-import { CircleAlert, PenLine } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { Label, Switch } from "@thi360/ui";
+import { PenLine } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import type { MultipleChoiceRule, ScoringDefaults } from "@/features/content/types";
 import type { BlockExpectedScoring, QuestionBlock } from "../types";
-import { blockPointsEach } from "../matrix";
-import { BlockNumberInput } from "./block-number-input";
 import { ChoiceCardGroup } from "./create-exam-fields";
-
-/** Số ý của câu Đúng/Sai cho phép trong bảng điểm mong đợi. */
-export const MIN_STATEMENTS = 2;
-const MAX_STATEMENTS = 8;
 
 function round(value: number): number {
   return Math.round(value * 10_000) / 10_000;
@@ -28,16 +22,6 @@ export function defaultTrueFalseTable(defaults: ScoringDefaults | null, points: 
   if (!table?.length) return evenTrueFalseTable(4, points);
   const max = table.at(-1) || 1;
   return table.map((value) => round((value * points) / max));
-}
-
-type TrueFalseTableIssue = "LAST_NOT_POINTS" | "DECREASING";
-
-/** Bảng hợp lệ: không giảm khi đúng thêm ý, phần tử cuối bằng điểm mỗi câu của khối. */
-export function trueFalseTableIssues(table: readonly number[], points: number): TrueFalseTableIssue[] {
-  const issues: TrueFalseTableIssue[] = [];
-  if (Math.abs((table.at(-1) ?? 0) - points) > 1e-6) issues.push("LAST_NOT_POINTS");
-  if (table.some((value, index) => index > 0 && value < (table[index - 1] ?? 0))) issues.push("DECREASING");
-  return issues;
 }
 
 export function expectedScoringFor(
@@ -59,12 +43,14 @@ interface BlockScoringEditorProps {
   onChange: (expectedScoring: BlockExpectedScoring | undefined) => void;
 }
 
+/**
+ * Quy tắc chấm mong đợi của nhóm ở bước Cấu trúc: chỉ còn quy tắc câu nhiều đáp án (lọc nguồn theo quy tắc của câu).
+ * Bảng điểm Đúng/Sai và mọi mức điểm đặt ở bước "Thiết lập điểm" (UNI-3061).
+ */
 export function BlockScoringEditor({ block, defaults, onChange }: BlockScoringEditorProps) {
   const t = useTranslations("exams.structure.scoring");
-  const format = useFormatter();
   const switchId = useId();
   const hintId = useId();
-  const number = (value: number) => format.number(value, { maximumFractionDigits: 4 });
 
   if (block.questionType === "ESSAY") {
     return (
@@ -77,21 +63,15 @@ export function BlockScoringEditor({ block, defaults, onChange }: BlockScoringEd
       </section>
     );
   }
-  if (block.questionType !== "TRUE_FALSE" && block.questionType !== "MULTIPLE_CHOICE") return null;
+  if (block.questionType !== "MULTIPLE_CHOICE") return null;
 
-  const isTrueFalse = block.questionType === "TRUE_FALSE";
-  const table = block.expectedScoring?.trueFalseTable;
   const rule = block.expectedScoring?.multipleChoiceRule;
-  const enabled = isTrueFalse ? Boolean(table?.length) : Boolean(rule);
-  const points = blockPointsEach(block);
+  const enabled = Boolean(rule);
 
   const toggle = (on: boolean) => {
     if (!on) onChange(undefined);
-    else if (isTrueFalse) onChange({ trueFalseTable: defaultTrueFalseTable(defaults, points) });
     else onChange({ multipleChoiceRule: defaults?.multipleChoiceRule ?? "ALL_OR_NOTHING" });
   };
-
-  const tableIssues = table ? trueFalseTableIssues(table, points) : [];
 
   return (
     <section className="flex flex-col gap-3 rounded-md border border-border p-4" aria-label={t("title")}>
@@ -108,74 +88,7 @@ export function BlockScoringEditor({ block, defaults, onChange }: BlockScoringEd
         </div>
       </div>
 
-      {enabled && isTrueFalse && table && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${switchId}-count`}>{t("statements")}</Label>
-              <BlockNumberInput
-                id={`${switchId}-count`}
-                className="h-9 w-20"
-                value={table.length}
-                onValueChange={(count) => {
-                  if (count >= MIN_STATEMENTS && count <= MAX_STATEMENTS) {
-                    onChange({ trueFalseTable: evenTrueFalseTable(count, points) });
-                  }
-                }}
-                aria-describedby={`${switchId}-count-hint`}
-              />
-              <span id={`${switchId}-count-hint`} className="text-caption text-text-muted">
-                {t("statementsHint", { min: MIN_STATEMENTS, max: MAX_STATEMENTS })}
-              </span>
-            </div>
-            {defaults?.trueFalse.table.length ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => onChange({ trueFalseTable: defaultTrueFalseTable(defaults, points) })}
-              >
-                {t("useKindDefault")}
-              </Button>
-            ) : null}
-          </div>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-field-label font-medium text-text-secondary">
-              {t("tableLegend", { points: number(points) })}
-            </legend>
-            <ol className="flex flex-wrap gap-2">
-              {table.map((value, index) => (
-                <li key={index}>
-                  <label className="flex items-center gap-2 rounded-md border border-border py-1 pr-1 pl-2.5 text-label">
-                    <span className="whitespace-nowrap text-text">{t("correctCount", { count: index + 1 })}</span>
-                    <BlockNumberInput
-                      className="h-8 w-20 px-2"
-                      allowDecimal
-                      value={value}
-                      aria-invalid={tableIssues.length ? true : undefined}
-                      onValueChange={(next) =>
-                        onChange({ trueFalseTable: table.map((item, position) => (position === index ? next : item)) })
-                      }
-                    />
-                  </label>
-                </li>
-              ))}
-            </ol>
-            {tableIssues.length > 0 && (
-              <ul className="flex flex-col gap-1">
-                {tableIssues.map((issue) => (
-                  <li key={issue} className="flex items-start gap-1.5 text-caption text-danger">
-                    <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                    {issue === "LAST_NOT_POINTS" ? t("lastNotPoints", { points: number(points) }) : t("decreasing")}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </fieldset>
-        </div>
-      )}
-
-      {enabled && !isTrueFalse && rule && (
+      {enabled && rule && (
         <ChoiceCardGroup<MultipleChoiceRule>
           legend={t("ruleLegend")}
           name={`${block.id}-scoring-rule`}

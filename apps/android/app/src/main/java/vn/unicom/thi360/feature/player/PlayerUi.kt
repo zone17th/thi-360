@@ -32,6 +32,8 @@ import vn.unicom.thi360.feature.attemptengine.ReadOnlyReason
 import vn.unicom.thi360.feature.attemptengine.SaveStatus
 import vn.unicom.thi360.feature.attemptengine.UnconfirmedCommandKind
 import vn.unicom.thi360.feature.question.model.QuestionMode
+import vn.unicom.thi360.feature.result.DurationParts
+import vn.unicom.thi360.feature.result.ResultFormat
 
 enum class PlayerLayout {
     Compact,
@@ -283,6 +285,22 @@ internal data class AnswerMapSnapshot(
 )
 
 @Immutable
+data class ClosedSummaryUi(
+    val examTitle: String,
+    val examKindCode: String?,
+    val singleComponentCode: String?,
+    val partCode: String?,
+    val singlePartName: String?,
+    val scope: String?,
+    val attemptNo: Int?,
+    val attemptState: AttemptStateResponse.State?,
+    val submittedAt: OffsetDateTime?,
+    val duration: DurationParts?,
+    val answeredCount: Int,
+    val totalCount: Int,
+)
+
+@Immutable
 data class PlayerUi(
     val surface: PlayerPrimarySurface,
     val layout: PlayerLayout,
@@ -291,6 +309,7 @@ data class PlayerUi(
     val attempt: AttemptStateResponse?,
     val examTitle: String,
     val closedReason: AttemptClosedReason?,
+    val closedSummary: ClosedSummaryUi?,
     val waitingInitialState: AttemptStateResponse.State?,
     val waitingAbortReason: String?,
     val showTakeoverDialog: Boolean,
@@ -628,6 +647,12 @@ data class PlayerUi(
                 null
             }
 
+            val closedSummary = if (surface == PlayerPrimarySurface.Closed) {
+                buildClosedSummary(sortedParts, attempt, state)
+            } else {
+                null
+            }
+
             val activePartDisplayName = activePart?.let {
                 resolvePartDisplayName(
                     part = it,
@@ -648,6 +673,7 @@ data class PlayerUi(
                 attempt = attempt,
                 examTitle = attempt?.examName.orEmpty(),
                 closedReason = state.closed,
+                closedSummary = closedSummary,
                 waitingInitialState = attempt?.state?.takeIf {
                     it == AttemptStateResponse.State.STARTING || it == AttemptStateResponse.State.ABORTED
                 },
@@ -1038,6 +1064,57 @@ data class PlayerUi(
                     null
                 },
                 essayWarnings = essayWarnings,
+            )
+        }
+
+        private fun buildClosedSummary(
+            sortedParts: List<AttemptPartStateView>,
+            attempt: AttemptStateResponse?,
+            state: EngineState,
+        ): ClosedSummaryUi {
+            var answered = 0
+            var total = 0
+            val distinctComponentCodes = LinkedHashSet<String>()
+            for (part in sortedParts) {
+                for (item in part.items.orEmpty()) {
+                    val code = item.componentCode?.trim()
+                    if (!code.isNullOrEmpty()) {
+                        distinctComponentCodes.add(code)
+                    }
+                }
+                val leaves = PartSelection.leafItems(part)
+                if (leaves.isNotEmpty()) {
+                    total += leaves.size
+                    for (leaf in leaves) {
+                        val id = leaf.itemId
+                        val answerValue = id?.let { state.answers[it]?.value } ?: leaf.answer
+                        if (Completion.of(leaf, answerValue) != ItemCompletion.Blank) {
+                            answered += 1
+                        }
+                    }
+                } else {
+                    val fallbackCount = part.questionCount ?: 0
+                    if (fallbackCount > 0) {
+                        total += fallbackCount
+                    }
+                }
+            }
+            val submittedAt = state.closedFinishedAt
+                ?: sortedParts.mapNotNull { it.closedAt }.maxOrNull()
+            val duration = ResultFormat.computeActualDuration(attempt?.startedAt, submittedAt)
+            return ClosedSummaryUi(
+                examTitle = attempt?.examName?.trim().orEmpty(),
+                examKindCode = attempt?.examKindCode?.trim()?.takeIf(String::isNotBlank),
+                singleComponentCode = distinctComponentCodes.singleOrNull(),
+                partCode = attempt?.partCode?.trim()?.takeIf(String::isNotBlank),
+                singlePartName = sortedParts.singleOrNull()?.partName?.trim()?.takeIf(String::isNotBlank),
+                scope = attempt?.scope?.trim()?.takeIf(String::isNotBlank),
+                attemptNo = attempt?.attemptNo?.takeIf { it > 0 },
+                attemptState = attempt?.state,
+                submittedAt = submittedAt,
+                duration = duration,
+                answeredCount = answered,
+                totalCount = total,
             )
         }
     }

@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import vn.unicom.thi360.attempt.domain.ItemOutcome;
 import vn.unicom.thi360.attempt.domain.PartState;
+import vn.unicom.thi360.exam.spi.ScoringSettings;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 /**
@@ -95,13 +96,24 @@ public final class ScoreAggregator {
             String subjectCode,
             Integer questionCount) {}
 
+    /**
+     * @param scoring rounding and bands frozen on the attempt (UNI-3061); {@code null} keeps the old rounding, 2
+     *                places half up, and no band
+     */
     public record Input(
             String examKindCode,
             String practiceScoring,
             BigDecimal referenceMax,
             List<PartInput> parts,
             List<ItemInput> items,
-            List<SectionInput> sections) {}
+            List<SectionInput> sections,
+            ScoringSettings scoring) {
+
+        public Input(String examKindCode, String practiceScoring, BigDecimal referenceMax, List<PartInput> parts,
+                List<ItemInput> items, List<SectionInput> sections) {
+            this(examKindCode, practiceScoring, referenceMax, parts, items, sections, null);
+        }
+    }
 
     public record UnitStats(
             int correctCount,
@@ -160,11 +172,13 @@ public final class ScoreAggregator {
             UnitStats statistics,
             List<PartBreakdown> partBreakdowns,
             List<SubjectBreakdown> subjectBreakdowns,
-            List<VactComponentBreakdown> vactComponents) {
+            List<VactComponentBreakdown> vactComponents,
+            String band) {
 
         public Map<String, Object> toResultJson() {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("pendingReview", pendingReview);
+            if (band != null) map.put("band", band);
             map.put("practiceScoring", practiceScoring);
             map.put("rawScore", rawScore);
             map.put("displayScore", displayScore);
@@ -318,6 +332,9 @@ public final class ScoreAggregator {
         Objects.requireNonNull(input, "input must not be null");
         List<PartInput> parts = input.parts() == null ? List.of() : input.parts();
         List<ItemInput> allItems = input.items() == null ? List.of() : input.items();
+        ScoringSettings scoring = input.scoring();
+        int scale = scoring == null ? 2 : scoring.effectiveScale();
+        RoundingMode mode = scoring == null ? RoundingMode.HALF_UP : scoring.effectiveRoundingMode();
 
         // AC-6, R1-54: exclude QUESTION_SET container rows and skip children whose parent is out of scope
         Set<UUID> outOfScopeParentIds = new HashSet<>();
@@ -365,8 +382,8 @@ public final class ScoreAggregator {
                 }
             }
 
-            BigDecimal partScore = partAcc.pendingReview ? null : partAcc.earned.toBigDecimal(2);
-            BigDecimal partMax = partAcc.max.toBigDecimal(2);
+            BigDecimal partScore = partAcc.pendingReview ? null : partAcc.earned.toBigDecimal(scale, mode);
+            BigDecimal partMax = partAcc.max.toBigDecimal(scale, mode);
             partBreakdowns.add(new PartBreakdown(
                     part.id(),
                     part.partCode(),
@@ -394,13 +411,13 @@ public final class ScoreAggregator {
                     entry.getKey(),
                     subjectItemIdByCode.get(entry.getKey()),
                     acc.pendingReview,
-                    acc.pendingReview ? null : acc.earned.toBigDecimal(2),
-                    acc.max.toBigDecimal(2),
+                    acc.pendingReview ? null : acc.earned.toBigDecimal(scale, mode),
+                    acc.max.toBigDecimal(scale, mode),
                     acc.toUnitStats()));
         }
 
         String effectivePracticeScoring = input.practiceScoring() == null ? "RAW" : input.practiceScoring();
-        BigDecimal rawMaxScore = totalAcc.max.toBigDecimal(2);
+        BigDecimal rawMaxScore = totalAcc.max.toBigDecimal(scale, mode);
         ExactRational scaleMaxRational;
         if ("LINEAR".equals(effectivePracticeScoring)
                 && input.referenceMax() != null
@@ -409,21 +426,21 @@ public final class ScoreAggregator {
         } else {
             scaleMaxRational = totalAcc.max;
         }
-        BigDecimal scaleMax = scaleMaxRational.toBigDecimal(2);
+        BigDecimal scaleMax = scaleMaxRational.toBigDecimal(scale, mode);
 
         BigDecimal rawScore = null;
         BigDecimal displayScore = null;
         if (!totalAcc.pendingReview) {
-            rawScore = totalAcc.earned.toBigDecimal(2);
+            rawScore = totalAcc.earned.toBigDecimal(scale, mode);
             if ("LINEAR".equals(effectivePracticeScoring)) {
                 if (totalAcc.max.isZero()) {
-                    displayScore = BigDecimal.ZERO.setScale(2);
+                    displayScore = BigDecimal.ZERO.setScale(scale);
                 } else {
                     // One HALF_UP rounding step at display time after exact rational scaling
                     ExactRational scaled = totalAcc.earned
                             .divide(totalAcc.max)
                             .multiply(scaleMaxRational);
-                    displayScore = scaled.toBigDecimal(2);
+                    displayScore = scaled.toBigDecimal(scale, mode);
                 }
             } else {
                 displayScore = rawScore;
@@ -445,7 +462,15 @@ public final class ScoreAggregator {
                 totalAcc.toUnitStats(),
                 partBreakdowns,
                 subjectBreakdowns,
-                vactComponents);
+                vactComponents,
+                band(scoring, totalAcc, displayScore));
+    }
+
+    /** The band of the score, on the exact score or on the rounded display score as configured. */
+    private static String band(ScoringSettings scoring, MutableAccumulator total, BigDecimal displayScore) {
+        if (scoring == null || scoring.bands().isEmpty() || total.pendingReview || displayScore == null) return null;
+        BigDecimal basis = "ROUNDED".equals(scoring.bandBasis()) ? displayScore : total.earned.toBigDecimal(10);
+        return scoring.bandOf(basis);
     }
 
     private static void recordSubjectItem(

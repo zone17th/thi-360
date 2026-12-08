@@ -109,7 +109,7 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>Mapid context</p>",
-      "blankNumberStart" : null,
+      "blankNumberStart" : 1,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -128,7 +128,8 @@
     "gradingDetail" : {
       "itemType" : "QUESTION_SET",
       "childCount" : 3
-    }
+    },
+    "solution" : "<p>DS-Q-VACT-TOAN-SET-005 solution</p>"
   }, {
     "itemId" : "00000000-0000-7000-8000-000000000009",
     "partId" : "00000000-0000-7000-8000-000000000010",
@@ -151,6 +152,12 @@
       }, {
         "id" : "a",
         "content" : "<p>One</p>"
+      }, {
+        "id" : "d",
+        "content" : "<p>Option d</p>"
+      }, {
+        "id" : "a",
+        "content" : "<p>Option a</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -197,6 +204,12 @@
       }, {
         "id" : "b",
         "content" : "<p>Two</p>"
+      }, {
+        "id" : "d",
+        "content" : "<p>Option d</p>"
+      }, {
+        "id" : "b",
+        "content" : "<p>Option b</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,
@@ -243,6 +256,12 @@
       }, {
         "id" : "a",
         "content" : "<p>One</p>"
+      }, {
+        "id" : "b",
+        "content" : "<p>Option b</p>"
+      }, {
+        "id" : "c",
+        "content" : "<p>Option c</p>"
       } ],
       "scoringRule" : null,
       "inputHint" : null,

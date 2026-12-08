@@ -72,6 +72,11 @@ public class AttemptItem {
     @Column(name = "option_order", columnDefinition = "jsonb")
     private List<String> optionOrder;
 
+    /** UNI-3061: the exam's scoring rule frozen when the item was issued; null = old grading by question points. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "scoring_rule", columnDefinition = "jsonb", updatable = false)
+    private vn.unicom.thi360.exam.spi.ScoringRule scoringRule;
+
     @Column(name = "in_scope", nullable = false)
     private boolean inScope;
 
@@ -277,6 +282,15 @@ public class AttemptItem {
 
     public BigDecimal getPointsMax() {
         return pointsMax;
+    }
+
+    public vn.unicom.thi360.exam.spi.ScoringRule getScoringRule() {
+        return scoringRule;
+    }
+
+    /** Freezes the rule before the item is first saved (the column is not updatable). */
+    public void freezeScoringRule(vn.unicom.thi360.exam.spi.ScoringRule rule) {
+        this.scoringRule = rule;
     }
 
     public List<String> getOptionOrder() {

@@ -489,7 +489,7 @@ describe("Khung bước 2: giữ nháp khi đổi mục và hộp thoại ba nú
     expect(screen.getByRole("textbox", { name: /Điểm tối đa của phần/ })).toHaveValue("50");
   });
 
-  it("rời Cấu trúc sang tab 3. Thông tin bán: hộp thoại gọi đúng tên tab và 'Bỏ thay đổi và chuyển' chuyển tới /listing", async () => {
+  it("rời Cấu trúc sang tab 4. Thông tin bán: hộp thoại gọi đúng tên tab và 'Bỏ thay đổi và chuyển' chuyển tới /listing", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", `/exams/${QDA}/structure?part=part-42`);
     renderWithProviders(
@@ -501,7 +501,7 @@ describe("Khung bước 2: giữ nháp khi đổi mục và hộp thoại ba nú
     await user.type(await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ }), "50");
     await user.click(screen.getByRole("link", { name: "tab-listing" }));
     const dialog = await screen.findByRole("dialog", { name: dialogName });
-    expect(within(dialog).getByText(/Bạn đang chuyển sang tab 3\. Thông tin bán\./)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Bạn đang chuyển sang tab 4. Thông tin bán\./)).toBeInTheDocument();
     expect(routerMock.push).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: "Bỏ thay đổi và chuyển" }));
     await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${QDA}/listing`));
@@ -561,20 +561,20 @@ describe("Khung bước 2: kiểm tra cấu trúc và lưu nháp (UNI-1720)", ()
     expect(backend.server.calls("PUT", api(QDA, "structure"))).toHaveLength(0);
   });
 
-  it("'Tiếp tục: Thông tin bán': bản sạch sang thẳng bước 3 không gọi PUT; bản bẩn lưu 1 lần rồi sang bước 3", async () => {
+  it("'Tiếp tục: Thiết lập điểm': bản sạch sang thẳng bước Thiết lập điểm không gọi PUT; bản bẩn lưu 1 lần rồi sang bước Thiết lập điểm", async () => {
     const user = userEvent.setup();
     const first = openStructure(QDA);
-    await user.click(await screen.findByRole("button", { name: "Tiếp tục: Thông tin bán" }));
-    expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "listing"));
+    await user.click(await screen.findByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "scoring"));
     expect(backend.server.calls("PUT", api(QDA, "structure"))).toHaveLength(0);
     first.unmount();
 
     routerMock.push.mockReset();
     openStructure(QDA, "?part=part-42");
     await user.type(await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ }), "50");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(backend.server.calls("PUT", api(QDA, "structure"))).toHaveLength(1));
-    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "listing")));
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "scoring")));
     expect(backend.app(QDA)?.parts.find((item) => item.id === "part-42")?.maxPoints).toBe(50);
   });
 
@@ -589,7 +589,7 @@ describe("Khung bước 2: kiểm tra cấu trúc và lưu nháp (UNI-1720)", ()
     );
     await screen.findByRole("navigation", { name: "Cấu trúc" });
     const toolbar = screen.getByTestId("structure-toolbar");
-    for (const name of ["Quay lại", "Lưu nháp và thoát", "Kiểm tra cấu trúc", "Tiếp tục: Thông tin bán"]) {
+    for (const name of ["Quay lại", "Lưu nháp và thoát", "Kiểm tra cấu trúc", "Tiếp tục: Thiết lập điểm"]) {
       expect(within(toolbar).getByRole("button", { name })).toBeInTheDocument();
       expect(within(titleRow).queryByRole("button", { name })).not.toBeInTheDocument();
     }
@@ -603,14 +603,14 @@ describe("Khung bước 2: kiểm tra cấu trúc và lưu nháp (UNI-1720)", ()
     backend.server.hold("PUT", api(QDA, "structure"));
     openStructure(QDA, "?part=part-42");
     await user.type(await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ }), "50");
-    const nextBtn = await screen.findByRole("button", { name: "Tiếp tục: Thông tin bán" });
+    const nextBtn = await screen.findByRole("button", { name: "Tiếp tục: Thiết lập điểm" });
     await user.click(nextBtn);
     await waitFor(() => expect(backend.server.calls("PUT", api(QDA, "structure"))).toHaveLength(1));
     await user.click(nextBtn);
     await user.click(screen.getByRole("button", { name: "Lưu nháp và thoát" }));
     expect(backend.server.calls("PUT", api(QDA, "structure"))).toHaveLength(1);
     backend.server.release("PUT", api(QDA, "structure"));
-    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "listing")));
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(examTabHref(QDA, "scoring")));
   });
 });
 

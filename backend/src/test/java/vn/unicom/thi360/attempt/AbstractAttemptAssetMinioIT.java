@@ -7,7 +7,6 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -224,7 +223,7 @@ abstract class AbstractAttemptAssetMinioIT extends AbstractAttemptDsIT {
     private UUID createReadyQuestion(String contentHtml, List<UUID> attachmentIds) throws Exception {
         UUID adminId = UUID.randomUUID();
         SaveQuestionRequest req = new SaveQuestionRequest(
-                QuestionType.SINGLE_CHOICE, "TOAN", "G12", "TH", null, null, BigDecimal.ONE,
+                QuestionType.SINGLE_CHOICE, "TOAN", "G12", "TH", null, null, null,
                 List.of(), List.of(), contentHtml, null, List.of(), attachmentIds,
                 new QuestionBody.SingleChoiceBody(
                         QuestionType.SINGLE_CHOICE,

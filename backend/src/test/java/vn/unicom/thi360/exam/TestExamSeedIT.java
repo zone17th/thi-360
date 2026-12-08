@@ -483,7 +483,8 @@ class TestExamSeedIT extends AbstractIntegrationTest {
         assertThat(cell.path("gradeCode").asText()).isEqualTo("G12");
         assertThat(cell.path("difficultyCode").asText()).isEqualTo("VDC");
         assertThat(cell.path("required").asInt(-1)).isEqualTo(12);
-        assertThat(cell.path("available").asInt(-1)).isEqualTo(4);
+        // UNI-3061: points no longer scope sources; the group takes TEST-TOAN-HEP, 5 Grade 12 x VDC questions.
+        assertThat(cell.path("available").asInt(-1)).isEqualTo(5);
 
         JsonNode result = check("TEST-ERR-07");
         Set<String> shortageIssues = Set.of("CELL_SHORTAGE");
@@ -1553,7 +1554,11 @@ class TestExamSeedIT extends AbstractIntegrationTest {
                         .as("%s: 17,17,16 -> 17,17,17", label).isEqualTo("16->17");
             }
             case "TEST-ERR-11" -> {
-                int block = blockIndex(softly, label, diffs, "^/parts\\[0]/sections\\[0]/blocks\\[(\\d+)]/matrix.*$");
+                // UNI-3061: points no longer scope sources, so the group also takes the narrow node TEST-TOAN-HEP.
+                int block = blockIndex(softly, label, diffs,
+                        "^/parts\\[0]/sections\\[0]/blocks\\[(\\d+)]/(matrix|knowledgeScope).*$");
+                softly.assertThat(at(doc, "/parts[0]/sections[0]/blocks[" + block + "]/knowledgeScope/nodeIds").toString())
+                        .as("%s: the narrow Math node", label).contains(catalogIdByCode("TEST-TOAN-HEP").toString());
                 JsonNode cells = at(doc, "/parts[0]/sections[0]/blocks[" + block + "]/matrix/cells");
                 boolean found = false;
                 for (JsonNode cell : cells) {

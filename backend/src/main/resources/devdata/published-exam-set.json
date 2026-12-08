@@ -1040,6 +1040,7 @@
   "hscaChemistry": {
     "examCode": "DS-HSCA-HOA",
     "familyCode": "HSCA-HOA-SA",
+    "tagCode": "HOA_ION_KY_HIEU",
     "answerFormat": "CHEM_FORMULA",
     "answers": [
       "H2O",
@@ -1053,7 +1054,25 @@
       "Cu2+",
       "HCl",
       "CH4",
-      "SO4(2-)"
+      "SO4(2-)",
+      "K+",
+      "Ca2+",
+      "Mg2+",
+      "Al3+",
+      "Zn2+",
+      "Ag+",
+      "Ba2+",
+      "Fe2+",
+      "NO3-",
+      "CO3(2-)",
+      "PO4(3-)",
+      "HCO3-",
+      "S2-",
+      "Br-",
+      "I-",
+      "F-",
+      "Pb2+",
+      "Li+"
     ]
   }
 }

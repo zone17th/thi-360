@@ -13,7 +13,6 @@ const summary = {
   type: "SINGLE_CHOICE" as const,
   status: "READY" as const,
   contentPreview: "x",
-  points: 1,
   knowledge: [],
   tagCodes: [],
   hasSolution: false,
@@ -95,7 +94,8 @@ describe("lỗi 422: đường dẫn có chỗ hiện trên biểu mẫu", () =>
   it("body.pairs[n] chỉ đếm các mục trái đã chọn đáp án nên đổi về dòng trái tương ứng", () => {
     expect(resolveFormPath("body.pairs[0].rightId", get)).toBe("body.left.1.rightId");
     expect(resolveFormPath("body.pairs[1].leftId", get)).toBe("body.left.2.rightId");
-    expect(resolveFormPath("body.pairs[1].points", get)).toBe("body.left.2.points");
+    // Điểm cặp không còn ô trên biểu mẫu (UNI-3061): lỗi rơi xuống dải thông báo.
+    expect(resolveFormPath("body.pairs[1].points", get)).toBeNull();
     expect(resolveFormPath("body.pairs", get)).toBe("body.left");
   });
 
@@ -162,12 +162,13 @@ describe("điểm theo ngôn ngữ", () => {
     expect(formatPoints(1, "en")).toBe("1");
   });
 
-  it("điểm mặc định của ý Đúng/Sai và cặp ghép theo ngôn ngữ (F-04)", () => {
-    expect(emptyEditorValues("TRUE_FALSE", "en").body.statements.map((row) => row.points)).toEqual(["0.5", "0.5"]);
-    expect(emptyEditorValues("TRUE_FALSE", "en").body.scoreTable).toEqual(["0.5", "1"]);
-    expect(emptyEditorValues("MATCHING", "en").body.left.map((row) => row.points)).toEqual(["0.5", "0.5"]);
-    expect(emptyEditorValues("TRUE_FALSE", "vi").body.statements.map((row) => row.points)).toEqual(["0,5", "0,5"]);
-    expect(emptyChild("TRUE_FALSE", "en").body.statements.map((row) => row.points)).toEqual(["0.5", "0.5"]);
+  it("biểu mẫu trống không còn điểm của câu, ý Đúng/Sai, cặp ghép hay câu con (UNI-3061)", () => {
+    const trueFalse = emptyEditorValues("TRUE_FALSE");
+    expect(trueFalse).not.toHaveProperty("points");
+    expect(trueFalse.body).not.toHaveProperty("scoreTable");
+    expect(trueFalse.body.statements.every((row) => !("points" in row))).toBe(true);
+    expect(emptyEditorValues("MATCHING").body.left.every((row) => !("points" in row))).toBe(true);
+    expect(emptyChild("TRUE_FALSE")).not.toHaveProperty("points");
   });
 });
 

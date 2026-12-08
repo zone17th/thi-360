@@ -163,10 +163,10 @@ class TsaQuestionPoolTest {
         List<PublishedQuestionPoolBuilder.SubjectWork> ordered = PublishedQuestionPoolBuilder.orderByWorkload(
                 bySubject.values());
         assertThat(ordered).extracting(w -> w.subject)
-                .containsExactly("TOAN", "ANH", "VAN", "HOA", "VIETNAMESE", "SCIENTIFIC_THINKING",
+                .containsExactly("TOAN", "ANH", "HOA", "VAN", "VIETNAMESE", "SCIENTIFIC_THINKING",
                         "INFORMATICS", "LY", "SINH");
         assertThat(ordered).extracting(w -> w.questions)
-                .containsExactly(373, 207, 92, 76, 70, 34, 10, 9, 9);
+                .containsExactly(373, 207, 94, 92, 70, 34, 10, 9, 9);
     }
 
     private static void addSubjectChunks(

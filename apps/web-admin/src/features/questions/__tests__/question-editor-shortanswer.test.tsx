@@ -18,7 +18,7 @@ describe("trinh soan Tra loi ngan", () => {
   it("dap an chuan dung dau, them dap an chap nhan va huong dan nhap roi luu dung thu tu", async () => {
     const user = userEvent.setup();
     const id = await seedQuestion("SHORT_ANSWER", (values) => {
-      values.body.blanks = [{ id: "b", answers: [{ id: "a1", value: "0,5" }], points: "1" }];
+      values.body.blanks = [{ id: "b", answers: [{ id: "a1", value: "0,5" }] }];
     });
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
 
@@ -50,7 +50,7 @@ describe("trinh soan Tra loi ngan", () => {
     const user = userEvent.setup();
     const id = await seedQuestion("SHORT_ANSWER", (values) => {
       values.body.blanks = [
-        { id: "b", answers: [{ id: "a1", value: "12" }, { id: "a2", value: "mười hai" }], points: "1" },
+        { id: "b", answers: [{ id: "a1", value: "12" }, { id: "a2", value: "mười hai" }] },
       ];
     });
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
@@ -65,7 +65,7 @@ describe("trinh soan Tra loi ngan", () => {
   it("thieu dap an chuan thi bao loi tai o va khong luu", async () => {
     const user = userEvent.setup();
     const id = await seedQuestion("SHORT_ANSWER", (values) => {
-      values.body.blanks = [{ id: "b", answers: [{ id: "a1", value: "" }], points: "1" }];
+      values.body.blanks = [{ id: "b", answers: [{ id: "a1", value: "" }] }];
     });
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
     await user.click(await screen.findByRole("button", { name: "Save question" }));

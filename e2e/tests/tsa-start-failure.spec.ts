@@ -21,6 +21,7 @@ import {
   type MatrixCell,
 } from "./helpers/visual-matrix";
 import { getExam, getStructure, publishApi, SOLVER_TIMEOUT_MS, type CheckResult } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHOTS_DIR = resolve(HERE, "../shots/tsa-start-failure");
@@ -149,7 +150,6 @@ async function setupPublishedTsaWithRetiredPosition(
         subjectCode: "TOAN",
         gradeCode: "G12",
         difficultyCode: "TH",
-        points: 1,
         knowledge: [{ nodeId: tree.leafId, primary: true }],
         tagCodes: [],
         content: `<p>Câu TSA Toán vị trí ${pos} (${RUN_ID}).</p>`,
@@ -214,7 +214,6 @@ async function setupPublishedTsaWithRetiredPosition(
     name: `Vị trí ${pos}`,
     questionType: "SINGLE_CHOICE",
     questionCount: 1,
-    requiredPointsPerQuestion: 1,
     positionRow: true,
     topicLabel: `Chủ đề ${pos}`,
     itemShape: { optionsIn: [4] },
@@ -300,6 +299,9 @@ async function setupPublishedTsaWithRetiredPosition(
     },
   });
   expect(putListingRes.status(), await putListingRes.text()).toBe(200);
+
+  // UNI-3061: câu không còn mang điểm; biểu điểm của bài phải đủ quy tắc trước khi kiểm tra và công bố.
+  await ensureExamScoring(admin, examId);
 
   const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`, {
     headers,

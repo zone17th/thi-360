@@ -81,8 +81,8 @@ class ExamCheckUnitSummaryIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.parts[0].allocated").value(10))
                 .andExpect(jsonPath("$.parts[0].children[0].allocated").value(10))
                 .andExpect(jsonPath("$.parts[0].children[0].children[0].allocated").value(10))
-                // The template block has no requiredPointsPerQuestion, so the group has no maximum.
-                .andExpect(jsonPath("$.parts[0].children[0].children[0].maxPoints").doesNotExist());
+                // UNI-3061: the group's maximum mirrors the exam's scoring (10 questions at the default 1 point).
+                .andExpect(jsonPath("$.parts[0].children[0].children[0].maxPoints").value(10));
     }
 
     @Test

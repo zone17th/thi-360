@@ -100,6 +100,7 @@ final class SubmitCommandTests: XCTestCase {
             engine.state.closed == .submitted && engine.state.command == .idle
         }
         XCTAssertTrue(submitted)
+        XCTAssertNotNil(engine.state.finishedAt)
         await clock.settle()
 
         let call = try XCTUnwrap(server.calls(for: .submit).first)

@@ -485,6 +485,7 @@ final class AttemptEngine {
             saveQueue.reconcile(snapshot: snapshot, diskDrafts: diskDrafts)
 
             if snapshot.response.state == .IN_PROGRESS {
+                state.finishedAt = nil
                 updatePositionAfterReload(snapshot.response, previous: previousPosition)
                 refreshCountdownAndPolling()
                 recomputeSaveStatus()
@@ -947,6 +948,9 @@ final class AttemptEngine {
             if let endReason = response.endReason {
                 explicitClosedReason = Self.mapEndReason(endReason.rawValue)
             }
+            if let finishedAt = response.finishedAt {
+                state.finishedAt = finishedAt
+            }
             saveQueue.lockItems(partId: partId)
             state.command = .idle
             await reloadStateFromServer(reconcileLocalDrafts: false)
@@ -1016,6 +1020,9 @@ final class AttemptEngine {
             )
 
             state.closed = resolvedReason
+            if let finishedAt = response.finishedAt {
+                state.finishedAt = finishedAt
+            }
             state.clock = .none
             state.command = .idle
             recomputeSaveStatus()

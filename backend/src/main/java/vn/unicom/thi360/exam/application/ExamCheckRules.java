@@ -1099,20 +1099,11 @@ public final class ExamCheckRules {
                                    Integer slotIndex, Integer childPosition, String pathId,
                                    List<String> affectedCodes) { }
 
-    /**
-     * Null fact means unavailable, not false. Facts must describe a question in the proved witness.
-     * {@code statementPointsEven} is set only for a True/False question in a block that takes statements of equal points
-     * (SP2E scored per statement, FU-BE9-2): false when its statements do not each carry those points.
-     */
+    /** Null fact means unavailable, not false. Facts must describe a question in the proved witness. */
     public record WitnessFact(EvidenceLocation location, String questionCode, Boolean hasAnswerKey,
-                              Boolean hasScoringRule, Boolean attachmentsReadable, Boolean statementPointsEven) {
-        public WitnessFact(EvidenceLocation location, String questionCode, Boolean hasAnswerKey,
-                           Boolean hasScoringRule, Boolean attachmentsReadable) {
-            this(location, questionCode, hasAnswerKey, hasScoringRule, attachmentsReadable, null);
-        }
-    }
+                              Boolean hasScoringRule, Boolean attachmentsReadable) { }
 
-    public enum FilterKind { ITEM_SHAPE, ANSWER_FORMAT, CHILD_CONDITION, AUDIO, POINTS }
+    public enum FilterKind { ITEM_SHAPE, ANSWER_FORMAT, CHILD_CONDITION, AUDIO }
 
     /** Counts use the selection unit (individual questions or complete sets), with only this filter removed. */
     public record FilterEvidence(EvidenceLocation location, FilterKind kind, int required,
@@ -1127,9 +1118,6 @@ public final class ExamCheckRules {
             if (Boolean.FALSE.equals(fact.attachmentsReadable())) {
                 found.add(witnessIssue("ATTACHMENT_MISSING", fact));
             }
-            if (Boolean.FALSE.equals(fact.statementPointsEven())) {
-                found.add(witnessIssue("STATEMENT_POINTS_UNEVEN", fact));
-            }
         }
         return found;
     }
@@ -1143,7 +1131,6 @@ public final class ExamCheckRules {
                 case ANSWER_FORMAT -> "ANSWER_FORMAT_SHORTAGE";
                 case CHILD_CONDITION -> "CHILD_CONDITION_SHORTAGE";
                 case AUDIO -> "AUDIO_SHORTAGE";
-                case POINTS -> "POINTS_SHORTAGE";
             };
             ObjectNode failure = evidenceIssue(code, item.location());
             failure.put("required", item.required());

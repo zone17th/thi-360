@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Pagination, Select } from "@thi360/ui";
+import { getClickableRowProps, Pagination, Select } from "@thi360/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -56,7 +56,11 @@ export function PendingCases({ orders, grading }: { orders: boolean; grading: bo
       : !items.length ? <p>{t("noCases")}</p>
       : <table className={s.table} aria-labelledby="case-title"><thead><tr><th>{t("caseId")}</th><th>{t("caseContent")}</th>
         <th>{t(type === "grading" ? "submittedAt" : type === "PAID_UNFULFILLED" ? "paidAt" : "createdAt")}</th></tr></thead>
-        <tbody>{items.map(item => <tr key={item.id}><td>{item.href ? <Link href={item.href}>{item.label}</Link> : item.label}</td>
+        <tbody>{items.map(item => <tr
+          key={item.id}
+          {...getClickableRowProps(item.href)}
+          className={item.href ? "cursor-pointer transition-colors duration-150 hover:bg-subtle motion-reduce:transition-none" : undefined}
+        ><td>{item.href ? <Link href={item.href}>{item.label}</Link> : item.label}</td>
           <td>{item.title}</td><td>{item.time ? formatOrderDateTime(item.time, locale) : "—"}</td></tr>)}</tbody></table>}
     {query.isSuccess && !items.length && page > 1 && <button className={s.link} onClick={() => setPage(1)}>{t("firstCasePage")}</button>}
     {query.isSuccess && !!items.length && query.data.totalItems > size && <Pagination className="mt-3" page={page}

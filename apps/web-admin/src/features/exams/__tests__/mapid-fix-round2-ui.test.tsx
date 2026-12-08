@@ -250,8 +250,10 @@ describe("R1-F4: nhóm đã xóa được gọi tên", () => {
       }),
     );
     const row = screen.getByTestId("mapid-rule-row-r9");
-    expect(within(row).getByText("Nhóm «Trả lời ngắn» đã xóa")).toBeInTheDocument();
-    expect(row).toHaveTextContent("Trả lời ngắn (đã xóa) · Đúng 3 câu thuộc Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = within(row).getAllByRole("cell");
+    expect(scopeCell).toHaveTextContent(/^Trả lời ngắn \(đã xóa\)$/);
+    expect(within(ruleCell!).getByText("Nhóm «Trả lời ngắn» đã xóa")).toBeInTheDocument();
+    expect(ruleCell).toHaveTextContent("Đúng 3 câu thuộc Mệnh đề và tập hợp");
   });
 });
 
@@ -285,7 +287,7 @@ describe("R1-F4: xóa nhóm có quy tắc rồi Lưu", () => {
     await u.click(await screen.findByRole("button", { name: "Xóa nhóm Trả lời ngắn" }));
     const confirm = await screen.findByRole("dialog", { name: /Xóa nhóm Trả lời ngắn\?/ });
     await u.click(within(confirm).getByRole("button", { name: "Xóa nhóm" }));
-    await u.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await u.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     const messages = await screen.findAllByText(/Chưa lưu được: quy tắc/);
     expect(messages[0]).toHaveTextContent("Trả lời ngắn (đã xóa) · Đúng 3 câu thuộc Mệnh đề và tập hợp");
     expect(messages[0]).toHaveTextContent("nhóm «Trả lời ngắn»");

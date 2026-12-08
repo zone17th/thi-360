@@ -111,20 +111,14 @@ describe("biểu mẫu nhóm: điều kiện", () => {
     expect(screen.getByText("Chưa thêm điều kiện nào.")).toBeInTheDocument();
   });
 
-  it("thêm và bỏ điều kiện điểm mỗi câu: nhận số thập phân, bỏ thì lưu null", async () => {
+  it("không còn điều kiện điểm mỗi câu: điểm đặt ở bước Thiết lập điểm", async () => {
     const user = userEvent.setup();
-    const { latest } = renderEditor(makeBlock());
+    renderEditor(makeBlock());
     await openConditionMenu(user);
-    await user.click(screen.getByRole("menuitem", { name: /Điểm mỗi câu/ }));
-    await user.type(screen.getByRole("textbox", { name: "Điểm mỗi câu" }), "0,75");
-    expect(latest.block.requiredPointsPerQuestion).toBe(0.75);
-    expect(screen.getByText(/nhóm có 3 điểm/)).toBeInTheDocument();
-
-    await openConditionMenu(user);
-    expect(screen.getByRole("menuitem", { name: /Điểm mỗi câu/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: /Nhãn hoặc loại văn bản/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Điểm mỗi câu/ })).toBeNull();
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Bỏ điều kiện Điểm mỗi câu" }));
-    expect(latest.block.requiredPointsPerQuestion).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /Điểm mỗi câu/ })).toBeNull();
   });
 
   it("hình dạng câu và định dạng đáp án bị khóa khi loại câu không áp; Đúng/Sai nhập số ý, đổi sang loại khác thì bỏ", async () => {
@@ -416,9 +410,7 @@ describe("mỏ neo trường", () => {
     const { container } = renderEditor(setBlock({ shuffleEditable: true, slots: [{ index: 1, tagCodes: ["TRAP"] }, { index: 2 }, { index: 3 }, { index: 4 }, { index: 5 }], itemShape: undefined }));
     await openConditionMenu(user);
     await user.click(screen.getByRole("menuitem", { name: /Nhãn hoặc loại văn bản/ }));
-    await openConditionMenu(user);
-    await user.click(screen.getByRole("menuitem", { name: /Điểm mỗi câu/ }));
-    const present = ["name", "mode", "questionType", "childAnswerType", "setCount", "setSize", "scope", "conditions", "tags", "points", "slots", "childConditions", "shuffle"] as const;
+    const present = ["name", "mode", "questionType", "childAnswerType", "setCount", "setSize", "scope", "conditions", "tags", "slots", "childConditions", "shuffle"] as const;
     for (const field of present) {
       expect(container.querySelector(`[data-field="${blockFieldAnchor("b1", field)}"]`), field).not.toBeNull();
     }

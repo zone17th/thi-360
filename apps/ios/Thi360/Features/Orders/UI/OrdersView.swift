@@ -10,8 +10,13 @@ struct OrdersView<DetailPane: View>: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.shellWidth) private var shellWidth
     @Environment(\.scenePhase) private var scenePhase
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     @State private var hasAppearedOnce = false
     @State private var wasBackgrounded = false
@@ -200,7 +205,8 @@ struct OrdersView<DetailPane: View>: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 16)
         }
         .background(palette.bgPageColor)
     }

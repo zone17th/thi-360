@@ -1,5 +1,5 @@
-/** Bốn bước thiết lập bài thi (NavTabs, DESIGN.md 5.5); Lịch sử phiên bản là thao tác riêng ở đầu trang. */
-export const EXAM_EDITOR_TABS = ["general", "structure", "listing", "review"] as const;
+/** Năm bước thiết lập bài thi (NavTabs, DESIGN.md 5.5); Lịch sử phiên bản là thao tác riêng ở đầu trang. */
+export const EXAM_EDITOR_TABS = ["general", "structure", "scoring", "listing", "review"] as const;
 export type ExamEditorTab = (typeof EXAM_EDITOR_TABS)[number];
 export type ExamEditorRoute = ExamEditorTab | "versions";
 

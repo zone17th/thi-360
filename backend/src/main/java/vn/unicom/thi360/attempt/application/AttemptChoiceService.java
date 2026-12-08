@@ -764,7 +764,10 @@ public class AttemptChoiceService {
             Map<VersionKey, Version> versionMap = loadVersionsWithChildren(rootKeys);
             AssembledPart assembled =
                     paperAssembler.assemble(
-                            generatedPart, versionMap, Map.of(), job.partSeed(), startingDisplayNo);
+                            generatedPart, versionMap, Map.of(), job.partSeed(), startingDisplayNo,
+                            publishedExamPort.loadScoring(job.examId(), job.examVersionNo())
+                                    .map(PublishedExamPort.PublishedScoring::rules)
+                                    .orElse(Map.of()));
 
             persistGeneratedPart(job, paper, rootKeys, assembled);
         } catch (PaperGenerationException ex) {
@@ -1000,6 +1003,7 @@ public class AttemptChoiceService {
                             src.questionType(),
                             src.pointsMax(),
                             src.optionOrder(), src.issuedMapids());
+            entity.freezeScoringRule(src.scoringRule());
             if (parentId == null) {
                 rootItems.add(entity);
             } else {

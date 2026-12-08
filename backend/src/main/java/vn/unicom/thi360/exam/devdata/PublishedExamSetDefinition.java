@@ -15,11 +15,18 @@ import org.springframework.core.io.ClassPathResource;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PublishedExamSetDefinition(int version, String actor, List<Account> accounts, String discontinuedExam,
-        String voucherExam, String scoreOnlyExam, String reviewExam, List<Exam> exams) {
+        String voucherExam, String scoreOnlyExam, String reviewExam, HscaChemistry hscaChemistry, List<Exam> exams) {
     public static final String RESOURCE = "devdata/published-exam-set.json";
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Account(String username, String role) { }
+
+    /**
+     * The H-SCA chemistry short answers (ions and symbols a test types): {@code tagCode} marks them and scopes the
+     * short-answer group of {@code examCode}, since points no longer choose the questions of a group (UNI-3061).
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record HscaChemistry(String examCode, String tagCode) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Listing(long priceVnd, int attemptsGranted, String resultView) { }

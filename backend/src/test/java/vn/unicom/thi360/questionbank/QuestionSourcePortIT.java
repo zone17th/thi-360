@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -38,7 +37,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
 
     private QuestionSourcePort.Filter filter(UUID subject, List<List<UUID>> scope) {
         return new QuestionSourcePort.Filter(subject, scope,
-                List.of(QuestionType.SINGLE_CHOICE), null, null, null, List.of(), List.of(), null, null, null, null);
+                List.of(QuestionType.SINGLE_CHOICE), null, null, null, List.of(), List.of(), null, null, null);
     }
 
     private UUID question(UUID subject, String status, int currentVersion, int workingVersion) {
@@ -190,15 +189,12 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 2",
                 "{\"body\":{\"scoringMethod\":\"PER_STATEMENT\",\"scoreTable\":[9,9,9,9]}}", root);
         var trueFalse = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.TRUE_FALSE, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.TRUE_FALSE, null, null, List.of(), List.of(), null, null, null);
         assertThat(source.findCandidates(trueFalse, 10)).singleElement().satisfies(candidate -> {
             assertThat(candidate.code()).isEqualTo("TEST-" + root);
             assertThat(candidate.units().getFirst().code()).isEqualTo("TEST-" + root);
-            assertThat(candidate.trueFalseMethod()).isEqualTo("COUNT_TABLE");
-            assertThat(candidate.trueFalseTable()).containsExactly(
-                    new BigDecimal("0.1"), new BigDecimal("0.25"), new BigDecimal("0.5"), BigDecimal.ONE);
-            assertThat(candidate.multipleChoiceRule()).isNull();
             assertThat(candidate.units().getFirst().scoring().trueFalseMethod()).isEqualTo("COUNT_TABLE");
+            assertThat(candidate.units().getFirst().scoring().multipleChoiceRule()).isNull();
             assertThat(candidate.units().getFirst().statementCount()).isEqualTo(4);
             assertThat(candidate.units().getFirst().commandCount()).isEqualTo(4);
         });
@@ -211,9 +207,8 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 2",
                 "{\"body\":{\"scoringRule\":\"ALL_OR_NOTHING\"}}", multiple);
         var multipleChoice = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.MULTIPLE_CHOICE, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.MULTIPLE_CHOICE, null, null, List.of(), List.of(), null, null, null);
         assertThat(source.findCandidates(multipleChoice, 10)).singleElement().satisfies(candidate -> {
-            assertThat(candidate.multipleChoiceRule()).isEqualTo("PARTIAL");
             assertThat(candidate.units().getFirst().scoring().multipleChoiceRule()).isEqualTo("PARTIAL");
         });
 
@@ -229,15 +224,13 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("INSERT INTO questionbank.question_version(question_id,version_no,snapshot) VALUES (?,2,?::jsonb)",
                 child, "{\"body\":{\"scoringMethod\":\"PER_STATEMENT\",\"scoreTable\":[9,9]}}");
         var sets = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null);
         assertThat(source.findCandidates(sets, 10)).singleElement().satisfies(candidate -> {
             assertThat(candidate.code()).isEqualTo("SET-" + set);
-            assertThat(candidate.trueFalseMethod()).isNull();
             assertThat(candidate.units()).singleElement().satisfies(unit -> {
                 assertThat(unit.questionId()).isEqualTo(child);
                 assertThat(unit.code()).isEqualTo("CHILD-" + child);
                 assertThat(unit.scoring().trueFalseMethod()).isEqualTo("COUNT_TABLE");
-                assertThat(unit.scoring().trueFalseTable()).containsExactly(new BigDecimal("0.25"), BigDecimal.ONE);
             });
         });
     }
@@ -256,16 +249,16 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
             jdbc.update("insert into questionbank.question_knowledge values (?,?,true)", child, i < 2 ? scope : other);
         }
         var legacy = new QuestionSourcePort.Filter(subject, List.of(List.of(scope)), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null);
         var strict = new QuestionSourcePort.Filter(subject, List.of(List.of(scope)), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, null, true);
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, true);
         assertThat(source.findCandidates(legacy, 10)).extracting(QuestionSourcePort.Candidate::questionId).containsExactly(root);
         assertThat(source.count(legacy).total()).isEqualTo(3);
         assertThat(source.findCandidates(strict, 10)).isEmpty();
         assertThat(source.count(strict).total()).isZero();
         assertThat(source.matching(strict, List.of(root))).isEmpty();
         var strictSlot = new QuestionSourcePort.Filter(subject, List.of(), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, null,
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null,
                 List.of(), List.of(List.of(List.of(scope))), List.of(), null, List.of(true));
         assertThat(source.findCandidates(strictSlot, 10)).isEmpty();
         assertThat(source.count(strictSlot).total()).isZero();
@@ -282,7 +275,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("insert into questionbank.question(id,code,type,status,parent_id,position,points) values (?,?, 'SINGLE_CHOICE','READY',?,0,1)", first, "C-" + first, set);
         jdbc.update("insert into questionbank.question(id,code,type,status,parent_id,position,points) values (?,?, 'SHORT_ANSWER','READY',?,1,2)", second, "C-" + second, set);
         var setFilter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null);
         assertThat(source.count(setFilter).total()).isEqualTo(2);
         assertThat(source.count(setFilter).byAnswerType()).containsExactlyInAnyOrder(
                 new QuestionSourcePort.AnswerTypeCount(QuestionType.SINGLE_CHOICE, 1),
@@ -297,16 +290,13 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
                     assertThat(v.childCodes()).containsEntry(first, "C-" + first)
                             .containsEntry(second, "C-" + second);
                 });
-        var pointsFilter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), BigDecimal.ONE, null, null, null);
-        assertThat(source.count(pointsFilter).total()).isZero();
 
         UUID cloze = UUID.randomUUID();
         jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no) values (?,?, 'CLOZE','READY',?,1)", cloze, "CLOZE-" + cloze, subject);
         jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
                 cloze, "{\"body\":{\"blanks\":[{\"id\":\"a\",\"points\":1},{\"id\":\"b\",\"points\":2}]}}");
         var clozeFilter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.CLOZE, null, null, List.of(), List.of(), null, null, null, null);
+                QuestionType.CLOZE, null, null, List.of(), List.of(), null, null, null);
         assertThat(source.count(clozeFilter).total()).isEqualTo(2);
         assertThat(source.findCandidates(clozeFilter, 1)).singleElement().satisfies(c ->
                 assertThat(c.units()).extracting(QuestionSourcePort.Unit::reference).containsExactly("a", "b"));
@@ -324,7 +314,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 1",
                 "{\"body\":{\"left\":[{},{},{}],\"right\":[{},{},{},{},{}]}}", wrongShape);
         var shapeFilter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.MATCHING, null, null, List.of(), List.of(), null,
+                QuestionType.MATCHING, null, null, List.of(), List.of(),
                 new QuestionSourcePort.ItemShape(null, 4, 6), null, null);
         assertThat(source.findCandidates(shapeFilter, 10)).singleElement().satisfies(candidate -> {
             assertThat(candidate.questionId()).isEqualTo(matching);
@@ -340,7 +330,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("UPDATE questionbank.question_version SET snapshot = ?::jsonb WHERE question_id = ? AND version_no = 1",
                 "{\"body\":{\"answers\":[\"1\"],\"answerFormat\":\"INTEGER\"}}", integerAnswer);
         var answerFilter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null, null,
+                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null,
                 List.of(AnswerFormat.INTEGER), null);
         assertThat(source.findCandidates(answerFilter, 10)).singleElement()
                 .satisfies(candidate -> assertThat(candidate.questionId()).isEqualTo(integerAnswer));
@@ -360,10 +350,10 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("update questionbank.question_version set snapshot=?::jsonb where question_id=?",
                 "{\"body\":{\"answerFormat\":\"DECIMAL\"}}", decimal);
         var one = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null, null,
+                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null,
                 List.of(AnswerFormat.INTEGER), null);
         var two = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null, null,
+                QuestionType.SHORT_ANSWER, null, null, List.of(), List.of(), null,
                 List.of(AnswerFormat.INTEGER, AnswerFormat.DECIMAL), null);
         assertThat(source.findCandidates(one, 10)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(integer);
@@ -401,7 +391,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         UUID shapeMatch = setWithChildren(subject, "MATCHING", fourSix, fourSix, nodeA, nodeB);
         UUID shapeWrong = setWithChildren(subject, "MATCHING", fourSix, threeFive, nodeB, nodeA);
         var shape = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null,
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(),
                 new QuestionSourcePort.ItemShape(null, 4, 6), null, null);
         assertThat(source.findCandidates(shape, 10)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(shapeMatch);
@@ -415,21 +405,21 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         UUID formatWrong = setWithChildren(subject, "SHORT_ANSWER", integer, decimal, nodeA, nodeA);
         UUID formatMissing = setWithChildren(subject, "SHORT_ANSWER", integer, unset, nodeB, nodeB);
         var format = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, List.of(AnswerFormat.INTEGER), null);
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, List.of(AnswerFormat.INTEGER), null);
         assertThat(source.findCandidates(format, 10)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(formatMatch);
         assertThat(source.matching(format, List.of(formatMatch, formatWrong, formatMissing))).containsExactly(formatMatch);
         assertThat(source.count(format).total()).isEqualTo(2);
 
         var both = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, List.of(AnswerFormat.INTEGER),
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, List.of(AnswerFormat.INTEGER),
                 List.of(new QuestionSourcePort.ChildCondition(1, 1, List.of(nodeA)),
                         new QuestionSourcePort.ChildCondition(2, 2, List.of(nodeB))));
         var range = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null,
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null,
                 List.of(new QuestionSourcePort.ChildCondition(1, 2, List.of(nodeA))));
         var missing = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null, null,
+                QuestionType.QUESTION_SET, null, null, List.of(), List.of(), null, null,
                 List.of(new QuestionSourcePort.ChildCondition(1, 3, List.of(nodeA, nodeB))));
         assertThat(source.findCandidates(both, 10)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(formatMatch);
@@ -469,7 +459,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("insert into questionbank.question_tag(question_id, tag_item_id) values (?, ?)", first, tagOne);
         jdbc.update("insert into questionbank.question_tag(question_id, tag_item_id) values (?, ?)", second, tagTwo);
         var filter = new QuestionSourcePort.Filter(subject, null, List.of(),
-                QuestionType.SINGLE_CHOICE, null, null, List.of("ONE-OF-A", "ONE-OF-B"), List.of(), null, null, null, null);
+                QuestionType.SINGLE_CHOICE, null, null, List.of("ONE-OF-A", "ONE-OF-B"), List.of(), null, null, null);
         assertThat(source.count(filter).total()).isEqualTo(2);
         assertThat(source.findCandidates(filter, 10)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactlyInAnyOrder(first, second);
@@ -481,7 +471,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("insert into questionbank.question_knowledge values (?,?,true)", first, parentNode);
         jdbc.update("insert into questionbank.question_knowledge values (?,?,false)", first, slotNode);
         var both = new QuestionSourcePort.Filter(subject, List.of(List.of(parentNode)), List.of(),
-                QuestionType.SINGLE_CHOICE, null, null, List.of("ONE-OF-A"), List.of(), null, null, null, null,
+                QuestionType.SINGLE_CHOICE, null, null, List.of("ONE-OF-A"), List.of(), null, null, null,
                 List.of(List.of("ONE-OF-B")), List.of(List.of(List.of(slotNode))), List.of());
         assertThat(source.findCandidates(both, 1)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(first);
@@ -491,7 +481,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("insert into questionbank.question_tag(question_id, tag_item_id) values (?, ?), (?, ?)",
                 set, tagOne, set, tagTwo);
         var bothSet = new QuestionSourcePort.Filter(subject, List.of(List.of(parentNode)), List.of(),
-                QuestionType.QUESTION_SET, null, null, List.of("ONE-OF-A"), List.of(), null, null, null, null,
+                QuestionType.QUESTION_SET, null, null, List.of("ONE-OF-A"), List.of(), null, null, null,
                 List.of(List.of("ONE-OF-B")), List.of(List.of(List.of(slotNode))), List.of());
         assertThat(source.findCandidates(bothSet, 1)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(set);
@@ -518,7 +508,7 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         }
         var filter = new QuestionSourcePort.Filter(subject, List.of(List.of(parentNode)), List.of(),
                 sets ? QuestionType.QUESTION_SET : QuestionType.SINGLE_CHOICE, null, null,
-                List.of("ONE-OF-A"), List.of(), null, null, null, null,
+                List.of("ONE-OF-A"), List.of(), null, null, null,
                 List.of(List.of("ONE-OF-B")), List.of(List.of(List.of(slotNode))), List.of());
         assertThat(source.findCandidates(filter, 1)).extracting(QuestionSourcePort.Candidate::questionId)
                 .containsExactly(roots.get(4));
@@ -547,12 +537,12 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
         jdbc.update("update questionbank.question set competency_item_id=? where id=?", c1, one);
         jdbc.update("update questionbank.question set competency_item_id=? where id=?", c2, two);
         var slotOnly = new QuestionSourcePort.Filter(subject, null, List.of(), QuestionType.QUESTION_SET,
-                null, null, List.of(), List.of(), null, null, null, null,
+                null, null, List.of(), List.of(), null, null, null,
                 List.of(), List.of(), List.of(List.of("TEST-COMP-ONE")));
         assertThat(source.findCandidates(slotOnly, 10)).extracting(QuestionSourcePort.Candidate::questionId).containsExactly(one);
         assertThat(source.count(slotOnly).total()).isEqualTo(2);
         var both = new QuestionSourcePort.Filter(subject, null, List.of(), QuestionType.QUESTION_SET,
-                null, null, List.of(), List.of("TEST-COMP-TWO"), null, null, null, null,
+                null, null, List.of(), List.of("TEST-COMP-TWO"), null, null, null,
                 List.of(), List.of(), List.of(List.of("TEST-COMP-ONE")));
         assertThat(source.findCandidates(both, 10)).isEmpty();
         assertThat(source.count(both).total()).isZero();
@@ -596,50 +586,5 @@ class QuestionSourcePortIT extends AbstractIntegrationTest {
             jdbc.update("delete from questionbank.question_version where question_id=?", id);
             jdbc.update("delete from questionbank.question where id=?", id);
         }
-    }
-
-    /** FU-BE9-2 (AD-103): with `statementPoints` set, a TRUE_FALSE root whose statements are not all at that points value is dropped; null keeps the old behaviour. */
-    @Test
-    void statementPointsDropsUnevenTrueFalseRootsOnlyWhenSet() {
-        UUID subject = UUID.randomUUID();
-        UUID even = UUID.randomUUID();
-        jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no,working_version_no)"
-                + " values (?,?,'TRUE_FALSE','READY',?,1,1)", even, "EVEN-" + even, subject);
-        jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
-                even, "{\"body\":{\"statements\":[{\"id\":\"s1\",\"points\":0.2},{\"id\":\"s2\",\"points\":0.2}]}}");
-        UUID uneven = UUID.randomUUID();
-        jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no,working_version_no)"
-                + " values (?,?,'TRUE_FALSE','READY',?,1,1)", uneven, "UNEVEN-" + uneven, subject);
-        jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
-                uneven, "{\"body\":{\"statements\":[{\"id\":\"s1\",\"points\":0.2},{\"id\":\"s2\",\"points\":0.5}]}}");
-
-        UUID emptyStatements = UUID.randomUUID();
-        jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no,working_version_no)"
-                + " values (?,?,'TRUE_FALSE','READY',?,1,1)", emptyStatements, "EMPTY-" + emptyStatements, subject);
-        jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
-                emptyStatements, "{\"body\":{\"statements\":[]}}");
-        UUID nullStatements = UUID.randomUUID();
-        jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no,working_version_no)"
-                + " values (?,?,'TRUE_FALSE','READY',?,1,1)", nullStatements, "NULL-" + nullStatements, subject);
-        jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
-                nullStatements, "{\"body\":{\"statements\":null}}");
-        UUID missingPoints = UUID.randomUUID();
-        jdbc.update("insert into questionbank.question(id,code,type,status,subject_item_id,current_version_no,working_version_no)"
-                + " values (?,?,'TRUE_FALSE','READY',?,1,1)", missingPoints, "NOPTS-" + missingPoints, subject);
-        jdbc.update("insert into questionbank.question_version(question_id,version_no,snapshot) values (?,1,cast(? as jsonb))",
-                missingPoints, "{\"body\":{\"statements\":[{\"id\":\"s1\"},{\"id\":\"s2\",\"points\":0.2}]}}");
-
-        var filter = new QuestionSourcePort.Filter(subject, null, List.of(), QuestionType.TRUE_FALSE, null, null,
-                List.of(), List.of(), null, null, List.of(), List.of(), List.of(), List.of(), List.of(), null, null,
-                null, new BigDecimal("0.2"));
-        assertThat(source.findCandidates(filter, 10)).singleElement()
-                .extracting(QuestionSourcePort.Candidate::code).isEqualTo("EVEN-" + even);
-
-        var without = new QuestionSourcePort.Filter(subject, null, List.of(), QuestionType.TRUE_FALSE, null, null,
-                List.of(), List.of(), null, null, List.of(), List.of(), List.of(), List.of(), List.of(), null, null, null);
-        assertThat(source.findCandidates(without, 10))
-                .extracting(QuestionSourcePort.Candidate::code)
-                .containsExactlyInAnyOrder("EVEN-" + even, "UNEVEN-" + uneven, "EMPTY-" + emptyStatements,
-                        "NULL-" + nullStatements, "NOPTS-" + missingPoints);
     }
 }

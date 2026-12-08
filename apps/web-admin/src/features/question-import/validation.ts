@@ -29,7 +29,6 @@ import {
   clozeMarkers,
   type LabeledItem,
   parseClozeAnswers,
-  parseDecimal,
   parseKeyedLines,
   parseLabeledLines,
   parseTrueFalseScoring,
@@ -71,6 +70,7 @@ const WARNING_CODES: ReadonlySet<ImportIssueCode> = new Set([
   "TAG_UNKNOWN",
   "GRADING_GUIDE_MISSING",
   "ANSWER_MISSING",
+  "POINTS_IGNORED",
 ]);
 
 /** Giới hạn khi lưu (spec 4.3): phương án tối đa, mệnh đề Đúng/Sai tối đa, ô trống Điền khuyết tối đa, đáp án Trả lời ngắn. */
@@ -175,29 +175,6 @@ function parseLetters(value: string): string[] | null {
   return letters;
 }
 
-function closeTo(left: number, right: number): boolean {
-  return Math.abs(left - right) < 1e-6;
-}
-
-/**
- * Cách chấm Đúng/Sai hợp lệ: đủ số ý; `PER_STATEMENT` cộng đúng điểm của câu (khi tệp ghi điểm); `COUNT_TABLE` không
- * giảm và phần tử cuối bằng điểm của câu (khi tệp ghi điểm).
- */
-function trueFalseScoringValid(
-  scoring: NonNullable<ImportQuestionDraft["trueFalseScoring"]>,
-  statementCount: number,
-  points: number | null,
-): boolean {
-  if (scoring.points.length !== statementCount) return false;
-  if (scoring.method === "PER_STATEMENT") {
-    const total = scoring.points.reduce((sum, value) => sum + value, 0);
-    return total > 0 && (points === null || closeTo(total, points));
-  }
-  const nonDecreasing = scoring.points.every((value, index) => index === 0 || value >= scoring.points[index - 1]!);
-  const last = scoring.points.at(-1) ?? 0;
-  return nonDecreasing && last > 0 && (points === null || closeTo(last, points));
-}
-
 const CRITERION_RE = /^(.+?)\s*(?:[:=]\s*(\d+(?:[.,]\d+)?)|\(\s*(\d+(?:[.,]\d+)?)\s*\))\s*$/u;
 
 /**
@@ -241,7 +218,6 @@ function emptyDraft(): ImportQuestionDraft {
     commonMistakes: null,
     taskTypeCode: null,
     keepOptionOrder: false,
-    points: null,
     inputHint: null,
     gradingGuide: null,
     rubric: [],
@@ -374,13 +350,8 @@ export function validateImportRows(input: ValidateImportRowsInput): ImportRowRes
       else if (!draft.tagCodes.includes(found.code)) draft.tagCodes.push(found.code);
     }
 
-    let points: number | null = null;
-    if (raw.points) {
-      const parsed = parseDecimal(raw.points);
-      if (parsed === null || !(parsed > 0)) add("POINTS_INVALID", "points", { value: raw.points });
-      else points = parsed;
-    }
-    draft.points = points;
+    // UNI-3061: điểm không còn thuộc câu hỏi; tệp cũ có cột Điểm vẫn nhập được, giá trị bị bỏ qua kèm cảnh báo.
+    if (raw.points) add("POINTS_IGNORED", "points", { value: raw.points });
 
     const taskType = raw.taskType ? findCatalogOption(reference.taskTypes, raw.taskType) : undefined;
     if (raw.taskType && !taskType) add("TASK_TYPE_UNKNOWN", "taskType", { value: raw.taskType });
@@ -441,10 +412,12 @@ export function validateImportRows(input: ValidateImportRowsInput): ImportRowRes
         answer: answers[position] ?? null,
       }));
       if (raw.scoring) {
-        const scoring = parseTrueFalseScoring(raw.scoring);
-        if (scoring === null || !trueFalseScoringValid(scoring, filledOptions.length, points)) {
-          add("SCORING_INVALID", "scoring", { value: raw.scoring });
-        } else draft.trueFalseScoring = scoring;
+        const parsed = parseTrueFalseScoring(raw.scoring);
+        if (parsed === null) add("SCORING_INVALID", "scoring", { value: raw.scoring });
+        else {
+          draft.trueFalseScoring = parsed.scoring;
+          if (parsed.pointsIgnored) add("POINTS_IGNORED", "scoring", { value: raw.scoring });
+        }
       }
     } else if (type === "SHORT_ANSWER") {
       if (!raw.correctAnswer) add("REQUIRED", "correctAnswer");
@@ -473,22 +446,11 @@ export function validateImportRows(input: ValidateImportRowsInput): ImportRowRes
         answerKeys.add(blank.id);
         if (!ids.includes(blank.id)) add("ANSWER_INVALID", "correctAnswer", { value: blank.id, questionType: type });
       }
-      const pointLines = raw.scoring ? parseKeyedLines(raw.scoring) : { entries: [], invalid: null };
-      if (pointLines.invalid !== null) add("SCORING_INVALID", "scoring", { value: pointLines.invalid });
-      const blankPoints = new Map<string, number>();
-      const pointKeys = new Set<string>();
-      for (const entry of pointLines.entries) {
-        if (pointKeys.has(entry.key)) add("ENTRY_DUPLICATE", "scoring", { value: entry.key });
-        pointKeys.add(entry.key);
-        const value = parseDecimal(entry.value);
-        if (!ids.includes(entry.key) || value === null || !(value > 0)) {
-          add("SCORING_INVALID", "scoring", { value: `${entry.key} = ${entry.value}` });
-        } else if (!blankPoints.has(entry.key)) blankPoints.set(entry.key, value);
-      }
+      // Điểm từng ô của tệp cũ ("b1 = 1" ở cột Cách chấm) bị bỏ qua (UNI-3061).
+      if (raw.scoring) add("POINTS_IGNORED", "scoring", { value: raw.scoring });
       draft.blanks = ids.map((id) => ({
         id,
         answers: answerLines.blanks.find((blank) => blank.id === id)?.answers ?? [],
-        points: blankPoints.get(id) ?? null,
       }));
       if (draft.blanks.length === 0 || draft.blanks.some((blank) => blank.answers.length === 0)) {
         add("ANSWER_MISSING", "correctAnswer", { questionType: type });

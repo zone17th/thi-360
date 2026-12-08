@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { studentContainer } from "@/lib/styles";
 import { BuyPanel } from "./buy-panel";
 import { REVIEW_BUILD_MODE, rangeText } from "./format";
 import { FormatChip } from "./product-card";
@@ -154,7 +155,7 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
   const resultTimingKey = hasEssay ? "afterEssay" : "afterGrading";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className={cn(studentContainer, "flex flex-col gap-6 py-6")}>
       <nav aria-label={t("breadcrumbLabel")}>
         <ol className="flex flex-wrap items-center gap-2 text-field-label text-text-muted">
           <li>
@@ -203,28 +204,30 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
                 </p>
               )}
               {(product.objectives || product.audience || product.description) && (
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4 pt-1">
+                <div className="flex flex-col gap-4 pt-1">
                   {product.description && (
-                    <div className="col-span-full flex flex-col gap-1">
-                      <p data-exam-content className="text-text-secondary">
-                        {product.description}
-                      </p>
-                    </div>
+                    <p data-exam-content className="text-text-secondary">
+                      {product.description}
+                    </p>
                   )}
-                  {product.objectives && (
-                    <div className="flex flex-col gap-1">
-                      <h2 className="text-label font-semibold text-text">{t("objectives")}</h2>
-                      <p data-exam-content className="text-text-muted">
-                        {product.objectives}
-                      </p>
-                    </div>
-                  )}
-                  {product.audience && (
-                    <div className="flex flex-col gap-1">
-                      <h2 className="text-label font-semibold text-text">{t("audience")}</h2>
-                      <p data-exam-content className="text-text-muted">
-                        {product.audience}
-                      </p>
+                  {(product.objectives || product.audience) && (
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+                      {product.objectives && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <h2 className="text-label font-semibold text-text">{t("objectives")}</h2>
+                          <p data-exam-content className="text-text-muted">
+                            {product.objectives}
+                          </p>
+                        </div>
+                      )}
+                      {product.audience && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <h2 className="text-label font-semibold text-text">{t("audience")}</h2>
+                          <p data-exam-content className="text-text-muted">
+                            {product.audience}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

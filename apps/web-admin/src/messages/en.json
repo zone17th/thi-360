@@ -3416,7 +3416,6 @@
       "selectionCleared": "All questions deselected",
       "selectAll": "Select all questions on this page",
       "selectRow": "Select question {code}",
-      "rowMeta": "{code} · {points, plural, one {# point} other {# points}}",
       "subjectGrade": "{subject} · {grade}",
       "noKnowledge": "No knowledge tagged",
       "moreKnowledge": "and {count, plural, one {# more knowledge item} other {# more knowledge items}}",
@@ -3438,7 +3437,6 @@
         "difficulty": "Difficulty",
         "knowledge": "Knowledge (MAPID)",
         "knowledgeShort": "MAPID",
-        "points": "Points",
         "status": "Status",
         "author": "Author",
         "updated": "Updated",
@@ -3495,8 +3493,6 @@
         "subject": "Subject",
         "grade": "Grade",
         "difficulty": "Difficulty",
-        "points": "Points",
-        "pointsTotal": "{points, number} (sum of {count, plural, one {# sub-question} other {# sub-questions}})",
         "knowledge": "Knowledge",
         "noKnowledge": "No knowledge",
         "primary": "Primary",
@@ -3513,7 +3509,6 @@
       "body": {
         "noContent": "No question text.",
         "childTitle": "Question {number}",
-        "points": "{points, plural, one {# point} other {# points}}",
         "childSolution": "Solution:",
         "blankLabel": "Blank {number}",
         "noAnswer": "no answer",
@@ -3531,7 +3526,6 @@
           "ALL_OR_NOTHING": "All correct or nothing",
           "PARTIAL": "Partial credit (proportional; any wrong pick gives 0)"
         },
-        "essayMaxPoints": "Maximum {points, plural, one {# point} other {# points}}",
         "wordLimit": "{count, plural, one {about # word} other {about # words}}",
         "rubricTitle": "Rubric",
         "gradingGuideTitle": "Grading guide",
@@ -3549,11 +3543,7 @@
           "CHEM_EQUATION": "Chemical equation"
         },
         "noRubric": "No rubric yet.",
-        "sampleAnswer": "Sample answer",
-        "scoreTableTitle": "Score by number of correct statements",
-        "scoreTableCell": "{count, plural, one {# correct} other {# correct}}",
-        "scoreTableLine": "Score by number of correct statements: {values}",
-        "scoreValue": "{value, number}"
+        "sampleAnswer": "Sample answer"
       }
     },
     "editor": {
@@ -3614,7 +3604,8 @@
         "QUESTION_TYPE_IMMUTABLE": "A saved question cannot change type. Create a new question instead.",
         "QUESTION_SET_CHILDREN_MIN": "A question set needs at least 2 sub-questions.",
         "QUESTION_BODY_TYPE_MISMATCH": "The answer section does not match the question type.",
-        "NOT_FOUND": "The question no longer exists."
+        "NOT_FOUND": "The question no longer exists.",
+        "QUESTION_POINTS_REMOVED": "Not saved: questions no longer store points; set points in the exam's Scoring step. Reload the page and save again."
       },
       "conflict": {
         "title": "Someone else has changed this data",
@@ -3641,9 +3632,9 @@
         "descriptions": {
           "SINGLE_CHOICE": "Several options, exactly one is correct.",
           "MULTIPLE_CHOICE": "Several options, more than one may be correct.",
-          "TRUE_FALSE": "One stem; each statement is True or False; scored per statement or by the number of correct statements.",
+          "TRUE_FALSE": "One stem; each statement is True or False; graded per statement or by the number of correct statements.",
           "SHORT_ANSWER": "Learners type the final answer; it must match the standard or an accepted answer exactly.",
-          "CLOZE": "A passage with several blanks, each with its own answer and points.",
+          "CLOZE": "A passage with several blanks, each with its own answer.",
           "MATCHING": "Learners match each item in the left column with one choice in the right column; the columns may differ in length.",
           "QUESTION_SET": "One shared passage for several sub-questions.",
           "ESSAY": "A written answer, graded by hand against a mandatory grading guide."
@@ -3657,11 +3648,6 @@
         "gradeCode": "Grade",
         "difficultyCode": "Difficulty",
         "choose": "Select",
-        "points": "Points",
-        "pointsHint": "Default 1, greater than 0.",
-        "pointsTotal": "Points (calculated)",
-        "pointsTotalHint": "Sum of the sub-question points.",
-        "pointsTotalClozeHint": "Sum of the blank points.",
         "knowledge": "Knowledge",
         "primary": "Primary",
         "noKnowledge": "No knowledge selected.",
@@ -3735,16 +3721,14 @@
         "method": {
           "COUNT_TABLE": {
             "label": "By number of correct statements",
-            "description": "Look up the points table by how many statements the learner answers correctly (for example THPTQG 0.1 / 0.25 / 0.5 / 1)."
+            "description": "Graded by how many statements the learner answers correctly (for example THPTQG). Set the points in the exam's Scoring step."
           },
           "PER_STATEMENT": {
             "label": "Points per statement",
-            "description": "Each correct statement earns the points set for it; the statement points add up to the question points."
+            "description": "Each correct statement earns its own points. Set the points in the exam's Scoring step."
           }
         },
-        "methodChosen": "Scoring method set to: {method}.",
-        "pointsLabel": "Statement {letter} points",
-        "pointsReflowed": "Statement points were split evenly again across {count, plural, one {# statement} other {# statements}}."
+        "methodChosen": "Scoring method set to: {method}."
       },
       "blanks": {
         "hint": "Each blank may accept several answers; matching any of them is correct. Deleting a blank also removes its gap from the text.",
@@ -3758,24 +3742,20 @@
         "remove": "Delete blank {number}",
         "add": "Add blank",
         "added": "Added blank {number} and its gap in the text.",
-        "removed": "Deleted blank {number} and its gap in the text.",
-        "pointsLabel": "Points",
-        "pointsAria": "Points of blank {number}"
+        "removed": "Deleted blank {number} and its gap in the text."
       },
       "matching": {
-        "hint": "Enter the items in the left column and the choices in the right column, then pick the correct choice and the points for each pair. The right column may have more choices than the left; a choice that belongs to no pair is a spare.",
+        "hint": "Enter the items in the left column and the choices in the right column, then pick the correct choice for each pair. The right column may have more choices than the left; a choice that belongs to no pair is a spare.",
         "summary": "Left column: {left, plural, one {# item} other {# items}}; right column: {right, plural, one {# choice} other {# choices}} ({spare, plural, one {# spare} other {# spare}}).",
         "pairTitle": "Pair {number}",
         "pairName": "pair {number}",
         "leftLabel": "Left column item",
         "answerLabel": "Correct choice",
         "answerPlaceholder": "Select",
-        "pointsLabel": "Pair points",
         "addPair": "Add pair",
         "pairAdded": "Added pair {number}.",
         "pairRemoved": "Deleted pair {number}.",
         "pairMoved": "Moved pair {number} to position {position}.",
-        "reflowed": "The question points were split evenly across {count, plural, one {# pair} other {# pairs}}.",
         "rightLegend": "Right column choices",
         "rightHint": "Each left item picks its correct choice from this list. Deleting a choice means the items using it must be set again.",
         "rightLabel": "Choice {letter}",
@@ -3791,7 +3771,6 @@
       },
       "set": {
         "hint": "Each sub-question is a full question with its own type, classified like the set. At least 2 sub-questions.",
-        "totalPoints": "Question set total: {points, plural, one {# point} other {# points}}",
         "childTitle": "Question {number}",
         "childName": "sub-question {number}",
         "hasErrors": "Has errors",
@@ -3804,7 +3783,6 @@
         "collapse": "Collapse sub-question {number}",
         "cannotCollapse": "Fix the errors before collapsing",
         "contentLabel": "Sub-question text",
-        "pointsLabel": "Points",
         "solutionLabel": "Solution for this question",
         "solutionHint": "Optional.",
         "addLegend": "Add sub-question",
@@ -3850,7 +3828,6 @@
         "gradeRequired": "Select a grade.",
         "difficultyRequired": "Select a difficulty.",
         "knowledgeRequired": "Choose at least one knowledge item.",
-        "pointsInvalid": "Points must be a number greater than 0.",
         "contentRequired": "Enter the question text.",
         "passageRequired": "Enter the shared passage.",
         "optionsMin": "At least 2 options are required.",
@@ -3869,22 +3846,13 @@
         "matchRightRequired": "Enter the choice text or delete the choice.",
         "matchAnswerRequired": "Choose the correct choice for this item.",
         "matchRightReused": "This choice is already assigned to another item. Turn on “A choice can be used for several items” or pick another choice.",
-        "pairPointsInvalid": "Pair points must be a number greater than 0.",
-        "pairPointsMismatch": "The pair points must add up to the question points.",
-        "blankPointsInvalid": "Blank points must be a number greater than 0.",
-        "statementPointsInvalid": "Statement points must be a number greater than 0.",
-        "statementPointsMismatch": "The statement points must add up to the question points.",
         "childKnowledgeRequired": "Choose at least one own knowledge item or use the set's knowledge.",
         "childrenMin": "A question set needs at least 2 sub-questions.",
         "childContentRequired": "Enter the sub-question text.",
         "blankNumberStartInvalid": "Enter a whole number from 1 to 200.",
-        "scoreValueInvalid": "Points must be a number of 0 or more.",
-        "scoreNotIncreasing": "Points cannot be lower than the previous cell.",
-        "scoreLastMismatch": "The last cell must equal the question points.",
         "gradingGuideRequired": "Enter the grading guide.",
         "criterionRequired": "Enter the criterion description.",
         "criterionPointsInvalid": "Criterion points must be a number greater than 0.",
-        "rubricTotalMismatch": "The criteria must add up to the question points.",
         "wordLimitInvalid": "The length must be a whole number greater than 0.",
         "server": {
           "QUESTION_CONTENT_UNSAFE": "The content has parts that are not allowed (formatting or images outside the allowed list). Remove them and save again.",
@@ -3911,16 +3879,11 @@
           "POINTS_TOO_MANY_DECIMALS": "Points allow at most 4 decimal places.",
           "POINTS_TOO_LARGE": "Points are too large.",
           "SCORE_TABLE_INVALID": "The score table is not valid.",
+          "QUESTION_POINTS_REMOVED": "Questions no longer store points; set points in the exam's Scoring step. Reload the page and save again.",
           "MATH_UNBALANCED": "A formula is missing a closing delimiter.",
           "CATALOG_VALUE_UNKNOWN": "The value is not in the catalog or has been retired.",
           "UNKNOWN": "The server did not accept this value."
         }
-      },
-      "pointsTotal": {
-        "matches": "Points total: {total, number} / {points, number}",
-        "differs": "Points total: {total, number} / {points, number}, does not match the question points yet",
-        "totalOnly": "Points total: {total, number}. Enter valid question points to compare.",
-        "even": "Split evenly"
       },
       "commonMistakes": {
         "title": "Common mistakes",
@@ -3942,19 +3905,6 @@
           "TOO_LARGE": "{name}: the file is larger than 20 MB.",
           "UNSUPPORTED_TYPE": "{name}: this file type is not supported."
         }
-      },
-      "scoreTable": {
-        "legend": "Score by number of correct statements",
-        "hint": "Points a learner gets for 1, 2, … correct statements. Values never decrease; the last one equals the question points ({points}).",
-        "cellLabel": "{count, plural, one {# correct} other {# correct}}",
-        "even": "Split evenly",
-        "evenApplied": "Score table split evenly by the question points.",
-        "fromExamKind": "From exam template…",
-        "fromExamKindLabel": "{count, plural, one {Template tables for # statement} other {Template tables for # statements}}",
-        "templateItem": "{kind}: {values}",
-        "templateNeeds": "{count, plural, one {For # statement} other {For # statements}}",
-        "templateApplied": "Loaded the {kind} score table.",
-        "reflowed": "{count, plural, one {Score table split evenly for # statement.} other {Score table split evenly for # statements.}}"
       },
       "scoringRule": {
         "legend": "Scoring",
@@ -3986,10 +3936,8 @@
         "manualGrading": "Graded by hand",
         "gradingGuide": "Grading guide",
         "gradingGuideHint": "Required. Graders see it while grading; learners do not.",
-        "maxPoints": "Maximum {points, plural, one {# point} other {# points}} (the question's Points field).",
-        "maxPointsUnknown": "The maximum comes from the question's Points field.",
         "rubricLegend": "Rubric (optional)",
-        "rubricHint": "Each criterion has a description and maximum points. If you add criteria, they must add up to the question points.",
+        "rubricHint": "Each criterion has a description and suggested points for the grader. The question points are set in the exam's Scoring step.",
         "descriptionLabel": "Criterion {number} description",
         "pointsLabel": "Criterion {number} points",
         "rowName": "criterion {number}",
@@ -3997,8 +3945,6 @@
         "added": "Added criterion {number}.",
         "removed": "Removed criterion {number}.",
         "moved": "Moved criterion {number} to position {position}.",
-        "totalMatches": "Criteria total {total} / {points}: matches the question points",
-        "totalDiffers": "Criteria total {total} / {points}: does not match the question points yet",
         "totalOnly": "Criteria total {total}",
         "sampleAnswer": "Sample answer",
         "sampleAnswerHint": "Optional. Graders see it while grading; learners do not.",
@@ -4057,13 +4003,9 @@
         "BODY_TYPE_MISMATCH": "The answer part does not match the question type.",
         "NESTED_SET": "A question set cannot contain another question set or a cloze question.",
         "CRITERION_EMPTY": "Rubric criterion {position, number} has no description.",
-        "SCORE_TABLE_INVALID": "The score table is not valid (one cell per statement, never decreasing, last cell equal to the question points).",
-        "STATEMENT_POINTS_MISMATCH": "The statement points do not add up to the question points.",
         "BLANK_MARKER_MISMATCH": "The blank markers in the passage do not match the list of blanks: each marker needs exactly one blank and the other way round.",
         "PAIR_INVALID": "A pair points to a missing item, a left item is matched twice, or a choice is reused although each choice may be used only once.",
-        "PAIR_POINTS_MISMATCH": "The pair points do not add up to the question points.",
         "NO_GRADING_GUIDE": "The essay question has no grading guide.",
-        "RUBRIC_TOTAL_MISMATCH": "The rubric total does not equal the question points.",
         "TOO_FEW_CORRECT_OPTIONS": "A multiple-choice question needs at least 2 correct options.",
         "STATEMENT_ANSWER_REQUIRED": "Statement {position, number} has no true or false answer.",
         "POINTS_INVALID": "Points are not valid: they must be greater than 0 with at most 4 decimal places.",
@@ -4246,7 +4188,6 @@
       },
       "view": {
         "title": "Version v{version}",
-        "points": "{points, plural, one {# point} other {# points}}",
         "solution": "Solution",
         "noSolution": "No solution.",
         "close": "Close"
@@ -4269,7 +4210,6 @@
           "body": "Answers",
           "children": "Sub-questions",
           "solution": "Solution",
-          "points": "Points",
           "subjectCode": "Subject",
           "gradeCode": "Grade",
           "difficultyCode": "Difficulty",
@@ -4282,7 +4222,6 @@
           "body": "answers",
           "children": "sub-questions",
           "solution": "solution",
-          "points": "points",
           "subjectCode": "subject",
           "gradeCode": "grade",
           "difficultyCode": "difficulty",
@@ -4305,7 +4244,6 @@
       "false": "False",
       "matchItem": "Item {number}",
       "childTitle": "Question {number}",
-      "points": "{points, plural, one {# point} other {# points}}",
       "essayLabel": "Your answer",
       "essayWords": "{count, plural, one {# word} other {# words}}",
       "essayWordsLimit": "{count, plural, one {# word} other {# words}}, limit {limit}",
@@ -4335,13 +4273,12 @@
       },
       "result": {
         "title": "Trial grading result",
-        "idle": "Choose, change or leave answers blank, then press Try grading to see the score of each part and of the whole question.",
-        "score": "{earned} / {max, plural, one {# point} other {# points}}",
-        "manualPending": "Awaiting grading: the Essay part is scored by a grader and is not included in this score.",
+        "idle": "Choose, change or leave answers blank, then press Try grading to see which parts and whether the whole question are correct. Points are set in the exam's Scoring step.",
+        "score": "{earned} / {max, plural, one {# part} other {# parts}} correct",
+        "manualPending": "Awaiting grading: the Essay part is assessed by a grader and is not included in this result.",
         "correct": "Correct",
         "wrong": "Wrong",
         "blank": "Blank",
-        "partPoints": "{earned}/{max, plural, one {# point} other {# points}}",
         "correctOption": "Correct answer",
         "wrongPick": "Wrong choice",
         "standardAnswer": "Standard answer: {answer}",
@@ -4358,7 +4295,7 @@
         "rowBlank": "Blank {number}",
         "rowPair": "Item {number}",
         "rowStatement": "Statement {letter}",
-        "childPoints": "{earned}/{max, plural, one {# point} other {# points}}"
+        "childCorrect": "{earned}/{max, plural, one {# part} other {# parts}} correct"
       }
     },
     "usage": {
@@ -4487,14 +4424,14 @@
         "sourceCode": "Identifies a question imported before; must not repeat within the file.",
         "type": "Single choice, Multiple choice, Short answer, Cloze, True / False, Matching, Essay or Question set.",
         "content": "The question text; on a Question set row, the shared passage; a Cloze question marks its blanks as [[b1]], [[b2]]. Write formulas in LaTeX.",
-        "points": "Question points, a number greater than 0 (0.75 or 0,75). Leave empty for the default 1; Cloze takes the sum of its blank points, True / False takes the Scoring column.",
+        "points": "No longer used: the column is ignored with a warning. Question points are set in the exam's Scoring step.",
         "options": "One item per line in the cell, as “A. text”: Choice options (up to 10), the statements of a True / False question (a., b., … up to 8) or the left-hand items of a Matching question (1., 2., …).",
         "matchRight": "Matching only: the right-hand choices, one per line (A. …); there may be more choices than left-hand items.",
         "correctAnswer": "Choice: letter of the correct option (A; several answers A, C). Short answer: one accepted answer per line, the first is the standard answer. Cloze: one line per blank, “b1 = answer 1 | answer 2”. True / False: T or F per statement (T, F, T). Matching: one line per pair, “1 = A”. Essay: a sample answer (optional). Leave empty on a Question set row.",
-        "scoring": "Multiple choice: ALL_OR_NOTHING or PARTIAL. True / False: PER_STATEMENT: 0.25 / 0.25 or COUNT_TABLE: 0.1 / 0.25 / 0.5 / 1. Cloze: one line per blank, “b1 = 1” (points of each blank). Matching: ONCE (each choice used once) or REUSE (a choice can be reused).",
+        "scoring": "Multiple choice: ALL_OR_NOTHING or PARTIAL. True / False: PER_STATEMENT or COUNT_TABLE. Matching: ONCE (each choice used once) or REUSE (a choice can be reused). Points are set in the exam's Scoring step.",
         "inputHint": "Short answer: the input hint shown to learners, optional.",
         "gradingGuide": "Essay: the grading guide. Leave empty and the question stays Draft until one is added.",
-        "rubric": "Essay questions only, optional: write each criterion as “Description: points”, separated by ; or a new line (for example Opening: 0.25; Body: 1). If you add criteria, the question points equal the criteria total.",
+        "rubric": "Essay questions only, optional: write each criterion as “Description: points”, separated by ; or a new line (for example Opening: 0.25; Body: 1). Criterion points guide the grader.",
         "solution": "Solution or worked explanation.",
         "commonMistakes": "Common mistakes, optional.",
         "subject": "Subject name or code from the catalog. Child questions left empty take the Question set row's value.",
@@ -4652,9 +4589,8 @@
         "PARTIAL": "Partial credit"
       },
       "trueFalseScoring": {
-        "PER_STATEMENT": "Points per statement: {points}",
-        "COUNT_TABLE": "Table by correct statements: {points}",
-        "EVEN": "Table split evenly by the question points"
+        "PER_STATEMENT": "Graded per statement",
+        "COUNT_TABLE": "Graded by correct statements"
       },
       "blanksLabel": "Blanks",
       "pairsLabel": "Matched pairs",
@@ -4662,8 +4598,6 @@
       "rightChoicesLabel": "Right-hand choices:",
       "matchReuse": "A choice can be used for several items",
       "matchOnce": "Each choice is used once",
-      "points": "Points",
-      "pointsDefault": "1 (default)",
       "taskType": "Task type",
       "commonMistakes": "Common mistakes",
       "keepOrderLabel": "Keep option order",
@@ -4761,7 +4695,7 @@
       },
       "SCORING_INVALID": {
         "message": "The scoring “{value}” is not valid",
-        "fix": "{type, select, MULTIPLE_CHOICE {Write ALL_OR_NOTHING or PARTIAL.} TRUE_FALSE {Write “PER_STATEMENT: 0.25 / 0.25” (adds up to the question points) or “COUNT_TABLE: 0.1 / 0.25 / 0.5 / 1” (not decreasing, last value equals the question points), one value per statement.} CLOZE {One line “b1 = 0.5” per blank, with a blank code from the content and points greater than 0.} MATCHING {Write REUSE or ONCE.} other {Check the Scoring column.}}"
+        "fix": "{type, select, MULTIPLE_CHOICE {Write ALL_OR_NOTHING or PARTIAL.} TRUE_FALSE {Write PER_STATEMENT or COUNT_TABLE.} MATCHING {Write REUSE or ONCE.} other {Check the Scoring column.}}"
       },
       "ANSWER_MISSING": {
         "message": "Answers are incomplete",
@@ -4813,7 +4747,7 @@
       },
       "SAVE_VALIDATION": {
         "message": "This row failed the checks made when saving",
-        "fix": "Review the content, answers and points of the row; if it still fails, contact support with the row number."
+        "fix": "Review the content and answers of the row; if it still fails, contact support with the row number."
       },
       "IMPORT_SOURCE_TYPE_MISMATCH": {
         "message": "Source code {value} already belongs to a question of another type",
@@ -4830,6 +4764,10 @@
       "KEEP_OPTION_ORDER_IGNORED": {
         "message": "The {column} column only applies to single-answer and multiple-answer questions, so it is ignored on this row",
         "fix": "Leave this cell empty on rows that are not single-answer or multiple-answer questions."
+      },
+      "POINTS_IGNORED": {
+        "message": "Points in the file are ignored in the {column} column; points are set in the exam",
+        "fix": "No fix needed: the question is still imported. Set points in the exam's Scoring step; the new template has no Points column."
       }
     },
     "errorReport": {
@@ -5401,14 +5339,12 @@
             "ANSWER_FORMATS": "Answer format",
             "ITEM_SHAPE": "Question shape",
             "MAPID": "Knowledge (MAPID)",
-            "POINTS": "Points per question",
             "TAGS": "Tags or text type"
           },
           "kindHint": {
             "ANSWER_FORMATS": "Only for groups with Short answer questions",
             "ITEM_SHAPE": "True/False statements; left items and right choices of Matching",
             "MAPID": "Choose several; matches any one of the codes",
-            "POINTS": "Only accepts questions worth exactly this many points",
             "TAGS": "Choose several; matches any one of the tags"
           },
           "menuLabel": "Condition type",
@@ -5738,13 +5674,6 @@
         "essay": "Essay questions are graded manually against each question's rubric. The configuration check reports source questions without a rubric.",
         "compare": "Compare with the scoring rule of source questions",
         "compareHint": "The actual rule is stored on each question. Turn this on so the configuration check warns about source questions whose rule differs from the one below.",
-        "statements": "Statements per question",
-        "statementsHint": "From {min, number} to {max, number}. Changing the count spreads the table evenly again.",
-        "useKindDefault": "Use the exam type's table",
-        "tableLegend": "Points by correct statements (per question: {points})",
-        "correctCount": "{count, plural, one {# correct} other {# correct}}",
-        "lastNotPoints": "All statements correct must earn the full question points ({points}).",
-        "decreasing": "Points must not decrease as more statements are correct.",
         "ruleLegend": "Multiple-answer scoring rule",
         "rules": {
           "ALL_OR_NOTHING": "All or nothing",
@@ -5757,7 +5686,7 @@
       },
       "back": "Back",
       "saveDraftAndExit": "Save draft and exit",
-      "continueToListing": "Continue: Listing",
+      "continueToScoring": "Continue: Scoring",
       "saveAndReturnReview": "Save and return to check",
       "needsCompletionChip": "Needs completion",
       "savedNeedsCompletion": "Draft saved · Structure needs completion.",
@@ -6445,14 +6374,326 @@
         "subjectChoice": "Subject pick"
       }
     },
+    "scoring": {
+      "title": "Scoring",
+      "loading": "Loading the scoring sheet",
+      "errorTitle": "Couldn't load the scoring sheet",
+      "errorDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "conflict": {
+        "title": "Someone else just changed this exam",
+        "description": "The scoring sheet was reloaded with the latest version. Review it and continue editing.",
+        "dismiss": "Dismiss"
+      },
+      "effectNote": "Points are set only in this step; the question bank no longer stores points.",
+      "back": "Back",
+      "saveDraftAndExit": "Save draft and exit",
+      "continue": "Continue: Listing",
+      "saveAndReturnReview": "Save and return to check",
+      "readOnly": "You can only view this exam's scoring sheet.",
+      "saved": "Scoring sheet saved",
+      "errors": {
+        "rows": "Not saved. Check these groups: {rows}",
+        "invalid": "The scoring sheet has invalid values. Check the highlighted fields.",
+        "saveFailed": "Couldn't save the scoring sheet. Try again later."
+      },
+      "source": {
+        "template": "Loaded from template {template} {year} · {scope}",
+        "custom": "Custom exam without a template: set a general rule for the exam, a part or a subject to start.",
+        "migrated": "This scoring sheet was converted from the questions' old points. Rows marked \"Needs confirmation\" must be checked.",
+        "scopes": {
+          "FULL": "Full exam",
+          "PART": "By part",
+          "SUBJECT": "By subject",
+          "TOPIC": "Topic practice"
+        }
+      },
+      "examWide": "Whole exam",
+      "examRule": {
+        "add": "Set general rule",
+        "edit": "Edit general rule",
+        "current": "General rule of the exam: {rule}"
+      },
+      "metrics": {
+        "examTotal": "Maximum score",
+        "partial": "{total} (incomplete)",
+        "incomplete": "some rows can't be computed",
+        "blocking": "Rows blocking publish",
+        "review": "Needs re-check",
+        "confirm": "Needs confirmation"
+      },
+      "blockingNote": "Some rows are not set or incomplete. You can still save the draft, but the exam can't be published yet.",
+      "empty": "This exam has no question groups to score yet.",
+      "emptyAction": "Open Structure and matrix",
+      "partTotal": "Part total: {total}",
+      "partRule": "General rule of the part",
+      "section": "Subject",
+      "sectionRule": "General rule of the subject",
+      "scopeRule": "General rule: {rule}",
+      "columns": {
+        "group": "Question group",
+        "countUnits": "Questions × items",
+        "rule": "Rule and source",
+        "maxPerQuestion": "Max per question",
+        "rowMax": "Group maximum",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "countUnits": "{count} × {units}",
+      "unitsUnknown": "Item count not fixed",
+      "unnamed": "Unnamed group",
+      "custom": "Customized",
+      "notSet": "Not set",
+      "edit": "Edit",
+      "editRow": "Edit points of group {name}",
+      "markReviewed": "Checked",
+      "reviewDiff": "Structure changed: {before} → {after}",
+      "levels": {
+        "ROW": "Own rule of the group",
+        "SECTION": "From the subject's general rule",
+        "PART": "From the part's general rule",
+        "EXAM": "From the exam's general rule"
+      },
+      "basis": {
+        "DOCUMENTED": "Source: official exam documents",
+        "PRACTICE": "Source: practice scale",
+        "INCOMPLETE": "Source: incomplete",
+        "NEEDS_CONFIRMATION": "Source: needs confirmation"
+      },
+      "status": {
+        "ok": "Complete",
+        "unset": "Not set",
+        "incomplete": "Incomplete rule",
+        "review": "Needs re-check",
+        "confirm": "Needs confirmation",
+        "invalid": "Invalid rule",
+        "omitted": "Not scored"
+      },
+      "types": {
+        "SINGLE_CHOICE": "Single choice",
+        "MULTIPLE_CHOICE": "Multiple answers",
+        "TRUE_FALSE": "True/False",
+        "SHORT_ANSWER": "Short answer",
+        "CLOZE": "Fill in the blanks",
+        "MATCHING": "Matching",
+        "ESSAY": "Essay",
+        "QUESTION_SET": "Question set",
+        "UNKNOWN": "Unknown type"
+      },
+      "modes": {
+        "WHOLE_ITEM": "Whole question",
+        "PER_UNIT": "Per item",
+        "COUNT_TABLE": "Table by number of correct items",
+        "MULTI_ANSWER": "Multiple answers with partial credit",
+        "MANUAL": "Manual grading",
+        "QUESTION_POINTS": "Question's old points (converted)"
+      },
+      "modeHints": {
+        "WHOLE_ITEM": "Points only when every item is right; wrong and blank answers get their own values.",
+        "PER_UNIT": "Each correct item, matched pair or blank earns part of the points.",
+        "COUNT_TABLE": "Points by the number of correct items, from none to all.",
+        "MULTI_ANSWER": "The full correct set earns the points; partial levels are set separately.",
+        "MANUAL": "Essay questions are graded by hand; set only the maximum.",
+        "QUESTION_POINTS": "Keeps the old grading by each question version's points. Switch to a new rule and confirm."
+      },
+      "summary": {
+        "none": "No rule",
+        "unset": "?",
+        "WHOLE_ITEM": "Whole question {points} · wrong {wrong} · blank {blank}",
+        "PER_UNIT_UNIT": "Per item: {unit} each",
+        "PER_UNIT_SPLIT": "Per item: {points} split evenly",
+        "COUNT_TABLE": "Levels: {levels}",
+        "MULTI_ANSWER": "Multiple answers {points} · one correct {one} · missing {missing} · mixed {mixed}",
+        "MANUAL": "Manual, up to {points}",
+        "QUESTION_POINTS": "Question's old points (fallback {points})",
+        "child": "{type}: {rule}"
+      },
+      "editor": {
+        "title": "Points of {name}",
+        "rowDescription": "{type} · {count} questions × {units} items",
+        "scopeDescription": "A general rule applies to every group inside that has no rule of its own.",
+        "mode": "Scoring method",
+        "modePlaceholder": "Choose a method",
+        "missing": "Missing: {fields}",
+        "clear": "Remove own rule",
+        "clearUnset": "Clear rule",
+        "childRules": "Rules by child question type",
+        "childRulesHint": "Child questions of other types use the question set rule above.",
+        "childDescription": "{type} child questions in the set",
+        "editChild": "Edit {type} rule",
+        "apply": "Apply"
+      },
+      "fields": {
+        "points": "Points per question",
+        "wrongPoints": "Points when wrong",
+        "blankPoints": "Points when blank",
+        "perUnitBy": "How to enter item points",
+        "perUnitByUnit": "Points per item",
+        "perUnitByQuestion": "Question points, split evenly across items",
+        "unitPoints": "Points per item",
+        "unitsHint": "Each question has {units} items.",
+        "splitUnitsHint": "Split evenly across {units} items.",
+        "levels": "Level table",
+        "levelsHint": "Points for 0, 1, 2… correct items. A level can't be lower than the one before.",
+        "levelLabel": "{count} correct",
+        "levelsSize": "Questions have {units} items, so {units} + 1 levels are needed; the table has {levels}.",
+        "multiFull": "Points for the full correct set",
+        "multi": {
+          "oneCorrect": "Only one correct answer chosen",
+          "missing": "Correct answers missing, no wrong ones",
+          "mixed": "A wrong answer chosen"
+        },
+        "manualPoints": "Maximum points",
+        "questionPoints": "This group is graded by each question's old points. Choose another method to replace it.",
+        "splitTotal": "Enter the group total and split evenly",
+        "groupTotal": "Group total",
+        "groupTotalHint": "Split evenly across {count} scored questions.",
+        "splitEach": "{each} points per question.",
+        "splitInexact": "Doesn't divide evenly: about {each} per question. Check the precision before saving."
+      },
+      "missingFields": {
+        "mode": "method",
+        "points": "points",
+        "wrongPoints": "points when wrong",
+        "blankPoints": "points when blank",
+        "unitPoints": "points per item",
+        "levels": "level table",
+        "multiAnswer_oneCorrect": "one-correct level",
+        "multiAnswer_missing": "missing level",
+        "multiAnswer_mixed": "mixed level",
+        "children": "child question rules"
+      },
+      "issues": {
+        "SCORING_RULE_MISSING": "Points not set",
+        "SCORING_RULE_INCOMPLETE": "Incomplete rule",
+        "SCORING_NEEDS_REVIEW": "Structure changed, needs re-check",
+        "SCORING_NEEDS_CONFIRMATION": "Needs confirmation",
+        "SCORING_BASIS_INCOMPLETE": "Scoring source incomplete",
+        "SCORING_MODE_TYPE": "Method doesn't fit the question type",
+        "SCORING_LEVELS_SIZE": "Level count doesn't match the item count",
+        "SCORING_LEVELS_ORDER": "A level is lower than the one before",
+        "SCORING_UNITS_UNKNOWN": "Item count unknown, so the maximum can't be computed",
+        "SCORING_MAX_NOT_POSITIVE": "The maximum must be greater than 0",
+        "SCORING_TOTAL_SPLIT_INEXACT": "Total {a0} doesn't divide evenly across {a1} questions",
+        "SCORING_BAND_INVALID": "Invalid band",
+        "SCORING_BAND_OVERLAP": "Bands overlap",
+        "SCORING_BAND_GAP": "Bands leave a gap",
+        "UNKNOWN": "The scoring sheet has an issue to check"
+      },
+      "restore": {
+        "exam": "Restore defaults",
+        "part": "Restore part",
+        "section": "Restore subject",
+        "row": "Restore defaults of group {name}",
+        "saveFirst": "Save your changes before restoring",
+        "title": "Restore default scoring",
+        "description": "Scope: {scope}. The rows below will take the template's values again.",
+        "loading": "Loading preview",
+        "nothing": "No row differs from the defaults.",
+        "columns": {
+          "group": "Question group",
+          "current": "Current",
+          "defaults": "Default"
+        },
+        "max": "Max per question: {max}",
+        "confirm": "Restore {count} rows",
+        "done": "Defaults restored",
+        "failed": "Couldn't restore. Try again later.",
+        "loadFailed": "Couldn't preview what will change.",
+        "conflict": "The exam just changed. Close this dialog, reload and try again."
+      },
+      "settings": {
+        "title": "Rounding and bands",
+        "description": "Component points add up exactly; only the final score is rounded, once.",
+        "scale": "Decimals of the final score",
+        "scaleOption": "{scale} decimals",
+        "roundingMode": "Rounding",
+        "roundingModes": {
+          "HALF_UP": "Round half up",
+          "HALF_EVEN": "Round half to even",
+          "DOWN": "Truncate"
+        },
+        "bandBasis": "Band based on",
+        "bandBases": {
+          "RAW": "Score before rounding",
+          "ROUNDED": "Rounded score"
+        },
+        "bands": "Bands",
+        "noBands": "This exam uses no bands.",
+        "bandFrom": "From",
+        "bandTo": "To",
+        "bandLabel": "Label",
+        "addBand": "Add band",
+        "removeBand": "Remove band {index}"
+      },
+      "trial": {
+        "title": "Trial grading",
+        "description": "Enter sample results per question; the server grades with the same engine as real exams, using the saved scoring sheet.",
+        "descriptionDraft": "Grading with the unsaved scoring sheet on screen, using the same engine as real exams.",
+        "noRows": "No question groups to try yet.",
+        "group": "Question group",
+        "correctUnits": "Correct items (of {units})",
+        "correctSelected": "Correct answers chosen",
+        "wrongSelected": "Wrong answers chosen",
+        "totalCorrect": "Correct answers of the question",
+        "outcome": "Result",
+        "outcomes": {
+          "correct": "Correct",
+          "wrong": "Wrong",
+          "blank": "Blank"
+        },
+        "remove": "Remove question {index}",
+        "add": "Add question",
+        "run": "Grade",
+        "failed": "Couldn't run the trial. Try again later.",
+        "lineScore": "{earned} / {max} points",
+        "reasons": {
+          "CORRECT": "fully correct",
+          "WRONG": "wrong",
+          "BLANK": "blank",
+          "UNITS": "by correct items",
+          "LEVEL": "by level table",
+          "MULTI_FULL": "full correct set",
+          "MULTI_ONE_CORRECT": "only one correct answer",
+          "MULTI_MISSING": "correct answers missing",
+          "MULTI_MIXED": "a wrong answer chosen",
+          "MANUAL": "awaiting manual grading",
+          "QUESTION_POINTS": "by the question's old points",
+          "RULE_MISSING": "no rule, so 0",
+          "UNKNOWN": "unknown reason"
+        },
+        "total": "Total",
+        "max": "Maximum",
+        "rounded": "After rounding",
+        "band": "Band",
+        "noBand": "No band"
+      },
+      "review": {
+        "title": "Scoring",
+        "loading": "Loading the scoring sheet",
+        "error": "Couldn't load the scoring sheet.",
+        "blocking": "{count} rows block publishing",
+        "ready": "Complete",
+        "review": "{count} rows need re-check",
+        "examTotal": "Exam maximum",
+        "incomplete": "Incomplete",
+        "byOption": "By option",
+        "notSet": "Not set",
+        "option": "Option {name}",
+        "open": "Open Scoring"
+      },
+      "close": "Close",
+      "cancel": "Cancel"
+    },
     "editor": {
       "backToList": "Exam list",
       "tabsLabel": "Exam sections",
       "tabs": {
         "general": "1. General information",
         "structure": "2. Structure and matrix",
-        "listing": "3. Listing",
-        "review": "4. Check, preview and publish",
+        "scoring": "3. Scoring",
+        "listing": "4. Listing",
+        "review": "5. Check, preview and publish",
         "versions": "Version history"
       },
       "structureSummaryLabel": "Structure summary",
@@ -6768,6 +7009,8 @@
         },
         "listing": "The listing is not ready to publish:",
         "listingLink": "Edit listing",
+        "scoring": "The scoring sheet has rows that are not set or incomplete, so the exam can't be published.",
+        "scoringLink": "Open Scoring",
         "PATH_NOT_VALID": "A choice path is no longer valid. Check the configuration again, then publish.",
         "checkRequired": {
           "NO_CHECK": "The exam has not been checked yet. Check the configuration, then publish.",
@@ -7350,12 +7593,13 @@
         "allHint": "Draws at random from all valid sources of the subject. Questions without a MAPID can still be picked.",
         "legend": "Knowledge scope",
         "matrix": "By MAPID matrix",
-        "matrixHint": "Add rules for the whole subject or for one question group. The remaining positions are drawn at random.",
         "paused": "{count, plural, one {# rule paused} other {# rules paused}}",
         "pausedHint": "The rules stay in the draft; choose “By MAPID matrix” again to apply them.",
         "pausedInvalid": "{count, plural, one {# rule points to a deleted group} other {# rules point to deleted groups}}. Switch to “By MAPID matrix” to fix or delete the rules before saving."
       },
       "rule": "Rule",
+      "scope": "Scope",
+      "scopeUnits": "{count, plural, one {# question} other {# questions}}",
       "scopeKind": "{kind, select, SET {All question sets} other {All single questions}}",
       "scopeDeleted": "Deleted group",
       "scopeSubject": "Whole subject",
@@ -8245,7 +8489,6 @@
         },
         "errors": {
           "KIND_ANSWER_TYPE_NOT_ALLOWED": "Question type {type} is not allowed for this exam kind",
-          "KIND_POINTS_FIXED": "Points per question are fixed at {points, number} for this exam kind",
           "CHILD_CONDITION_SIZE_FIXED": "Position conditions need a fixed set size",
           "CHILD_CONDITION_OUT_OF_SET": "Conditions at positions {positions} no longer exist with size {size, number}",
           "CHILD_TYPE_COVERAGE": "Answer types do not cover positions {positions}",

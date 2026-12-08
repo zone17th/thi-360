@@ -135,7 +135,7 @@ function ResultRows({ question, result }: { question: QuestionDetail; result: Qu
               <span>{t("rowChild", { number: index + 1 })}</span>
               <span className="flex items-center gap-2">
                 <span className="text-caption text-text-secondary tabular-nums">
-                  {t("childPoints", { earned: scoreText(childResult.earned), max: roundScore(childResult.max) })}
+                  {t("childCorrect", { earned: scoreText(childResult.earned), max: roundScore(childResult.max) })}
                 </span>
                 <StatusChip tone={RESULT_TONE[childResult.state]}>{t(`state.${childResult.state}`)}</StatusChip>
               </span>
@@ -158,7 +158,7 @@ function ResultRows({ question, result }: { question: QuestionDetail; result: Qu
       {result.parts.map((part, index) => (
         <li key={part.key} className="flex flex-wrap items-center justify-between gap-2 text-body text-text">
           <span>{label(index)}</span>
-          <ResultMark part={part} state={part.state} />
+          <ResultMark state={part.state} />
         </li>
       ))}
     </ul>

@@ -34,6 +34,8 @@ export const SERVER_FIELD_ERROR_CODES = [
   "POINTS_TOO_MANY_DECIMALS",
   "POINTS_TOO_LARGE",
   "SCORE_TABLE_INVALID",
+  /** UNI-3061: yêu cầu còn mang điểm; biểu mẫu không có ô điểm nên lỗi hiện ở dải thông báo. */
+  "QUESTION_POINTS_REMOVED",
   "MATH_UNBALANCED",
   "CATALOG_VALUE_UNKNOWN",
 ] as const;
@@ -59,16 +61,15 @@ export function serverErrorKey(code: string): string {
  * `children.N` của câu chùm (tiền tố `child`); đường dẫn ngoài danh sách này không có chỗ hiện lỗi.
  */
 const RENDERED_FORM_PATHS: readonly RegExp[] = [
-  /^(content|solution|commonMistakes|points|subjectCode|gradeCode|difficultyCode|knowledge|children)$/,
-  /^children\.\d+\.(content|solution|points|knowledge)$/,
+  /^(content|solution|commonMistakes|subjectCode|gradeCode|difficultyCode|knowledge|children)$/,
+  /^children\.\d+\.(content|solution|knowledge)$/,
   /^(children\.\d+\.)?body\.(options|statements|blanks|left|rubric|sampleAnswer|gradingGuide|wordLimit)$/,
   /^body\.blankNumberStart$/,
   /^(children\.\d+\.)?body\.options\.\d+\.content$/,
-  /^(children\.\d+\.)?body\.statements\.\d+\.(content|answer|points)$/,
-  /^(children\.\d+\.)?body\.scoreTable\.\d+$/,
-  /^(children\.\d+\.)?body\.blanks\.\d+\.(points|answers)$/,
+  /^(children\.\d+\.)?body\.statements\.\d+\.(content|answer)$/,
+  /^(children\.\d+\.)?body\.blanks\.\d+\.answers$/,
   /^(children\.\d+\.)?body\.blanks\.\d+\.answers\.\d+\.value$/,
-  /^(children\.\d+\.)?body\.left\.\d+\.(content|rightId|points)$/,
+  /^(children\.\d+\.)?body\.left\.\d+\.(content|rightId)$/,
   /^(children\.\d+\.)?body\.rubric\.\d+\.(description|points)$/,
 ];
 
@@ -76,7 +77,7 @@ const RENDERED_FORM_PATHS: readonly RegExp[] = [
 const BODY_SECTIONS: Record<string, readonly string[]> = {
   SINGLE_CHOICE: ["options"],
   MULTIPLE_CHOICE: ["options"],
-  TRUE_FALSE: ["statements", "scoreTable"],
+  TRUE_FALSE: ["statements"],
   SHORT_ANSWER: ["blanks"],
   CLOZE: ["blanks"],
   MATCHING: ["left"],
@@ -99,7 +100,9 @@ function toRenderedCandidate(path: string, scope: string, getValue: (path: strin
       : [];
     const index = pair[1] === undefined ? undefined : chosen[Number(pair[1])];
     if (index === undefined) return `${scope}body.left`;
-    return `${scope}body.left.${index}.${pair[2] === "points" ? "points" : "rightId"}`;
+    // Điểm cặp không còn ô trên biểu mẫu (UNI-3061): lỗi điểm không có chỗ hiện, để rơi xuống dải thông báo.
+    if (pair[2] === "points") return path;
+    return `${scope}body.left.${index}.rightId`;
   }
   if (/^body\.answers(\.\d+)?$/.test(rest)) return `${scope}body.blanks.0.answers`;
   if (rest === "body.passage") return `${scope}content`;

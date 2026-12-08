@@ -729,6 +729,7 @@ function UsersListContent({
           columns={columns}
           data={items}
           getRowId={(row) => row.id}
+          rowHref={(row) => `/users/${row.id}`}
           loading={usersQuery.isLoading}
           refreshing={usersQuery.isPlaceholderData && !isOfflineStale}
           selection={

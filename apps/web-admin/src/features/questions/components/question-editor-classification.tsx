@@ -6,7 +6,6 @@ import {
   ComboboxMenu,
   FormField,
   IconButton,
-  Input,
   Select,
 } from "@thi360/ui";
 import { ChevronDown, Network, Plus, X } from "lucide-react";
@@ -16,24 +15,18 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { KnowledgePickerDialog } from "@/features/content/components/knowledge-picker-dialog";
 import { indexKnowledge, knowledgeName, knowledgePath } from "@/features/content/knowledge-tree";
 import type { ContentReference } from "@/features/content/types";
-import { pointsTotal, questionSetPoints, type QuestionEditorValues } from "../editor-form";
+import type { QuestionEditorValues } from "../editor-form";
 import { EditorSection, FieldErrorText, useAnnounce, useEditorError } from "./question-editor-shared";
 
 /**
- * Khối Phân loại: môn, khối, mức độ, điểm, năng lực (V-ACT, không bắt buộc), kiến thức (MAPID, có kiến thức chính) và
+ * Khối Phân loại: môn, khối, mức độ, năng lực (V-ACT, không bắt buộc), kiến thức (MAPID, có kiến thức chính) và
  * nhãn.
  */
 export function ClassificationSection({ reference }: { reference: ContentReference }) {
   const t = useTranslations("questions.editor.classification");
   const tErrors = useTranslations("questions.editor.errors");
   const titleId = useId();
-  const { control, register, setValue, formState, trigger } = useFormContext<QuestionEditorValues>();
-  const type = useWatch({ control, name: "type" });
-  const children = useWatch({ control, name: "children" }) ?? [];
-  const blanks = useWatch({ control, name: "body.blanks" }) ?? [];
-  const isSet = type === "QUESTION_SET";
-  const isCloze = type === "CLOZE";
-  const pointsError = useEditorError("points");
+  const { control, setValue, formState, trigger } = useFormContext<QuestionEditorValues>();
 
   const catalogSelect = (name: "subjectCode" | "gradeCode" | "difficultyCode", options: ContentReference["subjects"]) => (
     <Controller
@@ -69,28 +62,6 @@ export function ClassificationSection({ reference }: { reference: ContentReferen
         {catalogSelect("subjectCode", reference.subjects)}
         {catalogSelect("gradeCode", reference.grades)}
         {catalogSelect("difficultyCode", reference.difficulties)}
-        {isSet || isCloze ? (
-          <FormField label={t("pointsTotal")} hint={t(isSet ? "pointsTotalHint" : "pointsTotalClozeHint")}>
-            {(controlProps) => (
-              <Input
-                {...controlProps}
-                value={String(isSet ? questionSetPoints(children) : pointsTotal(blanks.map((blank) => blank.points)))}
-                readOnly
-              />
-            )}
-          </FormField>
-        ) : (
-          <FormField
-            label={t("points")}
-            required
-            hint={t("pointsHint")}
-            error={pointsError}
-          >
-            {(controlProps) => (
-              <Input {...controlProps} inputMode="decimal" autoComplete="off" {...register("points")} />
-            )}
-          </FormField>
-        )}
         <OptionalCatalogField
           name="taskTypeCode"
           label={t("taskType")}

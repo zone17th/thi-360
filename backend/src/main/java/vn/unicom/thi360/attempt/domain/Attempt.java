@@ -109,6 +109,11 @@ public class Attempt {
     @Column(name = "edit_session_seen_at")
     private Instant editSessionSeenAt;
 
+    /** UNI-3061: rounding and bands of the exam's scoring, frozen at start; null = old rounding (2 places, half up). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "scoring_settings", columnDefinition = "jsonb")
+    private vn.unicom.thi360.exam.spi.ScoringSettings scoringSettings;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "last_position", columnDefinition = "jsonb")
     private Map<String, Object> lastPosition;
@@ -575,5 +580,13 @@ public class Attempt {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public vn.unicom.thi360.exam.spi.ScoringSettings getScoringSettings() {
+        return scoringSettings;
+    }
+
+    public void freezeScoringSettings(vn.unicom.thi360.exam.spi.ScoringSettings settings) {
+        this.scoringSettings = settings;
     }
 }

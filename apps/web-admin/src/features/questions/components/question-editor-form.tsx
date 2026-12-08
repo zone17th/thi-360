@@ -116,7 +116,7 @@ export function QuestionEditorForm(props: QuestionEditorFormProps) {
   const locale = useUiLocale();
   const methods = useForm<QuestionEditorValues>({
     resolver: zodResolver(questionEditorSchema),
-    defaultValues: question ? toEditorValues(question, locale) : emptyEditorValues(type, locale),
+    defaultValues: question ? toEditorValues(question, locale) : emptyEditorValues(type),
     mode: "onTouched",
     shouldFocusError: false,
   });

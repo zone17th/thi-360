@@ -20,8 +20,9 @@ beforeEach(() => {
 const TAB_NAMES = [
   "1. Thông tin chung",
   "2. Cấu trúc và ma trận",
-  "3. Thông tin bán",
-  "4. Kiểm tra, xem trước và công bố",
+  "3. Thiết lập điểm",
+  "4. Thông tin bán",
+  "5. Kiểm tra, xem trước và công bố",
 ];
 
 async function tabs(pathname: string, options?: Parameters<typeof renderWithProviders>[1]) {
@@ -32,11 +33,11 @@ async function tabs(pathname: string, options?: Parameters<typeof renderWithProv
 }
 
 describe("tab Thông tin bán: vị trí và địa chỉ", () => {
-  it("nằm giữa Cấu trúc và Kiểm tra, mở được bằng /exams/[id]/listing; Lịch sử phiên bản nằm ở đầu trang", async () => {
+  it("nằm giữa Thiết lập điểm và Kiểm tra, mở được bằng /exams/[id]/listing; Lịch sử phiên bản nằm ở đầu trang", async () => {
     const links = await tabs(`/exams/${EXAM_ID}/listing`);
 
     expect(links.map((link) => link.textContent)).toEqual(TAB_NAMES);
-    const listing = links[2]!;
+    const listing = links[3]!;
     expect(listing).toHaveAttribute("href", `/exams/${EXAM_ID}/listing`);
     expect(listing).toHaveAttribute("aria-current", "page");
     expect(links.filter((link) => link.getAttribute("aria-current") === "page")).toEqual([listing]);
@@ -47,11 +48,12 @@ describe("tab Thông tin bán: vị trí và địa chỉ", () => {
     expect(screen.getByText("nội dung trang con")).toBeInTheDocument();
   });
 
-  it("4 bước chính giữ địa chỉ cũ, Lịch sử phiên bản vẫn mở /versions", async () => {
+  it("5 bước chính: bước Thiết lập điểm mở /scoring, các bước cũ giữ địa chỉ cũ, Lịch sử phiên bản vẫn mở /versions", async () => {
     const links = await tabs(`/exams/${EXAM_ID}/structure`);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       `/exams/${EXAM_ID}`,
       `/exams/${EXAM_ID}/structure`,
+      `/exams/${EXAM_ID}/scoring`,
       `/exams/${EXAM_ID}/listing`,
       `/exams/${EXAM_ID}/review`,
     ]);
@@ -63,19 +65,20 @@ describe("tab Thông tin bán: vị trí và địa chỉ", () => {
     expect(links.map((link) => link.textContent)).toEqual([
       "1. General information",
       "2. Structure and matrix",
-      "3. Listing",
-      "4. Check, preview and publish",
+      "3. Scoring",
+      "4. Listing",
+      "5. Check, preview and publish",
     ]);
     expect(screen.getByRole("link", { name: "Version history" })).toHaveAttribute("href", `/exams/${EXAM_ID}/versions`);
   });
 
   it("danh sách tab và hàm đường dẫn", () => {
-    expect([...EXAM_EDITOR_TABS]).toEqual(["general", "structure", "listing", "review"]);
+    expect([...EXAM_EDITOR_TABS]).toEqual(["general", "structure", "scoring", "listing", "review"]);
     expect(examTabHref("a b", "listing")).toBe("/exams/a%20b/listing");
     expect(examTabHref("x", "general")).toBe("/exams/x");
     expect(examTabFromPathname("/exams/x/listing")).toBe("listing");
     expect(examTabFromPathname("/exams/x/listing/")).toBe("listing");
-    for (const tab of ["structure", "review", "versions"] as const) {
+    for (const tab of ["structure", "scoring", "review", "versions"] as const) {
       expect(examTabFromPathname(`/exams/x/${tab}`)).toBe(tab);
     }
     expect(examTabFromPathname("/exams/x")).toBe("general");

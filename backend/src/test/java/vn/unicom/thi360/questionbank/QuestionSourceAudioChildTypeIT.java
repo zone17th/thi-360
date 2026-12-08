@@ -86,7 +86,7 @@ class QuestionSourceAudioChildTypeIT extends AbstractIntegrationTest {
 
     private static QuestionSourcePort.Filter filter(UUID subject, QuestionType type, AudioRequirement audio,
             ItemShape shape, List<ChildCondition> conditions) {
-        return new QuestionSourcePort.Filter(subject, null, null, type, null, null, List.of(), List.of(), null,
+        return new QuestionSourcePort.Filter(subject, null, null, type, null, null, List.of(), List.of(),
                 shape, null, conditions, List.of(), List.of(), List.of(), null, List.of(), audio);
     }
 
@@ -172,7 +172,7 @@ class QuestionSourceAudioChildTypeIT extends AbstractIntegrationTest {
         var any = filter(subject, QuestionType.SINGLE_CHOICE, AudioRequirement.ANY, null, null);
         var unset = filter(subject, QuestionType.SINGLE_CHOICE, null, null, null);
         var legacy = new QuestionSourcePort.Filter(subject, null, null, QuestionType.SINGLE_CHOICE, null, null,
-                List.of(), List.of(), null, null, null, null);
+                List.of(), List.of(), null, null, null);
         assertThat(unset.audioRequirement()).isEqualTo(AudioRequirement.ANY);
         for (var f : List.of(any, unset, legacy)) {
             assertThat(accepted(f)).containsExactlyInAnyOrder(withAudio, plain, withPdf);

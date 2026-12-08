@@ -273,7 +273,7 @@ export async function openQuestionPreview(page: Page, id: string): Promise<Locat
 export interface ExamBlockSpec {
   subjectCode: string;
   questionType: string;
-  /** Tổng điểm của các câu trong khối: thang điểm của bài thi phải khớp để đề sinh được. */
+  /** Thang điểm (`maxScore`) của bài thi; điểm từng câu nằm ở biểu điểm của bài (UNI-3061). */
   points: number;
   leafId: string;
   /** Chùm: số bộ và số câu mỗi bộ. */
@@ -321,7 +321,6 @@ export async function generateExamPreview(page: Page, admin: AdminApi, block: Ex
               ...(block.setCount && block.setSize
                 ? { questionCount: count * block.setSize, setCount: count, setSize: block.setSize }
                 : { questionCount: 1 }),
-              requiredPointsPerQuestion: block.points / (block.setCount && block.setSize ? block.setCount * block.setSize : 1),
               knowledgeScope: { nodeIds: [block.leafId] },
             },
           ],

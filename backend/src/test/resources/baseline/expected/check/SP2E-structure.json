@@ -179,7 +179,7 @@
         "setSize" : null,
         "subjectCode" : "TOAN"
       }, {
-        "available" : "n:9",
+        "available" : "n:10",
         "availableSets" : null,
         "blockId" : "b-sp2e-tf",
         "blockName" : "Đúng/Sai",

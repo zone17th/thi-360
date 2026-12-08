@@ -458,6 +458,9 @@ public class AttemptStartService {
                         plan.totalMaxScore(),
                         idempotencyKey,
                         now);
+        // UNI-3061: a new attempt freezes the version's rounding and bands; in-progress ones keep theirs.
+        publishedExamPort.loadScoring(serving.examId(), version.versionNo())
+                .ifPresent(scoring -> attempt.freezeScoringSettings(scoring.settings()));
         attemptRepository.saveAndFlush(attempt);
 
         GenerationJob job =
@@ -523,6 +526,10 @@ public class AttemptStartService {
                 generatedByPartCode.put(gp.partCode(), gp);
             }
 
+            Map<String, vn.unicom.thi360.exam.spi.ScoringRule> blockRules = publishedExamPort
+                    .loadScoring(job.examId(), job.examVersionNo())
+                    .map(PublishedExamPort.PublishedScoring::rules)
+                    .orElse(Map.of());
             Map<String, AssembledPart> assembledByPartCode = new LinkedHashMap<>();
             int nextDisplayNo = 1;
             for (PlannedPart pp : job.plannedParts()) {
@@ -536,7 +543,7 @@ public class AttemptStartService {
                 }
                 long partSeed = mixSeed(job.seed(), pp.ord());
                 AssembledPart assembled =
-                        paperAssembler.assemble(gp, versionMap, Map.of(), partSeed, nextDisplayNo);
+                        paperAssembler.assemble(gp, versionMap, Map.of(), partSeed, nextDisplayNo, blockRules);
                 nextDisplayNo = assembled.nextDisplayNo();
                 assembledByPartCode.put(pp.partCode(), assembled);
             }
@@ -884,6 +891,7 @@ public class AttemptStartService {
                             src.questionType(),
                             src.pointsMax(),
                             src.optionOrder(), src.issuedMapids());
+            entity.freezeScoringRule(src.scoringRule());
             if (parentId == null) {
                 rootItems.add(entity);
             } else {

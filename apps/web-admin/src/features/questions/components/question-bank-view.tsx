@@ -68,7 +68,6 @@ const DROP_LOW_PRIORITY_COLUMNS = [
   "@container",
   "@max-[111rem]:[&_:is(th,td):has([data-col=updated])]:hidden",
   "@max-[103rem]:[&_:is(th,td):has([data-col=author])]:hidden",
-  "@max-[93rem]:[&_:is(th,td):has([data-col=points])]:hidden",
   "@max-[87rem]:[&_:is(th,td):has([data-col=type])]:hidden",
   "@max-[87rem]:[&_:is(th,td):has([data-col=difficulty])]:hidden",
 ].join(" ");
@@ -196,7 +195,7 @@ export function QuestionBankView({ deps }: QuestionBankViewProps) {
                 <span className="line-clamp-2">{item.contentPreview}</span>
               </Link>
               <span className="text-caption text-text-muted tabular-nums">
-                {t("list.rowMeta", { code: item.code, points: item.points })}
+                {item.code}
               </span>
               <span className={cn("text-caption text-text-muted", NARROW_SUMMARY)}>
                 {contentT(`questionType.${item.type}`)} · {lookup.difficulty(item.difficultyCode)}
@@ -245,17 +244,6 @@ export function QuestionBankView({ deps }: QuestionBankViewProps) {
         header: t("list.table.knowledge"),
         enableSorting: false,
         cell: ({ row }) => <KnowledgeCell item={row.original} index={knowledgeIndex} />,
-      },
-      {
-        id: "points",
-        accessorKey: "points",
-        header: () => <span data-col="points">{t("list.table.points")}</span>,
-        meta: { label: t("list.table.points") },
-        cell: ({ row }) => (
-          <span data-col="points" className="block text-end tabular-nums text-text">
-            {format.number(row.original.points)}
-          </span>
-        ),
       },
       {
         id: "status",
@@ -346,7 +334,6 @@ export function QuestionBankView({ deps }: QuestionBankViewProps) {
                     : primary.code
                   : t("list.noKnowledge"),
               },
-              { label: t("list.table.points"), value: format.number(item.points) },
               { label: t("list.table.author"), value: item.createdBy.name },
               { label: t("list.table.updated"), value: format.dateTime(new Date(item.updatedAt), "date") },
             ]}
@@ -458,6 +445,7 @@ export function QuestionBankView({ deps }: QuestionBankViewProps) {
             columns={columns}
             data={items}
             getRowId={(row) => row.id}
+            rowHref={(row) => `/questions/${encodeURIComponent(row.id)}`}
             loading={listQuery.isLoading}
             loadingRows={filters.size}
             refreshing={listQuery.isPlaceholderData}

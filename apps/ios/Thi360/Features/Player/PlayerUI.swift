@@ -226,6 +226,20 @@ struct SubmitSummaryUI: Equatable, Sendable {
     let essayWarnings: [EssayUnderLimitUI]
 }
 
+struct ClosedSummaryUI: Equatable, Sendable {
+    let examKindCode: String?
+    let singleComponentCode: String?
+    let scope: String?
+    let partCode: String?
+    let singlePartName: String?
+    let attemptNo: Int?
+    let attemptState: Components.Schemas.AttemptStateResponse.statePayload?
+    let startedAt: Date?
+    let finishedAt: Date?
+    let answeredCount: Int
+    let totalCount: Int
+}
+
 struct ChoicePanelUI: Equatable, Sendable {
     let partId: PartID
     let partOrd: Int
@@ -301,6 +315,7 @@ struct PlayerUI: Equatable, Sendable {
     let activeDialog: PlayerDialog
     let finishPartSummary: FinishPartSummaryUI?
     let submitSummary: SubmitSummaryUI?
+    let closedSummary: ClosedSummaryUI?
     let commandState: CommandState
     let subjectsByCode: [String: Components.Schemas.ChoiceSubjectView]
 
@@ -641,10 +656,20 @@ struct PlayerUI: Equatable, Sendable {
         }
 
         let resolvedClosedReason: ClosedReason?
+        let closedSummary: ClosedSummaryUI?
         if surface == .closed {
             resolvedClosedReason = state.closed ?? attempt.flatMap(PartSelection.inferClosedReason(from:)) ?? .submitted
+            closedSummary = attempt.map {
+                buildClosedSummary(
+                    sortedParts: sortedParts,
+                    attempt: $0,
+                    state: state,
+                    bodies: bodies
+                )
+            }
         } else {
             resolvedClosedReason = state.closed
+            closedSummary = nil
         }
 
         return PlayerUI(
@@ -691,6 +716,7 @@ struct PlayerUI: Equatable, Sendable {
             activeDialog: effectiveDialog,
             finishPartSummary: finishPartSummary,
             submitSummary: submitSummary,
+            closedSummary: closedSummary,
             commandState: state.command,
             subjectsByCode: subjectsByCode
         )
@@ -1106,6 +1132,55 @@ struct PlayerUI: Equatable, Sendable {
                 ? EssayStatusSummaryUI(totalWords: totalEssayWords, hasUnsavedWords: hasUnsavedEssay)
                 : nil,
             essayWarnings: essayWarnings
+        )
+    }
+
+    private static func buildClosedSummary(
+        sortedParts: [Components.Schemas.AttemptPartStateView],
+        attempt: Components.Schemas.AttemptStateResponse,
+        state: EngineState,
+        bodies: [ItemID: AttemptQuestionBodyValue]
+    ) -> ClosedSummaryUI {
+        var answered = 0
+        var total = 0
+        var seenComponentCodes = Set<String>()
+        var distinctComponentCodes: [String] = []
+        for part in sortedParts {
+            for item in part.items ?? [] {
+                if let code = trimmedNonEmpty(item.componentCode), seenComponentCodes.insert(code).inserted {
+                    distinctComponentCodes.append(code)
+                }
+            }
+            let leaves = UnitGrouping.leafItems(in: part)
+            if !leaves.isEmpty {
+                for leaf in leaves {
+                    guard let id = leaf.itemId else { continue }
+                    total += 1
+                    if Completion.of(item: leaf, value: state.answers[id]?.value, bodies: bodies) != .blank {
+                        answered += 1
+                    }
+                }
+            } else {
+                total += max(0, Int(part.questionCount ?? 0))
+            }
+        }
+
+        let latestPartClosedAt = sortedParts.compactMap(\.closedAt).max()
+        let resolvedFinishedAt = state.finishedAt ?? latestPartClosedAt
+        let singlePartName = sortedParts.count == 1 ? trimmedNonEmpty(sortedParts[0].partName) : nil
+
+        return ClosedSummaryUI(
+            examKindCode: trimmedNonEmpty(attempt.examKindCode),
+            singleComponentCode: distinctComponentCodes.count == 1 ? distinctComponentCodes.first : nil,
+            scope: trimmedNonEmpty(attempt.scope),
+            partCode: trimmedNonEmpty(attempt.partCode),
+            singlePartName: singlePartName,
+            attemptNo: attempt.attemptNo.map(Int.init),
+            attemptState: attempt.state,
+            startedAt: attempt.startedAt,
+            finishedAt: resolvedFinishedAt,
+            answeredCount: answered,
+            totalCount: total
         )
     }
 

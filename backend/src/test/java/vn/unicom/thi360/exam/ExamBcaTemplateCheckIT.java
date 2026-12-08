@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
@@ -52,7 +51,7 @@ class ExamBcaTemplateCheckIT extends AbstractIntegrationTest {
         var pronunciation = jdbc.queryForList("""
                 select q.id from questionbank.question q
                 where q.parent_id is null and q.deleted_at is null and q.status = 'READY'
-                    and q.type = 'SINGLE_CHOICE' and q.points = 0.75
+                    and q.type = 'SINGLE_CHOICE'
                     and q.subject_item_id = (select i.id from catalog.catalog_item i
                         join catalog.catalog_group g on g.id = i.group_id
                         where g.code = 'SUBJECT' and i.code = 'ANH')
@@ -88,32 +87,32 @@ class ExamBcaTemplateCheckIT extends AbstractIntegrationTest {
     }
 
     private void bank() throws Exception {
-        question("VAN", "G12", "ESSAY", 1, new BigDecimal("25"), "VAN_NGHI_LUAN_XA_HOI");
+        question("VAN", "G12", "ESSAY", 1, "VAN_NGHI_LUAN_XA_HOI");
         singles("TOAN", "G10", 4); singles("TOAN", "G11", 7); singles("TOAN", "G12", 16);
-        for (int i = 0; i < 5; i++) question("TOAN", "G12", "SHORT_ANSWER", 1, BigDecimal.ONE, null);
-        question("TOAN", "G12", "QUESTION_SET", 3, BigDecimal.ONE, null);
+        for (int i = 0; i < 5; i++) question("TOAN", "G12", "SHORT_ANSWER", 1, null);
+        question("TOAN", "G12", "QUESTION_SET", 3, null);
         singles("SU", "G10", 1); singles("SU", "G11", 2); singles("SU", "G12", 4);
-        question("SU", "G12", "QUESTION_SET", 3, BigDecimal.ONE, "SU_TU_LIEU_LICH_SU");
-        question("ANH", "G12", "SINGLE_CHOICE", 1, new BigDecimal("0.75"), "ANH_PHAT_AM");
-        question("ANH", "G12", "SINGLE_CHOICE", 1, new BigDecimal("0.75"), "ANH_TRONG_AM");
-        for (int i = 0; i < 8; i++) question("ANH", "G12", "SINGLE_CHOICE", 1, new BigDecimal("0.75"), "ANH_TU_VUNG_NGU_PHAP");
-        question("ANH", "G12", "QUESTION_SET", 5, new BigDecimal("0.75"), "ANH_DOC_DIEN");
-        question("ANH", "G12", "QUESTION_SET", 5, new BigDecimal("0.75"), "ANH_DOC_HIEU");
+        question("SU", "G12", "QUESTION_SET", 3, "SU_TU_LIEU_LICH_SU");
+        question("ANH", "G12", "SINGLE_CHOICE", 1, "ANH_PHAT_AM");
+        question("ANH", "G12", "SINGLE_CHOICE", 1, "ANH_TRONG_AM");
+        for (int i = 0; i < 8; i++) question("ANH", "G12", "SINGLE_CHOICE", 1, "ANH_TU_VUNG_NGU_PHAP");
+        question("ANH", "G12", "QUESTION_SET", 5, "ANH_DOC_DIEN");
+        question("ANH", "G12", "QUESTION_SET", 5, "ANH_DOC_HIEU");
         for (String subject : new String[]{"LY", "HOA", "SINH", "DIA"}) {
             int g10 = "HOA".equals(subject) ? 3 : 2;
             int g11 = "DIA".equals(subject) ? 1 : 3;
             singles(subject, "G10", g10); singles(subject, "G11", g11);
             singles(subject, "G12", 12 - g10 - g11);
-            question(subject, "G12", "QUESTION_SET", 3, BigDecimal.ONE, null);
+            question(subject, "G12", "QUESTION_SET", 3, null);
         }
     }
     private void singles(String subject, String grade, int count) throws Exception {
-        for (int i = 0; i < count; i++) question(subject, grade, "SINGLE_CHOICE", 1, BigDecimal.ONE, null);
+        for (int i = 0; i < count; i++) question(subject, grade, "SINGLE_CHOICE", 1, null);
     }
 
-    private UUID question(String subject, String grade, String type, int count, BigDecimal points, String tag) throws Exception {
+    private UUID question(String subject, String grade, String type, int count, String tag) throws Exception {
         var request = mapper.createObjectNode().put("type", type).put("subjectCode", subject).put("gradeCode", grade)
-                .put("difficultyCode", "NB").put("taskTypeCode", "SINGLE").put("points", points)
+                .put("difficultyCode", "NB").put("taskTypeCode", "SINGLE")
                 .put("content", "<p>Acceptance question</p>");
         if (tag != null) request.putArray("tagCodes").add(tag);
         ObjectNode body = request.putObject("body").put("type", type);
@@ -123,7 +122,7 @@ class ExamBcaTemplateCheckIT extends AbstractIntegrationTest {
             body.put("passage", "<p>Passage</p>");
             var children = body.putArray("children");
             for (int i = 0; i < count; i++) {
-                var child = children.addObject().put("type", "SINGLE_CHOICE").put("content", "<p>Child</p>").put("points", points);
+                var child = children.addObject().put("type", "SINGLE_CHOICE").put("content", "<p>Child</p>");
                 choices(child.putObject("body").put("type", "SINGLE_CHOICE"));
             }
         } else choices(body);

@@ -11,7 +11,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -79,7 +78,7 @@ public class AvailableQuestionCountController {
     public record Query(@NotBlank String subjectCode, QuestionType questionType,
                         List<QuestionType> answerTypes, QuestionType childAnswerType,
                         @Valid KnowledgeScope knowledgeScope, List<String> tagCodes,
-                        List<String> competencyCodes, BigDecimal requiredPointsPerQuestion,
+                        List<String> competencyCodes,
                         ItemShape itemShape, List<@NotNull AnswerFormat> answerFormats,
                         List<@NotNull @Valid ChildCondition> childConditions,
                         QuestionSourcePort.AudioRequirement audioRequirement) {}

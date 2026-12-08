@@ -29,13 +29,16 @@ public class ExamVersionQueryService {
     private final ObjectMapper mapper;
     private final CatalogLookup catalog;
     private final SolverLimits limits;
+    /** Lazy: the scoring service depends on ExamService, which depends on this service. */
+    private final org.springframework.beans.factory.ObjectProvider<ExamScoringService> scoring;
 
     public ExamVersionQueryService(JdbcTemplate jdbc, ObjectMapper mapper, CatalogLookup catalog,
-            SolverLimits limits) {
+            SolverLimits limits, org.springframework.beans.factory.ObjectProvider<ExamScoringService> scoring) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.catalog = catalog;
         this.limits = limits;
+        this.scoring = scoring;
     }
 
     @Transactional(readOnly = true)
@@ -54,7 +57,7 @@ public class ExamVersionQueryService {
                 JsonNode oldConfig = json(row.config());
                 if ("SERVING".equals(row.state())
                         && ExamVersionChanges.between(oldConfig, json(row.parts()),
-                                comparisonConfig(oldConfig, config, parts, row.servingPaths()), parts).isEmpty()) {
+                                comparisonConfig(examId, oldConfig, config, parts, row.servingPaths()), parts).isEmpty()) {
                     alreadyPublished.addAll(row.servingPaths());
                 }
             }
@@ -63,7 +66,7 @@ public class ExamVersionQueryService {
                         .findFirst().orElse(rows.getFirst());
                 JsonNode oldConfig = json(base.config());
                 changes = ExamVersionChanges.between(oldConfig, json(base.parts()),
-                        comparisonConfig(oldConfig, config, parts, base.servingPaths()), parts);
+                        comparisonConfig(examId, oldConfig, config, parts, base.servingPaths()), parts);
             }
             UUID kind = config.hasNonNull("kindItemId") ? UUID.fromString(config.path("kindItemId").asText()) : null;
             List<ExamVersionPath> unpublished = enumerate(parts.path("parts"), kind).stream()
@@ -139,7 +142,7 @@ public class ExamVersionQueryService {
         }
     }
 
-    private JsonNode comparisonConfig(JsonNode old, JsonNode current, JsonNode parts, List<String> paths) {
+    private JsonNode comparisonConfig(UUID examId, JsonNode old, JsonNode current, JsonNode parts, List<String> paths) {
         var config = ((com.fasterxml.jackson.databind.node.ObjectNode) current).deepCopy();
         var snapshot = new ExamVersionSnapshot(mapper);
         if (old.has("combinations")) {
@@ -151,6 +154,10 @@ public class ExamVersionQueryService {
         // A version saved before EX-1 has no listing, and an exam that was never given one has none either: equal.
         // A listing saved after such a version is a real change and stays in the comparison (R1-3).
         if (!old.hasNonNull("listing") && !config.hasNonNull("listing")) config.remove("listing");
+        // UNI-3061: a version freezes the scoring sheet; compare it with the draft sheet in the same form. A version
+        // published before the scoring step has no sheet, and its draft sheet is not a change. The draft goes through
+        // text like the stored one, so BigDecimal 1 and a stored 1 compare equal.
+        if (old.has("scoring")) config.set("scoring", json(scoring.getObject().currentSnapshot(examId).toString()));
         return config;
     }
 

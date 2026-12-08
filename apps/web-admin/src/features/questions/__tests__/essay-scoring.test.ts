@@ -7,7 +7,6 @@ import {
   emptyChild,
   emptyEditorValues,
   rubricTotal,
-  scaleScoreTable,
   toEditorValues,
   toSaveRequest,
   type QuestionEditorValues,
@@ -15,7 +14,7 @@ import {
 import { validateQuestionEditor } from "../editor-schema";
 import { diffSnapshots, toSnapshot } from "../editor-versioning";
 import { withQuestionsServer } from "./api-fixtures";
-import { evaluateReadiness, isValidScoreTable } from "../readiness";
+import { evaluateReadiness } from "../readiness";
 import {
   parseQuestionFilters,
   serializeQuestionFilters,
@@ -41,9 +40,8 @@ function classified(type: QuestionEditorValues["type"]): QuestionEditorValues {
   };
 }
 
-function essay(points: string, rubric: Array<[string, string]>): QuestionEditorValues {
+function essay(rubric: Array<[string, string]>): QuestionEditorValues {
   const values = classified("ESSAY");
-  values.points = points;
   values.body.gradingGuide = "Huong dan cham";
   values.body.rubric = rubric.map(([description, criterionPoints], index) => ({
     id: `r${index}`,
@@ -53,11 +51,10 @@ function essay(points: string, rubric: Array<[string, string]>): QuestionEditorV
   return values;
 }
 
-function trueFalse(points: string, table: string[]): QuestionEditorValues {
+function trueFalse(count: number, method: QuestionEditorValues["body"]["scoringMethod"]): QuestionEditorValues {
   const values = classified("TRUE_FALSE");
-  values.points = points;
-  values.body.statements = table.map((_, index) => ({ id: `s${index}`, content: `Y ${index + 1}`, answer: "TRUE", points: "" }));
-  values.body.scoreTable = table;
+  values.body.statements = Array.from({ length: count }, (_, index) => ({ id: `s${index}`, content: `Y ${index + 1}`, answer: "TRUE" }));
+  values.body.scoringMethod = method;
   return values;
 }
 
@@ -70,26 +67,26 @@ describe("soan cau Tu luan", () => {
     expect(messages(values)).toEqual(["gradingGuideRequired"]);
   });
 
-  it("tieu chi tuy chon; co thi tong diem bang diem cua cau", () => {
-    expect(messages(essay("2", [["Mo bai", "0,5"], ["Than bai", "1,5"]]))).toEqual([]);
-    expect(messages(essay("2", []))).toEqual([]);
-    expect(messages(essay("2", [["Mo bai", "0,5"], ["Than bai", "1"]]))).toEqual(["rubricTotalMismatch"]);
-    expect(messages(essay("2", [["Mo bai", "0"], ["", "2"]]))).toEqual(["criterionPointsInvalid", "criterionRequired"]);
+  it("tieu chi tuy chon; diem tieu chi la goi y cham tay, khong so voi diem cua cau (UNI-3061)", () => {
+    expect(messages(essay([["Mo bai", "0,5"], ["Than bai", "1,5"]]))).toEqual([]);
+    expect(messages(essay([]))).toEqual([]);
+    expect(messages(essay([["Mo bai", "0,5"], ["Than bai", "1"]]))).toEqual([]);
+    expect(messages(essay([["Mo bai", "0"], ["", "2"]]))).toEqual(["criterionPointsInvalid", "criterionRequired"]);
   });
 
   it("so chu goi y la so nguyen duong hoac de trong", () => {
-    const values = essay("1", [["Y chinh", "1"]]);
+    const values = essay([["Y chinh", "1"]]);
     values.body.wordLimit = "200";
     expect(messages(values)).toEqual([]);
     values.body.wordLimit = "2,5";
     expect(messages(values)).toEqual(["wordLimitInvalid"]);
   });
 
-  it("cau con Tu luan cua cau chum so voi diem cua cau con", () => {
+  it("cau con Tu luan cua cau chum khong mang diem, tieu chi khong so voi diem nao", () => {
     const values = classified("QUESTION_SET");
     const first = emptyChild("ESSAY");
     first.content = "Cau 1";
-    first.points = "0,5";
+    expect(first).not.toHaveProperty("points");
     first.body.gradingGuide = "Huong dan 1";
     first.body.rubric = [{ id: "r1", description: "Nhan biet", points: "0,5" }];
     const second = emptyChild("ESSAY");
@@ -97,12 +94,12 @@ describe("soan cau Tu luan", () => {
     second.body.gradingGuide = "Huong dan 2";
     second.body.rubric = [{ id: "r2", description: "Giai thich", points: "0,5" }];
     values.children = [first, second];
-    const issues = validateQuestionEditor(values);
-    expect(issues).toEqual([{ path: ["children", 1, "body", "rubric"], message: "rubricTotalMismatch" }]);
+    expect(validateQuestionEditor(values)).toEqual([]);
+    expect(toSaveRequest(values).children.every((child) => !("points" in child))).toBe(true);
   });
 
-  it("luu: diem toi da bang diem cua cau, tieu chi doi sang so, kem nang luc", () => {
-    const values = essay("2", [["Mo bai", "0,5"], ["Than bai", "1,5"]]);
+  it("luu: tieu chi doi sang so (diem tieu chi van gui), kem nang luc, khong gui diem cua cau", () => {
+    const values = essay([["Mo bai", "0,5"], ["Than bai", "1,5"]]);
     values.body.sampleAnswer = "  Bai mau  ";
     values.body.wordLimit = "200";
     values.competencyCode = "VACT-NN-TV";
@@ -119,6 +116,7 @@ describe("soan cau Tu luan", () => {
       wordLimit: 200,
     });
     expect(rubricTotal(values.body.rubric)).toBe(2);
+    expect(request).not.toHaveProperty("points");
   });
 
   it("doc lai cau mau Tu luan vao bieu mau", () => {
@@ -130,29 +128,25 @@ describe("soan cau Tu luan", () => {
   });
 });
 
-describe("bang diem Dung/Sai", () => {
-  it("cau moi co bang chia deu theo 2 y", () => {
-    expect(classified("TRUE_FALSE").body.scoreTable).toEqual(["0,5", "1"]);
+describe("cach cham Dung/Sai khong mang diem (UNI-3061)", () => {
+  it("cau moi khong co bang diem hay diem tung y", () => {
+    const values = classified("TRUE_FALSE");
+    expect(values.body).not.toHaveProperty("scoreTable");
+    expect(values.body.statements.every((statement) => !("points" in statement))).toBe(true);
   });
 
-  it("khong giam, o cuoi bang diem cua cau, moi o la so", () => {
-    expect(messages(trueFalse("1", ["0,1", "0,25", "0,5", "1"]))).toEqual([]);
-    expect(messages(trueFalse("1", ["0,5", "0,25", "0,5", "1"]))).toEqual(["scoreNotIncreasing"]);
-    expect(messages(trueFalse("2", ["0,1", "0,25", "0,5", "1"]))).toEqual(["scoreLastMismatch"]);
-    expect(messages(trueFalse("1", ["a", "1"]))).toEqual(["scoreValueInvalid"]);
+  it("ca hai cach cham hop le khi moi y co dap an", () => {
+    expect(messages(trueFalse(4, "COUNT_TABLE"))).toEqual([]);
+    expect(messages(trueFalse(4, "PER_STATEMENT"))).toEqual([]);
   });
 
-  it("bang mau ky thi doi theo diem cua cau", () => {
-    const thpt = reference.examKinds.find((kind) => kind.code === "THPTQG")?.scoringDefaults.trueFalse.table;
-    expect(thpt).toEqual([0.1, 0.25, 0.5, 1]);
-    expect(scaleScoreTable(thpt ?? [], 1)).toEqual([0.1, 0.25, 0.5, 1]);
-    expect(scaleScoreTable(thpt ?? [], 2)).toEqual([0.2, 0.5, 1, 2]);
-    expect(scaleScoreTable(thpt ?? [], 0.5)).toEqual([0.05, 0.125, 0.25, 0.5]);
-  });
-
-  it("luu bang diem dang so", () => {
-    const request = toSaveRequest(trueFalse("1", ["0,1", "0,25", "0,5", "1"]));
-    expect(request.body).toMatchObject({ type: "TRUE_FALSE", scoreTable: [0.1, 0.25, 0.5, 1] });
+  it("luu chi gui cach cham, khong gui bang diem hay diem tung y", () => {
+    const request = toSaveRequest(trueFalse(4, "COUNT_TABLE"));
+    expect(request.body).toEqual({
+      type: "TRUE_FALSE",
+      scoringMethod: "COUNT_TABLE",
+      statements: [0, 1, 2, 3].map((index) => ({ id: `s${index}`, content: `Y ${index + 1}`, answer: true })),
+    });
   });
 });
 
@@ -160,9 +154,9 @@ describe("dieu kien San sang cho quy tac cham", () => {
   const ruleIssues = (question: QuestionDetail) =>
     evaluateReadiness(question, { reference }).rules.flatMap((rule) => rule.issues.map((issue) => issue.code));
 
-  it("cau Tu luan mau: du tieu chi thi dat, tong diem lech thi chua dat", () => {
+  it("cau Tu luan mau: tong diem tieu chi khong con la dieu kien San sang (UNI-3061)", () => {
     expect(evaluateReadiness(fakeQuestions.require("q-8001"), { reference }).ready).toBe(true);
-    expect(ruleIssues(fakeQuestions.require("q-8002"))).toEqual(["RUBRIC_TOTAL_MISMATCH"]);
+    expect(ruleIssues(fakeQuestions.require("q-8002"))).not.toContain("RUBRIC_TOTAL_MISMATCH");
     expect(evaluateReadiness(fakeQuestions.require("q-8003"), { reference }).ready).toBe(true);
   });
 
@@ -178,15 +172,12 @@ describe("dieu kien San sang cho quy tac cham", () => {
     expect(ruleIssues(question)).toEqual(["CRITERION_EMPTY"]);
   });
 
-  it("Dung/Sai can bang diem hop le", () => {
-    expect(isValidScoreTable([0.1, 0.25, 0.5, 1], 4, 1)).toBe(true);
-    expect(isValidScoreTable([0.3333, 0.6667, 1.0], 3, 1)).toBe(true);
-    expect(isValidScoreTable([0.1, 0.25, 0.5], 4, 1)).toBe(false);
-    expect(isValidScoreTable([0.5, 0.25, 0.5, 1], 4, 1)).toBe(false);
+  it("Dung/Sai khong con doi bang diem (UNI-3061), chi can co y", () => {
     const question = structuredClone(fakeQuestions.require("q-8004"));
     if (question.body.type !== "TRUE_FALSE") throw new Error("not true/false");
-    question.body.scoreTable = [0.1, 0.25, 0.5, 0.75];
-    expect(ruleIssues(question)).toEqual(["SCORE_TABLE_INVALID"]);
+    expect(ruleIssues(question)).toEqual([]);
+    question.body.statements = [];
+    expect(ruleIssues(question)).toContain("NO_STATEMENTS");
   });
 });
 
@@ -210,7 +201,7 @@ describe("loc nang luc va dang Tu luan", () => {
 });
 
 describe("phien ban luu quy tac cham va nang luc", () => {
-  it("doi tieu chi cham, bang diem, quy tac nhieu dap an hoac nang luc la thay doi noi dung", () => {
+  it("doi tieu chi cham, cach cham, quy tac nhieu dap an hoac nang luc la thay doi noi dung", () => {
     const essayBefore = toSnapshot(fakeQuestions.require("q-8001"));
     const essayAfter = structuredClone(essayBefore);
     if (essayAfter.body.type !== "ESSAY") throw new Error("not essay");
@@ -227,7 +218,7 @@ describe("phien ban luu quy tac cham va nang luc", () => {
     const tfBefore = toSnapshot(fakeQuestions.require("q-8004"));
     const tfAfter = structuredClone(tfBefore);
     if (tfAfter.body.type !== "TRUE_FALSE") throw new Error("not true/false");
-    tfAfter.body.scoreTable = [0.25, 0.5, 0.75, 1];
+    tfAfter.body.scoringMethod = tfAfter.body.scoringMethod === "COUNT_TABLE" ? "PER_STATEMENT" : "COUNT_TABLE";
     expect(diffSnapshots(tfBefore, tfAfter).map((change) => change.field)).toEqual(["body"]);
   });
 

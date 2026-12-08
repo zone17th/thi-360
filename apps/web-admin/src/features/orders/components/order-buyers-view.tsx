@@ -398,6 +398,9 @@ export function OrderBuyersView() {
                 columns={columns}
                 data={items}
                 getRowId={(row) => row.userId}
+                rowHref={(row) =>
+                  row.orders[0] ? `/orders/${encodeURIComponent(row.orders[0].orderCode)}` : undefined
+                }
                 loading={buyersQuery.isPending}
                 loadingRows={params.size}
                 refreshing={buyersQuery.isFetching && !buyersQuery.isPending}

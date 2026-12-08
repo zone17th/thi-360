@@ -24,7 +24,7 @@ const rowIds = () => Array.from(document.querySelectorAll<HTMLElement>("[data-fo
 const editor = () => within(document.querySelector<HTMLElement>("[data-form-row-editor]")!);
 const opened = () => screen.findByRole("heading", { name: "Các dòng lấy câu" });
 const addRow = async (user: UserEvent) => user.click(await screen.findByRole("button", { name: "Thêm dòng" }));
-const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+const save = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
 const fill = async (user: UserEvent, cell: HTMLElement, text: string) => {
   await user.clear(cell);
   await user.type(cell, text);
@@ -77,7 +77,7 @@ describe("AC-B1 nút thêm, xóa dòng", () => {
 });
 
 describe("AC-B2 thêm dòng rồi sửa, lưu", () => {
-  it("dòng mới mở ngay màn sửa, đổi được tên, câu chùm, số chùm, cỡ chùm, điểm mỗi câu; lưu một lần", async () => {
+  it("dòng mới mở ngay màn sửa, đổi được tên, câu chùm, số chùm, cỡ chùm; không có ô điểm mỗi câu; lưu một lần", async () => {
     const user = userEvent.setup();
     const { server } = boot({ kind: "HSA", parts: vanParts() });
     openStructure("?section=sec-van");
@@ -90,13 +90,13 @@ describe("AC-B2 thêm dòng rồi sửa, lưu", () => {
     await user.click(editor().getByRole("radio", { name: "Câu chùm" }));
     await fill(user, field("setCount"), "2");
     await fill(user, field("setSize"), "3");
-    await fill(user, editor().getByRole("textbox", { name: /Điểm mỗi câu/ }), "0,5");
+    expect(editor().queryByRole("textbox", { name: /Điểm mỗi câu/ })).toBeNull();
     await save(user);
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const section = savedSection(putCalls(server)[0]!);
     expect(section.questionCount).toBe(26);
     const added = (section.blocks as Wire[])[2]!;
-    expect(added).toMatchObject({ name: "Dong them", questionType: "QUESTION_SET", setCount: 2, setSize: 3, questionCount: 6, requiredPointsPerQuestion: 0.5 });
+    expect(added).toMatchObject({ name: "Dong them", questionType: "QUESTION_SET", setCount: 2, setSize: 3, questionCount: 6 });
     expect(added.templateGroupCode ?? null).toBeNull();
     expect((putCalls(server)[0]!.body as { parts: Wire[] }).parts[0]).toMatchObject({ questionCount: 26, questionCountOnPaper: 26, questionCountRequired: 26 });
   });
@@ -115,7 +115,7 @@ describe("AC-B2 thêm dòng rồi sửa, lưu", () => {
     expect(added.tagCodes ?? []).toEqual([]);
   });
 
-  it("dòng của mẫu giữ trường chỉ đọc: không sửa được điểm mỗi câu", async () => {
+  it("dòng của mẫu hiện nhãn Theo mẫu, không có ô điểm mỗi câu", async () => {
     const user = userEvent.setup();
     boot({ kind: "HSA", parts: vanParts() });
     openStructure("?section=sec-van");
@@ -284,15 +284,13 @@ describe("AC-B6 thông báo đổi thang", () => {
     expect(notice()).toHaveTextContent("Thang điểm của bài đổi từ 50 thành 45");
   });
 
-  it("đổi số câu và điểm của dòng mới", async () => {
+  it("đổi số câu của dòng mới", async () => {
     const user = userEvent.setup();
     hsa();
     openStructure("?section=sec-van");
     await addRow(user);
     await fill(user, countCell(), "4");
     expect(notice()).toHaveTextContent("từ 50 thành 54");
-    await fill(user, editor().getByRole("textbox", { name: /Điểm mỗi câu/ }), "0,5");
-    expect(notice()).toHaveTextContent("từ 50 thành 52");
   });
 
   it("LINEAR báo theo thang tham chiếu; thang đang lệch không báo", async () => {

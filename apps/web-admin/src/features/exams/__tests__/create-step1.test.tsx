@@ -348,11 +348,11 @@ describe("trang Tạo bài thi, bước 1: bốn trạng thái", () => {
 });
 
 describe("trang Tạo bài thi, bước 1: khung trang theo bản vẽ TaoBaiThi2B", () => {
-  it("thanh 4 tab ở đầu trang: 1. Thông tin chung đang chọn, 3 tab sau khóa tĩnh (UNI-1720)", async () => {
+  it("thanh 5 tab ở đầu trang: 1. Thông tin chung đang chọn, 4 tab sau khóa tĩnh (UNI-1720)", async () => {
     await renderPage();
     const nav = screen.getByRole("navigation", { name: "Các phần của bài thi" });
     expect(within(nav).getByRole("link", { name: "1. Thông tin chung" })).toHaveAttribute("aria-current", "page");
-    for (const label of ["2. Cấu trúc và ma trận", "3. Thông tin bán", "4. Kiểm tra, xem trước và công bố"]) {
+    for (const label of ["2. Cấu trúc và ma trận", "3. Thiết lập điểm", "4. Thông tin bán", "5. Kiểm tra, xem trước và công bố"]) {
       const disabledTab = within(nav).getByText(label);
       expect(disabledTab).toHaveAttribute("aria-disabled", "true");
       expect(disabledTab.closest("a")).toBeNull();

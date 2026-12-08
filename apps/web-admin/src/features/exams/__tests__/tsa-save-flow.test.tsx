@@ -97,17 +97,17 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await userEvent.setup().click(screen.getByRole("button", { name: "Thêm dòng" }));
 
-    const continueBtn = screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" });
+    const continueBtn = screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" });
     fireEvent.click(continueBtn);
     fireEvent.click(continueBtn);
 
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     server.release("PUT", STRUCTURE);
-    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/listing`));
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/scoring`));
     expect(putCalls(server)).toHaveLength(1);
   });
 
-  it("lỗi 500 giữ bản soạn và có nút Thử lại gửi cùng expectedRevision rồi sang bước 3", async () => {
+  it("lỗi 500 giữ bản soạn và có nút Thử lại gửi cùng expectedRevision rồi sang bước Thiết lập điểm", async () => {
     const user = userEvent.setup();
     const { server } = setupTsaTwoSubjects([
       { status: 500, body: { code: "INTERNAL", message: "boom" } },
@@ -118,7 +118,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     const errBanner = await screen.findByTestId("structure-save-error");
     expect(errBanner).toHaveTextContent("Không lưu được cấu trúc");
     expect(routerMock.push).not.toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     await user.click(within(errBanner).getByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(2));
     expect(putCalls(server)[1]!.body).toMatchObject({ expectedRevision: 7 });
-    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/listing`));
+    await waitFor(() => expect(routerMock.push).toHaveBeenCalledWith(`/exams/${EXAM_ID}/scoring`));
   });
 
   it("412 giữ bản soạn, không ghi đè và thử lại vẫn gửi cùng expectedRevision và nhận 412", async () => {
@@ -142,7 +142,7 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     const errBanner = await screen.findByTestId("structure-save-error");
     expect(errBanner).toHaveTextContent("Bài thi vừa được người khác sửa");
     expect(document.querySelectorAll("[data-form-row]")).toHaveLength(2);
@@ -175,13 +175,13 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     expect(rulesErr).toHaveTextContent("Không tải được quy định cấu trúc");
 
     await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
 
     await user.click(within(rulesErr).getByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(screen.queryByTestId("kind-rules-error")).toBeNull());
 
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     expect((sectionsOf(putCalls(server)[0]!.body)["sec-van"]!.blocks as Wire[]).length).toBe(2);
     tsaRender.unmount();

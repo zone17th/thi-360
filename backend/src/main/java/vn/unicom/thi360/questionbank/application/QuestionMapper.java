@@ -15,6 +15,7 @@ import vn.unicom.thi360.identity.spi.UserDirectory;
 import vn.unicom.thi360.questionbank.api.KnowledgeRef;
 import vn.unicom.thi360.questionbank.api.PersonRef;
 import vn.unicom.thi360.questionbank.api.QuestionDetail;
+import vn.unicom.thi360.questionbank.api.QuestionPointsGuard;
 import vn.unicom.thi360.questionbank.api.QuestionSummary;
 import vn.unicom.thi360.questionbank.api.QuestionUsage;
 import vn.unicom.thi360.questionbank.api.QuestionVersionItem;
@@ -141,7 +142,6 @@ public class QuestionMapper {
                 codeOf(batch.item(question.getLevelItemId())),
                 codeOf(batch.item(question.getTaskTypeItemId())),
                 codeOf(batch.item(question.getCompetencyItemId())),
-                question.getPoints(),
                 knowledgeRefs(knowledge, batch),
                 tagCodes(batch.tagsOf(question.getId()), batch),
                 question.isHasSolution(),
@@ -175,7 +175,6 @@ public class QuestionMapper {
                 codeOf(batch.item(row.levelItemId())),
                 codeOf(batch.item(row.taskTypeItemId())),
                 codeOf(batch.item(row.competencyItemId())),
-                row.points(),
                 knowledgeRefs(knowledge, batch),
                 tagCodes(batch.tagsOf(row.id()), batch),
                 row.hasSolution(),
@@ -239,11 +238,19 @@ public class QuestionMapper {
                 snapshot == null ? null : snapshot.solution(),
                 snapshot == null ? List.of() : snapshot.commonMistakes(),
                 snapshot == null ? List.of() : snapshot.attachmentIds(),
-                snapshot == null ? null : snapshot.body(),
+                snapshot == null ? null : QuestionPointsGuard.strip(snapshot.body()),
                 children,
-                snapshot,
+                withoutPoints(snapshot),
                 version == null ? null : version.getVersionNo(),
                 hasDraft);
+    }
+
+    /** UNI-3061: the editor never sees the old points of a question version. */
+    private static QuestionSnapshot withoutPoints(QuestionSnapshot s) {
+        if (s == null) return null;
+        return new QuestionSnapshot(s.subjectItemId(), s.gradeItemId(), s.levelItemId(), s.taskTypeItemId(),
+                s.competencyItemId(), null, s.knowledge(), s.tagItemIds(), s.content(), s.solution(),
+                s.commonMistakes(), s.attachmentIds(), QuestionPointsGuard.strip(s.body()), s.sourceCode());
     }
 
     private QuestionSummary snapshotSummary(Question question, QuestionSnapshot snapshot, Batch batch) {
@@ -257,7 +264,7 @@ public class QuestionMapper {
                 preview(QuestionSearchNormalizer.contentText(snapshot.content(), snapshot.body())),
                 codeOf(batch.item(snapshot.subjectItemId())), codeOf(batch.item(snapshot.gradeItemId())),
                 codeOf(batch.item(snapshot.levelItemId())), codeOf(batch.item(snapshot.taskTypeItemId())),
-                codeOf(batch.item(snapshot.competencyItemId())), snapshot.points(), knowledge,
+                codeOf(batch.item(snapshot.competencyItemId())), knowledge,
                 tagCodes(snapshot.tagItemIds(), batch), snapshot.solution() != null && !snapshot.solution().isBlank(),
                 question.getCurrentVersionNo() == null ? 0 : question.getCurrentVersionNo(),
                 question.getWorkingVersionNo(), ledgerRepository.countDistinctExamsByQuestionId(question.getId()),

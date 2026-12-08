@@ -127,6 +127,7 @@ public class ExamService {
     private final ExamListingService listings;
     private final TransactionTemplate transaction;
     private final KindSaveGate kindSaveGate;
+    private final ExamScoringStore scoringStore;
     public ExamService(
             ExamRepository examRepository,
             ExamStructureRepository structureRepository,
@@ -151,7 +152,8 @@ public class ExamService {
             Clock clock,
             ExamListingService listings,
             PlatformTransactionManager transactionManager,
-            KindSaveGate kindSaveGate) {
+            KindSaveGate kindSaveGate,
+            ExamScoringStore scoringStore) {
         this.examRepository = examRepository;
         this.structureRepository = structureRepository;
         this.blockRefRepository = blockRefRepository;
@@ -176,6 +178,7 @@ public class ExamService {
         this.listings = listings;
         this.transaction = new TransactionTemplate(transactionManager);
         this.kindSaveGate = kindSaveGate;
+        this.scoringStore = scoringStore;
     }
     private ExamStructureCodec codec() {
         return new ExamStructureCodec(objectMapper);
@@ -588,6 +591,8 @@ public class ExamService {
         } catch (DataIntegrityViolationException ex) {
             throw codeTaken();
         }
+        doc = scoringStore.sync(exam, null, doc,
+                template != null ? ExamScoringStore.Change.TEMPLATE : ExamScoringStore.Change.EDIT, actor, now);
         ExamStructureSummary summary = summarize(exam, doc);
         exam.applyStructureSummary(summary.questionCount(), summary.hasEssay(),
                 summary.hasEnglishOption(), summary.combinationCount());
@@ -816,7 +821,7 @@ public class ExamService {
                         template != null ? template.getCode() : null,
                         timing, duration, maxScore,
                         actor, now);
-                writeStructure(exam, doc, false, actor, now);
+                writeStructure(exam, doc, false, actor, now, ExamScoringStore.Change.TEMPLATE);
                 // A check still running for the old setup must not finish into the new flow (uniworkos 1772).
                 checkJobs.abandonRunning(examId, now);
             }
@@ -904,7 +909,8 @@ public class ExamService {
         ExamStructure stored = structureRepository.findById(examId).orElse(null);
         ExamStructureDocument doc = ExamOverview.apply(workingDocument(examId), request.overview());
         ExamStructureValidator.validate(doc, structureProperties.maxTopicQuotas(), kindRules(exam.getKindItemId()));
-        writeStructure(exam, doc, stored != null && stored.isEdited(), actorId(), Instant.now(clock));
+        doc = writeStructure(exam, doc, stored != null && stored.isEdited(), actorId(), Instant.now(clock),
+                ExamScoringStore.Change.EDIT);
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.OVERVIEW_UPDATE")
                 .transition(request.expectedRevision())
                 .target("EXAM", exam.getId().toString(), exam.getCode())
@@ -1063,7 +1069,7 @@ public class ExamService {
                 scoringReset = true;
             }
         }
-        writeStructure(exam, doc, false, actor, now);
+        doc = writeStructure(exam, doc, false, actor, now, ExamScoringStore.Change.TEMPLATE);
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.TEMPLATE_LOAD")
                 .transition(request.expectedRevision())
@@ -1287,6 +1293,10 @@ public class ExamService {
         }
         ExamStructureDocument templateDoc = template == null ? null
                 : codec().read(template.getStructure());
+        // UNI-3061: điểm mỗi câu của cấu trúc là bản đọc của biểu điểm; nhóm đã có giữ giá trị đang lưu, giá trị gửi
+        // lên bị bỏ. Nhóm mới thêm giữ điểm gửi kèm làm quy tắc ban đầu (FTM R-17: dòng Ngữ văn thêm vào mang điểm của
+        // chính nó), ExamScoringStore.sync dựng dòng biểu điểm cho nó.
+        incoming = carryStoredPoints(incoming, storedDoc);
         ExamStructureDocument doc = ExamStructureOps.restoreTemplateOwned(incoming, storedDoc,
                 templateDoc);
         ExamKindStructureRules rules = kindRules(exam.getKindItemId());
@@ -1308,7 +1318,7 @@ public class ExamService {
             exam.shiftScale(scaleChange);
             putScale(afterStructure, exam);
         }
-        writeStructure(exam, doc, true, actor, now);
+        doc = writeStructure(exam, doc, true, actor, now, ExamScoringStore.Change.EDIT);
 
         afterStructure.put("structureHash", structureRepository.findById(examId)
                 .map(ExamStructure::getStructureHash).orElse(null));
@@ -1321,6 +1331,20 @@ public class ExamService {
                 .build());
         return structureResponse(examId, doc, examRepository.findById(examId)
                 .map(Exam::getRevision).orElse(0L));
+    }
+
+    private static ExamStructureDocument carryStoredPoints(ExamStructureDocument incoming,
+            ExamStructureDocument storedDoc) {
+        Map<String, BigDecimal> stored = new java.util.HashMap<>();
+        if (storedDoc != null) {
+            for (var position : vn.unicom.thi360.exam.domain.scoring.ScoringPositions.of(storedDoc)) {
+                stored.put(position.blockId(), position.block().requiredPointsPerQuestion());
+            }
+        }
+        return vn.unicom.thi360.exam.domain.scoring.ScoringSync.mapBlocks(incoming,
+                block -> stored.containsKey(block.id())
+                        ? vn.unicom.thi360.exam.domain.scoring.ScoringSync.withPoints(block, stored.get(block.id()))
+                        : block);
     }
 
     private String kindCodeOf(Exam exam) {
@@ -1411,11 +1435,14 @@ public class ExamService {
         listings.copyInto(source, copy, actor, now, staged);
 
         ExamStructure sourceStructure = structureRepository.findById(examId).orElse(null);
+        ExamStructureDocument sourceDoc = sourceStructure == null
+                ? new ExamStructureDocument(List.of()) : readStoredStructure(sourceStructure);
         ExamStructureDocument doc = sourceStructure == null
                 ? new ExamStructureDocument(List.of())
-                : ExamStructureOps.regenerateIds(readStoredStructure(sourceStructure));
+                : ExamStructureOps.regenerateIds(sourceDoc);
         structureRepository.save(new ExamStructure(copy.getId(), codec().writeParts(doc),
                 codec().writeQuotas(doc.examQuotas()), hash(doc), null, false, actor, now));
+        scoringStore.copy(source, sourceDoc, copy.getId(), doc, actor, now);
         rewriteBlockRefs(copy.getId(), doc);
 
         auditRecorder.record(AuditEvent.builder("EXAM", "EXAM.DUPLICATE")
@@ -1443,8 +1470,17 @@ public class ExamService {
                 codec().readQuotas(structure.getExamQuotas()));
     }
 
-    private void writeStructure(Exam exam, ExamStructureDocument doc, boolean edited,
-            UUID actor, Instant now) {
+    /**
+     * Ghi cấu trúc. {@code change} khác null thì biểu điểm được cập nhật theo cấu trúc mới (UNI-3061) và cấu trúc ghi
+     * xuống mang điểm mỗi câu tính từ biểu điểm; trả về đúng cấu trúc đã ghi.
+     */
+    private ExamStructureDocument writeStructure(Exam exam, ExamStructureDocument doc, boolean edited,
+            UUID actor, Instant now, ExamScoringStore.Change change) {
+        if (change != null) {
+            ExamStructureDocument storedDoc = structureRepository.findById(exam.getId())
+                    .map(this::readStoredStructure).orElse(null);
+            doc = scoringStore.sync(exam, storedDoc, doc, change, actor, now);
+        }
         JsonNode partsJson = codec().writeParts(doc);
         JsonNode quotasJson = codec().writeQuotas(doc.examQuotas());
         String hash = hash(doc);
@@ -1462,6 +1498,23 @@ public class ExamService {
         exam.markStructureChanged(actor, now);
         rewriteBlockRefs(exam.getId(), doc);
         examRepository.flush();
+        return doc;
+    }
+
+    /**
+     * Bước "Thiết lập điểm" vừa lưu biểu điểm: ghi lại điểm mỗi câu tính từ biểu điểm vào cấu trúc (bản đọc cho kiểm
+     * tra, xem trước và bảng chiếu). Bài chuyển sang cần kiểm tra lại khi điểm đổi.
+     */
+    @Transactional
+    public void applyScoringMirror(UUID examId, vn.unicom.thi360.exam.domain.scoring.ExamScoringSheet sheet,
+            UUID actor, Instant now) {
+        Exam exam = examRepository.findByIdForUpdate(examId).orElseThrow(() -> examNotFound(examId));
+        ExamStructure stored = structureRepository.findById(examId).orElse(null);
+        if (stored == null) return;
+        ExamStructureDocument current = readStoredStructure(stored);
+        ExamStructureDocument mirrored = vn.unicom.thi360.exam.domain.scoring.ScoringSync.mirror(current, sheet);
+        if (hash(mirrored).equals(hash(current))) return;
+        writeStructure(exam, mirrored, stored.isEdited(), actor, now, null);
     }
 
     private ExamStructureSummary summarize(Exam exam, ExamStructureDocument doc) {

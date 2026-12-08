@@ -36,6 +36,7 @@ import {
   type Structure,
   type StructureSection,
 } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 const TSA_KIND_ITEM_ID = "00000000-0000-7000-8400-000000000110";
 
@@ -480,7 +481,7 @@ async function submitAttemptViaUiAndOpenResult(page: Page, attemptId: string): P
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Nộp bài" }).click();
-  await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
 
   const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
   await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);
@@ -515,7 +516,6 @@ function mathCustomBlock(
     name,
     questionType,
     questionCount,
-    requiredPointsPerQuestion: 1,
     ...(itemShape ? { itemShape: itemShape as unknown as NonNullable<StructureSection["blocks"]>[number]["itemShape"] } : {}),
   };
 }
@@ -624,9 +624,12 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
           (res) => res.url().endsWith(`/exams/${hoaId}/structure`) && res.request().method() === "PUT",
           { timeout: SOLVER_TIMEOUT_MS },
         ),
-        page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click(),
+        page.getByRole("button", { name: "Tiếp tục: Thiết lập điểm", exact: true }).click(),
       ]);
       expect(putStructureRes.status(), await putStructureRes.text()).toBe(200);
+      await page.waitForURL(new RegExp(`/exams/${hoaId}/scoring`), { timeout: 30_000 });
+      // UNI-3061: bước 3 "Thiết lập điểm" nằm giữa Cấu trúc và Thông tin bán; không sửa gì thì đi tiếp.
+      await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
       await page.waitForURL(new RegExp(`/exams/${hoaId}/listing`), { timeout: 30_000 });
 
       const listingForm = page.getByRole("form", { name: "Thông tin bán" });
@@ -830,6 +833,8 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
       };
 
       await putStructureApi(admin, math10Id, fixed);
+      // UNI-3061: nhóm tự dựng chưa có quy tắc điểm; đặt 1 điểm/câu để thang 10 khớp.
+      await ensureExamScoring(admin, math10Id);
 
       await page.goto(`${ADMIN_URL}/exams/${math10Id}`);
       await expect(page.getByRole("textbox", { name: `Số câu của ${math10PartName}` })).toHaveValue("10");
@@ -892,6 +897,7 @@ test.describe.serial("QA1 AC-2: hành trình TSA trên máy chủ thật (admin 
         edited.parts[0]!.durationMinutes = item.durationMinutes;
         await putStructureApi(admin, examId, edited);
         await fillListingApi(admin, examId);
+        await ensureExamScoring(admin, examId);
 
         const check = await checkExamApi(admin, examId);
         await previewExamApi(admin, examId, check.paths![0]!.pathId!);

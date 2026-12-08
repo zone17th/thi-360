@@ -353,7 +353,7 @@ class SolverInputBuilderTest {
                     null, null, List.of(), List.of(), null, null, null, 0, null, null, null, null, false));
         }
         return new QuestionSourcePort.Candidate(UUID.randomUUID(), 1, UUID.randomUUID(), units,
-                null, null, null, null, null, null);
+                null, null, null);
     }
 
     @Test

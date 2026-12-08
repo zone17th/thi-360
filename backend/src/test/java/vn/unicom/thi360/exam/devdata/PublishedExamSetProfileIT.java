@@ -58,6 +58,7 @@ class PublishedExamSetProfileIT extends AbstractKeycloakIntegrationTest {
     @Autowired ObjectStorage storage;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired jakarta.persistence.EntityManager entityManager;
+    @Autowired vn.unicom.thi360.exam.application.ExamScoringService scoring;
 
     @Test
     void e2eProfileBuildsTheSet() {
@@ -152,7 +153,7 @@ class PublishedExamSetProfileIT extends AbstractKeycloakIntegrationTest {
         UserDirectory nobody = mock(UserDirectory.class);
         var questionBuilder = new PublishedQuestionPoolBuilder(questions, assets, seeder, storage, nobody, jdbc, mapper, transactionManager);
         var examBuilder = new PublishedExamSetBuilder(exams, listings, checks, publisher, discontinuer, templates, nobody,
-                jdbc, mapper, transactionManager, entityManager);
+                jdbc, mapper, transactionManager, entityManager, scoring);
         assertThatThrownBy(questionBuilder::build).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("sys.admin");
         assertThatThrownBy(examBuilder::build).isInstanceOf(IllegalStateException.class)

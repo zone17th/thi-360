@@ -151,7 +151,7 @@ export function MyExamsView({
             count={t("examCount", { count: items.length })}
             className="flex-wrap"
             action={
-              <Button asChild variant="outline" className="h-11">
+              <Button asChild variant="primary" className="h-11">
                 <Link href="/#exams">
                   <Compass aria-hidden />
                   {t("exploreExams")}

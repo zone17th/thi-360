@@ -1,29 +1,18 @@
 "use client";
 
-import { Button, Checkbox, FormField, Input, Label, Select, type SelectOption } from "@thi360/ui";
+import { Button, Checkbox, FormField, Label, Select, type SelectOption } from "@thi360/ui";
 import { MatchOptionContent } from "@thi360/ui/question";
 import { questionHtmlText } from "@thi360/ui/rich-text";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import {
-  DEFAULT_POINTS,
-  emptyMatchLeft,
-  emptyMatchRight,
-  evenSplitText,
-  parsePoints,
-  pointsTotal,
-  type QuestionEditorValues,
-} from "../editor-form";
-import { useUiLocale } from "../use-ui-locale";
-import { PointsTotalLine } from "./question-editor-points-total";
+import { emptyMatchLeft, emptyMatchRight, type QuestionEditorValues } from "../editor-form";
 import { RichTextField } from "./question-editor-rich-field";
 import {
   FieldErrorText,
   GroupError,
   optionLetter,
-  pointsPathOf,
   RowActions,
   useAnnounce,
   useEditorError,
@@ -32,8 +21,8 @@ import {
 
 /**
  * Các cặp của câu Ghép đôi (UniNote PBI-03 mục 10): cột trái (mục cần ghép) và cột phải (lựa chọn, được nhiều hơn cột
- * trái), mỗi mục trái chọn một lựa chọn đúng và có điểm của cặp. "Dùng lại lựa chọn" quyết định một lựa chọn gắn được
- * cho nhiều mục hay một lần; chấm theo mã mục. Tổng điểm các cặp bằng điểm của câu.
+ * trái), mỗi mục trái chọn một lựa chọn đúng. "Dùng lại lựa chọn" quyết định một lựa chọn gắn được cho nhiều mục hay một
+ * lần; chấm theo mã mục. Điểm cặp đặt ở bước Thiết lập điểm của bài thi (UNI-3061).
  */
 export function MatchingEditor({ prefix }: { prefix: BodyPath }) {
   const t = useTranslations("questions.editor.matching");
@@ -41,14 +30,11 @@ export function MatchingEditor({ prefix }: { prefix: BodyPath }) {
   const groupId = useId();
   const addPairRef = useRef<HTMLButtonElement>(null);
   const addRightRef = useRef<HTMLButtonElement>(null);
-  const locale = useUiLocale();
   const { control, getValues, setValue } = useFormContext<QuestionEditorValues>();
   const left = useFieldArray({ control, name: `${prefix}.left`, keyName: "rowKey" });
   const right = useFieldArray({ control, name: `${prefix}.right`, keyName: "rowKey" });
   const leftValues = useWatch({ control, name: `${prefix}.left` }) ?? [];
   const rightValues = useWatch({ control, name: `${prefix}.right` }) ?? [];
-  const pointsText = useWatch({ control, name: pointsPathOf(prefix) }) ?? "";
-  const points = parsePoints(pointsText);
   const groupError = useEditorError(`${prefix}.left`);
   const used = new Set(leftValues.map((item) => item.rightId).filter(Boolean));
   const spare = rightValues.filter((item) => !used.has(item.id)).length;
@@ -66,13 +52,6 @@ export function MatchingEditor({ prefix }: { prefix: BodyPath }) {
       textValue: text,
     };
   });
-
-  /** Điểm của câu chia đều cho `count` cặp. */
-  const reflowPoints = (count: number) => {
-    const share = evenSplitText(count, points > 0 ? points : DEFAULT_POINTS, locale);
-    share.forEach((value, index) => setValue(`${prefix}.left.${index}.points`, value, { shouldDirty: true }));
-    return t("reflowed", { count });
-  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -96,7 +75,7 @@ export function MatchingEditor({ prefix }: { prefix: BodyPath }) {
             }}
             onRemove={() => {
               left.remove(index);
-              announce(`${t("pairRemoved", { number: index + 1 })} ${reflowPoints(left.fields.length - 1)}`);
+              announce(t("pairRemoved", { number: index + 1 }));
               addPairRef.current?.focus();
             }}
           />
@@ -110,19 +89,13 @@ export function MatchingEditor({ prefix }: { prefix: BodyPath }) {
           size="sm"
           onClick={() => {
             left.append(emptyMatchLeft(), { shouldFocus: true, focusName: `${prefix}.left.${left.fields.length}.content` });
-            announce(`${t("pairAdded", { number: left.fields.length + 1 })} ${reflowPoints(left.fields.length + 1)}`);
+            announce(t("pairAdded", { number: left.fields.length + 1 }));
           }}
         >
           <Plus aria-hidden />
           {t("addPair")}
         </Button>
       </div>
-      <PointsTotalLine
-        total={pointsTotal(leftValues.map((item) => item.points))}
-        points={points}
-        count={left.fields.length}
-        onEven={() => announce(reflowPoints(left.fields.length))}
-      />
 
       <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 border-t border-border p-0 pt-4">
         <legend className="float-left mb-2 w-full text-label font-semibold text-text">{t("rightLegend")}</legend>
@@ -232,18 +205,17 @@ function PairRow({
 }) {
   const t = useTranslations("questions.editor.matching");
   const tErrors = useTranslations("questions.editor.errors");
-  const { control, register, formState, trigger } = useFormContext<QuestionEditorValues>();
+  const { control, formState, trigger } = useFormContext<QuestionEditorValues>();
   const number = index + 1;
   const rowId = useId();
   const contentError = useEditorError(`${prefix}.left.${index}.content`);
-  const pointsError = useEditorError(`${prefix}.left.${index}.points`);
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-label font-semibold text-text">{t("pairTitle", { number })}</h3>
         <RowActions index={index} count={count} name={t("pairName", { number })} onMove={onMove} onRemove={onRemove} />
       </div>
-      <div className="grid gap-3 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem]">
+      <div className="grid gap-3 @lg:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label id={`${rowId}-left-label`} htmlFor={`${rowId}-left`}>
             {t("leftLabel")}
@@ -278,11 +250,6 @@ function PairRow({
             </FormField>
           )}
         />
-        <FormField label={t("pointsLabel")} error={pointsError}>
-          {(controlProps) => (
-            <Input {...controlProps} inputMode="decimal" autoComplete="off" {...register(`${prefix}.left.${index}.points`)} />
-          )}
-        </FormField>
       </div>
     </li>
   );

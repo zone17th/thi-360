@@ -71,7 +71,10 @@ class QuestionImportParserTests {
             List.of("type", "content", "subject", "grade", "difficulty", "points", "correctAnswer"),
             List.of("SHORT_ANSWER", "Giá trị", "MATH", "GRADE_11", "RECOGNITION", "0,75", "0,5\n1/2")));
         var draft = result.rows().getFirst().draft();
-        assertEquals(new BigDecimal("0.75"), draft.points());
+        // UNI-3061: the old points column still imports; its value is ignored with a notice.
+        assertNull(draft.points());
+        assertTrue(result.rows().getFirst().issues().stream()
+            .anyMatch(i -> i.code() == ImportIssueCode.POINTS_IGNORED && !i.blocking()));
         assertEquals(List.of("0,5", "1/2"), ((QuestionBody.ShortAnswerBody) draft.body()).answers());
     }
 
@@ -98,7 +101,7 @@ class QuestionImportParserTests {
         var first = result.rows().get(0).draft();
         assertEquals(QuestionType.SHORT_ANSWER, first.type());
         assertEquals("Giá trị ____", first.content());
-        assertEquals(new BigDecimal("0.5"), first.points());
+        assertNull(first.points());
         assertEquals(List.of("a", "b"), ((QuestionBody.ShortAnswerBody) first.body()).answers());
         assertEquals(QuestionType.CLOZE, result.rows().get(1).draft().type());
         assertEquals(QuestionType.MATCHING, result.rows().get(2).draft().type());
@@ -477,19 +480,27 @@ class QuestionImportParserTests {
             .anyMatch(i -> i.code() == ImportIssueCode.CHILD_TYPE_NOT_ALLOWED && i.blocking()));
     }
 
+    /** UNI-3061 scenario 12: an old file with points (column, cloze/true-false scoring values) imports without them. */
     @Test
-    void nonPositivePointsBlockAndSetOrClozePointsRejected() throws Exception {
+    void oldFilesWithPointsImportWithoutThemAndWithANotice() throws Exception {
         var result = parse(List.of(
-            List.of("type", "content", "subject", "grade", "difficulty", "points", "correctAnswer"),
-            List.of("SINGLE_CHOICE", "A", "MATH", "GRADE_11", "RECOGNITION", "0", "A"),
-            List.of("CLOZE", "B [[b1]]", "MATH", "GRADE_11", "RECOGNITION", "1,5", "b1 = x"),
-            List.of("QUESTION_SET", "Bộ", "MATH", "GRADE_11", "RECOGNITION", "2", "")));
-        assertTrue(result.rows().get(0).issues().stream()
-            .anyMatch(i -> i.code() == ImportIssueCode.POINTS_INVALID && i.blocking()));
-        assertTrue(result.rows().get(1).issues().stream()
-            .anyMatch(i -> i.code() == ImportIssueCode.POINTS_INVALID && i.blocking()));
-        assertTrue(result.rows().get(2).issues().stream()
-            .anyMatch(i -> i.code() == ImportIssueCode.POINTS_INVALID && i.blocking()));
+            List.of("type", "content", "subject", "grade", "difficulty", "points", "correctAnswer", "scoring", "options"),
+            List.of("SINGLE_CHOICE", "A", "MATH", "GRADE_11", "RECOGNITION", "0", "A", "", "A. Một\nB. Hai"),
+            List.of("CLOZE", "B [[b1]]", "MATH", "GRADE_11", "RECOGNITION", "1,5", "b1 = x", "b1 = 0,5", ""),
+            List.of("TRUE_FALSE", "C", "MATH", "GRADE_11", "RECOGNITION", "", "Đ, S", "COUNT_TABLE: 0,25 / 1",
+                "a. Một\nb. Hai")));
+        assertFalse(result.hasErrors(), () -> result.rows().toString());
+        for (int row = 0; row < 3; row++) {
+            assertTrue(result.rows().get(row).issues().stream()
+                .anyMatch(i -> i.code() == ImportIssueCode.POINTS_IGNORED && !i.blocking()));
+            assertNull(result.rows().get(row).draft().points());
+        }
+        var cloze = (QuestionBody.ClozeBody) result.rows().get(1).draft().body();
+        assertNull(cloze.blanks().getFirst().points());
+        var tf = (QuestionBody.TrueFalseBody) result.rows().get(2).draft().body();
+        assertEquals(QuestionBody.TrueFalseScoringMethod.COUNT_TABLE, tf.scoringMethod());
+        assertTrue(tf.scoreTable().isEmpty());
+        assertTrue(tf.statements().stream().allMatch(st -> st.points() == null));
     }
 
 

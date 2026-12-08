@@ -590,7 +590,7 @@ class AttemptStartServiceTest {
                                         new GeneratedPart("p1", List.of()),
                                         new GeneratedPart("p2", List.of())),
                                 List.of()));
-        when(paperAssembler.assemble(any(), any(), any(), any(Long.class), any(Integer.class)))
+        when(paperAssembler.assemble(any(), any(), any(), any(Long.class), any(Integer.class), any()))
                 .thenReturn(new AssembledPart(List.of(), 1, BigDecimal.ZERO, 0));
 
         AtomicReference<List<AttemptPart>> persistedParts = new AtomicReference<>();

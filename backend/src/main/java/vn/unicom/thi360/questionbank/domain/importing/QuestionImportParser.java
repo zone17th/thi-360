@@ -56,7 +56,8 @@ public final class QuestionImportParser {
         ImportIssueCode.KNOWLEDGE_MISSING,
         ImportIssueCode.CHILD_FIELD_IGNORED,
         ImportIssueCode.CHILD_SOURCE_CODE_IGNORED,
-        ImportIssueCode.KEEP_OPTION_ORDER_IGNORED);
+        ImportIssueCode.KEEP_OPTION_ORDER_IGNORED,
+        ImportIssueCode.POINTS_IGNORED);
 
     private static final Pattern ASSIGNMENT_LINE = Pattern.compile("^([A-Za-z]\\w{0,15})\\s*=\\s*(.*)$");
 
@@ -406,36 +407,13 @@ public final class QuestionImportParser {
             : ImportCellSyntax.lines(raw.get(ImportField.COMMON_MISTAKES)).stream()
                 .map(ImportCellSyntax::processCell).toList();
 
-        // Điểm: cột số nhận dấu phẩy thập phân; bộ/điền khuyết bắt buộc trống.
-        String rawPoints = raw.get(ImportField.POINTS);
-        if (!rawPoints.isBlank()) {
-            if (type == QuestionType.QUESTION_SET || type == QuestionType.CLOZE) {
-                row.add(ImportIssueCode.POINTS_INVALID, ImportField.POINTS, rawPoints, null, type);
-            } else {
-                BigDecimal points = ImportCellSyntax.parseNumber(rawPoints);
-                if (points == null || points.signum() <= 0) {
-                    row.add(ImportIssueCode.POINTS_INVALID, ImportField.POINTS, rawPoints, null, type);
-                } else {
-                    row.points = points;
-                }
-            }
+        // UNI-3061: điểm không còn thuộc câu hỏi. Tệp cũ có cột Điểm (hoặc "b1 = x" của Trả lời ngắn kiểu cũ)
+        // vẫn nhập được; giá trị bị bỏ qua và dòng mang cảnh báo POINTS_IGNORED.
+        if (!raw.get(ImportField.POINTS).isBlank()) {
+            row.add(ImportIssueCode.POINTS_IGNORED, ImportField.POINTS, raw.get(ImportField.POINTS), null, type);
         }
         if (legacyFillInSingle && !raw.get(ImportField.SCORING).isBlank()) {
-            // D12: "b1 = x" trong cột Cách chấm trở thành điểm của câu Trả lời ngắn.
-            String[] invalidScoring = {null};
-            for (var assignment
-                : ImportCellSyntax.parseAssignments(raw.get(ImportField.SCORING), invalidScoring)) {
-                BigDecimal points = ImportCellSyntax.parseNumber(assignment.value());
-                if (points == null || points.signum() <= 0) {
-                    row.add(ImportIssueCode.POINTS_INVALID, ImportField.SCORING,
-                        assignment.key() + " = " + assignment.value(), null, type);
-                } else {
-                    row.points = points;
-                }
-            }
-            if (invalidScoring[0] != null) {
-                row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, invalidScoring[0], null, type);
-            }
+            row.add(ImportIssueCode.POINTS_IGNORED, ImportField.SCORING, raw.get(ImportField.SCORING), null, type);
         }
         row.body = parseBody(ctx, row, raw, type);
         if (type != null && row.body != null) {
@@ -762,22 +740,9 @@ public final class QuestionImportParser {
             row.add(ImportIssueCode.CELL_SYNTAX, ImportField.CORRECT_ANSWER, invalid[0], null, row.type);
         }
 
-        Map<String, BigDecimal> pointsByBlank = new LinkedHashMap<>();
-        String[] invalidScoring = {null};
-        for (var assignment : ImportCellSyntax.parseAssignments(raw.get(ImportField.SCORING), invalidScoring)) {
-            BigDecimal points = ImportCellSyntax.parseNumber(assignment.value());
-            String key = assignment.key();
-            if (points == null || points.signum() <= 0) {
-                row.add(ImportIssueCode.POINTS_INVALID, ImportField.SCORING,
-                    assignment.key() + " = " + assignment.value(), null, row.type);
-            } else if (!markerIds.contains(key)) {
-                row.add(ImportIssueCode.BLANK_UNKNOWN, ImportField.SCORING, key, null, row.type);
-            } else {
-                pointsByBlank.putIfAbsent(key, points);
-            }
-        }
-        if (invalidScoring[0] != null) {
-            row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, invalidScoring[0], null, row.type);
+        if (!raw.get(ImportField.SCORING).isBlank()) {
+            // UNI-3061: điểm từng chỗ trống của tệp cũ bị bỏ qua.
+            row.add(ImportIssueCode.POINTS_IGNORED, ImportField.SCORING, raw.get(ImportField.SCORING), null, row.type);
         }
 
         List<QuestionBody.ClozeBlank> blanks = new ArrayList<>();
@@ -786,8 +751,7 @@ public final class QuestionImportParser {
             if (answers.isEmpty()) {
                 row.add(ImportIssueCode.ANSWER_MISSING, ImportField.CORRECT_ANSWER, id, null, row.type);
             }
-            blanks.add(new QuestionBody.ClozeBlank(
-                id, answers, pointsByBlank.getOrDefault(id, BigDecimal.ONE)));
+            blanks.add(new QuestionBody.ClozeBlank(id, answers, null));
         }
         if (markerIds.size() > 30) {
             row.add(ImportIssueCode.CELL_SYNTAX, ImportField.CONTENT, null, null, row.type);
@@ -848,54 +812,23 @@ public final class QuestionImportParser {
             }
         }
 
-        // Cách chấm: PER_STATEMENT (điểm từng mệnh đề, chia đều khi không ghi) hoặc
-        // COUNT_TABLE: bảng điểm theo số mệnh đề đúng.
+        // Cách chấm: PER_STATEMENT hoặc COUNT_TABLE. UNI-3061: điểm từng mệnh đề và bảng điểm thuộc bước Thiết lập
+        // điểm của bài thi; giá trị điểm của tệp cũ bị bỏ qua (cảnh báo POINTS_IGNORED), chỉ giữ cách chấm.
         QuestionBody.TrueFalseScoringMethod method = QuestionBody.TrueFalseScoringMethod.PER_STATEMENT;
-        List<BigDecimal> statementPoints = new ArrayList<>();
-        List<BigDecimal> scoreTable = List.of();
         String scoring = raw.get(ImportField.SCORING);
         if (!scoring.isBlank()) {
             String trimmed = scoring.trim();
             int colon = trimmed.indexOf(':');
             String head = colon < 0 ? trimmed : trimmed.substring(0, colon).trim();
             String tail = colon < 0 ? "" : trimmed.substring(colon + 1).trim();
-            if (ImportCellSyntax.sameCode(head, "PER_STATEMENT")) {
-                List<BigDecimal> values = parseScoringValues(tail);
-                if (values == null || values.size() != items.size()) {
-                    row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, scoring, null, row.type);
-                } else {
-                    for (BigDecimal value : values) {
-                        if (value.signum() <= 0) {
-                            row.add(ImportIssueCode.POINTS_INVALID, ImportField.SCORING,
-                                scoring, null, row.type);
-                            break;
-                        }
-                    }
-                    statementPoints.addAll(values);
-                }
-            } else if (ImportCellSyntax.sameCode(head, "COUNT_TABLE")) {
+            if (ImportCellSyntax.sameCode(head, "COUNT_TABLE")) {
                 method = QuestionBody.TrueFalseScoringMethod.COUNT_TABLE;
-                List<BigDecimal> values = parseScoringValues(tail);
-                if (values == null || (values.size() != items.size())) {
-                    row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, scoring, null, row.type);
-                } else {
-                    for (BigDecimal value : values) {
-                        if (value.signum() < 0) {
-                            row.add(ImportIssueCode.POINTS_INVALID, ImportField.SCORING,
-                                scoring, null, row.type);
-                            break;
-                        }
-                    }
-                    scoreTable = values;
-                }
-            } else {
+            } else if (!ImportCellSyntax.sameCode(head, "PER_STATEMENT")) {
                 row.add(ImportIssueCode.CELL_SYNTAX, ImportField.SCORING, scoring, null, row.type);
             }
-        }
-        if (method == QuestionBody.TrueFalseScoringMethod.PER_STATEMENT && statementPoints.isEmpty()
-            && !items.isEmpty()) {
-            statementPoints = ImportCellSyntax.splitEvenly(
-                row.points != null ? row.points : BigDecimal.ONE, items.size());
+            if (!tail.isBlank()) {
+                row.add(ImportIssueCode.POINTS_IGNORED, ImportField.SCORING, scoring, null, row.type);
+            }
         }
 
         List<QuestionBody.TrueFalseStatement> statements = new ArrayList<>();
@@ -905,11 +838,10 @@ public final class QuestionImportParser {
                 "st-" + i,
                 ImportCellSyntax.processCell(item.content()),
                 i < answers.size() ? answers.get(i) : null,
-                method == QuestionBody.TrueFalseScoringMethod.PER_STATEMENT && i < statementPoints.size()
-                    ? statementPoints.get(i) : null));
+                null));
         }
         return new QuestionBody.TrueFalseBody(
-            QuestionType.TRUE_FALSE, statements, method, scoreTable);
+            QuestionType.TRUE_FALSE, statements, method, List.of());
     }
 
     /** "0,25 / 0,5 / 1" → danh sách số; {@code null} khi có phần tử không phải số. */
@@ -1018,13 +950,9 @@ public final class QuestionImportParser {
             rightSides.add(new QuestionBody.MatchingSide(
                 "r" + item.label(), ImportCellSyntax.processCell(item.content())));
         }
-        List<BigDecimal> pairPoints =
-            ImportCellSyntax.splitEvenly(row.points != null ? row.points : BigDecimal.ONE, left.size());
         List<QuestionBody.MatchingPair> pairs = new ArrayList<>();
         for (Map.Entry<Integer, String> entry : pairByLeft.entrySet()) {
-            pairs.add(new QuestionBody.MatchingPair(
-                "l" + entry.getKey(), "r" + entry.getValue(),
-                pairPoints.isEmpty() ? null : pairPoints.get(leftPositions.get(entry.getKey()))));
+            pairs.add(new QuestionBody.MatchingPair("l" + entry.getKey(), "r" + entry.getValue(), null));
         }
         return new QuestionBody.MatchingBody(
             QuestionType.MATCHING, leftSides, rightSides, pairs, reuseRight);

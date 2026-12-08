@@ -10,7 +10,7 @@ test.setTimeout(SCENARIO_TIMEOUT_MS);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
-const SAVE = "Tiếp tục: Thông tin bán";
+const SAVE = "Tiếp tục: Thiết lập điểm";
 
 interface ReadingBlock {
   id: string;

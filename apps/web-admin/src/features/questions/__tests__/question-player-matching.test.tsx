@@ -17,13 +17,12 @@ function matching(id: string, reuseRight: boolean): QuestionDetail {
   return {
     ...base,
     id,
-    points: 2,
     content: `<p>Stem ${id}</p>`,
     body: {
       ...base.body,
       left: [1, 2].map((n) => ({ id: `${id}-l${n}`, content: `<p>Left ${n}</p>` })),
       right: [1, 2, 3].map((n) => ({ id: `${id}-r${n}`, content: `<p>Right ${n}</p>` })),
-      pairs: [1, 2].map((n) => ({ leftId: `${id}-l${n}`, rightId: `${id}-r${reuseRight ? 1 : n}`, points: 1 })),
+      pairs: [1, 2].map((n) => ({ leftId: `${id}-l${n}`, rightId: `${id}-r${reuseRight ? 1 : n}` })),
       reuseRight,
     },
   };

@@ -400,6 +400,7 @@ export function RoleUsersTab({
           columns={columns}
           cards={cards}
           getRowId={(row) => row.id}
+          rowHref={userHref}
           loading={rolesQuery.isPending || (Boolean(activeRole) && usersQuery.isPending)}
           refreshing={usersQuery.isPlaceholderData}
           aria-label={t("tabs.role-users")}

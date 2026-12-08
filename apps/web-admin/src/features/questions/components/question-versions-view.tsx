@@ -322,7 +322,6 @@ function VersionViewDialog({
                   lookup.subject(version.snapshot.subjectCode),
                   lookup.grade(version.snapshot.gradeCode),
                   lookup.difficulty(version.snapshot.difficultyCode),
-                  t("view.points", { points: version.snapshot.points }),
                 ].join(" · ")}
               </DialogDescription>
             </DialogHeader>

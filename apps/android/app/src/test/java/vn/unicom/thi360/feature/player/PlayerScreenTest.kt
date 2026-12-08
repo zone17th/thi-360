@@ -1,6 +1,7 @@
 package vn.unicom.thi360.feature.player
 
 import java.math.BigDecimal
+import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,12 +25,20 @@ import androidx.compose.ui.test.performClick
 import vn.unicom.thi360.core.network.generated.model.AttemptDisplaySegmentView
 import vn.unicom.thi360.core.network.generated.model.AttemptItemView
 import vn.unicom.thi360.core.network.generated.model.AttemptPartStateView
+import vn.unicom.thi360.core.network.generated.model.AttemptStateResponse
+import vn.unicom.thi360.core.network.generated.model.Cloze
+import vn.unicom.thi360.core.network.generated.model.ClozeAnswer
+import vn.unicom.thi360.core.network.generated.model.ClozeBlankView
 import vn.unicom.thi360.core.network.generated.model.SingleChoice
+import vn.unicom.thi360.core.network.generated.model.SingleChoiceAnswer
+import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.core.ui.LoadFailureKind
 import vn.unicom.thi360.core.ui.LoadState
+import vn.unicom.thi360.feature.attemptengine.AnswerSyncStatus
 import vn.unicom.thi360.feature.attemptengine.AttemptClosedReason
 import vn.unicom.thi360.feature.attemptengine.EditSessionState
 import vn.unicom.thi360.feature.attemptengine.EngineState
+import vn.unicom.thi360.feature.attemptengine.LocalAnswer
 import vn.unicom.thi360.feature.attemptengine.SaveStatus
 import vn.unicom.thi360.feature.attemptengine.UnsavedReason
 import vn.unicom.thi360.feature.question.ui.QuestionTestTags
@@ -118,13 +127,159 @@ class PlayerScreenTest {
         composeRule.runOnIdle { reason = AttemptClosedReason.ChoiceTimeout }
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_HEADING).assertTextContains("Đã quá thời gian chọn phần 3")
 
-        composeRule.runOnIdle { reason = AttemptClosedReason.Submitted }
+        composeRule.runOnIdle { reason = AttemptClosedReason.NotOpen }
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_HEADING).assertTextContains("Lượt thi đã đóng")
+
+        composeRule.runOnIdle { reason = AttemptClosedReason.Submitted }
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_HEADING).assertTextContains("Nộp bài thành công")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_SUBTITLE)
+            .assertTextContains("Bài làm của bạn đã được ghi nhận.")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_TITLE)
+            .assertTextContains("HSA theo phần Toán (thu nhỏ)")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Toán học · Lần 1")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STATUS_BADGE)
+            .assertTextContains("Đang chấm")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_SUBMITTED_AT)
+            .assertTextContains("17:00 · 20/11/2026", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
+            .assertTextContains("0 giây", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
+            .assertTextContains("0/5 câu", substring = true)
 
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_VIEW_RESULT).performClick()
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_MY_EXAMS).performClick()
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_BACK_LINK).performClick()
         assertEquals(1, viewResultClicks)
-        assertEquals(1, myExamsClicks)
+        assertEquals(2, myExamsClicks)
+    }
+
+    @Test
+    fun closedScreenSubmittedDetailsViAndEn() {
+        val base = PlayerTestFixtures.attemptState("closed-submitted")
+        val startedAt = OffsetDateTime.parse("2026-12-07T08:10:00Z")
+        val finishedAt = OffsetDateTime.parse("2026-12-07T08:17:00Z")
+        val scoredAttempt = base.copy(
+            state = AttemptStateResponse.State.SCORED,
+            startedAt = startedAt,
+        )
+        val firstLeaf = PlayerTestFixtures.leafItems(scoredAttempt).first()
+        var locale by mutableStateOf(AppLocale.VI)
+
+        composeRule.setContent {
+            PlayerTestTheme(locale = locale) {
+                PlayerScreen(
+                    attemptId = scoredAttempt.attemptId.toString(),
+                    engineState = EngineState(
+                        load = LoadState.Loaded(Unit),
+                        attempt = scoredAttempt,
+                        answers = mapOf(
+                            firstLeaf.itemId!! to LocalAnswer(
+                                value = SingleChoiceAnswer("a"),
+                                seq = 1L,
+                                flagged = false,
+                                sync = AnswerSyncStatus.Saved,
+                            ),
+                        ),
+                        closed = AttemptClosedReason.Submitted,
+                        closedFinishedAt = finishedAt,
+                    ),
+                    localUi = PlayerLocalUi(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_HEADING).assertTextContains("Nộp bài thành công")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STATUS_BADGE).assertTextContains("Đã chấm")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_SUBMITTED_AT)
+            .assertTextContains("15:17 · 07/12/2026", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
+            .assertTextContains("7 phút", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
+            .assertTextContains("1/5 câu", substring = true)
+
+        composeRule.runOnIdle { locale = AppLocale.EN }
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_HEADING).assertTextContains("Submitted successfully")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_SUBTITLE)
+            .assertTextContains("Your answers have been recorded.")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Mathematics · Attempt 1")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STATUS_BADGE).assertTextContains("Scored")
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
+            .assertTextContains("Time spent", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
+            .assertTextContains("7 min", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
+            .assertTextContains("1/5 questions", substring = true)
+    }
+
+    @Test
+    fun closedScreenCountsPartialAnswersSkippedPartQuestionCountAndComponentCodeMeta() {
+        val base = PlayerTestFixtures.attemptState("closed-submitted")
+        val firstPart = base.parts!!.first()
+        val clozeItemId = UUID.fromString("00000000-0000-7000-8000-000000000099")
+        val clozeItem = AttemptItemView(
+            itemId = clozeItemId,
+            displayNo = 6,
+            unitCount = 1,
+            componentCode = "TOAN",
+            questionType = AttemptItemView.QuestionType.CLOZE,
+            questionBody = Cloze(
+                blanks = listOf(ClozeBlankView(id = "b1"), ClozeBlankView(id = "b2")),
+            ),
+            answer = ClozeAnswer(blanks = mapOf("b1" to "x")),
+        )
+        val skippedPart = AttemptPartStateView(
+            partId = UUID.fromString("00000000-0000-7000-8000-000000000098"),
+            ord = 1,
+            partName = "Khoa học",
+            state = AttemptPartStateView.State.SKIPPED,
+            questionCount = 4,
+            items = emptyList(),
+        )
+        val singleSubjectFull = base.copy(
+            state = AttemptStateResponse.State.SCORED,
+            scope = "FULL",
+            partCode = null,
+            parts = listOf(
+                firstPart.copy(items = firstPart.items.orEmpty() + clozeItem),
+                skippedPart,
+            ),
+        )
+        val multiSubjectItems = firstPart.items.orEmpty().mapIndexed { idx, item ->
+            if (idx == 0) item.copy(componentCode = "VAN") else item
+        }
+        val multiSubjectFull = singleSubjectFull.copy(
+            parts = listOf(
+                firstPart.copy(items = multiSubjectItems + clozeItem),
+                skippedPart,
+            ),
+        )
+
+        var currentAttempt by mutableStateOf(singleSubjectFull)
+        composeRule.setContent {
+            PlayerTestTheme {
+                PlayerScreen(
+                    attemptId = currentAttempt.attemptId.toString(),
+                    engineState = EngineState(
+                        load = LoadState.Loaded(Unit),
+                        attempt = currentAttempt,
+                        closed = AttemptClosedReason.Submitted,
+                    ),
+                    localUi = PlayerLocalUi(),
+                )
+            }
+        }
+
+        // 5 original leaves + 1 partial cloze + 4 skipped part questionCount = 10 total; partial cloze counts as 1 answered.
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
+            .assertTextContains("1/10 câu", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Toán học · Lần 1")
+
+        composeRule.runOnIdle { currentAttempt = multiSubjectFull }
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Bài thi FULL · Lần 1")
     }
 
     @Test

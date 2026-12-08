@@ -1,7 +1,6 @@
 package vn.unicom.thi360.attempt.grading;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -505,7 +504,7 @@ class ItemGraderTest {
         assertThat(clampedPartialEqual.earnedPoints()).isEqualByComparingTo("3.0");
         assertThat(clampedPartialEqual.outcome()).isEqualTo(ItemOutcome.PARTIAL);
 
-        // R1-38: missing scoreTable with statementCount != 4 fails fast
+        // R1-38 (UNI-3061): missing scoreTable with statementCount != 4 splits the maximum evenly
         JsonNode invalidCountTableSnapshot = MAPPER.readTree("""
                 {
                   "type": "TRUE_FALSE",
@@ -520,12 +519,13 @@ class ItemGraderTest {
                   }
                 }
                 """);
-        assertThatThrownBy(() -> ItemGrader.grade(
-                        QuestionType.TRUE_FALSE, invalidCountTableSnapshot,
-                        new AnswerValue.TrueFalse(Map.of("a", true)),
-                        BigDecimal.ONE, GradingPolicy.standard()))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("scoreTable");
+        // UNI-3061: questions saved after points left the bank carry no table; the maximum is split evenly.
+        ItemGradeResult evenSplit = ItemGrader.grade(
+                QuestionType.TRUE_FALSE, invalidCountTableSnapshot,
+                new AnswerValue.TrueFalse(Map.of("a", true, "b", false, "c", false)),
+                BigDecimal.ONE, GradingPolicy.standard());
+        // 2/3 of the maximum; earnedPoints is persisted at scale 4 (ItemGradeResult).
+        assertThat(evenSplit.earnedPoints()).isEqualByComparingTo("0.6667");
     }
 
     @Test

@@ -1,6 +1,5 @@
 package vn.unicom.thi360.exam.application;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -168,18 +167,10 @@ final class ExamCheckSources {
         if (unit.answerType() == QuestionType.TRUE_FALSE) {
             if (expected.trueFalseMethod() != null
                     && !Objects.equals(expected.trueFalseMethod(), actual == null ? null : actual.trueFalseMethod())) return true;
-            if (expected.trueFalseTable() != null
-                    && !sameTable(expected.trueFalseTable(), actual == null ? null : actual.trueFalseTable())) return true;
+            // UNI-3061: a True/False score table is points, which belong to the exam's scoring sheet; it no longer
+            // filters sources.
         }
         return unit.answerType() == QuestionType.MULTIPLE_CHOICE && expected.multipleChoiceRule() != null
                 && !Objects.equals(expected.multipleChoiceRule(), actual == null ? null : actual.multipleChoiceRule());
-    }
-
-    private static boolean sameTable(List<BigDecimal> expected, List<BigDecimal> actual) {
-        if (actual == null || expected.size() != actual.size()) return false;
-        for (int i = 0; i < expected.size(); i++) {
-            if (expected.get(i).compareTo(actual.get(i)) != 0) return false;
-        }
-        return true;
     }
 }

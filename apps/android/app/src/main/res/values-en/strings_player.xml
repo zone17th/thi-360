@@ -7,12 +7,22 @@
     <string name="attempt_errors_retry">Try again</string>
     <string name="attempt_errors_loadBackToMyExams">Back to My exams</string>
 
-    <string name="attempt_closed_heading">Attempt closed</string>
+    <string name="attempt_closed_heading">Submitted successfully</string>
+    <string name="attempt_closed_headingClosed">Attempt closed</string>
     <string name="attempt_closed_headingTimeUp">Time is up</string>
     <string name="attempt_closed_headingChoiceTimeout">Section 3 selection timed out</string>
+    <string name="attempt_closed_subtitleSubmitted">Your answers have been recorded.</string>
     <string name="attempt_closed_description">This attempt has ended and answers can no longer be edited.</string>
+    <string name="attempt_closed_backLink">My exams</string>
     <string name="attempt_closed_viewResult">View result</string>
     <string name="attempt_closed_backToMyExams">Back to My exams</string>
+    <string name="attempt_closed_submittedAtLabel">Submitted at</string>
+    <string name="attempt_closed_durationLabel">Time spent</string>
+    <string name="attempt_closed_answeredLabel">Answered</string>
+    <plurals name="attempt_closed_answeredValue">
+        <item quantity="one">%1$d/%2$d question</item>
+        <item quantity="other">%1$d/%2$d questions</item>
+    </plurals>
 
     <string name="attempt_takeover_title">Attempt is open in another session</string>
     <string name="attempt_takeover_description">Do you want to continue on this device? The other device will no longer be able to edit.</string>

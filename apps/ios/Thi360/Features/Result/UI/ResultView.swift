@@ -12,7 +12,13 @@ struct ResultView: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.shellWidth) private var shellWidth
     @Environment(\.scenePhase) private var scenePhase
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     var body: some View {
         Group {
@@ -76,7 +82,8 @@ struct ResultView: View {
                     .fill(palette.bgSurfaceColor)
                     .frame(height: 180)
             }
-            .padding(16)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 16)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
@@ -148,7 +155,8 @@ struct ResultView: View {
             .padding(24)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(palette.bgSurfaceColor))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(palette.borderColor, lineWidth: 1))
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .accessibilityIdentifier("result.state.notFound")
     }
@@ -198,7 +206,8 @@ struct ResultView: View {
             .padding(24)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(palette.bgSurfaceColor))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(palette.borderColor, lineWidth: 1))
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .accessibilityIdentifier("result.state.notFinished")
     }
@@ -242,7 +251,8 @@ struct ResultView: View {
             .padding(24)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(palette.bgSurfaceColor))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(palette.borderColor, lineWidth: 1))
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .accessibilityIdentifier("result.state.error")
     }
@@ -302,7 +312,8 @@ struct ResultView: View {
                 }
             }
             .frame(maxWidth: 920, alignment: .leading)
-            .padding(16)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .accessibilityIdentifier("result.loaded.scroll")

@@ -369,7 +369,6 @@ test("ED-QA flow 6: QUESTION_SET reading passage with 5 numbered blanks", async 
     await editable(page, 1 + 2 * child).click();
     await page.keyboard.type(`Word for blank ${child + 1}`);
     await page.getByLabel("Standard answer").nth(child).fill(`answer${child + 1}`);
-    await page.locator(`input[name="children.${child}.points"]`).fill("1");
   }
 
   const lead = ["The word was", " by Paul in 2002, and the epoch began", " years ago, while the", " of the", " ended"];

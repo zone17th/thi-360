@@ -461,6 +461,7 @@ export function ExamListView() {
             columns={columns}
             data={items}
             getRowId={(row) => row.id}
+            rowHref={(row) => examTabHref(row.id, "general")}
             loading={examsQuery.isLoading}
             loadingRows={pageSize}
             refreshing={examsQuery.isPlaceholderData}

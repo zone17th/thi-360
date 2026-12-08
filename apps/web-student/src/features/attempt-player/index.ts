@@ -18,6 +18,11 @@ export {
   type AttemptPlayerProps,
 } from "./attempt-player";
 export {
+  AttemptSubmittedView,
+  type AttemptClosedReason,
+  type AttemptSubmittedViewProps,
+} from "./attempt-submitted-view";
+export {
   SegmentHeader,
   type SegmentHeaderProps,
 } from "./segments/segment-header";

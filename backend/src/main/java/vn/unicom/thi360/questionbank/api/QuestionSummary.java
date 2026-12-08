@@ -1,7 +1,6 @@
 package vn.unicom.thi360.questionbank.api;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +20,6 @@ public record QuestionSummary(
         String difficultyCode,
         String taskTypeCode,
         String competencyCode,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal points,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<KnowledgeRef> knowledge,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<String> tagCodes,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean hasSolution,

@@ -2,14 +2,14 @@
 
 import { Badge, Chip, cn } from "@thi360/ui";
 import { CircleCheck, CircleX, PenLine } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
 import { ClozePassage } from "./cloze-passage";
 import { blankNumberStartOf, type QuestionBody, type QuestionDetail } from "../types";
 import { optionLetter, statementLetter } from "./question-editor-shared";
 
-type BodySource = Pick<QuestionDetail, "type" | "content" | "body" | "children" | "solution" | "points">;
+type BodySource = Pick<QuestionDetail, "type" | "content" | "body" | "children" | "solution">;
 
 /**
  * Đề bài và đáp án của một câu theo dạng (canvas `CauHoi*ChiTiet`). Dùng ở trang chi tiết, hộp thoại xem một
@@ -29,7 +29,7 @@ export function QuestionBodyView({ question, headingLevel = 3 }: { question: Bod
           {question.content ? <RichTextView html={question.content} /> : t("noContent")}
         </div>
       )}
-      <AnswersView body={question.body} points={question.points} />
+      <AnswersView body={question.body} />
     </div>
   );
 }
@@ -52,7 +52,6 @@ function QuestionSetView({ question, headingLevel }: { question: BodySource; hea
               <Chip variant="tag" className="h-6">
                 {tType(child.type)}
               </Chip>
-              <span className="text-caption text-text-muted">{t("points", { points: child.points })}</span>
             </div>
             <QuestionBodyView question={child} headingLevel={4} />
             {child.solution && (
@@ -110,7 +109,7 @@ export function ManualGradingBadge() {
   );
 }
 
-export function AnswersView({ body, points }: { body: QuestionBody; points?: number }) {
+export function AnswersView({ body }: { body: QuestionBody }) {
   const t = useTranslations("questions.detail.body");
   const distractorsLabelId = useId();
   switch (body.type) {
@@ -160,7 +159,6 @@ export function AnswersView({ body, points }: { body: QuestionBody; points?: num
               </li>
             ))}
           </ol>
-          <ScoreTableView table={body.scoringMethod === "COUNT_TABLE" ? body.scoreTable : undefined} />
         </div>
       );
     case "ESSAY":
@@ -168,10 +166,9 @@ export function AnswersView({ body, points }: { body: QuestionBody; points?: num
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <ManualGradingBadge />
-            <span className="text-caption text-text-secondary">
-              {points !== undefined && t("essayMaxPoints", { points })}
-              {body.wordLimit !== null && ` · ${t("wordLimit", { count: body.wordLimit })}`}
-            </span>
+            {body.wordLimit !== null && (
+              <span className="text-caption text-text-secondary">{t("wordLimit", { count: body.wordLimit })}</span>
+            )}
           </div>
           <div className="flex flex-col gap-1">
             <p className="text-label font-semibold text-text">{t("gradingGuideTitle")}</p>
@@ -293,26 +290,6 @@ export function AnswersView({ body, points }: { body: QuestionBody; points?: num
   }
 }
 
-/** Bảng điểm Đúng/Sai theo số ý đúng, dạng danh sách mô tả (đọc được bằng trình đọc màn hình). */
-function ScoreTableView({ table }: { table: readonly number[] | undefined }) {
-  const t = useTranslations("questions.detail.body");
-  const format = useFormatter();
-  if (!table?.length) return null;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-label font-semibold text-text">{t("scoreTableTitle")}</p>
-      <dl className="m-0 grid grid-cols-2 gap-2 @md:grid-cols-4">
-        {table.map((value, index) => (
-          <div key={index} className="flex flex-col rounded-lg border border-border px-3 py-2">
-            <dt className="text-caption text-text-muted">{t("scoreTableCell", { count: index + 1 })}</dt>
-            <dd className="m-0 font-semibold text-text tabular-nums">{format.number(value)}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 /** Mô tả ngắn phần đáp án dạng chữ (so sánh phiên bản). */
 export function describeBody(body: QuestionBody, t: (key: string, values?: Record<string, string | number>) => string): string[] {
   switch (body.type) {
@@ -329,9 +306,6 @@ export function describeBody(body: QuestionBody, t: (key: string, values?: Recor
         ...body.statements.map(
           (statement, index) => `${statementLetter(index)}) ${questionHtmlText(statement.content)}: ${statement.answer ? t("true") : t("false")}`,
         ),
-        ...(body.scoringMethod === "COUNT_TABLE" && body.scoreTable.length
-          ? [t("scoreTableLine", { values: body.scoreTable.map((value) => t("scoreValue", { value })).join(" / ") })]
-          : []),
       ];
     case "ESSAY":
       return [

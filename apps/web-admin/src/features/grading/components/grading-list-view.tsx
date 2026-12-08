@@ -323,6 +323,7 @@ export function GradingListView({ deps }: GradingListViewProps) {
             columns={columns}
             data={items}
             getRowId={(row) => row.itemId ?? `${row.attemptId}-${row.displayNo}`}
+            rowHref={(row) => (row.itemId ? gradingItemHref(row.itemId) : undefined)}
             loading={listQuery.isLoading && !isOffline}
             loadingRows={filters.size}
             refreshing={listQuery.isPlaceholderData && !isOffline}

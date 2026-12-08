@@ -16,7 +16,12 @@ struct AccountView: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.shellWidth) private var shellWidth
     @Environment(\.imageLoader) private var envImageLoader
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: effectiveSizeClass, shellWidth: shellWidth)
+    }
     @State private var avatarReloadToken: Int = 0
     @State private var didDisappearOnce: Bool = false
 
@@ -59,7 +64,8 @@ struct AccountView: View {
             }
             .frame(maxWidth: isTwoPaneBook ? .infinity : 620, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .background(palette.bgPageColor.ignoresSafeArea())
         .accessibilityElement(children: .contain)

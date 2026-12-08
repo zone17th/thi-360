@@ -27,6 +27,30 @@ export type AttemptPosition = components["schemas"]["AttemptPosition"];
 
 export type ItemCompletionStatus = "blank" | "partial" | "complete";
 
+const KNOWN_SUBJECT_CODES = new Set([
+  "ANH",
+  "DIA",
+  "ECON_LAW",
+  "HOA",
+  "INFORMATICS",
+  "LY",
+  "SCIENTIFIC_THINKING",
+  "SINH",
+  "SU",
+  "TECH_AGRICULTURE",
+  "TECH_INDUSTRY",
+  "TIENG_ANH",
+  "TOAN",
+  "VAN",
+  "VIETNAMESE",
+] as const);
+
+export type KnownSubjectCode = typeof KNOWN_SUBJECT_CODES extends Set<infer T> ? T : never;
+
+export function isKnownSubjectCode(code: string): code is KnownSubjectCode {
+  return (KNOWN_SUBJECT_CODES as ReadonlySet<string>).has(code);
+}
+
 export interface QuestionDisplayUnit {
   id: string;
   kind: "LEAF" | "QUESTION_SET";

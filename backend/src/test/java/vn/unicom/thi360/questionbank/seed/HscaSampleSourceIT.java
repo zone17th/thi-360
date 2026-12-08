@@ -23,14 +23,14 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH"})
     void spec41Line1SingleChoiceFourOptionsQuarterPointTwenty(String subject) {
-        var filter = filter(subject, Block.of(SINGLE_CHOICE).points("0.25").shape(FOUR_OPTIONS));
+        var filter = filter(subject, Block.of(SINGLE_CHOICE).shape(FOUR_OPTIONS));
         assertUnits("4.1 line 1 " + subject, filter, 20);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH"})
     void spec41Line2MultipleChoiceQuarterPointFive(String subject) {
-        var filter = filter(subject, Block.of(MULTIPLE_CHOICE).points("0.25"));
+        var filter = filter(subject, Block.of(MULTIPLE_CHOICE));
         assertUnits("4.1 line 2 " + subject, filter, 5);
     }
 
@@ -38,7 +38,7 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH"})
     void spec41Line3DataSetFlexibleFiveChildrenQuarterPoint(String subject) {
-        var filter = filter(subject, Block.of(QUESTION_SET).points("0.25"));
+        var filter = filter(subject, Block.of(QUESTION_SET));
         List<Integer> sizes = candidates(filter).stream().map(c -> c.units().size()).toList();
         assertThat(sizes).as("4.1 line 3 " + subject).isNotEmpty();
         assertThat(composable(sizes, 5)).as("4.1 line 3 " + subject + " sizes " + sizes).isTrue();
@@ -48,7 +48,7 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     @ParameterizedTest
     @ValueSource(strings = {"TOAN", "LY", "HOA", "SINH"})
     void spec41Line4ShortAnswerQuarterPointTen(String subject) {
-        var filter = filter(subject, Block.of(SHORT_ANSWER).points("0.25"));
+        var filter = filter(subject, Block.of(SHORT_ANSWER));
         assertUnits("4.1 line 4 " + subject, filter, 10);
     }
 
@@ -70,7 +70,7 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     }
 
     private static Block literature(String tag) {
-        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).shape(FOUR_OPTIONS).points("1").tag(tag);
+        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).shape(FOUR_OPTIONS).tag(tag);
     }
 
     // ---- spec 4.3: Tieng Anh ---------------------------------------------------------------
@@ -78,7 +78,7 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     /** Q-39: English is one point per question; the spec 4.3 table has no points column, the template sets it. */
     @Test
     void spec43ListeningLine1EightSingleQuestionsWithAudio() {
-        var filter = filter("ANH", Block.of(SINGLE_CHOICE).points("1").audio(AudioRequirement.REQUIRED));
+        var filter = filter("ANH", Block.of(SINGLE_CHOICE).audio(AudioRequirement.REQUIRED));
         assertUnits("4.3 listening line 1", filter, 8);
         assertThat(candidates(filter)).allMatch(c -> c.code().startsWith("SEED-HSCA-ANH-LISTEN-SINGLE-"));
     }
@@ -121,11 +121,11 @@ class HscaSampleSourceIT extends SampleSourceSupport {
     }
 
     private static Block listeningSet() {
-        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).points("1").audio(AudioRequirement.REQUIRED);
+        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).audio(AudioRequirement.REQUIRED);
     }
 
     private static Block readingSet() {
-        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).shape(FOUR_OPTIONS).points("1")
+        return Block.of(QUESTION_SET).childType(SINGLE_CHOICE).shape(FOUR_OPTIONS)
                 .audio(AudioRequirement.FORBIDDEN);
     }
 

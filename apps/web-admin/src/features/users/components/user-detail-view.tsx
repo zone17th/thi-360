@@ -315,11 +315,11 @@ function UserDetailContent({ userId, deps }: { userId: string; deps: UsersApiDep
       <Tabs variant="content" value={activeTab} onValueChange={handleTabChange}>
         <TabsList aria-label={t("detail.tabsAriaLabel")}>
           <TabsTrigger value="info">{t("detail.tabs.info")}</TabsTrigger>
-          <TabsTrigger value="classes">{t("detail.tabs.classes")}</TabsTrigger>
-          <TabsTrigger value="roles">{t("detail.tabs.roles")}</TabsTrigger>
           {can("USER.LEARNING_VIEW") && (
             <TabsTrigger value="learning">{t("learning.tabLabel")}</TabsTrigger>
           )}
+          <TabsTrigger value="classes">{t("detail.tabs.classes")}</TabsTrigger>
+          <TabsTrigger value="roles">{t("detail.tabs.roles")}</TabsTrigger>
           {can("AUDIT.VIEW") && (
             <TabsTrigger value="history">{t("detail.tabs.history")}</TabsTrigger>
           )}

@@ -366,7 +366,7 @@ async function submitOrFinishPartViaHeaderDialog(
 
 async function submitExamAndOpenResult(page: Page, attemptId: string): Promise<void> {
   await submitOrFinishPartViaHeaderDialog(page, "Nộp bài");
-  await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 20_000 });
   const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
   await expect(viewResultLink).toBeVisible({ timeout: 10_000 });
   await viewResultLink.click();

@@ -131,6 +131,7 @@ struct EngineState: Equatable, Sendable {
     var network: NetworkStatus
     var command: CommandState
     var closed: ClosedReason?
+    var finishedAt: Date?
 
     static func initial(isOnline: Bool) -> EngineState {
         EngineState(
@@ -143,7 +144,8 @@ struct EngineState: Equatable, Sendable {
             save: .saved,
             network: isOnline ? .online : .offline,
             command: .idle,
-            closed: nil
+            closed: nil,
+            finishedAt: nil
         )
     }
 
@@ -182,5 +184,6 @@ struct EngineState: Equatable, Sendable {
             && lhs.network == rhs.network
             && lhs.command == rhs.command
             && lhs.closed == rhs.closed
+            && lhs.finishedAt == rhs.finishedAt
     }
 }

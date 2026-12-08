@@ -279,6 +279,15 @@ public class Exam {
         touch(actorId, now);
     }
 
+    /**
+     * Biểu điểm vừa sửa (UNI-3061): bài có thay đổi chưa công bố, revision tăng. Trạng thái kiểm tra chỉ đổi khi
+     * điểm mỗi câu của cấu trúc đổi theo (qua {@link #markStructureChanged}).
+     */
+    public void markScoringChanged(UUID actorId, Instant now) {
+        this.hasUnpublishedChanges = true;
+        touch(actorId, now);
+    }
+
     /** Tính lại các cột tổng hợp cho danh sách/thẻ bài thi sau khi cấu trúc đổi. */
     public void applyStructureSummary(int newQuestionCount, boolean newHasEssay,
             boolean newHasEnglishOption, int newCombinationCount) {

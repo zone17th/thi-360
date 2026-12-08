@@ -281,11 +281,16 @@
       "generic": "Unable to prepare the exam right now."
     },
     "closed": {
+      "answeredLabel": "Answered",
+      "answeredValue": "{answered}/{total} questions",
+      "backLink": "My exams",
       "backToMyExams": "Back to My exams",
-      "description": "This attempt has ended and answers can no longer be edited.",
-      "heading": "Attempt closed",
+      "description": "Your answers have been recorded.",
+      "durationLabel": "Time spent",
+      "heading": "Submitted successfully",
       "headingChoiceTimeout": "Section 3 selection timed out",
       "headingTimeUp": "Time is up",
+      "submittedAtLabel": "Submitted at",
       "viewResult": "View result"
     },
     "dialogs": {
@@ -1035,15 +1040,15 @@
           "question": "How do FULL, section and subject exams differ?"
         },
         "otherAccount": {
-          "answer": "Rules about buying for another account are published by the operating unit. If you need help, contact support through the channels in the Need help? block below.",
+          "answer": "Rules about buying for another account are published by the operating unit. If you need help, contact support through the channels in the \"Need help with an exam?\" block below.",
           "question": "Can I buy for another account?"
         },
         "paidNoExam": {
-          "answer": "Keep your order code and contact support through the channels in the Need help? block below so we can look it up. Exams already granted to your account are in My exams.",
+          "answer": "Keep your order code and contact support through the channels in the \"Need help with an exam?\" block below so we can look it up. Exams already granted to your account are in My exams.",
           "question": "My payment succeeded but I cannot see the exam. What now?"
         },
         "refund": {
-          "answer": "Refunds follow the policy published by the operating unit. If you need help, contact support through the channels in the Need help? block below.",
+          "answer": "Refunds follow the policy published by the operating unit. If you need help, contact support through the channels in the \"Need help with an exam?\" block below.",
           "question": "When can I get a refund?"
         },
         "voucher": {
@@ -1095,28 +1100,28 @@
     },
     "support": {
       "contact": "Contact support",
-      "description": "Contact us if you have trouble buying, paying or opening an exam you bought. For payment issues, have your order code (for example DH261117AB12CD) or the VNPAY transaction code ready so we can look it up quickly.",
+      "description": "Contact Thi360 if you run into trouble buying attempts, paying, or taking an exam.",
       "labels": {
         "email": "Email",
         "hours": "Support hours",
         "phone": "Phone"
       },
       "pending": "Contact information is being updated.",
-      "title": "Need help?"
+      "title": "Need help with an exam?"
     },
     "why": {
       "items": {
         "choose": {
-          "description": "Pick a FULL exam, or a section or subject exam that fits your goal.",
-          "title": "Practice the part you need"
+          "description": "Review each question to see why the answer is right. If you pick a wrong option, you'll see an explanation for your choice.",
+          "title": "Understand answers from your own work"
         },
         "results": {
-          "description": "See your score after grading and follow every attempt in History.",
-          "title": "Review your results"
+          "description": "Results across attempts show which question types you handle well and highlight topics to prioritize next.",
+          "title": "Track progress and know what to review next"
         },
         "structure": {
-          "description": "Take exams with the question counts, section order and durations published for each exam.",
-          "title": "Follow the exam structure"
+          "description": "Take full-length exams to pace your time, or focus on individual subjects and sections to match your goals.",
+          "title": "Practice with each exam's real structure"
         }
       },
       "title": "Why practice here?"
@@ -1929,7 +1934,7 @@
         "hoursLine": "Support hours: {hours}",
         "priceNote": "Prices are in VND, tax and fees included.",
         "refund": "Refund for system errors: {policy}",
-        "refundPending": "per the policy published by the operating unit; if you need help, contact support through the channels in the Need help? block on the home page.",
+        "refundPending": "per the policy published by the operating unit; if you need help, contact support through the channels in the \"Need help with an exam?\" block on the home page.",
         "title": "Price and policy"
       },
       "priceHeading": "Price",

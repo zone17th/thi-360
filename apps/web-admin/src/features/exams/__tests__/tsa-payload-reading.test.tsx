@@ -51,7 +51,7 @@ describe("AC-4: bài V-ACT có điều kiện vị trí chỉ MAPID không đổ
     expect(document.querySelector("[data-tsa-reading-row]")).toBeNull();
     await user.clear(points);
     await user.type(points, "55");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const sent = (putCalls(server)[0]!.body as { parts: Wire[] }).parts;
     expect(diffTsaWire(parts, sent)).toEqual(["$[0].maxPoints: undefined -> 55"]);

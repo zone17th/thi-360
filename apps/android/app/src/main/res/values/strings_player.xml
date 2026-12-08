@@ -7,12 +7,21 @@
     <string name="attempt_errors_retry">Thử lại</string>
     <string name="attempt_errors_loadBackToMyExams">Về Bài thi của tôi</string>
 
-    <string name="attempt_closed_heading">Lượt thi đã đóng</string>
+    <string name="attempt_closed_heading">Nộp bài thành công</string>
+    <string name="attempt_closed_headingClosed">Lượt thi đã đóng</string>
     <string name="attempt_closed_headingTimeUp">Đã hết giờ làm bài</string>
     <string name="attempt_closed_headingChoiceTimeout">Đã quá thời gian chọn phần 3</string>
+    <string name="attempt_closed_subtitleSubmitted">Bài làm của bạn đã được ghi nhận.</string>
     <string name="attempt_closed_description">Lượt thi này đã kết thúc và không thể chỉnh sửa câu trả lời.</string>
+    <string name="attempt_closed_backLink">Bài thi của tôi</string>
     <string name="attempt_closed_viewResult">Xem kết quả</string>
     <string name="attempt_closed_backToMyExams">Về Bài thi của tôi</string>
+    <string name="attempt_closed_submittedAtLabel">Nộp lúc</string>
+    <string name="attempt_closed_durationLabel">Thời gian làm bài</string>
+    <string name="attempt_closed_answeredLabel">Đã trả lời</string>
+    <plurals name="attempt_closed_answeredValue">
+        <item quantity="other">%1$d/%2$d câu</item>
+    </plurals>
 
     <string name="attempt_takeover_title">Bài thi đang mở ở một phiên khác</string>
     <string name="attempt_takeover_description">Bạn có muốn tiếp tục làm bài trên thiết bị này? Thiết bị kia sẽ không sửa bài được nữa.</string>

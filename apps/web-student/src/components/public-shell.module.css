@@ -1,5 +1,5 @@
 .landing {
-  --landing-width: min(90%, 93.75rem);
+  --landing-width: var(--student-container-inner);
   position: relative;
   isolation: isolate;
 }

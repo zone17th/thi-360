@@ -3,8 +3,11 @@ import { configuredCount } from "../row-counts";
 import type { QuestionType } from "@/features/content/types";
 import type { BlockSlot, ChildCondition, ExamScope, ExamTemplate, ItemShape, QuestionBlock } from "../types";
 
-/** Các điều kiện thêm được ở menu "Thêm điều kiện". MAPID là phạm vi kiến thức của nhóm (`knowledgeScope.nodeIds`). */
-export const CONDITION_KINDS = ["MAPID", "TAGS", "ITEM_SHAPE", "ANSWER_FORMATS", "POINTS"] as const;
+/**
+ * Các điều kiện thêm được ở menu "Thêm điều kiện". MAPID là phạm vi kiến thức của nhóm (`knowledgeScope.nodeIds`).
+ * Điểm không còn là điều kiện lọc câu (UNI-3061): điểm đặt ở bước "Thiết lập điểm".
+ */
+export const CONDITION_KINDS = ["MAPID", "TAGS", "ITEM_SHAPE", "ANSWER_FORMATS"] as const;
 export type ConditionKind = (typeof CONDITION_KINDS)[number];
 
 export const ANSWER_FORMATS = ["INTEGER", "DECIMAL", "FRACTION", "TEXT", "CHEM_FORMULA", "CHEM_EQUATION"] as const;
@@ -41,8 +44,6 @@ export function conditionState(block: QuestionBlock, kind: ConditionKind, pendin
     case "ANSWER_FORMATS":
       if ((block.answerFormats?.length ?? 0) > 0 || pending.has(kind)) return formatApplies(type) ? "added" : "unavailable";
       return formatApplies(type) ? "available" : "unavailable";
-    case "POINTS":
-      return block.requiredPointsPerQuestion !== null || pending.has(kind) ? "added" : "available";
   }
 }
 

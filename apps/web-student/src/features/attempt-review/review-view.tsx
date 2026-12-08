@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { type HeaderAccount, StudentHeader } from "@/components/student-header";
+import { studentContainer } from "@/lib/styles";
 import {
   ATTEMPT_RESULT_QUERY_KEY,
   loadAttemptResult,
@@ -226,7 +227,7 @@ export function AttemptReviewView({
     <div className="min-h-screen bg-page text-text">
       <StudentHeader account={account} />
 
-      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className={cn(studentContainer, "flex flex-col gap-6 py-8 sm:py-10")}>
         <Link
           href={resultHref}
           className={cn(

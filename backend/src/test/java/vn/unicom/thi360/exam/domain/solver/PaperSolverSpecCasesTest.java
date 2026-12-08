@@ -441,22 +441,20 @@ class PaperSolverSpecCasesTest {
     }
 
     @Test
-    @DisplayName("R2-17: quy tắc chấm và điểm yêu cầu của nhóm lọc nguồn")
-    void scoringRuleAndPointsFilters() {
+    @DisplayName("R2-17 / UNI-3061: quy tắc chấm mong đợi vẫn lọc nguồn; điểm của câu không còn lọc")
+    void scoringRuleFiltersButPointsNoLonger() {
         GroupQuota g = new GroupQuota("g1", GroupQuota.GroupKind.SINGLE, 2, null, null, null,
                 null, null, List.of(), List.of(), BigDecimal.valueOf(2), "PER_ITEM");
         SectionOnPath section = section("S", 2, List.of(g));
-        PathCandidate ok1 = scored("ok1", "PER_ITEM", BigDecimal.valueOf(2));
-        PathCandidate ok2 = scored("ok2", "PER_ITEM", BigDecimal.valueOf(2));
         PathCandidate wrongRule = scored("wr", "ALL_OR_NOTHING", BigDecimal.valueOf(2));
-        PathCandidate wrongPoints = scored("wp", "PER_ITEM", BigDecimal.valueOf(3));
+        PathCandidate otherPoints = scored("wp", "PER_ITEM", BigDecimal.valueOf(3));
         PathCandidate noPoints = scored("np", "PER_ITEM", null);
         PathResult result = solver.solvePath(path(List.of(section)),
-                x -> List.of(ok1, ok2, wrongRule, wrongPoints, noPoints), SolveMode.check());
+                x -> List.of(wrongRule, otherPoints, noPoints), SolveMode.check());
         assertThat(result.status()).isEqualTo(SolveStatus.VALID);
         for (GroupWitness gw : result.witness().get(0).groups()) {
             assertThat(gw.picks()).containsExactlyInAnyOrder(
-                    new QuestionPick("ok1", 1), new QuestionPick("ok2", 1));
+                    new QuestionPick("wp", 1), new QuestionPick("np", 1));
         }
     }
 

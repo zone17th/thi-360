@@ -279,6 +279,8 @@ describe("LearningProfileTab (LP / UNI-2743)", () => {
     renderDetail(makeDeps({ getUserLearning }));
 
     const learningTab = await screen.findByRole("tab", { name: "Hồ sơ học tập" });
+    // Tab Hồ sơ học tập đứng ngay sau tab Thông tin.
+    expect(screen.getAllByRole("tab").indexOf(learningTab)).toBe(1);
     expect(getUserLearning).not.toHaveBeenCalled();
 
     await userEvent.click(learningTab);

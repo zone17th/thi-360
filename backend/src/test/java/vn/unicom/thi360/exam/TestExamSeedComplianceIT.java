@@ -173,7 +173,7 @@ class TestExamSeedComplianceIT extends AbstractIntegrationTest {
                 }
             }
         }
-        // TEST-ERR-11: Grade 12 x VDC asks for 12 where the sample bank holds 4.
+        // TEST-ERR-11: Grade 12 x VDC asks for 12 under TEST-TOAN-HEP, which holds 5 (UNI-3061: points no longer scope sources).
         JsonNode cell = check("TEST-ERR-11").path("groups").findValues("issues").stream()
                 .flatMap(issues -> StreamSupport.stream(issues.spliterator(), false))
                 .filter(issue -> "CELL_SHORTAGE".equals(issue.path("code").asText())).findFirst().orElse(null);
@@ -181,7 +181,7 @@ class TestExamSeedComplianceIT extends AbstractIntegrationTest {
         if (cell != null) {
             softly.assertThat(cell.path("gradeCode").asText() + "x" + cell.path("difficultyCode").asText()
                     + " " + cell.path("required").asInt() + "/" + cell.path("available").asInt())
-                    .as("TEST-ERR-11 %s", cell).isEqualTo("G12xVDC 12/4");
+                    .as("TEST-ERR-11 %s", cell).isEqualTo("G12xVDC 12/5");
         }
         softly.assertAll();
     }

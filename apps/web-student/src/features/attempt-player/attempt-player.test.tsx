@@ -333,7 +333,7 @@ describe("AttemptPlayer (AC-7, AC-20, AC-28, AC-29)", () => {
       },
     ]);
 
-    expect(await screen.findByText("Lượt thi đã đóng")).toBeInTheDocument();
+    expect(await screen.findByText("Nộp bài thành công")).toBeInTheDocument();
     expect(clearAttemptDraftsFn).toHaveBeenCalledWith("user-1", "att-1");
     expect(screen.getByRole("link", { name: "Xem kết quả" })).toHaveAttribute(
       "href",
@@ -344,10 +344,10 @@ describe("AttemptPlayer (AC-7, AC-20, AC-28, AC-29)", () => {
   it.each([
     { state: "STARTING" as const, expectedHeading: "Đang chuẩn bị đề" },
     { state: "ABORTED" as const, expectedHeading: "Chưa chuẩn bị được đề" },
-    { state: "GRADING" as const, expectedHeading: "Lượt thi đã đóng" },
-    { state: "PENDING_REVIEW" as const, expectedHeading: "Lượt thi đã đóng" },
-    { state: "SCORED" as const, expectedHeading: "Lượt thi đã đóng" },
-    { state: "GRADING_ERROR" as const, expectedHeading: "Lượt thi đã đóng" },
+    { state: "GRADING" as const, expectedHeading: "Nộp bài thành công" },
+    { state: "PENDING_REVIEW" as const, expectedHeading: "Nộp bài thành công" },
+    { state: "SCORED" as const, expectedHeading: "Nộp bài thành công" },
+    { state: "GRADING_ERROR" as const, expectedHeading: "Nộp bài thành công" },
   ])("khôi phục trạng thái LT §7.4 cho $state không bị 404 (AC-28)", async ({ state, expectedHeading }) => {
     const loadAttemptStateFn = vi.fn(async (): Promise<AttemptStateResponse> => ({
       attemptId: "att-state",
@@ -1347,7 +1347,7 @@ describe("AttemptPlayer (AC-7, AC-20, AC-28, AC-29)", () => {
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Nộp bài" }));
     await waitFor(() => expect(submitAttemptFn).toHaveBeenCalledTimes(2));
     expect(submitAttemptFn.mock.calls[1]?.[1]).toBe("sess-recovered");
-    expect(await screen.findByRole("heading", { name: "Lượt thi đã đóng" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nộp bài thành công" })).toBeInTheDocument();
   });
 
   it("inferAttemptEndReason PER_PART chỉ xét phần cuối, không gán TIME_UP khi phần trước hết giờ nhưng phần cuối nộp sớm (FE-R2-2)", async () => {
@@ -1385,7 +1385,7 @@ describe("AttemptPlayer (AC-7, AC-20, AC-28, AC-29)", () => {
       />,
     );
 
-    expect(await screen.findByRole("heading", { name: "Lượt thi đã đóng" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nộp bài thành công" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Đã hết giờ làm bài" })).not.toBeInTheDocument();
   });
 
@@ -1677,7 +1677,7 @@ describe("AttemptPlayer (AC-7, AC-20, AC-28, AC-29)", () => {
 
     // 3. Reconcile retry succeeds -> transitions to closed attempt view
     await user.click(within(dialog).getByRole("button", { name: "Kiểm tra trạng thái lượt" }));
-    expect(await screen.findByRole("heading", { name: "Lượt thi đã đóng" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nộp bài thành công" })).toBeInTheDocument();
     expect(clearAttemptDraftsFn).toHaveBeenCalledWith("user-1", "att-401-reconcile-submit");
   });
 

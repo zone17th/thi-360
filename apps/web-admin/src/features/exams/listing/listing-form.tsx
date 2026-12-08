@@ -210,7 +210,7 @@ export function ListingForm({ exam, listing, canEdit, onConflict, onSaved }: Lis
   };
 
   const handleBack = () => {
-    guard.navigate(examTabHref(exam.id, "structure"));
+    guard.navigate(examTabHref(exam.id, "scoring"));
   };
 
   const handleLeaveSaveAndGo = () => {

@@ -82,7 +82,7 @@ describe("AC-7 & R-7: danh sách dạng, nhãn Kéo thả và ghi chú Đúng tr
     await user.keyboard("{Escape}");
 
     // Lưu kiểm tra dữ liệu PUT.
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const blocks = sectionsOf(putCalls(server)[0]!.body)["sec-van"]!.blocks as Wire[];
     expect(blocks[0]).toMatchObject({ questionType: "MATCHING" });

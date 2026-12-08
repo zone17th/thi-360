@@ -55,6 +55,13 @@ describe("landing sections", () => {
       expect(drawing).toHaveAttribute("aria-hidden", "true");
       expect(drawing?.querySelector("a, button, [tabindex]")).toBeNull();
     }
+    const why = within(screen.getByRole("region", { name: messages.landing.why.title }));
+    expect(why.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(
+      (["structure", "choose", "results"] as const).map((key) => messages.landing.why.items[key].title),
+    );
+    for (const key of ["structure", "choose", "results"] as const) {
+      expect(why.getByText(messages.landing.why.items[key].description)).toBeInTheDocument();
+    }
     const journey = within(screen.getByRole("region", { name: messages.landing.steps.title }));
     expect(journey.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(
       (["choose", "pay", "start", "result"] as const).map((key) => messages.landing.steps.items[key].title),

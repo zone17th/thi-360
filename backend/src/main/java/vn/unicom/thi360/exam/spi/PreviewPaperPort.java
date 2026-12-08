@@ -28,6 +28,14 @@ public interface PreviewPaperPort {
     Instant extendForTrial(UUID examId, UUID previewId);
 
     /**
+     * UNI-3061: the effective scoring rule per block id: frozen with {@code versionNo}, or the draft's current
+     * scoring when {@code versionNo} is null. Empty when unknown; the caller then grades by question points.
+     */
+    default java.util.Map<String, ScoringRule> scoringRules(UUID examId, Integer versionNo) {
+        return java.util.Map.of();
+    }
+
+    /**
      * Same meaning as the exam module's {@code PREVIEW_EXPIRED}; the consumer maps it to 410. Self-contained in the
      * SPI: the exam module's own {@code PreviewExpiredException} derives from it, never the other way round.
      */

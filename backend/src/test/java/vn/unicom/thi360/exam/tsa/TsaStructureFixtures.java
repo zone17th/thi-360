@@ -48,6 +48,18 @@ public final class TsaStructureFixtures {
 
     public static UUID insertExam(JdbcTemplate jdbc, String kindCode, String scope, String partCode,
             String subjectCode, String timing, Integer durationMinutes, BigDecimal maxScore) {
+        UUID id = insertExamRow(jdbc, kindCode, scope, partCode, subjectCode, timing, durationMinutes, maxScore);
+        // Bài tự tạo không có mẫu nên chưa có quy tắc điểm; fixture chấm mỗi câu 1 điểm như trước UNI-3061.
+        jdbc.update("""
+                INSERT INTO exam.exam_scoring (exam_id, sheet)
+                VALUES (?, '{"examRule":{"mode":"WHOLE_ITEM","points":1,"wrongPoints":0,"blankPoints":0}}'::jsonb)
+                """, id);
+        return id;
+    }
+
+    /** Bài và cấu trúc rỗng, chưa có biểu điểm: dùng cho lược đồ trước UNI-3061 (chưa có {@code exam.exam_scoring}). */
+    public static UUID insertExamRow(JdbcTemplate jdbc, String kindCode, String scope, String partCode,
+            String subjectCode, String timing, Integer durationMinutes, BigDecimal maxScore) {
         UUID id = UUID.randomUUID();
         String code = kindCode.toUpperCase(Locale.ROOT) + "-" + id.toString().substring(0, 8);
         UUID subjectId = subjectCode == null ? null : jdbc.queryForObject(

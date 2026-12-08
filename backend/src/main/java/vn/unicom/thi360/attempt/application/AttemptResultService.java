@@ -1154,7 +1154,8 @@ public class AttemptResultService {
                 attempt.getReferenceMax(),
                 partInputs,
                 itemInputs,
-                sections);
+                sections,
+                attempt.getScoringSettings());
     }
 
     private static List<String> readStringList(JsonNode arrayNode) {

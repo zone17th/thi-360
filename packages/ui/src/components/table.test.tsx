@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -628,5 +628,110 @@ describe("Table: ghim cột (stickyColumns)", () => {
     expect(headers()[0]).toHaveClass("border-b", "border-border");
     expect(cellsOfRow(1)[0]).toHaveClass("border-b", "border-border", "group-last/row:border-b-0");
     expect(screen.getAllByRole("row")[1]).toHaveClass("group/row");
+  });
+});
+
+describe("Table: bấm cả dòng mở chi tiết (rowHref)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("bấm vùng trống/ô chữ của dòng điều hướng; bấm nút, checkbox, link khác không điều hướng; không thêm tabindex cho tr", async () => {
+    const onRowNavigate = vi.fn();
+    const onDelete = vi.fn();
+    const linkColumns: ColumnDef<Person>[] = [
+      {
+        accessorKey: "name",
+        header: "Họ tên",
+        cell: ({ row }) => (
+          <a href={`/people/${row.original.id}`} onClick={(event) => event.preventDefault()}>
+            {row.original.name}
+          </a>
+        ),
+      },
+      { accessorKey: "age", header: "Tuổi" },
+      {
+        id: "actions",
+        header: "Thao tác",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <button type="button" onClick={() => onDelete(row.original.id)}>
+            Xóa {row.original.name}
+          </button>
+        ),
+      },
+    ];
+
+    render(
+      <Harness
+        withSelection
+        columns={linkColumns}
+        rowHref={(person) => (person.id === "c" ? undefined : `/people/${person.id}`)}
+        onRowNavigate={onRowNavigate}
+      />,
+    );
+
+    const rows = screen.getAllByRole("row");
+    const rowA = rows[1]!;
+    const rowC = rows[3]!;
+    expect(rowA).toHaveClass("cursor-pointer", "hover:bg-subtle");
+    expect(rowA).not.toHaveAttribute("tabindex");
+    expect(rowA).not.toHaveAttribute("role");
+    expect(rowC).not.toHaveClass("cursor-pointer");
+
+    // Bấm ô chữ thường trên dòng có đích chi tiết → điều hướng.
+    await userEvent.click(within(rowA).getByText("30"));
+    expect(onRowNavigate).toHaveBeenCalledTimes(1);
+    expect(onRowNavigate).toHaveBeenLastCalledWith("/people/a", people[0]);
+
+    // Bấm dòng không có trang chi tiết → không điều hướng.
+    await userEvent.click(within(rowC).getByText("25"));
+    expect(onRowNavigate).toHaveBeenCalledTimes(1);
+
+    // Bấm nút thao tác hoặc ô chọn dòng (kể cả vùng đệm ô checkbox) → không điều hướng dòng.
+    await userEvent.click(within(rowA).getByRole("button", { name: "Xóa Cường" }));
+    expect(onDelete).toHaveBeenCalledWith("a");
+    await userEvent.click(within(rowA).getByRole("checkbox", { name: /Chọn dòng 1/ }));
+    const checkboxCell = within(rowA).getByRole("checkbox", { name: /Chọn dòng 1/ }).closest("td")!;
+    expect(checkboxCell).toHaveClass("cursor-default");
+    fireEvent.click(checkboxCell);
+    await userEvent.click(within(rowA).getByRole("link", { name: "Cường" }));
+    expect(onRowNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("Ctrl/Cmd+click và chuột giữa mở tab mới; mặc định chuột trái kích hoạt thẻ <a> khớp trong dòng", () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    const onPrimaryLinkClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const linkColumns: ColumnDef<Person>[] = [
+      {
+        accessorKey: "name",
+        header: "Họ tên",
+        cell: ({ row }) => (
+          <a href={`/people/${row.original.id}`} onClick={(event) => onPrimaryLinkClick(event.nativeEvent)}>
+            {row.original.name}
+          </a>
+        ),
+      },
+      { accessorKey: "age", header: "Tuổi" },
+    ];
+
+    render(
+      <Harness
+        columns={linkColumns}
+        rowHref={(person) => `/people/${person.id}`}
+      />,
+    );
+
+    const ageCell = screen.getByText("30");
+
+    fireEvent.click(ageCell, { ctrlKey: true });
+    expect(openSpy).toHaveBeenLastCalledWith("/people/a", "_blank", "noopener,noreferrer");
+
+    fireEvent(ageCell, new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(openSpy).toHaveBeenLastCalledWith("/people/a", "_blank", "noopener,noreferrer");
+    expect(onPrimaryLinkClick).not.toHaveBeenCalled();
+
+    fireEvent.click(ageCell);
+    expect(onPrimaryLinkClick).toHaveBeenCalledTimes(1);
   });
 });

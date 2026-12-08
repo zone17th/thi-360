@@ -39,7 +39,7 @@ describe("lưu cấu trúc, nhánh thật", () => {
     const duration = await screen.findByRole("textbox", { name: /Thời lượng \(phút\)/ });
     await user.clear(duration);
     await user.type(duration, "65");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thông tin bán" }));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     return { user };
   }
 

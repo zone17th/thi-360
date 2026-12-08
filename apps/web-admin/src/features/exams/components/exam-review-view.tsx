@@ -25,6 +25,7 @@ import { collectCheckIssues, splitBySeverity } from "../check";
 import { examTabHref, RECHECK_PARAM } from "../editor-tabs";
 import { useExam } from "../queries";
 import { useExamCheck, useExamVersions } from "../review-queries";
+import { ScoringReviewSummary } from "../scoring/scoring-review-summary";
 import { examNeedsPathChoice } from "../review-scope";
 import type { ExamDetail } from "../types";
 import { EditorStepToolbar } from "./editor-step-toolbar";
@@ -158,7 +159,8 @@ export function ExamReviewView({ examId }: { examId: string }) {
           )}
         </EditorStepToolbar>
         {/* Giữ cả hai tab trong DOM để đề vừa sinh không mất khi xem lại kết quả kiểm tra. */}
-        <TabsContent value="check" forceMount className="mt-5 data-[state=inactive]:hidden">
+        <TabsContent value="check" forceMount className="mt-5 flex flex-col gap-5 data-[state=inactive]:hidden">
+          <ScoringReviewSummary examId={exam.id} />
           <ExamReviewCheck
             exam={exam}
             active={state.tab === "check"}

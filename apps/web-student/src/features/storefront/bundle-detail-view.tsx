@@ -2,7 +2,7 @@ import { Badge, cn, focusRing } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { coarseTextHitArea } from "@/lib/styles";
+import { coarseTextHitArea, studentContainer } from "@/lib/styles";
 import { BundleBuyPanel } from "./bundle-buy-panel";
 import { SectionHeading, SupportLine, YesNo } from "./exam-detail-view";
 import { REVIEW_BUILD_MODE, rangeText } from "./format";
@@ -149,7 +149,7 @@ export function BundleDetailView({
     unavailable || (product as ProductDetail & { saleState?: string }).saleState === "UNAVAILABLE";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className={cn(studentContainer, "flex flex-col gap-6 py-6")}>
       <nav aria-label={detail("breadcrumbLabel")}>
         <ol className="flex flex-wrap items-center gap-2 text-field-label text-text-muted">
           <li>

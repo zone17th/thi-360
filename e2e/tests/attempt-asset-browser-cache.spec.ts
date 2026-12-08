@@ -5,6 +5,7 @@ import { ADMIN_URL, adminApi, createKnowledgeTree, loginAdmin, RUN_ID, type Admi
 import { createVerifiedAccount, solidPng, WEB_URL, type SessionCookies } from "./helpers/mail";
 import { waitForPublishedExamSet } from "./helpers/published-exam-set";
 import { getExam, getStructure, publishApi, SOLVER_TIMEOUT_MS, type CheckResult } from "./helpers/wave-2b";
+import { ensureExamScoring } from "./helpers/exam-scoring";
 
 /**
  * PERF-3B (UNI-2898), spec R-5 / D-7: ảnh đề của lượt đang làm đi qua proxy web với
@@ -34,7 +35,6 @@ async function createReadyQuestion(admin: AdminApi, leafId: string, content: str
       subjectCode: "TOAN",
       gradeCode: "G12",
       difficultyCode: "TH",
-      points: 1,
       knowledge: [{ nodeId: leafId, primary: true }],
       tagCodes: [],
       content,
@@ -135,6 +135,9 @@ async function publishListing(admin: AdminApi, request: APIRequestContext, examI
     },
   });
   expect(putRes.ok(), `PUT listing: ${await putRes.text()}`).toBe(true);
+
+  // UNI-3061: câu không còn mang điểm; biểu điểm của bài phải đủ quy tắc trước khi kiểm tra và công bố.
+  await ensureExamScoring(admin, examId);
 
   const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${examId}/check`, {
     headers,

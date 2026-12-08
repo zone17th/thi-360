@@ -45,7 +45,7 @@ export interface QuestionFilters {
 
 export const QUESTION_PAGE_SIZES = [10, 20, 50] as const;
 export const DEFAULT_QUESTION_PAGE_SIZE = 20;
-export const SORTABLE_QUESTION_FIELDS = ["code", "points", "status", "updatedAt"] as const;
+export const SORTABLE_QUESTION_FIELDS = ["code", "status", "updatedAt"] as const;
 
 export const DEFAULT_QUESTION_FILTERS: QuestionFilters = {
   q: "",

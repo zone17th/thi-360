@@ -43,7 +43,7 @@ final class QuestionTestSupport {
                   {"type":"SINGLE_CHOICE","content":"<p>Cau con 1?</p>",
                    "body":%s},
                   {"type":"SHORT_ANSWER","content":"<p>Cau con 2?</p>",
-                   "body":%s,"points":2}]}"""
+                   "body":%s}]}"""
                 .formatted(singleChoiceBody(), shortAnswerBody());
     }
 

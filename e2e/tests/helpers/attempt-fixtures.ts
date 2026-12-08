@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { expect, request as playwrightRequest, type APIRequestContext, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, loginAdmin, RUN_ID } from "./editor-qa";
 import { WEB_URL } from "./mail";
+import { ensureExamScoring } from "./exam-scoring";
 import { createPlatformApiContext } from "./platform";
 import { allExams, waitForPublishedExamSet, type PublishedExam } from "./published-exam-set";
 
@@ -259,6 +260,9 @@ export async function publishThptqgMath3PartExam(
     });
     expect(listingRes.status(), `update listing: ${await listingRes.text()}`).toBe(200);
 
+    // UNI-3061: biểu điểm phải đủ quy tắc mới công bố được; đặt trước khi kiểm tra để kết quả kiểm tra không cũ.
+    await ensureExamScoring({ api, headers: authHeaders(false) }, created.id);
+
     const checkRes = await api.post(`${ADMIN_URL}/api/v1/admin/exams/${created.id}/check`, {
       headers: authHeaders(false),
       data: {},
@@ -343,7 +347,7 @@ export async function startAttemptFromPrepare(
   const finishPartButton = page.getByRole("button", { name: "Hoàn thành phần" });
   const partChoiceHeading = page.getByRole("heading", { name: "Chọn phần thi thứ ba" });
   const closedHeading = page.getByRole("heading", {
-    name: /Lượt thi đã đóng|Đã hết giờ làm bài|Đã quá thời gian chọn phần 3/,
+    name: /Nộp bài thành công|Đã hết giờ làm bài|Đã quá thời gian chọn phần 3/,
   });
   await expect(
     submitButton.or(finishPartButton).or(partChoiceHeading).or(closedHeading),
