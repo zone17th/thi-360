@@ -38,7 +38,7 @@ final class SupportChannelTests: XCTestCase {
     }
 
     func testSupportTimesUseTheVietnamFormat() {
-        XCTAssertEqual(SupportInbox.time(Date(timeIntervalSince1970: 0)), "07:00, 01/01/1970")
+        XCTAssertEqual(SupportInbox.time(Date(timeIntervalSince1970: 1_796_698_800)), "10:00, 08/12/2026")
     }
 
     func testSourceLabelShowsTheKindAndAShortReference() throws {
