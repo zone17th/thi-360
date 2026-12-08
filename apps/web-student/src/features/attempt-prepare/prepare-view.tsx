@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Breadcrumb, Button, Checkbox, cn, EmptyState, focusRing, Skeleton } from "@thi360/ui";
+import { Breadcrumb, Button, Checkbox, cn, EmptyState, focusRing, randomUuid, Skeleton } from "@thi360/ui";
 import { RichTextView } from "@thi360/ui/rich-text";
 import { pickName } from "@thi360/web-kit/i18n";
 import {
@@ -252,7 +252,7 @@ export function PrepareView({
         : (firstPart?.durationMinutes ?? null);
 
     try {
-      const idempotencyKey = crypto.randomUUID();
+      const idempotencyKey = randomUuid();
       const response = await onStartAttempt(
         {
           entitlementId,

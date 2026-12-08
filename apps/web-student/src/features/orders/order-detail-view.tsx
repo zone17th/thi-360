@@ -10,6 +10,7 @@ import {
   ListCard,
   ListCardTag,
   notify,
+  randomUuid,
   Skeleton,
   StatusChip,
   cn,
@@ -165,7 +166,7 @@ export function OrderDetailView({
     if (!order || inFlightActionRef.current || paying || cancelling) return;
     inFlightActionRef.current = true;
     setActionError(null);
-    const key = payKeyRef.current ?? crypto.randomUUID();
+    const key = payKeyRef.current ?? randomUuid();
     payKeyRef.current = key;
     setPaying(true);
     try {
@@ -187,14 +188,14 @@ export function OrderDetailView({
   function openCancelDialog() {
     if (inFlightActionRef.current || paying || cancelling) return;
     setCancelError(undefined);
-    cancelKeyRef.current ??= crypto.randomUUID();
+    cancelKeyRef.current ??= randomUuid();
     setCancelOpen(true);
   }
 
   async function handleConfirmCancel() {
     if (!order || inFlightActionRef.current || paying || cancelling) return;
     inFlightActionRef.current = true;
-    const key = cancelKeyRef.current ?? crypto.randomUUID();
+    const key = cancelKeyRef.current ?? randomUuid();
     cancelKeyRef.current = key;
     setCancelling(true);
     setCancelError(undefined);

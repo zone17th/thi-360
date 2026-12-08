@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../components/button";
 import { useUiStrings } from "../../components/ui-strings";
 import { cn } from "../../lib/cn";
+import { randomUuid } from "../../lib/random-uuid";
 import {
   AudioAdapterError,
   type AudioClosedReason,
@@ -39,13 +40,6 @@ interface StatusNotice {
 }
 
 const DEFAULT_PROGRESS_INTERVAL_MS = 10_000;
-
-function createRequestId(): string {
-  if (typeof globalThis.crypto?.randomUUID === "function") {
-    return globalThis.crypto.randomUUID();
-  }
-  return `audio-req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 function formatAudioTime(ms: number): string {
   const safeSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -680,7 +674,7 @@ export function AttemptAudioPlayer({
     const myEpoch = (epochRef.current += 1);
     openInFlightEpochRef.current = myEpoch;
     setIsBusy(true);
-    const requestId = pendingRequestIdRef.current ?? createRequestId();
+    const requestId = pendingRequestIdRef.current ?? randomUuid();
     pendingRequestIdRef.current = requestId;
 
     try {

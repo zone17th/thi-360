@@ -71,10 +71,7 @@ final class PrepareUITests: XCTestCase {
             "Waiting screen must actively poll GET /api/v1/me/attempts/{id} before swipe-back"
         )
 
-        let window = app.windows.firstMatch
-        let startCoord = window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
-        let endCoord = window.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-        startCoord.press(forDuration: 0.05, thenDragTo: endCoord)
+        app.swipeBackFromScreenEdge()
 
         let waitDisappeared = NSPredicate(format: "exists == false")
         expectation(for: waitDisappeared, evaluatedWith: waitingTitle)

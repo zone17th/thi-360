@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Badge, Button, cn, EmptyState, focusRing, Skeleton, StatusChip } from "@thi360/ui";
+import { Badge, Button, cn, EmptyState, focusRing, randomUuid, Skeleton, StatusChip } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
 import { ArrowLeft, Clock, Info, ShieldCheck, TriangleAlert, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -314,7 +314,7 @@ export function CheckoutView({
     setSubmitting(true);
     setSubmitError(null);
 
-    const idempotencyKey = idempotencyKeyRef.current ?? crypto.randomUUID();
+    const idempotencyKey = idempotencyKeyRef.current ?? randomUuid();
     idempotencyKeyRef.current = idempotencyKey;
 
     try {

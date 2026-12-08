@@ -35,6 +35,8 @@
 
 
 
+- **UNI-3069–UNI-3072** · iOS: bố cục đổi mật khẩu trong ngăn Tài khoản, đồng bộ lưới khi chuyển phần thi, cử chỉ quay lại ở Waiting và Review/Result trên iPad.
+
 - **UNI-3054** · Triển khai dashboard bản 02 với báo cáo thật, hồ sơ đang chờ, bảng tỷ lệ nộp và sổ thu theo ngày; cập nhật menu, header và lề chung của web quản trị.
 - **UNI-3052** · Bản mẫu dashboard: giữ menu và header bản 02, dùng nội dung báo cáo của bản trực, bổ sung bảng hồ sơ chờ, tỷ lệ nộp theo kỳ thi và tiền thu theo ngày.
 

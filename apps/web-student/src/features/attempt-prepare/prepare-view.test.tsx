@@ -136,6 +136,7 @@ describe("PrepareView", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("sends the proof from preparation and requires a new confirmation after a stale grant", async () => {
@@ -568,6 +569,30 @@ describe("PrepareView", () => {
     const continueLink = await screen.findByRole("link", { name: "Tiếp tục" });
     expect(continueLink).toHaveAttribute("href", "/attempts/att-inprog");
     expect(screen.queryByRole("button", { name: "Bắt đầu bài thi" })).toBeNull();
+  });
+
+  it("trang mở qua HTTP (không có crypto.randomUUID) vẫn gửi startAttempt kèm Idempotency-Key UUID (UNI-3073)", async () => {
+    const user = userEvent.setup();
+    const real = globalThis.crypto;
+    vi.stubGlobal("crypto", { getRandomValues: real.getRandomValues.bind(real), subtle: real.subtle });
+    const keys: string[] = [];
+
+    renderWithProviders(
+      <PrepareView
+        entitlementId="ent-http"
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadPrepare={async () => makePrepare({ afterStartChoices: [] })}
+        onStartAttempt={async (_body, idempotencyKey) => {
+          keys.push(idempotencyKey);
+          throw new ApiStatusError(409, "NO_ATTEMPTS_LEFT", { code: "NO_ATTEMPTS_LEFT" });
+        }}
+      />,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Bắt đầu bài thi" }));
+    expect(await screen.findByText(viMessages.prepare.startErrors.NO_ATTEMPTS_LEFT)).toBeInTheDocument();
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
   it("hiển thị thông báo lỗi riêng cho NO_ATTEMPTS_LEFT, CHOICE_NOT_ALLOWED, NO_SERVING_OPTION và không vào màn chờ (AC-6)", async () => {

@@ -1157,6 +1157,66 @@ async function createCompletedAndActiveAttempts(
   }
 }
 
+/**
+ * UNI-3040: khóa câu trắc nghiệm ở màn xem lại vào đủ trạng thái huy hiệu trên component thật.
+ * Lượt thi thật chỉ cho câu Một đáp án (một hàng hai huy hiệu hoặc hai hàng một huy hiệu), nên mọi câu
+ * chọn phương án được đổi thành Nhiều đáp án: A chọn đúng (2), B chọn sai (1), C đúng chưa chọn (2), D (0).
+ */
+const CHOICE_TAG_OPTIONS = [
+  { id: "uni3040-a", content: "<p>Phương án A có nội dung dài để kiểm tra bố cục khi có hai huy hiệu ở màn hẹp</p>", tags: 2 },
+  { id: "uni3040-b", content: "<p>Option b</p>", tags: 1 },
+  { id: "uni3040-c", content: "<p>Phương án C cũng dài, đúng nhưng chưa chọn nên có hai huy hiệu</p>", tags: 2 },
+  { id: "uni3040-d", content: "<p>Option d</p>", tags: 0 },
+] as const;
+
+function pinChoiceTagStates(node: unknown): void {
+  if (Array.isArray(node)) {
+    node.forEach(pinChoiceTagStates);
+    return;
+  }
+  if (node === null || typeof node !== "object") return;
+  const item = node as Record<string, unknown>;
+  if (item.questionType === "SINGLE_CHOICE" || item.questionType === "MULTIPLE_CHOICE") {
+    const [a, b, c] = CHOICE_TAG_OPTIONS;
+    item.questionType = "MULTIPLE_CHOICE";
+    item.body = { ...(item.body as object), options: CHOICE_TAG_OPTIONS.map(({ id, content }) => ({ id, content })) };
+    item.optionOrder = CHOICE_TAG_OPTIONS.map(({ id }) => id);
+    item.studentAnswer = { optionIds: [a.id, b.id] };
+    item.expectedAnswer = { ...(item.expectedAnswer as object), expectedOptionIds: [a.id, c.id] };
+    item.outcome = "PARTIAL";
+  }
+  Object.values(item).forEach(pinChoiceTagStates);
+}
+
+type ChoiceRowGeometry = { textWidth: number; textLines: number; tagsBesideText: number; tags: number };
+
+/** Đo từng hàng phương án của câu chọn đầu tiên: bề rộng chữ, số dòng chữ, số huy hiệu cùng hàng với chữ. */
+async function measureChoiceRows(page: Page): Promise<ChoiceRowGeometry[]> {
+  const fieldset = page.locator("fieldset[data-question-options]").first();
+  await expect(fieldset).toBeVisible({ timeout: 25_000 });
+  return fieldset.evaluate((root) =>
+    Array.from(root.querySelectorAll(":scope > label")).map((row) => {
+      const text = row.querySelector("[data-exam-content]");
+      if (!text) throw new Error("hàng phương án thiếu [data-exam-content]");
+      const tops = new Set<number>();
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of Array.from(range.getClientRects())) if (rect.width > 0) tops.add(Math.round(rect.top));
+      }
+      const textBox = text.getBoundingClientRect();
+      const tags: Element[] = [];
+      for (let next = text.nextElementSibling; next; next = next.nextElementSibling) tags.push(next);
+      const tagsBesideText = tags.filter((tag) => {
+        const box = tag.getBoundingClientRect();
+        return box.top < textBox.bottom - 1 && box.bottom > textBox.top + 1;
+      }).length;
+      return { textWidth: textBox.width, textLines: tops.size, tagsBesideText, tags: tags.length };
+    }),
+  );
+}
+
 async function scrollFirstDragQuestionIntoView(page: Page, lang: MatrixLang): Promise<void> {
   const firstSlot = page.locator("[data-matching-slot]").first();
   await expect(firstSlot).toBeAttached({ timeout: 25_000 });
@@ -1637,6 +1697,39 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
       await runTsaVisualAudit(page, "student-review-tsa", cell, {
         elementOverflow: STUDENT_REVIEW_OVERFLOW,
         allowLanguage: [],
+      });
+    });
+  });
+
+  test("19. student-review-choice-tags: Phương án có 0/1/2 huy hiệu không ép chữ (UNI-3040)", async () => {
+    const s = getState();
+    await runStudentMatrix("student-review-choice-tags", s.studentPlayer, async (page, cell) => {
+      await page.route(/\/api\/v1\/me\/attempts\/[^/]+\/review(\?|$)/, async (route) => {
+        const response = await route.fetch();
+        const json: unknown = await response.json();
+        pinChoiceTagStates(json);
+        await route.fulfill({ response, json });
+      });
+      await page.goto(`${WEB_URL}/attempts/${encodeURIComponent(s.completedAttemptId)}/review`);
+      await expect(page.locator('[id^="review-item-"]').first()).toBeVisible({ timeout: 25_000 });
+      await waitForSettled(page);
+      const rows = await measureChoiceRows(page);
+      const tag = `student-review-choice-tags ${cellLabel(cell)}`;
+      expect(rows.map((row) => row.tags), `${tag}: số huy hiệu A/B/C/D`).toEqual(CHOICE_TAG_OPTIONS.map((option) => option.tags));
+      rows.forEach((row, index) => {
+        const label = `${tag} phương án ${String.fromCharCode(65 + index)}: ${JSON.stringify(row)}`;
+        if (row.tags > 1) {
+          expect(row.textWidth, `${label}: chữ bị ép hẹp`).toBeGreaterThanOrEqual(120);
+          expect(row.textLines, `${label}: chữ vỡ quá nhiều dòng`).toBeLessThanOrEqual(4);
+          if (cell.width >= 1280) {
+            expect(row.tagsBesideText, `${label}: màn rộng phải giữ huy hiệu cùng hàng với chữ`).toBe(row.tags);
+          }
+        } else {
+          // Hàng 0/1 huy hiệu giữ bố cục của a7c3bf52: nhãn tiếng Anh dài làm "Option b" xuống hai dòng ở 390px
+          // (đo được 55px trên cả base lẫn head), nên chỉ chặn trường hợp chữ bị ép còn vài ký tự mỗi dòng.
+          expect(row.textWidth, `${label}: chữ bị ép hẹp`).toBeGreaterThanOrEqual(48);
+          expect(row.tagsBesideText, `${label}: huy hiệu phải cùng hàng với chữ`).toBe(row.tags);
+        }
       });
     });
   });
