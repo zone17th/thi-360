@@ -582,11 +582,8 @@ class PublishedExamSetIT extends AbstractIntegrationTest {
         JsonNode chemistry = mapper.readTree(new org.springframework.core.io.ClassPathResource(
                 PublishedExamSetDefinition.RESOURCE).getInputStream()).path("hscaChemistry");
         assertThat(serving(chemistry.path("examCode").asText()).status()).isEqualTo("PUBLISHED");
-        List<String> codes = List.of("DS-Q-HSCA-HOA-SA-001", "DS-Q-HSCA-HOA-SA-002",
-                "DS-Q-HSCA-HOA-SA-003", "DS-Q-HSCA-HOA-SA-004", "DS-Q-HSCA-HOA-SA-005",
-                "DS-Q-HSCA-HOA-SA-006", "DS-Q-HSCA-HOA-SA-007", "DS-Q-HSCA-HOA-SA-008",
-                "DS-Q-HSCA-HOA-SA-009", "DS-Q-HSCA-HOA-SA-010", "DS-Q-HSCA-HOA-SA-011",
-                "DS-Q-HSCA-HOA-SA-012");
+        List<String> codes = java.util.stream.IntStream.rangeClosed(1, 30)
+                .mapToObj(n -> "DS-Q-HSCA-HOA-SA-%03d".formatted(n)).toList();
         assertThat(chemistry.path("answers").size()).isEqualTo(codes.size());
         int index = 0;
         for (JsonNode answer : chemistry.path("answers")) {
