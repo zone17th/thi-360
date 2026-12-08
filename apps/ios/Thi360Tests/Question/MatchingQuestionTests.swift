@@ -57,6 +57,16 @@ final class MatchingQuestionTests: XCTestCase {
             .first { $0.accessibilityIdentifier?.hasSuffix(suffix) == true }
     }
 
+    /// SwiftUI may keep a removed tile in the hierarchy for a few frames; a slow CI simulator needs more than one pump.
+    private func eventually(timeout: TimeInterval = 2, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            if Date() >= deadline { return false }
+            QuestionViewTestHelper.pumpRunLoop(0.05)
+        }
+        return true
+    }
+
     private func activate(_ suffix: String, in window: UIWindow) throws {
         let control = try XCTUnwrap(button(suffix, in: window))
         XCTAssertTrue(control.accessibilityActivate())
@@ -78,7 +88,7 @@ final class MatchingQuestionTests: XCTestCase {
         try activate(".tray.r1", in: window)
         try activate(".slot.l1", in: window)
         XCTAssertEqual(answers.value?.matchingPairs, ["l1": "r1"])
-        XCTAssertNil(button(".tray.r1", in: window), "A second item cannot pick the used choice from the tray")
+        XCTAssertTrue(eventually { button(".tray.r1", in: window) == nil }, "A second item cannot pick the used choice from the tray")
         let originalSlot = try XCTUnwrap(button(".slot.l1", in: window))
         XCTAssertTrue(originalSlot.isEnabled)
         XCTAssertTrue(originalSlot.accessibilityLabel?.contains("b.") == true, "The first row still holds its own choice")
@@ -86,6 +96,7 @@ final class MatchingQuestionTests: XCTestCase {
         XCTAssertEqual(duplicateAttempt.matchingPairs, ["l1": "r1"])
         try unpair(1, in: window)
         XCTAssertEqual(answers.value?.matchingPairs, [:])
+        XCTAssertTrue(eventually { button(".tray.r1", in: window) != nil }, "Clearing the pair returns the choice to the tray")
         XCTAssertTrue(try XCTUnwrap(button(".tray.r1", in: window)).isEnabled)
         XCTAssertEqual(answers.emitted.count, 2)
     }
