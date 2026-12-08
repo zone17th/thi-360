@@ -265,8 +265,7 @@ struct PasswordRulesChecklistView: View {
     @Environment(\.brandPalette) private var palette
 
     private let columns = [
-        GridItem(.flexible(minimum: 120), spacing: 12, alignment: .leading),
-        GridItem(.flexible(minimum: 120), spacing: 12, alignment: .leading)
+        GridItem(.adaptive(minimum: 120), spacing: 12, alignment: .leading)
     ]
 
     var body: some View {
