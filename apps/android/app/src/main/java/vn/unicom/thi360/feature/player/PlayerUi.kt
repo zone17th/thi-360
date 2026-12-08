@@ -288,6 +288,7 @@ internal data class AnswerMapSnapshot(
 data class ClosedSummaryUi(
     val examTitle: String,
     val examKindCode: String?,
+    val singleComponentCode: String?,
     val partCode: String?,
     val singlePartName: String?,
     val scope: String?,
@@ -1071,13 +1072,31 @@ data class PlayerUi(
             attempt: AttemptStateResponse?,
             state: EngineState,
         ): ClosedSummaryUi {
-            val allLeaves = sortedParts.flatMap(PartSelection::leafItems)
             var answered = 0
-            for (leaf in allLeaves) {
-                val id = leaf.itemId
-                val answerValue = id?.let { state.answers[it]?.value } ?: leaf.answer
-                if (Completion.of(leaf, answerValue) == ItemCompletion.Answered) {
-                    answered += 1
+            var total = 0
+            val distinctComponentCodes = LinkedHashSet<String>()
+            for (part in sortedParts) {
+                for (item in part.items.orEmpty()) {
+                    val code = item.componentCode?.trim()
+                    if (!code.isNullOrEmpty()) {
+                        distinctComponentCodes.add(code)
+                    }
+                }
+                val leaves = PartSelection.leafItems(part)
+                if (leaves.isNotEmpty()) {
+                    total += leaves.size
+                    for (leaf in leaves) {
+                        val id = leaf.itemId
+                        val answerValue = id?.let { state.answers[it]?.value } ?: leaf.answer
+                        if (Completion.of(leaf, answerValue) != ItemCompletion.Blank) {
+                            answered += 1
+                        }
+                    }
+                } else {
+                    val fallbackCount = part.questionCount ?: 0
+                    if (fallbackCount > 0) {
+                        total += fallbackCount
+                    }
                 }
             }
             val submittedAt = state.closedFinishedAt
@@ -1086,6 +1105,7 @@ data class PlayerUi(
             return ClosedSummaryUi(
                 examTitle = attempt?.examName?.trim().orEmpty(),
                 examKindCode = attempt?.examKindCode?.trim()?.takeIf(String::isNotBlank),
+                singleComponentCode = distinctComponentCodes.singleOrNull(),
                 partCode = attempt?.partCode?.trim()?.takeIf(String::isNotBlank),
                 singlePartName = sortedParts.singleOrNull()?.partName?.trim()?.takeIf(String::isNotBlank),
                 scope = attempt?.scope?.trim()?.takeIf(String::isNotBlank),
@@ -1094,7 +1114,7 @@ data class PlayerUi(
                 submittedAt = submittedAt,
                 duration = duration,
                 answeredCount = answered,
-                totalCount = allLeaves.size,
+                totalCount = total,
             )
         }
     }

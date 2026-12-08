@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -128,7 +129,7 @@ internal fun PlayerClosedScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
             .testTag(PlayerTestTags.CLOSED_SCREEN),
     ) {
-        val isWideCard = maxWidth >= 560.dp
+        val isWideCard = maxWidth >= 560.dp && fontScale < 1.5f
         val horizontalPadding = when {
             maxWidth >= 840.dp -> 28.dp
             maxWidth >= 600.dp -> 24.dp
@@ -140,6 +141,7 @@ internal fun PlayerClosedScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = horizontalPadding, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -572,19 +574,7 @@ private fun buildClosedMetaLine(
     val parts = mutableListOf<String>()
     summary.examKindCode?.let { parts.add(it) }
 
-    val subjectOrScope = when {
-        !summary.partCode.isNullOrBlank() -> {
-            if (SubjectNames.knownCodeResOrNull(summary.partCode) != null) {
-                SubjectNames.resolveLocalized(summary.partCode, subjectsByCode)
-            } else {
-                summary.singlePartName ?: SubjectNames.resolveLocalized(summary.partCode, subjectsByCode)
-            }
-        }
-        summary.scope == "FULL" -> stringResource(R.string.result_scopes_FULL)
-        summary.scope == "PART" -> summary.singlePartName ?: stringResource(R.string.result_scopes_PART)
-        summary.scope == "SUBJECT" -> summary.singlePartName ?: stringResource(R.string.result_scopes_SUBJECT)
-        else -> null
-    }
+    val subjectOrScope = resolveClosedSubjectOrScope(summary, subjectsByCode)
     if (!subjectOrScope.isNullOrBlank()) {
         parts.add(subjectOrScope)
     }
@@ -593,6 +583,43 @@ private fun buildClosedMetaLine(
         parts.add(stringResource(R.string.result_attemptNo, no))
     }
     return parts.joinToString(" · ")
+}
+
+@Composable
+private fun resolveClosedSubjectOrScope(
+    summary: ClosedSummaryUi,
+    subjectsByCode: Map<String, ChoiceSubjectView>,
+): String? {
+    val singleComponent = summary.singleComponentCode
+    if (singleComponent != null && isResolvableSubjectCode(singleComponent, subjectsByCode)) {
+        return SubjectNames.resolveLocalized(singleComponent, subjectsByCode)
+    }
+    val partCode = summary.partCode
+    if (!partCode.isNullOrBlank()) {
+        if (isResolvableSubjectCode(partCode, subjectsByCode)) {
+            return SubjectNames.resolveLocalized(partCode, subjectsByCode)
+        }
+        if (!summary.singlePartName.isNullOrBlank()) {
+            return summary.singlePartName
+        }
+    }
+    return when (summary.scope?.uppercase(Locale.US)) {
+        "FULL" -> stringResource(R.string.result_scopes_FULL)
+        "PART" -> summary.singlePartName ?: stringResource(R.string.result_scopes_PART)
+        "SUBJECT" -> summary.singlePartName ?: stringResource(R.string.result_scopes_SUBJECT)
+        else -> null
+    }
+}
+
+private fun isResolvableSubjectCode(
+    code: String,
+    subjectsByCode: Map<String, ChoiceSubjectView>,
+): Boolean {
+    val trimmed = code.trim()
+    if (trimmed.isEmpty()) return false
+    return SubjectNames.knownCodeResOrNull(trimmed) != null ||
+        subjectsByCode.containsKey(trimmed) ||
+        subjectsByCode.containsKey(trimmed.uppercase(Locale.US))
 }
 
 private fun formatClosedSubmittedAt(timestamp: OffsetDateTime?): String? {

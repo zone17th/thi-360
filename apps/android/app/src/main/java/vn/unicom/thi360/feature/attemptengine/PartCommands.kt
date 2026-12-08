@@ -171,6 +171,7 @@ internal class PartCommands(
                         callbacks.onServerNow(result.data.serverNow)
                         callbacks.applyFinalAnswerResults(result.data.results)
                         mapFinishEndReason(result.data.endReason)?.let { callbacks.onClosedHint(it) }
+                        callbacks.onClosedFinishedAt(result.data.finishedAt)
                         callbacks.reloadState()
                         callbacks.setCommandState(CommandState.Idle)
                         callbacks.onPartClosedSuccess(partId)

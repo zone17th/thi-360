@@ -17,7 +17,7 @@
     <string name="attempt_closed_viewResult">View result</string>
     <string name="attempt_closed_backToMyExams">Back to My exams</string>
     <string name="attempt_closed_submittedAtLabel">Submitted at</string>
-    <string name="attempt_closed_durationLabel">Time taken</string>
+    <string name="attempt_closed_durationLabel">Time spent</string>
     <string name="attempt_closed_answeredLabel">Answered</string>
     <plurals name="attempt_closed_answeredValue">
         <item quantity="one">%1$d/%2$d question</item>

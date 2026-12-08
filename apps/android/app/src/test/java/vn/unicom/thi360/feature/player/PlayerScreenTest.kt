@@ -26,6 +26,9 @@ import vn.unicom.thi360.core.network.generated.model.AttemptDisplaySegmentView
 import vn.unicom.thi360.core.network.generated.model.AttemptItemView
 import vn.unicom.thi360.core.network.generated.model.AttemptPartStateView
 import vn.unicom.thi360.core.network.generated.model.AttemptStateResponse
+import vn.unicom.thi360.core.network.generated.model.Cloze
+import vn.unicom.thi360.core.network.generated.model.ClozeAnswer
+import vn.unicom.thi360.core.network.generated.model.ClozeBlankView
 import vn.unicom.thi360.core.network.generated.model.SingleChoice
 import vn.unicom.thi360.core.network.generated.model.SingleChoiceAnswer
 import vn.unicom.thi360.core.preferences.AppLocale
@@ -203,9 +206,80 @@ class PlayerScreenTest {
             .assertTextContains("HSA · Mathematics · Attempt 1")
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STATUS_BADGE).assertTextContains("Scored")
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
+            .assertTextContains("Time spent", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_DURATION)
             .assertTextContains("7 min", substring = true)
         composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
             .assertTextContains("1/5 questions", substring = true)
+    }
+
+    @Test
+    fun closedScreenCountsPartialAnswersSkippedPartQuestionCountAndComponentCodeMeta() {
+        val base = PlayerTestFixtures.attemptState("closed-submitted")
+        val firstPart = base.parts!!.first()
+        val clozeItemId = UUID.fromString("00000000-0000-7000-8000-000000000099")
+        val clozeItem = AttemptItemView(
+            itemId = clozeItemId,
+            displayNo = 6,
+            unitCount = 1,
+            componentCode = "TOAN",
+            questionType = AttemptItemView.QuestionType.CLOZE,
+            questionBody = Cloze(
+                blanks = listOf(ClozeBlankView(id = "b1"), ClozeBlankView(id = "b2")),
+            ),
+            answer = ClozeAnswer(blanks = mapOf("b1" to "x")),
+        )
+        val skippedPart = AttemptPartStateView(
+            partId = UUID.fromString("00000000-0000-7000-8000-000000000098"),
+            ord = 1,
+            partName = "Khoa học",
+            state = AttemptPartStateView.State.SKIPPED,
+            questionCount = 4,
+            items = emptyList(),
+        )
+        val singleSubjectFull = base.copy(
+            state = AttemptStateResponse.State.SCORED,
+            scope = "FULL",
+            partCode = null,
+            parts = listOf(
+                firstPart.copy(items = firstPart.items.orEmpty() + clozeItem),
+                skippedPart,
+            ),
+        )
+        val multiSubjectItems = firstPart.items.orEmpty().mapIndexed { idx, item ->
+            if (idx == 0) item.copy(componentCode = "VAN") else item
+        }
+        val multiSubjectFull = singleSubjectFull.copy(
+            parts = listOf(
+                firstPart.copy(items = multiSubjectItems + clozeItem),
+                skippedPart,
+            ),
+        )
+
+        var currentAttempt by mutableStateOf(singleSubjectFull)
+        composeRule.setContent {
+            PlayerTestTheme {
+                PlayerScreen(
+                    attemptId = currentAttempt.attemptId.toString(),
+                    engineState = EngineState(
+                        load = LoadState.Loaded(Unit),
+                        attempt = currentAttempt,
+                        closed = AttemptClosedReason.Submitted,
+                    ),
+                    localUi = PlayerLocalUi(),
+                )
+            }
+        }
+
+        // 5 original leaves + 1 partial cloze + 4 skipped part questionCount = 10 total; partial cloze counts as 1 answered.
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_STAT_ANSWERED)
+            .assertTextContains("1/10 câu", substring = true)
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Toán học · Lần 1")
+
+        composeRule.runOnIdle { currentAttempt = multiSubjectFull }
+        composeRule.onNodeWithTag(PlayerTestTags.CLOSED_EXAM_META)
+            .assertTextContains("HSA · Bài thi FULL · Lần 1")
     }
 
     @Test

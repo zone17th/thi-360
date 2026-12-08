@@ -603,6 +603,7 @@ class AttemptEngine(
         when (fresh.state) {
             AttemptStateResponse.State.IN_PROGRESS -> {
                 currentClosedReason = null
+                closedFinishedAt = null
                 if (!isInitialLoad && currentSessionState is EditSessionState.ReadOnly) {
                     editSession.startClaim()
                 }
