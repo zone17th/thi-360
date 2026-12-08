@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 type Payment = { order: string; payment: string };
 type Follow = Payment & { original: string; decision: string; document: string; ticket: string; external: string; tt: string };
@@ -34,6 +34,12 @@ async function openRefund(page: Page, admin: string, target: Payment, ticket?: s
   await page.goto(admin + "/orders/" + encodeURIComponent(target.order) +
     (ticket ? "?ticketId=" + encodeURIComponent(ticket) : ""));
   return refundDialog(page);
+}
+
+// The dialog uses the shared Radix Select: open the combobox, then pick the option from its portal.
+async function choose(dialog: Locator, label: string | RegExp, option: RegExp) {
+  await dialog.getByRole("combobox", { name: label }).click();
+  await dialog.page().getByRole("option", { name: option }).click();
 }
 
 async function refundDialog(page: Page) {
@@ -110,13 +116,18 @@ test("manual settlement requires a verified decline on this decision; a missing 
       for (const p of detail.payments) for (const r of p.refunds) delete r.verifiedGatewayDecline;
       await route.fulfill({response,json:detail});
     });
+    const summary=await staff.context.request.get(`${f.admin}/api/v1/admin/orders/${f.manual.order}/payments/${f.manual.payment}/refund-decisions`);
+    expect(summary.status()).toBe(200);
+    const claim=(await summary.json() as {claims:{id:string;sourceCaseId:string}[]}).claims.find(c=>c.id===f.manual.claim);
+    expect(claim, "the fixture claim must be listed for this payment").toBeTruthy();
+    const claimOption=new RegExp("^"+claim!.sourceCaseId);
     let d=await openRefund(staff.page,f.admin,f.manual);
-    await d.getByLabel("Verified claim").selectOption(f.manual.claim);
+    await choose(d,"Verified claim",claimOption);
     await expect(d.getByRole("radio",{name:/manual/i})).toBeDisabled();
     await staff.page.unroute(detailPath);
     await staff.page.goto("about:blank");
     d=await openRefund(staff.page,f.admin,f.manual);
-    await d.getByLabel("Verified claim").selectOption(f.manual.claim);
+    await choose(d,"Verified claim",claimOption);
     await d.getByRole("radio",{name:/manual/i}).click();
     await d.getByLabel(/reference/i).fill(f.manual.externalRef);
     await d.getByLabel(/reason/i).fill("Matched external settlement receipt");
@@ -145,7 +156,7 @@ test("an independent finding uses the previous settled decision and only the rem
   try {
     const d=await openRefund(actor.page,f.admin,item,item.ticket);
     await d.getByLabel(/source document id/i).fill(item.document);
-    await d.getByLabel(/previous decision/i).selectOption(item.decision);
+    await choose(d,/previous decision/i,new RegExp("^"+item.decision));
     await d.getByLabel(/refund amount/i).fill("90000");
     await d.getByRole("textbox", { name: "Refund reason", exact: true }).fill("Separate verified finding after original settlement");
     const reviewed=actor.page.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/refund-decisions"));
