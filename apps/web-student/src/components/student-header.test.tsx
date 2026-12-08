@@ -2,8 +2,10 @@ import { focusRing } from "@thi360/ui";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import enMessages from "@/messages/en.json";
+import { studentContainer } from "@/lib/styles";
 import { renderWithProviders } from "@/test/render";
 import { StudentHeader } from "./student-header";
+import { StudentWorkspaceMain } from "./student-workspace";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
@@ -150,4 +152,28 @@ describe("StudentHeader", () => {
       expect(logoLink).toHaveClass(...focusRing.split(" "), "pointer-coarse:min-h-11");
     },
   );
+
+  it.each(["default", "landing", "workspace"] as const)(
+    "khung nội dung thanh đầu trang (%s) dùng chung chuẩn studentContainer (max-w 1440px, px-4 sm:px-6)",
+    (variant) => {
+      nav.pathname = variant === "workspace" ? "/home" : "/";
+      renderWithProviders(<StudentHeader account={{ kind: "user", session: STUDENT }} variant={variant} />);
+
+      const banner = screen.getByRole("banner");
+      const inner = banner.querySelector("div");
+      expect(inner).not.toBeNull();
+      expect(inner!).toHaveClass(...studentContainer.split(" "));
+    },
+  );
+
+  it("khung nội dung chính không gian học viên dùng chung chuẩn studentContainer", () => {
+    renderWithProviders(
+      <StudentWorkspaceMain>
+        <p>Nội dung</p>
+      </StudentWorkspaceMain>,
+    );
+
+    const main = screen.getByRole("main");
+    expect(main).toHaveClass(...studentContainer.split(" "));
+  });
 });

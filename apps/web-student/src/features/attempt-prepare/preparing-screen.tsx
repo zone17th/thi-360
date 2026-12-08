@@ -5,6 +5,7 @@ import { Clock, LoaderCircle, RotateCw, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { studentContainer } from "@/lib/styles";
 import { type AttemptShortage, type AttemptStateLoader, type AttemptStateResponse, loadAttemptState } from "./api";
 import { type AbortReason, type AutoRetry, type AutoRetryDecision, nextAutoRetry } from "./auto-retry";
 
@@ -260,7 +261,7 @@ export function PreparingScreen({
   return (
     <div className="min-h-screen bg-page text-text">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className={cn(studentContainer, "flex flex-wrap items-center justify-between gap-3 py-2.5")}>
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogo className="size-10 shrink-0" />
             <div className="min-w-0">
@@ -282,7 +283,7 @@ export function PreparingScreen({
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-[1280px] flex-col items-center px-4 py-12 sm:px-6">
+      <main className={cn(studentContainer, "flex flex-col items-center py-12")}>
         {status === "waiting" && (
           <section
             role="status"

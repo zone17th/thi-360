@@ -2,7 +2,7 @@
 .workspace-page { min-width: 0; }
 .workspace-page h1 { font-size: var(--text-display); line-height: 1.12; letter-spacing: -.035em; }
 .workspace-head { position: sticky; top: 0; z-index: 30; box-shadow: var(--shadow-xs); }
-.workspace-head-inner { display: flex; width: 90%; margin: auto; align-items: center; gap: clamp(.75rem, 1.5vw, 2rem); min-height: 4.5rem; }
+.workspace-head-inner { display: flex; align-items: center; gap: clamp(.75rem, 1.5vw, 2rem); min-height: 4.5rem; }
 .workspace-brand { border-inline-end: 1px solid var(--color-border); padding-inline-end: clamp(.75rem, 1.5vw, 2rem); }
 .workspace-nav { flex: 1 0 max-content; }
 .workspace-nav ul { display: flex; gap: .25rem; }

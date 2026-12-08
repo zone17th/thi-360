@@ -24,6 +24,7 @@ import { formatDayMonth, REVIEW_BUILD_MODE } from "@/features/storefront/format"
 import { readSupportContact } from "@/features/storefront/support";
 import { ApiStatusError } from "@/lib/api/client";
 import { adminUrl } from "@/lib/env";
+import { studentContainer } from "@/lib/styles";
 import {
   ATTEMPT_PREPARE_QUERY_KEY,
   type AttemptPrepareLoader,
@@ -394,7 +395,7 @@ export function PrepareView({
     <div className="min-h-screen bg-page text-text">
       <StudentHeader account={account} />
 
-      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-6">
+      <main className={cn(studentContainer, "flex flex-col gap-6 py-8")}>
         {(sessionQuery.isLoading || (isStudent && prepareQuery.isLoading && !prepare)) && (
           <div
             role="status"

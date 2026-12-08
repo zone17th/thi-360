@@ -447,7 +447,7 @@ test("FAQ: câu trả lời gập dần khi có chuyển động và mở ngay k
   await expect(answer).toBeHidden();
 });
 
-test("hero, hồ sơ, danh mục và FAQ căn khung 90% (tối đa 1500px); chỉ phần nhấn của hero dùng Lora nghiêng", async ({ page }) => {
+test("hero, hồ sơ, danh mục và FAQ căn khung thống nhất 1440px (đệm ngang 16/24px); chỉ phần nhấn của hero dùng Lora nghiêng", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(WEB_URL);
   await page.evaluate(() => document.fonts.ready);
@@ -472,8 +472,9 @@ test("hero, hồ sơ, danh mục và FAQ căn khung 90% (tối đa 1500px); ch�
     const { clientWidth, scrollWidth, offenders } = await auditHorizontalOverflow(page);
     expect(scrollWidth, offenders.join(", ")).toBeLessThanOrEqual(clientWidth + 1);
     // Dùng clientWidth: thanh cuộn thật được trừ sẵn, khoảng trống giả bên phải thì không.
-    // Khung = 90% bề rộng, tối đa 1500px (UNI-3055), căn giữa.
-    const gutter = (clientWidth - Math.min(clientWidth * 0.9, 1500)) / 2;
+    // Khung web học viên thống nhất (UNI-1778): tối đa 1440px, đệm ngang 16px dưới 640px và 24px từ 640px (nội dung tối đa 1392px).
+    const pad = clientWidth >= 640 ? 24 : 16;
+    const gutter = (clientWidth - Math.min(clientWidth - pad * 2, 1392)) / 2;
     for (const element of starts) {
       const left = await element.evaluate((el) => el.getBoundingClientRect().left);
       expect(Math.abs(left - gutter), `${element} · ${width}px`).toBeLessThanOrEqual(2);

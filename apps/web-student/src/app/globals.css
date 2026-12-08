@@ -11,6 +11,23 @@ html {
 }
 
 /*
+ * Khung bề rộng nội dung thống nhất của web học viên (khớp `studentContainer` trong `lib/styles.ts` và DESIGN.md mục 4):
+ * tối đa 90rem (1440px), đệm ngang 1rem (16px) dưới 40rem (640px) và 1.5rem (24px) từ 40rem → nội dung tối đa 87rem (1392px).
+ */
+:root {
+  --student-container-max: 90rem;
+  --student-container-pad: 1rem;
+  --student-container-inner: min(100% - 2rem, 87rem);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --student-container-pad: 1.5rem;
+    --student-container-inner: min(100% - 3rem, 87rem);
+  }
+}
+
+/*
  * Khi mở hộp thoại, Radix khóa cuộn trang và tự bù bề rộng thanh cuộn bằng padding-right trên body.
  * Chỗ cho thanh cuộn đã được giữ sẵn ở trên, nên phần bù đó làm nền phía sau lệch sang trái: bỏ đi.
  */
