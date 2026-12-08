@@ -7,7 +7,7 @@ struct RichQuoteView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let availableWidth: CGFloat
@@ -33,7 +33,7 @@ struct RichQuoteView: View {
                         textColor: tokens.textUIColor,
                         alignment: .left,
                         lineSpacing: 6,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -53,7 +53,7 @@ struct RichQuoteView: View {
                     textColor: tokens.textSecondaryUIColor,
                     alignment: .right,
                     lineSpacing: 4,
-                    blankNumberStart: blankNumberStart,
+                    blankNumbers: blankNumbers,
                     tokens: tokens,
                     assets: assets,
                     mode: mode,
@@ -74,7 +74,7 @@ struct RichQuoteView: View {
                     textColor: tokens.textMutedUIColor,
                     alignment: .left,
                     lineSpacing: 3,
-                    blankNumberStart: blankNumberStart,
+                    blankNumbers: blankNumbers,
                     tokens: tokens,
                     assets: assets,
                     mode: mode,
@@ -132,7 +132,7 @@ struct RichQuoteView: View {
                                 textColor: tokens.textUIColor,
                                 alignment: .left,
                                 lineSpacing: 5,
-                                blankNumberStart: blankNumberStart,
+                                blankNumbers: blankNumbers,
                                 tokens: tokens,
                                 assets: assets,
                                 mode: mode,

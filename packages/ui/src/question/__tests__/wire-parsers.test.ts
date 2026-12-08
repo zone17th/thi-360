@@ -94,7 +94,7 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
       answerFormat: "INTEGER",
     });
 
-    // Specifically pins CLOZE blankNumberStart preservation and stripping of answers
+    // Strips answers and ignores legacy blankNumberStart on CLOZE
     expect(
       parseRawQuestionBody(
         {
@@ -111,7 +111,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "CLOZE",
       passage: '<p>Fill [[b1]] and [[b2]] <img src="/attempt/p.png"></p>',
-      blankNumberStart: 12,
       blanks: [
         { id: "b1", answers: [] },
         { id: "b2", answers: [] },
@@ -170,7 +169,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "QUESTION_SET",
       passage: '<p>Shared <img src="/attempt/s.png"></p>',
-      blankNumberStart: 21,
       childIds: ["c-1", "c-2"],
     });
   });
@@ -216,7 +214,6 @@ describe("question wire-parsers (@thi360/ui/question)", () => {
     ).toEqual({
       type: "CLOZE",
       passage: "Value [[b1]]",
-      blankNumberStart: 5,
       blanks: [{ id: "b1", answers: ["3.14", "3,14"], points: 2 }],
     });
 

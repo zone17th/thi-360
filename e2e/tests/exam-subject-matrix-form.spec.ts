@@ -403,7 +403,6 @@ test.describe("MT của HSA: Toán, Sử, Địa lí và Quy tắc MAPID (CR-2H 
       body: {
         type: "QUESTION_SET",
         passage: `<p>${UNIT_LABEL}Ngữ liệu MT ${RUN_ID} ${idx}.</p>`,
-        blankNumberStart: 1,
         children: [1, 2, 3].map((child) => ({ type: "SINGLE_CHOICE", content: `<p>${UNIT_LABEL}Con ${child}.</p>`, body: mcBody(), knowledgeItemIds: [leafA] })),
       },
       sourceCode: `HSAMT-${RUN_ID}-A${idx}`.slice(0, 60),

@@ -27,7 +27,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -78,7 +77,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : "",
@@ -115,7 +113,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>Mapid context</p>",
-      "blankNumberStart" : 1,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -150,7 +147,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -202,7 +198,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -254,7 +249,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"

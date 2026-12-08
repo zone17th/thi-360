@@ -74,7 +74,6 @@ export function toKitTrialSet(setItem: PreviewTrialQuestionSet): {
   const body = parseRawQuestionBody((setItem as { body?: unknown }).body, {
     questionType: "QUESTION_SET",
     fallbackPassage: setItem.passage,
-    blankNumberStart: setItem.blankNumberStart,
     childIds,
   });
 
@@ -410,8 +409,8 @@ export function extractClozeResultEntries(
 ): Array<{ index: number; value: string }> {
   const rawBody = readRawQuestionBody(question?.body);
   const start =
-    typeof rawBody?.blankNumberStart === "number" && Number.isInteger(rawBody.blankNumberStart) && rawBody.blankNumberStart >= 1
-      ? rawBody.blankNumberStart
+    typeof question?.number === "number" && Number.isInteger(question.number) && question.number >= 1
+      ? question.number
       : 1;
   const schemaBlanks = rawBody?.blanks;
   if (schemaBlanks && schemaBlanks.length > 0) {

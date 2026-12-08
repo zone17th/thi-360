@@ -106,8 +106,7 @@ final class AnswerValueJSONTests: XCTestCase {
             points: 2,
             stem: nil,
             passage: "[[b1]]",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 3
+            blanks: [ClozeBlank(id: "b1")]
         )
         let tfItem = QuestionItem.trueFalse(
             id: "j-tf",

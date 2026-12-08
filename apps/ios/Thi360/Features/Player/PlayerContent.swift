@@ -399,7 +399,7 @@ struct PlayerContent: View {
         let cardWidth = contentWidth.map { max($0 - 60, 220) }
 
         if duoRightPaneQuestionsOnly,
-           case let .questionSet(_, _, _, _, _, _, children) = unit.questionItem
+           case let .questionSet(_, _, _, _, _, children) = unit.questionItem
         {
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(zip(unit.childItems, children)), id: \.1.id) { rawChild, mappedChild in
@@ -442,7 +442,8 @@ struct PlayerContent: View {
                     formulaEngine: formulaEngine,
                     locale: locale,
                     fixedWidth: cardWidth,
-                    forceTwoColumn: useTwoColumnForQuestionSet
+                    forceTwoColumn: useTwoColumnForQuestionSet,
+                    blankNumbers: unit.blankNumbers
                 ) {
                     questionSetAttachmentsSlot(unit: unit, partId: partId, mode: setMode)
                 }
@@ -612,8 +613,14 @@ struct DuoPassagePane: View {
 
     var body: some View {
         if let unit = activeQuestionSetUnit,
-           case let .questionSet(_, _, _, stem, passage, blankStart, _) = unit.questionItem
+           case let .questionSet(_, _, _, stem, passage, children) = unit.questionItem
         {
+            let blankNumbers: [Int] = {
+                if let unitBlanks = unit.blankNumbers, !unitBlanks.isEmpty {
+                    return unitBlanks
+                }
+                return children.map(\.displayNo)
+            }()
             let range = unit.questionItem.displayRange
             let rangeText = QuestionStrings.questionRangeLabel(from: range.from, to: range.to, locale: locale)
             let caption = QuestionStrings.setPassageCaption(from: range.from, to: range.to, locale: locale)
@@ -669,7 +676,7 @@ struct DuoPassagePane: View {
                             document: RichHTMLParser.parse(passage),
                             assets: assets,
                             mode: setMode.richContentMode,
-                            blankNumberStart: blankStart ?? 1,
+                            blankNumbers: blankNumbers,
                             formulaEngine: formulaEngine,
                             locale: locale,
                             fixedWidth: richWidth

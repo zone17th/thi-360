@@ -936,7 +936,8 @@ struct ReviewView: View {
                         mode: group.mode,
                         assets: viewModel.assetSource,
                         locale: locale,
-                        fixedWidth: cardInnerWidth
+                        fixedWidth: cardInnerWidth,
+                        blankNumbers: group.blankNumbers
                     )
                     .environment(\.horizontalSizeClass, .compact)
 

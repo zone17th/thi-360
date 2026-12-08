@@ -7,7 +7,7 @@ import { type ReactNode, useId } from "react";
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
 import { formatDisplayScore, roundScoreForDisplay } from "@/features/exams/display-number";
 import { ClozePassage } from "./cloze-passage";
-import { blankNumberStartOf, type QuestionBody, type QuestionDetail } from "../types";
+import type { QuestionBody, QuestionDetail } from "../types";
 import { optionLetter, statementLetter } from "./question-editor-shared";
 
 type BodySource = Pick<QuestionDetail, "type" | "content" | "body" | "children" | "solution">;
@@ -43,7 +43,7 @@ function QuestionSetView({ question, headingLevel }: { question: BodySource; hea
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-lg border border-border bg-subtle p-3.5 text-body text-text">
-        <RichTextView html={passage} blankNumberStart={blankNumberStartOf(question.body)} />
+        <RichTextView html={passage} />
       </div>
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {question.children.map((child, index) => (

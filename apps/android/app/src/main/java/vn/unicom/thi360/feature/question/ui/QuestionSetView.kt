@@ -79,9 +79,9 @@ fun QuestionSetView(
     val review = (mode as? QuestionMode.Review)?.review
     val fromNo = item.children.minOfOrNull { it.displayNo } ?: item.displayNo
     val toNo = item.children.maxOfOrNull { it.displayNo } ?: item.displayNo
-    val numberStart = item.blankNumberStart ?: 1
-    val passageDoc = remember(item.passage, numberStart) {
-        RichHtmlParser.parse(item.passage, RichParseOptions(blankNumberStart = numberStart))
+    val blankNumbers = remember(item.blankNumbers, item.children) { item.effectiveBlankNumbers }
+    val passageDoc = remember(item.passage, blankNumbers) {
+        RichHtmlParser.parse(item.passage, RichParseOptions(blankNumbers = blankNumbers))
     }
 
     val fromFmt = OptionOrdering.formatInteger(fromNo, locale)
@@ -233,7 +233,7 @@ fun QuestionSetView(
                             document = passageDoc,
                             assets = assets,
                             mode = mode.toRichContentMode(),
-                            blankNumberStart = numberStart,
+                            blankNumbers = blankNumbers,
                             formulaEngine = formulaEngine,
                         )
                     }
@@ -284,7 +284,7 @@ fun QuestionSetView(
                             document = passageDoc,
                             assets = assets,
                             mode = mode.toRichContentMode(),
-                            blankNumberStart = numberStart,
+                            blankNumbers = blankNumbers,
                             formulaEngine = formulaEngine,
                         )
                     }

@@ -30,14 +30,12 @@ function HtmlOrNone({
   html,
   none,
   className,
-  blankNumberStart,
 }: {
   html: string | null | undefined;
   none: string;
   className: string;
-  blankNumberStart?: number;
 }) {
-  return html ? <RichTextView html={html} className={className} blankNumberStart={blankNumberStart} /> : <div className={className}>{none}</div>;
+  return html ? <RichTextView html={html} className={className} /> : <div className={className}>{none}</div>;
 }
 
 /** Xem trước một dòng như câu hỏi học viên sẽ thấy, kèm phân loại và lỗi của dòng (bản vẽ `NhapCauHoiKiemTra`). */
@@ -88,7 +86,6 @@ export function QuestionPreview({ row, rows, reference, headingRef, describe }: 
               html={draft.content}
               none={none}
               className="text-body wrap-anywhere text-text"
-              blankNumberStart={draft.blankNumberStart}
             />
 
             {draft.options.length > 0 && (

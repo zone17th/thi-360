@@ -140,11 +140,17 @@ object UnitGrouping {
                 continue
             }
 
+            val fullBlankNumbers = unit.childItems.map { it.displayNo ?: 0 }
             var sliceIdx = 0
             for ((seg, sliceChildren) in buckets.values) {
                 val mappedChildren = sliceChildren.mapNotNull { QuestionItemMapper.mapAttemptItem(it) }
-                val mappedParent = QuestionItemMapper.mapAttemptItem(unit.parentItem, children = mappedChildren)
+                val rawMappedParent = QuestionItemMapper.mapAttemptItem(unit.parentItem, children = mappedChildren)
                     ?: continue
+                val mappedParent = if (rawMappedParent is QuestionItem.QuestionSet) {
+                    rawMappedParent.copy(blankNumbers = fullBlankNumbers)
+                } else {
+                    rawMappedParent
+                }
                 val leafDisplays = sliceChildren.mapNotNull { it.displayNo?.takeIf { n -> n > 0 } }
                 val displayStart = leafDisplays.minOrNull() ?: unit.displayStart
                 val displayEnd = leafDisplays.maxOrNull() ?: displayStart

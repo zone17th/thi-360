@@ -916,7 +916,7 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
-  it("RF-10 & AC-20: CLOZE và QUESTION_SET trong phiên Làm thử hiển thị đúng số chỗ trống theo blankNumberStart ở cả đề và bảng kết quả", async () => {
+  it("RF-10 & AC-20: CLOZE và QUESTION_SET trong phiên Làm thử hiển thị đúng số chỗ trống theo displayNo trong đề và bảng kết quả", async () => {
     const user = userEvent.setup();
     const paper: PreviewTrialPaperResponse = {
       examId: EXAM_ID,
@@ -931,7 +931,7 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
           name: "Phần 1 · Điền khuyết",
           order: 1,
           firstNumber: 5,
-          lastNumber: 6,
+          lastNumber: 32,
           points: 2,
           blocks: [
             {
@@ -939,7 +939,7 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
               name: "Đọc điền từ",
               questionType: "CLOZE",
               firstNumber: 5,
-              lastNumber: 6,
+              lastNumber: 32,
               questionCount: 2,
               items: [
                 {
@@ -953,7 +953,6 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
                     points: 1,
                     body: {
                       type: "CLOZE",
-                      blankNumberStart: 21,
                       passage: "<p>Điền từ [[b1]] và [[b2]].</p>",
                       blanks: [{ id: "b1" }, { id: "b2" }],
                     } as never,
@@ -963,20 +962,20 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
                   kind: "SET",
                   set: {
                     questionId: "set-6",
-                    passage: '<p>Ngữ liệu chùm có ô <span class="blank" data-blank="1"></span>.</p>',
-                    blankNumberStart: 25,
+                    passage:
+                      '<p>Ngữ liệu chùm có ô <span class="blank" data-blank="1"></span> và <span class="blank" data-blank="2"></span>.</p>',
                     children: [
                       {
-                        number: 6,
-                        questionId: "q-child-6",
-                        code: "SC6",
+                        number: 31,
+                        questionId: "q-child-31",
+                        code: "SC31",
                         versionNo: 1,
                         type: "SINGLE_CHOICE",
-                        content: "<p>Chọn từ cho ô (25):</p>",
+                        content: "<p>Chọn từ cho ô (31):</p>",
                         points: 1,
                         body: {
                           type: "SINGLE_CHOICE",
-                          options: [{ id: "o-25a", content: "<p>however</p>" }],
+                          options: [{ id: "o-31a", content: "<p>however</p>" }],
                         } as never,
                       },
                     ],
@@ -998,7 +997,7 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
       hasPendingManualGrading: false,
       items: [
         { questionId: "q-cloze-5", number: 5, type: "CLOZE", outcome: "CORRECT", earnedPoints: 1, maxPoints: 1, pendingReview: false },
-        { questionId: "q-child-6", number: 6, type: "SINGLE_CHOICE", outcome: "CORRECT", earnedPoints: 1, maxPoints: 1, pendingReview: false },
+        { questionId: "q-child-31", number: 31, type: "SINGLE_CHOICE", outcome: "CORRECT", earnedPoints: 1, maxPoints: 1, pendingReview: false },
       ],
     };
 
@@ -1010,17 +1009,20 @@ describe("Trang làm thử như học viên (/exams/[id]/preview/[previewId]/try
     const { container } = renderWithProviders(<PreviewTrialView examId={EXAM_ID} previewId={PREVIEW_ID} />);
     const inputs = await screen.findAllByRole("textbox");
     expect(inputs).toHaveLength(2);
-    expect(inputs[0]).toHaveAccessibleName(/\b21\b/);
-    expect(inputs[1]).toHaveAccessibleName(/\b22\b/);
+    expect(inputs[0]).toHaveAccessibleName(/\b5\b/);
+    expect(inputs[1]).toHaveAccessibleName(/\b6\b/);
     await waitFor(() => {
-      expect([...container.querySelectorAll(".blank")].map((el) => el.textContent?.trim())).toEqual(["(25) ____"]);
+      expect([...container.querySelectorAll(".blank")].map((el) => el.textContent?.trim())).toEqual([
+        "(31) ____",
+        "(32) ____",
+      ]);
     });
 
     await user.type(inputs[1]!, "tự học");
     await user.click(screen.getByRole("button", { name: "Nộp bài & Chấm thử" }));
 
     await screen.findByRole("heading", { level: 1, name: "Kết quả làm thử" });
-    expect(screen.getByText(/Ô 22:/)).toBeInTheDocument();
+    expect(screen.getByText(/Ô 6:/)).toBeInTheDocument();
     expect(screen.getByText(/tự học/)).toBeInTheDocument();
   });
 

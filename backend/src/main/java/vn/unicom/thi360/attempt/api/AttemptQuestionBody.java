@@ -1,5 +1,6 @@
 package vn.unicom.thi360.attempt.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
@@ -43,7 +44,8 @@ public sealed interface AttemptQuestionBody {
         }
     }
 
-    record QuestionSet(QuestionType type, String passage, Integer blankNumberStart)
+    @JsonIgnoreProperties({"blankNumberStart"})
+    record QuestionSet(QuestionType type, String passage)
             implements AttemptQuestionBody {}
 
     record TrueFalse(QuestionType type, List<StatementView> statements)

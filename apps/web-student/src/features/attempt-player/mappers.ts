@@ -59,6 +59,8 @@ export interface QuestionDisplayUnit {
   leafItems: AttemptItemView[];
   kitQuestion: KitQuestion;
   childKitQuestions: KitQuestion[];
+  /** Danh sách đầy đủ `displayNo` của mọi câu con trong câu chùm (giữ đúng số ô trống khi cắt phân đoạn). */
+  blankNumbers?: number[];
   attachments: AttemptAttachmentView[];
   displayStart: number;
   displayEnd: number;
@@ -253,6 +255,7 @@ export function buildQuestionUnits(
       const children = childrenByParent.get(itemId) ?? [];
       const childIds = children.map((c) => c.itemId ?? "").filter(Boolean);
       const childKits = children.map((c) => toKitQuestion(c, attemptId));
+      const blankNumbers = childKits.map((c) => c.displayNo);
       const leafDisplays = children.map((c) => c.displayNo ?? 0).filter((n) => n > 0);
       const displayStart = leafDisplays.length > 0 ? Math.min(...leafDisplays) : (item.displayNo ?? 1);
       const displayEnd = leafDisplays.length > 0 ? Math.max(...leafDisplays) : displayStart;
@@ -264,6 +267,7 @@ export function buildQuestionUnits(
         leafItems: children,
         kitQuestion: toKitQuestion(item, attemptId, childIds),
         childKitQuestions: childKits,
+        blankNumbers,
         attachments: sanitizeItemAttachments(item.attachments, attemptId),
         displayStart,
         displayEnd,

@@ -65,7 +65,7 @@ struct RichTableView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let availableWidth: CGFloat
@@ -111,7 +111,7 @@ struct RichTableView: View {
                     assets: assets,
                     mode: mode,
                     slots: slots,
-                    blankNumberStart: blankNumberStart,
+                    blankNumbers: blankNumbers,
                     formulaEngine: formulaEngine,
                     locale: locale,
                     cellWidth: cellWidth(for: placed, columnWidths: columnWidths)
@@ -212,7 +212,8 @@ struct RichTableView: View {
                         maxLineWidth = max(maxLineWidth, lineWidth)
                         lineWidth = 0
                     case let .blank(ordinal):
-                        lineWidth += ("(\(blankNumberStart + ordinal - 1)) ____" as NSString).size(withAttributes: [.font: font]).width + 18
+                        let displayNumber = resolveBlankNumber(ordinal: ordinal, blankNumbers: blankNumbers)
+                        lineWidth += ("(\(displayNumber)) ____" as NSString).size(withAttributes: [.font: font]).width + 18
                     case let .labeledUnderline(_, children):
                         let text = children.compactMap { if case let .text(s, _) = $0 { return s }; return nil }.joined()
                         lineWidth += (text as NSString).size(withAttributes: [.font: font]).width + 4
@@ -245,7 +246,7 @@ private struct RichTableCellView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let cellWidth: CGFloat
@@ -288,7 +289,7 @@ private struct RichTableCellView: View {
                 alignment: cell.isNumeric ? .right : .left,
                 lineSpacing: 3,
                 tabularDigits: cell.isNumeric,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 tokens: tokens,
                 assets: assets,
                 mode: mode,
@@ -312,7 +313,7 @@ private struct RichTableCellView: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 availableWidth: innerWidth

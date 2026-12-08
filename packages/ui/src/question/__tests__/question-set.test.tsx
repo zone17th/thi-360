@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { UI_STRINGS_VI } from "../../messages/ui-strings";
+import { Question } from "../question";
 import { Live, questionSet, setChildA, setChildB } from "./fixtures";
 
 const t = UI_STRINGS_VI.question;
@@ -115,5 +116,52 @@ describe("Bộ câu hỏi (AC-14)", () => {
     );
     expect(screen.queryByText(t.correctAnswerTag)).toBeNull();
     expect(screen.queryByText(t.correctAnswerPrefix)).toBeNull();
+  });
+
+  it("chỗ trống ngữ liệu hiện đúng displayNo của câu con và suy từ câu con đầu khi thiếu", () => {
+    const passageWithBlanks =
+      '<p>Đầu <span class="blank" data-blank="1"></span> giữa <span class="blank" data-blank="2"></span> cuối <span class="blank" data-blank="3"></span>.</p>';
+    const setWithBlanks = {
+      ...questionSet,
+      displayNo: 31,
+      body: { type: "QUESTION_SET" as const, passage: passageWithBlanks, childIds: ["q-set-a", "q-set-b"] },
+    };
+    const { container } = render(
+      <Live
+        question={setWithBlanks}
+        children={[
+          { ...setChildA, displayNo: 31 },
+          { ...setChildB, displayNo: 35 },
+        ]}
+      />,
+    );
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(31) ____",
+      "(35) ____",
+      "(33) ____",
+    ]);
+  });
+
+  it("giữ đúng số ô trống theo blankNumbers đầy đủ khi children bị cắt lát hoặc lọc bớt câu con đầu", () => {
+    const passageWithBlanks =
+      '<p>Đầu <span class="blank" data-blank="1"></span> giữa <span class="blank" data-blank="2"></span> cuối <span class="blank" data-blank="3"></span>.</p>';
+    const setWithBlanks = {
+      ...questionSet,
+      displayNo: 31,
+      body: { type: "QUESTION_SET" as const, passage: passageWithBlanks, childIds: ["q-set-b"] },
+    };
+    const { container } = render(
+      <Question
+        mode="answer"
+        question={setWithBlanks}
+        blankNumbers={[31, 32, 33]}
+        children={[{ ...setChildB, displayNo: 32 }]}
+      />,
+    );
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(31) ____",
+      "(32) ____",
+      "(33) ____",
+    ]);
   });
 });

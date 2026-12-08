@@ -39,7 +39,7 @@ enum AnswerValues {
     }
 
     static func cloze(item: QuestionItem, blanks: [(id: String, text: String)]) -> AnswerValue {
-        guard case let .cloze(_, _, _, _, _, itemBlanks, _) = item else {
+        guard case let .cloze(_, _, _, _, _, itemBlanks) = item else {
             return .cloze(blanks: [:])
         }
         let validIds = Set(itemBlanks.map(\.id))
@@ -54,7 +54,7 @@ enum AnswerValues {
     }
 
     static func cloze(item: QuestionItem, blanks: [String: String]) -> AnswerValue {
-        guard case let .cloze(_, _, _, _, _, itemBlanks, _) = item else {
+        guard case let .cloze(_, _, _, _, _, itemBlanks) = item else {
             return .cloze(blanks: [:])
         }
         var ordered: [(id: String, text: String)] = []
@@ -68,7 +68,7 @@ enum AnswerValues {
     }
 
     static func orderedClozeEntries(item: QuestionItem, blanks: [String: String]) -> [(id: String, text: String)] {
-        guard case let .cloze(_, _, _, _, _, itemBlanks, _) = item else {
+        guard case let .cloze(_, _, _, _, _, itemBlanks) = item else {
             return []
         }
         return itemBlanks.compactMap { blank in

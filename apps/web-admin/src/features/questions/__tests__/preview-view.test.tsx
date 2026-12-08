@@ -207,7 +207,7 @@ describe("xem trước câu hỏi", () => {
     const set: QuestionDetail = {
       ...fakeQuestions.require("q-0027"),
       id: "q-tiny-set",
-      body: { type: "QUESTION_SET", passage: "Đọc.", blankNumberStart: 1, childIds: [essay.id] },
+      body: { type: "QUESTION_SET", passage: "Đọc.", childIds: [essay.id] },
       children: [essay],
     };
     fakeQuestions.insert(set);
@@ -264,7 +264,7 @@ describe("xem trước câu hỏi", () => {
     const set: QuestionDetail = {
       ...fakeQuestions.require("q-0027"),
       id: "q-essay-set",
-      body: { type: "QUESTION_SET", passage: "Đọc đoạn trích.", blankNumberStart: 1, childIds: [essay.id] },
+      body: { type: "QUESTION_SET", passage: "Đọc đoạn trích.", childIds: [essay.id] },
       children: [essay],
     };
     fakeQuestions.insert(set);

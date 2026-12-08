@@ -623,7 +623,7 @@ class QuestionApiIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void questionSetBlankNumberStartSurvivesCreateVersionAndCopy() throws Exception {
+    void questionSetIgnoresLegacyBlankNumberStartAndKeepsShuffleOptions() throws Exception {
         var request = (com.fasterxml.jackson.databind.node.ObjectNode)
                 objectMapper.readTree(QuestionTestSupport.createQuestionSetRequest());
         ((com.fasterxml.jackson.databind.node.ObjectNode) request.get("body")).put("blankNumberStart", 31);
@@ -633,15 +633,15 @@ class QuestionApiIT extends AbstractIntegrationTest {
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.body.blankNumberStart").value(31))
+                .andExpect(jsonPath("$.body.blankNumberStart").doesNotExist())
                 .andExpect(jsonPath("$.body.children[0].body.shuffleOptions").value(false)).andReturn();
         JsonNode saved = read(created);
         UUID id = UUID.fromString(saved.at("/summary/id").asText());
         mockMvc.perform(get(BASE + "/{id}", id).with(asUser(Permissions.QUESTION_VIEW)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.body.blankNumberStart").value(31));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.body.blankNumberStart").doesNotExist());
         mockMvc.perform(post(BASE + "/{id}/duplicate", id).with(asUser(Permissions.QUESTION_MODIFY))
                         .header("Idempotency-Key", UUID.randomUUID().toString()))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.body.blankNumberStart").value(31))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.body.blankNumberStart").doesNotExist())
                 .andExpect(jsonPath("$.body.children[0].body.shuffleOptions").value(false));
         mockMvc.perform(post(BASE + "/{id}/ready", id).with(asUser(Permissions.QUESTION_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -655,27 +655,8 @@ class QuestionApiIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.question.displayedVersionNo").value(2))
-                .andExpect(jsonPath("$.question.body.blankNumberStart").value(31))
+                .andExpect(jsonPath("$.question.body.blankNumberStart").doesNotExist())
                 .andExpect(jsonPath("$.question.body.children[0].body.shuffleOptions").value(false));
-    }
-
-    @Test
-    void legacyQuestionSetDefaultsBlankNumberStartAndRejectsInvalidValues() throws Exception {
-        var request = (com.fasterxml.jackson.databind.node.ObjectNode)
-                objectMapper.readTree(QuestionTestSupport.createQuestionSetRequest());
-        mockMvc.perform(post(BASE).with(asUser(Permissions.QUESTION_MODIFY))
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.body.blankNumberStart").value(1));
-        for (int invalid : new int[] {0, 201}) {
-            ((com.fasterxml.jackson.databind.node.ObjectNode) request.get("body")).put("blankNumberStart", invalid);
-            mockMvc.perform(post(BASE).with(asUser(Permissions.QUESTION_MODIFY))
-                            .header("Idempotency-Key", UUID.randomUUID().toString())
-                            .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.fieldErrors[0].field").value("body.blankNumberStart"))
-                    .andExpect(jsonPath("$.fieldErrors[0].code").value("QUESTION_BLANK_NUMBER_START_INVALID"));
-        }
     }
 
     // ---------------------------------------------------------------- trợ giúp

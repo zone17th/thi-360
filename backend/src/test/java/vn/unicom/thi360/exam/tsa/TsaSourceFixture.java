@@ -895,7 +895,6 @@ public final class TsaSourceFixture {
             ObjectNode rootBody = mapper.createObjectNode();
             rootBody.put("type", QuestionType.QUESTION_SET.name());
             rootBody.put("passage", passage);
-            rootBody.put("blankNumberStart", 1);
             rootBody.set("children", bodyChildren);
 
             ObjectNode rootSnapshot = mapper.createObjectNode();

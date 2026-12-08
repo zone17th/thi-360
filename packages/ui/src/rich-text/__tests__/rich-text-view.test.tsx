@@ -100,23 +100,43 @@ describe("RichTextView renders every fixture block", () => {
     expect(plain[0]).toHaveTextContent("Plain underline");
   });
 
-  it("renders numbered blanks honoring blankNumberStart", () => {
+  it("renders numbered blanks honoring blankNumbers and falls back from first displayNo", () => {
+    const htmlWithThree =
+      '<p>A <span class="blank" data-blank="1"></span> B <span class="blank" data-blank="2"></span> C <span class="blank" data-blank="3"></span></p>';
     const { container, rerender } = render(
-      <RichTextView html={byName("set-passage-blanks").html} blankNumberStart={31} />,
+      <RichTextView html={htmlWithThree} blankNumbers={[31, 35]} />,
     );
     const blanks = [...container.querySelectorAll("span.blank")];
-    expect(blanks.map((node) => node.textContent)).toEqual(["(31) ____", "(32) ____"]);
+    expect(blanks.map((node) => node.textContent)).toEqual(["(31) ____", "(35) ____", "(33) ____"]);
 
-    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumberStart={5} />);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[5, 6]} />);
     expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
       "(5) ____",
       "(6) ____",
     ]);
   });
 
-  it("defaults blankNumberStart to 1", () => {
-    const { container } = render(<RichTextView html={byName("set-passage-blanks").html} />);
-    expect(container.querySelector("span.blank")?.textContent).toBe("(1) ____");
+  it("defaults numbered blanks to 1, 2, 3 when blankNumbers is omitted or empty", () => {
+    const { container, rerender } = render(<RichTextView html={byName("set-passage-blanks").html} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(1) ____",
+      "(2) ____",
+    ]);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[]} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(1) ____",
+      "(2) ____",
+    ]);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[0, Number.NaN]} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(1) ____",
+      "(2) ____",
+    ]);
+    rerender(<RichTextView html={byName("set-passage-blanks").html} blankNumbers={[31, 0]} />);
+    expect([...container.querySelectorAll("span.blank")].map((node) => node.textContent)).toEqual([
+      "(31) ____",
+      "(32) ____",
+    ]);
   });
 
   it("renders a cross diagram as a figure table with row headers", () => {

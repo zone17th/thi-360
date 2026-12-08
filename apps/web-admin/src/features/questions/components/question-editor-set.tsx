@@ -1,13 +1,13 @@
 "use client";
 
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
-import { Button, Chip, cn, FormField, IconButton, Input, Label } from "@thi360/ui";
+import { Button, Chip, cn, FormField, IconButton, Label } from "@thi360/ui";
 import { ChevronDown, ChevronUp, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { get, useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form";
 import type { ContentReference } from "@/features/content/types";
-import { emptyChild, isBlankNumberStart, type EditorChild, type QuestionEditorValues } from "../editor-form";
+import { emptyChild, type EditorChild, type QuestionEditorValues } from "../editor-form";
 import { CHILD_QUESTION_TYPES, type ChildQuestionType } from "../editor-types";
 import { focusEditable, RichTextField } from "./question-editor-rich-field";
 import { QuestionBodyEditor } from "./question-editor-body";
@@ -118,18 +118,15 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
 }
 
 /**
- * "Đánh số từ" (`blankNumberStart`) và bảng "Chỗ trống và câu con" (spec 3.4, 3.5, 4.8; bản vẽ `SoanThaoTiengAnh`): mỗi
- * chỗ trống của ngữ liệu, câu con gắn với nó, dạng và đáp án. Số hiển thị của chỗ trống thứ n là Đánh số từ + n − 1.
+ * Bảng "Chỗ trống và câu con" (spec 3.5, 4.8; bản vẽ `SoanThaoTiengAnh`): mỗi chỗ trống của ngữ liệu,
+ * câu con gắn với nó, dạng và đáp án. Ở Ngân hàng không có vị trí trong đề nên đánh số 1, 2, 3… theo câu con.
  */
 function BlankNumbering({ items, onEditChild }: { items: EditorChild[]; onEditChild: (index: number) => void }) {
   const t = useTranslations("questions.editor.set");
   const tType = useTranslations("content.questionType");
-  const { control, register } = useFormContext<QuestionEditorValues>();
+  const { control } = useFormContext<QuestionEditorValues>();
   const content = useWatch({ control, name: "content" }) ?? "";
-  const startText = useWatch({ control, name: "body.blankNumberStart" }) ?? "1";
-  const startError = useEditorError("body.blankNumberStart");
   const titleId = useId();
-  const start = isBlankNumberStart(startText) ? Number(startText.trim()) : 1;
   const numbers = blankNumbersOfHtml(content).sort((left, right) => left - right);
   const without = items.flatMap((_, index) => (numbers.includes(index + 1) ? [] : [index + 1]));
 
@@ -138,13 +135,6 @@ function BlankNumbering({ items, onEditChild }: { items: EditorChild[]; onEditCh
       <h3 id={titleId} className="text-label font-semibold text-text">
         {t("blanks.title")}
       </h3>
-      <div className="max-w-40">
-        <FormField label={t("blanks.startLabel")} hint={t("blanks.startHint")} error={startError}>
-          {(controlProps) => (
-            <Input {...controlProps} inputMode="numeric" autoComplete="off" {...register("body.blankNumberStart")} />
-          )}
-        </FormField>
-      </div>
       {numbers.length === 0 ? (
         <p className="text-body text-text-muted">{t("blanks.empty")}</p>
       ) : (
@@ -175,7 +165,7 @@ function BlankNumbering({ items, onEditChild }: { items: EditorChild[]; onEditCh
                   <tr key={`${number}-${row}`} className="border-b border-border last:border-b-0">
                     <td className="py-2 pe-3">
                       <span className="rich-text-body">
-                        <span className="blank">{`(${start + number - 1}) ____`}</span>
+                        <span className="blank">{`(${number}) ____`}</span>
                       </span>
                     </td>
                     <td className="py-2 pe-3 text-text">

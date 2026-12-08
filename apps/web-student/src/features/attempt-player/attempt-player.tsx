@@ -2120,6 +2120,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
           <Question
             mode="answer"
             question={unit.kitQuestion}
+            blankNumbers={unit.blankNumbers}
             value={buildQuestionSetKitValue(unit.childItems, getAnswer)}
             flaggedIds={Object.fromEntries(
               unit.childItems

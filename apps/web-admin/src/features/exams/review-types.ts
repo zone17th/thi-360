@@ -233,7 +233,6 @@ export type PreviewItem =
       version: number | null;
       simulated: boolean;
       passage: string | null;
-      blankNumberStart?: number;
       children: PreviewQuestion[];
       originalOrder?: number | null;
       attachments?: PreviewAttachment[];

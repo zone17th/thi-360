@@ -155,7 +155,7 @@ describe("cham thu: dem theo y dung, cau hoi khong mang diem (UNI-3061)", () => 
     const single = question({ type: "SINGLE_CHOICE", options: [options[0]!, options[2]!] });
     const essay = question(
       { type: "ESSAY", gradingGuide: "Guide", rubric: [], sampleAnswer: "Mẫu", wordLimit: null });
-    const set = question({ type: "QUESTION_SET", passage: "", blankNumberStart: 1, childIds: [single.id, essay.id] }, [single, essay]);
+    const set = question({ type: "QUESTION_SET", passage: "", childIds: [single.id, essay.id] }, [single, essay]);
 
     const answered = gradePreview(set, {
       type: "QUESTION_SET",
@@ -170,13 +170,13 @@ describe("cham thu: dem theo y dung, cau hoi khong mang diem (UNI-3061)", () => 
   it("Bo cau hoi chi co phan Tu luan duoc dien: Cho cham, khong bao Sai (UniNote 8.5)", () => {
     const essay = question(
       { type: "ESSAY", gradingGuide: "Guide", rubric: [], sampleAnswer: null, wordLimit: null });
-    const set = question({ type: "QUESTION_SET", passage: "", blankNumberStart: 1, childIds: [essay.id] }, [essay]);
+    const set = question({ type: "QUESTION_SET", passage: "", childIds: [essay.id] }, [essay]);
     const filled = gradePreview(set, { type: "QUESTION_SET", children: { [essay.id]: { type: "ESSAY", text: "bài làm" } } });
     expect(filled).toMatchObject({ state: "manual", earned: 0, max: 1, hasManualPart: true });
 
     // Cau con tu cham bo trong, cau Tu luan da dien: van la cho cham, khong phai sai.
     const single = question({ type: "SINGLE_CHOICE", options: [options[0]!, options[2]!] });
-    const mixed = question({ type: "QUESTION_SET", passage: "", blankNumberStart: 1, childIds: [single.id, essay.id] }, [single, essay]);
+    const mixed = question({ type: "QUESTION_SET", passage: "", childIds: [single.id, essay.id] }, [single, essay]);
     const essayOnly = gradePreview(mixed, {
       type: "QUESTION_SET",
       children: { [essay.id]: { type: "ESSAY", text: "bài làm" } },

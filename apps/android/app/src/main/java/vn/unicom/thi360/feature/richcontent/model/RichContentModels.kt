@@ -172,15 +172,23 @@ sealed interface RichBlock {
     ) : RichBlock
 }
 
+fun resolveBlankNumber(ordinal: Int, blankNumbers: List<Int>): Int {
+    val direct = blankNumbers.getOrNull(ordinal - 1)
+    if (direct != null && direct > 0) return direct
+    val first = blankNumbers.firstOrNull()
+    if (first != null && first > 0) return first + ordinal - 1
+    return ordinal
+}
+
 @Immutable
 data class RichDocument(
     val blocks: List<RichBlock>,
-    val blankNumberStart: Int = 1,
+    val blankNumbers: List<Int> = emptyList(),
 )
 
 @Immutable
 data class RichParseOptions(
-    val blankNumberStart: Int = 1,
+    val blankNumbers: List<Int> = emptyList(),
     val slotMarkers: Boolean = false,
     val allowImages: Boolean = true,
 )

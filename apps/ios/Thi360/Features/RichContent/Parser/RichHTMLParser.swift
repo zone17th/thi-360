@@ -35,7 +35,7 @@ enum RichHTMLParser {
 
     static func parse(_ html: String, options: RichParseOptions = RichParseOptions()) -> RichDocument {
         guard !html.isEmpty else {
-            return RichDocument(blocks: [], violations: [], blankNumberStart: options.blankNumberStart)
+            return RichDocument(blocks: [], violations: [], blankNumbers: options.blankNumbers)
         }
 
         do {
@@ -59,7 +59,7 @@ enum RichHTMLParser {
 
             let fragmentDoc = try SwiftSoup.parseBodyFragment(html)
             guard let body = fragmentDoc.body() else {
-                return RichDocument(blocks: [], violations: violations, blankNumberStart: options.blankNumberStart)
+                return RichDocument(blocks: [], violations: violations, blankNumbers: options.blankNumbers)
             }
 
             let permitted = options.allowImages ? allowedTags : allowedTagsNoImages
@@ -76,10 +76,10 @@ enum RichHTMLParser {
             return RichDocument(
                 blocks: blocks,
                 violations: violations,
-                blankNumberStart: options.blankNumberStart
+                blankNumbers: options.blankNumbers
             )
         } catch {
-            return RichDocument(blocks: [], violations: [], blankNumberStart: options.blankNumberStart)
+            return RichDocument(blocks: [], violations: [], blankNumbers: options.blankNumbers)
         }
     }
 

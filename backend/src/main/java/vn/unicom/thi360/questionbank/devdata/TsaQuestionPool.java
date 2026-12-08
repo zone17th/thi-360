@@ -412,7 +412,7 @@ final class TsaQuestionPool {
                     List.of(childNode),
                     null));
         }
-        return new QuestionBody.QuestionSetBody(QUESTION_SET, "<p>" + q.code() + " passage</p>", null, children);
+        return new QuestionBody.QuestionSetBody(QUESTION_SET, "<p>" + q.code() + " passage</p>", children);
     }
 
     private static QuestionBody leafBody(QuestionType type, AnswerFormat format, int tfStatements) {

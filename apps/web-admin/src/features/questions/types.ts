@@ -120,7 +120,7 @@ export function isAnswerFormat(value: string | null | undefined): value is Answe
  *   đặt ở bước Thiết lập điểm của bài thi.
  * - Ghép đôi: hai cột `left`, `right` (nhiều lựa chọn hơn mục cũng được), `pairs` nối mục trái với một lựa chọn phải.
  * - Tự luận: `gradingGuide` bắt buộc khi Sẵn sàng, `rubric` tùy chọn, `wordLimit` để trống hoặc lớn hơn 0.
- * - Bộ câu hỏi: ngữ liệu chung, `blankNumberStart` (số bắt đầu đánh chỗ trống, 1–200, mặc định 1; spec UNI-2638 mục 3.4) và id câu con; không nhận Bộ câu hỏi hay Điền khuyết làm câu con (D19).
+ * - Bộ câu hỏi: ngữ liệu chung và id câu con; không nhận Bộ câu hỏi hay Điền khuyết làm câu con (D19).
  */
 export type QuestionBody =
   | {
@@ -138,7 +138,7 @@ export type QuestionBody =
     }
   | { type: "SHORT_ANSWER"; answers: string[]; inputHint: string | null; answerFormat?: AnswerFormat | null }
   | { type: "CLOZE"; passage: string; blanks: ClozeBlank[] }
-  | { type: "QUESTION_SET"; passage: string; blankNumberStart: number; childIds: string[] }
+  | { type: "QUESTION_SET"; passage: string; childIds: string[] }
   | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod: TrueFalseMethod }
   | {
       type: "MATCHING";
@@ -156,11 +156,6 @@ export type QuestionBody =
       sampleAnswer: string | null;
       wordLimit: number | null;
     };
-
-/** Số bắt đầu đánh chỗ trống để truyền cho `RichTextView` khi dựng ngữ liệu; dạng khác câu chùm không có chỗ trống (1). */
-export function blankNumberStartOf(body: QuestionBody): number {
-  return body.type === "QUESTION_SET" ? body.blankNumberStart : 1;
-}
 
 export interface QuestionDetail extends QuestionSummary {
   /** Đề bài. Mockup lưu chữ thuần; trình soạn HTML là việc của FE-4. */

@@ -149,7 +149,6 @@ sealed interface QuestionItem {
         override val points: BigDecimal? = null,
         val passage: String,
         val blanks: List<ClozeBlankItem>,
-        val blankNumberStart: Int? = null,
     ) : QuestionItem {
         override val type: QuestionType = QuestionType.CLOZE
     }
@@ -201,10 +200,12 @@ sealed interface QuestionItem {
         override val optionOrder: List<String> = emptyList(),
         override val points: BigDecimal? = null,
         val passage: String,
-        val blankNumberStart: Int? = null,
         val children: List<QuestionItem>,
+        val blankNumbers: List<Int> = emptyList(),
     ) : QuestionItem {
         override val type: QuestionType = QuestionType.QUESTION_SET
+        val effectiveBlankNumbers: List<Int>
+            get() = blankNumbers.ifEmpty { children.map { it.displayNo } }
     }
 }
 

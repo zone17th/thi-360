@@ -68,8 +68,7 @@ final class QuestionDynamicTypeTests: XCTestCase {
             points: 1,
             stem: nil,
             passage: "<p>Điền [[b1]] vào đây.</p>",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 2
+            blanks: [ClozeBlank(id: "b1")]
         )
         let clozeDraft = AnswerValues.cloze(item: clozeItem, blanks: ["b1": "100"])
         let (clozeWindow, clozeHost) = QuestionViewTestHelper.host(

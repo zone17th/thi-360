@@ -196,7 +196,6 @@ internal object QuestionAndroidTestSupport {
                         points = bObj["points"]?.jsonPrimitive?.doubleOrNull?.let { BigDecimal.valueOf(it) },
                     )
                 },
-                blankNumberStart = body["blankNumberStart"]?.jsonPrimitive?.intOrNull,
             )
             "TRUE_FALSE" -> QuestionItem.TrueFalse(
                 id = id,
@@ -245,7 +244,6 @@ internal object QuestionAndroidTestSupport {
                 optionOrder = optionOrder,
                 points = points,
                 passage = body["passage"]!!.jsonPrimitive.content,
-                blankNumberStart = body["blankNumberStart"]?.jsonPrimitive?.intOrNull,
                 children = children,
             )
             else -> error("Unsupported type: $type")

@@ -1,9 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fail, fakeApi } from "@/test/fake-api";
 import { QuestionEditorView } from "../components/question-editor-view";
 import { emptyChild, type EditorChild } from "../editor-form";
+import { fromWireBody, toWireBody, type ChildClassificationIds } from "../wire-body";
 import { renderEn, rich, seedQuestion, storedQuestion } from "./editor-test-kit";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
@@ -26,10 +26,9 @@ function choiceChild(content: string, correctIndex = 0): EditorChild {
 }
 
 /** Ngữ liệu có chỗ trống 1 và 2; ba câu con (câu 3 chưa có chỗ trống), đáp án đúng khác nhau để nhận ra từng câu. */
-async function seedSet(start = "21") {
+async function seedSet() {
   return seedQuestion("QUESTION_SET", (values) => {
     values.content = `<p>w1 ${blank(1)} w2 ${blank(2)} end</p>`;
-    values.body.blankNumberStart = start;
     values.children = [choiceChild("Câu 1", 0), choiceChild("Câu 2", 1), choiceChild("Câu 3", 2)];
   });
 }
@@ -43,60 +42,48 @@ async function save(id: string) {
   await waitFor(() => expect(navigation.push).toHaveBeenCalledWith(`/questions/${id}`));
 }
 
-describe("câu chùm: Đánh số từ và bảng Chỗ trống và câu con", () => {
-  it("hiện ô Đánh số từ, mỗi chỗ trống với câu con, dạng, đáp án; số hiển thị = Đánh số từ + n − 1", async () => {
-    const id = await seedSet("21");
+describe("câu chùm: bảng Chỗ trống và câu con (không còn ô Đánh số từ)", () => {
+  it("bỏ ô Đánh số từ, mỗi chỗ trống hiện (1), (2)… theo câu con cùng dạng và đáp án", async () => {
+    const id = await seedSet();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    const start = await screen.findByRole("textbox", { name: "Number from" });
-    expect(start).toHaveValue("21");
+    await screen.findByRole("table", { name: "Blanks and sub-questions" });
+    expect(screen.queryByRole("textbox", { name: "Number from" })).toBeNull();
 
     const [first, second] = rowsOf();
-    expect(within(first!).getByText("(21) ____")).toBeInTheDocument();
+    expect(within(first!).getByText("(1) ____")).toBeInTheDocument();
     expect(within(first!).getByText(/Sub-question 1 · Single choice/)).toBeInTheDocument();
     expect(within(first!).getByText("Answer: A")).toBeInTheDocument();
-    expect(within(second!).getByText("(22) ____")).toBeInTheDocument();
+    expect(within(second!).getByText("(2) ____")).toBeInTheDocument();
     expect(within(second!).getByText("Answer: B")).toBeInTheDocument();
     // Câu con không có chỗ trống là hợp lệ: chỉ ghi chú.
     expect(screen.getByText("Sub-questions without a blank: 3.")).toBeInTheDocument();
 
-    // Đổi Đánh số từ đổi số hiển thị.
-    const user = userEvent.setup();
-    await user.clear(start);
-    await user.type(start, "31");
-    await waitFor(() => expect(within(rowsOf()[0]!).getByText("(31) ____")).toBeInTheDocument());
-    expect(within(rowsOf()[1]!).getByText("(32) ____")).toBeInTheDocument();
-    // Ngữ liệu trong trình soạn cũng hiện số mới (ED-VG F1, ngữ liệu ở ô soạn).
     const passage = screen.getByRole("textbox", { name: /^Shared passage/ });
-    await waitFor(() => expect([...passage.querySelectorAll(".rich-text-blank")].map((node) => node.textContent)).toEqual(["(31) ____", "(32) ____"]));
+    await waitFor(() => expect([...passage.querySelectorAll(".rich-text-blank")].map((node) => node.textContent)).toEqual(["(1) ____", "(2) ____"]));
 
     await save(id);
-    expect(storedQuestion(id).body).toMatchObject({ type: "QUESTION_SET", blankNumberStart: 31 });
+    expect("blankNumberStart" in storedQuestion(id).body).toBe(false);
+  });
+
+  it("wire-body bỏ qua blankNumberStart cũ khi đọc và không gửi lên khi lưu", () => {
+    const ids: ChildClassificationIds = { gradeItemId: () => null, levelItemId: () => null };
+    const parsed = fromWireBody({ type: "QUESTION_SET", passage: "p", blankNumberStart: 21, children: [] } as never);
+    expect(parsed).toEqual({ type: "QUESTION_SET", passage: "p", childIds: [] });
+    const wire = toWireBody(parsed, [], ids);
+    expect(wire).toEqual({ type: "QUESTION_SET", passage: "p", children: [] });
   });
 
   it("bảng chỗ trống cuộn ngang trong khung `relative` để nhãn sr-only không làm cả trang cuộn ngang (ED-4 V-F2)", async () => {
-    const id = await seedSet("21");
+    const id = await seedSet();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    await screen.findByRole("textbox", { name: "Number from" });
+    await screen.findByRole("table", { name: "Blanks and sub-questions" });
     const wrapper = table().parentElement!;
     expect(wrapper).toHaveClass("overflow-x-auto", "relative");
   });
 
-  it("Đánh số từ ngoài 1-200 bị chặn khi lưu và báo lỗi ở ô", async () => {
-    const user = userEvent.setup();
-    const id = await seedSet("21");
-    renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    const start = await screen.findByRole("textbox", { name: "Number from" });
-    await user.clear(start);
-    await user.type(start, "201");
-    await user.click(screen.getByRole("button", { name: "Save question" }));
-    expect(await screen.findByText("Enter a whole number from 1 to 200.")).toBeInTheDocument();
-    expect(navigation.push).not.toHaveBeenCalled();
-    expect(storedQuestion(id).body).toMatchObject({ blankNumberStart: 21 });
-  });
-
   it("đổi thứ tự câu con đánh lại data-blank; lưu giữ khớp", async () => {
     const user = userEvent.setup();
-    const id = await seedSet("1");
+    const id = await seedSet();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
     await screen.findByRole("table", { name: "Blanks and sub-questions" });
 
@@ -145,7 +132,7 @@ describe("câu chùm: Đánh số từ và bảng Chỗ trống và câu con", (
 
   it("nút sửa câu con trong bảng mở câu con và chuyển focus vào ô đầu tiên của nó", async () => {
     const user = userEvent.setup();
-    const id = await seedSet("1");
+    const id = await seedSet();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
     await screen.findByRole("table", { name: "Blanks and sub-questions" });
 
@@ -157,7 +144,7 @@ describe("câu chùm: Đánh số từ và bảng Chỗ trống và câu con", (
 
   it("thêm câu con không tự thêm chỗ trống; xóa chỗ trống không đổi câu con", async () => {
     const user = userEvent.setup();
-    const id = await seedSet("1");
+    const id = await seedSet();
     renderEn(<QuestionEditorView mode="edit" questionId={id} />);
     await screen.findByRole("table", { name: "Blanks and sub-questions" });
     const before = passageHtml();
@@ -182,27 +169,5 @@ describe("câu chùm: Đánh số từ và bảng Chỗ trống và câu con", (
     await screen.findByRole("table", { name: "Blanks and sub-questions" });
     expect(screen.getAllByText("Duplicate number")).toHaveLength(2);
     expect(screen.getByText("No sub-question 5")).toBeInTheDocument();
-  });
-
-  it("lỗi 422 của body.blankNumberStart hiện ngay trên ô Đánh số từ, không chỉ ở dải thông báo", async () => {
-    const user = userEvent.setup();
-    const id = await seedSet("21");
-    fakeApi.put(
-      "/api/v1/admin/questions/{id}",
-      fail(422, {
-        code: "VALIDATION_FAILED",
-        message: "Validation failed",
-        fieldErrors: [{ code: "QUESTION_BLANK_NUMBER_START_INVALID", field: "body.blankNumberStart", message: "x" }] as never,
-      }),
-    );
-    renderEn(<QuestionEditorView mode="edit" questionId={id} />);
-    const start = await screen.findByRole("textbox", { name: "Number from" });
-    await user.click(screen.getByRole("button", { name: "Save question" }));
-
-    await screen.findByText("Not saved: the server rejected some fields. Fix the fields marked below.");
-    await waitFor(() => expect(start).toHaveAttribute("aria-invalid", "true"));
-    const error = document.getElementById(start.getAttribute("aria-describedby")!.split(" ").find((token) => document.getElementById(token)?.getAttribute("role") === "alert")!);
-    expect(error).toHaveTextContent("Blank numbering must start between 1 and 200.");
-    expect(navigation.push).not.toHaveBeenCalled();
   });
 });

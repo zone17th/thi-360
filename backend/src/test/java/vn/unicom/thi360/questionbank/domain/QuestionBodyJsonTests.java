@@ -97,4 +97,19 @@ class QuestionBodyJsonTests {
         assertEquals(false, serialized.has("shuffleLeft"));
         assertEquals(false, serialized.has("shuffleRight"));
     }
+
+    @Test
+    void questionSetIgnoresLegacyBlankNumberStart() throws Exception {
+        String json = """
+            {"type":"QUESTION_SET",
+             "passage":"<p>Đọc đoạn <span class=\\"blank\\" data-blank=\\"1\\"></span>.</p>",
+             "blankNumberStart":31,
+             "children":[]}
+            """;
+        QuestionBody parsed = MAPPER.readValue(json, QuestionBody.class);
+        QuestionBody.QuestionSetBody body = assertInstanceOf(QuestionBody.QuestionSetBody.class, parsed);
+        assertEquals("<p>Đọc đoạn <span class=\"blank\" data-blank=\"1\"></span>.</p>", body.passage());
+        var serialized = MAPPER.readTree(MAPPER.writeValueAsString(body));
+        assertEquals(false, serialized.has("blankNumberStart"));
+    }
 }

@@ -58,7 +58,6 @@ export interface RawQuestionBodyShape {
   answerFormat?: string | null;
   passage?: string | null;
   blanks?: readonly RawClozeBlankShape[] | null;
-  blankNumberStart?: number | null;
   childIds?: readonly (string | null | undefined)[] | null;
   statements?: readonly RawTrueFalseStatementShape[] | null;
   scoringMethod?: string | null;
@@ -87,8 +86,6 @@ export interface ParseRawQuestionBodyOptions {
   rewriteHtml?: (html: string | undefined | null) => string;
   /** Explicit child question IDs for `QUESTION_SET` (overrides `rawBody.childIds` when provided). */
   childIds?: readonly string[];
-  /** Explicit `blankNumberStart` fallback when `rawBody.blankNumberStart` is absent. */
-  blankNumberStart?: number;
   /**
    * When `true` (admin preview), retains answer keys, rubrics, scoring tables, and shuffle flags.
    * Defaults to `false` so student and trial mappers never leak answer keys.
@@ -279,15 +276,10 @@ export function parseRawQuestionBody(
         : includeAnswers && options?.fallbackAnswer
           ? [{ id: "blank-1", answers: [options.fallbackAnswer] }]
           : [];
-      const blankNumberStart =
-        typeof matchingRaw?.blankNumberStart === "number"
-          ? matchingRaw.blankNumberStart
-          : options?.blankNumberStart;
       return {
         type: "CLOZE",
         passage: html(passageSource),
         blanks,
-        ...(typeof blankNumberStart === "number" ? { blankNumberStart } : {}),
       };
     }
     case "TRUE_FALSE": {
@@ -390,10 +382,6 @@ export function parseRawQuestionBody(
         matchingRaw?.passage !== undefined && matchingRaw.passage !== null
           ? matchingRaw.passage
           : (options?.fallbackPassage ?? "");
-      const blankNumberStart =
-        typeof matchingRaw?.blankNumberStart === "number"
-          ? matchingRaw.blankNumberStart
-          : options?.blankNumberStart;
       const childIds = options?.childIds
         ? [...options.childIds]
         : matchingRaw?.childIds
@@ -404,7 +392,6 @@ export function parseRawQuestionBody(
       return {
         type: "QUESTION_SET",
         passage: html(passageSource),
-        ...(typeof blankNumberStart === "number" ? { blankNumberStart } : {}),
         ...(childIds !== undefined ? { childIds } : {}),
       };
     }

@@ -111,8 +111,7 @@ final class ImeCompositionTests: XCTestCase {
             points: 1,
             stem: nil,
             passage: "<p>Tiếng [[b1]]</p>",
-            blanks: [ClozeBlank(id: "b1")],
-            blankNumberStart: 1
+            blanks: [ClozeBlank(id: "b1")]
         )
         var emitted: [AnswerValue] = []
 

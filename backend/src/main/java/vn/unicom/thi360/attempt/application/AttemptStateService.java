@@ -607,8 +607,7 @@ public class AttemptStateService {
             case QUESTION_SET ->
                     new QuestionSet(
                             type,
-                            sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")),
-                            intOrNull(body, "blankNumberStart"));
+                            sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")));
             case TRUE_FALSE ->
                     new TrueFalse(type, projectStatements(attemptId, body.path("statements")));
             case MATCHING ->

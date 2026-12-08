@@ -113,7 +113,6 @@ public record AttemptReviewResponse(
     @Schema(name = "AttemptReviewQuestionBody")
     public record ReviewQuestionBody(
             String passage,
-            Integer blankNumberStart,
             List<ReviewOptionView> options,
             String scoringRule,
             String inputHint,

@@ -240,9 +240,29 @@ function PreviewPartSection({ part, original, skills }: { part: PreviewPart; ori
 function PreviewPartBody({ part, original, skills }: { part: PreviewPart; original: boolean; skills: SkillLabels }) {
   const t = useTranslations("exams.preview");
   const format = useFormatter();
+  // Giữ đầy đủ displayNo mọi câu con của từng bộ trước khi cắt phân đoạn để số ô trống ngữ liệu không bị lệch.
+  const setBlankNumbers = useMemo(() => {
+    const map = new Map<string, readonly number[]>();
+    for (const block of part.blocks) {
+      for (const item of block.items) {
+        if (item.kind === "SET") {
+          map.set(item.setId, item.children.map((child) => displayNumber(child, original)));
+        }
+      }
+    }
+    return map;
+  }, [part.blocks, original]);
   const slices = useMemo(() => sliceBySegments(part, original), [part, original]);
   if (slices === null) {
-    return part.blocks.map((block) => <PreviewBlockView key={block.blockId} block={block} original={original} skills={skills.get(block.blockId)} />);
+    return part.blocks.map((block) => (
+      <PreviewBlockView
+        key={block.blockId}
+        block={block}
+        original={original}
+        skills={skills.get(block.blockId)}
+        setBlankNumbers={setBlankNumbers}
+      />
+    ));
   }
   return slices.map(({ segment, blocks }) => {
     const headingId = `preview-segment-${part.partId}-${segment.code}`;
@@ -261,7 +281,14 @@ function PreviewPartBody({ part, original, skills }: { part: PreviewPart; origin
           </span>
         </h4>
         {blocks.map((block) => (
-          <PreviewBlockView key={block.blockId} block={block} original={original} scope={segment.code} skills={skills.get(block.blockId)} />
+          <PreviewBlockView
+            key={block.blockId}
+            block={block}
+            original={original}
+            scope={segment.code}
+            skills={skills.get(block.blockId)}
+            setBlankNumbers={setBlankNumbers}
+          />
         ))}
       </section>
     );
@@ -273,12 +300,15 @@ function PreviewBlockView({
   original,
   scope = "",
   skills,
+  setBlankNumbers,
 }: {
   block: PreviewBlock;
   original: boolean;
   scope?: string;
   /** Nhãn kỹ năng của dòng theo vị trí câu con. */
   skills?: readonly (string | undefined)[];
+  /** Danh sách đầy đủ displayNo mọi câu con của từng bộ (theo setId) trước khi cắt phân đoạn. */
+  setBlankNumbers?: ReadonlyMap<string, readonly number[]>;
 }) {
   const t = useTranslations("exams.preview");
   const lookup = useLookup();
@@ -329,6 +359,7 @@ function PreviewBlockView({
               scope={scope}
               level={Math.min(level + 1, 6)}
               skills={skills}
+              blankNumbers={item.kind === "SET" ? setBlankNumbers?.get(item.setId) : undefined}
             />
           </li>
         ))}
@@ -353,6 +384,7 @@ function PreviewItemView({
   scope,
   level = 5,
   skills,
+  blankNumbers,
 }: {
   item: PreviewItem;
   setIndex: number;
@@ -364,6 +396,8 @@ function PreviewItemView({
   level?: number;
   /** Nhãn kỹ năng theo vị trí câu con của bộ: câu con thứ n mang nhãn của vị trí n. */
   skills?: readonly (string | undefined)[];
+  /** Danh sách đầy đủ displayNo mọi câu con của bộ (khi bộ bị cắt qua nhiều phân đoạn). */
+  blankNumbers?: readonly number[];
 }) {
   const t = useTranslations("exams.preview");
   if (item.kind === "QUESTION") {
@@ -376,8 +410,6 @@ function PreviewItemView({
     );
   }
 
-  // Bài đọc điền: chỗ trống của ngữ liệu mang số của câu con đầu, câu con thứ n ứng với chỗ trống thứ n (spec 3.4).
-  const blankStart = cloze && item.children[0] ? displayNumber(item.children[0], original) : undefined;
   const headingId = `preview-set-${scope}${item.setId}`;
   const setNumbers = item.children.map((child) => displayNumber(child, original));
   const setFirst = setNumbers[0] ?? 0;
@@ -411,7 +443,7 @@ function PreviewItemView({
                   compact
                   original={original}
                   level={clampHeadingLevel(level + 1)}
-                  blank={blankStart === undefined ? undefined : blankStart + childIndex}
+                  blank={cloze ? setNumbers[childIndex] : undefined}
                   skill={skills?.[childIndex]}
                 />
               </li>
@@ -427,7 +459,6 @@ function PreviewItemView({
               body: {
                 type: "QUESTION_SET",
                 passage: item.passage ?? "",
-                blankNumberStart: blankStart ?? item.blankNumberStart,
                 childIds: item.children.map((child) => child.questionId),
               },
             } satisfies KitQuestionOf<Extract<KitQuestionBody, { type: "QUESTION_SET" }>>
@@ -439,8 +470,8 @@ function PreviewItemView({
               item.children.map((child) => [child.questionId, buildQuestionReview(child)]),
             ),
           }}
-          blankNumberStart={blankStart ?? item.blankNumberStart}
           headingLevel={setHeadingLevel}
+          blankNumbers={blankNumbers}
           renderQuestion={(childProps: ChildQuestionProps) => {
             const child = childById.get(childProps.question.id);
             if (!child) return null;
@@ -453,7 +484,7 @@ function PreviewItemView({
                 compact
                 original={original}
                 level={childProps.headingLevel ?? clampHeadingLevel(level + 1)}
-                blank={blankStart === undefined ? undefined : blankStart + childIndex}
+                blank={cloze ? setNumbers[childIndex] : undefined}
                 skill={skills?.[childIndex]}
               />
             );

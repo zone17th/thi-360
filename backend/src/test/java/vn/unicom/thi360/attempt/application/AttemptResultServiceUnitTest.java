@@ -596,6 +596,7 @@ class AttemptResultServiceUnitTest {
 
         String serialized = MAPPER.writeValueAsString(review);
         assertThat(serialized).doesNotContain("exactFraction");
+        assertThat(serialized).doesNotContain("blankNumberStart");
 
         ReviewGradingDetail clozeDetail = itemViewById(review, clozeItem.getId()).gradingDetail();
         assertThat(clozeDetail.correctUnitCount()).isEqualTo(1);

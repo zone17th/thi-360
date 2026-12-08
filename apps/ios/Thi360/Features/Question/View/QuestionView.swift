@@ -16,6 +16,7 @@ struct QuestionView<Attachments: View>: View {
     let locale: AppLocale
     let fixedWidth: CGFloat?
     let forceTwoColumn: Bool?
+    let blankNumbers: [Int]?
     @ViewBuilder let attachments: () -> Attachments
 
     init(
@@ -34,6 +35,7 @@ struct QuestionView<Attachments: View>: View {
         locale: AppLocale = .vi,
         fixedWidth: CGFloat? = nil,
         forceTwoColumn: Bool? = nil,
+        blankNumbers: [Int]? = nil,
         @ViewBuilder attachments: @escaping () -> Attachments = { EmptyView() }
     ) {
         self.item = item
@@ -51,6 +53,7 @@ struct QuestionView<Attachments: View>: View {
         self.locale = locale
         self.fixedWidth = fixedWidth
         self.forceTwoColumn = forceTwoColumn
+        self.blankNumbers = blankNumbers
         self.attachments = attachments
     }
 
@@ -140,12 +143,11 @@ struct QuestionView<Attachments: View>: View {
                 attachments: attachments
             )
 
-        case let .cloze(_, _, _, _, passage, blanks, blankNumberStart):
+        case let .cloze(_, _, _, _, passage, blanks):
             ClozeQuestionView(
                 item: item,
                 passage: passage,
                 blanks: blanks,
-                blankNumberStart: blankNumberStart,
                 currentBlanks: answer?.clozeBlanks ?? [:],
                 mode: mode,
                 flagged: flagged,
@@ -214,12 +216,12 @@ struct QuestionView<Attachments: View>: View {
                 attachments: attachments
             )
 
-        case let .questionSet(_, _, _, _, passage, blankNumberStart, children):
+        case let .questionSet(_, _, _, _, passage, children):
             QuestionSetView(
                 item: item,
                 passage: passage,
-                blankNumberStart: blankNumberStart,
                 children: children,
+                blankNumbers: blankNumbers,
                 answers: answers,
                 mode: mode,
                 flaggedIds: flaggedIds,

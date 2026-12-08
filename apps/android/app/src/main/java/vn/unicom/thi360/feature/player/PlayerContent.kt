@@ -560,16 +560,14 @@ private suspend fun prewarmQuestionItem(
             for (stmt in item.statements) warm(stmt.content)
         }
         is QuestionItem.Cloze -> {
-            val blankStart = item.blankNumberStart ?: item.displayNo
-            warm(item.passage, RichParseOptions(slotMarkers = true, blankNumberStart = blankStart))
+            warm(item.passage, RichParseOptions(slotMarkers = true))
         }
         is QuestionItem.Matching -> {
             for (left in item.left) warm(left.content)
             for (right in item.right) warm(right.content)
         }
         is QuestionItem.QuestionSet -> {
-            val numberStart = item.blankNumberStart ?: 1
-            warm(item.passage, RichParseOptions(blankNumberStart = numberStart))
+            warm(item.passage, RichParseOptions(blankNumbers = item.effectiveBlankNumbers))
             for (child in item.children) {
                 prewarmQuestionItem(child, formulaEngine, palette, density, textSizePx)
             }

@@ -15,11 +15,11 @@ const FIXTURE = (fixtures.samples as { name: string; html: string }[]).find((sam
 /** Mẫu `set-passage-blanks` với hai chỗ trống thay bằng chữ giữ chỗ X1, X2. */
 const PLAIN = FIXTURE.replace(/<span class="blank" data-blank="(\d)"><\/span>/g, "X$1");
 
-function Harness({ value, onChange, start = "1", childCount = 2 }: { value: string; onChange: (html: string) => void; start?: string; childCount?: number }) {
+function Harness({ value, onChange, childCount = 2 }: { value: string; onChange: (html: string) => void; childCount?: number }) {
   const form = useForm<QuestionEditorValues>({
     defaultValues: {
       ...emptyEditorValues("QUESTION_SET"),
-      body: { ...emptyBody("QUESTION_SET"), blankNumberStart: start },
+      body: emptyBody("QUESTION_SET"),
       children: Array.from({ length: childCount }, () => emptyChild("SINGLE_CHOICE")),
     },
   });
@@ -30,7 +30,7 @@ function Harness({ value, onChange, start = "1", childCount = 2 }: { value: stri
   );
 }
 
-function renderPassage(props: { value: string; start?: string; childCount?: number }) {
+function renderPassage(props: { value: string; childCount?: number }) {
   const onChange = vi.fn();
   renderWithProviders(<Harness {...props} onChange={onChange} />, { locale: "en", messages: en });
   return { emitted: () => onChange.mock.lastCall?.[0] as string };
@@ -97,8 +97,8 @@ describe("hộp Chỗ trống đánh số", () => {
     expect(emitted()).toBe(FIXTURE);
   });
 
-  it("hiện số theo Đánh số từ; hết câu con chưa có chỗ trống thì báo Thêm câu con trước", async () => {
-    renderPassage({ value: FIXTURE, start: "31" });
+  it("hết câu con chưa có chỗ trống thì báo Thêm câu con trước", async () => {
+    renderPassage({ value: FIXTURE });
     await ready();
     selectText("by Dutch");
     const { dialog } = await openBlankDialog();
@@ -106,13 +106,13 @@ describe("hộp Chỗ trống đánh số", () => {
     expect(dialog.getByRole("button", { name: "Insert blank" })).toBeDisabled();
   });
 
-  it("câu con thứ ba còn trống: nhận số theo Đánh số từ", async () => {
-    renderPassage({ value: FIXTURE, start: "31", childCount: 3 });
+  it("câu con thứ ba còn trống: hiện xem trước (3) ____ theo thứ tự câu con ở Ngân hàng", async () => {
+    renderPassage({ value: FIXTURE, childCount: 3 });
     await ready();
     selectText("by Dutch");
     const { dialog } = await openBlankDialog();
     expect(dialog.getByText(/linked to Sub-question 3/)).toBeInTheDocument();
-    expect(dialog.getByText("(33) ____")).toBeInTheDocument();
+    expect(dialog.getByText("(3) ____")).toBeInTheDocument();
   });
 
   it("mở lại chỗ trống đang chọn: khôi phục câu con, đổi sang câu con trống khác", async () => {
@@ -155,19 +155,16 @@ describe("hộp Chỗ trống đánh số", () => {
   });
 });
 
-describe("số hiển thị của chỗ trống trong trình soạn theo blankNumberStart", () => {
+describe("số hiển thị của chỗ trống trong trình soạn Ngân hàng", () => {
   const shown = () => [...document.querySelectorAll(".rich-text-blank")].map((node) => node.textContent);
 
-  it("hiện (21) (22); đổi số thì dựng lại hiển thị, HTML giữ nguyên và không phát onChange", async () => {
+  it("hiện (1) (2) theo thứ tự câu con, giữ nguyên HTML và không phát onChange", async () => {
     const onChange = vi.fn();
-    const view = renderWithProviders(<RichTextEditor value={FIXTURE} onChange={onChange} fieldContext="set-passage" blankNumberStart={21} aria-label="Passage" />, {
+    renderWithProviders(<RichTextEditor value={FIXTURE} onChange={onChange} fieldContext="set-passage" aria-label="Passage" />, {
       locale: "en",
       messages: en,
     });
-    await waitFor(() => expect(shown()).toEqual(["(21) ____", "(22) ____"]));
-
-    view.rerender(<RichTextEditor value={FIXTURE} onChange={onChange} fieldContext="set-passage" blankNumberStart={31} aria-label="Passage" />);
-    await waitFor(() => expect(shown()).toEqual(["(31) ____", "(32) ____"]));
+    await waitFor(() => expect(shown()).toEqual(["(1) ____", "(2) ____"]));
     expect(tiptap().getHTML()).toBe(FIXTURE);
     expect(onChange).not.toHaveBeenCalled();
   });

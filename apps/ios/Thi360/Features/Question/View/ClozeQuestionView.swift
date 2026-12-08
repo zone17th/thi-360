@@ -5,7 +5,6 @@ struct ClozeQuestionView<Attachments: View>: View {
     let item: QuestionItem
     let passage: String
     let blanks: [ClozeBlank]
-    let blankNumberStart: Int?
     let currentBlanks: [String: String]
     let mode: QuestionMode
     let flagged: Bool
@@ -30,7 +29,7 @@ struct ClozeQuestionView<Attachments: View>: View {
     }
 
     private var effectiveStartNumber: Int {
-        blankNumberStart ?? item.displayNo
+        item.displayNo
     }
 
     var body: some View {
@@ -69,7 +68,6 @@ struct ClozeQuestionView<Attachments: View>: View {
                     assets: assets,
                     mode: mode.richContentMode,
                     slots: buildSlots(review: review),
-                    blankNumberStart: effectiveStartNumber,
                     formulaEngine: formulaEngine,
                     locale: locale,
                     fixedWidth: fixedWidth

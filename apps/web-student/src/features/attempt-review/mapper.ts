@@ -37,6 +37,8 @@ export interface ReviewItemGroup {
   outcome: QuestionOutcome;
   question: KitQuestion;
   children: KitQuestion[];
+  /** Danh sách đầy đủ `displayNo` của mọi câu con trong câu chùm trước khi lọc `PENDING_REVIEW`. */
+  blankNumbers?: number[];
   value: AnswerValue | null;
   review: QuestionReview;
   essayFeedback: AttemptReviewEssayFeedback | null;
@@ -212,7 +214,6 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "QUESTION_SET",
         passage: body?.passage ?? "",
-        blankNumberStart: body?.blankNumberStart,
       };
     }
   }
@@ -404,6 +405,7 @@ export function mapAttemptReview(response: AttemptReviewResponse): MappedAttempt
     if (item.questionType === "QUESTION_SET") {
       const rawChildren = (item.itemId ? rawChildrenByParent.get(item.itemId) : undefined) ?? [];
       const sortedRawChildren = [...rawChildren].sort(sortByOrdAndDisplay);
+      const allBlankNumbers = sortedRawChildren.map((child, cIdx) => child.displayNo ?? cIdx + 1);
       const visibleChildren = sortedRawChildren.filter((child) => child.outcome !== "PENDING_REVIEW");
 
       if (
@@ -471,6 +473,7 @@ export function mapAttemptReview(response: AttemptReviewResponse): MappedAttempt
         outcome: groupOutcome,
         question: parentKit,
         children: childQuestions,
+        blankNumbers: allBlankNumbers,
         value: setValue,
         review: parentReview,
         essayFeedback: null,

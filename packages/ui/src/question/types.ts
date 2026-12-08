@@ -84,13 +84,11 @@ export type QuestionBody =
       shuffleOptions?: boolean;
     }
   | { type: "SHORT_ANSWER"; answers: string[]; inputHint?: string | null; answerFormat?: AnswerFormat | null }
-  | { type: "CLOZE"; passage: string; blanks: ClozeBlank[]; blankNumberStart?: number }
+  | { type: "CLOZE"; passage: string; blanks: ClozeBlank[] }
   | {
       type: "QUESTION_SET";
       /** Ngữ liệu chung (HTML; `span.blank` cho câu con dạng điền chỗ trống). */
       passage: string;
-      /** Số bắt đầu đánh chỗ trống của ngữ liệu, 1–200 (BE spec mục 3.4). */
-      blankNumberStart?: number;
       childIds?: string[];
     }
   | { type: "TRUE_FALSE"; statements: TrueFalseStatement[]; scoringMethod?: TrueFalseMethod; scoreTable?: number[] }

@@ -644,39 +644,38 @@ public class AttemptResultService {
         }
         return switch (item.getQuestionType()) {
             case SINGLE_CHOICE -> new ReviewQuestionBody(
-                    null, null,
+                    null,
                     projectOrderedOptions(attemptId, body.path("options"), item.getOptionOrder()),
                     null, null, null, null, null, null, null, null, null);
             case MULTIPLE_CHOICE -> new ReviewQuestionBody(
-                    null, null,
+                    null,
                     projectOrderedOptions(attemptId, body.path("options"), item.getOptionOrder()),
                     textOrNull(body, "scoringRule"), null, null, null, null, null, null, null, null);
             case SHORT_ANSWER -> new ReviewQuestionBody(
-                    null, null, null, null,
+                    null, null, null,
                     textOrNull(body, "inputHint"),
                     textOrNull(body, "answerFormat"),
                     null, null, null, null, null, null);
             case CLOZE -> new ReviewQuestionBody(
                     sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")),
-                    null, null, null, null, null,
+                    null, null, null, null,
                     projectBlanks(body.path("blanks")),
                     null, null, null, null, null);
             case QUESTION_SET -> new ReviewQuestionBody(
                     sanitizer.rewriteAssetUrls(attemptId, textOrNull(body, "passage")),
-                    intOrNull(body, "blankNumberStart"),
                     null, null, null, null, null, null, null, null, null, null);
             case TRUE_FALSE -> new ReviewQuestionBody(
-                    null, null, null, null, null, null, null,
+                    null, null, null, null, null, null,
                     projectStatements(attemptId, body.path("statements")),
                     null, null, null, null);
             case MATCHING -> new ReviewQuestionBody(
-                    null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null,
                     projectSides(attemptId, body.path("left")),
                     projectOrderedSides(attemptId, body.path("right"), item.getOptionOrder()),
                     boolOrNull(body, "reuseRight"),
                     null);
             case ESSAY -> new ReviewQuestionBody(
-                    null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null,
                     intOrNull(body, "wordLimit"));
         };
     }
