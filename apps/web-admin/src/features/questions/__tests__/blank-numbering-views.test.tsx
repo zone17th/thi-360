@@ -250,8 +250,6 @@ describe("số chỗ trống: 1, 2, 3… ở Ngân hàng và theo displayNo câu
       options: [],
       statements: [],
       acceptedAnswers: [],
-      scoringRule: null,
-      trueFalseScoring: null,
       blanks: [],
       matching: null,
       commonMistakes: null,
