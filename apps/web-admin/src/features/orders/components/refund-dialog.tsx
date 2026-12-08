@@ -213,16 +213,14 @@ function RefundDialogBody({
 
   const refundBlocked = Boolean(summary?.requiresReconciliation) || payment.refundableAmountVnd <= 0;
   const approvalExceeds = approved !== null && approved.amountVnd > payment.refundableAmountVnd;
-  useEffect(() => {
-    // Fresh data that blocks the refund or shrinks what is left voids the approval shown on step 2.
-    if (!approved || (!refundBlocked && !approvalExceeds)) return;
+  // Fresh data that blocks the refund or shrinks what is left voids the approval shown on step 2.
+  // Adjusted during render (React "storing information from previous renders"); returning to
+  // step 1 focuses the amount field by default.
+  if (approved && (refundBlocked || approvalExceeds)) {
     setApproved(null);
-    if (approvalExceeds && !refundBlocked) {
-      setAmountErrorKey("amountExceeded");
-      pendingFocusFieldRef.current = "amount";
-    }
+    if (approvalExceeds && !refundBlocked) setAmountErrorKey("amountExceeded");
     setStep(1);
-  }, [approved, refundBlocked, approvalExceeds]);
+  }
 
   const focusStep1Field = (field: Step1FieldName) => {
     if (field === "amount") amountRef.current?.focus();
