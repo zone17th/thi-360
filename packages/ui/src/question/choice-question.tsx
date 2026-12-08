@@ -166,9 +166,9 @@ function OptionMarker({ kind, filled, correct }: { kind: "radio" | "checkbox"; f
   );
 }
 
-/** Nhãn nhỏ trên từng phương án/ô ở review ("Bạn chọn", "Đáp án đúng"…). */
 type ReviewTagTone = "correct" | "wrong" | "partial" | "neutral" | "info";
 
+/** Nhãn nhỏ trên từng phương án/ô ở review ("Bạn chọn", "Đáp án đúng"…). */
 export function ReviewTag({ label, tone }: { label: string; tone: ReviewTagTone }) {
   const toneClass =
     tone === "correct"
