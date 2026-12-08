@@ -83,23 +83,32 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
             assertThat(plain.path("isDefault").asBoolean()).as(subject + " default").isTrue();
             assertThat(variant.path("isDefault").asBoolean()).as(subject + " variant is not the default").isFalse();
             assertThat(blocks(plain)).allSatisfy(b -> assertThat(b.has("matrix")).as("plain block matrix").isFalse());
-            List<JsonNode> rows = blocks(variant);
+            // UNI-1761 (V202612081530): *_SAMPLE aggregates per-row difficulty matrices up to section level (HSA matrix form).
+            assertThat(blocks(variant)).allSatisfy(b -> assertThat(b.has("matrix")).as("sample block matrix moved to section").isFalse());
+            int[][] sectionExpected = {
+                {sample[i][0][0] + sample[i][1][0], sample[i][0][1] + sample[i][1][1], sample[i][0][2] + sample[i][1][2]},
+                sample[i][2],
+                sample[i][3]
+            };
+            JsonNode variantParts = variant.path("structure").path("parts");
+            assertThat(variantParts).hasSize(3);
             int[] total = new int[3];
-            for (int row = 0; row < 4; row++) {
-                JsonNode matrix = rows.get(row).path("matrix");
-                assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
-                assertThat(matrix.path("gradeEnforcement").asText()).isEqualTo("REFERENCE");
+            for (int p = 0; p < 3; p++) {
+                JsonNode section = variantParts.get(p).path("sections").get(0);
+                JsonNode matrix = section.path("matrix");
+                assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REQUIRED");
+                assertThat(matrix.path("gradeEnforcement").asText()).isEqualTo("REQUIRED");
                 assertThat(matrix.path("byGrade")).as("grade is off in the sample matrix").isEmpty();
                 for (int level = 0; level < 3; level++) {
                     JsonNode value = matrix.path("byDifficulty").get(level);
                     assertThat(value.path("code").asText()).isEqualTo(List.of("NB", "TH", "VD").get(level));
-                    assertThat(value.path("value").asInt()).as(subject + " row " + row).isEqualTo(sample[i][row][level]);
+                    assertThat(value.path("value").asInt()).as(subject + " part " + p).isEqualTo(sectionExpected[p][level]);
                     total[level] += value.path("value").asInt();
                 }
-                assertThat(sample[i][row][0] + sample[i][row][1] + sample[i][row][2])
-                        .as(subject + " row " + row + " covers its row").isEqualTo(rows.get(row).path("questionCount").asInt());
+                assertThat(sectionExpected[p][0] + sectionExpected[p][1] + sectionExpected[p][2])
+                        .as(subject + " part " + p + " covers its section").isEqualTo(section.path("questionCount").asInt());
             }
-            assertThat(total).as(subject + " sample rows add up to the whole-subject levels").isEqualTo(levels[i]);
+            assertThat(total).as(subject + " sample parts add up to the whole-subject levels").isEqualTo(levels[i]);
         }
     }
 

@@ -243,6 +243,60 @@ def apply_vact_anh_matrix(code, doc):
                 block.pop("tagCodes", None)
 
 
+def apply_sp2e_spt_thptqg_hsca_matrix(code, doc):
+    """V202612081530 (uniworkos 1760, 1761): non-VAN/ANH subjects of SP2E, SPT, THPTQG, H-SCA use the HSA matrix form;
+    clear block tags/matrices (aggregating per-block difficulty matrices to section level) and drop empty section matrices."""
+    kind = code.split("_")[0]
+    if kind not in ROW_TEMPLATE_KINDS or code.endswith("_REVIEW"):
+        return
+
+    def clean_section(section):
+        subject = section.get("subjectCode")
+        if not subject or subject in ("VAN", "ANH") or not isinstance(section.get("blocks"), list):
+            return
+        totals = {}
+        order = []
+        for block in section["blocks"]:
+            bm = block.get("matrix")
+            if isinstance(bm, dict) and isinstance(bm.get("byDifficulty"), list):
+                for item in bm["byDifficulty"]:
+                    c = item["code"]
+                    if c not in totals:
+                        order.append(c)
+                        totals[c] = 0
+                    totals[c] += item["value"]
+            if isinstance(bm, dict):
+                block.pop("matrix", None)
+            if isinstance(block.get("tagCodes"), list) and block["tagCodes"]:
+                block.pop("tagCodes", None)
+        if order:
+            section["matrix"] = {
+                "mode": "SEPARATE",
+                "unit": "COUNT",
+                "basis": "QUESTION",
+                "gradeEnforcement": "REQUIRED",
+                "difficultyEnforcement": "REQUIRED",
+                "byGrade": [],
+                "byDifficulty": [{"code": c, "value": totals[c]} for c in order],
+            }
+        else:
+            sm = section.get("matrix")
+            if (isinstance(sm, dict)
+                    and not (sm.get("byGrade") or [])
+                    and not (sm.get("byDifficulty") or [])
+                    and not (sm.get("cells") or [])):
+                section.pop("matrix", None)
+
+    for part in doc.get("parts") or []:
+        for section in part.get("sections") or []:
+            clean_section(section)
+        for section in part.get("subjectPool") or []:
+            clean_section(section)
+        for option in part.get("options") or []:
+            for section in option.get("sections") or []:
+                clean_section(section)
+
+
 def template_row(code):
     """The template as the database holds it after every migration, as an independent copy."""
     row = copy.deepcopy(TEMPLATE_ROWS[code])
@@ -251,6 +305,7 @@ def template_row(code):
     apply_answer_quota_question_set(code, row["doc"])
     apply_row_templates_no_default_conditions(code, row["doc"])
     apply_vact_anh_matrix(code, row["doc"])
+    apply_sp2e_spt_thptqg_hsca_matrix(code, row["doc"])
     return row
 
 

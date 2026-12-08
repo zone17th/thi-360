@@ -239,7 +239,12 @@ function MatrixDimension({ dimension, badgeText, title, codes, codeLabel, sectio
                     matrix: editMatrixCell(
                       current.matrix,
                       { dimension, code, ...edit },
-                      { total: total ?? 0, axes, enforcement: initialEnforcement(entry.enforcement) },
+                      {
+                        total: total ?? 0,
+                        axes,
+                        enforcement: initialEnforcement(entry.enforcement),
+                        forceRequired: entry.enforcement === "FIXED_REQUIRED",
+                      },
                     ),
                   }))
                 }

@@ -60,20 +60,18 @@ test("HSA Văn: bảng 5 dòng theo mẫu, nhóm 5 có công tắc đảo; sửa
   expect(JSON.stringify(await check.json())).not.toContain("GROUP_ANSWER_TYPE_MISSING");
 });
 
-test("THPTQG Lý: Phân bổ đối chiếu độ khó 8/6/4 lưu được và Kiểm tra không báo tổng; 8/6/2 báo SUBJECT_MATRIX_TOTAL_MISMATCH ở mục Phần I", async ({ context, page }) => {
+test("THPTQG Lý: Ma trận độ khó 8/6/4 lưu được và Kiểm tra không báo tổng; 8/6/2 báo SUBJECT_MATRIX_TOTAL_MISMATCH ở mục Phần I", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const id = await createExam(admin, { code: `THPT-LY-E2E-${RUN_ID}`.toUpperCase(), name: `THPTQG Lý dòng ${RUN_ID}`, kind: "THPTQG", scope: "SUBJECT", subjectCode: "LY" });
+  const id = await createExam(admin, { code: `THPT-LY-E2E-${RUN_ID}`.toUpperCase(), name: `THPTQG Lý MT ${RUN_ID}`, kind: "THPTQG", scope: "SUBJECT", subjectCode: "LY" });
 
   const initialSection = allSections(await getStructure(admin, id))[0]!;
   await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${initialSection.id}`);
-  await expect(page.getByRole("heading", { name: "Các dòng lấy câu" })).toBeVisible();
+  await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
   const fill = async (values: string[]) => {
-    const details = page.locator("[data-reference-block]");
-    await expect(details).toBeVisible();
-    const isOpen = await details.evaluate((el) => (el as HTMLDetailsElement).open);
-    if (!isOpen) await details.locator("summary").click();
-    const cells = details.getByRole("textbox", { name: /^Độ khó: .*số câu$/ });
+    const difficulty = page.locator('[data-form-field="DIFFICULTY"]');
+    await expect(difficulty).toBeVisible();
+    const cells = difficulty.getByRole("textbox");
     for (const [index, value] of values.entries()) await cells.nth(index).fill(value);
     await saveStructureInUi(page, id);
     await expect(page.getByText("Có thay đổi chưa lưu")).toBeHidden();
@@ -233,26 +231,21 @@ test("V-SAT Toán: xác nhận bảng kết hợp của phần và đọc lại"
   expect(allSections(after).find((item) => item.id === section.id)?.matrix?.mode).toBe("COMBINED");
 });
 
-test("SP2E Lịch sử: không hiện khối lớp sau khi lưu", async ({ context, page }) => {
+test("SP2E Lịch sử: mở MT như HSA và không hiện khối lớp sau khi lưu", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
   const id = await createExam(admin, { code: `SP2E-SU-${RUN_ID}`.toUpperCase(), name: `SP2E Sử ${RUN_ID}`, kind: "SP2E", scope: "SUBJECT", subjectCode: "SU" });
   const firstSection = allSections(await getStructure(admin, id))[0]!;
   await page.goto(`${ADMIN_URL}/exams/${id}/structure?section=${firstSection.id}`);
-  await page.locator("[data-reference-block] summary").click();
-  await expect(page.locator('[data-reference-dimension="GRADE"]')).toHaveCount(0);
-  const row = page.locator("[data-form-row]").first();
-  await row.getByRole("button", { name: /^Sửa dòng/ }).click();
-  await page.getByRole("button", { name: "Thêm điều kiện", exact: true }).click();
-  await expect(page.getByRole("menuitem", { name: /^Khối lớp/ })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  const name = page.getByRole("textbox", { name: /Tên nhóm/ });
+  await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
+  await expect(page.locator('[data-form-field="GRADE"]')).toHaveCount(0);
+  const name = page.getByRole("textbox", { name: "Tên hiển thị dòng 1" });
   await name.fill(`${await name.inputValue()} updated`);
   await saveStructureInUi(page, id);
   await expect(page.getByText("Có thay đổi chưa lưu")).toBeHidden();
   await page.reload();
-  await page.locator("[data-reference-block] summary").click();
-  await expect(page.locator('[data-reference-dimension="GRADE"]')).toHaveCount(0);
+  await expect(page.locator('[data-form-kind="MATRIX"]')).toBeVisible();
+  await expect(page.locator('[data-form-field="GRADE"]')).toHaveCount(0);
 });
 
 test("rowPercentPutGet: 30% của mục 40 câu lưu số 12, tải lại giữ số", async ({ context, page }) => {

@@ -131,9 +131,9 @@ describe("AC-C1 đề mới không còn bộ chọn MAPID cũ", () => {
 });
 
 describe("AC-C2 bảng quy tắc ở cấp môn của danh sách dòng", () => {
-  it("THPTQG Lý: chọn ma trận, thêm quy tắc cho một nhóm rồi lưu đúng hợp đồng", async () => {
+  it("V-SAT Lý: chọn ma trận, thêm quy tắc cho một nhóm rồi lưu đúng hợp đồng", async () => {
     const user = userEvent.setup();
-    const { server } = await open("THPTQG", parts("LY", rows()));
+    const { server } = await open("VSAT", parts("LY", rows()));
     await user.click(matrixMode());
     await user.click(screen.getByTestId("mapid-rule-add"));
     const box = await dialog();
@@ -149,23 +149,23 @@ describe("AC-C2 bảng quy tắc ở cấp môn của danh sách dòng", () => {
 
   it("dòng môn khác Văn, Anh không có bảng quy tắc riêng", async () => {
     const user = userEvent.setup();
-    await open("THPTQG", parts("LY", rows(), matrix(rule("m1", { nodeIds: ["kn-2L1"] }))));
+    await open("VSAT", parts("LY", rows(), matrix(rule("m1", { nodeIds: ["kn-2L1"] }))));
     expect(screen.getAllByTestId("mapid-rules-table")).toHaveLength(1);
     await openRow(user, "Dong r1");
     expect(within(rowEditor()).queryByTestId("mapid-rules-table")).toBeNull();
   });
 
   it("tóm tắt dòng hiện số quy tắc MAPID của dòng", async () => {
-    await open("THPTQG", parts("LY", rows(), matrix(rule("m1", { groupId: "r1", nodeIds: ["kn-2L1"] }), rule("m2", { groupId: "r1", type: "SOURCE", nodeIds: ["kn-2L1"] }))));
+    await open("VSAT", parts("LY", rows(), matrix(rule("m1", { groupId: "r1", nodeIds: ["kn-2L1"] }), rule("m2", { groupId: "r1", type: "SOURCE", nodeIds: ["kn-2L1"] }))));
     expect(document.querySelector('[data-form-row="r1"]')).toHaveTextContent("Quy tắc MAPID: 2");
     expect(document.querySelector('[data-form-row="r2"]')).not.toHaveTextContent("Quy tắc MAPID");
   });
 
   it("đổi số câu của dòng: quy tắc theo tỷ lệ tính lại", async () => {
     const user = userEvent.setup();
-    const { server } = await open("THPTQG", parts("LY", rows(), matrix(rule("m1", { groupId: "r1", type: "COUNT", comparator: "AT_LEAST", percent: 50, count: 5, nodeIds: ["kn-2L1"] }))));
+    const { server } = await open("VSAT", parts("LY", rows(), matrix(rule("m1", { groupId: "r1", type: "COUNT", comparator: "AT_LEAST", percent: 50, count: 5, nodeIds: ["kn-2L1"] }))));
     await openRow(user, "Dong r1");
-    const count = rowEditor().querySelector<HTMLInputElement>('input[data-field$="questionCount"]')!;
+    const count = within(rowEditor()).getByRole("textbox", { name: /^Số câu/ });
     await user.clear(count);
     await user.type(count, "8");
     await save(user);
@@ -413,7 +413,7 @@ describe("AC-C4 đề cũ giữ dữ liệu, chuyển tường minh", () => {
     expect(withoutMappingDefaults(sent.topicQuotas)).toEqual(withoutMappingDefaults(section.topicQuotas));
   });
 
-  it.each(["HSA", "QDA", "BCA", "SPT", "SP2E"])("%s Toán: nhóm đơn có năng lực riêng vẫn mở MT, đổi chế độ MAPID rồi lưu giữ nguyên năng lực", async (kind) => {
+  it.each(["HSA", "QDA", "BCA", "SPT", "SP2E", "THPTQG", "HSCA"])("%s Toán: nhóm đơn có năng lực riêng vẫn mở MT, đổi chế độ MAPID rồi lưu giữ nguyên năng lực", async (kind) => {
     const user = userEvent.setup();
     const { server } = await open(kind, parts("TOAN", [row("r1", { knowledgeScope: { nodeIds: [], competencyCodes: ["NL"] } })]));
     expect(document.querySelector('[data-form-kind="MATRIX"]')).not.toBeNull();

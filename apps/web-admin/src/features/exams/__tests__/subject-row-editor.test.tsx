@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { BlockMatrixEditor } from "../components/block-matrix-editor";
 import { boot, checkCalls, openStructure, putCalls, sectionsOf, wireBlock, wireSection, type Wire } from "./subject-form-harness";
-import { oneSection, qdaLiteratureSection, thptqgPhysicsParts } from "./subject-row-builders";
+import { oneSection, qdaLiteratureSection } from "./subject-row-builders";
 
 // Danh mục là dữ liệu của lane Nội dung; ở nhánh thật chưa có client, dùng danh mục mẫu.
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -129,10 +129,10 @@ describe("Danh sách dòng: màn sửa dòng", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  // Toán SP2E là MT từ UNI-2876 (Phần II "Dữ liệu tổng hợp" có tag nên mở MD); công tắc của màn sửa dòng kiểm trên một môn DS của SP2E.
+  // Các môn tự nhiên/xã hội SP2E là MT từ UNI-1760; công tắc của màn sửa dòng kiểm trên môn DS (Tiếng Anh) của SP2E.
   it("sp2ePartTwoSwitch: môn DS của SP2E đổi được Câu đơn ↔ Câu chùm, giữ tổng câu", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "SP2E", parts: oneSection(wireSection("sec-toan", "LY", [wireBlock("p2", { name: "Phan II", questionCount: 6 })])) });
+    const { server } = boot({ kind: "SP2E", parts: oneSection(wireSection("sec-toan", "ANH", [wireBlock("p2", { name: "Phan II", questionCount: 6 })])) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "p2", "Phan II");
@@ -223,7 +223,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
 
   it("kỳ không cho nhập % (THPTQG) không có ô Tỷ lệ ở màn sửa dòng: % chỉ đọc, một ô số câu", async () => {
     const user = userEvent.setup();
-    boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-x", "LY", [wireBlock("r1", { name: "Dong mot", questionCount: 20 })])) });
+    boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-x", "ANH", [wireBlock("r1", { name: "Dong mot", questionCount: 20 })])) });
     openStructure("?section=sec-x");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "r1", "Dong mot");
@@ -577,7 +577,7 @@ describe("Danh sách dòng: dọn nhập thô cũ khi sửa số chùm, đổi c
 describe("Danh sách dòng: focus COUNT_FIELD và role=alert ở kỳ không nhập % (R1-5, R1-10, R1-14)", () => {
   it("nonPercentCountFocus: đặt câu về 0 ở QDA / THPTQG chặn PUT và đưa focus về ô nhập số câu / Số chùm", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "THPTQG", parts: thptqgPhysicsParts() });
+    const { server } = boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-p2", "ANH", [wireBlock("p2-tf", { name: "Dung sai", questionCount: 4 })])) });
     const first = openStructure("?section=sec-p2");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "p2-tf", "Dung sai");

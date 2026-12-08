@@ -369,4 +369,70 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
     expect(reset.answerQuotas).toEqual(hsaB);
     expect("mixBlocks" in reset).toBe(false);
   });
+
+  it("resolveMatrixDefaultSnapshot: đề nhiều phần cùng một môn (SP2E/SPT/THPTQG/H-SCA) khớp đúng phần theo templateGroupCode và giữ dòng Tự luận tạm bỏ qua", () => {
+    const template = {
+      code: "SPT_LY_2025",
+      kind: "SPT",
+      scope: "SUBJECT" as const,
+      name: "SPT Lý",
+      timing: "PER_PART" as const,
+      durationMinutes: null,
+      maxScore: 7,
+      parts: [
+        {
+          name: "Phần I",
+          questionCount: 12,
+          durationMinutes: null,
+          mode: "FIXED" as const,
+          sections: [{ sectionId: "tpl-p1", subjectCode: "LY", questionCount: 12, blocks: [{ name: "Một đáp án", questionType: "SINGLE_CHOICE" as const, questionCount: 12, requiredPointsPerQuestion: 0.25, templateGroupCode: "SPT_LY_SINGLE" }] }],
+        },
+        {
+          name: "Phần II",
+          questionCount: 3,
+          durationMinutes: null,
+          mode: "FIXED" as const,
+          sections: [{ sectionId: "tpl-p2", subjectCode: "LY", questionCount: 3, blocks: [{ name: "Đúng/Sai", questionType: "TRUE_FALSE" as const, questionCount: 3, requiredPointsPerQuestion: 1, templateGroupCode: "SPT_LY_TF" }] }],
+        },
+        {
+          name: "Phần III",
+          questionCount: 4,
+          durationMinutes: null,
+          mode: "FIXED" as const,
+          sections: [{ sectionId: "tpl-p3", subjectCode: "LY", questionCount: 4, blocks: [{ name: "Trả lời ngắn", questionType: "SHORT_ANSWER" as const, questionCount: 4, requiredPointsPerQuestion: 0.25, templateGroupCode: "SPT_LY_SHORT" }] }],
+        },
+      ],
+    };
+    const part3Section = section("runtime-sec-p3", "LY", [
+      block("runtime-short", { name: "Đã sửa", questionType: "SHORT_ANSWER", questionCount: 2, templateGroupCode: "SPT_LY_SHORT" }),
+      block("runtime-essay", { name: "Tự luận – tạm bỏ qua", questionType: "ESSAY", questionCount: 2, omitted: true }),
+    ], { questionCount: 4 });
+    const snapshot = resolveMatrixDefaultSnapshot(part3Section, "SPT", template, [], [])!;
+    expect(snapshot).not.toBeNull();
+    expect(snapshot.blocks.map((b) => [b.questionType, b.questionCount, Boolean(b.omitted)])).toEqual([
+      ["SHORT_ANSWER", 4, false],
+      ["ESSAY", 2, true],
+    ]);
+  });
+
+  it("editMatrixCell với forceRequired chuyển chiều đang lưu REFERENCE sang REQUIRED khi sửa ô", () => {
+    const existing = {
+      mode: "SEPARATE" as const,
+      unit: "COUNT" as const,
+      cells: [],
+      byGrade: [],
+      byDifficulty: [],
+      gradeEnforcement: "REFERENCE" as const,
+      difficultyEnforcement: "REFERENCE" as const,
+    };
+    const next = editMatrixCell(
+      existing,
+      { dimension: "difficulty", code: "NB", unit: "COUNT", value: 6 },
+      { total: 20, axes: { grades: ["G10", "G11", "G12"], difficulties: ["NB", "TH", "VD", "VDC"] }, forceRequired: true },
+    );
+    expect(next).toMatchObject({
+      difficultyEnforcement: "REQUIRED",
+      byDifficulty: [{ code: "NB", value: 6 }],
+    });
+  });
 });

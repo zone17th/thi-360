@@ -27,8 +27,6 @@ type SubjectFormExamKind = "HSA" | "QDA" | "BCA" | "VACT" | "SP2E" | "SPT" | "TH
 
 interface KindRule {
   enforcement: SubjectFormEntry["enforcement"];
-  /** Mức của môn dạng danh sách dòng khi khác mức của kỳ (SP2E, SPT, THPTQG, H-SCA như HSA, uniworkos 1760, 1761). */
-  rowsEnforcement?: SubjectFormEntry["enforcement"];
   combinedMatrix: SubjectFormEntry["combinedMatrix"];
   percent: Record<SubjectFormKind, SubjectFormEntry["percentEntry"]>;
   hideGrade: readonly string[];
@@ -52,6 +50,7 @@ const TWELVE_SUBJECTS = [
   "ANH",
   "VAN",
 ] as const;
+const TWELVE_MATRIX = TWELVE_SUBJECTS.filter((subject) => subject !== "VAN" && subject !== "ANH");
 
 const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
   HSA: {
@@ -88,40 +87,38 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: [],
   },
   SP2E: {
-    enforcement: "REFERENCE_WITH_APPLY",
-    rowsEnforcement: "FIXED_REQUIRED",
+    enforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
-    matrix: ["TOAN"],
-    rows: ["VAN", "LY", "HOA", "SINH", "DIA", "SU", "ECON_LAW", "ANH"],
+    // Môn tự nhiên/xã hội dùng ma trận như HSA; Văn, Anh dùng danh sách dòng như HSA (uniworkos 1760).
+    matrix: ["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW"],
+    rows: ["VAN", "ANH"],
   },
   SPT: {
-    enforcement: "REFERENCE_WITH_APPLY",
-    rowsEnforcement: "FIXED_REQUIRED",
+    enforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
-    matrix: ["TOAN"],
-    rows: TWELVE_SUBJECTS.filter((subject) => subject !== "TOAN"),
+    matrix: TWELVE_MATRIX,
+    rows: ["VAN", "ANH"],
   },
   THPTQG: {
-    enforcement: "DECLARED_REQUIRED",
-    rowsEnforcement: "FIXED_REQUIRED",
+    enforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
-    matrix: [],
-    rows: TWELVE_SUBJECTS,
+    // Áp dụng cùng cách thiết lập như HSA cho THPTQG và H-SCA (uniworkos 1761).
+    matrix: TWELVE_MATRIX,
+    rows: ["VAN", "ANH"],
   },
   HSCA: {
-    enforcement: "REFERENCE_WITH_APPLY",
-    rowsEnforcement: "FIXED_REQUIRED",
+    enforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: [],
-    matrix: [],
-    rows: ["TOAN", "LY", "HOA", "SINH", "VAN", "ANH"],
+    matrix: ["TOAN", "LY", "HOA", "SINH"],
+    rows: ["VAN", "ANH"],
   },
   VSAT: {
     enforcement: "REFERENCE_WITH_APPLY",
@@ -162,7 +159,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
   return {
     form,
     percentEntry: rule.percent[form],
-    enforcement: matrix ? rule.enforcement : (rule.rowsEnforcement ?? rule.enforcement),
+    enforcement: rule.enforcement,
     combinedMatrix: rule.combinedMatrix,
     hideGrade: rule.hideGrade.includes(subject),
     gradeOptional: kind === "VACT" && (subject === "VIETNAMESE" || subject === "SCIENTIFIC_THINKING"),

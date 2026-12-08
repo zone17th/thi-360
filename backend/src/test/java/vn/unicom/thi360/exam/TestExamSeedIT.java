@@ -949,6 +949,7 @@ class TestExamSeedIT extends AbstractIntegrationTest {
               S TOAN 6
                 B SP2E_TOAN_SHORT SHORT_ANSWER 6 pts 0.5
             """;
+    // V202612081530 (uniworkos 1760): SP2E Toán 2026 Phần II bỏ tag mặc định TOAN_DU_LIEU_TONG_HOP để mở đúng MT.
     private static final String SIG_SP2E_MATH_2026 = """
             P ALL q=25 on=25 req=25 pts=6.25
               S TOAN 25
@@ -956,7 +957,7 @@ class TestExamSeedIT extends AbstractIntegrationTest {
                 B SP2E_TOAN_MULTI MULTIPLE_CHOICE 5 pts 0.25
             P ALL q=5 on=5 req=5 pts=1.25
               S TOAN 5
-                B SP2E_TOAN_DATA_SET SINGLE_CHOICE 5 pts 0.25 tags TOAN_DU_LIEU_TONG_HOP
+                B SP2E_TOAN_DATA_SET SINGLE_CHOICE 5 pts 0.25
             P ALL q=10 on=10 req=10 pts=2.5
               S TOAN 10
                 B SP2E_TOAN_SHORT SHORT_ANSWER 10 pts 0.25

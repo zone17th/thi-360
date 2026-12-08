@@ -394,11 +394,21 @@ export function resolveMatrixDefaultSnapshot(
       ...standard.filter((item) => item.scope !== "SUBJECT"),
     );
   }
+  const baseline = findBaselineSection(baselineParts, section.id);
+  const groupCodes = new Set(
+    [...section.blocks, ...(baseline?.blocks ?? [])]
+      .map((item) => item.templateGroupCode)
+      .filter((code): code is string => Boolean(code)),
+  );
   for (const candidate of candidates) {
-    const tplSections = templateSectionsOf(candidate);
+    const tplSections = templateSectionsOf(candidate).filter((item) => (item.blocks?.length ?? 0) > 0);
+    const sameSubject = tplSections.filter((item) => item.subjectCode === section.subjectCode);
     const matched =
-      tplSections.find((item) => item.sectionId && item.sectionId === section.id && (item.blocks?.length ?? 0) > 0) ??
-      tplSections.find((item) => item.subjectCode === section.subjectCode && (item.blocks?.length ?? 0) > 0);
+      tplSections.find((item) => item.sectionId && item.sectionId === section.id) ??
+      (groupCodes.size > 0
+        ? sameSubject.find((item) => item.blocks?.some((block) => block.templateGroupCode != null && groupCodes.has(block.templateGroupCode)))
+        : undefined) ??
+      (sameSubject.length === 1 ? sameSubject[0] : undefined);
     if (matched?.blocks?.length) {
       const usedIds = new Set<string>();
       const blocks = matched.blocks.map((tpl) => {
@@ -412,13 +422,14 @@ export function resolveMatrixDefaultSnapshot(
         usedIds.add(id);
         return fromTemplateBlock(tpl, id);
       });
+      // Giữ lại các dòng Tự luận tạm bỏ qua đang gắn với mục (SPT V1) để khôi phục mặc định không làm mất dòng tham chiếu.
+      const omitted = section.blocks.filter((item) => item.omitted === true);
       return {
-        blocks,
+        blocks: [...blocks, ...omitted],
         answerQuotas: matched.answerQuotas ?? section.answerQuotas,
       };
     }
   }
-  const baseline = findBaselineSection(baselineParts, section.id);
   if (baseline && baseline.blocks.length > 0) {
     return {
       blocks: baseline.blocks.map((item) => ({ ...item, tagCodes: [...item.tagCodes] })),
@@ -458,6 +469,8 @@ interface MatrixEditContext {
   total: number;
   axes: MatrixAxes;
   enforcement?: QuotaEnforcement;
+  /** Kỳ dùng mức Bắt buộc cố định (HSA, SP2E, SPT, THPTQG, H-SCA): khi sửa một chiều đang lưu Tham khảo thì chuyển chiều đó sang Bắt buộc. */
+  forceRequired?: boolean;
 }
 
 export function convertDeclaredDimensions(matrix: BlockMatrix, unit: MatrixUnit, total: number): BlockMatrix {
@@ -489,7 +502,9 @@ export function editMatrixCell(matrix: BlockMatrix | null, edit: MatrixCellEdit,
   else byCode.set(edit.code, edit.value);
   const values = codes.filter((code) => byCode.has(code)).map((code) => ({ code, value: byCode.get(code)! }));
   const extra = converted[field].filter((item) => !codes.includes(item.code));
-  return { ...converted, [field]: [...values, ...extra] };
+  const enforcementField = ENFORCEMENT_FIELD[edit.dimension];
+  const enforceRequired = context.forceRequired && converted[enforcementField] === "REFERENCE" && values.length > 0;
+  return { ...converted, [field]: [...values, ...extra], ...(enforceRequired ? { [enforcementField]: "REQUIRED" as const } : {}) };
 }
 
 export function matrixCell(matrix: BlockMatrix | null, dimension: MatrixDimensionKey, code: string): number | null {

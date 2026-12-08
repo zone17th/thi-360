@@ -85,7 +85,7 @@ describe("ReferenceBlock maxPercentDecimals (D-103)", () => {
 
   it("không truyền prop (kỳ cũ): 37,55 vẫn nhận như hôm nay, không có dòng lỗi", async () => {
     const user = userEvent.setup();
-    await harness(undefined, "SP2E", "LY");
+    await harness(undefined, "VSAT", "LY");
     await user.clear(cellA());
     await user.type(cellA(), "37,55");
     expect(cellA()).toHaveValue("37,55");
