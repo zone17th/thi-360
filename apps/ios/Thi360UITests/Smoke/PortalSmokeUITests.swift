@@ -81,16 +81,7 @@ final class PortalSmokeUITests: XCTestCase {
         )
         waitForSavedStatus(in: app)
 
-        let finishPartBtn = app.buttons["player.topBar.actionButton"].firstMatch
-        XCTAssertTrue(finishPartBtn.waitForExistence(timeout: networkTimeout))
-        finishPartBtn.tap()
-
-        let finishConfirm = app.buttons["player.finishPart.confirmButton"].firstMatch
-        XCTAssertTrue(finishConfirm.waitForExistence(timeout: networkTimeout))
-        finishConfirm.tap()
-
-        let part1Set = Set(part1Items)
-        let part2Items = waitForNextPartItems(previousItemIds: part1Set, in: app)
+        let part2Items = finishPartAndCollectNextItemIds(after: part1Items, in: app)
         XCTAssertFalse(part2Items.isEmpty, "Expected Part 2 items to be non-empty")
         answerAllItemsInCurrentPart(
             itemIds: part2Items,
@@ -132,6 +123,44 @@ final class PortalSmokeUITests: XCTestCase {
         selfDeleteAndVerifyReloginRejected(username: username, password: password, in: app)
 
         try verifyAdminPreservationAfterSelfDelete(username: username, orderCode: orderCode)
+    }
+
+    func testGridSwitchesToShorterPartAndSavesMatching() throws {
+        let server = try PlayerUITestFixtureServer()
+        defer { server.stop() }
+        let hsa = try PlayerUITestFixtureServer.loadIndexedJSON(operationId: "getState", status: 200, variant: "hsa")
+        let parts = try XCTUnwrap(hsa["parts"] as? [[String: Any]])
+        let items = try XCTUnwrap(parts.first?["items"] as? [[String: Any]])
+        var matching = try XCTUnwrap(items.first { $0["questionType"] as? String == "MATCHING" })
+        let matchingId = UUID().uuidString.lowercased()
+        matching["itemId"] = matchingId
+        matching["answer"] = NSNull()
+        matching["answerSeq"] = 0
+        try server.serveNextPart(with: [matching])
+
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uitest-defaults-suite", UUID().uuidString, "-uitest-reset-preferences",
+            "-uitest-authenticated", "-uitest-destination", "myExams",
+            "-uitest-route", "attempt/\(server.attemptId)", "-uitest-api-base-url", server.baseURL
+        ]
+        app.launch()
+        let action = app.buttons["player.topBar.actionButton"].firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: networkTimeout))
+        let firstPart = collectCurrentPartItemIds(in: app)
+        XCTAssertGreaterThan(firstPart.count, 1)
+        XCTAssertFalse(firstPart.contains(matchingId))
+        let secondPart = finishPartAndCollectNextItemIds(after: firstPart, in: app)
+        XCTAssertEqual(secondPart, [matchingId])
+
+        var types = Set<String>()
+        var audio = Set<String>()
+        answerAllItemsInCurrentPart(itemIds: secondPart, answeredTypes: &types, playedAudioAssetIds: &audio, in: app)
+        XCTAssertEqual(types, ["MATCHING"])
+        let unusedChoices = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "question.\(matchingId).match.tray."))
+        XCTAssertFalse(unusedChoices.firstMatch.exists, "Every matching choice must be placed")
+        waitForSavedStatus(in: app)
+        XCTAssertGreaterThan(server.counts.save, 0)
     }
 
     private func registerAndVerifyViaOtp(
@@ -414,22 +443,13 @@ final class PortalSmokeUITests: XCTestCase {
 
     private func collectCurrentPartItemIds(in app: XCUIApplication) -> [String] {
         let openedSheet = openQuestionGridIfNarrow(in: app)
-        let predicate = NSPredicate(format: "identifier BEGINSWITH 'player.grid.cell.'")
-        let cellsQuery = app.buttons.matching(predicate)
-        let deadline = Date().addingTimeInterval(networkTimeout)
-        while cellsQuery.count == 0 && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        }
-
-        var ids: [String] = []
-        let count = cellsQuery.count
-        for index in 0..<count {
-            let id = cellsQuery.element(boundBy: index).identifier
-            let itemId = String(id.dropFirst("player.grid.cell.".count))
-            if !itemId.isEmpty && !ids.contains(itemId) {
-                ids.append(itemId)
-            }
-        }
+        let prefix = "player.grid.cell."
+        let cells = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+        XCTAssertTrue(cells.firstMatch.waitForExistence(timeout: networkTimeout), "Expected question grid cells")
+        var seen = Set<String>()
+        let ids = cells.allElementsBoundByAccessibilityElement
+            .map { String($0.identifier.dropFirst(prefix.count)) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
 
         if openedSheet {
             let closeBtn = app.buttons["player.grid.closeButton"].firstMatch
@@ -440,16 +460,24 @@ final class PortalSmokeUITests: XCTestCase {
         return ids
     }
 
-    private func waitForNextPartItems(previousItemIds: Set<String>, in app: XCUIApplication) -> [String] {
-        let deadline = Date().addingTimeInterval(networkTimeout)
-        while Date() < deadline {
-            let ids = collectCurrentPartItemIds(in: app)
-            if !ids.isEmpty && Set(ids) != previousItemIds {
-                return ids
-            }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.4))
-        }
-        return collectCurrentPartItemIds(in: app)
+    private func finishPartAndCollectNextItemIds(after previousIds: [String], in app: XCUIApplication) -> [String] {
+        let finishPartBtn = app.buttons["player.topBar.actionButton"].firstMatch
+        XCTAssertTrue(finishPartBtn.waitForExistence(timeout: networkTimeout))
+        finishPartBtn.tap()
+
+        let finishConfirm = app.buttons["player.finishPart.confirmButton"].firstMatch
+        XCTAssertTrue(finishConfirm.waitForExistence(timeout: networkTimeout))
+        finishConfirm.tap()
+
+        let previousTitles = previousIds.map { "question.\($0).title" }
+        let newTitle = app.staticTexts.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'question.' AND identifier ENDSWITH '.title' AND NOT (identifier IN %@)",
+            previousTitles
+        )).firstMatch
+        XCTAssertTrue(newTitle.waitForExistence(timeout: networkTimeout), "Expected a question from the next part")
+        let ids = collectCurrentPartItemIds(in: app)
+        XCTAssertTrue(Set(previousIds).isDisjoint(with: ids), "The new grid must not contain questions from the finished part")
+        return ids
     }
 
     private func answerAllItemsInCurrentPart(

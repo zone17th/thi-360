@@ -9,6 +9,38 @@ final class ChangePasswordUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    func testAccountPasswordVisibilityButtonsFitAndRevealEachField() throws {
+        let server = try ContractFixtureHTTPServer()
+        try server.registerStandardAuthFixtures()
+        try server.start()
+        defer { server.stop() }
+
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uitest-defaults-suite", UUID().uuidString,
+            "-uitest-reset-preferences", "-uitest-authenticated",
+            "-uitest-destination", "account",
+            "-uitest-api-base-url", "http://127.0.0.1:\(server.port)"
+        ]
+        app.launch()
+        let changePassword = app.buttons["account.changePasswordButton"].firstMatch
+        XCTAssertTrue(changePassword.waitForExistence(timeout: 8))
+        for _ in 0..<4 where !changePassword.isHittable { app.swipeUp() }
+        changePassword.tap()
+
+        let window = app.windows.firstMatch.frame
+        for field in ["old", "new", "confirm"] {
+            let toggle = app.buttons["password.\(field)Toggle"].firstMatch
+            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+            XCTAssertGreaterThanOrEqual(toggle.frame.minX, window.minX)
+            XCTAssertLessThanOrEqual(toggle.frame.maxX, window.maxX, "\(field) toggle must fit in the account pane")
+            XCTAssertTrue(app.secureTextFields["password.\(field)Field"].exists)
+            for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+            toggle.tap()
+            XCTAssertTrue(app.textFields["password.\(field)Field"].waitForExistence(timeout: 5))
+        }
+    }
+
     func testSurvivesSizeClassChange() {
         let suite = "vn.unicom.thi360.uitest.changepw.\(UUID().uuidString)"
         let app = XCUIApplication()
@@ -25,6 +57,11 @@ final class ChangePasswordUITests: XCTestCase {
             app.staticTexts["Đổi mật khẩu"].waitForExistence(timeout: 8),
             "Change password form must open"
         )
+
+        let rules = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'password.rule.'"))
+        let ruleFrames = rules.allElementsBoundByAccessibilityElement.map(\.frame)
+        XCTAssertEqual(ruleFrames.count, 5)
+        XCTAssertEqual(Set(ruleFrames.map(\.minX)).count, 2, "The full-width form must keep its two columns")
 
         app.buttons["password.oldToggle"].tap()
         app.buttons["password.newToggle"].tap()

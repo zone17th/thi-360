@@ -94,6 +94,27 @@ final class PlayerUITestFixtureServer: @unchecked Sendable {
         lock.unlock()
     }
 
+    func serveNextPart(with items: [[String: Any]]) throws {
+        var updated = lock.withLock { stateObj }
+        var parts = try XCTUnwrap(updated["parts"] as? [[String: Any]])
+        let next = try XCTUnwrap(parts.indices.dropFirst().first)
+        parts[0]["state"] = "CLOSED"
+        parts[next]["state"] = "OPEN"
+        parts[next]["items"] = items
+        parts[next]["questionCount"] = items.count
+        parts[next]["deadlineAt"] = Self.isoFormatter.string(from: deadlineDate)
+        updated["parts"] = parts
+        let nextState = try JSONSerialization.data(withJSONObject: updated)
+        let finish = try Self.loadIndexedData(operationId: "finishPart", status: 200)
+        let path = "/api/v1/me/attempts/\(attemptId)"
+        httpServer.register(method: "POST", path: "\(path)/parts/\(firstPartId)/finish") { [weak httpServer] _, _, _ in
+            // Keep the first grid on screen while the client is waiting for the next part.
+            Thread.sleep(forTimeInterval: 3)
+            httpServer?.register(method: "GET", path: path, statusCode: 200, body: nextState)
+            return ContractHTTPResponse(statusCode: 200, body: finish)
+        }
+    }
+
     func setSaveAnswersDelay(_ seconds: TimeInterval) {
         lock.lock()
         saveAnswersDelaySeconds = seconds
