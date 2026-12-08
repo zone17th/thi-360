@@ -91,6 +91,25 @@ describe("Mức áp dụng theo kỳ (R-8)", () => {
     expect(onChange).toHaveBeenLastCalledWith("REFERENCE");
   });
 
+  it("SP2E, SPT, THPTQG, H-SCA (REQUIRED_WITH_APPLY): chưa khai hiện Chưa khai báo; đã khai mặc định Bắt buộc nhưng mở công tắc đổi sang Chỉ đối chiếu", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const view = renderWithProviders(
+      <EnforcementControl mode="REQUIRED_WITH_APPLY" name="Độ khó" value="REQUIRED" declared={false} onChange={onChange} />,
+    );
+    expect(chip("Chưa khai báo")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).toBeNull();
+    view.rerender(<EnforcementControl mode="REQUIRED_WITH_APPLY" name="Độ khó" value="REQUIRED" declared onChange={onChange} />);
+    expect(chip("Bắt buộc")).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Áp dụng khi sinh đề" });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    expect(onChange).toHaveBeenLastCalledWith("REFERENCE");
+    view.rerender(<EnforcementControl mode="REQUIRED_WITH_APPLY" name="Độ khó" value="REFERENCE" declared onChange={onChange} />);
+    expect(chip("Chỉ đối chiếu")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
+  });
+
   it("phân bố theo lệnh hỏi hoặc chỉ tiêu nhiều môn: nút khóa kèm lý do bằng chữ gắn aria-describedby", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

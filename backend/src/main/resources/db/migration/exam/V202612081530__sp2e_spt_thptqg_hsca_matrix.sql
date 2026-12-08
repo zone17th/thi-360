@@ -5,7 +5,7 @@
 -- 2) Bỏ section.matrix rỗng (byGrade/byDifficulty/cells đều rỗng, mức REFERENCE cũ) ở các môn ma trận SP2E/SPT
 --    (Sử, Địa, KT&PL) để mặc định sạch với mức Bắt buộc như HSA.
 -- 3) Với các mẫu H-SCA *_SAMPLE (Toán, Lý, Hóa, Sinh): gộp ma trận độ khó cấp dòng lên cấp mục (section.matrix,
---    mức REQUIRED như HSA) và bỏ block.matrix để mở được trong biểu mẫu ma trận.
+--    giữ nguyên mức REFERENCE như trước migration, không tạo khóa mới) và bỏ block.matrix để mở được trong biểu mẫu ma trận.
 -- Không đổi số câu, dạng câu, điểm từng phần hay bài nháp đã tạo (bài nháp cũ tự lùi về thiết lập đầy đủ qua fitsForm).
 
 CREATE FUNCTION pg_temp.uni1760_matrix_section(section jsonb) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
@@ -67,8 +67,8 @@ CREATE FUNCTION pg_temp.uni1760_matrix_section(section jsonb) RETURNS jsonb LANG
                            'mode', 'SEPARATE',
                            'unit', 'COUNT',
                            'basis', 'QUESTION',
-                           'gradeEnforcement', 'REQUIRED',
-                           'difficultyEnforcement', 'REQUIRED',
+                           'gradeEnforcement', 'REFERENCE',
+                           'difficultyEnforcement', 'REFERENCE',
                            'byGrade', '[]'::jsonb,
                            'byDifficulty', aggregated.items
                        )

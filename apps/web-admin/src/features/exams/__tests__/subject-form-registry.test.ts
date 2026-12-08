@@ -74,16 +74,16 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(at("VACT", "SCIENTIFIC_THINKING")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", gradeOptional: true, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: true, rowsEditable: "NONE" });
     // uniworkos 1766: Tiếng Anh dùng ma trận như các môn V-ACT còn lại (hai cột Số câu / Tỷ lệ, Nguồn chùm), không khai khối lớp.
     expect(at("VACT", "ANH")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", hideGrade: true, gradeOptional: false, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: true, rowsEditable: "NONE" });
-    // uniworkos 1760, 1761: SP2E, SPT, THPTQG, H-SCA thiết lập giống hệt HSA (tự nhiên/xã hội/Tin/Công nghệ → MT; Văn/Anh → DS; chỉ nhập số câu, mục tiêu Bắt buộc).
+    // uniworkos 1760, 1761: SP2E, SPT, THPTQG, H-SCA thiết lập giống hệt HSA (tự nhiên/xã hội/Tin/Công nghệ → MT; Văn/Anh → DS; chỉ nhập số câu, mặc định Bắt buộc nhưng mở công tắc đổi, không khóa theo mẫu).
     for (const kind of ["SP2E", "SPT", "THPTQG", "HSCA"]) {
-      expect(at(kind, "TOAN"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
-      expect(at(kind, "LY"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
-      expect(at(kind, "VAN"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", mapidFlow: "ROW_RULES" });
-      expect(at(kind, "ANH"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", mapidFlow: "ROW_RULES" });
+      expect(at(kind, "TOAN"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
+      expect(at(kind, "LY"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
+      expect(at(kind, "VAN"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", mapidFlow: "ROW_RULES" });
+      expect(at(kind, "ANH"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", mapidFlow: "ROW_RULES" });
     }
     for (const kind of ["SP2E", "SPT", "THPTQG"]) {
-      expect(at(kind, "SU"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", hideGrade: true, mapidFlow: "HSA_RULES" });
-      expect(at(kind, "ECON_LAW"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", hideGrade: true, mapidFlow: "HSA_RULES" });
+      expect(at(kind, "SU"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", hideGrade: true, mapidFlow: "HSA_RULES" });
+      expect(at(kind, "ECON_LAW"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REQUIRED_WITH_APPLY", hideGrade: true, mapidFlow: "HSA_RULES" });
     }
     // R-18: Ngữ văn, Tiếng Anh dạng danh sách dòng có quy tắc riêng từng dòng; mọi cặp khác như HSA.
     for (const [kind, subject, form] of TABLE) {

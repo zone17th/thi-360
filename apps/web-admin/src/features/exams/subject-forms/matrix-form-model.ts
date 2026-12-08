@@ -15,6 +15,7 @@ import type {
   QuestionBlock,
   QuotaEnforcement,
 } from "../types";
+import type { SubjectFormEntry } from "./registry";
 
 type MatrixRole = "SINGLE" | "SET" | "FILL";
 
@@ -214,12 +215,15 @@ export function removeMatrixBlock(section: ExamSection, blockId: string): ExamSe
   );
 }
 
-/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn). */
+/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn); bỏ qua dòng tạm bỏ qua (omitted) để lần bấm đầu đổi ngay thứ tự hiển thị. */
 export function moveMatrixBlock(section: ExamSection, blockId: string, offset: -1 | 1): ExamSection {
   if (section.mixBlocks === true) return section;
-  const index = section.blocks.findIndex((item) => item.id === blockId);
-  const target = index + offset;
-  if (index < 0 || target < 0 || target >= section.blocks.length) return section;
+  const activeIndices = section.blocks.flatMap((item, idx) => (item.omitted ? [] : [idx]));
+  const activePos = activeIndices.findIndex((idx) => section.blocks[idx]!.id === blockId);
+  const targetPos = activePos + offset;
+  if (activePos < 0 || targetPos < 0 || targetPos >= activeIndices.length) return section;
+  const index = activeIndices[activePos]!;
+  const target = activeIndices[targetPos]!;
   const next = [...section.blocks];
   const [moved] = next.splice(index, 1);
   next.splice(target, 0, moved!);
@@ -336,8 +340,17 @@ function templateSectionsOf(template: ExamTemplate): ExamTemplateSection[] {
   const result: ExamTemplateSection[] = [];
   for (const part of template.parts) {
     if (part.sections) result.push(...part.sections);
+    const branchSubject = part.sections?.[0]?.subjectCode ?? template.subjectCode ?? null;
     for (const option of part.options ?? []) {
-      if (option.subjectChoice?.sections) result.push(...option.subjectChoice.sections);
+      if (option.subjectChoice?.sections) {
+        result.push(...option.subjectChoice.sections);
+      } else if (option.kind === "BRANCH" && option.blocks?.length && branchSubject) {
+        result.push({
+          subjectCode: branchSubject,
+          questionCount: option.subjectCounts?.[0] ?? null,
+          blocks: option.blocks,
+        });
+      }
     }
   }
   return result;
@@ -409,11 +422,20 @@ export function resolveMatrixDefaultSnapshot(
         ? sameSubject.find((item) => item.blocks?.some((block) => block.templateGroupCode != null && groupCodes.has(block.templateGroupCode)))
         : undefined) ??
       (sameSubject.length === 1 ? sameSubject[0] : undefined);
-    if (matched?.blocks?.length) {
+    const omittedCodes = new Set(
+      (matched?.omittedBlocks ?? [])
+        .map((item) => item.templateGroupCode)
+        .filter((code): code is string => Boolean(code)),
+    );
+    const activeTplBlocks = (matched?.blocks ?? []).filter(
+      (tpl) => tpl.omitted !== true && !(tpl.templateGroupCode && omittedCodes.has(tpl.templateGroupCode)),
+    );
+    if (matched && activeTplBlocks.length > 0) {
       const usedIds = new Set<string>();
-      const blocks = matched.blocks.map((tpl) => {
+      const blocks = activeTplBlocks.map((tpl) => {
         const reusable = section.blocks.find(
           (existing) =>
+            !existing.omitted &&
             !usedIds.has(existing.id) &&
             ((tpl.templateGroupCode && existing.templateGroupCode === tpl.templateGroupCode && (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")) ||
               (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")),
@@ -454,7 +476,7 @@ export type MatrixDimensionKey = "grade" | "difficulty";
 const DIMENSION_FIELD = { grade: "byGrade", difficulty: "byDifficulty" } as const;
 const ENFORCEMENT_FIELD = { grade: "gradeEnforcement", difficulty: "difficultyEnforcement" } as const;
 
-export function initialEnforcement(mode: "FIXED_REQUIRED" | "DECLARED_REQUIRED" | "FIXED_REFERENCE" | "REFERENCE_WITH_APPLY"): QuotaEnforcement | undefined {
+export function initialEnforcement(mode: SubjectFormEntry["enforcement"]): QuotaEnforcement | undefined {
   return mode === "FIXED_REFERENCE" || mode === "REFERENCE_WITH_APPLY" ? "REFERENCE" : undefined;
 }
 
@@ -469,8 +491,6 @@ interface MatrixEditContext {
   total: number;
   axes: MatrixAxes;
   enforcement?: QuotaEnforcement;
-  /** Kỳ dùng mức Bắt buộc cố định (HSA, SP2E, SPT, THPTQG, H-SCA): khi sửa một chiều đang lưu Tham khảo thì chuyển chiều đó sang Bắt buộc. */
-  forceRequired?: boolean;
 }
 
 export function convertDeclaredDimensions(matrix: BlockMatrix, unit: MatrixUnit, total: number): BlockMatrix {
@@ -502,9 +522,7 @@ export function editMatrixCell(matrix: BlockMatrix | null, edit: MatrixCellEdit,
   else byCode.set(edit.code, edit.value);
   const values = codes.filter((code) => byCode.has(code)).map((code) => ({ code, value: byCode.get(code)! }));
   const extra = converted[field].filter((item) => !codes.includes(item.code));
-  const enforcementField = ENFORCEMENT_FIELD[edit.dimension];
-  const enforceRequired = context.forceRequired && converted[enforcementField] === "REFERENCE" && values.length > 0;
-  return { ...converted, [field]: [...values, ...extra], ...(enforceRequired ? { [enforcementField]: "REQUIRED" as const } : {}) };
+  return { ...converted, [field]: [...values, ...extra] };
 }
 
 export function matrixCell(matrix: BlockMatrix | null, dimension: MatrixDimensionKey, code: string): number | null {

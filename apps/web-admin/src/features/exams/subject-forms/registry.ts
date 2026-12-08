@@ -3,7 +3,7 @@ export type SubjectFormKind = "MATRIX" | "ROWS";
 export interface SubjectFormEntry {
   form: SubjectFormKind;
   percentEntry: "NONE" | "TWO_COLUMNS" | "COUNT_OR_PERCENT";
-  enforcement: "FIXED_REQUIRED" | "DECLARED_REQUIRED" | "FIXED_REFERENCE" | "REFERENCE_WITH_APPLY";
+  enforcement: "FIXED_REQUIRED" | "DECLARED_REQUIRED" | "FIXED_REFERENCE" | "REFERENCE_WITH_APPLY" | "REQUIRED_WITH_APPLY";
   combinedMatrix: "NONE" | "PART_LEVEL";
   hideGrade: boolean;
   gradeOptional: boolean;
@@ -87,7 +87,7 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: [],
   },
   SP2E: {
-    enforcement: "FIXED_REQUIRED",
+    enforcement: "REQUIRED_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
@@ -96,7 +96,7 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: ["VAN", "ANH"],
   },
   SPT: {
-    enforcement: "FIXED_REQUIRED",
+    enforcement: "REQUIRED_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
@@ -104,7 +104,7 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: ["VAN", "ANH"],
   },
   THPTQG: {
-    enforcement: "FIXED_REQUIRED",
+    enforcement: "REQUIRED_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: SOCIAL_AND_ENGLISH,
@@ -113,7 +113,7 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: ["VAN", "ANH"],
   },
   HSCA: {
-    enforcement: "FIXED_REQUIRED",
+    enforcement: "REQUIRED_WITH_APPLY",
     combinedMatrix: "NONE",
     percent: { MATRIX: "NONE", ROWS: "NONE" },
     hideGrade: [],

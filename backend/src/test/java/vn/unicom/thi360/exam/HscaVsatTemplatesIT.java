@@ -96,8 +96,8 @@ class HscaVsatTemplatesIT extends AbstractIntegrationTest {
             for (int p = 0; p < 3; p++) {
                 JsonNode section = variantParts.get(p).path("sections").get(0);
                 JsonNode matrix = section.path("matrix");
-                assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REQUIRED");
-                assertThat(matrix.path("gradeEnforcement").asText()).isEqualTo("REQUIRED");
+                assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
+                assertThat(matrix.path("gradeEnforcement").asText()).isEqualTo("REFERENCE");
                 assertThat(matrix.path("byGrade")).as("grade is off in the sample matrix").isEmpty();
                 for (int level = 0; level < 3; level++) {
                     JsonNode value = matrix.path("byDifficulty").get(level);

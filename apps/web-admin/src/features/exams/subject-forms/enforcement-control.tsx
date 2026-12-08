@@ -17,7 +17,7 @@ interface SubjectEnforcementProps {
   name: string;
   /** Mức đang lưu của phân bố. */
   value: QuotaEnforcement;
-  /** Chỉ dùng với `REFERENCE_WITH_APPLY`: bật hoặc tắt "Áp dụng khi sinh đề". */
+  /** Chỉ dùng với `REFERENCE_WITH_APPLY` / `REQUIRED_WITH_APPLY`: bật hoặc tắt "Áp dụng khi sinh đề". */
   onChange?: (value: QuotaEnforcement) => void;
   /** `DECLARED_REQUIRED`: chiều đã khai ít nhất một ô (Bắt buộc); chiều để trống không áp. */
   declared?: boolean;
@@ -62,6 +62,9 @@ function SubjectEnforcement({ mode, name, value, onChange, declared = true, lock
   if (mode === "FIXED_REFERENCE") return group(<Chip variant="tag" className="w-fit">{t("reference")}</Chip>);
   if (mode === "DECLARED_REQUIRED") {
     return group(<Chip variant="tag" className="w-fit">{declared ? t("required") : t("notDeclared")}</Chip>);
+  }
+  if (mode === "REQUIRED_WITH_APPLY" && !declared && lockReason === undefined) {
+    return group(<Chip variant="tag" className="w-fit">{t("notDeclared")}</Chip>);
   }
 
   const applied = value === "REQUIRED";

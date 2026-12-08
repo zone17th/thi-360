@@ -274,8 +274,8 @@ def apply_sp2e_spt_thptqg_hsca_matrix(code, doc):
                 "mode": "SEPARATE",
                 "unit": "COUNT",
                 "basis": "QUESTION",
-                "gradeEnforcement": "REQUIRED",
-                "difficultyEnforcement": "REQUIRED",
+                "gradeEnforcement": "REFERENCE",
+                "difficultyEnforcement": "REFERENCE",
                 "byGrade": [],
                 "byDifficulty": [{"code": c, "value": totals[c]} for c in order],
             }

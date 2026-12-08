@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mapExamTemplate } from "../api-mapping";
 import { sectionGroups } from "../components/exam-structure-draft";
 import { fitsForm } from "../subject-forms/fit";
 import {
@@ -415,7 +416,114 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
     ]);
   });
 
-  it("editMatrixCell với forceRequired chuyển chiều đang lưu REFERENCE sang REQUIRED khi sửa ô", () => {
+  it("resolveMatrixDefaultSnapshot qua mapExamTemplate thật (SPT có Tự luận tạm bỏ qua) không biến dòng omitted thành dòng bật và không nhân đôi", () => {
+    const mapped = mapExamTemplate({
+      code: "SPT_LY_2025",
+      kindCode: "SPT",
+      scope: "SUBJECT",
+      subjectCode: "LY",
+      timing: "PER_PART",
+      maxScore: 7,
+      structure: {
+        parts: [
+          {
+            id: "p3",
+            order: 3,
+            name: "Phần III · Trả lời ngắn",
+            questionCount: 4,
+            sections: [
+              {
+                id: "tpl-p3",
+                subjectCode: "LY",
+                questionCount: 4,
+                blocks: [
+                  { id: "tpl-short", name: "Trả lời ngắn", questionType: "SHORT_ANSWER", questionCount: 4, requiredPointsPerQuestion: 0.25, templateGroupCode: "SPT_LY_SHORT" },
+                  { id: "tpl-essay", name: "Tự luận – tạm bỏ qua", questionType: "ESSAY", questionCount: 2, omitted: true, templateGroupCode: "SPT_LY_ESSAY" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    } as never);
+    const part3Section = section("runtime-sec-p3", "LY", [
+      block("runtime-short", { name: "Đã sửa", questionType: "SHORT_ANSWER", questionCount: 2, templateGroupCode: "SPT_LY_SHORT" }),
+      block("runtime-essay", { name: "Tự luận – tạm bỏ qua", questionType: "ESSAY", questionCount: 2, omitted: true, templateGroupCode: "SPT_LY_ESSAY" }),
+    ], { questionCount: 4 });
+    const snapshot = resolveMatrixDefaultSnapshot(part3Section, "SPT", mapped, [], [])!;
+    expect(snapshot).not.toBeNull();
+    expect(snapshot.blocks.map((b) => [b.questionType, b.questionCount, Boolean(b.omitted)])).toEqual([
+      ["SHORT_ANSWER", 4, false],
+      ["ESSAY", 2, true],
+    ]);
+  });
+
+  it("resolveMatrixDefaultSnapshot tìm được nhánh BRANCH của Tin học (SPT/THPTQG) khi khôi phục mặc định", () => {
+    const mapped = mapExamTemplate({
+      code: "THPTQG_INFORMATICS_2025",
+      kindCode: "THPTQG",
+      scope: "SUBJECT",
+      subjectCode: "INFORMATICS",
+      timing: "SHARED",
+      maxScore: 10,
+      structure: {
+        parts: [
+          {
+            id: "p2",
+            order: 2,
+            name: "Phần II · Đúng/Sai",
+            questionCount: 4,
+            participation: { mode: "CHOICE", choose: 1 },
+            sections: [
+              {
+                id: "tpl-common",
+                subjectCode: "INFORMATICS",
+                questionCount: 2,
+                blocks: [{ id: "tpl-c", name: "Đúng/Sai chung", questionType: "TRUE_FALSE", questionCount: 2, requiredPointsPerQuestion: 1, templateGroupCode: "THPTQG_INFORMATICS_TF_COMMON" }],
+              },
+            ],
+            options: [
+              {
+                id: "opt-cs",
+                code: "CS",
+                kind: "BRANCH",
+                name: "Khoa học máy tính",
+                sections: [
+                  {
+                    id: "tpl-cs",
+                    subjectCode: "INFORMATICS",
+                    questionCount: 2,
+                    blocks: [{ id: "tpl-cs-b", name: "Đúng/Sai Khoa học máy tính", questionType: "TRUE_FALSE", questionCount: 2, requiredPointsPerQuestion: 1, templateGroupCode: "THPTQG_INFORMATICS_TF_CS" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    } as never);
+    const csSection = section("runtime-cs", "INFORMATICS", [
+      block("runtime-cs-b", { name: "Đã sửa", questionType: "TRUE_FALSE", questionCount: 5, templateGroupCode: "THPTQG_INFORMATICS_TF_CS" }),
+    ], { questionCount: 2 });
+    const snapshot = resolveMatrixDefaultSnapshot(csSection, "THPTQG", mapped, [], [])!;
+    expect(snapshot).not.toBeNull();
+    expect(snapshot.blocks.map((b) => [b.name, b.questionType, b.questionCount])).toEqual([
+      ["Đúng/Sai Khoa học máy tính", "TRUE_FALSE", 2],
+    ]);
+  });
+
+  it("moveMatrixBlock bỏ qua dòng omitted xen giữa để đổi thứ tự hiển thị ngay lần bấm đầu", () => {
+    const s = section("sec-spt", "LY", [
+      block("b-short", { name: "Trả lời ngắn", questionType: "SHORT_ANSWER", questionCount: 4 }),
+      block("b-essay", { name: "Tự luận – tạm bỏ qua", questionType: "ESSAY", questionCount: 2, omitted: true }),
+      block("b-added", { name: "Trắc nghiệm thêm", questionType: "SINGLE_CHOICE", questionCount: 2 }),
+    ]);
+    const moved = moveMatrixBlock(s, "b-added", -1);
+    expect(moved.blocks.filter((item) => !item.omitted).map((item) => item.id)).toEqual(["b-added", "b-short"]);
+    expect(moved.blocks.some((item) => item.id === "b-essay" && item.omitted)).toBe(true);
+  });
+
+  it("editMatrixCell giữ nguyên REFERENCE trên chiều đang lưu Tham khảo (không tự ép sang REQUIRED, tương thích UNI-1769)", () => {
     const existing = {
       mode: "SEPARATE" as const,
       unit: "COUNT" as const,
@@ -428,10 +536,10 @@ describe("Bảng thành phần câu hỏi v3: dòng động, cỡ chùm, trộn 
     const next = editMatrixCell(
       existing,
       { dimension: "difficulty", code: "NB", unit: "COUNT", value: 6 },
-      { total: 20, axes: { grades: ["G10", "G11", "G12"], difficulties: ["NB", "TH", "VD", "VDC"] }, forceRequired: true },
+      { total: 20, axes: { grades: ["G10", "G11", "G12"], difficulties: ["NB", "TH", "VD", "VDC"] }, enforcement: initialEnforcement("REQUIRED_WITH_APPLY") },
     );
     expect(next).toMatchObject({
-      difficultyEnforcement: "REQUIRED",
+      difficultyEnforcement: "REFERENCE",
       byDifficulty: [{ code: "NB", value: 6 }],
     });
   });

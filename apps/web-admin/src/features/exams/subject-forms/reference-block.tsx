@@ -90,11 +90,11 @@ export function ReferenceBlock({ section, entry, axes, labels, subjectName, coun
   const percentable = entry.percentEntry === "COUNT_OR_PERCENT";
   const unit: MatrixUnit = matrix?.unit ?? pendingUnit ?? "COUNT";
   const questionBasis = (matrix?.basis ?? "QUESTION") === "QUESTION";
-  const applicable = entry.enforcement === "REFERENCE_WITH_APPLY";
+  const applicable = entry.enforcement === "REFERENCE_WITH_APPLY" || entry.enforcement === "REQUIRED_WITH_APPLY";
   const combinedDeclared = matrix?.cells.some((cell) => cell.value > 0) ?? false;
   const percentIssues = validateMatrix(matrix, count, axes).filter((issue): issue is PercentIssue => issue.code === "PERCENT_TOTAL");
   const visiblePercentIssues = percentIssues.filter((issue) => (combined ? issue.dimension === "COMBINED" : (issue.dimension === "GRADE" || issue.dimension === "DIFFICULTY") && dimensions.includes(issue.dimension)));
-  const quotaEntries = entry.enforcement === "REFERENCE_WITH_APPLY" ? referenceQuotaEntries(section.subjectCode, examQuotas, showGrade) : [];
+  const quotaEntries = applicable ? referenceQuotaEntries(section.subjectCode, examQuotas, showGrade) : [];
   const topicQuotas = section.topicQuotas ?? [];
 
   const budget = useDifficultyBudget({ section, blockId: null, count: budgetCount, axes, level: labels.difficulty, rawInputs });
@@ -181,7 +181,7 @@ export function ReferenceBlock({ section, entry, axes, labels, subjectName, coun
             <EnforcementControl
               mode={applicable && questionBasis && !combinedDeclared ? "DECLARED_REQUIRED" : entry.enforcement}
               name={t("conditions.combined.label")}
-              value={combinedDeclared ? dimensionEnforcement(matrix, "GRADE") : "REFERENCE"}
+              value={combinedDeclared ? dimensionEnforcement(matrix, "GRADE") : entry.enforcement === "REQUIRED_WITH_APPLY" ? "REQUIRED" : "REFERENCE"}
               declared={combinedDeclared}
               lockReason={questionBasis ? undefined : "promptBasis"}
               onChange={applicable && questionBasis && combinedDeclared ? (value) => setMatrix(setDimensionEnforcement(matrix, "GRADE", value)) : undefined}
@@ -269,11 +269,11 @@ function DimensionBlock({ dimension, section, entry, axes, labels, subjectName, 
   const missing = count === null ? null : count - declared.total;
   const resolved = resolvedDimension(matrix, dimension, count ?? 0);
   const promptBasis = (matrix?.basis ?? "QUESTION") !== "QUESTION";
-  const applicable = entry.enforcement === "REFERENCE_WITH_APPLY";
+  const applicable = entry.enforcement === "REFERENCE_WITH_APPLY" || entry.enforcement === "REQUIRED_WITH_APPLY";
   const dimensionItems = (grade ? matrix?.byGrade : matrix?.byDifficulty) ?? [];
   const resolvedByCode = new Map(dimensionItems.map((item, position) => [item.code, resolved?.[position] ?? 0] as const));
   // Phân bố chưa khai ở kỳ mặc định Chỉ đối chiếu hiện Chỉ đối chiếu (không có gì để áp dụng), không phải mức Bắt buộc của trường thiếu.
-  const shownEnforcement = applicable && declared.cells === 0 ? "REFERENCE" : dimensionEnforcement(matrix, dimension);
+  const shownEnforcement = entry.enforcement === "REFERENCE_WITH_APPLY" && declared.cells === 0 ? "REFERENCE" : dimensionEnforcement(matrix, dimension);
 
   const cellMatrix = (base: BlockMatrix | null, code: string, value: number | null) =>
     setDimensionCell(base ?? { ...blankMatrix(), unit, basis: "QUESTION" }, dimension, code, value === null ? null : Math.max(0, percent ? value : Math.trunc(value)), axes, entry.enforcement);

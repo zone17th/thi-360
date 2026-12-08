@@ -22,7 +22,7 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
  *  3) DS đặc thù: THPTQG Văn sửa được vs BCA Văn sửa MAPID trên dòng tự luận; V-SAT Toán 67 lệnh
  *     PROMPT/REFERENCE khóa công tắc áp dụng còn Phần II bật Áp dụng khi sinh đề và giữ sau tải lại.
  *  4) Sau FU #155 (V202611200710/0712/0713): GET /api/v1/admin/exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn,
- *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA), và SPT ECON_LAW mở DS giữ nguyên mã `ECON_LAW` qua PUT/GET
+ *     80 cặp chuẩn (75 của chín kỳ cũ + 5 của TSA), và SPT ECON_LAW mở MT giữ nguyên mã `ECON_LAW` qua PUT/GET
  *     (UNI-3066 gộp TIN, GDKTPL, CNCN, CNNN vào mã mới nên không còn bí danh).
  */
 
@@ -480,7 +480,7 @@ test("DS đặc thù sống: THPTQG Văn sửa được vs BCA Văn sửa MAPID,
   await expect(page.locator("[data-reference-quotas]").getByRole("switch", { name: "Áp dụng khi sinh đề" }).first()).toBeDisabled();
 });
 
-test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT ECON_LAW giữ nguyên mã trên DS (AC-1, AC-4, AC-55, B6-7)", async ({
+test("Sau FU #155: GET /exam-templates khớp BCA REFERENCE, REVIEW UUID + Bài ôn, và SPT ECON_LAW giữ nguyên mã trên MT (AC-1, AC-4, AC-55, B6-7)", async ({
   context,
   page,
 }) => {

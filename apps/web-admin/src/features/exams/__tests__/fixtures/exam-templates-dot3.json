@@ -5806,8 +5806,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -5858,8 +5858,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -5910,8 +5910,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6340,8 +6340,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6392,8 +6392,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6444,8 +6444,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6874,8 +6874,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6926,8 +6926,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -6978,8 +6978,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -7408,8 +7408,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -7460,8 +7460,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {
@@ -7512,8 +7512,8 @@
                   "mode": "SEPARATE",
                   "unit": "COUNT",
                   "basis": "QUESTION",
-                  "gradeEnforcement": "REQUIRED",
-                  "difficultyEnforcement": "REQUIRED",
+                  "gradeEnforcement": "REFERENCE",
+                  "difficultyEnforcement": "REFERENCE",
                   "byGrade": [],
                   "byDifficulty": [
                     {

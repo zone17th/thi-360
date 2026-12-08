@@ -272,7 +272,7 @@ describe("Chọn biểu mẫu không gọi request (FTM mục 9)", () => {
 describe("Thân PUT không đổi với MT thật (CR-2 AC-8, UNI-1760/1761)", () => {
   const MATRIX_KINDS = ["QDA", "BCA", "VACT", "SP2E", "SPT", "THPTQG", "HSCA"];
 
-  it("matrixFormSaveIsIdentity: mọi mẫu MT của QDA, BCA, V-ACT mở môn MT đầu tiên không ghi gì vào bản nháp, và wire qua tải rồi lưu không đổi", async () => {
+  it("matrixFormSaveIsIdentity: mọi mẫu MT của QDA, BCA, V-ACT, SP2E, SPT, THPTQG, H-SCA mở môn MT đầu tiên không ghi gì vào bản nháp, và wire qua tải rồi lưu không đổi", async () => {
     const covered: string[] = [];
     const mapped = new Map(standardFixtureTemplates().map((template) => [template.code, template]));
     for (const template of standardTemplates.templates.filter((item) => MATRIX_KINDS.includes(item.kindCode))) {

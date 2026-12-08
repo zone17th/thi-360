@@ -503,6 +503,7 @@ function templateBlock(block: QuestionBlock): ExamTemplateBlock {
     childAnswerType: block.childAnswerType,
     templateGroupCode: block.templateGroupCode,
     answerTypeLocked: block.answerTypeLocked,
+    ...(block.omitted ? { omitted: true } : {}),
     knowledgeScope: block.knowledgeScope,
     matrix: block.matrix,
     ...(block.childConditions?.length ? { childConditions: structuredClone(block.childConditions) } : {}),

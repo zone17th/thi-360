@@ -396,6 +396,7 @@ export interface ExamTemplateBlock {
   childAnswerType?: QuestionType | null;
   templateGroupCode?: string | null;
   answerTypeLocked?: boolean;
+  omitted?: boolean;
   knowledgeScope?: KnowledgeScope | null;
   matrix?: BlockMatrix | null;
   childConditions?: ChildCondition[];
