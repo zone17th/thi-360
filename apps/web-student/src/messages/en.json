@@ -1095,28 +1095,28 @@
     },
     "support": {
       "contact": "Contact support",
-      "description": "Contact us if you have trouble buying, paying or opening an exam you bought. For payment issues, have your order code (for example DH261117AB12CD) or the VNPAY transaction code ready so we can look it up quickly.",
+      "description": "Contact Thi360 if you run into trouble buying attempts, paying, or taking an exam.",
       "labels": {
         "email": "Email",
         "hours": "Support hours",
         "phone": "Phone"
       },
       "pending": "Contact information is being updated.",
-      "title": "Need help?"
+      "title": "Need help with an exam?"
     },
     "why": {
       "items": {
         "choose": {
-          "description": "Pick a FULL exam, or a section or subject exam that fits your goal.",
-          "title": "Practice the part you need"
+          "description": "Review each question to see why the answer is right. If you pick a wrong option, you'll see an explanation for your choice.",
+          "title": "Understand answers from your own work"
         },
         "results": {
-          "description": "See your score after grading and follow every attempt in History.",
-          "title": "Review your results"
+          "description": "Results across attempts show which question types you handle well and highlight topics to prioritize next.",
+          "title": "Track progress and know what to review next"
         },
         "structure": {
-          "description": "Take exams with the question counts, section order and durations published for each exam.",
-          "title": "Follow the exam structure"
+          "description": "Take full-length exams to pace your time, or focus on individual subjects and sections to match your goals.",
+          "title": "Practice with each exam's real structure"
         }
       },
       "title": "Why practice here?"

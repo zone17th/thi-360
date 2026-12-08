@@ -1095,28 +1095,28 @@
     },
     "support": {
       "contact": "Liên hệ hỗ trợ",
-      "description": "Liên hệ khi gặp lỗi mua bài, thanh toán hoặc truy cập bài đã mua. Với lỗi thanh toán, hãy chuẩn bị mã đơn (ví dụ DH261117AB12CD) hoặc mã giao dịch VNPAY để chúng tôi tra cứu nhanh.",
+      "description": "Liên hệ với Thi360 nếu bạn gặp khó khăn khi mua lượt thi, thanh toán hoặc làm bài.",
       "labels": {
         "email": "Email",
         "hours": "Giờ hỗ trợ",
         "phone": "Điện thoại"
       },
       "pending": "Thông tin liên hệ đang được cập nhật.",
-      "title": "Bạn cần hỗ trợ?"
+      "title": "Bạn cần hỗ trợ về bài thi?"
     },
     "why": {
       "items": {
         "choose": {
-          "description": "Chọn bài thi FULL hoặc bài thi theo phần, theo môn phù hợp với mục tiêu của bạn.",
-          "title": "Chọn phần cần luyện"
+          "description": "Xem lại từng câu để hiểu vì sao đáp án đúng. Nếu chọn sai, bạn sẽ thấy lời giải thích cho lựa chọn của mình.",
+          "title": "Hiểu đáp án từ chính bài làm của bạn"
         },
         "results": {
-          "description": "Xem điểm sau khi bài được chấm và theo dõi mọi lượt đã làm trong Lịch sử.",
-          "title": "Xem lại kết quả"
+          "description": "Từ kết quả qua từng lượt thi, bạn biết dạng bài mình làm tốt và nhận gợi ý chủ đề nên ưu tiên ôn.",
+          "title": "Theo dõi tiến bộ, biết nên ôn gì tiếp"
         },
         "structure": {
-          "description": "Làm bài theo số câu, thứ tự các phần và thời lượng đã công bố của từng kỳ thi.",
-          "title": "Luyện theo cấu trúc đề"
+          "description": "Làm đề trọn bộ để rèn cách phân bổ thời gian, hoặc luyện riêng từng môn, từng phần theo mục tiêu của bạn.",
+          "title": "Luyện đúng cấu trúc từng kỳ thi"
         }
       },
       "title": "Vì sao luyện thi tại đây?"
