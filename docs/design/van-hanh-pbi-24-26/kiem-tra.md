@@ -1,6 +1,6 @@
 # Hồ sơ kiểm tra trước khi duyệt · UNI-3010
 
-**Phạm vi:** hồ sơ nguồn, đặc tả và thiết kế. Chưa nghiệm thu một tính năng triển khai trên máy chủ. [Đặc tả](../../specs/2026-12-03-van-hanh-pbi-24-26.md) · [Thiết kế](README.md) · [Dữ liệu nguồn và mã kiểm](../../references/pbi-01-26/manifest.json).
+**Phạm vi:** hồ sơ nguồn, đặc tả và thiết kế. Chưa nghiệm thu một tính năng triển khai trên máy chủ. [Đặc tả](../../specs/2026-12-03-van-hanh-pbi-24-26.md) · [Thiết kế](README.md) · Dữ liệu nguồn và mã kiểm (đính ở bình luận UNI-3010).
 
 | Kiểm gì | Bằng chứng |
 |---|---|
