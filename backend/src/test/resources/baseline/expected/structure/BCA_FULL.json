@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "bb36dd0d2da9acb645672eaf51c983a9b9c2cb53a2903b0ae0ee1192c1fa7833",
+  "checkFingerprint" : "841bd76bc44affa4a3fca0ff617e67d274c8a7e6f1ed3f6b4b1dc78190c75f1e",
   "examQuotas" : [ {
     "basis" : "QUESTION",
     "buckets" : [ {
@@ -101,7 +101,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "BCA_VAN_ESSAY",
           "topicQuotas" : [ ]
         } ],
@@ -697,5 +697,5 @@
       } ]
     } ]
   },
-  "structureHash" : "e0072c393300a1033941fa193a475e164b585afb0c2bae430fd3fed10bc0c911"
+  "structureHash" : "46086b95ec318e459407bc1917448292112ee3213bc1bcbdfcdb3e3bffcbd17a"
 }

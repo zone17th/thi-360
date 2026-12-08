@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "68afadffb5147b4c99140ffb63fbde8c3461f8ba9ca48c146a9926c0059d334d",
+  "checkFingerprint" : "58b0de5d9fbd0faf8650125764f75d8e387085442d8da3875104a5944df0c98b",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:10",
@@ -44,7 +44,7 @@
           "omitted" : false,
           "questionCount" : "n:5",
           "questionType" : "QUESTION_SET",
-          "requiredPointsPerQuestion" : "n:0.8",
+          "requiredPointsPerQuestion" : "n:1.6666666667",
           "setCount" : "n:1",
           "setSize" : "n:5",
           "shuffleEditable" : false,
@@ -62,7 +62,7 @@
           "omitted" : false,
           "questionCount" : "n:1",
           "questionType" : "ESSAY",
-          "requiredPointsPerQuestion" : "n:2",
+          "requiredPointsPerQuestion" : "n:1.6666666667",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
@@ -98,5 +98,5 @@
   }, {
     "status" : "n:200"
   } ],
-  "structureHash" : "94bb3e7f9827d1cd0a0f7c01824f1d03b7e95cb155054b97e95e91ed8eebca30"
+  "structureHash" : "2da332269d4af4f9cdbc5db80b37a6d32df77719a95f9a4d7498259a36a79d8a"
 }

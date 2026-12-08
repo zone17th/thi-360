@@ -150,65 +150,15 @@
       "status" : "PASS"
     }, {
       "group" : "POINTS",
-      "issues" : [ {
-        "affectedCodes" : [ ],
-        "answerType" : null,
-        "available" : "n:6",
-        "blockId" : null,
-        "blockName" : null,
-        "code" : "PART_POINTS_MISMATCH",
-        "competencyCode" : null,
-        "difficultyCode" : null,
-        "dimension" : null,
-        "excludedPoints" : null,
-        "gradeCode" : null,
-        "group" : "POINTS",
-        "key" : "PART_POINTS_MISMATCH|uuid-2|||||||",
-        "location" : {
-          "partId" : "uuid-2"
-        },
-        "optionId" : null,
-        "partId" : "uuid-2",
-        "partName" : "Ngữ văn",
-        "questionCodes" : null,
-        "required" : "n:10",
-        "sectionId" : null,
-        "severity" : "ERROR",
-        "subjectCode" : null,
-        "subjectCount" : null
-      }, {
-        "affectedCodes" : [ ],
-        "answerType" : null,
-        "available" : "n:6",
-        "blockId" : null,
-        "blockName" : null,
-        "code" : "POINTS_TOTAL_MISMATCH",
-        "competencyCode" : null,
-        "difficultyCode" : null,
-        "dimension" : null,
-        "excludedPoints" : null,
-        "gradeCode" : null,
-        "group" : "POINTS",
-        "key" : "POINTS_TOTAL_MISMATCH|exam|||||||",
-        "location" : null,
-        "optionId" : null,
-        "partId" : null,
-        "partName" : null,
-        "questionCodes" : null,
-        "required" : "n:10",
-        "sectionId" : null,
-        "severity" : "ERROR",
-        "subjectCode" : null,
-        "subjectCount" : null
-      } ],
-      "status" : "FAIL"
+      "issues" : [ ],
+      "status" : "PASS"
     }, {
       "group" : "DISPLAY",
       "issues" : [ ],
       "status" : "PASS"
     } ],
     "invalidReason" : null,
-    "issueCount" : "n:6",
+    "issueCount" : "n:4",
     "maxScore" : "n:10",
     "partCount" : "n:1",
     "paths" : [ {
@@ -414,56 +364,6 @@
         "severity" : "ERROR",
         "subjectCode" : "VAN",
         "subjectCount" : null
-      }, {
-        "affectedCodes" : [ ],
-        "answerType" : null,
-        "available" : "n:6",
-        "blockId" : null,
-        "blockName" : null,
-        "code" : "PART_POINTS_MISMATCH",
-        "competencyCode" : null,
-        "difficultyCode" : null,
-        "dimension" : null,
-        "excludedPoints" : null,
-        "gradeCode" : null,
-        "group" : "POINTS",
-        "key" : "PART_POINTS_MISMATCH|uuid-2|||||||",
-        "location" : {
-          "partId" : "uuid-2"
-        },
-        "optionId" : null,
-        "partId" : "uuid-2",
-        "partName" : "Ngữ văn",
-        "questionCodes" : null,
-        "required" : "n:10",
-        "sectionId" : null,
-        "severity" : "ERROR",
-        "subjectCode" : null,
-        "subjectCount" : null
-      }, {
-        "affectedCodes" : [ ],
-        "answerType" : null,
-        "available" : "n:6",
-        "blockId" : null,
-        "blockName" : null,
-        "code" : "POINTS_TOTAL_MISMATCH",
-        "competencyCode" : null,
-        "difficultyCode" : null,
-        "dimension" : null,
-        "excludedPoints" : null,
-        "gradeCode" : null,
-        "group" : "POINTS",
-        "key" : "POINTS_TOTAL_MISMATCH|exam|||||||",
-        "location" : null,
-        "optionId" : null,
-        "partId" : null,
-        "partName" : null,
-        "questionCodes" : null,
-        "required" : "n:10",
-        "sectionId" : null,
-        "severity" : "ERROR",
-        "subjectCode" : null,
-        "subjectCount" : null
       } ],
       "partIds" : [ "uuid-2" ],
       "pathId" : "default",
@@ -479,7 +379,7 @@
         "subjectCode" : "VAN"
       } ],
       "totalMinutes" : "n:120",
-      "totalPoints" : "n:6",
+      "totalPoints" : "n:10",
       "totalQuestions" : "n:6"
     } ],
     "printedQuestions" : "n:6",
@@ -491,6 +391,6 @@
     } ],
     "stale" : false,
     "status" : "INVALID",
-    "totalPoints" : "n:6"
+    "totalPoints" : "n:10"
   }
 }

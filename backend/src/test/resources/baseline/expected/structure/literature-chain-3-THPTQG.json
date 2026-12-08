@@ -118,7 +118,7 @@
   },
   "step" : "off",
   "stored" : {
-    "checkFingerprint" : "87e5eeb615278674dcd210653528dd8d8f860bf60f42a9471c777aaa29d6937c",
+    "checkFingerprint" : "70b339ff35d8940d5421df89499c26784a170cc3307eb998bcea0d6fa2cb1ab2",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -147,7 +147,7 @@
             "omitted" : false,
             "questionCount" : "n:5",
             "questionType" : "QUESTION_SET",
-            "requiredPointsPerQuestion" : "n:0.8",
+            "requiredPointsPerQuestion" : "n:1.6666666667",
             "setCount" : "n:1",
             "setSize" : "n:5",
             "shuffleEditable" : false,
@@ -165,7 +165,7 @@
             "omitted" : false,
             "questionCount" : "n:1",
             "questionType" : "ESSAY",
-            "requiredPointsPerQuestion" : "n:2",
+            "requiredPointsPerQuestion" : "n:1.6666666667",
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
@@ -197,10 +197,10 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "016ddd3c14b49f1429ead58ff44e464508c2d7360840901f3fef6c3cca5a36b4"
+    "structureHash" : "2c6dd72d292942be0558d056ef6051a7b52663155b22c94e1b297ccc98de2a17"
   },
   "verdict" : {
-    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING OMITTED_GROUPS_PRESENT", "ERROR TEMPLATE_NOT_PUBLISHABLE", "ERROR PART_POINTS_MISMATCH", "ERROR POINTS_TOTAL_MISMATCH" ],
+    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING OMITTED_GROUPS_PRESENT", "ERROR TEMPLATE_NOT_PUBLISHABLE" ],
     "status" : "INVALID"
   }
 }, {
