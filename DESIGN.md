@@ -788,6 +788,7 @@ Quy ước giao diện cho hai ứng dụng native dành riêng cho học viên 
 | iOS (iPad) | `horizontalSizeClass == regular` | Sidebar bên trái | 2 cột (sidebar trái + vùng nội dung / danh sách–chi tiết bên phải) |
 | iOS (iPhone `regular` / iPhone Duo mở) | `regular × regular` (đo trên simulator Xcode 27.1: màn trong `669×951pt`, ngang `951×669pt`; màn ngoài `466×678pt` compact) | Hai nửa; thanh tab nằm ở nửa trái | Nửa trái hiện mục gốc kèm thanh tab, nửa phải hiện màn con/chi tiết; màn Bài thi của tôi, Lịch sử dùng `TwoColumnLayout`; màn làm bài đặt danh sách câu và ngữ liệu ở nửa trái, thanh đầu và câu hỏi ở nửa phải (`I-Duo-Open-Player`, D-9) |
 
+- **Lề ngang màn nội dung (UNI-1778):** mọi màn nội dung sau đăng nhập dùng chung một lề ngang: 16pt khi `compact`, 20pt khi `regular` hoặc khung hai cột (iOS `ScreenSpacing.horizontalPadding`). Màn làm bài giữ bố cục riêng.
 - **Ma trận kích thước kiểm thử tương thích (đặc tả mục 9):** mỗi kích thước kiểm ở cả chế độ sáng và tối; không tràn ngang, không cắt nội dung:
   - **Android:** `360×640dp`, `412×915dp`, màn hình gập mở `840×720dp`, tablet `1280×800dp`.
   - **iOS:** iPhone `390×844pt`, iPad `1180×820pt` và `820×1180pt`, iPhone Duo màn ngoài `466×678pt` và màn trong `669×951pt` (`951×669pt` khi cạnh dài nằm ngang).
