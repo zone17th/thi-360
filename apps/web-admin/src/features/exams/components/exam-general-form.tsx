@@ -67,7 +67,6 @@ import { EXAMS_QUERY_KEYS } from "../keys";
 import { useCreateExam, useExamStructure, useExamTemplates, useSuggestedExamCode } from "../queries";
 import { EXAM_CHECK_TONE, EXAM_STATUS_TONE } from "../status";
 import type { ExamDetail, ExamStructure, ExamTemplate } from "../types";
-import { blockCountsLocked } from "./block-form";
 import { GenerateCodeButton, KindSelect, TemplateNotes, useExamInfoSchema, useKindLabel, usePartNames } from "./create-exam-fields";
 import { CreateExamScopeFields } from "./create-exam-scope-fields";
 import { type CreateExamIssue, CreateExamSummaryPanel, focusField } from "./create-exam-summary";
@@ -313,8 +312,6 @@ function ExamGeneralFormBody({
   const lockForm = !canModify || isDiscontinued;
   const lockScope = lockForm || isPublished;
   const appliedTemplate = exam ? templates.find((item) => item.code === exam.templateCode) : undefined;
-  const fixedCounts = appliedTemplate?.fixedCounts === true;
-  const savedCountsLocked = exam ? fixedCounts || blockCountsLocked(appliedTemplate, exam.scope, exam.buildMode === "REVIEW") : false;
   const [confirmReplace, setConfirmReplace] = useState<PendingInfoSave | null>(null);
   const [confirmReplaceIntent, setConfirmReplaceIntent] = useState<"continue" | "review" | "exit" | "leave">("continue");
   const [cellEdits, setCellEdits] = useState<CellEdits>({});
@@ -405,8 +402,8 @@ function ExamGeneralFormBody({
   const savedRows = useMemo(() => {
     if (!exam) return [];
     const sourceParts = structure?.parts ?? exam.parts;
-    return overviewRowsFromParts(sourceParts, { fixedCounts, countsLocked: savedCountsLocked, kind: exam.kind });
-  }, [exam, structure, fixedCounts, savedCountsLocked]);
+    return overviewRowsFromParts(sourceParts);
+  }, [exam, structure]);
 
   const rows = useMemo(
     () => (editingSaved ? savedRows.map((row) => ({ ...row, ...cellEdits[row.key] })) : draftRows),
@@ -416,8 +413,6 @@ function ExamGeneralFormBody({
   const showPoints = editingSaved
     ? rows.some((row) => row.kind === "part" && row.base.maxPoints !== null)
     : defaults.pointsByPart;
-  const blockLocked = blockCountsLocked(template, selection.scope, selection.buildMode === "REVIEW");
-  const lockedCounts = editingSaved ? savedCountsLocked : template?.fixedCounts === true || blockLocked;
   const vact = selection.kind === "VACT";
   const reviewLayout = selection.scope === "SUBJECT" && selection.buildMode === "REVIEW";
   // V-ACT nhiều phần hiện tỷ lệ trong phần; từ uniworkos 1765 bài Toàn bài không còn khóa số câu nhưng vẫn giữ cột này.
@@ -1145,13 +1140,6 @@ function ExamGeneralFormBody({
                   )}
                 />
               </div>
-              {lockedCounts && !previewOnly && (
-                <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-caption text-text-secondary">
-                  <Lock aria-hidden className="size-3.5" />
-                  {tOverview("lockedCounts")}
-                </p>
-              )}
-              {blockLocked && !previewOnly && <p className="text-body text-text-secondary">{tOverview("lockedBlockCountsNote")}</p>}
               {templatesStatus === "error" && (
                 <div
                   role="alert"

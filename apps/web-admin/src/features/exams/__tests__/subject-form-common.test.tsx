@@ -17,9 +17,9 @@ const english = { locale: "en", messages: en } as const;
 
 describe("Dòng chữ MD (R-2)", () => {
   it("một dòng chữ ở cả hai ngôn ngữ, không nút", () => {
-    const view = renderWithProviders(<FullFormNotice reason="LIMITS_VIOLATED" />);
+    const view = renderWithProviders(<FullFormNotice reason="BLOCK_MATRIX" />);
     expect(screen.getByTestId("full-form-notice")).toHaveTextContent("Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.");
-    expect(screen.getByTestId("full-form-notice")).toHaveAttribute("data-reason", "LIMITS_VIOLATED");
+    expect(screen.getByTestId("full-form-notice")).toHaveAttribute("data-reason", "BLOCK_MATRIX");
     expect(screen.queryByRole("button")).toBeNull();
     view.unmount();
     renderWithProviders(<FullFormNotice />, english);
@@ -28,7 +28,7 @@ describe("Dòng chữ MD (R-2)", () => {
 });
 
 describe("Lý do khóa (R-15)", () => {
-  const codes: LockReasonCode[] = ["answerType", "multiSubject", "omitted", "promptBasis", "rowCounts", "rowHasConditions", "rowNoSetSize", "rowOmitted", "templateTotal"];
+  const codes: LockReasonCode[] = ["multiSubject", "omitted", "promptBasis", "rowHasConditions", "rowHasMapidRules", "rowNoSetSize", "rowOmitted"];
 
   it("mỗi mã khóa có chữ ở vi và en, không phải khóa dịch thô", () => {
     for (const locale of [{}, english]) {
@@ -50,51 +50,57 @@ describe("Lý do khóa (R-15)", () => {
   });
 
   it("chữ lý do đúng theo đặc tả (R-7, R-8)", () => {
-    renderWithProviders(<LockReason code="rowCounts" />);
-    expect(screen.getByText("Theo mẫu đề chuẩn, không đổi số lượng")).toBeInTheDocument();
+    renderWithProviders(<LockReason code="omitted" />);
+    expect(screen.getByText("Nhóm đã lược theo mẫu, không bật lại")).toBeInTheDocument();
   });
 });
 
-describe("Mức áp dụng theo kỳ (R-8)", () => {
+describe("Mức áp dụng (UNI-1769: thống nhất bật/tắt cho mọi kỳ)", () => {
   const chip = (text: string) => screen.getByText(text);
 
-  it("HSA: chip Bắt buộc không có nút; BCA: chip Tham khảo không có nút", () => {
-    const view = renderWithProviders(<EnforcementControl mode="FIXED_REQUIRED" name="Toán" value="REQUIRED" />);
-    expect(chip("Bắt buộc")).toBeInTheDocument();
-    expect(screen.queryByRole("switch")).toBeNull();
-    view.unmount();
-    renderWithProviders(<EnforcementControl mode="FIXED_REFERENCE" name="Toán" value="REFERENCE" />);
-    expect(chip("Tham khảo")).toBeInTheDocument();
-    expect(screen.queryByRole("switch")).toBeNull();
-  });
-
-  it("QDA, THPTQG: chiều đã khai là Bắt buộc, chiều để trống ghi Chưa khai báo", () => {
-    const view = renderWithProviders(<EnforcementControl mode="DECLARED_REQUIRED" name="Độ khó" value="REQUIRED" declared />);
-    expect(chip("Bắt buộc")).toBeInTheDocument();
-    view.unmount();
-    renderWithProviders(<EnforcementControl mode="DECLARED_REQUIRED" name="Độ khó" value="REQUIRED" declared={false} />);
-    expect(chip("Chưa khai báo")).toBeInTheDocument();
-  });
-
-  it("V-ACT, SP2E...: mặc định Chỉ đối chiếu, nút Áp dụng khi sinh đề lưu REQUIRED rồi REFERENCE", async () => {
+  it("chiều để trống hiện Chưa khai báo; chiều đã khai cho bật/tắt Áp dụng khi sinh đề", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const view = renderWithProviders(<EnforcementControl mode="REFERENCE_WITH_APPLY" name="Lớp" value="REFERENCE" onChange={onChange} />);
+    const emptyView = renderWithProviders(<EnforcementControl name="Độ khó" value="REQUIRED" declared={false} />);
+    expect(chip("Chưa khai báo")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).toBeNull();
+    emptyView.unmount();
+
+    const view = renderWithProviders(<EnforcementControl name="Lớp" value="REFERENCE" onChange={onChange} />);
     expect(chip("Chỉ đối chiếu")).toBeInTheDocument();
     const toggle = screen.getByRole("switch", { name: "Áp dụng khi sinh đề" });
     expect(toggle).not.toBeChecked();
     await user.click(toggle);
     expect(onChange).toHaveBeenLastCalledWith("REQUIRED");
-    view.rerender(<EnforcementControl mode="REFERENCE_WITH_APPLY" name="Lớp" value="REQUIRED" onChange={onChange} />);
+    view.rerender(<EnforcementControl name="Lớp" value="REQUIRED" onChange={onChange} />);
     expect(chip("Bắt buộc")).toBeInTheDocument();
     await user.click(screen.getByRole("switch", { name: "Áp dụng khi sinh đề" }));
     expect(onChange).toHaveBeenLastCalledWith("REFERENCE");
   });
 
+  it("SP2E, SPT, THPTQG, H-SCA: chưa khai hiện Chưa khai báo; đã khai mặc định Bắt buộc nhưng mở công tắc đổi sang Chỉ đối chiếu", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const view = renderWithProviders(
+      <EnforcementControl name="Độ khó" value="REQUIRED" declared={false} onChange={onChange} />,
+    );
+    expect(chip("Chưa khai báo")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).toBeNull();
+    view.rerender(<EnforcementControl name="Độ khó" value="REQUIRED" declared onChange={onChange} />);
+    expect(chip("Bắt buộc")).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Áp dụng khi sinh đề" });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    expect(onChange).toHaveBeenLastCalledWith("REFERENCE");
+    view.rerender(<EnforcementControl name="Độ khó" value="REFERENCE" declared onChange={onChange} />);
+    expect(chip("Chỉ đối chiếu")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Áp dụng khi sinh đề" })).not.toBeChecked();
+  });
+
   it("phân bố theo lệnh hỏi hoặc chỉ tiêu nhiều môn: nút khóa kèm lý do bằng chữ gắn aria-describedby", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const view = renderWithProviders(<EnforcementControl mode="REFERENCE_WITH_APPLY" name="Lệnh" value="REFERENCE" onChange={onChange} lockReason="promptBasis" />);
+    const view = renderWithProviders(<EnforcementControl name="Lệnh" value="REFERENCE" onChange={onChange} lockReason="promptBasis" />);
     const toggle = screen.getByRole("switch", { name: "Áp dụng khi sinh đề" });
     expect(toggle).toBeDisabled();
     expect(screen.getByText("Phân bố theo lệnh hỏi chỉ dùng để đối chiếu")).toBeInTheDocument();
@@ -102,12 +108,12 @@ describe("Mức áp dụng theo kỳ (R-8)", () => {
     await user.click(toggle);
     expect(onChange).not.toHaveBeenCalled();
     view.unmount();
-    renderWithProviders(<EnforcementControl mode="REFERENCE_WITH_APPLY" name="Lệnh" value="REFERENCE" lockReason="multiSubject" />);
+    renderWithProviders(<EnforcementControl name="Lệnh" value="REFERENCE" lockReason="multiSubject" />);
     expect(screen.getByText("Chỉ tiêu nhiều môn chỉ dùng để đối chiếu")).toBeInTheDocument();
   });
 
   it("en: nhãn tiếng Anh, không lẫn tiếng Việt", () => {
-    const view = renderWithProviders(<EnforcementControl mode="REFERENCE_WITH_APPLY" name="Grade" value="REFERENCE" lockReason="multiSubject" />, english);
+    const view = renderWithProviders(<EnforcementControl name="Grade" value="REFERENCE" lockReason="multiSubject" />, english);
     expect(view.container.textContent).toContain("For comparison only");
     expect(view.container.textContent).toContain("Apply when generating");
     expect(view.container.textContent).not.toMatch(/[ạảãàáâấầẩẫăắằđêếềểễôốồổỗơớờởỡưứừửữ]/i);
@@ -231,16 +237,15 @@ describe("Đầu môn dùng chung (R-7, R-15)", () => {
     expect(screen.getByRole("button", { name: "Kiểm tra môn" })).toBeInTheDocument();
   });
 
-  it("vượt ghi Vượt n câu; đủ ghi Khớp; mẫu khóa số câu ghi lý do bằng chữ cạnh dòng số câu", () => {
+  it("vượt ghi Vượt n câu; đủ ghi Khớp; không còn dòng khóa số câu theo mẫu", () => {
     const view = renderWithProviders(<SubjectFormHeader subjectName="Hóa" count={50} allocated={53} />);
     expect(screen.getByText("Vượt 3 câu")).toBeInTheDocument();
     view.unmount();
-    const locked = renderWithProviders(<SubjectFormHeader subjectName="Hóa" count={50} allocated={50} templateLocked />);
+    const matched = renderWithProviders(<SubjectFormHeader subjectName="Hóa" count={50} allocated={50} />);
     expect(screen.getByText("Khớp số câu của môn")).toBeInTheDocument();
-    expect(screen.getByText("Số câu của mục theo mẫu, không đổi")).toBeInTheDocument();
-    locked.unmount();
-    renderWithProviders(<SubjectFormHeader subjectName="Hóa" count={null} allocated={50} templateLocked />);
+    expect(screen.queryByText(/theo mẫu, không đổi/)).not.toBeInTheDocument();
+    matched.unmount();
+    renderWithProviders(<SubjectFormHeader subjectName="Hóa" count={null} allocated={50} />);
     expect(screen.getByText("Số câu của môn chưa xác định.")).toBeInTheDocument();
-    expect(screen.queryByText("Số câu của mục theo mẫu, không đổi")).not.toBeInTheDocument();
   });
 });

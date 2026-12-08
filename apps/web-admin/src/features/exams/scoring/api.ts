@@ -1,34 +1,48 @@
 import type { components } from "@thi360/api-client";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { toExamsApiError } from "../errors";
-import { requestRows } from "./model";
 import {
-  SCORING_BASES,
   SCORING_MODES,
+  SCORING_STATUSES,
+  WRONG_SELECTION_POLICIES,
   type ExamScoring,
+  type InputMode,
+  type KindDefault,
+  type OverrideScope,
   type RestorePreview,
   type RestoreScope,
-  type ScoringBasis,
+  type RuleTemplate,
+  type ScoringCell,
   type ScoringDraft,
   type ScoringFingerprint,
   type ScoringIssue,
   type ScoringLevel,
-  type ScoringRow,
+  type ScoringOverride,
   type ScoringRule,
   type ScoringSettings,
+  type ScoringStatus,
+  type ScoringUnit,
+  type SetupMode,
   type TrialAnswer,
   type TrialResult,
 } from "./types";
 
 type ApiScoring = components["schemas"]["ExamScoringResponse"];
-type ApiRow = components["schemas"]["ExamScoringRow"];
 type ApiRule = components["schemas"]["ScoringRule"];
 type ApiSettings = components["schemas"]["ScoringSettings"];
 type ApiIssue = components["schemas"]["ExamScoringIssue"];
 type ApiFingerprint = components["schemas"]["ExamScoringFingerprint"];
 type ApiUpdate = components["schemas"]["UpdateExamScoringRequest"];
+type ApiCell = components["schemas"]["ExamScoringCell"];
+type ApiUnit = components["schemas"]["ExamScoringUnit"];
+type ApiOverride = components["schemas"]["ExamScoringOverride"];
+type ApiKindDefault = components["schemas"]["ExamScoringKindDefault"];
+type ApiTemplate = components["schemas"]["ExamScoringRuleTemplate"];
 
-const LEVELS: readonly ScoringLevel[] = ["ROW", "SECTION", "PART", "EXAM"];
+const LEVELS: readonly ScoringLevel[] = ["PART_OVERRIDE", "SUBJECT_OVERRIDE", "KIND_DEFAULT", "EXAM_FALLBACK"];
+const SETUP_MODES: readonly SetupMode[] = ["BY_SUBJECT", "BY_PART"];
+const INPUT_MODES: readonly InputMode[] = ["PER_QUESTION", "PART_TOTAL"];
+const OVERRIDE_SCOPES: readonly OverrideScope[] = ["PART", "SUBJECT"];
 
 function oneOf<T extends string>(values: readonly T[], value: string | undefined | null): T | null {
   return values.find((candidate) => candidate === value) ?? null;
@@ -40,46 +54,56 @@ function num(value: number | undefined | null): number | null {
 
 export function mapRule(rule: ApiRule | undefined | null): ScoringRule | null {
   if (!rule) return null;
+  const ma = rule.multiAnswer;
+  const tables: Record<number, (number | null)[]> = {};
+  if (ma?.tables) {
+    for (const [k, list] of Object.entries(ma.tables)) {
+      const n = Number(k);
+      if (Number.isInteger(n) && Array.isArray(list)) {
+        tables[n] = list.map((v) => num(v));
+      }
+    }
+  }
   return {
     mode: oneOf(SCORING_MODES, rule.mode),
     points: num(rule.points),
     unitPoints: num(rule.unitPoints),
-    levels: rule.levels ? rule.levels.map((value) => num(value)) : null,
-    multiAnswer: rule.multiAnswer
-      ? { oneCorrect: num(rule.multiAnswer.oneCorrect), missing: num(rule.multiAnswer.missing), mixed: num(rule.multiAnswer.mixed) }
+    levels: rule.levels ? rule.levels.map((v) => num(v)) : null,
+    multiAnswer: ma
+      ? {
+          tables,
+          wrongPolicy: oneOf(WRONG_SELECTION_POLICIES, ma.wrongPolicy),
+          wrongPenalty: num(ma.wrongPenalty),
+          nonNegative: ma.nonNegative ?? true,
+        }
       : null,
+    partMaxPoints: num(rule.partMaxPoints),
     wrongPoints: num(rule.wrongPoints),
     blankPoints: num(rule.blankPoints),
-    children: rule.children
-      ? Object.fromEntries(
-          Object.entries(rule.children).flatMap(([type, child]) => {
-            const mapped = mapRule(child);
-            return mapped ? [[type, mapped]] : [];
-          }),
-        )
-      : null,
   };
 }
 
-function toApiRule(rule: ScoringRule): ApiRule {
+export function toApiRule(rule: ScoringRule): ApiRule {
   const body: ApiRule = {};
   if (rule.mode) body.mode = rule.mode;
   if (rule.points !== null) body.points = rule.points;
   if (rule.unitPoints !== null) body.unitPoints = rule.unitPoints;
-  // Ô bảng mức để trống gửi như "chưa khai báo"; máy chủ báo "Chưa đủ quy tắc" cho đúng dòng.
   if (rule.levels) body.levels = rule.levels as number[];
   if (rule.multiAnswer) {
+    const tables: Record<string, number[]> = {};
+    for (const [k, row] of Object.entries(rule.multiAnswer.tables)) {
+      tables[String(k)] = row as number[];
+    }
     body.multiAnswer = {
-      ...(rule.multiAnswer.oneCorrect !== null ? { oneCorrect: rule.multiAnswer.oneCorrect } : {}),
-      ...(rule.multiAnswer.missing !== null ? { missing: rule.multiAnswer.missing } : {}),
-      ...(rule.multiAnswer.mixed !== null ? { mixed: rule.multiAnswer.mixed } : {}),
+      tables,
+      ...(rule.multiAnswer.wrongPolicy ? { wrongPolicy: rule.multiAnswer.wrongPolicy } : {}),
+      ...(rule.multiAnswer.wrongPenalty !== null ? { wrongPenalty: rule.multiAnswer.wrongPenalty } : {}),
+      nonNegative: rule.multiAnswer.nonNegative,
     };
   }
+  if (rule.partMaxPoints !== null) body.partMaxPoints = rule.partMaxPoints;
   if (rule.wrongPoints !== null) body.wrongPoints = rule.wrongPoints;
   if (rule.blankPoints !== null) body.blankPoints = rule.blankPoints;
-  if (rule.children) {
-    body.children = Object.fromEntries(Object.entries(rule.children).flatMap(([type, child]) => (child ? [[type, toApiRule(child)]] : [])));
-  }
   return body;
 }
 
@@ -102,62 +126,132 @@ function toApiSettings(settings: ScoringSettings): ApiSettings {
 function mapIssue(issue: ApiIssue): ScoringIssue {
   return {
     code: issue.code ?? "",
-    blockId: issue.blockId ?? null,
+    cellKey: issue.cellKey ?? null,
     field: issue.field ?? null,
     blocking: issue.blocking ?? false,
     args: issue.args ?? [],
   };
 }
 
-function mapFingerprint(value: ApiFingerprint | undefined | null): ScoringFingerprint | null {
-  if (!value) return null;
+function mapFingerprint(fp: ApiFingerprint | undefined | null): ScoringFingerprint | null {
+  if (!fp) return null;
   return {
-    questionType: value.questionType ?? null,
-    childAnswerType: value.childAnswerType ?? null,
-    questionCount: num(value.questionCount),
-    unitsPerQuestion: num(value.unitsPerQuestion),
-    omitted: value.omitted ?? false,
+    questionCount: num(fp.questionCount),
+    unitsPerQuestion: num(fp.unitsPerQuestion),
+    omitted: fp.omitted ?? false,
   };
 }
 
-function mapRow(row: ApiRow): ScoringRow {
+function mapKindDefault(d: ApiKindDefault): KindDefault {
   return {
-    blockId: row.blockId,
-    blockName: row.blockName ?? "",
-    partId: row.partId,
-    partName: row.partName ?? "",
-    partOrder: row.partOrder ?? 0,
-    sectionId: row.sectionId ?? null,
-    subjectCode: row.subjectCode ?? null,
-    optionId: row.optionId ?? null,
-    optionCode: row.optionCode ?? null,
-    optionName: row.optionName ?? null,
-    pool: row.pool ?? false,
-    questionType: row.questionType ?? null,
-    childAnswerType: row.childAnswerType ?? null,
-    questionCount: num(row.questionCount),
-    scoredCount: num(row.scoredCount),
-    unitsPerQuestion: num(row.unitsPerQuestion),
-    omitted: row.omitted ?? false,
-    rule: mapRule(row.rule),
-    groupTotal: num(row.groupTotal),
-    effectiveRule: mapRule(row.effectiveRule),
-    level: oneOf(LEVELS, row.level),
-    maxPerQuestion: num(row.maxPerQuestion),
-    rowMax: num(row.rowMax),
-    basis: oneOf<ScoringBasis>(SCORING_BASES, row.basis),
-    customized: row.customized ?? false,
-    needsReview: row.needsReview ?? false,
-    fingerprint: mapFingerprint(row.fingerprint),
-    previous: mapFingerprint(row.previous),
-    defaultMaxPerQuestion: num(row.defaultMaxPerQuestion),
-    hasDefault: row.hasDefault ?? false,
-    issues: (row.issues ?? []).map(mapIssue),
+    questionType: d.questionType,
+    rule: mapRule(d.rule),
+    ruleTemplateCode: d.ruleTemplateCode ?? null,
+    ruleTemplateName: d.ruleTemplateName ?? null,
+    status: oneOf(SCORING_STATUSES, d.status) ?? "UNDEFINED",
+    source: d.source ?? null,
+    usedByUnitCount: d.usedByUnitCount ?? 0,
+    overriddenUnitCount: d.overriddenUnitCount ?? 0,
+    revision: d.revision ?? 0,
   };
 }
 
-function numbers(record: Record<string, number> | undefined): Record<string, number> {
-  return Object.fromEntries(Object.entries(record ?? {}).filter(([, value]) => typeof value === "number"));
+function mapTemplate(t: ApiTemplate): RuleTemplate {
+  return {
+    code: t.code,
+    name: t.name,
+    nameEn: t.nameEn ?? null,
+    questionType: t.questionType,
+    rule: mapRule(t.rule) ?? {
+      mode: null,
+      points: null,
+      unitPoints: null,
+      levels: null,
+      multiAnswer: null,
+      partMaxPoints: null,
+      wrongPoints: null,
+      blankPoints: null,
+    },
+    status: oneOf(SCORING_STATUSES, t.status) ?? "OFFICIAL",
+    source: t.source ?? null,
+    usedByKinds: t.usedByKinds ?? [],
+    revision: t.revision ?? 0,
+  };
+}
+
+function mapUnit(u: ApiUnit): ScoringUnit {
+  return {
+    unitId: u.unitId,
+    unitKind: u.unitKind === "PART" ? "PART" : "SUBJECT",
+    name: u.name,
+    subjectCodes: u.subjectCodes ?? [],
+    questionCount: u.questionCount ?? 0,
+    actualTotal: num(u.actualTotal),
+    targetScale: num(u.targetScale),
+    irt: u.irt ?? false,
+    scaleMatch: u.scaleMatch ?? true,
+    hasOverride: u.hasOverride ?? false,
+    needsReview: u.needsReview ?? false,
+    missingRuleCount: u.missingRuleCount ?? 0,
+  };
+}
+
+function mapCell(c: ApiCell): ScoringCell {
+  return {
+    cellKey: c.cellKey,
+    unitId: c.unitId,
+    partId: c.partId,
+    partName: c.partName ?? "",
+    partOrder: c.partOrder ?? 0,
+    subjectCode: c.subjectCode ?? null,
+    optionId: c.optionId ?? null,
+    optionCode: c.optionCode ?? null,
+    optionName: c.optionName ?? null,
+    questionType: c.questionType,
+    requiredCount: c.requiredCount ?? 0,
+    onPaperCount: c.onPaperCount ?? 0,
+    unitsPerQuestion: num(c.unitsPerQuestion),
+    omitted: c.omitted ?? false,
+    fromCluster: c.fromCluster ?? false,
+    blockIds: c.blockIds ?? [],
+    effectiveRule: mapRule(c.effectiveRule),
+    defaultRule: mapRule(c.defaultRule),
+    level: oneOf(LEVELS, c.level),
+    ruleTemplateCode: c.ruleTemplateCode ?? null,
+    ruleTemplateName: c.ruleTemplateName ?? null,
+    inputMode: oneOf(INPUT_MODES, c.inputMode) ?? "PER_QUESTION",
+    partTotal: num(c.partTotal),
+    maxPerQuestion: num(c.maxPerQuestion),
+    cellMax: num(c.cellMax),
+    status: oneOf(SCORING_STATUSES, c.status),
+    source: c.source ?? null,
+    overridden: c.overridden ?? false,
+    needsReview: c.needsReview ?? false,
+    fingerprint: mapFingerprint(c.fingerprint),
+    previous: mapFingerprint(c.previous),
+    issues: (c.issues ?? []).map(mapIssue),
+    blockPoints: (c.blockPoints ?? []).map((bp) => ({
+      blockId: bp.blockId,
+      blockName: bp.blockName ?? null,
+      questionCount: bp.questionCount ?? 0,
+      pointsPerQuestion: bp.pointsPerQuestion,
+    })),
+  };
+}
+
+function mapOverride(o: ApiOverride): ScoringOverride {
+  return {
+    scope: oneOf(OVERRIDE_SCOPES, o.scope) ?? "PART",
+    partId: o.partId ?? null,
+    subjectCode: o.subjectCode ?? null,
+    questionType: o.questionType ?? "",
+    rule: mapRule(o.rule),
+    ruleTemplateCode: o.ruleTemplateCode ?? null,
+    inputMode: oneOf(INPUT_MODES, o.inputMode) ?? "PER_QUESTION",
+    partTotal: num(o.partTotal),
+    status: oneOf(SCORING_STATUSES, o.status) ?? "CONVENTION",
+    source: o.source ?? null,
+  };
 }
 
 export function mapScoring(data: ApiScoring): ExamScoring {
@@ -169,6 +263,7 @@ export function mapScoring(data: ApiScoring): ExamScoring {
           templateCode: data.source.templateCode ?? null,
           templateLabel: data.source.templateLabel ?? null,
           kindCode: data.source.kindCode ?? null,
+          kindName: data.source.kindName ?? null,
           scope: data.source.scope ?? null,
           partCode: data.source.partCode ?? null,
           subjectCode: data.source.subjectCode ?? null,
@@ -176,23 +271,31 @@ export function mapScoring(data: ApiScoring): ExamScoring {
           migrated: data.source.migrated ?? false,
         }
       : null,
+    setupMode: oneOf(SETUP_MODES, data.setupMode) ?? "BY_SUBJECT",
+    kindDefaults: (data.kindDefaults ?? []).map(mapKindDefault),
+    kindDefaultsStatus: oneOf(SCORING_STATUSES, data.kindDefaultsStatus) ?? "OFFICIAL",
+    templates: (data.templates ?? []).map(mapTemplate),
+    units: (data.units ?? []).map(mapUnit),
+    cells: (data.cells ?? []).map(mapCell),
+    overrides: (data.overrides ?? []).map(mapOverride),
     examRule: mapRule(data.examRule),
-    scopeRules: (data.scopeRules ?? []).flatMap((scope) => {
-      const rule = mapRule(scope.rule);
-      return rule ? [{ partId: scope.partId, sectionId: scope.sectionId ?? null, rule }] : [];
-    }),
-    rows: (data.rows ?? []).map(mapRow),
     settings: mapSettings(data.settings),
-    issues: (data.issues ?? []).map(mapIssue),
-    totals: {
-      sections: numbers(data.totals?.sections),
-      options: numbers(data.totals?.options),
-      parts: numbers(data.totals?.parts),
-      exam: num(data.totals?.exam),
-      examComplete: data.totals?.examComplete ?? false,
+    checks: {
+      scaleMatched: data.checks?.scaleMatched ?? true,
+      questionCountMatched: data.checks?.questionCountMatched ?? true,
+      allTypesHaveRules: data.checks?.allTypesHaveRules ?? true,
+      conventionRuleCount: data.checks?.conventionRuleCount ?? 0,
+      undefinedRuleCount: data.checks?.undefinedRuleCount ?? 0,
+      needsReviewCount: data.checks?.needsReviewCount ?? 0,
+      mismatchedUnitIds: data.checks?.mismatchedUnitIds ?? [],
+      canCompleteStep3: data.checks?.canCompleteStep3 ?? false,
     },
+    issues: (data.issues ?? []).map(mapIssue),
+    examTotal: num(data.examTotal),
+    examTargetScale: num(data.examTargetScale),
+    examComplete: data.examComplete ?? false,
     blocking: data.blocking ?? false,
-    templateDefaults: data.templateDefaults ?? false,
+    hasOverrides: data.hasOverrides ?? false,
   };
 }
 
@@ -200,17 +303,19 @@ export function toUpdateRequest(draft: ScoringDraft, revision: number): ApiUpdat
   return {
     expectedRevision: revision,
     ...(draft.examRule ? { examRule: toApiRule(draft.examRule) } : {}),
-    scopeRules: draft.scopeRules.map((scope) => ({
-      partId: scope.partId,
-      ...(scope.sectionId ? { sectionId: scope.sectionId } : {}),
-      rule: toApiRule(scope.rule),
+    overrides: draft.overrides.map((ov) => ({
+      scope: ov.scope,
+      ...(ov.partId ? { partId: ov.partId } : {}),
+      ...(ov.subjectCode ? { subjectCode: ov.subjectCode } : {}),
+      questionType: ov.questionType,
+      ...(ov.rule ? { rule: toApiRule(ov.rule) } : {}),
+      ...(ov.ruleTemplateCode ? { ruleTemplateCode: ov.ruleTemplateCode } : {}),
+      inputMode: ov.inputMode,
+      ...(ov.inputMode === "PART_TOTAL" && ov.partTotal !== null ? { partTotal: ov.partTotal } : {}),
+      status: ov.status,
+      ...(ov.source ? { source: ov.source } : {}),
     })),
-    rows: requestRows(draft).map(({ blockId, rule, groupTotal, needsReview }) => ({
-      blockId,
-      ...(rule ? { rule: toApiRule(rule) } : {}),
-      ...(groupTotal !== undefined ? { groupTotal } : {}),
-      ...(needsReview !== undefined ? { needsReview } : {}),
-    })),
+    reviewedCellKeys: draft.reviewedCellKeys,
     settings: toApiSettings(draft.settings),
   };
 }
@@ -229,6 +334,23 @@ export async function updateExamScoring(examId: string, draft: ScoringDraft, rev
   const { data, error, response } = await client.PUT("/api/v1/admin/exams/{examId}/scoring", {
     params: { path: { examId } },
     body: toUpdateRequest(draft, revision),
+  });
+  if (!response.ok || !data) throw toExamsApiError(response.status, error);
+  return mapScoring(data);
+}
+
+export async function copyUnitScoring(
+  examId: string,
+  request: { revision: number; sourceUnitId: string; targetUnitIds: string[] },
+): Promise<ExamScoring> {
+  const client = createBrowserApiClient();
+  const { data, error, response } = await client.POST("/api/v1/admin/exams/{examId}/scoring/copy-unit", {
+    params: { path: { examId } },
+    body: {
+      expectedRevision: request.revision,
+      sourceUnitId: request.sourceUnitId,
+      targetUnitIds: request.targetUnitIds,
+    },
   });
   if (!response.ok || !data) throw toExamsApiError(response.status, error);
   return mapScoring(data);
@@ -253,14 +375,40 @@ export async function restoreExamScoring(
     applied: data.applied ?? false,
     scoring: data.scoring ? mapScoring(data.scoring) : null,
     changes: (data.changes ?? []).map((change) => ({
-      blockId: change.blockId ?? "",
-      blockName: change.blockName ?? "",
+      cellKey: change.cellKey ?? "",
+      label: change.label ?? "",
       current: mapRule(change.current),
       defaults: mapRule(change.defaults),
       currentMax: num(change.currentMax),
       defaultMax: num(change.defaultMax),
     })),
   };
+}
+
+export async function updateKindScoringDefault(
+  kindCode: string,
+  questionType: string,
+  payload: {
+    rule: ScoringRule | null;
+    ruleTemplateCode: string | null;
+    updateSharedTemplate: boolean;
+    status: ScoringStatus;
+    source: string | null;
+  },
+): Promise<KindDefault> {
+  const client = createBrowserApiClient();
+  const { data, error, response } = await client.PUT("/api/v1/admin/exams/scoring-defaults/{kindCode}/{questionType}", {
+    params: { path: { kindCode, questionType } },
+    body: {
+      ...(payload.rule ? { rule: toApiRule(payload.rule) } : {}),
+      ...(payload.ruleTemplateCode ? { ruleTemplateCode: payload.ruleTemplateCode } : {}),
+      updateSharedTemplate: payload.updateSharedTemplate,
+      status: payload.status,
+      ...(payload.source ? { source: payload.source } : {}),
+    },
+  });
+  if (!response.ok || !data) throw toExamsApiError(response.status, error);
+  return mapKindDefault(data);
 }
 
 export async function trialExamScoring(
@@ -273,13 +421,23 @@ export async function trialExamScoring(
     params: { path: { examId } },
     body: {
       ...(draft ? { draft: toUpdateRequest(draft.draft, draft.revision) } : {}),
-      answers: answers.map((answer) => ({ ...answer })),
+      answers: answers.map((answer) => ({
+        ...(answer.cellKey ? { cellKey: answer.cellKey } : {}),
+        ...(answer.blockId ? { blockId: answer.blockId } : {}),
+        ...(answer.rule ? { rule: toApiRule(answer.rule) } : {}),
+        ...(answer.units !== undefined ? { units: answer.units } : {}),
+        ...(answer.correctUnits !== undefined ? { correctUnits: answer.correctUnits } : {}),
+        ...(answer.blank !== undefined ? { blank: answer.blank } : {}),
+        ...(answer.correctSelected !== undefined ? { correctSelected: answer.correctSelected } : {}),
+        ...(answer.wrongSelected !== undefined ? { wrongSelected: answer.wrongSelected } : {}),
+        ...(answer.totalCorrect !== undefined ? { totalCorrect: answer.totalCorrect } : {}),
+      })),
     },
   });
   if (!response.ok || !data) throw toExamsApiError(response.status, error);
   return {
     lines: (data.lines ?? []).map((line) => ({
-      blockId: line.blockId ?? "",
+      cellKey: line.cellKey ?? "",
       earned: num(line.earned) ?? 0,
       max: num(line.max),
       outcome: line.outcome ?? "",

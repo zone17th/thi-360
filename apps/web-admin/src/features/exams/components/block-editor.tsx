@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge, Button, Checkbox, cn, ConfirmDialog, FormField, IconButton, Input, Select, StatusChip } from "@thi360/ui";
-import { ArrowDown, ArrowUp, ChevronRight, Lock, Trash2 } from "lucide-react";
+import { Badge, Button, Checkbox, cn, ConfirmDialog, FormField, IconButton, Input, Select } from "@thi360/ui";
+import { ArrowDown, ArrowUp, ChevronRight, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState, type ReactNode } from "react";
 import {
@@ -85,8 +85,6 @@ interface BlockEditorProps {
   topicError?: TopicQuotaServerError;
   /** Tổng câu của phần chứa nhóm: mẫu số của "Tỷ lệ trong phần" (R-142); `null`: chưa biết. */
   partTotal?: number | null;
-  /** Mẫu khóa dòng (H42, R-135): số lượng, cách lấy và dạng chỉ đọc; nguồn câu, phạm vi và chỉ tiêu vẫn sửa được. */
-  rowsLocked?: boolean;
   /** Mẫu của bài; khi mẫu khóa nhóm đã lược (H43), nhóm là bản sao nhóm đã lược của mẫu thì không bật lại được. */
   template?: ExamTemplate | null;
   /** Dòng của Ngữ văn (R-17): không nhập tỷ lệ, số câu của môn theo các dòng. */
@@ -130,7 +128,6 @@ export function BlockEditor({
   headerAction,
   topicError = null,
   partTotal = null,
-  rowsLocked = false,
   template = null,
   literature = false,
   removeLocked = null,
@@ -148,17 +145,15 @@ export function BlockEditor({
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [mapidRequest, setMapidRequest] = useState(0);
   const [droppedSlots, setDroppedSlots] = useState<number[]>([]);
-  const lockId = useId();
   const [entryMode, setEntryMode] = useState<"COUNT" | "RATE">("COUNT");
-  // Nhập theo tỷ lệ: số câu do tỷ lệ quyết định nên các ô số câu chỉ đọc; mẫu khóa dòng thì mọi ô số lượng chỉ đọc và có lý do.
-  const countReadOnly = rowsLocked || entryMode === "RATE";
-  const lockProps = (controlProps: { "aria-describedby"?: string }) =>
+  // Nhập theo tỷ lệ: số câu do tỷ lệ quyết định nên các ô số câu chỉ đọc.
+  const countReadOnly = entryMode === "RATE";
+  const lockProps = () =>
     countReadOnly
       ? {
           readOnly: true,
           "aria-readonly": true as const,
           className: LOCKED_FIELD,
-          ...(rowsLocked ? { "aria-describedby": [controlProps["aria-describedby"], lockId].filter(Boolean).join(" ") } : {}),
         }
       : {};
   const anchor = (field: BlockField) => blockFieldAnchor(block.id, field);
@@ -357,7 +352,7 @@ export function BlockEditor({
               labelKey="remove"
               nameNode={blockNameNode}
               nameId={nameId}
-              disabled={rowsLocked || removeLocked !== null}
+              disabled={removeLocked !== null}
               reason={removeLocked}
               tone="danger"
               onClick={() => setConfirmRemove(true)}
@@ -383,7 +378,6 @@ export function BlockEditor({
           variant="pill"
           legend={tForm("mode.legend")}
           value={isSet ? "set" : "single"}
-          disabled={block.answerTypeLocked || rowsLocked}
           anchor={anchor("mode")}
           options={[
             { value: "single", label: tForm("mode.single") },
@@ -394,44 +388,26 @@ export function BlockEditor({
             if (mode === "single" && isSet) setType("SINGLE_CHOICE");
           }}
         />
-        {block.answerTypeLocked || rowsLocked ? (
-          <FormField label={t("questionType")} hint={t("typeLocked")}>
-            {(controlProps) => (
-              <div className="relative">
-                <Input
-                  {...controlProps}
-                  data-field={anchor("questionType")}
-                  readOnly
-                  value={block.questionType ? typeLabel(block.questionType) : t("typeOpen")}
-                  className="pr-9"
-                />
-                <Lock aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-text-muted" />
-              </div>
-            )}
-          </FormField>
-        ) : (
-          <FormField label={t("questionType")} required hint={block.questionType === null ? t("typeOpenHint") : undefined}>
-            {(controlProps) => (
-              <Select
-                {...controlProps}
-                data-field={anchor("questionType")}
-                value={block.questionType ?? OPEN_TYPE}
-                onValueChange={(value) => setType(value === OPEN_TYPE ? null : (value as QuestionType))}
-                options={[
-                  ...(isSet ? [] : [{ value: OPEN_TYPE, label: t("typeOpen") }]),
-                  ...(isSet ? SET_TYPES : PLAIN_TYPES).map((type) => ({ value: type, label: typeLabel(type) })),
-                ]}
-              />
-            )}
-          </FormField>
-        )}
+        <FormField label={t("questionType")} required hint={block.questionType === null ? t("typeOpenHint") : undefined}>
+          {(controlProps) => (
+            <Select
+              {...controlProps}
+              data-field={anchor("questionType")}
+              value={block.questionType ?? OPEN_TYPE}
+              onValueChange={(value) => setType(value === OPEN_TYPE ? null : (value as QuestionType))}
+              options={[
+                ...(isSet ? [] : [{ value: OPEN_TYPE, label: t("typeOpen") }]),
+                ...(isSet ? SET_TYPES : PLAIN_TYPES).map((type) => ({ value: type, label: typeLabel(type) })),
+              ]}
+            />
+          )}
+        </FormField>
         {isSet ? (
           <>
             {block.questionType === "QUESTION_SET" && (
               <ChoiceCardGroup
-          variant="pill"
+                variant="pill"
                 legend={tForm("setMode.legend")}
-                disabled={rowsLocked}
                 value={flexible ? "total" : "sets"}
                 anchor={anchor("setMode")}
                 options={[
@@ -446,7 +422,7 @@ export function BlockEditor({
                 {(controlProps) => (
                   <BlockNumberInput
                     {...controlProps}
-                    {...lockProps(controlProps)}
+                    {...lockProps()}
                     data-field={anchor("questionCount")}
                     value={inputCount}
                     onValueChange={(value) => update({ questionCount: value })}
@@ -459,7 +435,7 @@ export function BlockEditor({
                   {(controlProps) => (
                     <BlockNumberInput
                       {...controlProps}
-                      {...lockProps(controlProps)}
+                      {...lockProps()}
                       data-field={anchor("setCount")}
                       value={sets.count ?? 0}
                       onValueChange={(value) => setSets(value, sets.size ?? 0)}
@@ -470,7 +446,7 @@ export function BlockEditor({
                   {(controlProps) => (
                     <BlockNumberInput
                       {...controlProps}
-                      {...lockProps(controlProps)}
+                      {...lockProps()}
                       data-field={anchor("setSize")}
                       value={sets.size ?? 0}
                       onValueChange={(value) => setSets(sets.count ?? 0, value)}
@@ -507,7 +483,7 @@ export function BlockEditor({
               <div className="flex flex-col gap-2">
                 <BlockNumberInput
                   {...controlProps}
-                  {...lockProps(controlProps)}
+                  {...lockProps()}
                   data-field={anchor("questionCount")}
                   value={inputCount}
                   disabled={remainder}
@@ -517,7 +493,7 @@ export function BlockEditor({
                   <Checkbox
                     id={`${titleId}-remainder`}
                     checked={remainder}
-                    disabled={remainderTaken || rowsLocked}
+                    disabled={remainderTaken}
                     onCheckedChange={(checked) => update({ questionCount: checked === true ? null : literature ? (rowCount(section, block) || 1) : 1 })}
                   />
                   <label htmlFor={`${titleId}-remainder`} className={cn("text-body text-text", remainderTaken ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
@@ -533,9 +509,7 @@ export function BlockEditor({
         block={block}
         section={section}
         partTotal={partTotal}
-        rowsLocked={rowsLocked}
         rateAllowed={!literature}
-        lockId={lockId}
         available={availableQuery.data}
         entryMode={entryMode}
         onEntryMode={setEntryMode}
@@ -591,7 +565,7 @@ export function BlockEditor({
         mapidManaged={mapidMode !== null}
       />
 
-      {isSet && <BlockSetConditions block={block} reference={reference} subjectCode={subjectCode} onChange={update} commandCount={commandCount} locked={rowsLocked} />}
+      {isSet && <BlockSetConditions block={block} reference={reference} subjectCode={subjectCode} onChange={update} commandCount={commandCount} />}
 
       {competencies.length > 0 && (
         <fieldset className="flex flex-col gap-2">
@@ -749,9 +723,7 @@ interface BlockRowInfoProps {
   block: QuestionBlock;
   section: ExamSection;
   partTotal: number | null;
-  rowsLocked: boolean;
   rateAllowed: boolean;
-  lockId: string;
   available: { total: number } | undefined;
   entryMode: "COUNT" | "RATE";
   onEntryMode: (mode: "COUNT" | "RATE") => void;
@@ -760,10 +732,10 @@ interface BlockRowInfoProps {
 }
 
 /**
- * Thông tin của dòng lấy câu (bản vẽ `NhomAudio2B`, R-130, R-135, R-142): nhãn audio theo phần (không đổi ở từng dòng),
- * nguồn khả dụng theo audio, tổng câu và tỷ lệ trong phần, nhập theo tỷ lệ (chùm phải ra số nguyên chùm), lý do khóa dòng.
+ * Thông tin của dòng lấy câu (bản vẽ `NhomAudio2B`, R-130, R-142): nhãn audio theo phần (không đổi ở từng dòng),
+ * nguồn khả dụng theo audio, tổng câu và tỷ lệ trong phần, nhập theo tỷ lệ (chùm phải ra số nguyên chùm).
  */
-function BlockRowInfo({ block, section, partTotal, rowsLocked, rateAllowed, lockId, available, entryMode, onEntryMode, onApplyCount, onRateInvalid }: BlockRowInfoProps) {
+function BlockRowInfo({ block, section, partTotal, rateAllowed, available, entryMode, onEntryMode, onApplyCount, onRateInvalid }: BlockRowInfoProps) {
   const t = useTranslations("exams.structure.blockForm.rows");
   const format = useFormatter();
   const rateId = useId();
@@ -778,7 +750,7 @@ function BlockRowInfo({ block, section, partTotal, rowsLocked, rateAllowed, lock
   const total = partTotal !== null && partTotal > 0 ? partTotal : null;
   const share = blockShare(count, partTotal);
   // Tỷ lệ cần số câu của nhóm; chùm khai số chùm × cỡ chùm cần cỡ chùm để ra số nguyên chùm.
-  const canRate = rateAllowed && total !== null && !rowsLocked && count !== null && (!isSet || flexible || setSize >= 1);
+  const canRate = rateAllowed && total !== null && count !== null && (!isSet || flexible || setSize >= 1);
   const rateMode = canRate && entryMode === "RATE";
   const [rateText, setRateText] = useState("");
 
@@ -814,25 +786,13 @@ function BlockRowInfo({ block, section, partTotal, rowsLocked, rateAllowed, lock
     if (next !== count) onApplyCount(next);
   };
 
-  if (!audio && !rowsLocked && share === null && !canRate) return null;
+  if (!audio && share === null && !canRate) return null;
   return (
     <div className="flex flex-col gap-3">
       {audio && (
         <div className="flex flex-wrap items-center gap-2">
           <AudioChip audio={audio} />
           <span className="text-caption text-text-muted">{t("audioNote")}</span>
-        </div>
-      )}
-      {rowsLocked && (
-        <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1.5">
-            <Lock aria-hidden className="size-4 text-text-muted" />
-            <StatusChip tone="neutral">{t("locked")}</StatusChip>
-          </span>
-          <p id={lockId} className="text-body text-text-secondary">
-            {t("lockedReason")}
-          </p>
-          <p className="text-caption text-text-muted">{t("lockedHint")}</p>
         </div>
       )}
       {share !== null && count !== null && (

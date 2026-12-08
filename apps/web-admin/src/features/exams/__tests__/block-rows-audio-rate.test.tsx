@@ -67,7 +67,7 @@ const block = (patch: Partial<QuestionBlock> = {}): QuestionBlock => ({
 
 function renderEditor(
   initial: QuestionBlock,
-  options: { audio?: AudioRequirement; rowsLocked?: boolean; partTotal?: number | null; commandCount?: number | null; english?: boolean } = {},
+  options: { audio?: AudioRequirement; partTotal?: number | null; commandCount?: number | null; english?: boolean } = {},
 ) {
   const onRateInvalid = vi.fn();
   const latest = { block: initial };
@@ -88,7 +88,6 @@ function renderEditor(
         scoringDefaults={null}
         competencies={[]}
         partTotal={options.partTotal === undefined ? 35 : options.partTotal}
-        rowsLocked={options.rowsLocked}
         onRateInvalid={onRateInvalid}
         commandCount={options.commandCount}
         onChange={(next) => {
@@ -159,31 +158,17 @@ describe("nhập theo tỷ lệ (R-142)", () => {
   }, 20_000);
 });
 
-describe("mẫu khóa dòng (R-135)", () => {
-  it("dòng 5 · số lượng và dạng chỉ đọc kèm lý do; nguồn câu vẫn sửa được; không xóa được dòng", () => {
-    renderEditor(block(), { rowsLocked: true });
-    expect(screen.getByText("Mẫu đã khóa dòng")).toBeInTheDocument();
-    const reason = screen.getByText(/Bài cả môn giữ nguyên dạng và số lượng của dòng theo mẫu/);
+describe("dòng do mẫu khởi tạo vẫn sửa được (UNI-1769)", () => {
+  it("số lượng, dạng và nút xóa không bị khóa kể cả khi answerTypeLocked từ bản nháp cũ là true", () => {
+    renderEditor(block({ answerTypeLocked: true, templateGroupCode: "HSCA_ANH_LISTEN_SET_4" }));
+    expect(screen.queryByText("Mẫu đã khóa dòng")).toBeNull();
     for (const name of ["Số chùm", /^Số câu con mỗi chùm/]) {
       const input = screen.getByRole("textbox", { name });
-      expect(input).toHaveAttribute("readonly");
-      expect(input).toHaveAttribute("aria-readonly", "true");
-      expect(input.getAttribute("aria-describedby")).toContain(reason.id);
+      expect(input).not.toHaveAttribute("readonly");
+      expect(input).not.toHaveClass("bg-subtle");
     }
-    expect(screen.getByRole("textbox", { name: /^Loại câu hỏi/ })).toHaveAttribute("readonly");
-    expect(screen.getByRole("button", { name: /^Xóa nhóm/ })).toHaveAttribute("aria-disabled", "true");
-    expect(screen.queryByRole("radio", { name: "Số lượng" })).toBeNull();
-    expect(screen.getByText(/Nguồn câu, phạm vi kiến thức và chỉ tiêu trong dòng vẫn sửa được/)).toBeInTheDocument();
-  });
-
-  it("F2 · ô số khóa có nền và chữ của ô bị khóa, ô sửa được thì không", () => {
-    renderEditor(block(), { rowsLocked: true });
-    const locked = screen.getByRole("textbox", { name: "Số chùm" });
-    expect(locked).toHaveClass("bg-subtle", "text-text-muted");
-    expect(locked).toHaveAttribute("readonly");
-    cleanup();
-    renderEditor(block());
-    expect(screen.getByRole("textbox", { name: "Số chùm" })).not.toHaveClass("bg-subtle");
+    expect(screen.getByRole("button", { name: /^Xóa nhóm/ })).not.toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("radio", { name: "Số lượng" })).toBeInTheDocument();
   });
 });
 
@@ -244,7 +229,7 @@ describe("chùm trộn dạng (R-132)", () => {
     expect(screen.queryByText(/chùm; dòng tổng/)).not.toBeInTheDocument();
   });
 
-  it("R1-2 · mẫu khóa dòng: vị trí đã khai dạng không đổi dải, không bỏ được; vị trí chưa khai dạng (chỉ MAPID) vẫn sửa được", () => {
+  it("điều kiện vị trí đã khai dạng hay chỉ MAPID đều sửa và bỏ được (UNI-1769)", () => {
     const typed = block({
       setCount: 1,
       setSize: 8,
@@ -254,17 +239,14 @@ describe("chùm trộn dạng (R-132)", () => {
         { from: 3, to: 8, nodeIds: ["kn-1D4"] },
       ],
     });
-    renderEditor(typed, { rowsLocked: true });
-    const frozen = screen.getByRole("group", { name: "Điều kiện vị trí 1" });
-    for (const name of ["Từ câu con số", "Đến câu con số"]) {
-      expect(within(frozen).getByRole("textbox", { name })).toHaveAttribute("readonly");
+    renderEditor(typed);
+    for (const label of ["Điều kiện vị trí 1", "Điều kiện vị trí 2"]) {
+      const group = screen.getByRole("group", { name: label });
+      for (const name of ["Từ câu con số", "Đến câu con số"]) {
+        expect(within(group).getByRole("textbox", { name })).not.toHaveAttribute("readonly");
+      }
+      expect(within(group).getByRole("button", { name: `Bỏ ${label}` })).not.toHaveAttribute("aria-disabled");
     }
-    expect(within(frozen).getByRole("button", { name: "Bỏ Điều kiện vị trí 1" })).toHaveAttribute("aria-disabled", "true");
-    const open = screen.getByRole("group", { name: "Điều kiện vị trí 2" });
-    for (const name of ["Từ câu con số", "Đến câu con số"]) {
-      expect(within(open).getByRole("textbox", { name })).not.toHaveAttribute("readonly");
-    }
-    expect(within(open).getByRole("button", { name: "Bỏ Điều kiện vị trí 2" })).not.toHaveAttribute("aria-disabled");
   });
 
   it("R1-9 · vị trí Ghép đôi nhập được số vế trái, bảng vị trí tính lệnh hỏi theo số vế", async () => {

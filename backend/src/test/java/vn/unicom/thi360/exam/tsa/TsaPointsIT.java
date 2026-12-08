@@ -109,11 +109,17 @@ class TsaPointsIT extends AbstractIntegrationTest {
                         .with(asUser(Permissions.EXAM_VIEW))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
         ObjectNode request = mapper.createObjectNode().put("expectedRevision", scoring.path("revision").asLong());
-        request.putObject("examRule").put("mode", "WHOLE_ITEM").put("points", 10).put("wrongPoints", 0)
+        var overrides = request.putArray("overrides");
+        overrides.addObject()
+                .put("scope", "PART").put("partId", "p-hsa-toan").put("subjectCode", "TOAN")
+                .put("questionType", "TRUE_FALSE").put("inputMode", "PER_QUESTION").put("status", "CONVENTION")
+                .putObject("rule").put("mode", "ALL_OR_NOTHING").put("points", 10).put("wrongPoints", 0)
                 .put("blankPoints", 0);
-        request.putArray("scopeRules");
-        request.putArray("rows").addObject().put("blockId", "hsa-set").putObject("rule").put("mode", "WHOLE_ITEM")
-                .put("points", 3).put("wrongPoints", 0).put("blankPoints", 0);
+        overrides.addObject()
+                .put("scope", "PART").put("partId", "p-hsa-toan").put("subjectCode", "TOAN")
+                .put("questionType", "SINGLE_CHOICE").put("inputMode", "PER_QUESTION").put("status", "CONVENTION")
+                .putObject("rule").put("mode", "FIXED_POINTS").put("points", 3).put("wrongPoints", 0)
+                .put("blankPoints", 0);
         mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", examId).with(asUser(Permissions.EXAM_MODIFY))
                         .contentType(MediaType.APPLICATION_JSON).content(request.toString()))
                 .andExpect(status().isOk());

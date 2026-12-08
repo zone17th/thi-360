@@ -503,6 +503,7 @@ function templateBlock(block: QuestionBlock): ExamTemplateBlock {
     childAnswerType: block.childAnswerType,
     templateGroupCode: block.templateGroupCode,
     answerTypeLocked: block.answerTypeLocked,
+    ...(block.omitted ? { omitted: true } : {}),
     knowledgeScope: block.knowledgeScope,
     matrix: block.matrix,
     ...(block.childConditions?.length ? { childConditions: structuredClone(block.childConditions) } : {}),
@@ -615,8 +616,6 @@ export function mapExamTemplate(response: Schemas["ExamTemplateResponse"]): Exam
     summary: nullable(response.summary),
     expertNote: nullable(response.expertNote),
     publishable: nullable(response.publishable),
-    fixedCounts: nullable(response.fixedCounts),
-    fixedBlockCounts: nullable(response.fixedBlockCounts),
     omittedLocked: nullable(response.omittedLocked),
     active: nullable(response.active),
     parts: mapParts(document.parts).map((part, index) => {

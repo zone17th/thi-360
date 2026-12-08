@@ -91,9 +91,9 @@ class ExamStructureFieldPassThroughTest {
                 new ExamOverviewRequest.Row("p", null, null, null, 9, null, null)));
         assertThat(propagated.parts().getFirst().questionCount()).isEqualTo(9);
         assertThat(propagated.parts().getFirst().sections().getFirst().questionCount()).isEqualTo(9);
-        assertIntact(propagated, "overview: propagated count rebuilds the section", false);
-        // The overview never rewrites segment ranges; the declared list is carried through unchanged.
-        assertThat(propagated.parts().getFirst().displaySegments()).isEqualTo(eight);
+        // UNI-1769: changing questionCount away from template displaySegments drops stale segments so saving passes validation.
+        assertThat(propagated.parts().getFirst().displaySegments()).isEmpty();
+        ExamStructureValidator.validate(propagated);
     }
 
     @Test

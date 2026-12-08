@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { subjectFormFor } from "../subject-forms/registry";
-import type { RowContext } from "../subject-forms/row-list-model";
 import { evenSplit, replaceWithSplit, splitBlock, splitChoices, splitIssues, splitState } from "../subject-forms/row-split";
 import { block, section, setBlock } from "./subject-form-builders";
 
-const context = (over: Partial<RowContext> = {}): RowContext => ({ scope: "SUBJECT", reviewMode: false, template: null, ...over });
 const hscaEnglish = subjectFormFor("HSCA", "ANH")!;
 const ids = () => {
   let next = 0;
@@ -76,18 +74,10 @@ describe("row-split: dòng con (R-7 bảng Trường của dòng con)", () => {
     expect(missing.every((child) => !("shuffleUnits" in child) || child.shuffleUnits === undefined)).toBe(true);
   });
 
-  it("chép mọi trường lọc: nhãn, phạm vi, hình dạng câu, định dạng đáp án, cách chấm dự kiến", () => {
-    const scope = { nodeIds: ["n1"] };
-    const source = block("r", { questionCount: 8, tagCodes: ["T"], knowledgeScope: scope, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" }, childAnswerType: null });
-    for (const child of splitBlock(source, [4, 4], ids())) {
-      expect(child).toMatchObject({ tagCodes: ["T"], knowledgeScope: scope, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
-    }
-  });
-
-  it("plain (H-SCA Tiếng Anh, uniworkos 1759, 1761): giữ hình dạng câu, định dạng đáp án, điểm, cách chấm; không mang nhãn, phạm vi", () => {
+  it("mặc định (uniworkos 1759): tách dòng giữ hình dạng câu, định dạng đáp án, điểm, cách chấm; không mang nhãn, phạm vi hay ma trận", () => {
     const source = block("r", { questionCount: 8, requiredPointsPerQuestion: 0.25, tagCodes: ["T"], knowledgeScope: { nodeIds: ["n1"] }, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" }, childAnswerType: null });
-    for (const child of splitBlock(source, [4, 4], ids(), true)) {
-      expect(child).toMatchObject({ tagCodes: [], knowledgeScope: null, requiredPointsPerQuestion: 0.25, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
+    for (const child of splitBlock(source, [4, 4], ids())) {
+      expect(child).toMatchObject({ tagCodes: [], knowledgeScope: null, matrix: null, requiredPointsPerQuestion: 0.25, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
     }
   });
 
@@ -106,14 +96,14 @@ describe("row-split: dòng con (R-7 bảng Trường của dòng con)", () => {
 
 describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
   const reading = setBlock("read", 4, 10, { name: "Doc" });
-  const state = (target = reading, over: Partial<RowContext> = {}, subject = section("s", "ANH", [target])) => splitState(target, subject, hscaEnglish, context(over));
+  const state = (target = reading, subject = section("s", "ANH", [target])) => splitState(target, subject, hscaEnglish);
 
   it("H-SCA Anh tách được dòng Đọc 4 × 10; cặp không đăng ký (HSA Văn, V-SAT Anh) không có nút", () => {
     expect(state()).toEqual({ status: "OPEN", units: 4 });
-    expect(splitState(reading, section("s", "VAN", [reading]), subjectFormFor("HSA", "VAN")!, context())).toEqual({ status: "HIDDEN" });
-    expect(splitState(reading, section("s", "ANH", [reading]), subjectFormFor("VSAT", "ANH")!, context())).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "VAN", [reading]), subjectFormFor("HSA", "VAN")!)).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "ANH", [reading]), subjectFormFor("VSAT", "ANH")!)).toEqual({ status: "HIDDEN" });
     // V-ACT Tư duy khoa học là MT từ uniworkos 1767: không còn tách dòng.
-    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!, context())).toEqual({ status: "HIDDEN" });
+    expect(splitState(reading, section("s", "SCIENTIFIC_THINKING", [reading]), subjectFormFor("VACT", "SCIENTIFIC_THINKING")!)).toEqual({ status: "HIDDEN" });
     // Dòng chỉ có một đơn vị không còn gì để chia.
     expect(state(setBlock("one", 1, 10))).toEqual({ status: "HIDDEN" });
   });
@@ -126,9 +116,9 @@ describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
     const quota = { id: "q", name: "Q", nodeIds: ["n"], count: 2, enforcement: "REQUIRED" as const };
     expect(state(setBlock("t", 4, 10, { topicQuotas: [quota] }))).toEqual(locked);
     const referenced = setBlock("g", 4, 10);
-    expect(state(referenced, {}, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["g"] }] }))).toEqual(locked);
+    expect(state(referenced, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["g"] }] }))).toEqual(locked);
     // Chỉ tiêu mục không tham chiếu dòng này thì không khóa.
-    expect(state(referenced, {}, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["other"] }] }))).toEqual({ status: "OPEN", units: 4 });
+    expect(state(referenced, section("s", "ANH", [referenced], { topicQuotas: [{ ...quota, groupIds: ["other"] }] }))).toEqual({ status: "OPEN", units: 4 });
   });
 
   it("flexibleAndOmittedLocked: chùm cỡ linh hoạt và dòng đang tạm bỏ qua khóa nút tách kèm lý do riêng", () => {
@@ -138,10 +128,7 @@ describe("row-split: khi nào được tách (R-7, AC 22, AC 51 e, h)", () => {
     expect(state(omitted)).toEqual({ status: "LOCKED", reason: "rowOmitted" });
   });
 
-  it("khóa dòng (H42) và khóa dạng khóa nút tách; bài PART từ cùng mẫu tách được", () => {
-    const template = { fixedBlockCounts: true, omittedLocked: null, parts: [] };
-    expect(state(reading, { template })).toEqual({ status: "LOCKED", reason: "rowCounts" });
-    expect(state(reading, { template, scope: "PART" })).toEqual({ status: "OPEN", units: 4 });
-    expect(state(setBlock("t", 4, 10, { answerTypeLocked: true }))).toEqual({ status: "LOCKED", reason: "answerType" });
+  it("dòng mang answerTypeLocked từ bản nháp cũ vẫn tách được (UNI-1769)", () => {
+    expect(state(setBlock("t", 4, 10, { answerTypeLocked: true }))).toEqual({ status: "OPEN", units: 4 });
   });
 });

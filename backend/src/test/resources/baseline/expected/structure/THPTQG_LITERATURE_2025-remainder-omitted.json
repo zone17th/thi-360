@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "ad7d95bad8524d335175ef596b411a94c04a33a0e94aa600e13b4cd3d731b1b7",
+  "checkFingerprint" : "58b0de5d9fbd0faf8650125764f75d8e387085442d8da3875104a5944df0c98b",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:10",
@@ -40,31 +40,11 @@
           "childAnswerType" : "ESSAY",
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000003",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:2"
-            }, {
-              "code" : "VD",
-              "value" : "n:1"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Đọc hiểu",
           "omitted" : false,
           "questionCount" : "n:5",
           "questionType" : "QUESTION_SET",
-          "requiredPointsPerQuestion" : "n:0.8",
+          "requiredPointsPerQuestion" : "n:1.6666666667",
           "setCount" : "n:1",
           "setSize" : "n:5",
           "shuffleEditable" : false,
@@ -82,7 +62,7 @@
           "omitted" : false,
           "questionCount" : "n:1",
           "questionType" : "ESSAY",
-          "requiredPointsPerQuestion" : "n:2",
+          "requiredPointsPerQuestion" : "n:1.6666666667",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
@@ -118,5 +98,5 @@
   }, {
     "status" : "n:200"
   } ],
-  "structureHash" : "a5cc8f6607eff56a0eb73a27d9c496016bc5125befaaa2fad0277f9d328d583f"
+  "structureHash" : "2da332269d4af4f9cdbc5db80b37a6d32df77719a95f9a4d7498259a36a79d8a"
 }

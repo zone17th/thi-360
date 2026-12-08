@@ -38,24 +38,16 @@ public class ExamCheckValidity {
     /**
      * SQL for the template policy of the exam aliased {@code e}: only the non-default flags, {@code '{}'} when the
      * exam has the default policy. {@code unpublishable}: the standard default SUBJECT template of its kind and
-     * subject has {@code publishable = false}; {@code fixedCounts}, {@code fixedBlockCounts}, {@code omittedLocked}:
-     * the template it was loaded from has that lock; {@code lockHash}: a hash of that template's structure while it
-     * has any lock, so an in-place change of locked counts is detected too (FU-BE15-R2-4). A saved check records the
-     * policy only when it is not the default, so checks saved before the flags existed keep their meaning.
-     * <p>
-     * Templates identify a kind and a subject by code and exams by catalog item id. The catalog tables are not read
-     * here: the (few) unpublishable templates are read once, their codes are resolved to item ids through
-     * {@link CatalogLookup}, and the exam's own ids are compared with those literals.
+     * subject has {@code publishable = false}; {@code omittedLocked}: the template it was loaded from locks V1-omitted
+     * groups; {@code lockHash}: a hash of that template's structure while {@code omitted_locked} is on.
      */
     String currentPolicy(String e) {
         String loaded = "SELECT 1 FROM exam.exam_template ft WHERE ft.code = " + e + ".template_code AND ";
         return "jsonb_strip_nulls(jsonb_build_object("
                 + "'unpublishable', " + unpublishable(e) + ", "
-                + "'fixedCounts', CASE WHEN EXISTS (" + loaded + "ft.fixed_counts) THEN true END, "
-                + "'fixedBlockCounts', CASE WHEN EXISTS (" + loaded + "ft.fixed_block_counts) THEN true END, "
                 + "'omittedLocked', CASE WHEN EXISTS (" + loaded + "ft.omitted_locked) THEN true END, "
                 + "'lockHash', (SELECT md5(ft.structure::text) FROM exam.exam_template ft WHERE ft.code = "
-                + e + ".template_code AND (ft.fixed_counts OR ft.fixed_block_counts OR ft.omitted_locked))))";
+                + e + ".template_code AND ft.omitted_locked)))";
     }
 
     /**
@@ -153,27 +145,9 @@ public class ExamCheckValidity {
         return !rows.isEmpty() && Boolean.TRUE.equals(rows.getFirst());
     }
 
-    /**
-     * SQL boolean (FTM R-12, AC-58): the saved whole-exam result of run {@code r} was not evaluated under the current
-     * rules ({@link ExamCheckRulesStamp}) and the rules apply to exam {@code e}: a standard exam of a kind that has
-     * subject limits whose structure {@code s} holds a section of a limited subject in {@code sections},
-     * {@code subjectPool} or {@code options[].sections} (the arrays {@link ExamCheckRules} reads; the blocks of a
-     * SUBJECT option have no stored subject code and are in neither).
-     */
+    /** Subject-form template limits were removed (UNI-1769); no saved check is invalidated by them. */
     String rulesChanged(String r, String e, String s) {
-        Map<String, UUID> kinds = idsByCode("EXAM");
-        String kindIds = SubjectFormLimits.kinds().stream().sorted().filter(kinds::containsKey)
-                .map(code -> "'" + kinds.get(code) + "'::uuid").collect(java.util.stream.Collectors.joining(", "));
-        if (kindIds.isEmpty()) return "false";
-        // Constant codes only: no user input reaches this SQL.
-        String subjects = SubjectFormLimits.subjects().stream().sorted()
-                .map(code -> "@.subjectCode == \"" + code + "\"").collect(java.util.stream.Collectors.joining(" || "));
-        String arrays = "exists(@.sections[*] ? (" + subjects + ")) || exists(@.subjectPool[*] ? (" + subjects + "))"
-                + " || exists(@.options[*].sections[*] ? (" + subjects + "))";
-        return "(" + r + ".result->>'" + ExamCheckRulesStamp.KEY + "' IS DISTINCT FROM '" + ExamCheckRulesStamp.CURRENT + "'"
-                + " AND COALESCE(" + e + ".build_mode, 'STANDARD') <> 'REVIEW'"
-                + " AND " + e + ".kind_item_id IN (" + kindIds + ")"
-                + " AND jsonb_path_exists(" + s + ".parts, '$.parts[*] ? (" + arrays + ")'))";
+        return "false";
     }
 
     /**

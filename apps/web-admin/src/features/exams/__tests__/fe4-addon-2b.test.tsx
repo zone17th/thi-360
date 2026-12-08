@@ -462,8 +462,8 @@ async function textOf(issue: CheckIssue, options?: { en?: boolean }) {
   return text;
 }
 
-describe("câu chữ của ba mã kiểm tra mới", () => {
-  const NEW_CODES = ["TEMPLATE_NOT_PUBLISHABLE", "STRUCTURE_COUNT_LOCKED", "TOPIC_QUOTA_MAPPING_MISSING"] as const;
+describe("câu chữ của các mã kiểm tra", () => {
+  const NEW_CODES = ["TEMPLATE_NOT_PUBLISHABLE", "TOPIC_QUOTA_MAPPING_MISSING"] as const;
 
   it("mỗi mã có câu riêng vi và en, khác câu INFO_MISSING", () => {
     const viIssue = vi_.exams.review.issue as Record<string, string>;
@@ -483,35 +483,6 @@ describe("câu chữ của ba mã kiểm tra mới", () => {
     // Nhóm của vấn đề → liên kết ?block=<id> (bước Cấu trúc mở đúng nhóm); mức môn → ?section=.
     expect(issueStructureHref(EXAM_ID, issue)).toBe(`/exams/${EXAM_ID}/structure?block=b1`);
     expect(issueStructureHref(EXAM_ID, { ...issue, blockId: null })).toBe(`/exams/${EXAM_ID}/structure?section=s1`);
-  });
-
-  it("STRUCTURE_COUNT_LOCKED: câu nêu số của mẫu và số hiện có", async () => {
-    const text = await textOf(
-      issueOf({ code: "STRUCTURE_COUNT_LOCKED", group: "STRUCTURE", blockId: null, blockName: null, required: 12, available: 10 }),
-    );
-    expect(text).toContain("12");
-    expect(text).toContain("10");
-    expect(text).toContain("Tiếng Việt");
-  });
-
-  it("STRUCTURE_COUNT_LOCKED không có chỗ nào (môn thiếu khỏi đề): câu nêu cả bài, không để trống trước dấu hai chấm", async () => {
-    const issue = issueOf({
-      code: "STRUCTURE_COUNT_LOCKED",
-      group: "STRUCTURE",
-      partId: null,
-      partName: null,
-      sectionId: null,
-      subjectCode: null,
-      blockId: null,
-      blockName: null,
-      required: 12,
-      available: 10,
-    });
-
-    expect(await textOf(issue)).toBe("Mẫu đã khóa số câu của cả bài: mẫu yêu cầu 12 câu, hiện 10 câu. Đưa số câu về 12.");
-    expect(await textOf(issue, { en: true })).toBe(
-      "The template locks the question count of the whole exam: 12 required, currently 10. Restore 12.",
-    );
   });
 
   it("SUBJECT_CHOICE_COUNTS_INVALID: câu mở đầu bằng tên phần, không in khóa {part}", async () => {

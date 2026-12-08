@@ -104,14 +104,14 @@ describe("Chặn lưu của MT/DS (FTM R-15)", () => {
     expect(putCalls(server)).toHaveLength(0);
   });
 
-  // Ngữ văn dùng ô số thường (không nhập %, R-17), Sử vẫn dùng ô Số câu / Tỷ lệ: cả hai phải giữ chữ sai làm lỗi nhập thô.
+  // Ngữ văn (SPT) dùng ô số thường (không nhập %, R-17), Sử (V-SAT) dùng ô Số câu / Tỷ lệ: cả hai phải giữ chữ sai làm lỗi nhập thô.
   it.each([
-    ["Ngữ văn (ô số thường)", "sec-van", "VAN", "van"],
-    ["Lịch sử (ô Số câu / Tỷ lệ)", "sec-su", "SU", "su"],
-  ])("(c) %s: đóng dòng không làm mất lỗi nhập thô; Hủy thay đổi xóa đúng lỗi đó và Kiểm tra cấu trúc hợp lệ", async (_label, sectionId, subject, prefix) => {
+    ["Ngữ văn (ô số thường)", "SPT", "sec-van", "VAN", "van"],
+    ["Lịch sử (ô Số câu / Tỷ lệ)", "VSAT", "sec-su", "SU", "su"],
+  ])("(c) %s: đóng dòng không làm mất lỗi nhập thô; Hủy thay đổi xóa đúng lỗi đó và Kiểm tra cấu trúc hợp lệ", async (_label, kind, sectionId, subject, prefix) => {
     const user = userEvent.setup();
     const sptParts = [wirePart([wireSection(sectionId, subject, [wireBlock(`${prefix}-r1`, { name: `${prefix} dong 1`, questionCount: 5 }), wireBlock(`${prefix}-r2`, { name: `${prefix} dong 2`, questionCount: 5 })])])];
-    const { server } = boot({ kind: "SPT", parts: sptParts });
+    const { server } = boot({ kind, parts: sptParts });
     openStructure(`?section=${sectionId}`);
     await user.click(await screen.findByRole("button", { name: new RegExp(`Sửa dòng ${prefix} dong 1`) }));
     const field = screen.getByRole("textbox", { name: /^Số câu/ });
@@ -139,7 +139,7 @@ describe("Chặn lưu của MT/DS (FTM R-15)", () => {
     const user = userEvent.setup();
     const hoaUnfit = wireSection("sec-hoa", "HOA", [
       wireBlock("sec-hoa-single", { name: "sec-hoa don", questionCount: 13 }),
-      wireBlock("sec-hoa-set", { name: "sec-hoa chum", questionType: "QUESTION_SET", setCount: 3, setSize: 3, questionCount: 9 }),
+      wireBlock("sec-hoa-set", { name: "sec-hoa chum", questionType: "QUESTION_SET", setCount: 1, setSize: 3, questionCount: 4 }),
       wireBlock("sec-hoa-fill", { name: "sec-hoa dien", questionType: "SHORT_ANSWER", questionCount: 1 }),
     ]);
     const parts = qdaParts({ toanFirst: 0 });
@@ -178,18 +178,18 @@ describe("Chặn lưu của MT/DS (FTM R-15)", () => {
     for (const id of ["sec-ly", "sec-hoa", "sec-toan"]) expect(withoutMappingDefaults(sent[id])).toEqual(withoutMappingDefaults(before[id]));
   });
 
-  it("(a) môn Hóa hợp lệ ở cạnh môn Lý lỗi: chỉ Lý bị chặn; sửa Lý thì lưu được", async () => {
+  it("(a) môn Hóa hợp lệ ở cạnh môn Lý lỗi (0 chùm): chỉ Lý bị chặn; sửa Lý thì lưu được", async () => {
     const user = userEvent.setup();
     const parts = qdaParts();
     const { server } = boot({ parts });
     openStructure("?section=sec-ly");
     const input = await lySetsInput();
     await user.clear(input);
-    await user.type(input, "3");
+    await user.type(input, "0");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     expect(putCalls(server)).toHaveLength(0);
     await user.clear(input);
-    await user.type(input, "2");
+    await user.type(input, "3");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     expect(withoutMappingDefaults(sectionsOf(putCalls(server)[0]!.body)["sec-hoa"])).toEqual(withoutMappingDefaults(wireScience("sec-hoa", "HOA")));
@@ -197,10 +197,9 @@ describe("Chặn lưu của MT/DS (FTM R-15)", () => {
 });
 
 /**
- * CR-2 AC-7, AC-9 (FTM AC 35 phần QDA, AC 59): luật MT thật của `matrix-blocking.ts` (giới hạn R-12) trên `StructureEditor` thật, với màn MT
- * thật.
+ * Luật chặn lưu thật của `matrix-blocking.ts` (ràng buộc cấu trúc thực: số chùm >= 1; UNI-1769 bỏ giới hạn mẫu 1..2).
  */
-describe("Chặn lưu của MT thật: giới hạn R-12 (CR-2)", () => {
+describe("Chặn lưu của MT thật: ràng buộc số chùm tối thiểu >= 1 (UNI-1769)", () => {
   const science = (id: string, subject: string, sets = 1) => wireQdaScience(id, subject, { sets });
   const typeSets = async (user: UserEvent, value: string) => {
     const input = await screen.findByRole("textbox", { name: SETS_INPUT_NAME });
@@ -208,12 +207,12 @@ describe("Chặn lưu của MT thật: giới hạn R-12 (CR-2)", () => {
     await user.type(input, value);
   };
 
-  it("matrixLimitsBlockAllSaves: Lý 2 → 3 chùm rồi rời bước: Lưu và chuyển, Tiếp tục không gửi request, focus về ô Số chùm của Lý", async () => {
+  it("matrixMinBlocksAllSaves: Lý 2 → 0 chùm rồi rời bước: Lưu và chuyển, Tiếp tục không gửi request, focus về ô Số chùm của Lý", async () => {
     const user = userEvent.setup();
     const { server } = boot({ parts: [wirePart([science("sec-ly", "LY", 2), science("sec-hoa", "HOA")])] });
     openStructure("?section=sec-ly");
-    await typeSets(user, "3");
-    expect(await screen.findByText("Số chùm từ 1 đến 2")).toBeInTheDocument();
+    await typeSets(user, "0");
+    expect(await screen.findByText("Ít nhất 1 chùm")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quay lại" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Lưu và chuyển" }));
@@ -227,27 +226,32 @@ describe("Chặn lưu của MT thật: giới hạn R-12 (CR-2)", () => {
     expect(routerMock.push).not.toHaveBeenCalled();
   });
 
-  it("lỗi của môn MT chưa mở chặn Lưu từ môn khác và đưa tới ô lỗi; sửa đúng thì lưu được, môn khác không đổi", async () => {
+  it("lỗi của môn MT chưa mở chặn Lưu từ môn khác và đưa tới ô lỗi; sửa đúng (3 chùm) thì lưu được, môn khác không đổi", async () => {
     const user = userEvent.setup();
     const { server } = boot({ parts: [wirePart([science("sec-ly", "LY"), science("sec-hoa", "HOA")])] });
     openStructure("?section=sec-ly");
-    await typeSets(user, "3");
+    await typeSets(user, "0");
     await user.click(within(await screen.findByRole("navigation", { name: "Cấu trúc" })).getByRole("button", { name: /HOA/ }));
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(window.location.search).toBe("?section=sec-ly"));
     expect(putCalls(server)).toHaveLength(0);
-    await typeSets(user, "2");
-    await waitFor(() => expect(screen.queryByText("Số chùm từ 1 đến 2")).toBeNull());
+    await typeSets(user, "3");
+    await waitFor(() => expect(screen.queryByText("Ít nhất 1 chùm")).toBeNull());
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const sent = sectionsOf(putCalls(server)[0]!.body);
-    expect((sent["sec-ly"]!.blocks as Wire[])[1]).toMatchObject({ setCount: 2, questionCount: 6 });
+    expect((sent["sec-ly"]!.blocks as Wire[])[1]).toMatchObject({ setCount: 3, questionCount: 9 });
     expect((sent["sec-hoa"]!.blocks as Wire[])[1]).toMatchObject({ setCount: 1, questionCount: 3 });
   });
 
-  it("legacyViolationOpensDefault: bài QDA cũ lưu nháp 3 chùm ở Lý mở MD kèm dòng chữ; Hóa vẫn lưu được; Lưu gửi Lý như đã nạp", async () => {
+  it("legacyViolationOpensDefault: bài QDA cũ có nhóm chùm lệch số câu mở MD kèm dòng chữ; Hóa vẫn lưu được", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ parts: [wirePart([science("sec-ly", "LY", 3), science("sec-hoa", "HOA")])] });
+    const mismatchedLy = wireSection("sec-ly", "LY", [
+      wireBlock("sec-ly-single", { name: "sec-ly don", questionCount: 14 }),
+      wireBlock("sec-ly-set", { name: "sec-ly chum", questionType: "QUESTION_SET", setCount: 1, setSize: 3, questionCount: 4 }),
+      wireBlock("sec-ly-fill", { name: "sec-ly dien", questionType: "SHORT_ANSWER", questionCount: 1 }),
+    ]);
+    const { server } = boot({ parts: [wirePart([mismatchedLy, science("sec-hoa", "HOA")])] });
     openStructure("?section=sec-ly");
     expect(await screen.findByTestId("full-form-notice")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Thêm nhóm/ })).toBeInTheDocument();
@@ -259,7 +263,7 @@ describe("Chặn lưu của MT thật: giới hạn R-12 (CR-2)", () => {
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const sent = sectionsOf(putCalls(server)[0]!.body);
-    expect((sent["sec-ly"]!.blocks as Wire[])[1]).toMatchObject({ setCount: 3, setSize: 3, questionCount: 9 });
+    expect((sent["sec-ly"]!.blocks as Wire[])[1]).toMatchObject({ setCount: 1, setSize: 3, questionCount: 4 });
     expect((sent["sec-hoa"]!.blocks as Wire[])[2]).toMatchObject({ questionCount: 2 });
   });
 });

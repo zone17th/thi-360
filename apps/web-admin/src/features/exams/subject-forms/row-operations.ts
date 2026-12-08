@@ -14,11 +14,11 @@ export function partRowLimitReached(part: ExamPart, rules: ExamKindStructureRule
   return partRowCount(part) >= maxPartRows(rules);
 }
 
-/** Tạo dòng trống 1 câu cho form `FULL` theo dạng đầu tiên và điểm mặc định của kỳ. */
-export function newFullRow(section: ExamSection, name: string, rules: ExamKindStructureRules | null): QuestionBlock {
+/** Tạo dòng trống 1 câu theo dạng đầu tiên và điểm mặc định của kỳ (`plain`: không gắn sẵn điểm mỗi câu). */
+export function newFullRow(section: ExamSection, name: string, rules: ExamKindStructureRules | null, plain = false): QuestionBlock {
   const allowed = allowedAnswerTypes(rules);
   const questionType = allowed[0] ?? "SINGLE_CHOICE";
-  const lastPoints = section.blocks.at(-1)?.requiredPointsPerQuestion ?? null;
+  const lastPoints = plain ? null : (section.blocks.at(-1)?.requiredPointsPerQuestion ?? null);
   return {
     id: draftId("blk"),
     name,
@@ -26,7 +26,7 @@ export function newFullRow(section: ExamSection, name: string, rules: ExamKindSt
     questionCount: 1,
     setCount: null,
     setSize: null,
-    requiredPointsPerQuestion: rules?.pointsPerQuestion ?? lastPoints,
+    requiredPointsPerQuestion: plain ? null : (rules?.pointsPerQuestion ?? lastPoints),
     knowledgeScope: null,
     tagCodes: [],
     matrix: null,
@@ -43,11 +43,14 @@ export function addFullRow(section: ExamSection, row: QuestionBlock): ExamSectio
 /**
  * Nhân bản dòng đứng ngay sau bản gốc; giữ `templateGroupCode` vì `ExamStructureValidator` không cấm trùng
  * và `ExamStructureOps.restoreBlock` tự bỏ mã mẫu khi id dòng chưa có trong bản lưu.
+ * `plain` (mặc định `true`, uniworkos 1759): bản sao giữ dạng, số câu, điểm, hình dạng câu; không tự mang điều kiện lọc
+ * (nhãn, phạm vi MAPID, ma trận, điều kiện từng chùm, chỉ tiêu chủ đề, quy tắc MAPID của dòng gốc).
  */
 export function duplicateFullRow(
   section: ExamSection,
   blockId: string,
   copyName: (sourceName: string) => string,
+  plain = true,
 ): { section: ExamSection; copy: QuestionBlock } | null {
   const index = section.blocks.findIndex((block) => block.id === blockId);
   if (index < 0) return null;
@@ -56,12 +59,39 @@ export function duplicateFullRow(
   copy.id = draftId("blk");
   copy.name = copyName(source.name);
   delete copy.positionRange;
-  if (copy.topicQuotas) {
+  if (plain) {
+    copy.tagCodes = [];
+    copy.knowledgeScope = null;
+    copy.matrix = null;
+    delete copy.slots;
+    delete copy.topicQuotas;
+    if (copy.childConditions) {
+      const typed = copy.childConditions
+        .filter((condition) => condition.answerType !== undefined)
+        .map((condition) => {
+          const clean = { ...condition, nodeIds: [] };
+          delete clean.difficultyCode;
+          return clean;
+        });
+      if (typed.length > 0) copy.childConditions = typed;
+      else delete copy.childConditions;
+    }
+  } else if (copy.topicQuotas) {
     copy.topicQuotas = copy.topicQuotas.map((quota) => ({ ...quota, id: draftId("tq") }));
   }
 
   const blocks = [...section.blocks];
   blocks.splice(index + 1, 0, copy);
+
+  if (plain) {
+    return {
+      copy,
+      section: {
+        ...section,
+        blocks,
+      },
+    };
+  }
 
   const copiedRules = (section.mapidRules ?? [])
     .filter((rule) => rule.groupId === blockId && rule.type !== "ONLY_IN_GROUP")

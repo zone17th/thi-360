@@ -266,7 +266,7 @@ public class ExamPreviewService {
         for (PreviewPart part : paper.parts()) parts.put(part.partId(), part);
         List<PreviewIssue> issues = new ArrayList<>();
         for (ExamPart part : document.parts()) {
-            Integer required = part.questionCountRequired() == null ? part.questionCount() : part.questionCountRequired();
+            Integer required = part.questionCount() != null ? part.questionCount() : part.questionCountRequired();
             if (required == null) continue;
             PreviewPart generated = parts.get(part.id());
             int actual = generated == null ? 0 : generated.blocks().stream().mapToInt(PreviewBlock::questionCount).sum();
@@ -618,7 +618,7 @@ public class ExamPreviewService {
             boolean shared = "SHARED".equals(exam.timing());
             int minutes = shared && exam.durationMinutes() != null ? exam.durationMinutes() : partMinutes;
             String pointsStatus = !"RAW".equals(exam.practiceScoring()) || exam.maxScore() == null
-                    ? "NOT_APPLICABLE" : totalPoints.compareTo(exam.maxScore()) == 0 ? "PASS" : "FAIL";
+                    ? "NOT_APPLICABLE" : !ExamCheckRules.differs(totalPoints, exam.maxScore()) ? "PASS" : "FAIL";
             List<PreviewCheck> checks = List.of(new PreviewCheck("NO_DUPLICATES", "PASS", BigDecimal.ZERO),
                     new PreviewCheck("SETS_INTACT", hasSet ? "PASS" : "NOT_APPLICABLE", null),
                     new PreviewCheck("TOTAL_POINTS", pointsStatus, totalPoints));

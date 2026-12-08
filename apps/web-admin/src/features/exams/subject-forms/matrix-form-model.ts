@@ -113,9 +113,12 @@ export function recomputeAnswerQuotas(quotas: AnswerQuotas | null, structure: Ma
   return { unit: "PERCENT", items: quotas.items.map((item, index) => ({ ...item, value: percents[index] ?? 0 })) };
 }
 
-/** Đồng bộ `answerQuotas` sau mọi thay đổi dòng thành phần; nếu có loại câu ngoài 3 loại chuẩn thì bỏ `answerQuotas` cấp mục để mỗi dòng tự quyết định loại câu. */
+/** Đồng bộ `answerQuotas` sau mọi thay đổi dòng thành phần; giữ nguyên chỉ tiêu dạng "Ít nhất" / có tập định dạng (ví dụ câu điền định lượng Khoa học TSA); nếu có loại câu ngoài 3 loại chuẩn thì bỏ `answerQuotas` cấp mục để mỗi dòng tự quyết định loại câu. */
 export function syncSectionAnswerQuotas(section: ExamSection, nextBlocks: readonly QuestionBlock[]): AnswerQuotas | null {
   if (section.answerQuotas === null) return null;
+  if (section.answerQuotas.items.some((item) => item.operator === "AT_LEAST" || (item.answerFormats?.length ?? 0) > 0)) {
+    return section.answerQuotas;
+  }
   const active = nextBlocks.filter((block) => !block.omitted);
   if (active.some((block) => !STANDARD_QUOTA_TYPES.has(block.questionType))) return null;
   return recomputeAnswerQuotas(section.answerQuotas, structureOf({ blocks: [...nextBlocks] }), section.questionCount);
@@ -182,8 +185,14 @@ function inferUniformPoints(blocks: readonly QuestionBlock[]): number | null {
 }
 
 /** Thêm một dòng thành phần mới vào cuối bảng Bước 1. */
-export function addMatrixBlock(section: ExamSection, questionType: QuestionType, name: string): ExamSection {
+export function addMatrixBlock(
+  section: ExamSection,
+  questionType: QuestionType,
+  name: string,
+  options: { childAnswerType?: QuestionType | null } = {},
+): ExamSection {
   const isSet = questionType === "QUESTION_SET";
+  const setChildType = options.childAnswerType !== undefined ? options.childAnswerType : "SINGLE_CHOICE";
   const block: QuestionBlock = {
     id: draftId("block"),
     name,
@@ -195,7 +204,7 @@ export function addMatrixBlock(section: ExamSection, questionType: QuestionType,
     knowledgeScope: null,
     tagCodes: [],
     matrix: null,
-    childAnswerType: isSet ? "SINGLE_CHOICE" : null,
+    childAnswerType: isSet ? setChildType : null,
     templateGroupCode: null,
     answerTypeLocked: false,
     shuffleUnits: true,
@@ -214,12 +223,15 @@ export function removeMatrixBlock(section: ExamSection, blockId: string): ExamSe
   );
 }
 
-/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn). */
+/** Đổi thứ tự xuất hiện của dòng trên đề (vô hiệu khi đang bật trộn lẫn toàn môn); bỏ qua dòng tạm bỏ qua (omitted) để lần bấm đầu đổi ngay thứ tự hiển thị. */
 export function moveMatrixBlock(section: ExamSection, blockId: string, offset: -1 | 1): ExamSection {
   if (section.mixBlocks === true) return section;
-  const index = section.blocks.findIndex((item) => item.id === blockId);
-  const target = index + offset;
-  if (index < 0 || target < 0 || target >= section.blocks.length) return section;
+  const activeIndices = section.blocks.flatMap((item, idx) => (item.omitted ? [] : [idx]));
+  const activePos = activeIndices.findIndex((idx) => section.blocks[idx]!.id === blockId);
+  const targetPos = activePos + offset;
+  if (activePos < 0 || targetPos < 0 || targetPos >= activeIndices.length) return section;
+  const index = activeIndices[activePos]!;
+  const target = activeIndices[targetPos]!;
   const next = [...section.blocks];
   const [moved] = next.splice(index, 1);
   next.splice(target, 0, moved!);
@@ -245,8 +257,9 @@ export function changeMatrixBlockType(
   section: ExamSection,
   blockId: string,
   nextType: QuestionType,
-  options: { nextName?: string } = {},
+  options: { nextName?: string; childAnswerType?: QuestionType | null } = {},
 ): ExamSection {
+  const setChildType = options.childAnswerType !== undefined ? options.childAnswerType : "SINGLE_CHOICE";
   const nextBlocks = section.blocks.map((item) => {
     if (item.id !== blockId) return item;
     const currentEffective = item.questionType ?? "SINGLE_CHOICE";
@@ -266,7 +279,7 @@ export function changeMatrixBlockType(
         setCount: 1,
         setSize: 3,
         questionCount: 3,
-        childAnswerType: "SINGLE_CHOICE" as const,
+        childAnswerType: setChildType,
       };
     }
     delete base.childConditions;
@@ -336,8 +349,17 @@ function templateSectionsOf(template: ExamTemplate): ExamTemplateSection[] {
   const result: ExamTemplateSection[] = [];
   for (const part of template.parts) {
     if (part.sections) result.push(...part.sections);
+    const branchSubject = part.sections?.[0]?.subjectCode ?? template.subjectCode ?? null;
     for (const option of part.options ?? []) {
-      if (option.subjectChoice?.sections) result.push(...option.subjectChoice.sections);
+      if (option.subjectChoice?.sections) {
+        result.push(...option.subjectChoice.sections);
+      } else if (option.kind === "BRANCH" && option.blocks?.length && branchSubject) {
+        result.push({
+          subjectCode: branchSubject,
+          questionCount: option.subjectCounts?.[0] ?? null,
+          blocks: option.blocks,
+        });
+      }
     }
   }
   return result;
@@ -352,12 +374,12 @@ function fromTemplateBlock(tpl: ExamTemplateBlock, reusedId: string): QuestionBl
     requiredPointsPerQuestion: tpl.requiredPointsPerQuestion,
     setCount: tpl.setCount ?? null,
     setSize: tpl.setSize ?? null,
-    knowledgeScope: tpl.knowledgeScope ?? null,
+    knowledgeScope: null,
     tagCodes: [],
-    matrix: tpl.matrix ?? null,
+    matrix: null,
     childAnswerType: tpl.childAnswerType ?? null,
     templateGroupCode: tpl.templateGroupCode ?? null,
-    answerTypeLocked: tpl.answerTypeLocked ?? false,
+    answerTypeLocked: false,
     ...(tpl.expectedScoring ? { expectedScoring: tpl.expectedScoring } : {}),
     shuffleUnits: true,
     shuffleEditable: false,
@@ -394,16 +416,35 @@ export function resolveMatrixDefaultSnapshot(
       ...standard.filter((item) => item.scope !== "SUBJECT"),
     );
   }
+  const baseline = findBaselineSection(baselineParts, section.id);
+  const groupCodes = new Set(
+    [...section.blocks, ...(baseline?.blocks ?? [])]
+      .map((item) => item.templateGroupCode)
+      .filter((code): code is string => Boolean(code)),
+  );
   for (const candidate of candidates) {
-    const tplSections = templateSectionsOf(candidate);
+    const tplSections = templateSectionsOf(candidate).filter((item) => (item.blocks?.length ?? 0) > 0);
+    const sameSubject = tplSections.filter((item) => item.subjectCode === section.subjectCode);
     const matched =
-      tplSections.find((item) => item.sectionId && item.sectionId === section.id && (item.blocks?.length ?? 0) > 0) ??
-      tplSections.find((item) => item.subjectCode === section.subjectCode && (item.blocks?.length ?? 0) > 0);
-    if (matched?.blocks?.length) {
+      tplSections.find((item) => item.sectionId && item.sectionId === section.id) ??
+      (groupCodes.size > 0
+        ? sameSubject.find((item) => item.blocks?.some((block) => block.templateGroupCode != null && groupCodes.has(block.templateGroupCode)))
+        : undefined) ??
+      (sameSubject.length === 1 ? sameSubject[0] : undefined);
+    const omittedCodes = new Set(
+      (matched?.omittedBlocks ?? [])
+        .map((item) => item.templateGroupCode)
+        .filter((code): code is string => Boolean(code)),
+    );
+    const activeTplBlocks = (matched?.blocks ?? []).filter(
+      (tpl) => tpl.omitted !== true && !(tpl.templateGroupCode && omittedCodes.has(tpl.templateGroupCode)),
+    );
+    if (matched && activeTplBlocks.length > 0) {
       const usedIds = new Set<string>();
-      const blocks = matched.blocks.map((tpl) => {
+      const blocks = activeTplBlocks.map((tpl) => {
         const reusable = section.blocks.find(
           (existing) =>
+            !existing.omitted &&
             !usedIds.has(existing.id) &&
             ((tpl.templateGroupCode && existing.templateGroupCode === tpl.templateGroupCode && (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")) ||
               (existing.questionType ?? "SINGLE_CHOICE") === (tpl.questionType ?? "SINGLE_CHOICE")),
@@ -412,16 +453,27 @@ export function resolveMatrixDefaultSnapshot(
         usedIds.add(id);
         return fromTemplateBlock(tpl, id);
       });
+      // Giữ lại các dòng Tự luận tạm bỏ qua đang gắn với mục (SPT V1) để khôi phục mặc định không làm mất dòng tham chiếu.
+      const omitted = section.blocks.filter((item) => item.omitted === true);
       return {
-        blocks,
+        blocks: [...blocks, ...omitted],
         answerQuotas: matched.answerQuotas ?? section.answerQuotas,
       };
     }
   }
-  const baseline = findBaselineSection(baselineParts, section.id);
   if (baseline && baseline.blocks.length > 0) {
     return {
-      blocks: baseline.blocks.map((item) => ({ ...item, tagCodes: [...item.tagCodes] })),
+      blocks: baseline.blocks.map((item) => {
+        const clean: QuestionBlock = {
+          ...item,
+          tagCodes: [],
+          knowledgeScope: null,
+          matrix: null,
+        };
+        delete clean.slots;
+        delete clean.topicQuotas;
+        return clean;
+      }),
       answerQuotas: baseline.answerQuotas,
       ...(baseline.mixBlocks === true ? { mixBlocks: true } : {}),
     };
@@ -443,8 +495,8 @@ export type MatrixDimensionKey = "grade" | "difficulty";
 const DIMENSION_FIELD = { grade: "byGrade", difficulty: "byDifficulty" } as const;
 const ENFORCEMENT_FIELD = { grade: "gradeEnforcement", difficulty: "difficultyEnforcement" } as const;
 
-export function initialEnforcement(mode: "FIXED_REQUIRED" | "DECLARED_REQUIRED" | "FIXED_REFERENCE" | "REFERENCE_WITH_APPLY"): QuotaEnforcement | undefined {
-  return mode === "FIXED_REFERENCE" || mode === "REFERENCE_WITH_APPLY" ? "REFERENCE" : undefined;
+export function initialEnforcement(defaultEnforcement: QuotaEnforcement): QuotaEnforcement | undefined {
+  return defaultEnforcement === "REFERENCE" ? "REFERENCE" : undefined;
 }
 
 interface MatrixCellEdit {

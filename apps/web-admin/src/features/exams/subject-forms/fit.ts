@@ -1,6 +1,5 @@
 import { mapidViewMode } from "../mapid-rules";
 import type { BlockMatrix, ExamSection, KnowledgeScope, QuestionBlock, TopicQuota } from "../types";
-import { limitsOfEntry, limitViolations } from "./limits";
 import type { SubjectFormEntry } from "./registry";
 
 export type FitReason =
@@ -28,7 +27,6 @@ export type FitReason =
   | "ANSWER_QUOTAS_SHAPE"
   /** Nhóm chùm cỡ cố định có `setCount` ≤ 0 hoặc số câu khác số chùm × cỡ chùm. */
   | "SET_SIZE_MISMATCH"
-  | "LIMITS_VIOLATED"
   /** DS: nhóm có điều kiện mà màn sửa dòng không có mục tương ứng. */
   | "ROW_CONDITION_UNSUPPORTED"
   /** MT: mục có phân bố theo năng lực (V-ACT Tư duy khoa học đề cũ, uniworkos 1767); MT không có ô năng lực. */
@@ -45,7 +43,7 @@ export interface FitContext {
 
 const FITS: FitResult = { fits: true };
 
-const CHILD_CONDITION_PAIRS: readonly string[] = ["SP2E:ANH", "VSAT:ANH", "TSA:VAN"];
+const CHILD_CONDITION_PAIRS: readonly string[] = ["SP2E:ANH", "VSAT:ANH"];
 
 const unfit = (reason: FitReason): FitResult => ({ fits: false, reason });
 
@@ -153,8 +151,6 @@ function matrixFormReason(section: ExamSection, entry: SubjectFormEntry, context
   }
   if (!answerQuotasFit(section)) return "ANSWER_QUOTAS_SHAPE";
   if (section.blocks.some(setSizeMismatch)) return "SET_SIZE_MISMATCH";
-  const limits = limitsOfEntry(entry);
-  if (limits && limitViolations(section, limits).length > 0) return "LIMITS_VIOLATED";
   return null;
 }
 

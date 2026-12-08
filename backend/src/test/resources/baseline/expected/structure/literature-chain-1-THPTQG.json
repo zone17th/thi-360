@@ -17,7 +17,7 @@
   },
   "step" : "new",
   "stored" : {
-    "checkFingerprint" : "9b4cd37123ee1cbbc7a510183988918cf1bf041c9fb3fd3e1aed37561d228f98",
+    "checkFingerprint" : "30ee182cc9cf411c791f3ecce222fb0e5f7b84e56857058d76efd6c8a7d64835",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -41,26 +41,6 @@
             "childAnswerType" : "ESSAY",
             "childConditions" : [ ],
             "id" : "ba5e0000-0000-7000-9000-000000000003",
-            "matrix" : {
-              "basis" : "QUESTION",
-              "byCompetency" : [ ],
-              "byDifficulty" : [ {
-                "code" : "NB",
-                "value" : "n:2"
-              }, {
-                "code" : "TH",
-                "value" : "n:2"
-              }, {
-                "code" : "VD",
-                "value" : "n:1"
-              } ],
-              "byGrade" : [ ],
-              "cells" : [ ],
-              "difficultyEnforcement" : "REFERENCE",
-              "gradeEnforcement" : "REFERENCE",
-              "mode" : "SEPARATE",
-              "unit" : "COUNT"
-            },
             "name" : "Đọc hiểu",
             "omitted" : false,
             "questionCount" : "n:5",
@@ -113,7 +93,7 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "9e6bdea9ef39dd2a66dcab5fdccea6a470515cbe333d7d1813944b60ed66fde3"
+    "structureHash" : "f4a060a6ce9f0bdff9611d86df084611cd55adbad535bf805ae81cb1779da32a"
   },
   "verdict" : {
     "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "ERROR TEMPLATE_NOT_PUBLISHABLE" ],
@@ -138,7 +118,7 @@
   },
   "step" : "off",
   "stored" : {
-    "checkFingerprint" : "a3772d05ec3ddf5f2fabcebfc2ef3dcebf87f3c22581aaf7eb2e964d386a154d",
+    "checkFingerprint" : "70b339ff35d8940d5421df89499c26784a170cc3307eb998bcea0d6fa2cb1ab2",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -163,31 +143,11 @@
             "childAnswerType" : "ESSAY",
             "childConditions" : [ ],
             "id" : "ba5e0000-0000-7000-9000-000000000003",
-            "matrix" : {
-              "basis" : "QUESTION",
-              "byCompetency" : [ ],
-              "byDifficulty" : [ {
-                "code" : "NB",
-                "value" : "n:2"
-              }, {
-                "code" : "TH",
-                "value" : "n:2"
-              }, {
-                "code" : "VD",
-                "value" : "n:1"
-              } ],
-              "byGrade" : [ ],
-              "cells" : [ ],
-              "difficultyEnforcement" : "REFERENCE",
-              "gradeEnforcement" : "REFERENCE",
-              "mode" : "SEPARATE",
-              "unit" : "COUNT"
-            },
             "name" : "Đọc hiểu",
             "omitted" : false,
             "questionCount" : "n:5",
             "questionType" : "QUESTION_SET",
-            "requiredPointsPerQuestion" : "n:0.8",
+            "requiredPointsPerQuestion" : "n:1.6666666667",
             "setCount" : "n:1",
             "setSize" : "n:5",
             "shuffleEditable" : false,
@@ -205,7 +165,7 @@
             "omitted" : false,
             "questionCount" : "n:1",
             "questionType" : "ESSAY",
-            "requiredPointsPerQuestion" : "n:2",
+            "requiredPointsPerQuestion" : "n:1.6666666667",
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
@@ -237,10 +197,10 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "5bafe826420bba7fd58af45c7b270aa6b3746507b8146f0670762f869a2ed567"
+    "structureHash" : "2c6dd72d292942be0558d056ef6051a7b52663155b22c94e1b297ccc98de2a17"
   },
   "verdict" : {
-    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING OMITTED_GROUPS_PRESENT", "ERROR TEMPLATE_NOT_PUBLISHABLE", "ERROR PART_POINTS_MISMATCH", "ERROR POINTS_TOTAL_MISMATCH" ],
+    "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING OMITTED_GROUPS_PRESENT", "ERROR TEMPLATE_NOT_PUBLISHABLE" ],
     "status" : "INVALID"
   }
 }, {
@@ -262,7 +222,7 @@
   },
   "step" : "on",
   "stored" : {
-    "checkFingerprint" : "ade55d96213ef7892b17780be7493669e201de0d99bd77e796d2c4b1e213479b",
+    "checkFingerprint" : "2eeecfdfbb8bc4b0c9b362eb5e79bd90361acf273582673a23026361bf580ce5",
     "examQuotas" : [ ],
     "parts" : {
       "examQuotas" : [ ],
@@ -287,31 +247,11 @@
             "childAnswerType" : "ESSAY",
             "childConditions" : [ ],
             "id" : "ba5e0000-0000-7000-9000-000000000003",
-            "matrix" : {
-              "basis" : "QUESTION",
-              "byCompetency" : [ ],
-              "byDifficulty" : [ {
-                "code" : "NB",
-                "value" : "n:2"
-              }, {
-                "code" : "TH",
-                "value" : "n:2"
-              }, {
-                "code" : "VD",
-                "value" : "n:1"
-              } ],
-              "byGrade" : [ ],
-              "cells" : [ ],
-              "difficultyEnforcement" : "REFERENCE",
-              "gradeEnforcement" : "REFERENCE",
-              "mode" : "SEPARATE",
-              "unit" : "COUNT"
-            },
             "name" : "Đọc hiểu",
             "omitted" : false,
             "questionCount" : "n:5",
             "questionType" : "QUESTION_SET",
-            "requiredPointsPerQuestion" : "n:0.8",
+            "requiredPointsPerQuestion" : "n:1.4285714286",
             "setCount" : "n:1",
             "setSize" : "n:5",
             "shuffleEditable" : false,
@@ -329,7 +269,7 @@
             "omitted" : false,
             "questionCount" : "n:1",
             "questionType" : "ESSAY",
-            "requiredPointsPerQuestion" : "n:2",
+            "requiredPointsPerQuestion" : "n:1.4285714286",
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
@@ -345,7 +285,7 @@
             "omitted" : false,
             "questionCount" : "n:1",
             "questionType" : "ESSAY",
-            "requiredPointsPerQuestion" : "n:4",
+            "requiredPointsPerQuestion" : "n:1.4285714286",
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
@@ -361,7 +301,7 @@
         "subjectPool" : [ ]
       } ]
     },
-    "structureHash" : "12f066e1c915b78e43aaa5e0e1131510fe02e73b3f4df4b879289e8e39df2b5b"
+    "structureHash" : "c09175601a553e2c7b2e53b8f88aac6de5bd405beaaa048364de0ed2f11142b1"
   },
   "verdict" : {
     "codes" : [ "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "WARNING MANUAL_GRADING_REQUIRED", "ERROR TEMPLATE_NOT_PUBLISHABLE" ],

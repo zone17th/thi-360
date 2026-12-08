@@ -92,38 +92,10 @@
   },
   {
     "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "blockChange",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "compares locked and current configuration"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "childTypes",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "configured setSize bounds the child positions"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "lockedRows",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "reports the locked configured count"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
     "method": "section",
     "kind": "b",
     "owner": "T5",
     "reason": "checks questionCount against setCount x setSize as entered"
-  },
-  {
-    "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
-    "method": "subjectFormLimits",
-    "kind": "b",
-    "owner": "T5",
-    "reason": "compares configured sets with the subject form limits"
   },
   {
     "file": "vn/unicom/thi360/exam/application/ExamCheckRules.java",
@@ -266,13 +238,6 @@
     "reason": "checks ranged-set total and rejects mixing fixed setCount or setSize with ranges"
   },
   {
-    "file": "vn/unicom/thi360/exam/application/structure/KindStructureRuleSet.java",
-    "method": "sectionLimits",
-    "kind": "b",
-    "owner": "T6",
-    "reason": "checks entered setCount and setSize against kind section limits and names error fields"
-  },
-  {
     "file": "vn/unicom/thi360/exam/application/MapidRuleCompiler.java",
     "method": "withScopeAndQuotas",
     "kind": "b",
@@ -315,11 +280,18 @@
     "reason": "a cloze row is scored per passage: the configured setCount of passages (count itself comes from BlockCounts.resolve)"
   },
   {
-    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringEvaluation.java",
-    "method": "rowMax",
+    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",
+    "method": "accumulate",
     "kind": "b",
-    "owner": "UNI-3061",
-    "reason": "a fixed question set with per-child rules: the configured setSize checks the child conditions cover one set, the configured setCount multiplies the per-set maximum"
+    "owner": "UNI-1744-v2",
+    "reason": "a fixed question set with per-child conditions multiplies each child-condition span by the configured setCount"
+  },
+  {
+    "file": "vn/unicom/thi360/exam/application/ExamScoringStore.java",
+    "method": "defaultsFor",
+    "kind": "b",
+    "owner": "UNI-1744-v2",
+    "reason": "copies the block unchanged while grafting template reference points onto the current structure to compute template defaults"
   },
   {
     "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",

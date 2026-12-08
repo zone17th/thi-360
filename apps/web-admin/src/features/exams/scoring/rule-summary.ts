@@ -1,39 +1,65 @@
-import type { ScoringRule } from "./types";
+import type { ScoringBlockPoint, ScoringRule } from "./types";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 type FormatNumber = (value: number) => string;
 
-/**
- * Một dòng chữ mô tả quy tắc, ví dụ "Đúng trọn câu: 0,25 · sai 0 · bỏ trống 0", kèm quy tắc riêng của từng dạng câu
- * con (câu chùm nhiều dạng).
- */
-export function ruleSummary(rule: ScoringRule | null, t: Translate, n: FormatNumber): string {
-  const own = ownSummary(rule, t, n);
-  const children = Object.entries(rule?.children ?? {}).flatMap(([type, child]) =>
-    child ? [t("summary.child", { type: t(`types.${type}`), rule: ownSummary(child, t, n) })] : [],
-  );
-  return [own, ...children].join(" · ");
+/** Hiển thị danh sách điểm thực tế từng khối, vd. "5 × 0,8 · 1 × 2 · 1 × 4". */
+export function formatBlockPoints(blockPoints: readonly ScoringBlockPoint[], n: FormatNumber): string {
+  return blockPoints.map((bp) => `${bp.questionCount} × ${n(bp.pointsPerQuestion)}`).join(" · ");
 }
 
-function ownSummary(rule: ScoringRule | null, t: Translate, n: FormatNumber): string {
+/** Hiển thị gọn các mức điểm phân biệt trong ô, vd. "0,8 / 2 / 4". */
+export function formatDistinctBlockPoints(blockPoints: readonly ScoringBlockPoint[], n: FormatNumber): string {
+  const seen = new Set<number>();
+  const parts: string[] = [];
+  for (const bp of blockPoints) {
+    if (seen.has(bp.pointsPerQuestion)) continue;
+    seen.add(bp.pointsPerQuestion);
+    parts.push(n(bp.pointsPerQuestion));
+  }
+  return parts.join(" / ");
+}
+
+/** Một dòng mô tả ngắn gọn của quy tắc chấm điểm (UNI-1744 v2). */
+export function ruleSummary(
+  rule: ScoringRule | null,
+  t: Translate,
+  n: FormatNumber,
+  blockPoints?: readonly ScoringBlockPoint[],
+): string {
   if (!rule?.mode) return t("summary.none");
-  const value = (amount: number | null) => (amount === null ? t("summary.unset") : n(amount));
+  if (blockPoints && blockPoints.length > 0) {
+    const breakdown = formatBlockPoints(blockPoints, n);
+    if (rule.mode === "MANUAL") {
+      return t("summary.MANUAL_BLOCKS", { breakdown });
+    }
+    return t("summary.BLOCKS_BREAKDOWN", { mode: t(`modes.${rule.mode}`), breakdown });
+  }
+  const value = (amount: number | null | undefined) => (amount === null || amount === undefined ? t("summary.unset") : n(amount));
   switch (rule.mode) {
-    case "WHOLE_ITEM":
-      return t("summary.WHOLE_ITEM", { points: value(rule.points), wrong: value(rule.wrongPoints), blank: value(rule.blankPoints) });
+    case "FIXED_POINTS":
+      return rule.wrongPoints && rule.wrongPoints < 0
+        ? t("summary.FIXED_POINTS_PENALTY", { points: value(rule.points), deduct: n(Math.abs(rule.wrongPoints)) })
+        : t("summary.FIXED_POINTS", { points: value(rule.points) });
+    case "ALL_OR_NOTHING":
+      return t("summary.ALL_OR_NOTHING", { points: value(rule.points) });
     case "PER_UNIT":
       return rule.unitPoints !== null
         ? t("summary.PER_UNIT_UNIT", { unit: n(rule.unitPoints) })
         : t("summary.PER_UNIT_SPLIT", { points: value(rule.points) });
     case "COUNT_TABLE":
-      return t("summary.COUNT_TABLE", { levels: (rule.levels ?? []).map(value).join(" / ") });
-    case "MULTI_ANSWER":
-      return t("summary.MULTI_ANSWER", {
-        points: value(rule.points),
-        one: value(rule.multiAnswer?.oneCorrect ?? null),
-        missing: value(rule.multiAnswer?.missing ?? null),
-        mixed: value(rule.multiAnswer?.mixed ?? null),
-      });
+      return t("summary.COUNT_TABLE", { levels: (rule.levels ?? []).map(value).join(" · ") });
+    case "MULTI_ANSWER": {
+      const ma = rule.multiAnswer;
+      const policy = ma?.wrongPolicy
+        ? ma.wrongPolicy === "DEDUCT_PER_WRONG"
+          ? t("summary.multiPolicyDeduct", { penalty: value(ma.wrongPenalty) })
+          : t(`summary.multiPolicy.${ma.wrongPolicy}`)
+        : t("summary.unset");
+      return t("summary.MULTI_ANSWER", { points: value(rule.points), policy });
+    }
+    case "IRT":
+      return t("summary.IRT", { max: value(rule.partMaxPoints) });
     case "MANUAL":
       return t("summary.MANUAL", { points: value(rule.points) });
     case "QUESTION_POINTS":

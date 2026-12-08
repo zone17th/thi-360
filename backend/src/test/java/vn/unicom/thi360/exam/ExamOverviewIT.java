@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import java.nio.file.Files;
@@ -533,6 +534,75 @@ class ExamOverviewIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT structure::text FROM exam.exam_template WHERE code=?", String.class, code))
                 .isEqualTo(first);
     }
+
+    @Test
+    void vactFullOverviewSectionCountEditRollsUpPartAndExamTotal() throws Exception {
+        var templates = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exam-templates")
+                        .param("kind", "VACT").param("scope", "FULL").with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode vact = null;
+        for (JsonNode item : templates) {
+            if ("VACT_FULL".equals(item.path("code").asText())) {
+                vact = item;
+                break;
+            }
+        }
+        assertThat(vact).isNotNull();
+        JsonNode langPart = vact.path("structure").path("parts").get(0);
+        String partId = langPart.path("id").asText();
+        String sectionId = langPart.path("sections").get(0).path("id").asText();
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String body = mapper.writeValueAsString(Map.of(
+                "kind", "VACT",
+                "scope", "FULL",
+                "code", "VACT-OV-" + suffix,
+                "name", "VACT custom count",
+                "overview", List.of(Map.of("partId", partId, "sectionId", sectionId, "questionCount", 20))));
+        var created = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        assertThat(created.path("parts").get(0).path("sections").get(0).path("questionCount").asInt()).isEqualTo(20);
+        assertThat(created.path("parts").get(0).path("questionCount").asInt()).isEqualTo(50);
+        assertThat(created.path("parts").get(0).path("questionCountRequired").asInt()).isEqualTo(50);
+        assertThat(created.path("questionCount").asInt()).isEqualTo(110);
+    }
+
+    @Test
+    void vsatEnglishOverviewCountEditDropsStaleDisplaySegments() throws Exception {
+        var templates = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exam-templates")
+                        .param("kind", "VSAT").param("scope", "SUBJECT").param("subjectCode", "ANH")
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode vsat = null;
+        for (JsonNode item : templates) {
+            if ("VSAT_SUBJECT_ANH".equals(item.path("code").asText())) {
+                vsat = item;
+                break;
+            }
+        }
+        assertThat(vsat).isNotNull();
+        String partId = vsat.path("structure").path("parts").get(0).path("id").asText();
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String body = mapper.writeValueAsString(Map.of(
+                "kind", "VSAT",
+                "scope", "SUBJECT",
+                "subjectCode", "ANH",
+                "code", "VSAT-OV-" + suffix,
+                "name", "VSAT English custom count",
+                "overview", List.of(Map.of("partId", partId, "questionCount", 20))));
+        var created = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        assertThat(created.path("parts").get(0).path("questionCount").asInt()).isEqualTo(20);
+        assertThat(created.path("parts").get(0).path("questionCountRequired").asInt()).isEqualTo(20);
+        assertThat(created.path("parts").get(0).path("sections").get(0).path("questionCount").asInt()).isEqualTo(20);
+        assertThat(created.path("parts").get(0).path("displaySegments").isEmpty()).isTrue();
+    }
+
     private long auditCount(String examId, String action) {
         entityManager.flush();
         return jdbc.queryForObject("SELECT count(*) FROM shared.outbox_event WHERE topic='audit' "

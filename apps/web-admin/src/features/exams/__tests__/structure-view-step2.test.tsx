@@ -9,7 +9,7 @@ import { ExamsBackend, toWireTemplate } from "./fake-exams-backend";
 
 /**
  * FE-7 (R1-4): các phần mới của bước 2 chạy trong `StructureEditor`, không chỉ ở từng thành phần: tỷ lệ sai chặn lưu,
- * mẫu `fixedBlockCounts` khóa dòng của bài cả môn, bảng mạch theo lệnh chỉ có ở bài cả môn.
+ * bảng mạch theo lệnh chỉ có ở bài cả môn, dòng không còn bị khóa theo mẫu (UNI-1769).
  */
 
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -76,10 +76,9 @@ let backend: ExamsBackend;
 function setup(scope: ExamScope) {
   routerMock.push.mockReset();
   backend = new ExamsBackend();
-  // Mẫu khóa dòng của bài cả môn (H42): `toWireTemplate` luôn trả `fixedBlockCounts: false`, nên đặt lại ở đây.
   backend.server.on("GET", "/api/v1/admin/exam-templates", {
     status: 200,
-    body: [{ ...toWireTemplate({ ...FIXTURE_TEMPLATES[0]!, code: TEMPLATE_CODE }), kindCode: "VSAT", fixedBlockCounts: true }],
+    body: [{ ...toWireTemplate({ ...FIXTURE_TEMPLATES[0]!, code: TEMPLATE_CODE }), kindCode: "VSAT" }],
   });
   backend.install();
   const base = backend.app("ex-hsa-f-001");
@@ -117,12 +116,13 @@ describe("bước 2 trong màn cấu trúc (FE-7)", () => {
     expect(backend.calls("PUT", STRUCTURE_PATH)).toHaveLength(0);
   }, 30_000);
 
-  it("bài cả môn từ mẫu fixedBlockCounts: dòng nhận khóa, số chùm và số câu con chỉ đọc", async () => {
+  it("UNI-1769: bài cả môn không khóa dòng, số chùm và số câu con sửa được", async () => {
     setup("SUBJECT");
     openStructure("?block=blk-set");
-    expect(await screen.findByText("Mẫu đã khóa dòng")).toBeInTheDocument();
+    await screen.findByRole("textbox", { name: "Số chùm" });
+    expect(screen.queryByText("Mẫu đã khóa dòng")).toBeNull();
     for (const name of ["Số chùm", /^Số câu con mỗi chùm/]) {
-      expect(screen.getByRole("textbox", { name })).toHaveAttribute("readonly");
+      expect(screen.getByRole("textbox", { name })).not.toHaveAttribute("readonly");
     }
     expect(screen.getByRole("heading", { name: "Ví dụ chấm" })).toBeInTheDocument();
   }, 30_000);

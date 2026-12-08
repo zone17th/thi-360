@@ -18,6 +18,7 @@ import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.solver.PathResult;
 import vn.unicom.thi360.exam.domain.solver.SolveOutcome;
 import vn.unicom.thi360.exam.domain.solver.SolverLimits;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 
 /** Assembles the eight groups from deduplicated path and configuration issues. */
 final class ExamCheckAssembler {
@@ -25,13 +26,20 @@ final class ExamCheckAssembler {
     private final Clock clock;
     private final SolverLimits limits;
     private final ExamKindStructureRules structureRules;
+    private final Map<String, ScoringRule> scoringRules;
 
     /** {@code structureRules}: of the exam's kind, null for a kind without them (plan B1 route). */
     ExamCheckAssembler(ObjectMapper mapper, Clock clock, SolverLimits limits, ExamKindStructureRules structureRules) {
+        this(mapper, clock, limits, structureRules, Map.of());
+    }
+
+    ExamCheckAssembler(ObjectMapper mapper, Clock clock, SolverLimits limits, ExamKindStructureRules structureRules,
+                       Map<String, ScoringRule> scoringRules) {
         this.mapper = mapper;
         this.clock = clock;
         this.limits = limits;
         this.structureRules = structureRules;
+        this.scoringRules = scoringRules == null ? Map.of() : scoringRules;
     }
 
     ExamChecker.Evaluation assemble(Exam exam, ExamStructureDocument document,
@@ -54,7 +62,7 @@ final class ExamCheckAssembler {
             ExamCheckSources sources = new ExamCheckSources(input.candidates(), clock, deadline,
                     limits.maxCandidatesPerBlock());
             ExamCheckPathPresenter presenter = new ExamCheckPathPresenter(mapper, exam, document,
-                    issueFactory, solverIssues, sources, structureRules);
+                    issueFactory, solverIssues, sources, structureRules, scoringRules);
             for (PathResult path : outcome.results()) {
                 var current = new java.util.ArrayList<>(commonIssues);
                 current.addAll(pathIssues.apply(path));

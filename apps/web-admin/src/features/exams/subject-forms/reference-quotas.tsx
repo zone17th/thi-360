@@ -91,7 +91,7 @@ export function ReferenceQuotas({ entries, labels, subjectName, onApply }: Refer
                 ))}
                 {unclassified > 0 && <li data-unclassified>{t("unclassifiedValue", { count: unclassified })}</li>}
               </ul>
-              <EnforcementControl mode="REFERENCE_WITH_APPLY" name={dimensionLabel} value={quota.enforcement} lockReason={lock ?? undefined} onChange={(value) => onApply(quota.id, value)} />
+              <EnforcementControl name={dimensionLabel} value={quota.enforcement} lockReason={lock ?? undefined} onChange={(value) => onApply(quota.id, value)} />
             </li>
           );
         })}

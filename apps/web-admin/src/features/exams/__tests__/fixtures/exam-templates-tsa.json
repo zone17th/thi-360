@@ -28,9 +28,7 @@
       "structure": {
         "parts": [
           {
-            "id": "7b640caf-833e-4a1c-bb64-7b648f912a1c",
             "name": "Tư duy Toán học",
-            "order": 1,
             "durationMinutes": 60,
             "questionCount": 40,
             "questionCountOnPaper": 40,
@@ -39,114 +37,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "6dd9a35e-fd25-4aa6-add9-6dd95e7b3aa6",
                 "subjectCode": "TOAN",
                 "questionCount": 40,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "0D1",
-                        "name": "Mệnh đề. Tập hợp"
-                      },
-                      {
-                        "code": "0D7",
-                        "name": "Bất phương trình bậc hai một ẩn"
-                      },
-                      {
-                        "code": "0H4",
-                        "name": "Hệ thức lượng trong tam giác"
-                      },
-                      {
-                        "code": "0H5",
-                        "name": "Véctơ"
-                      },
-                      {
-                        "code": "0H9",
-                        "name": "Phương pháp toạ độ trong mặt phẳng Oxy"
-                      },
-                      {
-                        "code": "0D8",
-                        "name": "Đại số tổ hợp"
-                      },
-                      {
-                        "code": "1D1",
-                        "name": "Hàm số lượng giác và phương trình lượng giác"
-                      },
-                      {
-                        "code": "1D2",
-                        "name": "Dãy số. Cấp số cộng. Cấp số nhân"
-                      },
-                      {
-                        "code": "1D3",
-                        "name": "Giới hạn. Hàm số liên tục"
-                      },
-                      {
-                        "code": "1D6",
-                        "name": "Hàm số mũ và hàm số lôgarít"
-                      },
-                      {
-                        "code": "1D7",
-                        "name": "Đạo hàm"
-                      },
-                      {
-                        "code": "1H8",
-                        "name": "Quan hệ vuông góc trong không gian"
-                      },
-                      {
-                        "code": "1D5",
-                        "name": "Các số đặc trưng đo xu thế trung tâm cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "1D9",
-                        "name": "Xác suất"
-                      },
-                      {
-                        "code": "2D1",
-                        "name": "Ứng dụng đạo hàm để khảo sát hàm số"
-                      },
-                      {
-                        "code": "2D4",
-                        "name": "Nguyên hàm, tích phân và ứng dụng"
-                      },
-                      {
-                        "code": "2H2",
-                        "name": "Tọa độ của véc-tơ trong không gian"
-                      },
-                      {
-                        "code": "2H5",
-                        "name": "Phương trình mặt phẳng, đường thẳng, mặt cầu trong không gian Oxyz"
-                      },
-                      {
-                        "code": "2D3",
-                        "name": "Các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "TOAN12-152",
-                        "name": "Xác suất có điều kiện"
-                      },
-                      {
-                        "code": "TOAN12-213",
-                        "name": "Tư duy logic"
-                      },
-                      {
-                        "code": "TOAN12-13145",
-                        "name": "Bài toán số học, tư duy"
-                      },
-                      {
-                        "code": "TOAN12-204",
-                        "name": "Ứng dụng toán học để giải quyết 1 số bài toán tối ưu"
-                      }
-                    ],
-                    "id": "83f567fa-d84a-509c-ba33-249c012d663b",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -230,14 +124,16 @@
                     "templateGroupCode": "TSA_TOAN_MATCHING",
                     "id": "b82d92db-b619-5b7c-8608-894d5e699349"
                   }
-                ]
+                ],
+                "id": "3a56e420-ec84-5deb-ad16-1513af2329d9"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "cff36cd6-63bf-5c75-8629-55da973092c2"
           },
           {
-            "id": "7c640e42-107a-4ef9-bc64-7c641e38bef9",
             "name": "Tư duy Đọc hiểu",
-            "order": 2,
             "durationMinutes": 30,
             "questionCount": 20,
             "questionCountOnPaper": 20,
@@ -246,174 +142,53 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "457f0721-1afb-4f9b-857f-457f1dda6f9b",
                 "subjectCode": "VAN",
                 "questionCount": 20,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "id": "e62d1152-0aca-475c-a62d-e62d1b98375c",
-                    "type": "SOURCE",
-                    "groupId": "40336a84-2ee1-40f0-8033-4033446500f0",
-                    "nodeIds": [],
-                    "unresolved": [
-                      {
-                        "code": "VAN12-13282",
-                        "name": "ĐGTD Bách Khoa"
-                      }
-                    ]
-                  }
-                ],
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REQUIRED",
+                  "difficultyEnforcement": "REQUIRED",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 4
+                    },
+                    {
+                      "code": "TH",
+                      "value": 8
+                    },
+                    {
+                      "code": "VD",
+                      "value": 8
+                    }
+                  ]
+                },
                 "blocks": [
                   {
-                    "id": "40336a84-2ee1-40f0-8033-4033446500f0",
-                    "name": "Đọc hiểu",
+                    "name": "Bài đọc",
                     "questionType": "QUESTION_SET",
                     "questionCount": 20,
+                    "requiredPointsPerQuestion": 1,
                     "setCount": 2,
                     "setSize": 10,
-                    "requiredPointsPerQuestion": 1,
-                    "childConditions": [
-                      {
-                        "from": 1,
-                        "to": 1,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Ý chính, chủ đề của bài/đoạn"
-                      },
-                      {
-                        "from": 2,
-                        "to": 2,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Thông tin chi tiết được nêu trực tiếp"
-                      },
-                      {
-                        "from": 3,
-                        "to": 3,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thông tin chi tiết – nhận định đúng/sai"
-                      },
-                      {
-                        "from": 4,
-                        "to": 4,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Nghĩa của từ/thuật ngữ trong ngữ cảnh"
-                      },
-                      {
-                        "from": 5,
-                        "to": 5,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Mục đích, chức năng của một đoạn/chi tiết"
-                      },
-                      {
-                        "from": 6,
-                        "to": 6,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Cấu trúc lập luận, quan hệ giữa các ý"
-                      },
-                      {
-                        "from": 7,
-                        "to": 7,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Suy luận thông tin không nêu trực tiếp"
-                      },
-                      {
-                        "from": 8,
-                        "to": 8,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Đọc – so sánh số liệu, bảng biểu trong bài"
-                      },
-                      {
-                        "from": 9,
-                        "to": 9,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thái độ, quan điểm của tác giả"
-                      },
-                      {
-                        "from": 10,
-                        "to": 10,
-                        "nodeIds": [],
-                        "answerType": "MATCHING",
-                        "difficultyCode": "VD",
-                        "label": "Hoàn thành đoạn tóm tắt"
-                      }
-                    ]
+                    "templateGroupCode": "TSA_VAN_READING",
+                    "id": "7e43f772-ed21-529c-bc97-a488c3a3d29a"
                   }
-                ]
+                ],
+                "id": "deef1aa2-2976-5344-a279-79d2ed4dde9a"
               }
-            ]
+            ],
+            "options": [],
+            "order": 2,
+            "id": "2dc73dcf-2e36-56ff-b8f1-d226ebe6be1c"
           },
           {
-            "id": "7d640fd5-8a8e-448e-bd64-7d64855bf48e",
             "name": "Tư duy Khoa học",
-            "order": 3,
             "durationMinutes": 60,
             "questionCount": 40,
             "questionCountOnPaper": 40,
@@ -422,70 +197,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "ead1f033-998e-453a-aad1-ead169bd053a",
                 "subjectCode": "LY",
                 "questionCount": 14,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "LY10-3994",
-                        "name": "Động học"
-                      },
-                      {
-                        "code": "LY10-4040",
-                        "name": "Động lực học"
-                      },
-                      {
-                        "code": "LY10-4086",
-                        "name": "Công, năng lượng, công suất"
-                      },
-                      {
-                        "code": "LY10-4104",
-                        "name": "Động lượng"
-                      },
-                      {
-                        "code": "LY11-2342",
-                        "name": "Dao động"
-                      },
-                      {
-                        "code": "LY11-2381",
-                        "name": "Sóng"
-                      },
-                      {
-                        "code": "LY11-2413",
-                        "name": "Điện trường"
-                      },
-                      {
-                        "code": "LY11-2449",
-                        "name": "Dòng điện. Mạch điện"
-                      },
-                      {
-                        "code": "LY12-834",
-                        "name": "Vật lí nhiệt"
-                      },
-                      {
-                        "code": "LY12-851",
-                        "name": "Khí lí tưởng"
-                      },
-                      {
-                        "code": "LY12-868",
-                        "name": "Từ trường"
-                      },
-                      {
-                        "code": "LY12-895",
-                        "name": "Vật lí hạt nhân"
-                      }
-                    ],
-                    "id": "1b580a5f-743f-5c32-8dfd-bd8a1634a734",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -557,90 +272,12 @@
                     "templateGroupCode": "TSA_LY_CLUSTER_4",
                     "id": "dcf43b4b-3f62-5ee5-840b-d9ad8976100e"
                   }
-                ]
+                ],
+                "id": "c916f730-d38f-5819-a38b-866d135ef4c2"
               },
               {
-                "id": "a8864310-bbad-4350-a886-a886f8bdf350",
                 "subjectCode": "HOA",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "HOA10-12911",
-                        "name": "Cấu tạo nguyên tử"
-                      },
-                      {
-                        "code": "HOA10-12923",
-                        "name": "Bảng tuần hoàn các nguyên tố hoá học"
-                      },
-                      {
-                        "code": "HOA10-12959",
-                        "name": "Năng lượng hoá học"
-                      },
-                      {
-                        "code": "HOA10-12965",
-                        "name": "Tốc độ phản ứng"
-                      },
-                      {
-                        "code": "HOA11-2483",
-                        "name": "Cân bằng hoá học"
-                      },
-                      {
-                        "code": "HOA11-2496",
-                        "name": "Nitrogen - Sulfur"
-                      },
-                      {
-                        "code": "HOA11-2534",
-                        "name": "Đại cương về hoá học hữu cơ"
-                      },
-                      {
-                        "code": "HOA11-2552",
-                        "name": "Hydrocarbon"
-                      },
-                      {
-                        "code": "HOA11-2576",
-                        "name": "Dẫn xuất halogen - Alcohol - Phenol"
-                      },
-                      {
-                        "code": "HOA11-2595",
-                        "name": "Hợp chất carbonyl - Carboxylic acid"
-                      },
-                      {
-                        "code": "HOA12-943",
-                        "name": "Ester - Lipid"
-                      },
-                      {
-                        "code": "HOA12-961",
-                        "name": "Carbohydrate"
-                      },
-                      {
-                        "code": "HOA12-980",
-                        "name": "Hợp chất chứa nitrogen"
-                      },
-                      {
-                        "code": "HOA12-1003",
-                        "name": "Polymer"
-                      },
-                      {
-                        "code": "HOA12-1024",
-                        "name": "Pin điện"
-                      },
-                      {
-                        "code": "HOA12-1033",
-                        "name": "Điện phân"
-                      },
-                      {
-                        "code": "HOA12-1040",
-                        "name": "Đại cương về kim loại"
-                      }
-                    ],
-                    "id": "335e474d-2d60-561e-b4cc-9be5b00a79a5",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -712,70 +349,12 @@
                     "templateGroupCode": "TSA_HOA_CLUSTER_5",
                     "id": "5c577941-2390-5411-9b10-56a5ace03672"
                   }
-                ]
+                ],
+                "id": "135bbd8e-c185-5e09-b14d-1a615a5ab548"
               },
               {
-                "id": "22ad0752-f0dd-460e-a2ad-22adf78f460e",
                 "subjectCode": "SINH",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "SINH10-4223",
-                        "name": "Cấu trúc của tế bào"
-                      },
-                      {
-                        "code": "SINH10-4237",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng trong tế bào"
-                      },
-                      {
-                        "code": "SINH10-4256",
-                        "name": "Sinh học vi sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12819",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng"
-                      },
-                      {
-                        "code": "SINH11-12866",
-                        "name": "Cảm ứng ở sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12882",
-                        "name": "Sinh trưởng và phát triển ở sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1144",
-                        "name": "Di truyền phân tử"
-                      },
-                      {
-                        "code": "SINH12-1164",
-                        "name": "Di truyền Nhiễm sắc thể"
-                      },
-                      {
-                        "code": "SINH12-1197",
-                        "name": "Di truyền quần thể"
-                      },
-                      {
-                        "code": "SINH12-1203",
-                        "name": "Bằng chứng và các học thuyết tiến hoá"
-                      },
-                      {
-                        "code": "SINH12-1225",
-                        "name": "Môi trường và quần thể sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1239",
-                        "name": "Quần xã sinh vật và hệ sinh thái"
-                      }
-                    ],
-                    "id": "c2f0f061-2d17-5579-ae3a-a394efba1f74",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -847,11 +426,16 @@
                     "templateGroupCode": "TSA_SINH_CLUSTER_5",
                     "id": "f0be6b3d-ba38-560e-9994-42ab15e4a610"
                   }
-                ]
+                ],
+                "id": "1f98d83a-505d-56a0-9373-9670cfc049e8"
               }
-            ]
+            ],
+            "options": [],
+            "order": 3,
+            "id": "8a978d8b-5deb-5a7d-8d03-b6c7f49e24cf"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -928,9 +512,7 @@
       "structure": {
         "parts": [
           {
-            "id": "8b7db6f8-d391-446a-8b7d-8b7d6569046a",
             "name": "Tư duy Toán học",
-            "order": 1,
             "durationMinutes": 60,
             "questionCount": 40,
             "questionCountOnPaper": 40,
@@ -939,114 +521,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "e58d610d-318f-42c2-a58d-e58d508232c2",
                 "subjectCode": "TOAN",
                 "questionCount": 40,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "0D1",
-                        "name": "Mệnh đề. Tập hợp"
-                      },
-                      {
-                        "code": "0D7",
-                        "name": "Bất phương trình bậc hai một ẩn"
-                      },
-                      {
-                        "code": "0H4",
-                        "name": "Hệ thức lượng trong tam giác"
-                      },
-                      {
-                        "code": "0H5",
-                        "name": "Véctơ"
-                      },
-                      {
-                        "code": "0H9",
-                        "name": "Phương pháp toạ độ trong mặt phẳng Oxy"
-                      },
-                      {
-                        "code": "0D8",
-                        "name": "Đại số tổ hợp"
-                      },
-                      {
-                        "code": "1D1",
-                        "name": "Hàm số lượng giác và phương trình lượng giác"
-                      },
-                      {
-                        "code": "1D2",
-                        "name": "Dãy số. Cấp số cộng. Cấp số nhân"
-                      },
-                      {
-                        "code": "1D3",
-                        "name": "Giới hạn. Hàm số liên tục"
-                      },
-                      {
-                        "code": "1D6",
-                        "name": "Hàm số mũ và hàm số lôgarít"
-                      },
-                      {
-                        "code": "1D7",
-                        "name": "Đạo hàm"
-                      },
-                      {
-                        "code": "1H8",
-                        "name": "Quan hệ vuông góc trong không gian"
-                      },
-                      {
-                        "code": "1D5",
-                        "name": "Các số đặc trưng đo xu thế trung tâm cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "1D9",
-                        "name": "Xác suất"
-                      },
-                      {
-                        "code": "2D1",
-                        "name": "Ứng dụng đạo hàm để khảo sát hàm số"
-                      },
-                      {
-                        "code": "2D4",
-                        "name": "Nguyên hàm, tích phân và ứng dụng"
-                      },
-                      {
-                        "code": "2H2",
-                        "name": "Tọa độ của véc-tơ trong không gian"
-                      },
-                      {
-                        "code": "2H5",
-                        "name": "Phương trình mặt phẳng, đường thẳng, mặt cầu trong không gian Oxyz"
-                      },
-                      {
-                        "code": "2D3",
-                        "name": "Các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "TOAN12-152",
-                        "name": "Xác suất có điều kiện"
-                      },
-                      {
-                        "code": "TOAN12-213",
-                        "name": "Tư duy logic"
-                      },
-                      {
-                        "code": "TOAN12-13145",
-                        "name": "Bài toán số học, tư duy"
-                      },
-                      {
-                        "code": "TOAN12-204",
-                        "name": "Ứng dụng toán học để giải quyết 1 số bài toán tối ưu"
-                      }
-                    ],
-                    "id": "d4a069eb-62f1-537f-b295-7bda63718451",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -1130,11 +608,16 @@
                     "templateGroupCode": "TSA_TOAN_MATCHING",
                     "id": "53983632-8d30-5a90-b127-d15a942a22a5"
                   }
-                ]
+                ],
+                "id": "33a40391-a7a8-50b0-820f-787af4660e3a"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "0625817a-005f-5b5b-b66a-4f5a69d8dd50"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -1187,9 +670,7 @@
       "structure": {
         "parts": [
           {
-            "id": "8c6003e6-352c-4697-8c60-8c6036ca7697",
             "name": "Tư duy Đọc hiểu",
-            "order": 1,
             "durationMinutes": 30,
             "questionCount": 20,
             "questionCountOnPaper": 20,
@@ -1198,171 +679,53 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "fb836696-d2cc-49d2-bb83-fb83b45a69d2",
                 "subjectCode": "VAN",
                 "questionCount": 20,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "id": "eddf7a4f-ed3d-454b-addf-eddf9772b54b",
-                    "type": "SOURCE",
-                    "groupId": "c372351f-f1c8-43c5-8372-c372c4d733c5",
-                    "nodeIds": [],
-                    "unresolved": [
-                      {
-                        "code": "VAN12-13282",
-                        "name": "ĐGTD Bách Khoa"
-                      }
-                    ]
-                  }
-                ],
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REQUIRED",
+                  "difficultyEnforcement": "REQUIRED",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 4
+                    },
+                    {
+                      "code": "TH",
+                      "value": 8
+                    },
+                    {
+                      "code": "VD",
+                      "value": 8
+                    }
+                  ]
+                },
                 "blocks": [
                   {
-                    "id": "c372351f-f1c8-43c5-8372-c372c4d733c5",
-                    "name": "Đọc hiểu",
+                    "name": "Bài đọc",
                     "questionType": "QUESTION_SET",
                     "questionCount": 20,
+                    "requiredPointsPerQuestion": 1,
                     "setCount": 2,
                     "setSize": 10,
-                    "requiredPointsPerQuestion": 1,
-                    "childConditions": [
-                      {
-                        "from": 1,
-                        "to": 1,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Ý chính, chủ đề của bài/đoạn"
-                      },
-                      {
-                        "from": 2,
-                        "to": 2,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Thông tin chi tiết được nêu trực tiếp"
-                      },
-                      {
-                        "from": 3,
-                        "to": 3,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thông tin chi tiết – nhận định đúng/sai"
-                      },
-                      {
-                        "from": 4,
-                        "to": 4,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Nghĩa của từ/thuật ngữ trong ngữ cảnh"
-                      },
-                      {
-                        "from": 5,
-                        "to": 5,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Mục đích, chức năng của một đoạn/chi tiết"
-                      },
-                      {
-                        "from": 6,
-                        "to": 6,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Cấu trúc lập luận, quan hệ giữa các ý"
-                      },
-                      {
-                        "from": 7,
-                        "to": 7,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Suy luận thông tin không nêu trực tiếp"
-                      },
-                      {
-                        "from": 8,
-                        "to": 8,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Đọc – so sánh số liệu, bảng biểu trong bài"
-                      },
-                      {
-                        "from": 9,
-                        "to": 9,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thái độ, quan điểm của tác giả"
-                      },
-                      {
-                        "from": 10,
-                        "to": 10,
-                        "nodeIds": [],
-                        "answerType": "MATCHING",
-                        "difficultyCode": "VD",
-                        "label": "Hoàn thành đoạn tóm tắt"
-                      }
-                    ]
+                    "templateGroupCode": "TSA_VAN_READING",
+                    "id": "b0ad1826-972f-57c3-b6ad-fcdea4773a23"
                   }
-                ]
+                ],
+                "id": "31fac8a9-6ebd-5d89-81df-9a1d47d8e80b"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "f09ddf78-1c3b-5041-9020-72a027d85a5d"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -1403,9 +766,7 @@
       "structure": {
         "parts": [
           {
-            "id": "d2c66978-c651-4019-92c6-d2c6af291019",
             "name": "Tư duy Khoa học",
-            "order": 1,
             "durationMinutes": 60,
             "questionCount": 40,
             "questionCountOnPaper": 40,
@@ -1414,70 +775,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "802fb960-0979-46c7-802f-802fb019f6c7",
                 "subjectCode": "LY",
                 "questionCount": 14,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "LY10-3994",
-                        "name": "Động học"
-                      },
-                      {
-                        "code": "LY10-4040",
-                        "name": "Động lực học"
-                      },
-                      {
-                        "code": "LY10-4086",
-                        "name": "Công, năng lượng, công suất"
-                      },
-                      {
-                        "code": "LY10-4104",
-                        "name": "Động lượng"
-                      },
-                      {
-                        "code": "LY11-2342",
-                        "name": "Dao động"
-                      },
-                      {
-                        "code": "LY11-2381",
-                        "name": "Sóng"
-                      },
-                      {
-                        "code": "LY11-2413",
-                        "name": "Điện trường"
-                      },
-                      {
-                        "code": "LY11-2449",
-                        "name": "Dòng điện. Mạch điện"
-                      },
-                      {
-                        "code": "LY12-834",
-                        "name": "Vật lí nhiệt"
-                      },
-                      {
-                        "code": "LY12-851",
-                        "name": "Khí lí tưởng"
-                      },
-                      {
-                        "code": "LY12-868",
-                        "name": "Từ trường"
-                      },
-                      {
-                        "code": "LY12-895",
-                        "name": "Vật lí hạt nhân"
-                      }
-                    ],
-                    "id": "618baef7-a4e9-5b35-94b6-8afc89458a34",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -1549,90 +850,12 @@
                     "templateGroupCode": "TSA_LY_CLUSTER_4",
                     "id": "7d6f25c5-d3f4-5cb9-a67d-9c039ea524b5"
                   }
-                ]
+                ],
+                "id": "927fa8b1-d526-5324-814a-5266c68627e0"
               },
               {
-                "id": "bca3fc4d-0868-43f3-bca3-bca3f42543f3",
                 "subjectCode": "HOA",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "HOA10-12911",
-                        "name": "Cấu tạo nguyên tử"
-                      },
-                      {
-                        "code": "HOA10-12923",
-                        "name": "Bảng tuần hoàn các nguyên tố hoá học"
-                      },
-                      {
-                        "code": "HOA10-12959",
-                        "name": "Năng lượng hoá học"
-                      },
-                      {
-                        "code": "HOA10-12965",
-                        "name": "Tốc độ phản ứng"
-                      },
-                      {
-                        "code": "HOA11-2483",
-                        "name": "Cân bằng hoá học"
-                      },
-                      {
-                        "code": "HOA11-2496",
-                        "name": "Nitrogen - Sulfur"
-                      },
-                      {
-                        "code": "HOA11-2534",
-                        "name": "Đại cương về hoá học hữu cơ"
-                      },
-                      {
-                        "code": "HOA11-2552",
-                        "name": "Hydrocarbon"
-                      },
-                      {
-                        "code": "HOA11-2576",
-                        "name": "Dẫn xuất halogen - Alcohol - Phenol"
-                      },
-                      {
-                        "code": "HOA11-2595",
-                        "name": "Hợp chất carbonyl - Carboxylic acid"
-                      },
-                      {
-                        "code": "HOA12-943",
-                        "name": "Ester - Lipid"
-                      },
-                      {
-                        "code": "HOA12-961",
-                        "name": "Carbohydrate"
-                      },
-                      {
-                        "code": "HOA12-980",
-                        "name": "Hợp chất chứa nitrogen"
-                      },
-                      {
-                        "code": "HOA12-1003",
-                        "name": "Polymer"
-                      },
-                      {
-                        "code": "HOA12-1024",
-                        "name": "Pin điện"
-                      },
-                      {
-                        "code": "HOA12-1033",
-                        "name": "Điện phân"
-                      },
-                      {
-                        "code": "HOA12-1040",
-                        "name": "Đại cương về kim loại"
-                      }
-                    ],
-                    "id": "de14825f-1a71-55ee-bbb9-121cf4c32178",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -1704,70 +927,12 @@
                     "templateGroupCode": "TSA_HOA_CLUSTER_5",
                     "id": "ed3f0255-2825-5d16-b042-5de916e84499"
                   }
-                ]
+                ],
+                "id": "511daf9c-b128-5ab3-92e9-960f0fc5c749"
               },
               {
-                "id": "1064c6f9-b40b-41eb-9064-106472f281eb",
                 "subjectCode": "SINH",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "SINH10-4223",
-                        "name": "Cấu trúc của tế bào"
-                      },
-                      {
-                        "code": "SINH10-4237",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng trong tế bào"
-                      },
-                      {
-                        "code": "SINH10-4256",
-                        "name": "Sinh học vi sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12819",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng"
-                      },
-                      {
-                        "code": "SINH11-12866",
-                        "name": "Cảm ứng ở sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12882",
-                        "name": "Sinh trưởng và phát triển ở sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1144",
-                        "name": "Di truyền phân tử"
-                      },
-                      {
-                        "code": "SINH12-1164",
-                        "name": "Di truyền Nhiễm sắc thể"
-                      },
-                      {
-                        "code": "SINH12-1197",
-                        "name": "Di truyền quần thể"
-                      },
-                      {
-                        "code": "SINH12-1203",
-                        "name": "Bằng chứng và các học thuyết tiến hoá"
-                      },
-                      {
-                        "code": "SINH12-1225",
-                        "name": "Môi trường và quần thể sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1239",
-                        "name": "Quần xã sinh vật và hệ sinh thái"
-                      }
-                    ],
-                    "id": "13813233-8f1a-5430-8bff-a8f17eec83bd",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -1839,11 +1004,16 @@
                     "templateGroupCode": "TSA_SINH_CLUSTER_5",
                     "id": "1d0092c8-d584-52d1-89d8-0437934e6312"
                   }
-                ]
+                ],
+                "id": "bf16eab0-d0ce-5616-acec-f8a2fe750692"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "6dc475e2-8540-54df-bb10-8440e52398f3"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -1884,9 +1054,7 @@
       "structure": {
         "parts": [
           {
-            "id": "cc61f6bd-6922-4c94-8c61-cc619f9ffc94",
             "name": "Toán",
-            "order": 1,
             "durationMinutes": null,
             "questionCount": 40,
             "questionCountOnPaper": 40,
@@ -1895,114 +1063,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "cf9d9388-28d4-427e-8f9d-cf9dbb5c427e",
                 "subjectCode": "TOAN",
                 "questionCount": 40,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "0D1",
-                        "name": "Mệnh đề. Tập hợp"
-                      },
-                      {
-                        "code": "0D7",
-                        "name": "Bất phương trình bậc hai một ẩn"
-                      },
-                      {
-                        "code": "0H4",
-                        "name": "Hệ thức lượng trong tam giác"
-                      },
-                      {
-                        "code": "0H5",
-                        "name": "Véctơ"
-                      },
-                      {
-                        "code": "0H9",
-                        "name": "Phương pháp toạ độ trong mặt phẳng Oxy"
-                      },
-                      {
-                        "code": "0D8",
-                        "name": "Đại số tổ hợp"
-                      },
-                      {
-                        "code": "1D1",
-                        "name": "Hàm số lượng giác và phương trình lượng giác"
-                      },
-                      {
-                        "code": "1D2",
-                        "name": "Dãy số. Cấp số cộng. Cấp số nhân"
-                      },
-                      {
-                        "code": "1D3",
-                        "name": "Giới hạn. Hàm số liên tục"
-                      },
-                      {
-                        "code": "1D6",
-                        "name": "Hàm số mũ và hàm số lôgarít"
-                      },
-                      {
-                        "code": "1D7",
-                        "name": "Đạo hàm"
-                      },
-                      {
-                        "code": "1H8",
-                        "name": "Quan hệ vuông góc trong không gian"
-                      },
-                      {
-                        "code": "1D5",
-                        "name": "Các số đặc trưng đo xu thế trung tâm cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "1D9",
-                        "name": "Xác suất"
-                      },
-                      {
-                        "code": "2D1",
-                        "name": "Ứng dụng đạo hàm để khảo sát hàm số"
-                      },
-                      {
-                        "code": "2D4",
-                        "name": "Nguyên hàm, tích phân và ứng dụng"
-                      },
-                      {
-                        "code": "2H2",
-                        "name": "Tọa độ của véc-tơ trong không gian"
-                      },
-                      {
-                        "code": "2H5",
-                        "name": "Phương trình mặt phẳng, đường thẳng, mặt cầu trong không gian Oxyz"
-                      },
-                      {
-                        "code": "2D3",
-                        "name": "Các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm"
-                      },
-                      {
-                        "code": "TOAN12-152",
-                        "name": "Xác suất có điều kiện"
-                      },
-                      {
-                        "code": "TOAN12-213",
-                        "name": "Tư duy logic"
-                      },
-                      {
-                        "code": "TOAN12-13145",
-                        "name": "Bài toán số học, tư duy"
-                      },
-                      {
-                        "code": "TOAN12-204",
-                        "name": "Ứng dụng toán học để giải quyết 1 số bài toán tối ưu"
-                      }
-                    ],
-                    "id": "3676acf0-31b4-5d5e-937f-fd131beb887a",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -2086,11 +1150,16 @@
                     "templateGroupCode": "TSA_TOAN_MATCHING",
                     "id": "89d5a96c-35ab-58c9-a07c-537ab0ca7288"
                   }
-                ]
+                ],
+                "id": "9edc2315-1bee-5acc-b5ae-4077d15aa4c0"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "a8df232f-6fe1-516e-bf55-d44f725bcc1a"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -2143,9 +1212,7 @@
       "structure": {
         "parts": [
           {
-            "id": "c0610fc6-df34-406f-8061-c061d0f2506f",
             "name": "Đọc hiểu",
-            "order": 1,
             "durationMinutes": null,
             "questionCount": 20,
             "questionCountOnPaper": 20,
@@ -2154,171 +1221,53 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "d3f274f6-6ca1-49f9-93f2-d3f2185779f9",
                 "subjectCode": "VAN",
                 "questionCount": 20,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "id": "4418822f-ece7-4701-8418-44186ec82701",
-                    "type": "SOURCE",
-                    "groupId": "4a91797f-a27a-4588-8a91-4a91db059588",
-                    "nodeIds": [],
-                    "unresolved": [
-                      {
-                        "code": "VAN12-13282",
-                        "name": "ĐGTD Bách Khoa"
-                      }
-                    ]
-                  }
-                ],
+                "matrix": {
+                  "mode": "SEPARATE",
+                  "unit": "COUNT",
+                  "basis": "QUESTION",
+                  "gradeEnforcement": "REQUIRED",
+                  "difficultyEnforcement": "REQUIRED",
+                  "byGrade": [],
+                  "byDifficulty": [
+                    {
+                      "code": "NB",
+                      "value": 4
+                    },
+                    {
+                      "code": "TH",
+                      "value": 8
+                    },
+                    {
+                      "code": "VD",
+                      "value": 8
+                    }
+                  ]
+                },
                 "blocks": [
                   {
-                    "id": "4a91797f-a27a-4588-8a91-4a91db059588",
-                    "name": "Đọc hiểu",
+                    "name": "Bài đọc",
                     "questionType": "QUESTION_SET",
                     "questionCount": 20,
+                    "requiredPointsPerQuestion": 1,
                     "setCount": 2,
                     "setSize": 10,
-                    "requiredPointsPerQuestion": 1,
-                    "childConditions": [
-                      {
-                        "from": 1,
-                        "to": 1,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Ý chính, chủ đề của bài/đoạn"
-                      },
-                      {
-                        "from": 2,
-                        "to": 2,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Thông tin chi tiết được nêu trực tiếp"
-                      },
-                      {
-                        "from": 3,
-                        "to": 3,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thông tin chi tiết – nhận định đúng/sai"
-                      },
-                      {
-                        "from": 4,
-                        "to": 4,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "NB",
-                        "label": "Nghĩa của từ/thuật ngữ trong ngữ cảnh"
-                      },
-                      {
-                        "from": 5,
-                        "to": 5,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Mục đích, chức năng của một đoạn/chi tiết"
-                      },
-                      {
-                        "from": 6,
-                        "to": 6,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Cấu trúc lập luận, quan hệ giữa các ý"
-                      },
-                      {
-                        "from": 7,
-                        "to": 7,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Suy luận thông tin không nêu trực tiếp"
-                      },
-                      {
-                        "from": 8,
-                        "to": 8,
-                        "nodeIds": [],
-                        "answerType": "TRUE_FALSE",
-                        "itemShape": {
-                          "statementsIn": [
-                            3,
-                            4
-                          ]
-                        },
-                        "difficultyCode": "VD",
-                        "label": "Đọc – so sánh số liệu, bảng biểu trong bài"
-                      },
-                      {
-                        "from": 9,
-                        "to": 9,
-                        "nodeIds": [],
-                        "answerType": "SINGLE_CHOICE",
-                        "itemShape": {
-                          "optionsIn": [
-                            4
-                          ]
-                        },
-                        "difficultyCode": "TH",
-                        "label": "Thái độ, quan điểm của tác giả"
-                      },
-                      {
-                        "from": 10,
-                        "to": 10,
-                        "nodeIds": [],
-                        "answerType": "MATCHING",
-                        "difficultyCode": "VD",
-                        "label": "Hoàn thành đoạn tóm tắt"
-                      }
-                    ]
+                    "templateGroupCode": "TSA_VAN_READING",
+                    "id": "7fbd3868-6f88-5261-b346-ebe1660855b2"
                   }
-                ]
+                ],
+                "id": "d0bc7367-090a-5db9-b347-781735ac20f6"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "7870b3e9-e444-58cb-bf2d-5b3cc421a42e"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -2359,9 +1308,7 @@
       "structure": {
         "parts": [
           {
-            "id": "653f530a-f4fe-403c-a53f-653fa7f4303c",
             "name": "Vật lí",
-            "order": 1,
             "durationMinutes": null,
             "questionCount": 14,
             "questionCountOnPaper": 14,
@@ -2370,70 +1317,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "52516006-76b3-4016-9251-525116b52016",
                 "subjectCode": "LY",
                 "questionCount": 14,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "LY10-3994",
-                        "name": "Động học"
-                      },
-                      {
-                        "code": "LY10-4040",
-                        "name": "Động lực học"
-                      },
-                      {
-                        "code": "LY10-4086",
-                        "name": "Công, năng lượng, công suất"
-                      },
-                      {
-                        "code": "LY10-4104",
-                        "name": "Động lượng"
-                      },
-                      {
-                        "code": "LY11-2342",
-                        "name": "Dao động"
-                      },
-                      {
-                        "code": "LY11-2381",
-                        "name": "Sóng"
-                      },
-                      {
-                        "code": "LY11-2413",
-                        "name": "Điện trường"
-                      },
-                      {
-                        "code": "LY11-2449",
-                        "name": "Dòng điện. Mạch điện"
-                      },
-                      {
-                        "code": "LY12-834",
-                        "name": "Vật lí nhiệt"
-                      },
-                      {
-                        "code": "LY12-851",
-                        "name": "Khí lí tưởng"
-                      },
-                      {
-                        "code": "LY12-868",
-                        "name": "Từ trường"
-                      },
-                      {
-                        "code": "LY12-895",
-                        "name": "Vật lí hạt nhân"
-                      }
-                    ],
-                    "id": "b0cf0fb7-eb85-5fbc-be8f-e19401242dc7",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -2505,11 +1392,16 @@
                     "templateGroupCode": "TSA_LY_CLUSTER_4",
                     "id": "361589e5-1b24-59f5-b4e2-a15b4823f401"
                   }
-                ]
+                ],
+                "id": "ab84b947-642a-5211-b083-2ae547f9a0d2"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "681a4f62-2409-5014-9f80-e9a75aa710c9"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -2550,9 +1442,7 @@
       "structure": {
         "parts": [
           {
-            "id": "9cd7b81d-1642-41a0-9cd7-9cd7ae5fc1a0",
             "name": "Hóa học",
-            "order": 1,
             "durationMinutes": null,
             "questionCount": 13,
             "questionCountOnPaper": 13,
@@ -2561,90 +1451,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "93f3f952-c2e6-446d-93f3-93f33bb4d46d",
                 "subjectCode": "HOA",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "HOA10-12911",
-                        "name": "Cấu tạo nguyên tử"
-                      },
-                      {
-                        "code": "HOA10-12923",
-                        "name": "Bảng tuần hoàn các nguyên tố hoá học"
-                      },
-                      {
-                        "code": "HOA10-12959",
-                        "name": "Năng lượng hoá học"
-                      },
-                      {
-                        "code": "HOA10-12965",
-                        "name": "Tốc độ phản ứng"
-                      },
-                      {
-                        "code": "HOA11-2483",
-                        "name": "Cân bằng hoá học"
-                      },
-                      {
-                        "code": "HOA11-2496",
-                        "name": "Nitrogen - Sulfur"
-                      },
-                      {
-                        "code": "HOA11-2534",
-                        "name": "Đại cương về hoá học hữu cơ"
-                      },
-                      {
-                        "code": "HOA11-2552",
-                        "name": "Hydrocarbon"
-                      },
-                      {
-                        "code": "HOA11-2576",
-                        "name": "Dẫn xuất halogen - Alcohol - Phenol"
-                      },
-                      {
-                        "code": "HOA11-2595",
-                        "name": "Hợp chất carbonyl - Carboxylic acid"
-                      },
-                      {
-                        "code": "HOA12-943",
-                        "name": "Ester - Lipid"
-                      },
-                      {
-                        "code": "HOA12-961",
-                        "name": "Carbohydrate"
-                      },
-                      {
-                        "code": "HOA12-980",
-                        "name": "Hợp chất chứa nitrogen"
-                      },
-                      {
-                        "code": "HOA12-1003",
-                        "name": "Polymer"
-                      },
-                      {
-                        "code": "HOA12-1024",
-                        "name": "Pin điện"
-                      },
-                      {
-                        "code": "HOA12-1033",
-                        "name": "Điện phân"
-                      },
-                      {
-                        "code": "HOA12-1040",
-                        "name": "Đại cương về kim loại"
-                      }
-                    ],
-                    "id": "30cce01f-f703-52bf-8072-98ef56fd6743",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -2716,11 +1526,16 @@
                     "templateGroupCode": "TSA_HOA_CLUSTER_5",
                     "id": "a9c70a4b-9de6-5a2f-ae75-337b3701898c"
                   }
-                ]
+                ],
+                "id": "0ba89e33-6466-575f-a898-4b791c9e7397"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "2978e829-b574-5b51-a870-c3aa8559abb4"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {
@@ -2761,9 +1576,7 @@
       "structure": {
         "parts": [
           {
-            "id": "5b532fd9-3c92-4ed0-9b53-5b53134b0ed0",
             "name": "Sinh học",
-            "order": 1,
             "durationMinutes": null,
             "questionCount": 13,
             "questionCountOnPaper": 13,
@@ -2772,70 +1585,10 @@
             "participation": {
               "mode": "ALL"
             },
-            "options": [],
             "sections": [
               {
-                "id": "0151c640-5de0-4452-8151-01519ba02452",
                 "subjectCode": "SINH",
                 "questionCount": 13,
-                "mapidMode": "MATRIX",
-                "mapidRules": [
-                  {
-                    "type": "SOURCE",
-                    "unresolved": [
-                      {
-                        "code": "SINH10-4223",
-                        "name": "Cấu trúc của tế bào"
-                      },
-                      {
-                        "code": "SINH10-4237",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng trong tế bào"
-                      },
-                      {
-                        "code": "SINH10-4256",
-                        "name": "Sinh học vi sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12819",
-                        "name": "Trao đổi chất và chuyển hoá năng lượng"
-                      },
-                      {
-                        "code": "SINH11-12866",
-                        "name": "Cảm ứng ở sinh vật"
-                      },
-                      {
-                        "code": "SINH11-12882",
-                        "name": "Sinh trưởng và phát triển ở sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1144",
-                        "name": "Di truyền phân tử"
-                      },
-                      {
-                        "code": "SINH12-1164",
-                        "name": "Di truyền Nhiễm sắc thể"
-                      },
-                      {
-                        "code": "SINH12-1197",
-                        "name": "Di truyền quần thể"
-                      },
-                      {
-                        "code": "SINH12-1203",
-                        "name": "Bằng chứng và các học thuyết tiến hoá"
-                      },
-                      {
-                        "code": "SINH12-1225",
-                        "name": "Môi trường và quần thể sinh vật"
-                      },
-                      {
-                        "code": "SINH12-1239",
-                        "name": "Quần xã sinh vật và hệ sinh thái"
-                      }
-                    ],
-                    "id": "a50a82ec-a8b2-5e76-b246-ab63eec12417",
-                    "nodeIds": []
-                  }
-                ],
                 "matrix": {
                   "mode": "SEPARATE",
                   "unit": "COUNT",
@@ -2907,11 +1660,16 @@
                     "templateGroupCode": "TSA_SINH_CLUSTER_5",
                     "id": "4c0b02a5-e0b4-5f85-acbf-d059051fd583"
                   }
-                ]
+                ],
+                "id": "d1ae0707-affa-5c4d-a0c7-f387d00a6daa"
               }
-            ]
+            ],
+            "options": [],
+            "order": 1,
+            "id": "d0e30ca3-80b4-59ae-9d5d-1c2b92c7c140"
           }
-        ]
+        ],
+        "examQuotas": []
       },
       "parts": [
         {

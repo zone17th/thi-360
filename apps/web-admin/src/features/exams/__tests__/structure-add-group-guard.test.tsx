@@ -31,8 +31,6 @@ function lockedTemplate(code: string, kindCode: string): Wire {
     isDefault: true,
     buildMode: "STANDARD",
     publishable: true,
-    fixedCounts: false,
-    fixedBlockCounts: true,
     structure: { parts: [] },
     parts: [],
   };
@@ -126,7 +124,7 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
   });
 
-  it("MD rowsLocked=true (mẫu fixedBlockCounts phạm vi SUBJECT): ẩn '+ Thêm nhóm' ở cả PartPanel và SubjectPanel", async () => {
+  it("UNI-1769: phạm vi SUBJECT (MD fallback) vẫn hiện '+ Thêm nhóm' ở cả PartPanel và SubjectPanel", async () => {
     boot({
       kind: "VSAT",
       parts: [wirePart([mdFallbackSection()], { name: "Phần V-SAT khóa dòng" })],
@@ -135,12 +133,12 @@ describe("R-09 / AC-14: chỉ hiện '+ Thêm nhóm' ở MD fallback không khó
     });
     const partView = openStructure("?part=part-1");
     expect(await screen.findByRole("heading", { name: "Phần V-SAT khóa dòng" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: ADD_GROUP })).toBeEnabled();
     partView.unmount();
 
     openStructure("?section=sec-1");
     expect(await screen.findByRole("heading", { name: "Nhóm lấy câu" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: ADD_GROUP })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: ADD_GROUP })).toBeEnabled();
   });
 
   it("MD rowsLocked=false (R-13): hiện '+ Thêm nhóm' và thêm nhóm được ở cả PartPanel lẫn SubjectPanel", async () => {

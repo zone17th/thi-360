@@ -21,7 +21,6 @@ import {
 import { blockFieldAnchor } from "./block-form-fields";
 import { BlockNumberInput } from "./block-number-input";
 import { BlockTagPicker } from "./block-tag-picker";
-import { LOCKED_FIELD } from "./locked-field";
 import { ScrollableTable } from "./scrollable-table";
 
 export interface BlockSetConditionsProps {
@@ -30,7 +29,6 @@ export interface BlockSetConditionsProps {
   subjectCode: string;
   onChange: (patch: Partial<QuestionBlock>) => void;
   commandCount?: number | null;
-  locked?: boolean;
   /** Phần hiện: cả hai (màn nhóm của MD), chỉ điều kiện từng chùm, hoặc chỉ điều kiện theo vị trí câu con (mục riêng của "Thêm điều kiện" ở Danh sách dòng). */
   show?: "all" | "slots" | "positions";
   /** Dạng câu con được phép của kỳ; bỏ trống dùng mọi dạng câu đơn. */
@@ -53,13 +51,13 @@ function useKnowledgeRefs(reference: ContentReference | undefined) {
     });
 }
 
-export function BlockSetConditions({ block, reference, subjectCode, onChange, commandCount = null, locked = false, show = "all", allowedTypes, typeLabel }: BlockSetConditionsProps) {
+export function BlockSetConditions({ block, reference, subjectCode, onChange, commandCount = null, show = "all", allowedTypes, typeLabel }: BlockSetConditionsProps) {
   const t = useTranslations("exams.structure.blockForm.childConditions");
   if (isFlexibleSet(block)) return <p className="text-caption text-text-muted">{t("flexibleNote")}</p>;
   return (
     <>
       {show !== "positions" && <SlotsEditor block={block} reference={reference} subjectCode={subjectCode} onChange={onChange} />}
-      {show !== "slots" && <ChildConditionsEditor block={block} reference={reference} subjectCode={subjectCode} onChange={onChange} locked={locked} allowedTypes={allowedTypes} typeLabel={typeLabel} />}
+      {show !== "slots" && <ChildConditionsEditor block={block} reference={reference} subjectCode={subjectCode} onChange={onChange} allowedTypes={allowedTypes} typeLabel={typeLabel} />}
       {show !== "slots" && <PositionTable block={block} commandCount={commandCount} typeLabel={typeLabel} />}
     </>
   );
@@ -246,7 +244,7 @@ function SlotsEditor({ block, reference, subjectCode, onChange }: BlockSetCondit
 }
 
 
-function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked = false, allowedTypes, typeLabel }: BlockSetConditionsProps) {
+function ChildConditionsEditor({ block, reference, subjectCode, onChange, allowedTypes, typeLabel }: BlockSetConditionsProps) {
   const t = useTranslations("exams.structure.blockForm.childConditions");
   const refsOf = useKnowledgeRefs(reference);
   const [pickerFor, setPickerFor] = useState<number | null>(null);
@@ -259,7 +257,6 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
   const tContent = useTranslations("content");
   const availableTypes = (allowedTypes ?? CHILD_TYPES).filter((type) => type !== "QUESTION_SET" && type !== "CLOZE");
   const labelOf = typeLabel ?? ((type: QuestionType) => tContent(`questionType.${type}`));
-  const frozen = (condition: ChildCondition) => locked && condition.answerType !== undefined;
   const setAnswerType = (index: number, answerType: QuestionType | undefined) =>
     replace(
       conditions.map((condition, position) => {
@@ -300,18 +297,17 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex w-28 flex-col gap-1 text-field-label font-medium text-text-secondary">
                 {t("from")}
-                <BlockNumberInput value={condition.from} readOnly={frozen(condition)} aria-readonly={frozen(condition) || undefined} className={frozen(condition) ? LOCKED_FIELD : undefined} aria-invalid={issue === "FROM_MIN" || issue === "RANGE_ORDER" ? true : undefined} onValueChange={(from) => patch(index, { from })} />
+                <BlockNumberInput value={condition.from} aria-invalid={issue === "FROM_MIN" || issue === "RANGE_ORDER" ? true : undefined} onValueChange={(from) => patch(index, { from })} />
               </label>
               <label className="flex w-28 flex-col gap-1 text-field-label font-medium text-text-secondary">
                 {t("to")}
-                <BlockNumberInput value={condition.to} readOnly={frozen(condition)} aria-readonly={frozen(condition) || undefined} className={frozen(condition) ? LOCKED_FIELD : undefined} aria-invalid={issue === "RANGE_ORDER" || issue === "OUT_OF_SET" ? true : undefined} onValueChange={(to) => patch(index, { to })} />
+                <BlockNumberInput value={condition.to} aria-invalid={issue === "RANGE_ORDER" || issue === "OUT_OF_SET" ? true : undefined} onValueChange={(to) => patch(index, { to })} />
               </label>
               <div className="w-56">
                 <FormField label={t("answerType")}>
                   {(controlProps) => (
                     <Select
                       {...controlProps}
-                      disabled={locked}
                       value={condition.answerType ?? ANY}
                       onValueChange={(value) => setAnswerType(index, value === ANY ? undefined : (value as QuestionType))}
                       options={[
@@ -327,9 +323,6 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
                   {t("statementsLabel")}
                   <BlockNumberInput
                     value={condition.itemShape?.statements ?? 0}
-                    readOnly={locked}
-                    aria-readonly={locked || undefined}
-                    className={locked ? LOCKED_FIELD : undefined}
                     onValueChange={(statements) => setShape(index, statements > 0 ? { statements } : {})}
                   />
                 </label>
@@ -339,9 +332,6 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
                   {t("optionsLabel")}
                   <BlockNumberInput
                     value={condition.itemShape?.options ?? 0}
-                    readOnly={locked}
-                    aria-readonly={locked || undefined}
-                    className={locked ? LOCKED_FIELD : undefined}
                     onValueChange={(options) => setShape(index, options > 0 ? { options } : {})}
                   />
                 </label>
@@ -351,9 +341,6 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
                   {t("leftItemsLabel")}
                   <BlockNumberInput
                     value={condition.itemShape?.leftItems ?? 0}
-                    readOnly={locked}
-                    aria-readonly={locked || undefined}
-                    className={locked ? LOCKED_FIELD : undefined}
                     onValueChange={(leftItems) => {
                       const shape: ItemShape = { ...condition.itemShape };
                       if (leftItems > 0) shape.leftItems = leftItems;
@@ -368,7 +355,6 @@ function ChildConditionsEditor({ block, reference, subjectCode, onChange, locked
                   icon={<Trash2 />}
                   tone="danger"
                   aria-label={t("remove", { name })}
-                  disabled={frozen(condition)}
                   onClick={() => replace(conditions.filter((_, position) => position !== index))}
                 />
               </div>

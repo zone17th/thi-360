@@ -60,44 +60,18 @@ class ExamCheckSubjectLimitsTemplatesIT extends AbstractSubjectLimitsIT {
     }
 
     /**
-     * R1-14: the rules are dispatched for the sections of {@code subjectPool} (QDA) and {@code options[].sections} (HSA),
-     * not only for {@code sections}. A broken Lý pool section is a located error on the QDA paths that hold Lý and on
-     * no other path; a broken Hóa option section is a located error on the HSA paths.
+     * UNI-1769: editing set counts or removing short-answer rows in {@code subjectPool} (QDA) or
+     * {@code options[].sections} (HSA) no longer emits R-12 template limit errors.
      */
     @Test
-    void rulesReachSubjectPoolAndOptionSections() throws Exception {
+    void subjectPoolAndOptionSectionsAllowEditingBeyondOldTemplateLimits() throws Exception {
         String qda = loadFullTemplate("QDA");
         JsonNode qdaBefore = structure(qda);
         ObjectNode qdaDoc = qdaBefore.deepCopy();
         ObjectNode pool = sectionIn(qdaDoc, "LY", "subjectPool");
         setShape(pool, 3, 3);
         save(qda, qdaBefore, qdaDoc);
-        JsonNode qdaResult = check(qda);
-        JsonNode setIssue = issue(qdaResult, SET_CODE);
-        assertThat(setIssue.path("sectionId").asText()).isEqualTo(pool.path("id").asText());
-        assertThat(setIssue.path("subjectCode").asText()).isEqualTo("LY");
-        java.util.Set<String> holdingScience = new java.util.TreeSet<>(jdbc.queryForList(
-                "SELECT i.code FROM catalog.catalog_item i JOIN catalog.combination_version v ON v.item_id = i.id AND v.is_current "
-                        + "JOIN catalog.combination_subject cs ON cs.combination_version_id = v.id "
-                        + "JOIN catalog.catalog_item s ON s.id = cs.subject_item_id JOIN catalog.catalog_item k ON k.id = v.exam_item_id "
-                        + "WHERE s.code = 'LY' AND k.code = 'QDA'", String.class));
-        assertThat(holdingScience).as("QDA combinations with Lý").isNotEmpty();
-        java.util.Set<String> failing = new java.util.TreeSet<>();
-        java.util.Set<String> others = new java.util.TreeSet<>();
-        for (JsonNode path : qdaResult.path("paths")) {
-            String code = path.path("choices").path(0).path("code").asText();
-            boolean located = java.util.stream.StreamSupport.stream(path.path("issues").spliterator(), false)
-                    .anyMatch(item -> SET_CODE.equals(item.path("code").asText())
-                            && pool.path("id").asText().equals(item.path("sectionId").asText()));
-            if (located) {
-                failing.add(code);
-                assertThat(path.path("result").asText()).as("path " + code).isEqualTo("INVALID");
-            } else {
-                others.add(code);
-            }
-        }
-        assertThat(failing).as("QDA paths with the broken Lý pool section").isEqualTo(holdingScience);
-        assertThat(others).as("QDA paths without Lý carry no such error").isNotEmpty().doesNotContainAnyElementsOf(holdingScience);
+        assertThat(codes(check(qda))).doesNotContain(SET_CODE, SHORT_CODE);
 
         String hsa = loadFullTemplate("HSA");
         JsonNode hsaBefore = structure(hsa);
@@ -105,70 +79,7 @@ class ExamCheckSubjectLimitsTemplatesIT extends AbstractSubjectLimitsIT {
         ObjectNode option = sectionIn(hsaDoc, "HOA", "options");
         dropShortAnswer(option);
         save(hsa, hsaBefore, hsaDoc);
-        JsonNode hsaResult = check(hsa);
-        JsonNode shortIssue = issue(hsaResult, SHORT_CODE);
-        assertThat(shortIssue.path("sectionId").asText()).isEqualTo(option.path("id").asText());
-        assertThat(shortIssue.path("subjectCode").asText()).isEqualTo("HOA");
-        assertThat(java.util.stream.StreamSupport.stream(hsaResult.path("paths").spliterator(), false)
-                .anyMatch(path -> path.path("issues").toString().contains(SHORT_CODE))).as("an HSA path carries the error").isTrue();
-    }
-
-    @Test
-    void unusedPoolSectionIsReportedWithoutInvalidatingEnglishPath() throws Exception {
-        String base = loadFullTemplate("QDA");
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode history = sectionIn(edited, "SU", "subjectPool");
-        setShape(history, 0, 3);
-        for (JsonNode part : edited.path("parts")) {
-            if (part.path("codeSource").isObject()) ((ObjectNode) part.path("codeSource")).put("branch", "ENGLISH");
-        }
-        save(base, before, edited);
-        JsonNode result = check(base);
-        JsonNode found = issue(result, SET_CODE);
-        assertThat(found.path("sectionId").asText()).isEqualTo(history.path("id").asText());
-        assertThat(found.path("subjectCode").asText()).isEqualTo("SU");
-        assertThat(result.path("status").asText()).isEqualTo("INVALID");
-        JsonNode english = java.util.stream.StreamSupport.stream(result.path("paths").spliterator(), false)
-                .filter(path -> path.path("choices").toString().contains("QD05")).findFirst().orElseThrow();
-        assertThat(english.path("result").asText()).isEqualTo("VALID");
-        assertThat(english.path("issues").toString()).doesNotContain(SET_CODE);
-    }
-
-    /**
-     * R2-3: a subject can be in an active combination without being on any evaluated path. Lý is kept in the pool
-     * with three sets, but Hóa, Sinh, Sử and Địa are gone: every combination with Lý misses another subject, becomes a
-     * placeholder path, and Lý is solved on no path. Its located R-12 error is still reported at the check, and the
-     * English path stays valid.
-     */
-    @Test
-    void poolSectionOfASubjectOnNoEvaluatedPathIsReported() throws Exception {
-        String base = loadFullTemplate("QDA");
-        JsonNode before = structure(base);
-        ObjectNode edited = before.deepCopy();
-        ObjectNode physics = sectionIn(edited, "LY", "subjectPool");
-        setShape(physics, 3, 3);
-        for (JsonNode part : edited.path("parts")) {
-            if (!part.path("codeSource").isObject()) continue;
-            com.fasterxml.jackson.databind.node.ArrayNode kept = mapper.createArrayNode();
-            for (JsonNode section : part.path("subjectPool")) {
-                if (List.of("LY", "ANH").contains(section.path("subjectCode").asText())) kept.add(section);
-            }
-            ((ObjectNode) part).set("subjectPool", kept);
-        }
-        save(base, before, edited);
-
-        JsonNode result = check(base);
-        JsonNode found = issue(result, SET_CODE);
-        assertThat(found.path("sectionId").asText()).isEqualTo(physics.path("id").asText());
-        assertThat(found.path("subjectCode").asText()).isEqualTo("LY");
-        assertThat(result.path("status").asText()).isEqualTo("INVALID");
-        Map<String, String> outcome = new java.util.TreeMap<>();
-        for (JsonNode path : result.path("paths")) outcome.put(path.path("choices").path(0).path("code").asText(), path.path("result").asText());
-        assertThat(outcome).containsEntry("QD05", "VALID").containsEntry("QD01", "INVALID").containsEntry("QD03", "INVALID");
-        assertThat(java.util.stream.StreamSupport.stream(result.path("paths").spliterator(), false)
-                .filter(path -> "VALID".equals(path.path("result").asText()))
-                .map(path -> path.path("issues").toString()).toList()).noneMatch(issues -> issues.contains(SET_CODE));
+        assertThat(codes(check(hsa))).doesNotContain(SET_CODE, SHORT_CODE);
     }
 
     /** A template's first standard FULL exam of the kind, loaded; returns its URL. */

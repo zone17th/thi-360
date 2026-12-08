@@ -172,20 +172,32 @@ def apply_answer_quota_question_set(code, doc):
                 section["answerQuotas"] = copy.deepcopy(NEW_TOAN_QUOTAS)
 
 
-ROW_TEMPLATE_KINDS = ("SP2E", "SPT", "THPTQG", "HSCA")
+ROW_TEMPLATE_KINDS = ("HSA", "QDA", "BCA", "SP2E", "SPT", "THPTQG", "HSCA", "VSAT")
+
+
+def _is_row_section(kind, section):
+    subject = section.get("subjectCode")
+    if kind in ("HSA", "QDA", "BCA"):
+        return subject in ("VAN", "ANH")
+    if kind in ("SP2E", "SPT"):
+        return subject != "TOAN"
+    return kind in ("THPTQG", "HSCA", "VSAT")
 
 
 def _plain_row(block):
     if "tagCodes" in block:
         block["tagCodes"] = []
+    block.pop("matrix", None)
+    block.pop("knowledgeScope", None)
+    block.pop("topicQuotas", None)
     slots = block.get("slots")
     if not isinstance(slots, list):
         return
     kept = []
     for slot in slots:
-        rest = {k: v for k, v in slot.items() if k not in ("tagCodes", "index")}
-        if any(not (k == "knowledgeScope" and len((v or {}).get("nodeIds") or []) == 0) for k, v in rest.items()):
-            kept.append({k: v for k, v in slot.items() if k != "tagCodes"})
+        rest = {k: v for k, v in slot.items() if k not in ("tagCodes", "knowledgeScope", "index")}
+        if rest:
+            kept.append({k: v for k, v in slot.items() if k not in ("tagCodes", "knowledgeScope")})
     if kept:
         block["slots"] = kept
     else:
@@ -193,15 +205,15 @@ def _plain_row(block):
 
 
 def apply_row_templates_no_default_conditions(code, doc):
-    """V202612071200 (UNI-3060, uniworkos 1759, 1761): row templates of SP2E, SPT, THPTQG, H-SCA carry no row or
-    cluster labels; Toán of SP2E, SPT is a matrix and stays as it is."""
+    """V202612071200 + V202612081545 (uniworkos 1759): row-list sections of every exam kind carry no default row
+    conditions (tagCodes, matrix, knowledgeScope, topicQuotas, slots tags/scope); matrix subjects stay as they are."""
     kind = code.split("_")[0]
     if kind not in ROW_TEMPLATE_KINDS:
         return
 
     def sections(items):
         for section in items:
-            if kind in ("SP2E", "SPT") and section.get("subjectCode") == "TOAN":
+            if not _is_row_section(kind, section):
                 continue
             if isinstance(section.get("blocks"), list):
                 for block in section["blocks"]:
@@ -274,15 +286,92 @@ def apply_bca_anh_matrix(code, doc):
                 block.pop("tagCodes", None)
 
 
+SP2E_SPT_THPTQG_HSCA_KINDS = ("SP2E", "SPT", "THPTQG", "HSCA")
+
+
+def apply_sp2e_spt_thptqg_hsca_matrix(code, doc):
+    """V202612081530 (uniworkos 1760, 1761): non-VAN/ANH subjects of SP2E, SPT, THPTQG, H-SCA use the HSA matrix form;
+    clear block tags/matrices (aggregating per-block difficulty matrices to section level) and drop empty section matrices."""
+    kind = code.split("_")[0]
+    if kind not in SP2E_SPT_THPTQG_HSCA_KINDS or code.endswith("_REVIEW"):
+        return
+
+    def clean_section(section):
+        subject = section.get("subjectCode")
+        if not subject or subject in ("VAN", "ANH") or not isinstance(section.get("blocks"), list):
+            return
+        totals = {}
+        order = []
+        for block in section["blocks"]:
+            bm = block.get("matrix")
+            if isinstance(bm, dict) and isinstance(bm.get("byDifficulty"), list):
+                for item in bm["byDifficulty"]:
+                    c = item["code"]
+                    if c not in totals:
+                        order.append(c)
+                        totals[c] = 0
+                    totals[c] += item["value"]
+            if isinstance(bm, dict):
+                block.pop("matrix", None)
+            if isinstance(block.get("tagCodes"), list) and block["tagCodes"]:
+                block.pop("tagCodes", None)
+        if order:
+            section["matrix"] = {
+                "mode": "SEPARATE",
+                "unit": "COUNT",
+                "basis": "QUESTION",
+                "gradeEnforcement": "REFERENCE",
+                "difficultyEnforcement": "REFERENCE",
+                "byGrade": [],
+                "byDifficulty": [{"code": c, "value": totals[c]} for c in order],
+            }
+        else:
+            sm = section.get("matrix")
+            if (isinstance(sm, dict)
+                    and not (sm.get("byGrade") or [])
+                    and not (sm.get("byDifficulty") or [])
+                    and not (sm.get("cells") or [])):
+                section.pop("matrix", None)
+
+    for part in doc.get("parts") or []:
+        for section in part.get("sections") or []:
+            clean_section(section)
+        for section in part.get("subjectPool") or []:
+            clean_section(section)
+        for option in part.get("options") or []:
+            for section in option.get("sections") or []:
+                clean_section(section)
+
+
+def apply_bca_grade_reference(code, doc):
+    """V202611200710: BCA section matrices use gradeEnforcement = REFERENCE."""
+    if not code.startswith("BCA_"):
+        return
+
+    def patch(sections):
+        for section in sections or []:
+            matrix = section.get("matrix")
+            if isinstance(matrix, dict) and matrix.get("gradeEnforcement") == "REQUIRED":
+                matrix["gradeEnforcement"] = "REFERENCE"
+
+    for part in doc.get("parts") or []:
+        patch(part.get("sections"))
+        patch(part.get("subjectPool"))
+        for option in part.get("options") or []:
+            patch(option.get("sections"))
+
+
 def template_row(code):
     """The template as the database holds it after every migration, as an independent copy."""
     row = copy.deepcopy(TEMPLATE_ROWS[code])
     if code in ("SP2E_ANH_2026", "SP2E_SU_2026", "SP2E_ECON_LAW_2026"):
         apply_sp2e_points_fix(code, row["doc"])
     apply_answer_quota_question_set(code, row["doc"])
-    apply_row_templates_no_default_conditions(code, row["doc"])
+    apply_bca_grade_reference(code, row["doc"])
     apply_vact_anh_matrix(code, row["doc"])
     apply_bca_anh_matrix(code, row["doc"])
+    apply_sp2e_spt_thptqg_hsca_matrix(code, row["doc"])
+    apply_row_templates_no_default_conditions(code, row["doc"])
     return row
 
 
@@ -649,7 +738,8 @@ def emit_ready_series(out):
         out.append(f"CROSS JOIN LATERAL (SELECT {sql_quote(prefix + '-')} || lpad(n::text, GREATEST(3, length(n::text)), '0') AS code) seeded;")
         if prefix == "TESTQ-TOAN-MC025":
             out.append("")
-            out.append("-- TEST-ERR-11 requires exactly four eligible G12/VDC questions at 0.25 points.")
+            out.append("-- Four G12/VDC questions at 0.25 points (spec 2026-11-17, Toán MĐ 0,25). UNI-3061: points no longer scope")
+            out.append("-- sources, so TEST-ERR-11 limits its group to TEST-TOAN-HEP (5 G12/VDC single-choice questions) instead.")
             out.append("UPDATE testq_rows")
             out.append(f"SET grade_id = '{GRADE[rows[-1]['grade']]}',")
             out.append(f"    level_id = '{LEVEL[rows[-1]['level']]}'")
@@ -835,7 +925,7 @@ WAVE_2B_HEADERS = {
     'TEST-ERR-08': ('TEST · ERR Vật lí thiếu nhóm còn lại', 'Vật lí gồm 6 câu chùm và 11 câu đơn; giải đủ 17 câu trước khi bỏ một câu.', None, 60, 50, None, 'RAW', True),
     'TEST-ERR-09': ('TEST · ERR Hóa học chỉ tiêu số câu', 'Lỗi: chỉ tiêu Hóa học có tổng 16 câu thay vì 17 câu.', None, 60, 50, None, 'RAW', True),
     'TEST-ERR-10': ('TEST · ERR countsByPick 17-17-17', 'Lỗi: countsByPick 17/17/17 -> SUBJECT_CHOICE_COUNTS_INVALID.', None, 60, 50, None, 'RAW', True),
-    'TEST-ERR-11': ('TEST · ERR ô G12×VDC thiếu', 'Lỗi: ô Lớp 12 × VDC đặt 12, bộ mẫu tối đa 4 -> CELL_SHORTAGE.', None, 90, 10, None, 'RAW', True),
+    'TEST-ERR-11': ('TEST · ERR ô G12×VDC thiếu', 'Lỗi: nhóm MĐ giới hạn nút TEST-TOAN-HEP, ô Lớp 12 × VDC đặt 12, nguồn có 5 -> CELL_SHORTAGE.', None, 90, 10, None, 'RAW', True),
     'TEST-ERR-12': ('TEST · ERR khối TLN bỏ điểm', 'Lỗi: khối Trả lời ngắn bỏ điểm mỗi câu -> POINTS_TOTAL_MISMATCH.', None, 90, 10, None, 'RAW', True),
     'TEST-ERR-13': ('TEST · ERR năm chưa xác nhận', 'Lỗi: cấu trúc 2026, ma trận 2025, chưa xác nhận -> YEARS_UNCONFIRMED.', None, 90, 10, None, 'RAW', False),
 }
@@ -992,10 +1082,12 @@ def err10(doc):
 
 
 def err11(doc):
-    doc["parts"][0]["sections"][0]["blocks"][0]["matrix"] = {
+    first = doc["parts"][0]["sections"][0]["blocks"][0]
+    first["matrix"] = {
         "mode": "COMBINED", "unit": "COUNT",
         "cells": [{"gradeCode": "G12", "difficultyCode": "VDC", "value": 12}],
         "byGrade": [], "byDifficulty": []}
+    first["knowledgeScope"] = scope_nodes([KNOW_TOAN_HEP])
 
 
 def err12(doc):
@@ -1025,7 +1117,7 @@ EXAMS += [
     error_row("TEST-HSA-04", "TEST-ERR-10", "TEST · ERR countsByPick 17-17-17",
               "Lỗi: countsByPick 17/17/17 -> SUBJECT_CHOICE_COUNTS_INVALID.", err10),
     error_row("TEST-THPTQG-01", "TEST-ERR-11", "TEST · ERR ô G12×VDC thiếu",
-              "Lỗi: ô Lớp 12 × VDC đặt 12, bộ mẫu tối đa 4 -> CELL_SHORTAGE.", err11),
+              "Lỗi: nhóm MĐ giới hạn nút TEST-TOAN-HEP, ô Lớp 12 × VDC đặt 12, nguồn có 5 -> CELL_SHORTAGE.", err11),
     error_row("TEST-THPTQG-01", "TEST-ERR-12", "TEST · ERR khối TLN bỏ điểm",
               "Lỗi: khối Trả lời ngắn bỏ điểm mỗi câu -> POINTS_TOTAL_MISMATCH.", err12),
     error_row("TEST-SP2E-02", "TEST-ERR-13", "TEST · ERR năm chưa xác nhận",

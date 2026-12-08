@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { BlockMatrixEditor } from "../components/block-matrix-editor";
 import { boot, checkCalls, openStructure, putCalls, sectionsOf, wireBlock, wireSection, type Wire } from "./subject-form-harness";
-import { oneSection, qdaLiteratureSection, thptqgPhysicsParts } from "./subject-row-builders";
+import { oneSection, qdaLiteratureSection } from "./subject-row-builders";
 
 // Danh mục là dữ liệu của lane Nội dung; ở nhánh thật chưa có client, dùng danh mục mẫu.
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -129,10 +129,10 @@ describe("Danh sách dòng: màn sửa dòng", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  // Toán SP2E là MT từ UNI-2876 (Phần II "Dữ liệu tổng hợp" có tag nên mở MD); công tắc của màn sửa dòng kiểm trên một môn DS của SP2E.
+  // Các môn tự nhiên/xã hội SP2E là MT từ UNI-1760; công tắc của màn sửa dòng kiểm trên môn DS (Tiếng Anh) của SP2E.
   it("sp2ePartTwoSwitch: môn DS của SP2E đổi được Câu đơn ↔ Câu chùm, giữ tổng câu", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "SP2E", parts: oneSection(wireSection("sec-toan", "LY", [wireBlock("p2", { name: "Phan II", questionCount: 6 })])) });
+    const { server } = boot({ kind: "SP2E", parts: oneSection(wireSection("sec-toan", "ANH", [wireBlock("p2", { name: "Phan II", questionCount: 6 })])) });
     openStructure("?section=sec-toan");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "p2", "Phan II");
@@ -190,8 +190,6 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
       buildMode: "STANDARD",
       isDefault: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: true,
       omittedLocked: false,
       kindCode: "VSAT",
       maxScore: 10,
@@ -223,7 +221,7 @@ describe("Danh sách dòng: nhập theo tỷ lệ ở màn sửa dòng (R-9, FTM
 
   it("kỳ không cho nhập % (THPTQG) không có ô Tỷ lệ ở màn sửa dòng: % chỉ đọc, một ô số câu", async () => {
     const user = userEvent.setup();
-    boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-x", "LY", [wireBlock("r1", { name: "Dong mot", questionCount: 20 })])) });
+    boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-x", "ANH", [wireBlock("r1", { name: "Dong mot", questionCount: 20 })])) });
     openStructure("?section=sec-x");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "r1", "Dong mot");
@@ -446,7 +444,7 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
     { from: 3, to: 8, nodeIds: [], answerType: "SINGLE_CHOICE" },
   ];
 
-  it("VSAT:ANH khóa điều kiện vị trí do mẫu đặt (không có nút Bỏ, giữ nguyên childConditions; dòng trống thì unavailable)", async () => {
+  it("UNI-1769: VSAT:ANH mở khóa điều kiện vị trí (có nút Bỏ và cho phép thêm trên dòng trống; vẫn giữ childConditions nếu không bỏ)", async () => {
     const user = userEvent.setup();
     const reading = wireBlock("read-1", { name: "Bai doc", questionType: "QUESTION_SET", setCount: 1, setSize: 8, questionCount: 8, childConditions });
     const other = wireBlock("cloze-1", { name: "Doc dien", questionType: "CLOZE", setCount: 1, setSize: 5, questionCount: 5 });
@@ -456,7 +454,7 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
 
     await edit(user, "read-1", "Bai doc");
     expect(document.querySelector('[data-condition="positions"]')).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Bỏ điều kiện Theo vị trí câu con" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Bỏ điều kiện Theo vị trí câu con" })).toBeEnabled();
     const nameInput = screen.getByRole("textbox", { name: /Tên nhóm/ });
     await user.type(nameInput, " moi");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
@@ -466,11 +464,10 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
     await edit(user, "cloze-1", "Doc dien");
     await user.click(screen.getByRole("button", { name: "Thêm điều kiện" }));
     const item = await screen.findByRole("menuitem", { name: /Theo vị trí câu con/ });
-    expect(item).toHaveAttribute("aria-disabled", "true");
-    expect(item).toHaveTextContent("Do mẫu đặt, không thêm điều kiện này");
+    expect(item).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  it("SP2E:ANH khóa dòng H42 giữ nút Bỏ bị ẩn khi có dạng câu con; bản sửa được thêm và bỏ được", async () => {
+  it("UNI-1769: SP2E:ANH vẫn cho phép bỏ/thêm điều kiện Theo vị trí câu con", async () => {
     const user = userEvent.setup();
     const lockedRow = wireBlock("set-1", { name: "Doc hieu", questionType: "QUESTION_SET", setCount: 1, setSize: 8, questionCount: 8, childConditions });
     const template = {
@@ -480,8 +477,6 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
       buildMode: "STANDARD",
       isDefault: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: true,
       omittedLocked: false,
       kindCode: "SP2E",
       maxScore: 10,
@@ -489,12 +484,12 @@ describe("Danh sách dòng: điều kiện theo vị trí câu con (R1-1, R1-12)
       structure: { parts: [] },
     };
     boot({ kind: "SP2E", parts: oneSection(wireSection("sec-anh", "ANH", [lockedRow])), templates: [template], examOverrides: { scope: "SUBJECT", templateCode: "SP2E_ANH" } });
-    const lockedView = openStructure("?section=sec-anh");
-    await lockedView.findByRole("heading", { name: "Các dòng lấy câu" });
+    const subjectView = openStructure("?section=sec-anh");
+    await subjectView.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "set-1", "Doc hieu");
     expect(document.querySelector('[data-condition="positions"]')).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Bỏ điều kiện Theo vị trí câu con" })).toBeNull();
-    lockedView.unmount();
+    expect(screen.getByRole("button", { name: "Bỏ điều kiện Theo vị trí câu con" })).toBeEnabled();
+    subjectView.unmount();
 
     const editableRow = wireBlock("set-2", { name: "Doc hieu 2", questionType: "QUESTION_SET", setCount: 2, setSize: 4, questionCount: 8 });
     boot({ kind: "SP2E", parts: oneSection(wireSection("sec-anh", "ANH", [editableRow])), templates: [template], examOverrides: { scope: "PART", templateCode: "SP2E_ANH" } });
@@ -577,7 +572,7 @@ describe("Danh sách dòng: dọn nhập thô cũ khi sửa số chùm, đổi c
 describe("Danh sách dòng: focus COUNT_FIELD và role=alert ở kỳ không nhập % (R1-5, R1-10, R1-14)", () => {
   it("nonPercentCountFocus: đặt câu về 0 ở QDA / THPTQG chặn PUT và đưa focus về ô nhập số câu / Số chùm", async () => {
     const user = userEvent.setup();
-    const { server } = boot({ kind: "THPTQG", parts: thptqgPhysicsParts() });
+    const { server } = boot({ kind: "THPTQG", parts: oneSection(wireSection("sec-p2", "ANH", [wireBlock("p2-tf", { name: "Dung sai", questionCount: 4 })])) });
     const first = openStructure("?section=sec-p2");
     await first.findByRole("heading", { name: "Các dòng lấy câu" });
     await edit(user, "p2-tf", "Dung sai");

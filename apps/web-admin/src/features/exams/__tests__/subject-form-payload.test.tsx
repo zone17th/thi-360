@@ -105,26 +105,23 @@ function hsaFull(): Wire[] {
 }
 
 describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
-  it("defaultFormSaveIsIdentity: HSA FULL mở rồi Lưu không sửa gì: thân PUT bằng bản đã nạp, chỉ khác ở chuẩn hóa HSA-C có tên", async () => {
+  it("defaultFormSaveIsIdentity (UNI-1769): HSA FULL mở không tự sửa enforcement; sửa đúng 1 ô thì PUT chỉ đổi ô đó", async () => {
     const user = userEvent.setup();
     const original = hsaFull();
     const { server, state } = boot({ kind: "HSA", parts: original });
     openStructure("?part=part-1");
-    await user.click(await screen.findByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    const name = await screen.findByRole("textbox", { name: /Tên phần/ });
+    expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull();
+
+    // Sửa một trường do người dùng nhập: chỉ trường đó đổi, không có tự động chuyển enforcement (giữ nguyên durationMinutes và displaySegments).
+    await user.clear(name);
+    await user.type(name, "Toan 1");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     await waitFor(() => expect(putCalls(server)).toHaveLength(1));
     const body = putCalls(server)[0]!.body as { parts: Wire[]; examQuotas: unknown[]; expectedRevision: number };
     expect(body.expectedRevision).toBe(7);
     expect(body.examQuotas).toEqual([]);
-    // Chuẩn hóa HSA-C (đã có từ trước, FTM mục 2): Tham khảo có số sang Bắt buộc, ở ma trận môn và chỉ tiêu chủ đề; không thêm gì khác.
-    expect(diffWire(original, body.parts).toSorted()).toEqual(
-      [
-        "$[0].sections[0].matrix.difficultyEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[0].sections[0].matrix.gradeEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[0].sections[0].topicQuotas[0].enforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[1].options[0].sections[0].matrix.difficultyEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-        "$[1].options[0].sections[0].matrix.gradeEnforcement: \"REFERENCE\" -> \"REQUIRED\"",
-      ].toSorted(),
-    );
+    expect(diffWire(original, body.parts)).toEqual(['$[0].name: "Toan" -> "Toan 1"']);
     // Các trường B4 gọi tên có mặt trong thân gửi lên.
     expect(sectionsOf(body)["sec-listen"]).toMatchObject({ audioRequirement: "REQUIRED" });
     expect(sectionsOf(body)["sec-read"]).toMatchObject({ audioRequirement: "FORBIDDEN" });
@@ -134,14 +131,6 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     // Sau khi lưu, GET lại và so lần nữa: bản đã lưu giống thân đã gửi.
     expect(diffWire(body.parts, state.parts)).toEqual([]);
     await waitFor(() => expect(screen.queryByText("Có thay đổi chưa lưu")).toBeNull());
-
-    // Sửa một trường do người dùng nhập: chỉ trường đó đổi.
-    const points = await screen.findByRole("textbox", { name: /Điểm tối đa của phần/ });
-    await user.clear(points);
-    await user.type(points, "55");
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    await waitFor(() => expect(putCalls(server)).toHaveLength(2));
-    expect(diffWire(body.parts, (putCalls(server)[1]!.body as { parts: Wire[] }).parts)).toEqual(["$[0].maxPoints: undefined -> 55"]);
   });
 
   it("defaultFormSaveIsIdentity ở api.ts: bài MD, H-SCA Anh (Nghe REQUIRED, Đọc FORBIDDEN) và SPT Kinh tế - Pháp luật giữ nguyên wire qua tải rồi lưu", async () => {
@@ -173,14 +162,13 @@ describe("Thân PUT không đổi (FTM AC 6, plan B4)", () => {
     }
   });
 
-  it("SPT mã ECON_LAW mở DS; lưu sau khi sửa dòng vẫn gửi mã ECON_LAW, môn khác không đổi", async () => {
+  it("SPT mã ECON_LAW mở MT như HSA; lưu sau khi sửa số câu vẫn gửi mã ECON_LAW, môn khác không đổi", async () => {
     const user = userEvent.setup();
     const parts = [wirePart([wireSection("sec-kt", "ECON_LAW", [wireBlock("k-1", { name: "Dong KT", questionCount: 20 })]), wireSection("sec-toan", "TOAN", [wireBlock("t", { questionCount: 10 })])])];
     const { server } = boot({ kind: "SPT", parts });
     openStructure("?section=sec-kt");
-    expect(await screen.findByRole("heading", { name: "Các dòng lấy câu" })).toBeInTheDocument();
-    await user.click(document.querySelector<HTMLElement>('[data-form-row="k-1"] button')!);
-    const field = await screen.findByRole("textbox", { name: /^Số câu/ });
+    expect(await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" })).toBeInTheDocument();
+    const field = screen.getByRole("textbox", { name: "Số câu của Dong KT" });
     await user.clear(field);
     await user.type(field, "18");
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
@@ -198,7 +186,7 @@ describe("Thân PUT của Danh sách dòng thật (CR-3 AC-12, FTM AC 6, AC 40)"
     { name: "HSA Văn", kind: "HSA", parts: () => oneSection(hsaLiteratureSection()), section: "sec-van", row: "van-5" },
     { name: "QDA Văn", kind: "QDA", parts: () => oneSection(qdaLiteratureSection()), section: "sec-van", row: "van-1" },
     { name: "BCA Văn", kind: "BCA", parts: () => oneSection(bcaLiteratureSection()), section: "sec-van", row: "essay-1" },
-    { name: "THPTQG Lý Phần II", kind: "THPTQG", parts: thptqgPhysicsParts, section: "sec-p2", row: "p2-tf" },
+    { name: "V-SAT Lý Phần II", kind: "VSAT", parts: thptqgPhysicsParts, section: "sec-p2", row: "p2-tf" },
   ];
 
   it.each(cases)("rowFormSaveIsIdentity: $name mở bằng DS thật, sửa tên một dòng rồi Lưu: thân PUT chỉ khác ở tên, lưu rồi GET lại bằng thân đã gửi", async ({ kind, parts, section, row }) => {
@@ -270,10 +258,10 @@ describe("Chọn biểu mẫu không gọi request (FTM mục 9)", () => {
  * CR-2 AC-8 (FTM AC 6, AC 40 cho MT; plan B4): mở môn MT thật của mọi mẫu chuẩn QDA, BCA trong fixture rồi Lưu không sửa gì thì thân `PUT`
  * bằng bản đã nạp, so toàn bộ wire với các loại trừ có tên của `diffWire`.
  */
-describe("Thân PUT không đổi với MT thật (CR-2 AC-8)", () => {
-  const MATRIX_KINDS = ["QDA", "BCA", "VACT"];
+describe("Thân PUT không đổi với MT thật (CR-2 AC-8, UNI-1760/1761)", () => {
+  const MATRIX_KINDS = ["QDA", "BCA", "VACT", "SP2E", "SPT", "THPTQG", "HSCA"];
 
-  it("matrixFormSaveIsIdentity: mọi mẫu MT của QDA, BCA, V-ACT mở môn MT đầu tiên không ghi gì vào bản nháp, và wire qua tải rồi lưu không đổi", async () => {
+  it("matrixFormSaveIsIdentity: mọi mẫu MT của QDA, BCA, V-ACT, SP2E, SPT, THPTQG, H-SCA mở môn MT đầu tiên không ghi gì vào bản nháp, và wire qua tải rồi lưu không đổi", async () => {
     const covered: string[] = [];
     const mapped = new Map(standardFixtureTemplates().map((template) => [template.code, template]));
     for (const template of standardTemplates.templates.filter((item) => MATRIX_KINDS.includes(item.kindCode))) {

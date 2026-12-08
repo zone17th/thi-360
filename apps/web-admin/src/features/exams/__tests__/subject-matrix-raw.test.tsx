@@ -51,7 +51,6 @@ function Host({ store, initial, kindCode, subjectCode }: { store: RawInputStore;
     labels,
     reference,
     onChange: (update) => setCurrent(update),
-    templateLocked: false,
     raw,
   };
   return (

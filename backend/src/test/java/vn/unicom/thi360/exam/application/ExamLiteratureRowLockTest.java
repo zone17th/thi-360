@@ -82,50 +82,16 @@ class ExamLiteratureRowLockTest {
     }
 
     @Test
-    void aCopyKeepsItsLiteraturePartsApart() throws Exception {
-        ObjectNode template = literature("9/6/5".split("/"));
-        ObjectNode edited = template.deepCopy();
-        ((ArrayNode) edited.path("parts")).remove(1);
-        assertThat(issues(template.toString(), ExamStructureOps.regenerateIds(document(edited.toString()))))
-                .as("a lost part is still reported").isNotEmpty();
-        ObjectNode moved = template.deepCopy();
-        ((ObjectNode) moved.at("/parts/0/sections/0/blocks/0")).put("answerTypeLocked", true);
-        String locked = moved.toString();
-        ((ObjectNode) moved.at("/parts/0/sections/0/blocks/0")).put("questionType", "SHORT_ANSWER").put("questionCount", 6);
-        for (int part = 0; part < 3; part++) {
-            ((ObjectNode) moved.at("/parts/" + part)).put("id", "copy" + part);
-            ((ObjectNode) moved.at("/parts/" + part + "/sections/0")).put("id", "copy-section" + part);
-        }
-        assertThat(issues(locked, document(moved.toString())))
-                .as("the part is found by its rows, not by an equal count").extracting(issue -> issue.path("dimension").asText())
-                .containsExactly("TYPE");
-    }
-
-    @Test
-    void theRestOfThePartStaysLocked() throws Exception {
-        // The part moved by three although the literature section moved by one.
-        assertThat(codes(edit(tree -> addRow(tree, 0, 33)))).containsExactly("STRUCTURE_COUNT_LOCKED");
-        assertThat(codes(edit(tree -> ((ObjectNode) tree.at("/parts/0")).put("questionCount", 31))))
-                .containsExactly("STRUCTURE_COUNT_LOCKED");
-        assertThat(codes(edit(tree -> addRow(tree, 1, 31)))).contains("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
-    }
-
-    @Test
-    void aMissingLiteratureSectionIsStillAChange() throws Exception {
+    void nonLiteratureCountsAndAnswerTypeChangesAreNotLockedByTemplate() throws Exception {
+        assertThat(codes(edit(tree -> addRow(tree, 0, 33)))).isEmpty();
+        assertThat(codes(edit(tree -> ((ObjectNode) tree.at("/parts/0")).put("questionCount", 31)))).isEmpty();
+        assertThat(codes(edit(tree -> addRow(tree, 1, 31)))).isEmpty();
         assertThat(codes(edit(tree -> {
             ((ArrayNode) tree.at("/parts/0/sections")).remove(0);
             ((ObjectNode) tree.at("/parts/0")).put("questionCount", 10);
-        }))).contains("STRUCTURE_COUNT_LOCKED");
-    }
-
-    @Test
-    void theAnswerTypeOfALockedLiteratureRowStaysLocked() throws Exception {
-        List<ObjectNode> issues = issues(document(edit(tree -> block(tree, 0).put("questionType", "SHORT_ANSWER"))));
-        assertThat(issues).hasSize(1);
-        assertThat(issues.getFirst().path("code").asText()).isEqualTo("BLOCK_COUNT_LOCKED");
-        assertThat(issues.getFirst().path("dimension").asText()).isEqualTo("TYPE");
-        assertThat(issues.getFirst().path("blockId").asText()).isEqualTo("v1");
-        assertThat(codes(edit(tree -> block(tree, 1).put("childAnswerType", "TRUE_FALSE")))).as("no lock").isEmpty();
+        }))).isEmpty();
+        assertThat(codes(edit(tree -> block(tree, 0).put("questionType", "SHORT_ANSWER")))).isEmpty();
+        assertThat(codes(edit(tree -> block(tree, 1).put("childAnswerType", "TRUE_FALSE")))).isEmpty();
     }
 
     @Test
@@ -205,6 +171,6 @@ class ExamLiteratureRowLockTest {
                 Instant.EPOCH, UUID.randomUUID());
         ExamStructureDocument locked = document(template);
         return new ExamCheckRules(mapper, exam, current, Map.of(), Map.of(),
-                new ExamCheckRules.TemplateFacts(null, locked, locked, locked)).templateIssues();
+                new ExamCheckRules.TemplateFacts(null, locked)).templateIssues();
     }
 }

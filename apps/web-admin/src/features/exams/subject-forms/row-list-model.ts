@@ -1,9 +1,9 @@
 import type { QuestionType } from "@/features/content/types";
-import { applyBlockPatch, blockCountsLocked } from "../components/block-form";
+import { applyBlockPatch } from "../components/block-form";
 import { apportionByPercent, convertMatrixUnit, countsToPercents, isFlexibleSet, isSetBlock, type MatrixAxes, sum } from "../matrix";
 import { isTemplateOmittedGroup } from "../omitted-part";
 import { configuredCount, configuredSets } from "../row-counts";
-import type { BlockMatrix, ExamScope, ExamSection, ExamTemplate, QuestionBlock } from "../types";
+import type { BlockMatrix, ExamScope, ExamSection, ExamTemplate, QuestionBlock, QuotaEnforcement } from "../types";
 import type { LockReasonCode } from "./lock-reason";
 import type { SubjectFormEntry } from "./registry";
 
@@ -11,35 +11,21 @@ import type { SubjectFormEntry } from "./registry";
 export interface RowContext {
   scope: ExamScope;
   reviewMode: boolean;
-  template: Pick<ExamTemplate, "fixedBlockCounts" | "omittedLocked" | "parts"> | null;
+  template: Pick<ExamTemplate, "omittedLocked" | "parts"> | null;
 }
 
 interface RowLocks {
-  counts: boolean;
-  /** Khóa dạng (`answerTypeLocked`): Cách lấy chỉ đọc. */
-  mode: boolean;
   omitted: boolean;
-}
-
-export function rowsLockedOf(context: RowContext): boolean {
-  return blockCountsLocked(context.template, context.scope, context.reviewMode);
 }
 
 export function rowLocks(block: QuestionBlock, context: RowContext): RowLocks {
   const omitted = context.template?.omittedLocked === true && block.omitted === true && isTemplateOmittedGroup(context.template as ExamTemplate, block);
-  return { counts: rowsLockedOf(context), mode: block.answerTypeLocked, omitted };
+  return { omitted };
 }
 
 export function lockReasonsOf(locks: RowLocks): LockReasonCode[] {
-  const reasons: LockReasonCode[] = [];
-  if (locks.counts) reasons.push("rowCounts");
-  if (locks.mode) reasons.push("answerType");
-  if (locks.omitted) reasons.push("omitted");
-  return reasons;
+  return locks.omitted ? ["omitted"] : [];
 }
-
-/** Cách lấy (Câu đơn / Câu chùm) chỉ đọc. */
-export const modeReadOnly = (locks: RowLocks): boolean => locks.counts || locks.mode;
 
 
 export function readRow(section: ExamSection, blockId: string): QuestionBlock | null {
@@ -170,20 +156,19 @@ export function setDimensionCell(
   code: string,
   value: number | null,
   axes: MatrixAxes,
-  enforcement: SubjectFormEntry["enforcement"] | null = null,
+  defaultEnforcement: QuotaEnforcement | null = null,
 ): BlockMatrix {
   const base = matrix ?? blankMatrix();
   const codes = dimension === "GRADE" ? axes.grades : axes.difficulties;
   const current = base[keyOf(dimension)].filter((item) => item.code !== code);
   const added = value === null ? current : [...current, { code, value }];
   const ordered = [...added].sort((a, b) => codeOrder(codes, a.code) - codeOrder(codes, b.code));
-  const referenceDefault = enforcement === "REFERENCE_WITH_APPLY" && ordered.length > 0;
+  const referenceDefault = defaultEnforcement === "REFERENCE" && ordered.length > 0;
   return {
     ...base,
     [keyOf(dimension)]: ordered,
-    ...(enforcement === "FIXED_REFERENCE" && ordered.length > 0 ? { [enforcementKeyOf(dimension)]: "REFERENCE" as const } : {}),
     ...(referenceDefault ? { gradeEnforcement: base.gradeEnforcement ?? ("REFERENCE" as const), difficultyEnforcement: base.difficultyEnforcement ?? ("REFERENCE" as const) } : {}),
-    ...(enforcement === "REFERENCE_WITH_APPLY" && ordered.length === 0 ? { [enforcementKeyOf(dimension)]: "REFERENCE" as const } : {}),
+    ...(defaultEnforcement === "REFERENCE" && ordered.length === 0 ? { [enforcementKeyOf(dimension)]: "REFERENCE" as const } : {}),
   };
 }
 
@@ -231,9 +216,4 @@ function codeOrder(codes: readonly string[], code: string): number {
 /** Chiều đang ở mức nào: `REQUIRED` khi không ghi. */
 export function dimensionEnforcement(matrix: BlockMatrix | null, dimension: MatrixDimensionKey): "REQUIRED" | "REFERENCE" {
   return matrix?.[enforcementKeyOf(dimension)] ?? "REQUIRED";
-}
-
-export function enforcementModeOf(entry: SubjectFormEntry, matrix: BlockMatrix | null, dimension: MatrixDimensionKey): SubjectFormEntry["enforcement"] {
-  if ((entry.enforcement === "FIXED_REQUIRED" || entry.enforcement === "DECLARED_REQUIRED") && dimensionEnforcement(matrix, dimension) === "REFERENCE") return "FIXED_REFERENCE";
-  return entry.enforcement;
 }

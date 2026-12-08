@@ -706,6 +706,22 @@ class ExamPreviewIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void editedPartCountGeneratesPreviewEvenWithStaleQuestionCountRequired() throws Exception {
+        Subject subject = subject();
+        question(subject, "SINGLE_CHOICE", "q1", true);
+        question(subject, "SINGLE_CHOICE", "q2", true);
+        String edited = """
+                [{"id":"part","order":1,"name":"Part","questionCount":2,"questionCountOnPaper":3,"questionCountRequired":3,
+                  "participation":{"mode":"ALL"},"sections":[{"id":"section","subjectCode":"%s",
+                  "questionCount":2,"answerQuotas":null,"blocks":[{"id":"g","name":"Group",
+                  "questionType":"SINGLE_CHOICE","questionCount":2,"requiredPointsPerQuestion":1}]}],"options":[]}]
+                """.formatted(subject.code());
+        UUID examId = exam(edited);
+        JsonNode generated = preview(examId, "{\"target\":{\"kind\":\"EXAM\"},\"seed\":42}");
+        assertThat(generated.path("paper").path("parts").get(0).path("blocks").get(0).path("items")).hasSize(2);
+    }
+
+    @Test
     void unrepresentableSelectedDraftReturnsIssuesWithoutUsage() throws Exception {
         for (String[] fixture : ExamCheckApiIT.draftFixtures()) {
             UUID examId = exam(mapper.readTree(fixture[0]).path("parts").toString());

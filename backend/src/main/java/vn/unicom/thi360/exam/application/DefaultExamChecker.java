@@ -33,6 +33,7 @@ import vn.unicom.thi360.exam.domain.MatrixDimensionValue;
 import vn.unicom.thi360.exam.domain.OptionKind;
 import vn.unicom.thi360.exam.domain.QuestionBlock;
 import vn.unicom.thi360.exam.domain.ResolvedCounts;
+import vn.unicom.thi360.exam.domain.scoring.ScoringEvaluation;
 import vn.unicom.thi360.exam.domain.solver.ChosenOption;
 import vn.unicom.thi360.exam.domain.solver.PathResult;
 import vn.unicom.thi360.exam.domain.solver.SolveOption;
@@ -43,6 +44,7 @@ import vn.unicom.thi360.exam.domain.solver.SolveStats;
 import vn.unicom.thi360.exam.domain.solver.SolveStatus;
 import vn.unicom.thi360.exam.domain.solver.SolverLimits;
 import vn.unicom.thi360.exam.infrastructure.ExamKindProfileRepository;
+import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.questionbank.spi.QuestionAttachmentPort;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
 import vn.unicom.thi360.questionbank.spi.QuestionType;
@@ -62,11 +64,21 @@ public class DefaultExamChecker implements ExamChecker {
     private final KindCheckRules kindCheckRules;
     private final ExamKindProfileRepository profiles;
     private final MessageSource messages;
+    private final ExamScoringStore scoringStore;
 
     public DefaultExamChecker(SolverInputBuilder builder, SolverLimits limits,
             Clock clock, ObjectMapper mapper, CatalogLookup catalog, QuestionSourcePort source,
             QuestionAttachmentPort attachments, ExamCheckUnitEngine units, ExamCheckTemplateFacts templateFacts) {
-        this(builder, limits, clock, mapper, catalog, source, attachments, units, templateFacts, null, null, null);
+        this(builder, limits, clock, mapper, catalog, source, attachments, units, templateFacts, null, null, null,
+                null);
+    }
+
+    public DefaultExamChecker(SolverInputBuilder builder, SolverLimits limits,
+            Clock clock, ObjectMapper mapper, CatalogLookup catalog, QuestionSourcePort source,
+            QuestionAttachmentPort attachments, ExamCheckUnitEngine units, ExamCheckTemplateFacts templateFacts,
+            KindCheckRules kindCheckRules, ExamKindProfileRepository profiles, MessageSource messages) {
+        this(builder, limits, clock, mapper, catalog, source, attachments, units, templateFacts, kindCheckRules,
+                profiles, messages, null);
     }
 
     /** {@code kindCheckRules} null runs the check without the kind check rules; {@code messages} null writes no TSA message. */
@@ -74,10 +86,12 @@ public class DefaultExamChecker implements ExamChecker {
     public DefaultExamChecker(SolverInputBuilder builder, SolverLimits limits,
             Clock clock, ObjectMapper mapper, CatalogLookup catalog, QuestionSourcePort source,
             QuestionAttachmentPort attachments, ExamCheckUnitEngine units, ExamCheckTemplateFacts templateFacts,
-            KindCheckRules kindCheckRules, ExamKindProfileRepository profiles, MessageSource messages) {
+            KindCheckRules kindCheckRules, ExamKindProfileRepository profiles, MessageSource messages,
+            ExamScoringStore scoringStore) {
         this.kindCheckRules = kindCheckRules;
         this.profiles = profiles;
         this.messages = messages;
+        this.scoringStore = scoringStore;
         this.builder = builder;
         this.limits = limits;
         this.clock = clock;
@@ -103,6 +117,12 @@ public class DefaultExamChecker implements ExamChecker {
                 : profiles.findById(exam.getKindItemId()).map(ExamKindProfile::getStructureRules).orElse(null);
     }
 
+    private Map<String, ScoringRule> scoringRules(Exam exam, ExamStructureDocument document) {
+        if (scoringStore == null || exam == null || exam.getId() == null) return Map.of();
+        return ScoringEvaluation.evaluate(document, scoringStore.load(exam, document),
+                scoringStore.scoringCatalog(), scoringStore.evaluationContext(exam, document)).rulesByBlock();
+    }
+
     @Override
     public Evaluation check(ExamCheckSnapshotReader.Snapshot snapshot, Instant deadline, Duration budget, ExamCheckScope scope) {
         ExamKindStructureRules kindRules = structureRules(snapshot.exam());
@@ -117,13 +137,15 @@ public class DefaultExamChecker implements ExamChecker {
             ExamCheckScope scope, ExamKindStructureRules kindRules) {
         var combinations = ExamCheckUnitCombinations.forStructure(catalog, snapshot.exam().getKindItemId(), snapshot.structure());
         String templateKind = templateFacts.kindCode(snapshot.exam());
+        Map<String, ScoringRule> blockScoringRules = scoringRules(snapshot.exam(), snapshot.structure());
         var rules = new ExamCheckRules(mapper, snapshot.exam(), snapshot.structure(), combinations,
                 ExamCheckUnitCombinations.topicParents(catalog, snapshot.structure()),
-                templateFacts.of(snapshot.exam()), templateKind, kindHook(snapshot.exam(), templateKind));
+                templateFacts.of(snapshot.exam()), templateKind, kindHook(snapshot.exam(), templateKind),
+                blockScoringRules);
         Set<String> requested = scope.sections(snapshot.structure());
         List<ObjectNode> common = new ArrayList<>(rules.common().stream()
                 .filter(issue -> inScope(issue, scope, requested)).toList());
-        var assembler = new ExamCheckAssembler(mapper, clock, limits, kindRules);
+        var assembler = new ExamCheckAssembler(mapper, clock, limits, kindRules, blockScoringRules);
         // ADV:CR-4:21: a stored node id equal to the "{option}:blocks" holder name of any option makes the draft
         // ambiguous. Nothing is certifiable then, whatever the scope: one exam-level blocking structure error, no
         // solving, no unit proof read or written, and (assembled without proofs) no rules stamp.
@@ -357,38 +379,9 @@ public class DefaultExamChecker implements ExamChecker {
         var assembled = assembler.assemble(snapshot.exam(), snapshot.structure(), input, outcome, deadline, budget, common, pathIssues)
                 .withProofsTerminal(computed.complete());
         var evaluation = topicCutShort ? assembled.withAssemblyCutShort() : assembled;
-        if (scope.kind() == ExamCheckScope.Kind.EXAM && evaluation.rulesEvaluated()) {
-            // Pool entries whose subject is on no evaluated path belong to the saved structure, but not to any serving
-            // path (a subject kept only by combinations that lack another pool subject is on none).
-            // Report their R-12 errors at the whole-exam level without making unrelated paths ineligible.
-            for (ObjectNode issue : rules.unusedPoolLimits(evaluatedSubjects(input))) {
-                for (var group : evaluation.result().withArray("groups")) {
-                    if (!issue.path("group").asText().equals(group.path("group").asText())) continue;
-                    ((ObjectNode) group).withArray("issues").add(issue);
-                    ((ObjectNode) group).put("status", "FAIL");
-                    evaluation.result().put("issueCount", evaluation.result().path("issueCount").asInt() + 1);
-                    evaluation.result().put("status", "INVALID");
-                    break;
-                }
-            }
-        }
         var completed = evaluation.withUnits(markWitnessFailures(computed.changed(), computed.reused(), witnessIssues, owners));
         // Include time spent outside deadline-aware pool reads and in final assembly: an expired run cannot stamp.
         return clock.instant().isBefore(deadline) ? completed : completed.withAssemblyCutShort();
-    }
-
-    /** The subjects of the sections the solver received for the options of each part: placeholder options hold none. */
-    private static Map<String, Set<String>> evaluatedSubjects(SolverInputBuilder.SolverInput input) {
-        Map<String, Set<String>> subjects = new LinkedHashMap<>();
-        for (SolvePart part : input.parts()) {
-            if (!(part instanceof SolvePart.Choice choice)) continue;
-            for (SolveOption option : choice.options()) {
-                if (!(option instanceof SolveOption.Sections sections)) continue;
-                sections.sections().forEach(section -> subjects
-                        .computeIfAbsent(choice.partId(), ignored -> new java.util.LinkedHashSet<>()).add(section.subjectCode()));
-            }
-        }
-        return subjects;
     }
 
     private static List<ExamCheckRules.FilterEvidence> filterEvidence(PathResult result, ExamStructureDocument document,

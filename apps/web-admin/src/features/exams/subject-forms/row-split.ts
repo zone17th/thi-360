@@ -4,7 +4,6 @@ import { configuredCount, configuredSets } from "../row-counts";
 import type { ExamSection, QuestionBlock } from "../types";
 import type { LockReasonCode } from "./lock-reason";
 import type { SubjectFormEntry } from "./registry";
-import { rowLocks, type RowContext } from "./row-list-model";
 
 export type SplitState =
   /** Cặp không đăng ký tách dòng, hoặc dòng chỉ có một đơn vị: không có nút. */
@@ -25,12 +24,9 @@ export function splitUnits(block: QuestionBlock): number {
   return isSetBlock(block) ? (configuredSets(block).count ?? 0) : (configuredCount(block) ?? 0);
 }
 
-/** Trạng thái nút tách của một dòng. Thứ tự lý do: khóa dòng, khóa dạng, rồi điều kiện riêng, cỡ linh hoạt, tạm bỏ qua. */
-export function splitState(block: QuestionBlock, section: Pick<ExamSection, "topicQuotas" | "mapidRules">, entry: Pick<SubjectFormEntry, "rowsEditable">, context: RowContext): SplitState {
-  if (entry.rowsEditable !== "ADD_AND_SPLIT") return { status: "HIDDEN" };
-  const locks = rowLocks(block, context);
-  if (locks.counts) return { status: "LOCKED", reason: "rowCounts" };
-  if (locks.mode) return { status: "LOCKED", reason: "answerType" };
+/** Trạng thái nút tách của một dòng. Thứ tự lý do: tạm bỏ qua, cỡ linh hoạt, điều kiện riêng, quy tắc MAPID. */
+export function splitState(block: QuestionBlock, section: Pick<ExamSection, "topicQuotas" | "mapidRules">, entry: Pick<SubjectFormEntry, "rowsSplittable">): SplitState {
+  if (!entry.rowsSplittable) return { status: "HIDDEN" };
   if (block.omitted === true) return { status: "LOCKED", reason: "rowOmitted" };
   if (isFlexibleSet(block)) return { status: "LOCKED", reason: "rowNoSetSize" };
   if (hasOwnConditions(block, section)) return { status: "LOCKED", reason: "rowHasConditions" };
@@ -70,14 +66,14 @@ export function splitIssues(units: number, parts: readonly number[]): SplitIssue
 }
 
 /**
- * Dòng con giữ dạng, hình dạng câu, định dạng đáp án, số câu, điểm và cách chấm của dòng cha. `plain` (H-SCA Tiếng Anh, uniworkos
- * 1759, 1761): dòng con không mang điều kiện của dòng cha, nhãn và phạm vi kiến thức để trống.
+ * Dòng con giữ dạng, hình dạng câu, định dạng đáp án, số câu, điểm và cách chấm của dòng cha.
+ * `plain` (mặc định `true`, uniworkos 1759): dòng con không mang điều kiện lọc của dòng cha (nhãn, phạm vi MAPID, ma trận đều trống).
  */
 export function splitBlock(
   block: QuestionBlock,
   parts: readonly number[],
   newId: () => string = () => draftId("blk"),
-  plain = false,
+  plain = true,
 ): QuestionBlock[] {
   const set = isSetBlock(block);
   const setSize = configuredSets(block).size;
@@ -94,7 +90,7 @@ export function splitBlock(
     matrix: null,
     childAnswerType: block.childAnswerType,
     templateGroupCode: index === 0 ? block.templateGroupCode : null,
-    answerTypeLocked: index === 0 && block.answerTypeLocked,
+    answerTypeLocked: false,
     ...(index === 0 && block.shuffleEditable !== undefined ? { shuffleEditable: block.shuffleEditable } : {}),
     ...(block.shuffleUnits !== undefined ? { shuffleUnits: block.shuffleUnits } : {}),
     ...(block.expectedScoring !== undefined ? { expectedScoring: block.expectedScoring } : {}),

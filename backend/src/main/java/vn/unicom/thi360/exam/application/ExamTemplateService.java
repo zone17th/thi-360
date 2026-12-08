@@ -200,8 +200,6 @@ public class ExamTemplateService {
                 t.isActive(),
                 structure,
                 t.isPublishable(),
-                t.isFixedCounts(),
-                t.isFixedBlockCounts(),
                 t.isOmittedLocked(),
                 partSummaries(structure));
     }

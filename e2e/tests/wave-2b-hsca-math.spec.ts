@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { adminApi, loginAdmin } from "./helpers/editor-qa";
 import {
   allSections,
-  blockCountCell,
   continueToReviewInUi,
   countBySubject,
   createExamInUi,
@@ -13,7 +12,6 @@ import {
   generateInUi,
   getExam,
   getStructure,
-  openBlockInUi,
   publishInUi,
   renameFirstBlockAndSaveInUi,
   SCENARIO_TIMEOUT_MS,
@@ -60,22 +58,18 @@ test("H-SCA Toán cả môn: tạo, dòng theo mẫu, kiểm tra, sinh thử, c�
   expect(blocks[2]!.map((block) => [block.questionType, block.questionCount])).toEqual([["SHORT_ANSWER", 10]]);
   await expectStructureQuestions(page, /40/);
 
-  // Dòng lấy câu theo mẫu trên Danh sách dòng: dạng câu chỉ đọc ở [data-template-facts], không có nút xóa nhóm.
+  // UNI-1761: H-SCA Toán dùng biểu mẫu ma trận như HSA; không còn khóa số lượng hay loại câu hỏi theo mẫu (uniworkos 1769).
   const firstBlock = allSections(structure).flatMap((section) => section.blocks ?? [])[0]!;
-  await openBlockInUi(page, id, firstBlock.id!, firstBlock.name);
-  const rowEditor = page.locator(`[data-form-row-editor="${firstBlock.id}"]`);
-  await expect(rowEditor).toBeVisible();
-  // uniworkos 1769: số câu của dòng H-SCA Toán theo môn sửa được, không còn lý do khóa số lượng.
-  await expect(rowEditor.locator('[data-lock-reason="rowCounts"]')).toHaveCount(0);
-  const countCell = blockCountCell(page);
+  const matrixForm = page.locator('[data-form-kind="MATRIX"]');
+  await expect(matrixForm).toBeVisible();
+  await expect(page.getByTestId("full-form-notice")).toHaveCount(0);
+  await expect(matrixForm.locator('[data-lock-reason="rowCounts"]')).toHaveCount(0);
+  const countCell = matrixForm.locator(`[data-form-field="COUNT:${firstBlock.id}"] input`);
   await expect(countCell).toHaveJSProperty("readOnly", false);
   await expect(countCell).toHaveValue("20");
-  await expect(rowEditor.locator("[data-template-facts]")).toContainText("Một đáp án");
-  await expect(page.getByRole("button", { name: /^Xóa nhóm / })).toHaveCount(0);
-  // uniworkos 1769: mẫu không còn khóa dòng, nên cách lấy câu cũng đổi được.
-  await expect(page.getByRole("radio", { name: /^Câu chùm/ })).toBeEnabled();
+  await expect(matrixForm.getByRole("combobox", { name: `Loại câu hỏi của ${firstBlock.name}` })).toBeEnabled();
 
-  // Lưu qua giao diện (đổi tên nhóm).
+  // Lưu qua giao diện trên biểu mẫu ma trận.
   await renameFirstBlockAndSaveInUi(page, admin, id);
 
   const check = await continueToReviewInUi(page, id);

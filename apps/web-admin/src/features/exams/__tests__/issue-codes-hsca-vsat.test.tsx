@@ -29,7 +29,6 @@ vi.mock(import("@/features/content/api"), async (importOriginal) => {
 const NEW_CODES = [
   "AUDIO_SHORTAGE",
   "POINTS_SHORTAGE",
-  "BLOCK_COUNT_LOCKED",
   "OMITTED_BLOCK_LOCKED",
   "SCALE_INCLUDES_EXCLUDED_PART",
   "DISPLAY_SEGMENT_MISMATCH",
@@ -128,9 +127,6 @@ describe("mã kiểm tra mới có câu chữ vi và en", () => {
     expect(await textOf(issueOf({ code: "POINTS_SHORTAGE", required: 5, available: 2 }))).toBe(
       "Khối Toán · Dong 2: nguồn đúng điểm mỗi câu của dòng chưa đủ: cần 5, hiện chỉ có 2 đúng điểm.",
     );
-    expect(await textOf(issueOf({ code: "BLOCK_COUNT_LOCKED", group: "STRUCTURE", required: 20, available: 22 }))).toBe(
-      "Khối Toán · Dong 2: mẫu khóa dạng và số lượng của dòng; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.",
-    );
     expect(
       await textOf(
         issueOf({ code: "DISPLAY_SEGMENT_MISMATCH", group: "DISPLAY", blockName: null, subjectCode: null, partId: "part-1", partName: "Phần Tiếng Anh", dimension: "COMMANDS", segmentCode: "P2", required: 4, available: 3 }),
@@ -189,67 +185,12 @@ describe("mã kiểm tra mới có câu chữ vi và en", () => {
     expect(text).toBe("Phần Tiếng Anh: phân đoạn Phần II có 3 lệnh trong khi khai báo 4 lệnh.");
   });
 
-  it("BLOCK_COUNT_LOCKED nêu đúng đại lượng bị khóa, kể cả khi máy chủ không trả số", async () => {
-    const locked = (dimension: CheckIssue["dimension"], required: number | null = 20, available: number | null = 22) =>
-      issueOf({ code: "BLOCK_COUNT_LOCKED", group: "STRUCTURE", dimension, required, available });
-
-    expect(await textOf(locked("COUNT"))).toBe("Khối Toán · Dong 2: mẫu khóa số câu của dòng; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("SET_COUNT"))).toBe("Khối Toán · Dong 2: mẫu khóa số chùm của dòng; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("SET_SIZE"))).toBe("Khối Toán · Dong 2: mẫu khóa số câu mỗi chùm; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("TYPE"))).toBe("Khối Toán · Dong 2: mẫu khóa dạng của dòng; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("COUNT", null, null))).toBe("Khối Toán · Dong 2: mẫu khóa số câu của dòng. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("SET_COUNT", null, null))).toBe("Khối Toán · Dong 2: mẫu khóa số chùm của dòng. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("SET_SIZE", null, null))).toBe("Khối Toán · Dong 2: mẫu khóa số câu mỗi chùm. Đưa dòng về đúng như mẫu.");
-    expect(await textOf(locked("TYPE", null, null))).toBe("Khối Toán · Dong 2: mẫu khóa dạng của dòng. Đưa dòng về đúng như mẫu.");
-  });
-
-  it("BLOCK_COUNT_LOCKED: chiều lạ (kể cả QUESTION_TYPE cũ và CHILD_TYPE tương lai) về câu chung, không in mã", async () => {
-    const wireIssue = (dimension: string) => ({
-      code: "BLOCK_COUNT_LOCKED",
-      severity: "ERROR",
-      group: "STRUCTURE",
-      subjectCode: "TOAN",
-      blockName: "Dong 2",
-      dimension,
-      required: 20,
-      available: 22,
-    });
-
-    for (const dimension of ["CHILD_TYPE", "QUESTION_TYPE"]) {
-      new FakeServer()
-        .on("GET", `${EXAM_PATH}/check`, {
-          status: 200,
-          body: { ...checkResultWire("INVALID"), paths: [{ pathId: "default", result: "INVALID", issues: [wireIssue(dimension)] }] },
-        })
-        .install();
-
-      const issue = (await getExamCheck({ examId: EXAM_ID }))?.paths[0]?.issues[0];
-
-      expect(issue?.dimension).toBeNull();
-      const vi = await textOf(issue as CheckIssue);
-      const en = await textOf(issue as CheckIssue, "en");
-
-      expect(vi).toBe("Khối Toán · Dong 2: mẫu khóa dạng và số lượng của dòng; mẫu giữ 20, hiện có 22. Đưa dòng về đúng như mẫu.");
-      expect(en).toBe("Block Mathematics · Dong 2: the template locks the row's type and counts; the template keeps 20, the row has 22. Set the row back to the template.");
-      for (const text of [vi, en]) expect(text).not.toContain(dimension);
-    }
-  });
-
   it("en: cùng nội dung bằng tiếng Anh", async () => {
     expect(await textOf(issueOf({ code: "AUDIO_SHORTAGE", required: 3, available: 2 }), "en")).toBe(
       "Block Mathematics · Dong 2: not enough source with audio for the row: needs 3, only 2 can be assembled.",
     );
     expect(await textOf(issueOf({ code: "POINTS_SHORTAGE", required: 5, available: 2 }), "en")).toBe(
       "Block Mathematics · Dong 2: not enough source with the row's points per question: needs 5, only 2 have the right points.",
-    );
-    expect(await textOf(issueOf({ code: "BLOCK_COUNT_LOCKED", required: 20, available: 22 }), "en")).toBe(
-      "Block Mathematics · Dong 2: the template locks the row's type and counts; the template keeps 20, the row has 22. Set the row back to the template.",
-    );
-    expect(await textOf(issueOf({ code: "BLOCK_COUNT_LOCKED", dimension: "SET_COUNT", required: 20, available: 22 }), "en")).toBe(
-      "Block Mathematics · Dong 2: the template locks the row's set count; the template keeps 20, the row has 22. Set the row back to the template.",
-    );
-    expect(await textOf(issueOf({ code: "BLOCK_COUNT_LOCKED", dimension: "TYPE" }), "en")).toBe(
-      "Block Mathematics · Dong 2: the template locks the row's question type. Set the row back to the template.",
     );
     expect(
       await textOf(
@@ -311,7 +252,7 @@ describe("bấm vào lỗi của mã mới dẫn tới đúng dòng ở bước 
     });
     const issues = [
       wireIssue("AUDIO_SHORTAGE", { group: "SOURCE", partId: "part-1", sectionId: "sec-1", blockId: "blk-1", blockName: "Choice", required: 3, available: 2 }),
-      wireIssue("BLOCK_COUNT_LOCKED", { partId: "part-1", sectionId: "sec-1", blockId: "blk-1", blockName: "Choice", required: 20, available: 22 }),
+      wireIssue("OMITTED_BLOCK_LOCKED", { partId: "part-1", sectionId: "sec-1", blockId: "blk-1", blockName: "Choice" }),
       wireIssue("SCALE_INCLUDES_EXCLUDED_PART", { group: "POINTS", partId: "part-1", partName: "Viet", subjectCode: undefined, required: 150, available: 120, excludedPoints: 30 }),
       wireIssue("DISPLAY_SEGMENT_MISMATCH", { group: "DISPLAY", partName: "Tiếng Anh", subjectCode: undefined, segmentCode: "P1", dimension: "COMMANDS", required: 4, available: 3, location: { partId: "part-1" } }),
     ];
@@ -329,7 +270,7 @@ describe("bấm vào lỗi của mã mới dẫn tới đúng dòng ở bước 
     expect(await errors.findByText(/nguồn có audio chưa đủ cho dòng: cần 3, hiện ghép được 2/)).toBeInTheDocument();
     const structure = `/exams/${EXAM_ID}/structure`;
     expect(errors.getByRole("link", { name: /nguồn có audio chưa đủ/ })).toHaveAttribute("href", `${structure}?section=sec-1&row=blk-1&from=review`);
-    expect(errors.getByRole("link", { name: /mẫu khóa/ })).toHaveAttribute("href", `${structure}?section=sec-1&row=blk-1&from=review`);
+    expect(errors.getByRole("link", { name: /nhóm đã lược của mẫu/ })).toHaveAttribute("href", `${structure}?section=sec-1&row=blk-1&from=review`);
     expect(errors.getByRole("link", { name: /Thang đang là 150/ })).toHaveAttribute("href", `${structure}?part=part-1&from=review`);
     expect(errors.getByRole("link", { name: /một phân đoạn có 3 lệnh/ })).toHaveAttribute("href", `${structure}?part=part-1&from=review`);
   });

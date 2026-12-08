@@ -5,7 +5,7 @@ import en from "@/messages/en.json";
 import { renderWithProviders } from "@/test/render";
 import { ScoringReviewSummary } from "../scoring-review-summary";
 import { ScoringSettingsCard } from "../scoring-settings-card";
-import type { ExamScoring, ScoringRow, ScoringSettings } from "../types";
+import type { AutoChecks, ExamScoring, ScoringCell, ScoringSettings } from "../types";
 
 const mockUseExamScoring = vi.fn();
 
@@ -13,56 +13,91 @@ vi.mock("../queries", () => ({
   useExamScoring: (...args: unknown[]) => mockUseExamScoring(...args),
 }));
 
-function makeRow(patch: Partial<ScoringRow> = {}): ScoringRow {
+function makeCell(patch: Partial<ScoringCell> = {}): ScoringCell {
   return {
-    blockId: "b1",
-    blockName: "Nhóm 1",
+    cellKey: "u1::SINGLE_CHOICE",
+    unitId: "u1",
     partId: "p1",
     partName: "Phần 1",
     partOrder: 1,
-    sectionId: "s1",
     subjectCode: "TOAN",
     optionId: null,
     optionCode: null,
     optionName: null,
-    pool: false,
     questionType: "SINGLE_CHOICE",
-    childAnswerType: null,
-    questionCount: 10,
-    scoredCount: 10,
+    requiredCount: 10,
+    onPaperCount: 10,
     unitsPerQuestion: 1,
     omitted: false,
-    rule: { mode: "WHOLE_ITEM", points: 0.25, unitPoints: null, levels: null, multiAnswer: null, wrongPoints: 0, blankPoints: 0, children: null },
-    groupTotal: null,
-    effectiveRule: { mode: "WHOLE_ITEM", points: 0.25, unitPoints: null, levels: null, multiAnswer: null, wrongPoints: 0, blankPoints: 0, children: null },
-    level: "ROW",
+    fromCluster: false,
+    blockIds: ["b1"],
+    effectiveRule: { mode: "FIXED_POINTS", points: 0.25, unitPoints: null, levels: null, multiAnswer: null, partMaxPoints: null, wrongPoints: 0, blankPoints: 0 },
+    defaultRule: { mode: "FIXED_POINTS", points: 0.25, unitPoints: null, levels: null, multiAnswer: null, partMaxPoints: null, wrongPoints: 0, blankPoints: 0 },
+    level: "KIND_DEFAULT",
+    ruleTemplateCode: null,
+    ruleTemplateName: null,
+    inputMode: "PER_QUESTION",
+    partTotal: null,
     maxPerQuestion: 0.25,
-    rowMax: 2.5,
-    basis: "DOCUMENTED",
-    customized: false,
+    cellMax: 2.5,
+    status: "OFFICIAL",
+    source: null,
+    overridden: false,
     needsReview: false,
     fingerprint: null,
     previous: null,
-    defaultMaxPerQuestion: 0.25,
-    hasDefault: true,
     issues: [],
     ...patch,
   };
 }
 
-function makeScoring(rows: ScoringRow[], blocking = false): ExamScoring {
+function makeScoring(cells: ScoringCell[], patch: { blocking?: boolean; checks?: Partial<AutoChecks> } = {}): ExamScoring {
+  const needsReviewCount = cells.filter((cell) => !cell.omitted && cell.needsReview).length;
   return {
     examId: "e1",
     revision: 1,
     source: null,
+    setupMode: "BY_SUBJECT",
+    kindDefaults: [],
+    kindDefaultsStatus: "OFFICIAL",
+    templates: [],
+    units: [
+      {
+        unitId: "u1",
+        unitKind: "SUBJECT",
+        name: "Toán",
+        subjectCodes: ["TOAN"],
+        questionCount: 10,
+        actualTotal: 2.5,
+        targetScale: 2.5,
+        irt: false,
+        scaleMatch: true,
+        hasOverride: false,
+        needsReview: needsReviewCount > 0,
+        missingRuleCount: 0,
+      },
+    ],
+    cells,
+    overrides: [],
     examRule: null,
-    scopeRules: [],
-    rows,
     settings: { bands: [] },
+    checks: {
+      scaleMatched: true,
+      questionCountMatched: true,
+      allTypesHaveRules: true,
+      conventionRuleCount: 0,
+      undefinedRuleCount: 0,
+      needsReviewCount,
+      mismatchedUnitIds: [],
+      canCompleteStep3: !(patch.blocking ?? false),
+      ...patch.checks,
+    },
     issues: [],
-    totals: { sections: {}, options: {}, parts: { p1: 2.5 }, exam: 2.5, examComplete: true },
-    blocking,
-    templateDefaults: true,
+    examTotal: 2.5,
+    examTargetScale: 2.5,
+    examComplete: true,
+    blocking: patch.blocking ?? false,
+    hasOverrides: false,
   };
 }
 
@@ -92,39 +127,39 @@ describe("ScoringSettingsCard (UNI-3077)", () => {
 });
 
 describe("ScoringReviewSummary (UNI-3077)", () => {
-  it("không đếm dòng bỏ qua (omitted) vào số dòng cần kiểm tra lại", () => {
+  it("không đếm dòng bỏ qua (omitted) vào số mục cần kiểm tra lại", () => {
     mockUseExamScoring.mockReturnValue({
       isPending: false,
       isError: false,
       data: makeScoring([
-        makeRow({ blockId: "b1" }),
-        makeRow({ blockId: "b2", omitted: true, needsReview: true, issues: [] }),
+        makeCell({ cellKey: "u1::SINGLE_CHOICE" }),
+        makeCell({ cellKey: "u1::ESSAY", questionType: "ESSAY", omitted: true, needsReview: true, issues: [] }),
       ]),
     });
 
     renderWithProviders(<ScoringReviewSummary examId="e1" />);
-    expect(screen.getByText("Đủ quy tắc")).toBeInTheDocument();
+    expect(screen.getByText("Khớp thang điểm")).toBeInTheDocument();
     expect(screen.queryByText(/cần kiểm tra lại/i)).toBeNull();
   });
 
-  it("hiện số dòng chặn và số dòng cần kiểm tra lại khi dòng đang chấm có SCORING_NEEDS_REVIEW", () => {
+  it("hiện trạng thái chặn và số mục cần kiểm tra lại khi ô đang chấm có SCORING_NEEDS_REVIEW", () => {
     mockUseExamScoring.mockReturnValue({
       isPending: false,
       isError: false,
       data: makeScoring(
         [
-          makeRow({
-            blockId: "b1",
+          makeCell({
+            cellKey: "u1::SINGLE_CHOICE",
             needsReview: true,
-            issues: [{ code: "SCORING_NEEDS_REVIEW", blockId: "b1", field: null, blocking: true, args: [] }],
+            issues: [{ code: "SCORING_NEEDS_REVIEW", cellKey: "u1::SINGLE_CHOICE", field: null, blocking: true, args: [] }],
           }),
         ],
-        true,
+        { blocking: true },
       ),
     });
 
     renderWithProviders(<ScoringReviewSummary examId="e1" />);
-    expect(screen.getByText("1 dòng chặn công bố")).toBeInTheDocument();
-    expect(screen.getByText("1 dòng cần kiểm tra lại")).toBeInTheDocument();
+    expect(screen.getByText("Chưa đủ điều kiện công bố")).toBeInTheDocument();
+    expect(screen.getByText("1 mục cần kiểm tra lại")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "c5e60bf9a39c3c10a2511c12ed3d5749e3260400d9cd0435b5472a9ca612e6d5",
+  "checkFingerprint" : "8ded647e17ae270dc01ae2a45c4e5f3150935235fd83aaa621e9898d34f5f8d5",
   "examQuotas" : [ {
     "basis" : "PROMPT",
     "buckets" : [ {
@@ -205,13 +205,7 @@
           "setSize" : "n:3",
           "shuffleEditable" : false,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_THO" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_TRUYEN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "VSAT_VAN_SET",
           "topicQuotas" : [ ]
@@ -300,5 +294,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "bb6f3fb9e9befa07224fbfaedd8a01823ad29bd1cd11b1510a08fda843b72b22"
+  "structureHash" : "6d300edc3a543dd99b368ed9aef2168e88917bebdeb0cdab4b7bc00f3e8cfc82"
 }

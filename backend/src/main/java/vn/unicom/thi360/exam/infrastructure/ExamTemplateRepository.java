@@ -18,14 +18,14 @@ public interface ExamTemplateRepository extends JpaRepository<ExamTemplate, Stri
      * (FU-BE15-R1-5): what the exam check needs to pick the template that decides publishing.
      */
     @Query("select new vn.unicom.thi360.exam.domain.ExamTemplateCheckFacts(t.code, t.defaultTemplate, t.partCode, "
-            + "t.structureYear, t.publishable, t.fixedCounts, t.fixedBlockCounts, t.omittedLocked) "
+            + "t.structureYear, t.publishable, t.omittedLocked) "
             + "from ExamTemplate t where t.kindCode = ?1 and t.scope = 'SUBJECT' and t.subjectCode = ?2 "
             + "and t.active = true and t.buildMode = 'STANDARD'")
     List<ExamTemplateCheckFacts> findSubjectStandardFacts(String kindCode, String subjectCode);
 
     /** The flag columns of one template, active or retired (provenance), without the structure JSON. */
     @Query("select new vn.unicom.thi360.exam.domain.ExamTemplateCheckFacts(t.code, t.defaultTemplate, t.partCode, "
-            + "t.structureYear, t.publishable, t.fixedCounts, t.fixedBlockCounts, t.omittedLocked) "
+            + "t.structureYear, t.publishable, t.omittedLocked) "
             + "from ExamTemplate t where t.code = ?1")
     Optional<ExamTemplateCheckFacts> findCheckFacts(String code);
 

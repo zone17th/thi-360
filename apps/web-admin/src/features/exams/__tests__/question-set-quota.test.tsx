@@ -162,7 +162,6 @@ describe("tổng quan bước 1: lệnh hỏi của nhóm chùm (create-exam-ove
       timing: "SHARED",
       durationMinutes: 90,
       maxScore: 150,
-      fixedBlockCounts: true,
       parts: [{ name: "Phần 1", questionCount: 6, durationMinutes: null, mode: "FIXED", sections: [{ subjectCode: "MATH", questionCount: null, blocks, answerQuotas: quotas }] }],
     } as unknown as ExamTemplate;
   };

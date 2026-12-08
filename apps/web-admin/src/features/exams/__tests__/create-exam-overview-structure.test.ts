@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { setPartPoints } from "../components/exam-structure-draft";
 import { updateRowCell } from "../create-exam-overview";
 import { applyOverviewToParts, overviewRowsFromParts } from "../create-exam-overview-structure";
+import { withSectionTarget } from "../structure-rules";
 import type { ExamPart, ExamPartOption, ExamSection, QuestionBlock } from "../types";
 
 /** applyOverviewToParts: chỉ đổi số câu, thời lượng, điểm của phần và số câu của môn; không đụng nhóm lấy câu (UNI-2751). */
@@ -53,9 +55,8 @@ const branch: ExamPartOption = { id: "opt", kind: "BRANCH", code: "ICT", name: n
 function apply(
   parts: ExamPart[],
   edits: Record<string, Partial<Record<"questionCount" | "durationMinutes" | "maxPoints", string>>>,
-  options = { fixedCounts: false, countsLocked: false },
 ): ExamPart[] {
-  let rows = overviewRowsFromParts(parts, options);
+  let rows = overviewRowsFromParts(parts);
   for (const [key, fields] of Object.entries(edits)) {
     for (const [field, text] of Object.entries(fields)) {
       rows = updateRowCell(rows, key, field as "questionCount" | "durationMinutes" | "maxPoints", text);
@@ -65,14 +66,21 @@ function apply(
 }
 
 describe("applyOverviewToParts", () => {
-  it("phần cố định hai môn: sửa một môn chỉ đổi môn đó; số câu phần, môn kia và nhóm lấy câu giữ nguyên", () => {
+  it("phần cố định hai môn: sửa một môn cập nhật môn đó và tổng số câu phần; môn kia và nhóm lấy câu giữ nguyên", () => {
     const parts = [part("p1", 50, [section("s1", "MATH", 20), section("s2", "PHYSICS", 30)])];
     const [next] = apply(parts, { "p:0/s:1": { questionCount: "25" } });
-    expect(next!.questionCount).toBe(50);
+    expect(next!.questionCount).toBe(45);
+    expect(next!.questionCountRequired).toBe(45);
     expect(next!.sections.map((item) => item.questionCount)).toEqual([20, 25]);
     expect(next!.sections[0]).toBe(parts[0]!.sections[0]);
     expect(next!.sections[1]!.blocks).toEqual(parts[0]!.sections[1]!.blocks);
     expect(next!.questionCountOnPaper).toBe(50);
+
+    // Tăng số câu môn con vượt onPaper cũ: phần kéo cả questionCount, questionCountOnPaper và questionCountRequired.
+    const [grown] = apply(parts, { "p:0/s:1": { questionCount: "40" } });
+    expect(grown!.questionCount).toBe(60);
+    expect(grown!.questionCountOnPaper).toBe(60);
+    expect(grown!.questionCountRequired).toBe(60);
   });
 
   it("phần cố định một môn: số câu phần kéo theo số câu môn, nhóm lấy câu không đổi", () => {
@@ -81,13 +89,6 @@ describe("applyOverviewToParts", () => {
     expect(next!.questionCount).toBe(40);
     expect(next!.sections[0]!.questionCount).toBe(40);
     expect(next!.sections[0]!.blocks[0]!.questionCount).toBe(45);
-  });
-
-  it("mẫu fixedCounts hiện dòng môn cho phần một môn: sửa riêng dòng môn thì số câu phần đứng yên", () => {
-    const parts = [part("p1", 45, [section("s1", "MATH", 45)])];
-    const [next] = apply(parts, { "p:0/s:0": { questionCount: "44" } }, { fixedCounts: true, countsLocked: false });
-    expect(next!.sections[0]!.questionCount).toBe(44);
-    expect(next!.questionCount).toBe(45);
   });
 
   it("phần tự chọn (có phương án): chỉ đổi số câu của phần, môn chung không đổi", () => {
@@ -117,16 +118,19 @@ describe("applyOverviewToParts", () => {
     const [nextReview] = apply(reviewParts, { "p:0": { questionCount: "30" } });
     expect(nextReview!.questionCount).toBe(30);
     expect(nextReview!.questionCountOnPaper).toBe(30);
+    expect(nextReview!.questionCountRequired).toBe(30);
 
     const grownParts = [part("p-std", 45, [section("s-std", "MATH", 45)], { questionCountOnPaper: 45 })];
     const [nextGrown] = apply(grownParts, { "p:0": { questionCount: "60" } });
     expect(nextGrown!.questionCount).toBe(60);
     expect(nextGrown!.questionCountOnPaper).toBe(60);
+    expect(nextGrown!.questionCountRequired).toBe(60);
 
-    // Giảm số câu (45 -> 40 khi onPaper = 50): giữ nguyên 50.
+    // Giảm số câu (45 -> 40 khi onPaper = 50): giữ nguyên onPaper 50, kéo questionCountRequired về 40.
     const shrunkParts = [part("p-shrunk", 45, [section("s-shrunk", "MATH", 45)], { questionCountOnPaper: 50 })];
     const [nextShrunk] = apply(shrunkParts, { "p:0": { questionCount: "40" } });
     expect(nextShrunk!.questionCountOnPaper).toBe(50);
+    expect(nextShrunk!.questionCountRequired).toBe(40);
 
     // Phần có codeSource (QDA/BCA) hoặc CHOICE: không tự kéo questionCountOnPaper.
     const codedParts = [
@@ -148,6 +152,34 @@ describe("applyOverviewToParts", () => {
     ];
     const [nextChoice] = apply(choiceParts, { "p:0": { questionCount: "35" } });
     expect(nextChoice!.questionCountOnPaper).toBe(28);
+  });
+
+  it("VSAT Tiếng Anh có displaySegments: đổi số câu hoặc thang điểm thì bỏ displaySegments cũ, đổi thời lượng thì giữ", () => {
+    const segments = [
+      { code: "I", name: "Phần I", fromPosition: 1, toPosition: 10, commandCount: 10, maxPoints: 60 },
+      { code: "II", name: "Phần II", fromPosition: 11, toPosition: 25, commandCount: 15, maxPoints: 90 },
+    ];
+    const vsatEng = [part("p-eng", 25, [section("s-eng", "ENGLISH", 25)], { maxPoints: 150, displaySegments: segments })];
+
+    const [durationOnly] = apply(vsatEng, { "p:0": { durationMinutes: "45" } });
+    expect(durationOnly!.displaySegments).toEqual(segments);
+
+    const [countEdited] = apply(vsatEng, { "p:0": { questionCount: "20" } });
+    expect(countEdited!.questionCount).toBe(20);
+    expect(countEdited!.displaySegments).toBeUndefined();
+
+    const [pointsEdited] = apply(vsatEng, { "p:0": { maxPoints: "100" } });
+    expect(pointsEdited!.maxPoints).toBe(100);
+    expect(pointsEdited!.displaySegments).toBeUndefined();
+
+    // Bước 2: sửa mục tiêu số câu của môn hoặc điểm tối đa của phần cũng bỏ displaySegments cũ không còn khớp.
+    const step2Count = withSectionTarget(vsatEng[0]!, "s-eng", 20);
+    expect(step2Count.questionCount).toBe(20);
+    expect(step2Count.displaySegments).toBeUndefined();
+
+    const [step2Points] = setPartPoints(vsatEng, "p-eng", 100);
+    expect(step2Points!.maxPoints).toBe(100);
+    expect(step2Points!.displaySegments).toBeUndefined();
   });
 });
 

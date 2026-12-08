@@ -175,7 +175,7 @@ function MatrixDimension({ dimension, badgeText, title, codes, codeLabel, sectio
   const enforcement: QuotaEnforcement = dimensionEnforcement(matrix, dimension);
   const percentMismatch = unit === "PERCENT" && declared && !percentsAreComplete(declaredCodes.map((code) => matrixCell(matrix, dimension, code) ?? 0));
 
-  const countMismatch = unit === "COUNT" && total !== null && sum !== total && entry.enforcement === "DECLARED_REQUIRED";
+  const countMismatch = unit === "COUNT" && declared && total !== null && sum !== total && enforcement === "REQUIRED";
   const computedPct =
     !declared
       ? null
@@ -198,9 +198,8 @@ function MatrixDimension({ dimension, badgeText, title, codes, codeLabel, sectio
           <h4 className="text-label font-semibold text-text">{title}</h4>
         </div>
         <EnforcementControl
-          mode={entry.enforcement}
           name={title}
-          value={enforcement}
+          value={declared ? enforcement : entry.defaultEnforcement}
           declared={declared}
           lockReason={matrix?.basis !== undefined && matrix.basis !== "QUESTION" ? "promptBasis" : undefined}
           onChange={(next) => onChange((current) => ({ ...current, matrix: setDimensionEnforcement(current.matrix, dimension, next) }))}
@@ -239,7 +238,7 @@ function MatrixDimension({ dimension, badgeText, title, codes, codeLabel, sectio
                     matrix: editMatrixCell(
                       current.matrix,
                       { dimension, code, ...edit },
-                      { total: total ?? 0, axes, enforcement: initialEnforcement(entry.enforcement) },
+                      { total: total ?? 0, axes, enforcement: initialEnforcement(entry.defaultEnforcement) },
                     ),
                   }))
                 }

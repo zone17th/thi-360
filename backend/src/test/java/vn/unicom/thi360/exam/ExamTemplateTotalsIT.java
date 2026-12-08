@@ -140,19 +140,21 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void thptqgLiteratureIsNotPublishableAndHasReferenceReadingMatrix() throws Exception {
+    void thptqgLiteratureIsNotPublishableAndHasNoDefaultRowConditions() throws Exception {
         var row = jdbc.queryForMap("SELECT publishable, structure::text AS doc FROM exam.exam_template WHERE code='THPTQG_LITERATURE_2025'");
         assertThat(row.get("publishable")).isEqualTo(false);
-        JsonNode matrix = mapper.readTree((String) row.get("doc")).path("parts").get(0)
-                .path("sections").get(0).path("blocks").get(0).path("matrix");
-        assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
-        assertMatrix(matrix.path("byDifficulty"), List.of("NB", "TH", "VD"), List.of(2, 2, 1));
+        JsonNode reading = mapper.readTree((String) row.get("doc")).path("parts").get(0)
+                .path("sections").get(0).path("blocks").get(0);
+        // UNI-1759: row-list templates carry no default row-level matrix or tag conditions.
+        assertThat(reading.path("matrix").isMissingNode() || reading.path("matrix").isNull()).isTrue();
+        assertThat(reading.path("tagCodes")).isEmpty();
+        assertThat(reading.path("setCount").asInt()).isEqualTo(1);
+        assertThat(reading.path("setSize").asInt()).isEqualTo(5);
     }
 
     @Test
     void vactFullContainsFiveSectionsAndReferenceDistributions() throws Exception {
-        var row = jdbc.queryForMap("SELECT fixed_counts, timing, duration_minutes, max_score, structure::text AS doc FROM exam.exam_template WHERE code='VACT_FULL'");
-        assertThat(row.get("fixed_counts")).as("unlocked by uniworkos 1765").isEqualTo(false);
+        var row = jdbc.queryForMap("SELECT timing, duration_minutes, max_score, structure::text AS doc FROM exam.exam_template WHERE code='VACT_FULL'");
         assertThat(row.get("timing")).isEqualTo("SHARED");
         assertThat(row.get("duration_minutes")).isEqualTo(150);
         assertThat((BigDecimal) row.get("max_score")).isEqualByComparingTo("1200");
@@ -711,6 +713,9 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
         assertThat(codes).contains("THPTQG_MATH_2025", "THPTQG_REVIEW", "VACT_FULL", "VACT_REVIEW", "VACT_PART_LOGIC");
 
         // An unrelated template that an administrator deactivated and relabelled survives the migration.
+        // V202612081735 later dropped fixed_counts; temporarily restore it inside this @Transactional test so the
+        // historical V202611181305 script can still be replayed verbatim against the schema it targeted.
+        jdbc.execute("ALTER TABLE exam.exam_template ADD COLUMN IF NOT EXISTS fixed_counts boolean NOT NULL DEFAULT false");
         jdbc.update("UPDATE exam.exam_template SET active = false, label = 'kept' WHERE code = 'HSA_PART_ENGLISH'");
         var before = jdbc.queryForList("SELECT * FROM exam.exam_template WHERE code <> ALL (?) ORDER BY code",
                 (Object) codes.toArray(String[]::new));

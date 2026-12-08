@@ -665,7 +665,6 @@ describe("xem trước và đổi phiên bản 2B", () => {
 
     it("đường dẫn của lỗi gắn một ô mang tên ô; lỗi không gắn ô chỉ mở khối", () => {
       expect(issueStructureHref("x", issue({ code: "SET_SIZE_MISMATCH" }))).toBe("/exams/x/structure?block=b1&field=setCount");
-      expect(issueStructureHref("x", issue({ code: "BLOCK_COUNT_LOCKED", dimension: "SET_SIZE" }))).toBe("/exams/x/structure?block=b1&field=setSize");
       expect(issueStructureHref("x", issue({ code: "CELL_SHORTAGE" }))).toBe("/exams/x/structure?block=b1");
     });
 
@@ -886,8 +885,6 @@ describe("xem trước và đổi phiên bản 2B", () => {
     const wireTemplate = {
       active: true,
       publishable: true,
-      fixedCounts: false,
-      fixedBlockCounts: false,
       omittedLocked: false,
       buildMode: "STANDARD",
       isDefault: true,

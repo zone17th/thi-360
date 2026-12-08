@@ -12,19 +12,38 @@ vi.mock(import("@/features/content/api"), async (importOriginal) => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-/** Toán TSA (MT như Toán HSA, UNI-3060): quy tắc nguồn của môn còn hai mã chưa có trên hệ thống. */
+/** Toán TSA (MT như Toán HSA, uniworkos 1764): bài đã tạo trước đó hoặc người soạn chọn Theo ma trận MAPID với quy tắc nguồn còn hai mã chưa có trên hệ thống. */
 function pendingParts(): { parts: Wire[]; sectionId: string; ruleId: string } {
   const parts = structuredClone(tsaTemplateWire("TSA_SUBJECT_TOAN").structure.parts) as unknown as Wire[];
   const section = (parts[0]!.sections as Wire[])[0]!;
-  const rule = (section.mapidRules as Wire[])[0]!;
-  rule.unresolved = [
-    { code: "0H9", name: "Vectơ" },
-    { code: "2H5", name: "Hình Oxyz" },
+  const ruleId = "rule-pending-toan";
+  section.mapidMode = "MATRIX";
+  section.mapidRules = [
+    {
+      id: ruleId,
+      type: "SOURCE",
+      nodeIds: ["00000000-0000-7000-8200-000000000901"],
+      unresolved: [
+        { code: "0H9", name: "Vectơ" },
+        { code: "2H5", name: "Hình Oxyz" },
+      ],
+    },
   ];
-  return { parts, sectionId: section.id as string, ruleId: rule.id as string };
+  return { parts, sectionId: section.id as string, ruleId };
 }
 
-describe("T13 AC-6 (TSA AC 31, 85): mã MAPID chờ mapping ở bảng quy tắc MAPID của môn", () => {
+describe("T13 AC-6 (TSA AC 31, 85) & UNI-1764: mặc định không giới hạn MAPID và mã MAPID chờ mapping ở bảng quy tắc", () => {
+  it("mẫu TSA mở ra mặc định là Không giới hạn MAPID và không có quy tắc MAPID gắn sẵn (như HSA Toán)", async () => {
+    const parts = structuredClone(tsaTemplateWire("TSA_FULL").structure.parts) as unknown as Wire[];
+    const vanSectionId = ((parts[1]!.sections as Wire[])[0]!).id as string;
+    bootTsa({ templateCode: "TSA_FULL", parts });
+    openStructure(`?section=${vanSectionId}`);
+
+    const allRadio = await screen.findByTestId("mapid-mode-all");
+    expect(allRadio).toBeChecked();
+    expect(screen.queryByTestId("mapid-rules-table")).toBeNull();
+    expect(screen.queryByTestId("mapid-paused-note")).toBeNull();
+  });
   it("hiện nhãn và từng mã chờ; bỏ một mã giữ mã còn lại, lưu PUT giữ mã chờ và nút đã chọn", async () => {
     const user = userEvent.setup();
     const { parts, sectionId, ruleId } = pendingParts();

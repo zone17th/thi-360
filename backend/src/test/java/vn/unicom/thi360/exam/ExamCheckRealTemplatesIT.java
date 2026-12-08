@@ -102,8 +102,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void vactFullLogicResizeIsSavedAndLockedAtTheLogicSection() throws Exception {
-        lockVactFull();
+    void vactFullLogicResizeIsNotLocked() throws Exception {
         String base = createVact("FULL", null, null, "VACT_FULL");
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -114,10 +113,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
         assertResized(sectionById(saved, logicId), 10);
 
         JsonNode check = check(base);
-        assertThat(check.path("status").asText()).isEqualTo("INVALID");
-        ObjectNode lock = lockAt(check, logicId);
-        assertThat(lock.path("required").asInt()).isEqualTo(12);
-        assertThat(lock.path("available").asInt()).isEqualTo(10);
+        assertThat(codes(check)).doesNotContain("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
     }
 
     @Test
@@ -152,8 +148,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
     // ---- ADV:BE-15:2 cases and ADV:BE-15:3 tag case on a real VACT_FULL duplicate -----------------------
 
     @Test
-    void duplicatedVactFullReorderedWithSwappedCountsLocksTheCopiedLogic() throws Exception {
-        lockVactFull();
+    void duplicatedVactFullReorderedWithSwappedCountsIsNotLocked() throws Exception {
         String base = duplicate(createVact("FULL", null, null, "VACT_FULL"));
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -169,10 +164,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
         assertResized(sectionById(saved, reasoningSection(edited).path("id").asText()), 12);
 
         JsonNode check = check(base);
-        ObjectNode lock = lockAt(check, logicId);
-        assertThat(lock.path("required").asInt()).isEqualTo(12);
-        assertThat(lock.path("available").asInt()).isEqualTo(18);
-        assertThat(lock.path("location").path("sectionId").asText()).isEqualTo(logicId);
+        assertThat(codes(check)).doesNotContain("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
     }
 
     @Test
@@ -214,8 +206,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void duplicatedVactFullWithoutTheLogicCompetencyFilterLocksAtThatSection() throws Exception {
-        lockVactFull();
+    void duplicatedVactFullWithoutTheLogicCompetencyFilterIsNotLocked() throws Exception {
         String base = duplicate(createVact("FULL", null, null, "VACT_FULL"));
         JsonNode structure = structure(base);
         ObjectNode edited = structure.deepCopy();
@@ -227,9 +218,7 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
         assertThat(sectionById(saved, logicId).at("/knowledgeScope/competencyCodes").size()).isZero();
 
         JsonNode check = check(base);
-        ObjectNode lock = lockAt(check, logicId);
-        assertThat(lock.path("required").asInt()).isEqualTo(12);
-        assertThat(lock.path("location").path("sectionId").asText()).isEqualTo(logicId);
+        assertThat(codes(check)).doesNotContain("STRUCTURE_COUNT_LOCKED", "BLOCK_COUNT_LOCKED");
     }
 
     @Test
@@ -255,11 +244,6 @@ class ExamCheckRealTemplatesIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body.formatted("T-" + UUID.randomUUID().toString().substring(0, 8))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
-    }
-
-    /** Turns the count lock of VACT_FULL back on for this test only; the class transaction rolls it back. */
-    private void lockVactFull() {
-        jdbc.update("UPDATE exam.exam_template SET fixed_counts = true WHERE code = 'VACT_FULL'");
     }
 
     /** Creates an exam whose default template is {@code expectedTemplate} and asserts the provenance. */

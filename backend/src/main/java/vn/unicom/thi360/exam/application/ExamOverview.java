@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import vn.unicom.thi360.exam.api.ExamErrorCodes;
 import vn.unicom.thi360.exam.api.ExamOverviewRequest;
+import vn.unicom.thi360.exam.domain.DisplaySegment;
 import vn.unicom.thi360.exam.domain.ExamPart;
 import vn.unicom.thi360.exam.domain.ExamPartOption;
 import vn.unicom.thi360.exam.domain.ExamSection;
@@ -68,24 +69,57 @@ final class ExamOverview {
                         updated, o.blocks(), propagateCount && countsChanged(o.sections(), updated)
                                 && Boolean.TRUE.equals(o.expertConfirmed()) ? Boolean.FALSE : o.expertConfirmed());
             }).toList();
-            Integer count = change != null && change.countChanged() ? row.questionCount() : part.questionCount();
-            if (propagateCount && change != null && change.countChanged() && fixed.size() == 1
+            boolean partCountChanged = change != null && change.countChanged();
+            Integer count = partCountChanged ? row.questionCount() : part.questionCount();
+            if (propagateCount && partCountChanged && fixed.size() == 1
                     && part.subjectPool().isEmpty() && part.options().isEmpty()
                     && !sections.containsKey(part.id() + "\u0000" + fixed.getFirst().id())) {
                 ExamSection s = fixed.getFirst();
                 fixed = List.of(new ExamSection(s.id(), s.subjectCode(), count, s.knowledgeScope(), s.answerQuotas(),
                         s.matrix(), s.choiceGroup(), s.blocks(), s.topicQuotas(), s.audioRequirement(),
                         s.mapidMode(), s.mapidRules(), s.mixBlocks(), s.layoutMode(), s.topicMatrix()));
+            } else if (propagateCount && !partCountChanged && fixed.size() > 1
+                    && part.subjectPool().isEmpty() && part.options().isEmpty()
+                    && countsChanged(part.sections(), fixed)
+                    && fixed.stream().allMatch(section -> section.questionCount() != null)) {
+                // Multi-section FIXED part (e.g. V-ACT Language / Science): Step 1 edits child subject counts directly
+                // while the part row displays their sum, so part.questionCount must track the new sum (UNI-1769).
+                count = fixed.stream().mapToInt(ExamSection::questionCount).sum();
+                partCountChanged = true;
             }
+            boolean pointsChanged = change != null && change.pointsChanged();
+            BigDecimal maxPoints = pointsChanged ? row.maxPoints() : part.maxPoints();
+            Integer nextOnPaper = onPaper(part, partCountChanged, count);
             return new ExamPart(part.id(), part.order(), part.name(),
                     change != null && change.durationChanged() ? row.durationMinutes() : part.durationMinutes(),
-                    count, onPaper(part, change != null && change.countChanged(), count), part.questionCountRequired(),
+                    count, nextOnPaper, required(part, partCountChanged, count, nextOnPaper),
                     part.participation(),
-                    change != null && change.pointsChanged() ? row.maxPoints() : part.maxPoints(), fixed, options,
-                    pool, part.codeSource(), part.displaySegments());
+                    maxPoints, fixed, options,
+                    pool, part.codeSource(),
+                    syncDisplaySegments(part.displaySegments(), partCountChanged, count, pointsChanged, maxPoints));
         }).toList();
         if (matched.size() != parts.size() + sections.size()) throw invalid();
         return new ExamStructureDocument(result, document.examQuotas());
+    }
+
+    /** Drops template displaySegments when overview count or maxPoints no longer match their coverage/points (UNI-1769). */
+    private static List<DisplaySegment> syncDisplaySegments(List<DisplaySegment> segments, boolean countChanged,
+            Integer count, boolean pointsChanged, BigDecimal maxPoints) {
+        if (segments.isEmpty() || (!countChanged && !pointsChanged)) return segments;
+        if (countChanged) {
+            Integer lastTo = segments.getLast().toPosition();
+            if (count == null || lastTo == null || !lastTo.equals(count)) return List.of();
+        }
+        if (pointsChanged) {
+            if (maxPoints == null) return List.of();
+            BigDecimal total = BigDecimal.ZERO;
+            for (DisplaySegment segment : segments) {
+                if (segment.maxPoints() == null) return List.of();
+                total = total.add(segment.maxPoints());
+            }
+            if (total.compareTo(maxPoints) != 0) return List.of();
+        }
+        return segments;
     }
 
     /**
@@ -98,6 +132,19 @@ final class ExamOverview {
         boolean fixed = part.codeSource() == null
                 && (part.participation() == null || part.participation().mode() != ParticipationMode.CHOICE);
         return countChanged && fixed && onPaper != null && count != null && onPaper < count ? count : onPaper;
+    }
+
+    /**
+     * Keeps {@code questionCountRequired} aligned with an edited overview count so preview and attempt generation do
+     * not fail with {@code PART_TOTAL_MISMATCH} against the old template count (UNI-1769).
+     */
+    private static Integer required(ExamPart part, boolean countChanged, Integer count, Integer nextOnPaper) {
+        if (!countChanged || count == null || part.questionCountRequired() == null) {
+            return part.questionCountRequired();
+        }
+        boolean fixed = part.codeSource() == null
+                && (part.participation() == null || part.participation().mode() != ParticipationMode.CHOICE);
+        return fixed || nextOnPaper == null || count <= nextOnPaper ? count : part.questionCountRequired();
     }
 
     static List<ExamOverviewRequest.Row> rows(ExamStructureDocument document) {

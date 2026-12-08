@@ -51,19 +51,20 @@ describe("Mở chỗ lỗi từ bước 4", () => {
     expect(anchor("remaining")).toBeInTheDocument();
   });
 
-  it("đợi dữ liệu, cuộn đúng một lần và đặt tiêu điểm ở đúng dòng Đọc hiểu TSA", async () => {
-    const scrolled = recordScrollTargets("[data-form-row]");
+  it("đợi dữ liệu, cuộn đúng một lần và đặt tiêu điểm ở đúng dòng Đọc hiểu TSA (MT)", async () => {
+    const scrolled = recordScrollTargets("[data-matrix-row]");
     const rows = Array.from({ length: 20 }, (_, i) => wireBlock(`r-${i}`, { name: `Câu ${i + 1}`, questionCount: 1 }));
     bootTsa({ parts: [wirePart([wireSection("van", "VAN", rows)])] });
     openStructure(rowLink("van", "r-17"));
 
-    await waitFor(() => expect(anchor("r-17")?.contains(document.activeElement)).toBe(true));
+    const matrixRow = (id: string) => document.querySelector<HTMLElement>(`[data-matrix-row="${id}"]`);
+    await waitFor(() => expect(matrixRow("r-17")?.contains(document.activeElement)).toBe(true));
     expect(scrolled).toHaveLength(1);
-    expect(scrolled[0]).toBe(anchor("r-17"));
-    expect(anchor("r-17")).toHaveAttribute("data-review-highlight");
-    expect(anchor("r-0")).not.toHaveAttribute("data-review-highlight");
+    expect(scrolled[0]).toBe(matrixRow("r-17"));
+    expect(matrixRow("r-17")).toHaveAttribute("data-review-highlight");
+    expect(matrixRow("r-0")).not.toHaveAttribute("data-review-highlight");
     fireEvent.keyDown(document.activeElement!, { key: "Tab" });
-    expect(anchor("r-17")).not.toHaveAttribute("data-review-highlight");
+    expect(matrixRow("r-17")).not.toHaveAttribute("data-review-highlight");
   });
 
   it("dùng sectionId và blockId trong nhánh, kể cả sau popstate", async () => {

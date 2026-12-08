@@ -5202,7 +5202,6 @@
         "singleSectionHint": "Phần có một môn: số câu của môn bằng số câu của phần.",
         "subject": "Môn",
         "sectionCount": "Số câu",
-        "countLocked": "Mẫu đã khóa số câu",
         "allocated": "Đã phân bổ vào nhóm",
         "allocatedValue": "{allocated, number} / {count, number}",
         "blockCount": "{count, number} nhóm",
@@ -5238,7 +5237,6 @@
         "backToSection": "Về màn môn",
         "fromTemplate": "Nhóm do mẫu khởi tạo.",
         "questionType": "Loại câu hỏi",
-        "typeLocked": "Điền sẵn theo mẫu, không đổi được.",
         "typeOpen": "Theo chỉ tiêu dạng trả lời của môn",
         "typeOpenHint": "Các câu của nhóm lấp phần chỉ tiêu dạng trả lời còn thiếu của môn.",
         "childAnswerType": "Loại câu hỏi của câu con",
@@ -5393,9 +5391,6 @@
             "legend": "Nhập theo",
             "rate": "Tỷ lệ"
           },
-          "locked": "Mẫu đã khóa dòng",
-          "lockedHint": "Nguồn câu, phạm vi kiến thức và chỉ tiêu trong dòng vẫn sửa được.",
-          "lockedReason": "Bài cả môn giữ nguyên dạng và số lượng của dòng theo mẫu. Muốn đổi, hãy tạo bài theo phần từ cùng mẫu.",
           "rate": {
             "errors": {
               "format": "Nhập tỷ lệ là số, tối đa hai chữ số thập phân.",
@@ -5535,9 +5530,6 @@
         "allocatedUnknown": "{allocated, number} câu",
         "matches": "Khớp số câu của môn",
         "sourceEnough": "Đủ nguồn theo ma trận",
-        "countField": {
-          "locked": "Mẫu đã khóa số câu"
-        },
         "caseLegend": "Xem theo số câu của môn",
         "caseOption": "{count, number} câu",
         "caseHint": "Môn nhận số câu khác nhau tùy cách chọn; chỉ tiêu theo tỷ lệ quy ra số câu từng trường hợp bằng phần dư lớn nhất.",
@@ -5611,7 +5603,6 @@
           "untitled": "Chưa đặt tên",
           "typeOpen": "Theo chỉ tiêu của môn",
           "typeSetOf": "{type} · câu con {child}",
-          "typeLocked": "Dạng trả lời điền sẵn theo mẫu",
           "count": "{count, number} câu",
           "countSets": "{sets, number} chùm × {size, number} câu con = {total, number} câu",
           "countRemainder": "Phần còn lại ({count, number} câu)",
@@ -6179,7 +6170,6 @@
         "REQUIRED_BASIS_UNSUPPORTED": "{block}: phân bố bắt buộc chỉ tính theo số câu; đơn vị lệnh hỏi hoặc điểm chỉ dùng làm phân bố tham khảo.",
         "SECTION_INCOMPLETE": "Môn {subject} chưa hoàn tất cấu hình.",
         "SLOT_SOURCE_SHORTAGE": "Khối {block}{hasSlot, select, yes {, chùm {slot, number}} other {}}: chưa đủ nguồn cho điều kiện riêng của chùm{hasCount, select, yes { (cần {required, number} câu, hiện có {available, number} câu)} other {}}.",
-        "STRUCTURE_COUNT_LOCKED": "Mẫu đã khóa số câu của {hasPlace, select, yes {{place}} other {cả bài}}: mẫu yêu cầu {required, number} câu, hiện {available, number} câu. Đưa số câu về {required, number}.",
         "SUBJECT_CHOICE_TRIM_IMPOSSIBLE": "Môn {subject}: có ít hơn 2 câu đơn nên không bỏ được 1 câu khi sinh đề 16 câu.",
         "TEMPLATE_NOT_PUBLISHABLE": "Mẫu chuẩn của môn {subject} chưa công bố được: bài chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "TOPIC_QUOTA_INFEASIBLE": "{block}: {hasCount, select, yes {chỉ tiêu chủ đề cần ít nhất {required, number} câu, nguồn hiện chỉ có {available, number} câu, còn thiếu {missing, number} câu} other {nguồn chưa đủ cho chỉ tiêu chủ đề}}.",
@@ -6187,12 +6177,9 @@
         "TOPIC_QUOTA_NESTED": "{block}: có chỉ tiêu ở cả chủ đề cha và chủ đề con cùng cấp; chỉ giữ chỉ tiêu ở một cấp.",
         "AUDIO_SHORTAGE": "Khối {block}: nguồn có audio chưa đủ cho dòng{hasCount, select, yes {: cần {required, number}, hiện ghép được {available, number}} other {}}.",
         "POINTS_SHORTAGE": "Khối {block}: nguồn đúng điểm mỗi câu của dòng chưa đủ{hasCount, select, yes {: cần {required, number}, hiện chỉ có {available, number} đúng điểm} other {}}.",
-        "BLOCK_COUNT_LOCKED": "Khối {block}: mẫu khóa {dimension, select, COUNT {số câu của dòng} SET_COUNT {số chùm của dòng} SET_SIZE {số câu mỗi chùm} TYPE {dạng của dòng} other {dạng và số lượng của dòng}}{hasCount, select, yes {; mẫu giữ {required, number}, hiện có {available, number}} other {}}. Đưa dòng về đúng như mẫu.",
         "OMITTED_BLOCK_LOCKED": "Khối {block}: nhóm đã lược của mẫu chưa có trong V1 nên không bật lại được. Hãy tắt nhóm này.",
         "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {Thang đang là {required}, tổng điểm của bài là {available}. Chênh {excluded} điểm, đúng bằng điểm của phần đã lược {part}. Đặt thang {available}.} other {Thang điểm đang tính cả điểm của phần đã lược {part}.}}",
         "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {phân đoạn {segment}} other {một phân đoạn}} {dimension, select, COMMANDS {có {available, number} lệnh trong khi khai báo {required, number} lệnh} POINTS {có {available} điểm trong khi khai báo {required} điểm} other {lệch so với giá trị khai báo}}.",
-        "SECTION_SET_COUNT_RANGE": "Môn {subject}: số chùm phải từ 1 đến 2 và mỗi chùm có 3 câu con.",
-        "SHORT_ANSWER_MIN": "Môn {subject}: cần ít nhất 1 câu Điền đáp án (loại Trả lời ngắn).",
         "STORED_ID_COLLISION": "Id đã lưu \"{id}\" trùng tên giữ chỗ cho chùm trực tiếp của một tùy chọn (id tùy chọn cộng :blocks), nên không đường nào của bài thi này kiểm tra hay công bố được. Hãy đổi tên hoặc tạo lại mục mang id này, rồi kiểm tra lại.",
         "MAPID_RULE_CONFLICT": "{kind, select, GROUP_MINIMUM_ABOVE_GROUP_UNITS {Quy tắc {rules} cần ít nhất {required, number} câu nhưng nhóm chỉ có {available, number} câu.} SUBJECT_EXACT_BELOW_GROUP_MINIMUM {Quy tắc {rules} xung đột: quy tắc toàn môn chỉ cho đúng {available, number} câu, quy tắc của nhóm cần ít nhất {required, number} câu.} GROUP_MINIMUMS_ABOVE_SUBJECT_EXACT {Quy tắc {rules} xung đột: quy tắc toàn môn chỉ cho đúng {available, number} câu, các nhóm cần tổng cộng {required, number} câu.} EXACT_COUNTS_DIFFER {Quy tắc {rules} xung đột: cùng phạm vi nhưng một quy tắc đòi đúng {available, number} câu, quy tắc kia đòi đúng {required, number} câu.} EXACT_BELOW_MINIMUM {Quy tắc {rules} xung đột: cùng phạm vi nhưng một quy tắc chỉ cho đúng {available, number} câu, quy tắc kia cần ít nhất {required, number} câu.} ONLY_IN_GROUP_EXCLUDES_OTHER_GROUP_RULE {Quy tắc {rules} xung đột: MAPID chỉ được xuất hiện ở một nhóm nên nhóm còn lại không thể có ít nhất {required, number} câu thuộc MAPID đó.} GROUP_RULE_OUTSIDE_SUBJECT_SOURCE {Quy tắc {rules} xung đột: MAPID của quy tắc nhóm nằm ngoài nguồn của toàn môn.} SUBJECT_MINIMUM_ABOVE_ONLY_GROUP_UNITS {Quy tắc {rules} xung đột: MAPID chỉ được xuất hiện ở một nhóm có {available, number} câu, nhưng toàn môn cần ít nhất {required, number} câu thuộc MAPID đó.} other {Quy tắc {rules} xung đột, không thể cùng đúng.}}",
         "MAPID_RULE_GROUP_MISSING": "Quy tắc {rule} trỏ tới nhóm không còn. Chọn lại phạm vi áp dụng hoặc xóa quy tắc.",
@@ -6376,94 +6363,122 @@
         "description": "Biểu điểm đã được tải lại theo bản mới nhất. Xem lại rồi sửa tiếp.",
         "dismiss": "Đóng thông báo"
       },
-      "effectNote": "Điểm chỉ thiết lập ở bước này; ngân hàng câu hỏi không còn lưu điểm.",
+      "effectNote": "Hệ thống tự điền theo bộ quy tắc mặc định của loại đề; chỉ cần ghi đè các môn hoặc phần khác chuẩn.",
       "back": "Quay lại",
+      "saveDraft": "Lưu nháp",
       "saveDraftAndExit": "Lưu nháp và thoát",
       "continue": "Tiếp tục: Thông tin bán",
       "saveAndReturnReview": "Lưu và quay lại kiểm tra",
       "readOnly": "Bạn chỉ có quyền xem biểu điểm của bài này.",
       "saved": "Đã lưu biểu điểm",
       "errors": {
-        "rows": "Chưa lưu được. Kiểm tra lại các nhóm: {rows}",
-        "invalid": "Biểu điểm có giá trị không hợp lệ. Kiểm tra lại các ô đang đánh dấu.",
+        "invalid": "Biểu điểm có giá trị không hợp lệ. Kiểm tra lại các mục đang đánh dấu.",
         "saveFailed": "Không lưu được biểu điểm. Thử lại sau."
       },
-      "source": {
-        "template": "Nạp từ mẫu {template} {year} · {scope}",
-        "custom": "Bài tự tạo chưa có mẫu: đặt quy tắc chung cho bài, phần hoặc môn để khởi tạo.",
-        "migrated": "Biểu điểm được chuyển từ điểm cũ của câu hỏi. Dòng mang nhãn \"Cần xác nhận biểu điểm\" cần được kiểm tra.",
-        "scopes": {
-          "FULL": "Toàn bài",
-          "PART": "Theo phần",
-          "SUBJECT": "Theo môn",
-          "TOPIC": "Luyện chủ đề"
-        }
-      },
+      "customKind": "Đề tự tạo",
       "examWide": "Toàn bài",
-      "examRule": {
-        "add": "Đặt quy tắc chung",
-        "edit": "Sửa quy tắc chung",
-        "current": "Quy tắc chung của bài: {rule}"
-      },
-      "metrics": {
-        "examTotal": "Tổng điểm tối đa",
-        "partial": "{total} (chưa đủ)",
-        "incomplete": "còn dòng chưa tính được",
-        "blocking": "Dòng chặn công bố",
-        "review": "Cần kiểm tra lại",
-        "confirm": "Cần xác nhận"
-      },
-      "blockingNote": "Còn dòng chưa thiết lập, chưa đủ quy tắc hoặc cần kiểm tra lại. Vẫn lưu nháp được, nhưng chưa công bố được bài.",
-      "empty": "Bài chưa có nhóm câu nào để chấm điểm.",
+      "empty": "Bài chưa có phần câu hỏi nào để thiết lập điểm.",
       "emptyAction": "Mở bước Cấu trúc và ma trận",
-      "partTotal": "Tổng phần: {total}",
-      "partRule": "Quy tắc chung của phần",
-      "section": "Môn",
-      "sectionRule": "Quy tắc chung của môn",
-      "scopeRule": "Quy tắc chung: {rule}",
-      "columns": {
-        "group": "Nhóm câu",
-        "countUnits": "Số câu × số ý",
-        "rule": "Quy tắc và nguồn",
-        "maxPerQuestion": "Điểm tối đa mỗi câu",
-        "rowMax": "Điểm tối đa của nhóm",
-        "status": "Trạng thái",
-        "actions": "Thao tác"
-      },
-      "countUnits": "{count} × {units}",
-      "unitsUnknown": "Chưa cố định số ý",
-      "unnamed": "Nhóm chưa đặt tên",
-      "custom": "Tùy chỉnh",
       "notSet": "Chưa thiết lập",
       "edit": "Sửa",
-      "editRow": "Sửa điểm nhóm {name}",
       "markReviewed": "Đã kiểm tra",
-      "reviewDiff": "Cấu trúc đổi: {before} → {after}",
-      "levels": {
-        "ROW": "Riêng của nhóm",
-        "SECTION": "Theo quy tắc chung của môn",
-        "PART": "Theo quy tắc chung của phần",
-        "EXAM": "Theo quy tắc chung của bài"
+      "reviewDiff": "Cấu trúc đổi: {before} → {after} câu",
+      "inlinePartTotalSource": "Nhập trực tiếp tổng điểm phần",
+      "setupModes": {
+        "BY_SUBJECT": "Theo từng môn",
+        "BY_PART": "Theo phần (mỗi phần gồm nhiều môn)"
       },
-      "basis": {
-        "DOCUMENTED": "Nguồn: tài liệu kỳ thi",
-        "PRACTICE": "Nguồn: thang luyện tập",
-        "INCOMPLETE": "Nguồn: chưa đủ",
-        "NEEDS_CONFIRMATION": "Nguồn: cần xác nhận"
+      "dataStatus": {
+        "OFFICIAL": "Chính thức",
+        "CONVENTION": "Quy ước",
+        "UNDEFINED": "Chưa xác định"
+      },
+      "inheritance": {
+        "inherit": "Kế thừa",
+        "override": "Ghi đè",
+        "defaultWas": "Mặc định: {rule}"
       },
       "status": {
-        "ok": "Đủ quy tắc",
-        "unset": "Chưa thiết lập",
-        "incomplete": "Chưa đủ quy tắc",
         "review": "Cần kiểm tra lại",
-        "confirm": "Cần xác nhận biểu điểm",
-        "invalid": "Quy tắc chưa hợp lệ",
         "omitted": "Không chấm"
       },
+      "left": {
+        "ariaLabel": "Tóm tắt bài thi và danh sách đơn vị",
+        "summaryTitle": "Tổng quan bài thi",
+        "examKind": "Loại đề",
+        "setupMode": "Cách thiết lập",
+        "partCount": "Số phần",
+        "subjectCount": "Số môn",
+        "typeCount": "Số dạng câu",
+        "step12ReadonlyNote": "Thông tin từ bước 1 và bước 2 (chỉ xem ở bước này).",
+        "partsListTitle": "Danh sách phần",
+        "subjectsListTitle": "Danh sách môn",
+        "irtBadge": "{max} (IRT)",
+        "questions": "{count} câu",
+        "hasOverride": "Có ghi đè",
+        "mismatch": "Lệch thang",
+        "needsReview": "Cần rà soát"
+      },
+      "defaults": {
+        "title": "Quy tắc mặc định — {kind}",
+        "subtitle": "Áp dụng tự động cho mọi môn/phần không ghi đè riêng.",
+        "empty": "Loại đề tự tạo chưa có bộ quy tắc mặc định.",
+        "colType": "Dạng câu hỏi",
+        "colRule": "Quy tắc mặc định",
+        "colUsage": "Áp dụng",
+        "sharedTemplate": "Mẫu dùng lại: {name}",
+        "usedParts": "Đang dùng ở {count} phần",
+        "usedSubjects": "Đang dùng ở {count} môn",
+        "overriddenCount": "{count} ghi đè riêng"
+      },
+      "unitTable": {
+        "title": "Bảng điểm — {name}",
+        "clusterNote": "Câu chùm (đọc hiểu) tính điểm cho từng câu hỏi con theo đúng dạng của câu con.",
+        "inputModeLabel": "Cách nhập điểm",
+        "modePerQuestion": "Điểm mỗi câu",
+        "modePartTotal": "Tổng điểm phần",
+        "option": "Nhánh {name}",
+        "fromCluster": "Từ câu chùm",
+        "onPaperNote": "Trên đề {total} câu",
+        "inlinePartTotalAria": "Tổng điểm {part} — {type}",
+        "eachShort": "≈ {each} đ/câu",
+        "blockPointsShort": "{points} đ/câu",
+        "totalRow": "Tổng điểm {name}",
+        "scaleLabel": "Thang {scale}",
+        "diff": "Chênh {diff} điểm"
+      },
+      "columns": {
+        "part": "Phần",
+        "questionType": "Dạng câu hỏi",
+        "questionCount": "Số câu",
+        "appliedRule": "Quy tắc đang áp dụng",
+        "partPoints": "Điểm phần",
+        "actions": "Thao tác"
+      },
+      "right": {
+        "ariaLabel": "Kiểm tra tự động và thao tác nhanh",
+        "checksTitle": "Kiểm tra tự động",
+        "checkScale": "Tổng điểm từng môn/phần khớp thang điểm",
+        "checkQuestionCount": "Số câu khớp bước 2",
+        "checkAllTypes": "Mọi dạng câu hỏi đều đã có quy tắc",
+        "checkUnverified": "Quy tắc chưa chính thức: {convention} Quy ước · {undefined} Chưa xác định",
+        "checkNeedsReview": "{count} mục cần kiểm tra lại sau khi đổi cấu trúc",
+        "mismatchedTitle": "Đơn vị đang lệch thang điểm",
+        "actionsTitle": "Thao tác nhanh",
+        "copyToOtherUnits": "Sao chép quy tắc sang môn/phần khác",
+        "restoreAll": "Khôi phục toàn bộ về mặc định",
+        "completeStep3": "Hoàn tất bước 3",
+        "lockedByScale": "Cần khớp tổng điểm với thang điểm trước khi hoàn tất bước 3.",
+        "lockedByMissing": "Cần điền đủ quy tắc điểm và xác nhận các mục rà soát trước khi hoàn tất."
+      },
+      "advanced": {
+        "show": "Mở rộng: Band điểm và chấm thử cả bài",
+        "hide": "Thu gọn band điểm và chấm thử"
+      },
       "types": {
-        "SINGLE_CHOICE": "Một đáp án",
-        "MULTIPLE_CHOICE": "Nhiều đáp án",
-        "TRUE_FALSE": "Đúng/Sai",
+        "SINGLE_CHOICE": "Trắc nghiệm 1 đáp án",
+        "MULTIPLE_CHOICE": "Trắc nghiệm nhiều đáp án",
+        "TRUE_FALSE": "Đúng / Sai (4 ý)",
         "SHORT_ANSWER": "Trả lời ngắn",
         "CLOZE": "Điền khuyết",
         "MATCHING": "Ghép nối",
@@ -6472,126 +6487,196 @@
         "UNKNOWN": "Chưa rõ dạng"
       },
       "modes": {
-        "WHOLE_ITEM": "Đúng trọn câu",
-        "PER_UNIT": "Cộng từng ý",
-        "COUNT_TABLE": "Bảng mức theo số ý đúng",
-        "MULTI_ANSWER": "Nhiều đáp án, có điểm một phần",
-        "MANUAL": "Chấm tay",
+        "FIXED_POINTS": "Điểm cố định mỗi câu",
+        "COUNT_TABLE": "Bậc thang theo số ý đúng",
+        "PER_UNIT": "Điểm đều mỗi ý",
+        "ALL_OR_NOTHING": "Đúng hết mới có điểm",
+        "IRT": "Quy đổi theo IRT",
+        "MULTI_ANSWER": "Nhiều đáp án (có điểm từng phần)",
+        "MANUAL": "Chấm tay (Tự luận)",
         "QUESTION_POINTS": "Theo điểm cũ của câu (đã chuyển đổi)"
       },
       "modeHints": {
-        "WHOLE_ITEM": "Đúng hết mọi ý mới được điểm câu; sai hoặc bỏ trống được điểm khai báo riêng.",
-        "PER_UNIT": "Mỗi ý, mục ghép hoặc ô điền đúng được một phần điểm.",
-        "COUNT_TABLE": "Điểm theo số ý đúng của câu, từ 0 ý đến đủ ý.",
-        "MULTI_ANSWER": "Chọn đủ tập đáp án đúng được điểm câu; các mức một phần khai báo riêng.",
-        "MANUAL": "Câu tự luận chấm tay; chỉ khai báo điểm tối đa.",
-        "QUESTION_POINTS": "Giữ cách chấm cũ theo điểm của phiên bản câu. Nên đổi sang một quy tắc mới rồi xác nhận."
+        "FIXED_POINTS": "Đúng nhận đủ điểm câu; mặc định sai/bỏ trống 0 điểm (có thể đặt điểm trừ khi sai).",
+        "COUNT_TABLE": "Điểm tăng theo bậc dựa trên số ý trả lời đúng (0, 1, 2, 3, 4 ý).",
+        "PER_UNIT": "Mỗi ý nhỏ, cặp ghép hoặc ô điền đúng được cộng một mức điểm bằng nhau.",
+        "ALL_OR_NOTHING": "Phải đúng toàn bộ mọi ý hoặc toàn bộ đáp án đúng mới được điểm.",
+        "IRT": "Chỉ định tổng điểm tối đa của phần (ví dụ 300). Khi chưa có tham số hiệu chuẩn IRT, hệ thống chấm theo số câu đúng.",
+        "MULTI_ANSWER": "Khai báo bảng điểm cho câu có 2, 3 hoặc 4 đáp án đúng và chọn cách xử lý khi thí sinh chọn phương án sai.",
+        "MANUAL": "Câu tự luận chấm tay; chỉ khai báo điểm tối đa của câu.",
+        "QUESTION_POINTS": "Giữ điểm cũ của từng câu hỏi. Nên đổi sang một quy tắc chuẩn của loại đề."
       },
       "summary": {
         "none": "Chưa có quy tắc",
         "unset": "?",
-        "WHOLE_ITEM": "Đúng trọn câu {points} · sai {wrong} · bỏ trống {blank}",
-        "PER_UNIT_UNIT": "Cộng từng ý: {unit} mỗi ý",
-        "PER_UNIT_SPLIT": "Cộng từng ý: {points} chia đều cho số ý",
-        "COUNT_TABLE": "Bảng mức: {levels}",
-        "MULTI_ANSWER": "Nhiều đáp án {points} · đúng một ý {one} · thiếu {missing} · lẫn sai {mixed}",
-        "MANUAL": "Chấm tay, tối đa {points}",
-        "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})",
-        "child": "{type}: {rule}"
+        "FIXED_POINTS": "{points} đ/câu",
+        "FIXED_POINTS_PENALTY": "{points} đ/câu · sai trừ {deduct}",
+        "ALL_OR_NOTHING": "Đúng hết được {points} đ/câu",
+        "PER_UNIT_UNIT": "{unit} đ/ý",
+        "PER_UNIT_SPLIT": "{points} đ/câu chia đều các ý",
+        "COUNT_TABLE": "Bậc thang: {levels}",
+        "MULTI_ANSWER": "Tối đa {points} đ/câu · chọn sai: {policy}",
+        "multiPolicy": {
+          "IGNORE": "không trừ",
+          "ZERO_QUESTION": "0 điểm câu"
+        },
+        "multiPolicyDeduct": "trừ {penalty}/lựa chọn sai",
+        "IRT": "Quy đổi IRT · tối đa {max} điểm/phần",
+        "MANUAL": "Chấm tay · tối đa {points} đ/câu",
+        "MANUAL_BLOCKS": "Chấm tay · {breakdown} đ/câu",
+        "BLOCKS_BREAKDOWN": "{mode} · {breakdown} đ/câu",
+        "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})"
       },
-      "editor": {
-        "title": "Điểm của {name}",
-        "rowDescription": "{type} · {count} câu × {units} ý",
-        "scopeDescription": "Quy tắc chung áp cho mọi nhóm bên trong chưa có quy tắc riêng.",
-        "mode": "Cách chấm",
-        "modePlaceholder": "Chọn cách chấm",
+      "drawer": {
+        "title": "Sửa quy tắc — {type}",
+        "cellSubtitle": "{part} · {count} câu",
+        "defaultSubtitle": "Quy tắc mặc định của loại đề {kind}",
+        "appliedToDraft": "Đã áp dụng quy tắc vào bản nháp",
+        "defaultSaved": "Đã cập nhật quy tắc mặc định của loại đề",
+        "saveDefaultFailed": "Không lưu được quy tắc mặc định. Kiểm tra quyền hoặc thử lại.",
+        "scope": {
+          "label": "Phạm vi áp dụng",
+          "kindDefault": "Mặc định của loại đề {kind}",
+          "kindDefaultHint": "Cập nhật mặc định cho mọi môn/phần đang kế thừa trong loại đề này.",
+          "subject": "Riêng cho môn {subject}",
+          "subjectHint": "Ghi đè cho mọi phần thuộc môn này trong bài thi hiện tại.",
+          "partOnly": "Chỉ phần {part}",
+          "partOfSubject": "Chỉ phần {part} của môn {subject}",
+          "partHint": "Chỉ áp dụng cho dạng câu này trong đúng phần đang chọn."
+        },
+        "template": {
+          "label": "Mẫu dùng lại",
+          "hint": "Các loại đề cùng dùng một mẫu dùng lại có thể cập nhật đồng bộ khi cần.",
+          "none": "Không gắn mẫu (tự nhập riêng)",
+          "updateShared": "Cập nhật cho toàn bộ mẫu \"{name}\" (áp dụng cho: {kinds})"
+        },
+        "mode": "Phương thức chấm",
+        "dataStatus": "Trạng thái dữ liệu",
+        "dataSource": "Nguồn / Ghi chú",
+        "dataSourcePlaceholder": "Ví dụ: Quy chế Bộ GD&ĐT 2025",
         "missing": "Còn thiếu: {fields}",
-        "clear": "Bỏ quy tắc riêng",
-        "clearUnset": "Xóa quy tắc",
-        "childRules": "Quy tắc theo dạng câu con",
-        "childRulesHint": "Câu con dạng khác chấm theo quy tắc của câu chùm ở trên.",
-        "childDescription": "Câu con {type} trong câu chùm",
-        "editChild": "Sửa quy tắc {type}",
-        "apply": "Áp dụng"
+        "saveKindDefault": "Lưu mặc định loại đề",
+        "saveSubjectOverride": "Áp dụng cho môn này",
+        "savePartOverride": "Áp dụng cho phần này"
       },
       "fields": {
+        "splitTotal": "Nhập theo Tổng điểm phần (hệ thống tự chia đều cho số câu)",
+        "partTotal": "Tổng điểm phần",
+        "partTotalHint": "Tự chia đều cho {count} câu của phần này.",
+        "splitEach": "Tương ứng mỗi câu {each} điểm.",
+        "splitInexact": "Chia không hết: mỗi câu khoảng {each} điểm. Kiểm tra lại trước khi lưu.",
+        "splitPreservedBlocks": "Giữ nguyên điểm từng câu của cấu trúc: {breakdown} đ/câu.",
         "points": "Điểm mỗi câu",
-        "wrongPoints": "Điểm khi sai",
-        "blankPoints": "Điểm khi bỏ trống",
-        "perUnitBy": "Cách nhập điểm từng ý",
-        "perUnitByUnit": "Nhập điểm mỗi ý",
-        "perUnitByQuestion": "Nhập điểm cả câu, chia đều cho số ý",
-        "unitPoints": "Điểm mỗi ý",
+        "allOrNothingPoints": "Điểm khi đúng toàn bộ",
+        "wrongDeduct": "Trừ điểm khi sai",
+        "wrongDeductHint": "Mặc định 0 (không trừ điểm khi trả lời sai hoặc bỏ trống).",
+        "unitPoints": "Điểm mỗi ý đúng",
         "unitsHint": "Mỗi câu có {units} ý.",
-        "splitUnitsHint": "Chia đều cho {units} ý.",
-        "levels": "Bảng mức điểm",
-        "levelsHint": "Điểm khi đúng 0, 1, 2… ý. Mức sau không nhỏ hơn mức trước.",
+        "pointsPerQuestionComputed": "Điểm tối đa mỗi câu",
+        "levels": "Bảng bậc thang theo số ý đúng",
+        "levelsHint": "Nhập điểm khi đúng 0, 1, 2… ý. Mức sau không nhỏ hơn mức trước.",
         "levelLabel": "Đúng {count} ý",
-        "levelsSize": "Câu có {units} ý nên cần {units} + 1 mức; bảng đang có {levels} mức.",
-        "multiFull": "Điểm khi đúng đủ tập",
-        "multi": {
-          "oneCorrect": "Chỉ chọn một đáp án đúng",
-          "missing": "Thiếu đáp án đúng, không chọn sai",
-          "mixed": "Có chọn đáp án sai"
+        "partMaxPoints": "Điểm tối đa của phần (IRT)",
+        "partMaxPointsHint": "Điểm trần của phần sau quy đổi IRT (ví dụ V-ACT là 300 điểm/phần).",
+        "irtUncalibratedNote": "Khi chưa nạp tham số hiệu chuẩn IRT, hệ thống chấm theo số câu đúng (không gắn nhãn điểm IRT).",
+        "manualPoints": "Điểm tối đa của câu tự luận"
+      },
+      "multi": {
+        "maxPoints": "Điểm tối đa mỗi câu",
+        "tableTitle": "Bảng điểm theo số đáp án đúng chọn được",
+        "proportionalButton": "Chia đều theo tỷ lệ",
+        "correctCountTabs": "Chọn số đáp án đúng của câu",
+        "correctCountOption": "Câu có {count} đáp án đúng",
+        "colSelectedCorrect": "Số đáp án đúng chọn được",
+        "colPoints": "Điểm cơ sở",
+        "levelFull": "Chọn đủ {count} (đủ)",
+        "levelPartial": "Chọn đúng {count}",
+        "levelInputLabel": "Điểm khi chọn đúng {count} trên {total} đáp án đúng",
+        "wrongTitle": "Xử lý khi thí sinh chọn đáp án sai",
+        "policies": {
+          "IGNORE": "Không trừ điểm",
+          "DEDUCT_PER_WRONG": "Trừ X điểm cho mỗi đáp án sai chọn thêm",
+          "ZERO_QUESTION": "Chọn bất kỳ đáp án sai nào → 0 điểm câu"
         },
-        "manualPoints": "Điểm tối đa",
-        "questionPoints": "Nhóm đang chấm theo điểm cũ của từng câu. Chọn một cách chấm khác để thay.",
-        "splitTotal": "Nhập tổng điểm nhóm và chia đều",
-        "groupTotal": "Tổng điểm nhóm",
-        "groupTotalHint": "Chia đều cho {count} câu được chấm.",
-        "splitEach": "Mỗi câu {each} điểm.",
-        "splitInexact": "Chia không hết: mỗi câu khoảng {each} điểm. Kiểm tra lại độ chính xác trước khi lưu."
+        "policyHints": {
+          "IGNORE": "Giữ nguyên điểm cơ sở theo số đáp án đúng đã chọn.",
+          "DEDUCT_PER_WRONG": "Điểm cuối = điểm cơ sở − (số lựa chọn sai × X).",
+          "ZERO_QUESTION": "Chỉ cần chọn nhầm 1 đáp án sai hoặc chọn thừa là câu đó 0 điểm."
+        },
+        "wrongPenalty": "Điểm trừ cho mỗi đáp án sai (X)",
+        "wrongPenaltyHint": "Ví dụ 0,125 điểm cho mỗi lựa chọn sai.",
+        "excessIsWrongNote": "Lưu ý: Chọn quá số đáp án đúng của câu (ví dụ câu có 2 đáp án đúng mà chọn 3) cũng tính là có đáp án sai.",
+        "nonNegative": "Điểm câu không âm (chặn dưới 0)"
+      },
+      "preview": {
+        "title": "Xem thử chấm ngay",
+        "multiSampleKey": "Ví dụ câu mẫu có đáp án đúng là {keys}. Chọn hoặc gõ các phương án thí sinh chọn:",
+        "multiInputLabel": "Thí sinh chọn (ví dụ: A, C)",
+        "blank": "Thí sinh bỏ trống",
+        "multiTally": "Đúng {correct} · Sai {wrong}",
+        "pointsResult": "Được {points} điểm",
+        "unitsResult": "Đúng {correct}/{total} ý → được {points} điểm",
+        "irtResult": "Điểm tối đa phần {max} (chưa có tham số IRT: tính theo số câu đúng)"
       },
       "missingFields": {
-        "mode": "cách chấm",
-        "points": "điểm",
+        "mode": "phương thức chấm",
+        "points": "điểm mỗi câu",
         "wrongPoints": "điểm khi sai",
         "blankPoints": "điểm khi bỏ trống",
         "unitPoints": "điểm mỗi ý",
-        "levels": "bảng mức",
-        "multiAnswer_oneCorrect": "mức đúng một đáp án",
-        "multiAnswer_missing": "mức thiếu đáp án",
-        "multiAnswer_mixed": "mức lẫn đáp án sai",
-        "children": "quy tắc câu con"
+        "levels": "bảng bậc thang",
+        "partMaxPoints": "điểm tối đa của phần",
+        "multiAnswer_tables": "bảng điểm nhiều đáp án (2/3/4)",
+        "multiAnswer_wrongPolicy": "cách xử lý chọn sai",
+        "multiAnswer_wrongPenalty": "mức điểm trừ mỗi đáp án sai"
       },
       "issues": {
-        "SCORING_RULE_MISSING": "Chưa thiết lập điểm",
-        "SCORING_RULE_INCOMPLETE": "Chưa đủ quy tắc",
+        "SCORING_RULE_MISSING": "Chưa thiết lập quy tắc điểm",
+        "SCORING_RULE_INCOMPLETE": "Chưa điền đủ tham số quy tắc",
         "SCORING_NEEDS_REVIEW": "Cấu trúc đã đổi, cần kiểm tra lại",
-        "SCORING_NEEDS_CONFIRMATION": "Cần xác nhận biểu điểm",
-        "SCORING_BASIS_INCOMPLETE": "Nguồn biểu điểm chưa đủ",
-        "SCORING_MODE_TYPE": "Cách chấm không hợp với dạng câu",
-        "SCORING_LEVELS_SIZE": "Số mức của bảng không khớp số ý",
-        "SCORING_LEVELS_ORDER": "Mức sau nhỏ hơn mức trước",
-        "SCORING_UNITS_UNKNOWN": "Chưa biết số ý của câu nên chưa tính được điểm tối đa",
+        "SCORING_BASIS_INCOMPLETE": "Quy tắc đang ở trạng thái Chưa xác định",
+        "SCORING_MODE_TYPE": "Phương thức chấm không khớp dạng câu hỏi",
+        "SCORING_LEVELS_SIZE": "Số mức bậc thang không khớp số ý của câu",
+        "SCORING_LEVELS_ORDER": "Mức điểm sau không được nhỏ hơn mức trước",
+        "SCORING_UNITS_UNKNOWN": "Chưa cố định số ý nên chưa tính được điểm tối đa",
         "SCORING_MAX_NOT_POSITIVE": "Điểm tối đa phải lớn hơn 0",
         "SCORING_TOTAL_SPLIT_INEXACT": "Tổng {a0} chia cho {a1} câu không hết",
-        "SCORING_BAND_INVALID": "Band chưa hợp lệ",
-        "SCORING_BAND_OVERLAP": "Các band chồng lên nhau",
-        "SCORING_BAND_GAP": "Các band còn khoảng trống",
-        "UNKNOWN": "Biểu điểm có vấn đề cần kiểm tra"
+        "SCORING_BAND_INVALID": "Band điểm chưa hợp lệ",
+        "SCORING_BAND_OVERLAP": "Các band điểm chồng lên nhau",
+        "SCORING_BAND_GAP": "Các band điểm còn khoảng trống",
+        "UNKNOWN": "Biểu điểm có mục cần kiểm tra"
+      },
+      "copyUnit": {
+        "title": "Sao chép quy tắc sang môn/phần khác",
+        "description": "Chép toàn bộ ghi đè của \"{source}\" sang các môn/phần được chọn bên dưới.",
+        "noTargets": "Không có môn hoặc phần khác để sao chép.",
+        "selectTargets": "Chọn các môn/phần đích",
+        "selectAll": "Chọn tất cả",
+        "unselectAll": "Bỏ chọn tất cả",
+        "questionCount": "{count} câu",
+        "confirm": "Sao chép sang {count} mục",
+        "done": "Đã sao chép quy tắc sang {count} môn/phần",
+        "failed": "Không sao chép được quy tắc. Thử lại sau.",
+        "needTwoUnits": "Bài thi cần ít nhất 2 môn/phần để sao chép quy tắc"
       },
       "restore": {
-        "exam": "Khôi phục mặc định",
-        "part": "Khôi phục phần",
-        "section": "Khôi phục môn",
-        "row": "Khôi phục mặc định nhóm {name}",
-        "saveFirst": "Lưu thay đổi trước khi khôi phục",
-        "title": "Khôi phục biểu điểm mặc định",
-        "description": "Phạm vi: {scope}. Các dòng dưới đây sẽ lấy lại giá trị của mẫu.",
-        "loading": "Đang xem trước",
-        "nothing": "Không có dòng nào khác mặc định.",
+        "saveFirst": "Lưu thay đổi nháp trước khi dùng thao tác này",
+        "cellTitle": "Khôi phục về mặc định loại đề",
+        "title": "Khôi phục về quy tắc mặc định",
+        "description": "Phạm vi: {scope}. Các mục dưới đây sẽ bỏ ghi đè và quay về mặc định của loại đề.",
+        "loading": "Đang xem trước thay đổi",
+        "nothing": "Không có mục nào khác mặc định loại đề.",
         "columns": {
-          "group": "Nhóm câu",
+          "partType": "Phần · Dạng câu",
           "current": "Hiện tại",
           "defaults": "Mặc định"
         },
         "max": "Tối đa mỗi câu: {max}",
-        "confirm": "Khôi phục {count} dòng",
-        "done": "Đã khôi phục mặc định",
+        "confirm": "Khôi phục {count} mục",
+        "done": "Đã khôi phục về mặc định",
         "failed": "Không khôi phục được. Thử lại sau.",
-        "loadFailed": "Không xem trước được phần sẽ thay.",
-        "conflict": "Bài vừa thay đổi. Đóng hộp thoại, tải lại rồi thử lại."
+        "loadFailed": "Không xem trước được danh sách sẽ khôi phục.",
+        "conflict": "Bài thi vừa được thay đổi. Đóng hộp thoại, tải lại rồi thử lại."
       },
       "settings": {
         "title": "Band theo điểm",
@@ -6605,14 +6690,13 @@
         "removeBand": "Xóa band {index}"
       },
       "trial": {
-        "title": "Chấm thử",
+        "title": "Chấm thử cả bài",
         "description": "Nhập kết quả mẫu cho từng câu; máy chủ chấm bằng cùng bộ xử lý với chấm thi thật theo biểu điểm đã lưu.",
-        "descriptionDraft": "Đang chấm theo biểu điểm chưa lưu trên màn hình, bằng cùng bộ xử lý với chấm thi thật.",
-        "noRows": "Chưa có nhóm câu nào để chấm thử.",
-        "group": "Nhóm câu",
+        "descriptionDraft": "Đang chấm thử theo biểu điểm chưa lưu trên màn hình, bằng cùng bộ xử lý với chấm thi thật.",
+        "noRows": "Chưa có phần câu hỏi nào để chấm thử.",
+        "partType": "Phần · Dạng câu",
         "correctUnits": "Số ý đúng (trên {units})",
-        "correctSelected": "Số đáp án đúng đã chọn",
-        "wrongSelected": "Số đáp án sai đã chọn",
+        "choiceInput": "Lựa chọn (ví dụ A, C)",
         "totalCorrect": "Số đáp án đúng của câu",
         "outcome": "Kết quả",
         "outcomes": {
@@ -6629,15 +6713,17 @@
           "CORRECT": "đúng trọn câu",
           "WRONG": "sai",
           "BLANK": "bỏ trống",
-          "UNITS": "cộng theo số ý đúng",
-          "LEVEL": "theo bảng mức",
-          "MULTI_FULL": "đúng đủ tập đáp án",
-          "MULTI_ONE_CORRECT": "chỉ đúng một đáp án",
-          "MULTI_MISSING": "thiếu đáp án đúng",
-          "MULTI_MIXED": "có chọn đáp án sai",
+          "UNITS": "điểm đều theo số ý đúng",
+          "LEVEL": "theo bậc thang số ý đúng",
+          "MULTI_FULL": "chọn đúng đủ tất cả đáp án",
+          "MULTI_PARTIAL": "chọn đúng một phần đáp án",
+          "MULTI_WRONG_IGNORED": "có chọn sai (không trừ điểm)",
+          "MULTI_WRONG_DEDUCTED": "có chọn sai (đã trừ điểm)",
+          "MULTI_WRONG_ZERO": "chọn đáp án sai → 0 điểm",
+          "IRT_RAW_COUNT": "đếm câu đúng (chưa hiệu chuẩn IRT)",
           "MANUAL": "chờ chấm tay",
           "QUESTION_POINTS": "theo điểm cũ của câu",
-          "RULE_MISSING": "chưa có quy tắc nên được 0",
+          "RULE_MISSING": "chưa có quy tắc nên 0 điểm",
           "UNKNOWN": "không rõ lý do"
         },
         "total": "Tổng điểm",
@@ -6646,17 +6732,23 @@
         "noBand": "Không thuộc band nào"
       },
       "review": {
-        "title": "Thiết lập điểm",
+        "title": "Tổng hợp thiết lập điểm",
         "loading": "Đang tải biểu điểm",
         "error": "Không tải được biểu điểm.",
-        "blocking": "{count} dòng chặn công bố",
-        "ready": "Đủ quy tắc",
-        "review": "{count} dòng cần kiểm tra lại",
-        "examTotal": "Tổng điểm tối đa của bài",
-        "incomplete": "Chưa đủ",
-        "byOption": "Theo phương án",
+        "scaleMismatch": "{count} môn/phần lệch thang điểm",
+        "blocking": "Chưa đủ điều kiện công bố",
+        "ready": "Khớp thang điểm",
+        "review": "{count} mục cần kiểm tra lại",
+        "conventionCount": "{count} Quy ước",
+        "undefinedCount": "{count} Chưa xác định",
+        "colPart": "Phần",
+        "colSubject": "Môn",
+        "colQuestions": "Số câu",
+        "colScoreScale": "Tổng điểm / Thang",
+        "colStatus": "Trạng thái",
         "notSet": "Chưa thiết lập",
-        "option": "Phương án {name}",
+        "matched": "Khớp thang",
+        "unverifiedNote": "Lưu ý: bài thi đang sử dụng {convention} quy tắc Quy ước và {undefined} quy tắc Chưa xác định.",
         "open": "Mở bước Thiết lập điểm"
       },
       "close": "Đóng",
@@ -7256,8 +7348,6 @@
           "durationMinutes": "Thời lượng của {name}",
           "maxPoints": "Điểm của {name}"
         },
-        "lockedCounts": "Mẫu đã khóa số câu",
-        "lockedBlockCountsNote": "Bài cả môn giữ nguyên dạng và số lượng từng dòng theo mẫu. Muốn đổi số lượng, chọn phạm vi Theo phần.",
         "blockUnit": "{sets, number} chùm × {size, number} câu con",
         "scrollHint": "Bảng cuộn ngang: vuốt để xem các cột còn lại.",
         "blockRowsNote": "Số câu của từng dòng sửa ở bước 2.",
@@ -7681,10 +7771,7 @@
         "legend": "Mức của {name}",
         "REQUIRED": "Bắt buộc",
         "REFERENCE": "Tham khảo",
-        "basisLocked": "Phân bố bắt buộc phải tính theo câu. Đổi đơn vị sang câu trước.",
-        "expertPending": "Chờ chuyên gia xác nhận: phân bố khối lớp Tiếng Anh chỉ để tham khảo.",
-        "normalized": "Đã chuyển mức Tham khảo sang Bắt buộc theo quy định HSA. Lưu để áp dụng.",
-        "undeclared": "Phân bổ này chưa khai báo nên không ràng buộc sinh đề."
+        "basisLocked": "Phân bố bắt buộc phải tính theo câu. Đổi đơn vị sang câu trước."
       },
       "reference": {
         "title": "Phân bố tham khảo",
@@ -7900,7 +7987,6 @@
           "apply": "Áp dụng khi sinh đề",
           "legend": "Mức áp dụng của {name}",
           "notDeclared": "Chưa khai báo",
-          "reference": "Tham khảo",
           "referenceOnly": "Chỉ đối chiếu",
           "required": "Bắt buộc"
         },
@@ -7908,15 +7994,12 @@
         "fullFormNoticeKindLayout": "Môn này được lưu theo cách thiết lập cũ của TSA (câu theo vị trí, dòng theo tỷ lệ, chùm trong khoảng hoặc bảng chuyên đề), nên đang dùng thiết lập đầy đủ để giữ nguyên dữ liệu. Bài tạo mới dùng ma trận như Toán HSA.",
         "lock": {
           "rowHasMapidRules": "Dòng có quy tắc MAPID riêng; xóa quy tắc trước khi tách",
-          "answerType": "Dạng câu do mẫu đặt, không đổi",
           "multiSubject": "Chỉ tiêu nhiều môn chỉ dùng để đối chiếu",
           "omitted": "Nhóm đã lược theo mẫu, không bật lại",
           "promptBasis": "Phân bố theo lệnh hỏi chỉ dùng để đối chiếu",
-          "rowCounts": "Theo mẫu đề chuẩn, không đổi số lượng",
           "rowHasConditions": "Dòng có điều kiện riêng; bỏ điều kiện trước khi tách",
           "rowNoSetSize": "Dòng không có cỡ chùm cố định",
-          "rowOmitted": "Dòng đang tạm bỏ qua",
-          "templateTotal": "Số câu của mục theo mẫu, không đổi"
+          "rowOmitted": "Dòng đang tạm bỏ qua"
         }
       },
       "matrix": {
@@ -7943,9 +8026,7 @@
           "choiceBelowChildren": "Ít hơn số câu con của chùm ({children, number})",
           "percentTotal": "Tổng tỷ lệ {total}%, cần 100%",
           "setMin": "Ít nhất 1 chùm",
-          "setRange": "Số chùm từ {min, number} đến {max, number}",
-          "setSizeMin": "Ít nhất 1 câu/chùm",
-          "shortAnswerMin": "Cần ít nhất {min, number} câu điền đáp án"
+          "setSizeMin": "Ít nhất 1 câu/chùm"
         },
         "hsa": {
           "allocationCount": "Đã phân bổ MAPID: {allocated, number} / {total, number} câu · còn tự do: {free, number} câu",
@@ -8013,7 +8094,6 @@
           "deleteDisabledLast": "Cần giữ ít nhất 1 dòng câu hỏi",
           "deleteRowAria": "Xóa dòng {name}",
           "fill": "Điền đáp án",
-          "fillMin": "Ít nhất {min, number}",
           "flexibleRuleHint": "Nhập tổng câu con ở cột Số câu · tự ghép chùm nguyên",
           "footerRows": "Tổng cộng ({count, number} dòng thành phần)",
           "formatDesc": {
@@ -8086,7 +8166,6 @@
             "positions": {
               "hint": "Điều kiện MAPID cho từng vị trí câu con của chùm",
               "label": "Theo vị trí câu con",
-              "template": "Do mẫu đặt, không thêm điều kiện này",
               "unavailable": "Chỉ cho dòng câu chùm cỡ cố định"
             },
             "scope": {
@@ -8239,7 +8318,6 @@
             "tags": "Nhãn: {count, number}",
             "topicQuotas": "Phân bổ MAPID: {count, number} dòng"
           },
-          "countsLocked": "Số lượng khóa theo mẫu",
           "edit": "Sửa",
           "editAria": "Sửa dòng {name}",
           "empty": "Môn chưa có dòng lấy câu.",
@@ -8400,88 +8478,6 @@
           "skill": "Kỹ năng: {skill}"
         }
       },
-      "reading": {
-        "row": {
-          "title": "Bài đọc và điều kiện theo vị trí"
-        },
-        "setForm": {
-          "legend": "Cách khai chùm",
-          "FIXED": "Cỡ cố định",
-          "RANGED": "Chùm trong khoảng",
-          "FLEXIBLE": "Chỉ nhập tổng câu con"
-        },
-        "fixed": {
-          "setCount": "Số bài đọc",
-          "setSize": "Số câu con mỗi bài",
-          "total": "Tổng {count, number} câu con"
-        },
-        "flexible": {
-          "total": "Tổng số câu con"
-        },
-        "setFields": {
-          "invalidNumber": "Nhập số nguyên từ 0 trở lên",
-          "positiveNumber": "Nhập số nguyên từ 1 trở lên",
-          "required": "Nhập số cho ô này"
-        },
-        "positions": {
-          "title": "Điều kiện theo vị trí câu con",
-          "hint": "Áp cho từng bài đọc. Kỹ năng là nhãn hiển thị; hệ thống lọc theo dạng trả lời, độ khó và MAPID.",
-          "caption": "Điều kiện theo vị trí câu con của mỗi bài đọc",
-          "columns": {
-            "position": "Vị trí",
-            "skill": "Kỹ năng",
-            "answerType": "Dạng trả lời",
-            "difficulty": "Độ khó",
-            "mapid": "MAPID",
-            "actions": "Thao tác"
-          },
-          "position": "Vị trí {position, number}",
-          "outsideTag": "Ngoài cỡ chùm",
-          "skillAria": "Kỹ năng ở vị trí {position, number}",
-          "answerTypeAria": "Dạng trả lời ở vị trí {position, number}",
-          "difficultyAria": "Độ khó ở vị trí {position, number}",
-          "anyType": "Không giới hạn dạng",
-          "anyDifficulty": "Không giới hạn độ khó",
-          "pickMapid": "Chọn MAPID",
-          "pickMapidAria": "Chọn MAPID cho vị trí {position, number}",
-          "removeMapid": "Bỏ MAPID {code} ở vị trí {position, number}",
-          "pickerDescription": "Vị trí {position, number}: chọn được Chương, Bài hoặc Kiến thức.",
-          "remove": "Xóa điều kiện ở vị trí {position, number}",
-          "removeAll": "Bỏ mọi điều kiện vị trí",
-          "confirmTitle": "Bỏ mọi điều kiện vị trí?",
-          "confirmDescription": "{count, plural, other {# điều kiện theo vị trí câu con của dòng này sẽ bị xóa khỏi bản đang soạn.}}",
-          "confirmAction": "Bỏ điều kiện",
-          "skillNote": "Câu con thứ n của bài đọc phải là câu kỹ năng ở vị trí n.",
-          "fixedOnly": "Điều kiện vị trí chỉ dùng với cỡ chùm cố định."
-        },
-        "totals": {
-          "title": "Tổng theo điều kiện vị trí",
-          "item": "{label} {count, number}",
-          "byType": "Theo dạng trả lời: {items}",
-          "byDifficulty": "Theo độ khó: {items}",
-          "untyped": "{count, number} câu con chưa có điều kiện dạng",
-          "undifficult": "{count, number} câu con chưa có điều kiện độ khó",
-          "note": "Số tính từ điều kiện vị trí nhân số bài đọc; chỉ để đối chiếu."
-        },
-        "mapping": {
-          "badge": "Chờ mapping ({pending, number}/{total, number} mã)",
-          "hint": "Nguồn của dòng có mã MAPID chưa có trên hệ thống. Chọn lại nút ở quy tắc MAPID của dòng hoặc bỏ mã chờ.",
-          "code": "{code} – {name}",
-          "drop": "Bỏ mã {code}"
-        },
-        "errors": {
-          "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng câu {type} không dùng được ở kỳ thi này",
-          "CHILD_CONDITION_SIZE_FIXED": "Điều kiện vị trí cần cỡ chùm cố định",
-          "CHILD_CONDITION_OUT_OF_SET": "Điều kiện ở vị trí {positions} không còn tồn tại với cỡ {size, number}",
-          "CHILD_TYPE_COVERAGE": "Dạng trả lời chưa phủ vị trí {positions}",
-          "CHILD_DIFFICULTY_COVERAGE": "Độ khó chưa phủ vị trí {positions}",
-          "SET_SHAPE_MIXED": "Dòng chùm trong khoảng không khai thêm số chùm, cỡ chùm cố định",
-          "SET_RANGE_INVALID": "Nhập số từ {min, number} đến {max, number}, cận dưới không lớn hơn cận trên",
-          "SET_TOTAL_UNSPLITTABLE": "{reason, select, over {Tối đa {most, number} câu với {maxSets, number} chùm × {maxSize, number}} under {Tối thiểu {least, number} câu với {minSets, number} chùm × {minSize, number}} other {Không chia được {total, number} câu thành {sets} chùm cỡ {size}}}",
-          "ROW_PERCENT_NOT_ALLOWED": "Dòng của môn này không nhập số câu theo tỷ lệ",
-          "CHILD_ANSWER_TYPE_MIXED": "Dòng có điều kiện dạng theo vị trí phải để Dạng câu con là Mọi dạng"
-        }
-      },
       "rows": {
         "partName": {
           "MATH": "Tư duy Toán học",
@@ -8499,7 +8495,6 @@
         "deleteLast": "Không xóa được dòng cuối cùng của môn",
         "targetLabel": "Mục tiêu số câu",
         "targetMin": "Nhập số nguyên từ 1 trở lên",
-        "targetLocked": "Mục tiêu cố định {count, number} câu theo quy định kỳ thi",
         "allocatedUnresolved": "— / {count, number} câu",
         "answerQuotasLabel": "Chỉ tiêu dạng trả lời của môn",
         "quotaExact": "{required, number} / {count, number}",
@@ -8514,15 +8509,6 @@
         "resolvedCountHint": "Tính từ {percent, number}% mục tiêu của môn",
         "rulesLoadError": "Không tải được quy định cấu trúc của kỳ thi. Tải lại trước khi lưu thay đổi.",
         "setRangeQuantity": "{countMin, number}–{countMax, number} chùm × {sizeMin, number}–{sizeMax, number} ({total, number} câu)",
-        "setFields": {
-          "setCountLegend": "Khoảng số chùm",
-          "setCountMin": "Số chùm tối thiểu",
-          "setCountMax": "Số chùm tối đa",
-          "setSizeLegend": "Cỡ chùm (câu con mỗi chùm)",
-          "setSizeMin": "Cỡ chùm tối thiểu",
-          "setSizeMax": "Cỡ chùm tối đa",
-          "totalChildren": "Tổng số câu con"
-        },
         "matrixAllocatedUnknown": "Đã phân bổ — / — câu",
         "matrixAllocatedNoDenom": "Đã phân bổ {allocated, number} / — câu",
         "matrixMeterUnknown": "— trên — câu",
@@ -8535,86 +8521,6 @@
       "math": {
         "issues": {
           "percentDecimals": "Tỷ lệ chỉ nhận tối đa một chữ số thập phân."
-        },
-        "matrixUnit": {
-          "legendSubject": "Đơn vị của Khối lớp và Độ khó",
-          "unitCount": "Số câu",
-          "unitPercent": "Tỷ lệ %",
-          "confirmTitle": "Đổi ma trận sang {unit}?",
-          "confirmDescription": "Đổi đơn vị sẽ xóa số đã nhập của Khối lớp và Độ khó. Nhập lại trong vùng soạn rồi bấm Áp dụng; Hủy thì giữ số cũ.",
-          "confirm": "Đổi đơn vị",
-          "cancel": "Hủy",
-          "apply": "Áp dụng",
-          "draftTitle": "Nhập lại theo {unit}",
-          "draftHint": "Bản đang soạn chưa đổi cho tới khi bấm Áp dụng.",
-          "denominator": "Mẫu số {count, number} câu",
-          "denominatorUnknown": "Chưa có mẫu số",
-          "grade": "Khối lớp",
-          "difficulty": "Độ khó",
-          "percentTotal": "Tổng {total} %",
-          "percentTotalInvalid": "Tổng {total} %, cần đủ 100 %",
-          "converted": "= {count, number} câu",
-          "cellPercentAria": "{dimension} {label}, tỷ lệ %",
-          "cellCountAria": "{dimension} {label}, số câu",
-          "breach": "{level}: các dòng đã chia {rows, number}, trần của môn {cap, number} ({names})",
-          "problem": {
-            "format": "Nhập số hợp lệ.",
-            "decimals": "Tỷ lệ chỉ nhận tối đa một chữ số thập phân.",
-            "range": "Tỷ lệ không được lớn hơn 100."
-          }
-        }
-      },
-      "science": {
-        "quotas": {
-          "title": "Chỉ tiêu dạng trả lời",
-          "numericTerm": "Điền định lượng",
-          "unit": "Đơn vị: {unit}",
-          "unitCount": "Số câu",
-          "unitPercent": "Tỷ lệ %",
-          "switchUnit": "Đổi sang {unit}",
-          "empty": "Chưa có chỉ tiêu dạng trả lời.",
-          "add": "Thêm mục",
-          "type": "Dạng trả lời",
-          "typeAria": "Dạng trả lời của mục {position, number}",
-          "operator": "Toán tử",
-          "operatorAria": "Toán tử của mục {position, number}",
-          "operators": {
-            "EXACT": "Đúng",
-            "AT_LEAST": "Ít nhất"
-          },
-          "valueCount": "Số câu",
-          "valuePercent": "Tỷ lệ",
-          "valueCountAria": "Số câu của mục {position, number}",
-          "valuePercentAria": "Tỷ lệ % của mục {position, number}",
-          "convertedExact": "= {count, number} câu",
-          "convertedAtLeast": "≥ {count, number} câu",
-          "convertedUnknown": "—",
-          "removeAria": "Xóa mục {position, number}",
-          "formatsLegend": "Định dạng đáp án của mục {position, number}",
-          "formatsHint": "Để trống là mọi định dạng. Câu chưa đặt định dạng không vào mục có tập định dạng.",
-          "problem": {
-            "empty": "Nhập giá trị",
-            "format": "Nhập số",
-            "decimals": "Tỷ lệ tối đa một chữ số thập phân",
-            "range": "Tỷ lệ từ 0 đến 100"
-          },
-          "confirmTitle": "Đổi danh sách sang {unit}?",
-          "confirmDescription": "Đổi đơn vị sẽ xóa số đã nhập của danh sách. Nhập lại trong vùng soạn rồi bấm Áp dụng; Hủy thì giữ số cũ.",
-          "confirm": "Đổi đơn vị",
-          "cancel": "Hủy",
-          "apply": "Áp dụng",
-          "draftTitle": "Nhập lại danh sách theo {unit}",
-          "draftHint": "Bản đang soạn chưa đổi cho tới khi bấm Áp dụng.",
-          "denominator": "Mẫu số {count, number} câu",
-          "denominatorUnknown": "Chưa có mẫu số",
-          "errors": {
-            "STRUCTURE_FIELD_INVALID": "{problem, select, negative {Giá trị không được âm} percent {Tỷ lệ từ 0 đến 100, tối đa một chữ số thập phân} integer {Số câu phải là số nguyên} zero {Số câu phải từ 1} other {Giá trị không hợp lệ}}",
-            "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng trả lời này không dùng ở kỳ TSA",
-            "ANSWER_QUOTA_DUPLICATE": "Hai mục cùng dạng có tập định dạng giao nhau",
-            "PERCENT_TOTAL_INVALID": "Tổng các mục \"Đúng\" là {available, number} %, cần {required, number} %",
-            "ANSWER_QUOTA_TOTAL_MISMATCH": "Tổng các mục sau quy đổi là {available, number} câu, môn có {required, number} câu",
-            "NUMERIC_ANSWER_REQUIRED": "Cần mục \"Điền định lượng\": Trả lời ngắn, Ít nhất {minimum, number} câu sau quy đổi, tập định dạng chỉ gồm Số nguyên, Số thập phân, Phân số"
-          }
         }
       }
     }

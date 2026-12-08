@@ -1,6 +1,5 @@
 import { difficultyBudget, difficultyMismatches } from "../difficulty-budget";
 import {
-  emptyMatrix,
   type MatrixAxes,
   type SectionLocation,
   sectionGroups as storedSectionGroups,
@@ -15,6 +14,7 @@ import {
   validateStructure,
 } from "../matrix";
 import { sectionCaseCounts } from "../subject-matrix";
+import { syncDisplaySegments } from "../structure-rules";
 import type { ExamPart, ExamPartOption, ExamSection, QuestionBlock, StructureCombination } from "../types";
 
 let draftSequence = 0;
@@ -132,7 +132,7 @@ export function updateBlock(
   }));
 }
 
-/** Khối mới để trống ở cuối môn: kết hợp theo số câu, không giới hạn kiến thức, khớp ít nhất một, không lấy mã con. */
+/** Khối mới để trống ở cuối môn: không gắn sẵn điều kiện (nhãn, phạm vi kiến thức, ma trận đều trống). */
 export function newBlock(name: string): QuestionBlock {
   return {
     id: draftId("blk"),
@@ -144,7 +144,7 @@ export function newBlock(name: string): QuestionBlock {
     requiredPointsPerQuestion: null,
     knowledgeScope: null,
     tagCodes: [],
-    matrix: emptyMatrix(),
+    matrix: null,
     childAnswerType: null,
     templateGroupCode: null,
     answerTypeLocked: false,
@@ -360,7 +360,7 @@ export function confirmOption(parts: readonly ExamPart[], partId: string, option
 
 /** Đổi điểm tối đa của phần (BCA 25 / 60 / 15); `null`: phần không chia điểm riêng. */
 export function setPartPoints(parts: readonly ExamPart[], partId: string, maxPoints: number | null): ExamPart[] {
-  return updatePart(parts, partId, (part) => ({ ...part, maxPoints }));
+  return updatePart(parts, partId, (part) => syncDisplaySegments({ ...part, maxPoints }));
 }
 
 /** Thêm một nhánh nội dung (THPTQG Tin học: Khoa học máy tính, Tin học ứng dụng) với một môn, đủ số câu còn lại. */

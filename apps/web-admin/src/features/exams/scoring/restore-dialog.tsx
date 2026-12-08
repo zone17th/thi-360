@@ -26,10 +26,7 @@ export interface RestoreTarget {
   label: string;
 }
 
-/**
- * Khôi phục mặc định (đặc tả: "hiển thị phạm vi và giá trị sắp thay, chỉ áp dụng sau xác nhận"): mở là xem trước
- * (`apply=false`), bấm xác nhận mới ghi.
- */
+/** Khôi phục mặc định (xem trước apply=false trước khi xác nhận apply=true). */
 export function RestoreDialog({
   examId,
   revision,
@@ -47,7 +44,6 @@ export function RestoreDialog({
   const n = (value: number) => formatDisplayScore(format, value);
   const preview = useRestoreExamScoring(examId);
   const apply = useRestoreExamScoring(examId);
-  // Kết quả xem trước và lỗi gắn với đích đang mở: mở đích khác thì giá trị cũ tự hết hiệu lực.
   const [loaded, setLoaded] = useState<{ target: RestoreTarget; result: RestorePreview | null; error: string | null } | null>(null);
   const [applyError, setApplyError] = useState<{ target: RestoreTarget; message: string } | null>(null);
   const { mutateAsync: loadPreview } = preview;
@@ -101,15 +97,22 @@ export function RestoreDialog({
             <table className="w-full text-left text-body">
               <thead className="bg-subtle text-caption text-text-muted">
                 <tr>
-                  <th scope="col" className="px-3 py-2 font-medium">{t("columns.group")}</th>
+                  <th scope="col" className="px-3 py-2 font-medium">{t("columns.partType")}</th>
                   <th scope="col" className="px-3 py-2 font-medium">{t("columns.current")}</th>
                   <th scope="col" className="px-3 py-2 font-medium">{t("columns.defaults")}</th>
                 </tr>
               </thead>
               <tbody>
-                {result.changes.map((change) => (
-                  <tr key={change.blockId} className="border-t border-border align-top">
-                    <td className="px-3 py-2 font-medium">{change.blockName}</td>
+                {result.changes.map((change) => {
+                  const rawType = change.cellKey.split("|")[2];
+                  const suffix = rawType ? ` · ${rawType}` : "";
+                  const formattedLabel =
+                    rawType && change.label.endsWith(suffix)
+                      ? `${change.label.slice(0, -suffix.length)} · ${tScoring(`types.${rawType}`)}`
+                      : change.label;
+                  return (
+                  <tr key={change.cellKey} className="border-t border-border align-top">
+                    <td className="px-3 py-2 font-medium">{formattedLabel}</td>
                     <td className="px-3 py-2">
                       {ruleSummary(change.current, tScoring, n)}
                       <span className="block text-caption text-text-muted">
@@ -123,7 +126,8 @@ export function RestoreDialog({
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

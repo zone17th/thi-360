@@ -162,14 +162,27 @@ abstract class PaperGenerationBaseIT extends AbstractIntegrationTest {
         return blocks;
     }
 
+    /** The multi-passage set blocks of the published snapshot (HSA / QDA Literature, with or without slots). */
+    protected List<JsonNode> multiPassageBlocks(Published published) throws Exception {
+        List<JsonNode> blocks = new ArrayList<>();
+        for (JsonNode holder : snapshotParts(published).findValues("blocks")) {
+            holder.forEach(block -> {
+                if ("QUESTION_SET".equals(block.path("questionType").asText()) && block.path("setCount").asInt() > 1) {
+                    blocks.add(block);
+                }
+            });
+        }
+        return blocks;
+    }
+
     private JsonNode snapshotParts(Published published) throws Exception {
         return mapper.readTree(jdbc.queryForObject("SELECT parts::text FROM exam.exam_version "
                 + "WHERE exam_id = ? AND version_no = ?", String.class, published.examId(), published.versionNo()));
     }
 
     /**
-     * Every group of the paper is an authored block of the snapshot, and each passage-slot block it holds appears
-     * once, carrying all of its slot picks as whole roots: {@code setCount} roots, {@code setCount * setSize} children.
+     * Every group of the paper is an authored block of the snapshot, and each multi-passage block it holds appears
+     * once, carrying all of its picks as whole roots: {@code setCount} roots, {@code setCount * setSize} children.
      */
     protected void assertGroupsAreAuthoredBlocks(Published published, GeneratedPaper paper) throws Exception {
         Set<String> blocks = blockIds(published);
@@ -179,7 +192,7 @@ abstract class PaperGenerationBaseIT extends AbstractIntegrationTest {
                 .doesNotHaveDuplicates().allSatisfy(id -> assertThat(blocks).as("authored block %s", id).contains(id))
                 .noneMatch(id -> id.contains(":slot:"));
         int checked = 0;
-        for (JsonNode block : slottedBlocks(published)) {
+        for (JsonNode block : multiPassageBlocks(published)) {
             var group = groups.stream().filter(g -> g.groupId().equals(block.path("id").asText())).findFirst();
             if (group.isEmpty()) continue;
             checked++;
@@ -189,7 +202,7 @@ abstract class PaperGenerationBaseIT extends AbstractIntegrationTest {
             assertThat(group.get().questions().stream().mapToInt(question -> units(question.questionId())).sum())
                     .as("children of block %s", block.path("id").asText()).isEqualTo(setCount * setSize);
         }
-        assertThat(checked).as("passage-slot blocks in the paper").isPositive();
+        assertThat(checked).as("multi-passage blocks in the paper").isPositive();
     }
 
     /** One part {@code p1}, one section {@code s1} of the subject, one single-choice group {@code b1}. */

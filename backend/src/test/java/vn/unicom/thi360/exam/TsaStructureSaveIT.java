@@ -333,15 +333,14 @@ class TsaStructureSaveIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.code").value("PATH_NOT_VALID"));
         assertThat(publishedVersionCount(examId)).isZero();
 
-        // TSA AC 46 hard-limit contrast: two ranged set blocks on LY exceed max 3 sets.
+        // UNI-1769: two ranged set blocks on LY are no longer rejected with KIND_SET_COUNT.
         UUID lyId = trackExam(TsaStructureFixtures.insertSubjectExam(jdbc, "LY", 60, new BigDecimal("14")));
         TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), lyId,
                         revisionOf(lyId), List.of(TsaStructureFixtures.partOf("p-ly", 1, "Vật lí", 60,
                                 TsaStructureFixtures.scienceSection("LY"))))
                 .andExpect(status().isOk());
         long lyRev = revisionOf(lyId);
-        String lyHash = hashOf(lyId);
-        ExamSection tooManySets = new ExamSection("tsa-ly", "LY", 14, null,
+        ExamSection twoRangedSets = new ExamSection("tsa-ly", "LY", 14, null,
                 TsaStructureFixtures.scienceDefaultAnswerQuotas(), null, null,
                 List.of(
                         TsaStructureFixtures.scienceRangedSetBlock("ly-s1", "Chùm 1", 7),
@@ -349,12 +348,8 @@ class TsaStructureSaveIT extends AbstractIntegrationTest {
                 ),
                 List.of(), null, null, List.of(), null, null, List.of());
         TsaStructureFixtures.putStructure(mockMvc, mapper, asUser(Permissions.EXAM_MODIFY), lyId,
-                        lyRev, List.of(TsaStructureFixtures.partOf("p-ly", 1, "Vật lí", 60, tooManySets)))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("EXAM_STRUCTURE_INVALID"))
-                .andExpect(jsonPath("$.fieldErrors[0].code").value("KIND_SET_COUNT"));
-        assertThat(revisionOf(lyId)).isEqualTo(lyRev);
-        assertThat(hashOf(lyId)).isEqualTo(lyHash);
+                        lyRev, List.of(TsaStructureFixtures.partOf("p-ly", 1, "Vật lí", 60, twoRangedSets)))
+                .andExpect(status().isOk());
     }
 
     @Test

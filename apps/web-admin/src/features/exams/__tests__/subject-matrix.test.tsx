@@ -145,16 +145,15 @@ describe("màn môn (Toán HSA)", () => {
     expect(screen.getByText("Có thay đổi chưa lưu")).toBeInTheDocument();
   }, 20_000);
 
-  it("nhóm: dạng trả lời điền sẵn chỉ đọc; không còn công tắc MAPID cấp dưới và Quy tắc đảo; ma trận riêng của nhóm mặc định đóng", async () => {
+  it("nhóm (UNI-1769): dạng trả lời không còn bị khóa chỉ đọc dù mẫu có answerTypeLocked; không còn công tắc MAPID cấp dưới và Quy tắc đảo; ma trận riêng của nhóm mặc định đóng", async () => {
     openStructure("ex-hsa-f-001", "?block=blk-27");
     expect(await screen.findByRole("heading", { name: /Nhóm lấy câu · / })).toBeInTheDocument();
     expect(screen.queryByText("Quy tắc đảo")).not.toBeInTheDocument();
     expect(screen.queryByText(/Bao gồm MAPID cấp dưới/)).not.toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: /cấp dưới/ })).not.toBeInTheDocument();
-    // Ngữ văn: nhóm Trắc nghiệm có dạng trả lời điền sẵn.
-    const locked = backend.app("ex-hsa-f-001").parts[1]!.sections[0]!.blocks.find((block) => block.id === "blk-27")!;
-    expect(locked.answerTypeLocked).toBe(true);
-    expect(screen.getByRole("textbox", { name: /Loại câu hỏi/ })).toHaveAttribute("readonly");
+    const block = backend.app("ex-hsa-f-001").parts[1]!.sections[0]!.blocks.find((item) => item.id === "blk-27")!;
+    expect(block.answerTypeLocked).toBe(true);
+    expect(screen.getByRole("combobox", { name: /Loại câu hỏi/ })).toBeEnabled();
     expect(screen.getByText("Ma trận lớp và độ khó riêng của nhóm").closest("details")).not.toHaveAttribute("open");
   });
 

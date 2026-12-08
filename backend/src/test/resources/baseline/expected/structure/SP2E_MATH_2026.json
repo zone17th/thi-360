@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "62988875af4787984b92056fd4da8900cba28efb7fd6f48b7604af29eb64b302",
+  "checkFingerprint" : "9fb759b449c1102e4e42a82c09726a2ddb253bef9fb485003a1151a58c14a773",
   "examQuotas" : [ {
     "basis" : "QUESTION",
     "buckets" : [ {
@@ -137,7 +137,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "TOAN_DU_LIEU_TONG_HOP" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "SP2E_TOAN_DATA_SET",
           "topicQuotas" : [ ]
         } ],
@@ -185,5 +185,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "f9811a5b55172fc1a69d6d3e4fe6673789af815d8b842e5884780bde6f698ffe"
+  "structureHash" : "a6f0d5ac8f1e5c8ef38fb0285d7acd6623934567675bb31006e04d7086318892"
 }

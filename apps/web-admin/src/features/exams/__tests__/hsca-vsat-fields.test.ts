@@ -171,8 +171,6 @@ describe("nạp cấu trúc từ mẫu và sửa số câu giữ trường mới
   const WIRE_TEMPLATE = {
     active: true,
     publishable: true,
-    fixedCounts: false,
-    fixedBlockCounts: true,
     omittedLocked: false,
     buildMode: "STANDARD",
     isDefault: true,
@@ -186,9 +184,8 @@ describe("nạp cấu trúc từ mẫu và sửa số câu giữ trường mới
     parts: [],
   } as unknown as ApiTemplate;
 
-  it("mẫu mang cờ khóa dòng, điều kiện audio, phân đoạn và điều kiện câu con", () => {
+  it("mẫu mang điều kiện audio, phân đoạn và điều kiện câu con", () => {
     const template = mapExamTemplate(WIRE_TEMPLATE);
-    expect(template.fixedBlockCounts).toBe(true);
     expect(template.omittedLocked).toBe(false);
     const part = template.parts[0]!;
     expect(part.displaySegments).toEqual(DISPLAY_SEGMENTS);

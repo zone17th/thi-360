@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "5bf74209723109bb185d09599fbecfe2d422209fe622a9427080824ccdd98a0d",
+  "checkFingerprint" : "22c20d402b899225d6f90cc9e660ed6f8b3807052426633657098c7d884f8bc5",
   "examQuotas" : [ {
     "basis" : "QUESTION",
     "buckets" : [ {
@@ -193,7 +193,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_ODD_WORD",
           "topicQuotas" : [ ]
         }, {
@@ -208,7 +208,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_SAI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_WORD_USAGE",
           "topicQuotas" : [ ]
         }, {
@@ -223,7 +223,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_WORD_PAIR",
           "topicQuotas" : [ ]
         }, {
@@ -238,7 +238,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_PASSAGE_SINGLE",
           "topicQuotas" : [ ]
         }, {
@@ -255,22 +255,7 @@
           "setSize" : "n:5",
           "shuffleEditable" : true,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_THONG_TIN" ]
-          }, {
-            "index" : "n:3",
-            "tagCodes" : [ "VAN_KHOA_HOC_CHINH_LUAN" ]
-          }, {
-            "index" : "n:4",
-            "tagCodes" : [ "VAN_THO" ]
-          }, {
-            "index" : "n:5",
-            "tagCodes" : [ "VAN_VAN_XUOI" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_PASSAGE",
           "topicQuotas" : [ ]
@@ -704,7 +689,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_HOAN_THANH_CAU" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_SENTENCE",
             "topicQuotas" : [ ]
           }, {
@@ -719,7 +704,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_DONG_NGHIA" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_SYNONYM",
             "topicQuotas" : [ ]
           }, {
@@ -734,7 +719,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_TRAI_NGHIA" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_ANTONYM",
             "topicQuotas" : [ ]
           }, {
@@ -749,7 +734,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_VIET_LAI_CAU" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_REWRITE",
             "topicQuotas" : [ ]
           }, {
@@ -764,7 +749,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_KET_HOP_CAU" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_COMBINE",
             "topicQuotas" : [ ]
           }, {
@@ -779,7 +764,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_HOI_THOAI" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_DIALOGUE",
             "topicQuotas" : [ ]
           }, {
@@ -794,7 +779,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_SAP_XEP_HOI_THOAI" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_DIALOGUE_ORDER",
             "topicQuotas" : [ ]
           }, {
@@ -812,7 +797,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_DOC_DIEN" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_CLOZE",
             "topicQuotas" : [ ]
           }, {
@@ -830,7 +815,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_DOC_HIEU_1" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_READING",
             "topicQuotas" : [ ]
           }, {
@@ -848,7 +833,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_DOC_HIEU_2" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_READING_2",
             "topicQuotas" : [ ]
           }, {
@@ -863,7 +848,7 @@
             "shuffleEditable" : false,
             "shuffleUnits" : true,
             "slots" : [ ],
-            "tagCodes" : [ "ANH_TU_DUY_LOGIC" ],
+            "tagCodes" : [ ],
             "templateGroupCode" : "HSA_EN_LOGIC",
             "topicQuotas" : [ ]
           } ],
@@ -896,5 +881,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "e77d1673fcfd731e32b66fe70f7e5d8d5dd81331459d5ee875b1f11d9e61e6ee"
+  "structureHash" : "28da533de28f41f333a4c8cffdba45c9247991ffabfc82829c828660a16a16de"
 }

@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "d98ea5d79893d32f58c57576159959625ff421acbc3ab8fca060bbf4e685d19a",
+  "checkFingerprint" : "b7e4b8e630a3c1aac9ea560480fe893c56f30948a2a85e618e4e80e4fe9fc4b3",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:51",
@@ -46,7 +46,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_ODD_WORD",
           "topicQuotas" : [ ]
         }, {
@@ -62,7 +62,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_SAI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_WORD_USAGE",
           "topicQuotas" : [ ]
         }, {
@@ -78,7 +78,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_WORD_PAIR",
           "topicQuotas" : [ ]
         }, {
@@ -94,7 +94,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_PASSAGE_SINGLE",
           "topicQuotas" : [ ]
         }, {
@@ -112,22 +112,7 @@
           "setSize" : "n:5",
           "shuffleEditable" : true,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_NGHI_LUAN_XA_HOI" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_THONG_TIN" ]
-          }, {
-            "index" : "n:3",
-            "tagCodes" : [ "VAN_KHOA_HOC_CHINH_LUAN" ]
-          }, {
-            "index" : "n:4",
-            "tagCodes" : [ "VAN_THO" ]
-          }, {
-            "index" : "n:5",
-            "tagCodes" : [ "VAN_VAN_XUOI" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "HSA_VN_PASSAGE",
           "topicQuotas" : [ ]
@@ -155,5 +140,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "a0d2c37386d314f235dd96b7a6bfcc5e085174696e8ff6c1ad9e7603ebb48b63"
+  "structureHash" : "1c6865d84422b0c9557a5faa255c712736e85e9c33a5aecbc7f81607f02d6ccc"
 }

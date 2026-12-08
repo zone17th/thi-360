@@ -13,8 +13,6 @@ import { getErrorStatus } from "@/lib/api/query-client";
 import { examQuotaBlockers, fillReviewCounts, type SaveBlocker, saveBlockers } from "../allocation";
 import {
   HsaExamContext,
-  hsaLoadedBaselines,
-  hsaNeedsNormalizing,
   isHsaExam,
   normalizeHsaParts,
   supportsMapidRules,
@@ -34,9 +32,7 @@ import { ExamsApiError } from "../errors";
 import type { ExamDetail, ExamKindStructureRules, ExamPart, ExamQuota, ExamSection, ExamStructure, ExamTemplate } from "../types";
 import { requestBlockFieldFocus } from "./block-field-focus";
 import { BlockEditor } from "./block-editor";
-import { blockCountsLocked } from "./block-form";
 import type { TopicQuotaServerError } from "./topic-quota-table";
-import { HsaNormalizedNote } from "../subject-forms/enforcement-control";
 import {
   addBlock,
   addBranch,
@@ -85,7 +81,6 @@ import { DIFFICULTY_FIELD, OVER_BUDGET } from "../difficulty-budget";
 import { formBlockingIssues, type BlockingIssue } from "../subject-forms/blocking";
 import { SubjectFormScreen } from "../subject-forms/form-renderers";
 import { FullFormNotice } from "../subject-forms/full-form-notice";
-import { subjectFormLimits } from "../subject-forms/limits";
 import { MATRIX_ISSUE_CODES } from "../subject-forms/matrix-blocking";
 import { focusFormTarget, formTarget, isTsaTargetField, type FormTarget } from "../subject-forms/navigation";
 import { createRawInputStore } from "../subject-forms/raw-input-store";
@@ -158,8 +153,7 @@ export function ExamStructureView({ examId }: { examId: string }) {
   const examQuery = useExam(examId);
   const kindRulesQuery = useExamKindRules(examQuery.data?.kind ?? "");
   const referenceQuery = useContentReference();
-  // Mẫu cấu trúc quyết định `fixedCounts` (khóa số câu) và bài ôn (màn rút gọn): chưa tải xong hoặc lỗi thì chưa cho sửa, kẻo
-  // người dùng sửa số câu bị khóa hoặc thấy màn đầy đủ của bài ôn rồi bị máy chủ từ chối (R1-27).
+  // Mẫu cấu trúc dùng cho phiên bản cấu trúc, nút đặt lại mặc định môn và bài ôn (màn rút gọn).
   const templatesQuery = useExamTemplates();
 
   if (waitForRowStructure || structureQuery.isPending || referenceQuery.isPending || examQuery.isPending || templatesQuery.isPending || kindRulesQuery.isLoading) {
@@ -260,9 +254,6 @@ function StructureEditor({
   onRetryKindRules: () => void;
 }) {
   const reviewMode = exam.buildMode === "REVIEW";
-  // H42, R-135: mẫu `fixedBlockCounts` khóa số câu của bài phạm vi `SUBJECT`; bài `PART` và bài ôn từ cùng mẫu vẫn sửa được.
-  const rowsLocked = blockCountsLocked(template, exam.scope, reviewMode);
-  const templateLocked = template?.fixedCounts === true || rowsLocked;
   // Bài ôn mới tạo có nhóm duy nhất chưa khai số câu: điền số câu bước 1 để màn, tổng và nội dung lưu cùng một số (V-01b).
   const structure = useMemo(
     () => (reviewMode ? { ...loadedStructure, parts: fillReviewCounts(loadedStructure.parts) } : loadedStructure),
@@ -290,7 +281,7 @@ function StructureEditor({
   const hsa = isHsaExam(exam.kind);
   const [draft, setDraft] = useState<ExamPart[]>(structure.parts);
   const [quotas, setQuotas] = useState<ExamQuota[]>(structure.examQuotas ?? []);
-  useHsaNormalizedDraft(hsa, draft, setDraft, quotas, setQuotas);
+  useHsaNormalizedDraft(hsa, draft, setDraft);
   const [baseline, setBaseline] = useState(() => JSON.stringify(structure.parts));
   const baselineParts = useMemo(() => JSON.parse(baseline) as ExamPart[], [baseline]);
   const [quotaBaseline, setQuotaBaseline] = useState(() => JSON.stringify(structure.examQuotas ?? []));
@@ -338,10 +329,8 @@ function StructureEditor({
   // Lỗi 422 `EXAM_QUOTA_SCOPE_INVALID` của chỉ tiêu cấp bài: hiện ở khối chỉ tiêu cấp bài khi danh sách còn như lúc lưu lỗi.
   const [quotaScopeFailure, setQuotaScopeFailure] = useState<string | null>(null);
   const quotaScopeError = quotaScopeFailure !== null && quotaScopeFailure === JSON.stringify(quotas);
-  // Bản đã lưu còn mức Tham khảo mà HSA không cho: ghi chú hiện cho tới khi lưu.
-  const hsaNormalizing = useMemo(() => hsaNeedsNormalizing(hsa, baselineParts, quotaBaseline), [hsa, baselineParts, quotaBaseline]);
 
-  // Biểu mẫu theo môn (FTM R-1, R-2): tính một lần khi mở và khi nạp mẫu (sau chuẩn hóa HSA-C), ghim trong phiên; sửa bản nháp không đổi.
+  // Biểu mẫu theo môn (FTM R-1, R-2): tính một lần khi mở và khi nạp mẫu, ghim trong phiên; sửa bản nháp không đổi.
   const selectionExam = useMemo(() => ({ kind: exam.kind, buildMode: exam.buildMode }), [exam.kind, exam.buildMode]);
   const pinForms = (parts: readonly ExamPart[]): SubjectFormPins => selectAllSubjectForms(selectionExam, hsa ? normalizeHsaParts(parts) : parts);
   const [pinnedForms, setPinnedForms] = useState<SubjectFormPins>(() => pinForms(structure.parts));
@@ -638,7 +627,7 @@ function StructureEditor({
       }
       // Có `onFailed` thì nơi gọi tự hiện lỗi (ví dụ `role="alert"` trong hộp thoại chuyển mục); không toast kẻo trùng.
       if (!options.onFailed) {
-        if (exam.kind in KIND_PANELS) setSaveFailure({ message, retryable: status !== 422, retryOptions: options });
+        if (exam.kind === "TSA" || exam.kind in KIND_PANELS) setSaveFailure({ message, retryable: status !== 422, retryOptions: options });
         notify.error(message);
       }
       announce(message);
@@ -682,8 +671,6 @@ function StructureEditor({
           if (issue.message && tsaT.has(issue.message.key)) {
             return `${subjectLabel}: ${tsaT(issue.message.key, issue.message.values)}`;
           }
-          const section = findSection(draft, issue.sectionId)?.section;
-          const limits = section ? subjectFormLimits(formKindCode(selectionExam), section.subjectCode) : null;
           const storedRaw = rawEntries.find(
             (entry) => entry.sectionId === issue.sectionId && entry.blockId === issue.blockId && entry.field === issue.field,
           );
@@ -695,10 +682,6 @@ function StructureEditor({
               return `${subjectLabel}: ${matrixErrorsT("setMin")}`;
             case MATRIX_ISSUE_CODES.setSizeMin:
               return `${subjectLabel}: ${matrixErrorsT("setSizeMin")}`;
-            case MATRIX_ISSUE_CODES.setRange:
-              return `${subjectLabel}: ${matrixErrorsT("setRange", { min: limits?.setCount.min ?? 1, max: limits?.setCount.max ?? 1 })}`;
-            case MATRIX_ISSUE_CODES.shortAnswerMin:
-              return `${subjectLabel}: ${matrixErrorsT("shortAnswerMin", { min: limits?.shortAnswerMin ?? 1 })}`;
             case MATRIX_ISSUE_CODES.structurePercentTotal:
               return `${subjectLabel}: ${matrixErrorsT("percentTotal", { total: storedRaw?.text ?? "" })}`;
             case "ROW_COUNT_NOT_POSITIVE":
@@ -714,7 +697,7 @@ function StructureEditor({
         rateBlockedText: t("rateBlocked"),
         overviewLabel: t("list.overview"),
       }),
-    [draft, quotas, axes, issues, blockingIssues, rateInvalid, current, lookup, issueText, selectionExam, rawEntries, matrixErrorsT, t, commonT, tsaT, ruleBlockedText],
+    [draft, quotas, axes, issues, blockingIssues, rateInvalid, current, lookup, issueText, rawEntries, matrixErrorsT, t, commonT, tsaT, ruleBlockedText],
   );
 
   // Chỉ tính danh sách kiểm tra nhanh khi panel đang mở để tránh quét toàn bài ở mỗi phím gõ.
@@ -852,7 +835,7 @@ function StructureEditor({
       subjectCode: exam.subjectCode ?? "",
     }).length >= 2;
   const templateNote = versionBlock ? (template?.expertNote ?? null) : null;
-  const showTopStrip = hsaNormalizing || hasVersionPicker || yearsPending || Boolean(templateNote);
+  const showTopStrip = hasVersionPicker || yearsPending || Boolean(templateNote);
   const statusNote = exam.servingVersion !== null ? t("workingNote", { version: exam.servingVersion }) : t("draftNote");
   const effectiveSummary =
     reviewMode && JSON.stringify(loadedStructure.parts) !== JSON.stringify(structure.parts)
@@ -972,7 +955,6 @@ function StructureEditor({
 
         {showTopStrip && (
           <div data-testid="structure-top-strip" className="flex flex-col gap-2.5 border-b border-border bg-subtle/25 px-4 py-3 sm:px-5">
-            {hsaNormalizing && <HsaNormalizedNote />}
             {hasVersionPicker && (
               <StructureVersionPicker
                 exam={exam}
@@ -981,11 +963,9 @@ function StructureEditor({
                 currentParts={draft}
                 onAnnounce={announce}
                 onApplied={(parts) => {
-                  const loaded = hsaLoadedBaselines(hsa, JSON.stringify(parts), quotaBaseline);
+                  const nextPartsJson = JSON.stringify(parts);
                   setDraft(parts);
-                  setBaseline(loaded.parts);
-                  setQuotaBaseline(loaded.quotas);
-                  setQuotas(JSON.parse(loaded.quotas) as ExamQuota[]);
+                  setBaseline(nextPartsJson);
                   setTopicFailure(null);
                   setSaveFailure(null);
                   rawInputs.clearAll();
@@ -1099,7 +1079,6 @@ function StructureEditor({
                 scope={exam.scope}
                 headerAction={undefined}
                 examId={exam.id}
-                templateLocked={templateLocked && !literature(sectionContext.section)}
                 sourceVerified={sourceVerified(sectionContext.section)}
                 topicError={topicError}
                 examQuotas={quotas}
@@ -1114,7 +1093,6 @@ function StructureEditor({
                         <SubjectTargetField
                           sectionId={sectionContext.section.id}
                           value={sectionContext.section.questionCount}
-                          lockedValue={null}
                           rawInputs={rawInputs}
                           onChange={(target) =>
                             editDraft((parts) => updatePart(parts, sectionContext.part.id, (part) => withSectionTarget(part, sectionContext.section.id, target)))
@@ -1161,13 +1139,11 @@ function StructureEditor({
                   onAddBlock={() => handleAddBlock(sectionContext.location, sectionContext.section)}
                   headerAction={undefined}
                   examId={exam.id}
-                  templateLocked={templateLocked && !literature(sectionContext.section)}
                   sourceVerified={sourceVerified(sectionContext.section)}
                   topicError={topicError}
                   examQuotas={quotas}
                   onExamQuotas={setQuotas}
                   examKind={exam.kind}
-                  rowsLocked={rowsLocked && !literature(sectionContext.section)}
                   reviewMode={reviewMode}
                   addState={literature(sectionContext.section) ? rowAddState(sectionContext.part, sectionContext.section) : undefined}
                 />
@@ -1176,7 +1152,6 @@ function StructureEditor({
               <BlockEditor
                 topicError={topicError}
                 partTotal={blockContext.part.questionCount}
-                rowsLocked={rowsLocked && !literature(blockContext.section)}
                 template={template}
                 literature={literature(blockContext.section)}
                 removeLocked={
@@ -1243,9 +1218,7 @@ function StructureEditor({
                 axes={axes}
                 labels={{ grade: lookup.grade, difficulty: lookup.difficulty }}
                 examId={exam.id}
-                templateLocked={templateLocked}
                 unlockedSection={literature}
-                rowsLocked={rowsLocked}
                 reviewMode={reviewMode}
                 sectionForm={(sectionId) => pinnedForm(pinnedForms, sectionId).form}
                 onAddSubject={(subjectCode) => {

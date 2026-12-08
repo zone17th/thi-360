@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { supportsMapidRules } from "../hsa-enforcement";
 import { isLiteratureSection } from "../literature-rows";
-import { subjectFormLimits } from "../subject-forms/limits";
 import { listSubjectFormPairs, subjectFormFor } from "../subject-forms/registry";
 
 /**
@@ -16,21 +15,21 @@ const TABLE: ReadonlyArray<readonly [string, string, "M" | "D"]> = [
   ["BCA", "VAN", "D"], ["BCA", "TOAN", "M"], ["BCA", "SU", "M"], ["BCA", "ANH", "M"],
   ["BCA", "LY", "M"], ["BCA", "HOA", "M"], ["BCA", "SINH", "M"], ["BCA", "DIA", "M"],
   ["VACT", "VIETNAMESE", "M"], ["VACT", "ANH", "M"], ["VACT", "TOAN", "M"], ["VACT", "SCIENTIFIC_THINKING", "M"],
-  ["SP2E", "TOAN", "M"], ["SP2E", "VAN", "D"], ["SP2E", "LY", "D"], ["SP2E", "HOA", "D"], ["SP2E", "SINH", "D"],
-  ["SP2E", "DIA", "D"], ["SP2E", "SU", "D"], ["SP2E", "ECON_LAW", "D"], ["SP2E", "ANH", "D"],
-  ["SPT", "TOAN", "M"], ["SPT", "LY", "D"], ["SPT", "HOA", "D"], ["SPT", "SINH", "D"], ["SPT", "SU", "D"],
-  ["SPT", "DIA", "D"], ["SPT", "ECON_LAW", "D"], ["SPT", "TECH_INDUSTRY", "D"], ["SPT", "TECH_AGRICULTURE", "D"],
-  ["SPT", "VAN", "D"], ["SPT", "ANH", "D"], ["SPT", "INFORMATICS", "D"],
-  ["THPTQG", "TOAN", "D"], ["THPTQG", "LY", "D"], ["THPTQG", "HOA", "D"], ["THPTQG", "SINH", "D"], ["THPTQG", "SU", "D"],
-  ["THPTQG", "DIA", "D"], ["THPTQG", "ECON_LAW", "D"], ["THPTQG", "TECH_INDUSTRY", "D"], ["THPTQG", "TECH_AGRICULTURE", "D"],
-  ["THPTQG", "VAN", "D"], ["THPTQG", "ANH", "D"], ["THPTQG", "INFORMATICS", "D"],
-  ["HSCA", "TOAN", "D"], ["HSCA", "LY", "D"], ["HSCA", "HOA", "D"], ["HSCA", "SINH", "D"], ["HSCA", "VAN", "D"], ["HSCA", "ANH", "D"],
+  ["SP2E", "TOAN", "M"], ["SP2E", "VAN", "D"], ["SP2E", "LY", "M"], ["SP2E", "HOA", "M"], ["SP2E", "SINH", "M"],
+  ["SP2E", "DIA", "M"], ["SP2E", "SU", "M"], ["SP2E", "ECON_LAW", "M"], ["SP2E", "ANH", "D"],
+  ["SPT", "TOAN", "M"], ["SPT", "LY", "M"], ["SPT", "HOA", "M"], ["SPT", "SINH", "M"], ["SPT", "SU", "M"],
+  ["SPT", "DIA", "M"], ["SPT", "ECON_LAW", "M"], ["SPT", "TECH_INDUSTRY", "M"], ["SPT", "TECH_AGRICULTURE", "M"],
+  ["SPT", "VAN", "D"], ["SPT", "ANH", "D"], ["SPT", "INFORMATICS", "M"],
+  ["THPTQG", "TOAN", "M"], ["THPTQG", "LY", "M"], ["THPTQG", "HOA", "M"], ["THPTQG", "SINH", "M"], ["THPTQG", "SU", "M"],
+  ["THPTQG", "DIA", "M"], ["THPTQG", "ECON_LAW", "M"], ["THPTQG", "TECH_INDUSTRY", "M"], ["THPTQG", "TECH_AGRICULTURE", "M"],
+  ["THPTQG", "VAN", "D"], ["THPTQG", "ANH", "D"], ["THPTQG", "INFORMATICS", "M"],
+  ["HSCA", "TOAN", "M"], ["HSCA", "LY", "M"], ["HSCA", "HOA", "M"], ["HSCA", "SINH", "M"], ["HSCA", "VAN", "D"], ["HSCA", "ANH", "D"],
   ["VSAT", "TOAN", "D"], ["VSAT", "LY", "D"], ["VSAT", "HOA", "D"], ["VSAT", "SINH", "D"], ["VSAT", "SU", "D"],
   ["VSAT", "DIA", "D"], ["VSAT", "VAN", "D"], ["VSAT", "ANH", "D"],
 ];
 
-/** Năm cặp của kỳ TSA (TSA R-9), nối sau 75 cặp; Toán và Khoa học dùng ma trận như Toán HSA (UNI-3060). */
-const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "M"], ["TSA", "VAN", "D"], ["TSA", "LY", "M"], ["TSA", "HOA", "M"], ["TSA", "SINH", "M"]];
+/** Năm cặp của kỳ TSA: cả 5 môn dùng ma trận như Toán HSA (uniworkos 1764). */
+const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "M"], ["TSA", "VAN", "M"], ["TSA", "LY", "M"], ["TSA", "HOA", "M"], ["TSA", "SINH", "M"]];
 
 describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
   it("bảng viết tay có đúng 80 cặp (75 cặp cũ và năm cặp TSA), không trùng", () => {
@@ -49,42 +48,43 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(listed.toSorted()).toEqual([...TABLE, ...TSA_TABLE].map(([kind, subject]) => `${kind}:${subject}`).toSorted());
   });
 
-  it("TSA: Toán và Khoa học là MT như Toán HSA (quy tắc MAPID của môn, không nhập %); Đọc hiểu DS FULL, nhập %, quy tắc riêng từng dòng, không phải môn Ngữ văn tự cộng thang (TSA R-9, D-7, UNI-3060)", () => {
+  it("TSA: cả 5 môn dùng MT như Toán HSA (mặc định Chỉ đối chiếu không khóa, quy tắc MAPID của môn, không nhập %); Đọc hiểu ẩn khối lớp và không phải môn Ngữ văn tự cộng thang (uniworkos 1764, 1769)", () => {
     for (const subject of ["TOAN", "LY", "HOA", "SINH"]) {
-      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
+      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", defaultEnforcement: "REFERENCE", kindRules: false, percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     }
-    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "ROWS", rowsEditable: "FULL", percentEntry: "COUNT_OR_PERCENT", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "ROW_RULES" });
+    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "MATRIX", defaultEnforcement: "REFERENCE", kindRules: false, percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: true, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     expect(isLiteratureSection("TSA", "VAN")).toBe(false);
     for (const kind of ["BCA", "THPTQG"]) {
-      expect(subjectFormFor(kind, "VAN")!.rowsEditable, kind).toBe("ADD_AND_REMOVE");
+      expect(subjectFormFor(kind, "VAN")!.literatureSync, kind).toBe(true);
       expect(isLiteratureSection(kind, "VAN"), kind).toBe(true);
     }
-    expect(TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "FULL")).toEqual([]);
+    expect([...TABLE, ...TSA_TABLE].filter(([kind, subject]) => subjectFormFor(kind, subject)!.kindRules)).toEqual([]);
   });
 
-  it("cấu hình theo kỳ: nhập %, mức áp dụng, bảng kết hợp (R-1, R-8, R-9, R-10, UNI-1729, UNI-1731)", () => {
+  it("cấu hình theo kỳ: nhập %, mức mặc định, bảng kết hợp (R-1, R-8, R-9, R-10, UNI-1729, UNI-1731, UNI-1769)", () => {
     const at = (kind: string, subject: string) => subjectFormFor(kind, subject)!;
-    expect(at("HSA", "TOAN")).toMatchObject({ percentEntry: "NONE", enforcement: "FIXED_REQUIRED", combinedMatrix: "NONE", mapidFlow: "HSA_RULES", setSource: false });
-    expect(at("QDA", "LY")).toMatchObject({ percentEntry: "NONE", enforcement: "DECLARED_REQUIRED", mapidFlow: "HSA_RULES", setSource: false });
-    expect(at("BCA", "TOAN")).toMatchObject({ enforcement: "FIXED_REFERENCE", mapidFlow: "HSA_RULES", setSource: false });
-    expect(at("BCA", "SU")).toMatchObject({ enforcement: "FIXED_REFERENCE", mapidFlow: "HSA_RULES", setSource: true });
-    // uniworkos 1729: BCA Tiếng Anh dùng ma trận như các môn BCA còn lại (Tham khảo cố định, không nhập %, không Nguồn chùm), không khai khối lớp.
-    expect(at("BCA", "ANH")).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "FIXED_REFERENCE", hideGrade: true, gradeOptional: false, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false, rowsEditable: "NONE" });
-    expect(at("VACT", "TOAN")).toMatchObject({ percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", gradeMixedColumn: true, flexibleSets: true, mapidFlow: "HSA_RULES", setSource: false });
+    expect(at("HSA", "TOAN")).toMatchObject({ percentEntry: "NONE", defaultEnforcement: "REQUIRED", combinedMatrix: "NONE", mapidFlow: "HSA_RULES", setSource: false });
+    expect(at("QDA", "LY")).toMatchObject({ percentEntry: "NONE", defaultEnforcement: "REQUIRED", mapidFlow: "HSA_RULES", setSource: false });
+    expect(at("BCA", "TOAN")).toMatchObject({ defaultEnforcement: "REFERENCE", mapidFlow: "HSA_RULES", setSource: false });
+    expect(at("BCA", "SU")).toMatchObject({ defaultEnforcement: "REFERENCE", mapidFlow: "HSA_RULES", setSource: true });
+    // uniworkos 1729: BCA Tiếng Anh dùng ma trận như các môn BCA còn lại (mặc định Tham khảo, không nhập %, không Nguồn chùm), không khai khối lớp.
+    expect(at("BCA", "ANH")).toMatchObject({ form: "MATRIX", percentEntry: "NONE", defaultEnforcement: "REFERENCE", hideGrade: true, gradeOptional: false, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false });
+    expect(at("VACT", "TOAN")).toMatchObject({ percentEntry: "TWO_COLUMNS", defaultEnforcement: "REFERENCE", gradeMixedColumn: true, flexibleSets: true, mapidFlow: "HSA_RULES", setSource: false });
     expect(at("VACT", "VIETNAMESE")).toMatchObject({ gradeOptional: true, flexibleSets: false, gradeMixedColumn: false, setSource: false });
     // uniworkos 1767: Tư duy khoa học cùng kiểu form và cách nhập với Tiếng Việt (MT hai cột Số câu, Tỷ lệ, khối lớp ẩn mặc định, không Nguồn chùm).
-    expect(at("VACT", "SCIENTIFIC_THINKING")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", gradeOptional: true, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false, rowsEditable: "NONE" });
+    expect(at("VACT", "SCIENTIFIC_THINKING")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", defaultEnforcement: "REFERENCE", gradeOptional: true, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false });
     // uniworkos 1766: Tiếng Anh dùng ma trận như các môn V-ACT còn lại (hai cột Số câu / Tỷ lệ, không Nguồn chùm), không khai khối lớp.
-    expect(at("VACT", "ANH")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", enforcement: "REFERENCE_WITH_APPLY", hideGrade: true, gradeOptional: false, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false, rowsEditable: "NONE" });
-    // uniworkos 1760, 1761: môn dạng danh sách dòng của SP2E, SPT, THPTQG, H-SCA như HSA: chỉ nhập số câu, mục tiêu bắt buộc.
-    expect(at("THPTQG", "LY")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED" });
-    expect(at("HSCA", "TOAN")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", combinedMatrix: "NONE" });
-    // UNI-2876 (UNI-1734): Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID, không nhập %, không Nguồn chùm), giữ mức Tham khảo của kỳ;
-    // uniworkos 1760: các môn khác của hai kỳ là DS chỉ nhập số câu, mục tiêu bắt buộc như HSA.
-    for (const kind of ["SP2E", "SPT"]) {
-      expect(at(kind, "TOAN")).toMatchObject({ form: "MATRIX", percentEntry: "NONE", enforcement: "REFERENCE_WITH_APPLY", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
-      expect(at(kind, "LY")).toMatchObject({ form: "ROWS", percentEntry: "NONE", enforcement: "FIXED_REQUIRED", mapidFlow: "HSA_RULES", setSource: false });
-      expect(at(kind, "VAN")).toMatchObject({ form: "ROWS", mapidFlow: "ROW_RULES" });
+    expect(at("VACT", "ANH")).toMatchObject({ form: "MATRIX", percentEntry: "TWO_COLUMNS", defaultEnforcement: "REFERENCE", hideGrade: true, gradeOptional: false, flexibleSets: false, mapidFlow: "HSA_RULES", setSource: false });
+    // uniworkos 1760, 1761: SP2E, SPT, THPTQG, H-SCA thiết lập giống hệt HSA (tự nhiên/xã hội/Tin/Công nghệ → MT; Văn/Anh → DS; chỉ nhập số câu, mặc định Bắt buộc nhưng mở công tắc đổi, không khóa theo mẫu).
+    for (const kind of ["SP2E", "SPT", "THPTQG", "HSCA"]) {
+      expect(at(kind, "TOAN"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", defaultEnforcement: "REQUIRED", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
+      expect(at(kind, "LY"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", defaultEnforcement: "REQUIRED", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false });
+      expect(at(kind, "VAN"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", defaultEnforcement: "REQUIRED", mapidFlow: "ROW_RULES" });
+      expect(at(kind, "ANH"), kind).toMatchObject({ form: "ROWS", percentEntry: "NONE", defaultEnforcement: "REQUIRED", mapidFlow: "ROW_RULES" });
+    }
+    for (const kind of ["SP2E", "SPT", "THPTQG"]) {
+      expect(at(kind, "SU"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", defaultEnforcement: "REQUIRED", hideGrade: true, mapidFlow: "HSA_RULES" });
+      expect(at(kind, "ECON_LAW"), kind).toMatchObject({ form: "MATRIX", percentEntry: "NONE", defaultEnforcement: "REQUIRED", hideGrade: true, mapidFlow: "HSA_RULES" });
     }
     // R-18: Ngữ văn, Tiếng Anh dạng danh sách dòng có quy tắc riêng từng dòng; mọi cặp khác như HSA.
     for (const [kind, subject, form] of TABLE) {
@@ -102,24 +102,27 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(supportsMapidRules(undefined, "TOAN")).toBe(false);
   });
 
-  it("thêm, tách dòng chỉ ở H-SCA Anh (R-7; V-ACT Tư duy khoa học là MT từ uniworkos 1767); thêm, xóa dòng chỉ ở Ngữ văn (R-17)", () => {
-    const rowsEditable = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "ADD_AND_SPLIT").map(([kind, subject]) => `${kind}:${subject}`);
-    expect(rowsEditable.toSorted()).toEqual(["HSCA:ANH"]);
-    const removable = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "ADD_AND_REMOVE").map(([, subject]) => subject);
-    expect(removable).toEqual(Array.from({ length: 8 }, () => "VAN"));
+  it("tách dòng chỉ ở H-SCA Anh; đồng bộ thang điểm Ngữ văn ở 8 kỳ trừ TSA (R-7, R-17)", () => {
+    const splittable = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsSplittable).map(([kind, subject]) => `${kind}:${subject}`);
+    expect(splittable.toSorted()).toEqual(["HSCA:ANH"]);
+    const synced = TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.literatureSync).map(([, subject]) => subject);
+    expect(synced).toEqual(Array.from({ length: 8 }, () => "VAN"));
   });
 
-  it("uniworkos 1746, 1761: Tiếng Anh SP2E, SPT, THPTQG, H-SCA xóa được dòng; cặp khác không", () => {
-    const removable = listSubjectFormPairs().filter(({ entry }) => entry.rowsRemovable).map(({ kindCode, subjectCode }) => `${kindCode}:${subjectCode}`);
-    expect(removable.toSorted()).toEqual(["HSCA:ANH", "SP2E:ANH", "SPT:ANH", "THPTQG:ANH"]);
-  });
-
-  it("uniworkos 1759, 1761: chỉ môn DS của SP2E, SPT, THPTQG, H-SCA thêm dòng không gắn sẵn điều kiện", () => {
+  it("uniworkos 1759: mọi môn DS trên tất cả kỳ thi đều có rowsPlain = true (không mặc định gắn điều kiện), mọi môn MT có rowsPlain = false", () => {
     const plain = listSubjectFormPairs().filter(({ entry }) => entry.rowsPlain);
-    expect(new Set(plain.map(({ kindCode }) => kindCode))).toEqual(new Set(["SP2E", "SPT", "THPTQG", "HSCA"]));
+    const rowsPairs = listSubjectFormPairs().filter(({ entry }) => entry.form === "ROWS");
+    expect(plain).toHaveLength(rowsPairs.length);
     expect(plain.every(({ entry }) => entry.form === "ROWS")).toBe(true);
     expect(subjectFormFor("SP2E", "TOAN")!.rowsPlain).toBe(false);
-    expect(subjectFormFor("HSA", "VAN")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("SP2E", "LY")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("HSA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("HSA", "ANH")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("QDA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("BCA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("BCA", "ANH")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("VSAT", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("TSA", "VAN")!.rowsPlain).toBe(false);
     expect(subjectFormFor("TSA", "TOAN")!.rowsPlain).toBe(false);
   });
 
@@ -144,16 +147,6 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
       ].toSorted(),
     );
     expect(subjectFormFor("BCA", "VAN")!.hideGrade).toBe(false);
-  });
-
-  it("giới hạn R-12 chỉ ở Khoa học HSA và QDA: Lý, Hóa, Sinh ít nhất 1 câu điền; Sử, Địa được 0", () => {
-    for (const kind of ["HSA", "QDA"]) {
-      for (const subject of ["LY", "HOA", "SINH"]) expect(subjectFormLimits(kind, subject)).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 1 });
-      for (const subject of ["SU", "DIA"]) expect(subjectFormLimits(kind, subject)).toEqual({ setCount: { min: 1, max: 2, size: 3 }, shortAnswerMin: 0 });
-      expect(subjectFormLimits(kind, "TOAN")).toBeNull();
-    }
-    expect(subjectFormLimits("BCA", "LY")).toBeNull();
-    expect(subjectFormLimits("HSCA", "LY")).toBeNull();
   });
 
   it("mã môn đã gộp (UNI-3066: TIN, GDKTPL, CNCN, CNNN) không còn trong bảng đăng ký", () => {

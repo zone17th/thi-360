@@ -42,3 +42,22 @@ Tương đương: `cd baseline && find . -type f | sed 's|^\./||' | LC_ALL=C sor
 - 2026-12-08, UNI-3078 PR2 (gộp UNI-3077 chấm điểm theo bài, bỏ quy tắc chấm khỏi câu hỏi, UNI-1766 V-ACT Tiếng Anh ma trận).
   Chỉ `expected/grading/` đổi: `displayScore` không còn làm tròn 2 chữ số (giữ tối đa 10 chữ số lẻ của `ExactRational.toDecimal`),
   `gradingDetail` bỏ `scoringRule` của câu hỏi và mang `scoringMethod` của biểu điểm bài (Đúng/Sai `PER_STATEMENT`/`COUNT_TABLE`).
+- 2026-12-08, uniworkos 1760 + 1761 (biểu mẫu ma trận kiểu HSA cho các môn trừ Văn/Anh của SP2E, SPT, THPTQG, H-SCA;
+  migration `V202612081530` bỏ nhãn mặc định `TOAN_DU_LIEU_TONG_HOP` ở `SP2E_MATH_2026` Phần II và `DIA_CAU_KY_NANG` ở `SP2E_DIA_2026`,
+  gộp ma trận độ khó cấp dòng lên cấp mục ở `HSCA_SUBJECT_*_SAMPLE`). Chỉ `expected/structure/SP2E_MATH_2026.json` và
+  `expected/check/SP2E_MATH_2026.json` đổi: `SP2E_MATH_2026` Phần II bỏ `tagCodes`, hết lỗi `CELL_SHORTAGE`, nguồn mở rộng sang 84 câu,
+  trạng thái `VALID` với 2 cảnh báo `EXAM_QUOTA_DEVIATION` (`TH`, `VDC`). `paper/`, `grading/`, `solver/` không đổi.
+- 2026-12-08, uniworkos 1790 (#414, phân bổ MAPID tính mỗi câu chùm là 1 câu; chùm cỡ linh hoạt giữ đếm theo câu con).
+  Chỉ `expected/paper/QDA-structure.json` đổi (bộ giải chọn chùm theo đếm mới ở QDA).
+- 2026-12-08, redo0812 (uniworkos 1759/1760/1761/1764/1769/1744): gộp 5 nhánh redo0812 lên `develop`, hoàn thiện biểu điểm v2 (`UNI-3061`
+  — `ScoringSync.mirror` bỏ qua khối `omitted`, giữ nguyên điểm từng khối khi ô `PART_TOTAL` khớp tổng hiện tại, tính phân số chính xác `ExactFraction`
+  khi người soạn đổi tổng chia không hết), và ghi lại một lần sau khi gộp `origin/develop` (`#414`–`#417`, `a2ab7672a`; giữ nguyên thay đổi
+  `expected/paper/QDA-structure.json` của `#414`). `productSha256` là cây `src/main` lúc ghi. Các khác biệt so với `origin/develop` (`a2ab7672a`), theo nhóm:
+  - `structure/` (33 tệp) và `check/` (27 tệp):
+    - **1760/1761 (`V202612081530`, `fix/redo0812-sp2e-hsa`)**: `SP2E_MATH_2026` Phần II bỏ `tagCodes`, hết `CELL_SHORTAGE`, thành `VALID` với 2 cảnh báo `EXAM_QUOTA_DEVIATION`.
+    - **1759 (`V202612081545`, `fix/redo0812-rows-cond`)**: dòng bỏ điều kiện lọc mặc định (`tagCodes`, `slots`, `block.matrix`) ở `HSA_FULL`, `HSA_SUBJECT_VAN*`, `QDA_FULL`, `QDA_PART_LITERATURE`, `QDA_SUBJECT_VAN*`, `BCA_FULL`, `BCA_SUBJECT_VAN*`, `HSCA_SUBJECT_VAN*`, `THPTQG_LITERATURE_2025*`, `VSAT_SUBJECT_VAN*`, `literature-chain-1/2/3-BCA`, `literature-chain-1/2/3-THPTQG`; nguồn rộng hơn làm giảm/hết các lỗi `CELL_SHORTAGE`, `SLOT_SOURCE_SHORTAGE`, `SET_SHORTAGE` ở HSA/QDA/V-SAT.
+    - **1744 v2 (`V202612081610`/`1611`, `feat/redo0812-scoring-v2` + sửa `UNI-3061`)**:
+      - `VACT-structure`, `VACT_FULL`, `VACT_SUBJECT_TOAN`, `VACT_SUBJECT_VIETNAMESE`: chuyển sang phương thức `IRT` (300 đ/phần), bỏ `requiredPointsPerQuestion: 10` ở cấu trúc → `totalPoints: 0` ở kết quả kiểm tra.
+      - `THPTQG_LITERATURE_2025`: giữ nguyên điểm từng khối `0,8 / 2 / 4` (tổng 10, nhóm `POINTS` = `PASS`) ở cấu trúc gốc và bước thêm/nạp lại (`literature-chain-2-THPTQG` giữ nguyên 0 diff ở `check/`); khi tắt 1 dòng tự luận (`-omitted`, `-remainder-omitted`, `literature-chain-1/3-THPTQG` bước `off`), tổng khối active giảm xuống 6 ≠ `partTotal` 10 nên `PART_TOTAL = 10` chia đều `10/6` cho các khối active còn lại (giữ nguyên điểm khối bị tắt) → tổng phần/bài vẫn khớp 10, hết `PART_POINTS_MISMATCH`/`POINTS_TOTAL_MISMATCH` ở bước tắt dòng.
+  - `paper/` (1 tệp — `VACT-structure.json`) và `grading/` (1 tệp — `VACT-structure.json`): V-ACT đổi `pointsEach` / `maxPoints` / `earnedPoints` từ `10 → 1` do `IRT` chưa hiệu chuẩn đếm số câu đúng (chủ đích).
+  - `solver/`: 0 tệp đổi. `SPT*`, `SP2E_VAN_OLD*`: 0 tệp đổi.

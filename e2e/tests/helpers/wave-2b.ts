@@ -647,9 +647,11 @@ const MATRIX_SUBJECTS_BY_KIND: Readonly<Record<string, ReadonlySet<string>>> = {
   QDA: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA"]),
   BCA: new Set(["TOAN", "SU", "LY", "HOA", "SINH", "DIA", "ANH"]),
   VACT: new Set(["TOAN", "VIETNAMESE", "ANH", "SCIENTIFIC_THINKING"]),
-  // UNI-2876: Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID).
-  SP2E: new Set(["TOAN"]),
-  SPT: new Set(["TOAN"]),
+  // UNI-1760, UNI-1761: SP2E, SPT, THPTQG, H-SCA dùng ma trận như HSA cho mọi môn ngoài Văn và Anh.
+  SP2E: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW"]),
+  SPT: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS"]),
+  THPTQG: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS"]),
+  HSCA: new Set(["TOAN", "LY", "HOA", "SINH"]),
   // UNI-3060: Toán và Khoa học của TSA thiết lập như Toán HSA.
   TSA: new Set(["TOAN", "LY", "HOA", "SINH"]),
 };
@@ -751,7 +753,7 @@ export async function continueToReviewInUi(page: Page, examId: string): Promise<
     await page.waitForURL(/\/exams\/[^/]+\/scoring/, { timeout: SOLVER_TIMEOUT_MS });
   }
   if (/\/exams\/[^/]+\/scoring/.test(page.url())) {
-    await page.getByRole("button", { name: "Tiếp tục: Thông tin bán", exact: true }).click();
+    await page.getByRole("button", { name: /^(Hoàn tất bước 3|Tiếp tục: Thông tin bán)$/ }).click();
     await page.waitForURL(/\/exams\/[^/]+\/listing/, { timeout: SOLVER_TIMEOUT_MS });
   }
   if (/\/exams\/[^/]+\/listing/.test(page.url())) {

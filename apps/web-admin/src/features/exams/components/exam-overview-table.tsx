@@ -196,6 +196,18 @@ export function ExamOverviewTable({
   const label = (row: OverviewRow) =>
     rowLabel?.(row) ?? (row.kind === "section" ? subjectName(row.subjectCode) : row.label);
   const countOf = (row: OverviewRow): number | null => {
+    if (row.group) {
+      let total = 0;
+      let seen = false;
+      for (const child of rows) {
+        if (child.parentKey !== row.key || child.kind !== "section") continue;
+        const value = countOf(child);
+        if (value === null) continue;
+        total += value;
+        seen = true;
+      }
+      return seen ? total : null;
+    }
     const text = row.questionCount.trim();
     if (!text) return null;
     const value = Number(text);
@@ -307,7 +319,7 @@ export function ExamOverviewTable({
                           field="questionCount"
                           nameId={rowNameId}
                           error={rowIssues?.questionCount}
-                          locked={readOnly || row.lockedCount}
+                          locked={readOnly}
                           onCellChange={onCellChange}
                         />
                       )}
@@ -381,7 +393,7 @@ export function ExamOverviewTable({
           </tfoot>
         </table>
       </ScrollableTable>
-      {blockMode && !rows.some((row) => row.kind === "part" && row.lockedCount) && (
+      {blockMode && (
         <p className="border-t border-border px-3 py-2 text-caption text-text-muted">{t("blockRowsNote")}</p>
       )}
       {maxScore && (
