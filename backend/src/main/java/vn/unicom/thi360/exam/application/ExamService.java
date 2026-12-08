@@ -1512,7 +1512,8 @@ public class ExamService {
         ExamStructure stored = structureRepository.findById(examId).orElse(null);
         if (stored == null) return;
         ExamStructureDocument current = readStoredStructure(stored);
-        ExamStructureDocument mirrored = vn.unicom.thi360.exam.domain.scoring.ScoringSync.mirror(current, sheet);
+        ExamStructureDocument mirrored = vn.unicom.thi360.exam.domain.scoring.ScoringSync.mirror(
+                current, sheet, scoringStore.scoringCatalog(), scoringStore.evaluationContext(exam, current));
         if (hash(mirrored).equals(hash(current))) return;
         writeStructure(exam, mirrored, stored.isEdited(), actor, now, null);
     }

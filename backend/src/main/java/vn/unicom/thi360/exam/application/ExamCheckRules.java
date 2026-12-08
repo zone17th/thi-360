@@ -821,7 +821,7 @@ public final class ExamCheckRules {
                 }
                 if (block.requiredPointsPerQuestion() == null) {
                     missingPoints.add(context.part.id());
-                    if (exam.getMaxScore() != null && !isReview()) {
+                    if (exam.getMaxScore() != null && !isReview() && !isIrtKind()) {
                         ObjectNode issue = sectionIssue("POINTS_TOTAL_MISMATCH", "POINTS", context, null);
                         blockContext(issue, block);
                         found.add(issues.key(issue));
@@ -869,7 +869,8 @@ public final class ExamCheckRules {
             }
             BigDecimal actual = points.getOrDefault(part.id(), BigDecimal.ZERO);
             totalPoints = totalPoints.add(actual);
-            if (part.maxPoints() != null && !missingPoints.contains(part.id()) && differs(actual, part.maxPoints())) {
+            if (part.maxPoints() != null && !missingPoints.contains(part.id())
+                    && differs(actual, part.maxPoints())) {
                 ObjectNode issue = issue("PART_POINTS_MISMATCH", "POINTS", part, null, null);
                 issue.put("required", part.maxPoints()); issue.put("available", actual); found.add(issue);
             }
@@ -884,6 +885,11 @@ public final class ExamCheckRules {
             if (issue == null) issue = issue("POINTS_TOTAL_MISMATCH", "POINTS", null, null, null);
             issue.put("required", target); issue.put("available", totalPoints); found.add(issue);
         }
+    }
+
+    /** V-ACT dùng phương thức IRT: chỉ khai điểm tối đa phần (300), không kiểm tổng theo từng câu (UNI-1744 v2). */
+    private boolean isIrtKind() {
+        return "VACT".equalsIgnoreCase(kindCode);
     }
 
     /**

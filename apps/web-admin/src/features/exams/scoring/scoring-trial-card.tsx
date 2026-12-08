@@ -5,87 +5,95 @@ import { CircleAlert, Play, Plus, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { formatDisplayScore } from "../display-number";
-import type { LiveRow } from "./model";
+import { parseChoiceSelection, type LiveCell } from "./model";
 import { useTrialExamScoring } from "./queries";
-import type { ScoringDraft, ScoringRow, TrialAnswer, TrialResult } from "./types";
+import type { ScoringDraft, TrialAnswer, TrialResult } from "./types";
 
 type Outcome = "correct" | "wrong" | "blank";
 
 interface TrialInput {
   key: number;
-  blockId: string;
+  cellKey: string;
   outcome: Outcome;
   correctUnits: number;
-  correctSelected: number;
-  wrongSelected: number;
+  choiceText: string;
   totalCorrect: number;
 }
 
-/** Cách nhập của một câu chấm thử theo quy tắc đang áp cho dòng. */
-function inputKind(live: LiveRow | undefined): "units" | "multi" | "single" {
+function inputKind(live: LiveCell | undefined): "units" | "multi" | "single" {
   if (!live) return "single";
   if (live.rule?.mode === "MULTI_ANSWER") return "multi";
-  if ((live.row.unitsPerQuestion ?? 1) > 1) return "units";
+  if ((live.cell.unitsPerQuestion ?? 1) > 1) return "units";
   return "single";
 }
 
-function toAnswer(input: TrialInput, live: LiveRow | undefined): TrialAnswer {
+function toAnswer(input: TrialInput, live: LiveCell | undefined): TrialAnswer {
   const kind = inputKind(live);
-  if (input.outcome === "blank") return { blockId: input.blockId, blank: true };
+  if (input.outcome === "blank") return { cellKey: input.cellKey, blank: true };
   if (kind === "multi") {
-    return { blockId: input.blockId, correctSelected: input.correctSelected, wrongSelected: input.wrongSelected, totalCorrect: input.totalCorrect };
+    const parsed = parseChoiceSelection(input.choiceText, input.totalCorrect);
+    if (parsed.blank) return { cellKey: input.cellKey, blank: true, totalCorrect: input.totalCorrect };
+    return {
+      cellKey: input.cellKey,
+      correctSelected: parsed.correctSelected,
+      wrongSelected: parsed.wrongSelected,
+      totalCorrect: input.totalCorrect,
+    };
   }
-  if (kind === "units") return { blockId: input.blockId, correctUnits: input.correctUnits };
-  return { blockId: input.blockId, correctUnits: input.outcome === "correct" ? 1 : 0 };
+  if (kind === "units") return { cellKey: input.cellKey, correctUnits: input.correctUnits };
+  return { cellKey: input.cellKey, correctUnits: input.outcome === "correct" ? 1 : 0 };
 }
 
-/**
- * Chấm thử tại bước điểm: chọn nhóm, nhập số ý đúng hoặc đúng/sai/bỏ trống cho từng câu, xem điểm từng dòng, lý do và
- * tổng. Máy chủ chấm bằng cùng bộ xử lý với chấm thi thật, theo biểu điểm đang soạn (chưa lưu) nếu có.
- */
+/** Chấm thử toàn bài bằng đúng bộ chấm máy chủ (`ScoringRules.apply`). */
 export function ScoringTrialCard({
   examId,
-  rows,
   lives,
   draft,
 }: {
   examId: string;
-  rows: readonly ScoringRow[];
-  lives: readonly LiveRow[];
+  lives: readonly LiveCell[];
   draft: { draft: ScoringDraft; revision: number } | null;
 }) {
   const t = useTranslations("exams.scoring.trial");
+  const tScoring = useTranslations("exams.scoring");
   const format = useFormatter();
   const n = (value: number) => formatDisplayScore(format, value);
   const trial = useTrialExamScoring(examId);
-  const scoredRows = rows.filter((row) => !row.omitted);
+  const scoredCells = lives.filter((lc) => !lc.cell.omitted);
   const [inputs, setInputs] = useState<TrialInput[]>([]);
   const [nextKey, setNextKey] = useState(1);
   const [result, setResult] = useState<TrialResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const headingId = useId();
-  const liveOf = (blockId: string) => lives.find((live) => live.row.blockId === blockId);
+  const liveOf = (cellKey: string) => lives.find((lc) => lc.cell.cellKey === cellKey);
 
   const add = () => {
-    const first = scoredRows[0];
+    const first = scoredCells[0];
     if (!first) return;
     setInputs((current) => [
       ...current,
-      { key: nextKey, blockId: first.blockId, outcome: "correct", correctUnits: first.unitsPerQuestion ?? 1, correctSelected: 1, wrongSelected: 0, totalCorrect: 2 },
+      {
+        key: nextKey,
+        cellKey: first.cell.cellKey,
+        outcome: "correct",
+        correctUnits: first.cell.unitsPerQuestion ?? 1,
+        choiceText: "A, C",
+        totalCorrect: 2,
+      },
     ]);
-    setNextKey((key) => key + 1);
+    setNextKey((k) => k + 1);
     setResult(null);
   };
 
   const update = (key: number, patch: Partial<TrialInput>) => {
-    setInputs((current) => current.map((input) => (input.key === key ? { ...input, ...patch } : input)));
+    setInputs((current) => current.map((item) => (item.key === key ? { ...item, ...patch } : item)));
     setResult(null);
   };
 
   const run = async () => {
     setError(null);
     try {
-      setResult(await trial.mutateAsync({ answers: inputs.map((input) => toAnswer(input, liveOf(input.blockId))), draft }));
+      setResult(await trial.mutateAsync({ answers: inputs.map((i) => toAnswer(i, liveOf(i.cellKey))), draft }));
     } catch {
       setError(t("failed"));
     }
@@ -94,29 +102,37 @@ export function ScoringTrialCard({
   const integer = (value: string, max: number) => Math.max(0, Math.min(max, Number.parseInt(value, 10) || 0));
 
   return (
-    <Card className="flex flex-col gap-4" aria-labelledby={headingId} data-testid="scoring-trial">
-      <div className="flex flex-col gap-1">
-        <h3 id={headingId} className="text-h4 font-semibold text-text-primary">
+    <Card className="flex flex-col gap-3" aria-labelledby={headingId} data-testid="scoring-trial">
+      <div className="flex flex-col gap-0.5">
+        <h3 id={headingId} className="text-title font-semibold text-text-primary">
           {t("title")}
         </h3>
         <p className="text-caption text-text-muted">{draft ? t("descriptionDraft") : t("description")}</p>
       </div>
-      {scoredRows.length === 0 ? <p className="text-body text-text-secondary">{t("noRows")}</p> : null}
+      {scoredCells.length === 0 ? <p className="text-body text-text-secondary">{t("noRows")}</p> : null}
       {inputs.map((input, index) => {
-        const live = liveOf(input.blockId);
+        const live = liveOf(input.cellKey);
         const kind = inputKind(live);
-        const units = live?.row.unitsPerQuestion ?? 1;
+        const units = live?.cell.unitsPerQuestion ?? 1;
         const line = result?.lines[index];
         return (
           <div key={input.key} className="flex flex-col gap-2 rounded-lg border border-border px-3 py-3" data-testid="scoring-trial-line">
-            <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
-              <FormField label={t("group")}>
+            <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[2fr_1fr_auto]">
+              <FormField label={t("partType")}>
                 {(props) => (
                   <Select
                     id={props.id}
-                    value={input.blockId}
-                    options={scoredRows.map((row) => ({ value: row.blockId, label: row.blockName || row.blockId }))}
-                    onValueChange={(blockId) => update(input.key, { blockId, correctUnits: rows.find((row) => row.blockId === blockId)?.unitsPerQuestion ?? 1 })}
+                    value={input.cellKey}
+                    options={scoredCells.map((lc) => ({
+                      value: lc.cell.cellKey,
+                      label: `${lc.cell.partName} · ${tScoring(`types.${lc.cell.questionType}`)}`,
+                    }))}
+                    onValueChange={(cellKey) =>
+                      update(input.key, {
+                        cellKey,
+                        correctUnits: liveOf(cellKey)?.cell.unitsPerQuestion ?? 1,
+                      })
+                    }
                   />
                 )}
               </FormField>
@@ -130,69 +146,56 @@ export function ScoringTrialCard({
                       max={units}
                       disabled={input.outcome === "blank"}
                       value={input.correctUnits}
-                      onChange={(event) => update(input.key, { correctUnits: integer(event.target.value, units) })}
+                      onChange={(e) => update(input.key, { correctUnits: integer(e.target.value, units) })}
                     />
                   )}
                 </FormField>
-              ) : null}
-              {kind === "multi" ? (
-                <>
-                  <FormField label={t("correctSelected")}>
-                    {(props) => (
-                      <Input
-                        {...props}
-                        type="number"
-                        min={0}
-                        disabled={input.outcome === "blank"}
-                        value={input.correctSelected}
-                        onChange={(event) => update(input.key, { correctSelected: integer(event.target.value, 20) })}
-                      />
-                    )}
-                  </FormField>
-                  <FormField label={t("wrongSelected")}>
-                    {(props) => (
-                      <Input
-                        {...props}
-                        type="number"
-                        min={0}
-                        disabled={input.outcome === "blank"}
-                        value={input.wrongSelected}
-                        onChange={(event) => update(input.key, { wrongSelected: integer(event.target.value, 20) })}
-                      />
-                    )}
-                  </FormField>
-                </>
-              ) : null}
-              {kind === "single" ? (
+              ) : kind === "multi" ? (
+                <FormField label={t("choiceInput")}>
+                  {(props) => (
+                    <Input
+                      {...props}
+                      disabled={input.outcome === "blank"}
+                      placeholder="A, C"
+                      value={input.choiceText}
+                      onChange={(e) => update(input.key, { choiceText: e.target.value })}
+                    />
+                  )}
+                </FormField>
+              ) : (
                 <FormField label={t("outcome")}>
                   {(props) => (
                     <Select
                       id={props.id}
                       value={input.outcome}
-                      options={(["correct", "wrong", "blank"] as const).map((outcome) => ({ value: outcome, label: t(`outcomes.${outcome}`) }))}
-                      onValueChange={(value) => update(input.key, { outcome: value === "wrong" ? "wrong" : value === "blank" ? "blank" : "correct" })}
+                      options={(["correct", "wrong", "blank"] as const).map((o) => ({ value: o, label: t(`outcomes.${o}`) }))}
+                      onValueChange={(v) => update(input.key, { outcome: v === "wrong" ? "wrong" : v === "blank" ? "blank" : "correct" })}
                     />
                   )}
                 </FormField>
-              ) : null}
-              <IconButton aria-label={t("remove", { index: index + 1 })} icon={<Trash2 />} onClick={() => setInputs((current) => current.filter((item) => item.key !== input.key))} />
+              )}
+              <IconButton
+                aria-label={t("remove", { index: index + 1 })}
+                icon={<Trash2 />}
+                onClick={() => setInputs((cur) => cur.filter((item) => item.key !== input.key))}
+              />
             </div>
             {kind === "multi" ? (
-              <FormField label={t("totalCorrect")}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    type="number"
-                    min={1}
-                    className="max-w-40"
-                    value={input.totalCorrect}
-                    onChange={(event) => update(input.key, { totalCorrect: Math.max(1, integer(event.target.value, 20)) })}
-                  />
-                )}
-              </FormField>
+              <div className="flex flex-wrap items-center gap-3">
+                <FormField label={t("totalCorrect")}>
+                  {(props) => (
+                    <Select
+                      id={props.id}
+                      value={String(input.totalCorrect)}
+                      options={[2, 3, 4].map((cnt) => ({ value: String(cnt), label: tScoring("multi.correctCountOption", { count: cnt }) }))}
+                      onValueChange={(v) => update(input.key, { totalCorrect: Number(v) || 2 })}
+                    />
+                  )}
+                </FormField>
+              </div>
             ) : null}
             {kind !== "single" ? (
-              <label className="flex items-center gap-2 text-body text-text-secondary">
+              <label className="flex items-center gap-2 text-caption text-text-secondary">
                 <Checkbox
                   checked={input.outcome === "blank"}
                   onCheckedChange={(checked) => update(input.key, { outcome: checked === true ? "blank" : "correct" })}
@@ -212,7 +215,7 @@ export function ScoringTrialCard({
         );
       })}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" size="sm" disabled={scoredRows.length === 0} onClick={add}>
+        <Button type="button" variant="secondary" size="sm" disabled={scoredCells.length === 0} onClick={add}>
           <Plus aria-hidden />
           {t("add")}
         </Button>
@@ -228,7 +231,7 @@ export function ScoringTrialCard({
         </p>
       ) : null}
       {result ? (
-        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 sm:grid-cols-3" data-testid="scoring-trial-total" aria-live="polite">
+        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-2.5 sm:grid-cols-3" data-testid="scoring-trial-total" aria-live="polite">
           <div>
             <dt className="text-caption text-text-muted">{t("total")}</dt>
             <dd className="font-semibold tabular-nums">{n(result.total)}</dd>

@@ -138,10 +138,12 @@ final class MiniStructure {
             required = count;
         }
         Integer minutes = part.durationMinutes() == null ? null : Math.min(part.durationMinutes(), PART_MINUTES);
+        // Phần chấm theo IRT (vd. V-ACT) không mang requiredPointsPerQuestion trên từng khối → giữ nguyên thang phần.
+        BigDecimal partMax = points.signum() > 0 ? points : part.maxPoints();
         ExamPart shrunk = new ExamPart(part.id(), part.order(), part.name(), minutes, count, onPaper, required,
-                part.participation(), points, fixed.stream().map(SectionResult::section).toList(), options,
+                part.participation(), partMax, fixed.stream().map(SectionResult::section).toList(), options,
                 pool.stream().map(SectionResult::section).toList(), part.codeSource(), part.displaySegments());
-        return new PartResult(shrunk, count, points);
+        return new PartResult(shrunk, count, partMax == null ? BigDecimal.ZERO : partMax);
     }
 
     private static int blockUnits(List<QuestionBlock> blocks) {

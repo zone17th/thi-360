@@ -1,0 +1,256 @@
+package vn.unicom.thi360.exam;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import vn.unicom.thi360.AbstractIntegrationTest;
+import vn.unicom.thi360.identity.spi.Permissions;
+
+/**
+ * UNI-1744 v2: kiểm thử tích hợp API bước 3 Thiết lập điểm: bộ mặc định 10 loại đề, mẫu dùng lại BGD 2025,
+ * ví dụ THPTQG Toán (3 + 4 + 3 = 10 với ghi đè TLN 0,5), sao chép quy tắc sang nhiều môn/phần, khôi phục,
+ * chấm thử nhiều đáp án và phân quyền 403.
+ */
+class ExamScoringV2IT extends AbstractIntegrationTest {
+
+    @Autowired
+    private ObjectMapper mapper;
+
+    @Test
+    void thptqgMathExampleAndRestoreAndTrialAndPermissions() throws Exception {
+        // Tạo bài THPTQG Toán từ mẫu chuẩn THPTQG_MATH_2025
+        String code = "SCV2-" + UUID.randomUUID().toString().substring(0, 8);
+        ObjectNode create = mapper.createObjectNode()
+                .put("kind", "THPTQG")
+                .put("scope", "SUBJECT")
+                .put("subjectCode", "TOAN")
+                .put("code", code)
+                .put("name", "THPTQG Toán Scoring V2")
+                .put("durationMinutes", 90);
+        JsonNode created = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(create.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String examId = created.path("id").asText();
+
+        // Thiếu quyền EXAM.VIEW → 403
+        mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", examId)
+                        .with(asUser()))
+                .andExpect(status().isForbidden());
+
+        // Đọc bước 3: THPTQG Toán có 3 phần (3 + 4 + 3 = 10), chỉ Phần III Trả lời ngắn là ghi đè (0,5 vs mặc định 0,25)
+        JsonNode scoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", examId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        assertThat(scoring.path("setupMode").asText()).isEqualTo("BY_SUBJECT");
+        assertThat(scoring.path("units")).hasSize(1);
+        assertThat(scoring.path("units").get(0).path("unitId").asText()).isEqualTo("TOAN");
+        assertThat(scoring.path("units").get(0).path("name").asText()).isNotEqualTo("TOAN").isNotBlank();
+        assertThat(scoring.path("examTotal").decimalValue()).isEqualByComparingTo("10");
+        assertThat(scoring.path("examTargetScale").decimalValue()).isEqualByComparingTo("10");
+        assertThat(scoring.path("checks").path("scaleMatched").asBoolean()).isTrue();
+        assertThat(scoring.path("checks").path("canCompleteStep3").asBoolean()).isTrue();
+        assertThat(scoring.path("cells")).hasSize(3);
+        assertThat(scoring.path("cells").get(0).path("overridden").asBoolean()).isFalse();
+        assertThat(scoring.path("cells").get(1).path("ruleTemplateCode").asText()).isEqualTo("TF_STAIRCASE_BGD_2025");
+        assertThat(scoring.path("cells").get(2).path("overridden").asBoolean()).isTrue();
+        assertThat(scoring.path("cells").get(2).path("maxPerQuestion").decimalValue()).isEqualByComparingTo("0.5");
+
+        // Bỏ ghi đè Phần III → tổng còn 8,5/10 → scaleMatched = false, canCompleteStep3 = false
+        ObjectNode removeOverride = mapper.createObjectNode()
+                .put("expectedRevision", scoring.path("revision").asLong());
+        removeOverride.putArray("overrides");
+        JsonNode mismatched = mapper.readTree(mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", examId)
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(removeOverride.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(mismatched.path("examTotal").decimalValue()).isEqualByComparingTo("8.5");
+        assertThat(mismatched.path("checks").path("scaleMatched").asBoolean()).isFalse();
+        assertThat(mismatched.path("checks").path("canCompleteStep3").asBoolean()).isFalse();
+
+        // Khôi phục toàn bài (apply=false xem trước, apply=true áp dụng) → quay lại 10/10!
+        ObjectNode restoreApply = mapper.createObjectNode()
+                .put("expectedRevision", mismatched.path("revision").asLong())
+                .put("scope", "EXAM")
+                .put("apply", true);
+        JsonNode restored = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/scoring/restore", examId)
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(restoreApply.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(restored.path("applied").asBoolean()).isTrue();
+        assertThat(restored.path("scoring").path("examTotal").decimalValue()).isEqualByComparingTo("10");
+
+        // Chấm thử trực tiếp câu nhiều đáp án (A, B, C với trừ 0,125/sai → 0,125)
+        ObjectNode trial = mapper.createObjectNode();
+        ObjectNode answer = trial.putArray("answers").addObject();
+        answer.put("correctSelected", 2).put("wrongSelected", 1).put("totalCorrect", 2);
+        ObjectNode rule = answer.putObject("rule")
+                .put("mode", "MULTI_ANSWER").put("points", 0.25).put("blankPoints", 0);
+        ObjectNode multi = rule.putObject("multiAnswer")
+                .put("wrongPolicy", "DEDUCT_PER_WRONG").put("wrongPenalty", 0.125).put("nonNegative", true);
+        multi.putObject("tables").putArray("2").add(0.125).add(0.25);
+
+        JsonNode trialRes = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/scoring/trial", examId)
+                        .with(asUser(Permissions.EXAM_VIEW))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(trial.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(trialRes.path("total").decimalValue()).isEqualByComparingTo("0.125");
+
+        // Thiếu quyền EXAM.MODIFY khi sửa mặc định loại đề → 403
+        ObjectNode defaultReq = mapper.createObjectNode().put("status", "OFFICIAL");
+        defaultReq.putObject("rule").put("mode", "FIXED_POINTS").put("points", 0.25)
+                .put("wrongPoints", 0).put("blankPoints", 0);
+        mockMvc.perform(put("/api/v1/admin/exams/scoring-defaults/THPTQG/SINGLE_CHOICE")
+                        .with(asUser(Permissions.EXAM_VIEW))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(defaultReq.toString()))
+                .andExpect(status().isForbidden());
+
+        // Sai phương thức cho dạng câu (COUNT_TABLE cho SINGLE_CHOICE) → 422
+        ObjectNode badModeReq = mapper.createObjectNode().put("status", "OFFICIAL");
+        badModeReq.putObject("rule").put("mode", "COUNT_TABLE").putArray("levels").add(0).add(1);
+        mockMvc.perform(put("/api/v1/admin/exams/scoring-defaults/THPTQG/SINGLE_CHOICE")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(badModeReq.toString()))
+                .andExpect(status().isUnprocessableEntity());
+
+        // Gắn mẫu TRUE_FALSE cho SINGLE_CHOICE → 422
+        ObjectNode badTplReq = mapper.createObjectNode()
+                .put("status", "OFFICIAL")
+                .put("ruleTemplateCode", "TF_STAIRCASE_BGD_2025");
+        mockMvc.perform(put("/api/v1/admin/exams/scoring-defaults/THPTQG/SINGLE_CHOICE")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(badTplReq.toString()))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void vactIrtAndCopyUnitAndSharedTemplatePropagation() throws Exception {
+        // 1. V-ACT: setupMode = BY_PART, phương pháp IRT thang 300/phần, không kiểm tra tổng câu
+        ObjectNode vactCreate = mapper.createObjectNode()
+                .put("kind", "VACT")
+                .put("scope", "FULL")
+                .put("code", "VACTV2-" + UUID.randomUUID().toString().substring(0, 8))
+                .put("name", "V-ACT Scoring V2")
+                .put("durationMinutes", 150);
+        JsonNode vactCreated = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(vactCreate.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String vactId = vactCreated.path("id").asText();
+
+        JsonNode vactScoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", vactId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(vactScoring.path("setupMode").asText()).isEqualTo("BY_PART");
+        assertThat(vactScoring.path("checks").path("scaleMatched").asBoolean()).isTrue();
+        assertThat(vactScoring.path("checks").path("canCompleteStep3").asBoolean()).isTrue();
+        assertThat(vactScoring.path("units")).isNotEmpty();
+        assertThat(vactScoring.path("units").get(0).path("irt").asBoolean()).isTrue();
+
+        // 2. Sao chép quy tắc sang phần khác (copy-unit) trên V-ACT
+        if (vactScoring.path("units").size() >= 2) {
+            String srcUnit = vactScoring.path("units").get(0).path("unitId").asText();
+            String dstUnit = vactScoring.path("units").get(1).path("unitId").asText();
+            ObjectNode copyReq = mapper.createObjectNode()
+                    .put("expectedRevision", vactScoring.path("revision").asLong())
+                    .put("sourceUnitId", srcUnit);
+            copyReq.putArray("targetUnitIds").add(dstUnit);
+            JsonNode copied = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/scoring/copy-unit", vactId)
+                            .with(asUser(Permissions.EXAM_MODIFY))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(copyReq.toString()))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString());
+            assertThat(copied.path("examId").asText()).isEqualTo(vactId);
+        }
+
+        // 3. Đề SPT + THPTQG đều trỏ về mẫu dùng lại TF_STAIRCASE_BGD_2025
+        ObjectNode sptCreate = mapper.createObjectNode()
+                .put("kind", "SPT")
+                .put("scope", "SUBJECT")
+                .put("subjectCode", "TOAN")
+                .put("code", "SPTV2-" + UUID.randomUUID().toString().substring(0, 8))
+                .put("name", "SPT Toán Scoring V2")
+                .put("durationMinutes", 90);
+        JsonNode sptCreated = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(sptCreate.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode sptScoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", sptCreated.path("id").asText())
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        // SPT Toán giữ nguyên thang từ cấu trúc (không ép về 10)
+        assertThat(sptScoring.path("checks").path("scaleMatched").asBoolean()).isTrue();
+        boolean hasBgdTemplate = false;
+        for (JsonNode kd : sptScoring.path("kindDefaults")) {
+            if ("TRUE_FALSE".equals(kd.path("questionType").asText())) {
+                hasBgdTemplate = "TF_STAIRCASE_BGD_2025".equals(kd.path("ruleTemplateCode").asText());
+            }
+        }
+        assertThat(hasBgdTemplate).isTrue();
+
+        // 4. H-SCA Tiếng Anh (Lead chốt #7): Nghe (35) & Đọc (40) tách 2 phần riêng, không gộp tổng hay quy về thang 10
+        ObjectNode hscaAnhCreate = mapper.createObjectNode()
+                .put("kind", "HSCA")
+                .put("scope", "SUBJECT")
+                .put("subjectCode", "ANH")
+                .put("code", "HSCAANH-" + UUID.randomUUID().toString().substring(0, 8))
+                .put("name", "H-SCA Tiếng Anh Scoring V2")
+                .put("durationMinutes", 90);
+        JsonNode hscaAnhCreated = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams")
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(hscaAnhCreate.toString()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode hscaAnhScoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", hscaAnhCreated.path("id").asText())
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(hscaAnhScoring.path("setupMode").asText()).isEqualTo("BY_PART");
+        assertThat(hscaAnhScoring.path("units")).hasSize(2);
+        assertThat(hscaAnhScoring.path("units").get(0).path("name").asText()).isEqualTo("Nghe");
+        assertThat(hscaAnhScoring.path("units").get(0).path("actualTotal").decimalValue()).isEqualByComparingTo("35");
+        assertThat(hscaAnhScoring.path("units").get(0).path("targetScale").decimalValue()).isEqualByComparingTo("35");
+        assertThat(hscaAnhScoring.path("units").get(1).path("name").asText()).isEqualTo("Đọc");
+        assertThat(hscaAnhScoring.path("units").get(1).path("actualTotal").decimalValue()).isEqualByComparingTo("40");
+        assertThat(hscaAnhScoring.path("units").get(1).path("targetScale").decimalValue()).isEqualByComparingTo("40");
+        assertThat(hscaAnhScoring.path("examTotal").isNull()).isTrue();
+        assertThat(hscaAnhScoring.path("examTargetScale").isNull()).isTrue();
+        assertThat(hscaAnhScoring.path("checks").path("scaleMatched").asBoolean()).isTrue();
+        assertThat(hscaAnhScoring.path("checks").path("canCompleteStep3").asBoolean()).isTrue();
+    }
+}

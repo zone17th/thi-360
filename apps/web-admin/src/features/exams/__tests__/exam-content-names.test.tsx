@@ -208,8 +208,7 @@ describe("tab Kiểm tra bản en: ô Đường lựa chọn của Đề xem tr�
 });
 
 describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
-  it("tên phần và tên lựa chọn nằm trong vùng nội dung, nhãn giao diện ở ngoài", async () => {
-    const row = { blockId: "b1", blockName: "Trả lời ngắn", partId: "p1", partName: "Tư duy Toán học", issues: [] };
+  it("tên phần nằm trong vùng nội dung, nhãn giao diện ở ngoài", async () => {
     new FakeServer()
       .on("GET", EXAM_PATH, { status: 200, body: examDetailWire() })
       .on("GET", CHECK_PATH, { status: 200, body: HSA_001_CHECK })
@@ -218,8 +217,58 @@ describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
         body: {
           examId: EXAM_ID,
           revision: 1,
-          rows: [row, { ...row, blockId: "b2", partId: "p2", partName: "Tư duy Khoa học", optionId: "o1", optionName: "Hóa học" }],
-          totals: { parts: { p1: 50, p2: 50 }, options: { o1: 50 } },
+          setupMode: "BY_PART",
+          kindDefaultsStatus: "OFFICIAL",
+          kindDefaults: [],
+          templates: [],
+          units: [
+            {
+              unitId: "p1",
+              name: "Tư duy Toán học",
+              subjectCodes: ["TOAN"],
+              partIds: ["p1"],
+              questionCount: 50,
+              actualTotal: 50,
+              targetScale: 50,
+              scaleMatch: true,
+              hasOverride: false,
+              needsReview: false,
+              missingRuleCount: 0,
+              irt: false,
+            },
+            {
+              unitId: "p2",
+              name: "Tư duy Khoa học",
+              subjectCodes: ["HOA"],
+              partIds: ["p2"],
+              questionCount: 50,
+              actualTotal: 50,
+              targetScale: 50,
+              scaleMatch: true,
+              hasOverride: true,
+              needsReview: false,
+              missingRuleCount: 0,
+              irt: false,
+            },
+          ],
+          cells: [],
+          overrides: [],
+          settings: { bands: [] },
+          checks: {
+            scaleMatched: true,
+            questionCountMatched: true,
+            allTypesHaveRules: true,
+            conventionRuleCount: 0,
+            undefinedRuleCount: 0,
+            needsReviewCount: 0,
+            canCompleteStep3: true,
+            mismatchedUnitIds: [],
+          },
+          examTotal: 100,
+          examTargetScale: 100,
+          hasOverrides: true,
+          blocking: false,
+          issues: [],
         },
       })
       .install();
@@ -228,8 +277,7 @@ describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
     await within(summary).findByText("Tư duy Toán học");
 
     expect(vietnameseOutsideExamContent(summary)).toEqual([]);
-    expect(examContentTexts(summary)).toEqual(["Tư duy Toán học", "Tư duy Khoa học", "Hóa học"]);
-    expect(within(summary).getByText(/^Option/)).toHaveTextContent("Option Hóa học");
+    expect(examContentTexts(summary)).toEqual(["Tư duy Toán học", "Tư duy Khoa học"]);
   });
 });
 

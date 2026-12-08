@@ -308,11 +308,18 @@
     "reason": "a cloze row is scored per passage: the configured setCount of passages (count itself comes from BlockCounts.resolve)"
   },
   {
-    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringEvaluation.java",
-    "method": "rowMax",
+    "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",
+    "method": "accumulate",
     "kind": "b",
-    "owner": "UNI-3061",
-    "reason": "a fixed question set with per-child rules: the configured setSize checks the child conditions cover one set, the configured setCount multiplies the per-set maximum"
+    "owner": "UNI-1744-v2",
+    "reason": "a fixed question set with per-child conditions multiplies each child-condition span by the configured setCount"
+  },
+  {
+    "file": "vn/unicom/thi360/exam/application/ExamScoringStore.java",
+    "method": "defaultsFor",
+    "kind": "b",
+    "owner": "UNI-1744-v2",
+    "reason": "copies the block unchanged while grafting template reference points onto the current structure to compute template defaults"
   },
   {
     "file": "vn/unicom/thi360/exam/domain/scoring/ScoringPositions.java",

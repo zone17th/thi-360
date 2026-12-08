@@ -1,82 +1,158 @@
-/** Bước "Thiết lập điểm" (UNI-3061): kiểu dữ liệu phía giao diện, ánh xạ từ `ExamScoringResponse`. */
+/** Bước 3 "Thiết lập điểm" (UNI-1744 v2): kiểu dữ liệu phía giao diện, ánh xạ từ `ExamScoringResponse`. */
 
-export const SCORING_MODES = ["WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE", "MULTI_ANSWER", "MANUAL", "QUESTION_POINTS"] as const;
+export const SCORING_MODES = [
+  "FIXED_POINTS",
+  "COUNT_TABLE",
+  "PER_UNIT",
+  "ALL_OR_NOTHING",
+  "IRT",
+  "MULTI_ANSWER",
+  "MANUAL",
+  "QUESTION_POINTS",
+] as const;
 export type ScoringMode = (typeof SCORING_MODES)[number];
 
-export const SCORING_BASES = ["DOCUMENTED", "PRACTICE", "INCOMPLETE", "NEEDS_CONFIRMATION"] as const;
-export type ScoringBasis = (typeof SCORING_BASES)[number];
+export const SCORING_STATUSES = ["OFFICIAL", "CONVENTION", "UNDEFINED"] as const;
+export type ScoringStatus = (typeof SCORING_STATUSES)[number];
 
-export type ScoringLevel = "ROW" | "SECTION" | "PART" | "EXAM";
+export const WRONG_SELECTION_POLICIES = ["IGNORE", "DEDUCT_PER_WRONG", "ZERO_QUESTION"] as const;
+export type WrongSelectionPolicy = (typeof WRONG_SELECTION_POLICIES)[number];
 
-export type RestoreScope = "EXAM" | "PART" | "SECTION" | "ROW";
+export type ScoringLevel = "PART_OVERRIDE" | "SUBJECT_OVERRIDE" | "KIND_DEFAULT" | "EXAM_FALLBACK";
+export type SetupMode = "BY_SUBJECT" | "BY_PART";
+export type OverrideScope = "PART" | "SUBJECT";
+export type InputMode = "PER_QUESTION" | "PART_TOTAL";
+export type RestoreScope = "EXAM" | "UNIT" | "CELL";
 
-export interface MultiAnswerLevels {
-  oneCorrect: number | null;
-  missing: number | null;
-  mixed: number | null;
+export interface MultiAnswerConfig {
+  /** Khóa 2, 3, 4 (số đáp án đúng của câu) → danh sách điểm cho k = 1..N đáp án đúng chọn được. */
+  tables: Record<number, (number | null)[]>;
+  wrongPolicy: WrongSelectionPolicy | null;
+  wrongPenalty: number | null;
+  nonNegative: boolean;
 }
 
-/** Một quy tắc chấm; `null` ở một giá trị là "chưa khai báo". */
 export interface ScoringRule {
   mode: ScoringMode | null;
   points: number | null;
   unitPoints: number | null;
   levels: (number | null)[] | null;
-  multiAnswer: MultiAnswerLevels | null;
+  multiAnswer: MultiAnswerConfig | null;
+  partMaxPoints: number | null;
   wrongPoints: number | null;
   blankPoints: number | null;
-  /** Quy tắc riêng theo dạng câu con của câu chùm nhiều dạng; dạng không có ở đây chấm theo chính quy tắc này. */
-  children: Partial<Record<string, ScoringRule>> | null;
 }
 
 export interface ScoringIssue {
   code: string;
-  blockId: string | null;
+  cellKey: string | null;
   field: string | null;
   blocking: boolean;
   args: string[];
 }
 
 export interface ScoringFingerprint {
-  questionType: string | null;
-  childAnswerType: string | null;
   questionCount: number | null;
   unitsPerQuestion: number | null;
   omitted: boolean;
 }
 
-export interface ScoringRow {
-  blockId: string;
-  blockName: string;
+export interface RuleTemplate {
+  code: string;
+  name: string;
+  nameEn: string | null;
+  questionType: string;
+  rule: ScoringRule;
+  status: ScoringStatus;
+  source: string | null;
+  usedByKinds: string[];
+  revision: number;
+}
+
+export interface KindDefault {
+  questionType: string;
+  rule: ScoringRule | null;
+  ruleTemplateCode: string | null;
+  ruleTemplateName: string | null;
+  status: ScoringStatus;
+  source: string | null;
+  usedByUnitCount: number;
+  overriddenUnitCount: number;
+  revision: number;
+}
+
+export interface ScoringOverride {
+  scope: OverrideScope;
+  partId: string | null;
+  subjectCode: string | null;
+  questionType: string;
+  rule: ScoringRule | null;
+  ruleTemplateCode: string | null;
+  inputMode: InputMode;
+  partTotal: number | null;
+  status: ScoringStatus;
+  source: string | null;
+}
+
+export interface ScoringUnit {
+  unitId: string;
+  unitKind: "SUBJECT" | "PART";
+  name: string;
+  subjectCodes: string[];
+  questionCount: number;
+  actualTotal: number | null;
+  targetScale: number | null;
+  irt: boolean;
+  scaleMatch: boolean;
+  hasOverride: boolean;
+  needsReview: boolean;
+  missingRuleCount: number;
+}
+
+export interface ScoringCell {
+  cellKey: string;
+  unitId: string;
   partId: string;
   partName: string;
   partOrder: number;
-  sectionId: string | null;
   subjectCode: string | null;
   optionId: string | null;
   optionCode: string | null;
   optionName: string | null;
-  pool: boolean;
-  questionType: string | null;
-  childAnswerType: string | null;
-  questionCount: number | null;
-  scoredCount: number | null;
+  questionType: string;
+  requiredCount: number;
+  onPaperCount: number;
   unitsPerQuestion: number | null;
   omitted: boolean;
-  rule: ScoringRule | null;
-  groupTotal: number | null;
+  fromCluster: boolean;
+  blockIds: string[];
   effectiveRule: ScoringRule | null;
+  defaultRule: ScoringRule | null;
   level: ScoringLevel | null;
+  ruleTemplateCode: string | null;
+  ruleTemplateName: string | null;
+  inputMode: InputMode;
+  partTotal: number | null;
   maxPerQuestion: number | null;
-  rowMax: number | null;
-  basis: ScoringBasis | null;
-  customized: boolean;
+  cellMax: number | null;
+  status: ScoringStatus | null;
+  source: string | null;
+  overridden: boolean;
   needsReview: boolean;
   fingerprint: ScoringFingerprint | null;
   previous: ScoringFingerprint | null;
-  defaultMaxPerQuestion: number | null;
-  hasDefault: boolean;
   issues: ScoringIssue[];
+}
+
+export interface AutoChecks {
+  scaleMatched: boolean;
+  questionCountMatched: boolean;
+  allTypesHaveRules: boolean;
+  conventionRuleCount: number;
+  undefinedRuleCount: number;
+  needsReviewCount: number;
+  mismatchedUnitIds: string[];
+  canCompleteStep3: boolean;
 }
 
 export interface ScoringBand {
@@ -85,21 +161,15 @@ export interface ScoringBand {
   label: string;
 }
 
-/** Thiết lập cấp bài: chỉ còn band; điểm cuối không làm tròn (UNI-3077). */
 export interface ScoringSettings {
   bands: ScoringBand[];
-}
-
-export interface ScopeRule {
-  partId: string;
-  sectionId: string | null;
-  rule: ScoringRule;
 }
 
 export interface ScoringSource {
   templateCode: string | null;
   templateLabel: string | null;
   kindCode: string | null;
+  kindName: string | null;
   scope: string | null;
   partCode: string | null;
   subjectCode: string | null;
@@ -107,47 +177,38 @@ export interface ScoringSource {
   migrated: boolean;
 }
 
-export interface ScoringTotals {
-  sections: Record<string, number>;
-  options: Record<string, number>;
-  parts: Record<string, number>;
-  exam: number | null;
-  examComplete: boolean;
-}
-
 export interface ExamScoring {
   examId: string;
   revision: number;
   source: ScoringSource | null;
+  setupMode: SetupMode;
+  kindDefaults: KindDefault[];
+  kindDefaultsStatus: ScoringStatus;
+  templates: RuleTemplate[];
+  units: ScoringUnit[];
+  cells: ScoringCell[];
+  overrides: ScoringOverride[];
   examRule: ScoringRule | null;
-  scopeRules: ScopeRule[];
-  rows: ScoringRow[];
   settings: ScoringSettings;
+  checks: AutoChecks;
   issues: ScoringIssue[];
-  totals: ScoringTotals;
+  examTotal: number | null;
+  examTargetScale: number | null;
+  examComplete: boolean;
   blocking: boolean;
-  templateDefaults: boolean;
+  hasOverrides: boolean;
 }
 
-/** Quy tắc riêng của một dòng đang soạn. */
-export interface RowDraft {
-  rule: ScoringRule | null;
-  groupTotal: number | null;
-  /** `false` khi người soạn đã xác nhận dòng "Cần kiểm tra lại". */
-  needsReview: boolean;
-}
-
-/** Bản đang soạn của cả biểu điểm (chưa lưu). */
 export interface ScoringDraft {
   examRule: ScoringRule | null;
-  scopeRules: ScopeRule[];
-  rows: Record<string, RowDraft>;
+  overrides: ScoringOverride[];
+  reviewedCellKeys: string[];
   settings: ScoringSettings;
 }
 
 export interface RestoreChange {
-  blockId: string;
-  blockName: string;
+  cellKey: string;
+  label: string;
   current: ScoringRule | null;
   defaults: ScoringRule | null;
   currentMax: number | null;
@@ -160,9 +221,10 @@ export interface RestorePreview {
   scoring: ExamScoring | null;
 }
 
-/** Một câu chấm thử. */
 export interface TrialAnswer {
-  blockId: string;
+  cellKey?: string;
+  blockId?: string;
+  rule?: ScoringRule;
   units?: number;
   correctUnits?: number;
   blank?: boolean;
@@ -172,7 +234,7 @@ export interface TrialAnswer {
 }
 
 export interface TrialLine {
-  blockId: string;
+  cellKey: string;
   earned: number;
   max: number | null;
   outcome: string;

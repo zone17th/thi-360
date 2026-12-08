@@ -11,27 +11,34 @@ import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.exam.spi.ScoringSettings;
 
 /**
- * Bản chụp biểu điểm trong {@code exam_version.config->'scoring'} (UNI-3061): biểu điểm như đã soạn, quy tắc hiệu
- * lực theo mã nhóm, nhãn nguồn theo mã nhóm và thiết lập làm tròn/band. Xem trước, sinh đề và chấm thật đọc cùng bản
- * chụp này.
+ * Bản chụp biểu điểm đóng băng trong {@code exam_version.config->'scoring'} (UNI-1744 v2): biểu điểm đã soạn, quy tắc
+ * hiệu lực theo mã nhóm (đã giải xong từ mẫu dùng lại + mặc định + ghi đè), trạng thái dữ liệu theo mã nhóm và band.
+ * Xem trước, sinh đề và chấm thật đọc cùng bản chụp này để đổi mặc định/mẫu sau này không ảnh hưởng đề đã công bố.
  */
 public final class ScoringSnapshot {
 
     private ScoringSnapshot() {
     }
 
-    public static ObjectNode write(ObjectMapper mapper, ExamStructureDocument doc, ExamScoringSheet sheet) {
-        ScoringEvaluation.Result result = ScoringEvaluation.evaluate(doc, sheet);
+    public static ObjectNode write(ObjectMapper mapper, ExamStructureDocument doc, ExamScoringSheet sheet,
+            ScoringCatalog catalog, ScoringEvaluation.Context ctx) {
+        ScoringEvaluation.Result result = ScoringEvaluation.evaluate(doc, sheet, catalog, ctx);
         Map<String, String> labels = new LinkedHashMap<>();
-        for (ScoringEvaluation.Evaluated position : result.positions()) {
-            if (position.basis() != null) labels.put(position.position().blockId(), position.basis().name());
-        }
+        result.statusByBlock().forEach((blockId, status) -> {
+            if (status != null) labels.put(blockId, status.name());
+        });
         ObjectNode node = mapper.createObjectNode();
         node.set("sheet", mapper.valueToTree(sheet));
         node.set("rules", mapper.valueToTree(result.rulesByBlock()));
         node.set("labels", mapper.valueToTree(labels));
         node.set("settings", mapper.valueToTree(sheet.settings()));
         return node;
+    }
+
+    /** Chữ ký cũ cho {@code V202612071001__ExamScoringBackfill}. */
+    public static ObjectNode write(ObjectMapper mapper, ExamStructureDocument doc, ExamScoringSheet sheet) {
+        String kindCode = sheet != null && sheet.source() != null ? sheet.source().kindCode() : null;
+        return write(mapper, doc, sheet, ScoringCatalog.standard(), ScoringEvaluation.Context.minimal(kindCode));
     }
 
     public static PublishedExamPort.PublishedScoring read(ObjectMapper mapper, JsonNode scoring) {

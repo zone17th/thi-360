@@ -90,7 +90,7 @@ public final class ItemGrader {
             return grade(type, snapshotOrBody, answer, max, policy);
         }
         Integer units = unitsOf(type, unwrapBody(snapshotOrBody));
-        BigDecimal ruleMax = rule.maxPerQuestion(units);
+        BigDecimal ruleMax = rule.mode() == ScoringMode.IRT ? BigDecimal.ONE : rule.maxPerQuestion(units);
         BigDecimal max = ruleMax == null ? BigDecimal.ZERO : ruleMax;
         ItemGradeResult base = grade(type, snapshotOrBody, answer, max, COUNTING);
         ScoringRules.Scored scored = ScoringRules.apply(rule, tally(type, base, units));

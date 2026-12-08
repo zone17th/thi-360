@@ -1,221 +1,494 @@
 import { describe, expect, it } from "vitest";
-import { mapRule, toUpdateRequest } from "../api";
+import { toUpdateRequest } from "../api";
 import { parseDecimal } from "../decimal-input";
 import {
-  blocksPublish,
+  applyPartTotalRule,
   draftOf,
-  effectiveRuleOf,
   emptyRule,
-  examTotalOf,
+  evaluateLiveCells,
+  evaluateLiveUnits,
+  hasInvalidRuleShape,
   isDraftDirty,
-  liveRow,
+  markCellReviewed,
   maxPerQuestion,
   missingValues,
-  modesFor,
-  requestRows,
+  modesForQuestionType,
+  parseChoiceSelection,
+  previewRuleScore,
+  proportionalTables,
+  removeOverrideForCell,
   ruleForMode,
   splitExact,
-  withRowReviewed,
-  withRowRule,
-  withScopeRule,
+  upsertOverride,
 } from "../model";
-import type { ExamScoring, ScoringDraft, ScoringRow, ScoringRule } from "../types";
+import type { ExamScoring, ScoringCell, ScoringRule, ScoringUnit } from "../types";
 
 function rule(patch: Partial<ScoringRule>): ScoringRule {
   return { ...emptyRule(), ...patch };
 }
 
-const WHOLE = rule({ mode: "WHOLE_ITEM", points: 0.25, wrongPoints: 0, blankPoints: 0 });
+const FIXED_025 = rule({ mode: "FIXED_POINTS", points: 0.25, wrongPoints: 0, blankPoints: 0 });
+const FIXED_050 = rule({ mode: "FIXED_POINTS", points: 0.5, wrongPoints: 0, blankPoints: 0 });
+const TF_BGD = rule({ mode: "COUNT_TABLE", levels: [0, 0.1, 0.25, 0.5, 1], blankPoints: 0 });
 
-function row(patch: Partial<ScoringRow>): ScoringRow {
+function makeCell(patch: Partial<ScoringCell>): ScoringCell {
   return {
-    blockId: "b1",
-    blockName: "Nhóm 1",
+    cellKey: "p1|SINGLE_CHOICE",
+    unitId: "TOAN",
     partId: "p1",
-    partName: "Phần 1",
+    partName: "Phần I",
     partOrder: 0,
-    sectionId: "s1",
     subjectCode: "TOAN",
     optionId: null,
     optionCode: null,
     optionName: null,
-    pool: false,
+    blockIds: ["b1"],
     questionType: "SINGLE_CHOICE",
-    childAnswerType: null,
-    questionCount: 12,
-    scoredCount: 12,
+    requiredCount: 12,
+    onPaperCount: 12,
     unitsPerQuestion: 1,
     omitted: false,
-    rule: null,
-    groupTotal: null,
-    effectiveRule: null,
-    level: null,
-    maxPerQuestion: null,
-    rowMax: null,
-    basis: null,
-    customized: false,
+    fromCluster: false,
+    effectiveRule: FIXED_025,
+    defaultRule: FIXED_025,
+    ruleTemplateCode: null,
+    ruleTemplateName: null,
+    level: "KIND_DEFAULT",
+    inputMode: "PER_QUESTION",
+    partTotal: null,
+    maxPerQuestion: 0.25,
+    cellMax: 3,
+    status: "OFFICIAL",
+    source: "Quy chế Bộ GD&ĐT 2025",
+    overridden: false,
     needsReview: false,
     fingerprint: null,
     previous: null,
-    defaultMaxPerQuestion: null,
-    hasDefault: false,
     issues: [],
     ...patch,
   };
 }
 
-function draft(patch: Partial<ScoringDraft> = {}): ScoringDraft {
+function makeUnit(patch: Partial<ScoringUnit>): ScoringUnit {
   return {
-    examRule: null,
-    scopeRules: [],
-    rows: {},
-    settings: { bands: [] },
+    unitId: "TOAN",
+    unitKind: "SUBJECT",
+    name: "Toán học",
+    subjectCodes: ["TOAN"],
+    questionCount: 22,
+    actualTotal: 10,
+    targetScale: 10,
+    scaleMatch: true,
+    hasOverride: true,
+    needsReview: false,
+    missingRuleCount: 0,
+    irt: false,
     ...patch,
   };
 }
 
-describe("quy tắc chấm (UNI-3061)", () => {
-  it("điểm tối đa mỗi câu theo cách chấm", () => {
-    expect(maxPerQuestion(WHOLE, 1)).toBe(0.25);
-    expect(maxPerQuestion(rule({ mode: "PER_UNIT", unitPoints: 0.25 }), 4)).toBe(1);
-    expect(maxPerQuestion(rule({ mode: "PER_UNIT", unitPoints: 0.25 }), null)).toBeNull();
-    expect(maxPerQuestion(rule({ mode: "COUNT_TABLE", levels: [0, 0.1, 0.25, 0.5, 1] }), 4)).toBe(1);
-    expect(maxPerQuestion(rule({ mode: "COUNT_TABLE", levels: [null, null] }), 4)).toBeNull();
-    expect(maxPerQuestion(null, 1)).toBeNull();
-  });
-
-  it("báo giá trị còn thiếu (Chưa đủ quy tắc); ô trống khác 0", () => {
-    expect(missingValues(null)).toEqual(["mode"]);
-    expect(missingValues(WHOLE)).toEqual([]);
-    expect(missingValues(rule({ mode: "WHOLE_ITEM", points: 1 }))).toEqual(["wrongPoints", "blankPoints"]);
-    expect(missingValues(rule({ mode: "MULTI_ANSWER", points: 1, multiAnswer: { oneCorrect: 0.5, missing: null, mixed: 0 } }))).toEqual([
-      "multiAnswer.missing",
-    ]);
-    expect(missingValues(rule({ mode: "COUNT_TABLE", levels: [0, null, 0.5] }))).toEqual(["levels"]);
-    expect(missingValues(rule({ mode: "MANUAL", points: 0 }))).toEqual([]);
-  });
-
-  it("cách chấm hợp với dạng câu; câu chùm theo dạng câu con", () => {
-    expect(modesFor(row({ questionType: "ESSAY" }))).toEqual(["MANUAL"]);
-    expect(modesFor(row({ questionType: "MULTIPLE_CHOICE" }))).toEqual(["WHOLE_ITEM", "MULTI_ANSWER"]);
-    expect(modesFor(row({ questionType: "QUESTION_SET", childAnswerType: "TRUE_FALSE" }))).toEqual(["WHOLE_ITEM", "PER_UNIT", "COUNT_TABLE"]);
-    expect(modesFor(row({ questionType: "SHORT_ANSWER" }))).toEqual(["WHOLE_ITEM"]);
-    expect(modesFor(row({ questionType: "SINGLE_CHOICE" }), "QUESTION_POINTS")).toContain("QUESTION_POINTS");
-  });
-
-  it("đổi cách chấm giữ điểm tối đa, bảng mức có ô 0 ý đúng = 0", () => {
-    expect(ruleForMode("WHOLE_ITEM", rule({ mode: "PER_UNIT", unitPoints: 0.25 }), 4)).toMatchObject({ points: 1, wrongPoints: 0, blankPoints: 0 });
-    expect(ruleForMode("COUNT_TABLE", null, 4).levels).toEqual([0, null, null, null, null]);
-  });
-});
-
-describe("kế thừa và tổng", () => {
-  it("quy tắc hiệu lực: dòng → môn → phần → toàn bài", () => {
-    const target = row({});
-    const exam = rule({ mode: "WHOLE_ITEM", points: 1, wrongPoints: 0, blankPoints: 0 });
-    const part = rule({ mode: "WHOLE_ITEM", points: 2, wrongPoints: 0, blankPoints: 0 });
-    let current = draft({ examRule: exam });
-    expect(effectiveRuleOf(current, target)).toEqual({ rule: exam, level: "EXAM" });
-    current = withScopeRule(current, "p1", null, part);
-    expect(effectiveRuleOf(current, target).level).toBe("PART");
-    current = withScopeRule(current, "p1", "s1", WHOLE);
-    expect(effectiveRuleOf(current, target).level).toBe("SECTION");
-    current = withRowRule(current, "b1", rule({ mode: "WHOLE_ITEM", points: 3, wrongPoints: 0, blankPoints: 0 }), null);
-    expect(effectiveRuleOf(current, target)).toMatchObject({ level: "ROW", rule: { points: 3 } });
-  });
-
-  it("tổng nhóm chia đều cho số câu được chấm", () => {
-    const current = withRowRule(draft(), "b1", rule({ mode: "WHOLE_ITEM", wrongPoints: 0, blankPoints: 0 }), 3);
-    const live = liveRow(current, row({}), draft());
-    expect(live.maxPerQuestion).toBe(0.25);
-    expect(live.rowMax).toBe(3);
-    expect(splitExact(3, 12)).toBe(true);
-    expect(splitExact(1, 3)).toBe(false);
-  });
-
-  it("tổng bài: nhánh lựa chọn chỉ tính nhánh lớn nhất, nhóm tạm bỏ qua không tính", () => {
-    const current = draft({ examRule: WHOLE });
-    const lives = [
-      row({ blockId: "shared", scoredCount: 4 }),
-      row({ blockId: "omitted", scoredCount: 4, omitted: true }),
-      row({ blockId: "a", optionId: "oA", scoredCount: 8 }),
-      row({ blockId: "b", optionId: "oB", scoredCount: 12 }),
-    ].map((item) => liveRow(current, item, current));
-    expect(examTotalOf(lives)).toEqual({ total: 4, complete: true });
-    const incomplete = liveRow(draft(), row({ blockId: "x" }), draft());
-    expect(examTotalOf([...lives, incomplete]).complete).toBe(false);
-  });
-});
-
-describe("bản nháp và yêu cầu lưu", () => {
-  const scoring: ExamScoring = {
-    examId: "e1",
-    revision: 7,
-    source: null,
+function thptqgMathScoring(): ExamScoring {
+  return {
+    examId: "e-thptqg-toan",
+    revision: 3,
+    setupMode: "BY_SUBJECT",
+    source: {
+      kindCode: "THPTQG",
+      kindName: "THPT Quốc gia",
+      templateCode: "THPTQG_MATH_2025",
+      templateLabel: "THPTQG Toán 2025",
+      scope: "SUBJECT",
+      partCode: null,
+      subjectCode: "TOAN",
+      structureYear: 2025,
+      migrated: false,
+    },
+    kindDefaultsStatus: "OFFICIAL",
+    kindDefaults: [
+      {
+        questionType: "SINGLE_CHOICE",
+        rule: FIXED_025,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "Bộ GD&ĐT 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+      {
+        questionType: "TRUE_FALSE",
+        rule: TF_BGD,
+        ruleTemplateCode: "TF_STAIRCASE_BGD_2025",
+        ruleTemplateName: "Đúng/Sai bậc thang BGD 2025",
+        status: "OFFICIAL",
+        source: "Bộ GD&ĐT 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+      {
+        questionType: "SHORT_ANSWER",
+        rule: FIXED_025,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "Bộ GD&ĐT 2025",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 1,
+        revision: 1,
+      },
+    ],
+    templates: [
+      {
+        code: "TF_STAIRCASE_BGD_2025",
+        name: "Đúng/Sai bậc thang BGD 2025",
+        nameEn: "MOET 2025 True/False staircase",
+        questionType: "TRUE_FALSE",
+        rule: TF_BGD,
+        status: "OFFICIAL",
+        source: "Bộ GD&ĐT 2025",
+        usedByKinds: ["THPTQG", "SPT"],
+        revision: 1,
+      },
+    ],
+    units: [makeUnit({})],
+    cells: [
+      makeCell({ cellKey: "p1|SINGLE_CHOICE", partId: "p1", partName: "Phần I", questionType: "SINGLE_CHOICE", requiredCount: 12 }),
+      makeCell({
+        cellKey: "p2|TRUE_FALSE",
+        partId: "p2",
+        partName: "Phần II",
+        partOrder: 1,
+        questionType: "TRUE_FALSE",
+        requiredCount: 4,
+        unitsPerQuestion: 4,
+        effectiveRule: TF_BGD,
+        defaultRule: TF_BGD,
+        ruleTemplateCode: "TF_STAIRCASE_BGD_2025",
+        maxPerQuestion: 1,
+        cellMax: 4,
+      }),
+      makeCell({
+        cellKey: "p3|SHORT_ANSWER",
+        partId: "p3",
+        partName: "Phần III",
+        partOrder: 2,
+        questionType: "SHORT_ANSWER",
+        requiredCount: 6,
+        effectiveRule: FIXED_050,
+        defaultRule: FIXED_025,
+        level: "PART_OVERRIDE",
+        maxPerQuestion: 0.5,
+        cellMax: 3,
+        overridden: true,
+      }),
+    ],
+    overrides: [
+      {
+        scope: "PART",
+        partId: "p3",
+        subjectCode: "TOAN",
+        questionType: "SHORT_ANSWER",
+        rule: FIXED_050,
+        ruleTemplateCode: null,
+        inputMode: "PER_QUESTION",
+        partTotal: null,
+        status: "OFFICIAL",
+        source: "Toán THPTQG 2025",
+      },
+    ],
+    settings: { bands: [] },
+    checks: {
+      scaleMatched: true,
+      questionCountMatched: true,
+      allTypesHaveRules: true,
+      conventionRuleCount: 0,
+      undefinedRuleCount: 0,
+      needsReviewCount: 0,
+      canCompleteStep3: true,
+      mismatchedUnitIds: [],
+    },
+    examTotal: 10,
+    examTargetScale: 10,
+    examComplete: true,
     examRule: null,
-    scopeRules: [],
-    rows: [row({ rule: WHOLE }), row({ blockId: "b2", needsReview: true, rule: WHOLE }), row({ blockId: "b3" })],
-    settings: draft().settings,
+    hasOverrides: true,
+    blocking: false,
     issues: [],
-    totals: { sections: {}, options: {}, parts: {}, exam: null, examComplete: false },
-    blocking: true,
-    templateDefaults: true,
+  };
+}
+
+describe("quy tắc nhiều đáp án đúng — bảng ví dụ mục 3 (UNI-1744 v2)", () => {
+  const baseTables = {
+    2: [0.125, 0.25],
+    3: [0.0833, 0.1667, 0.25],
+    4: [0.0625, 0.125, 0.1875, 0.25],
   };
 
-  it("gửi đủ mọi dòng có quy tắc riêng để giữ giá trị mặc định của mẫu", () => {
-    const current = draftOf(scoring);
-    expect(isDraftDirty(current, draftOf(scoring))).toBe(false);
-    expect(requestRows(current).map((item) => item.blockId)).toEqual(["b1", "b2"]);
-    const reviewed = withRowReviewed(current, "b2");
-    expect(isDraftDirty(reviewed, current)).toBe(true);
-    const body = toUpdateRequest(reviewed, scoring.revision);
-    expect(body.expectedRevision).toBe(7);
-    expect(body.rows).toEqual([
-      { blockId: "b1", rule: { mode: "WHOLE_ITEM", points: 0.25, wrongPoints: 0, blankPoints: 0 }, needsReview: false },
-      { blockId: "b2", rule: { mode: "WHOLE_ITEM", points: 0.25, wrongPoints: 0, blankPoints: 0 }, needsReview: false },
-    ]);
+  function multiRule(wrongPolicy: "IGNORE" | "DEDUCT_PER_WRONG" | "ZERO_QUESTION", nonNegative = true): ScoringRule {
+    return rule({
+      mode: "MULTI_ANSWER",
+      points: 0.25,
+      blankPoints: 0,
+      multiAnswer: {
+        tables: baseTables,
+        wrongPolicy,
+        wrongPenalty: wrongPolicy === "DEDUCT_PER_WRONG" ? 0.125 : null,
+        nonNegative,
+      },
+    });
+  }
+
+  const cases: { choice: string; ignore: number; deduct: number; zero: number }[] = [
+    { choice: "A", ignore: 0.125, deduct: 0.125, zero: 0.125 },
+    { choice: "A, B", ignore: 0.25, deduct: 0.25, zero: 0.25 },
+    { choice: "A, C", ignore: 0.125, deduct: 0, zero: 0 },
+    { choice: "A, B, C", ignore: 0.25, deduct: 0.125, zero: 0 },
+    { choice: "C", ignore: 0, deduct: 0, zero: 0 },
+  ];
+
+  it("khớp đủ 15 ô của bảng ví dụ (5 trường hợp × 3 chính sách xử lý sai)", () => {
+    for (const row of cases) {
+      const parsed = parseChoiceSelection(row.choice, 2);
+      const input = {
+        blank: parsed.blank,
+        correctSelected: parsed.correctSelected,
+        wrongSelected: parsed.wrongSelected,
+        totalCorrect: 2,
+      };
+      expect(previewRuleScore(multiRule("IGNORE"), input).earned).toBe(row.ignore);
+      expect(previewRuleScore(multiRule("DEDUCT_PER_WRONG"), input).earned).toBe(row.deduct);
+      expect(previewRuleScore(multiRule("ZERO_QUESTION"), input).earned).toBe(row.zero);
+    }
   });
 
-  it("dòng \"Cần kiểm tra lại\" chặn công bố như dòng chưa đủ quy tắc, bỏ chặn khi đã kiểm tra (BA 08/12)", () => {
-    const flagged = row({ rule: WHOLE, effectiveRule: WHOLE, needsReview: true });
-    const saved = draft({ rows: { b1: { rule: WHOLE, groupTotal: null, needsReview: true } } });
-    expect(blocksPublish(liveRow(saved, flagged, saved), [], false)).toBe(true);
-    // Still blocking while other edits are unsaved: the flag lives in the draft, not in the server issues.
-    expect(blocksPublish(liveRow(saved, flagged, saved), [], true)).toBe(true);
-    const reviewed = withRowReviewed(saved, "b1");
-    expect(blocksPublish(liveRow(reviewed, flagged, saved), [], true)).toBe(false);
-    expect(blocksPublish(liveRow(saved, { ...flagged, omitted: true }, saved), [], false)).toBe(false);
-    const incomplete = row({ rule: rule({ mode: "WHOLE_ITEM", points: 0.25 }) });
-    const withIncomplete = draft({ rows: { b1: { rule: incomplete.rule, groupTotal: null, needsReview: false } } });
-    expect(blocksPublish(liveRow(withIncomplete, incomplete, withIncomplete), [], false)).toBe(true);
-    const serverBlocked = row({ rule: WHOLE, issues: [{ code: "SCORING_LEVELS_SIZE", blockId: "b1", field: "levels", blocking: true, args: [] }] });
-    const plain = draft({ rows: { b1: { rule: WHOLE, groupTotal: null, needsReview: false } } });
-    expect(blocksPublish(liveRow(plain, serverBlocked, plain), [], false)).toBe(true);
-    expect(blocksPublish(liveRow(plain, serverBlocked, plain), [], true)).toBe(false);
+  it("tắt chặn dưới 0 cho phép điểm âm khi chọn sai C", () => {
+    const parsed = parseChoiceSelection("C", 2);
+    const res = previewRuleScore(multiRule("DEDUCT_PER_WRONG", false), {
+      blank: parsed.blank,
+      correctSelected: parsed.correctSelected,
+      wrongSelected: parsed.wrongSelected,
+      totalCorrect: 2,
+    });
+    expect(res.earned).toBe(-0.125);
   });
 
-  it("bỏ quy tắc riêng thì dòng quay về kế thừa", () => {
-    const cleared = withRowRule(draftOf(scoring), "b1", null, null);
-    expect(cleared.rows.b1).toBeUndefined();
-  });
-
-  it("câu chùm nhiều dạng: quy tắc riêng của dạng câu con đi qua đọc, đổi cách chấm và gửi lại", () => {
-    const table = rule({ mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 });
-    const cluster = rule({ mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: table } });
-    expect(mapRule({ mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: { mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 } } })).toEqual(cluster);
-    expect(ruleForMode("PER_UNIT", cluster, 1).children).toEqual({ TRUE_FALSE: table });
-    expect(missingValues(cluster)).toEqual([]);
-    expect(missingValues({ ...cluster, children: { TRUE_FALSE: rule({ mode: "COUNT_TABLE", levels: [0, null] }) } })).toEqual(["children"]);
-    const body = toUpdateRequest(withRowRule(draftOf(scoring), "b1", cluster, null), scoring.revision);
-    expect(body.rows?.[0]).toEqual({
-      blockId: "b1",
-      rule: { mode: "WHOLE_ITEM", points: 6, wrongPoints: 0, blankPoints: 0, children: { TRUE_FALSE: { mode: "COUNT_TABLE", levels: [0, 1, 2, 3, 6], blankPoints: 0 } } },
-      needsReview: false,
+  it("nút chia đều theo tỷ lệ sinh đúng bảng cho câu 2, 3, 4 đáp án đúng", () => {
+    expect(proportionalTables(0.25)).toEqual({
+      2: [0.125, 0.25],
+      3: [0.0833, 0.1667, 0.25],
+      4: [0.0625, 0.125, 0.1875, 0.25],
     });
   });
 });
 
-describe("ô điểm", () => {
+describe("ví dụ THPTQG Toán (mục 6) & kế thừa / ghi đè trực tiếp", () => {
+  it("3 + 4 + 3 = 10 khi ghi đè Phần III 0,5; bỏ ghi đè lập tức lệch 8,5 / 10", () => {
+    const scoring = thptqgMathScoring();
+    const initial = draftOf(scoring);
+    expect(isDraftDirty(initial, draftOf(scoring))).toBe(false);
+
+    const liveCells1 = evaluateLiveCells(scoring, initial);
+    const liveUnits1 = evaluateLiveUnits(scoring, liveCells1);
+    expect(liveUnits1[0]).toMatchObject({ actualTotal: 10, targetScale: 10, scaleMatch: true, hasOverride: true });
+
+    // Bỏ ghi đè Phần III → kế thừa mặc định 0,25 → 12*0,25 + 4*1 + 6*0,25 = 8,5 / 10
+    const reverted = removeOverrideForCell(initial, scoring.cells[2]!);
+    expect(isDraftDirty(reverted, initial)).toBe(true);
+    const liveCells2 = evaluateLiveCells(scoring, reverted);
+    const liveUnits2 = evaluateLiveUnits(scoring, liveCells2);
+    expect(liveCells2[2]).toMatchObject({ overridden: false, maxPerQuestion: 0.25, cellMax: 1.5 });
+    expect(liveUnits2[0]).toMatchObject({ actualTotal: 8.5, targetScale: 10, scaleMatch: false, hasOverride: false });
+  });
+
+  it("chế độ Tổng điểm phần (PART_TOTAL) tự chia đều: GDCD 26 câu = 5,2 đ → 0,2 đ/câu", () => {
+    const scoring = thptqgMathScoring();
+    scoring.cells = [
+      makeCell({ cellKey: "p1|SINGLE_CHOICE", partId: "p1", requiredCount: 26, effectiveRule: FIXED_025, defaultRule: FIXED_025 }),
+    ];
+    scoring.units = [makeUnit({ questionCount: 26, targetScale: 5.2 })];
+    scoring.overrides = [];
+    const next = upsertOverride(draftOf(scoring), {
+      scope: "PART",
+      partId: "p1",
+      subjectCode: "TOAN",
+      questionType: "SINGLE_CHOICE",
+      rule: { ...FIXED_025, points: null },
+      ruleTemplateCode: null,
+      inputMode: "PART_TOTAL",
+      partTotal: 5.2,
+      status: "OFFICIAL",
+      source: "GDCD",
+    });
+    const cells = evaluateLiveCells(scoring, next);
+    const units = evaluateLiveUnits(scoring, cells);
+    expect(cells[0]).toMatchObject({ maxPerQuestion: 0.2, cellMax: 5.2, inputMode: "PART_TOTAL", overridden: true });
+    expect(units[0]).toMatchObject({ actualTotal: 5.2, scaleMatch: true });
+    expect(splitExact(5.2, 26)).toBe(true);
+    expect(splitExact(1, 3)).toBe(false);
+  });
+
+  it("IRT (V-ACT): không kiểm tra tổng câu, luôn khớp thang theo partMaxPoints", () => {
+    const irtRule = rule({ mode: "IRT", partMaxPoints: 300, blankPoints: 0 });
+    const scoring = thptqgMathScoring();
+    scoring.setupMode = "BY_PART";
+    scoring.kindDefaults = [
+      {
+        questionType: "SINGLE_CHOICE",
+        rule: irtRule,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "OFFICIAL",
+        source: "V-ACT ĐHQG TP.HCM",
+        usedByUnitCount: 1,
+        overriddenUnitCount: 0,
+        revision: 1,
+      },
+    ];
+    scoring.cells = [
+      makeCell({
+        cellKey: "p1|SINGLE_CHOICE",
+        unitId: "p1",
+        partId: "p1",
+        requiredCount: 60,
+        effectiveRule: irtRule,
+        defaultRule: irtRule,
+        maxPerQuestion: null,
+        cellMax: 300,
+      }),
+    ];
+    scoring.units = [makeUnit({ unitId: "p1", name: "Sử dụng ngôn ngữ", questionCount: 60, actualTotal: 300, targetScale: 300, irt: true })];
+    scoring.overrides = [];
+    const liveUnits = evaluateLiveUnits(scoring, evaluateLiveCells(scoring, draftOf(scoring)));
+    expect(liveUnits[0]).toMatchObject({ irt: true, scaleMatch: true, targetScale: 300 });
+  });
+
+  it("H-SCA Tiếng Anh (Lead #7): Nghe (35) và Đọc (40) tách 2 phần riêng, không gộp thang 10", () => {
+    const fixed1 = rule({ mode: "FIXED_POINTS", points: 1, wrongPoints: 0, blankPoints: 0 });
+    const scoring = thptqgMathScoring();
+    scoring.setupMode = "BY_PART";
+    scoring.source = {
+      kindCode: "HSCA",
+      kindName: "H-SCA",
+      templateCode: "HSCA_SUBJECT_ANH",
+      templateLabel: "H-SCA Tiếng Anh",
+      scope: "SUBJECT",
+      partCode: null,
+      subjectCode: "ANH",
+      structureYear: null,
+      migrated: false,
+    };
+    scoring.kindDefaults = [
+      {
+        questionType: "SINGLE_CHOICE",
+        rule: FIXED_025,
+        ruleTemplateCode: null,
+        ruleTemplateName: null,
+        status: "CONVENTION",
+        source: "Quy ước luyện tập H-SCA",
+        usedByUnitCount: 2,
+        overriddenUnitCount: 2,
+        revision: 1,
+      },
+    ];
+    scoring.cells = [
+      makeCell({
+        cellKey: "p-nghe|ANH|SINGLE_CHOICE",
+        unitId: "p-nghe",
+        partId: "p-nghe",
+        partName: "Nghe",
+        subjectCode: "ANH",
+        requiredCount: 35,
+        onPaperCount: 35,
+        effectiveRule: fixed1,
+        defaultRule: FIXED_025,
+        level: "PART_OVERRIDE",
+        maxPerQuestion: 1,
+        cellMax: 35,
+        overridden: true,
+      }),
+      makeCell({
+        cellKey: "p-doc|ANH|SINGLE_CHOICE",
+        unitId: "p-doc",
+        partId: "p-doc",
+        partName: "Đọc",
+        partOrder: 1,
+        subjectCode: "ANH",
+        requiredCount: 40,
+        onPaperCount: 40,
+        effectiveRule: fixed1,
+        defaultRule: FIXED_025,
+        level: "PART_OVERRIDE",
+        maxPerQuestion: 1,
+        cellMax: 40,
+        overridden: true,
+      }),
+    ];
+    scoring.units = [
+      makeUnit({ unitId: "p-nghe", unitKind: "PART", name: "Nghe", subjectCodes: ["ANH"], questionCount: 35, actualTotal: 35, targetScale: 35 }),
+      makeUnit({ unitId: "p-doc", unitKind: "PART", name: "Đọc", subjectCodes: ["ANH"], questionCount: 40, actualTotal: 40, targetScale: 40 }),
+    ];
+    scoring.overrides = [
+      { scope: "PART", partId: "p-nghe", subjectCode: "ANH", questionType: "SINGLE_CHOICE", rule: fixed1, ruleTemplateCode: null, inputMode: "PER_QUESTION", partTotal: null, status: "CONVENTION", source: "HSCA_SUBJECT_ANH" },
+      { scope: "PART", partId: "p-doc", subjectCode: "ANH", questionType: "SINGLE_CHOICE", rule: fixed1, ruleTemplateCode: null, inputMode: "PER_QUESTION", partTotal: null, status: "CONVENTION", source: "HSCA_SUBJECT_ANH" },
+    ];
+    scoring.examTotal = null;
+    scoring.examTargetScale = null;
+
+    const liveUnits = evaluateLiveUnits(scoring, evaluateLiveCells(scoring, draftOf(scoring)));
+    expect(liveUnits).toHaveLength(2);
+    expect(liveUnits[0]).toMatchObject({ name: "Nghe", actualTotal: 35, targetScale: 35, scaleMatch: true });
+    expect(liveUnits[1]).toMatchObject({ name: "Đọc", actualTotal: 40, targetScale: 40, scaleMatch: true });
+  });
+
+  it("đánh dấu đã kiểm tra (needsReview) và ánh xạ đúng payload toUpdateRequest", () => {
+    const scoring = thptqgMathScoring();
+    scoring.cells[0]!.needsReview = true;
+    const saved = draftOf(scoring);
+    const reviewed = markCellReviewed(saved, "p1|SINGLE_CHOICE");
+    expect(isDraftDirty(reviewed, saved)).toBe(true);
+    const body = toUpdateRequest(reviewed, scoring.revision);
+    expect(body.expectedRevision).toBe(3);
+    expect(body.reviewedCellKeys).toEqual(["p1|SINGLE_CHOICE"]);
+    expect(body.overrides).toHaveLength(1);
+    expect(body.overrides?.[0]).toMatchObject({ scope: "PART", partId: "p3", questionType: "SHORT_ANSWER" });
+  });
+
+  it("khôi phục ghi đè cấp môn chưa lưu trên bản nháp khi truyền effectiveLevel", () => {
+    const scoring = thptqgMathScoring();
+    const subjectDraft = upsertOverride(draftOf(scoring), {
+      scope: "SUBJECT",
+      partId: null,
+      subjectCode: "TOAN",
+      questionType: "SINGLE_CHOICE",
+      rule: FIXED_050,
+      ruleTemplateCode: null,
+      inputMode: "PER_QUESTION",
+      partTotal: null,
+      status: "CONVENTION",
+      source: null,
+    });
+    const scCell = scoring.cells.find((c) => c.questionType === "SINGLE_CHOICE")!;
+    const live = evaluateLiveCells(scoring, subjectDraft).find((lc) => lc.cell.cellKey === scCell.cellKey)!;
+    expect(live.level).toBe("SUBJECT_OVERRIDE");
+    const restored = removeOverrideForCell(subjectDraft, scCell, live.level);
+    expect(restored.overrides.some((o) => o.scope === "SUBJECT")).toBe(false);
+  });
+});
+
+describe("công cụ quy tắc và ô nhập thập phân", () => {
+  it("kiểm tra giá trị thiếu, phương thức hợp lệ và chuyển đổi phương thức", () => {
+    expect(missingValues(null)).toEqual(["mode"]);
+    expect(missingValues(FIXED_025)).toEqual([]);
+    expect(missingValues(rule({ mode: "IRT", partMaxPoints: null }))).toEqual(["partMaxPoints"]);
+    expect(modesForQuestionType("ESSAY")).toEqual(["MANUAL"]);
+    expect(modesForQuestionType("MULTIPLE_CHOICE")).toEqual(["MULTI_ANSWER", "ALL_OR_NOTHING"]);
+    expect(modesForQuestionType("SINGLE_CHOICE")).toEqual(["FIXED_POINTS", "IRT"]);
+    expect(maxPerQuestion(TF_BGD, 4)).toBe(1);
+    expect(ruleForMode("COUNT_TABLE", null, 4).levels).toEqual([0, null, null, null, null]);
+  });
+
   it("nhận phẩy hoặc chấm, tối đa 4 chữ số lẻ; âm chỉ khi cho phép", () => {
     expect(parseDecimal("")).toBeNull();
     expect(parseDecimal("0,25")).toBe(0.25);
@@ -223,5 +496,28 @@ describe("ô điểm", () => {
     expect(parseDecimal("0.12345")).toBeUndefined();
     expect(parseDecimal("-0,25")).toBeUndefined();
     expect(parseDecimal("-0,25", true)).toBe(-0.25);
+  });
+
+  it("PART_TOTAL trên MULTI_ANSWER quy tỷ lệ bảng điểm và hasInvalidRuleShape chặn lỗi hình dạng", () => {
+    const hscaMulti = rule({
+      mode: "MULTI_ANSWER",
+      points: null,
+      multiAnswer: {
+        tables: { 2: [0.125, 0.25], 3: [0.125, 0, 0.25], 4: [0.125, 0, 0, 0.25] },
+        wrongPolicy: "ZERO_QUESTION",
+        wrongPenalty: null,
+        nonNegative: true,
+      },
+      blankPoints: 0,
+    });
+    const scaled = applyPartTotalRule(hscaMulti, "PART_TOTAL", 2.5, 5);
+    expect(scaled?.points).toBe(0.5);
+    expect(scaled?.multiAnswer?.tables[2]).toEqual([0.25, 0.5]);
+    expect(previewRuleScore(scaled, { correctSelected: 2, wrongSelected: 0, totalCorrect: 2 }).earned).toBe(0.5);
+    expect(previewRuleScore(scaled, { correctSelected: 1, wrongSelected: 0, totalCorrect: 2 }).earned).toBe(0.25);
+
+    expect(hasInvalidRuleShape(rule({ mode: "FIXED_POINTS", points: 0, wrongPoints: 0, blankPoints: 0 }), 1)).toBe(true);
+    expect(hasInvalidRuleShape(rule({ mode: "COUNT_TABLE", levels: [0, 0.5, 0.25, 0.5, 1] }), 4)).toBe(true);
+    expect(hasInvalidRuleShape(TF_BGD, 4)).toBe(false);
   });
 });

@@ -783,7 +783,7 @@ class ItemGraderTest {
                 QuestionType.MULTIPLE_CHOICE,
                 legacyMc,
                 new AnswerValue.MultipleChoice(List.of("a")),
-                vn.unicom.thi360.exam.spi.ScoringRule.whole(new BigDecimal("1")),
+                vn.unicom.thi360.exam.spi.ScoringRule.allOrNothing(new BigDecimal("1")),
                 new BigDecimal("1"),
                 GradingPolicy.standard());
         assertThat(mcRes.outcome()).isEqualTo(ItemOutcome.WRONG);
@@ -800,7 +800,7 @@ class ItemGraderTest {
                 QuestionType.TRUE_FALSE,
                 legacyTf,
                 new AnswerValue.TrueFalse(Map.of("s1", true, "s2", false, "s3", true, "s4", true)),
-                vn.unicom.thi360.exam.spi.ScoringRule.whole(new BigDecimal("1")),
+                vn.unicom.thi360.exam.spi.ScoringRule.allOrNothing(new BigDecimal("1")),
                 new BigDecimal("1"),
                 GradingPolicy.standard());
         assertThat(tfWhole.outcome()).isEqualTo(ItemOutcome.WRONG);

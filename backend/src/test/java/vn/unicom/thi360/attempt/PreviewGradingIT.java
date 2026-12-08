@@ -155,6 +155,14 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                       {"id":"b-es","name":"ES","questionType":"ESSAY","manualGrading":true,"questionCount":2}
                     ]}]}]
                 """.formatted(subject.code()), 3);
+        insertScoring(examId, """
+                [{"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"SINGLE_CHOICE",
+                  "inputMode":"PER_QUESTION","status":"OFFICIAL",
+                  "rule":{"mode":"FIXED_POINTS","points":1,"wrongPoints":0,"blankPoints":0}},
+                 {"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"ESSAY",
+                  "inputMode":"PER_QUESTION","status":"OFFICIAL",
+                  "rule":{"mode":"MANUAL","points":5}}]
+                """.formatted(subject.code(), subject.code()));
 
         UUID previewId = generatePreview(examId);
 
@@ -719,10 +727,13 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                   "sections":[{"id":"s1","subjectCode":"%s","questionCount":1,
                     "blocks":[{"id":"b1","name":"MC","questionType":"MULTIPLE_CHOICE","questionCount":1,"requiredPointsPerQuestion":1}]}],"options":[]}]
                 """.formatted(subject.code()), 1);
-        // UNI-3061: the exam's scoring gives half the points to one of the two correct options.
+        // UNI-1744 v2: the exam's scoring gives half the points to one of the two correct options.
         insertScoring(bcaExam, """
-                [{"blockId":"b1","rule":{"mode":"MULTI_ANSWER","points":1,
-                  "multiAnswer":{"oneCorrect":0.5,"missing":0.5,"mixed":0}}}]""");
+                [{"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"MULTIPLE_CHOICE",
+                  "inputMode":"PER_QUESTION","status":"CONVENTION",
+                  "rule":{"mode":"MULTI_ANSWER","points":1,
+                    "multiAnswer":{"tables":{"2":[0.5,1]},"wrongPolicy":"ZERO_QUESTION","nonNegative":true},"blankPoints":0}}]
+                """.formatted(subject.code()));
         jdbc.update("UPDATE exam.exam SET max_score = 1.0 WHERE id = ?", bcaExam);
         UUID bcaPreview = generatePreview(bcaExam);
         JsonNode bcaRes = gradeOk(
@@ -866,12 +877,17 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
                       "blocks":[{"id":"b2","name":"MC 1pt","questionType":"MULTIPLE_CHOICE","questionCount":1,"requiredPointsPerQuestion":1.0}]}
                   ]}]
                 """.formatted(s1.code(), s2.code()), 2);
-        // UNI-3061: partial credit for two of three correct options is a level of the exam's scoring.
+        // UNI-1744 v2: partial credit for two of three correct options is a level in the exam's multi-answer table.
         insertScoring(vsatExam, """
-                [{"blockId":"b1","rule":{"mode":"MULTI_ANSWER","points":3,
-                  "multiAnswer":{"oneCorrect":1,"missing":2,"mixed":0}}},
-                 {"blockId":"b2","rule":{"mode":"MULTI_ANSWER","points":1,
-                  "multiAnswer":{"oneCorrect":0.3333,"missing":0.6667,"mixed":0}}}]""");
+                [{"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"MULTIPLE_CHOICE",
+                  "inputMode":"PER_QUESTION","status":"CONVENTION",
+                  "rule":{"mode":"MULTI_ANSWER","points":3,
+                    "multiAnswer":{"tables":{"3":[1,2,3]},"wrongPolicy":"ZERO_QUESTION","nonNegative":true},"blankPoints":0}},
+                 {"scope":"PART","partId":"p1","subjectCode":"%s","questionType":"MULTIPLE_CHOICE",
+                  "inputMode":"PER_QUESTION","status":"CONVENTION",
+                  "rule":{"mode":"MULTI_ANSWER","points":1,
+                    "multiAnswer":{"tables":{"3":[0.3333,0.6667,1]},"wrongPolicy":"ZERO_QUESTION","nonNegative":true},"blankPoints":0}}]
+                """.formatted(s1.code(), s2.code()));
 
         UUID previewId = generatePreview(vsatExam);
         Map<String, Object> answers = new LinkedHashMap<>();
@@ -1018,9 +1034,9 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
         return examId;
     }
 
-    private void insertScoring(UUID examId, String rowsJson) {
+    private void insertScoring(UUID examId, String overridesJson) {
         jdbc.update("insert into exam.exam_scoring (exam_id, sheet) values (?, cast(? as jsonb))",
-                examId, "{\"rows\":" + rowsJson + "}");
+                examId, "{\"overrides\":" + overridesJson + "}");
     }
 
     private Subject createSubject() {
