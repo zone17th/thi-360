@@ -1,0 +1,28 @@
+name: Build enrolled Duo product
+on:
+  push:
+    branches: [ci/UNI-3032-enrolled-duo-product]
+permissions:
+  contents: read
+jobs:
+  build-only:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - name: Build exact app without running any tests or starting a simulator
+        working-directory: e2e/fixtures/duo-exact-product
+        run: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          python3 -B build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-original-duo-app
+          path: e2e/fixtures/duo-exact-product/sealed/
+          if-no-files-found: error
+          retention-days: 1

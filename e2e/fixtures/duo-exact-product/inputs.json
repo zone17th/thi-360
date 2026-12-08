@@ -1,0 +1,15 @@
+{
+  "product": "cd2b1b8a63799f0eb9ceda9e47f448fe8863fb3c",
+  "sourceObjects": {
+    "apps/ios": "bdceecde338a3e12778e0a1004c073caeaa35a60",
+    "contracts/mobile": "ca250ec03c61e7cb265c122fda6686900171bbe0",
+    "docs/specs/fixtures/rich-text-samples.json": "4e4cd15e6dc2be6844ad9be90a92d969374eb122"
+  },
+  "device": "45579884-99BC-4338-B231-FC6B2D344CE3",
+  "enrollment": {
+    "certificateSHA256": "cc478d0709106ffaceabbfbccd685be2b9aec11c1da9b53ca05a5515bf928002",
+    "apiOrigin": "http://127.0.0.1:24106",
+    "issuer": "https://127.0.0.1:24842/presentation"
+  },
+  "testSha256": "24ece9cecadee31cdbd1394ade5a1bc127abf6275ab6ab7271bc193660ea7241"
+}
