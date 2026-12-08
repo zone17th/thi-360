@@ -2,6 +2,7 @@ package vn.unicom.thi360.catalog.application;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +30,17 @@ import vn.unicom.thi360.catalog.spi.CatalogGroupKind;
 import vn.unicom.thi360.catalog.spi.CatalogItemRefView;
 import vn.unicom.thi360.catalog.spi.CatalogItemView;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
+import vn.unicom.thi360.catalog.spi.CatalogReadScope;
 import vn.unicom.thi360.catalog.spi.CatalogStatus;
 @Service
-public class CatalogLookupImpl implements CatalogLookup {
+public class CatalogLookupImpl implements CatalogLookup, CatalogReadScope {
 
     private final CatalogGroupRepository catalogGroupRepository;
     private final CatalogItemRepository catalogItemRepository;
     private final CatalogSupportDao catalogSupportDao;
     private final CatalogQueryService catalogQueryService;
     private final JdbcTemplate jdbcTemplate;
+    private final ThreadLocal<Map<Read, Object>> scopedReads = new ThreadLocal<>();
 
     public CatalogLookupImpl(
             CatalogGroupRepository catalogGroupRepository,
@@ -49,6 +53,41 @@ public class CatalogLookupImpl implements CatalogLookup {
         this.catalogSupportDao = catalogSupportDao;
         this.catalogQueryService = catalogQueryService;
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public <T> T call(Supplier<T> work) {
+        if (scopedReads.get() != null) {
+            return work.get();
+        }
+        scopedReads.set(new HashMap<>());
+        try {
+            return work.get();
+        } finally {
+            scopedReads.remove();
+        }
+    }
+
+    private record Read(String method, Object arguments) {
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> T scoped(String method, Object arguments, Supplier<T> read) {
+        Map<Read, Object> reads = scopedReads.get();
+        if (reads == null) {
+            return read.get();
+        }
+        Read key = new Read(method, arguments);
+        if (reads.containsKey(key)) {
+            return (T) reads.get(key);
+        }
+        T value = read.get();
+        // Every caller in the scope gets the same instance; a list must not change under the next one.
+        if (value instanceof List<?> list) {
+            value = (T) List.copyOf(list);
+        }
+        reads.put(key, value);
+        return value;
     }
 
     @Override
@@ -66,19 +105,29 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (normGroup == null) {
             return List.of();
         }
+        return scoped("listActiveGroupItems", normGroup, () -> activeGroupItems(normGroup));
+    }
+
+    private List<CatalogItemView> activeGroupItems(String normGroup) {
         CatalogGroup group = catalogGroupRepository.findByCodeNormalized(normGroup).orElse(null);
         if (group == null || group.getStatus() != CatalogStatus.ACTIVE) {
             return List.of();
         }
+        // Same shape as listGroupItems (UNI-3043, UNI-3047): a correlated NOT EXISTS on the table lets the planner read
+        // the whole group again for every item.
         String sql =
                 """
+                WITH inactive AS MATERIALIZED (
+                    SELECT anc.path FROM catalog.catalog_item anc
+                    WHERE anc.group_id = ? AND anc.status <> 1
+                )
                 SELECT n.id, n.code, n.code_normalized, n.value, n.name_vi, n.name_en, n.status,
                        n.is_system, n.parent_id, n.depth, n.path
                 FROM catalog.catalog_item n
                 WHERE n.group_id = ?
-                  AND\s"""
-                        + CatalogSupportDao.ACTIVE_EFFECTIVE_ITEM_PREDICATE
-                        + " ORDER BY n.display_order ASC, n.code_normalized ASC, n.id ASC";
+                  AND n.status = 1
+                  AND NOT EXISTS (SELECT 1 FROM inactive anc WHERE n.path LIKE anc.path || '%')
+                ORDER BY n.display_order ASC, n.code_normalized ASC, n.id ASC""";
         return jdbcTemplate.query(
                 sql,
                 (rs, rowNum) -> new CatalogItemView(
@@ -96,6 +145,7 @@ public class CatalogLookupImpl implements CatalogLookup {
                         rs.getObject("parent_id", UUID.class),
                         rs.getShort("depth"),
                         rs.getString("path")),
+                group.getId(),
                 group.getId());
     }
 
@@ -106,6 +156,10 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (normGroup == null) {
             return List.of();
         }
+        return scoped("listGroupItems", normGroup, () -> groupItems(normGroup));
+    }
+
+    private List<CatalogItemView> groupItems(String normGroup) {
         CatalogGroup group = catalogGroupRepository.findByCodeNormalized(normGroup).orElse(null);
         if (group == null || group.getStatus() != CatalogStatus.ACTIVE) {
             return List.of();
@@ -182,6 +236,10 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (normGroup == null) {
             return List.of();
         }
+        return scoped("listCurrentCombinations", normGroup, () -> currentCombinations(normGroup));
+    }
+
+    private List<CatalogCombinationView> currentCombinations(String normGroup) {
         CatalogGroup group = catalogGroupRepository.findByCodeNormalized(normGroup).orElse(null);
         if (group == null
                 || group.getStatus() != CatalogStatus.ACTIVE
@@ -258,6 +316,10 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (normGroup == null || normItem == null) {
             return Optional.empty();
         }
+        return scoped("findActiveItem", List.of(normGroup, normItem), () -> activeItem(normGroup, normItem));
+    }
+
+    private Optional<CatalogItemView> activeItem(String normGroup, String normItem) {
         CatalogGroup group = catalogGroupRepository.findByCodeNormalized(normGroup).orElse(null);
         if (group == null || group.getStatus() != CatalogStatus.ACTIVE) {
             return Optional.empty();
@@ -282,6 +344,10 @@ public class CatalogLookupImpl implements CatalogLookup {
         if (id == null) {
             return Optional.empty();
         }
+        return scoped("findItem", id, () -> item(id));
+    }
+
+    private Optional<CatalogItemView> item(UUID id) {
         CatalogItem item = catalogItemRepository.findById(id).orElse(null);
         if (item == null) {
             return Optional.empty();
