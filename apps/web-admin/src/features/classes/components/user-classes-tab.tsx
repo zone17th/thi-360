@@ -288,6 +288,7 @@ export function UserClassesTab({
           columns={currentColumns}
           data={currentClasses}
           getRowId={(row) => row.classId}
+          rowHref={(row) => `/classes/${row.classId}`}
           cards={currentCards}
           empty={
             <EmptyState
@@ -309,6 +310,7 @@ export function UserClassesTab({
           columns={historyColumns}
           data={history}
           getRowId={(row) => row.id}
+          rowHref={(row) => `/classes/${row.classId}`}
           cards={historyCards}
           empty={
             <EmptyState
