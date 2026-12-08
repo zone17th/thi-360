@@ -50,11 +50,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: >-
-          ./mvnw -B -ntp verify
-          "-Dtest=${{ steps.sel.outputs.unit }}"
-          "-Dit.test=${{ steps.sel.outputs.it }}"
-          -Dsurefire.failIfNoSpecifiedTests=false
-          -Dfailsafe.failIfNoSpecifiedTests=false
+      - run: ./mvnw -B -ntp verify -Dmaven.test.failure.ignore=true
+      - name: Fail on any unit or integration test failure
+        run: |
+          bad=$(grep -l -E '<(failure|error)[ >]' target/surefire-reports/*.xml target/failsafe-reports/*.xml 2>/dev/null || true)
+          if [ -n "$bad" ]; then echo "$bad" | sed 's#.*/TEST-##; s#\.xml$##'; exit 1; fi
       - run: diff -u ../packages/api-client/openapi.json target/openapi.json
       - run: diff -u ../contracts/mobile/openapi-mobile.json target/openapi-mobile.json

@@ -102,6 +102,7 @@ export function flags(scope,kind) {
     scope[kind].map(n=>'-only-testing:'+target+'/'+n);
 }
 export function fromGit(repo,base,head,isPR) {
+  if (process.env.CI_FULL_RUN) return {fallback:"full CI run (ci-only commit)"};
   if (![base,head].every(x=>/^[a-f0-9]{40}$/.test(x) && !/^0+$/.test(x))) return {fallback:'no comparison revision'};
   const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
   const start=isPR?git('merge-base',base,head).trim():base;

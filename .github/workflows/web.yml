@@ -45,5 +45,5 @@ jobs:
       - name: Unit tests (affected only)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm exec turbo run test --filter=!@thi360/e2e --concurrency=1 -- --changed="$BASE_SHA" --passWithNoTests
+        run: pnpm exec turbo run test --filter=!@thi360/e2e --concurrency=1 -- --passWithNoTests
       - run: pnpm build
