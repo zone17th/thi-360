@@ -1,7 +1,7 @@
 import { UiStringsProvider } from "@thi360/ui";
 import { APP_TIME_ZONE, INTL_FORMATS, normalizeUiLocale, resolveIntlLocale } from "@thi360/web-kit/preferences";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IntlErrorCode, NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages, IntlError } from "next-intl";
@@ -18,14 +18,13 @@ import { mapIssue } from "../review-api";
 import { childPositionField, formTarget, isTsaTargetField } from "../subject-forms/navigation";
 import { EXAM_ID, EXAM_PATH, FakeServer, checkResultWire, examDetailWire } from "./fake-exams-server";
 import { byTextContent } from "./text-content";
-import { bootTsa } from "./tsa-payload-harness";
-import { readingBlockId, readingParts, tsaReadingReference } from "./tsa-reading-harness";
+import { bootTsa, patchTsaReference } from "./tsa-payload-harness";
 
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
   const actual = await importOriginal();
   const { getContentReferenceFixture } = await import("@/test/fixtures/content-reference");
   const getContentReference = async (locale?: "vi" | "en") =>
-    tsaReadingReference(await getContentReferenceFixture(locale), locale ?? "vi");
+    patchTsaReference(await getContentReferenceFixture(locale), locale ?? "vi");
   return { ...actual, getContentReference, defaultContentApiDeps: { getContentReference } };
 });
 
@@ -334,44 +333,12 @@ describe("AC-1 (TSA AC 51): bước 4 hiện lỗi TSA và điều hướng theo
     });
   });
 
-  it("D-118: mở ExamStructureView với ?block=<bid>&field=childConditions:10 thì focus nằm trong hàng vị trí 10, không phải hàng 1", async () => {
-    const parts = readingParts();
-    const blockId = readingBlockId(parts);
-    bootTsa({ templateCode: "TSA_PART_READING", parts });
-    window.history.replaceState(
-      null,
-      "",
-      `/exams/${EXAM_ID}/structure?block=${blockId}&field=${encodeURIComponent(childPositionField(10))}`,
-    );
-
+  it("bản Đọc hiểu TSA cũ có childConditions mở đúng môn bằng thiết lập đầy đủ kèm thông báo (uniworkos 1764)", async () => {
+    const parts = tsaExamWire().parts!;
+    bootTsa({ parts: parts as unknown as Record<string, unknown>[] });
+    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-van&from=review`);
     renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
-
-    await waitFor(() => {
-      expect(document.querySelector(`[data-form-row-editor='${blockId}']`)).not.toBeNull();
-    });
-
-    const table = document.querySelector<HTMLElement>(`[data-tsa-reading-positions='${blockId}']`)!;
-    const row1 = table.querySelector<HTMLElement>('tr[data-tsa-position="1"]')!;
-    const row10 = table.querySelector<HTMLElement>('tr[data-tsa-position="10"]')!;
-    expect(row10).toHaveAttribute("data-form-field", "childConditions:10");
-
-    await waitFor(() => {
-      expect(row10.contains(document.activeElement)).toBe(true);
-    });
-    expect(row1.contains(document.activeElement)).toBe(false);
-  });
-
-  it("dùng liên kết từ bước 4 để đặt tiêu điểm và làm nổi đúng vị trí con sau khi mở trình sửa dòng", async () => {
-    const parts = readingParts();
-    const id = readingBlockId(parts);
-    bootTsa({ templateCode: "TSA_PART_READING", parts });
-    window.history.replaceState(null, "", `/exams/${EXAM_ID}/structure?section=sec-van&row=${id}&field=childConditions%3A10&from=review`);
-    renderWithProviders(<ExamStructureView examId={EXAM_ID} />);
-    await waitFor(() => {
-      const field = document.querySelector('[data-form-field="childConditions:10"]');
-      expect(field).toHaveAttribute("data-review-highlight");
-      expect(field?.contains(document.activeElement)).toBe(true);
-    });
+    expect(await screen.findByTestId("full-form-notice")).toHaveAttribute("data-reason", "POSITION_CONDITION");
   });
 
   it("lỗi dòng chuyên đề của bản Hóa lưu theo cách cũ mở đúng môn bằng thiết lập đầy đủ kèm thông báo (UNI-3060)", async () => {

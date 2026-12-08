@@ -132,13 +132,13 @@ const KIND_RULES: Readonly<Record<SubjectFormExamKind, KindRule>> = {
     rows: ["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "VAN", "ANH"],
   },
   TSA: {
-    enforcement: "REFERENCE_WITH_APPLY",
+    enforcement: "FIXED_REQUIRED",
     combinedMatrix: "NONE",
-    percent: { MATRIX: "NONE", ROWS: "COUNT_OR_PERCENT" },
-    hideGrade: [],
-    // Toán và Khoa học dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu giữ danh sách dòng.
-    matrix: ["TOAN", "LY", "HOA", "SINH"],
-    rows: ["VAN"],
+    percent: { MATRIX: "NONE", ROWS: "NONE" },
+    hideGrade: ["VAN"],
+    // Cả 5 môn TSA dùng ma trận như Toán HSA (uniworkos 1764); Đọc hiểu không khai khối lớp (R-4).
+    matrix: ["TOAN", "VAN", "LY", "HOA", "SINH"],
+    rows: [],
   },
 };
 
@@ -169,10 +169,10 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     gradeMixedColumn: kind === "VACT" && subject === "TOAN",
     ...(limited ? { setCount: { ...SCIENCE_SET_COUNT }, shortAnswerMin: SCIENCE_LIMITS[subject]! } : {}),
     flexibleSets: kind === "VACT" && subject === "TOAN",
-    mapidFlow: !matrix && (kind === "TSA" || ROW_RULE_SUBJECTS.includes(subject)) ? "ROW_RULES" : "HSA_RULES",
+    mapidFlow: !matrix && ROW_RULE_SUBJECTS.includes(subject) ? "ROW_RULES" : "HSA_RULES",
     setSource: matrix && (kind === "VACT" || (kind === "BCA" && subject === "SU")),
     rowsEditable:
-      kind === "TSA" && !matrix ? "FULL" : subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
+      !matrix && subject === "VAN" ? "ADD_AND_REMOVE" : kind === "HSCA" && subject === "ANH" ? "ADD_AND_SPLIT" : "NONE",
     rowsRemovable: !matrix && subject === "ANH" && ROW_ADJUSTED_KINDS.includes(kind),
     rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
   };

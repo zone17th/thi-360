@@ -1,52 +1,81 @@
-import { describe, expect, it } from "vitest";
-import { formBlockingIssues } from "../subject-forms/blocking";
-import { answerQuotaRule } from "../subject-forms/tsa/answer-quotas";
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { getContentReferenceFixture } from "@/test/fixtures/content-reference";
+import { renderWithProviders } from "@/test/render";
+import type { ContentReference } from "@/features/content/types";
+import { mapParts } from "../api-mapping";
+import type { SectionContext } from "../components/exam-structure-draft";
 import { KIND_PANELS } from "../subject-forms/kind-panels";
-import type { SubjectFormPins } from "../subject-forms/selection";
-import type { ExamKindStructureRules, ExamSection } from "../types";
-import { block, part as buildPart, section as buildSection } from "./subject-form-builders";
+import { MatrixForm } from "../subject-forms/matrix-form";
+import { createRawInputStore } from "../subject-forms/raw-input-store";
+import { selectAllSubjectForms } from "../subject-forms/selection";
+import { standardExam } from "./subject-form-builders";
+import { tsaTemplateWire } from "./tsa-payload-harness";
 
-/** D-127: luật danh sách chỉ tiêu dạng nối sau luật riêng của Đọc hiểu TSA; Toán và Khoa học TSA dùng ma trận như HSA (UNI-3060), không có điểm cắm. */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const TSA_RULES: ExamKindStructureRules = {
-  maxBlocksPerPart: 60,
-  pointsPerQuestion: 1,
-  answerTypes: ["SINGLE_CHOICE", "TRUE_FALSE", "SHORT_ANSWER", "MATCHING"],
-};
-
-const duplicateQuotas = (id: string, subject: string): ExamSection =>
-  buildSection(id, subject, [block(`${id}-r`, { questionType: "SINGLE_CHOICE", questionCount: 10 })], {
-    questionCount: 10,
-    answerQuotas: {
-      unit: "COUNT",
-      items: [
-        { answerType: "SHORT_ANSWER", value: 5, answerFormats: ["DECIMAL"] },
-        { answerType: "SHORT_ANSWER", value: 5, answerFormats: ["DECIMAL", "INTEGER"] },
-      ],
-    },
-  });
-
-describe("D-127 (1): luật danh sách chỉ tiêu dạng ở Đọc hiểu TSA", () => {
-  it("VAN: hai mục Trả lời ngắn tập giao nhau chặn lưu tại answerQuotas", () => {
-    const sec = duplicateQuotas("s-VAN", "VAN");
-    const pinnedForms: SubjectFormPins = { [sec.id]: { form: "ROWS", notice: false } };
-    const issues = formBlockingIssues({ exam: { kind: "TSA", buildMode: "STANDARD" } as never, draft: [buildPart("p", [sec])], pinnedForms, rawInputs: [], scope: "SUBJECT", rules: TSA_RULES });
-    expect(issues.filter((issue) => issue.field === "answerQuotas").map((issue) => issue.code)).toEqual(["ANSWER_QUOTA_DUPLICATE"]);
-  });
-
-  it.each(["TOAN", "LY", "HOA", "SINH"])("%s: môn ma trận không có điểm cắm của kỳ", (subject) => {
+/** UNI-1764 (08/12): cả 5 môn TSA dùng ma trận như Toán HSA, không có điểm cắm riêng của kỳ. */
+describe("KIND_PANELS & MatrixForm của TSA (UNI-1764)", () => {
+  it.each(["TOAN", "VAN", "LY", "HOA", "SINH"])("TSA:%s không có điểm cắm riêng", (subject) => {
     expect(KIND_PANELS.TSA?.[subject]).toBeUndefined();
   });
 
-  it("kỳ khác không có điểm cắm nên danh sách trùng không qua luật này", () => {
-    const sec = duplicateQuotas("s-hsa", "LY");
-    const issues = formBlockingIssues({ exam: { kind: "HSA", buildMode: "STANDARD" } as never, draft: [buildPart("p", [sec])], pinnedForms: { [sec.id]: { form: "ROWS", notice: false } }, rawInputs: [] });
-    expect(issues.some((issue) => issue.field === "answerQuotas")).toBe(false);
-  });
+  it("cả 5 môn của mẫu TSA_FULL mở MatrixForm, mặc định Không giới hạn MAPID, Bắt buộc (FIXED_REQUIRED), VAN ẩn Khối lớp", async () => {
+    const parts = mapParts(tsaTemplateWire("TSA_FULL").structure.parts);
+    const selected = selectAllSubjectForms(standardExam("TSA"), parts);
+    const reference: ContentReference = await getContentReferenceFixture();
+    const axes = {
+      grades: reference.grades.map((grade) => grade.code),
+      difficulties: reference.difficulties.map((difficulty) => difficulty.code),
+    };
 
-  it("luật riêng của môn đứng trước luật danh sách", () => {
-    const rules = KIND_PANELS.TSA!.VAN!.rowRules;
-    expect(rules.length).toBeGreaterThan(1);
-    expect(rules.at(-1)).toBe(answerQuotaRule);
+    const subjects: string[] = [];
+    for (const part of parts) {
+      for (const section of part.sections) {
+        subjects.push(section.subjectCode);
+        expect(selected[section.id], `select ${section.subjectCode}`).toEqual({ form: "MATRIX", notice: false });
+
+        const context: SectionContext = {
+          part,
+          option: null,
+          section,
+          location: { partId: part.id, optionId: null, sectionId: section.id },
+        };
+        const view = renderWithProviders(
+          <MatrixForm
+            context={context}
+            subjectName={section.subjectCode}
+            axes={axes}
+            labels={{ grade: (value) => value, difficulty: (value) => value }}
+            reference={reference}
+            onChange={() => undefined}
+            examId="exam-tsa"
+            examKind="TSA"
+            rawInputs={createRawInputStore()}
+          />,
+        );
+
+        // Không gắn MAPID mặc định: chế độ "Không giới hạn MAPID" được chọn.
+        expect(screen.getByTestId("mapid-mode-all")).toBeChecked();
+        expect(screen.queryByRole("radio", { name: /Theo vị trí của mẫu/i })).toBeNull();
+        expect(screen.queryByRole("radio", { name: /Theo phân bổ tùy chỉnh/i })).toBeNull();
+
+        // FIXED_REQUIRED như Toán HSA: không có nút bật/tắt "Áp dụng khi sinh đề", chỉ có nhãn Bắt buộc.
+        expect(screen.queryByText(/Áp dụng khi sinh đề/i)).toBeNull();
+        expect(screen.getAllByText("Bắt buộc").length).toBeGreaterThan(0);
+
+        if (section.subjectCode === "VAN") {
+          expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).toBeNull();
+          expect(screen.getByRole("heading", { level: 4, name: "Độ khó" })).toBeInTheDocument();
+          expect(screen.getByDisplayValue("Bài đọc")).toBeInTheDocument();
+        } else {
+          expect(screen.getByRole("heading", { level: 4, name: "Khối lớp" })).toBeInTheDocument();
+          expect(screen.getByRole("heading", { level: 4, name: "Độ khó" })).toBeInTheDocument();
+        }
+
+        view.unmount();
+      }
+    }
+    expect(subjects).toEqual(["TOAN", "VAN", "LY", "HOA", "SINH"]);
   });
 });

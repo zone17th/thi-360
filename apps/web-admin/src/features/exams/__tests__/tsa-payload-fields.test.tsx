@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { getExamKindRules } from "../api";
@@ -9,7 +9,6 @@ import { boot, openStructure, qdaParts, type Wire } from "./subject-form-harness
 import {
   diffTsaWire,
   openTsaMatrixAndSaveUnchanged,
-  openTsaRowsAndSaveUnchanged,
   patchTsaReference,
   tsaTemplateWire,
   type TsaTemplateCode,
@@ -32,14 +31,15 @@ beforeEach(() => {
 });
 
 /**
- * Bài đủ ba phần lưu theo cách thiết lập cũ (trước UNI-3060): Toán theo vị trí, Toán dòng theo tỷ lệ, Vật lý chùm trong khoảng và
- * bảng chuyên đề; Đọc hiểu là của mẫu hiện hành. Đủ 14 trường B1.
+ * Bài đủ ba phần lưu theo cách thiết lập cũ (trước uniworkos 1764): Toán theo vị trí, Toán dòng theo tỷ lệ, Đọc hiểu có
+ * điều kiện vị trí câu con và MAPID gắn dòng, Vật lí chùm trong khoảng và bảng chuyên đề; Hóa giữ ma trận hiện hành để lưu từ Hóa. Đủ 14 trường B1.
  */
 function compositeAllB1Parts(): Wire[] {
   const fullParts = tsaTemplateWire("TSA_FULL").structure.parts as unknown as Wire[];
-  const legacy = structuredClone(legacySections) as unknown as Record<"positionMath" | "percentMath" | "rangeScienceLy", Wire>;
+  const legacy = structuredClone(legacySections) as unknown as Record<"positionMath" | "percentMath" | "rangeScienceLy" | "legacyReading", Wire>;
   legacy.percentMath.id = "custom-toan-b1";
   fullParts[0]!.sections = [legacy.positionMath, legacy.percentMath];
+  fullParts[1]!.sections = [legacy.legacyReading];
   const sciences = fullParts[2]!.sections as Wire[];
   sciences[0] = legacy.rangeScienceLy;
   const fullMath = fullParts[0]!;
@@ -131,21 +131,20 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
   ];
 
   it.each(TEMPLATE_CASES)(
-    "$templateCode ($subjectCode): mở đúng form (DS cho Đọc hiểu, MT cho Toán và Khoa học), không dirty và thân PUT giống hệt bản nạp",
+    "$templateCode ($subjectCode): mở đúng form MT như Toán HSA, không mặc định MAPID, không dirty và thân PUT giống hệt bản nạp",
     async ({ templateCode, subjectCode }) => {
-      const open = subjectCode === "VAN" ? openTsaRowsAndSaveUnchanged : openTsaMatrixAndSaveUnchanged;
-      const result = await open({ templateCode, subjectCode });
+      const result = await openTsaMatrixAndSaveUnchanged({ templateCode, subjectCode });
       expect(diffTsaWire(result.loadedParts, result.sentParts)).toEqual([]);
     },
     30_000,
   );
 
-  it("bản lưu theo cách cũ có đủ 14 trường B1: lưu từ Đọc hiểu giữ nguyên từng trường của các môn cũ, và đỏ khi bỏ bất kỳ trường nào", async () => {
+  it("bản lưu theo cách cũ có đủ 14 trường B1: lưu từ Hóa giữ nguyên từng trường của các môn cũ (kể cả Đọc hiểu cũ), và đỏ khi bỏ bất kỳ trường nào", async () => {
     const parts = compositeAllB1Parts();
-    const { loadedParts, sentParts } = await openTsaRowsAndSaveUnchanged({
+    const { loadedParts, sentParts } = await openTsaMatrixAndSaveUnchanged({
       templateCode: "TSA_FULL",
       parts,
-      subjectCode: "VAN",
+      subjectCode: "HOA",
     });
 
     expect(diffTsaWire(loadedParts, sentParts)).toEqual([]);
@@ -199,8 +198,31 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
       itemShape: { statementsIn: [3, 4] },
     });
 
-    const readingSection = full.parts[1]!.sections![0]!;
-    expect(readingSection.blocks?.[0]?.childConditions?.[0]).toMatchObject({
+    const wireFull = tsaTemplateWire("TSA_FULL");
+    for (const part of wireFull.structure.parts ?? []) {
+      for (const section of part.sections ?? []) {
+        expect(section.mapidMode).toBeUndefined();
+        expect(section.mapidRules).toBeUndefined();
+      }
+    }
+
+    const templateReading = full.parts[1]!.sections![0]!;
+    expect(templateReading.blocks?.[0]).toMatchObject({
+      questionType: "QUESTION_SET",
+      questionCount: 20,
+      setCount: 2,
+      setSize: 10,
+    });
+    expect(templateReading.blocks?.[0]?.childConditions).toBeUndefined();
+    expect(templateReading.matrix?.byGrade).toEqual([]);
+    expect(templateReading.matrix?.byDifficulty).toEqual([
+      { code: "NB", value: 4 },
+      { code: "TH", value: 8 },
+      { code: "VD", value: 8 },
+    ]);
+
+    const legacyReading = legacyFull.parts[1]!.sections![0]!;
+    expect(legacyReading.blocks?.[0]?.childConditions?.[0]).toMatchObject({
       from: 1,
       to: 1,
       answerType: "SINGLE_CHOICE",
@@ -208,7 +230,7 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
       difficultyCode: "TH",
       label: "Ý chính, chủ đề của bài/đoạn",
     });
-    expect(readingSection.blocks?.[0]?.childConditions?.[2]).toMatchObject({
+    expect(legacyReading.blocks?.[0]?.childConditions?.[2]).toMatchObject({
       from: 3,
       to: 3,
       answerType: "TRUE_FALSE",
@@ -255,7 +277,7 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
     expect(customSection.blocks?.map((block) => block.questionPercent)).toEqual([50, 27.5, 17.5, 5]);
   });
 
-  it("GET /exam-kinds trả structureRules của TSA (chỉ TSA có); hook useExamKindRules chỉ gọi ở TSA và không gọi ở kỳ khác", async () => {
+  it("GET /exam-kinds trả structureRules của TSA; khi cả 5 môn TSA dùng ma trận như HSA thì useExamKindRules không gọi thừa ở mọi kỳ", async () => {
     const { server } = boot({ kind: "QDA", parts: qdaParts() });
     server.on("GET", EXAM_KINDS_PATH, { status: 200, body: examKindsWire() });
 
@@ -280,9 +302,7 @@ describe("TSA AC-5 / TSA AC 47: giữ nguyên toàn bộ trường B1 qua tải 
     structureView.unmount();
 
     renderWithProviders(<KindRulesProbe kind="TSA" />);
-    await waitFor(() => expect(server.calls("GET", EXAM_KINDS_PATH)).toHaveLength(callsBeforeOther + 1));
-    await waitFor(() =>
-      expect(JSON.parse(screen.getByTestId("kind-rules").textContent ?? "null")).toEqual(TSA_STRUCTURE_RULES),
-    );
+    expect(screen.getByTestId("kind-rules")).toHaveTextContent("null");
+    expect(server.calls("GET", EXAM_KINDS_PATH)).toHaveLength(callsBeforeOther);
   });
 });

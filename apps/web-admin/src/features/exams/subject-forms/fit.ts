@@ -45,7 +45,7 @@ export interface FitContext {
 
 const FITS: FitResult = { fits: true };
 
-const CHILD_CONDITION_PAIRS: readonly string[] = ["SP2E:ANH", "VSAT:ANH", "TSA:VAN"];
+const CHILD_CONDITION_PAIRS: readonly string[] = ["SP2E:ANH", "VSAT:ANH"];
 
 const unfit = (reason: FitReason): FitResult => ({ fits: false, reason });
 

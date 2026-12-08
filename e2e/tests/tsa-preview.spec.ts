@@ -258,12 +258,21 @@ function buildTsaSourceDrafts(leaves: Readonly<Record<string, string>>): Questio
     }
   }
 
-  const readingBlock = template.structure.parts[1]!.sections[0]!.blocks[0]!;
-  const conditions = readingBlock.childConditions ?? [];
+  // Đọc hiểu dùng MT như Toán HSA (uniworkos 1764): 2 bài đọc × 10 câu con, độ khó cấp môn (NB 4, TH 8, VD 8 → mỗi bài 2 NB, 4 TH, 4 VD).
+  const readingSection = template.structure.parts[1]!.sections[0]!;
+  const readingBlock = readingSection.blocks[0]!;
+  const readingSetSize = Number(readingBlock.setSize ?? 10);
+  const readingSetCount = Number(readingBlock.setCount ?? 2);
+  const perSetLevels = expandDim(
+    (readingSection.matrix?.byDifficulty ?? []).map((item) => ({
+      code: item.code,
+      value: Math.round(item.value / readingSetCount),
+    })),
+  );
   for (let copy = 1; copy <= 4; copy += 1) {
-    const children = conditions.map((cond, idx) => {
-      const childType = cond.answerType ?? "SINGLE_CHOICE";
-      const diff = cond.difficultyCode ?? "TH";
+    const children = Array.from({ length: readingSetSize }, (_, idx) => {
+      const childType = idx === 2 || idx === 7 ? "TRUE_FALSE" : idx === 9 ? "MATCHING" : "SINGLE_CHOICE";
+      const diff = perSetLevels[idx] ?? "TH";
       return {
         type: childType,
         content: `<p>${UNIT_LABEL}TSA Reading set ${copy} child ${idx + 1} ${RUN_ID}</p>`,

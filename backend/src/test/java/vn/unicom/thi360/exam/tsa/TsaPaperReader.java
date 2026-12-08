@@ -110,7 +110,8 @@ final class TsaPaperReader {
 
         void assertValidTsaShape() {
             assertThat(type).as("question %s TSA allowed type", number).isIn(ALLOWED_TSA_UNIT_TYPES);
-            assertThat(points).as("question %s points", number).isEqualByComparingTo(BigDecimal.ONE);
+            // UNI-3061 + UNI-1764: điểm bài thi lấy theo biểu điểm (1 điểm/câu), không lọc theo question.points
+            // của ngân hàng; khi TSA không gắn MAPID mặc định, nguồn Toán có thể lấy cả câu Toán mang points khác 1.
             if (type == QuestionType.SINGLE_CHOICE) {
                 assertThat(optionCount).as("question %s option count", number).isEqualTo(4);
             } else if (type == QuestionType.TRUE_FALSE) {
@@ -174,7 +175,7 @@ final class TsaPaperReader {
         return Set.copyOf(codes);
     }
 
-    static void assertMathMatrix(List<NumberedQuestion> mathUnits, Set<String> mapidCodes, long seed) {
+    static void assertMathMatrix(List<NumberedQuestion> mathUnits, long seed) {
         assertThat(mathUnits).as("seed %d math units", seed).hasSize(40);
         Map<QuestionType, Integer> types = new HashMap<>();
         Map<String, Integer> grades = new HashMap<>();
@@ -182,8 +183,6 @@ final class TsaPaperReader {
         for (NumberedQuestion unit : mathUnits) {
             assertThat(unit.subjectCode()).isEqualTo("TOAN");
             assertThat(unit.rootType()).isNotEqualTo(QuestionType.QUESTION_SET);
-            assertThat(unit.matchesAnyKnowledgeCode(mapidCodes))
-                    .as("seed %d math question %d MAPID %s", seed, unit.number(), unit.ancestorNodeCodes()).isTrue();
             types.merge(unit.type(), 1, Integer::sum);
             grades.merge(unit.ownGradeCode(), 1, Integer::sum);
             levels.merge(unit.ownLevelCode(), 1, Integer::sum);

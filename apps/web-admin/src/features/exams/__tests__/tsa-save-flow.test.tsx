@@ -8,7 +8,6 @@ import {
   CHECK,
   openStructure,
   putCalls,
-  sectionsOf,
   STRUCTURE,
   TEMPLATES,
   wireBlock,
@@ -68,16 +67,17 @@ function setupTsaTwoSubjects(putHandlers?: Handler[]) {
   return { server, state };
 }
 
-describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và lỗi tải luật kỳ", () => {
+describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp và lỗi 500/412 trên ma trận TSA", () => {
   it("Kiểm tra cấu trúc phản ánh thay đổi ở hai môn và không gửi PUT", async () => {
     const user = userEvent.setup();
     const { server } = setupTsaTwoSubjects();
     openStructure("?section=sec-van");
-    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
+    const vanCount = await screen.findByRole("textbox", { name: "Số câu của Đọc hiểu 1" });
 
-    // Sửa Đọc hiểu (DS): thêm dòng 1 câu để đủ 20/20 (từ 19 -> 20).
-    await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
-    // Chuyển sang HOA (MT như Toán HSA, UNI-3060) và sửa số câu để HOA thành 14/13 (vượt 1 câu).
+    // Sửa Đọc hiểu (MT như Toán HSA): đổi từ 19 -> 20 để đủ 20/20.
+    await user.clear(vanCount);
+    await user.type(vanCount, "20");
+    // Chuyển sang HOA (MT như Toán HSA) và sửa số câu để HOA thành 14/13 (vượt 1 câu).
     await user.click(screen.getByRole("button", { name: /HOA/ }));
     const hoaCount = await screen.findByRole("textbox", { name: "Số câu của Hóa 1" });
     await user.clear(hoaCount);
@@ -91,11 +91,13 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
   });
 
   it("bấm Tiếp tục hai lần liền trong cùng tick chỉ gửi đúng một PUT", async () => {
+    const user = userEvent.setup();
     const { server } = setupTsaTwoSubjects();
     server.hold("PUT", STRUCTURE);
     openStructure("?section=sec-van");
-    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    await userEvent.setup().click(screen.getByRole("button", { name: "Thêm dòng" }));
+    const vanCount = await screen.findByRole("textbox", { name: "Số câu của Đọc hiểu 1" });
+    await user.clear(vanCount);
+    await user.type(vanCount, "20");
 
     const continueBtn = screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" });
     fireEvent.click(continueBtn);
@@ -115,14 +117,15 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     ]);
 
     openStructure("?section=sec-van");
-    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
+    const vanCount = await screen.findByRole("textbox", { name: "Số câu của Đọc hiểu 1" });
+    await user.clear(vanCount);
+    await user.type(vanCount, "20");
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     const errBanner = await screen.findByTestId("structure-save-error");
     expect(errBanner).toHaveTextContent("Không lưu được cấu trúc");
     expect(routerMock.push).not.toHaveBeenCalled();
-    expect(document.querySelectorAll("[data-form-row]")).toHaveLength(2);
+    expect(vanCount).toHaveValue("20");
     expect(putCalls(server)[0]!.body).toMatchObject({ expectedRevision: 7 });
 
     await user.click(within(errBanner).getByRole("button", { name: "Thử lại" }));
@@ -139,13 +142,14 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     ]);
 
     openStructure("?section=sec-van");
-    await screen.findByRole("heading", { name: "Các dòng lấy câu" });
-    await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
+    const vanCount = await screen.findByRole("textbox", { name: "Số câu của Đọc hiểu 1" });
+    await user.clear(vanCount);
+    await user.type(vanCount, "20");
 
     await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
     const errBanner = await screen.findByTestId("structure-save-error");
     expect(errBanner).toHaveTextContent("Bài thi vừa được người khác sửa");
-    expect(document.querySelectorAll("[data-form-row]")).toHaveLength(2);
+    expect(vanCount).toHaveValue("20");
     expect(routerMock.push).not.toHaveBeenCalled();
 
     await user.click(within(errBanner).getByRole("button", { name: "Thử lại" }));
@@ -153,40 +157,19 @@ describe("AC-4: luồng kiểm tra, lưu, chống bấm đúp, lỗi 500/412 và
     expect(putCalls(server)[0]!.body).toMatchObject({ expectedRevision: 7 });
     expect(putCalls(server)[1]!.body).toMatchObject({ expectedRevision: 7 });
     expect(routerMock.push).not.toHaveBeenCalled();
-    expect(document.querySelectorAll("[data-form-row]")).toHaveLength(2);
+    expect(vanCount).toHaveValue("20");
   });
 
-  it("tải lỗi /exam-kinds vẫn mở màn, báo lỗi kèm Thử lại và chặn lưu cho tới khi tải lại thành công; 9 kỳ không hỏi /exam-kinds", async () => {
-    const user = userEvent.setup();
-    const { server } = boot({
+  it("cả TSA và 9 kỳ không gọi thừa /api/v1/admin/exam-kinds ở màn Cấu trúc", async () => {
+    const tsa = boot({
       kind: "TSA",
       parts: [wirePart([wireSection("sec-van", "VAN", [wireBlock("v-1", { name: "Đọc hiểu", questionCount: 20 })], { questionCount: 20 })])],
     });
-    server.on(
-      "GET",
-      "/api/v1/admin/exam-kinds",
-      { status: 500, body: { code: "ERR" } },
-      { status: 200, body: [{ code: "TSA", structureRules: TSA_RULES }] },
-    );
-
     const tsaRender = openStructure("?section=sec-van");
-    expect(await screen.findByRole("heading", { name: "Các dòng lấy câu" })).toBeInTheDocument();
-    const rulesErr = await screen.findByTestId("kind-rules-error");
-    expect(rulesErr).toHaveTextContent("Không tải được quy định cấu trúc");
-
-    await user.click(screen.getByRole("button", { name: "Thêm dòng" }));
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    expect(putCalls(server)).toHaveLength(0);
-
-    await user.click(within(rulesErr).getByRole("button", { name: "Thử lại" }));
-    await waitFor(() => expect(screen.queryByTestId("kind-rules-error")).toBeNull());
-
-    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
-    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
-    expect((sectionsOf(putCalls(server)[0]!.body)["sec-van"]!.blocks as Wire[]).length).toBe(2);
+    expect(await screen.findByRole("textbox", { name: "Số câu của Đọc hiểu" })).toBeInTheDocument();
+    expect(tsa.server.calls("GET", "/api/v1/admin/exam-kinds")).toHaveLength(0);
     tsaRender.unmount();
 
-    // Đối chứng 9 kỳ: không gửi GET /api/v1/admin/exam-kinds.
     const qda = boot({ kind: "QDA" });
     openStructure("?section=sec-van");
     await screen.findByRole("heading", { name: "Các dòng lấy câu" });

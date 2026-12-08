@@ -29,8 +29,8 @@ const TABLE: ReadonlyArray<readonly [string, string, "M" | "D"]> = [
   ["VSAT", "DIA", "D"], ["VSAT", "VAN", "D"], ["VSAT", "ANH", "D"],
 ];
 
-/** Năm cặp của kỳ TSA (TSA R-9), nối sau 75 cặp; Toán và Khoa học dùng ma trận như Toán HSA (UNI-3060). */
-const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "M"], ["TSA", "VAN", "D"], ["TSA", "LY", "M"], ["TSA", "HOA", "M"], ["TSA", "SINH", "M"]];
+/** Năm cặp của kỳ TSA: cả 5 môn dùng ma trận như Toán HSA (uniworkos 1764). */
+const TSA_TABLE: typeof TABLE = [["TSA", "TOAN", "M"], ["TSA", "VAN", "M"], ["TSA", "LY", "M"], ["TSA", "HOA", "M"], ["TSA", "SINH", "M"]];
 
 describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
   it("bảng viết tay có đúng 80 cặp (75 cặp cũ và năm cặp TSA), không trùng", () => {
@@ -49,17 +49,17 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(listed.toSorted()).toEqual([...TABLE, ...TSA_TABLE].map(([kind, subject]) => `${kind}:${subject}`).toSorted());
   });
 
-  it("TSA: Toán và Khoa học là MT như Toán HSA (quy tắc MAPID của môn, không nhập %); Đọc hiểu DS FULL, nhập %, quy tắc riêng từng dòng, không phải môn Ngữ văn tự cộng thang (TSA R-9, D-7, UNI-3060)", () => {
+  it("TSA: cả 5 môn dùng MT như Toán HSA (Bắt buộc cố định, quy tắc MAPID của môn, không nhập %); Đọc hiểu ẩn khối lớp và không phải môn Ngữ văn tự cộng thang (uniworkos 1764)", () => {
     for (const subject of ["TOAN", "LY", "HOA", "SINH"]) {
-      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
+      expect(subjectFormFor("TSA", subject), subject).toMatchObject({ form: "MATRIX", enforcement: "FIXED_REQUIRED", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     }
-    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "ROWS", rowsEditable: "FULL", percentEntry: "COUNT_OR_PERCENT", combinedMatrix: "NONE", hideGrade: false, mapidFlow: "ROW_RULES" });
+    expect(subjectFormFor("TSA", "VAN")).toMatchObject({ form: "MATRIX", enforcement: "FIXED_REQUIRED", rowsEditable: "NONE", percentEntry: "NONE", combinedMatrix: "NONE", hideGrade: true, mapidFlow: "HSA_RULES", setSource: false, flexibleSets: false });
     expect(isLiteratureSection("TSA", "VAN")).toBe(false);
     for (const kind of ["BCA", "THPTQG"]) {
       expect(subjectFormFor(kind, "VAN")!.rowsEditable, kind).toBe("ADD_AND_REMOVE");
       expect(isLiteratureSection(kind, "VAN"), kind).toBe(true);
     }
-    expect(TABLE.filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "FULL")).toEqual([]);
+    expect([...TABLE, ...TSA_TABLE].filter(([kind, subject]) => subjectFormFor(kind, subject)!.rowsEditable === "FULL")).toEqual([]);
   });
 
   it("cấu hình theo kỳ: nhập %, mức áp dụng, bảng kết hợp (R-1, R-8, R-9, R-10, UNI-1729, UNI-1731)", () => {

@@ -2203,5 +2203,165 @@
         "requiredPointsPerQuestion": 1
       }
     ]
+  },
+  "legacyReading": {
+    "id": "457f0721-1afb-4f9b-857f-457f1dda6f9b",
+    "subjectCode": "VAN",
+    "questionCount": 20,
+    "mapidMode": "MATRIX",
+    "mapidRules": [
+      {
+        "id": "e62d1152-0aca-475c-a62d-e62d1b98375c",
+        "type": "SOURCE",
+        "groupId": "40336a84-2ee1-40f0-8033-4033446500f0",
+        "nodeIds": [],
+        "unresolved": [
+          {
+            "code": "VAN12-13282",
+            "name": "ĐGTD Bách Khoa"
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "40336a84-2ee1-40f0-8033-4033446500f0",
+        "name": "Đọc hiểu",
+        "questionType": "QUESTION_SET",
+        "questionCount": 20,
+        "setCount": 2,
+        "setSize": 10,
+        "requiredPointsPerQuestion": 1,
+        "childConditions": [
+          {
+            "from": 1,
+            "to": 1,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "TH",
+            "label": "Ý chính, chủ đề của bài/đoạn"
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "NB",
+            "label": "Thông tin chi tiết được nêu trực tiếp"
+          },
+          {
+            "from": 3,
+            "to": 3,
+            "nodeIds": [],
+            "answerType": "TRUE_FALSE",
+            "itemShape": {
+              "statementsIn": [
+                3,
+                4
+              ]
+            },
+            "difficultyCode": "TH",
+            "label": "Thông tin chi tiết – nhận định đúng/sai"
+          },
+          {
+            "from": 4,
+            "to": 4,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "NB",
+            "label": "Nghĩa của từ/thuật ngữ trong ngữ cảnh"
+          },
+          {
+            "from": 5,
+            "to": 5,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "TH",
+            "label": "Mục đích, chức năng của một đoạn/chi tiết"
+          },
+          {
+            "from": 6,
+            "to": 6,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "VD",
+            "label": "Cấu trúc lập luận, quan hệ giữa các ý"
+          },
+          {
+            "from": 7,
+            "to": 7,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "VD",
+            "label": "Suy luận thông tin không nêu trực tiếp"
+          },
+          {
+            "from": 8,
+            "to": 8,
+            "nodeIds": [],
+            "answerType": "TRUE_FALSE",
+            "itemShape": {
+              "statementsIn": [
+                3,
+                4
+              ]
+            },
+            "difficultyCode": "VD",
+            "label": "Đọc – so sánh số liệu, bảng biểu trong bài"
+          },
+          {
+            "from": 9,
+            "to": 9,
+            "nodeIds": [],
+            "answerType": "SINGLE_CHOICE",
+            "itemShape": {
+              "optionsIn": [
+                4
+              ]
+            },
+            "difficultyCode": "TH",
+            "label": "Thái độ, quan điểm của tác giả"
+          },
+          {
+            "from": 10,
+            "to": 10,
+            "nodeIds": [],
+            "answerType": "MATCHING",
+            "difficultyCode": "VD",
+            "label": "Hoàn thành đoạn tóm tắt"
+          }
+        ]
+      }
+    ]
   }
 }

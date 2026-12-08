@@ -8388,88 +8388,6 @@
           "skill": "Kỹ năng: {skill}"
         }
       },
-      "reading": {
-        "row": {
-          "title": "Bài đọc và điều kiện theo vị trí"
-        },
-        "setForm": {
-          "legend": "Cách khai chùm",
-          "FIXED": "Cỡ cố định",
-          "RANGED": "Chùm trong khoảng",
-          "FLEXIBLE": "Chỉ nhập tổng câu con"
-        },
-        "fixed": {
-          "setCount": "Số bài đọc",
-          "setSize": "Số câu con mỗi bài",
-          "total": "Tổng {count, number} câu con"
-        },
-        "flexible": {
-          "total": "Tổng số câu con"
-        },
-        "setFields": {
-          "invalidNumber": "Nhập số nguyên từ 0 trở lên",
-          "positiveNumber": "Nhập số nguyên từ 1 trở lên",
-          "required": "Nhập số cho ô này"
-        },
-        "positions": {
-          "title": "Điều kiện theo vị trí câu con",
-          "hint": "Áp cho từng bài đọc. Kỹ năng là nhãn hiển thị; hệ thống lọc theo dạng trả lời, độ khó và MAPID.",
-          "caption": "Điều kiện theo vị trí câu con của mỗi bài đọc",
-          "columns": {
-            "position": "Vị trí",
-            "skill": "Kỹ năng",
-            "answerType": "Dạng trả lời",
-            "difficulty": "Độ khó",
-            "mapid": "MAPID",
-            "actions": "Thao tác"
-          },
-          "position": "Vị trí {position, number}",
-          "outsideTag": "Ngoài cỡ chùm",
-          "skillAria": "Kỹ năng ở vị trí {position, number}",
-          "answerTypeAria": "Dạng trả lời ở vị trí {position, number}",
-          "difficultyAria": "Độ khó ở vị trí {position, number}",
-          "anyType": "Không giới hạn dạng",
-          "anyDifficulty": "Không giới hạn độ khó",
-          "pickMapid": "Chọn MAPID",
-          "pickMapidAria": "Chọn MAPID cho vị trí {position, number}",
-          "removeMapid": "Bỏ MAPID {code} ở vị trí {position, number}",
-          "pickerDescription": "Vị trí {position, number}: chọn được Chương, Bài hoặc Kiến thức.",
-          "remove": "Xóa điều kiện ở vị trí {position, number}",
-          "removeAll": "Bỏ mọi điều kiện vị trí",
-          "confirmTitle": "Bỏ mọi điều kiện vị trí?",
-          "confirmDescription": "{count, plural, other {# điều kiện theo vị trí câu con của dòng này sẽ bị xóa khỏi bản đang soạn.}}",
-          "confirmAction": "Bỏ điều kiện",
-          "skillNote": "Câu con thứ n của bài đọc phải là câu kỹ năng ở vị trí n.",
-          "fixedOnly": "Điều kiện vị trí chỉ dùng với cỡ chùm cố định."
-        },
-        "totals": {
-          "title": "Tổng theo điều kiện vị trí",
-          "item": "{label} {count, number}",
-          "byType": "Theo dạng trả lời: {items}",
-          "byDifficulty": "Theo độ khó: {items}",
-          "untyped": "{count, number} câu con chưa có điều kiện dạng",
-          "undifficult": "{count, number} câu con chưa có điều kiện độ khó",
-          "note": "Số tính từ điều kiện vị trí nhân số bài đọc; chỉ để đối chiếu."
-        },
-        "mapping": {
-          "badge": "Chờ mapping ({pending, number}/{total, number} mã)",
-          "hint": "Nguồn của dòng có mã MAPID chưa có trên hệ thống. Chọn lại nút ở quy tắc MAPID của dòng hoặc bỏ mã chờ.",
-          "code": "{code} – {name}",
-          "drop": "Bỏ mã {code}"
-        },
-        "errors": {
-          "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng câu {type} không dùng được ở kỳ thi này",
-          "CHILD_CONDITION_SIZE_FIXED": "Điều kiện vị trí cần cỡ chùm cố định",
-          "CHILD_CONDITION_OUT_OF_SET": "Điều kiện ở vị trí {positions} không còn tồn tại với cỡ {size, number}",
-          "CHILD_TYPE_COVERAGE": "Dạng trả lời chưa phủ vị trí {positions}",
-          "CHILD_DIFFICULTY_COVERAGE": "Độ khó chưa phủ vị trí {positions}",
-          "SET_SHAPE_MIXED": "Dòng chùm trong khoảng không khai thêm số chùm, cỡ chùm cố định",
-          "SET_RANGE_INVALID": "Nhập số từ {min, number} đến {max, number}, cận dưới không lớn hơn cận trên",
-          "SET_TOTAL_UNSPLITTABLE": "{reason, select, over {Tối đa {most, number} câu với {maxSets, number} chùm × {maxSize, number}} under {Tối thiểu {least, number} câu với {minSets, number} chùm × {minSize, number}} other {Không chia được {total, number} câu thành {sets} chùm cỡ {size}}}",
-          "ROW_PERCENT_NOT_ALLOWED": "Dòng của môn này không nhập số câu theo tỷ lệ",
-          "CHILD_ANSWER_TYPE_MIXED": "Dòng có điều kiện dạng theo vị trí phải để Dạng câu con là Mọi dạng"
-        }
-      },
       "rows": {
         "partName": {
           "MATH": "Tư duy Toán học",
@@ -8502,15 +8420,6 @@
         "resolvedCountHint": "Tính từ {percent, number}% mục tiêu của môn",
         "rulesLoadError": "Không tải được quy định cấu trúc của kỳ thi. Tải lại trước khi lưu thay đổi.",
         "setRangeQuantity": "{countMin, number}–{countMax, number} chùm × {sizeMin, number}–{sizeMax, number} ({total, number} câu)",
-        "setFields": {
-          "setCountLegend": "Khoảng số chùm",
-          "setCountMin": "Số chùm tối thiểu",
-          "setCountMax": "Số chùm tối đa",
-          "setSizeLegend": "Cỡ chùm (câu con mỗi chùm)",
-          "setSizeMin": "Cỡ chùm tối thiểu",
-          "setSizeMax": "Cỡ chùm tối đa",
-          "totalChildren": "Tổng số câu con"
-        },
         "matrixAllocatedUnknown": "Đã phân bổ — / — câu",
         "matrixAllocatedNoDenom": "Đã phân bổ {allocated, number} / — câu",
         "matrixMeterUnknown": "— trên — câu",
@@ -8523,86 +8432,6 @@
       "math": {
         "issues": {
           "percentDecimals": "Tỷ lệ chỉ nhận tối đa một chữ số thập phân."
-        },
-        "matrixUnit": {
-          "legendSubject": "Đơn vị của Khối lớp và Độ khó",
-          "unitCount": "Số câu",
-          "unitPercent": "Tỷ lệ %",
-          "confirmTitle": "Đổi ma trận sang {unit}?",
-          "confirmDescription": "Đổi đơn vị sẽ xóa số đã nhập của Khối lớp và Độ khó. Nhập lại trong vùng soạn rồi bấm Áp dụng; Hủy thì giữ số cũ.",
-          "confirm": "Đổi đơn vị",
-          "cancel": "Hủy",
-          "apply": "Áp dụng",
-          "draftTitle": "Nhập lại theo {unit}",
-          "draftHint": "Bản đang soạn chưa đổi cho tới khi bấm Áp dụng.",
-          "denominator": "Mẫu số {count, number} câu",
-          "denominatorUnknown": "Chưa có mẫu số",
-          "grade": "Khối lớp",
-          "difficulty": "Độ khó",
-          "percentTotal": "Tổng {total} %",
-          "percentTotalInvalid": "Tổng {total} %, cần đủ 100 %",
-          "converted": "= {count, number} câu",
-          "cellPercentAria": "{dimension} {label}, tỷ lệ %",
-          "cellCountAria": "{dimension} {label}, số câu",
-          "breach": "{level}: các dòng đã chia {rows, number}, trần của môn {cap, number} ({names})",
-          "problem": {
-            "format": "Nhập số hợp lệ.",
-            "decimals": "Tỷ lệ chỉ nhận tối đa một chữ số thập phân.",
-            "range": "Tỷ lệ không được lớn hơn 100."
-          }
-        }
-      },
-      "science": {
-        "quotas": {
-          "title": "Chỉ tiêu dạng trả lời",
-          "numericTerm": "Điền định lượng",
-          "unit": "Đơn vị: {unit}",
-          "unitCount": "Số câu",
-          "unitPercent": "Tỷ lệ %",
-          "switchUnit": "Đổi sang {unit}",
-          "empty": "Chưa có chỉ tiêu dạng trả lời.",
-          "add": "Thêm mục",
-          "type": "Dạng trả lời",
-          "typeAria": "Dạng trả lời của mục {position, number}",
-          "operator": "Toán tử",
-          "operatorAria": "Toán tử của mục {position, number}",
-          "operators": {
-            "EXACT": "Đúng",
-            "AT_LEAST": "Ít nhất"
-          },
-          "valueCount": "Số câu",
-          "valuePercent": "Tỷ lệ",
-          "valueCountAria": "Số câu của mục {position, number}",
-          "valuePercentAria": "Tỷ lệ % của mục {position, number}",
-          "convertedExact": "= {count, number} câu",
-          "convertedAtLeast": "≥ {count, number} câu",
-          "convertedUnknown": "—",
-          "removeAria": "Xóa mục {position, number}",
-          "formatsLegend": "Định dạng đáp án của mục {position, number}",
-          "formatsHint": "Để trống là mọi định dạng. Câu chưa đặt định dạng không vào mục có tập định dạng.",
-          "problem": {
-            "empty": "Nhập giá trị",
-            "format": "Nhập số",
-            "decimals": "Tỷ lệ tối đa một chữ số thập phân",
-            "range": "Tỷ lệ từ 0 đến 100"
-          },
-          "confirmTitle": "Đổi danh sách sang {unit}?",
-          "confirmDescription": "Đổi đơn vị sẽ xóa số đã nhập của danh sách. Nhập lại trong vùng soạn rồi bấm Áp dụng; Hủy thì giữ số cũ.",
-          "confirm": "Đổi đơn vị",
-          "cancel": "Hủy",
-          "apply": "Áp dụng",
-          "draftTitle": "Nhập lại danh sách theo {unit}",
-          "draftHint": "Bản đang soạn chưa đổi cho tới khi bấm Áp dụng.",
-          "denominator": "Mẫu số {count, number} câu",
-          "denominatorUnknown": "Chưa có mẫu số",
-          "errors": {
-            "STRUCTURE_FIELD_INVALID": "{problem, select, negative {Giá trị không được âm} percent {Tỷ lệ từ 0 đến 100, tối đa một chữ số thập phân} integer {Số câu phải là số nguyên} zero {Số câu phải từ 1} other {Giá trị không hợp lệ}}",
-            "KIND_ANSWER_TYPE_NOT_ALLOWED": "Dạng trả lời này không dùng ở kỳ TSA",
-            "ANSWER_QUOTA_DUPLICATE": "Hai mục cùng dạng có tập định dạng giao nhau",
-            "PERCENT_TOTAL_INVALID": "Tổng các mục \"Đúng\" là {available, number} %, cần {required, number} %",
-            "ANSWER_QUOTA_TOTAL_MISMATCH": "Tổng các mục sau quy đổi là {available, number} câu, môn có {required, number} câu",
-            "NUMERIC_ANSWER_REQUIRED": "Cần mục \"Điền định lượng\": Trả lời ngắn, Ít nhất {minimum, number} câu sau quy đổi, tập định dạng chỉ gồm Số nguyên, Số thập phân, Phân số"
-          }
         }
       }
     }

@@ -113,9 +113,12 @@ export function recomputeAnswerQuotas(quotas: AnswerQuotas | null, structure: Ma
   return { unit: "PERCENT", items: quotas.items.map((item, index) => ({ ...item, value: percents[index] ?? 0 })) };
 }
 
-/** Đồng bộ `answerQuotas` sau mọi thay đổi dòng thành phần; nếu có loại câu ngoài 3 loại chuẩn thì bỏ `answerQuotas` cấp mục để mỗi dòng tự quyết định loại câu. */
+/** Đồng bộ `answerQuotas` sau mọi thay đổi dòng thành phần; giữ nguyên chỉ tiêu dạng "Ít nhất" / có tập định dạng (ví dụ câu điền định lượng Khoa học TSA); nếu có loại câu ngoài 3 loại chuẩn thì bỏ `answerQuotas` cấp mục để mỗi dòng tự quyết định loại câu. */
 export function syncSectionAnswerQuotas(section: ExamSection, nextBlocks: readonly QuestionBlock[]): AnswerQuotas | null {
   if (section.answerQuotas === null) return null;
+  if (section.answerQuotas.items.some((item) => item.operator === "AT_LEAST" || (item.answerFormats?.length ?? 0) > 0)) {
+    return section.answerQuotas;
+  }
   const active = nextBlocks.filter((block) => !block.omitted);
   if (active.some((block) => !STANDARD_QUOTA_TYPES.has(block.questionType))) return null;
   return recomputeAnswerQuotas(section.answerQuotas, structureOf({ blocks: [...nextBlocks] }), section.questionCount);
