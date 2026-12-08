@@ -1179,7 +1179,7 @@
         "type" : "object"
       },
       "AssignClassExamsRequest" : {
-        "description" : "Yêu cầu giao một hoặc nhiều bài thi cho lớp học (UNI-2774)",
+        "description" : "Yêu cầu giao một hoặc nhiều bài thi hoặc bộ đề cho lớp học (UNI-2774, UNI-1785)",
         "properties" : {
           "attemptsGranted" : {
             "format" : "int32",
@@ -1191,7 +1191,16 @@
             "description" : "Tự động cấp cho học viên vào lớp sau; mặc định true",
             "type" : "boolean"
           },
+          "bundleIds" : {
+            "description" : "Danh sách mã bộ đề đang xuất bản cần giao (mỗi bài trong bộ sẽ được cấp cho lớp)",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "examIds" : {
+            "description" : "Danh sách mã bài thi lẻ cần giao (phải có ít nhất một bài thi hoặc một bộ đề)",
             "items" : {
               "format" : "uuid",
               "type" : "string"
@@ -1208,7 +1217,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attemptsGranted", "examIds", "resultView" ],
+        "required" : [ "attemptsGranted", "resultView" ],
         "type" : "object"
       },
       "AssignClassExamsResponse" : {
@@ -1226,6 +1235,70 @@
           }
         },
         "required" : [ "assignments", "totalGrantsCreated" ],
+        "type" : "object"
+      },
+      "AssignableBundleExamRef" : {
+        "description" : "Bài thi thành phần thuộc bộ đề có thể giao cho lớp học (UNI-1785)",
+        "properties" : {
+          "activeInClass" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "examId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "versionNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeInClass", "code", "examId", "name", "versionNo" ],
+        "type" : "object"
+      },
+      "AssignableBundleItem" : {
+        "description" : "Bộ đề đang xuất bản có thể chọn giao cho lớp học (UNI-1785)",
+        "properties" : {
+          "activeInClass" : {
+            "type" : "boolean"
+          },
+          "bundleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "defaultResultView" : {
+            "type" : "string"
+          },
+          "examCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "examKind" : {
+            "$ref" : "#/components/schemas/ExamKindRef"
+          },
+          "exams" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AssignableBundleExamRef"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "versionNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeInClass", "bundleId", "code", "defaultResultView", "examCount", "examKind", "exams", "name", "versionNo" ],
         "type" : "object"
       },
       "AssignableExamItem" : {
@@ -5203,6 +5276,16 @@
           },
           "autoGrantNewMembers" : {
             "type" : "boolean"
+          },
+          "bundleCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "bundleId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "bundleName" : {
+            "type" : [ "string", "null" ]
           },
           "classId" : {
             "format" : "uuid",
@@ -27030,6 +27113,157 @@
         "tags" : [ "Admin Classes" ]
       }
     },
+    "/api/v1/admin/classes/{classId}/assignable-bundles" : {
+      "get" : {
+        "operationId" : "listAssignableBundles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "classId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssignableBundleItem"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Danh sách các bộ đề đang xuất bản có thể giao cho lớp học",
+        "tags" : [ "Admin Classes" ]
+      }
+    },
     "/api/v1/admin/classes/{classId}/assignable-exams" : {
       "get" : {
         "operationId" : "listAssignableExams",
@@ -27492,7 +27726,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Giao một hoặc nhiều bài thi đang xuất bản cho lớp học",
+        "summary" : "Giao một hoặc nhiều bài thi hoặc bộ đề đang xuất bản cho lớp học",
         "tags" : [ "Admin Classes" ]
       }
     },

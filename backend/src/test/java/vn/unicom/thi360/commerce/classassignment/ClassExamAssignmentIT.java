@@ -64,6 +64,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
     private final List<UUID> createdClassIds = new ArrayList<>();
     private final List<UUID> createdUserIds = new ArrayList<>();
     private final List<UUID> createdExamIds = new ArrayList<>();
+    private final List<UUID> createdBundleIds = new ArrayList<>();
 
     @AfterEach
     void cleanup() {
@@ -123,6 +124,14 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         }
         createdUserIds.clear();
 
+        for (UUID bundleId : createdBundleIds) {
+            jdbc.update("DELETE FROM commerce.storefront_product WHERE bundle_id = ?", bundleId);
+            jdbc.update("DELETE FROM commerce.bundle_version WHERE bundle_id = ?", bundleId);
+            jdbc.update("DELETE FROM commerce.bundle_item WHERE bundle_id = ?", bundleId);
+            jdbc.update("DELETE FROM commerce.bundle WHERE id = ?", bundleId);
+        }
+        createdBundleIds.clear();
+
         for (UUID examId : createdExamIds) {
             examPort.withdraw(examId);
             jdbc.update("DELETE FROM commerce.storefront_product WHERE exam_id = ?", examId);
@@ -150,6 +159,26 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/v1/admin/classes/{classId}/assignable-exams", classId)
                         .with(asUser(Permissions.CLASS_VIEW)))
                 .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/admin/classes/{classId}/assignable-bundles", classId)
+                        .with(asUser(Permissions.CLASS_VIEW)))
+                .andExpect(status().isForbidden());
+
+        // Neither examIds nor bundleIds provided -> 400 CLASS_EXAM_TARGETS_REQUIRED
+        mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "examIds": [],
+                                  "bundleIds": [],
+                                  "attemptsGranted": 2,
+                                  "resultView": "FULL_SOLUTION"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CLASS_EXAM_TARGETS_REQUIRED"));
 
         // Missing Idempotency-Key -> 400 IDEMPOTENCY_KEY_REQUIRED
         mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
@@ -383,6 +412,288 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         assertThat(assignedAudits).isEqualTo(1);
         assertThat(updatedAudits).isEqualTo(1);
         assertThat(revokedAudits).isEqualTo(1);
+    }
+
+    @Test
+    void listAndAssignPublishedBundlesGrantsEveryMemberExamAndDeduplicatesOverlap() throws Exception {
+        String sfx = suffix();
+        UUID classId = createClass("CLS-BDL-" + sfx, "Lớp bộ đề HSA");
+        UUID student1 = createStudent("bdl1." + sfx);
+        UUID student2 = createStudent("bdl2." + sfx);
+        addMembers(classId, List.of(student1));
+
+        UUID exam1 = serveExam("EX-B1-" + sfx, "Đề Toán bộ đề", "PUBLISHED", true);
+        UUID exam2 = serveExam("EX-B2-" + sfx, "Đề Văn bộ đề", "PUBLISHED", true);
+        UUID exam3 = serveExam("EX-B3-" + sfx, "Đề lẻ bổ sung", "PUBLISHED", true);
+        UUID examWillDiscontinue = serveExam("EX-B4-" + sfx, "Đề sắp ngừng", "PUBLISHED", true);
+
+        UUID publishedBundleId = createAndPublishBundle(
+                "BDL-PUB-" + sfx, "Bộ đề HSA tổng hợp", List.of(exam1, exam2));
+        UUID draftBundleId = createBundleDraft(
+                "BDL-DRF-" + sfx, "Bộ đề nháp", List.of(exam1, exam3));
+        UUID unavailableBundleId = createAndPublishBundle(
+                "BDL-UNA-" + sfx, "Bộ đề có đề ngừng", List.of(exam1, examWillDiscontinue));
+
+        // Discontinue one component exam of unavailableBundleId after publish
+        discontinueServedExam(examWillDiscontinue, "EX-B4-" + sfx, "Đề sắp ngừng");
+
+        // Assignable bundles lists ONLY publishedBundleId (draft and unavailable are omitted)
+        MvcResult bundlesRes = mockMvc.perform(get("/api/v1/admin/classes/{classId}/assignable-bundles", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode bundlesJson = mapper.readTree(bundlesRes.getResponse().getContentAsString());
+        List<String> returnedBundleIds = new ArrayList<>();
+        JsonNode publishedNode = null;
+        for (JsonNode node : bundlesJson) {
+            String id = node.path("bundleId").asText();
+            returnedBundleIds.add(id);
+            if (publishedBundleId.toString().equals(id)) {
+                publishedNode = node;
+            }
+        }
+        assertThat(returnedBundleIds)
+                .contains(publishedBundleId.toString())
+                .doesNotContain(draftBundleId.toString(), unavailableBundleId.toString());
+        assertThat(publishedNode).isNotNull();
+        assertThat(publishedNode.path("examCount").asInt()).isEqualTo(2);
+        assertThat(publishedNode.path("activeInClass").asBoolean()).isFalse();
+        assertThat(publishedNode.path("defaultResultView").asText()).isEqualTo("FULL_SOLUTION");
+        assertThat(publishedNode.path("exams")).hasSize(2);
+
+        // Assigning draft bundle -> 409 CLASS_BUNDLE_NOT_PUBLISHED
+        mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "bundleIds": ["%s"],
+                                  "attemptsGranted": 2,
+                                  "resultView": "FULL_SOLUTION"
+                                }
+                                """.formatted(draftBundleId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CLASS_BUNDLE_NOT_PUBLISHED"));
+
+        // Assigning bundle with discontinued member exam -> 409 CLASS_BUNDLE_UNAVAILABLE
+        mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "bundleIds": ["%s"],
+                                  "attemptsGranted": 2,
+                                  "resultView": "FULL_SOLUTION"
+                                }
+                                """.formatted(unavailableBundleId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CLASS_BUNDLE_UNAVAILABLE"));
+
+        // Assign publishedBundle (exam1, exam2) + overlapping exam1 + standalone exam3 in one request
+        MvcResult assignRes = mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "bundleIds": ["%s"],
+                                  "examIds": ["%s", "%s"],
+                                  "attemptsGranted": 2,
+                                  "resultView": "FULL_SOLUTION",
+                                  "autoGrantNewMembers": true,
+                                  "note": "Giao bộ đề tuần 1"
+                                }
+                                """.formatted(publishedBundleId, exam1, exam3)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        JsonNode assignJson = mapper.readTree(assignRes.getResponse().getContentAsString());
+        assertThat(assignJson.path("assignments")).hasSize(3);
+        assertThat(assignJson.path("totalGrantsCreated").asInt()).isEqualTo(3);
+
+        UUID exam1AssignmentId = null;
+        for (JsonNode item : assignJson.path("assignments")) {
+            UUID exId = UUID.fromString(item.path("examId").asText());
+            if (exId.equals(exam1)) {
+                exam1AssignmentId = UUID.fromString(item.path("id").asText());
+                assertThat(item.path("bundleId").asText()).isEqualTo(publishedBundleId.toString());
+                assertThat(item.path("bundleCode").asText()).isEqualTo("BDL-PUB-" + sfx);
+                assertThat(item.path("bundleName").asText()).isEqualTo("Bộ đề HSA tổng hợp");
+            } else if (exId.equals(exam2)) {
+                assertThat(item.path("bundleId").asText()).isEqualTo(publishedBundleId.toString());
+                assertThat(item.path("bundleCode").asText()).isEqualTo("BDL-PUB-" + sfx);
+            } else if (exId.equals(exam3)) {
+                assertThat(item.path("bundleId").isNull()).isTrue();
+                assertThat(item.path("bundleCode").isNull()).isTrue();
+            }
+        }
+        assertThat(exam1AssignmentId).isNotNull();
+
+        // Student1 receives CLASS entitlements for all 3 exams
+        JsonNode s1Cards = myExams(student1);
+        assertThat(s1Cards).hasSize(3);
+        assertThat(s1Cards).allSatisfy(card -> {
+            assertThat(card.path("entitlementSource").asText()).isEqualTo("CLASS");
+            assertThat(card.path("attemptsLeft").asInt()).isEqualTo(2);
+        });
+
+        // Adding student2 automatically grants all 3 exams
+        addMembers(classId, List.of(student2));
+        JsonNode s2Cards = myExams(student2);
+        assertThat(s2Cards).hasSize(3);
+
+        // Assignable bundles now marks publishedBundleId as activeInClass = true
+        JsonNode bundlesAfterAssign = mapper.readTree(mockMvc.perform(
+                        get("/api/v1/admin/classes/{classId}/assignable-bundles", classId)
+                                .with(asUser(Permissions.CLASS_MODIFY)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        JsonNode activeBundle = null;
+        for (JsonNode node : bundlesAfterAssign) {
+            if (publishedBundleId.toString().equals(node.path("bundleId").asText())) {
+                activeBundle = node;
+            }
+        }
+        assertThat(activeBundle).isNotNull();
+        assertThat(activeBundle.path("activeInClass").asBoolean()).isTrue();
+
+        // Revoking one member exam flips bundle activeInClass back to false, removes unused exam1 from student1,
+        // and prevents newly added members from receiving the revoked exam while still granting active ones
+        mockMvc.perform(post(
+                                "/api/v1/admin/classes/{classId}/exam-assignments/{assignmentId}/revoke",
+                                classId,
+                                exam1AssignmentId)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Thu hồi 1 bài trong bộ\"}"))
+                .andExpect(status().isOk());
+
+        assertThat(myExams(student1)).hasSize(2);
+        UUID student3 = createStudent("bdl3." + sfx);
+        addMembers(classId, List.of(student3));
+        assertThat(myExams(student3)).hasSize(2);
+
+        JsonNode bundlesAfterRevoke = mapper.readTree(mockMvc.perform(
+                        get("/api/v1/admin/classes/{classId}/assignable-bundles", classId)
+                                .with(asUser(Permissions.CLASS_MODIFY)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        JsonNode partiallyActiveBundle = null;
+        for (JsonNode node : bundlesAfterRevoke) {
+            if (publishedBundleId.toString().equals(node.path("bundleId").asText())) {
+                partiallyActiveBundle = node;
+            }
+        }
+        assertThat(partiallyActiveBundle).isNotNull();
+        assertThat(partiallyActiveBundle.path("activeInClass").asBoolean()).isFalse();
+
+        // Assigning two overlapping published bundles in one request deduplicates shared member exams
+        UUID secondBundleId = createAndPublishBundle(
+                "BDL-PUB2-" + sfx, "Bộ đề HSA mở rộng", List.of(exam2, exam3));
+        UUID class2Id = createClass("CLS-BDL2-" + sfx, "Lớp bộ đề trùng bài");
+        UUID student4 = createStudent("bdl4." + sfx);
+        addMembers(class2Id, List.of(student4));
+
+        MvcResult overlapRes = mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", class2Id)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "bundleIds": ["%s", "%s"],
+                                  "attemptsGranted": 1,
+                                  "resultView": "SCORE_AND_ANSWERS"
+                                }
+                                """.formatted(publishedBundleId, secondBundleId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        JsonNode overlapJson = mapper.readTree(overlapRes.getResponse().getContentAsString());
+        assertThat(overlapJson.path("assignments")).hasSize(3);
+        assertThat(overlapJson.path("totalGrantsCreated").asInt()).isEqualTo(3);
+        assertThat(myExams(student4)).hasSize(3);
+    }
+
+    private UUID createBundleDraft(String code, String name, List<UUID> examIds) throws Exception {
+        UUID kindItemId = catalog.listGroupItems("EXAM").stream()
+                .filter(i -> "HSA".equalsIgnoreCase(i.code()))
+                .findFirst()
+                .orElseThrow()
+                .id();
+        String idsJson = String.join(",", examIds.stream().map(id -> "\"" + id + "\"").toList());
+        MvcResult created = mockMvc.perform(post("/api/v1/admin/bundles")
+                        .with(asUser(Permissions.EXAM_VIEW, Permissions.EXAM_MODIFY, Permissions.EXAM_PUBLISH))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "%s",
+                                  "name": "%s",
+                                  "summary": "Tóm tắt %s",
+                                  "description": "Mô tả chi tiết %s",
+                                  "examKindItemId": "%s",
+                                  "listPriceVnd": 150000,
+                                  "attemptsPerExam": 3,
+                                  "benefitAiExplanation": true,
+                                  "benefitStrengthWeakness": false,
+                                  "benefitPractice": false,
+                                  "resultView": "FULL_SOLUTION",
+                                  "examIds": [%s]
+                                }
+                                """.formatted(code, name, name, name, kindItemId, idsJson)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        UUID bundleId = UUID.fromString(mapper.readTree(created.getResponse().getContentAsString()).path("id").asText());
+        createdBundleIds.add(bundleId);
+        return bundleId;
+    }
+
+    private UUID createAndPublishBundle(String code, String name, List<UUID> examIds) throws Exception {
+        UUID bundleId = createBundleDraft(code, name, examIds);
+        mockMvc.perform(post("/api/v1/admin/bundles/{id}/publish", bundleId)
+                        .with(asUser(Permissions.EXAM_VIEW, Permissions.EXAM_MODIFY, Permissions.EXAM_PUBLISH))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"expectedRevision\":0}"))
+                .andExpect(status().isOk());
+        return bundleId;
+    }
+
+    private void discontinueServedExam(UUID examId, String code, String name) {
+        UUID kindItemId = catalog.listGroupItems("EXAM").stream()
+                .filter(i -> "HSA".equalsIgnoreCase(i.code()))
+                .findFirst()
+                .orElseThrow()
+                .id();
+        PublishedVersion version = new PublishedVersion(
+                examId,
+                1,
+                "PUBLISHED",
+                "DISCONTINUED",
+                Instant.now(),
+                code,
+                name,
+                kindItemId,
+                "HSA",
+                "PART",
+                "P1",
+                null,
+                "STANDARD",
+                "PER_PART",
+                45,
+                BigDecimal.valueOf(50),
+                null,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                null);
+        examPort.serve(new ServingExam(examId, "DISCONTINUED", version, List.of()));
     }
 
     private UUID createClass(String code, String name) throws Exception {
