@@ -109,15 +109,20 @@ describe("Bảng đăng ký biểu mẫu theo môn (FTM R-1)", () => {
     expect(synced).toEqual(Array.from({ length: 8 }, () => "VAN"));
   });
 
-  it("uniworkos 1759, 1761: chỉ môn DS (Văn, Anh) của SP2E, SPT, THPTQG, H-SCA thêm dòng không gắn sẵn điều kiện", () => {
+  it("uniworkos 1759: mọi môn DS trên tất cả kỳ thi đều có rowsPlain = true (không mặc định gắn điều kiện), mọi môn MT có rowsPlain = false", () => {
     const plain = listSubjectFormPairs().filter(({ entry }) => entry.rowsPlain);
-    expect(plain.map(({ kindCode, subjectCode }) => `${kindCode}:${subjectCode}`).toSorted()).toEqual(
-      ["SP2E", "SPT", "THPTQG", "HSCA"].flatMap((kind) => [`${kind}:ANH`, `${kind}:VAN`]).toSorted(),
-    );
+    const rowsPairs = listSubjectFormPairs().filter(({ entry }) => entry.form === "ROWS");
+    expect(plain).toHaveLength(rowsPairs.length);
     expect(plain.every(({ entry }) => entry.form === "ROWS")).toBe(true);
     expect(subjectFormFor("SP2E", "TOAN")!.rowsPlain).toBe(false);
     expect(subjectFormFor("SP2E", "LY")!.rowsPlain).toBe(false);
-    expect(subjectFormFor("HSA", "VAN")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("HSA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("HSA", "ANH")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("QDA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("BCA", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("BCA", "ANH")!.rowsPlain).toBe(false);
+    expect(subjectFormFor("VSAT", "VAN")!.rowsPlain).toBe(true);
+    expect(subjectFormFor("TSA", "VAN")!.rowsPlain).toBe(false);
     expect(subjectFormFor("TSA", "TOAN")!.rowsPlain).toBe(false);
   });
 

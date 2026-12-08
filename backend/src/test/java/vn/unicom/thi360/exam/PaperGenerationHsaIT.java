@@ -11,6 +11,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import vn.unicom.thi360.exam.spi.PaperSolverPort.DroppedQuestion;
+import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedGroup;
 import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedPaper;
 import vn.unicom.thi360.exam.spi.PaperSolverPort.GeneratedSection;
 import vn.unicom.thi360.exam.spi.PaperSolverPort.Selection;
@@ -46,8 +47,9 @@ class PaperGenerationHsaIT extends PaperGenerationBaseIT {
                 List.of(parts.get(0), parts.get(1)), List.of(), 11L, Set.of());
 
         // The Literature passage block (five passages of five children) is one group, not five synthetic slot groups.
+        // UNI-1759: HSA_FULL literature passage block carries no default per-slot conditions.
         assertGroupsAreAuthoredBlocks(published, paper);
-        assertThat(slottedBlocks(published)).isNotEmpty();
+        assertThat(slottedBlocks(published)).isEmpty();
     }
 
     @Test
@@ -116,6 +118,36 @@ class PaperGenerationHsaIT extends PaperGenerationBaseIT {
         assertThat(roots(second).stream().mapToInt(this::units).sum()).isEqualTo(50);
         assertThat(countsBySubject(second).values()).containsExactlyInAnyOrder(17, 17, 16);
         assertThat(second.dropped().getFirst().question().questionId()).isNotIn(excluded);
+    }
+
+    @Test
+    void englishReadingSetsGenerateDistinctPassagesWithoutDefaultTags() throws Exception {
+        // UNI-1759: HSA English set rows (Đọc điền, Đọc hiểu 1, Đọc hiểu 2) carry no default tag conditions,
+        // yet paper generation must still fill all 50 questions and never pick the same passage across rows.
+        Published published = publishTemplate("HSA", "FULL", null, null, null);
+        String part = partIds(published).get(2);
+        Selection english = Selection.option(part, "ANH");
+
+        for (long seed = 1; seed <= 5; seed++) {
+            GeneratedPaper paper = port.generate(published.examId(), published.versionNo(), List.of(part),
+                    List.of(english), seed, Set.of());
+            GeneratedSection section = section(paper, "ANH");
+            assertThat(section.questionCount()).isEqualTo(50);
+            assertThat(section.groups()).hasSize(11);
+            // Groups 7, 8, 9 are Đọc điền (1x5), Đọc hiểu 1 (1x5), Đọc hiểu 2 (1x5).
+            List<UUID> passageRoots = new java.util.ArrayList<>();
+            for (int index : List.of(7, 8, 9)) {
+                GeneratedGroup group = section.groups().get(index);
+                assertThat(group.questions()).as("passage group %d", index).hasSize(1);
+                UUID root = group.questions().getFirst().questionId();
+                assertThat(units(root)).as("children of passage group %d", index).isEqualTo(5);
+                passageRoots.add(root);
+            }
+            assertThat(passageRoots).as("distinct reading passages across Đọc điền / Đọc hiểu 1 / Đọc hiểu 2")
+                    .doesNotHaveDuplicates();
+            assertThat(roots(paper)).doesNotHaveDuplicates();
+            assertThat(roots(paper).stream().mapToInt(this::units).sum()).isEqualTo(50);
+        }
     }
 
     private static Map<String, Integer> countsBySubject(GeneratedPaper paper) {

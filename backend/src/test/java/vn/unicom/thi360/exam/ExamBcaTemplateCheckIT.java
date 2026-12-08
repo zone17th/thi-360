@@ -40,8 +40,14 @@ class ExamBcaTemplateCheckIT extends AbstractIntegrationTest {
         JsonNode structure = mapper.readTree(mockMvc.perform(post(base + "/structure/template")
                         .with(asUser(Permissions.EXAM_MODIFY)).contentType(MediaType.APPLICATION_JSON).content(load.toString()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        // UNI-1759: BCA_FULL row-list sections (VAN, ANH) carry no default tags when loaded from template.
+        ObjectNode partsCopy = (ObjectNode) mapper.createObjectNode().set("parts", structure.path("parts").deepCopy());
+        ObjectNode firstAnhBlock = (ObjectNode) partsCopy.path("parts").get(1).path("sections").get(2).path("blocks").get(0);
+        assertThat(firstAnhBlock.path("tagCodes")).isEmpty();
+        // Author explicitly adds ANH_PHAT_AM condition on the pronunciation row to verify shortage isolation.
+        firstAnhBlock.putArray("tagCodes").add("ANH_PHAT_AM");
         var update = mapper.createObjectNode().put("expectedRevision", structure.path("revision").asLong());
-        update.set("parts", structure.path("parts"));
+        update.set("parts", partsCopy.path("parts"));
         update.set("examQuotas", mapper.readTree("""
                 [{"id":"grade-reference","dimension":"GRADE","basis":"QUESTION","enforcement":"REFERENCE",
                   "buckets":[{"codes":["G10"],"percent":100}]}]

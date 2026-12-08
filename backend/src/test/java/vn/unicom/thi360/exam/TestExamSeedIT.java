@@ -418,8 +418,7 @@ class TestExamSeedIT extends AbstractIntegrationTest {
                 .isEqualTo(Set.of("MANUAL_GRADING_REQUIRED", "DISTRIBUTION_DEVIATION", "EXAM_QUOTA_DEVIATION"));
 
         Map<String, Set<String>> invalid = new LinkedHashMap<>();
-        invalid.put("TEST-THPTQG-02", Set.of("TEMPLATE_NOT_PUBLISHABLE", "MANUAL_GRADING_REQUIRED",
-                "DISTRIBUTION_DEVIATION"));
+        invalid.put("TEST-THPTQG-02", Set.of("TEMPLATE_NOT_PUBLISHABLE", "MANUAL_GRADING_REQUIRED"));
         invalid.put("TEST-ERR-01", Set.of("MATRIX_INCOMPLETE"));
         invalid.put("TEST-ERR-02", Set.of("PART_POINTS_MISMATCH", "POINTS_TOTAL_MISMATCH", "MANUAL_GRADING_REQUIRED",
                 "DISTRIBUTION_DEVIATION", "EXAM_QUOTA_DEVIATION"));
@@ -805,11 +804,11 @@ class TestExamSeedIT extends AbstractIntegrationTest {
     private static final String SIG_HSA_LITERATURE = """
             P ALL q=50 on=50 req=50 pts=50
               S VAN 50
-                B HSA_VN_ODD_WORD SINGLE_CHOICE 5 pts 1 tags VAN_TU_KHAC_NHOM
-                B HSA_VN_WORD_USAGE SINGLE_CHOICE 5 pts 1 tags VAN_TU_SAI
-                B HSA_VN_WORD_PAIR SINGLE_CHOICE 5 pts 1 tags VAN_CAP_TU_DIEN
-                B HSA_VN_PASSAGE_SINGLE SINGLE_CHOICE 10 pts 1 tags VAN_NGU_LIEU_MOT_CAU
-                B HSA_VN_PASSAGE QUESTION_SET 25 set 5x5 pts 1 child SINGLE_CHOICE slots VAN_NGHI_LUAN_XA_HOI/VAN_THONG_TIN/VAN_KHOA_HOC_CHINH_LUAN/VAN_THO/VAN_VAN_XUOI
+                B HSA_VN_ODD_WORD SINGLE_CHOICE 5 pts 1
+                B HSA_VN_WORD_USAGE SINGLE_CHOICE 5 pts 1
+                B HSA_VN_WORD_PAIR SINGLE_CHOICE 5 pts 1
+                B HSA_VN_PASSAGE_SINGLE SINGLE_CHOICE 10 pts 1
+                B HSA_VN_PASSAGE QUESTION_SET 25 set 5x5 pts 1 child SINGLE_CHOICE
             """;
     private static final String SIG_HSA_SCIENCE = """
             P CHOICE/1 q=50 on=50 req=50 pts=50
@@ -836,17 +835,17 @@ class TestExamSeedIT extends AbstractIntegrationTest {
     private static final String SIG_HSA_ENGLISH_OPTION = """
               O SUBJECT ANH choose=- counts=-
                 S ANH 50 matrix[SEPARATE G: D: C:]
-                  B HSA_EN_SENTENCE SINGLE_CHOICE 10 pts 1 tags ANH_HOAN_THANH_CAU
-                  B HSA_EN_SYNONYM SINGLE_CHOICE 2 pts 1 tags ANH_DONG_NGHIA
-                  B HSA_EN_ANTONYM SINGLE_CHOICE 2 pts 1 tags ANH_TRAI_NGHIA
-                  B HSA_EN_REWRITE SINGLE_CHOICE 4 pts 1 tags ANH_VIET_LAI_CAU
-                  B HSA_EN_COMBINE SINGLE_CHOICE 4 pts 1 tags ANH_KET_HOP_CAU
-                  B HSA_EN_DIALOGUE SINGLE_CHOICE 4 pts 1 tags ANH_HOI_THOAI
-                  B HSA_EN_DIALOGUE_ORDER SINGLE_CHOICE 4 pts 1 tags ANH_SAP_XEP_HOI_THOAI
-                  B HSA_EN_CLOZE QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_DIEN
-                  B HSA_EN_READING QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_HIEU_1
-                  B HSA_EN_READING_2 QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_HIEU_2
-                  B HSA_EN_LOGIC SINGLE_CHOICE 5 pts 1 tags ANH_TU_DUY_LOGIC
+                  B HSA_EN_SENTENCE SINGLE_CHOICE 10 pts 1
+                  B HSA_EN_SYNONYM SINGLE_CHOICE 2 pts 1
+                  B HSA_EN_ANTONYM SINGLE_CHOICE 2 pts 1
+                  B HSA_EN_REWRITE SINGLE_CHOICE 4 pts 1
+                  B HSA_EN_COMBINE SINGLE_CHOICE 4 pts 1
+                  B HSA_EN_DIALOGUE SINGLE_CHOICE 4 pts 1
+                  B HSA_EN_DIALOGUE_ORDER SINGLE_CHOICE 4 pts 1
+                  B HSA_EN_CLOZE QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+                  B HSA_EN_READING QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+                  B HSA_EN_READING_2 QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+                  B HSA_EN_LOGIC SINGLE_CHOICE 5 pts 1
             """;
     private static final String SIG_HSA_FULL_QUOTAS = "Q GRADE/QUESTION/REFERENCE\n";
     private static final String SIG_QDA_FULL = """
@@ -857,11 +856,11 @@ class TestExamSeedIT extends AbstractIntegrationTest {
                 B QDA_TOAN_SINGLE SHORT_ANSWER 15 pts 1
             P ALL q=50 on=50 req=50 pts=50
               S VAN 50
-                B QDA_VAN_ODD_WORD SINGLE_CHOICE 5 pts 1 tags VAN_TU_KHAC_NHOM
-                B QDA_VAN_WORD_PAIR SINGLE_CHOICE 5 pts 1 tags VAN_CAP_TU_DIEN
-                B QDA_VAN_WORD_USAGE SINGLE_CHOICE 5 pts 1 tags VAN_TU_SAI
-                B QDA_VAN_PASSAGE_SINGLE SINGLE_CHOICE 10 pts 1 tags VAN_NGU_LIEU_MOT_CAU
-                B QDA_VAN_PASSAGE QUESTION_SET 25 set 5x5 pts 1 child SINGLE_CHOICE slots VAN_THONG_TIN_NGHI_LUAN/VAN_NGHI_LUAN/VAN_THO/VAN_THIEU_NHI/VAN_TRUYEN
+                B QDA_VAN_ODD_WORD SINGLE_CHOICE 5 pts 1
+                B QDA_VAN_WORD_PAIR SINGLE_CHOICE 5 pts 1
+                B QDA_VAN_WORD_USAGE SINGLE_CHOICE 5 pts 1
+                B QDA_VAN_PASSAGE_SINGLE SINGLE_CHOICE 10 pts 1
+                B QDA_VAN_PASSAGE QUESTION_SET 25 set 5x5 pts 1 child SINGLE_CHOICE
             P ALL q=50 on=50 req=50 pts=50 codeSource=GLOBAL_LIST
               pool S LY 25 matrix[SEPARATE G:G10=6,G11=5,G12=14 D: C:]
               pool   B QDA_LY_FLEX SINGLE_CHOICE 21 pts 1
@@ -882,21 +881,21 @@ class TestExamSeedIT extends AbstractIntegrationTest {
               pool   B QDA_DIA_FLEX SINGLE_CHOICE 22 pts 1
               pool   B QDA_DIA_CLUSTER QUESTION_SET 3 set 1x3 pts 1 child SINGLE_CHOICE
               pool S ANH 50
-              pool   B QDA_ANH_SENTENCE SINGLE_CHOICE 10 pts 1 tags ANH_HOAN_THANH_CAU
-              pool   B QDA_ANH_SYN_ANT SINGLE_CHOICE 4 pts 1 tags ANH_DONG_NGHIA,ANH_TRAI_NGHIA
-              pool   B QDA_ANH_DIALOGUE SINGLE_CHOICE 4 pts 1 tags ANH_HOI_THOAI
-              pool   B QDA_ANH_NOTICE SINGLE_CHOICE 4 pts 1 tags ANH_THONG_BAO
-              pool   B QDA_ANH_REWRITE SINGLE_CHOICE 4 pts 1 tags ANH_VIET_LAI_CAU
-              pool   B QDA_ANH_COMBINE SINGLE_CHOICE 4 pts 1 tags ANH_KET_HOP_CAU
-              pool   B QDA_ANH_CLOZE QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_DIEN
-              pool   B QDA_ANH_READING QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_HIEU_1
-              pool   B QDA_ANH_READING_2 QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE tags ANH_DOC_HIEU_2
-              pool   B QDA_ANH_INFERENCE SINGLE_CHOICE 5 pts 1 tags ANH_SUY_LUAN
+              pool   B QDA_ANH_SENTENCE SINGLE_CHOICE 10 pts 1
+              pool   B QDA_ANH_SYN_ANT SINGLE_CHOICE 4 pts 1
+              pool   B QDA_ANH_DIALOGUE SINGLE_CHOICE 4 pts 1
+              pool   B QDA_ANH_NOTICE SINGLE_CHOICE 4 pts 1
+              pool   B QDA_ANH_REWRITE SINGLE_CHOICE 4 pts 1
+              pool   B QDA_ANH_COMBINE SINGLE_CHOICE 4 pts 1
+              pool   B QDA_ANH_CLOZE QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+              pool   B QDA_ANH_READING QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+              pool   B QDA_ANH_READING_2 QUESTION_SET 5 set 1x5 pts 1 child SINGLE_CHOICE
+              pool   B QDA_ANH_INFERENCE SINGLE_CHOICE 5 pts 1
             """;
     private static final String SIG_BCA_FULL = """
             P ALL q=1 on=1 req=1 pts=25
               S VAN 1
-                B BCA_VAN_ESSAY ESSAY 1 pts 25 tags VAN_NGHI_LUAN_XA_HOI
+                B BCA_VAN_ESSAY ESSAY 1 pts 25
             P ALL q=65 on=65 req=65 pts=60
               S TOAN 35 matrix[SEPARATE G:G10=4,G11=7,G12=24 D:NB=2,TH=12,VD=15,VDC=6 C:]
                 B BCA_TOAN_FLEX SINGLE_CHOICE 27 pts 1
@@ -981,7 +980,7 @@ class TestExamSeedIT extends AbstractIntegrationTest {
     private static final String SIG_THPTQG_LITERATURE = """
             P ALL q=7 on=7 req=7 pts=10
               S VAN 7
-                B THPTQG_VAN_READING QUESTION_SET 5 set 1x5 pts 0.8 child ESSAY matrix[SEPARATE G: D:NB=2,TH=2,VD=1 C:]
+                B THPTQG_VAN_READING QUESTION_SET 5 set 1x5 pts 0.8 child ESSAY
                 B THPTQG_VAN_PARA ESSAY 1 pts 2
                 B THPTQG_VAN_ESSAY ESSAY 1 pts 4
             """;

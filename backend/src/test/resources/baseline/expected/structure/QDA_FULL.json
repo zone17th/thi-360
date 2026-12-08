@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "d565e401d2cd11862d9627fd3a0812733622dfca2766dc8d689c6db7c5734745",
+  "checkFingerprint" : "47465fe9aab36fe3d3118cb7aa01763efbf3f248363c8be613b40e8b241abf54",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:150",
@@ -166,7 +166,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_KHAC_NHOM" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_ODD_WORD",
           "topicQuotas" : [ ]
         }, {
@@ -181,7 +181,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_CAP_TU_DIEN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_WORD_PAIR",
           "topicQuotas" : [ ]
         }, {
@@ -196,7 +196,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_TU_SAI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_WORD_USAGE",
           "topicQuotas" : [ ]
         }, {
@@ -211,7 +211,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "VAN_NGU_LIEU_MOT_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_PASSAGE_SINGLE",
           "topicQuotas" : [ ]
         }, {
@@ -228,22 +228,7 @@
           "setSize" : "n:5",
           "shuffleEditable" : true,
           "shuffleUnits" : true,
-          "slots" : [ {
-            "index" : "n:1",
-            "tagCodes" : [ "VAN_THONG_TIN_NGHI_LUAN" ]
-          }, {
-            "index" : "n:2",
-            "tagCodes" : [ "VAN_NGHI_LUAN" ]
-          }, {
-            "index" : "n:3",
-            "tagCodes" : [ "VAN_THO" ]
-          }, {
-            "index" : "n:4",
-            "tagCodes" : [ "VAN_THIEU_NHI" ]
-          }, {
-            "index" : "n:5",
-            "tagCodes" : [ "VAN_TRUYEN" ]
-          } ],
+          "slots" : [ ],
           "tagCodes" : [ ],
           "templateGroupCode" : "QDA_VAN_PASSAGE",
           "topicQuotas" : [ ]
@@ -643,7 +628,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_HOAN_THANH_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_SENTENCE",
           "topicQuotas" : [ ]
         }, {
@@ -658,7 +643,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DONG_NGHIA", "ANH_TRAI_NGHIA" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_SYN_ANT",
           "topicQuotas" : [ ]
         }, {
@@ -673,7 +658,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_HOI_THOAI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_DIALOGUE",
           "topicQuotas" : [ ]
         }, {
@@ -688,7 +673,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_THONG_BAO" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_NOTICE",
           "topicQuotas" : [ ]
         }, {
@@ -703,7 +688,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_VIET_LAI_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_REWRITE",
           "topicQuotas" : [ ]
         }, {
@@ -718,7 +703,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_KET_HOP_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_COMBINE",
           "topicQuotas" : [ ]
         }, {
@@ -736,7 +721,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DOC_DIEN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_CLOZE",
           "topicQuotas" : [ ]
         }, {
@@ -754,7 +739,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DOC_HIEU_1" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_READING",
           "topicQuotas" : [ ]
         }, {
@@ -772,7 +757,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DOC_HIEU_2" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_READING_2",
           "topicQuotas" : [ ]
         }, {
@@ -787,7 +772,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_SUY_LUAN" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "QDA_ANH_INFERENCE",
           "topicQuotas" : [ ]
         } ],
@@ -798,5 +783,5 @@
       } ]
     } ]
   },
-  "structureHash" : "2cdd47bdeac3b444d715145e2488aca9542d853dafc5ca672960e4ffbc6836b3"
+  "structureHash" : "6133b0dfc12b9b2919c8d8a7294ff09e82651463b6963168c41b973347a3ea66"
 }

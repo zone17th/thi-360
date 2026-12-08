@@ -76,18 +76,10 @@ describe("row-split: dòng con (R-7 bảng Trường của dòng con)", () => {
     expect(missing.every((child) => !("shuffleUnits" in child) || child.shuffleUnits === undefined)).toBe(true);
   });
 
-  it("chép mọi trường lọc: nhãn, phạm vi, hình dạng câu, định dạng đáp án, cách chấm dự kiến", () => {
-    const scope = { nodeIds: ["n1"] };
-    const source = block("r", { questionCount: 8, tagCodes: ["T"], knowledgeScope: scope, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" }, childAnswerType: null });
-    for (const child of splitBlock(source, [4, 4], ids())) {
-      expect(child).toMatchObject({ tagCodes: ["T"], knowledgeScope: scope, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
-    }
-  });
-
-  it("plain (H-SCA Tiếng Anh, uniworkos 1759, 1761): giữ hình dạng câu, định dạng đáp án, điểm, cách chấm; không mang nhãn, phạm vi", () => {
+  it("mặc định (uniworkos 1759): tách dòng giữ hình dạng câu, định dạng đáp án, điểm, cách chấm; không mang nhãn, phạm vi hay ma trận", () => {
     const source = block("r", { questionCount: 8, requiredPointsPerQuestion: 0.25, tagCodes: ["T"], knowledgeScope: { nodeIds: ["n1"] }, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" }, childAnswerType: null });
-    for (const child of splitBlock(source, [4, 4], ids(), true)) {
-      expect(child).toMatchObject({ tagCodes: [], knowledgeScope: null, requiredPointsPerQuestion: 0.25, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
+    for (const child of splitBlock(source, [4, 4], ids())) {
+      expect(child).toMatchObject({ tagCodes: [], knowledgeScope: null, matrix: null, requiredPointsPerQuestion: 0.25, itemShape: { statements: 4 }, answerFormats: ["INTEGER"], expectedScoring: { multipleChoiceRule: "PARTIAL" } });
     }
   });
 

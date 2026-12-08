@@ -21,7 +21,7 @@ export interface SubjectFormEntry {
   literatureSync: boolean;
   /** H-SCA Tiếng Anh: hiện nút tách dòng câu chùm/đơn thành nhiều dòng con. */
   rowsSplittable: boolean;
-  /** SP2E, SPT, THPTQG, H-SCA (uniworkos 1759, 1761): dòng thêm mới hoặc tách ra không mang sẵn điều kiện, kể cả điểm mỗi câu. */
+  /** Mọi môn dạng danh sách dòng (uniworkos 1759): dòng mới, tách hoặc nhân bản không mang sẵn điều kiện lọc. */
   rowsPlain: boolean;
 }
 
@@ -172,7 +172,7 @@ function buildEntry(kind: SubjectFormExamKind, subject: string, form: SubjectFor
     kindRules: kind === "TSA" && !matrix,
     literatureSync: !matrix && subject === "VAN" && kind !== "TSA",
     rowsSplittable: !matrix && kind === "HSCA" && subject === "ANH",
-    rowsPlain: !matrix && ROW_ADJUSTED_KINDS.includes(kind),
+    rowsPlain: !matrix,
   };
 }
 

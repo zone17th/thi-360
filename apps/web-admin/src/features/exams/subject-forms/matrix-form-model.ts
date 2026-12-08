@@ -374,9 +374,9 @@ function fromTemplateBlock(tpl: ExamTemplateBlock, reusedId: string): QuestionBl
     requiredPointsPerQuestion: tpl.requiredPointsPerQuestion,
     setCount: tpl.setCount ?? null,
     setSize: tpl.setSize ?? null,
-    knowledgeScope: tpl.knowledgeScope ?? null,
+    knowledgeScope: null,
     tagCodes: [],
-    matrix: tpl.matrix ?? null,
+    matrix: null,
     childAnswerType: tpl.childAnswerType ?? null,
     templateGroupCode: tpl.templateGroupCode ?? null,
     answerTypeLocked: false,
@@ -463,7 +463,17 @@ export function resolveMatrixDefaultSnapshot(
   }
   if (baseline && baseline.blocks.length > 0) {
     return {
-      blocks: baseline.blocks.map((item) => ({ ...item, tagCodes: [...item.tagCodes] })),
+      blocks: baseline.blocks.map((item) => {
+        const clean: QuestionBlock = {
+          ...item,
+          tagCodes: [],
+          knowledgeScope: null,
+          matrix: null,
+        };
+        delete clean.slots;
+        delete clean.topicQuotas;
+        return clean;
+      }),
       answerQuotas: baseline.answerQuotas,
       ...(baseline.mixBlocks === true ? { mixBlocks: true } : {}),
     };

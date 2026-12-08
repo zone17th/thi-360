@@ -66,14 +66,14 @@ export function splitIssues(units: number, parts: readonly number[]): SplitIssue
 }
 
 /**
- * Dòng con giữ dạng, hình dạng câu, định dạng đáp án, số câu, điểm và cách chấm của dòng cha. `plain` (H-SCA Tiếng Anh, uniworkos
- * 1759, 1761): dòng con không mang điều kiện của dòng cha, nhãn và phạm vi kiến thức để trống.
+ * Dòng con giữ dạng, hình dạng câu, định dạng đáp án, số câu, điểm và cách chấm của dòng cha.
+ * `plain` (mặc định `true`, uniworkos 1759): dòng con không mang điều kiện lọc của dòng cha (nhãn, phạm vi MAPID, ma trận đều trống).
  */
 export function splitBlock(
   block: QuestionBlock,
   parts: readonly number[],
   newId: () => string = () => draftId("blk"),
-  plain = false,
+  plain = true,
 ): QuestionBlock[] {
   const set = isSetBlock(block);
   const setSize = configuredSets(block).size;

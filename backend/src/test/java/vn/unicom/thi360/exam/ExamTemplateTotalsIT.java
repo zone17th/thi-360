@@ -140,13 +140,16 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void thptqgLiteratureIsNotPublishableAndHasReferenceReadingMatrix() throws Exception {
+    void thptqgLiteratureIsNotPublishableAndHasNoDefaultRowConditions() throws Exception {
         var row = jdbc.queryForMap("SELECT publishable, structure::text AS doc FROM exam.exam_template WHERE code='THPTQG_LITERATURE_2025'");
         assertThat(row.get("publishable")).isEqualTo(false);
-        JsonNode matrix = mapper.readTree((String) row.get("doc")).path("parts").get(0)
-                .path("sections").get(0).path("blocks").get(0).path("matrix");
-        assertThat(matrix.path("difficultyEnforcement").asText()).isEqualTo("REFERENCE");
-        assertMatrix(matrix.path("byDifficulty"), List.of("NB", "TH", "VD"), List.of(2, 2, 1));
+        JsonNode reading = mapper.readTree((String) row.get("doc")).path("parts").get(0)
+                .path("sections").get(0).path("blocks").get(0);
+        // UNI-1759: row-list templates carry no default row-level matrix or tag conditions.
+        assertThat(reading.path("matrix").isMissingNode() || reading.path("matrix").isNull()).isTrue();
+        assertThat(reading.path("tagCodes")).isEmpty();
+        assertThat(reading.path("setCount").asInt()).isEqualTo(1);
+        assertThat(reading.path("setSize").asInt()).isEqualTo(5);
     }
 
     @Test
