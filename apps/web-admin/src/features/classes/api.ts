@@ -19,6 +19,8 @@ export type PageResponseClassSummary = components["schemas"]["PageResponseClassS
 export type PageResponseClassMember = components["schemas"]["PageResponseClassMemberResponse"];
 export type ClassExamAssignmentItem = components["schemas"]["ClassExamAssignmentItem"];
 export type AssignableExamItem = components["schemas"]["AssignableExamItem"];
+export type AssignableBundleExamRef = components["schemas"]["AssignableBundleExamRef"];
+export type AssignableBundleItem = components["schemas"]["AssignableBundleItem"];
 export type AssignClassExamsRequest = components["schemas"]["AssignClassExamsRequest"];
 export type AssignClassExamsResponse = components["schemas"]["AssignClassExamsResponse"];
 export type UpdateClassExamAssignmentRequest =
@@ -44,6 +46,7 @@ export const CLASSES_QUERY_KEYS = {
   members: (id: string, query: ListClassMembersQuery) => ["classes", "members", id, query] as const,
   examAssignments: (id: string) => ["classes", "exam-assignments", id] as const,
   assignableExams: (id: string) => ["classes", "assignable-exams", id] as const,
+  assignableBundles: (id: string) => ["classes", "assignable-bundles", id] as const,
   userClasses: (userId: string) => ["classes", "user", userId] as const,
 };
 
@@ -242,6 +245,20 @@ export async function listAssignableClassExams(classId: string): Promise<Assigna
   return data;
 }
 
+export async function listAssignableClassBundles(
+  classId: string,
+): Promise<AssignableBundleItem[]> {
+  const client = createBrowserApiClient();
+  const { data, error, response } = await client.GET(
+    "/api/v1/admin/classes/{classId}/assignable-bundles",
+    {
+      params: { path: { classId } },
+    },
+  );
+  if (!response.ok || !data) throw toClassesApiError(response.status, error);
+  return data;
+}
+
 export async function assignClassExams(
   classId: string,
   body: AssignClassExamsRequest,
@@ -319,6 +336,7 @@ export interface ClassesApiDeps {
   transferClassMember: typeof transferClassMember;
   listClassExamAssignments: typeof listClassExamAssignments;
   listAssignableClassExams: typeof listAssignableClassExams;
+  listAssignableClassBundles: typeof listAssignableClassBundles;
   assignClassExams: typeof assignClassExams;
   updateClassExamAssignment: typeof updateClassExamAssignment;
   revokeClassExamAssignment: typeof revokeClassExamAssignment;
@@ -339,6 +357,7 @@ export const defaultClassesApiDeps: ClassesApiDeps = {
   transferClassMember,
   listClassExamAssignments,
   listAssignableClassExams,
+  listAssignableClassBundles,
   assignClassExams,
   updateClassExamAssignment,
   revokeClassExamAssignment,

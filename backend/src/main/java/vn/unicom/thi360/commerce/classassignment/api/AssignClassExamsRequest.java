@@ -4,17 +4,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 
-@Schema(description = "Yêu cầu giao một hoặc nhiều bài thi cho lớp học (UNI-2774)")
+@Schema(description = "Yêu cầu giao một hoặc nhiều bài thi hoặc bộ đề cho lớp học (UNI-2774, UNI-1785)")
 public record AssignClassExamsRequest(
-        @NotEmpty(message = "{validation.classExamAssignment.examIds.notEmpty}")
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = "Danh sách mã bài thi lẻ cần giao (phải có ít nhất một bài thi hoặc một bộ đề)")
         List<@NotNull(message = "{validation.classExamAssignment.examIds.invalidItem}") UUID> examIds,
+
+        @Schema(description = "Danh sách mã bộ đề đang xuất bản cần giao (mỗi bài trong bộ sẽ được cấp cho lớp)")
+        List<@NotNull(message = "{validation.classExamAssignment.bundleIds.invalidItem}") UUID> bundleIds,
 
         @NotNull(message = "{validation.classExamAssignment.attemptsGranted.required}")
         @Min(value = 1, message = "{validation.classExamAssignment.attemptsGranted.range}")

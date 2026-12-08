@@ -24,8 +24,18 @@ import vn.unicom.thi360.catalog.spi.CatalogItemView;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.classroom.spi.ClassroomInfo;
 import vn.unicom.thi360.classroom.spi.ClassroomLookupPort;
+import vn.unicom.thi360.commerce.bundle.domain.Bundle;
+import vn.unicom.thi360.commerce.bundle.domain.BundleSnapshot;
+import vn.unicom.thi360.commerce.bundle.domain.BundleSnapshot.BundleBenefits;
+import vn.unicom.thi360.commerce.bundle.domain.BundleSnapshot.SnapshotItem;
+import vn.unicom.thi360.commerce.bundle.domain.BundleStatus;
+import vn.unicom.thi360.commerce.bundle.domain.BundleVersion;
+import vn.unicom.thi360.commerce.bundle.infrastructure.BundleRepository;
+import vn.unicom.thi360.commerce.bundle.infrastructure.BundleVersionRepository;
 import vn.unicom.thi360.commerce.classassignment.api.AssignClassExamsRequest;
 import vn.unicom.thi360.commerce.classassignment.api.AssignClassExamsResponse;
+import vn.unicom.thi360.commerce.classassignment.api.AssignableBundleExamRef;
+import vn.unicom.thi360.commerce.classassignment.api.AssignableBundleItem;
 import vn.unicom.thi360.commerce.classassignment.api.AssignableExamItem;
 import vn.unicom.thi360.commerce.classassignment.api.ClassExamAssignmentItem;
 import vn.unicom.thi360.commerce.classassignment.api.RevokeClassExamAssignmentRequest;
@@ -74,6 +84,8 @@ public class ClassExamAssignmentService {
     private static final String DEFAULT_RESULT_VIEW = "SCORE";
 
     private final ClassExamAssignmentRepository assignmentRepository;
+    private final BundleRepository bundleRepository;
+    private final BundleVersionRepository bundleVersionRepository;
     private final EntitlementRepository entitlementRepository;
     private final EntitlementGrantRepository grantRepository;
     private final EntitlementRowLocker locker;
@@ -91,6 +103,8 @@ public class ClassExamAssignmentService {
 
     public ClassExamAssignmentService(
             ClassExamAssignmentRepository assignmentRepository,
+            BundleRepository bundleRepository,
+            BundleVersionRepository bundleVersionRepository,
             EntitlementRepository entitlementRepository,
             EntitlementGrantRepository grantRepository,
             EntitlementRowLocker locker,
@@ -106,6 +120,8 @@ public class ClassExamAssignmentService {
             AppMessages messages,
             Clock clock) {
         this.assignmentRepository = assignmentRepository;
+        this.bundleRepository = bundleRepository;
+        this.bundleVersionRepository = bundleVersionRepository;
         this.entitlementRepository = entitlementRepository;
         this.grantRepository = grantRepository;
         this.locker = locker;
@@ -175,6 +191,99 @@ public class ClassExamAssignmentService {
         return items;
     }
 
+    @Transactional(readOnly = true)
+    public List<AssignableBundleItem> listAssignableBundles(UUID classId) {
+        requireExistingClass(classId);
+        Set<UUID> activeExamIds = new LinkedHashSet<>();
+        for (ClassExamAssignment assignment :
+                assignmentRepository.findByClassIdOrderByAssignedAtDescIdDesc(classId)) {
+            if (assignment.getStatus() == ClassExamAssignmentStatus.ACTIVE) {
+                activeExamIds.add(assignment.getExamId());
+            }
+        }
+
+        List<Bundle> publishedBundles =
+                bundleRepository.findByStatusInOrderByCodeNormalizedAsc(List.of(BundleStatus.PUBLISHED));
+        if (publishedBundles.isEmpty()) {
+            return List.of();
+        }
+
+        Map<UUID, CatalogItemView> kindsById = loadKindsById();
+        Map<UUID, Optional<ServingExam>> servingCache = new HashMap<>();
+        List<AssignableBundleItem> items = new ArrayList<>();
+
+        for (Bundle bundle : publishedBundles) {
+            Integer servingVersion = bundle.getServingVersion();
+            if (servingVersion == null) {
+                continue;
+            }
+            Optional<BundleVersion> versionOpt =
+                    bundleVersionRepository.findByBundleIdAndVersionNo(bundle.getId(), servingVersion);
+            if (versionOpt.isEmpty()) {
+                continue;
+            }
+            BundleSnapshot snapshot = versionOpt.get().getSnapshot();
+            if (snapshot == null || snapshot.items().isEmpty()) {
+                continue;
+            }
+
+            List<SnapshotItem> sortedItems = snapshot.items().stream()
+                    .sorted(Comparator.comparingInt(SnapshotItem::position))
+                    .toList();
+            List<AssignableBundleExamRef> examRefs = new ArrayList<>(sortedItems.size());
+            boolean allPublished = true;
+            for (SnapshotItem snapItem : sortedItems) {
+                if (snapItem.examId() == null) {
+                    allPublished = false;
+                    break;
+                }
+                Optional<ServingExam> servingOpt =
+                        servingCache.computeIfAbsent(snapItem.examId(), publishedExamPort::findServing);
+                if (servingOpt.isEmpty() || !"PUBLISHED".equals(servingOpt.get().status())) {
+                    allPublished = false;
+                    break;
+                }
+                PublishedVersion liveVersion = servingOpt.get().version();
+                if (liveVersion == null || liveVersion.code() == null || liveVersion.name() == null) {
+                    allPublished = false;
+                    break;
+                }
+                examRefs.add(new AssignableBundleExamRef(
+                        snapItem.examId(),
+                        liveVersion.code(),
+                        liveVersion.name(),
+                        liveVersion.versionNo(),
+                        activeExamIds.contains(snapItem.examId())));
+            }
+            if (!allPublished || examRefs.isEmpty()) {
+                continue;
+            }
+
+            String effectiveCode = StringUtils.hasText(snapshot.code()) ? snapshot.code() : bundle.getCode();
+            String effectiveName = StringUtils.hasText(snapshot.name()) ? snapshot.name() : bundle.getName();
+            UUID effectiveKindId =
+                    snapshot.examKindItemId() != null ? snapshot.examKindItemId() : bundle.getExamKindItemId();
+            ExamKindRef examKind = resolveExamKindById(effectiveKindId, kindsById);
+            String defaultResultView = ALLOWED_RESULT_VIEWS.contains(snapshot.resultView())
+                    ? snapshot.resultView()
+                    : DEFAULT_RESULT_VIEW;
+            boolean activeInClass = examRefs.stream().allMatch(AssignableBundleExamRef::activeInClass);
+
+            items.add(new AssignableBundleItem(
+                    bundle.getId(),
+                    effectiveCode,
+                    effectiveName,
+                    examKind,
+                    servingVersion,
+                    defaultResultView,
+                    examRefs.size(),
+                    examRefs,
+                    activeInClass));
+        }
+        items.sort(Comparator.comparing(item -> item.code().toLowerCase(Locale.ROOT)));
+        return items;
+    }
+
     @Transactional
     public AssignClassExamsResponse assignExams(
             UUID classId, String idempotencyKey, AssignClassExamsRequest request) {
@@ -197,6 +306,20 @@ public class ClassExamAssignmentService {
                     List.of(new FieldError("resultView", "CLASS_EXAM_RESULT_VIEW_INVALID", msg)));
         }
 
+        Set<UUID> uniqueExamIds = request.examIds() == null
+                ? Set.of()
+                : new LinkedHashSet<>(request.examIds());
+        Set<UUID> uniqueBundleIds = request.bundleIds() == null
+                ? Set.of()
+                : new LinkedHashSet<>(request.bundleIds());
+        if (uniqueExamIds.isEmpty() && uniqueBundleIds.isEmpty()) {
+            String msg = messages.get("CLASS_EXAM_TARGETS_REQUIRED");
+            throw new ValidationException(
+                    "CLASS_EXAM_TARGETS_REQUIRED",
+                    msg,
+                    List.of(new FieldError("examIds", "CLASS_EXAM_TARGETS_REQUIRED", msg)));
+        }
+
         ClassroomInfo classroom = classroomLookupPort
                 .lockActiveOrInactiveById(classId)
                 .orElseThrow(() -> new NotFoundException("NOT_FOUND", messages.get("NOT_FOUND")));
@@ -204,8 +327,57 @@ public class ClassExamAssignmentService {
             throw new ConflictException("CLASS_INACTIVE", messages.get("CLASS_INACTIVE"));
         }
 
-        Set<UUID> uniqueExamIds = new LinkedHashSet<>(request.examIds());
-        Map<UUID, ServingExam> servingByExam = new LinkedHashMap<>();
+        Map<UUID, ResolvedExamTarget> targetsByExam = new LinkedHashMap<>();
+        for (UUID bundleId : uniqueBundleIds) {
+            Bundle bundle = bundleRepository
+                    .findById(bundleId)
+                    .orElseThrow(() -> new NotFoundException("BUNDLE_NOT_FOUND", messages.get("BUNDLE_NOT_FOUND")));
+            Integer servingVersion = bundle.getServingVersion();
+            if (bundle.getStatus() != BundleStatus.PUBLISHED || servingVersion == null) {
+                throw new ConflictException(
+                        "CLASS_BUNDLE_NOT_PUBLISHED", messages.get("CLASS_BUNDLE_NOT_PUBLISHED"));
+            }
+            BundleVersion bundleVersion = bundleVersionRepository
+                    .findByBundleIdAndVersionNo(bundleId, servingVersion)
+                    .orElseThrow(() -> new ConflictException(
+                            "CLASS_BUNDLE_NOT_PUBLISHED", messages.get("CLASS_BUNDLE_NOT_PUBLISHED")));
+            BundleSnapshot snapshot = bundleVersion.getSnapshot();
+            if (snapshot == null || snapshot.items().isEmpty()) {
+                throw new ConflictException(
+                        "CLASS_BUNDLE_NOT_PUBLISHED", messages.get("CLASS_BUNDLE_NOT_PUBLISHED"));
+            }
+            String bundleCode = StringUtils.hasText(snapshot.code()) ? snapshot.code() : bundle.getCode();
+            String bundleName = StringUtils.hasText(snapshot.name()) ? snapshot.name() : bundle.getName();
+            Map<String, Object> bundleBenefits = extractBundleBenefits(snapshot.benefits());
+
+            List<SnapshotItem> sortedItems = snapshot.items().stream()
+                    .sorted(Comparator.comparingInt(SnapshotItem::position))
+                    .toList();
+            for (SnapshotItem snapItem : sortedItems) {
+                if (snapItem.examId() == null) {
+                    throw new ConflictException(
+                            "CLASS_BUNDLE_UNAVAILABLE", messages.get("CLASS_BUNDLE_UNAVAILABLE"));
+                }
+                ServingExam serving = publishedExamPort
+                        .findServing(snapItem.examId())
+                        .orElseThrow(() -> new ConflictException(
+                                "CLASS_BUNDLE_UNAVAILABLE", messages.get("CLASS_BUNDLE_UNAVAILABLE")));
+                if (!"PUBLISHED".equals(serving.status()) || serving.version() == null) {
+                    throw new ConflictException(
+                            "CLASS_BUNDLE_UNAVAILABLE", messages.get("CLASS_BUNDLE_UNAVAILABLE"));
+                }
+                targetsByExam.putIfAbsent(
+                        snapItem.examId(),
+                        new ResolvedExamTarget(
+                                serving,
+                                bundleBenefits,
+                                bundleId,
+                                bundleCode,
+                                bundleName,
+                                bundleVersion.getVersionNo()));
+            }
+        }
+
         for (UUID examId : uniqueExamIds) {
             ServingExam serving = publishedExamPort
                     .findServing(examId)
@@ -213,7 +385,15 @@ public class ClassExamAssignmentService {
             if (!"PUBLISHED".equals(serving.status()) || serving.version() == null) {
                 throw new ConflictException("EXAM_NOT_PUBLISHED", messages.get("EXAM_NOT_PUBLISHED"));
             }
-            servingByExam.put(examId, serving);
+            targetsByExam.putIfAbsent(
+                    examId,
+                    new ResolvedExamTarget(
+                            serving,
+                            extractBenefits(serving.version().listing()),
+                            null,
+                            null,
+                            null,
+                            null));
         }
 
         CurrentUser actor = currentUserProvider.requireCurrentUser();
@@ -223,15 +403,15 @@ public class ClassExamAssignmentService {
         List<UUID> memberIds = new ArrayList<>(classroomLookupPort.findActiveMemberUserIds(classId));
         memberIds.sort(Comparator.naturalOrder());
 
-        List<ClassExamAssignment> createdAssignments = new ArrayList<>(servingByExam.size());
+        List<ClassExamAssignment> createdAssignments = new ArrayList<>(targetsByExam.size());
         int totalGrantsCreated = 0;
 
-        for (Map.Entry<UUID, ServingExam> entry : servingByExam.entrySet()) {
+        for (Map.Entry<UUID, ResolvedExamTarget> entry : targetsByExam.entrySet()) {
             UUID examId = entry.getKey();
-            ServingExam serving = entry.getValue();
+            ResolvedExamTarget target = entry.getValue();
+            ServingExam serving = target.serving();
             PublishedVersion version = serving.version();
             List<String> optionCodes = extractServingOptionCodes(serving);
-            Map<String, Object> benefits = extractBenefits(version.listing());
 
             ClassExamAssignment assignment = new ClassExamAssignment(
                     Ids.newId(),
@@ -240,10 +420,13 @@ public class ClassExamAssignmentService {
                     version.versionNo(),
                     version.code(),
                     version.name(),
+                    target.bundleId(),
+                    target.bundleCode(),
+                    target.bundleName(),
                     request.attemptsGranted(),
                     normalizedResultView,
                     optionCodes,
-                    benefits,
+                    target.benefits(),
                     autoGrant,
                     note,
                     actor.id(),
@@ -261,6 +444,11 @@ public class ClassExamAssignmentService {
             after.put("examId", examId.toString());
             after.put("examCode", version.code());
             after.put("examVersionNo", version.versionNo());
+            if (target.bundleId() != null) {
+                after.put("bundleId", target.bundleId().toString());
+                after.put("bundleCode", target.bundleCode());
+                after.put("bundleVersionNo", target.bundleVersionNo());
+            }
             after.put("attemptsGranted", request.attemptsGranted());
             after.put("resultView", normalizedResultView);
             after.put("autoGrantNewMembers", autoGrant);
@@ -478,7 +666,10 @@ public class ClassExamAssignmentService {
                     a.getRevokedBy(),
                     revokedUser == null ? null : revokedUser.username(),
                     a.getRevokedAt(),
-                    a.getRevokeReason()));
+                    a.getRevokeReason(),
+                    a.getBundleId(),
+                    a.getBundleCode(),
+                    a.getBundleName()));
         }
         return items;
     }
@@ -518,6 +709,28 @@ public class ClassExamAssignmentService {
             byCode.putIfAbsent(item.code().trim().toLowerCase(Locale.ROOT), item);
         }
         return byCode;
+    }
+
+    private Map<UUID, CatalogItemView> loadKindsById() {
+        Map<UUID, CatalogItemView> byId = new LinkedHashMap<>();
+        for (CatalogItemView item : catalogLookup.listGroupItems(EXAM_GROUP)) {
+            byId.put(item.id(), item);
+        }
+        return byId;
+    }
+
+    private ExamKindRef resolveExamKindById(UUID kindItemId, Map<UUID, CatalogItemView> kindsById) {
+        if (kindItemId == null) {
+            return new ExamKindRef("EXAM", "EXAM", "EXAM");
+        }
+        CatalogItemView item = kindsById.get(kindItemId);
+        if (item == null) {
+            item = catalogLookup.findItem(kindItemId).orElse(null);
+        }
+        if (item != null) {
+            return new ExamKindRef(item.code(), item.nameVi(), item.nameEn());
+        }
+        return new ExamKindRef("EXAM", "EXAM", "EXAM");
     }
 
     private Map<String, CatalogItemView> loadSubjectsByCode() {
@@ -597,6 +810,28 @@ public class ClassExamAssignmentService {
         }
         return Map.copyOf(benefits);
     }
+
+    private static Map<String, Object> extractBundleBenefits(BundleBenefits bundleBenefits) {
+        if (bundleBenefits == null) {
+            return Map.of();
+        }
+        Map<String, Object> benefits = new LinkedHashMap<>();
+        benefits.put("aiExplanation", bundleBenefits.aiExplanation());
+        benefits.put("strengthWeakness", bundleBenefits.strengthWeakness());
+        benefits.put("practice", bundleBenefits.practice());
+        if (StringUtils.hasText(bundleBenefits.note())) {
+            benefits.put("note", bundleBenefits.note().trim());
+        }
+        return Map.copyOf(benefits);
+    }
+
+    private record ResolvedExamTarget(
+            ServingExam serving,
+            Map<String, Object> benefits,
+            UUID bundleId,
+            String bundleCode,
+            String bundleName,
+            Integer bundleVersionNo) {}
 
     private static String trimToNull(String raw) {
         if (raw == null) {

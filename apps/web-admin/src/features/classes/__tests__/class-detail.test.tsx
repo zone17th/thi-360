@@ -186,6 +186,7 @@ function makeDeps(overrides: Partial<ClassesApiDeps> = {}): Partial<ClassesApiDe
     })),
     listClassExamAssignments: vi.fn<ClassesApiDeps["listClassExamAssignments"]>(async () => []),
     listAssignableClassExams: vi.fn<ClassesApiDeps["listAssignableClassExams"]>(async () => []),
+    listAssignableClassBundles: vi.fn<ClassesApiDeps["listAssignableClassBundles"]>(async () => []),
     ...overrides,
   };
 }

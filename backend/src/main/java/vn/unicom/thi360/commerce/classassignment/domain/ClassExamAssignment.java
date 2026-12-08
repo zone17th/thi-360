@@ -38,6 +38,15 @@ public class ClassExamAssignment {
     @Column(name = "exam_name", nullable = false, updatable = false)
     private String examName;
 
+    @Column(name = "bundle_id", updatable = false)
+    private UUID bundleId;
+
+    @Column(name = "bundle_code", updatable = false)
+    private String bundleCode;
+
+    @Column(name = "bundle_name", updatable = false)
+    private String bundleName;
+
     @Column(name = "attempts_granted", nullable = false, updatable = false)
     private int attemptsGranted;
 
@@ -101,12 +110,53 @@ public class ClassExamAssignment {
             String note,
             UUID assignedBy,
             Instant assignedAt) {
+        this(
+                id,
+                classId,
+                examId,
+                examVersionNo,
+                examCode,
+                examName,
+                null,
+                null,
+                null,
+                attemptsGranted,
+                resultView,
+                optionCodes,
+                benefits,
+                autoGrantNewMembers,
+                note,
+                assignedBy,
+                assignedAt);
+    }
+
+    public ClassExamAssignment(
+            UUID id,
+            UUID classId,
+            UUID examId,
+            int examVersionNo,
+            String examCode,
+            String examName,
+            UUID bundleId,
+            String bundleCode,
+            String bundleName,
+            int attemptsGranted,
+            String resultView,
+            List<String> optionCodes,
+            Map<String, Object> benefits,
+            boolean autoGrantNewMembers,
+            String note,
+            UUID assignedBy,
+            Instant assignedAt) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.classId = Objects.requireNonNull(classId, "classId must not be null");
         this.examId = Objects.requireNonNull(examId, "examId must not be null");
         this.examVersionNo = examVersionNo;
         this.examCode = Objects.requireNonNull(examCode, "examCode must not be null");
         this.examName = Objects.requireNonNull(examName, "examName must not be null");
+        this.bundleId = bundleId;
+        this.bundleCode = bundleCode;
+        this.bundleName = bundleName;
         this.attemptsGranted = attemptsGranted;
         this.resultView = Objects.requireNonNull(resultView, "resultView must not be null");
         this.optionCodes = optionCodes == null ? new String[0] : optionCodes.toArray(String[]::new);
@@ -156,6 +206,9 @@ public class ClassExamAssignment {
     public int getExamVersionNo() { return examVersionNo; }
     public String getExamCode() { return examCode; }
     public String getExamName() { return examName; }
+    public UUID getBundleId() { return bundleId; }
+    public String getBundleCode() { return bundleCode; }
+    public String getBundleName() { return bundleName; }
     public int getAttemptsGranted() { return attemptsGranted; }
     public String getResultView() { return resultView; }
     public List<String> getOptionCodes() { return List.of(optionCodes); }
