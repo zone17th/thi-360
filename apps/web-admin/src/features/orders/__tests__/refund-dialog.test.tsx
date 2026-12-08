@@ -391,10 +391,27 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     await reviewDocument(user, "150000");
     await waitFor(() => expect(reads).toBe(2));
 
+    // Step 1 would only show the unavailable panel, so Back stays off until the source reads again.
+    expect(screen.getByRole("button", { name: "Quay lại" })).toBeDisabled();
     await user.click(await screen.findByRole("button", { name: "Gửi yêu cầu hoàn tiền" }));
     await waitFor(() => expect(createPayload).toMatchObject({
       amountVnd: 150000, kind: "API", decisionId: recorded.id, reason: "Hoan do loi he thong",
     }));
+  });
+
+  it("chặn bước xác nhận khi dữ liệu đọc lại sau duyệt báo cần đối soát", async () => {
+    const user = userEvent.setup();
+    let reads = 0;
+    fakeApi.get(decisionPath, () => {
+      reads += 1;
+      return ok({
+        paymentId: makePayment().id, availableAmountVnd: 299000, heldAmountVnd: 0,
+        requiresReconciliation: reads > 1, claims: [source], decisions: [],
+      });
+    });
+    await reviewDocument(user);
+    expect(await screen.findByText("Đang đối soát lần thu. Chỉ tra các lệnh đã có.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Gửi yêu cầu hoàn tiền" })).toBeNull();
   });
 
   it.each([

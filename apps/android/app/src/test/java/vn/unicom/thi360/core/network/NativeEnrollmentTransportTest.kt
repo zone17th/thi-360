@@ -20,17 +20,21 @@ class NativeEnrollmentTransportTest {
     @Test fun malformedIssuerOutputIsContainedLikeAnUnavailableIssuer() =
         assertIssuerFailureStaysContained(IllegalArgumentException("Malformed enrollment material"))
 
-    @Test fun unreachableIssuerReadsAsLostConnectivity() = runBlocking {
+    // Production clients keep OkHttp's connection-failure retry on; the presenter must still run once.
+    @Test fun unreachableIssuerReadsAsLostConnectivityWithoutAskingTwice() = runBlocking {
         val server = MockWebServer()
         server.start()
         try {
             val origin = server.url("/")
+            var presented = 0
             val client = OkHttpClient.Builder().addNetworkInterceptor(PresentationInterceptor(origin) {
+                presented++
                 throw java.net.ConnectException("Issuer unreachable")
-            }).retryOnConnectionFailure(false).build()
+            }).build()
             val support = ApiClient(baseUrl = origin.toString(), callFactory = client).createService(MySupportControllerApi::class.java)
             val failure = runCatching { support.getMySupportIntakeState() }.exceptionOrNull()
-            assertTrue(failure is java.net.ConnectException)
+            assertTrue(failure is SupportIssuerUnreachable)
+            assertEquals(1, presented)
             assertEquals(0, server.requestCount)
         } finally { server.shutdown() }
     }
@@ -40,9 +44,11 @@ class NativeEnrollmentTransportTest {
         server.start()
         try {
             val origin = server.url("/")
+            var presented = 0
             val client = OkHttpClient.Builder().addNetworkInterceptor(PresentationInterceptor(origin) {
+                presented++
                 throw cause
-            }).retryOnConnectionFailure(false).build()
+            }).build()
             val api = ApiClient(baseUrl = origin.toString(), callFactory = client)
             val auth = api.createService(AuthApi::class.java)
             repeat(2) { server.enqueue(MockResponse().setResponseCode(401)) }
@@ -57,6 +63,7 @@ class NativeEnrollmentTransportTest {
             val support = api.createService(MySupportControllerApi::class.java)
             val failure = runCatching { support.getMySupportIntakeState() }.exceptionOrNull()
             assertTrue(failure is SupportPresentationUnavailable)
+            assertEquals(3, presented)
             assertEquals(2, server.requestCount)
         } finally { server.shutdown() }
     }

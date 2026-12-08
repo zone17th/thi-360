@@ -727,7 +727,8 @@ function RefundDialogBody({
               ) : null}
             </DialogFooter>
           </div>
-        ) : step === 2 && approved ? (
+        ) : step === 2 && approved && !summary?.requiresReconciliation && payment.refundableAmountVnd > 0 ? (
+          // A failed re-read after approval keeps the approved decision; fresh data that blocks refunds does not.
           <div className="flex flex-col gap-4">
             <div
               role="alert"
@@ -753,7 +754,7 @@ function RefundDialogBody({
               <Button
                 type="button"
                 variant="secondary"
-                disabled={isBusy}
+                disabled={isBusy || !summary}
                 onClick={() => {
                   pendingFocusFieldRef.current = "amount";
                   setStep(1);

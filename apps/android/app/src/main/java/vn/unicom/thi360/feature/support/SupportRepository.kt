@@ -9,6 +9,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import retrofit2.Response
+import vn.unicom.thi360.core.network.SupportPresentationUnavailable
 import vn.unicom.thi360.core.network.Thi360SessionStack
 import vn.unicom.thi360.core.network.generated.api.EvidenceControllerApi
 import vn.unicom.thi360.core.network.generated.api.MySupportControllerApi
@@ -27,14 +28,20 @@ internal class SupportRepository(
     private val current: () -> Boolean,
 ) {
     private val mutex = ledgerMutex
-    fun permitted() = current()
+    private val unavailable = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** The server is reachable but this client cannot present itself: the channel is closed, drafts stay. */
+    val closed: kotlinx.coroutines.flow.StateFlow<Boolean> = unavailable
+    fun permitted() = !unavailable.value && current()
     private fun guard() { if (!permitted()) throw IOException("Support session unavailable") }
 
     // A 401/403 refuses one call (a ticket, file, source or closed intake), not the account: drafts stay.
     // Account and session changes are detected by [current]; logout cleanup removes the account's data.
     private suspend fun <T> response(call: suspend () -> Response<T>): Response<T> {
         guard()
-        val response = call()
+        val response = try { call() } catch (e: SupportPresentationUnavailable) {
+            unavailable.value = true
+            throw e
+        }
         if (!permitted()) {
             (response.body() as? java.io.Closeable)?.close()
             response.errorBody()?.close()
@@ -73,6 +80,8 @@ internal class SupportRepository(
             guard()
             check(store.writeString(SUMMARY, "list", codec.encodeToString(snapshot.offline())))
             snapshot to false
+        } catch (e: SupportPresentationUnavailable) {
+            throw e // Online but closed: the cached list must not pose as an offline view.
         } catch (e: IOException) {
             guard()
             val cached = store.readString(SUMMARY, "list") ?: throw e
@@ -240,7 +249,7 @@ internal class SupportRepository(
             // Offline, the cached ticket summary stays readable; a reachable server decides whether intake is open.
             val status = try {
                 stack.authenticatedService(MySupportControllerApi::class.java).getMySupportIntakeState()
-            } catch (_: vn.unicom.thi360.core.network.SupportPresentationUnavailable) { return null
+            } catch (_: SupportPresentationUnavailable) { return null
             } catch (_: IOException) { null }
             if (status != null && !status.isSuccessful) { status.errorBody()?.close(); return null }
             if (status != null && status.body()?.intakeAllowed != true) return null

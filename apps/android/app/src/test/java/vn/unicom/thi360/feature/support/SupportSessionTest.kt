@@ -10,6 +10,7 @@ import vn.unicom.thi360.core.config.Environment
 import vn.unicom.thi360.core.network.AppLogger
 import vn.unicom.thi360.core.network.ContractFixtureLoader
 import vn.unicom.thi360.core.network.InMemoryTokenStore
+import vn.unicom.thi360.core.network.SupportPresentationUnavailable
 import vn.unicom.thi360.core.network.Thi360ApiFactory
 import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.core.storage.AccountScopedStoreProvider
@@ -64,6 +65,44 @@ class SupportSessionTest {
         } finally { server.shutdown() }
         val repo = checkNotNull(SupportRepository.openForCurrentSession(stack, stores))
         assertTrue(repo.ticketSummary().second)
+    }
+
+    @Test fun unavailablePresentationClosesAnOpenChannelInsteadOfShowingTheCache() = runBlocking(Dispatchers.IO) {
+        val server = ContractFakeServer(false).start()
+        try {
+            var proof: String? = "proof"
+            val (stack, stores) = stack(server) { proof }
+            server.respondJson("GET", tickets, 200, empty)
+            val repo = checkNotNull(SupportRepository.forSession(stack, stores) { true })
+            assertFalse(repo.ticketSummary().second)
+            val draft = repo.edit("slot", repo.restore("slot", SupportDraft()).key) { it.copy(text = "Keep me") }
+            proof = null
+            assertTrue(runCatching { repo.ticketSummary() }.exceptionOrNull() is SupportPresentationUnavailable)
+            assertTrue(repo.closed.value)
+            assertFalse(repo.permitted())
+            proof = "proof"
+            assertEquals(draft, checkNotNull(SupportRepository.forSession(stack, stores) { true }).restore("slot", SupportDraft()))
+        } finally { server.shutdown() }
+    }
+
+    @Test fun unreachableIssuerOpensTheCachedList() = runBlocking(Dispatchers.IO) {
+        val server = ContractFakeServer(false).start()
+        try {
+            var reachable = true
+            var presented = 0
+            val (stack, stores) = stack(server) {
+                presented++
+                if (reachable) "proof" else throw java.net.ConnectException("Issuer unreachable")
+            }
+            server.respondJson("GET", tickets, 200, empty)
+            checkNotNull(SupportRepository.forSession(stack, stores) { true }).ticketSummary()
+            reachable = false
+            presented = 0
+            val repo = checkNotNull(SupportRepository.openForCurrentSession(stack, stores))
+            assertTrue(repo.ticketSummary().second)
+            assertFalse(repo.closed.value)
+            assertEquals(2, presented)
+        } finally { server.shutdown() }
     }
 
     @Test fun unavailablePresentationKeepsSupportClosedWhileOnline() = runBlocking(Dispatchers.IO) {

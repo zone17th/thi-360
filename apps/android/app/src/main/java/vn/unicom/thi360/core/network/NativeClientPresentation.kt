@@ -34,8 +34,21 @@ internal fun packagedPresentation(application: Context, origin: HttpUrl): Native
         null
     }
 
+/**
+ * A support call stopped before sending because no presentation was available. It is a
+ * [java.net.ProtocolException] so OkHttp never treats it as recoverable and never asks the
+ * single-use presenter again on the same call.
+ */
+internal sealed class SupportPresentationFailure(message: String, cause: Throwable?) : java.net.ProtocolException(message) {
+    init { initCause(cause) }
+}
+
 /** The support channel cannot present this client; unlike lost connectivity, support stays closed. */
-internal class SupportPresentationUnavailable(cause: Throwable? = null) : IOException("Support presentation unavailable", cause)
+internal class SupportPresentationUnavailable(cause: Throwable? = null) :
+    SupportPresentationFailure("Support presentation unavailable", cause)
+
+/** The presenter could not reach its issuer: the device is offline like for any other call. */
+internal class SupportIssuerUnreachable(cause: Throwable) : SupportPresentationFailure("Support issuer unreachable", cause)
 
 internal class PresentationInterceptor(
     private val origin: HttpUrl,
@@ -56,7 +69,7 @@ internal class PresentationInterceptor(
         } catch (unavailable: Exception) {
             // A failing provider must not crash the dispatcher. A provider that cannot reach its issuer
             // is offline like any other call; every other failure means the channel is unavailable.
-            if (support) throw if (unavailable.isConnectivity()) unavailable else SupportPresentationUnavailable(unavailable)
+            if (support) throw if (unavailable.isConnectivity()) SupportIssuerUnreachable(unavailable) else SupportPresentationUnavailable(unavailable)
             null // Login and refresh also serve users whose intake channel is unavailable.
         }
         if (support && proof.isNullOrBlank()) throw SupportPresentationUnavailable()

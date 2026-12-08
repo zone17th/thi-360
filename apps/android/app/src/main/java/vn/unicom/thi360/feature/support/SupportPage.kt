@@ -45,7 +45,7 @@ internal fun SupportEntry(category: String? = null, id: String? = null) {
 @Composable
 internal fun SupportPage(route: AppRoute?, navigator: AppNavigator) {
     val repo = supportRepository()
-    if (repo == null || !repo.permitted() || route == null) {
+    if (repo == null || repo.closed.collectAsState().value || !repo.permitted() || route == null) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SupportAction(R.string.support_back) { navigator.back() }
             Text(stringResource(R.string.support_title), style = MaterialTheme.typography.headlineSmall)
