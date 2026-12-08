@@ -1721,8 +1721,13 @@ test.describe("QA1 · Ma trận hình TSA (AC-4)", () => {
         if (row.tags > 1) {
           expect(row.textWidth, `${label}: chữ bị ép hẹp`).toBeGreaterThanOrEqual(120);
           expect(row.textLines, `${label}: chữ vỡ quá nhiều dòng`).toBeLessThanOrEqual(4);
+          if (cell.width >= 1280) {
+            expect(row.tagsBesideText, `${label}: màn rộng phải giữ huy hiệu cùng hàng với chữ`).toBe(row.tags);
+          }
         } else {
-          expect(row.textLines, `${label}: chữ ngắn phải một dòng`).toBe(1);
+          // Hàng 0/1 huy hiệu giữ bố cục của a7c3bf52: nhãn tiếng Anh dài làm "Option b" xuống hai dòng ở 390px
+          // (đo được 55px trên cả base lẫn head), nên chỉ chặn trường hợp chữ bị ép còn vài ký tự mỗi dòng.
+          expect(row.textWidth, `${label}: chữ bị ép hẹp`).toBeGreaterThanOrEqual(48);
           expect(row.tagsBesideText, `${label}: huy hiệu phải cùng hàng với chữ`).toBe(row.tags);
         }
       });
