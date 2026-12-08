@@ -3470,6 +3470,7 @@
           "CHEM_EQUATION": "Phương trình hóa học"
         },
         "noRubric": "Chưa có tiêu chí chấm.",
+        "points": "{points} điểm",
         "sampleAnswer": "Bài làm mẫu"
       }
     },
@@ -4508,7 +4509,7 @@
       },
       "rubric": "Tiêu chí chấm",
       "noRubric": "Chưa có tiêu chí chấm; câu sẽ ở Nháp tới khi bổ sung.",
-      "criterionPoints": "{points, number} điểm",
+      "criterionPoints": "{points} điểm",
       "sampleAnswer": "Bài làm mẫu",
       "scoringLabel": "Cách chấm",
       "scoringRules": {
@@ -5150,7 +5151,7 @@
         "sharedHint": "Bài dùng thời lượng chung nên các phần không có thời lượng riêng. Đổi thời lượng ở Thông tin chung.",
         "points": "Điểm tối đa của phần",
         "pointsHint": "Để trống nếu phần không chia điểm riêng. Đặt thì tổng điểm các khối của mỗi đường phải bằng điểm của phần.",
-        "pointsHintFixed": "Các khối đang có {points, number} điểm; tổng phải bằng điểm của phần.",
+        "pointsHintFixed": "Các khối đang có {points} điểm; tổng phải bằng điểm của phần.",
         "pointsInvalid": "Tổng điểm các khối khác điểm của phần.",
         "commonTitle": "Phần chung của mọi nhánh",
         "commonHint": "Mọi học viên làm phần chung, rồi chọn thêm một nhánh.",
@@ -5383,9 +5384,9 @@
           "title": "Điều kiện riêng từng chùm"
         },
         "summary": {
-          "flexible": "{count, number} câu con · tối đa {points, number} điểm",
-          "sets": "{sets, number} chùm × {size, number} câu con = {count, number} câu con · tối đa {points, number} điểm",
-          "trueFalse": "{count, number} câu · {statements, number} ý · tối đa {points, number} điểm"
+          "flexible": "{count, number} câu con · tối đa {points} điểm",
+          "sets": "{sets, number} chùm × {size, number} câu con = {count, number} câu con · tối đa {points} điểm",
+          "trueFalse": "{count, number} câu · {statements, number} ý · tối đa {points} điểm"
         },
         "switches": {
           "alwaysShuffle": "Câu trong nhóm luôn được đảo theo từng đề; nhóm giữ vị trí.",
@@ -6033,7 +6034,7 @@
           "SOURCE": "Mọi chỉ tiêu của ma trận có đủ câu phù hợp trong ngân hàng.",
           "QUESTION_SET": "Khối câu chùm (nếu có) có đủ bộ phù hợp, lấy nguyên bộ.",
           "OVERLAP": "Không có câu nào phải dùng để đáp ứng nhiều chỉ tiêu.",
-          "POINTS": "{hasScale, select, yes {Tổng {points, number} điểm, bằng thang điểm {scale, number}; điểm từng phần khớp tổng điểm các khối.} other {Bài không cấu hình tổng điểm cố định; tổng {points, number} điểm.}}",
+          "POINTS": "{hasScale, select, yes {Tổng {points} điểm, bằng thang điểm {scale}; điểm từng phần khớp tổng điểm các khối.} other {Bài không cấu hình tổng điểm cố định; tổng {points} điểm.}}",
           "DISPLAY": "Ngữ liệu, công thức, hình ảnh và đáp án của nguồn hiển thị được."
         }
       },
@@ -6083,8 +6084,8 @@
         "OVERLAP_UNCONFIRMED": "Khối {block}: {available, number} câu dùng chung giữa các nhóm kiến thức; chưa tìm được phương án trong giới hạn xử lý ({seconds, number} giây, mẫu). Không kết luận là ngân hàng thiếu câu.",
         "YEARS_UNCONFIRMED": "Năm cấu trúc ({required}) khác năm ma trận ({available}) và chưa được xác nhận.",
         "OPTION_UNCONFIRMED": "{part}: số câu từng môn của lựa chọn đang chờ chuyên gia xác nhận.",
-        "PART_POINTS_MISMATCH": "{part}: các khối có tổng {available, number} điểm, phần cần {required, number} điểm.",
-        "POINTS_TOTAL_MISMATCH": "Tổng điểm của đường là {available, number}, thang điểm của bài là {required, number}.",
+        "PART_POINTS_MISMATCH": "{part}: các khối có tổng {available} điểm, phần cần {required} điểm.",
+        "POINTS_TOTAL_MISMATCH": "Tổng điểm của đường là {available}, thang điểm của bài là {required}.",
         "COMPETENCY_SHORTAGE": "Khối {block} cần {required, number} câu năng lực {competency}, hiện có {available, number} câu phù hợp.",
         "RUBRIC_MISSING": "Khối {block}: {available, number} câu tự luận nguồn chưa có tiêu chí chấm ({codes}).",
         "SCORING_MISMATCH": "Khối {block}: {available, number} câu nguồn có quy tắc chấm khác quy tắc mong đợi của khối ({codes}). Chỉ cảnh báo, không chặn công bố.",
@@ -6125,8 +6126,8 @@
         "POINTS_SHORTAGE": "Khối {block}: nguồn đúng điểm mỗi câu của dòng chưa đủ{hasCount, select, yes {: cần {required, number}, hiện chỉ có {available, number} đúng điểm} other {}}.",
         "BLOCK_COUNT_LOCKED": "Khối {block}: mẫu khóa {dimension, select, COUNT {số câu của dòng} SET_COUNT {số chùm của dòng} SET_SIZE {số câu mỗi chùm} TYPE {dạng của dòng} other {dạng và số lượng của dòng}}{hasCount, select, yes {; mẫu giữ {required, number}, hiện có {available, number}} other {}}. Đưa dòng về đúng như mẫu.",
         "OMITTED_BLOCK_LOCKED": "Khối {block}: nhóm đã lược của mẫu chưa có trong V1 nên không bật lại được. Hãy tắt nhóm này.",
-        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {Thang đang là {required, number}, tổng điểm của bài là {available, number}. Chênh {excluded, number} điểm, đúng bằng điểm của phần đã lược {part}. Đặt thang {available, number}.} other {Thang điểm đang tính cả điểm của phần đã lược {part}.}}",
-        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {phân đoạn {segment}} other {một phân đoạn}} {dimension, select, COMMANDS {có {available, number} lệnh trong khi khai báo {required, number} lệnh} POINTS {có {available, number} điểm trong khi khai báo {required, number} điểm} other {lệch so với giá trị khai báo}}.",
+        "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {Thang đang là {required}, tổng điểm của bài là {available}. Chênh {excluded} điểm, đúng bằng điểm của phần đã lược {part}. Đặt thang {available}.} other {Thang điểm đang tính cả điểm của phần đã lược {part}.}}",
+        "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {phân đoạn {segment}} other {một phân đoạn}} {dimension, select, COMMANDS {có {available, number} lệnh trong khi khai báo {required, number} lệnh} POINTS {có {available} điểm trong khi khai báo {required} điểm} other {lệch so với giá trị khai báo}}.",
         "SECTION_SET_COUNT_RANGE": "Môn {subject}: số chùm phải từ 1 đến 2 và mỗi chùm có 3 câu con.",
         "SHORT_ANSWER_MIN": "Môn {subject}: cần ít nhất 1 câu Điền đáp án (loại Trả lời ngắn).",
         "STORED_ID_COLLISION": "Id đã lưu \"{id}\" trùng tên giữ chỗ cho chùm trực tiếp của một tùy chọn (id tùy chọn cộng :blocks), nên không đường nào của bài thi này kiểm tra hay công bố được. Hãy đổi tên hoặc tạo lại mục mang id này, rồi kiểm tra lại.",
@@ -6698,7 +6699,7 @@
       },
       "footer": "Sinh thử thành công không thay cho kiểm tra toàn bộ cấu hình.",
       "footerLink": "Xem kết quả kiểm tra",
-      "paperSummary": "{questions, number} câu · {points, number} điểm · {minutes, number} phút{shared, select, yes {, chung cả bài} other {}}",
+      "paperSummary": "{questions, number} câu · {points} điểm · {minutes, number} phút{shared, select, yes {, chung cả bài} other {}}",
       "partRange": "câu {first, number}–{last, number}{hasMinutes, select, yes { · {minutes, number} phút} other {}}",
       "blockHeading": "Khối {block}",
       "blockRange": "câu {first, number}–{last, number} · {count, number} câu",
@@ -6785,12 +6786,12 @@
         "empty": "Không có câu gắn kiến thức"
       },
       "manualGradingNote": "Đề có câu tự luận chấm tay theo tiêu chí chấm của từng câu; điểm tự luận có sau khi giáo viên chấm.",
-      "partPoints": "{points, number} điểm",
-      "partPointsOf": "{points, number} / {max, number} điểm",
+      "partPoints": "{points} điểm",
+      "partPointsOf": "{points} / {max} điểm",
       "manualGrading": "Chấm tay",
       "rubricTitle": "Tiêu chí chấm",
       "rubricEmpty": "Câu chưa có tiêu chí chấm.",
-      "rubricItem": "{description}: {points, number} điểm",
+      "rubricItem": "{description}: {points} điểm",
       "clozePosition": "Câu {number, number} → chỗ trống ({blank, number}) · {type}",
       "compliance": {
         "actualAssigned": "{value} · gán câu {numbers}",
@@ -8176,8 +8177,8 @@
           "editAria": "Sửa dòng {name}",
           "empty": "Môn chưa có dòng lấy câu.",
           "figures": {
-            "plainPoints": "{count, number} câu · {points, number} điểm",
-            "trueFalse": "{count, number} câu Đ/S{hasStatements, select, yes { · {statements, number} ý} other {}}{hasPoints, select, yes { · thang {points, number} điểm} other {}}"
+            "plainPoints": "{count, number} câu · {points} điểm",
+            "trueFalse": "{count, number} câu Đ/S{hasStatements, select, yes { · {statements, number} ý} other {}}{hasPoints, select, yes { · thang {points} điểm} other {}}"
           },
           "kind": {
             "set": "Câu chùm",

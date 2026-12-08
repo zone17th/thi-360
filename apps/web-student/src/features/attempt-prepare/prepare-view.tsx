@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
 import { type HeaderAccount, StudentHeader } from "@/components/student-header";
 import { loadAttemptStartContext, saveAttemptStartContext } from "@/features/attempt-draft";
+import { formatScoreValue } from "@/features/attempt-result/format";
 import { loadSession, SESSION_QUERY_KEY, type SessionLoader } from "@/features/session/api";
 import { formatDayMonth, REVIEW_BUILD_MODE } from "@/features/storefront/format";
 import { readSupportContact } from "@/features/storefront/support";
@@ -571,7 +572,7 @@ function PopulatedPrepareContent({
     metrics.durationMinutes !== null
       ? t("units.minutes", { count: metrics.durationMinutes })
       : null,
-    metrics.maxPoints !== null ? t("units.points", { value: metrics.maxPoints }) : null,
+    metrics.maxPoints !== null ? t("units.points", { value: formatScoreValue(metrics.maxPoints, locale) }) : null,
   ].filter(Boolean);
 
   const wholeItemTypes = (prepare.scoringPresentation?.wholeItem ?? []).flatMap((type) =>
@@ -701,7 +702,7 @@ function PopulatedPrepareContent({
                           ? t("units.minutes", { count: option.durationMinutes })
                           : null,
                         typeof option.maxPoints === "number"
-                          ? t("units.points", { value: option.maxPoints })
+                          ? t("units.points", { value: formatScoreValue(option.maxPoints, locale) })
                           : null,
                       ].filter(Boolean);
 
@@ -827,7 +828,7 @@ function PopulatedPrepareContent({
                               ? t("units.minutes", { count: metrics.durationMinutes })
                               : null,
                             metrics.maxPoints !== null
-                              ? t("units.points", { value: metrics.maxPoints })
+                              ? t("units.points", { value: formatScoreValue(metrics.maxPoints, locale) })
                               : null,
                           ]
                             .filter(Boolean)
@@ -880,7 +881,7 @@ function PopulatedPrepareContent({
                         <span>{t("units.minutes", { count: part.durationMinutes })}</span>
                       )}
                       {typeof part.maxPoints === "number" && (
-                        <span>{t("units.points", { value: part.maxPoints })}</span>
+                        <span>{t("units.points", { value: formatScoreValue(part.maxPoints, locale) })}</span>
                       )}
                       <span
                         className={cn(
@@ -956,7 +957,7 @@ function PopulatedPrepareContent({
                     <li key={`${group.name ?? "omitted"}-${idx}`}>
                       <span data-exam-content>{group.name}</span>
                       {typeof group.points === "number" && (
-                        <> · {t("units.points", { value: group.points })}</>
+                        <> · {t("units.points", { value: formatScoreValue(group.points, locale) })}</>
                       )}
                     </li>
                   ))}
@@ -1085,7 +1086,7 @@ function PopulatedPrepareContent({
               <dt className="text-text-muted">{t("sidebar.maxPoints")}</dt>
               <dd className="m-0 font-semibold text-text tabular-nums">
                 {metrics.maxPoints !== null
-                  ? t("units.points", { value: metrics.maxPoints })
+                  ? t("units.points", { value: formatScoreValue(metrics.maxPoints, locale) })
                   : "—"}
               </dd>
             </div>

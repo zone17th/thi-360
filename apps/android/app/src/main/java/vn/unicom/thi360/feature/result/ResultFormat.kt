@@ -109,7 +109,7 @@ object ResultFormat {
         return DATE_TIME_FORMATTER.format(instant.atZone(HO_CHI_MINH_ZONE))
     }
 
-    private const val SCORE_MAX_FRACTION_DIGITS = 4
+    internal const val SCORE_MAX_FRACTION_DIGITS = 4
 
     fun formatScore(value: BigDecimal, locale: AppLocale): String {
         val rounded = value.setScale(SCORE_MAX_FRACTION_DIGITS, RoundingMode.HALF_UP)

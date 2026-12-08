@@ -126,7 +126,7 @@ class PrepareMetricsTest {
     }
 
     @Test
-    fun roundsDecimalPointsToThreePlacesWithoutTrailingZeros() {
+    fun roundsDecimalPointsToFourPlacesWithoutTrailingZeros() {
         val base = PrepareTestFixtures.loadPrepare("per-part").copy(
             parts = listOf(
                 PreparePartView(partCode = "P1", ord = 0, name = "A", maxPoints = BigDecimal("0.1")),
@@ -136,10 +136,14 @@ class PrepareMetricsTest {
         )
 
         val metrics = PrepareMetrics.of(base)
-        assertEquals(BigDecimal("0.633"), metrics.maxPoints)
-        assertEquals("0,633", formatPreparePoints(metrics.maxPoints!!, AppLocale.VI))
-        assertEquals("0.633", formatPreparePoints(metrics.maxPoints!!, AppLocale.EN))
+        assertEquals(BigDecimal("0.6334"), metrics.maxPoints)
+        assertEquals("0,6334", formatPreparePoints(metrics.maxPoints!!, AppLocale.VI))
+        assertEquals("0.6334", formatPreparePoints(metrics.maxPoints!!, AppLocale.EN))
+        assertEquals("2,6667", formatPreparePoints(BigDecimal("2.6666666667"), AppLocale.VI))
+        assertEquals("2.6667", formatPreparePoints(BigDecimal("2.6666666667"), AppLocale.EN))
         assertEquals("10", formatPreparePoints(BigDecimal("10.000"), AppLocale.VI))
+        assertEquals("1.200", formatPreparePoints(BigDecimal("1200"), AppLocale.VI))
+        assertEquals("1,200", formatPreparePoints(BigDecimal("1200"), AppLocale.EN))
     }
 
     @Test

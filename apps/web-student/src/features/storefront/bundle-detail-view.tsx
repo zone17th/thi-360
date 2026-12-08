@@ -5,7 +5,7 @@ import Link from "next/link";
 import { coarseTextHitArea } from "@/lib/styles";
 import { BundleBuyPanel } from "./bundle-buy-panel";
 import { SectionHeading, SupportLine, YesNo } from "./exam-detail-view";
-import { REVIEW_BUILD_MODE, rangeText } from "./format";
+import { REVIEW_BUILD_MODE, rangeText, scoreRangeText } from "./format";
 import { FormatChip } from "./product-card";
 import { ProductCover } from "./product-cover";
 import type { BundleDetailItem, ProductDetail } from "./types";
@@ -20,7 +20,7 @@ function BundleExamRow({ item, index }: { item: BundleDetailItem; index: number 
 
   const questions = rangeText(item.questionCount, locale);
   const duration = rangeText(item.durationMinutes, locale);
-  const maxPoints = rangeText(item.maxPoints, locale);
+  const maxPoints = scoreRangeText(item.maxPoints, locale);
   const subjectLabel = item.subjectName ? pickName(item.subjectName, locale) : "";
   const scopeLabel =
     item.scope === "PART" ? t("partScope") : item.scope === "SUBJECT" ? t("subjectScope") : item.scope;

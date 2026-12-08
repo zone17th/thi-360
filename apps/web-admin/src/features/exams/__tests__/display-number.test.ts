@@ -31,6 +31,10 @@ describe("display-number & score display (UNI-3077)", () => {
     expect(formatDisplayScore(en, 7.375)).toBe("7.375");
     expect(formatDisplayScore(vi, 8 / 3)).toBe("2,6667");
     expect(formatDisplayScore(en, 8 / 3)).toBe("2.6667");
+    expect(formatDisplayScore(vi, 100.00005)).toBe("100,0001");
+    expect(formatDisplayScore(en, 100.00005)).toBe("100.0001");
+    expect(formatDisplayScore(vi, -1.00005)).toBe("-1,0001");
+    expect(formatDisplayScore(en, -1.00005)).toBe("-1.0001");
     expect(formatDisplayScore(vi, -0.00001)).toBe("0");
     expect(formatDisplayScore(vi, 1200)).toBe("1.200");
     expect(formatDisplayScore(en, 1200)).toBe("1,200");

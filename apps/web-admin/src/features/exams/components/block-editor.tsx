@@ -13,7 +13,7 @@ import {
 } from "@/features/content/types";
 import { applyTopicTotal, countFromPercent, ratePercent } from "../allocation";
 import type { MatrixAxes } from "../matrix";
-import { roundScoreForDisplay } from "../display-number";
+import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import { blockPointsEach, emptyMatrix, isFlexibleSet, isSetBlock, validateBlock } from "../matrix";
 import { useSupportsMapidRules } from "../hsa-enforcement";
 import { mapidViewMode } from "../mapid-rules";
@@ -142,6 +142,7 @@ export function BlockEditor({
   const t = useTranslations("exams.structure.block");
   const tForm = useTranslations("exams.structure.blockForm");
   const tContent = useTranslations("content");
+  const format = useFormatter();
   const titleId = useId();
   const nameId = useId();
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -300,14 +301,15 @@ export function BlockEditor({
 
   // Dòng tổng của nhóm (bản vẽ `NhomChumLinhHoat2B`): số câu, số ý (Đúng/Sai) và điểm tối đa = số câu × điểm mỗi câu.
   const maxPoints = roundScoreForDisplay(questionCount * blockPointsEach(block));
+  const maxPointsText = formatDisplayScore(format, maxPoints);
   const statements = block.itemShape?.statements ?? 0;
   const summaryText =
     isSet && questionCount > 0
       ? flexible
-        ? tForm("summary.flexible", { count: questionCount, points: maxPoints })
-        : tForm("summary.sets", { sets: sets.count ?? 0, size: sets.size ?? 0, count: questionCount, points: maxPoints })
+        ? tForm("summary.flexible", { count: questionCount, points: maxPointsText, pointsValue: maxPoints })
+        : tForm("summary.sets", { sets: sets.count ?? 0, size: sets.size ?? 0, count: questionCount, points: maxPointsText, pointsValue: maxPoints })
       : block.questionType === "TRUE_FALSE" && questionCount > 0 && statements > 0
-        ? tForm("summary.trueFalse", { count: questionCount, statements: questionCount * statements, points: maxPoints })
+        ? tForm("summary.trueFalse", { count: questionCount, statements: questionCount * statements, points: maxPointsText, pointsValue: maxPoints })
         : null;
 
   const typeLabel = (type: QuestionType) => tContent(`questionType.${type}`);

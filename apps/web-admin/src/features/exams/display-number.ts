@@ -10,9 +10,16 @@ export function roundForDisplay(value: number): number {
 }
 
 export function roundScoreForDisplay(value: number): number {
+  if (!Number.isFinite(value)) return value;
+  const sign = value < 0 ? -1 : 1;
+  const abs = Math.abs(value);
   const factor = 10 ** SCORE_DISPLAY_DECIMALS;
-  const rounded = Math.round((value + Math.sign(value) * Number.EPSILON) * factor) / factor;
-  return rounded === 0 ? 0 : rounded;
+  const scaled = Number(`${abs}e${SCORE_DISPLAY_DECIMALS}`);
+  const rounded = Number.isFinite(scaled)
+    ? Math.round(scaled) / factor
+    : Math.round(abs * factor) / factor;
+  const result = sign * rounded;
+  return result === 0 ? 0 : result;
 }
 
 export function formatDisplayScore(

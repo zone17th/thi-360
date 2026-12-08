@@ -4,8 +4,9 @@ import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatScoreValue } from "@/features/attempt-result/format";
 import { BuyPanel } from "./buy-panel";
-import { REVIEW_BUILD_MODE, rangeText } from "./format";
+import { REVIEW_BUILD_MODE, rangeText, scoreRangeText } from "./format";
 import { FormatChip } from "./product-card";
 import { ProductCover } from "./product-cover";
 import { readSupportContact } from "./support";
@@ -135,8 +136,9 @@ export function SupportLine() {
 export function ExamDetailView({ product }: { product: ProductDetail }) {
   const t = useTranslations("storefront.detail");
   const storefront = useTranslations("storefront");
-  const questions = rangeText(product.questionCount);
-  const minutes = rangeText(product.durationMinutes);
+  const locale = useLocale();
+  const questions = rangeText(product.questionCount, locale);
+  const minutes = rangeText(product.durationMinutes, locale);
   const durationLabel =
     minutes !== null
       ? storefront("units.minutes", { value: minutes, count: product.durationMinutes?.max ?? 0 })
@@ -150,7 +152,10 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
   const hasEssay = allAnswerGroups(product).some(
     (group) => (group.childAnswerType ?? group.questionType) === ESSAY_TYPE,
   );
-  const maxScore = product.scoring.maxScore ?? rangeText(product.maxPoints);
+  const maxScore =
+    product.scoring.maxScore !== null && product.scoring.maxScore !== undefined
+      ? formatScoreValue(product.scoring.maxScore, locale)
+      : scoreRangeText(product.maxPoints, locale);
   const resultTimingKey = hasEssay ? "afterEssay" : "afterGrading";
 
   return (
@@ -289,7 +294,7 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
                                 count: part.durationMinutes?.max ?? 0,
                               })}
                         </td>
-                        <td className="px-3.5 py-3 text-right">{rangeText(part.maxPoints) ?? "—"}</td>
+                        <td className="px-3.5 py-3 text-right">{scoreRangeText(part.maxPoints, locale) ?? "—"}</td>
                         <td className="px-3.5 py-3">
                           <span
                             className={
@@ -344,10 +349,10 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
                   </dd>
                 </div>
               )}
-              {maxScore !== null && maxScore !== undefined && (
+              {maxScore !== null && (
                 <div className="flex flex-col gap-1">
                   <dt className="text-field-label text-text-muted">{t("how.scoring")}</dt>
-                  <dd>{t("how.maxScore", { score: String(maxScore) })}</dd>
+                  <dd>{t("how.maxScore", { score: maxScore })}</dd>
                 </div>
               )}
               {timingText && (
@@ -367,7 +372,9 @@ export function ExamDetailView({ product }: { product: ProductDetail }) {
                 {product.omittedEssayGroups.map((group) => (
                   <li key={group.name}>
                     {t("how.noEssay")} <span data-exam-content>{group.name}</span>
-                    {group.points !== undefined && group.points !== null && <> · {t("how.points", { value: group.points })}</>}
+                    {group.points !== undefined && group.points !== null && (
+                      <> · {t("how.points", { value: formatScoreValue(group.points, locale) })}</>
+                    )}
                   </li>
                 ))}
               </ul>

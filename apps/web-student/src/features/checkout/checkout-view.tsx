@@ -19,7 +19,7 @@ import {
 } from "@/features/session/api";
 import { BenefitList } from "@/features/storefront/benefit-list";
 import { type ExamAccessLoader, loadExamAccess } from "@/features/storefront/exam-access";
-import { isBundleProduct, rangeText, REVIEW_BUILD_MODE } from "@/features/storefront/format";
+import { isBundleProduct, rangeText, REVIEW_BUILD_MODE, scoreRangeText } from "@/features/storefront/format";
 import { FormatChip } from "@/features/storefront/product-card";
 import type { BundleDetailItem } from "@/features/storefront/types";
 import { ApiStatusError } from "@/lib/api/client";
@@ -922,7 +922,7 @@ export function CheckoutView({
                             const subjectLabel = item.subjectName ? pickName(item.subjectName, locale) : "";
                             const q = rangeText(item.questionCount, locale);
                             const d = rangeText(item.durationMinutes, locale);
-                            const p = rangeText(item.maxPoints, locale);
+                            const p = scoreRangeText(item.maxPoints, locale);
                             const existing = accessByExamCode.get(item.code);
                             const resultViewLabel = item.resultView
                               ? detailRights.has(`resultViews.${item.resultView}`)

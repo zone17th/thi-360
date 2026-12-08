@@ -16,7 +16,7 @@ import {
 import { ListOrdered, PenLine } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState } from "react";
-import { formatDisplayScore } from "../display-number";
+import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import type { PreviewBlock, PreviewDisplaySegment, PreviewItem, PreviewPaper, PreviewPart, PreviewQuestion } from "../review-types";
 import type { ExamPart } from "../types";
 import { PreviewAudioList } from "./exam-preview-audio";
@@ -152,6 +152,7 @@ export interface ExamPreviewPaperProps {
 export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamPreviewPaperProps) {
   const t = useTranslations("exams.preview");
   const tTsa = useTranslations("exams.tsa.check.preview");
+  const format = useFormatter();
   const skills = useMemo(() => skillLabelsOf(parts), [parts]);
   const [partId, setPartId] = useState(paper.parts[0]?.partId ?? "");
   const partTabs = kind === "TSA" && paper.parts.length > 1;
@@ -160,7 +161,8 @@ export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamP
       <p className="text-body text-text-secondary">
         {t("paperSummary", {
           questions: paper.totalQuestions,
-          points: paper.totalPoints,
+          points: formatDisplayScore(format, paper.totalPoints),
+          pointsValue: roundScoreForDisplay(paper.totalPoints),
           minutes: paper.totalMinutes,
           shared: paper.sharedDuration ? "yes" : "no",
         })}
@@ -205,6 +207,7 @@ export function ExamPreviewPaper({ paper, original = false, kind, parts }: ExamP
 
 function PreviewPartSection({ part, original, skills }: { part: PreviewPart; original: boolean; skills: SkillLabels }) {
   const t = useTranslations("exams.preview");
+  const format = useFormatter();
   return (
     <section aria-labelledby={`preview-part-${part.partId}`} className="flex flex-col gap-4">
       <h3 id={`preview-part-${part.partId}`} className="text-title font-semibold text-text">
@@ -219,8 +222,14 @@ function PreviewPartSection({ part, original, skills }: { part: PreviewPart; ori
           })}{" "}
           ·{" "}
           {part.maxPoints !== null
-            ? t("partPointsOf", { points: part.points, max: part.maxPoints })
-            : t("partPoints", { points: part.points })}
+            ? t("partPointsOf", {
+                points: formatDisplayScore(format, part.points),
+                max: formatDisplayScore(format, part.maxPoints),
+              })
+            : t("partPoints", {
+                points: formatDisplayScore(format, part.points),
+                pointsValue: roundScoreForDisplay(part.points),
+              })}
         </span>
       </h3>
       <PreviewPartBody part={part} original={original} skills={skills} />
@@ -560,7 +569,8 @@ function PreviewQuestionCard({
                 <li key={criterion.id}>
                   {richNodes(t, "rubricItem", {
                     description: <ExamName>{criterion.description}</ExamName>,
-                    points: criterion.points,
+                    points: formatDisplayScore(format, criterion.points),
+                    pointsValue: roundScoreForDisplay(criterion.points),
                   })}
                 </li>
               ))}

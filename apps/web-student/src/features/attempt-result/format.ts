@@ -1,4 +1,5 @@
 import type { StatusTone } from "@thi360/ui";
+import { formatScore } from "@thi360/ui/question";
 import { pickName } from "@thi360/web-kit/i18n";
 import { APP_TIME_ZONE, normalizeUiLocale } from "@thi360/web-kit/preferences";
 import type {
@@ -25,10 +26,6 @@ const DATE_TIME_PARTS = new Intl.DateTimeFormat("en-GB", {
   timeZone: APP_TIME_ZONE,
 });
 
-const SCORE_MAX_FRACTION_DIGITS = 4;
-const VI_SCORE_FORMAT = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS });
-const EN_SCORE_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: SCORE_MAX_FRACTION_DIGITS });
-
 /** Formats an ISO timestamp as "HH:mm, dd/MM/yyyy" in Asia/Ho_Chi_Minh. */
 export function formatAttemptDateTime(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -40,10 +37,7 @@ export function formatAttemptDateTime(iso: string | null | undefined): string | 
 
 /** Formats numeric scores with locale separators, max 4 decimal digits, and no trailing zero padding. */
 export function formatScoreValue(value: number, locale: string): string {
-  const formatter = normalizeUiLocale(locale) === "en" ? EN_SCORE_FORMAT : VI_SCORE_FORMAT;
-  const factor = 10 ** SCORE_MAX_FRACTION_DIGITS;
-  const rounded = Math.round((value + Math.sign(value) * Number.EPSILON) * factor) / factor;
-  return formatter.format(rounded === 0 ? 0 : rounded);
+  return formatScore(value, normalizeUiLocale(locale));
 }
 
 /**

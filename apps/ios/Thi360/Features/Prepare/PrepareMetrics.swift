@@ -75,7 +75,7 @@ enum PrepareMetrics {
     static func normalizePoints(_ value: Decimal) -> Decimal {
         var input = value
         var rounded = Decimal()
-        NSDecimalRound(&rounded, &input, 3, .plain)
+        NSDecimalRound(&rounded, &input, ResultFormat.scoreMaxFractionDigits, .plain)
         return rounded == .zero ? .zero : rounded
     }
 }
@@ -84,24 +84,11 @@ enum PrepareFormatting {
     static let vietnamTimeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? TimeZone(secondsFromGMT: 7 * 3600)!
 
     static func formatPoints(_ value: Decimal, locale: AppLocale) -> String {
-        let normalized = PrepareMetrics.normalizePoints(value)
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 3
-        formatter.usesGroupingSeparator = false
-        switch locale {
-        case .vi:
-            formatter.decimalSeparator = ","
-        case .en:
-            formatter.decimalSeparator = "."
-        }
-        return formatter.string(from: NSDecimalNumber(decimal: normalized))
-            ?? NSDecimalNumber(decimal: normalized).stringValue
+        ResultFormat.formatScore(decimal: value, locale: locale)
     }
 
     static func formatPoints(_ value: Double, locale: AppLocale) -> String {
-        formatPoints(PrepareMetrics.decimalFromDouble(value), locale: locale)
+        ResultFormat.formatScore(value, locale: locale)
     }
 
     static func formatDayMonth(_ date: Date) -> String {

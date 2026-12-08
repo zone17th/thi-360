@@ -57,6 +57,8 @@ export {
   htmlToText,
   plainTextToHtml,
   htmlToPlainText,
+  SCORE_MAX_FRACTION_DIGITS,
+  roundScoreValue,
   formatScore,
 } from "./helpers";
 export type {

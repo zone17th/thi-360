@@ -11,6 +11,7 @@ describe("formatScoreValue (UNI-3077)", () => {
     expect(formatScoreValue(0.125, "vi")).toBe("0,125");
     expect(formatScoreValue(0.125, "en")).toBe("0.125");
     expect(formatScoreValue(0.375, "vi")).toBe("0,375");
+    expect(formatScoreValue(0.625, "vi")).toBe("0,625");
     expect(formatScoreValue(7.375, "vi")).toBe("7,375");
     expect(formatScoreValue(7.375, "en")).toBe("7.375");
   });
@@ -18,6 +19,8 @@ describe("formatScoreValue (UNI-3077)", () => {
   it("rounds repeating fractions at 4th fractional digit and preserves locale separators", () => {
     expect(formatScoreValue(8 / 3, "vi")).toBe("2,6667");
     expect(formatScoreValue(8 / 3, "en")).toBe("2.6667");
+    expect(formatScoreValue(100.00005, "vi")).toBe("100,0001");
+    expect(formatScoreValue(-1.00005, "en")).toBe("-1.0001");
     expect(formatScoreValue(0, "vi")).toBe("0");
     expect(formatScoreValue(-0.00001, "vi")).toBe("0");
     expect(formatScoreValue(-0.00001, "en")).toBe("0");

@@ -1,4 +1,5 @@
 import { APP_TIME_ZONE } from "@thi360/web-kit/preferences";
+import { formatScoreValue } from "@/features/attempt-result/format";
 import type { DecimalRange, IntRange, ProductDetail } from "./types";
 
 /** Nhãn "Bài ôn" khi bài xây từ chế độ ôn tập (`buildMode = REVIEW`, BS 2). */
@@ -43,6 +44,13 @@ export function rangeText(range: IntRange | DecimalRange | null | undefined, loc
   if (!range) return null;
   const format = (n: number) => (locale ? formatLocaleNumber(n, locale) : String(n));
   return range.min === range.max ? format(range.min) : `${format(range.min)}–${format(range.max)}`;
+}
+
+/** Định dạng khoảng điểm (UNI-3077): tối đa 4 chữ số lẻ, bỏ số 0 thừa, đúng dấu thập phân theo ngôn ngữ. */
+export function scoreRangeText(range: DecimalRange | null | undefined, locale: string): string | null {
+  if (!range) return null;
+  const minText = formatScoreValue(range.min, locale);
+  return range.min === range.max ? minText : `${minText}–${formatScoreValue(range.max, locale)}`;
 }
 
 /** Mức giảm so với giá gốc, làm tròn phần trăm, tối thiểu 1; `null` khi không có khuyến mãi thật sự. */

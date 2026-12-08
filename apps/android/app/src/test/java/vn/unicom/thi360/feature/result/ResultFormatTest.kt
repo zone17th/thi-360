@@ -87,6 +87,10 @@ class ResultFormatTest {
         assertEquals("2,6667", ResultFormat.formatScore(BigDecimal("2.6666666667"), AppLocale.VI))
         assertEquals("2.6667", ResultFormat.formatScore(BigDecimal("2.6666666667"), AppLocale.EN))
 
+        assertEquals("0,625", ResultFormat.formatScore(BigDecimal("0.625"), AppLocale.VI))
+        assertEquals("100,0001", ResultFormat.formatScore(BigDecimal("100.00005"), AppLocale.VI))
+        assertEquals("-1.0001", ResultFormat.formatScore(BigDecimal("-1.00005"), AppLocale.EN))
+
         assertEquals("1.200", ResultFormat.formatScore(BigDecimal("1200.0"), AppLocale.VI))
         assertEquals("1,200", ResultFormat.formatScore(BigDecimal("1200.0"), AppLocale.EN))
 
