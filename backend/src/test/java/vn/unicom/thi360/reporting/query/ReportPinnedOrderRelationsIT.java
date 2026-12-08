@@ -21,7 +21,7 @@ class ReportPinnedOrderRelationsIT extends ReportComponentFixture {
         var transaction=new TransactionTemplate(tx);
         transaction.executeWithoutResult(s -> movement(order,UUID.randomUUID(),null,UUID.randomUUID(),null,"PRIMARY",42000,at));
         visible.put(order,1L);
-        var m1=reports.apply(f,false);
+        var m1=reports.apply(f);
         assertEquals(42000L,m1.totals().get("net").value());
         assertEquals("MISSING_ORDER_HISTORY",m1.totals().get("people").reason());
         assertThrows(ReportSnapshotExpiredException.class,() -> cash.apply(f,1));
@@ -47,10 +47,8 @@ class ReportPinnedOrderRelationsIT extends ReportComponentFixture {
         visible.clear();
         var denied=body(read(m2.snapshotId().toString(),"/cash-source-fields").andExpect(status().isForbidden()));
         assertFalse(denied.has("total"));assertFalse(denied.has("sourceFields"));
-        var aggregate=reports.apply(f,false);
+        var aggregate=reports.apply(f);
         assertNull(storedHistory(aggregate.snapshotId(),order));
-        assertEquals(0,db.queryForObject("select count(*) from reporting.applied_order_line where snapshot_id=?",
-                Integer.class,aggregate.snapshotId()));
     }
 
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean

@@ -112,8 +112,8 @@ class RefundDecisionLegacyCallerIT extends AbstractIntegrationTest {
         db.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, payment_id, order_id, amount_vnd, kind, state, reason,
-                     verified_system_error, requested_by, requested_at, idempotency_key, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 50000, 'API', ?, 'Legacy refund', true, 'admin', now(), ?, now(), now())
+                     requested_by, requested_at, idempotency_key, created_at, updated_at)
+                VALUES (?, ?, ?, ?, 50000, 'API', ?, 'Legacy refund', 'admin', now(), ?, now(), now())
                 """, id, UUID.randomUUID().toString().replace("-", ""), paymentId, orderId, state,
                 "legacy-" + UUID.randomUUID());
         return id;

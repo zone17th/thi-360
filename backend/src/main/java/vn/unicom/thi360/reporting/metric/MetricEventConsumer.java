@@ -6,6 +6,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
+import vn.unicom.thi360.audit.spi.AiTask.State;
 import vn.unicom.thi360.audit.spi.AuditEventView;
 import vn.unicom.thi360.audit.spi.AuditOutcome;
 
@@ -14,12 +16,10 @@ import vn.unicom.thi360.audit.spi.AuditOutcome;
 public final class MetricEventConsumer {
     public enum Feed { TICKET_RECEIVED, TICKET_RESOLVED, AI_TASK }
     public enum Dataset { OFFICIAL, PREVIEW, TEST }
-    public enum Feature { EXPLANATION, PRACTICE, STRENGTH_WEAKNESS }
-    public enum TaskState { REQUESTED, RUNNING, COMPLETED, FAILED }
 
     /** The event ID identifies a committed change even when the producer exposes no numeric revision. */
     public record Fact(Dataset dataset, long importOrder, UUID eventId, Instant occurredAt, Feed feed,
-                       UUID businessId, UUID teamId, Integer taskVersion, Feature feature, TaskState state) {
+                       UUID businessId, UUID teamId, Integer taskVersion, Feature feature, State state) {
         public Fact {
             Objects.requireNonNull(dataset);
             Objects.requireNonNull(eventId);
@@ -50,15 +50,15 @@ public final class MetricEventConsumer {
                     ticket, uuid(after.get("teamId")), null, null, null));
         }
         if (!"ai".equals(event.module()) || !"AI_TASK".equals(event.targetType())) return Optional.empty();
-        TaskState state = switch (action) {
-            case "AI_TASK_REQUESTED" -> TaskState.REQUESTED;
-            case "AI_TASK_RUNNING" -> TaskState.RUNNING;
-            case "AI_TASK_COMPLETED" -> TaskState.COMPLETED;
-            case "AI_TASK_FAILED" -> TaskState.FAILED;
+        State state = switch (action) {
+            case "AI_TASK_REQUESTED" -> State.REQUESTED;
+            case "AI_TASK_RUNNING" -> State.RUNNING;
+            case "AI_TASK_COMPLETED" -> State.COMPLETED;
+            case "AI_TASK_FAILED" -> State.FAILED;
             default -> null;
         };
         if (state == null) return Optional.empty();
-        if (event.outcome() != (state == TaskState.FAILED ? AuditOutcome.FAILURE : AuditOutcome.SUCCESS)
+        if (event.outcome() != (state == State.FAILED ? AuditOutcome.FAILURE : AuditOutcome.SUCCESS)
                 || !(after.get("version") instanceof Integer version)
                 || !(after.get("feature") instanceof String feature))
             throw new IllegalArgumentException("Missing or inconsistent AI transition evidence");

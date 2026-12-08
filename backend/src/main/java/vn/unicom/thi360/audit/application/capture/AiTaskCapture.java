@@ -4,6 +4,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import vn.unicom.thi360.audit.spi.AiTask.Failure;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
+import vn.unicom.thi360.audit.spi.AiTask.State;
 import vn.unicom.thi360.audit.spi.AuditActorType;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.spi.AuditOutcome;
@@ -11,10 +14,6 @@ import vn.unicom.thi360.audit.spi.AuditRecorder;
 
 @Service
 public class AiTaskCapture {
-    public enum Feature { EXPLANATION, PRACTICE, STRENGTH_WEAKNESS }
-    public enum State { REQUESTED, RUNNING, COMPLETED, FAILED }
-    public enum Failure { TIMEOUT, PROVIDER_UNAVAILABLE, INVALID_RESULT }
-
     private final AuditRecorder audit;
 
     public AiTaskCapture(AuditRecorder audit) {

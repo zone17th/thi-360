@@ -18,7 +18,7 @@ import org.springframework.jdbc.support.SqlArrayValue;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import vn.unicom.thi360.reporting.metric.MetricEventConsumer.Feature;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
 import vn.unicom.thi360.reporting.metric.MetricEventConsumer.Feed;
 import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.Availability;
 import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.Counts;

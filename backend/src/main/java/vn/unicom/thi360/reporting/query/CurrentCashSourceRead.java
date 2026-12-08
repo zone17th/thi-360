@@ -43,7 +43,7 @@ class CurrentCashSourceRead implements SavedCashSourceFields {
     public Page apply(ReportFilter f,int size){
         validateSize(size);var owner=access.currentSession();rights(owner);
         if(f==null || f.group()!=MetricGroup.COMMERCE)throw ReportFilter.invalid();
-        var summary=reports.apply(f,false);var id=summary.snapshotId();var proof=source.capture(selection(id,owner,summary));
+        var summary=reports.apply(f);var id=summary.snapshotId();var proof=source.capture(selection(id,owner,summary));
         var tokens=proof.ledger().entries().stream().map(e->UUID.randomUUID()).toList();
         var stored=new Stored(1,UUID.randomUUID(),proof,tokens);
         if(db.update("update reporting.applied_snapshot set summary=jsonb_set(summary,'{cashSourceV1}',?::jsonb) where id=? and not jsonb_exists(summary,'cashSourceV1')",encode(stored),id)!=1)

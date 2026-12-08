@@ -23,7 +23,7 @@ import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.*;
 import vn.unicom.thi360.support.intake.SupportRecords.Message;
 import vn.unicom.thi360.support.intake.SupportRecords.Ticket;
-import vn.unicom.thi360.support.intake.port.*;
+import vn.unicom.thi360.support.intake.spi.*;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

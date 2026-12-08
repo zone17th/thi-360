@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.transaction.support.TransactionTemplate;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"thi360.web-url=http://localhost:39362", "thi360.cookie.secure=false"})

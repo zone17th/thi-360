@@ -8,10 +8,11 @@ import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.reporting.ledger.LedgerMovement.Kind;
 import vn.unicom.thi360.shared.api.ForbiddenException;
+import org.springframework.stereotype.Component;
 
 /** Private field verifier for the retained owner. Never an endpoint DTO, net permission or job receipt.
  * The caller must first verify the complete original LEDGER selection/history. No pin may be renewed. */
-@org.springframework.stereotype.Component
+@Component
 final class OriginalCashFields {
     record Original(RetainedCashDrill.Origin origin, Kind kind, UUID corrects,
                     long originalMagnitude, Instant destinationDate, String orderCode, String paymentLookupCode) {}

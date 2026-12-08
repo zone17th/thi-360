@@ -2,6 +2,7 @@ package vn.unicom.thi360.commerce.fulfillment.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -140,7 +141,7 @@ public class FulfillmentService {
             return false;
         }
         boolean free = order.getPaymentMethod() == PaymentMethod.FREE;
-        var principal = free ? java.util.Optional.<UUID>empty() : refundProgress.reconciledPrincipal(order.getId());
+        var principal = free ? Optional.<UUID>empty() : refundProgress.reconciledPrincipal(order.getId());
         boolean paymentEligible = free ? order.getAmountDueVnd() == 0 : principal.isPresent();
         if (refundProgress.isFullyRefunded(order.getId())) {
             Instant now = clock.instant();
@@ -204,7 +205,7 @@ public class FulfillmentService {
                 new GrantOrderCommand(order.getId(), order.getCode(), order.getUserId(), lines));
 
         granted.lines().stream().filter(line -> line.created()).forEach(line -> {
-            Map<String,Object> evidence = new java.util.LinkedHashMap<>();
+            Map<String,Object> evidence = new LinkedHashMap<>();
             evidence.put("orderId", order.getId());
             evidence.put("examId", line.examId());
             principal.ifPresent(id -> evidence.put("sourcePaymentId", id));

@@ -7,15 +7,17 @@ import vn.unicom.thi360.identity.spi.OperationsAccess.MetricGroup;
 import vn.unicom.thi360.shared.api.ValidationException;
 import vn.unicom.thi360.reporting.ledger.LedgerProjection.Channel;
 import vn.unicom.thi360.reporting.ledger.LedgerProjection.Product;
-import vn.unicom.thi360.reporting.metric.MetricEventConsumer.Feature;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Only applied conditions enter storage. Dataset is OFFICIAL; the HTTP API cannot supply source checkpoints. */
 public record ReportFilter(MetricGroup group, LocalDate fromDate, LocalDate toDate, String zone,
         Channel platform, Product product, UUID voucherId, Feature feature, UUID teamId, Dimensions dimensions) {
     public static final String ZONE = "Asia/Ho_Chi_Minh";
-    @io.swagger.v3.oas.annotations.media.Schema(name="ReportDimensions")
+    @Schema(name="ReportDimensions")
     public record Dimensions(UUID examId, UUID productVersionId, String form, UUID subjectId, String status) {
-        @com.fasterxml.jackson.annotation.JsonAnySetter
+        @JsonAnySetter
         public void unknown(String key, Object value) { throw invalid(); }
         public Dimensions {
             if ((form != null && !List.of("FULL","SECTION","SUBJECT","TOPIC").contains(form)) ||
@@ -32,7 +34,7 @@ public record ReportFilter(MetricGroup group, LocalDate fromDate, LocalDate toDa
     }
 
     static ValidationException invalid() { return new ValidationException("Invalid report conditions"); }
-    @com.fasterxml.jackson.annotation.JsonAnySetter
+    @JsonAnySetter
     public void unknown(String key, Object value) { throw invalid(); }
     public Instant start() { return fromDate.atStartOfDay(ZoneId.of(ZONE)).toInstant(); }
     public Instant until() { return toDate.plusDays(1).atStartOfDay(ZoneId.of(ZONE)).toInstant(); }

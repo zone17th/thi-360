@@ -1239,9 +1239,6 @@
           "filterVersion" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "orderDetails" : {
-            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -17224,9 +17221,6 @@
           "verifiedGatewayDecline" : {
             "type" : "boolean"
           },
-          "verifiedSystemError" : {
-            "type" : "boolean"
-          },
           "vnpRequestId" : {
             "type" : "string"
           },
@@ -17240,7 +17234,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amountVnd", "createdAt", "id", "kind", "orderCode", "orderId", "paymentId", "paymentTxnRef", "reason", "requestedAt", "requestedBy", "state", "updatedAt", "verifiedSystemError" ],
+        "required" : [ "amountVnd", "createdAt", "id", "kind", "orderCode", "orderId", "paymentId", "paymentTxnRef", "reason", "requestedAt", "requestedBy", "state", "updatedAt" ],
         "type" : "object"
       },
       "RegisterRequest" : {
@@ -17579,49 +17573,6 @@
           },
           "unit" : {
             "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
-      "ReportOrderLine" : {
-        "properties" : {
-          "confirmedAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "orderId" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "vnd" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        },
-        "type" : "object"
-      },
-      "ReportOrderPage" : {
-        "properties" : {
-          "items" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ReportOrderLine"
-            },
-            "type" : "array"
-          },
-          "metric" : {
-            "type" : "string"
-          },
-          "nextCursor" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "snapshotId" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "total" : {
-            "format" : "int64",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -49208,179 +49159,6 @@
           }
         },
         "tags" : [ "cash-source-report-controller" ]
-      }
-    },
-    "/api/v1/admin/reports/snapshots/{id}/details" : {
-      "get" : {
-        "operationId" : "getReportSnapshotDetails",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "metric",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "cursor",
-          "required" : false,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "size",
-          "required" : false,
-          "schema" : {
-            "default" : 50,
-            "format" : "int32",
-            "maximum" : 200,
-            "minimum" : 1,
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ReportOrderPage"
-                }
-              }
-            },
-            "description" : "OK"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Bad Request"
-          },
-          "401" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Unauthorized"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Forbidden"
-          },
-          "404" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Not Found"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Conflict"
-          },
-          "412" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Precondition Failed"
-          },
-          "413" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Payload Too Large"
-          },
-          "422" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Unprocessable Entity"
-          },
-          "429" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Too Many Requests"
-          },
-          "500" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Internal Server Error"
-          },
-          "501" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Not Implemented"
-          },
-          "502" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Bad Gateway"
-          }
-        },
-        "tags" : [ "report-controller" ]
       }
     },
     "/api/v1/admin/reports/snapshots/{id}/tickets" : {

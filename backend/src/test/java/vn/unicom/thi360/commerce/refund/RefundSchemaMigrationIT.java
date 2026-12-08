@@ -273,9 +273,9 @@ class RefundSchemaMigrationIT extends AbstractIntegrationTest {
                 """);
         String insert = """
                 INSERT INTO commerce.refund
-                    (id,payment_id,order_id,amount_vnd,kind,state,reason,verified_system_error,
+                    (id,payment_id,order_id,amount_vnd,kind,state,reason,
                      external_ref,requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
-                VALUES (?,?,?,1000,'MANUAL','SUCCEEDED','Fixture',true,?,'admin',now(),now(),?,now(),now())
+                VALUES (?,?,?,1000,'MANUAL','SUCCEEDED','Fixture',?,'admin',now(),now(),?,now(),now())
                 """;
         String read = "SELECT code FROM commerce.refund_lookup_code WHERE refund_id=?";
         UUID a = UUID.randomUUID(), b = UUID.randomUUID();

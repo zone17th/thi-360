@@ -123,10 +123,9 @@ class RefundFulfillmentGateIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at, finished_at,
+                     reason, requested_by, requested_by_id, requested_at, finished_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Direct seeded full refund', true,
-                        'ops', ?, now(), now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Direct seeded full refund', 'ops', ?, now(), now(), now(), now(), 0)
                 """,
                 UUID.randomUUID(),
                 UUID.randomUUID().toString().replace("-", ""),
@@ -158,10 +157,9 @@ class RefundFulfillmentGateIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at, finished_at,
+                     reason, requested_by, requested_by_id, requested_at, finished_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Worker seeded full refund', true,
-                        'ops', ?, now(), now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Worker seeded full refund', 'ops', ?, now(), now(), now(), now(), 0)
                 """,
                 UUID.randomUUID(),
                 UUID.randomUUID().toString().replace("-", ""),

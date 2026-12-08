@@ -1,4 +1,4 @@
-package vn.unicom.thi360.commerce.entitlement.infrastructure;
+package vn.unicom.thi360.commerce.entitlement.application;
 
 import java.util.List;
 import java.util.Optional;
@@ -6,8 +6,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import vn.unicom.thi360.commerce.classassignment.application.AssignmentStartWindowSource.Window;
-import vn.unicom.thi360.commerce.entitlement.application.GrantPreparationToken;
-import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver;
 import vn.unicom.thi360.commerce.spi.EntitlementDescription;
 
 @Component

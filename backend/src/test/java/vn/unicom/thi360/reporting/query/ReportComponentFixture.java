@@ -23,7 +23,6 @@ import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.commerce.spi.CashDestinationFields;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.identity.spi.OperationsAccess.*;
-import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.reporting.ledger.JdbcCashLedger;
 import vn.unicom.thi360.reporting.metric.*;
 import vn.unicom.thi360.shared.api.*;
@@ -39,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 abstract class ReportComponentFixture {
     @org.springframework.boot.test.context.TestConfiguration
     @EnableTransactionManagement(proxyTargetClass=true)
-    @Import({AppliedReports.class,ReportController.class,ReportSources.class,SnapshotOrderEvidence.class,JdbcCashLedger.class,
+    @Import({AppliedReports.class,ReportController.class,ReportSources.class,ReportLearning.class,SnapshotOrderEvidence.class,JdbcCashLedger.class,
             LedgerCashSelection.class,OriginalCashFields.class,CurrentCashSourceRead.class,CashSourceReportController.class,
             IncidentReportEvidence.class,IncidentExportEvidence.class,
             MetricSnapshotReader.class,MetricFactHistory.class,MetricEventConsumer.class,OperationalMetricProjection.class})
@@ -98,21 +97,20 @@ abstract class ReportComponentFixture {
                 if (fieldGrants.containsKey(pin.transitionId())) granted.put(pin.transitionId(),fieldGrants.get(pin.transitionId()));
             return Optional.of(granted);
         });
-        http = MockMvcBuilders.standaloneSetup(controller,cashController).setControllerAdvice(new GlobalExceptionHandler(new StaticMessageSource())).build();
+        http = MockMvcBuilders.standaloneSetup(controller,cashController).setControllerAdvice(
+                new ReportSnapshotExpiredAdvice(vn.unicom.thi360.shared.web.AppMessages.defaultInstance()),
+                new GlobalExceptionHandler(new StaticMessageSource())).build();
     }
     JsonNode body(ResultActions result) throws Exception { return json.readTree(result.andReturn().getResponse().getContentAsByteArray()); }
-    JsonNode apply(MetricGroup group, boolean detail) throws Exception {
+    JsonNode apply(MetricGroup group) throws Exception {
         var f = json.createObjectNode().put("fromDate","2020-12-01").put("toDate","2020-12-03").put("group",group.name());
         if (group == MetricGroup.COMMERCE) f.putObject("product").put("type","BUNDLE").put("id",product.toString());
-        var request = json.createObjectNode().put("filterVersion",1).put("orderDetails",detail);
+        var request = json.createObjectNode().put("filterVersion",1);
         request.set("filter",f);
         return body(http.perform(post(ROOT+"/snapshots").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsBytes(request))).andExpect(status().isOk()));
     }
     ResultActions read(String id,String suffix) throws Exception { return http.perform(get(ROOT+"/snapshots/"+id+suffix)); }
-    JsonNode getPage(String id,String metric,String cursor) throws Exception {
-        return body(read(id,"/details?metric="+metric+"&size=1"+(cursor==null?"":"&cursor="+cursor)).andExpect(status().isOk()));
-    }
     ReportFilter cashFilter() {
         return new ReportFilter(MetricGroup.COMMERCE,LocalDate.parse("2020-12-01"),LocalDate.parse("2020-12-03"),
                 null,null,new vn.unicom.thi360.reporting.ledger.LedgerProjection.Product(

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import vn.unicom.thi360.attempt.application.AttemptAccessGate;
 import vn.unicom.thi360.shared.api.NotFoundException;
-import vn.unicom.thi360.support.intake.port.SupportReferenceSource;
+import vn.unicom.thi360.support.intake.spi.SupportReferenceSource;
 
 @RestController
 class MyOfficialResultRevision {

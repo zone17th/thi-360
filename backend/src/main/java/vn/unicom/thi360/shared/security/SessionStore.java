@@ -1,7 +1,6 @@
 package vn.unicom.thi360.shared.security;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -170,7 +169,7 @@ public class SessionStore {
             if currentGen ~= expectedGen then
               return 0
             end
-            if ARGV[5] == 'refresh' and redis.call('HGET', sessKey, 'clientBinding') ~= ARGV[6] then
+            if redis.call('HGET', sessKey, 'clientBinding') ~= ARGV[5] then
               redis.call('HDEL', sessKey, 'clientBinding')
             end
             return 1
@@ -285,17 +284,7 @@ public class SessionStore {
 
     public List<String> createSession(String sessionId, UUID userId, Realm realm, LoginChannel channel) {
         long gen = currentRevocationGeneration(Objects.requireNonNull(userId, "userId must not be null"));
-        return createSessionIfNotRevoked(sessionId, userId, realm, gen, channel).evictedSessionIds();
-    }
-
-    public SessionCreateResult createSessionIfNotRevoked(
-            String sessionId, UUID userId, Realm realm, long expectedGeneration) {
-        return createSessionIfNotRevoked(sessionId, userId, realm, expectedGeneration, LoginChannel.WEB);
-    }
-
-    public SessionCreateResult createSessionIfNotRevoked(
-            String sessionId, UUID userId, Realm realm, long expectedGeneration, LoginChannel channel) {
-        return createSessionIfNotRevoked(sessionId, userId, realm, expectedGeneration, channel, "");
+        return createSessionIfNotRevoked(sessionId, userId, realm, gen, channel, "").evictedSessionIds();
     }
 
     public SessionCreateResult createSessionIfNotRevoked(String sessionId, UUID userId, Realm realm,
@@ -453,18 +442,6 @@ public class SessionStore {
         return deleted != null && deleted > 0L;
     }
 
-    public boolean rotateSession(String oldSid, String newSid, UUID userId, Realm realm) {
-        if (userId == null) {
-            return false;
-        }
-        return rotateSession(oldSid, newSid, userId, realm, currentRevocationGeneration(userId));
-    }
-
-    public boolean rotateSession(
-            String oldSid, String newSid, UUID userId, Realm realm, long expectedGeneration) {
-        return rotateSession(oldSid, newSid, userId, realm, expectedGeneration, "");
-    }
-
     private boolean rotateSession(String oldSid, String newSid, UUID userId, Realm realm,
             long expectedGeneration, String clientBinding) {
         if (oldSid == null || oldSid.isBlank() || newSid == null || newSid.isBlank()
@@ -502,11 +479,6 @@ public class SessionStore {
         return confirmActive(session.sessionId(), session.userId(), session.realm(), generation, binding);
     }
 
-    public boolean isSessionActiveForGeneration(
-            String sessionId, UUID expectedUserId, Realm expectedRealm, long expectedGeneration) {
-        return confirmActive(sessionId, expectedUserId, expectedRealm, expectedGeneration, null);
-    }
-
     private boolean confirmActive(String sessionId, UUID expectedUserId, Realm expectedRealm, long expectedGeneration,
             String clientBinding) {
         if (sessionId == null || sessionId.isBlank()
@@ -517,7 +489,7 @@ public class SessionStore {
                 CONFIRM_SESSION_ACTIVE_SCRIPT,
                 List.of(sessionKey(sessionId), userSessionsKey(expectedUserId), userRevocationGenKey(expectedUserId)),
                 sessionId, expectedUserId.toString(), expectedRealm.name(), Long.toString(expectedGeneration),
-                clientBinding == null ? "check" : "refresh", clientBinding == null ? "" : clientBinding);
+                clientBinding);
         return active != null && active > 0L;
     }
 
@@ -569,13 +541,6 @@ public class SessionStore {
             LoginChannel channel,
             String clientBinding
     ) {
-        public SessionData(String sessionId, UUID userId, Realm realm, Instant createdAt, LoginChannel channel) {
-            this(sessionId, userId, realm, createdAt, channel, "");
-        }
-
-        public SessionData(String sessionId, UUID userId, Realm realm, Instant createdAt) {
-            this(sessionId, userId, realm, createdAt, LoginChannel.WEB);
-        }
     }
 
     public record SessionWithAuthz(

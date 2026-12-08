@@ -26,12 +26,12 @@ class ReportAsOfMutationIT extends ReportComponentFixture {
                 Dataset.OFFICIAL, task, 1, observed.id()))).thenReturn(Optional.of(
                 new vn.unicom.thi360.reporting.metric.AiTaskUsageSource.Measurement(user, 3)));
         history.importBatch(scope,List.of(observed,observed),coverage);
-        var first = reports.apply(filter,false);
+        var first = reports.apply(filter);
         assertEquals("v6",first.definitionVersion());
         assertEquals(1L,first.totals().get("aiUsers").value());
         assertEquals(3L,first.totals().get("chargedUnits").value());
         history.importBatch(scope,List.of(unmeasured),coverage);
-        var second = reports.apply(filter,false);
+        var second = reports.apply(filter);
         assertEquals(2L,second.totals().get("tasks").value());
         assertEquals(ReportSnapshotReader.Availability.SOURCE_UNAVAILABLE,second.totals().get("aiUsers").availability());
         assertNull(second.totals().get("chargedUnits").value());
@@ -60,7 +60,7 @@ class ReportAsOfMutationIT extends ReportComponentFixture {
             db.queryForObject("select pg_current_snapshot()::text",String.class);
             var mark=delivery.execute(s -> history.importBatch(p,List.of(),
                     Optional.of(new ConfirmedPeriod(filter.start(),filter.until()))));
-            var summary=reports.apply(filter,false);
+            var summary=reports.apply(filter);
             assertEquals(mark,summary.watermarks().get("AI_TASK").watermark());
             assertEquals(ReportSnapshotReader.Availability.CONFIRMED_ZERO,summary.totals().get("tasks").availability());
         });
@@ -78,12 +78,11 @@ class ReportAsOfMutationIT extends ReportComponentFixture {
         var rows=Set.of(page1.at("/sourceFields/0").toString(),page2.at("/sourceFields/0").toString());
         assertEquals(Set.of("{\"paymentAmountVnd\":120000}","{\"refundAmountVnd\":50000}"),rows);
         assertFalse(page1.toString().contains(sale.order().toString()));
-        read(m1,"/details?metric=net").andExpect(status().isForbidden());
         collect(30000,DAY.minusSeconds(10)); reverse(original,50000,DAY.plusSeconds(2));
         assertEquals(first,body(read(m1,"").andExpect(status().isOk())));
         assertEquals(page1,cashPage(id,null));
         assertEquals(page2,cashPage(id,cursor));
-        var second=apply(MetricGroup.COMMERCE,true);
+        var second=apply(MetricGroup.COMMERCE);
         assertEquals(70000,measure(first,"net"));
         assertEquals(150000,measure(second,"net"));
         assertEquals(1,measure(second,"people")); assertEquals(2,measure(second,"paidOrders"));
@@ -99,17 +98,17 @@ class ReportAsOfMutationIT extends ReportComponentFixture {
         var p=new Partition(Dataset.OFFICIAL,Feed.AI_TASK,null);
         var period=new ConfirmedPeriod(DAY.minusSeconds(4*86400),DAY.plusSeconds(4*86400));
         long cut=history.importBatch(p,List.of(),Optional.of(period));
-        var first=apply(MetricGroup.AI,false);
+        var first=apply(MetricGroup.AI);
         assertEquals(cut,first.at("/watermarks/AI_TASK/watermark").longValue());
         assertEquals("CONFIRMED_ZERO",first.at("/totals/tasks/availability").asText());
         assertEquals(0,measure(first,"tasks"));
         history.importBatch(p,List.of(),Optional.empty());
-        var next=apply(MetricGroup.AI,false);
+        var next=apply(MetricGroup.AI);
         assertTrue(next.path("watermarks").has("AI_TASK"));
         assertFalse(next.at("/watermarks/AI_TASK/watermark").isNumber());
         assertEquals("SOURCE_UNAVAILABLE",next.at("/totals/tasks/availability").asText());
         assertFalse(next.at("/totals/tasks/value").isNumber());
         assertEquals(first,body(read(first.get("snapshotId").asText(),"").andExpect(status().isOk())));
-        assertEquals("SOURCE_UNAVAILABLE",apply(MetricGroup.EXAM_LEARNING,false).at("/totals/scoreDistribution/availability").asText());
+        assertEquals("SOURCE_UNAVAILABLE",apply(MetricGroup.EXAM_LEARNING).at("/totals/scoreDistribution/availability").asText());
     }
 }

@@ -1,5 +1,6 @@
 package vn.unicom.thi360.reporting.export;
 
+import vn.unicom.thi360.support.workflow.TicketFacts;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.time.*;
@@ -13,12 +14,10 @@ import vn.unicom.thi360.reporting.metric.*;
 import vn.unicom.thi360.reporting.metric.MetricEventConsumer.*;
 import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.Partition;
 import vn.unicom.thi360.reporting.query.ReportFilter;
-import vn.unicom.thi360.support.workflow.spi.SupportWorkflowSource;
 
 @TestPropertySource(properties="thi360.outbox.scheduling.enabled=false")
 class TicketEpochExportIT extends ExportHttpFixture {
     @Autowired MetricFactHistory history;
-    @Autowired SupportWorkflowSource workflow;
     record Sample(Actor actor,UUID a,UUID b,UUID ticket,long authority,Map<String,Object> request) {}
     long authority(Actor a){return db.queryForObject("select version from identity.ops_scope_version where realm='APP' and principal_id=?",Long.class,a.id());}
     Sample sample() throws Exception {
@@ -43,9 +42,9 @@ class TicketEpochExportIT extends ExportHttpFixture {
     void roundTrip(Sample s) throws Exception{
         long epoch=0;
         for(var q:List.of(s.b,s.a)){
-            var prev=workflow.tickets(Set.of(s.ticket)).get(s.ticket);assertEquals(epoch,prev.scopeVersion());
+            var prev=TicketFacts.of(db,s.ticket);assertEquals(epoch,prev.scopeVersion());
             var moved=req("POST","/api/v1/admin/support/tickets/"+s.ticket+"/transfers",s.actor,Map.of("expectedVersion",prev.ticketVersion(),"destinationQueueId",q,"reason","fixture transfer"),null);
-            assertEquals(200,moved.statusCode());var now=workflow.tickets(Set.of(s.ticket)).get(s.ticket);
+            assertEquals(200,moved.statusCode());var now=TicketFacts.of(db,s.ticket);
             assertEquals(q,now.queueId());assertEquals(++epoch,now.scopeVersion());assertEquals(s.authority,authority(s.actor));
         }
         assertEquals(2,db.queryForObject("select count(*) from shared.outbox_event where topic='audit' and payload->>'targetId'=? and payload->>'action'='TICKET_TRANSFERRED' and processed_at is null",Integer.class,s.ticket.toString()));

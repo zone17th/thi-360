@@ -17,17 +17,14 @@ const summary = { snapshotId: sid, totals: { a: { availability: "SOURCE_UNAVAILA
 const csvHeaders = { "content-type": "text/csv;charset=UTF-8", "content-length": "3", "content-disposition": "attachment; filename=report.csv" };
 describe("BOARD transport - dry wire cases", () => {
   it("keeps the original cut and availability separate from value", async () => {
-    const page = { snapshotId: sid, metric: "a", items: [], total: 0 };
-    const {client,calls} = mock(json([]), json(summary), json(summary), json(page));
+    const {client,calls} = mock(json([]), json(summary), json(summary));
     expect(await api.getReportDictionary(client)).toEqual([]);
-    const body = { filterVersion: 3, filter: {}, orderDetails: false };
+    const body = { filterVersion: 3, filter: {} };
     expect(await api.applyReportSnapshot(client, body)).toEqual(summary);
     expect(await api.getReportSnapshotSummary(client, sid)).toEqual(summary);
-    expect(await api.getReportSnapshotDetails(client, sid, {metric:"a",cursor,size:5})).toEqual(page);
     expect(await calls[1]?.json()).toEqual(body);
-    expect(calls.map(r=>new URL(r.url).pathname)).toEqual(["dictionary","snapshots","snapshots/"+sid,"snapshots/"+sid+"/details"].map(x=>"/api/v1/admin/reports/"+x));
+    expect(calls.map(r=>new URL(r.url).pathname)).toEqual(["dictionary","snapshots","snapshots/"+sid].map(x=>"/api/v1/admin/reports/"+x));
     expect(calls.every(r=>r.headers.get("X-Dry-Auth")==="session")).toBe(true);
-    expect(Object.fromEntries(new URL(calls[3]!.url).searchParams)).toEqual({metric:"a",cursor,size:"5"});
   });
   it("ticket POST returns summary and saved GET returns only the issued page", async () => {
     const page={snapshotId:sid,items:[],total:0,nextCursor:null};

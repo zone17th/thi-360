@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.unicom.thi360.attempt.api.SubmitAttemptRequest;
+import vn.unicom.thi360.attempt.metricfeed.spi.AttemptLifecycleEvidence;
 import vn.unicom.thi360.attempt.metricfeed.spi.IssuedAttemptEvidence;
 import vn.unicom.thi360.commerce.entitlement.application.GrantLine;
 import vn.unicom.thi360.commerce.entitlement.application.GrantOrderCommand;
@@ -21,15 +22,13 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
     @Autowired IssuedAttemptEvidence issued;
     @Autowired EntitlementPort port;
 
-    @Autowired vn.unicom.thi360.reporting.metric.LearningActivityEvidence learning;
+    @Autowired AttemptLifecycleEvidence attempts;
     @Autowired vn.unicom.thi360.reporting.ledger.CashLedger ledger;
     @Autowired vn.unicom.thi360.reporting.ledger.CashLedgerImporter importer;
     @Autowired vn.unicom.thi360.attempt.application.AttemptDeadlineWorker deadlines;
 
-    private vn.unicom.thi360.reporting.metric.LearningActivityEvidence.Selection select(
-            java.util.Set<UUID> grants, java.util.Set<UUID> attempts, java.time.Instant from, java.time.Instant until) {
-        return new vn.unicom.thi360.reporting.metric.LearningActivityEvidence.Selection(
-                vn.unicom.thi360.reporting.metric.MetricEventConsumer.Dataset.OFFICIAL,grants,attempts,from,until);
+    private AttemptLifecycleEvidence.Activity observed(UUID attempt, java.time.Instant from, java.time.Instant until) {
+        return attempts.observed(attempt, from, until).orElseThrow();
     }
     @Test
     void repeatedFulfillmentKeepsTwoGrantIdsAndTheirOwnAllowances() {
@@ -72,15 +71,10 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
             assertThat(f.originId()).isEqualTo(order);
             assertThat(f.grantedAt()).isEqualTo(mutableClock.instant());
         });
-        var grantIds=facts.stream().map(GrantUsageEvidence.Grant::grantId).collect(java.util.stream.Collectors.toSet());
-        var midnight=day.atStartOfDay(zone).toInstant();
-        var yesterday=learning.pin(select(grantIds,java.util.Set.of(),midnight,midnight.plusSeconds(86400))).orElseThrow();
-        var today=learning.pin(select(grantIds,java.util.Set.of(),midnight.plusSeconds(86400),midnight.plusSeconds(172800))).orElseThrow();
-        assertThat(yesterday.counts().grantsByOrigin()).isEmpty();
-        assertThat(yesterday.counts().allowedAttempts()).isZero();
-        assertThat(today.counts().grantsByOrigin()).containsExactlyEntriesOf(Map.of(GrantUsageEvidence.Origin.PURCHASE,2L));
-        assertThat(today.counts().allowedAttempts()).isEqualTo(4);
-        assertThat(today.counts().used()).isZero();
+        // Issuance belongs to the fulfillment day, not to the payment day.
+        var tomorrowStart=day.plusDays(1).atStartOfDay(zone).toInstant();
+        assertThat(facts).allSatisfy(f -> assertThat(f.grantedAt())
+                .isAfterOrEqualTo(tomorrowStart).isBefore(tomorrowStart.plusSeconds(86400)));
         importer.reconcile();
         var cut=ledger.pin();
         assertThat(ledger.read(cut,new vn.unicom.thi360.reporting.ledger.LedgerProjection.Window(day,day,null,null,null)).buyerIds()).contains(student);
@@ -120,10 +114,7 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
         var compensating=commerce.grant(compensation.grantId()).orElseThrow();
         assertThat(compensating.origin()).isEqualTo(GrantUsageEvidence.Origin.COMPENSATION);
         assertThat(compensating.originId()).isEqualTo(id);
-        var when=mutableClock.instant();
-        var both=learning.pin(select(java.util.Set.of(keys.grantId(),compensating.grantId()),java.util.Set.of(id),when.minusSeconds(1),when.plusSeconds(1))).orElseThrow();
-        assertThat(both.counts().grantsByOrigin()).containsEntry(GrantUsageEvidence.Origin.COMPENSATION,1L);
-        assertThat(both.counts().used()).isOne();
+        assertThat(compensating.grantedAt()).isEqualTo(mutableClock.instant());
     }
 
     @Test
@@ -133,10 +124,12 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
         var id=startAndAwaitOpen(student,"metric-full",grant.entitlementId(),null).getId();
         assertThat(attemptPartRepository.findByAttemptIdOrderByOrdAsc(id)).hasSize(3);
         var now=mutableClock.instant();
-        var sel=select(java.util.Set.of(grant.grantId()),java.util.Set.of(id),now.minusSeconds(5),now.plusSeconds(60));
-        var before=learning.pin(sel).orElseThrow();
-        assertThat(before.counts().opened()).isOne();
-        assertThat(before.counts().completed()).contains(0L);
+        var from=now.minusSeconds(5);
+        var until=now.plusSeconds(60);
+        var before=observed(id,from,until);
+        assertThat(before.grantId()).isEqualTo(grant.grantId());
+        assertThat(before.openedAt()).isAfterOrEqualTo(from).isBefore(until);
+        assertThat(before.finishedAt()).isNull();
         var session=claimSession(student,id);
         var parts=attemptPartRepository.findByAttemptIdOrderByOrdAsc(id);
         for (int i=0;i<2;i++)
@@ -150,10 +143,12 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
         awaitPartState(last,vn.unicom.thi360.attempt.domain.PartState.OPEN);
         assertThat(performSubmit(student,id,UUID.randomUUID().toString(),session,new SubmitAttemptRequest(List.of()))
                 .getResponse().getStatus()).isEqualTo(200);
-        var after=learning.pin(sel).orElseThrow().counts();
-        assertThat(after.opened()).isOne(); assertThat(after.completed()).contains(1L); assertThat(after.used()).isOne();
-        assertThat(learning.read(sel,before).orElseThrow().completed()).contains(0L);
-        assertThat(learning.read(select(sel.grantIds(),java.util.Set.of(),sel.from(),sel.until()),before)).isEmpty();
+        var after=observed(id,from,until);
+        assertThat(after.openedAt()).isEqualTo(before.openedAt());
+        assertThat(after.endReason()).isEqualTo("SUBMITTED");
+        assertThat(after.closeWitness()).isTrue();
+        assertThat(after.finishedAt()).isAfterOrEqualTo(from).isBefore(until);
+        assertThat(commerce.usedByAttempt(id).orElseThrow().usedAt()).isAfterOrEqualTo(from).isBefore(until);
     }
 
     @Test
@@ -164,16 +159,21 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
         var deadline=attemptPartRepository.findByAttemptIdOrderByOrdAsc(a.getId()).getFirst().getDeadlineAt();
         mutableClock.setAt(deadline.plusSeconds(300));
         deadlines.sweepOverdue();
-        var s=select(java.util.Set.of(g.grantId()),java.util.Set.of(a.getId()),deadline,deadline.plusSeconds(1));
-        var atClose=learning.pin(s).orElseThrow().counts();
-        assertThat(atClose.completed()).contains(1L); assertThat(atClose.used()).isZero();
+        // Closure is effective at the deadline; the usage is recorded when the worker ran.
+        var atClose=observed(a.getId(),deadline,deadline.plusSeconds(1));
+        assertThat(atClose.finishedAt()).isAfterOrEqualTo(deadline).isBefore(deadline.plusSeconds(1));
+        assertThat(atClose.endReason()).isEqualTo("TIME_UP");
+        assertThat(atClose.closeWitness()).isTrue();
         // Controlled historical event rows test grouping; the timeout itself is the real worker.
         for (var type:List.of("SAVE_REJECTED","SAVE_REJECTED","GRADING_FAILED"))
             jdbc.update("insert into attempt.attempt_event(id,attempt_id,type,at,data) values (?,?,?,?,'{}'::jsonb)",
                     UUID.randomUUID(),a.getId(),type,java.sql.Timestamp.from(mutableClock.instant()));
-        var later=learning.pin(select(s.grantIds(),s.attemptIds(),deadline.plusSeconds(299),deadline.plusSeconds(301))).orElseThrow().counts();
-        assertThat(later.completed()).contains(0L);
-        assertThat(later.used()).isOne(); assertThat(later.saveFailures()).isOne(); assertThat(later.gradingFailures()).isOne();
+        var later=observed(a.getId(),deadline.plusSeconds(299),deadline.plusSeconds(301));
+        assertThat(commerce.usedByAttempt(a.getId()).orElseThrow().usedAt())
+                .isAfterOrEqualTo(deadline.plusSeconds(299)).isBefore(deadline.plusSeconds(301));
+        assertThat(later.saveFailure()).isTrue();
+        assertThat(later.gradingFailure()).isTrue();
+        assertThat(later.generationFailure()).isFalse();
     }
     @Autowired vn.unicom.thi360.attempt.application.AttemptLifecycleService lifecycle;
 
@@ -194,12 +194,15 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
                 """,aborted,UUID.randomUUID(),open.getId());
         jdbc.update("insert into attempt.attempt_event(id,attempt_id,type,at,data) values(?,?,'GENERATION_FAILED',?,'{}'::jsonb)",
                 UUID.randomUUID(),aborted,java.sql.Timestamp.from(now));
-        var selection=select(java.util.Set.of(grant.grantId()),java.util.Set.of(open.getId(),aborted),now.minusSeconds(1),now.plusSeconds(1));
-        var facts=learning.pin(selection).orElseThrow().counts();
-        assertThat(facts.opened()).isOne();
-        assertThat(facts.generationFailures()).isOne();
-        assertThat(facts.faultClosures()).isOne();
-        assertThat(facts.completed()).contains(0L);
+        var closed=observed(open.getId(),now.minusSeconds(1),now.plusSeconds(1));
+        assertThat(closed.openedAt()).isNotNull();
+        assertThat(closed.endReason()).isEqualTo("FAULT_CLOSED");
+        assertThat(closed.finishedAt()).isAfterOrEqualTo(now.minusSeconds(1)).isBefore(now.plusSeconds(1));
+        assertThat(closed.generationFailure()).isFalse();
+        var never=observed(aborted,now.minusSeconds(1),now.plusSeconds(1));
+        assertThat(never.openedAt()).isNull();
+        assertThat(never.finishedAt()).isNull();
+        assertThat(never.generationFailure()).isTrue();
     }
 
     @Test
@@ -217,8 +220,9 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
                 insert into commerce.entitlement_grant(id,entitlement_id,exam_id,exam_version_no,kind,class_assignment_id,attempts,result_view,granted_at,granted_by)
                 values(?,?,?,1,'CLASS',?,1,'SCORE',?,'SYSTEM')
                 """,grant,entitlement,exam,assignment,java.sql.Timestamp.from(now));
-        assertThat(commerce.grant(grant).orElseThrow().originId()).isEqualTo(assignment);
-        var selection=select(java.util.Set.of(grant),java.util.Set.of(),now,now.plusSeconds(1));
-        assertThat(learning.pin(selection).orElseThrow().counts().grantsByOrigin()).containsExactlyEntriesOf(Map.of(GrantUsageEvidence.Origin.CLASS,1L));
+        var fact=commerce.grant(grant).orElseThrow();
+        assertThat(fact.originId()).isEqualTo(assignment);
+        assertThat(fact.origin()).isEqualTo(GrantUsageEvidence.Origin.CLASS);
+        assertThat(fact.grantedAt()).isEqualTo(now);
     }
 }

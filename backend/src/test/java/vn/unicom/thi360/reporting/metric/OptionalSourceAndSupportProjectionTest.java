@@ -58,10 +58,10 @@ class OptionalSourceAndSupportProjectionTest {
         UUID task = UUID.randomUUID();
         List<AuditEvent> events = new ArrayList<>();
         var producer = new AiTaskCapture(events::add);
-        producer.record(task, UUID.randomUUID(), AiTaskCapture.Feature.PRACTICE, AiTaskCapture.State.REQUESTED, 1, null);
-        producer.record(task, UUID.randomUUID(), AiTaskCapture.Feature.PRACTICE, AiTaskCapture.State.FAILED, 1,
-                AiTaskCapture.Failure.TIMEOUT);
-        producer.record(task, UUID.randomUUID(), AiTaskCapture.Feature.PRACTICE, AiTaskCapture.State.COMPLETED, 2, null);
+        producer.record(task, UUID.randomUUID(), AiTask.Feature.PRACTICE, AiTask.State.REQUESTED, 1, null);
+        producer.record(task, UUID.randomUUID(), AiTask.Feature.PRACTICE, AiTask.State.FAILED, 1,
+                AiTask.Failure.TIMEOUT);
+        producer.record(task, UUID.randomUUID(), AiTask.Feature.PRACTICE, AiTask.State.COMPLETED, 2, null);
         var queued = view(events.get(0), D0);
         add(OFFICIAL, 1, queued);
         add(OFFICIAL, 2, view(events.get(1), D0));
@@ -76,7 +76,7 @@ class OptionalSourceAndSupportProjectionTest {
         assertEquals(new TaskCounts(0, 1, 0), tasks(confirmed(ai, new Window(D0, D2, 7))));
         assertEquals(1, total(confirmed(ai, new Window(D0, D2, 7))));
         var w = new Window(D0, D2, 7);
-        var noMatch = projection.read(ai, w, Optional.of(Feature.EXPLANATION),
+        var noMatch = projection.read(ai, w, Optional.of(AiTask.Feature.EXPLANATION),
                 Optional.of(new Coverage(ai, w)), history);
         assertEquals(NO_MATCH, noMatch.availability());
         assertTrue(noMatch.counts().isEmpty());

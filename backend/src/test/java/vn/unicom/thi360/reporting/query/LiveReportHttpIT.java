@@ -142,7 +142,6 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         String m1=ROOT+"/snapshots/"+first.required("snapshotId").asText();
         assertEquals(120000,first.at("/totals/net/value").longValue());
         assertEquals(1,first.at("/totals/people/value").longValue());
-        assertEquals(403,call(m1+"/details?metric=net",null,viewer.cookies).statusCode());
         assertEquals(403,call(m1,null,other.cookies).statusCode());
         pay(commerce,buyer,product);
         var next=apply(viewer,query);
@@ -250,7 +249,6 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         assertEquals("SOURCE_UNAVAILABLE",s.at("/totals/resolved/availability").asText());
         assertFalse(s.toString().contains(queue.toString()));
         var id=ROOT+"/snapshots/"+s.required("snapshotId").asText();
-        assertEquals(403,call(id+"/details?metric=received",null,viewer.cookies).statusCode());
         assertEquals(1,db.update("UPDATE identity.ops_group_grant SET group_key=? WHERE realm='APP' AND principal_id=? AND group_key=? AND kind='QUEUE'",
                 UUID.randomUUID().toString(),viewer.id,queue.toString()));
         var denied=call(id,null,viewer.cookies);
@@ -502,7 +500,7 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         var sale=pay(commerce,buyer,product);
         var second=pay(commerce,buyer,product);
         var day=LocalDate.now(ZoneId.of(ReportFilter.ZONE));
-        String query=json.writeValueAsString(Map.of("filterVersion",1,"orderDetails",true,"filter",Map.of(
+        String query=json.writeValueAsString(Map.of("filterVersion",1,"filter",Map.of(
                 "group","COMMERCE","fromDate",day.minusDays(1).toString(),"toDate",day.plusDays(1).toString(),
                 "product",Map.of("type","EXAM","id",product.examId()))));
         var selection=json.createObjectNode().put("filterVersion",1);
@@ -516,8 +514,6 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         assertEquals(1,page.required("sourceFields").size());
         var field=page.required("sourceFields").get(0);
         assertEquals(1,field.size());assertEquals(120000,field.required("paymentAmountVnd").longValue());
-        var withheld=call(ROOT+"/snapshots/"+id+"/details?metric=net",null,owner.cookies);
-        assertEquals(403,withheld.statusCode());assertFalse(json.readTree(withheld.body()).has("total"));
         var cursor=UUID.fromString(page.required("nextCursor").asText());
         for(var order:List.of(sale,second)){
             assertFalse(page.toString().contains(order.id().toString()));
@@ -557,7 +553,7 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         var sale=pay(commerce,buyer,product);
         var second=pay(commerce,buyer,product);
         var day=LocalDate.now(ZoneId.of(ReportFilter.ZONE));
-        var query=json.writeValueAsString(Map.of("filterVersion",1,"orderDetails",true,"filter",Map.of(
+        var query=json.writeValueAsString(Map.of("filterVersion",1,"filter",Map.of(
                 "group","COMMERCE","fromDate",day.minusDays(1).toString(),"toDate",day.plusDays(1).toString(),
                 "product",Map.of("type","EXAM","id",product.examId()))));
         var selection=json.createObjectNode().put("filterVersion",1);
@@ -599,8 +595,8 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         var payment=dest.required("payments").get(0);var refund=UUID.randomUUID();
         db.update("""
             insert into commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,
-              verified_system_error,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
-            values(?,?,?,50000,'API','SUCCEEDED',?,true,'private fixture','synthetic',?,now(),now(),now(),now())
+              reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
+            values(?,?,?,50000,'API','SUCCEEDED',?,'private fixture','synthetic',?,now(),now(),now(),now())
             """,refund,order.id(),UUID.fromString(payment.required("id").asText()),UUID.randomUUID().toString().replace("-",""),refund.toString());
         importer.reconcile();
         var day=LocalDate.now(ZoneId.of(ReportFilter.ZONE));var f=Map.of("group","COMMERCE","fromDate",day.minusDays(1).toString(),
@@ -630,7 +626,6 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         assertEquals(403,call(ROOT+"/snapshots/"+m2.required("snapshotId").asText()+"/cash-source-fields?cursor="+m1page.required("nextCursor").asText(),null,owner.cookies).statusCode());
         assertEquals(403,call(reopen,null,actor("COMMERCE","ORDER.VIEW").cookies).statusCode());
         assertNoPrivateCash(m2,order.id(),refund);
-        assertEquals(403,call(saved+"/details?metric=net",null,owner.cookies).statusCode());
         var denied=call(path,request,viewer.cookies);assertEquals(403,denied.statusCode());assertFalse(json.readTree(denied.body()).has("sourceFields"));
     }
     @Test void equalAmountButChangedOriginalObservationRefusesSourceRead() throws Exception {
@@ -649,11 +644,10 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
     }
     @Test void legacyCashSnapshotCannotBecomeAnOriginalFieldsReadOrDetailedJob() throws Exception {
         var owner=actor("COMMERCE","ORDER.VIEW","REPORT.EXPORT");var day=LocalDate.now(ZoneId.of(ReportFilter.ZONE));
-        var request=json.writeValueAsString(Map.of("filterVersion",1,"orderDetails",true,
+        var request=json.writeValueAsString(Map.of("filterVersion",1,
                 "filter",Map.of("group","COMMERCE","fromDate",day.toString(),"toDate",day.toString())));
         var old=apply(owner,request);var id=old.required("snapshotId").asText();
         assertEquals(200,call(ROOT+"/snapshots/"+id,null,owner.cookies).statusCode());
-        assertEquals(403,call(ROOT+"/snapshots/"+id+"/details?metric=net",null,owner.cookies).statusCode());
         assertEquals(403,call(ROOT+"/snapshots/"+id+"/cash-source-fields",null,owner.cookies).statusCode());
         assertEquals(403,call("/api/v1/fixture/report-reader/"+id+"/cash-bind","{}",owner.cookies).statusCode());
         var bind="/api/v1/fixture/report-reader/"+id+"/bind?level=";
@@ -715,8 +709,8 @@ class LiveReportHttpIT extends AbstractKeycloakIntegrationTest {
         }
         var refund=UUID.randomUUID();var at=java.sql.Timestamp.from(previous.plusSeconds(120));
         db.update("""
-            insert into commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,verified_system_error,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
-            values(?,?,?,50000,'API','SUCCEEDED',?,true,'synthetic','synthetic',?,?,?,?,?)
+            insert into commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
+            values(?,?,?,50000,'API','SUCCEEDED',?,'synthetic','synthetic',?,?,?,?,?)
             """,refund,order.id(),payment.id(),UUID.randomUUID().toString().replace("-",""),refund.toString(),at,at,at,at);
         db.update("update commerce.refund set state='FAILED',vnp_transaction_status='09',updated_at=? where id=?",java.sql.Timestamp.from(day.atTime(12,0).atZone(zone).toInstant()),refund);
         importer.reconcile();

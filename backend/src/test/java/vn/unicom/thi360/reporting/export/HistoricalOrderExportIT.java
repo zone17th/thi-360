@@ -24,14 +24,11 @@ class HistoricalOrderExportIT extends ExportHttpFixture {
         for(String field:List.of("jobId","rows","items","total","rowCount","columns","state")) assertFalse(error.has(field));
     }
     @Test void orderDestinationPermissionCannotElectDetailOrReadAnyCashPage() throws Exception {
-        var a=orderViewer();var applied=req("POST",ROOT+"/snapshots",a,Map.of("filterVersion",1,"orderDetails",true,"filter",Map.of("group","COMMERCE","fromDate","2003-01-01","toDate","2003-01-02")),null);
+        var a=orderViewer();var applied=req("POST",ROOT+"/snapshots",a,Map.of("filterVersion",1,"filter",Map.of("group","COMMERCE","fromDate","2003-01-01","toDate","2003-01-02")),null);
         assertEquals(200,applied.statusCode());var snap=UUID.fromString(json.readTree(applied.body()).required("snapshotId").asText());
-        for(String metric:List.of("net","refund")) {
-            refuse(a,snap,UUID.randomUUID(),metric);
-            var r=req("GET",ROOT+"/snapshots/"+snap+"/details?metric="+metric,a,null,null);
-            assertEquals(403,r.statusCode());var error=json.readTree(r.body());
-            for(String field:List.of("items","total","nextCursor","columns","rowCount"))assertFalse(error.has(field));
-        }
+        for(String metric:List.of("net","refund")) refuse(a,snap,UUID.randomUUID(),metric);
+        var detail=req("POST",ROOT+"/snapshots",a,Map.of("filterVersion",1,"orderDetails",true,"filter",Map.of("group","COMMERCE","fromDate","2003-01-01","toDate","2003-01-02")),null);
+        assertEquals(400,detail.statusCode());
         assertEquals(0,db.queryForObject("select count(*) from reporting.export_job where creator_id=?",Integer.class,a.id()));
     }
     @Test void retainedReadyObjectsDenyFirstStatusHeadCsvDescriptionAndReplay() throws Exception {

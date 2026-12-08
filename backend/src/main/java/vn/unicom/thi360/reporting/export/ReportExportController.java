@@ -6,16 +6,14 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import vn.unicom.thi360.identity.spi.OperationsAccess.ReportDetail;
 import vn.unicom.thi360.identity.spi.Permissions;
-import vn.unicom.thi360.shared.api.*;
+import vn.unicom.thi360.shared.api.ValidationException;
 import vn.unicom.thi360.shared.security.RequirePermission;
-import vn.unicom.thi360.shared.web.TraceIdFilter;
 import vn.unicom.thi360.reporting.query.ReportSnapshotExpiredException;
 
 @RestController
@@ -38,7 +36,7 @@ public class ReportExportController {
     @GetMapping("/{id}") @RequirePermission(Permissions.REPORT_EXPORT)
     public ResponseEntity<?> status(@PathVariable UUID id,HttpServletRequest request) {
         var read=jobs.read(id,ReportExports.Part.STATUS,false);
-        if (read.reapply()) return expiredSnapshot(request);
+        if (read.reapply()) throw new ReportSnapshotExpiredException();
         return ResponseEntity.status(read.http()).cacheControl(CacheControl.noStore())
                 .body("HEAD".equals(request.getMethod())?null:read.status());
     }
@@ -51,7 +49,7 @@ public class ReportExportController {
         var part=switch(format) {case "csv" -> ReportExports.Part.CSV; case "description" -> ReportExports.Part.DESCRIPTION;
             default -> throw new ValidationException("Invalid export format");};
         var r=jobs.read(id,part,"HEAD".equals(request.getMethod()));
-        if (r.reapply()) return expiredSnapshot(request);
+        if (r.reapply()) throw new ReportSnapshotExpiredException();
         var response=ResponseEntity.status(r.http()).cacheControl(CacheControl.noStore());
         if (r.http()!=200) return response.build();
         boolean csv=part==ReportExports.Part.CSV;
@@ -61,13 +59,4 @@ public class ReportExportController {
     }
     @ExceptionHandler(ReportExports.Gone.class)
     ResponseEntity<Void> gone() {return ResponseEntity.status(410).cacheControl(CacheControl.noStore()).build();}
-    record Obsolete(@JsonUnwrapped ApiError error,String nextAction) {}
-    @ExceptionHandler(ReportSnapshotExpiredException.class)
-    ResponseEntity<?> expiredSnapshot(HttpServletRequest request) {
-        var response=ResponseEntity.status(410).cacheControl(CacheControl.noStore());
-        if ("HEAD".equals(request.getMethod())) return response.build();
-        return response.body(new Obsolete(ApiError.of(ReportExports.SNAPSHOT_EXPIRED,
-                "Mốc dữ liệu đã hết hiệu lực. Vui lòng lập lại báo cáo.",
-                (String)request.getAttribute(TraceIdFilter.TRACE_ID_ATTRIBUTE)),"REAPPLY"));
-    }
 }

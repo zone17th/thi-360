@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.commerce.order.domain.PurchaseOrder.CountedPayment;
-import vn.unicom.thi360.support.intake.port.PurchaseGrantClock;
-import vn.unicom.thi360.support.intake.port.PurchaseGrantClock.State;
+import vn.unicom.thi360.support.intake.spi.PurchaseGrantClock;
+import vn.unicom.thi360.support.intake.spi.PurchaseGrantClock.State;
 import vn.unicom.thi360.support.workflow.spi.BusinessDeadlines;
 import vn.unicom.thi360.support.workflow.spi.BusinessDeadlines.*;
 

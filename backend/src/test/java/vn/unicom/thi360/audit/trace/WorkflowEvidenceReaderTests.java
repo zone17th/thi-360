@@ -1,10 +1,7 @@
 package vn.unicom.thi360.audit.trace;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -42,23 +39,12 @@ class WorkflowEvidenceReaderTests {
     }
 
     @Test
-    void timesAreSeparateAndUnsupportedChannelsHaveNoInternalDeadline() {
-        when(source.tickets(Set.of(ticket))).thenReturn(Map.of(ticket, ticket("IOS")))
-                .thenReturn(Map.of(ticket, ticket("OTHER")));
-        assertThat(reader.ticketTimes(ticket)).isEqualTo(new WorkflowEvidenceReader.Read.Present<>(
-                new WorkflowEvidenceReader.TicketTimes(receipt, close, response, due)));
-        assertThat(reader.ticketTimes(ticket)).isEqualTo(new WorkflowEvidenceReader.Read.Present<>(
-                new WorkflowEvidenceReader.TicketTimes(receipt, close, response, null)));
-    }
-
-    @Test
     void unlinkUsesTheAffectedIncidentOnTheExactChangeAfterDestinationAuthorization() {
         when(source.changes(Set.of(change))).thenReturn(Map.of(change, change(ticket, Action.UNLINK, incident)));
         when(graph.visibleChanges(Set.of(change))).thenReturn(Map.of(change, new Edge(change, Action.UNLINK, ticket, incident,response)));
         when(graph.visibleIncidents(Set.of(incident))).thenReturn(Set.of(incident));
         assertThat(reader.incidentAtChange(ticket, change)).isEqualTo(new WorkflowEvidenceReader.Read.Present<>(
                 new WorkflowEvidenceReader.IncidentLink(change, 4, Action.UNLINK, incident,response)));
-        verify(source, never()).tickets(any());
     }
 
     @Test
@@ -74,10 +60,6 @@ class WorkflowEvidenceReaderTests {
         when(graph.visibleIncidents(Set.of(incident))).thenReturn(Set.of(incident));
         when(source.changes(Set.of(change))).thenReturn(Map.of(change, change(id(), Action.UNLINK, incident)));
         assertThat(reader.incidentAtChange(ticket, change)).isEqualTo(new WorkflowEvidenceReader.Read.MissingSource<>());
-        when(access.queues(viewer, OperationsAccess.QueueAction.VIEW)).thenReturn(Set.of(id()));
-        assertThat(reader.ticketTimes(ticket)).isEqualTo(new WorkflowEvidenceReader.Read.Restricted<>());
-        verify(source, never()).tickets(any());
-
     }
 
     @Test
@@ -122,10 +104,6 @@ class WorkflowEvidenceReaderTests {
                 .contains(new EventWorkflowBindingReader.Binding.IncidentCreation(incident));
         assertThat(EventWorkflowBindingReader.binding("INCIDENT", incident, "INCIDENT_CREATED", "INCIDENT_CREATED:" + change))
                 .isEmpty();
-    }
-
-    private SupportWorkflowSource.Ticket ticket(String channel) {
-        return new SupportWorkflowSource.Ticket(ticket, queue, owner, null, 4, 2, channel, receipt, close, response, due);
     }
 
     private SupportWorkflowSource.Change change(UUID ticketId, Action action, UUID incidentId) {

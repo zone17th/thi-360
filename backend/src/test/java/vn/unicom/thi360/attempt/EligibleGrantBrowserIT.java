@@ -1,7 +1,6 @@
 package vn.unicom.thi360.attempt;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static vn.unicom.thi360.attempt.ExamBrowserOrigins.origin;

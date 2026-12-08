@@ -8,9 +8,11 @@ import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.reporting.ledger.*;
 import vn.unicom.thi360.reporting.ledger.LedgerProjection.*;
 import vn.unicom.thi360.shared.api.ForbiddenException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import org.springframework.stereotype.Component;
 
 /** Private retained-session verifier. The service authenticates foreground/worker calls separately. */
-@org.springframework.stereotype.Component
+@Component
 final class LedgerCashSelection {
     record Proof(RetainedCashDrill.Selection selection,CashDestinationFields.Binding fields,CashDrill.Snapshot ledger,
                  Map<UUID,SnapshotOrderEvidence.Pin> orderHistory,Map<UUID,OriginalCashFields.Values> originalFields) {
@@ -73,18 +75,14 @@ final class LedgerCashSelection {
         }
         session(s);return p.originalFields();
     }
-    /** One new foreground decision only.
-     * Each amount is the named destination field, never a contribution to sum. */
-    List<SourceFields> currentSourceFields(RetainedCashDrill.Selection selection){
-        return originalSourceFields(selection,capture(selection));
-    }
+    /** Each amount is the named destination field, never a contribution to sum. */
     List<SourceFields> originalSourceFields(RetainedCashDrill.Selection selection,Proof proof){
         var fields=verifiedFields(selection,proof);
         var projected=proof.ledger().entries().stream().map(entry->
                 SourceFields.from(fields.get(entry.evidence().movement().source().transitionId()))).toList();
         session(selection);return projected;
     }
-    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     record SourceFields(Long paymentAmountVnd,Long refundAmountVnd,Long reversalAmountVnd){
         static SourceFields from(OriginalCashFields.Values v){
             return switch(v.amountField()){

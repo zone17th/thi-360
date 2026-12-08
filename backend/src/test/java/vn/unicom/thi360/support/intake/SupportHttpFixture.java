@@ -14,7 +14,7 @@ import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 import vn.unicom.thi360.shared.api.NotFoundException;
-import vn.unicom.thi360.support.intake.port.*;
+import vn.unicom.thi360.support.intake.spi.*;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;

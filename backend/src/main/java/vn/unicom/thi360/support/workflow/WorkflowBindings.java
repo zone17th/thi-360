@@ -20,30 +20,6 @@ class WorkflowBindings implements SupportWorkflowSource {
         this.db = db;
     }
 
-    public Map<UUID, Ticket> tickets(Set<UUID> ids) {
-        return exact(
-                ids,
-                """
-SELECT t.*, (SELECT min(received_at) FROM support.message WHERE ticket_id=t.id
-    AND kind IN ('REPLY','CONCLUSION')) AS first_reply FROM support.ticket t WHERE t.id=ANY(?)
-""",
-                (r, i) -> {
-                    Instant received = time(r, "received_at");
-                    return new Ticket(
-                            uuid(r, "id"),
-                            uuid(r, "queue_id"),
-                            uuid(r, "owner_id"),
-                            uuid(r, "incident_id"),
-                            r.getLong("version"),
-                            r.getLong("scope_version"),
-                            r.getString("channel"),
-                            received,
-                            time(r, "closed_at"),
-                            time(r, "first_reply"),
-                            SupportSlaCalendar.technicalDue(received));
-                });
-    }
-
     public Map<UUID, Change> changes(Set<UUID> ids) {
         return exact(
                 ids,
@@ -58,13 +34,6 @@ SELECT t.*, (SELECT min(received_at) FROM support.message WHERE ticket_id=t.id
                                 uuid(r, "queue_id"),
                                 uuid(r, "incident_id"),
                                 time(r, "occurred_at")));
-    }
-
-    public Map<UUID, Incident> incidents(Set<UUID> ids) {
-        return exact(
-                ids,
-                "SELECT id,queue_id,created_at FROM support.incident WHERE id=ANY(?)",
-                (r, i) -> new Incident(uuid(r, "id"), uuid(r, "queue_id"), time(r, "created_at")));
     }
 
     private <T> Map<UUID, T> exact(Set<UUID> ids, String sql, RowMapper<T> row) {

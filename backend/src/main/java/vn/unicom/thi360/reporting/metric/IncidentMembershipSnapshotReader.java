@@ -21,6 +21,8 @@ import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.*;
 import vn.unicom.thi360.support.workflow.spi.IncidentMembershipSource;
 import vn.unicom.thi360.support.workflow.spi.IncidentMembershipSource.*;
 import vn.unicom.thi360.support.workflow.spi.SupportWorkflowGraph;
+import java.util.Objects;
+import org.springframework.transaction.annotation.Isolation;
 
 /** Historical state comes only from FLOW's commit stream. Current FLOW visibility never reconstructs history. */
 @Service
@@ -101,7 +103,7 @@ public class IncidentMembershipSnapshotReader {
                 if (switch (f.kind()) {
                     case BASELINE, LINK -> before != null || next == null;
                     case UNLINK -> before == null || next != null;
-                    case MOVE -> java.util.Objects.equals(before,next);
+                    case MOVE -> Objects.equals(before,next);
                 }) return Optional.empty();
                 Instant oldCreated = creation.putIfAbsent(f.incidentId(), f.incidentCreatedAt());
                 if (oldCreated != null && !oldCreated.equals(f.incidentCreatedAt())) return Optional.empty();
@@ -121,7 +123,7 @@ public class IncidentMembershipSnapshotReader {
 
     /** Apply and reopen require the identical current authorized selection and independent live incident access.
      * Losing visibility invalidates the reading; do not return a silently smaller historical total. */
-    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.REPEATABLE_READ)
     public Reading read(Dataset dataset, Set<UUID> authorizedTeams, Optional<UUID> saved) {
         var teams = Set.copyOf(authorizedTeams);
         if (teams.isEmpty() || saved.isEmpty() || graph.isEmpty()) return unavailable();

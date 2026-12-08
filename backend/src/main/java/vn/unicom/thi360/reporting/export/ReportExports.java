@@ -20,25 +20,28 @@ import vn.unicom.thi360.reporting.query.ReportSnapshotExpiredException;
 import vn.unicom.thi360.reporting.query.ReportSnapshotReader.Binding;
 import vn.unicom.thi360.shared.api.*;
 import vn.unicom.thi360.shared.storage.ObjectStorage;
+import java.util.stream.IntStream;
+import vn.unicom.thi360.reporting.query.SavedCashSourceFields;
+import vn.unicom.thi360.reporting.query.SavedTicketReports;
 
 @Service
 class ReportExports {
     enum Part { STATUS, CSV, DESCRIPTION }
     @Schema(name = "ReportExportJobStatus")
     record Status(UUID jobId,String state,Instant createdAt,Instant readyAt,Instant expiresAt,String failure) {}
-    static final String SNAPSHOT_EXPIRED="REPORT_SNAPSHOT_EXPIRED";
+    static final String SNAPSHOT_EXPIRED=ReportSnapshotExpiredException.CODE;
     record Reading(int http,Status status,byte[] bytes,long length,boolean reapply) {
         static Reading denied(int http) {return new Reading(http,null,null,0,false);}
         static Reading obsoleteSnapshot() {return new Reading(410,null,null,0,true);}
     }
     // Same-key retries in this process wait without reserving a database connection.
     // The database unique constraint decides the winner across processes.
-    private final Object[] requestLocks=java.util.stream.IntStream.range(0,64).mapToObj(i->new Object()).toArray();
+    private final Object[] requestLocks=IntStream.range(0,64).mapToObj(i->new Object()).toArray();
     private final TransactionTemplate tx;
     private final ExportJobStore jobs;
     private final ReportSnapshotReader reader;
-    @Autowired private vn.unicom.thi360.reporting.query.SavedTicketReports tickets;
-    @Autowired private vn.unicom.thi360.reporting.query.SavedCashSourceFields cash;
+    @Autowired private SavedTicketReports tickets;
+    @Autowired private SavedCashSourceFields cash;
     private final OperationsAccess access;
     private final Clock clock;
     private final ObjectProvider<ObjectStorage> objects;

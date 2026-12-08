@@ -1,8 +1,5 @@
 package vn.unicom.thi360.commerce.admin.infrastructure;
 
-import java.sql.Array;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;

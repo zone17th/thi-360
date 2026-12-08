@@ -1,9 +1,12 @@
 package vn.unicom.thi360.commerce.refund.application;
 
-import java.time.Clock;
 import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -20,12 +23,13 @@ import vn.unicom.thi360.commerce.refund.infrastructure.RefundRepository;
 import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.BusinessRuleException;
 import vn.unicom.thi360.shared.api.FieldError;
+import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.CurrentUserProvider;
 import vn.unicom.thi360.shared.web.AppMessages;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 
 @Service
 public class RefundDecisions {
@@ -129,7 +133,7 @@ public class RefundDecisions {
         Claim claim = matching.getFirst();
         var same = summary.decisions().stream().filter(d -> d.verifiedClaimId().equals(claim.id())).findFirst();
         if (same.isPresent()) {
-            if (same.get().amountVnd() != amount || !java.util.Objects.equals(previous, same.get().previousId())) {
+            if (same.get().amountVnd() != amount || !Objects.equals(previous, same.get().previousId())) {
                 throw new ConflictException("REFUND_DECISION_MISMATCH");
             }
             linkTicket(p, same.get(), ticketId);
@@ -140,9 +144,7 @@ public class RefundDecisions {
         if (amount <= 0 || amount > claim.ceilingVnd() || amount > summary.availableAmountVnd()) {
             throw new ConflictException("REFUND_AMOUNT_EXCEEDED");
         }
-        if (summary.decisions().isEmpty() ? previous != null : previous == null
-                || summary.decisions().stream().noneMatch(d -> d.id().equals(previous))
-                || summary.decisions().stream().anyMatch(d -> previous.equals(d.previousId()))) {
+        if (!chainsFromLatest(summary.decisions(), previous)) {
             throw new ConflictException("REFUND_PREVIOUS_DECISION_REQUIRED");
         }
         if (previous != null && !db.sql("""
@@ -156,18 +158,30 @@ public class RefundDecisions {
                 (id,payment_id,verified_claim_id,amount_vnd,approved_by,approved_at,previous_id)
                 VALUES (?,?,?,?,?,?,?)
                 """).params(decision.id(),paymentId,claim.id(),amount,users.requireCurrentUser().id(),
-                        java.sql.Timestamp.from(clock.instant())).param(7, previous, java.sql.Types.OTHER).update();
+                        Timestamp.from(clock.instant())).param(7, previous, Types.OTHER).update();
         audit.record(AuditEvent.builder("commerce", "REFUND_DECISION_APPROVED")
                 .target("REFUND_DECISION", decision.id().toString(), null).reason(reason).build());
         linkTicket(p, decision, ticketId);
         return decision;
     }
 
+    /**
+     * The first decision has no predecessor; every later one names an existing decision that nothing
+     * else has replaced yet.
+     */
+    private static boolean chainsFromLatest(List<Decision> decisions, UUID previous) {
+        if (decisions.isEmpty()) return previous == null;
+        if (previous == null) return false;
+        boolean exists = decisions.stream().anyMatch(d -> d.id().equals(previous));
+        boolean replaced = decisions.stream().anyMatch(d -> previous.equals(d.previousId()));
+        return exists && !replaced;
+    }
+
     private void linkTicket(Payment payment, Decision decision, UUID id) {
         if (id == null) return;
         var ticket = tickets.lock(id);
         if (ticket.queueId() == null || !access.queues(access.currentSession(), OperationsAccess.QueueAction.MODIFY)
-                .contains(ticket.queueId())) throw new vn.unicom.thi360.shared.api.ForbiddenException();
+                .contains(ticket.queueId())) throw new ForbiddenException();
         if (!orders.findById(payment.getOrderId()).orElseThrow().getUserId().equals(ticket.ownerId())) {
             throw new NotFoundException("TICKET_NOT_FOUND", null);
         }
@@ -177,7 +191,7 @@ public class RefundDecisions {
                 """).params(decision.id(), id, users.requireCurrentUser().id(), Timestamp.from(clock.instant())).update();
         if (linked > 0) audit.record(AuditEvent.builder("commerce", "REFUND_DECISION_TICKET_LINKED")
                 .target("REFUND_DECISION", decision.id().toString(), null)
-                .after(java.util.Map.of("ticketId", id.toString())).build());
+                .after(Map.of("ticketId", id.toString())).build());
     }
 
     private record Finding(UUID canonicalCaseId, String originalTxnRef, long ceilingVnd, Timestamp verifiedAt) {}

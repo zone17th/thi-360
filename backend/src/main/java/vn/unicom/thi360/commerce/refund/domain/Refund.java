@@ -44,8 +44,6 @@ public class Refund {
     @Column(name = "reason", nullable = false, updatable = false)
     private String reason;
 
-    @Column(name = "verified_system_error", nullable = false, updatable = false)
-    private boolean verifiedSystemError;
 
     @Column(name = "decision_id", updatable = false)
     private UUID decisionId;
@@ -111,7 +109,6 @@ public class Refund {
             RefundKind kind,
             RefundState state,
             String reason,
-            boolean verifiedSystemError,
             String externalRef,
             String requestedBy,
             UUID requestedById,
@@ -129,7 +126,6 @@ public class Refund {
         this.kind = Objects.requireNonNull(kind, "kind must not be null");
         this.state = Objects.requireNonNull(state, "state must not be null");
         this.reason = Objects.requireNonNull(reason, "reason must not be null").trim();
-        this.verifiedSystemError = verifiedSystemError;
         this.externalRef = trimToNull(externalRef);
         this.requestedBy = Objects.requireNonNull(requestedBy, "requestedBy must not be null");
         this.requestedById = requestedById;
@@ -160,7 +156,6 @@ public class Refund {
                 RefundKind.API,
                 RefundState.PROCESSING,
                 reason,
-                true,
                 null,
                 requestedBy,
                 requestedById,
@@ -189,7 +184,6 @@ public class Refund {
                 RefundKind.MANUAL,
                 RefundState.SUCCEEDED,
                 reason,
-                true,
                 externalRef,
                 requestedBy,
                 requestedById,
@@ -359,7 +353,6 @@ public class Refund {
     public RefundKind getKind() { return kind; }
     public RefundState getState() { return state; }
     public String getReason() { return reason; }
-    public boolean isVerifiedSystemError() { return verifiedSystemError; }
     public String getExternalRef() { return externalRef; }
     public String getGatewayMessage() { return gatewayMessage; }
     public String getMarkFailedEvidence() { return markFailedEvidence; }

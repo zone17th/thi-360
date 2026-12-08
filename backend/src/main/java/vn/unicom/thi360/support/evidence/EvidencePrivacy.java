@@ -9,7 +9,7 @@ import vn.unicom.thi360.audit.spi.AuditEvent.Operation;
 import vn.unicom.thi360.identity.spi.*;
 import vn.unicom.thi360.identity.spi.OperationsDelegationReader.*;
 import vn.unicom.thi360.shared.api.*;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 
 import java.sql.Timestamp;
 import java.time.Clock;

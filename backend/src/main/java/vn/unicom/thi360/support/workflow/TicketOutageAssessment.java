@@ -19,7 +19,7 @@ import vn.unicom.thi360.identity.spi.QueueCommandGuard;
 import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.security.RequirePermission;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 
 @RestController
 class TicketOutageAssessment {

@@ -27,9 +27,5 @@ public interface OfficialGradeSource {
         public Revision { items = List.copyOf(items); }
     }
 
-    Optional<Revision> at(UUID attemptId, Instant cutoff);
     Optional<Revision> revision(UUID revisionId);
-
-    /** Latest observed decision for each attempt at the cutoff; keyset order by attempt ID, no global watermark. */
-    List<Revision> pageAt(Instant cutoff, UUID afterAttemptId, int limit);
 }

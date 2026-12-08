@@ -56,9 +56,6 @@ export async function applyReportSnapshot(c: ApiClient, body: Body<"applyReportS
 export async function getReportSnapshotSummary(c: ApiClient, id: string) {
   return original(result(await c.GET(saved, { ...protectedRead, params: scoped(id) })), id);
 }
-export async function getReportSnapshotDetails(c: ApiClient, id: string, query: Query<"getReportSnapshotDetails">) {
-  return original(result(await c.GET("/api/v1/admin/reports/snapshots/{id}/details", { ...protectedRead, params: { ...scoped(id), query } })), id);
-}
 export async function applySupportTicketReport(c: ApiClient, body: Body<"applySupportTicketReport">) {
   return original(result(await c.POST("/api/v1/admin/reports/snapshots/tickets", { ...protectedRead, body })));
 }

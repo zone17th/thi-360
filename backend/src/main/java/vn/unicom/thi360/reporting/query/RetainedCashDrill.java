@@ -10,6 +10,7 @@ import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.reporting.ledger.LedgerMovement.Kind;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import static vn.unicom.thi360.reporting.query.ReportSnapshotReader.*;
+import java.util.stream.Collectors;
 
 /** Private foreground follow-up. No Spring bean, endpoint, job adapter or legacy receipt conversion. */
 final class RetainedCashDrill {
@@ -147,7 +148,7 @@ final class RetainedCashDrill {
             }
         }
         checkOwner(s);if(epoch(s)!=epoch)throw new ForbiddenException();
-        return new Authority(epoch,revisions.entrySet().stream().map(e->new FieldStamp(e.getKey(),e.getValue())).collect(java.util.stream.Collectors.toUnmodifiableSet()),Map.copyOf(pins));
+        return new Authority(epoch,revisions.entrySet().stream().map(e->new FieldStamp(e.getKey(),e.getValue())).collect(Collectors.toUnmodifiableSet()),Map.copyOf(pins));
     }
 }
 

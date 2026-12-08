@@ -3,10 +3,8 @@ package vn.unicom.thi360.commerce.entitlement.access.application;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -17,7 +15,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +29,9 @@ import vn.unicom.thi360.commerce.entitlement.access.domain.ExamAccessState;
 import vn.unicom.thi360.commerce.entitlement.access.domain.MyExamAction;
 import vn.unicom.thi360.commerce.entitlement.access.infrastructure.ExamAccessReadRepository;
 import vn.unicom.thi360.commerce.entitlement.access.infrastructure.ExamAccessReadRepository.EntitlementRow;
-import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver.Selection;
 import vn.unicom.thi360.commerce.entitlement.access.infrastructure.ExamAccessReadRepository.ProductRef;
+import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver;
+import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver.Selection;
 import vn.unicom.thi360.commerce.spi.AttemptStatusProvider;
 import vn.unicom.thi360.commerce.spi.AttemptStatusProvider.OpenAttempt;
 import vn.unicom.thi360.commerce.spi.AttemptStatusProvider.ResultAttempt;
@@ -66,6 +64,7 @@ public class MyExamsService {
     private static final String SUBJECT_GROUP = "SUBJECT";
 
     private final ExamAccessReadRepository repository;
+    private final GrantStartWindowResolver grantSelection;
     private final PendingOrderLookup pendingOrders;
     private final AttemptStatusSource attempts;
     private final PublishedExamPort exams;
@@ -75,16 +74,7 @@ public class MyExamsService {
 
     public MyExamsService(
             ExamAccessReadRepository repository,
-            PendingOrderLookup pendingOrders,
-            AttemptStatusSource attempts,
-            PublishedExamPort exams,
-            ObjectMapper mapper) {
-        this(repository, pendingOrders, attempts, exams, mapper, EmptyClassroomLookup.INSTANCE, null);
-    }
-
-    @Autowired
-    public MyExamsService(
-            ExamAccessReadRepository repository,
+            GrantStartWindowResolver grantSelection,
             PendingOrderLookup pendingOrders,
             AttemptStatusSource attempts,
             PublishedExamPort exams,
@@ -92,6 +82,7 @@ public class MyExamsService {
             ClassroomLookupPort classrooms,
             CatalogLookup catalog) {
         this.repository = repository;
+        this.grantSelection = grantSelection;
         this.pendingOrders = pendingOrders;
         this.attempts = attempts;
         this.exams = exams;
@@ -123,7 +114,7 @@ public class MyExamsService {
         Map<UUID, ProductRef> products = new HashMap<>();
         repository.findProductsByExamIds(examIds).forEach(p -> products.put(p.examId(), p));
         Map<UUID, Selection> grants =
-                repository.findGrantOptions(userId, entitlements.stream().map(EntitlementRow::id).toList());
+                grantSelection.selections(userId, entitlements.stream().map(EntitlementRow::id).toList());
         Map<UUID, String> pendingByExam = new HashMap<>();
         pending.forEach(p -> pendingByExam.putIfAbsent(p.examId(), p.orderCode()));
         Map<UUID, List<MyExamBundleRef>> bundlesByExam = repository.findPurchasedBundlesByUser(userId);
@@ -402,28 +393,4 @@ public class MyExamsService {
             IntRange questionCount,
             IntRange durationMinutes,
             SaleState saleState) {}
-
-    private enum EmptyClassroomLookup implements ClassroomLookupPort {
-        INSTANCE;
-
-        @Override
-        public Optional<ClassroomInfo> findById(UUID classId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<ClassroomInfo> lockActiveOrInactiveById(UUID classId) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Map<UUID, ClassroomInfo> findByIds(Collection<UUID> classIds) {
-            return Map.of();
-        }
-
-        @Override
-        public List<UUID> findActiveMemberUserIds(UUID classId) {
-            return List.of();
-        }
-    }
 }

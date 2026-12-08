@@ -74,8 +74,8 @@ class RefundReversalJobIT extends ExportHttpFixture {
             assertEquals("00",writer.applyIpnOutcome(payment.id(),order.id(),Map.of("vnp_ResponseCode","00","vnp_TransactionStatus","00"),Map.of()).rspCode());
         var refund=UUID.randomUUID();var at=java.sql.Timestamp.from(day.minusDays(1).atTime(12,0).atZone(zone).toInstant());
         db.update("""
-            insert into commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,verified_system_error,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
-            values(?,?,?,50000,'API','SUCCEEDED',?,true,'synthetic','synthetic',?,?,?,?,?)
+            insert into commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
+            values(?,?,?,50000,'API','SUCCEEDED',?,'synthetic','synthetic',?,?,?,?,?)
             """,refund,order.id(),payment.id(),UUID.randomUUID().toString().replace("-",""),refund.toString(),at,at,at,at);
 
         importer.reconcile();

@@ -39,10 +39,10 @@ class LedgerCashSelectionTest {
         var json=new ObjectMapper().findAndRegisterModules();
         var orig=json.readValue(json.writeValueAsBytes(consumer.capture(m1)),LedgerCashSelection.Proof.class);
         var later=consumer.capture(m2);
-        var projected=consumer.currentSourceFields(m1);assertEquals(2,projected.size());
+        var projected=consumer.originalSourceFields(m1,consumer.capture(m1));assertEquals(2,projected.size());
         assertEquals(Set.of("{\"paymentAmountVnd\":120000}","{\"refundAmountVnd\":50000}"),
                 Set.of(json.writeValueAsString(projected.getFirst()),json.writeValueAsString(projected.getLast())));
-        var corrected=consumer.currentSourceFields(m2);assertEquals(3,corrected.size());
+        var corrected=consumer.originalSourceFields(m2,consumer.capture(m2));assertEquals(3,corrected.size());
         assertEquals("{\"reversalAmountVnd\":50000}",json.writeValueAsString(corrected.getLast()));
 
         assertEquals(List.of(120000L,-50000L),orig.ledger().entries().stream().map(CashDrill.Entry::signedVnd).toList());

@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -30,8 +29,6 @@ class WorkflowEvidenceReader {
         record NotApplicable<T>() implements Read<T> {}
     }
 
-    record TicketTimes(Instant receivedAt, Instant closedAt, Instant firstPublicResponseAt,
-            Instant internalResponseDueAt) {}
     record IncidentLink(UUID changeId, long ticketVersion, SupportWorkflowSource.Action action, UUID incidentId, Instant occurredAt) {}
 
     record Edges(List<SupportWorkflowGraph.Edge> visible, boolean restricted, UUID nextAfterVisibleChangeId) {
@@ -51,26 +48,6 @@ class WorkflowEvidenceReader {
         this.ticketScopes = ticketScopes;
         this.source = source;
         this.graph = graph;
-    }
-
-    public Read<TicketTimes> ticketTimes(UUID ticketId) {
-        var session = auditSession();
-        var scope = ticketScope(session, ticketId);
-        if (scope.isEmpty()) {
-            return new Read.Restricted<>();
-        }
-        var ticket = source.tickets(Set.of(ticketId)).get(ticketId);
-        if (ticket == null || !ticketId.equals(ticket.ticketId())) {
-            return new Read.MissingSource<>();
-        }
-        var current = scope.get();
-        if (!current.queueId().equals(ticket.queueId()) || !Objects.equals(current.relatedAccountId(), ticket.ownerId())) {
-            return new Read.Restricted<>();
-        }
-        boolean webOrApp = "WEB".equals(ticket.intakeChannel()) || "ANDROID".equals(ticket.intakeChannel())
-                || "IOS".equals(ticket.intakeChannel());
-        return new Read.Present<>(new TicketTimes(ticket.receivedAt(), ticket.closedAt(), ticket.firstPublicResponseAt(),
-                webOrApp ? ticket.internalResponseDueAt() : null));
     }
 
     public Read<IncidentLink> incidentAtChange(UUID ticketId, UUID changeId) {

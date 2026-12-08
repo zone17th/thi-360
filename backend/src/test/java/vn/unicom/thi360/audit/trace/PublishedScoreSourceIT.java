@@ -10,10 +10,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.unicom.thi360.AbstractIntegrationTest;
+import vn.unicom.thi360.attempt.OfficialGradeAt;
 import vn.unicom.thi360.attempt.spi.OfficialGradeSource;
 import vn.unicom.thi360.attempt.tracefeed.spi.PublishedScoreFeed;
 import vn.unicom.thi360.shared.api.ForbiddenException;
@@ -27,6 +29,7 @@ import vn.unicom.thi360.shared.security.SessionStore;
 /** Reader-only fixture for the pinned EXAM schema. Does not exercise or accept the publication command. */
 class PublishedScoreSourceIT extends AbstractIntegrationTest {
     @Autowired JdbcClient db;
+    @Autowired JdbcTemplate jdbc;
     @Autowired TransactionTemplate tx;
     @Autowired PublishedScoreFeed scores;
     @Autowired OfficialGradeSource source;
@@ -153,14 +156,14 @@ class PublishedScoreSourceIT extends AbstractIntegrationTest {
                 java.util.Optional.of(java.util.List.of(mapid))));
         assertThat(scores.issuedLeaves(other, first, null, 2)).isEmpty();
         assertThat(scores.issuedLeaves(attempt, second, null, 2)).isEmpty();
-        var sourceZero = source.at(attempt, cut).orElseThrow();
+        var sourceZero = OfficialGradeAt.at(jdbc, source, attempt, cut).orElseThrow();
         assertThat(sourceZero.id()).isEqualTo(zero.id());
         assertThat(sourceZero.displayScore()).isEqualByComparingTo(zero.displayed());
         assertThat(sourceZero.items()).extracting(OfficialGradeSource.Item::knowledge).containsExactly(
                 new OfficialGradeSource.Knowledge.Unobserved(),
                 new OfficialGradeSource.Knowledge.Observed(java.util.List.of()),
                 new OfficialGradeSource.Knowledge.Observed(java.util.List.of(mapid)));
-        assertThat(source.at(attempt, later).orElseThrow().id()).isEqualTo(revision.id());
+        assertThat(OfficialGradeAt.at(jdbc, source, attempt, later).orElseThrow().id()).isEqualTo(revision.id());
         assertThat(source.revision(revision.id()).orElseThrow().previousId()).isEqualTo(zero.id());
         db.sql("""
                 DELETE FROM identity.role_permission WHERE role_id=? AND permission_id IN

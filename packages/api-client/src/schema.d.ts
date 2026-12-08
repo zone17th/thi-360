@@ -2481,22 +2481,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/reports/snapshots/{id}/details": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getReportSnapshotDetails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/reports/snapshots/{id}/tickets": {
         parameters: {
             query?: never;
@@ -5019,7 +5003,6 @@ export interface components {
             filter?: components["schemas"]["ReportFilter"];
             /** Format: int32 */
             filterVersion?: number;
-            orderDetails?: boolean;
         };
         ApplyTicketReport: {
             /** @enum {string} */
@@ -12485,7 +12468,6 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             verifiedGatewayDecline?: boolean;
-            verifiedSystemError: boolean;
             vnpRequestId?: string;
             vnpResponseCode?: string;
             vnpTransactionNo?: string;
@@ -12663,24 +12645,6 @@ export interface components {
             key?: string;
             ruleVersion?: string;
             unit?: string;
-        };
-        ReportOrderLine: {
-            /** Format: date-time */
-            confirmedAt?: string;
-            /** Format: uuid */
-            orderId?: string;
-            /** Format: int64 */
-            vnd?: number;
-        };
-        ReportOrderPage: {
-            items?: components["schemas"]["ReportOrderLine"][];
-            metric?: string;
-            /** Format: uuid */
-            nextCursor?: string;
-            /** Format: uuid */
-            snapshotId?: string;
-            /** Format: int64 */
-            total?: number;
         };
         ReportSnapshotSummary: {
             /** Format: date-time */
@@ -37630,140 +37594,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ReportCashFieldPage"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Precondition Failed */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Payload Too Large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Bad Gateway */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    getReportSnapshotDetails: {
-        parameters: {
-            query: {
-                metric: string;
-                cursor?: string;
-                size?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ReportOrderPage"];
                 };
             };
             /** @description Bad Request */

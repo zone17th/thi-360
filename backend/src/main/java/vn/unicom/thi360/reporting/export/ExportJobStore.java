@@ -13,6 +13,9 @@ import org.springframework.stereotype.Repository;
 import vn.unicom.thi360.audit.spi.*;
 import vn.unicom.thi360.reporting.query.ReportSnapshotReader.Binding;
 import vn.unicom.thi360.shared.api.NotFoundException;
+import java.nio.charset.StandardCharsets;
+import vn.unicom.thi360.identity.spi.OperationsAccess;
+import vn.unicom.thi360.shared.security.Realm;
 
 @Repository
 class ExportJobStore {
@@ -39,8 +42,8 @@ class ExportJobStore {
     byte[] encode(Object value) {
         try {return json.writeValueAsBytes(value);} catch (JsonProcessingException e) {throw new IllegalStateException(e);}
     }
-    String json(Object value) {return new String(encode(value),java.nio.charset.StandardCharsets.UTF_8);}
-    Optional<Job> forOwner(UUID id,vn.unicom.thi360.identity.spi.OperationsAccess.Session caller) {
+    String json(Object value) {return new String(encode(value),StandardCharsets.UTF_8);}
+    Optional<Job> forOwner(UUID id,OperationsAccess.Session caller) {
         return db.query("""
                 SELECT id,binding,columns,stage,version,created_at,ready_at,expires_at,object_id,byte_length,failure
                 FROM reporting.export_job WHERE id=? AND creator_id=? AND realm=?
@@ -71,7 +74,7 @@ class ExportJobStore {
         return db.query("SELECT id,binding,columns,stage,version,created_at,ready_at,expires_at,object_id,byte_length,failure FROM reporting.export_job WHERE id=? FOR UPDATE",this::job,id)
                 .stream().findFirst().orElseThrow(() -> new NotFoundException("Export unavailable"));
     }
-    Optional<Job> request(vn.unicom.thi360.identity.spi.OperationsAccess.Session caller,UUID key) {
+    Optional<Job> request(OperationsAccess.Session caller,UUID key) {
         return db.query("""
                 SELECT id,binding,columns,stage,version,created_at,ready_at,expires_at,object_id,byte_length,failure
                 FROM reporting.export_job WHERE creator_id=? AND realm=? AND request_key=?
@@ -111,7 +114,7 @@ class ExportJobStore {
     void event(Job j,String result,boolean worker) {
         var g=j.binding().grant();
         audit.record(AuditEvent.builder("reporting","REPORT_EXPORT_"+result).target("REPORT_EXPORT",j.id().toString(),null)
-                .actor(g.owner().principalId(),null,List.of(),g.owner().realm()==vn.unicom.thi360.shared.security.Realm.MASTER ? AuditActorType.PLATFORM : AuditActorType.USER)
+                .actor(g.owner().principalId(),null,List.of(),g.owner().realm()==Realm.MASTER ? AuditActorType.PLATFORM : AuditActorType.USER)
                 .outcome(result.equals("FAILED") || result.equals("REVOKED")?AuditOutcome.FAILURE:AuditOutcome.SUCCESS)
                 .after(Map.of("groups",g.groups(),"detail",g.detail().name(),"scopeVersion",g.scopeVersion(),
                         "executor",worker?"WORKER":"REQUEST","result",result)).build());

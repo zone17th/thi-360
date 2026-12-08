@@ -568,7 +568,8 @@ public class AuthService {
 
         long revocationGeneration = sessionStore.currentRevocationGeneration(userId);
         SessionStore.SessionCreateResult sessionResult =
-                sessionStore.createSessionIfNotRevoked(sid, userId, Realm.MASTER, revocationGeneration);
+                sessionStore.createSessionIfNotRevoked(sid, userId, Realm.MASTER, revocationGeneration,
+                        LoginChannel.WEB, ClientPresentation.currentBinding(userId, "", LoginChannel.WEB));
         if (!sessionResult.accepted()) {
             keycloakClient.logout(keycloakProperties.platformRealm(), tokens.refreshToken());
             securityLog.atWarn()

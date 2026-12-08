@@ -3,11 +3,7 @@ package vn.unicom.thi360.commerce.classassignment;
 import vn.unicom.thi360.audit.TracePathHttp;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,10 +24,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
-import vn.unicom.thi360.commerce.spi.EntitlementPort;
 import vn.unicom.thi360.commerce.storefront.FakePublishedExamPort;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.Listing;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.Part;
@@ -43,7 +37,6 @@ import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingPath;
 import vn.unicom.thi360.exam.spi.PublishedExamPort.ServingPathPart;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.shared.ids.Ids;
-import vn.unicom.thi360.shared.security.TestSecurity.SimulatedPrincipal;
 
 @Import(ClassAssignmentTraceIT.FakeExamPortConfig.class)
 class ClassAssignmentTraceIT extends AbstractIntegrationTest {

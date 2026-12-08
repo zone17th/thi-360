@@ -11,8 +11,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import vn.unicom.thi360.audit.spi.AuditEventView;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
+import vn.unicom.thi360.audit.spi.AiTask.State;
 import vn.unicom.thi360.reporting.metric.MetricEventConsumer.*;
 import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.*;
+import java.util.HashMap;
 
 /** Reporting-owned history. No background poll or source completeness is enabled by installing it. */
 @Repository
@@ -110,7 +113,7 @@ public class MetricFactHistory {
         // For active tasks include earlier revisions; support only needs events inside the period.
         var from = Timestamp.from(ceilMicros(window.from()));
         var until = Timestamp.from(ceilMicros(window.until()));
-        var usage = new java.util.HashMap<UUID, AiTaskUsageSource.Measurement>();
+        var usage = new HashMap<UUID, AiTaskUsageSource.Measurement>();
         var facts = db.query("""
                 WITH active AS (
                     SELECT DISTINCT partition_id,business_id FROM reporting.metric_event_fact
@@ -126,7 +129,7 @@ public class MetricFactHistory {
                         rs.getTimestamp("occurred_at").toInstant(), p.feed(), rs.getObject("business_id", UUID.class),
                         p.teamId(), rs.getObject("task_version", Integer.class),
                         p.feed()==Feed.AI_TASK ? Feature.valueOf(rs.getString("feature")) : null,
-                        p.feed()==Feed.AI_TASK ? TaskState.valueOf(rs.getString("task_state")) : null); },
+                        p.feed()==Feed.AI_TASK ? State.valueOf(rs.getString("task_state")) : null); },
                 proof.get().id(), window.watermark(), from, until, window.watermark(), until, p.feed()==Feed.AI_TASK, from);
         return projection.read(p, window, feature, Optional.of(proof.get().coverage()), facts, usage);
     }

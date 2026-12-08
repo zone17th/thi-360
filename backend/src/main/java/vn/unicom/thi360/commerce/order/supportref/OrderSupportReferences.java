@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import vn.unicom.thi360.support.intake.port.SupportReferenceSource;
+import vn.unicom.thi360.support.intake.spi.SupportReferenceSource;
 
 @Component
 public class OrderSupportReferences implements SupportReferenceSource {
@@ -18,7 +18,7 @@ public class OrderSupportReferences implements SupportReferenceSource {
     }
 
     @Override
-    public java.util.Optional<vn.unicom.thi360.support.intake.port.PurchaseGrantClock> purchaseGrantClock(UUID owner, UUID sourceId) {
+    public java.util.Optional<vn.unicom.thi360.support.intake.spi.PurchaseGrantClock> purchaseGrantClock(UUID owner, UUID sourceId) {
         return clocks.forOwner(owner,sourceId);
     }
 

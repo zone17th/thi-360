@@ -14,7 +14,7 @@ import vn.unicom.thi360.identity.spi.QueueCommandGuard;
 import vn.unicom.thi360.shared.api.*;
 import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.Realm;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 import vn.unicom.thi360.support.workflow.spi.SupportWorkflowSource.Action;
 
 import java.sql.Timestamp;

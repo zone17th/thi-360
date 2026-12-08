@@ -3,8 +3,6 @@ package vn.unicom.thi360.attempt.infrastructure;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,26 +23,8 @@ public class OfficialGradeSourceReader implements OfficialGradeSource {
     }
 
     @Override
-    public Optional<Revision> at(UUID attemptId, Instant cutoff) {
-        return read("""
-                SELECT * FROM attempt.official_grade_revision WHERE attempt_id = ? AND effective_at <= ?
-                ORDER BY effective_at DESC, revision_no DESC LIMIT 1
-                """, attemptId, Timestamp.from(cutoff)).stream().findFirst();
-    }
-
-    @Override
     public Optional<Revision> revision(UUID revisionId) {
         return read("SELECT * FROM attempt.official_grade_revision WHERE id = ?", revisionId).stream().findFirst();
-    }
-
-    @Override
-    public List<Revision> pageAt(Instant cutoff, UUID afterAttemptId, int limit) {
-        if (limit < 1 || limit > 200) throw new IllegalArgumentException("Grade page size must be between 1 and 200");
-        return read("""
-                SELECT DISTINCT ON (attempt_id) * FROM attempt.official_grade_revision
-                WHERE effective_at <= ? AND (cast(? as uuid) IS NULL OR attempt_id > ?)
-                ORDER BY attempt_id, effective_at DESC, revision_no DESC LIMIT ?
-                """, Timestamp.from(cutoff), afterAttemptId, afterAttemptId, limit);
     }
 
     private List<Revision> read(String selection, Object... params) {

@@ -56,7 +56,6 @@ import vn.unicom.thi360.catalog.api.CombinationVersionResponse;
 import vn.unicom.thi360.catalog.domain.CatalogGroup;
 import vn.unicom.thi360.catalog.domain.CatalogItem;
 import vn.unicom.thi360.catalog.domain.CatalogItemRef;
-import vn.unicom.thi360.catalog.domain.CatalogItemRefId;
 import vn.unicom.thi360.catalog.domain.CatalogNormalizer;
 import vn.unicom.thi360.catalog.infrastructure.CatalogGroupRepository;
 import vn.unicom.thi360.catalog.infrastructure.CatalogItemRefRepository;

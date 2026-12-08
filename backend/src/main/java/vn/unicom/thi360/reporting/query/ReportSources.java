@@ -2,7 +2,6 @@ package vn.unicom.thi360.reporting.query;
 
 import java.util.*;
 import java.time.Instant;
-import org.springframework.beans.factory.ObjectProvider;
 import vn.unicom.thi360.reporting.metric.LearningCohortSelector;
 import vn.unicom.thi360.reporting.metric.IncidentReportEvidence;
 import vn.unicom.thi360.reporting.metric.IncidentReportEvidence.ReadReceipt;
@@ -28,10 +27,11 @@ import static vn.unicom.thi360.reporting.query.ReportSnapshotReader.*;
 
 @Component
 class ReportSources {
-    record Candidate(OrderLine line, String kind, UUID transition) {}
     record PartitionCut(Partition partition,Instant from,Instant until,Long watermark) {}
-    record Capture(Map<String,Cut> cuts, Map<String,Measure> measures, List<Candidate> rows,List<PartitionCut> metricCuts, UUID incidentCut, Receipt incidentReceipt, ReadReceipt readReceipt,Map<String,LearningCohortSelector.Receipt> learning) {}
-    final ReportLearning learning;
+    record Capture(Map<String, Cut> cuts, Map<String, Measure> measures, List<PartitionCut> metricCuts,
+            UUID incidentCut, Receipt incidentReceipt, ReadReceipt readReceipt,
+            Map<String, LearningCohortSelector.Receipt> learning) {}
+    private final ReportLearning learning;
     private final CashLedger ledger;
     private final MetricSnapshotReader metrics;
     private final OperationsAccess access;
@@ -41,13 +41,15 @@ class ReportSources {
     private final Optional<IncidentMembershipSnapshotReader> incidents;
     private final TransactionTemplate readPinned;
 
-    ReportSources(CashLedger ledger, MetricSnapshotReader metrics, Optional<IncidentMembershipSnapshotReader> incidents, OperationsAccess access, SupportReportScope supportScope, IncidentExportEvidence evidence, IncidentReportEvidence reads, ObjectProvider<LearningCohortSelector> cohorts, PlatformTransactionManager tx) {
+    ReportSources(CashLedger ledger, MetricSnapshotReader metrics, Optional<IncidentMembershipSnapshotReader> incidents,
+            OperationsAccess access, SupportReportScope supportScope, IncidentExportEvidence evidence,
+            IncidentReportEvidence reads, ReportLearning learning, PlatformTransactionManager tx) {
         this.incidents = incidents;
         this.access = access;
         this.supportScope = supportScope;
         this.evidence = evidence;
         this.reads = reads;
-        this.learning=new ReportLearning(cohorts);
+        this.learning = learning;
         this.ledger = ledger;
         this.metrics = metrics;
         this.readPinned = new TransactionTemplate(tx);
@@ -57,7 +59,7 @@ class ReportSources {
     }
 
     Capture capture(UUID snapshot,ReportFilter f, List<ReportDictionary.Definition> dictionary,Set<UUID> aggregateQueues,OperationsAccess.Session owner) {
-        var c = new Capture(new TreeMap<>(),new TreeMap<>(),new ArrayList<>(),new ArrayList<>(),null,null,null,new TreeMap<>());
+        var c = new Capture(new TreeMap<>(), new TreeMap<>(), new ArrayList<>(), null, null, null, new TreeMap<>());
         dictionary.forEach(d -> c.measures.put(d.key(), new Measure(Availability.SOURCE_UNAVAILABLE,null,"MISSING_HISTORY")));
         switch(f.group()) {
             case COMMERCE -> {
@@ -68,7 +70,7 @@ class ReportSources {
             case AI, SUPPORT -> {
                 if (f.platform() != null || f.product() != null || f.voucherId() != null || f.dimensions() != null) {
                     dictionary.forEach(d -> c.measures.put(d.key(),new Measure(Availability.NOT_APPLICABLE,null,"UNSUPPORTED_DIMENSION")));
-                } else if (f.group() == vn.unicom.thi360.identity.spi.OperationsAccess.MetricGroup.AI)
+                } else if (f.group() == OperationsAccess.MetricGroup.AI)
                     pinMetrics(f,c,Set.of(new Partition(Dataset.OFFICIAL,Feed.AI_TASK,null)));
                 else {
                     var partitions=new HashSet<Partition>();
@@ -81,7 +83,7 @@ class ReportSources {
                     var value=readIncident(f,aggregateQueues,cut.orElse(null),read);
                     c.measures.put("incidents",value);
                     var receipt=value.value()==null ? null : pinIncident(owner,aggregateQueues,cut.orElseThrow());
-                    return new Capture(c.cuts,c.measures,c.rows,c.metricCuts,cut.orElse(null),receipt,read,c.learning);
+                    return new Capture(c.cuts, c.measures, c.metricCuts, cut.orElse(null), receipt, read, c.learning);
                 }
             }
             case EXAM_LEARNING -> { /* Learning sources are pinned per measure below. */ }
@@ -169,10 +171,6 @@ class ReportSources {
         amounts.forEach((k,v) -> c.measures.put(k,observed ? new Measure(Availability.DATA,v,
                 incomplete ? "CONFIRMED_CASH_WITH_MISSING_ORDER_HISTORY" : "AT_LEDGER_CUT")
                 : new Measure(Availability.NO_MATCH,null,"NO_MATCHING_ROWS")));
-        for (var detail : r.rows()) {
-            var m = detail.movement();
-            if (m.source() != null) c.rows.add(new Candidate(new OrderLine(m.orderId(),m.confirmedAt(),m.vnd()),m.kind().name(),m.source().transitionId()));
-        }
     }
 
     private void pinMetrics(ReportFilter f,Capture c,Set<Partition> authorized) {

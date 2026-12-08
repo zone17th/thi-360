@@ -54,11 +54,4 @@ class ReportProjectionTest {
         assertNull(single.distribution().getFirst().scaleRef());
         assertEquals(BigDecimal.ZERO,single.distribution().getFirst().buckets().getFirst().display());
     }
-    @Test void orderOnlyRowSerializesExactlyThePermittedFields() {
-        var json=new ObjectMapper().findAndRegisterModules();
-        var order=UUID.randomUUID();
-        var row=json.valueToTree(new ReportSnapshotReader.OrderLine(order,Instant.EPOCH,1200));
-        assertEquals(3,row.size());assertEquals(order.toString(),row.required("orderId").asText());
-        assertTrue(row.has("confirmedAt"));assertEquals(1200,row.required("vnd").longValue());
-    }
 }

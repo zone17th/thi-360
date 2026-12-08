@@ -100,7 +100,7 @@ class LearningCohortSelectorTest {
     }
     @Test void frozenDecisionPreservesActualZeroAndNoRuleNeverYieldsRatio() {
         var scale=new OfficialGradeEvidence.Scale(exam,1,"A","FULL",null,null,Set.of(),"RAW",BigDecimal.TEN,BigDecimal.TEN);
-        var question=new OfficialGradeEvidence.Question(1,Optional.of(Outcome.WRONG),Optional.of(Set.of(UUID.randomUUID(),UUID.randomUUID())));
+        var question=new OfficialGradeEvidence.Question(1,Optional.of(Outcome.WRONG));
         var grade=new OfficialGradeEvidence.Grade(attempt,revision,1,t.plusSeconds(1),BigDecimal.ZERO,BigDecimal.ZERO,Optional.of(scale),Map.of(UUID.randomUUID(),question));
         when(grades.read(attempt,Optional.of(revision),at,Dataset.OFFICIAL)).thenReturn(Optional.of(grade));
         var f=measure(Measure.SCORE_DISTRIBUTION);var r=reader.pin(f).orElseThrow();assertEquals(List.of(new ScoreBucket(scale,BigDecimal.ZERO,1)),reader.read(f,r).distribution());

@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
-import vn.unicom.thi360.support.intake.port.SupportReferenceSource;
+import vn.unicom.thi360.support.intake.spi.SupportReferenceSource;
 
 @Component
 public class AiSupportReferences implements SupportReferenceSource {

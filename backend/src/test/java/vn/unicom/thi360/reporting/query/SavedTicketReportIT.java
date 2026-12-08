@@ -1,8 +1,8 @@
 package vn.unicom.thi360.identity;
 
+import vn.unicom.thi360.support.workflow.TicketFacts;
 import java.time.*;
 import java.util.*;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -15,7 +15,6 @@ import vn.unicom.thi360.reporting.metric.OperationalMetricProjection.Partition;
 import vn.unicom.thi360.reporting.query.*;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.security.Realm;
-import vn.unicom.thi360.support.workflow.spi.SupportWorkflowSource;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,10 +31,10 @@ class SavedTicketReportIT extends SupportHttpFixture {
         }
     }
     @Autowired Probe probe;@Autowired SavedTicketReports tickets;@Autowired MetricFactHistory history;
-    @Autowired OperationsAccess access;@Autowired SupportWorkflowSource workflow;
+    @Autowired OperationsAccess access;@Autowired org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Test void realTransferRoundTripInvalidatesSavedPageAndOldBindingWithUnchangedActorGrants() throws Exception {
-        var learner=login(false,ANDROID);UUID t=create(learner,ANDROID);var initial=workflow.tickets(Set.of(t)).get(t);
+        var learner=login(false,ANDROID);UUID t=create(learner,ANDROID);var initial=TicketFacts.of(jdbcTemplate,t);
         newAccount();staff(QUEUE,"SUPPORT.VIEW","SUPPORT.MODIFY","REPORT.VIEW","REPORT.EXPORT");UUID b=UUID.randomUUID();
         jdbc.update("insert into identity.ops_group_grant(realm,principal_id,kind,group_key) values('APP',?,'QUEUE',?),('APP',?,'METRIC','SUPPORT')",
                 account.getId(),b.toString(),account.getId());
@@ -59,14 +58,14 @@ class SavedTicketReportIT extends SupportHttpFixture {
         assertEquals(1,tickets.page(binding,null,1).total());tickets.requireReady(binding);ok(read(web,jobs+job));
         String move="/api/v1/admin/support/tickets/"+t+"/transfers";
         for(UUID target:List.of(b,QUEUE)){
-            long ver=workflow.tickets(Set.of(t)).get(t).ticketVersion();
+            long ver=TicketFacts.of(jdbcTemplate,t).ticketVersion();
             ok(send(web,null,move,Map.of("expectedVersion",ver,"destinationQueueId",target,"reason","fixture transfer")));
             var denied=mapper.readTree(read(web,page).andExpect(status().isForbidden()).andReturn().getResponse().getContentAsByteArray());
             for(String k:List.of("items","total","nextCursor"))assertFalse(denied.has(k));
             assertThrows(ForbiddenException.class,()->tickets.page(binding,null,1));assertThrows(ForbiddenException.class,()->tickets.requireReady(binding));
             read(web,jobs+job).andExpect(status().isForbidden());
         }
-        assertEquals(initial.scopeVersion()+2,workflow.tickets(Set.of(t)).get(t).scopeVersion());assertEquals(authority,access.scopeVersion(owner));
+        assertEquals(initial.scopeVersion()+2,TicketFacts.of(jdbcTemplate,t).scopeVersion());assertEquals(authority,access.scopeVersion(owner));
         var fresh=ok(send(web,null,root+"/tickets",request)).required("snapshotId").asText();
         assertNotEquals(old,fresh);var newJob=UUID.fromString(ok(send(web,null,jobs+fresh,Map.of())).asText());
         tickets.requireReady(probe.jobs.get(newJob));ok(read(web,jobs+newJob));assertThrows(ForbiddenException.class,()->tickets.requireReady(binding));

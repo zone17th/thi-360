@@ -8,7 +8,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import vn.unicom.thi360.audit.spi.AiTask.Feature;
 import vn.unicom.thi360.reporting.metric.MetricEventConsumer.*;
+import java.util.HashSet;
 
 /** Reduces the safe fact history at a fixed import watermark, independent of delivery/replay order. */
 @Service
@@ -81,7 +83,7 @@ public final class OperationalMetricProjection {
         }
 
         Map<UUID, Fact> latest = new HashMap<>();
-        var active = new java.util.HashSet<UUID>();
+        var active = new HashSet<UUID>();
         for (Fact fact : events.values()) {
             if (!fact.occurredAt().isBefore(window.from())) active.add(fact.businessId());
             if (partition.feed() == Feed.AI_TASK)
@@ -91,7 +93,7 @@ public final class OperationalMetricProjection {
         if (partition.feed() != Feed.AI_TASK)
             return count(active.size(), Optional.empty(), false);
         long processing = 0, succeeded = 0, failed = 0, units = 0;
-        var users = new java.util.HashSet<UUID>();
+        var users = new HashSet<UUID>();
         boolean fullyMeasured = true;
         for (UUID task : active) {
             Fact fact = latest.get(task);

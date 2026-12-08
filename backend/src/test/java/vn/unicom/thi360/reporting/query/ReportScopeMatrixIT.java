@@ -22,7 +22,6 @@ class ReportScopeMatrixIT extends ReportComponentFixture {
         var cursor=UUID.fromString(old.required("nextCursor").asText());
         assertEquals(Set.of(37L,42L),Set.of(old.at("/sourceFields/0/paymentAmountVnd").longValue(),
                 cashPage(id,cursor).at("/sourceFields/0/paymentAmountVnd").longValue()));
-        read(id.toString(),"/details?metric=gross&cursor="+cursor).andExpect(status().isForbidden());
         visible.put(late.order(),2L);
         for (var suffix:List.of("/cash-source-fields","/cash-source-fields?cursor="+cursor)) {
             var denied=body(read(id.toString(),suffix).andExpect(status().isForbidden()));
@@ -44,9 +43,8 @@ class ReportScopeMatrixIT extends ReportComponentFixture {
             assertTrue(dictionary.size()>0); for (var d:dictionary) assertEquals(group.name(),d.get("group").asText());
         }
         when(access.reportGroups(owner)).thenReturn(Set.of(MetricGroup.COMMERCE,MetricGroup.AI));
-        var s=apply(MetricGroup.COMMERCE,false);
+        var s=apply(MetricGroup.COMMERCE);
         var id=s.get("snapshotId").asText();
-        read(id,"/details?metric=gross").andExpect(status().isForbidden());
         when(access.reportGroups(owner)).thenReturn(Set.of(MetricGroup.AI));
         read(id,"").andExpect(status().isForbidden());
         var stranger=new Session(UUID.randomUUID(),owner.realm(),"other");

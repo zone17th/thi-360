@@ -21,19 +21,6 @@ public interface SupportWorkflowSource {
         REFUND_CLOCK
     }
 
-    record Ticket(
-            UUID ticketId,
-            UUID queueId,
-            UUID ownerId,
-            UUID incidentId,
-            long ticketVersion,
-            long scopeVersion,
-            String intakeChannel,
-            Instant receivedAt,
-            Instant closedAt,
-            Instant firstPublicResponseAt,
-            Instant internalResponseDueAt) {}
-
     record Change(
             UUID changeId,
             UUID ticketId,
@@ -44,11 +31,5 @@ public interface SupportWorkflowSource {
             UUID incidentId,
             Instant occurredAt) {}
 
-    record Incident(UUID incidentId, UUID originQueueId, Instant createdAt) {}
-
-    Map<UUID, Ticket> tickets(Set<UUID> exactTicketIds);
-
     Map<UUID, Change> changes(Set<UUID> exactTransitionIds);
-
-    Map<UUID, Incident> incidents(Set<UUID> exactIncidentIds);
 }

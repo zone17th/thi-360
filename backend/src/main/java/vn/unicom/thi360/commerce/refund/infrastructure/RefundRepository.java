@@ -76,15 +76,6 @@ public interface RefundRepository extends JpaRepository<Refund, UUID> {
 
     @Query("""
             SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END
-            FROM Refund r
-            WHERE r.paymentId = :paymentId
-              AND r.kind = vn.unicom.thi360.commerce.refund.domain.RefundKind.API
-              AND r.state = vn.unicom.thi360.commerce.refund.domain.RefundState.FAILED
-            """)
-    boolean existsFailedApiByPaymentId(@Param("paymentId") UUID paymentId);
-
-    @Query("""
-            SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END
             FROM Refund r, Payment p
             WHERE r.paymentId = p.id
               AND r.orderId = :orderId

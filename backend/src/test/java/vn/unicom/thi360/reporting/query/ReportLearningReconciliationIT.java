@@ -94,12 +94,12 @@ class ReportLearningReconciliationIT extends AbstractAttemptDsIT {
         var day=actual.grantedAt().atZone(ZoneId.of(ReportFilter.ZONE)).toLocalDate();
         mutableClock.setAt(day.plusDays(2).atStartOfDay(ZoneId.of(ReportFilter.ZONE)).toInstant());
         var f=new ReportFilter(MetricGroup.COMMERCE,day,day,ReportFilter.ZONE,null,null,null,null,null,null);
-        var m1=reports.apply(f,false);
+        var m1=reports.apply(f);
         assertEquals(ReportSnapshotReader.Availability.CONFIRMED_ZERO,m1.totals().get("issuedGrants").availability());
         // Late observation for the same historical period; the pinned empty cohort is unchanged.
         issuer.current=List.of(new LearningCohortAuthority.Grant(actual.grantId(),actual.examId(),actual.examVersion(),
                 actual.origin(),actual.originId(),actual.grantedAt()));
-        var m2=reports.apply(f,false);
+        var m2=reports.apply(f);
         assertEquals(1L,m2.totals().get("issuedGrants").value().longValue());
         assertEquals(3L,m2.totals().get("allowedAttempts").value());
         assertEquals(0L,m2.totals().get("usedAttempts").value());
@@ -110,7 +110,7 @@ class ReportLearningReconciliationIT extends AbstractAttemptDsIT {
         assertEquals(m2,reports.summary(m2.snapshotId()));
         assertFalse(m2.toString().contains(actual.grantId().toString()));
         var exam=new ReportFilter(MetricGroup.EXAM_LEARNING,day,day,ReportFilter.ZONE,null,null,null,null,null,null);
-        assertEquals(ReportSnapshotReader.Availability.SOURCE_UNAVAILABLE,reports.apply(exam,false).totals().get("started").availability());
+        assertEquals(ReportSnapshotReader.Availability.SOURCE_UNAVAILABLE,reports.apply(exam).totals().get("started").availability());
         issuer.history.clear();
         assertThrows(ReportSnapshotExpiredException.class,()->reports.summary(m1.snapshotId()));
     }
@@ -145,7 +145,7 @@ class ReportLearningReconciliationIT extends AbstractAttemptDsIT {
         when(access.reportGroups(owner)).thenReturn(Set.of(MetricGroup.EXAM_LEARNING,MetricGroup.COMMERCE));
         var usageDay=u.usedAt().atZone(ZoneId.of(ReportFilter.ZONE)).toLocalDate();
         var money=reports.apply(new ReportFilter(MetricGroup.COMMERCE,usageDay,usageDay,ReportFilter.ZONE,
-                null,null,null,null,null,null),false);
+                null,null,null,null,null,null));
         assertEquals(1L,money.totals().get("usedAttempts").value());
         assertEquals(money,reports.summary(money.snapshotId()));
         var score=m1.totals().get("scoreDistribution");
@@ -166,12 +166,12 @@ class ReportLearningReconciliationIT extends AbstractAttemptDsIT {
     }
 
     private ReportSnapshotReader.Summary applyClosedDecisionPeriod(UUID attempt,UUID grant) {
-        var revision=gradeSource.at(attempt,mutableClock.instant()).orElseThrow();
+        var revision=OfficialGradeAt.at(jdbc,gradeSource,attempt,mutableClock.instant()).orElseThrow();
         issuer.decision=new LearningCohortAuthority.Member(attempt,grant,revision.effectiveAt(),revision.id(),
                 LearningCohortAuthority.Eligibility.ELIGIBLE_DECISION,revision.id());
         var day=revision.effectiveAt().atZone(ZoneId.of(ReportFilter.ZONE)).toLocalDate();
         mutableClock.setAt(day.plusDays(1).atStartOfDay(ZoneId.of(ReportFilter.ZONE)).toInstant());
-        return reports.apply(new ReportFilter(MetricGroup.EXAM_LEARNING,day,day,ReportFilter.ZONE,null,null,null,null,null,null),false);
+        return reports.apply(new ReportFilter(MetricGroup.EXAM_LEARNING,day,day,ReportFilter.ZONE,null,null,null,null,null,null));
     }
     private JsonNode command(UUID grader, UUID item, String action, Object body) throws Exception {
         var req = post("/api/v1/admin/grading/items/{id}/{action}",item,action)

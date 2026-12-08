@@ -5,6 +5,7 @@ import vn.unicom.thi360.identity.spi.OperationsAccess.*;
 import vn.unicom.thi360.reporting.query.ReportSnapshotReader;
 import vn.unicom.thi360.reporting.query.ReportSnapshotReader.*;
 import vn.unicom.thi360.shared.api.*;
+import java.util.Set;
 
 /** One aggregate record for one applied selection; missing measures have empty numeric cells.
  * Availability and units travel in its private companion file. */
@@ -19,7 +20,7 @@ record ExportDocument(byte[] csv, int rows, Summary summary) {
     }
     static List<String> columns(Binding b,Summary s) {
         requireTotals(b);
-        if (!b.grant().groups().equals(java.util.Set.of(s.filter().group()))) throw new ForbiddenException();
+        if (!b.grant().groups().equals(Set.of(s.filter().group()))) throw new ForbiddenException();
         return switch (s.filter().group()) {
             case COMMERCE -> MONEY;
             case EXAM_LEARNING -> List.of("started","completed","technicalFailure","awaitingGrade","scoreDistribution","knowledgeRate");

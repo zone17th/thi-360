@@ -25,7 +25,7 @@ import vn.unicom.thi360.commerce.payment.domain.PaymentState;
 import vn.unicom.thi360.commerce.promotion.infrastructure.PromotionRepository;
 import vn.unicom.thi360.commerce.support.CommerceTestFixtures;
 import vn.unicom.thi360.commerce.support.DatedPaymentFixture;
-import vn.unicom.thi360.support.intake.port.PurchaseGrantClock.State;
+import vn.unicom.thi360.support.intake.spi.PurchaseGrantClock.State;
 
 @TestPropertySource(properties={
     "thi360.operations.business-calendar.years[2026].version=vn-26",

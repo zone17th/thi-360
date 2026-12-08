@@ -23,7 +23,7 @@ public class OfficialGradeEvidence {
     public record Segment(String part, String section, UUID subject) {}
     public record Scale(UUID exam, int examVersion, String form, String scope, String part, UUID subject,
                  Set<Segment> issuedSegments, String method, BigDecimal rawMax, BigDecimal scaleMax) {}
-    record Question(int version, Optional<Outcome> outcome, Optional<Set<UUID>> issuedMapids) {}
+    record Question(int version, Optional<Outcome> outcome) {}
     record Grade(UUID attemptId, UUID revisionId, long ordinal, Instant effectiveAt, BigDecimal raw,
                  BigDecimal display, Optional<Scale> reportedScale, Map<UUID,Question> questions) {}
 
@@ -31,80 +31,6 @@ public class OfficialGradeEvidence {
 
     private final IssuedAttemptEvidence issued;
     OfficialGradeEvidence(OfficialGradeSource source, IssuedAttemptEvidence issued) { this.source = source; this.issued = issued; }
-
-    Optional<UUID> pin(UUID authorizedAttempt, Instant asOf) {
-        return source.at(authorizedAttempt, asOf).map(r -> {
-            if (!authorizedAttempt.equals(r.attemptId()) || r.effectiveAt().isAfter(asOf) || !matchesIssued(r))
-                throw new IllegalStateException("Grade does not match retained issuance");
-            return r.id();
-        });
-    }
-
-    /** Only these authorized attempts have been looked up. Missing source decisions remain explicit. */
-    public record Cut(Instant asOf, Map<UUID,Optional<UUID>> decisions) {
-        public Cut { java.util.Objects.requireNonNull(asOf); decisions = Map.copyOf(decisions); }
-    }
-
-    public Cut pin(Set<UUID> authorizedAttempts, Instant asOf) {
-        return new Cut(asOf, Set.copyOf(authorizedAttempts).stream().collect(
-                Collectors.toMap(a -> a, a -> pin(a, asOf))));
-    }
-
-    public record Observations(long questions, long attempts, Instant firstDecisionAt, Instant lastDecisionAt,
-                               Map<Outcome,Long> outcomes, long ungraded) {}
-    /** No FR-15 rule version/threshold is present in the source. These are sample counts only. */
-    public record ObservedGrades(Map<Scale,Map<BigDecimal,Long>> displayScores, Optional<Observations> sampled,
-                           Map<UUID,Observations> byIssuedMapid, long unobservedItemMapids,
-                           long observedWithoutMapids, long unobservedDecisions, long excludedDecisions) {}
-
-    /** Describes a fixed exact set of observed grades, never a complete population, historical interval or competence comparison.
-     * The grade captures fault status at issuance; later fault/eligibility decisions need independent evidence. A lost authorization or missing previously observed revision invalidates the whole read. */
-    public Optional<ObservedGrades> summarizeObserved(Set<UUID> authorizedAttempts, Cut cut, MetricEventConsumer.Dataset dataset) {
-        if (dataset != MetricEventConsumer.Dataset.OFFICIAL || authorizedAttempts.isEmpty()
-                || !cut.decisions().keySet().equals(authorizedAttempts)) return Optional.empty();
-        var scores = new HashMap<Scale,Map<BigDecimal,Long>>();
-        var samples = new Samples();
-        var groups = new HashMap<UUID,Samples>();
-        long unobserved = 0, excluded = 0, unknownMapids = 0, emptyMapids = 0;
-        for (var entry : cut.decisions().entrySet()) {
-            if (entry.getValue().isEmpty()) { unobserved++; continue; }
-            var observed = read(entry.getKey(),entry.getValue(),cut.asOf(),dataset);
-            if (observed.isEmpty()) return Optional.empty();
-            var grade = observed.get();
-            if (grade.reportedScale().isEmpty() || grade.display() == null) { excluded++; continue; }
-            scores.computeIfAbsent(grade.reportedScale().get(),k -> new HashMap<>())
-                    .merge(grade.display().stripTrailingZeros(),1L,Long::sum);
-            for (var question : grade.questions().values()) {
-                samples.add(grade,question);
-                if (question.issuedMapids().isEmpty()) { unknownMapids++; continue; }
-                var ids = question.issuedMapids().get();
-                if (ids.isEmpty()) emptyMapids++;
-                for (var id : ids) groups.computeIfAbsent(id,k -> new Samples()).add(grade,question);
-            }
-        }
-        return Optional.of(new ObservedGrades(scores.entrySet().stream().collect(Collectors.toUnmodifiableMap(
-                Map.Entry::getKey,e -> Map.copyOf(e.getValue()))), samples.questions == 0 ? Optional.empty() : Optional.of(samples.freeze()),
-                groups.entrySet().stream().collect(Collectors.toUnmodifiableMap(Map.Entry::getKey,e -> e.getValue().freeze())),
-                unknownMapids,emptyMapids,unobserved,excluded));
-    }
-
-    private static final class Samples {
-        final Set<UUID> attempts = new java.util.HashSet<>();
-        final Map<Outcome,Long> outcomes = new java.util.EnumMap<>(Outcome.class);
-        long questions, ungraded;
-        Instant first, last;
-        void add(Grade grade, Question question) {
-            questions++;
-            attempts.add(grade.attemptId());
-            if (first == null || grade.effectiveAt().isBefore(first)) first = grade.effectiveAt();
-            if (last == null || grade.effectiveAt().isAfter(last)) last = grade.effectiveAt();
-            if (question.outcome().isEmpty()) ungraded++;
-            else outcomes.merge(question.outcome().get(),1L,Long::sum);
-        }
-        Observations freeze() {
-            return new Observations(questions,attempts.size(),first,last,Map.copyOf(outcomes),ungraded);
-        }
-    }
 
     /** Reopening uses the saved identity, not a new call to at(). Dataset is supplied by the trusted import. */
     Optional<Grade> read(UUID authorizedAttempt, Optional<UUID> pinnedRevision, Instant asOf,
@@ -135,13 +61,10 @@ public class OfficialGradeEvidence {
     private static Grade project(Revision r, MetricEventConsumer.Dataset dataset) {
         var questions = new HashMap<UUID,Question>();
         for (Item i : r.items()) {
-            Optional<Set<UUID>> ids = i.knowledge() instanceof Knowledge.Observed k
-                    ? Optional.of(Set.copyOf(k.mapids())) : Optional.empty();
-            var sample = new Question(i.questionVersion(), Optional.ofNullable(i.outcome()), ids);
+            var sample = new Question(i.questionVersion(), Optional.ofNullable(i.outcome()));
             questions.merge(i.questionId(), sample, (a,b) -> {
                 if (a.version() != b.version()) throw new IllegalStateException("Conflicting issued question versions");
-                return new Question(a.version(), a.outcome().equals(b.outcome()) ? a.outcome() : Optional.empty(),
-                        a.issuedMapids().equals(b.issuedMapids()) ? a.issuedMapids() : Optional.empty());
+                return new Question(a.version(), a.outcome().equals(b.outcome()) ? a.outcome() : Optional.empty());
             });
         }
         Optional<Scale> scale = Optional.empty();

@@ -20,7 +20,7 @@ import vn.unicom.thi360.commerce.entitlement.application.GrantPreparationToken;
 import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver;
 import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver.Candidate;
 import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver.Selection;
-import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementDescriptionQuery;
+import vn.unicom.thi360.commerce.entitlement.application.EntitlementDescriptionQuery;
 import vn.unicom.thi360.commerce.spi.GrantSource;
 import vn.unicom.thi360.shared.security.CtxProperties;
 

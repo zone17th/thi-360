@@ -35,8 +35,8 @@ class ReportCsvContentIT extends ExportHttpFixture {
         UUID refund=UUID.randomUUID(); var then=Timestamp.from(Instant.now().minusSeconds(1));
         db.update("""
                 INSERT INTO commerce.refund(id,vnp_request_id,payment_id,order_id,amount_vnd,kind,state,reason,
-                    verified_system_error,requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
-                VALUES (?,?,?,?,50000,'API','SUCCEEDED','fixture',true,'fixture',?,?,?,?,?)
+                    requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
+                VALUES (?,?,?,?,50000,'API','SUCCEEDED','fixture','fixture',?,?,?,?,?)
                 """,refund,refund.toString().replace("-",""),pay.id(),order.id(),then,then,refund.toString(),then,then);
         org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             importer.reconcile();
@@ -120,8 +120,8 @@ class ReportCsvContentIT extends ExportHttpFixture {
         var refund=UUID.randomUUID(); var at=Timestamp.from(start.plusSeconds(172800));
         db.update("""
                 INSERT INTO commerce.refund(id,vnp_request_id,payment_id,order_id,amount_vnd,kind,state,reason,
-                    verified_system_error,requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
-                VALUES (?,?,?,?,120000,'API','SUCCEEDED','fixture',true,'fixture',?,?,?,?,?)
+                    requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
+                VALUES (?,?,?,?,120000,'API','SUCCEEDED','fixture','fixture',?,?,?,?,?)
                 """,refund,refund.toString().replace("-",""),extra,order.id(),at,at,refund.toString(),at,at);
         importer.reconcile();
         assertNet(a,product.examId(),"2020-03-01","2020-03-01",120000);

@@ -42,8 +42,8 @@ class CashDestinationFieldsIT extends SupportHttpFixture {
             var binding=new Binding(CashDestinationFields.V1,owner,access.scopeVersion(owner));
             jdbc.update("""
                     INSERT INTO commerce.refund(id,order_id,payment_id,amount_vnd,kind,state,vnp_request_id,
-                        verified_system_error,reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
-                    VALUES(?,?,?,50000,'API','SUCCEEDED',?,true,'test evidence','synthetic',?,now(),now(),now(),now())
+                        reason,requested_by,idempotency_key,requested_at,finished_at,created_at,updated_at)
+                    VALUES(?,?,?,50000,'API','SUCCEEDED',?,'test evidence','synthetic',?,now(),now(),now(),now())
                     """,id,order.id(),payment.id(),UUID.randomUUID().toString().replace("-",""),id.toString());
             var orderJson=mapper.readTree(read(web,"/api/v1/admin/orders/"+order.code()).andExpect(status().isOk())
                     .andExpect(jsonPath("$.auditEvents.length()").value(0)).andReturn().getResponse().getContentAsByteArray());

@@ -22,6 +22,7 @@ import vn.unicom.thi360.reporting.metric.MetricEventConsumer.Dataset;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.api.UnauthenticatedException;
 import vn.unicom.thi360.support.workflow.spi.BackgroundIncidentDisclosure;
+import java.sql.Connection;
 
 /** Server-only receipts for REPORT. REPORT retains these with its original job, grant and exact teams.
  * READY and download each require their own live export authorization before the receipt recheck.
@@ -145,7 +146,7 @@ public class IncidentExportEvidence {
             IncidentReportEvidence.ReadReceipt read, Receipt receipt, long expectedCount) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()
                 || !TransactionSynchronizationManager.isCurrentTransactionReadOnly()
-                || !Integer.valueOf(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
+                || !Integer.valueOf(Connection.TRANSACTION_REPEATABLE_READ)
                         .equals(TransactionSynchronizationManager.getCurrentTransactionIsolationLevel()))
             throw new IllegalStateException("Fresh repeatable-read REPORT transaction required");
         if (expectedCount < 0 || original == null || original.grant() == null || original.snapshotId() == null

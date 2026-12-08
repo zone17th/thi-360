@@ -100,9 +100,9 @@ WHERE payment_id=? AND source_type='EXCESS_COLLECTION' AND source_case_id=paymen
         jdbc.update(
                 """
 INSERT INTO commerce.refund(id,decision_id,payment_id,order_id,amount_vnd,kind,state,
-    vnp_request_id,reason,verified_system_error,vnp_response_code,vnp_transaction_status,
+    vnp_request_id,reason,vnp_response_code,vnp_transaction_status,
     requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at)
-VALUES(?,?,?,?,50000,'API','SUCCEEDED',?,'fixture',true,'00','06','fixture',
+VALUES(?,?,?,?,50000,'API','SUCCEEDED',?,'fixture','00','06','fixture',
     '2020-12-15 04:00:00+00','2020-12-16 03:00:00+00',?,now(),'2020-12-16 03:00:00+00')
 """,
                 s.refund(),

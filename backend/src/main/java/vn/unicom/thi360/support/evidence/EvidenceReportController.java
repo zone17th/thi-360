@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import vn.unicom.thi360.identity.spi.*;
 import vn.unicom.thi360.shared.security.RequirePermission;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 
 import java.util.UUID;
 

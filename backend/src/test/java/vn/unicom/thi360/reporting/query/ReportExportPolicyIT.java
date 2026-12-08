@@ -51,7 +51,7 @@ class ReportExportPolicyIT extends ReportComponentFixture {
     }
 
     @Test void unavailableMetricIsNotZeroAndATotalsBindingCannotReadDetail() throws Exception {
-        UUID id=UUID.fromString(apply(MetricGroup.EXAM_LEARNING,false).required("snapshotId").asText());
+        UUID id=UUID.fromString(apply(MetricGroup.EXAM_LEARNING).required("snapshotId").asText());
         var g=new ExportGrant(owner,Set.of(MetricGroup.EXAM_LEARNING),ReportDetail.TOTALS,1);
         when(access.authorizeExport(owner,g.groups(),g.detail())).thenReturn(g);
         var binding=reports.prepareExport(id,ReportDetail.TOTALS,null);
@@ -61,7 +61,7 @@ class ReportExportPolicyIT extends ReportComponentFixture {
         assertNull(score.value());
         assertEquals(ReportSnapshotReader.Dataset.OFFICIAL,binding.dataset());
         assertEquals(id,summary.snapshotId());
-        assertThrows(ForbiddenException.class,() -> reports.exportOrders(binding,null,1));
+        assertThrows(ForbiddenException.class,() -> reports.prepareExport(id,ReportDetail.ORDER_DETAILS,"net"));
         verifyNoInteractions(policy);
     }
 }

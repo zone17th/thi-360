@@ -59,8 +59,7 @@ class OfficialGradeMigrationIT {
                 Boolean.class)).isFalse();
         var source = new OfficialGradeSourceReader(app);
         Instant cutoff = Instant.parse("2026-01-01T00:00:00Z");
-        assertThat(source.at(attempt, cutoff)).isEmpty();
-        assertThat(source.pageAt(cutoff, null, 10)).isEmpty();
+        assertThat(OfficialGradeAt.at(app, source, attempt, cutoff)).isEmpty();
         app.update("UPDATE attempt.attempt SET version=version+1, graded_at='2026-01-02T00:00Z' WHERE id=?", attempt);
         UUID revisionId = capture(app, attempt, !populated);
         assertThat(capture(app, attempt, !populated)).isEqualTo(revisionId);
@@ -69,9 +68,8 @@ class OfficialGradeMigrationIT {
         assertThat(revision.initialIssuance()).isEqualTo(!populated);
         assertThat(revision.displayScore()).isZero();
         assertThat(revision.scaleMax()).isEqualByComparingTo("10");
-        assertThat(source.at(attempt, cutoff)).isEmpty();
-        assertThat(source.pageAt(revision.effectiveAt(), null, 1)).containsExactly(revision);
-        assertThat(source.pageAt(revision.effectiveAt(), attempt, 1)).isEmpty();
+        assertThat(OfficialGradeAt.at(app, source, attempt, cutoff)).isEmpty();
+        assertThat(OfficialGradeAt.at(app, source, attempt, revision.effectiveAt())).contains(revision);
         assertThat(revision.items()).singleElement().satisfies(item -> {
             assertThat(item.itemId()).isEqualTo(leaf);
             assertThat(item.partCode()).isEqualTo("P");

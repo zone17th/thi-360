@@ -84,9 +84,9 @@ class OrderPermissionMatrixIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at,
+                     reason, requested_by, requested_by_id, requested_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'UNKNOWN', 'Mat ket noi', true, 'ops', ?, now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'UNKNOWN', 'Mat ket noi', 'ops', ?, now(), now(), now(), 0)
                 """,
                 unknownRefundId,
                 UUID.randomUUID().toString().replace("-", ""),
@@ -102,9 +102,9 @@ class OrderPermissionMatrixIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at,
+                     reason, requested_by, requested_by_id, requested_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'UNKNOWN', 'Tra cuu', true, 'ops', ?, now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'UNKNOWN', 'Tra cuu', 'ops', ?, now(), now(), now(), 0)
                 """,
                 queryRefundId,
                 UUID.randomUUID().toString().replace("-", ""),

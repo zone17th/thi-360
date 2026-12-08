@@ -5,10 +5,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -107,7 +109,7 @@ public class GrantStartWindowResolver {
 
     /** Bỏ phần tử null trong option_codes cũ thay vì làm hỏng cả danh sách bài thi. */
     private static List<String> optionCodes(String[] codes) {
-        return codes == null ? List.of() : java.util.Arrays.stream(codes).filter(java.util.Objects::nonNull).toList();
+        return codes == null ? List.of() : Arrays.stream(codes).filter(Objects::nonNull).toList();
     }
 
     private record Assignment(UUID id, UUID classId, UUID examId) {}

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.security.Realm;
+import vn.unicom.thi360.support.workflow.TicketFacts;
 import vn.unicom.thi360.support.workflow.spi.SupportWorkflowSource;
 import vn.unicom.thi360.support.workflow.spi.TicketDetailDisclosure;
 import vn.unicom.thi360.support.workflow.spi.TicketDetailDisclosure.Receipt;
@@ -21,6 +22,7 @@ class TicketDetailDisclosureIT extends SupportHttpFixture {
     @Autowired TicketDetailDisclosure detail;
     @Autowired OperationsAccess access;
     @Autowired SupportWorkflowSource facts;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     // Example of the row gate AFTER the consumer's owner, report and export gates.
     private <T> T guardedRead(Receipt saved, Set<UUID> originalIds, Supplier<T> load) {
@@ -40,7 +42,7 @@ class TicketDetailDisclosureIT extends SupportHttpFixture {
         var owner = new OperationsAccess.Session(account.getId(), Realm.APP, http.sid());
         long roleScope = access.scopeVersion(owner);
         var old = detail.capture(owner, roleScope, Set.of(QUEUE), ids);
-        var initial = facts.tickets(ids).get(ticket);
+        var initial = TicketFacts.of(jdbcTemplate, ticket);
         assertThat(old.rows().get(ticket).scopeVersion()).isEqualTo(initial.scopeVersion());
         var moves = "/api/v1/admin/support/tickets/" + ticket + "/transfers";
         var out = ok(send(http, null, moves, Map.of("expectedVersion",initial.ticketVersion(),

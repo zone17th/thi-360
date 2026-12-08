@@ -2,7 +2,7 @@ package vn.unicom.thi360.support.intake;
 
 import jakarta.validation.constraints.*;
 
-import vn.unicom.thi360.support.intake.port.SupportFileAccess.VisibleFile;
+import vn.unicom.thi360.support.intake.spi.SupportFileAccess.VisibleFile;
 
 import java.time.Instant;
 import java.util.List;
@@ -98,7 +98,7 @@ public final class SupportIntake {
     public enum DeskDestinationKind { ORDER, ATTEMPT }
     public record DeskDestination(@NotNull DeskDestinationKind kind, @NotNull String key,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-            vn.unicom.thi360.support.intake.port.PurchaseGrantClock grantClock) {}
+            vn.unicom.thi360.support.intake.spi.PurchaseGrantClock grantClock) {}
     public record DeskTicket(
             @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"latestVisibleAt", "publicDeadlineAt", "shortTitle"})
             TicketView ticket, UUID queueId, UUID ownerId, long version,

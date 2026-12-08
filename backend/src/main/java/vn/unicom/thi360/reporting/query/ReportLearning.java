@@ -3,8 +3,13 @@ package vn.unicom.thi360.reporting.query;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.security.GeneralSecurityException;
 import java.util.*;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Component;
 import vn.unicom.thi360.commerce.metricfeed.spi.GrantUsageEvidence.Origin;
 import vn.unicom.thi360.identity.spi.OperationsAccess.MetricGroup;
 import vn.unicom.thi360.identity.spi.OperationsAccess.Session;
@@ -16,6 +21,7 @@ import vn.unicom.thi360.shared.api.ForbiddenException;
 import static vn.unicom.thi360.reporting.query.ReportSnapshotReader.*;
 
 /** Only the cohort owner chooses members. Public summaries contain counts, never evidence IDs. */
+@Component
 final class ReportLearning {
     private final ObjectProvider<LearningCohortSelector> cohorts;
     ReportLearning(ObjectProvider<LearningCohortSelector> cohorts) { this.cohorts=cohorts; }
@@ -112,8 +118,8 @@ final class ReportLearning {
         return m!=null && (m.availability()==Availability.DATA || m.availability()==Availability.CONFIRMED_ZERO || m.value()!=null || m.distribution()!=null || m.observed()!=null);
     }
 
-    private static java.math.BigDecimal decimal(java.math.BigDecimal n) {
-        return new java.math.BigDecimal(n.stripTrailingZeros().toPlainString());
+    private static BigDecimal decimal(BigDecimal n) {
+        return new BigDecimal(n.stripTrailingZeros().toPlainString());
     }
 
     private static List<?> descriptor(Scale s) { return List.of(s.method(),decimal(s.rawMax()),decimal(s.scaleMax())); }
@@ -129,10 +135,10 @@ final class ReportLearning {
             Collections.sort(segments);
             var identity=Arrays.asList("report-score-scale-v1",snapshot,s.exam(),s.examVersion(),s.form(),s.scope(),
                     s.part(),s.subject(),segments,s.method(),s.rawMax().toString(),s.scaleMax().toString());
-            var mac=javax.crypto.Mac.getInstance("HmacSHA256");
-            mac.init(new javax.crypto.spec.SecretKeySpec(HexFormat.of().parseHex(receipt.exam().digest()),"HmacSHA256"));
+            var mac=Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(HexFormat.of().parseHex(receipt.exam().digest()),"HmacSHA256"));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(SCALE_ENCODING.writeValueAsBytes(identity)));
-        } catch (java.security.GeneralSecurityException | JsonProcessingException | IllegalArgumentException invalid) {
+        } catch (GeneralSecurityException | JsonProcessingException | IllegalArgumentException invalid) {
             throw new ReportSnapshotExpiredException();
         }
     }

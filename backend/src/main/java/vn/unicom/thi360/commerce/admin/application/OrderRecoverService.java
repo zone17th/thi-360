@@ -58,7 +58,6 @@ public class OrderRecoverService {
         String requiredKey = idempotentCommand.requireKey(idempotencyKey);
         String trimmedReason = request.reason().trim();
 
-        UUID[] skippedOrderId = new UUID[1];
         RecoveryOutcome outcome;
         try {
             outcome = idempotentCommand.execute(
@@ -67,19 +66,17 @@ public class OrderRecoverService {
                     normalizedCode,
                     request,
                     RecoveryOutcome.class,
-                    () -> recoverInTx(normalizedCode, actor, trimmedReason, skippedOrderId));
-        } catch (ConflictException ex) {
-            if (skippedOrderId[0] != null) {
-                fulfillmentService.fulfill(skippedOrderId[0]);
-            }
-            throw ex;
+                    () -> recoverInTx(normalizedCode, actor, trimmedReason));
+        } catch (SystemFulfillmentRequired skipped) {
+            // Lệnh của admin đã rollback; hệ thống ghi chuyển REFUNDED hoặc đánh dấu cần xem xét trong giao dịch riêng.
+            fulfillmentService.fulfill(skipped.orderId);
+            throw skipped;
         }
 
         return queryService.getOrderDetail(outcome.orderCode());
     }
 
-    private RecoveryOutcome recoverInTx(
-            String normalizedCode, CurrentUser actor, String reason, UUID[] skippedOrderId) {
+    private RecoveryOutcome recoverInTx(String normalizedCode, CurrentUser actor, String reason) {
         PurchaseOrder order = purchaseOrderRepository.lockByCode(normalizedCode)
                 .orElseThrow(() -> new NotFoundException("ORDER_NOT_FOUND", null));
 
@@ -88,8 +85,7 @@ public class OrderRecoverService {
         }
         // Đơn đã hoàn đủ: sau giao dịch, fulfill() chuyển đơn sang REFUNDED. Lệnh hoàn đang dở: từ chối, không ghi gì.
         if (refundProgress.isFullyRefunded(order.getId())) {
-            skippedOrderId[0] = order.getId();
-            throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
+            throw new SystemFulfillmentRequired(order.getId());
         }
         if (refundProgress.hasNonRejectedRefund(order.getId())) {
             throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
@@ -97,8 +93,7 @@ public class OrderRecoverService {
 
         boolean fulfilled = fulfillmentService.fulfillLockedPaidOrder(order, actor.username(), reason);
         if (!fulfilled) {
-            skippedOrderId[0] = order.getId();
-            throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
+            throw new SystemFulfillmentRequired(order.getId());
         }
 
         auditRecorder.record(AuditEvent.builder("commerce", "ORDER_FULFILLED_MANUALLY")
@@ -118,5 +113,15 @@ public class OrderRecoverService {
     }
 
     private record RecoveryOutcome(UUID orderId, String orderCode) {
+    }
+
+    /** 409 trả cho admin sau khi rollback, kèm đơn mà hệ thống phải tự xử lý tiếp bằng {@code fulfill()}. */
+    private static final class SystemFulfillmentRequired extends ConflictException {
+        private final UUID orderId;
+
+        SystemFulfillmentRequired(UUID orderId) {
+            super("ORDER_RECOVERY_NOT_ALLOWED");
+            this.orderId = orderId;
+        }
     }
 }

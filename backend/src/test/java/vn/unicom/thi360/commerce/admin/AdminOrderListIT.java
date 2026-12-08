@@ -316,9 +316,9 @@ class AdminOrderListIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at,
+                     reason, requested_by, requested_by_id, requested_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, 'API', ?, 'Test refund', true, 'ops', ?, now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, ?, 'API', ?, 'Test refund', 'ops', ?, now(), now(), now(), 0)
                 """,
                 id,
                 UUID.randomUUID().toString().replace("-", ""),

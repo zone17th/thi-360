@@ -16,7 +16,6 @@ import vn.unicom.thi360.identity.application.AuthzSnapshotService;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.identity.spi.QueueCommandGuard;
-import vn.unicom.thi360.identity.spi.QueueRecipientEligibility;
 import vn.unicom.thi360.identity.spi.SupportReportScope;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import vn.unicom.thi360.shared.api.UnauthenticatedException;
@@ -28,7 +27,7 @@ import vn.unicom.thi360.shared.security.SessionStore;
 
 @Service
 @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW, isolation = Isolation.REPEATABLE_READ)
-public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEligibility, QueueCommandGuard, SupportReportScope {
+public class LiveOperationsAccess implements OperationsAccess, QueueCommandGuard, SupportReportScope {
 
     private static final Set<Permission> QUEUE_MODIFY = Set.of(Permission.SUPPORT_VIEW, Permission.SUPPORT_MODIFY);
 
@@ -97,17 +96,6 @@ public class LiveOperationsAccess implements OperationsAccess, QueueRecipientEli
         return new Navigation(granted.hasCode(Permission.SUPPORT_VIEW.code()) && !queueIds(session).isEmpty(),
                 granted.hasCode(Permission.REPORT_VIEW.code()) && !metrics(session).isEmpty(),
                 granted.hasCode(Permission.AUDIT_VIEW.code()));
-    }
-
-    @Override
-    public boolean isEligible(UUID destinationQueueId, Realm recipientRealm, UUID recipientId) {
-        if (destinationQueueId == null || recipientRealm == null || recipientId == null
-                || !activePrincipal(recipientRealm, recipientId)) {
-            return false;
-        }
-        PermissionSet live = principalPermissions(recipientRealm, recipientId);
-        return QUEUE_MODIFY.stream().allMatch(p -> live.hasCode(p.code()))
-                && hasQueue(recipientRealm, recipientId, destinationQueueId, false);
     }
 
     @Override

@@ -3,12 +3,14 @@ package vn.unicom.thi360.audit.application.capture;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
+import vn.unicom.thi360.audit.spi.AiTask;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 
 public final class OperationsEvidence {
@@ -96,7 +98,7 @@ public final class OperationsEvidence {
                         Set.of("ticketId", "sourceResultId", "snapshotId").contains(key) && isUuid(value);
                 case "AI_TASK_REQUESTED", "AI_TASK_RUNNING", "AI_TASK_COMPLETED", "AI_TASK_FAILED" ->
                         key.equals("version") && value instanceof Integer
-                        || key.equals("feature") && Set.of("EXPLANATION", "PRACTICE", "STRENGTH_WEAKNESS").contains(value);
+                        || key.equals("feature") && value instanceof String name && aiFeature(name);
                 case "QUESTION.IMPORT" -> Set.of("createdCount", "singleCount", "setCount", "setChildCount",
                         "skippedDuplicateCount", "newVersionCount", "errorRowCount", "missingKnowledgeCount")
                         .contains(key) && number(value);
@@ -193,6 +195,10 @@ public final class OperationsEvidence {
 
     private static boolean number(Object value) {
         return value instanceof Integer || value instanceof Long || value instanceof BigDecimal;
+    }
+
+    private static boolean aiFeature(String name) {
+        return Arrays.stream(AiTask.Feature.values()).anyMatch(feature -> feature.name().equals(name));
     }
 
     private static boolean isUuid(Object value) {

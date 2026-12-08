@@ -13,6 +13,7 @@ import vn.unicom.thi360.identity.spi.OperationsAccess.*;
 import vn.unicom.thi360.reporting.metric.MetricEventConsumer;
 import vn.unicom.thi360.shared.api.ForbiddenException;
 import static vn.unicom.thi360.reporting.query.TicketReportSource.*;
+import java.time.ZoneId;
 
 /** No old snapshot is promoted. All methods verify whole membership before pagination or metadata. */
 @Service
@@ -32,7 +33,7 @@ class SavedTicketReportService implements SavedTicketReports {
     public ReportSnapshotReader.Summary apply(ReportFilter filter,Cell cell){
         if(filter==null || filter.group()!=MetricGroup.SUPPORT || cell==null)throw ReportFilter.invalid();
         var owner=access.currentSession();access.requirePermission(owner,Permission.SUPPORT_VIEW);
-        var summary=reports.apply(filter,false);var id=summary.snapshotId();var stored=load(owner,id);
+        var summary=reports.apply(filter);var id=summary.snapshotId();var stored=load(owner,id);
         var cut=selection(owner,id,cell,stored);rights(cut);
         var source=source();
         var rows=source.readOriginal(cut).orElseThrow(ReportSnapshotExpiredException::new).stream()
@@ -114,7 +115,7 @@ class SavedTicketReportService implements SavedTicketReports {
         int start=0;if(cursor!=null){while(start<r.original.size() && !cursor.equals(r.cursors.get(r.original.get(start).ticketId())))start++;
             if(start==r.original.size())throw new ForbiddenException();start++;}
         int end=start+Math.min(size,r.original.size()-start);
-        return new Page(r.cut.snapshotId(),r.original.subList(start,end).stream().map(m->new Row(r.cut.cell(),m.occurredAt().atZone(java.time.ZoneId.of(ReportFilter.ZONE)).toLocalDate())).toList(),r.original.size(),
+        return new Page(r.cut.snapshotId(),r.original.subList(start,end).stream().map(m->new Row(r.cut.cell(),m.occurredAt().atZone(ZoneId.of(ReportFilter.ZONE)).toLocalDate())).toList(),r.original.size(),
                 end<r.original.size()?r.cursors.get(r.original.get(end-1).ticketId()):null);
     }
     private Selection selection(Session owner,UUID id,Cell cell,Stored s){

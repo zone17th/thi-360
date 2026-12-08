@@ -10,7 +10,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.unicom.thi360.commerce.entitlement.access.api.MyExamBundleRef;
-import vn.unicom.thi360.commerce.entitlement.application.GrantStartWindowResolver;
 import vn.unicom.thi360.commerce.order.domain.ProductType;
 import vn.unicom.thi360.commerce.storefront.domain.SaleState;
 
@@ -24,10 +23,7 @@ public class ExamAccessReadRepository {
 
     private final JdbcTemplate jdbc;
 
-    private final GrantStartWindowResolver grantSelection;
-
-    public ExamAccessReadRepository(JdbcTemplate jdbc, GrantStartWindowResolver grantSelection) {
-        this.grantSelection = grantSelection;
+    public ExamAccessReadRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
@@ -114,10 +110,6 @@ public class ExamAccessReadRepository {
                 rs.getInt("attempts_used"),
                 rs.getInt("attempts_reserved"),
                 rs.getInt("attempts_revoked"));
-    }
-
-    public Map<UUID, GrantStartWindowResolver.Selection> findGrantOptions(UUID owner, Collection<UUID> entitlementIds) {
-        return grantSelection.selections(owner, entitlementIds);
     }
 
     private static final String PRODUCT_SELECT = """

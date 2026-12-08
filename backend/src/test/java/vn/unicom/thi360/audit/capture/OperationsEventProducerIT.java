@@ -22,6 +22,7 @@ import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.identity.spi.Permissions;
 import vn.unicom.thi360.identity.spi.Permission;
 import vn.unicom.thi360.audit.application.capture.AiTaskCapture;
+import vn.unicom.thi360.audit.spi.AiTask;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.attempt.domain.AttemptEvent;
@@ -234,11 +235,11 @@ class OperationsEventProducerIT extends AbstractIntegrationTest {
     void syntheticAiSourceSeparatesQueuedWorkFromConfirmedFailure() {
         UUID task = UUID.randomUUID(), requested = UUID.randomUUID(), failed = UUID.randomUUID();
         tx.executeWithoutResult(s -> {
-            ai.record(task, requested, AiTaskCapture.Feature.EXPLANATION, AiTaskCapture.State.REQUESTED, 1, null);
-            ai.record(task, failed, AiTaskCapture.Feature.EXPLANATION, AiTaskCapture.State.FAILED, 1,
-                    AiTaskCapture.Failure.TIMEOUT);
-            ai.record(task, failed, AiTaskCapture.Feature.EXPLANATION, AiTaskCapture.State.FAILED, 1,
-                    AiTaskCapture.Failure.TIMEOUT);
+            ai.record(task, requested, AiTask.Feature.EXPLANATION, AiTask.State.REQUESTED, 1, null);
+            ai.record(task, failed, AiTask.Feature.EXPLANATION, AiTask.State.FAILED, 1,
+                    AiTask.Failure.TIMEOUT);
+            ai.record(task, failed, AiTask.Feature.EXPLANATION, AiTask.State.FAILED, 1,
+                    AiTask.Failure.TIMEOUT);
         });
         relay.relayBatch();
         assertThat(jdbc.queryForList("SELECT action FROM audit.audit_event WHERE target_id=?", String.class,

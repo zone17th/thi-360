@@ -17,7 +17,7 @@ import vn.unicom.thi360.shared.api.*;
 import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.Realm;
 import vn.unicom.thi360.shared.storage.ObjectStorage;
-import vn.unicom.thi360.support.intake.port.SupportFileAccess;
+import vn.unicom.thi360.support.intake.spi.SupportFileAccess;
 
 import java.io.IOException;
 import java.io.InputStream;

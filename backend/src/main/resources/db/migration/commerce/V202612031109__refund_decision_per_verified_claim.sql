@@ -115,6 +115,7 @@ CREATE TABLE commerce.refund_decision (
 ALTER TABLE commerce.refund
     ADD COLUMN decision_id uuid,
     ADD COLUMN verified_decline boolean NOT NULL DEFAULT false,
+    DROP COLUMN verified_system_error,
     ADD FOREIGN KEY (payment_id, decision_id, amount_vnd) REFERENCES commerce.refund_decision(payment_id, id, amount_vnd),
     ADD CHECK (NOT verified_decline OR (kind = 'API' AND state = 'FAILED'));
 CREATE UNIQUE INDEX uq_refund_command_per_decision ON commerce.refund(decision_id, kind) WHERE decision_id IS NOT NULL;

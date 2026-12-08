@@ -138,10 +138,9 @@ class ReconciliationWorkerIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state, reason,
-                     verified_system_error, requested_by, requested_by_id, requested_at, finished_at,
+                     requested_by, requested_by_id, requested_at, finished_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Da hoan du', true,
-                        'ops', ?, now(), now(), now(), now(), 0)
+                VALUES (?, ?, ?, ?, ?, 200000, 'API', 'SUCCEEDED', 'Da hoan du', 'ops', ?, now(), now(), now(), now(), 0)
                 """, UUID.randomUUID(), UUID.randomUUID().toString().replace("-", ""),
                 "reconcile-seed-" + UUID.randomUUID(), refundedDup.id(), refundedExcessOrder.id(), UUID.randomUUID());
 

@@ -41,12 +41,12 @@ class PublishedScoreCorrectionIT extends ScoreCorrectionFixture {
         ready(editor, question);
         UUID a = scoredAttemptOf(question, 1, learner), b = scoredAttemptOf(question, 1, learner);
         editQuestion(editor, question, false);
-        var initial = grades.at(a, java.time.Instant.now()).orElseThrow();
+        var initial = OfficialGradeAt.at(db, grades, a, java.time.Instant.now()).orElseThrow();
         assertThat(initial.initialIssuance()).isTrue();
         assertThat(initial.previousId()).isNull();
         assertThat(initial.displayScore()).isZero();
         assertThat(initial.scaleMax()).isEqualByComparingTo(BigDecimal.ONE);
-        assertThat(grades.at(a, initial.effectiveAt().minusNanos(1000))).isEmpty();
+        assertThat(OfficialGradeAt.at(db, grades, a, initial.effectiveAt().minusNanos(1000))).isEmpty();
         assertThat(initial.items()).singleElement().satisfies(i -> assertThat(i.knowledge())
                 .isInstanceOf(OfficialGradeSource.Knowledge.Unobserved.class));
         UUID correction = UUID.fromString(response(call(maker, "", Map.of("questionId", question, "issuedVersion", 1,
@@ -107,18 +107,18 @@ class PublishedScoreCorrectionIT extends ScoreCorrectionFixture {
         assertThat(publications(correction)).isEqualTo(2);
         assertThat(db.queryForObject("SELECT id FROM attempt.score_publication WHERE correction_id=? AND attempt_id=?",
                 UUID.class, correction, retained.get("attempt_id"))).isEqualTo(retained.get("id"));
-        var corrected = grades.at(a, java.time.Instant.now()).orElseThrow();
+        var corrected = OfficialGradeAt.at(db, grades, a, java.time.Instant.now()).orElseThrow();
         assertThat(corrected.previousId()).isEqualTo(initial.id());
         assertThat(corrected.revision()).isEqualTo(initial.revision() + 1);
         assertThat(corrected.correctionPublicationId()).isEqualTo(corrected.id());
         assertThat(corrected.source()).isEqualTo(OfficialGradeSource.Kind.CORRECTION);
         assertThat(corrected.displayScore()).isEqualByComparingTo(BigDecimal.ONE);
-        assertThat(grades.at(a, initial.effectiveAt())).contains(initial);
-        assertThat(grades.at(a, corrected.effectiveAt())).contains(corrected);
+        assertThat(OfficialGradeAt.at(db, grades, a, initial.effectiveAt())).contains(initial);
+        assertThat(OfficialGradeAt.at(db, grades, a, corrected.effectiveAt())).contains(corrected);
         assertThat(grades.revision(initial.id())).contains(initial);
         assertThat(initial.items().getFirst().outcome()).isEqualTo(OfficialGradeSource.Outcome.WRONG);
         assertThat(corrected.items().getFirst().outcome()).isEqualTo(OfficialGradeSource.Outcome.CORRECT);
-        assertThat(grades.at(untouched, corrected.effectiveAt()).orElseThrow().revision()).isOne();
+        assertThat(OfficialGradeAt.at(db, grades, untouched, corrected.effectiveAt()).orElseThrow().revision()).isOne();
         assertThat(score(a)).isEqualByComparingTo(BigDecimal.ONE);
         assertThat(score(b)).isEqualByComparingTo(BigDecimal.ONE);
         assertThat(score(untouched)).isZero();

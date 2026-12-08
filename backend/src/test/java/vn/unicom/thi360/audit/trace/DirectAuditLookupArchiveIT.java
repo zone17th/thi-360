@@ -51,7 +51,7 @@ import vn.unicom.thi360.shared.security.SessionStore;
 import vn.unicom.thi360.shared.outbox.OutboxPublisher;
 import vn.unicom.thi360.shared.outbox.OutboxRelay;
 import vn.unicom.thi360.shared.web.TraceIdFilter;
-import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
+import vn.unicom.thi360.support.intake.spi.SupportCaseChanges;
 import vn.unicom.thi360.support.workflow.spi.SupportWorkflowGraph.Origin;
 import vn.unicom.thi360.support.workflow.spi.SupportWorkflowSource.Action;
 

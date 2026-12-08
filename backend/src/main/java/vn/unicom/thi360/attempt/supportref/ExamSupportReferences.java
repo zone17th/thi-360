@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.unicom.thi360.commerce.spi.IssuedAttemptAccess;
-import vn.unicom.thi360.support.intake.port.SupportReferenceSource;
+import vn.unicom.thi360.support.intake.spi.SupportReferenceSource;
 
 @Configuration(proxyBeanMethods = false)
 class ExamSupportReferences {

@@ -1,5 +1,6 @@
 package vn.unicom.thi360.identity;
 
+import vn.unicom.thi360.support.workflow.TicketFacts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,6 +21,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
     static final String DESK = "/api/v1/admin/support",
             SEARCH = DESK + "/tickets/search?filterVersion=1&code=";
     @Autowired SupportWorkflowSource facts;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
     @Autowired SupportResponseClockSource externalClocks;
 
     @org.springframework.boot.test.context.TestComponent
@@ -47,7 +49,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
         newAccount();
         var learnerB = login(false, IOS);
         UUID ticketB = create(learnerB, IOS);
-        var original = facts.tickets(Set.of(ticketA)).get(ticketA);
+        var original = TicketFacts.of(jdbcTemplate,ticketA);
         var b = UUID.randomUUID();
         newAccount();
         var aid = account.getId();
@@ -102,7 +104,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
                         ok(send(onlyA, null, pa + "/transfers", transfer(1, b, bid)))
                                 .required("transitionId")
                                 .asText());
-        assertThat(facts.tickets(Set.of(ticketA)).get(ticketA).scopeVersion()).isEqualTo(1);
+        assertThat(TicketFacts.of(jdbcTemplate,ticketA).scopeVersion()).isEqualTo(1);
         read(onlyA, pa).andExpect(status().isNotFound());
         read(onlyA, pa + "/history").andExpect(status().isNotFound());
         send(
@@ -145,7 +147,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
         assertThat(countChanges(ticketA)).isEqualTo(before);
         ok(send(onlyB, null, pa + "/transfers", transfer(2, QUEUE, aid)));
         read(onlyB, detail).andExpect(status().isNotFound());
-        var after = facts.tickets(Set.of(ticketA)).get(ticketA);
+        var after = TicketFacts.of(jdbcTemplate,ticketA);
         assertThat(after.scopeVersion()).isEqualTo(2);
         assertThat(after.ownerId()).isEqualTo(ownerA);
         assertThat(after.receivedAt()).isEqualTo(original.receivedAt());
@@ -198,7 +200,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
     @Test
     void externalReceiptsRetainDistinctClocksAndRequireEvidenceOfAHumanResponse() throws Exception {
         UUID ticket = create(login(false, ANDROID), ANDROID);
-        var before = facts.tickets(Set.of(ticket)).get(ticket);
+        var before = TicketFacts.of(jdbcTemplate,ticket);
         newAccount();
         staff(QUEUE, "SUPPORT.VIEW", "SUPPORT.MODIFY");
         var desk = login(true, null);
@@ -234,7 +236,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
         var history = ok(read(desk, p + "/history")).required("items").get(0);
         assertThat(history.required("technicalDueAt").asText()).isEqualTo("2026-12-02T05:00:00Z");
         assertThat(history.required("humanResponseAt").isNull()).isTrue();
-        assertThat(facts.tickets(Set.of(ticket)).get(ticket).firstPublicResponseAt()).isNull();
+        assertThat(TicketFacts.of(jdbcTemplate,ticket).firstPublicResponseAt()).isNull();
         ok(
                 send(
                         desk,
@@ -260,7 +262,7 @@ class SupportIncidentWorkflowIT extends SupportHttpFixture {
                 .isAfterOrEqualTo(clocks.get(receiptId).recordedAt());
         assertThat(stopped.required("humanResponseAt").asText())
                 .isEqualTo(received.plusSeconds(3600).toString());
-        var after = facts.tickets(Set.of(ticket)).get(ticket);
+        var after = TicketFacts.of(jdbcTemplate,ticket);
         assertThat(after.receivedAt()).isEqualTo(before.receivedAt());
         assertThat(after.internalResponseDueAt()).isEqualTo(before.internalResponseDueAt());
         assertThat(after.firstPublicResponseAt()).isNull();

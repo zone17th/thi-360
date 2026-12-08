@@ -35,7 +35,6 @@ import vn.unicom.thi360.identity.infrastructure.PermissionRepository;
 import vn.unicom.thi360.identity.infrastructure.RolePermissionRepository;
 import vn.unicom.thi360.identity.infrastructure.RoleRepository;
 import vn.unicom.thi360.identity.spi.Permission;
-import vn.unicom.thi360.identity.spi.PermissionObject;
 import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.FieldError;
 import vn.unicom.thi360.shared.api.NotFoundException;

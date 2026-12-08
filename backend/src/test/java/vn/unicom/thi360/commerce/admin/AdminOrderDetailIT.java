@@ -125,9 +125,9 @@ class AdminOrderDetailIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.refund
                     (id, vnp_request_id, idempotency_key, payment_id, order_id, amount_vnd, kind, state,
-                     reason, verified_system_error, requested_by, requested_by_id, requested_at,
+                     reason, requested_by, requested_by_id, requested_at,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 40000, 'API', 'PROCESSING', 'Dang cho 94', true, 'ops-admin', ?,
+                VALUES (?, ?, ?, ?, ?, 40000, 'API', 'PROCESSING', 'Dang cho 94', 'ops-admin', ?,
                         now(), now(), now(), 0)
                 """,
                 UUID.randomUUID(),

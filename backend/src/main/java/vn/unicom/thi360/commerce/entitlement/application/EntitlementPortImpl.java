@@ -9,7 +9,6 @@ import vn.unicom.thi360.commerce.entitlement.domain.Entitlement;
 import vn.unicom.thi360.commerce.entitlement.domain.EntitlementGrant;
 import vn.unicom.thi360.commerce.entitlement.domain.EntitlementUsage;
 import vn.unicom.thi360.commerce.entitlement.domain.UsageState;
-import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementDescriptionQuery;
 import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementGrantRepository;
 import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementRepository;
 import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementUsageRepository;

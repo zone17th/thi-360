@@ -1,4 +1,4 @@
-package vn.unicom.thi360.support.intake.port;
+package vn.unicom.thi360.support.intake.spi;
 
 import java.util.List;
 import java.util.Optional;

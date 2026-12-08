@@ -102,8 +102,8 @@ abstract class LedgerPostgresFixture {
         UUID id = UUID.randomUUID();
         db.update("""
                 INSERT INTO commerce.refund(id,vnp_request_id,payment_id,order_id,amount_vnd,kind,state,reason,
-                    verified_system_error,requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at,decision_id)
-                VALUES (?,?,?,?,?,'API',?,'example',true,'test',?,?,?,?,?,?)
+                    requested_by,requested_at,finished_at,idempotency_key,created_at,updated_at,decision_id)
+                VALUES (?,?,?,?,?,'API',?,'example','test',?,?,?,?,?,?)
                 """, id, id.toString().replace("-", ""), payment, order, vnd, state, Timestamp.from(T),
                 finished == null ? null : Timestamp.from(finished), id.toString(), Timestamp.from(T), Timestamp.from(T), decision);
         return id;

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import vn.unicom.thi360.identity.spi.OperationsAccess.MetricGroup;
 import static vn.unicom.thi360.identity.spi.OperationsAccess.MetricGroup.*;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Stable business keys, not free text supplied by source systems. Stored in each snapshot. */
 public final class ReportDictionary {
@@ -13,7 +14,7 @@ public final class ReportDictionary {
     public static String versionFor(MetricGroup group) {
         return group == AI || group == COMMERCE ? "v6" : VERSION;
     }
-    @io.swagger.v3.oas.annotations.media.Schema(name="ReportMetricDefinition")
+    @Schema(name="ReportMetricDefinition")
     public record Definition(String key, MetricGroup group, String family, String unit, String distinctKey,
             String dateField, String formula, String exclusion, List<String> dimensions, String denominator,
             String ruleVersion) {}

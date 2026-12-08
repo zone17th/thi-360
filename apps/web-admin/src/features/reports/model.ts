@@ -71,8 +71,7 @@ export async function apply(c: api.ApiClient, filter: Filter, mode: Mode) {
         cell: mode === "received" ? "RECEIVED" : "RESOLVED",
       })
     ).snapshotId!;
-  return (await api.applyReportSnapshot(c, { ...body, orderDetails: false }))
-    .snapshotId!;
+  return (await api.applyReportSnapshot(c, body)).snapshotId!;
 }
 export async function reopen(
   c: api.ApiClient,
