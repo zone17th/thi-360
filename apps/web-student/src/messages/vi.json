@@ -1113,7 +1113,7 @@
       "items": {
         "choose": {
           "description": "Xem lại từng câu để hiểu vì sao đáp án đúng. Nếu chọn sai, bạn sẽ thấy lời giải thích cho lựa chọn của mình.",
-          "title": "Hiểu đáp án từ chính bài làm của bạn"
+          "title": "Hiểu đáp án từ bài làm của bạn"
         },
         "results": {
           "description": "Từ kết quả qua từng lượt thi, bạn biết dạng bài mình làm tốt và nhận gợi ý chủ đề nên ưu tiên ôn.",
