@@ -1,3 +1,4 @@
+import { randomUuid } from "@thi360/ui";
 import {
   readStoredEditSessionId,
   writeStoredEditSessionId,
@@ -60,11 +61,7 @@ export class AttemptTabLock {
 
   constructor(options: AttemptTabLockOptions) {
     this.channelName = `thi360-attempt-tab:${options.userId}:${options.attemptId}`;
-    this.tabId =
-      options.tabId ??
-      (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `tab-${Math.random().toString(36).slice(2)}`);
+    this.tabId = options.tabId ?? randomUuid();
     this.acquireTimeoutMs = options.acquireTimeoutMs ?? TAB_LOCK_ACQUIRE_TIMEOUT_MS;
     this.createChannelFn =
       options.createChannel ??

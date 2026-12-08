@@ -12,6 +12,7 @@ import {
   ListCardTitleLink,
   notify,
   Pagination,
+  randomUuid,
   Select,
   Skeleton,
   StatusChip,
@@ -199,7 +200,7 @@ export function OrdersView({
     inFlightActionRef.current = true;
     setActionError(null);
     const key =
-      payKeyRef.current?.orderCode === order.code ? payKeyRef.current.key : crypto.randomUUID();
+      payKeyRef.current?.orderCode === order.code ? payKeyRef.current.key : randomUuid();
     payKeyRef.current = { orderCode: order.code, key };
     setPayingCode(order.code);
     try {
@@ -222,7 +223,7 @@ export function OrdersView({
     if (inFlightActionRef.current || payingCode !== null || cancelling) return;
     setCancelError(undefined);
     if (cancelKeyRef.current?.orderCode !== order.code) {
-      cancelKeyRef.current = { orderCode: order.code, key: crypto.randomUUID() };
+      cancelKeyRef.current = { orderCode: order.code, key: randomUuid() };
     }
     setCancelTarget(order);
   }
@@ -234,7 +235,7 @@ export function OrdersView({
     const key =
       cancelKeyRef.current?.orderCode === cancelledCode
         ? cancelKeyRef.current.key
-        : crypto.randomUUID();
+        : randomUuid();
     cancelKeyRef.current = { orderCode: cancelledCode, key };
     setCancelling(true);
     setCancelError(undefined);

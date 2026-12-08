@@ -1,5 +1,6 @@
 export { cn } from "./lib/cn";
 export { focusRing, focusRingInset } from "./lib/styles";
+export { randomUuid } from "./lib/random-uuid";
 
 export { Badge } from "./components/badge";
 export {
