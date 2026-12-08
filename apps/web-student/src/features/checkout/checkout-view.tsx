@@ -24,7 +24,7 @@ import { FormatChip } from "@/features/storefront/product-card";
 import type { BundleDetailItem } from "@/features/storefront/types";
 import { ApiStatusError } from "@/lib/api/client";
 import { adminUrl } from "@/lib/env";
-import { coarseTextHitArea } from "@/lib/styles";
+import { coarseTextHitArea, studentContainer } from "@/lib/styles";
 import {
   CHECKOUT_PRODUCT_QUERY_KEY,
   CHECKOUT_QUOTE_QUERY_KEY,
@@ -625,7 +625,7 @@ export function CheckoutView({
     <div className="min-h-screen bg-page text-text">
       <StudentHeader account={account} />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-8 sm:px-6">
+      <main className={cn(studentContainer, "flex flex-col gap-6 py-8")}>
         <div className="flex flex-wrap items-center gap-3 text-body">
           <Link
             href={`/exams/${encodeURIComponent(code)}`}

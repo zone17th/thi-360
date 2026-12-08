@@ -63,7 +63,7 @@ test.describe("Bài thi của tôi & Đơn của tôi", () => {
       available: el.parentElement!.getBoundingClientRect().width,
       overflow: document.documentElement.scrollWidth > window.innerWidth,
     }));
-    expect(Math.abs(dimensions.width - dimensions.available * 0.9)).toBeLessThan(1);
+    expect(Math.abs(dimensions.width - Math.min(dimensions.available, 1440))).toBeLessThan(1);
     expect(dimensions.overflow).toBe(false);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

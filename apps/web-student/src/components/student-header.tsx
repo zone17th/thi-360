@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { withCallbackUrl } from "@/features/account/account-links";
 import { StudentUserMenu, StudentUserMenuPlaceholder } from "@/features/home/student-user-menu";
 import type { StudentSession } from "@/features/session/api";
+import { studentContainer } from "@/lib/styles";
 
 /**
  * Tài khoản ở góc phải thanh đầu trang. `loading`: phiên đang tải (giữ chỗ cùng cỡ nút tài khoản); `guest`: khách
@@ -52,9 +53,10 @@ export function StudentHeader({
       {(workspace || isLanding) && <a href={workspace ? "#student-work" : "#landing-main"} className="sr-only focus:not-sr-only focus:absolute focus:top-1 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3">{ws("skip")}</a>}
       <div
         className={cn(
-          workspace ? "workspace-head-inner" : "mx-auto flex flex-wrap items-center gap-y-1",
-          isLanding && "min-h-15 w-(--landing-width) gap-x-1 py-2 sm:gap-x-6 md:min-h-19 lg:gap-x-11",
-          variant === "default" && "max-w-[1440px] gap-x-6 px-4 py-3 sm:px-6",
+          studentContainer,
+          workspace ? "workspace-head-inner" : "flex flex-wrap items-center gap-y-1",
+          isLanding && "min-h-15 gap-x-1 py-2 sm:gap-x-6 md:min-h-19 lg:gap-x-11",
+          variant === "default" && "gap-x-6 py-3",
         )}
       >
         <Link href="/" className={cn("inline-flex items-center rounded-sm pointer-coarse:min-h-11", focusRing, workspace && "workspace-brand")}>

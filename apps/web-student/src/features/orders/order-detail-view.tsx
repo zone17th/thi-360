@@ -27,7 +27,7 @@ import { loadSession, SESSION_QUERY_KEY, type SessionLoader } from "@/features/s
 import { ApiStatusError } from "@/lib/api/client";
 import { BenefitList } from "@/features/storefront/benefit-list";
 import { adminUrl } from "@/lib/env";
-import { coarseTextHitArea } from "@/lib/styles";
+import { coarseTextHitArea, studentContainer } from "@/lib/styles";
 import {
   cancelMyOrder,
   loadMyOrderDetail,
@@ -265,7 +265,7 @@ export function OrderDetailView({
     <div className="min-h-screen bg-page text-text">
       <StudentHeader account={account} />
 
-      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-10 sm:px-6">
+      <main className={cn(studentContainer, "flex flex-col gap-6 py-10")}>
         <Link
           href="/account/orders"
           className={cn(
