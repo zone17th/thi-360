@@ -153,13 +153,13 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
     }
 
     /**
-     * UNI-3047: the check reads the catalog once for the whole run: one listing per group it needs, one read per item.
-     * The fix reads it in 26 statements here; base re-read it for every path, unit and rule that asked (166 here, the
-     * KNOWLEDGE listing 56 times; on the demo data ~500 times and an item by id ~200 times per check).
+     * UNI-3047: each phase of the check (evaluation, then the completion transaction) reads the catalog once: one listing
+     * per group it needs, one read per item. Base re-read it for every path, unit and rule that asked (166 statements
+     * here, the KNOWLEDGE listing 56 times; on the demo data ~500 times and an item by id ~200 times per check).
      */
     @Test
     @Transactional
-    void aCheckReadsTheCatalogOnce() throws Exception {
+    void aCheckReadsTheCatalogOncePerPhase() throws Exception {
         String base = "/api/v1/admin/exams/" + tsaFullOnWholeTree();
 
         reads(post(base + "/check").contentType(MediaType.APPLICATION_JSON).content("{}"), Permissions.EXAM_MODIFY);
@@ -167,7 +167,7 @@ class ExamCheckReadCostIT extends AbstractIntegrationTest {
         Map<String, Integer> statements = Map.copyOf(StatementReads.CATALOG_STATEMENTS);
         assertThat(statements.values().stream().mapToInt(Integer::intValue).sum())
                 .as("statements reading catalog.catalog_item during POST check: %s", statements)
-                .isLessThanOrEqualTo(40);
+                .isBetween(1, 40);
     }
 
     /** The demo-sized bank (24.000 questions) on top: both reads stay under 2 s and the check under 15 s (spec mục 9). */

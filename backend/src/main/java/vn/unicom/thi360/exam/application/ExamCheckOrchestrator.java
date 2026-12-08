@@ -100,14 +100,11 @@ public class ExamCheckOrchestrator {
 
     private ExamCheckCompletion.Completion execute(UUID examId, UUID runId, ExamCheckScope scope,
             ExamCheckCompletion.Actor actor, String traceId, Instant started, Duration budget) {
-        // Every path, unit and rule of a check asks for the same catalog lists and items: read them once (UNI-3047).
-        return catalogReads.call(() -> evaluateAndComplete(examId, runId, scope, actor, traceId, started, budget));
-    }
-
-    private ExamCheckCompletion.Completion evaluateAndComplete(UUID examId, UUID runId, ExamCheckScope scope,
-            ExamCheckCompletion.Actor actor, String traceId, Instant started, Duration budget) {
+        // Every path, unit and rule asks for the same catalog lists and items, so each phase reads them once (UNI-3047).
+        // The completion transaction reads its own: section states must see a catalog commit made during evaluation.
         ExamCheckSnapshotReader.Snapshot snapshot = snapshots.read(examId);
-        ExamChecker.Evaluation evaluation = checker.check(snapshot, started.plus(budget), budget, scope);
+        ExamChecker.Evaluation evaluation = catalogReads.call(
+                () -> checker.check(snapshot, started.plus(budget), budget, scope));
         Instant finished = clock.instant();
         long durationMs = Math.max(0, Duration.between(started, finished).toMillis());
         ObjectNode result = evaluation.result().deepCopy();
@@ -116,8 +113,9 @@ public class ExamCheckOrchestrator {
         result.put("durationSeconds", durationMs / 1000.0);
         result.put("timeLimitSeconds", budget.toSeconds());
         result.putNull("invalidReason");
-        return completion.complete(snapshot.persistenceInput(), runId, result, evaluation.witness(),
-                evaluation.units(), evaluation.rulesEvaluated(), scope, finished, durationMs, actor, traceId);
+        return catalogReads.call(() -> completion.complete(snapshot.persistenceInput(), runId, result,
+                evaluation.witness(), evaluation.units(), evaluation.rulesEvaluated(), scope, finished, durationMs,
+                actor, traceId));
     }
 
     private static void restore(String key, String value) {
