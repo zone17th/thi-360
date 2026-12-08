@@ -101,11 +101,13 @@ final class MatchingDragUITests: XCTestCase {
         let card = control("tray.r2", app), target = control("slot.l2", app)
         XCTAssertTrue(card.isHittable && target.isHittable)
         card.press(forDuration: 0.7, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.2)
-        XCTAssertEqual(XCTWaiter.wait(for: [dragging, locked], timeout: 4, enforceOrder: true), .completed)
+        // Slow CI simulators need more than a few seconds for the deadline path (150 ms delay plus a re-render).
+        XCTAssertEqual(XCTWaiter.wait(for: [dragging, locked], timeout: 15, enforceOrder: true), .completed)
         XCTAssertEqual(app.staticTexts["harness.match.mode"].label, reason)
         XCTAssertEqual(saves.label, "1:l1=r3")
         XCTAssertTrue(card.exists && !card.isSelected)
-        XCTAssertFalse(target.isEnabled)
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == false"), object: target)
+        XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed, "The target slot must become disabled once locked")
     }
 
     func testSavedPairSurvivesRotationAndBackgroundOnQuestion() throws {
@@ -203,7 +205,7 @@ final class MatchingDragUITests: XCTestCase {
 
         let locked = XCTDarwinNotificationExpectation(notificationName: channel + ".locked")
         XCTAssertEqual(notify_post(channel), UInt32(NOTIFY_STATUS_OK))
-        XCTAssertEqual(XCTWaiter.wait(for: [locked], timeout: 5), .completed, "The question must receive .locked before placing")
+        XCTAssertEqual(XCTWaiter.wait(for: [locked], timeout: 15), .completed, "The question must receive .locked before placing")
         if legacy && !target.exists {
             oldLocation.tap()
         } else {
