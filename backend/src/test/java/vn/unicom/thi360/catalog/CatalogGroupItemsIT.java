@@ -87,6 +87,36 @@ class CatalogGroupItemsIT extends AbstractIntegrationTest {
         assertThat(read).as("rows read for %d items, table of %d", items.size(), table).isLessThan(50 * table);
     }
 
+    /**
+     * UNI-3047: the active listing too stays linear whatever the plan. A correlated NOT EXISTS lets the planner probe
+     * the whole group again for every item; forbidding the materialized inner side forces that plan here.
+     */
+    @Test
+    @Transactional
+    void readsTheActiveItemsOfThousandsInLinearRowsWithoutMaterializedPlans() {
+        Tree tree = new Tree();
+        for (int root = 0; root < 40; root++) {
+            UUID r = tree.add("U3047-" + root, null, root != 7);
+            for (int child = 0; child < 7; child++) {
+                UUID c = tree.add("U3047-" + root + "-" + child, r, !(root == 3 && child == 2));
+                for (int leaf = 0; leaf < 7; leaf++) tree.add("U3047-" + root + "-" + child + "-" + leaf, c, true);
+            }
+        }
+        tree.insert();
+        long table = jdbc.queryForObject("SELECT count(*) FROM catalog.catalog_item", Long.class);
+        jdbc.execute("SET LOCAL enable_material = off");
+
+        long before = rowsRead();
+        List<CatalogItemView> items = catalog.listActiveGroupItems("KNOWLEDGE");
+        long read = rowsRead() - before;
+
+        // 2.280 items less the subtree of root 7 (57) and of child 3-2 (8).
+        assertThat(items.stream().map(CatalogItemView::code).filter(code -> code.startsWith("U3047-")))
+                .hasSize(2_215)
+                .noneMatch(code -> code.startsWith("U3047-7") || code.startsWith("U3047-3-2"));
+        assertThat(read).as("rows read for %d items, table of %d", items.size(), table).isLessThan(50 * table);
+    }
+
     /** Rows of catalog.catalog_item this transaction has read: table scans plus index entries. */
     private long rowsRead() {
         return jdbc.queryForObject("""

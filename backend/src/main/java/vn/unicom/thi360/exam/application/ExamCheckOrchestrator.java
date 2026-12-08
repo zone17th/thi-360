@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import vn.unicom.thi360.catalog.spi.CatalogReadScope;
 import vn.unicom.thi360.exam.domain.solver.SolverLimits;
 import vn.unicom.thi360.shared.web.TraceIdFilter;
 
@@ -29,11 +30,12 @@ public class ExamCheckOrchestrator {
     private final SolverLimits limits;
     private final Clock clock;
     private final ObjectMapper mapper;
+    private final CatalogReadScope catalogReads;
 
     public ExamCheckOrchestrator(ExamCheckSnapshotReader snapshots, ExamChecker checker,
             ExamCheckCompletion completion, ExamCheckJobCommands commands,
             @Qualifier("examCheckExecutor") Executor executor, SolverLimits limits,
-            Clock clock, ObjectMapper mapper) {
+            Clock clock, ObjectMapper mapper, CatalogReadScope catalogReads) {
         this.snapshots = snapshots;
         this.checker = checker;
         this.completion = completion;
@@ -42,6 +44,7 @@ public class ExamCheckOrchestrator {
         this.limits = limits;
         this.clock = clock;
         this.mapper = mapper;
+        this.catalogReads = catalogReads;
     }
 
     public ObjectNode check(UUID examId, ExamCheckScope scope, ExamCheckCompletion.Actor actor, String traceId) {
@@ -96,6 +99,12 @@ public class ExamCheckOrchestrator {
     }
 
     private ExamCheckCompletion.Completion execute(UUID examId, UUID runId, ExamCheckScope scope,
+            ExamCheckCompletion.Actor actor, String traceId, Instant started, Duration budget) {
+        // Every path, unit and rule of a check asks for the same catalog lists and items: read them once (UNI-3047).
+        return catalogReads.call(() -> evaluateAndComplete(examId, runId, scope, actor, traceId, started, budget));
+    }
+
+    private ExamCheckCompletion.Completion evaluateAndComplete(UUID examId, UUID runId, ExamCheckScope scope,
             ExamCheckCompletion.Actor actor, String traceId, Instant started, Duration budget) {
         ExamCheckSnapshotReader.Snapshot snapshot = snapshots.read(examId);
         ExamChecker.Evaluation evaluation = checker.check(snapshot, started.plus(budget), budget, scope);
