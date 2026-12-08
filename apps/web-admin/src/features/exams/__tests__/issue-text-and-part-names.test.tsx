@@ -6,6 +6,7 @@ import { usePartNames } from "../components/create-exam-fields";
 import type { ContentReference } from "@/features/content/types";
 import { useIssueText, useIssueWithPath } from "../components/exam-review-shared";
 import type { CheckIssue, ExamPathRef } from "../review-types";
+import type { ExamTemplate } from "../types";
 
 // Danh mục theo mã môn của dữ liệu thật (TOAN, VAN) và tên theo ngôn ngữ như máy chủ trả theo Accept-Language.
 vi.mock(import("@/features/content/api"), async (importOriginal) => {
@@ -23,9 +24,10 @@ vi.mock(import("@/features/content/api"), async (importOriginal) => {
   return { ...(await importOriginal()), getContentReference, defaultContentApiDeps: { getContentReference } };
 });
 
-function PartNames({ codes }: { codes: string[] }) {
-  const { partName } = usePartNames();
-  return <p>{codes.map(partName).join(" | ")}</p>;
+function PartNames({ codes, kind, templates }: { codes: string[]; kind?: string; templates?: readonly ExamTemplate[] }) {
+  const { partName, partNameFor } = usePartNames();
+  const resolve = kind ? partNameFor(kind, templates) : partName;
+  return <p>{codes.map(resolve).join(" | ")}</p>;
 }
 
 describe("tên phần của bài Theo phần", () => {
@@ -39,6 +41,35 @@ describe("tên phần của bài Theo phần", () => {
     renderWithProviders(<PartNames codes={["TOAN", "VAN", "SCIENCE"]} />, { locale: "en", messages: en });
 
     expect(await screen.findByText("Mathematics | Literature | Science")).toBeInTheDocument();
+  });
+
+  it("UNI-1787 · mã phần của BCA hiện tên phần thi song ngữ vi/en, không hiện mã thô", async () => {
+    renderWithProviders(<PartNames kind="BCA" codes={["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]} />);
+    expect(await screen.findByText("Tự luận Ngữ văn | Trắc nghiệm bắt buộc | Trắc nghiệm tự chọn")).toBeInTheDocument();
+
+    renderWithProviders(<PartNames kind="BCA" codes={["VAN_TU_LUAN", "TN_BAT_BUOC", "TN_TU_CHON"]} />, {
+      locale: "en",
+      messages: en,
+    });
+    expect(
+      await screen.findByText("Literature essay | Mandatory multiple-choice | Elective multiple-choice"),
+    ).toBeInTheDocument();
+  });
+
+  it("mã phần mới chưa có khóa dịch lấy tên phần khai báo trong mẫu thay vì mã thô", async () => {
+    const customTemplate = {
+      code: "BCA_PART_EXTRA",
+      kind: "BCA",
+      scope: "PART",
+      partCode: "EXTRA_PART",
+      subjectCode: null,
+      active: true,
+      isDefault: true,
+      parts: [{ name: "Phần mở rộng" }],
+    } as unknown as ExamTemplate;
+
+    renderWithProviders(<PartNames kind="BCA" codes={["EXTRA_PART"]} templates={[customTemplate]} />);
+    expect(await screen.findByText("Phần mở rộng")).toBeInTheDocument();
   });
 });
 

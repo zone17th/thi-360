@@ -7016,7 +7016,10 @@
         "LANGUAGE": "Sử dụng ngôn ngữ",
         "THINKING": "Tư duy khoa học",
         "LOGIC": "Logic và phân tích số liệu",
-        "REASONING": "Suy luận khoa học"
+        "REASONING": "Suy luận khoa học",
+        "VAN_TU_LUAN": "Tự luận Ngữ văn",
+        "TN_BAT_BUOC": "Trắc nghiệm bắt buộc",
+        "TN_TU_CHON": "Trắc nghiệm tự chọn"
       },
       "descriptionLabel": "Mô tả",
       "descriptionPlaceholder": "Giới thiệu nội dung và mục tiêu bài thi",

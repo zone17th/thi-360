@@ -14,7 +14,11 @@ export function useTemplateLabel(): (template: ExamTemplate) => string {
     (template) => {
       const kind = tKind.has(template.kind) ? tKind(template.kind) : template.kind;
       const subject = subjects?.find((item) => item.code === template.subjectCode)?.name ?? template.subjectCode ?? "";
-      const part = template.partCode && tPart.has(template.partCode) ? tPart(template.partCode) : (template.partCode ?? "");
+      const part = template.partCode
+        ? tPart.has(template.partCode)
+          ? tPart(template.partCode)
+          : (subjects?.find((item) => item.code === template.partCode)?.name ?? template.parts[0]?.name?.trim() ?? template.partCode)
+        : "";
       const base =
         template.scope === "PART"
           ? t("part", { kind, scope: part })

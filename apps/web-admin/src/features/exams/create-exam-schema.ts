@@ -282,6 +282,16 @@ export function partCodesForKind(
   return codes.length === 0 ? [...PART_CODES] : structureOrder(templates, kind, codes);
 }
 
+/** Tên phần khai báo trong mẫu Theo phần của kỳ thi (dự phòng khi mã phần chưa có khóa dịch hay tên môn). */
+export function templatePartName(
+  templates: readonly ExamTemplate[],
+  kind: ExamKind,
+  partCode: string,
+): string | undefined {
+  const name = latestTemplate(templates, { kind, scope: "PART", partCode, subjectCode: "" })?.parts[0]?.name?.trim();
+  return name || undefined;
+}
+
 /**
  * Xếp các phần đã chọn theo thứ tự cấu trúc (UNI-3060). Phần của mẫu Theo môn là `P<thứ tự>`. Mẫu Theo phần của kỳ thi
  * không ghi vị trí trong bài đầy đủ, nên lấy vị trí của phần cùng tên trong mẫu Toàn bài (HSA: Toán, Văn, rồi Khoa học

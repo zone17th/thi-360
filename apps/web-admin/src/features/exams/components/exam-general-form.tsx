@@ -290,7 +290,7 @@ function ExamGeneralFormBody({
     (next: ScopeSelection, code: string) =>
       partNeedsSubject(kinds, next.kind)
         ? (subjectPartOptions(templates, next.kind, next.subjectCode).find((option) => option.code === code)?.name ?? code)
-        : partNames.partNameFor(next.kind)(code),
+        : partNames.partNameFor(next.kind, templates)(code),
     [templates, kinds, partNames],
   );
   /** Tên các phần đã chọn (UNI-3060: một hoặc nhiều phần), theo thứ tự cấu trúc. */
@@ -767,7 +767,7 @@ function ExamGeneralFormBody({
           const pending: PendingInfoSave = {
             request,
             parts: changed
-              ? reloadPartRows({ templates, kinds, combinations: reference.combinations, partName: partNames.partNameFor(selection.kind), subjectName, next: selection })
+              ? reloadPartRows({ templates, kinds, combinations: reference.combinations, partName: partNames.partNameFor(selection.kind, templates), subjectName, next: selection })
               : [],
             modeChange:
               savedScope.scope === "SUBJECT" &&
@@ -1262,11 +1262,11 @@ function ExamGeneralFormBody({
               editing={mode === "edit"}
             />
 
-            {mode === "edit" && exam && (
+            {mode === "edit" && exam && savedScope && (
               <ExamFactsCard
                 exam={exam}
                 appliedTemplate={appliedTemplate}
-                partName={partNames.partNameFor(exam.kind)}
+                partName={(code) => onePartLabel(savedScope, code)}
                 tGeneral={tGeneral}
                 tExams={tExams}
               />
