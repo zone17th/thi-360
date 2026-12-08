@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import java.nio.file.Files
@@ -94,7 +96,8 @@ class PlayerAnswerFlowTest {
             .first { it.questionType == AttemptItemView.QuestionType.SINGLE_CHOICE }
         val optionId = (scItem.questionBody as SingleChoice).options!!.first().id!!
 
-        composeRule.onNodeWithTag(QuestionTestTags.choiceOption(optionId)).performClick()
+        // Nhiều câu cùng dùng mã phương án "a"; câu chọn một đầu tiên nằm trước trong cây.
+        composeRule.onAllNodesWithTag(QuestionTestTags.choiceOption(optionId)).onFirst().performClick()
         composeRule.waitForIdle()
 
         // Immediately optimistic in engine & UI while PUT /answers is still gated (simulating 3s latency).

@@ -14,6 +14,7 @@ object QuestionTestTags {
     fun choiceOption(optionId: String): String = "question_choice_option_$optionId"
     const val SHORT_ANSWER_INPUT = "question_short_answer_input"
     const val SHORT_ANSWER_REVIEW_VALUE = "question_short_answer_review_value"
+    const val SHORT_ANSWER_NOTE = "question_short_answer_note"
     const val NUMERIC_KEY_ROW = "question_numeric_key_row"
     fun numericKey(id: String): String = "question_numeric_key_$id"
     const val SYMBOL_BAR = "question_symbol_bar"
