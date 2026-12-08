@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -40,12 +39,12 @@ public class AuditRecorderImpl implements AuditRecorder {
 
     private final OutboxPublisher outboxPublisher;
     private final Clock clock;
-    @Autowired
-    private OperationTransitions transitions;
+    private final OperationTransitions transitions;
 
-    public AuditRecorderImpl(OutboxPublisher outboxPublisher, Clock clock) {
+    public AuditRecorderImpl(OutboxPublisher outboxPublisher, Clock clock, OperationTransitions transitions) {
         this.outboxPublisher = outboxPublisher;
         this.clock = clock;
+        this.transitions = transitions;
     }
 
     @Override

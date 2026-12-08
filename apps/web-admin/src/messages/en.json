@@ -2241,7 +2241,7 @@
       "REFUND_NOT_UNKNOWN": "Refund request is no longer in an unknown state.",
       "REFUND_PAYMENT_NOT_SUCCEEDED": "Only succeeded payments can be refunded.",
       "REFUND_QUERY_NOT_ALLOWED": "This refund request cannot be queried in its current state.",
-      "REFUND_SYSTEM_ERROR_NOT_VERIFIED": "A verified system error confirmation is required to refund.",
+      "REFUND_SYSTEM_ERROR_NOT_VERIFIED": "An approved refund decision based on a verified claim is required to refund.",
       "VALIDATION_FAILED": "Please review the highlighted fields and try again."
     },
     "excessReasons": {

@@ -19,9 +19,11 @@ import vn.unicom.thi360.commerce.refund.domain.RefundKind;
 import vn.unicom.thi360.commerce.refund.infrastructure.RefundRepository;
 import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.BusinessRuleException;
+import vn.unicom.thi360.shared.api.FieldError;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.ids.Ids;
 import vn.unicom.thi360.shared.security.CurrentUserProvider;
+import vn.unicom.thi360.shared.web.AppMessages;
 import vn.unicom.thi360.identity.spi.OperationsAccess;
 import vn.unicom.thi360.support.intake.port.SupportCaseChanges;
 
@@ -42,10 +44,11 @@ public class RefundDecisions {
     private final Clock clock;
     private final SupportCaseChanges tickets;
     private final OperationsAccess access;
+    private final AppMessages messages;
 
     public RefundDecisions(JdbcClient db, PurchaseOrderRepository orders, PaymentRepository payments,
                            RefundRepository refunds, CurrentUserProvider users, AuditRecorder audit, Clock clock,
-                           SupportCaseChanges tickets, OperationsAccess access) {
+                           SupportCaseChanges tickets, OperationsAccess access, AppMessages messages) {
         this.db = db;
         this.orders = orders;
         this.payments = payments;
@@ -55,6 +58,7 @@ public class RefundDecisions {
         this.clock = clock;
         this.tickets = tickets;
         this.access = access;
+        this.messages = messages;
     }
 
     /** Chỉ đọc: không khóa đơn và khoản thu để IPN, hoàn tiền và cấp quyền không phải chờ. */
@@ -94,9 +98,15 @@ public class RefundDecisions {
         return new Summary(id, received, refunded, held, available, review, claims, decisions);
     }
 
+    /**
+     * Lệnh hoàn tạo trước khi có quyết định (decision_id NULL) chưa rõ căn cứ nên cần đối soát nguồn.
+     * Lệnh cũ đã FAILED không chuyển tiền nên không chặn; nếu sau đó báo thành công muộn, trạng thái
+     * đổi khỏi FAILED và lại được tính.
+     */
     boolean needsSourceReview(UUID paymentId) {
         return db.sql("""
-                SELECT EXISTS(SELECT FROM commerce.refund WHERE payment_id=? AND decision_id IS NULL)
+                SELECT EXISTS(SELECT FROM commerce.refund WHERE payment_id=? AND decision_id IS NULL
+                    AND state <> 'FAILED')
                     OR EXISTS(SELECT FROM commerce.refund_source_finding WHERE payment_id=?
                     GROUP BY canonical_case_id HAVING min(ceiling_vnd)<>max(ceiling_vnd)
                     OR min(original_txn_ref)<>max(original_txn_ref))
@@ -198,7 +208,11 @@ public class RefundDecisions {
     }
 
     Decision require(UUID paymentId, UUID id, long amount) {
-        if (id == null) throw new BusinessRuleException("REFUND_SYSTEM_ERROR_NOT_VERIFIED", null);
+        if (id == null) {
+            String msg = messages.get("REFUND_SYSTEM_ERROR_NOT_VERIFIED");
+            throw new BusinessRuleException("REFUND_SYSTEM_ERROR_NOT_VERIFIED", msg,
+                    List.of(new FieldError("decisionId", "REFUND_SYSTEM_ERROR_NOT_VERIFIED", msg)));
+        }
         Decision decision = db.sql("""
                 SELECT id,verified_claim_id,amount_vnd,previous_id FROM commerce.refund_decision
                 WHERE payment_id=? AND id=? FOR UPDATE

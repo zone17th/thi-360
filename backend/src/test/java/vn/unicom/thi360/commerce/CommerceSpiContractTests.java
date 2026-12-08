@@ -29,7 +29,7 @@ class CommerceSpiContractTests {
                 declared, "describe", EntitlementDescription.class, UUID.class, UUID.class);
         assertContractMethod(
                 declared, "reserve", EntitlementBenefits.class, UUID.class, UUID.class, UUID.class);
-        assertContractMethod(declared, "reservePrepared", EntitlementPort.PreparedReservation.class,
+        assertContractMethod(declared, "reservePrepared", EntitlementBenefits.class,
                 UUID.class, UUID.class, UUID.class, String.class);
         assertContractMethod(declared, "confirmUse", void.class, UUID.class);
         assertContractMethod(declared, "release", void.class, UUID.class);
@@ -45,8 +45,6 @@ class CommerceSpiContractTests {
         assertThat(components(EntitlementDescription.class)).containsExactly(
                 "UUID examId", "int attemptsLeft", "UUID grantId", "GrantSource source",
                 "String orderCode", "Instant grantedAt", "List optionCodes", "String preparationToken");
-        assertThat(components(EntitlementPort.PreparedReservation.class)).containsExactly(
-                "EntitlementBenefits benefits", "boolean preparationRequired");
         assertThat(components(EntitlementBenefits.class)).containsExactly(
                 "UUID grantId", "UUID examId", "Map benefits", "String resultView",
                 "List optionCodes", "int examVersionNo");

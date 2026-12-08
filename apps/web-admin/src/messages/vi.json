@@ -2241,7 +2241,7 @@
       "REFUND_NOT_UNKNOWN": "Yêu cầu hoàn tiền không còn ở trạng thái chưa rõ kết quả.",
       "REFUND_PAYMENT_NOT_SUCCEEDED": "Chỉ giao dịch đã thu tiền thành công mới có thể hoàn tiền.",
       "REFUND_QUERY_NOT_ALLOWED": "Không thể tra cứu lại yêu cầu hoàn tiền ở trạng thái hiện tại.",
-      "REFUND_SYSTEM_ERROR_NOT_VERIFIED": "Phải xác nhận lỗi hệ thống đã kiểm chứng trước khi hoàn tiền.",
+      "REFUND_SYSTEM_ERROR_NOT_VERIFIED": "Cần quyết định hoàn tiền đã duyệt từ căn cứ đã kiểm chứng trước khi hoàn tiền.",
       "VALIDATION_FAILED": "Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại các trường đánh dấu đỏ."
     },
     "excessReasons": {

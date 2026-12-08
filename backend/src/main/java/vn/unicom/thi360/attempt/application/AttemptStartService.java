@@ -70,7 +70,6 @@ import vn.unicom.thi360.questionbank.spi.QuestionSourcePort;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Version;
 import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.VersionKey;
 import vn.unicom.thi360.questionbank.spi.QuestionUsageKind;
-import vn.unicom.thi360.shared.api.ConflictException;
 import vn.unicom.thi360.shared.api.NotFoundException;
 import vn.unicom.thi360.shared.idempotency.IdempotentCommand;
 import vn.unicom.thi360.shared.ids.Ids;
@@ -427,13 +426,10 @@ public class AttemptStartService {
         UUID generationToken = Ids.newId();
         long seed = secureRandom.nextLong();
 
-        var reservation = entitlementPort.reservePrepared(userId, request.entitlementId(), attemptId, request.preparationToken());
-        EntitlementBenefits benefits = reservation.benefits();
+        EntitlementBenefits benefits =
+                entitlementPort.reservePrepared(userId, request.entitlementId(), attemptId, request.preparationToken());
         ResolvedStartPlan plan =
                 pathResolver.resolveStartPlan(serving, benefits.optionCodes(), request.preChoice());
-        if (request.preparationToken() == null && reservation.preparationRequired()) {
-            throw new ConflictException("PREPARATION_STALE");
-        }
         PublishedVersion version = plan.version();
         AttemptTiming timing = AttemptTiming.valueOf(version.timing());
         Instant now = clock.instant();

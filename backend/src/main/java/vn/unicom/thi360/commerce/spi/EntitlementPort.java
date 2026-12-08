@@ -55,10 +55,11 @@ public interface EntitlementPort {
      */
     EntitlementBenefits reserve(UUID userId, UUID entitlementId, UUID attemptId);
 
-    /** The preparation check belongs to the current start command, not the grant's benefits snapshot. */
-    record PreparedReservation(EntitlementBenefits benefits, boolean preparationRequired) {}
-
-    PreparedReservation reservePrepared(UUID userId, UUID entitlementId, UUID attemptId, String preparationToken);
+    /**
+     * Reserves like {@link #reserve}, checking the preparation token first. Without a token, an ambiguous
+     * selection fails with {@code PREPARATION_STALE} before anything is reserved.
+     */
+    EntitlementBenefits reservePrepared(UUID userId, UUID entitlementId, UUID attemptId, String preparationToken);
 
     /**
      * Marks the reserved attempt as used; called when the attempt ends, for any

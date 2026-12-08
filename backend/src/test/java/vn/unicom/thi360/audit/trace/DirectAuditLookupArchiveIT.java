@@ -20,7 +20,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.slf4j.MDC;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,6 +32,7 @@ import vn.unicom.thi360.audit.application.AuditArchiveJob;
 import vn.unicom.thi360.audit.application.AuditRecorderImpl;
 import vn.unicom.thi360.audit.infrastructure.AuditPartitionManager;
 import vn.unicom.thi360.audit.infrastructure.AuditProperties;
+import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.audit.spi.AuditEvent;
 import vn.unicom.thi360.commerce.support.CommerceTestFixtures;
@@ -67,7 +67,7 @@ class DirectAuditLookupArchiveIT extends AbstractIntegrationTest {
     @Autowired SessionStore sessions;
     @Autowired PaymentRepository payments;
     @Autowired ObjectMapper json;
-    @Autowired AutowireCapableBeanFactory beans;
+    @Autowired OperationTransitions transitions;
     @Autowired OutboxPublisher outbox;
     @Autowired OutboxRelay relay;
     @Autowired PermissionCatalog permissions;
@@ -303,8 +303,7 @@ class DirectAuditLookupArchiveIT extends AbstractIntegrationTest {
         assertThat(codes).containsOnlyKeys(first, second);
         assertThat(codes.get(first)).matches("TT-[0-9A-F]{16}").isNotEqualTo(codes.get(second));
         assertThat(codes.get(second)).matches("TT-[0-9A-F]{16}");
-        var capture = new AuditRecorderImpl(outbox, Clock.fixed(occurred, ZoneOffset.UTC));
-        beans.autowireBean(capture);
+        var capture = new AuditRecorderImpl(outbox, Clock.fixed(occurred, ZoneOffset.UTC), transitions);
         UUID firstEvent = capture(capture, AuditEvent.Operation.PAYMENT_CONFIRMED, first, orderCode);
         UUID secondEvent = capture(capture, AuditEvent.Operation.EXCESS_PAYMENT_CONFIRMED, second, orderCode);
         capture(capture, AuditEvent.Operation.ORDER_PAID, order, orderCode);
@@ -372,8 +371,7 @@ class DirectAuditLookupArchiveIT extends AbstractIntegrationTest {
         Instant occurred = Instant.parse("2015-02-14T08:00:00Z");
         UUID grant = UUID.randomUUID(), principal = UUID.randomUUID(), excess = UUID.randomUUID(), order = UUID.randomUUID();
         UUID wrongTransition = UUID.randomUUID(), oldGrant = UUID.randomUUID();
-        var fixed = new AuditRecorderImpl(outbox, Clock.fixed(occurred, ZoneOffset.UTC));
-        beans.autowireBean(fixed);
+        var fixed = new AuditRecorderImpl(outbox, Clock.fixed(occurred, ZoneOffset.UTC), transitions);
         new TransactionTemplate(transactions).executeWithoutResult(tx -> {
             partitions.ensureQuarterPartitionFor(occurred);
             var issuance = AuditEvent.Operation.GRANT_CREATED;

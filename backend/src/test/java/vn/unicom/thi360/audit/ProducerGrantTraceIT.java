@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.unicom.thi360.AbstractIntegrationTest;
 import vn.unicom.thi360.audit.application.*;
 import vn.unicom.thi360.audit.infrastructure.*;
+import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.commerce.fulfillment.application.FulfillmentService;
@@ -33,8 +34,8 @@ class ProducerGrantTraceIT extends AbstractIntegrationTest {
     static final String PATH = "/api/v1/admin/audit-events";
     @TestConfiguration
     static class HistoricalCapture {
-        @Bean @Primary AuditRecorder historicalRecorder(OutboxPublisher publisher) {
-            return new AuditRecorderImpl(publisher, Clock.fixed(AT, ZoneOffset.UTC));
+        @Bean @Primary AuditRecorder historicalRecorder(OutboxPublisher publisher, OperationTransitions transitions) {
+            return new AuditRecorderImpl(publisher, Clock.fixed(AT, ZoneOffset.UTC), transitions);
         }
     }
     @Autowired AuditRecorder recorder;

@@ -10,6 +10,7 @@ import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.commerce.admin.api.AdminOrderDetailResponse;
 import vn.unicom.thi360.commerce.admin.api.RecoverOrderRequest;
 import vn.unicom.thi360.commerce.fulfillment.application.FulfillmentService;
+import vn.unicom.thi360.commerce.fulfillment.application.RefundProgress;
 import vn.unicom.thi360.commerce.order.domain.OrderState;
 import vn.unicom.thi360.commerce.order.domain.PurchaseOrder;
 import vn.unicom.thi360.commerce.order.infrastructure.PurchaseOrderRepository;
@@ -31,6 +32,7 @@ public class OrderRecoverService {
     private final IdempotentCommand idempotentCommand;
     private final CurrentUserProvider currentUserProvider;
     private final AuditRecorder auditRecorder;
+    private final RefundProgress refundProgress;
 
     public OrderRecoverService(
             PurchaseOrderRepository purchaseOrderRepository,
@@ -38,13 +40,15 @@ public class OrderRecoverService {
             AdminOrderQueryService queryService,
             IdempotentCommand idempotentCommand,
             CurrentUserProvider currentUserProvider,
-            AuditRecorder auditRecorder) {
+            AuditRecorder auditRecorder,
+            RefundProgress refundProgress) {
         this.purchaseOrderRepository = Objects.requireNonNull(purchaseOrderRepository);
         this.fulfillmentService = Objects.requireNonNull(fulfillmentService);
         this.queryService = Objects.requireNonNull(queryService);
         this.idempotentCommand = Objects.requireNonNull(idempotentCommand);
         this.currentUserProvider = Objects.requireNonNull(currentUserProvider);
         this.auditRecorder = Objects.requireNonNull(auditRecorder);
+        this.refundProgress = Objects.requireNonNull(refundProgress);
     }
 
     public AdminOrderDetailResponse recoverOrder(
@@ -80,6 +84,10 @@ public class OrderRecoverService {
                 .orElseThrow(() -> new NotFoundException("ORDER_NOT_FOUND", null));
 
         if (order.getState() != OrderState.PAID) {
+            throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
+        }
+        // Đơn có lệnh hoàn: từ chối trước khi đụng tới đơn. Việc chuyển sang REFUNDED để worker làm.
+        if (refundProgress.isFullyRefunded(order.getId()) || refundProgress.hasNonRejectedRefund(order.getId())) {
             throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
         }
 

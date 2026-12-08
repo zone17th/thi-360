@@ -143,7 +143,7 @@ LEFT JOIN support.ticket t ON t.id=m.ticket_id WHERE e.owner_id=? OR t.owner_id=
 
     void release(UUID file, UUID caseId) {
         var item = held(file, caseId, Action.MANAGE_EVIDENCE_HOLD);
-        db.update("DELETE FROM support.evidence_hold WHERE file_id=?", file);
+        db.update("DELETE FROM support.evidence_hold WHERE file_id=? AND case_id=?", file, caseId);
         if (!files.alive(item)
                 || owners.lockAndIsDeleted(item.owner())
                 || item.state() == EvidenceService.State.QUARANTINED) files.revoke(file);

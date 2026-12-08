@@ -22,6 +22,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.unicom.thi360.audit.application.*;
 import vn.unicom.thi360.audit.infrastructure.*;
+import vn.unicom.thi360.audit.infrastructure.capture.OperationTransitions;
 import vn.unicom.thi360.audit.spi.AuditRecorder;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.commerce.order.domain.*;
@@ -41,6 +42,7 @@ class JournalBrowserIT extends SupportHttpFixture {
     @Autowired AuditProperties properties;
     @Autowired PlatformTransactionManager transactions;
     @Autowired AutowireCapableBeanFactory factory;
+    @Autowired OperationTransitions transitions;
     @Autowired OutboxPublisher publisher;
     @Autowired OutboxRelay relay;
     @Autowired CatalogLookup catalog;
@@ -148,7 +150,7 @@ class JournalBrowserIT extends SupportHttpFixture {
     List<Map<String,Object>> paymentCases(CommerceTestFixtures f){
         var tx=new TransactionTemplate(transactions);
         Instant old=Instant.parse("2014-06-02T12:00:00Z");
-        var historical=new AuditRecorderImpl(publisher,Clock.fixed(old,ZoneOffset.UTC));factory.autowireBean(historical);
+        var historical=new AuditRecorderImpl(publisher,Clock.fixed(old,ZoneOffset.UTC),transitions);
         tx.executeWithoutResult(s->partitions.ensureQuarterPartitionFor(old));
         var buyer=f.createLearner();var exam=f.insertOnSaleProduct("HSA",120000,2);
         var out=new ArrayList<Map<String,Object>>();

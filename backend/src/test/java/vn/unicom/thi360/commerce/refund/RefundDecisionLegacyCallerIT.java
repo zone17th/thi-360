@@ -58,7 +58,8 @@ class RefundDecisionLegacyCallerIT extends AbstractIntegrationTest {
                                     {"amountVnd":80000,"kind":"API","reason":"Điều chỉnh học phí","verifiedSystemError":true}
                                     """))
                     .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.code").value("REFUND_SYSTEM_ERROR_NOT_VERIFIED"));
+                    .andExpect(jsonPath("$.code").value("REFUND_SYSTEM_ERROR_NOT_VERIFIED"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("decisionId"));
 
             mockMvc.perform(get(base + "/refund-decisions", order.code(), payment.id()).with(actor))
                     .andExpect(status().isOk())
@@ -71,5 +72,49 @@ class RefundDecisionLegacyCallerIT extends AbstractIntegrationTest {
         } finally {
             fixtures.cleanup();
         }
+    }
+
+    @Test
+    void legacyRefundWithoutDecisionBlocksOnlyWhileItMayHaveMovedMoney() throws Exception {
+        var fixtures = new CommerceTestFixtures(db, json, catalog, promotions, testSecuritySupport);
+        UUID[] legacy = new UUID[1];
+        try {
+            var buyer = fixtures.createLearner(true, "vi");
+            var product = fixtures.insertOnSaleProduct("HSA", 200_000L, 2);
+            var order = fixtures.insertStubOrder(buyer, product, OrderState.PAID, PaymentMethod.VNPAY,
+                    200_000L, null, Instant.now());
+            var payment = fixtures.insertStubPayment(order, 1, 200_000L, PaymentState.SUCCEEDED);
+            var actor = asUser(UUID.randomUUID(), "refund-reviewer", Permissions.ORDER_VIEW, Permissions.ORDER_REFUND);
+            var summary = "/api/v1/admin/orders/{code}/payments/{payment}/refund-decisions";
+
+            // Lệnh cũ FAILED không chuyển tiền: không chặn hoàn.
+            legacy[0] = insertLegacyRefund(order.id(), payment.id(), "FAILED");
+            mockMvc.perform(get(summary, order.code(), payment.id()).with(actor))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.requiresReconciliation").value(false))
+                    .andExpect(jsonPath("$.availableAmountVnd").value(200_000));
+
+            // Lệnh cũ chưa rõ kết quả: chờ đối soát nguồn.
+            db.update("UPDATE commerce.refund SET state='UNKNOWN' WHERE id=?", legacy[0]);
+            mockMvc.perform(get(summary, order.code(), payment.id()).with(actor))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.requiresReconciliation").value(true))
+                    .andExpect(jsonPath("$.availableAmountVnd").value(0));
+        } finally {
+            if (legacy[0] != null) db.update("DELETE FROM commerce.refund WHERE id=?", legacy[0]);
+            fixtures.cleanup();
+        }
+    }
+
+    private UUID insertLegacyRefund(UUID orderId, UUID paymentId, String state) {
+        UUID id = UUID.randomUUID();
+        db.update("""
+                INSERT INTO commerce.refund
+                    (id, vnp_request_id, payment_id, order_id, amount_vnd, kind, state, reason,
+                     verified_system_error, requested_by, requested_at, idempotency_key, created_at, updated_at)
+                VALUES (?, ?, ?, ?, 50000, 'API', ?, 'Legacy refund', true, 'admin', now(), ?, now(), now())
+                """, id, UUID.randomUUID().toString().replace("-", ""), paymentId, orderId, state,
+                "legacy-" + UUID.randomUUID());
+        return id;
     }
 }

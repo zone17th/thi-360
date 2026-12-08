@@ -67,12 +67,17 @@ public class EntitlementPortImpl implements EntitlementPort {
     @Override
     @Transactional
     public EntitlementBenefits reserve(UUID userId, UUID entitlementId, UUID attemptId) {
-        return reservePrepared(userId, entitlementId, attemptId, null).benefits();
+        return reserveNext(userId, entitlementId, attemptId, null, false);
     }
 
     @Override
     @Transactional
-    public PreparedReservation reservePrepared(UUID userId, UUID entitlementId, UUID attemptId, String preparationToken) {
+    public EntitlementBenefits reservePrepared(UUID userId, UUID entitlementId, UUID attemptId, String preparationToken) {
+        return reserveNext(userId, entitlementId, attemptId, preparationToken, true);
+    }
+
+    private EntitlementBenefits reserveNext(UUID userId, UUID entitlementId, UUID attemptId, String preparationToken,
+            boolean startCommand) {
         // Ownership is checked without loading the row, so the entity read after the lock is fresh.
         if (!entitlementRepository.existsByIdAndUserId(entitlementId, userId)) {
             throw new NotFoundException("NOT_FOUND", null);
@@ -81,18 +86,22 @@ public class EntitlementPortImpl implements EntitlementPort {
 
         EntitlementUsage existing = usageRepository.findByAttemptId(attemptId).orElse(null);
         if (existing != null) {
-            return new PreparedReservation(replayReservation(existing, entitlement), false);
+            return replayReservation(existing, entitlement);
         }
 
         var next = descriptionQuery.reservation(userId, entitlementId, preparationToken)
                 .orElseThrow(() -> new ConflictException(ERROR_NO_ATTEMPTS_LEFT));
+        if (startCommand && preparationToken == null && next.preparationRequired()) {
+            // Client cũ không gửi dấu: từ chối trước khi giữ lượt.
+            throw new ConflictException("PREPARATION_STALE");
+        }
         EntitlementGrant grant = grantRepository.lockWithAttemptsLeft(entitlementId, next.grantId())
                 .orElseThrow(() -> new ConflictException(ERROR_NO_ATTEMPTS_LEFT));
         Instant now = clock.instant();
         grant.reserveOne();
         entitlement.reserveOne(now);
         usageRepository.saveAndFlush(new EntitlementUsage(Ids.newId(), grant.getId(), attemptId, now));
-        return new PreparedReservation(benefitsOf(grant), next.preparationRequired());
+        return benefitsOf(grant);
     }
 
     @Override
