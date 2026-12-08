@@ -432,9 +432,10 @@ export function ExamStructureSubjectPanel({
         </div>
 
         {mapidMode !== null ? (
-          <MapidSection section={section} subjectName={subjectName} reference={reference} onChange={onChange}>
+          <>
+            <MapidSection section={section} subjectName={subjectName} reference={reference} onChange={onChange} />
             <ReferenceDistributions entries={references} labels={labels} subjectName={subjectName} onUse={copyReference} onApply={applyReference} />
-          </MapidSection>
+          </>
         ) : (
           <>
             {supported && <MapidLegacyNotice section={section} onChange={onChange} />}

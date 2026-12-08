@@ -254,7 +254,10 @@ describe("AC-C3 Ngữ văn và Tiếng Anh: quy tắc riêng từng dòng", () =
     expect(within(box).getByText(/Trong 10 câu của các câu chùm, lấy ít nhất 4 câu thuộc/)).toBeInTheDocument();
     await user.click(within(box).getByTestId("mapid-rule-save"));
     const added = screen.getAllByTestId(/^mapid-rule-row-/).at(-1)!;
-    expect(added).toHaveTextContent(/^Các câu chùm · Ít nhất 4\/10 câu thuộc/);
+    const [scopeCell, ruleCell] = within(added).getAllByRole("cell");
+    expect(scopeCell).toHaveTextContent("Các câu chùm");
+    expect(scopeCell).toHaveTextContent("10 câu");
+    expect(ruleCell).toHaveTextContent(/^Ít nhất 4\/10 câu thuộc/);
     await user.click(within(added).getByRole("button", { name: /^Sửa quy tắc/ }));
     expect(within(within(await dialog("Sửa quy tắc")).getByTestId("mapid-rule-scope")).getByRole("combobox")).toHaveTextContent("Các câu chùm · 10 câu");
     await user.keyboard("{Escape}");

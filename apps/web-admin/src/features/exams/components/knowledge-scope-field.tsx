@@ -3,7 +3,7 @@
 import { Button, Checkbox, cn, focusRing, IconButton } from "@thi360/ui";
 import { CircleMinus, ListTree } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { KnowledgePickerDialog } from "@/features/content/components/knowledge-picker-dialog";
 import { indexKnowledge } from "@/features/content/knowledge-tree";
 import type { ContentReference, KnowledgeRef } from "@/features/content/types";
@@ -192,9 +192,11 @@ interface MapidModeFieldProps {
   /** Số quy tắc trỏ tới nhóm đã xóa; ở "Toàn bài" bảng bị ẩn nên báo ở đây rằng phải chuyển lại để sửa. */
   invalidCount: number;
   anchor?: string;
+  /** Nội dung gắn bên trong khung «Phạm vi kiến thức» (bảng quy tắc MAPID và tóm tắt phân bổ nếu có). */
+  children?: ReactNode;
 }
 
-export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, anchor }: MapidModeFieldProps) {
+export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, anchor, children }: MapidModeFieldProps) {
   const t = useTranslations("exams.mapidRules.mode");
   const radioName = useId();
   const options = [
@@ -202,7 +204,7 @@ export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, an
     { key: "matrix", value: "MATRIX" as const, label: t("matrix") },
   ];
   return (
-    <fieldset className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-4">
       <legend className="px-1 text-label font-semibold text-text">{t("legend")}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, index) => {
@@ -229,7 +231,7 @@ export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, an
           );
         })}
       </div>
-      <p className="text-caption text-text-muted">{t(mode === "ALL" ? "allHint" : "matrixHint")}</p>
+      {mode === "ALL" && <p className="text-caption text-text-muted">{t("allHint")}</p>}
       {mode === "ALL" && ruleCount > 0 && (
         <div data-testid="mapid-paused-note" className="flex flex-col gap-0.5 text-body">
           <span className="font-medium text-text">{t("paused", { count: ruleCount })}</span>
@@ -237,6 +239,7 @@ export function MapidModeField({ mode, onModeChange, ruleCount, invalidCount, an
           {invalidCount > 0 && <span className="text-caption text-danger">{t("pausedInvalid", { count: invalidCount })}</span>}
         </div>
       )}
+      {children}
     </fieldset>
   );
 }
