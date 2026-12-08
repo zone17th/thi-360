@@ -26,7 +26,6 @@ test.setTimeout(SOLVER_TIMEOUT_MS);
  *     (UNI-3066 gộp TIN, GDKTPL, CNCN, CNNN vào mã mới nên không còn bí danh).
  */
 
-const FULL_FORM_NOTICE_TEXT = "Môn này đang dùng thiết lập đầy đủ vì có thiết lập mà biểu mẫu gọn không hiển thị được.";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CANONICAL_PAIRS: ReadonlySet<string> = new Set([
