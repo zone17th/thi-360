@@ -401,4 +401,56 @@ describe("V-ACT Tiếng Anh MT, không khai khối lớp (uniworkos 1766)", () =
     expect(document.querySelector('[data-form-kind="MATRIX"]')).toBeNull();
     expect(document.querySelector('[data-subject-form="ROWS"]')).toBeNull();
   });
+
+  it("nhập tỷ lệ (%) ở Cấu trúc thành phần của V-ACT Tiếng Anh tính kèm 50% của hai chùm cố định (7 + 8 / 30)", async () => {
+    const user = userEvent.setup();
+    const { server } = boot({ kind: "VACT", parts: [wirePart([english()])] });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Điền khuyết" }), "20");
+    expect(await screen.findByText("Tổng tỷ lệ 70%, cần 100%")).toBeInTheDocument();
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Phát hiện lỗi sai" }), "20");
+    expect(await screen.findByText("Tổng tỷ lệ 90%, cần 100%")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    expect(putCalls(server)).toHaveLength(0);
+
+    await type(user, screen.getByRole("textbox", { name: "Tỷ lệ của Diễn đạt tương đương" }), "10");
+    await waitFor(() => expect(screen.queryByText(/cần 100%/)).not.toBeInTheDocument());
+    expect(screen.getByRole("textbox", { name: "Số câu của Điền khuyết" })).toHaveValue("6");
+    expect(screen.getByRole("textbox", { name: "Số câu của Phát hiện lỗi sai" })).toHaveValue("6");
+    expect(screen.getByRole("textbox", { name: "Số câu của Diễn đạt tương đương" })).toHaveValue("3");
+
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(server)).toHaveLength(1));
+    const blocks = sectionsOf(putCalls(server)[0]!.body)["sec-anh"]!.blocks as Wire[];
+    expect(blocks.map((item) => item.questionCount)).toEqual([6, 6, 3, 7, 8]);
+  });
+
+  it("ẩn khối lớp: sửa độ khó xóa byGrade REFERENCE đã lưu nhưng không xóa âm thầm byGrade REQUIRED", async () => {
+    const user = userEvent.setup();
+    const withRefGrade = english(matrixOf({ byGrade: [{ code: "GRADE_12", value: 30 }], byDifficulty: [{ code: "RECOGNITION", value: 6 }], ...reference }));
+    const { server: serverRef } = boot({ kind: "VACT", parts: [wirePart([withRefGrade])] });
+    const first = openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    await type(user, dimension("Độ khó").getByLabelText("Nhận biết"), "8");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(serverRef)).toHaveLength(1));
+    expect((sectionsOf(putCalls(serverRef)[0]!.body)["sec-anh"]!.matrix as Wire).byGrade).toEqual([]);
+    first.unmount();
+
+    const withReqGrade = english(matrixOf({ byGrade: [{ code: "GRADE_12", value: 30 }], byDifficulty: [{ code: "RECOGNITION", value: 6 }], gradeEnforcement: "REQUIRED", difficultyEnforcement: "REFERENCE" }));
+    const { server: serverReq } = boot({ kind: "VACT", parts: [wirePart([withReqGrade])] });
+    openStructure("?section=sec-anh");
+    await screen.findByRole("heading", { level: 3, name: "Cấu trúc thành phần câu hỏi" });
+    expect(screen.queryByRole("heading", { level: 4, name: "Khối lớp" })).not.toBeInTheDocument();
+    await type(user, dimension("Độ khó").getByLabelText("Nhận biết"), "8");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục: Thiết lập điểm" }));
+    await waitFor(() => expect(putCalls(serverReq)).toHaveLength(1));
+    expect(sectionsOf(putCalls(serverReq)[0]!.body)["sec-anh"]!.matrix).toMatchObject({
+      gradeEnforcement: "REQUIRED",
+      byGrade: [{ code: "GRADE_12", value: 30 }],
+    });
+  });
 });

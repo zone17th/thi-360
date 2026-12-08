@@ -291,14 +291,14 @@ test("rowPercentWholeSets: 25% của 40 không chia được chùm 4, chặn lư
   const admin = await adminApi();
   const id = await createExam(admin, { code: `VSAT-SET-${RUN_ID}`.toUpperCase(), name: `VSAT sets ${RUN_ID}`, kind: "VSAT", scope: "SUBJECT", subjectCode: "SU", durationMinutes: 60 });
   const initial = await getStructure(admin, id);
-  const part = initial.parts[0]!;
+  // Phần II của VSAT Sử vốn là khối Câu chùm (không mang itemShape/expectedScoring của Đúng/Sai như Phần I).
+  const part = initial.parts[1]!;
   const section = part.sections![0]!;
   const block = section.blocks![0]!;
   part.questionCount = 40;
   part.questionCountOnPaper = 40;
   part.questionCountRequired = 40;
   section.questionCount = 40;
-  block.questionType = "QUESTION_SET";
   block.setCount = 10;
   block.setSize = 4;
   block.questionCount = 40;

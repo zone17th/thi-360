@@ -225,6 +225,10 @@ describe("Khớp biểu mẫu: một điều không khớp, một mình (FTM R-2
       setBlock("r2", 1, 8),
     ];
     expect(mt("VACT", "ANH", { matrix: separate({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 6 }] }) }, englishBlocks)).toBe("FITS");
+    // Hai dòng chùm cùng tập nhãn khớp MT (Nguồn chùm dùng chung); khác tập nhãn phải mở MD để không gộp nhầm.
+    expect(mt("VACT", "ANH", {}, [setBlock("r1", 1, 7, { tagCodes: ["ANH_DOC_HIEU"] }), setBlock("r2", 1, 8, { tagCodes: ["ANH_DOC_HIEU"] })])).toBe("FITS");
+    expect(mt("VACT", "ANH", {}, [setBlock("r1", 1, 7, { tagCodes: ["ANH_DOC_HIEU_1"] }), setBlock("r2", 1, 8, { tagCodes: ["ANH_DOC_HIEU_2"] })])).toBe("BLOCK_SCOPE_OR_TAGS");
+    expect(mt("VACT", "ANH", {}, [setBlock("r1", 1, 7, { tagCodes: ["ANH_DOC_HIEU"] }), setBlock("r2", 1, 8, { tagCodes: [] })])).toBe("BLOCK_SCOPE_OR_TAGS");
     // Bài nháp V-ACT Tiếng Anh cũ dạng dòng có ma trận riêng trên dòng hoặc nhãn trên dòng câu đơn mở MD, không lỗi.
     expect(mt("VACT", "ANH", {}, [block("c", { questionCount: 5, matrix: separate({ byGrade: [], byDifficulty: [{ code: "RECOGNITION", value: 3 }] }) })])).toBe("BLOCK_MATRIX");
     expect(mt("VACT", "ANH", {}, [block("c", { questionCount: 5, tagCodes: ["ANH_HOAN_THANH_CAU"] })])).toBe("BLOCK_SCOPE_OR_TAGS");

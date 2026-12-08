@@ -5,7 +5,7 @@
 
 CREATE FUNCTION pg_temp.uni1766_vact_anh_section(section jsonb) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE
-               WHEN section->>'subjectCode' <> 'ANH' OR jsonb_typeof(section->'blocks') <> 'array' THEN section
+               WHEN section->>'subjectCode' IS DISTINCT FROM 'ANH' OR jsonb_typeof(section->'blocks') <> 'array' THEN section
                ELSE jsonb_set(
                    jsonb_set(
                        section,
@@ -29,7 +29,7 @@ SET structure = jsonb_set(
                     ELSE jsonb_set(
                         part.value,
                         '{sections}',
-                        (SELECT jsonb_agg(pg_temp.uni1766_vact_anh_section(section.value) ORDER BY section.ordinality)
+                        (SELECT coalesce(jsonb_agg(pg_temp.uni1766_vact_anh_section(section.value) ORDER BY section.ordinality), '[]'::jsonb)
                          FROM jsonb_array_elements(part.value->'sections') WITH ORDINALITY AS section(value, ordinality))
                     )
                 END ORDER BY part.ordinality)
