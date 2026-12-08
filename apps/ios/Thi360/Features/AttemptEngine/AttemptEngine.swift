@@ -1016,6 +1016,7 @@ final class AttemptEngine {
             )
 
             state.closed = resolvedReason
+            state.finishedAt = response.finishedAt ?? response.serverNow
             state.clock = .none
             state.command = .idle
             recomputeSaveStatus()

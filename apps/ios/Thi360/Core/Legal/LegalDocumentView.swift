@@ -11,6 +11,11 @@ struct LegalDocumentView: View {
     @Environment(\.statusPalette) private var statusPalette
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.shellWidth) private var shellWidth
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     private var locale: AppLocale { preferences.locale }
 
@@ -40,7 +45,8 @@ struct LegalDocumentView: View {
                 }
             }
             .frame(maxWidth: 720, alignment: .leading)
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .background(palette.bgPageColor.ignoresSafeArea())

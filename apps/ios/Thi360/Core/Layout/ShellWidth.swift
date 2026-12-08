@@ -45,3 +45,17 @@ extension EnvironmentValues {
         set { self[ShellWidthEnvironmentKey.self] = newValue }
     }
 }
+
+enum ScreenSpacing {
+    static let compactHorizontal: CGFloat = 16
+    static let regularHorizontal: CGFloat = 20
+
+    static func horizontalPadding(
+        horizontalSizeClass: UserInterfaceSizeClass?,
+        shellWidth: ShellWidth
+    ) -> CGFloat {
+        (horizontalSizeClass == .regular || shellWidth == .twoColumn)
+            ? regularHorizontal
+            : compactHorizontal
+    }
+}

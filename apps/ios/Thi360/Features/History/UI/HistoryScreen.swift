@@ -77,7 +77,7 @@ struct HistoryScreen: View {
                 listRegion
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, isRegularWidth ? 20 : 16)
+            .padding(.horizontal, ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth))
             .padding(.vertical, 16)
         }
         .accessibilityIdentifier("history.scrollView")

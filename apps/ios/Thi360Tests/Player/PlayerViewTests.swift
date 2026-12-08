@@ -373,4 +373,85 @@ final class PlayerViewTests: XCTestCase {
             "UNKNOWN_XYZ"
         )
     }
+
+    func testClosedScreenSummaryAndBilingualMetadata() throws {
+        let (closedAttempt, closedBodies) = try PlayerTestFixtures.decodeAttemptState(variant: "closed-submitted") { json in
+            json["examName"] = "Rush B"
+            json["examKindCode"] = "HSA"
+            json["scope"] = "PART"
+            json["partCode"] = "TOAN"
+            json["attemptNo"] = 1
+            json["state"] = "SCORED"
+            json["startedAt"] = "2026-11-20T08:10:00Z"
+            if var parts = json["parts"] as? [[String: Any]], !parts.isEmpty {
+                parts[0]["closedAt"] = "2026-11-20T08:17:00Z"
+                json["parts"] = parts
+            }
+        }
+
+        let leafItems = closedAttempt.parts?.first.map(UnitGrouping.leafItems(in:)) ?? []
+        XCTAssertEqual(leafItems.count, 5)
+
+        var state = EngineState.initial(isOnline: true)
+        state.load = .loaded(value: (), stale: false)
+        state.attempt = closedAttempt
+        state.closed = .submitted
+        state.session = .readOnly(.closed(.submitted))
+        if let firstId = leafItems[0].itemId {
+            state.answers[firstId] = LocalAnswer(value: .singleChoice(optionId: "a"), seq: 1, flagged: false, sync: .locked)
+        }
+        if let secondId = leafItems[1].itemId {
+            state.answers[secondId] = LocalAnswer(value: .shortAnswer(text: "42"), seq: 2, flagged: false, sync: .locked)
+        }
+
+        let ui = PlayerUI.make(state: state, layout: .compact, local: PlayerLocalUI(), bodies: closedBodies)
+        XCTAssertEqual(ui.surface, .closed)
+        let summary = try XCTUnwrap(ui.closedSummary)
+        XCTAssertEqual(summary.examKindCode, "HSA")
+        XCTAssertEqual(summary.partCode, "TOAN")
+        XCTAssertEqual(summary.attemptNo, 1)
+        XCTAssertEqual(summary.attemptState, .SCORED)
+        XCTAssertEqual(summary.answeredCount, 2)
+        XCTAssertEqual(summary.totalCount, 5)
+        XCTAssertEqual(
+            PlayerStrings.formatClosedDateTime(summary.finishedAt),
+            "15:17 · 20/11/2026"
+        )
+
+        let (viWin, viVC) = PlayerViewTestHost.host(
+            PlayerView(attemptId: closedAttempt.attemptId, engineState: state, bodies: closedBodies, locale: .vi),
+            size: CGSize(width: 390, height: 844),
+            sizeClass: .compact,
+            locale: .vi
+        )
+        defer { viWin.isHidden = true }
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.backLink", in: viVC.view, window: viWin)?.label, "Bài thi của tôi")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.heading", in: viVC.view, window: viWin)?.label, "Nộp bài thành công")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.description", in: viVC.view, window: viWin)?.label, "Bài làm của bạn đã được ghi nhận.")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.examTitle", in: viVC.view, window: viWin)?.label, "Rush B")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.metaLine", in: viVC.view, window: viWin)?.label, "HSA · Toán học · Lần 1")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.statusBadge", in: viVC.view, window: viWin)?.label, "Đã chấm")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.submittedAt", in: viVC.view, window: viWin)?.label, "Nộp lúc: 15:17 · 20/11/2026")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.duration", in: viVC.view, window: viWin)?.label, "Thời gian làm bài: 7 phút")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.answered", in: viVC.view, window: viWin)?.label, "Đã trả lời: 2/5 câu")
+
+        let (enWin, enVC) = PlayerViewTestHost.host(
+            PlayerView(attemptId: closedAttempt.attemptId, engineState: state, bodies: closedBodies, locale: .en),
+            size: CGSize(width: 1180, height: 820),
+            style: .dark,
+            sizeClass: .regular,
+            locale: .en
+        )
+        defer { enWin.isHidden = true }
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.backLink", in: enVC.view, window: enWin)?.label, "My exams")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.heading", in: enVC.view, window: enWin)?.label, "Submitted successfully")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.description", in: enVC.view, window: enWin)?.label, "Your submission has been recorded.")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.metaLine", in: enVC.view, window: enWin)?.label, "HSA · Mathematics · Attempt 1")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.statusBadge", in: enVC.view, window: enWin)?.label, "Scored")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.submittedAt", in: enVC.view, window: enWin)?.label, "Submitted at: 15:17 · 20/11/2026")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.duration", in: enVC.view, window: enWin)?.label, "Duration: 7 min")
+        XCTAssertEqual(PlayerViewTestHost.findNode(id: "player.closed.answered", in: enVC.view, window: enWin)?.label, "Answered: 2/5 questions")
+        let (_, darkWidePNG) = try HostedViewInspector.renderPNG(window: enWin, size: CGSize(width: 1180, height: 820))
+        XCTAssertGreaterThan(darkWidePNG.count, 2048)
+    }
 }

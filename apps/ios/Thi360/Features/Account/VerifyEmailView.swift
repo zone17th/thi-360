@@ -7,7 +7,13 @@ struct VerifyEmailView: View {
 
     @Environment(\.brandPalette) private var palette
     @Environment(\.statusPalette) private var statusPalette
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.shellWidth) private var shellWidth
     @Environment(\.scenePhase) private var scenePhase
+
+    private var horizontalPadding: CGFloat {
+        ScreenSpacing.horizontalPadding(horizontalSizeClass: horizontalSizeClass, shellWidth: shellWidth)
+    }
 
     private var locale: AppLocale { preferences.locale }
 
@@ -18,7 +24,8 @@ struct VerifyEmailView: View {
             }
             .frame(maxWidth: 520, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(20)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 20)
         }
         .background(palette.bgPageColor.ignoresSafeArea())
         .navigationTitle(ProfileStrings.text("account.verifyEmail.title", locale: locale))
