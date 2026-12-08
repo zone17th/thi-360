@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   EmptyState,
+  focusRing,
   FormField,
   Input,
   Label,
@@ -223,13 +224,18 @@ function AssignExamsBody({
     setSubmitError(null);
     rotateIdempotencyKey();
     const hadNoSelection = selectedExamIds.length === 0 && selectedBundleIds.length === 0;
+    if (
+      checked &&
+      !selectedExamIds.includes(exam.examId) &&
+      hadNoSelection &&
+      !resultViewTouched &&
+      isResultView(exam.defaultResultView)
+    ) {
+      setResultView(exam.defaultResultView);
+    }
     setSelectedExamIds((prev) => {
       if (checked) {
-        if (prev.includes(exam.examId)) return prev;
-        if (hadNoSelection && !resultViewTouched && isResultView(exam.defaultResultView)) {
-          setResultView(exam.defaultResultView);
-        }
-        return [...prev, exam.examId];
+        return prev.includes(exam.examId) ? prev : [...prev, exam.examId];
       }
       return prev.filter((id) => id !== exam.examId);
     });
@@ -240,13 +246,18 @@ function AssignExamsBody({
     setSubmitError(null);
     rotateIdempotencyKey();
     const hadNoSelection = selectedExamIds.length === 0 && selectedBundleIds.length === 0;
+    if (
+      checked &&
+      !selectedBundleIds.includes(bundle.bundleId) &&
+      hadNoSelection &&
+      !resultViewTouched &&
+      isResultView(bundle.defaultResultView)
+    ) {
+      setResultView(bundle.defaultResultView);
+    }
     setSelectedBundleIds((prev) => {
       if (checked) {
-        if (prev.includes(bundle.bundleId)) return prev;
-        if (hadNoSelection && !resultViewTouched && isResultView(bundle.defaultResultView)) {
-          setResultView(bundle.defaultResultView);
-        }
-        return [...prev, bundle.bundleId];
+        return prev.includes(bundle.bundleId) ? prev : [...prev, bundle.bundleId];
       }
       return prev.filter((id) => id !== bundle.bundleId);
     });
@@ -395,10 +406,12 @@ function AssignExamsBody({
           {hasSelection && (
             <button
               type="button"
-              className="shrink-0 font-medium text-primary-text hover:underline"
+              className={cn("shrink-0 rounded-sm font-medium text-primary-text hover:underline", focusRing)}
               onClick={() => {
                 setSelectedExamIds([]);
                 setSelectedBundleIds([]);
+                setExamError(null);
+                setSubmitError(null);
                 rotateIdempotencyKey();
               }}
               disabled={mutation.isPending}
@@ -471,7 +484,7 @@ function AssignExamsBody({
                         <span data-exam-content className="truncate font-semibold text-text">
                           {bundle.name}
                         </span>
-                        <Chip variant="tag" className="h-5 px-2 text-caption">
+                        <Chip variant="tag" className="h-auto min-h-6 px-2.5 py-0.5 text-caption">
                           {t("assignExamsDialog.bundleTag")}
                         </Chip>
                       </span>
@@ -486,7 +499,10 @@ function AssignExamsBody({
                           .join(" · ")}
                       </span>
                       {memberSummary && (
-                        <span className="line-clamp-1 text-caption text-text-secondary">
+                        <span
+                          title={memberSummary}
+                          className="line-clamp-1 text-caption text-text-secondary"
+                        >
                           {t("assignExamsDialog.bundleIncludes", { items: memberSummary })}
                         </span>
                       )}

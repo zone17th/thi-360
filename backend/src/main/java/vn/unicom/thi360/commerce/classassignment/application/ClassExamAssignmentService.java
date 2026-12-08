@@ -362,7 +362,10 @@ public class ClassExamAssignmentService {
                         .findServing(snapItem.examId())
                         .orElseThrow(() -> new ConflictException(
                                 "CLASS_BUNDLE_UNAVAILABLE", messages.get("CLASS_BUNDLE_UNAVAILABLE")));
-                if (!"PUBLISHED".equals(serving.status()) || serving.version() == null) {
+                if (!"PUBLISHED".equals(serving.status())
+                        || serving.version() == null
+                        || serving.version().code() == null
+                        || serving.version().name() == null) {
                     throw new ConflictException(
                             "CLASS_BUNDLE_UNAVAILABLE", messages.get("CLASS_BUNDLE_UNAVAILABLE"));
                 }
@@ -382,7 +385,10 @@ public class ClassExamAssignmentService {
             ServingExam serving = publishedExamPort
                     .findServing(examId)
                     .orElseThrow(() -> new NotFoundException("EXAM_NOT_FOUND", messages.get("EXAM_NOT_FOUND")));
-            if (!"PUBLISHED".equals(serving.status()) || serving.version() == null) {
+            if (!"PUBLISHED".equals(serving.status())
+                    || serving.version() == null
+                    || serving.version().code() == null
+                    || serving.version().name() == null) {
                 throw new ConflictException("EXAM_NOT_PUBLISHED", messages.get("EXAM_NOT_PUBLISHED"));
             }
             targetsByExam.putIfAbsent(

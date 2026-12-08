@@ -388,7 +388,7 @@ describe("ClassExamAssignmentsSection (UNI-2774)", () => {
       within(dialog).getByRole("checkbox", { name: /^Đề luyện tập HSA FULL số 01/ }),
     );
     expect(
-      within(dialog).getByText("Đã chọn 1 bộ đề, 1 bài thi (2 bài thi)"),
+      within(dialog).getByText("Đã chọn 1 bộ đề, 1 bài thi lẻ (tổng 2 bài thi)"),
     ).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Giao 2 bài thi" }));
@@ -410,5 +410,45 @@ describe("ClassExamAssignmentsSection (UNI-2774)", () => {
     expect(
       await within(assignmentsTable).findAllByText("Bộ đề BDL-HSA-01 · Bộ đề luyện thi HSA tổng hợp"),
     ).toHaveLength(2);
+  });
+
+  it("hien thi nguon bo de tren khung hep (the) va bo chon xoa loi chon bai", async () => {
+    const user = userEvent.setup();
+    const deps = makeDeps({
+      listClassExamAssignments: vi.fn(async () => [
+        {
+          ...ACTIVE_ASSIGNMENT,
+          bundleId: ASSIGNABLE_BUNDLES[0]!.bundleId,
+          bundleCode: ASSIGNABLE_BUNDLES[0]!.code,
+          bundleName: ASSIGNABLE_BUNDLES[0]!.name,
+        },
+      ]),
+      listAssignableClassBundles: vi.fn(async () => ASSIGNABLE_BUNDLES),
+    });
+
+    renderDetail(deps);
+
+    const assignButtons = await screen.findAllByRole("button", { name: "Giao bài thi" });
+    await user.click(assignButtons[0]!);
+
+    const dialog = await screen.findByRole("dialog", { name: /Giao bài thi cho lớp LOP-HSA-01/ });
+    expect(await within(dialog).findByText("Bộ đề luyện thi HSA tổng hợp")).toBeInTheDocument();
+
+    // Bấm Giao khi chưa chọn gì -> hiện lỗi yêu cầu chọn bài thi hoặc bộ đề
+    await user.click(within(dialog).getByRole("button", { name: "Giao bài thi" }));
+    expect(
+      within(dialog).getByText("Vui lòng chọn ít nhất một bài thi hoặc bộ đề để giao."),
+    ).toBeInTheDocument();
+
+    // Chọn bộ đề rồi bấm Bỏ chọn -> xóa cả lựa chọn lẫn lỗi
+    await user.click(
+      within(dialog).getByRole("checkbox", { name: /Bộ đề luyện thi HSA tổng hợp/ }),
+    );
+    expect(within(dialog).getByText("Đã chọn 1 bộ đề (2 bài thi)")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Bỏ chọn" }));
+    expect(within(dialog).getByText("Đã chọn 0 bài thi")).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Vui lòng chọn ít nhất một bài thi hoặc bộ đề để giao."),
+    ).not.toBeInTheDocument();
   });
 });

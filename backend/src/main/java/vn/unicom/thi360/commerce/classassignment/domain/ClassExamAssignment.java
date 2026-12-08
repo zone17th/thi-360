@@ -154,6 +154,11 @@ public class ClassExamAssignment {
         this.examVersionNo = examVersionNo;
         this.examCode = Objects.requireNonNull(examCode, "examCode must not be null");
         this.examName = Objects.requireNonNull(examName, "examName must not be null");
+        boolean allBundleNull = bundleId == null && bundleCode == null && bundleName == null;
+        boolean allBundlePresent = bundleId != null && bundleCode != null && bundleName != null;
+        if (!allBundleNull && !allBundlePresent) {
+            throw new IllegalArgumentException("bundleId, bundleCode, and bundleName must either all be null or all be non-null");
+        }
         this.bundleId = bundleId;
         this.bundleCode = bundleCode;
         this.bundleName = bundleName;

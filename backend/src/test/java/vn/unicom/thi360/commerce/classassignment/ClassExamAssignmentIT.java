@@ -560,7 +560,8 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         assertThat(activeBundle).isNotNull();
         assertThat(activeBundle.path("activeInClass").asBoolean()).isTrue();
 
-        // Revoking one member exam flips bundle activeInClass back to false
+        // Revoking one member exam flips bundle activeInClass back to false, removes unused exam1 from student1,
+        // and prevents newly added members from receiving the revoked exam while still granting active ones
         mockMvc.perform(post(
                                 "/api/v1/admin/classes/{classId}/exam-assignments/{assignmentId}/revoke",
                                 classId,
@@ -569,6 +570,11 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\":\"Thu hồi 1 bài trong bộ\"}"))
                 .andExpect(status().isOk());
+
+        assertThat(myExams(student1)).hasSize(2);
+        UUID student3 = createStudent("bdl3." + sfx);
+        addMembers(classId, List.of(student3));
+        assertThat(myExams(student3)).hasSize(2);
 
         JsonNode bundlesAfterRevoke = mapper.readTree(mockMvc.perform(
                         get("/api/v1/admin/classes/{classId}/assignable-bundles", classId)
@@ -585,6 +591,31 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         }
         assertThat(partiallyActiveBundle).isNotNull();
         assertThat(partiallyActiveBundle.path("activeInClass").asBoolean()).isFalse();
+
+        // Assigning two overlapping published bundles in one request deduplicates shared member exams
+        UUID secondBundleId = createAndPublishBundle(
+                "BDL-PUB2-" + sfx, "Bộ đề HSA mở rộng", List.of(exam2, exam3));
+        UUID class2Id = createClass("CLS-BDL2-" + sfx, "Lớp bộ đề trùng bài");
+        UUID student4 = createStudent("bdl4." + sfx);
+        addMembers(class2Id, List.of(student4));
+
+        MvcResult overlapRes = mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", class2Id)
+                        .with(asUser(Permissions.CLASS_MODIFY))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "bundleIds": ["%s", "%s"],
+                                  "attemptsGranted": 1,
+                                  "resultView": "SCORE_AND_ANSWERS"
+                                }
+                                """.formatted(publishedBundleId, secondBundleId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        JsonNode overlapJson = mapper.readTree(overlapRes.getResponse().getContentAsString());
+        assertThat(overlapJson.path("assignments")).hasSize(3);
+        assertThat(overlapJson.path("totalGrantsCreated").asInt()).isEqualTo(3);
+        assertThat(myExams(student4)).hasSize(3);
     }
 
     private UUID createBundleDraft(String code, String name, List<UUID> examIds) throws Exception {

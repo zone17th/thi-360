@@ -1293,7 +1293,7 @@
       "searchPlaceholder": "Tìm theo mã hoặc tên bài thi, bộ đề",
       "selectedBundlesOnly": "Đã chọn {bundleCount, number} bộ đề ({examCount, number} bài thi)",
       "selectedCount": "Đã chọn {count, number} bài thi",
-      "selectedMixed": "Đã chọn {bundleCount, number} bộ đề, {singleCount, number} bài thi ({examCount, number} bài thi)",
+      "selectedMixed": "Đã chọn {bundleCount, number} bộ đề, {singleCount, number} bài thi lẻ (tổng {examCount, number} bài thi)",
       "submit": "Giao {count, number} bài thi",
       "submitEmpty": "Giao bài thi",
       "success": "Đã giao {examCount, number} bài thi ({grants, number} lượt cấp cho học viên).",
