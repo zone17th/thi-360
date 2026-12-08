@@ -1,11 +1,40 @@
-import type { ScoringRule } from "./types";
+import type { ScoringBlockPoint, ScoringRule } from "./types";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 type FormatNumber = (value: number) => string;
 
+/** Hiển thị danh sách điểm thực tế từng khối, vd. "5 × 0,8 · 1 × 2 · 1 × 4". */
+export function formatBlockPoints(blockPoints: readonly ScoringBlockPoint[], n: FormatNumber): string {
+  return blockPoints.map((bp) => `${bp.questionCount} × ${n(bp.pointsPerQuestion)}`).join(" · ");
+}
+
+/** Hiển thị gọn các mức điểm phân biệt trong ô, vd. "0,8 / 2 / 4". */
+export function formatDistinctBlockPoints(blockPoints: readonly ScoringBlockPoint[], n: FormatNumber): string {
+  const seen = new Set<number>();
+  const parts: string[] = [];
+  for (const bp of blockPoints) {
+    if (seen.has(bp.pointsPerQuestion)) continue;
+    seen.add(bp.pointsPerQuestion);
+    parts.push(n(bp.pointsPerQuestion));
+  }
+  return parts.join(" / ");
+}
+
 /** Một dòng mô tả ngắn gọn của quy tắc chấm điểm (UNI-1744 v2). */
-export function ruleSummary(rule: ScoringRule | null, t: Translate, n: FormatNumber): string {
+export function ruleSummary(
+  rule: ScoringRule | null,
+  t: Translate,
+  n: FormatNumber,
+  blockPoints?: readonly ScoringBlockPoint[],
+): string {
   if (!rule?.mode) return t("summary.none");
+  if (blockPoints && blockPoints.length > 0) {
+    const breakdown = formatBlockPoints(blockPoints, n);
+    if (rule.mode === "MANUAL") {
+      return t("summary.MANUAL_BLOCKS", { breakdown });
+    }
+    return t("summary.BLOCKS_BREAKDOWN", { mode: t(`modes.${rule.mode}`), breakdown });
+  }
   const value = (amount: number | null | undefined) => (amount === null || amount === undefined ? t("summary.unset") : n(amount));
   switch (rule.mode) {
     case "FIXED_POINTS":

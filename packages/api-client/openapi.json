@@ -10318,12 +10318,38 @@
         },
         "type" : "object"
       },
+      "ExamScoringBlockPoint" : {
+        "description" : "Điểm thực tế của một khối khi ô PART_TOTAL giữ nguyên điểm khác nhau từng khối khớp tổng",
+        "properties" : {
+          "blockId" : {
+            "type" : "string"
+          },
+          "blockName" : {
+            "type" : "string"
+          },
+          "pointsPerQuestion" : {
+            "type" : "number"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "blockId", "pointsPerQuestion" ],
+        "type" : "object"
+      },
       "ExamScoringCell" : {
         "description" : "Một dòng điểm cấp phần × dạng câu trong bảng điểm môn/phần đang chọn",
         "properties" : {
           "blockIds" : {
             "items" : {
               "type" : "string"
+            },
+            "type" : "array"
+          },
+          "blockPoints" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExamScoringBlockPoint"
             },
             "type" : "array"
           },

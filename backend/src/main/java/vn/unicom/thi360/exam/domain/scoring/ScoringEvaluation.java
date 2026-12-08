@@ -62,6 +62,10 @@ public final class ScoringEvaluation {
         }
     }
 
+    /** Điểm thực tế của từng khối trong ô (khi ô {@code PART_TOTAL} giữ nguyên điểm khác nhau giữa các khối khớp tổng). */
+    public record BlockPoint(String blockId, String blockName, int questionCount, BigDecimal pointsPerQuestion) {
+    }
+
     /** Một ô {@code (phần, môn, dạng câu)} sau khi đánh giá. */
     public record EvaluatedCell(
             ScoringPositions.Cell cell,
@@ -79,7 +83,12 @@ public final class ScoringEvaluation {
             String source,
             boolean needsReview,
             ExamScoringSheet.Fingerprint previous,
-            List<Issue> issues) {
+            List<Issue> issues,
+            List<BlockPoint> blockPoints) {
+
+        public EvaluatedCell {
+            blockPoints = blockPoints == null ? List.of() : List.copyOf(blockPoints);
+        }
 
         public boolean isOverridden() {
             return level == Level.PART_OVERRIDE || level == Level.SUBJECT_OVERRIDE;
@@ -91,6 +100,11 @@ public final class ScoringEvaluation {
 
         public boolean blocking() {
             return issues.stream().anyMatch(Issue::blocking);
+        }
+
+        /** Ô {@code PART_TOTAL} đang giữ nguyên điểm khác nhau từng khối khớp đúng tổng phần thay vì chia đều. */
+        public boolean preservesBlockPoints() {
+            return !blockPoints.isEmpty();
         }
     }
 
@@ -162,10 +176,15 @@ public final class ScoringEvaluation {
         String kindCode = ctx.kindCode() != null ? ctx.kindCode()
                 : (effective.source() == null ? null : effective.source().kindCode());
 
+        List<ScoringPositions.Position> positions = ScoringPositions.of(doc);
+        Map<String, ScoringPositions.Position> posByBlock = new LinkedHashMap<>();
+        for (ScoringPositions.Position pos : positions) {
+            posByBlock.put(pos.blockId(), pos);
+        }
         List<ScoringPositions.Cell> rawCells = ScoringPositions.cells(doc);
         List<EvaluatedCell> evaluatedCells = new ArrayList<>(rawCells.size());
         for (ScoringPositions.Cell cell : rawCells) {
-            evaluatedCells.add(evaluateCell(cell, effective, effectiveCatalog, kindCode));
+            evaluatedCells.add(evaluateCell(cell, effective, effectiveCatalog, kindCode, posByBlock));
         }
 
         SetupMode setupMode = resolveSetupMode(kindCode, rawCells);
@@ -181,7 +200,7 @@ public final class ScoringEvaluation {
                 }
                 defaultCellMaxByKey = map;
             } else {
-                defaultCellMaxByKey = computeDefaultTotals(doc, ctx.defaultSheet(), effectiveCatalog, kindCode);
+                defaultCellMaxByKey = computeDefaultTotals(doc, ctx.defaultSheet(), effectiveCatalog, kindCode, posByBlock);
             }
         }
 
@@ -197,7 +216,7 @@ public final class ScoringEvaluation {
         Map<String, ScoringRule> rulesByBlock = new LinkedHashMap<>();
         Map<String, BigDecimal> pointsByBlock = new LinkedHashMap<>();
         Map<String, ScoringStatus> statusByBlock = new LinkedHashMap<>();
-        for (ScoringPositions.Position pos : ScoringPositions.of(doc)) {
+        for (ScoringPositions.Position pos : positions) {
             ResolvedForBlock resolved = resolveForPosition(pos, effective, effectiveCatalog, kindCode, evaluatedCells);
             if (resolved.rule() != null) rulesByBlock.put(pos.blockId(), resolved.rule());
             pointsByBlock.put(pos.blockId(), resolved.perStructureQuestion());
@@ -289,7 +308,7 @@ public final class ScoringEvaluation {
     }
 
     private static EvaluatedCell evaluateCell(ScoringPositions.Cell cell, ExamScoringSheet sheet,
-            ScoringCatalog catalog, String kindCode) {
+            ScoringCatalog catalog, String kindCode, Map<String, ScoringPositions.Position> posByBlock) {
         ScoringCatalog.ResolvedDefault kindDef = catalog.resolve(kindCode, cell.questionType());
         ExamScoringSheet.Override partSubjectOv = cell.subjectCode() != null
                 ? sheet.findOverride(ExamScoringSheet.OverrideScope.PART, cell.partId(), cell.subjectCode(),
@@ -348,7 +367,15 @@ public final class ScoringEvaluation {
             source = "Quy tắc chung của bài";
         }
 
-        ScoringRule effectiveRule = applyPartTotal(baseRule, inputMode, partTotal, cell.requiredCount());
+        List<BlockPoint> preserved = preservedBlockPoints(cell, posByBlock, baseRule, inputMode, partTotal);
+        ScoringRule effectiveRule;
+        if (!preserved.isEmpty()) {
+            BigDecimal maxBlockPts = preserved.stream().map(BlockPoint::pointsPerQuestion)
+                    .max(BigDecimal::compareTo).orElse(null);
+            effectiveRule = applyBlockPoints(baseRule, maxBlockPts);
+        } else {
+            effectiveRule = applyPartTotal(baseRule, inputMode, partTotal, cell.requiredCount());
+        }
         if (status == null) {
             status = effectiveRule != null && effectiveRule.missingValues().isEmpty()
                     ? ScoringStatus.CONVENTION : ScoringStatus.UNDEFINED;
@@ -374,11 +401,69 @@ public final class ScoringEvaluation {
         ExamScoringSheet.Fingerprint prev = track == null ? null : track.previous();
 
         List<Issue> issues = cell.omitted() ? List.of()
-                : cellIssues(cell, effectiveRule, status, needsReview, inputMode, partTotal);
+                : cellIssues(cell, effectiveRule, status, needsReview, inputMode, partTotal, !preserved.isEmpty());
 
         return new EvaluatedCell(cell, chosen, kindDef, effectiveRule, level, tplCode, tplName,
                 inputMode, partTotal, maxPerQ == null ? null : plain(maxPerQ), cellMax,
-                status, source, needsReview, prev, issues);
+                status, source, needsReview, prev, issues, preserved);
+    }
+
+    /**
+     * Khi ô dùng {@code PART_TOTAL} và gồm nhiều khối active có điểm khác nhau mà tổng hiện tại của chúng đã bằng đúng
+     * {@code partTotal} (vd. Văn THPTQG 5×0,8 + 1×2 + 1×4 = 10), giữ nguyên điểm từng khối thay vì chia đều; chỉ chia
+     * đều lại khi người soạn đổi {@code partTotal} khác tổng hiện tại.
+     */
+    private static List<BlockPoint> preservedBlockPoints(ScoringPositions.Cell cell,
+            Map<String, ScoringPositions.Position> posByBlock, ScoringRule baseRule,
+            ExamScoringSheet.InputMode inputMode, BigDecimal partTotal) {
+        if (cell.omitted() || baseRule == null || inputMode != ExamScoringSheet.InputMode.PART_TOTAL
+                || partTotal == null || partTotal.signum() <= 0 || !ScoringDefaults.supportsPartTotal(baseRule.mode())) {
+            return List.of();
+        }
+        List<BlockPoint> items = new ArrayList<>();
+        Set<BigDecimal> distinct = new LinkedHashSet<>();
+        ExactFraction sum = ExactFraction.ZERO;
+        int totalCount = 0;
+        for (String blockId : cell.blockIds()) {
+            ScoringPositions.Position pos = posByBlock.get(blockId);
+            if (pos == null || pos.omitted()) continue;
+            BigDecimal raw = pos.block().requiredPointsPerQuestion();
+            Integer count = pos.scoredCount();
+            if (raw == null || raw.signum() <= 0 || count == null || count <= 0) {
+                return List.of();
+            }
+            BigDecimal perQ = pos.block().questionType() == QuestionType.CLOZE
+                    && pos.unitsPerQuestion() != null && pos.unitsPerQuestion() > 0
+                    ? plain(raw.multiply(BigDecimal.valueOf(pos.unitsPerQuestion())))
+                    : plain(raw);
+            items.add(new BlockPoint(pos.blockId(), pos.block().name(), count, perQ));
+            distinct.add(perQ);
+            sum = sum.add(ExactFraction.of(perQ).multiply(count));
+            totalCount += count;
+        }
+        if (items.size() < 2 || distinct.size() < 2 || totalCount != cell.requiredCount()) {
+            return List.of();
+        }
+        if (sum.toDecimal().compareTo(partTotal) != 0) {
+            return List.of();
+        }
+        return List.copyOf(items);
+    }
+
+    static ScoringRule applyBlockPoints(ScoringRule rule, BigDecimal points) {
+        if (rule == null || points == null) return rule;
+        BigDecimal value = plain(points);
+        if (rule.mode() == ScoringMode.PER_UNIT) {
+            return new ScoringRule(rule.mode(), value, null, rule.levels(), rule.multiAnswer(),
+                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+        }
+        if (rule.mode() == ScoringMode.MULTI_ANSWER && rule.multiAnswer() != null) {
+            ScoringRule.MultiAnswerConfig scaled = scaleMultiAnswer(rule.multiAnswer(), rule.maxPerQuestion(1), value);
+            return new ScoringRule(rule.mode(), value, rule.unitPoints(), rule.levels(), scaled,
+                    rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
+        }
+        return new ScoringRule(rule.mode(), value, rule.unitPoints(), rule.levels(), rule.multiAnswer(),
+                rule.partMaxPoints(), rule.wrongPoints(), rule.blankPoints(), rule.children());
     }
 
     static ScoringRule applyPartTotal(ScoringRule rule, ExamScoringSheet.InputMode inputMode, BigDecimal partTotal,
@@ -453,7 +538,8 @@ public final class ScoringEvaluation {
     }
 
     private static List<Issue> cellIssues(ScoringPositions.Cell cell, ScoringRule rule, ScoringStatus status,
-            boolean needsReview, ExamScoringSheet.InputMode inputMode, BigDecimal partTotal) {
+            boolean needsReview, ExamScoringSheet.InputMode inputMode, BigDecimal partTotal,
+            boolean preservesBlockPoints) {
         List<Issue> issues = new ArrayList<>();
         String key = cell.cellKey();
         if (rule == null) {
@@ -495,8 +581,8 @@ public final class ScoringEvaluation {
                 issues.add(new Issue("SCORING_MAX_NOT_POSITIVE", key, "points", true, List.of()));
             }
         }
-        if (inputMode == ExamScoringSheet.InputMode.PART_TOTAL && partTotal != null && cell.requiredCount() > 0
-                && !splitExact(partTotal, cell.requiredCount())) {
+        if (!preservesBlockPoints && inputMode == ExamScoringSheet.InputMode.PART_TOTAL && partTotal != null
+                && cell.requiredCount() > 0 && !splitExact(partTotal, cell.requiredCount())) {
             issues.add(new Issue("SCORING_TOTAL_SPLIT_INEXACT", key, "partTotal", false,
                     List.of(partTotal.toPlainString(), String.valueOf(cell.requiredCount()))));
         }
@@ -577,7 +663,7 @@ public final class ScoringEvaluation {
 
         QuestionType type = ScoringPositions.effectiveCellType(pos);
         EvaluatedCell cell = findCellFor(pos.partId(), pos.subjectCode(), type, cells);
-        ScoringRule rule = cell != null ? cell.effectiveRule()
+        ScoringRule rule = cell != null ? ruleForBlock(pos, cell)
                 : resolveDirect(pos.partId(), pos.subjectCode(), type, sheet, catalog, kindCode);
         ScoringStatus status = cell != null ? cell.status() : ScoringStatus.CONVENTION;
         if (rule == null) return new ResolvedForBlock(null, null, status);
@@ -585,6 +671,17 @@ public final class ScoringEvaluation {
         BigDecimal maxPerQ = rule.maxPerQuestion(pos.unitsPerQuestion());
         BigDecimal perStructure = perStructureQuestion(pos, rule, maxPerQ);
         return new ResolvedForBlock(rule, perStructure, status);
+    }
+
+    private static ScoringRule ruleForBlock(ScoringPositions.Position pos, EvaluatedCell cell) {
+        if (!pos.omitted() && cell.preservesBlockPoints() && cell.effectiveRule() != null) {
+            for (BlockPoint bp : cell.blockPoints()) {
+                if (Objects.equals(bp.blockId(), pos.blockId())) {
+                    return applyBlockPoints(cell.effectiveRule(), bp.pointsPerQuestion());
+                }
+            }
+        }
+        return cell.effectiveRule();
     }
 
     private static EvaluatedCell findCellFor(String partId, String subjectCode, QuestionType type,
@@ -637,10 +734,11 @@ public final class ScoringEvaluation {
     }
 
     private static Map<String, BigDecimal> computeDefaultTotals(ExamStructureDocument doc,
-            ExamScoringSheet defaultSheet, ScoringCatalog catalog, String kindCode) {
+            ExamScoringSheet defaultSheet, ScoringCatalog catalog, String kindCode,
+            Map<String, ScoringPositions.Position> posByBlock) {
         Map<String, BigDecimal> map = new LinkedHashMap<>();
         for (ScoringPositions.Cell cell : ScoringPositions.cells(doc)) {
-            EvaluatedCell ec = evaluateCell(cell, defaultSheet, catalog, kindCode);
+            EvaluatedCell ec = evaluateCell(cell, defaultSheet, catalog, kindCode, posByBlock);
             if (!cell.omitted() && ec.cellMax() != null) {
                 map.put(cellUniqueKey(cell), ec.cellMax());
             }

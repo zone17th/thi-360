@@ -47,20 +47,30 @@ class V202612081611ExamScoringV2MigrateTest {
                 }
                 """);
 
-        ExamScoringSheet migrated = V202612081611__ExamScoringV2Migrate.convertLegacySheet(
-                legacy, doc, "THPTQG", CATALOG);
+        V202612081611__ExamScoringV2Migrate.ConversionResult converted =
+                V202612081611__ExamScoringV2Migrate.convertLegacy(legacy, doc, "THPTQG", CATALOG);
+        ExamScoringSheet migrated = converted.sheet();
+        ExamStructureDocument migratedDoc = converted.applyTo(doc);
 
         ExamScoringSheet.Override p1Ov = migrated.findOverride(
                 ExamScoringSheet.OverrideScope.PART, "p1", "TOAN", QuestionType.SINGLE_CHOICE).orElseThrow();
         assertThat(p1Ov.inputMode()).isEqualTo(ExamScoringSheet.InputMode.PART_TOTAL);
         assertThat(p1Ov.partTotal()).isEqualByComparingTo("3.5");
+        assertThat(converted.preservedBlockPoints())
+                .containsEntry("b1", new BigDecimal("0.5"))
+                .containsEntry("b2", new BigDecimal("0.25"));
 
         ExamScoringSheet.ReviewTrack p2Track = migrated.findTrack("p2", "TOAN", QuestionType.TRUE_FALSE).orElseThrow();
         assertThat(p2Track.isNeedsReview()).isTrue();
 
-        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(doc, migrated, CATALOG,
+        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(migratedDoc, migrated, CATALOG,
                 ScoringEvaluation.Context.minimal("THPTQG"));
         assertThat(eval.cells().get(0).cellMax()).isEqualByComparingTo("3.5");
+        assertThat(eval.cells().get(0).preservesBlockPoints()).isTrue();
+        assertThat(eval.rulesByBlock().get("b1").points()).isEqualByComparingTo("0.5");
+        assertThat(eval.rulesByBlock().get("b2").points()).isEqualByComparingTo("0.25");
+        assertThat(eval.pointsByBlock().get("b1")).isEqualByComparingTo("0.5");
+        assertThat(eval.pointsByBlock().get("b2")).isEqualByComparingTo("0.25");
         assertThat(eval.cells().get(1).needsReview()).isTrue();
         assertThat(eval.blocking()).isTrue();
     }

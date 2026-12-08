@@ -363,4 +363,99 @@ describe("ScoringEditor 3-column UI (UNI-1744 v2)", () => {
     const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
     expect(container.textContent ?? "").not.toMatch(VIETNAMESE);
   });
+
+  it("ô PART_TOTAL Văn THPTQG hiển thị điểm từng khối thực tế (0,8 / 2 / 4), không ghi 1,43", async () => {
+    const user = userEvent.setup();
+    const base = thptqgMathScoring();
+    const manual1 = rule({ mode: "MANUAL", points: 1 });
+    const manual4 = rule({ mode: "MANUAL", points: 4 });
+    const blockPoints = [
+      { blockId: "b1", blockName: "Đọc hiểu", questionCount: 5, pointsPerQuestion: 0.8 },
+      { blockId: "b2", blockName: "Đoạn văn", questionCount: 1, pointsPerQuestion: 2 },
+      { blockId: "b3", blockName: "Bài văn", questionCount: 1, pointsPerQuestion: 4 },
+    ];
+    const litScoring: ExamScoring = {
+      ...base,
+      kindDefaults: [
+        {
+          questionType: "ESSAY",
+          rule: manual1,
+          ruleTemplateCode: null,
+          ruleTemplateName: null,
+          status: "OFFICIAL",
+          source: "Bộ GD&ĐT 2025",
+          usedByUnitCount: 1,
+          overriddenUnitCount: 1,
+          revision: 1,
+        },
+      ],
+      units: [
+        {
+          ...base.units[0]!,
+          unitId: "VAN",
+          name: "Ngữ văn",
+          subjectCodes: ["VAN"],
+          questionCount: 7,
+          actualTotal: 10,
+          targetScale: 10,
+        },
+      ],
+      cells: [
+        {
+          ...base.cells[0]!,
+          cellKey: "p1|VAN|ESSAY",
+          unitId: "VAN",
+          partId: "p1",
+          partName: "Ngữ văn",
+          subjectCode: "VAN",
+          questionType: "ESSAY",
+          requiredCount: 7,
+          onPaperCount: 7,
+          blockIds: ["b1", "b2", "b3"],
+          effectiveRule: manual4,
+          defaultRule: manual1,
+          level: "PART_OVERRIDE",
+          inputMode: "PART_TOTAL",
+          partTotal: 10,
+          maxPerQuestion: 4,
+          cellMax: 10,
+          overridden: true,
+          blockPoints,
+        },
+      ],
+      overrides: [
+        {
+          scope: "PART",
+          partId: "p1",
+          subjectCode: "VAN",
+          questionType: "ESSAY",
+          rule: rule({ mode: "MANUAL", points: null }),
+          ruleTemplateCode: null,
+          inputMode: "PART_TOTAL",
+          partTotal: 10,
+          status: "OFFICIAL",
+          source: "THPTQG_LITERATURE_2025",
+        },
+      ],
+    };
+
+    renderWithProviders(
+      <ScoringEditor exam={MOCK_EXAM} scoring={litScoring} canEdit onConflict={vi.fn()} onSaved={vi.fn()} />,
+    );
+
+    const essayRow = screen.getByTestId("scoring-cell-ESSAY");
+    expect(essayRow).toHaveTextContent("5 × 0,8 · 1 × 2 · 1 × 4");
+    expect(essayRow).not.toHaveTextContent("1,43");
+
+    // Chuyển sang chế độ nhập Tổng điểm phần -> hiển thị 0,8 / 2 / 4 thay vì ≈ 1,43
+    await user.click(within(screen.getByTestId("scoring-input-mode-toggle")).getByRole("button", { name: /Tổng điểm phần/i }));
+    expect(essayRow).toHaveTextContent("0,8 / 2 / 4");
+    expect(essayRow).not.toHaveTextContent("1,43");
+
+    // Mở ngăn sửa quy tắc -> hiển thị ghi chú giữ nguyên điểm từng câu, không cảnh báo chia không hết 1,43
+    await user.click(screen.getByTestId("edit-cell-ESSAY"));
+    const drawer = screen.getByTestId("scoring-rule-drawer");
+    expect(drawer).toHaveTextContent("5 × 0,8 · 1 × 2 · 1 × 4");
+    expect(drawer).not.toHaveTextContent("1,43");
+  });
 });

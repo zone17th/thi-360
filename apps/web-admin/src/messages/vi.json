@@ -6423,6 +6423,7 @@
         "onPaperNote": "Trên đề {total} câu",
         "inlinePartTotalAria": "Tổng điểm {part} — {type}",
         "eachShort": "≈ {each} đ/câu",
+        "blockPointsShort": "{points} đ/câu",
         "totalRow": "Tổng điểm {name}",
         "scaleLabel": "Thang {scale}",
         "diff": "Chênh {diff} điểm"
@@ -6503,6 +6504,8 @@
         "multiPolicyDeduct": "trừ {penalty}/lựa chọn sai",
         "IRT": "Quy đổi IRT · tối đa {max} điểm/phần",
         "MANUAL": "Chấm tay · tối đa {points} đ/câu",
+        "MANUAL_BLOCKS": "Chấm tay · {breakdown} đ/câu",
+        "BLOCKS_BREAKDOWN": "{mode} · {breakdown} đ/câu",
         "QUESTION_POINTS": "Theo điểm cũ của câu (dự phòng {points})"
       },
       "drawer": {
@@ -6543,6 +6546,7 @@
         "partTotalHint": "Tự chia đều cho {count} câu của phần này.",
         "splitEach": "Tương ứng mỗi câu {each} điểm.",
         "splitInexact": "Chia không hết: mỗi câu khoảng {each} điểm. Kiểm tra lại trước khi lưu.",
+        "splitPreservedBlocks": "Giữ nguyên điểm từng câu của cấu trúc: {breakdown} đ/câu.",
         "points": "Điểm mỗi câu",
         "allOrNothingPoints": "Điểm khi đúng toàn bộ",
         "wrongDeduct": "Trừ điểm khi sai",

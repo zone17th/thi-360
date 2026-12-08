@@ -97,6 +97,14 @@ public final class ExamScoringApi {
             int missingRuleCount) {
     }
 
+    @Schema(name = "ExamScoringBlockPoint", description = "Điểm thực tế của một khối khi ô PART_TOTAL giữ nguyên điểm khác nhau từng khối khớp tổng")
+    public record BlockPoint(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String blockId,
+            String blockName,
+            int questionCount,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal pointsPerQuestion) {
+    }
+
     @Schema(name = "ExamScoringCell", description = "Một dòng điểm cấp phần × dạng câu trong bảng điểm môn/phần đang chọn")
     public record Cell(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String cellKey,
@@ -131,7 +139,8 @@ public final class ExamScoringApi {
             boolean needsReview,
             Fingerprint fingerprint,
             Fingerprint previous,
-            List<Issue> issues) {
+            List<Issue> issues,
+            List<BlockPoint> blockPoints) {
     }
 
     @Schema(name = "ExamScoringAutoChecks", description = "Kết quả kiểm tra tự động ở cột phải bước 3")

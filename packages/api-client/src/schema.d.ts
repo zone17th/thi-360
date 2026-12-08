@@ -9247,9 +9247,18 @@ export interface components {
             /** Format: int32 */
             undefinedRuleCount?: number;
         };
+        /** @description Điểm thực tế của một khối khi ô PART_TOTAL giữ nguyên điểm khác nhau từng khối khớp tổng */
+        ExamScoringBlockPoint: {
+            blockId: string;
+            blockName?: string;
+            pointsPerQuestion: number;
+            /** Format: int32 */
+            questionCount?: number;
+        };
         /** @description Một dòng điểm cấp phần × dạng câu trong bảng điểm môn/phần đang chọn */
         ExamScoringCell: {
             blockIds?: string[];
+            blockPoints?: components["schemas"]["ExamScoringBlockPoint"][];
             cellKey: string;
             cellMax?: number;
             defaultRule?: components["schemas"]["ScoringRule"];

@@ -6423,6 +6423,7 @@
         "onPaperNote": "{total} on paper",
         "inlinePartTotalAria": "Part total for {part} — {type}",
         "eachShort": "≈ {each}/q",
+        "blockPointsShort": "{points} pts/q",
         "totalRow": "Total — {name}",
         "scaleLabel": "Scale {scale}",
         "diff": "Diff {diff} pts"
@@ -6503,6 +6504,8 @@
         "multiPolicyDeduct": "−{penalty}/wrong",
         "IRT": "IRT scaled · max {max} pts/part",
         "MANUAL": "Manual · max {points} pts/q",
+        "MANUAL_BLOCKS": "Manual · {breakdown} pts/q",
+        "BLOCKS_BREAKDOWN": "{mode} · {breakdown} pts/q",
         "QUESTION_POINTS": "Legacy question points (fallback {points})"
       },
       "drawer": {
@@ -6543,6 +6546,7 @@
         "partTotalHint": "Split evenly across {count} questions in this part.",
         "splitEach": "{each} points per question.",
         "splitInexact": "Doesn't divide evenly: about {each} per question. Check before saving.",
+        "splitPreservedBlocks": "Keeps structure's per-question points: {breakdown} pts/q.",
         "points": "Points per question",
         "allOrNothingPoints": "Points when fully correct",
         "wrongDeduct": "Deduction when wrong",

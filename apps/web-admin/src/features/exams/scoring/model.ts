@@ -3,6 +3,7 @@ import type {
   InputMode,
   MultiAnswerConfig,
   OverrideScope,
+  ScoringBlockPoint,
   ScoringCell,
   ScoringDraft,
   ScoringMode,
@@ -220,6 +221,50 @@ function maxMultiAnswerTables(config: MultiAnswerConfig | null): number | null {
     }
   }
   return best;
+}
+
+/** Kiểm tra ô PART_TOTAL có giữ nguyên điểm khác nhau từng khối khớp tổng hiện tại hay không (vd. Văn THPTQG 0,8/2/4 = 10). */
+export function hasPreservedBlockPoints(
+  cell: Pick<ScoringCell, "blockPoints"> | null | undefined,
+  inputMode: InputMode,
+  partTotal: number | null,
+): boolean {
+  const bps = cell?.blockPoints ?? [];
+  if (inputMode !== "PART_TOTAL" || partTotal === null || bps.length < 2) return false;
+  const distinct = new Set(bps.map((bp) => roundPoints(bp.pointsPerQuestion)));
+  if (distinct.size < 2) return false;
+  const sum = bps.reduce((acc, bp) => acc + bp.pointsPerQuestion * bp.questionCount, 0);
+  return Math.abs(sum - partTotal) <= 1e-6;
+}
+
+/** Áp dụng một mức điểm mỗi câu cụ thể vào quy tắc (dùng cho ô PART_TOTAL giữ nguyên điểm từng khối). */
+export function applyBlockPointsRule(baseRule: ScoringRule | null, points: number | null): ScoringRule | null {
+  if (!baseRule || points === null) return baseRule;
+  const value = roundPoints(points);
+  if (baseRule.mode === "PER_UNIT") {
+    return { ...baseRule, points: value, unitPoints: null };
+  }
+  if (baseRule.mode === "MULTI_ANSWER" && baseRule.multiAnswer) {
+    const oldMax = baseRule.points ?? maxMultiAnswerTables(baseRule.multiAnswer);
+    const tablesEntries = Object.entries(baseRule.multiAnswer.tables);
+    if (tablesEntries.length > 0 && oldMax !== null && oldMax > 0 && value > 0 && Math.abs(oldMax - value) > 1e-9) {
+      const scaledTables: Record<number, (number | null)[]> = {};
+      for (const [k, row] of tablesEntries) {
+        const n = Number(k);
+        scaledTables[n] = row.map((v, idx) => {
+          if (v === null) return null;
+          if (idx === n - 1 && Math.abs(v - oldMax) <= 1e-9) return value;
+          return roundPoints((v * value) / oldMax);
+        });
+      }
+      return {
+        ...baseRule,
+        points: value,
+        multiAnswer: { ...baseRule.multiAnswer, tables: scaledTables },
+      };
+    }
+  }
+  return { ...baseRule, points: value };
 }
 
 /** Áp dụng chế độ Tổng điểm phần vào quy tắc (khớp `ScoringEvaluation.applyPartTotal` ở backend, kể cả quy tỷ lệ bảng nhiều đáp án). */
@@ -486,6 +531,7 @@ export interface LiveCell {
   overridden: boolean;
   needsReview: boolean;
   missing: string[];
+  blockPoints: ScoringBlockPoint[];
 }
 
 export function evaluateLiveCells(scoring: ExamScoring, draft: ScoringDraft): LiveCell[] {
@@ -537,7 +583,14 @@ export function evaluateLiveCells(scoring: ExamScoring, draft: ScoringDraft): Li
       status = "CONVENTION";
     }
 
-    const effectiveRule = applyPartTotalRule(baseRule, inputMode, partTotal, cell.requiredCount);
+    const preserved = hasPreservedBlockPoints(cell, inputMode, partTotal);
+    const preservedList = preserved ? (cell.blockPoints ?? []) : [];
+    const effectiveRule = preserved
+      ? applyBlockPointsRule(
+          baseRule,
+          Math.max(...preservedList.map((bp) => bp.pointsPerQuestion)),
+        )
+      : applyPartTotalRule(baseRule, inputMode, partTotal, cell.requiredCount);
 
     const maxPerQ = maxPerQuestion(effectiveRule, cell.unitsPerQuestion);
     let cellMax: number | null;
@@ -561,6 +614,7 @@ export function evaluateLiveCells(scoring: ExamScoring, draft: ScoringDraft): Li
       overridden: level === "PART_OVERRIDE" || level === "SUBJECT_OVERRIDE",
       needsReview: cell.needsReview && !reviewedSet.has(cell.cellKey),
       missing: effectiveRule ? missingValues(effectiveRule) : ["mode"],
+      blockPoints: preservedList,
     };
   });
 }

@@ -22,6 +22,7 @@ import vn.unicom.thi360.exam.domain.scoring.ScoringCatalog;
 import vn.unicom.thi360.exam.domain.scoring.ScoringDefaults;
 import vn.unicom.thi360.exam.domain.scoring.ScoringPositions;
 import vn.unicom.thi360.exam.domain.scoring.ScoringStatus;
+import vn.unicom.thi360.exam.domain.scoring.ScoringSync;
 import vn.unicom.thi360.exam.spi.ScoringMode;
 import vn.unicom.thi360.exam.spi.ScoringRule;
 import vn.unicom.thi360.exam.spi.ScoringSettings;
@@ -52,24 +53,39 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
                         + "LEFT JOIN catalog.catalog_item k ON k.id = e.kind_item_id");
                 ResultSet rows = read.executeQuery();
                 PreparedStatement update = connection.prepareStatement(
-                        "UPDATE exam.exam_scoring SET sheet = CAST(? AS jsonb) WHERE exam_id = ?")) {
+                        "UPDATE exam.exam_scoring SET sheet = CAST(? AS jsonb) WHERE exam_id = ?");
+                PreparedStatement updateStructure = connection.prepareStatement(
+                        "UPDATE exam.exam_structure SET parts = CAST(? AS jsonb) WHERE exam_id = ?")) {
+            int updatedStructures = 0;
             while (rows.next()) {
                 UUID examId = rows.getObject("exam_id", UUID.class);
                 JsonNode rawSheet = JSON.readTree(rows.getString(2));
                 // Bỏ qua nếu đã là biểu điểm v2 (có overrides và không còn rows/scopeRules).
                 if (!rawSheet.has("rows") && !rawSheet.has("scopeRules")) continue;
-                ExamStructureDocument doc = document(rows.getString(3));
+                String rawParts = rows.getString(3);
+                ExamStructureDocument doc = document(rawParts);
                 String kindCode = rows.getString("kind_code");
-                ExamScoringSheet converted = convertLegacySheet(rawSheet, doc, kindCode, catalog);
+                ConversionResult converted = convertLegacy(rawSheet, doc, kindCode, catalog);
                 migratedExams++;
-                if (converted.tracks().stream().anyMatch(ExamScoringSheet.ReviewTrack::isNeedsReview)) {
+                if (converted.sheet().tracks().stream().anyMatch(ExamScoringSheet.ReviewTrack::isNeedsReview)) {
                     flaggedNeedsReviewExams++;
                 }
-                update.setString(1, JSON.writeValueAsString(converted));
+                update.setString(1, JSON.writeValueAsString(converted.sheet()));
                 update.setObject(2, examId);
                 update.addBatch();
+                if (!converted.preservedBlockPoints().isEmpty()) {
+                    JsonNode updatedParts = applyBlockPointsToParts(JSON.readTree(rawParts),
+                            converted.preservedBlockPoints());
+                    if (updatedParts != null) {
+                        updateStructure.setString(1, JSON.writeValueAsString(updatedParts));
+                        updateStructure.setObject(2, examId);
+                        updateStructure.addBatch();
+                        updatedStructures++;
+                    }
+                }
             }
             update.executeBatch();
+            if (updatedStructures > 0) updateStructure.executeBatch();
         }
         if (migratedExams > 0) {
             log.info("ExamScoringV2Migrate: migrated {} legacy exam scoring sheets ({} flagged needsReview)",
@@ -77,7 +93,23 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
         }
     }
 
+    record ConversionResult(ExamScoringSheet sheet, Map<String, BigDecimal> preservedBlockPoints) {
+        ExamStructureDocument applyTo(ExamStructureDocument doc) {
+            if (preservedBlockPoints.isEmpty()) return doc;
+            return ScoringSync.mapBlocks(doc, block -> {
+                if (Boolean.TRUE.equals(block.omitted())) return block;
+                BigDecimal pts = preservedBlockPoints.get(block.id());
+                return pts == null ? block : ScoringSync.withPoints(block, pts);
+            });
+        }
+    }
+
     static ExamScoringSheet convertLegacySheet(JsonNode raw, ExamStructureDocument doc, String kindCode,
+            ScoringCatalog catalog) throws Exception {
+        return convertLegacy(raw, doc, kindCode, catalog).sheet();
+    }
+
+    static ConversionResult convertLegacy(JsonNode raw, ExamStructureDocument doc, String kindCode,
             ScoringCatalog catalog) throws Exception {
         ExamScoringSheet.Source source = raw.hasNonNull("source")
                 ? JSON.treeToValue(raw.get("source"), ExamScoringSheet.Source.class) : null;
@@ -115,11 +147,13 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
         List<ExamScoringSheet.Override> overrides = new ArrayList<>();
         List<ExamScoringSheet.ReviewTrack> tracks = new ArrayList<>();
         Map<String, Boolean> seenKeys = new LinkedHashMap<>();
+        Map<String, BigDecimal> preservedBlockPoints = new LinkedHashMap<>();
 
         for (ScoringPositions.Cell cell : ScoringPositions.cells(doc)) {
             boolean anyNeedsReview = false;
             boolean anyGroupTotal = false;
             List<ScoringRule> rules = new ArrayList<>();
+            Map<String, BigDecimal> cellBlockPoints = new LinkedHashMap<>();
             ScoringStatus worstStatus = null;
             BigDecimal sumTotal = BigDecimal.ZERO;
             boolean allTotalsKnown = true;
@@ -148,10 +182,18 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
                     if (groupTotal != null) anyGroupTotal = true;
                     BigDecimal eachMax = groupTotal != null && pos != null && pos.scoredCount() != null
                             && pos.scoredCount() > 0
-                            ? groupTotal.divide(BigDecimal.valueOf(pos.scoredCount()), 6,
+                            ? groupTotal.divide(BigDecimal.valueOf(pos.scoredCount()), 10,
                                     java.math.RoundingMode.HALF_UP).stripTrailingZeros()
                             : rule.maxPerQuestion(pos == null ? cell.unitsPerQuestion() : pos.unitsPerQuestion());
                     rules.add(rule);
+                    if (pos != null && !pos.omitted() && eachMax != null && eachMax.signum() > 0) {
+                        BigDecimal perStructure = pos.block().questionType() == vn.unicom.thi360.questionbank.spi.QuestionType.CLOZE
+                                && pos.unitsPerQuestion() != null && pos.unitsPerQuestion() > 0
+                                ? eachMax.divide(BigDecimal.valueOf(pos.unitsPerQuestion()), 10,
+                                        java.math.RoundingMode.HALF_UP).stripTrailingZeros()
+                                : eachMax.stripTrailingZeros();
+                        cellBlockPoints.put(blockId, perStructure);
+                    }
                     if (groupTotal != null) {
                         sumTotal = sumTotal.add(groupTotal);
                     } else if (eachMax != null && pos != null && pos.scoredCount() != null) {
@@ -195,6 +237,9 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
                                 ExamScoringSheet.InputMode.PART_TOTAL, sumTotal.stripTrailingZeros(),
                                 worstStatus != null ? worstStatus : ScoringStatus.CONVENTION,
                                 "Chuyển đổi từ biểu điểm cũ (tổng phần)"));
+                        if (!anyGroupTotal && cellBlockPoints.size() > 1) {
+                            preservedBlockPoints.putAll(cellBlockPoints);
+                        }
                     } else {
                         seenKeys.put(ovKey, Boolean.TRUE);
                         overrides.add(new ExamScoringSheet.Override(
@@ -211,7 +256,53 @@ public class V202612081611__ExamScoringV2Migrate extends BaseJavaMigration {
                     anyNeedsReview ? Boolean.TRUE : null, cell.fingerprint(), null));
         }
 
-        return new ExamScoringSheet(source, examRule, overrides, tracks, settings);
+        return new ConversionResult(new ExamScoringSheet(source, examRule, overrides, tracks, settings),
+                preservedBlockPoints);
+    }
+
+    /** Ghi điểm từng khối của dữ liệu cũ vào JSON cấu trúc (chỉ khi khác hoặc đang thiếu) để PART_TOTAL giữ đúng trọng số từng khối. */
+    private static JsonNode applyBlockPointsToParts(JsonNode root, Map<String, BigDecimal> pointsByBlock) {
+        JsonNode parts = root.isArray() ? root : root.path("parts");
+        if (!parts.isArray()) return null;
+        boolean changed = false;
+        for (JsonNode part : parts) {
+            changed |= patchSections(part.path("sections"), pointsByBlock);
+            changed |= patchSections(part.path("subjectPool"), pointsByBlock);
+            if (part.path("options").isArray()) {
+                for (JsonNode opt : part.path("options")) {
+                    changed |= patchSections(opt.path("sections"), pointsByBlock);
+                    changed |= patchBlocks(opt.path("blocks"), pointsByBlock);
+                }
+            }
+        }
+        return changed ? root : null;
+    }
+
+    private static boolean patchSections(JsonNode sections, Map<String, BigDecimal> pointsByBlock) {
+        if (!sections.isArray()) return false;
+        boolean changed = false;
+        for (JsonNode sec : sections) {
+            changed |= patchBlocks(sec.path("blocks"), pointsByBlock);
+        }
+        return changed;
+    }
+
+    private static boolean patchBlocks(JsonNode blocks, Map<String, BigDecimal> pointsByBlock) {
+        if (!blocks.isArray()) return false;
+        boolean changed = false;
+        for (JsonNode block : blocks) {
+            if (!block.isObject() || block.path("omitted").asBoolean(false)) continue;
+            String id = block.path("id").asText(null);
+            BigDecimal pts = id == null ? null : pointsByBlock.get(id);
+            if (pts == null) continue;
+            JsonNode cur = block.get("requiredPointsPerQuestion");
+            if (cur == null || cur.isNull() || cur.decimalValue().compareTo(pts) != 0) {
+                BigDecimal plain = pts.scale() < 0 ? pts.setScale(0) : pts;
+                ((com.fasterxml.jackson.databind.node.ObjectNode) block).put("requiredPointsPerQuestion", plain);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     private static String matchTemplateCode(ScoringRule rule, ScoringCatalog catalog) {

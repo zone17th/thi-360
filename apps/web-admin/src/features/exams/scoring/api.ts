@@ -230,6 +230,12 @@ function mapCell(c: ApiCell): ScoringCell {
     fingerprint: mapFingerprint(c.fingerprint),
     previous: mapFingerprint(c.previous),
     issues: (c.issues ?? []).map(mapIssue),
+    blockPoints: (c.blockPoints ?? []).map((bp) => ({
+      blockId: bp.blockId,
+      blockName: bp.blockName ?? null,
+      questionCount: bp.questionCount ?? 0,
+      pointsPerQuestion: bp.pointsPerQuestion,
+    })),
   };
 }
 

@@ -273,6 +273,29 @@ class ExamScoringV2IT extends AbstractIntegrationTest {
                 .andReturn().getResponse().getContentAsString());
         String litExamId = litCreated.path("id").asText();
 
+        // Cấu trúc giữ nguyên điểm từng khối 0.8 / 2 / 4 (không bị san phẳng thành 1.428571).
+        JsonNode litStruct = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", litExamId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode litBlocks = litStruct.path("parts").get(0).path("sections").get(0).path("blocks");
+        assertThat(litBlocks.get(0).path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("0.8");
+        assertThat(litBlocks.get(1).path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("2");
+        assertThat(litBlocks.get(2).path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("4");
+
+        // Bước 3 trả blockPoints thực tế 0.8 / 2 / 4, tổng 10, scaleMatched = true.
+        JsonNode litScoring = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/scoring", litExamId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode litCell = litScoring.path("cells").get(0);
+        assertThat(litCell.path("cellMax").decimalValue()).isEqualByComparingTo("10");
+        assertThat(litCell.path("blockPoints")).hasSize(3);
+        assertThat(litCell.path("blockPoints").get(0).path("pointsPerQuestion").decimalValue()).isEqualByComparingTo("0.8");
+        assertThat(litCell.path("blockPoints").get(1).path("pointsPerQuestion").decimalValue()).isEqualByComparingTo("2");
+        assertThat(litCell.path("blockPoints").get(2).path("pointsPerQuestion").decimalValue()).isEqualByComparingTo("4");
+        assertThat(litScoring.path("checks").path("canCompleteStep3").asBoolean()).isTrue();
+
         JsonNode check = mapper.readTree(mockMvc.perform(post("/api/v1/admin/exams/{id}/check", litExamId)
                         .with(asUser(Permissions.EXAM_MODIFY)))
                 .andExpect(status().isOk())
@@ -284,6 +307,39 @@ class ExamScoringV2IT extends AbstractIntegrationTest {
                 assertThat(group.path("issues")).isEmpty();
             }
         }
+
+        // Đổi tổng điểm phần Ngữ văn từ 10 sang 12 -> hệ thống mới chia đều 12/7 cho cả 3 khối.
+        String litPartId = litStruct.path("parts").get(0).path("id").asText();
+        ObjectNode updateLit12 = mapper.createObjectNode()
+                .put("expectedRevision", litScoring.path("revision").asLong());
+        ObjectNode litOv12 = updateLit12.putArray("overrides").addObject()
+                .put("scope", "PART")
+                .put("partId", litPartId)
+                .put("subjectCode", "VAN")
+                .put("questionType", "ESSAY")
+                .put("inputMode", "PART_TOTAL")
+                .put("partTotal", 12)
+                .put("status", "OFFICIAL");
+        litOv12.putObject("rule").put("mode", "MANUAL");
+        JsonNode litScoring12 = mapper.readTree(mockMvc.perform(put("/api/v1/admin/exams/{id}/scoring", litExamId)
+                        .with(asUser(Permissions.EXAM_MODIFY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateLit12.toString()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(litScoring12.path("cells").get(0).path("blockPoints")).isEmpty();
+        assertThat(litScoring12.path("cells").get(0).path("cellMax").decimalValue()).isEqualByComparingTo("12");
+        JsonNode litStruct12 = mapper.readTree(mockMvc.perform(get("/api/v1/admin/exams/{id}/structure", litExamId)
+                        .with(asUser(Permissions.EXAM_VIEW)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode litBlocks12 = litStruct12.path("parts").get(0).path("sections").get(0).path("blocks");
+        assertThat(litBlocks12.get(0).path("requiredPointsPerQuestion").decimalValue())
+                .isEqualByComparingTo("1.7142857143");
+        assertThat(litBlocks12.get(1).path("requiredPointsPerQuestion").decimalValue())
+                .isEqualByComparingTo("1.7142857143");
+        assertThat(litBlocks12.get(2).path("requiredPointsPerQuestion").decimalValue())
+                .isEqualByComparingTo("1.7142857143");
 
         // 2. Chấm thử ô PART_TOTAL 10đ / 7 câu trắc nghiệm đủ 7 câu đúng phải ra đúng 10 (không 9.999997).
         ObjectNode createMcq = mapper.createObjectNode()

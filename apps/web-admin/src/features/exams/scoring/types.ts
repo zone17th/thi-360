@@ -109,6 +109,13 @@ export interface ScoringUnit {
   missingRuleCount: number;
 }
 
+export interface ScoringBlockPoint {
+  blockId: string;
+  blockName: string | null;
+  questionCount: number;
+  pointsPerQuestion: number;
+}
+
 export interface ScoringCell {
   cellKey: string;
   unitId: string;
@@ -142,6 +149,7 @@ export interface ScoringCell {
   fingerprint: ScoringFingerprint | null;
   previous: ScoringFingerprint | null;
   issues: ScoringIssue[];
+  blockPoints?: ScoringBlockPoint[];
 }
 
 export interface AutoChecks {

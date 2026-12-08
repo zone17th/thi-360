@@ -582,4 +582,90 @@ class ScoringScenariosTest {
         assertThat(maScored.divisor()).isEqualTo(7);
         assertThat(maScored.outcome()).isEqualTo(ScoringRules.Outcome.CORRECT);
     }
+
+    @Test
+    void thptqgLiteraturePreservesBlockPointsAndSplitsOnlyWhenPartTotalChanges() {
+        ExamStructureDocument doc = new ExamStructureCodec(MAPPER).read("""
+                {"parts":[{"id":"p1","name":"Ngữ văn","order":1,"questionCount":7,"maxPoints":10,"sections":[
+                  {"id":"s1","subjectCode":"VAN","questionCount":7,"blocks":[
+                    {"id":"b1","name":"Đọc hiểu","questionType":"QUESTION_SET","questionCount":5,"setCount":1,"setSize":5,"childAnswerType":"ESSAY","requiredPointsPerQuestion":0.8},
+                    {"id":"b2","name":"Viết đoạn văn","questionType":"ESSAY","questionCount":1,"requiredPointsPerQuestion":2},
+                    {"id":"b3","name":"Viết bài văn","questionType":"ESSAY","questionCount":1,"requiredPointsPerQuestion":4}
+                  ]}
+                ]}]}
+                """);
+        ExamScoringSheet sheet = ScoringDefaults.fromTemplate(source("THPTQG", "THPTQG_LITERATURE_2025"), doc, STANDARD);
+        ScoringEvaluation.Context ctx = new ScoringEvaluation.Context("THPTQG", "STANDARD", "SUBJECT", dec("10"), sheet);
+
+        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(doc, sheet, STANDARD, ctx);
+        ScoringEvaluation.EvaluatedCell cell = eval.cells().getFirst();
+        assertThat(cell.inputMode()).isEqualTo(ExamScoringSheet.InputMode.PART_TOTAL);
+        assertThat(cell.partTotal()).isEqualByComparingTo("10");
+        assertThat(cell.cellMax()).isEqualByComparingTo("10");
+        assertThat(cell.preservesBlockPoints()).isTrue();
+        assertThat(cell.blockPoints()).extracting(ScoringEvaluation.BlockPoint::pointsPerQuestion)
+                .containsExactly(dec("0.8"), dec("2"), dec("4"));
+        assertThat(cell.issues()).extracting(ScoringEvaluation.Issue::code)
+                .doesNotContain("SCORING_TOTAL_SPLIT_INEXACT");
+        assertThat(eval.checks().scaleMatched()).isTrue();
+        assertThat(eval.checks().canCompleteStep3()).isTrue();
+
+        assertThat(eval.rulesByBlock().get("b1").points()).isEqualByComparingTo("0.8");
+        assertThat(eval.rulesByBlock().get("b2").points()).isEqualByComparingTo("2");
+        assertThat(eval.rulesByBlock().get("b3").points()).isEqualByComparingTo("4");
+
+        // ScoringSync.mirror giữ nguyên 0.8 / 2 / 4 khi tổng khối active đã bằng 10.
+        ExamStructureDocument mirrored = ScoringSync.mirror(doc, sheet, STANDARD, ctx);
+        var blocks = mirrored.parts().getFirst().sections().getFirst().blocks();
+        assertThat(blocks.get(0).requiredPointsPerQuestion()).isEqualByComparingTo("0.8");
+        assertThat(blocks.get(1).requiredPointsPerQuestion()).isEqualByComparingTo("2");
+        assertThat(blocks.get(2).requiredPointsPerQuestion()).isEqualByComparingTo("4");
+
+        // Người soạn đổi partTotal 10 -> 12 (khác tổng cũ) -> chia đều 12/7 cho cả 3 khối.
+        ExamScoringSheet changed = sheet.withOverrides(List.of(new ExamScoringSheet.Override(
+                ExamScoringSheet.OverrideScope.PART, "p1", "VAN", QuestionType.ESSAY,
+                ScoringDefaults.shellForPartTotal(ScoringRule.manual(dec("1"))), null,
+                ExamScoringSheet.InputMode.PART_TOTAL, dec("12"), ScoringStatus.OFFICIAL, "Đổi tổng 12")));
+        ScoringEvaluation.Result eval12 = ScoringEvaluation.evaluate(doc, changed, STANDARD,
+                new ScoringEvaluation.Context("THPTQG", "STANDARD", "SUBJECT", dec("12"), changed));
+        assertThat(eval12.cells().getFirst().preservesBlockPoints()).isFalse();
+        assertThat(eval12.rulesByBlock().get("b1").hasExactSplit()).isTrue();
+        assertThat(eval12.rulesByBlock().get("b1").splitTotal()).isEqualByComparingTo("12");
+        assertThat(eval12.rulesByBlock().get("b1").splitCount()).isEqualTo(7);
+
+        ExamStructureDocument mirrored12 = ScoringSync.mirror(doc, changed, STANDARD,
+                new ScoringEvaluation.Context("THPTQG", "STANDARD", "SUBJECT", dec("12"), changed));
+        var blocks12 = mirrored12.parts().getFirst().sections().getFirst().blocks();
+        BigDecimal expectedEach = ScoringEvaluation.splitTotal(dec("12"), 7);
+        assertThat(blocks12.get(0).requiredPointsPerQuestion()).isEqualByComparingTo(expectedEach);
+        assertThat(blocks12.get(1).requiredPointsPerQuestion()).isEqualByComparingTo(expectedEach);
+        assertThat(blocks12.get(2).requiredPointsPerQuestion()).isEqualByComparingTo(expectedEach);
+    }
+
+    @Test
+    void partTotalPreservedBlockPointsApplyPerBlockRuleToGrading() {
+        ExamStructureDocument doc = new ExamStructureCodec(MAPPER).read("""
+                {"parts":[{"id":"p1","name":"Phần I","order":1,"questionCount":10,"maxPoints":3.5,"sections":[
+                  {"id":"s1","subjectCode":"TOAN","questionCount":10,"blocks":[
+                    {"id":"b1","name":"Nhóm 1","questionType":"SINGLE_CHOICE","questionCount":4,"requiredPointsPerQuestion":0.5},
+                    {"id":"b2","name":"Nhóm 2","questionType":"SINGLE_CHOICE","questionCount":6,"requiredPointsPerQuestion":0.25}
+                  ]}
+                ]}]}
+                """);
+        ExamScoringSheet sheet = new ExamScoringSheet(
+                source("THPTQG", null), null,
+                List.of(new ExamScoringSheet.Override(
+                        ExamScoringSheet.OverrideScope.PART, "p1", "TOAN", QuestionType.SINGLE_CHOICE,
+                        ScoringDefaults.shellForPartTotal(ScoringRule.fixed(dec("0.25"))), null,
+                        ExamScoringSheet.InputMode.PART_TOTAL, dec("3.5"), ScoringStatus.CONVENTION, "Tổng 3,5")),
+                List.of(), ScoringSettings.defaults());
+
+        ScoringEvaluation.Result eval = ScoringEvaluation.evaluate(doc, sheet, STANDARD,
+                ScoringEvaluation.Context.minimal("THPTQG"));
+        assertThat(eval.cells().getFirst().preservesBlockPoints()).isTrue();
+        assertThat(ScoringRules.apply(eval.rulesByBlock().get("b1"), ScoringRules.Tally.single(false, true)).earned())
+                .isEqualByComparingTo("0.5");
+        assertThat(ScoringRules.apply(eval.rulesByBlock().get("b2"), ScoringRules.Tally.single(false, true)).earned())
+                .isEqualByComparingTo("0.25");
+    }
 }

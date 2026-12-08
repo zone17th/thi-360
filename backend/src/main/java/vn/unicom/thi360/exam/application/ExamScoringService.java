@@ -410,7 +410,9 @@ public class ExamScoringService {
                     unknown.add(error("answers[" + i + "].cellKey", "UNKNOWN"));
                     continue;
                 }
-                rule = cell.effectiveRule();
+                rule = answer.blockId() != null && result.rulesByBlock().containsKey(answer.blockId())
+                        ? result.rulesByBlock().get(answer.blockId())
+                        : cell.effectiveRule();
             }
             Integer defaultUnits = cell == null ? null : cell.cell().unitsPerQuestion();
             ScoringRules.Scored scored = ScoringRules.apply(rule, tally(answer, defaultUnits));
@@ -831,7 +833,11 @@ public class ExamScoringService {
                     ec.status() == null ? null : ec.status().name(), ec.source(),
                     ec.isOverridden(), ec.needsReview(),
                     fingerprint(c.fingerprint()), fingerprint(ec.previous()),
-                    ec.issues().stream().map(this::issue).toList());
+                    ec.issues().stream().map(this::issue).toList(),
+                    ec.blockPoints().stream()
+                            .map(bp -> new ExamScoringApi.BlockPoint(bp.blockId(), bp.blockName(),
+                                    bp.questionCount(), bp.pointsPerQuestion()))
+                            .toList());
         }).toList();
 
         List<ExamScoringApi.Override> overrideViews = sheet.overrides().stream()

@@ -21,8 +21,10 @@ import { useId, useState } from "react";
 import { formatDisplayScore } from "../display-number";
 import { DecimalInput } from "./decimal-input";
 import {
+  applyBlockPointsRule,
   applyPartTotalRule,
   emptyMultiAnswerTables,
+  hasPreservedBlockPoints,
   maxPerQuestion,
   missingValues,
   modesForQuestionType,
@@ -34,6 +36,7 @@ import {
   splitExact,
   supportsPartTotal,
 } from "./model";
+import { formatBlockPoints } from "./rule-summary";
 import type {
   InputMode,
   KindDefault,
@@ -178,8 +181,13 @@ function RuleEditorBody({
   const usePartTotal = canPartTotal && inputMode === "PART_TOTAL";
 
   // Quy tắc xem thử hiệu lực khi bật chế độ Tổng điểm phần
+  const preservesBlocks = usePartTotal && hasPreservedBlockPoints(cell, "PART_TOTAL", partTotal);
+  const preservedBlockList = preservesBlocks ? (cell?.blockPoints ?? []) : [];
   const effectiveForPreview: ScoringRule =
-    applyPartTotalRule(rule, usePartTotal ? "PART_TOTAL" : "PER_QUESTION", partTotal, cell?.requiredCount ?? 0) ?? rule;
+    (preservesBlocks
+      ? applyBlockPointsRule(rule, Math.max(...preservedBlockList.map((bp) => bp.pointsPerQuestion)))
+      : applyPartTotalRule(rule, usePartTotal ? "PART_TOTAL" : "PER_QUESTION", partTotal, cell?.requiredCount ?? 0)) ??
+    rule;
 
   const missing = missingValues(effectiveForPreview);
   const maxQ = maxPerQuestion(effectiveForPreview, units);
@@ -473,11 +481,17 @@ function RuleEditorBody({
                   {(props) => <DecimalInput {...props} data-scoring-field="partTotal" value={partTotal} onValueChange={setPartTotal} />}
                 </FormField>
                 {partTotal !== null && cell.requiredCount > 0 ? (
-                  <p className={splitExact(partTotal, cell.requiredCount) ? "text-caption text-text-muted" : "text-caption text-warning"}>
-                    {splitExact(partTotal, cell.requiredCount)
-                      ? t("fields.splitEach", { each: n(roundPoints(partTotal / cell.requiredCount)) })
-                      : t("fields.splitInexact", { each: n(roundPoints(partTotal / cell.requiredCount)) })}
-                  </p>
+                  preservesBlocks ? (
+                    <p className="text-caption text-text-muted">
+                      {t("fields.splitPreservedBlocks", { breakdown: formatBlockPoints(preservedBlockList, n) })}
+                    </p>
+                  ) : (
+                    <p className={splitExact(partTotal, cell.requiredCount) ? "text-caption text-text-muted" : "text-caption text-warning"}>
+                      {splitExact(partTotal, cell.requiredCount)
+                        ? t("fields.splitEach", { each: n(roundPoints(partTotal / cell.requiredCount)) })
+                        : t("fields.splitInexact", { each: n(roundPoints(partTotal / cell.requiredCount)) })}
+                    </p>
+                  )
                 ) : null}
               </>
             ) : null}

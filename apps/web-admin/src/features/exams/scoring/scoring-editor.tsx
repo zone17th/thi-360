@@ -42,7 +42,7 @@ import {
 import { useSaveExamScoring, useUpdateKindScoringDefault } from "./queries";
 import { RestoreDialog, type RestoreTarget } from "./restore-dialog";
 import { RuleEditorDrawer, type RuleEditorTarget } from "./rule-editor-drawer";
-import { ruleSummary } from "./rule-summary";
+import { formatDistinctBlockPoints, ruleSummary } from "./rule-summary";
 import { ScoringSettingsCard } from "./scoring-settings-card";
 import { ScoringTrialCard } from "./scoring-trial-card";
 import type { ExamScoring, InputMode, KindDefault, ScoringDraft, ScoringStatus, ScoringUnit } from "./types";
@@ -647,7 +647,7 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
                                   <StatusChip tone="danger">{t("status.review")}</StatusChip>
                                 ) : null}
                               </div>
-                              <div className="mt-1 text-text-primary">{ruleSummary(lc.rule, t, n)}</div>
+                              <div className="mt-1 text-text-primary">{ruleSummary(lc.rule, t, n, lc.blockPoints)}</div>
                               {lc.overridden && defaultSummary ? (
                                 <div className="text-caption text-text-muted">
                                   {t("inheritance.defaultWas", { rule: defaultSummary })}
@@ -688,7 +688,13 @@ export function ScoringEditor({ exam, scoring, canEdit, onConflict, onSaved }: S
                                     value={lc.partTotal ?? lc.cellMax}
                                     onValueChange={(v) => handleInlinePartTotalChange(lc, v)}
                                   />
-                                  {lc.maxPerQuestion !== null ? (
+                                  {lc.blockPoints.length > 0 ? (
+                                    <span className="mt-0.5 block text-caption text-text-muted">
+                                      {t("unitTable.blockPointsShort", {
+                                        points: formatDistinctBlockPoints(lc.blockPoints, n),
+                                      })}
+                                    </span>
+                                  ) : lc.maxPerQuestion !== null ? (
                                     <span className="mt-0.5 block text-caption text-text-muted">
                                       {t("unitTable.eachShort", { each: n(lc.maxPerQuestion) })}
                                     </span>

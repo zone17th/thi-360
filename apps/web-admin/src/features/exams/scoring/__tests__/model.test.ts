@@ -520,4 +520,67 @@ describe("công cụ quy tắc và ô nhập thập phân", () => {
     expect(hasInvalidRuleShape(rule({ mode: "COUNT_TABLE", levels: [0, 0.5, 0.25, 0.5, 1] }), 4)).toBe(true);
     expect(hasInvalidRuleShape(TF_BGD, 4)).toBe(false);
   });
+
+  it("PART_TOTAL giữ nguyên điểm từng khối (Văn THPTQG 0,8/2/4 = 10) và chỉ chia đều khi đổi tổng khác 10", () => {
+    const manualShell = rule({ mode: "MANUAL", points: null });
+    const blockPoints = [
+      { blockId: "b1", blockName: "Đọc hiểu", questionCount: 5, pointsPerQuestion: 0.8 },
+      { blockId: "b2", blockName: "Đoạn văn", questionCount: 1, pointsPerQuestion: 2 },
+      { blockId: "b3", blockName: "Bài văn", questionCount: 1, pointsPerQuestion: 4 },
+    ];
+    const litCell = makeCell({
+      cellKey: "p1|VAN|ESSAY",
+      unitId: "VAN",
+      partId: "p1",
+      partName: "Ngữ văn",
+      subjectCode: "VAN",
+      questionType: "ESSAY",
+      requiredCount: 7,
+      onPaperCount: 7,
+      blockIds: ["b1", "b2", "b3"],
+      effectiveRule: rule({ mode: "MANUAL", points: 4 }),
+      defaultRule: rule({ mode: "MANUAL", points: 1 }),
+      level: "PART_OVERRIDE",
+      inputMode: "PART_TOTAL",
+      partTotal: 10,
+      maxPerQuestion: 4,
+      cellMax: 10,
+      overridden: true,
+      blockPoints,
+    });
+    const scoring: ExamScoring = {
+      ...thptqgMathScoring(),
+      units: [makeUnit({ unitId: "VAN", name: "Ngữ văn", subjectCodes: ["VAN"], questionCount: 7, actualTotal: 10, targetScale: 10 })],
+      cells: [litCell],
+      overrides: [
+        {
+          scope: "PART",
+          partId: "p1",
+          subjectCode: "VAN",
+          questionType: "ESSAY",
+          rule: manualShell,
+          ruleTemplateCode: null,
+          inputMode: "PART_TOTAL",
+          partTotal: 10,
+          status: "OFFICIAL",
+          source: "THPTQG_LITERATURE_2025",
+        },
+      ],
+    };
+
+    const liveKeep = evaluateLiveCells(scoring, draftOf(scoring))[0]!;
+    expect(liveKeep.cellMax).toBe(10);
+    expect(liveKeep.blockPoints).toEqual(blockPoints);
+    expect(liveKeep.maxPerQuestion).toBe(4);
+    expect(liveKeep.missing).toEqual([]);
+
+    const draft12 = upsertOverride(draftOf(scoring), {
+      ...scoring.overrides[0]!,
+      partTotal: 12,
+    });
+    const liveSplit = evaluateLiveCells(scoring, draft12)[0]!;
+    expect(liveSplit.cellMax).toBe(12);
+    expect(liveSplit.blockPoints).toEqual([]);
+    expect(liveSplit.maxPerQuestion).toBeCloseTo(12 / 7, 5);
+  });
 });
