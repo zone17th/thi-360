@@ -2200,6 +2200,7 @@
         "reversedRecord": "Lệnh {command} · quyết định {decision} · đã đảo {amount}. Dòng đảo không xác nhận ngân hàng đã ghi Có.",
         "originalUnavailable": "Không thể tra lệnh hoàn gốc.",
         "sourceReconciliation": "Đang đối soát lần thu. Chỉ tra các lệnh đã có.",
+        "sourceRereadFailed": "Chưa đọc lại được căn cứ. Quyết định đã duyệt vẫn được giữ.",
         "sourceRequired": "Chọn căn cứ hoặc nhập mã chứng từ đã đối chiếu.",
         "sourceUnavailable": "Chưa đọc được căn cứ. Không thể tạo lệnh hoàn.",
         "submitApi": "Gửi yêu cầu hoàn tiền",

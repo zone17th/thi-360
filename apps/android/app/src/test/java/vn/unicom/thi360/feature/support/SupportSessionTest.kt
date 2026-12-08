@@ -67,7 +67,7 @@ class SupportSessionTest {
         assertTrue(repo.ticketSummary().second)
     }
 
-    @Test fun unavailablePresentationClosesAnOpenChannelInsteadOfShowingTheCache() = runBlocking(Dispatchers.IO) {
+    @Test fun unavailablePresentationClosesTheChannelUntilAPresentationSucceeds() = runBlocking(Dispatchers.IO) {
         val server = ContractFakeServer(false).start()
         try {
             var proof: String? = "proof"
@@ -79,9 +79,21 @@ class SupportSessionTest {
             proof = null
             assertTrue(runCatching { repo.ticketSummary() }.exceptionOrNull() is SupportPresentationUnavailable)
             assertTrue(repo.closed.value)
-            assertFalse(repo.permitted())
+            // An editor action during the outage fails visibly and hands the draft back unchanged.
+            assertTrue(runCatching { repo.send("slot", draft.key) }.exceptionOrNull() is SupportPresentationUnavailable)
+            assertEquals(draft, repo.restore("slot", SupportDraft()))
+            assertTrue(runCatching { repo.recheck() }.isFailure)
+            assertTrue(repo.closed.value)
             proof = "proof"
-            assertEquals(draft, checkNotNull(SupportRepository.forSession(stack, stores) { true }).restore("slot", SupportDraft()))
+            server.respondJson("GET", "/api/v1/me/support/intake-state", 200, """{"intakeAllowed":true}""")
+            repo.recheck()
+            assertFalse(repo.closed.value)
+            assertEquals(0, server.requestCount("POST", tickets))
+            server.respondJson("GET", "/api/v1/me/support/intake-state", 200, """{"intakeAllowed":false}""")
+            repo.recheck()
+            assertTrue(repo.closed.value)
+            assertFalse(repo.ticketSummary().second)
+            assertFalse(repo.closed.value)
         } finally { server.shutdown() }
     }
 

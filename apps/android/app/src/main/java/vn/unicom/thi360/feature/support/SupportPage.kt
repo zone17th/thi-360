@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.config.AppEnvironment
@@ -45,12 +46,24 @@ internal fun SupportEntry(category: String? = null, id: String? = null) {
 @Composable
 internal fun SupportPage(route: AppRoute?, navigator: AppNavigator) {
     val repo = supportRepository()
-    if (repo == null || repo.closed.collectAsState().value || !repo.permitted() || route == null) {
+    // Ticket and form routes hold an editor: they keep it and show their own error and retry instead.
+    val unavailable = repo != null && repo.closed.collectAsState().value && route == AppRoute.Support
+    if (repo == null || unavailable || !repo.permitted() || route == null) {
+        val scope = rememberCoroutineScope()
+        var checking by remember(repo) { mutableStateOf(false) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SupportAction(R.string.support_back) { navigator.back() }
             Text(stringResource(R.string.support_title), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.support_closed))
             Text(AppEnvironment.supportContact.formattedSummary() ?: stringResource(R.string.landing_support_pending))
+            if (unavailable) SupportAction(R.string.common_retry, !checking) {
+                checking = true
+                scope.launch {
+                    try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { checkNotNull(repo).recheck() } }
+                    catch (e: CancellationException) { throw e } catch (_: Exception) {}
+                    finally { checking = false }
+                }
+            }
         }
         return
     }

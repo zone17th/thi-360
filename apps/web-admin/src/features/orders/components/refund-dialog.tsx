@@ -76,6 +76,7 @@ function RefundDialogBody({
   const tExcess = useTranslations("orders.excessReasons");
   const tDialogs = useTranslations("orders.dialogs");
   const tErrors = useTranslations("orders.errors");
+  const tDetail = useTranslations("orders.detail");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const search = useSearchParams();
@@ -203,6 +204,19 @@ function RefundDialogBody({
       amountEditedRef.current = false;
     }
   }, [activeRefund, payment.refundableAmountVnd]);
+
+  const refundBlocked = Boolean(summary?.requiresReconciliation) || payment.refundableAmountVnd <= 0;
+  const approvalExceeds = approved !== null && approved.amountVnd > payment.refundableAmountVnd;
+  useEffect(() => {
+    // Fresh data that blocks the refund or shrinks what is left voids the approval shown on step 2.
+    if (!approved || (!refundBlocked && !approvalExceeds)) return;
+    setApproved(null);
+    if (approvalExceeds && !refundBlocked) {
+      setAmountErrorKey("amountExceeded");
+      pendingFocusFieldRef.current = "amount";
+    }
+    setStep(1);
+  }, [approved, refundBlocked, approvalExceeds]);
 
   const focusStep1Field = (field: Step1FieldName) => {
     if (field === "amount") amountRef.current?.focus();
@@ -727,7 +741,7 @@ function RefundDialogBody({
               ) : null}
             </DialogFooter>
           </div>
-        ) : step === 2 && approved && !summary?.requiresReconciliation && payment.refundableAmountVnd > 0 ? (
+        ) : step === 2 && approved && !refundBlocked && !approvalExceeds ? (
           // A failed re-read after approval keeps the approved decision; fresh data that blocks refunds does not.
           <div className="flex flex-col gap-4">
             <div
@@ -749,6 +763,16 @@ function RefundDialogBody({
                 }) : formatVnd(approved.amountVnd, locale)} · {approved.id}
               </p>
             </div>
+            {!summary && (
+              <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+                <span>{t("sourceRereadFailed")}</span>
+                <Button type="button" variant="secondary" size="sm" loading={sourceQuery.isFetching}
+                  onClick={() => void sourceQuery.refetch()}>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  <span>{tDetail("retry")}</span>
+                </Button>
+              </div>
+            )}
 
             <DialogFooter>
               <Button

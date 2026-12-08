@@ -9,6 +9,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import retrofit2.Response
+import vn.unicom.thi360.core.network.SupportPresentationFailure
 import vn.unicom.thi360.core.network.SupportPresentationUnavailable
 import vn.unicom.thi360.core.network.Thi360SessionStack
 import vn.unicom.thi360.core.network.generated.api.EvidenceControllerApi
@@ -29,9 +30,12 @@ internal class SupportRepository(
 ) {
     private val mutex = ledgerMutex
     private val unavailable = kotlinx.coroutines.flow.MutableStateFlow(false)
-    /** The server is reachable but this client cannot present itself: the channel is closed, drafts stay. */
+    /**
+     * The last call could not present this client, so the channel reads as closed. It does not block calls:
+     * the next call that reaches the server clears it, and drafts stay.
+     */
     val closed: kotlinx.coroutines.flow.StateFlow<Boolean> = unavailable
-    fun permitted() = !unavailable.value && current()
+    fun permitted() = current()
     private fun guard() { if (!permitted()) throw IOException("Support session unavailable") }
 
     // A 401/403 refuses one call (a ticket, file, source or closed intake), not the account: drafts stay.
@@ -42,6 +46,7 @@ internal class SupportRepository(
             unavailable.value = true
             throw e
         }
+        unavailable.value = false
         if (!permitted()) {
             (response.body() as? java.io.Closeable)?.close()
             response.errorBody()?.close()
@@ -90,6 +95,11 @@ internal class SupportRepository(
             if (e.code() == 404 || e.code() == 410) store.deleteNamespace(SUMMARY)
             throw e
         }
+    }
+    /** Re-checks a channel closed by [closed]; an open intake clears it. */
+    suspend fun recheck() {
+        val status = body { api.getMySupportIntakeState() }
+        if (status.intakeAllowed != true) unavailable.value = true
     }
     suspend fun receipts(cursor: String? = null) = body { api.listMySupportReceipts(cursor) }
     suspend fun messageReceipt(ticket: UUID, key: String) = body { api.getMySupportMessageReceipt(ticket, key) }
@@ -204,6 +214,9 @@ internal class SupportRepository(
                 check(r.result == MessageReceipt.Result.RECORDED && r.messageKey == key && r.ticketId == ticket && r.messageId != null)
                 ticket
             }
+        } catch (unsent: SupportPresentationFailure) {
+            save(slot, draft) // Stopped before leaving the device: nothing can have been recorded.
+            throw unsent
         } catch (rejected: HttpException) {
             // Only a refusal the receipt confirms as unrecorded hands the draft back for editing.
             // Network, 5xx and unverified outcomes stay checking and resend the original payload.

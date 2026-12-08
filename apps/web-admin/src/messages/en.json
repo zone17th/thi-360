@@ -2200,6 +2200,7 @@
         "reversedRecord": "Command {command} · decision {decision} · reversed {amount}. This correction does not confirm bank credit.",
         "originalUnavailable": "The original refund record is unavailable.",
         "sourceReconciliation": "This payment needs reconciliation. Only existing commands can be reviewed.",
+        "sourceRereadFailed": "Could not re-read the verified source. The approved decision is kept.",
         "sourceRequired": "Choose a verified claim or enter its source document ID.",
         "sourceUnavailable": "The verified source is unavailable. You cannot create a refund.",
         "submitApi": "Submit refund request",

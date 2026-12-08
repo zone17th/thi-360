@@ -1,4 +1,5 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -397,6 +398,65 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     await waitFor(() => expect(createPayload).toMatchObject({
       amountVnd: 150000, kind: "API", decisionId: recorded.id, reason: "Hoan do loi he thong",
     }));
+  });
+
+  it("cho thử đọc lại căn cứ ngay trên bước xác nhận khi lần đọc lại sau duyệt lỗi", async () => {
+    const user = userEvent.setup();
+    let reads = 0;
+    fakeApi.get(decisionPath, () => {
+      reads += 1;
+      return reads === 2 ? fail(500, { code: "INTERNAL_ERROR", message: "down" }) : ok({
+        paymentId: makePayment().id, availableAmountVnd: 299000, heldAmountVnd: 0,
+        requiresReconciliation: false, claims: [source], decisions: [],
+      });
+    });
+    await reviewDocument(user);
+    expect(await screen.findByText("Chưa đọc lại được căn cứ. Quyết định đã duyệt vẫn được giữ.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quay lại" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Gửi yêu cầu hoàn tiền" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Thử lại" }));
+    await waitFor(() => expect(screen.queryByText("Chưa đọc lại được căn cứ. Quyết định đã duyệt vẫn được giữ.")).toBeNull());
+    expect(reads).toBe(3);
+    expect(screen.getByRole("button", { name: "Quay lại" })).toBeEnabled();
+  });
+
+  it("bỏ quyết định đã duyệt khi số còn hoàn giảm hoặc giao dịch bị chặn rồi mở lại", async () => {
+    const user = userEvent.setup();
+    const order = makeOrderDetail();
+    let setRefundable: (value: number) => void = () => {};
+    function Harness() {
+      const [refundableAmountVnd, set] = useState(299000);
+      setRefundable = set;
+      return <RefundDialog open onOpenChange={vi.fn()} order={order} payment={makePayment({ refunds: [], refundableAmountVnd })} />;
+    }
+    renderOrdersUi(<Harness />);
+    const refundable = (value: number) => act(() => setRefundable(value));
+    const fill = async () => {
+      await user.type(await screen.findByLabelText("Mã chứng từ nguồn"), "verified-source");
+      await user.type(screen.getByLabelText(/Lý do hoàn tiền/), "Hoan do loi he thong");
+      await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
+      await screen.findByRole("button", { name: "Gửi yêu cầu hoàn tiền" });
+    };
+    await fill();
+
+    // Another admin refunded part of it: the approved 299000 no longer fits.
+    await refundable(100000);
+    expect(await screen.findByText("Số tiền hoàn vượt quá số tiền còn có thể hoàn trên giao dịch này.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Gửi yêu cầu hoàn tiền" })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/Số tiền hoàn/)));
+
+    // Blocked and then unblocked again: the old approval must not come back.
+    await refundable(299000);
+    await user.clear(screen.getByLabelText(/Số tiền hoàn/));
+    await user.type(screen.getByLabelText(/Số tiền hoàn/), "299000");
+    await user.click(screen.getByRole("button", { name: "Kiểm tra quyết định" }));
+    await screen.findByRole("button", { name: "Gửi yêu cầu hoàn tiền" });
+    await refundable(0);
+    expect(await screen.findByText("Giao dịch không còn số dư để hoàn")).toBeInTheDocument();
+    await refundable(299000);
+    expect(await screen.findByRole("button", { name: "Kiểm tra quyết định" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Gửi yêu cầu hoàn tiền" })).toBeNull();
   });
 
   it("chặn bước xác nhận khi dữ liệu đọc lại sau duyệt báo cần đối soát", async () => {
