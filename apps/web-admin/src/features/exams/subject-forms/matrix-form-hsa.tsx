@@ -46,7 +46,7 @@ export function HsaRoleScopeFooter({ section, block, reference }: { section: Exa
   );
 }
 
-export function MatrixFormHsa({ section, subjectName, total, axes, labels, reference, onChange, topicError = null }: MatrixBlockProps) {
+export function MatrixFormHsa({ section, entry, subjectName, total, axes, labels, reference, onChange, topicError = null }: MatrixBlockProps) {
   const tHsa = useTranslations("exams.subjectForm.matrix.hsa");
   const tScope = useTranslations("exams.subjectForm.matrix.scope");
   const mode = mapidViewMode(section);
@@ -109,6 +109,7 @@ export function MatrixFormHsa({ section, subjectName, total, axes, labels, refer
           axes={axes}
           labels={labels}
           serverError={topicError}
+          hideGrade={entry.hideGrade}
         />
       </div>
     );

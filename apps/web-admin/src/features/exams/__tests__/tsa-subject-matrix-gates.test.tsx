@@ -70,8 +70,8 @@ describe("AC-12 (a, b): ReferenceBlock unitSwitch và điểm cắm tsa/matrix-u
       questionCount: 40,
       matrix,
     });
-    // Kỳ còn công tắc đơn vị inline: V-ACT (SP2E bỏ nhập tỷ lệ từ uniworkos 1760). TSA: Đọc hiểu (UNI-3060).
-    const entrySp2e = subjectFormFor("VACT", "ANH")!;
+    // Kỳ còn công tắc đơn vị inline ở DS: V-SAT (SP2E bỏ nhập tỷ lệ từ uniworkos 1760; V-ACT ANH là MT từ uniworkos 1766). TSA: Đọc hiểu (UNI-3060).
+    const entrySp2e = subjectFormFor("VSAT", "ANH")!;
     const entryTsa = subjectFormFor("TSA", "VAN")!;
 
     const tsaRender = renderWithProviders(

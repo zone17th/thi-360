@@ -14,7 +14,7 @@ import { block, part, section, standardFixtureTemplates, standardExam } from "./
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const ENABLED_KINDS = ["HSA", "QDA", "BCA", "THPTQG", "VACT", "SP2E", "SPT", "HSCA", "VSAT"] as const;
+const ENABLED_KINDS = ["HSA", "QDA", "BCA", "THPTQG", "SP2E", "SPT", "HSCA", "VSAT"] as const;
 const isRowPair = (kind: string, subject: string) => subjectFormFor(kind, subject)?.form === "ROWS";
 
 /** Mọi mục DS trong mọi mẫu chuẩn (cả `sections`, `subjectPool`, `options[].sections`). */
@@ -39,7 +39,6 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
       [
         ...["HSA", "QDA", "BCA"].flatMap((kind) => ["VAN", "ANH"].map((subject) => `${kind}:${subject}`)),
         ...["TOAN", "LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `THPTQG:${subject}`),
-        "VACT:ANH",
         ...["VAN", "LY", "HOA", "SINH", "DIA", "SU", "ECON_LAW", "ANH"].map((subject) => `SP2E:${subject}`),
         ...["LY", "HOA", "SINH", "SU", "DIA", "ECON_LAW", "TECH_INDUSTRY", "TECH_AGRICULTURE", "INFORMATICS", "ANH", "VAN"].map((subject) => `SPT:${subject}`),
         ...["TOAN", "LY", "HOA", "SINH", "VAN", "ANH"].map((subject) => `HSCA:${subject}`),
@@ -52,6 +51,7 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
         ...["HSA", "QDA", "BCA"].flatMap((kind) => ["TOAN", "LY", "HOA", "SINH", "SU", "DIA"].map((subject) => `${kind}:${subject}`)),
         "VACT:TOAN",
         "VACT:VIETNAMESE",
+        "VACT:ANH",
         "VACT:SCIENTIFIC_THINKING",
         "SP2E:TOAN",
         "SPT:TOAN",
@@ -71,7 +71,7 @@ describe("Phủ bảng đăng ký và chọn DS trên mọi mẫu chuẩn", () =
     }
   });
 
-  it.each([["VACT", "ANH"], ["VSAT", "TOAN"]])(
+  it.each([["VSAT", "TOAN"], ["TSA", "VAN"]])(
     "bài % của %s %s mở DS",
     (kind, subject) => {
       const item = section("s", subject, [block("b")], {

@@ -1,5 +1,5 @@
 {
-  "checkFingerprint" : "9f737de14f78df5b7436d117dac9a58dcd0e86b15e0bdea13eda5c5bcb84648f",
+  "checkFingerprint" : "45f1d2c60d80932878d181b7d279ee4deddbfc770da140190a6a6d7b45f0b57b",
   "examQuotas" : [ ],
   "overview" : {
     "maxScore" : "n:1200",
@@ -188,26 +188,6 @@
           "answerFormats" : [ ],
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000005",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:3"
-            }, {
-              "code" : "TH",
-              "value" : "n:2"
-            }, {
-              "code" : "VD",
-              "value" : "n:0"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Điền khuyết",
           "omitted" : false,
           "questionCount" : "n:5",
@@ -216,33 +196,13 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_HOAN_THANH_CAU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "VACT_ANH_CLOZE",
           "topicQuotas" : [ ]
         }, {
           "answerFormats" : [ ],
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000006",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:0"
-            }, {
-              "code" : "TH",
-              "value" : "n:5"
-            }, {
-              "code" : "VD",
-              "value" : "n:0"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Phát hiện lỗi sai",
           "omitted" : false,
           "questionCount" : "n:5",
@@ -251,33 +211,13 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_PHAT_HIEN_LOI" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "VACT_ANH_ERROR",
           "topicQuotas" : [ ]
         }, {
           "answerFormats" : [ ],
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000007",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:0"
-            }, {
-              "code" : "TH",
-              "value" : "n:1"
-            }, {
-              "code" : "VD",
-              "value" : "n:4"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Diễn đạt tương đương",
           "omitted" : false,
           "questionCount" : "n:5",
@@ -286,7 +226,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DIEN_DAT_TUONG_DUONG" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "VACT_ANH_EQUIVALENT",
           "topicQuotas" : [ ]
         }, {
@@ -294,26 +234,6 @@
           "childAnswerType" : "SINGLE_CHOICE",
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000008",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:1"
-            }, {
-              "code" : "TH",
-              "value" : "n:4"
-            }, {
-              "code" : "VD",
-              "value" : "n:2"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Đọc hiểu – bài đọc 1",
           "omitted" : false,
           "questionCount" : "n:7",
@@ -324,7 +244,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DOC_HIEU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "VACT_ANH_READING_1",
           "topicQuotas" : [ ]
         }, {
@@ -332,26 +252,6 @@
           "childAnswerType" : "SINGLE_CHOICE",
           "childConditions" : [ ],
           "id" : "ba5e0000-0000-7000-9000-000000000009",
-          "matrix" : {
-            "basis" : "QUESTION",
-            "byCompetency" : [ ],
-            "byDifficulty" : [ {
-              "code" : "NB",
-              "value" : "n:2"
-            }, {
-              "code" : "TH",
-              "value" : "n:4"
-            }, {
-              "code" : "VD",
-              "value" : "n:2"
-            } ],
-            "byGrade" : [ ],
-            "cells" : [ ],
-            "difficultyEnforcement" : "REFERENCE",
-            "gradeEnforcement" : "REFERENCE",
-            "mode" : "SEPARATE",
-            "unit" : "COUNT"
-          },
           "name" : "Đọc hiểu – bài đọc 2",
           "omitted" : false,
           "questionCount" : "n:8",
@@ -362,7 +262,7 @@
           "shuffleEditable" : false,
           "shuffleUnits" : true,
           "slots" : [ ],
-          "tagCodes" : [ "ANH_DOC_HIEU" ],
+          "tagCodes" : [ ],
           "templateGroupCode" : "VACT_ANH_READING_2",
           "topicQuotas" : [ ]
         } ],
@@ -370,6 +270,26 @@
         "knowledgeScope" : {
           "competencyCodes" : [ "VACT-NN-TA" ],
           "nodeIds" : [ ]
+        },
+        "matrix" : {
+          "basis" : "QUESTION",
+          "byCompetency" : [ ],
+          "byDifficulty" : [ {
+            "code" : "NB",
+            "value" : "n:6"
+          }, {
+            "code" : "TH",
+            "value" : "n:16"
+          }, {
+            "code" : "VD",
+            "value" : "n:8"
+          } ],
+          "byGrade" : [ ],
+          "cells" : [ ],
+          "difficultyEnforcement" : "REFERENCE",
+          "gradeEnforcement" : "REFERENCE",
+          "mode" : "SEPARATE",
+          "unit" : "COUNT"
         },
         "questionCount" : "n:30",
         "subjectCode" : "ANH",
@@ -577,5 +497,5 @@
       "subjectPool" : [ ]
     } ]
   },
-  "structureHash" : "1a6430df2a23a7178e20a4ab11356780e0d0f85767b30a00bc0c2010e4a22385"
+  "structureHash" : "5614a6ea800dc20d5c69d7f0f24f74446f19efdcddeb088f0a5e39158c84fd6e"
 }

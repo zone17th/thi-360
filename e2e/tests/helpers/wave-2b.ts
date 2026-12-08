@@ -646,7 +646,7 @@ const MATRIX_SUBJECTS_BY_KIND: Readonly<Record<string, ReadonlySet<string>>> = {
   HSA: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA"]),
   QDA: new Set(["TOAN", "LY", "HOA", "SINH", "SU", "DIA"]),
   BCA: new Set(["TOAN", "SU", "LY", "HOA", "SINH", "DIA"]),
-  VACT: new Set(["TOAN", "VIETNAMESE"]),
+  VACT: new Set(["TOAN", "VIETNAMESE", "ANH", "SCIENTIFIC_THINKING"]),
   // UNI-2876: Toán của SP2E, SPT thiết lập như HSA (MT, quy tắc MAPID).
   SP2E: new Set(["TOAN"]),
   SPT: new Set(["TOAN"]),

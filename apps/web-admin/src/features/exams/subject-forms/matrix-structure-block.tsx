@@ -338,16 +338,36 @@ export function MatrixStructureBlock({
     }
   };
 
+  const fixedSetBlocks = useMemo(
+    () => activeBlocks.filter((block) => block.questionType === "QUESTION_SET" && !isFlexibleSet(block)),
+    [activeBlocks],
+  );
+  const fixedSum = useMemo(
+    () => fixedSetBlocks.reduce((acc, item) => acc + (configuredCount(item) ?? 0), 0),
+    [fixedSetBlocks],
+  );
+  const fixedShare = useMemo(
+    () =>
+      total && total > 0
+        ? fixedSetBlocks.reduce((acc, item) => acc + (ratePercent(configuredCount(item) ?? 0, total) ?? 0), 0)
+        : 0,
+    [fixedSetBlocks, total],
+  );
+
   const percentEditableBlocks = useMemo(
     () => activeBlocks.filter((block) => block.questionType !== "QUESTION_SET" || isFlexibleSet(block)),
     [activeBlocks],
   );
 
+  const clearPercentDraft = () => {
+    setPercentDraft({});
+    setPercentTexts({});
+    raw.clear(MATRIX_FIELDS.structure);
+  };
+
   const handleTwoColumnEdit = (blockId: string, edit: { unit: "COUNT" | "PERCENT"; value: number | null }) => {
     if (edit.unit === "COUNT") {
-      setPercentDraft({});
-      setPercentTexts({});
-      raw.clear(MATRIX_FIELDS.structure);
+      clearPercentDraft();
       if (edit.value !== null) {
         onChange((current) => updateMatrixBlockCount(current, blockId, edit.value!));
       }
@@ -362,22 +382,17 @@ export function MatrixStructureBlock({
       return;
     }
     const complete = percentEditableBlocks.every((item) => next[item.id] !== undefined);
-    const sumPct = percentEditableBlocks.reduce((acc, item) => acc + (next[item.id] ?? 0), 0);
-    if (!complete || Math.abs(sumPct - 100) > 1e-6) {
-      raw.set(MATRIX_FIELDS.structure, String(Math.round(sumPct * 100) / 100), MATRIX_ISSUE_CODES.structurePercentTotal);
+    const editablePct = percentEditableBlocks.reduce((acc, item) => acc + (next[item.id] ?? 0), 0);
+    const totalPctWithFixed = editablePct + fixedShare;
+    if (!complete || Math.abs(totalPctWithFixed - 100) > 1e-6) {
+      raw.set(MATRIX_FIELDS.structure, String(Math.round(totalPctWithFixed * 100) / 100), MATRIX_ISSUE_CODES.structurePercentTotal);
       return;
     }
-    const fixedSum = activeBlocks
-      .filter((item) => item.questionType === "QUESTION_SET" && !isFlexibleSet(item))
-      .reduce((acc, item) => acc + (configuredCount(item) ?? 0), 0);
     const pool = Math.max(0, (total ?? 0) - fixedSum);
-    const counts = percentsToCounts(
-      percentEditableBlocks.map((item) => next[item.id]!),
-      pool,
-    );
-    raw.clear(MATRIX_FIELDS.structure);
-    setPercentDraft({});
-    setPercentTexts({});
+    const rawPercents = percentEditableBlocks.map((item) => next[item.id]!);
+    const normalized = editablePct > 0 ? rawPercents.map((value) => (value * 100) / editablePct) : rawPercents;
+    const counts = pool > 0 && editablePct > 0 ? percentsToCounts(normalized, pool) : rawPercents.map(() => 0);
+    clearPercentDraft();
     onChange((current) => {
       let updated = current;
       percentEditableBlocks.forEach((item, index) => {
@@ -424,6 +439,7 @@ export function MatrixStructureBlock({
   };
 
   const handleChangeType = (block: QuestionBlock, nextType: QuestionType) => {
+    clearPercentDraft();
     clearRowRawInputs(block.id);
     const trimmed = block.name.trim();
     const shouldRename = trimmed === "" || autoNames.has(trimmed);
@@ -682,6 +698,7 @@ export function MatrixStructureBlock({
                               aria-checked={!flexible}
                               disabled={templateLocked}
                               onClick={() => {
+                                clearPercentDraft();
                                 clearRowRawInputs(block.id);
                                 onChange((current) => toggleMatrixSetMode(current, block.id, "FIXED"));
                               }}
@@ -699,6 +716,7 @@ export function MatrixStructureBlock({
                               aria-checked={flexible}
                               disabled={templateLocked}
                               onClick={() => {
+                                clearPercentDraft();
                                 clearRowRawInputs(block.id);
                                 onChange((current) => toggleMatrixSetMode(current, block.id, "FLEXIBLE"));
                               }}
@@ -725,7 +743,10 @@ export function MatrixStructureBlock({
                               error={errorOf(setsField)}
                               readOnly={templateLocked}
                               widthClass="w-16"
-                              onValid={(setCount) => onChange((current) => updateMatrixSetDimensions(current, block.id, { setCount }))}
+                              onValid={(setCount) => {
+                                clearPercentDraft();
+                                onChange((current) => updateMatrixSetDimensions(current, block.id, { setCount }));
+                              }}
                             />
                             <span className="pt-2 text-caption text-text-secondary">{t("setTimesUnit")}</span>
                             <MatrixInlineNumber
@@ -736,7 +757,10 @@ export function MatrixStructureBlock({
                               error={errorOf(setSizeField)}
                               readOnly={templateLocked}
                               widthClass="w-16"
-                              onValid={(setSize) => onChange((current) => updateMatrixSetDimensions(current, block.id, { setSize }))}
+                              onValid={(setSize) => {
+                                clearPercentDraft();
+                                onChange((current) => updateMatrixSetDimensions(current, block.id, { setSize }));
+                              }}
                             />
                             <span className="pt-2 text-caption text-text-secondary">{t("setPerUnit")}</span>
                           </div>

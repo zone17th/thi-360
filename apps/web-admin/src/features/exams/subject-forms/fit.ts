@@ -133,6 +133,7 @@ function matrixFormReason(section: ExamSection, entry: SubjectFormEntry, context
   // dữ liệu cũ chưa chuyển đổi hoặc có tag nguồn khi không có khung Nguồn chùm phải rơi về MD để xem/sửa được.
   const inMapidMode = mapidViewMode(section) !== null;
   if ((section.matrix?.byCompetency?.length ?? 0) > 0) return "COMPETENCY_MATRIX";
+  let setTagSignature: string | null = null;
   for (const block of section.blocks) {
     const isSet = block.questionType === "QUESTION_SET";
     if (block.matrix !== null) return "BLOCK_MATRIX";
@@ -140,6 +141,12 @@ function matrixFormReason(section: ExamSection, entry: SubjectFormEntry, context
     if ((block.childConditions?.length ?? 0) > 0) return "POSITION_CONDITION";
     if ((block.slots?.length ?? 0) > 0) return "SET_CONDITION";
     if ((!isSet || !entry.setSource) && block.tagCodes.length > 0) return "BLOCK_SCOPE_OR_TAGS";
+    // Nguồn chùm của MT dùng một tập nhãn chung cho mọi dòng chùm đang bật; nếu các dòng chùm có tập nhãn khác nhau, mở MD để giữ đúng từng dòng.
+    if (isSet && entry.setSource && !block.omitted) {
+      const signature = [...new Set(block.tagCodes)].sort().join("\0");
+      if (setTagSignature !== null && setTagSignature !== signature) return "BLOCK_SCOPE_OR_TAGS";
+      setTagSignature = signature;
+    }
     // V-ACT: MT không có ô năng lực riêng của nhóm đơn, mở MD để xem và sửa được.
     if (context.kindCode === "VACT" && !isSet && (block.knowledgeScope?.competencyCodes?.length ?? 0) > 0) return "BLOCK_SCOPE_OR_TAGS";
     if (!inMapidMode && hasOwnScope(block.knowledgeScope)) return "BLOCK_SCOPE_OR_TAGS";

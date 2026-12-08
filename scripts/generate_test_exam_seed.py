@@ -217,6 +217,32 @@ def apply_row_templates_no_default_conditions(code, doc):
                 sections(option["sections"])
 
 
+VACT_ANH_MATRIX = {
+    "mode": "SEPARATE",
+    "unit": "COUNT",
+    "basis": "QUESTION",
+    "gradeEnforcement": "REFERENCE",
+    "difficultyEnforcement": "REFERENCE",
+    "byGrade": [],
+    "byDifficulty": [{"code": "NB", "value": 6}, {"code": "TH", "value": 16}, {"code": "VD", "value": 8}],
+}
+
+
+def apply_vact_anh_matrix(code, doc):
+    """V202612081300 (uniworkos 1766): V-ACT English moves reference difficulty matrix to section level and drops default
+    row matrix/tags so it opens in the matrix form like the other V-ACT subjects."""
+    if not code.startswith("VACT_") or code == "VACT_REVIEW":
+        return
+    for part in doc.get("parts") or []:
+        for section in part.get("sections") or []:
+            if section.get("subjectCode") != "ANH":
+                continue
+            section["matrix"] = copy.deepcopy(VACT_ANH_MATRIX)
+            for block in section.get("blocks") or []:
+                block.pop("matrix", None)
+                block.pop("tagCodes", None)
+
+
 def template_row(code):
     """The template as the database holds it after every migration, as an independent copy."""
     row = copy.deepcopy(TEMPLATE_ROWS[code])
@@ -224,6 +250,7 @@ def template_row(code):
         apply_sp2e_points_fix(code, row["doc"])
     apply_answer_quota_question_set(code, row["doc"])
     apply_row_templates_no_default_conditions(code, row["doc"])
+    apply_vact_anh_matrix(code, row["doc"])
     return row
 
 

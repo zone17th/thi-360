@@ -31,13 +31,14 @@ const topicQuotas = strands.flatMap(([name, counts], strand) => counts.flatMap((
 const vietnamese = section('VIETNAMESE', 30, 'VACT-NN-TV', [
   block('Tiếng Việt', 'SINGLE_CHOICE', 30, 'VACT_VN')
 ], {matrix:matrix([], [6,17,7]), topicQuotas});
+// uniworkos 1766: V-ACT Tiếng Anh dùng ma trận cấp môn (NB 6, TH 16, VD 8, không khai khối lớp), bỏ điều kiện dòng mặc định.
 const english = section('ANH', 30, 'VACT-NN-TA', [
-  block('Điền khuyết', 'SINGLE_CHOICE', 5, 'VACT_ANH_CLOZE', {tagCodes:['ANH_HOAN_THANH_CAU'], matrix:matrix([], [3,2,0])}),
-  block('Phát hiện lỗi sai', 'SINGLE_CHOICE', 5, 'VACT_ANH_ERROR', {tagCodes:['ANH_PHAT_HIEN_LOI'], matrix:matrix([], [0,5,0])}),
-  block('Diễn đạt tương đương', 'SINGLE_CHOICE', 5, 'VACT_ANH_EQUIVALENT', {tagCodes:['ANH_DIEN_DAT_TUONG_DUONG'], matrix:matrix([], [0,1,4])}),
-  set('Đọc hiểu – bài đọc 1', 1, 7, 'VACT_ANH_READING_1', {tagCodes:['ANH_DOC_HIEU'], matrix:matrix([], [1,4,2])}),
-  set('Đọc hiểu – bài đọc 2', 1, 8, 'VACT_ANH_READING_2', {tagCodes:['ANH_DOC_HIEU'], matrix:matrix([], [2,4,2])})
-]);
+  block('Điền khuyết', 'SINGLE_CHOICE', 5, 'VACT_ANH_CLOZE'),
+  block('Phát hiện lỗi sai', 'SINGLE_CHOICE', 5, 'VACT_ANH_ERROR'),
+  block('Diễn đạt tương đương', 'SINGLE_CHOICE', 5, 'VACT_ANH_EQUIVALENT'),
+  set('Đọc hiểu – bài đọc 1', 1, 7, 'VACT_ANH_READING_1'),
+  set('Đọc hiểu – bài đọc 2', 1, 8, 'VACT_ANH_READING_2')
+], {matrix:matrix([], [6,16,8])});
 const math = section('TOAN', 30, 'VACT-TOAN', [
   block('Toán học', 'SINGLE_CHOICE', 12, 'VACT_MATH_SINGLE'),
   block('Chùm Toán học', 'QUESTION_SET', 18, 'VACT_MATH_SET', {childAnswerType:'SINGLE_CHOICE'})

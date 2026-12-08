@@ -258,7 +258,7 @@ test("SP2E Lịch sử: không hiện khối lớp sau khi lưu", async ({ conte
 test("rowPercentPutGet: 30% của mục 40 câu lưu số 12, tải lại giữ số", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const id = await createExam(admin, { code: `VACT-PERCENT-${RUN_ID}`.toUpperCase(), name: `VACT percent ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH", durationMinutes: 60 });
+  const id = await createExam(admin, { code: `VSAT-PERCENT-${RUN_ID}`.toUpperCase(), name: `VSAT percent ${RUN_ID}`, kind: "VSAT", scope: "SUBJECT", subjectCode: "SU", durationMinutes: 60 });
   const initial = await getStructure(admin, id);
   const part = initial.parts[0]!;
   const section = part.sections![0]!;
@@ -289,16 +289,16 @@ test("rowPercentPutGet: 30% của mục 40 câu lưu số 12, tải lại giữ 
 test("rowPercentWholeSets: 25% của 40 không chia được chùm 4, chặn lưu và kiểm tra", async ({ context, page }) => {
   await loginAdmin(context, "vi");
   const admin = await adminApi();
-  const id = await createExam(admin, { code: `VACT-SET-${RUN_ID}`.toUpperCase(), name: `VACT sets ${RUN_ID}`, kind: "VACT", scope: "SUBJECT", subjectCode: "ANH", durationMinutes: 60 });
+  const id = await createExam(admin, { code: `VSAT-SET-${RUN_ID}`.toUpperCase(), name: `VSAT sets ${RUN_ID}`, kind: "VSAT", scope: "SUBJECT", subjectCode: "SU", durationMinutes: 60 });
   const initial = await getStructure(admin, id);
-  const part = initial.parts[0]!;
+  // Phần II của VSAT Sử vốn là khối Câu chùm (không mang itemShape/expectedScoring của Đúng/Sai như Phần I).
+  const part = initial.parts[1]!;
   const section = part.sections![0]!;
   const block = section.blocks![0]!;
   part.questionCount = 40;
   part.questionCountOnPaper = 40;
   part.questionCountRequired = 40;
   section.questionCount = 40;
-  block.questionType = "QUESTION_SET";
   block.setCount = 10;
   block.setSize = 4;
   block.questionCount = 40;
