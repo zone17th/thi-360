@@ -1,9 +1,9 @@
 # TASK — Thi 360
 ## Vận hành PBI-24–26 · UNI-3010
 
-06/12: **21/24 task, 111/129 điểm** đã đạt local. Ca duyệt/công bố điểm và ca web → Android với hai tài khoản đạt trên cây ghép với `develop` `ee6b8755`. Còn ROLL với JAR nền chưa sửa, IOS (Mac để sau), và nghiệm thu QA liên nền trên bản cuối. Chỉ chạy CI sau đủ 24 task. [Bằng chứng và giới hạn](docs/qa/operations/merged-local.md).
+06/12: **21/24 task, 111/129 điểm** đã đạt local. Ca duyệt/công bố điểm và ca web → Android với hai tài khoản đạt trên cây ghép với `develop` `ee6b8755`. Còn ROLL với JAR nền chưa sửa, IOS (Mac để sau), và nghiệm thu QA liên nền trên bản cuối. Chỉ chạy CI sau đủ 24 task. Bằng chứng và giới hạn.
 
-[Plan 1.3](docs/plans/2026-12-03-van-hanh-pbi-24-26-cook.md) đã duyệt ngày 03/12/2026: 24 task, 7 wave, 129 điểm. [Bộ nguồn PBI, đặc tả và thiết kế](docs/qa/operations/plan-sources.md). Phụ thuộc cứng phải nhập vào nhánh tích hợp trước khi bắt đầu; phụ thuộc mềm chỉ chặn bàn giao. G-MAC chặn nghiệm thu iOS, không chặn viết mã. G-ABI-MAC áp dụng cho lần thay hợp đồng mobile.
+[Plan 1.3](docs/plans/2026-12-03-van-hanh-pbi-24-26-cook.md) đã duyệt ngày 03/12/2026: 24 task, 7 wave, 129 điểm. Bộ nguồn PBI, đặc tả và thiết kế. Phụ thuộc cứng phải nhập vào nhánh tích hợp trước khi bắt đầu; phụ thuộc mềm chỉ chặn bàn giao. G-MAC chặn nghiệm thu iOS, không chặn viết mã. G-ABI-MAC áp dụng cho lần thay hợp đồng mobile.
 
 | Task | UniAI | Wave | Điểm | Chờ bắt đầu | Chờ bàn giao | Phạm vi |
 |---|---|---:|---:|---|---|---|

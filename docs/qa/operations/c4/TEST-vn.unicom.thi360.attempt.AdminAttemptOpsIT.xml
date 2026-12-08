@@ -1,2 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<testsuite name="vn.unicom.thi360.attempt.AdminAttemptOpsIT" tests="3" failures="0" errors="0" skipped="0" time="136.087"><testcase classname="vn.unicom.thi360.attempt.AdminAttemptOpsIT" name="faultClosesOpenAttempt" time="76.358" /><testcase classname="vn.unicom.thi360.attempt.AdminAttemptOpsIT" name="compensateReplay" time="0.859" /><testcase classname="vn.unicom.thi360.attempt.AdminAttemptOpsIT" name="compensateOnlyFaultedOnce" time="1.586" /></testsuite>

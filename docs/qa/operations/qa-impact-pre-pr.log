@@ -1,2 +1,0 @@
-python -B docs/qa/operations/check-impact-evidence.py --tree 5728e4a16b16b653d36ddbf7aef6ca802bddd386
-5728e4a16b16b653d36ddbf7aef6ca802bddd386 56 impact rows; {'JUNIT_CHECKED': 33, 'REFERENCES_ONLY': 23, 'NO_REFERENCE': 0} (pre-PR, no sign-off)
