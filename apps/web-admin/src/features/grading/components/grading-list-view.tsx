@@ -124,11 +124,12 @@ export function GradingListView({ deps }: GradingListViewProps) {
                 <Link
                   href={gradingItemHref(itemId)}
                   className={cn(
-                    "w-fit rounded-sm font-mono text-label font-semibold text-text hover:text-primary-text hover:underline",
+                    "w-fit rounded-sm text-label font-semibold text-text tabular-nums hover:text-primary-text hover:underline",
                     focusRing,
                   )}
                 >
-                  #{attemptCode} · {t("list.questionNo", { number: item.displayNo ?? 0 })}
+                  <span className="font-mono">#{attemptCode}</span> ·{" "}
+                  {t("list.questionNo", { number: item.displayNo ?? 0 })}
                 </Link>
                 {item.regrading && (
                   <StatusChip tone="warning">{t("list.regrading")}</StatusChip>
@@ -235,7 +236,8 @@ export function GradingListView({ deps }: GradingListViewProps) {
           <ListCard
             title={
               <ListCardTitleLink linkComponent={Link} href={gradingItemHref(itemId)}>
-                #{attemptCode} · {t("list.questionNo", { number: item.displayNo ?? 0 })}
+                <span className="font-mono">#{attemptCode}</span> ·{" "}
+                {t("list.questionNo", { number: item.displayNo ?? 0 })}
               </ListCardTitleLink>
             }
             caption={

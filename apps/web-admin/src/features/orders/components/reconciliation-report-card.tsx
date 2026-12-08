@@ -156,8 +156,8 @@ export function ReconciliationReportCard() {
               <dd
                 className={
                   counter.value > 0
-                    ? "mt-1 font-mono text-lg font-semibold text-warning"
-                    : "mt-1 font-mono text-lg font-semibold text-text"
+                    ? "mt-1 text-lg font-semibold text-warning tabular-nums"
+                    : "mt-1 text-lg font-semibold text-text tabular-nums"
                 }
               >
                 {formatNumber(counter.value, locale)}

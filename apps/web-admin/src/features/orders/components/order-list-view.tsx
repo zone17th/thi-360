@@ -375,7 +375,7 @@ export function OrderListView() {
               </Link>
               <span
                 data-col-summary="timestamps"
-                className="hidden font-mono text-caption text-text-secondary @max-[68rem]:block"
+                className="hidden text-caption text-text-secondary tabular-nums @max-[68rem]:block"
               >
                 {item.paidAt
                   ? t("list.cardPaid", { date: formatOrderDateTime(item.paidAt, locale) })
@@ -405,7 +405,7 @@ export function OrderListView() {
               <span className="line-clamp-2 text-xs font-medium wrap-break-word text-text" data-exam-content>
                 {item.buyerFullName}
               </span>
-              <span className="font-mono text-caption wrap-break-word text-text-secondary">
+              <span className="text-caption wrap-break-word text-text-secondary">
                 {item.buyerUsername}
               </span>
             </div>
@@ -452,7 +452,7 @@ export function OrderListView() {
         id: "amount",
         header: () => <span className="block text-right">{t("columns.amount")}</span>,
         cell: ({ row }) => (
-          <div className="text-right font-mono text-xs font-semibold whitespace-nowrap text-text">
+          <div className="text-right font-semibold whitespace-nowrap text-text tabular-nums">
             {formatVnd(row.original.amountDueVnd, locale)}
           </div>
         ),
@@ -484,7 +484,7 @@ export function OrderListView() {
           return (
             <div
               data-col="timestamps"
-              className="flex flex-col gap-0.5 font-mono text-xs whitespace-nowrap text-text-secondary"
+              className="flex flex-col gap-0.5 text-caption whitespace-nowrap text-text-secondary tabular-nums"
             >
               <span>
                 {t("list.cardCreated", { date: formatOrderDateTime(item.createdAt, locale) })}
@@ -803,7 +803,7 @@ export function OrderListView() {
                         linkComponent={Link}
                         href={`/orders/${encodeURIComponent(row.code)}`}
                       >
-                        {row.code}
+                        <span className="font-mono">{row.code}</span>
                       </ListCardTitleLink>
                     }
                     caption={
@@ -826,7 +826,7 @@ export function OrderListView() {
                       {
                         label: t("columns.amount"),
                         value: (
-                          <span className="font-mono font-semibold text-text">
+                          <span className="font-semibold text-text tabular-nums">
                             {formatVnd(row.amountDueVnd, locale)}
                           </span>
                         ),

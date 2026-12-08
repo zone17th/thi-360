@@ -124,7 +124,7 @@ export function OrderAttentionStrip({
                 <span>{t(`kinds.${kind}`)}</span>
                 <span
                   className={cn(
-                    "inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-xs font-semibold",
+                    "inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-caption font-semibold tabular-nums",
                     isSelected
                       ? "bg-primary-fill text-on-primary"
                       : count > 0
