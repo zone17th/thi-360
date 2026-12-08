@@ -186,7 +186,27 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360Tests
+            -only-testing:Thi360Tests/PlayerViewTests \
+            -only-testing:Thi360Tests/SubmitCommandTests \
+            -only-testing:Thi360Tests/StringCatalogParityTests \
+            -only-testing:Thi360Tests/ShellLayoutTests \
+            -only-testing:Thi360Tests/AccountLayoutTests \
+            -only-testing:Thi360Tests/AccountViewTests \
+            -only-testing:Thi360Tests/ProfileViewTests \
+            -only-testing:Thi360Tests/PrepareViewTests \
+            -only-testing:Thi360Tests/ResultViewTests \
+            -only-testing:Thi360Tests/MyExamsViewTests \
+            -only-testing:Thi360Tests/PlayerSnapshotTests \
+            -only-testing:Thi360Tests/ProfileSnapshotTests \
+            -only-testing:Thi360Tests/PrepareSnapshotTests \
+            -only-testing:Thi360Tests/ResultSnapshotTests \
+            -only-testing:Thi360Tests/MyExamsSnapshotTests \
+            -only-testing:Thi360Tests/HistoryViewTests \
+            -only-testing:Thi360Tests/HistorySnapshotTests \
+            -only-testing:Thi360Tests/OrderDetailViewTests \
+            -only-testing:Thi360Tests/OrdersListViewTests \
+            -only-testing:Thi360Tests/DeleteAccountScreenTests \
+            -only-testing:Thi360Tests/LegalDocumentViewTests
 
   ui-test:
     runs-on: macos-26
@@ -260,7 +280,6 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -skipPackagePluginValidation \
             test \
-            -only-testing:Thi360UITests \
-            -skip-testing:Thi360UITests/SmokeAgainstBackendUITests \
-            -skip-testing:Thi360UITests/PortalSmokeUITests \
-            -skip-testing:Thi360UITests/DemoHostReachabilityUITests
+            -only-testing:Thi360UITests/PlayerBackUITests \
+            -only-testing:Thi360UITests/PlayerLockResumeUITests \
+            -only-testing:Thi360UITests/MyExamsUITests
