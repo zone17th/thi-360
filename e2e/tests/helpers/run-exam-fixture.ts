@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, open, readdir, readFile, stat } from "node:fs/promises";
+import { mkdir, open, readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,8 +14,7 @@ const fixtures = {
 } as const;
 
 // The ports are probed here and bound minutes later by the fixture's web servers. prepare-runner checks them
-// again and fails fast on a collision; only that failure earns a new pair of ports.
-const lostPorts = /EADDRINUSE|^bad ports$|^app exited$/m;
+// again and fails fast on a collision; only that failure on this run's ports earns a new pair.
 const fixtureBox = /^(fault-browser|eligible-grant|correction-approved)-/;
 
 async function freePorts() {
@@ -32,13 +31,18 @@ async function freePorts() {
   return numbers;
 }
 
-async function portsLost(target: string, since: number) {
-  for (const entry of await readdir(target, {withFileTypes:true}).catch(() => [])) {
-    if (!entry.isDirectory() || !fixtureBox.test(entry.name)) continue;
-    const box = join(target, entry.name);
-    if ((await stat(box)).mtimeMs < since) continue;
-    for (const name of ["browser.log", "runner.log"])
-      if (lostPorts.test(await readFile(join(box, name), "utf8").catch(() => ""))) return true;
+async function fixtureBoxes(target: string) {
+  const entries = await readdir(target, {withFileTypes:true}).catch(() => []);
+  return new Set(entries.filter(e => e.isDirectory() && fixtureBox.test(e.name)).map(e => e.name));
+}
+
+/** The box this run created is new since `before`; its runner log names the taken port on EADDRINUSE. */
+async function portsLost(target: string, before: Set<string>, ports: string[]) {
+  const taken = new RegExp("EADDRINUSE.*127\\.0\\.0\\.1:(" + ports.join("|") + ")\\b");
+  for (const name of await fixtureBoxes(target)) {
+    if (before.has(name)) continue;
+    for (const log of ["browser.log", "runner.log"])
+      if (taken.test(await readFile(join(target, name, log), "utf8").catch(() => ""))) return true;
   }
   return false;
 }
@@ -46,17 +50,17 @@ async function portsLost(target: string, since: number) {
 export async function runExamFixture(kind: keyof typeof fixtures, log: string) {
   const fixture = fixtures[kind];
   const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const target = resolve(root, "backend", "target");
   await mkdir(dirname(log), {recursive:true});
   for (let attempt = 1; ; attempt++) {
-    const since = Date.now(), file = attempt === 1 ? log : log + "." + attempt;
-    if (await runOnce(fixture, root, file)) return;
-    if (attempt === 3 || !(await portsLost(resolve(root, "backend", "target"), since)))
+    const before = await fixtureBoxes(target), ports = await freePorts(), file = attempt === 1 ? log : log + "." + attempt;
+    if (await runOnce(fixture, root, file, ports)) return;
+    if (attempt === 3 || !(await portsLost(target, before, ports)))
       throw new Error("The isolated " + kind + " journey did not finish. See " + file);
   }
 }
 
-async function runOnce(fixture: (typeof fixtures)[keyof typeof fixtures], root: string, log: string) {
-  const numbers = await freePorts();
+async function runOnce(fixture: (typeof fixtures)[keyof typeof fixtures], root: string, log: string, numbers: string[]) {
   const id = randomUUID();
   const file = await open(log, "wx"), win = process.platform === "win32";
   try {

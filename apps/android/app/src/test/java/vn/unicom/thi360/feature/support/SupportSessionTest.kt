@@ -22,12 +22,12 @@ class SupportSessionTest {
     private val tickets = "/api/v1/me/support/tickets"
     private val empty = """{"items":[],"nextCursor":null}"""
 
-    private fun stack(server: ContractFakeServer) = InMemoryTokenStore(
+    private fun stack(server: ContractFakeServer, proof: () -> String? = { "proof" }) = InMemoryTokenStore(
         Tokens("old-access", "valid-refresh", 300, 604800, false, "learner", accountId = "A"),
     ).let { tokens ->
         Thi360ApiFactory.createSessionStack(
             baseUrl = server.url("/"), environment = Environment.DEV, tokenStore = tokens,
-            localeProvider = { AppLocale.VI }, resolveAccountIdOnAuth = false, nativePresentation = { "proof" },
+            localeProvider = { AppLocale.VI }, resolveAccountIdOnAuth = false, nativePresentation = { proof() },
             logger = object : AppLogger {
                 override fun debug(tag: String, message: String) = Unit
                 override fun warn(tag: String, message: String) = Unit
@@ -64,5 +64,14 @@ class SupportSessionTest {
         } finally { server.shutdown() }
         val repo = checkNotNull(SupportRepository.openForCurrentSession(stack, stores))
         assertTrue(repo.ticketSummary().second)
+    }
+
+    @Test fun unavailablePresentationKeepsSupportClosedWhileOnline() = runBlocking(Dispatchers.IO) {
+        val server = ContractFakeServer(false).start()
+        try {
+            val (stack, stores) = stack(server) { null }
+            assertNull(SupportRepository.openForCurrentSession(stack, stores))
+            assertEquals(0, server.requestCount())
+        } finally { server.shutdown() }
     }
 }

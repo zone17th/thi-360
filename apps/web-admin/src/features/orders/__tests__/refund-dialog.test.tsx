@@ -362,6 +362,41 @@ describe("RefundDialog (AC-11, AC-12, AC-13, AC-14, AC-16)", () => {
     expect(screen.queryByRole("button", { name: "Gửi yêu cầu hoàn tiền" })).toBeNull();
   });
 
+  it("lỗi quyết định trước khi chưa có ô chọn quyết định trước thì đánh dấu căn cứ", async () => {
+    const user = userEvent.setup();
+    fakeApi.post(decisionPath, () => fail(409, { code: "REFUND_PREVIOUS_DECISION_REQUIRED", message: "raw" }));
+    await reviewDocument(user);
+
+    expect(await screen.findByText("Cần chọn đúng quyết định trước của lần thu này.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Quyết định trước của lần thu")).toBeNull();
+    expect(screen.getByText("Chọn căn cứ hoặc nhập mã chứng từ đã đối chiếu.")).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Căn cứ đã đối chiếu")));
+  });
+
+  it("vẫn gửi đúng quyết định đã duyệt khi đọc lại căn cứ sau duyệt bị lỗi", async () => {
+    const user = userEvent.setup();
+    let reads = 0;
+    let createPayload: Record<string, unknown> | undefined;
+    fakeApi.get(decisionPath, () => {
+      reads += 1;
+      return reads === 1 ? ok({
+        paymentId: makePayment().id, availableAmountVnd: 299000, heldAmountVnd: 0,
+        requiresReconciliation: false, claims: [source], decisions: [],
+      }) : fail(500, { code: "INTERNAL_ERROR", message: "down" });
+    });
+    fakeApi.post("/api/v1/admin/orders/{code}/payments/{paymentId}/refunds", (call) => {
+      createPayload = call.options?.body as Record<string, unknown>;
+      return ok(makeRefund());
+    });
+    await reviewDocument(user, "150000");
+    await waitFor(() => expect(reads).toBe(2));
+
+    await user.click(await screen.findByRole("button", { name: "Gửi yêu cầu hoàn tiền" }));
+    await waitFor(() => expect(createPayload).toMatchObject({
+      amountVnd: 150000, kind: "API", decisionId: recorded.id, reason: "Hoan do loi he thong",
+    }));
+  });
+
   it.each([
     ["REFUND_RECONCILIATION_REQUIRED", "Lần thu đang cần đối soát nguồn. Chưa thể duyệt quyết định hoàn tiền."],
     ["REFUND_CLAIM_AMBIGUOUS", "Chứng từ trỏ tới căn cứ có số liệu không thống nhất. Cần đối soát trước khi hoàn tiền."],

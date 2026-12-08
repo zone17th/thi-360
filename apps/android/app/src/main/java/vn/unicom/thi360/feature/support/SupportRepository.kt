@@ -198,7 +198,7 @@ internal class SupportRepository(
         } catch (rejected: HttpException) {
             // Only a refusal the receipt confirms as unrecorded hands the draft back for editing.
             // Network, 5xx and unverified outcomes stay checking and resend the original payload.
-            if (rejected.code() !in 400..499) throw rejected
+            if (!refuses(rejected.code())) throw rejected
             recorded(draft) ?: run {
                 save(slot, draft.copy(checking = false, retryOriginal = false))
                 throw rejected
@@ -227,6 +227,10 @@ internal class SupportRepository(
         private const val SUMMARY = "support-summary"
         private const val DRAFTS = "support-drafts"
         private const val FILES = "support-selected"
+
+        /** A definite refusal of the payload. Auth (401), timeout (408) and rate limiting (429) stay retryable. */
+        internal fun refuses(status: Int) = status in 400..499 && status !in setOf(401, 408, 429)
+
         suspend fun openForCurrentSession(stack: Thi360SessionStack, stores: AccountScopedStoreProvider): SupportRepository? {
             val session = stack.sessionManager
             val owner = session.currentAccountIdOrNull() ?: return null
@@ -236,6 +240,7 @@ internal class SupportRepository(
             // Offline, the cached ticket summary stays readable; a reachable server decides whether intake is open.
             val status = try {
                 stack.authenticatedService(MySupportControllerApi::class.java).getMySupportIntakeState()
+            } catch (_: vn.unicom.thi360.core.network.SupportPresentationUnavailable) { return null
             } catch (_: IOException) { null }
             if (status != null && !status.isSuccessful) { status.errorBody()?.close(); return null }
             if (status != null && status.body()?.intakeAllowed != true) return null

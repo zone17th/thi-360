@@ -91,11 +91,15 @@ function RefundDialogBody({
   const [claimId, setClaimId] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [previousId, setPreviousId] = useState("");
-  const [approvedId, setApprovedId] = useState("");
+  // What the approved decision covers; the confirm step submits exactly this, not the live form.
+  const [approved, setApproved] = useState<{
+    id: string; kind: RefundKind; amountVnd: number; trimmedReason: string; trimmedExternalRef: string;
+  } | null>(null);
   const [linkReason, setLinkReason] = useState("");
   const [linkedId, setLinkedId] = useState("");
   const existing = decisions.find((d) => d.verifiedClaimId === claimId);
   const chosenClaim = claims.find((c) => c.id === claimId);
+  const previousShown = !existing && decisions.length > 0;
   const approve = useMutation({ mutationFn: (data: Parameters<typeof approveRefundDecision>[2]) =>
     approveRefundDecision(order.code, payment.id, data) });
 
@@ -386,8 +390,14 @@ function RefundDialogBody({
       markInvalid("source");
     }
     if (PREVIOUS_ERROR_CODES.has(code)) {
-      setPreviousInvalid(true);
-      markInvalid("previous");
+      // The select exists only while there is no recorded decision for the chosen claim.
+      if (previousShown) {
+        setPreviousInvalid(true);
+        markInvalid("previous");
+      } else {
+        setSourceInvalid(true);
+        markInvalid("source");
+      }
     }
     if (fields.some((f) => f.field === "reason")) {
       setReasonErrorKey("reasonRequired");
@@ -398,10 +408,10 @@ function RefundDialogBody({
 
   const submitRefund = async () => {
     if (submittingRef.current || isBusy) return;
-    const valid = validateStep1();
-    if (!valid || !approvedId) return;
+    const valid = approved;
+    if (!valid) return;
 
-    const fingerprint = `${payment.id}|${kind}|${valid.amountVnd}|${valid.trimmedExternalRef}|${valid.trimmedReason}|${approvedId}`;
+    const fingerprint = `${payment.id}|${valid.kind}|${valid.amountVnd}|${valid.trimmedExternalRef}|${valid.trimmedReason}|${valid.id}`;
     if (idempotencyRef.current?.fingerprint !== fingerprint) {
       idempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
     }
@@ -415,11 +425,11 @@ function RefundDialogBody({
         paymentId: payment.id,
         body: {
           amountVnd: valid.amountVnd,
-          kind,
+          kind: valid.kind,
           reason: valid.trimmedReason,
-          decisionId: approvedId,
-          confirmManualSettlement: kind === "MANUAL",
-          ...(kind === "MANUAL" ? { externalRef: valid.trimmedExternalRef } : {}),
+          decisionId: valid.id,
+          confirmManualSettlement: valid.kind === "MANUAL",
+          ...(valid.kind === "MANUAL" ? { externalRef: valid.trimmedExternalRef } : {}),
         },
         idempotencyKey: idempotencyRef.current.key,
       });
@@ -462,7 +472,7 @@ function RefundDialogBody({
         ticketId, amountVnd: valid.amountVnd, reason: valid.trimmedReason,
       });
       if (!result.id || result.amountVnd !== valid.amountVnd) throw new Error(t("sourceUnavailable"));
-      setApprovedId(result.id);
+      setApproved({ ...valid, id: result.id, kind });
       setStep(2);
       void sourceQuery.refetch();
     } catch (error) {
@@ -476,7 +486,6 @@ function RefundDialogBody({
     }
   };
 
-  const parsedPreviewAmount = parseDigits(amountInput) ?? 0;
   const amountError = amountErrorKey ? t(amountErrorKey) : undefined;
   const externalRefError = externalRefErrorKey ? t(externalRefErrorKey) : undefined;
 
@@ -718,23 +727,7 @@ function RefundDialogBody({
               ) : null}
             </DialogFooter>
           </div>
-        ) : !summary || summary.requiresReconciliation || payment.refundableAmountVnd <= 0 ? (
-          <div className="flex flex-col gap-4">
-            <div
-              role="status"
-              className="flex flex-col gap-1.5 rounded-lg border border-border bg-subtle px-3 py-3 text-sm text-text"
-            >
-              <p className="font-semibold">{!summary ? t("sourceUnavailable") : summary.requiresReconciliation ? t("sourceReconciliation") : t("noRemainingTitle")}</p>
-              {summary && !summary.requiresReconciliation && <p className="text-xs text-text-secondary">{t("noRemainingBody")}</p>}
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onClose}>
-                {tDialogs("close")}
-              </Button>
-            </DialogFooter>
-          </div>
-        ) : step === 2 ? (
+        ) : step === 2 && approved ? (
           <div className="flex flex-col gap-4">
             <div
               role="alert"
@@ -745,14 +738,14 @@ function RefundDialogBody({
                 tabIndex={-1}
                 className="font-semibold focus:outline-hidden"
               >
-                {kind === "MANUAL" ? t("manualStep2Title") : t("confirmApiTitle")}
+                {approved.kind === "MANUAL" ? t("manualStep2Title") : t("confirmApiTitle")}
               </p>
-              <p className="text-xs text-text-secondary">{kind === "MANUAL" ? t("manualStep2Warning") : t("gatewayNotCredit")}</p>
+              <p className="text-xs text-text-secondary">{approved.kind === "MANUAL" ? t("manualStep2Warning") : t("gatewayNotCredit")}</p>
               <p className="font-mono text-xs font-medium wrap-anywhere">
-                {kind === "MANUAL" ? t("manualStep2Summary", {
-                  amount: formatVnd(parsedPreviewAmount, locale),
-                  externalRef: externalRef.trim(),
-                }) : formatVnd(parsedPreviewAmount, locale)} · {approvedId}
+                {approved.kind === "MANUAL" ? t("manualStep2Summary", {
+                  amount: formatVnd(approved.amountVnd, locale),
+                  externalRef: approved.trimmedExternalRef,
+                }) : formatVnd(approved.amountVnd, locale)} · {approved.id}
               </p>
             </div>
 
@@ -774,7 +767,23 @@ function RefundDialogBody({
                 loading={createMutation.isPending}
                 onClick={() => void submitRefund()}
               >
-                {kind === "MANUAL" ? t("manualStep2Confirm") : t("submitApi")}
+                {approved.kind === "MANUAL" ? t("manualStep2Confirm") : t("submitApi")}
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : !summary || summary.requiresReconciliation || payment.refundableAmountVnd <= 0 ? (
+          <div className="flex flex-col gap-4">
+            <div
+              role="status"
+              className="flex flex-col gap-1.5 rounded-lg border border-border bg-subtle px-3 py-3 text-sm text-text"
+            >
+              <p className="font-semibold">{!summary ? t("sourceUnavailable") : summary.requiresReconciliation ? t("sourceReconciliation") : t("noRemainingTitle")}</p>
+              {summary && !summary.requiresReconciliation && <p className="text-xs text-text-secondary">{t("noRemainingBody")}</p>}
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="secondary" onClick={onClose}>
+                {tDialogs("close")}
               </Button>
             </DialogFooter>
           </div>
@@ -904,7 +913,7 @@ function RefundDialogBody({
               {({ id, ...a11y }) => <Input {...a11y} id={id} value={documentId}
                 onChange={(e) => { setDocumentId(e.target.value); setSourceInvalid(false); }} />}
             </FormField>}
-            {!existing && decisions.length > 0 && <FormField label={t("previousDecision")}
+            {previousShown && <FormField label={t("previousDecision")}
               error={previousInvalid ? t("previousRequired") : undefined}>
               {({ id, ...a11y }) => <select {...a11y} id={id} ref={previousRef} value={previousId} className="rounded border p-2"
                 onChange={(e) => { setPreviousId(e.target.value); setPreviousInvalid(false); }}>

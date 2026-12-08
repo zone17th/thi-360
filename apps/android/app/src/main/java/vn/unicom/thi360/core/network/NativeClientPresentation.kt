@@ -34,6 +34,9 @@ internal fun packagedPresentation(application: Context, origin: HttpUrl): Native
         null
     }
 
+/** The support channel cannot present this client; unlike lost connectivity, support stays closed. */
+internal class SupportPresentationUnavailable(cause: Throwable? = null) : IOException("Support presentation unavailable", cause)
+
 internal class PresentationInterceptor(
     private val origin: HttpUrl,
     private val presenter: NativeClientPresentation?,
@@ -51,13 +54,17 @@ internal class PresentationInterceptor(
         val proof = try {
             presenter?.forRequest(request)
         } catch (unavailable: Exception) {
-            // A failing provider must not crash the dispatcher: support surfaces it as an I/O failure.
-            if (support) throw unavailable as? IOException ?: IOException("Support presentation unavailable", unavailable)
+            // A failing provider must not crash the dispatcher. A provider that cannot reach its issuer
+            // is offline like any other call; every other failure means the channel is unavailable.
+            if (support) throw if (unavailable.isConnectivity()) unavailable else SupportPresentationUnavailable(unavailable)
             null // Login and refresh also serve users whose intake channel is unavailable.
         }
-        if (support && proof.isNullOrBlank()) throw IOException("Support presentation unavailable")
+        if (support && proof.isNullOrBlank()) throw SupportPresentationUnavailable()
         val builder = request.newBuilder().removeHeader("Thi360-Client-Proof")
         if (!proof.isNullOrBlank()) builder.header("Thi360-Client-Proof", proof)
         return chain.proceed(builder.build())
     }
 }
+
+private fun Exception.isConnectivity() =
+    this is java.net.SocketException || this is java.net.UnknownHostException || this is java.io.InterruptedIOException

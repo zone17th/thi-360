@@ -93,8 +93,14 @@ struct NativePresentationMiddleware: ClientMiddleware {
 
 // URLSession follows redirects outside the OpenAPI middleware chain. Never forward a presentation.
 final class NativeRedirectPolicy: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    /// One app-wide session like `URLSession.shared` (shared cache and cookies); only presented requests lose redirects.
-    static let session = URLSession(configuration:.default,delegate:NativeRedirectPolicy(),delegateQueue:nil)
+    /// One app-wide session. Authenticated responses are never cached and no cookies survive a sign-out or account switch.
+    static let session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = nil
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        return URLSession(configuration:config,delegate:NativeRedirectPolicy(),delegateQueue:nil)
+    }()
     static let transport = URLSessionTransport(configuration:.init(session:session))
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {

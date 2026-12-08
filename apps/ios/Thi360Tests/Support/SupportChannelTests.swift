@@ -20,10 +20,12 @@ final class SupportChannelTests: XCTestCase {
         XCTAssertThrowsError(try decode())
     }
 
-    func testRedirectPolicySharesOneSessionWithTheAppCacheAndCookies() {
+    func testRedirectPolicyUsesOneSessionThatNeverCachesOrKeepsCookies() {
+        XCTAssertTrue(NativeRedirectPolicy.session === NativeRedirectPolicy.session)
         let config = NativeRedirectPolicy.session.configuration
-        XCTAssertTrue(config.httpCookieStorage === HTTPCookieStorage.shared)
-        XCTAssertTrue(config.urlCache === URLCache.shared)
+        XCTAssertNil(config.urlCache)
+        XCTAssertNil(config.httpCookieStorage)
+        XCTAssertFalse(config.httpShouldSetCookies)
         XCTAssertTrue(NativeRedirectPolicy.session.delegate is NativeRedirectPolicy)
     }
 

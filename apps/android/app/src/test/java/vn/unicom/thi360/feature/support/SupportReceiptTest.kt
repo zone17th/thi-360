@@ -102,10 +102,16 @@ class SupportReceiptTest {
             assertFalse(editable.checking || editable.retryOriginal)
             assertEquals("Fixed text", repo.edit("slot", key) { it.copy(text = "Fixed text") }.text)
 
-            server.respondEmpty("POST", "/api/v1/me/support/tickets", 503)
-            assertTrue(runCatching { repo.send("slot", key) }.isFailure)
-            assertTrue(repo.restore("slot", SupportDraft()).checking)
-            assertEquals(1, server.requestCount("GET", receipt))
+            for (retryable in listOf(401, 408, 429, 503)) {
+                server.respondEmpty("POST", "/api/v1/me/support/tickets", retryable)
+                assertTrue(runCatching { repo.send("slot", key) }.isFailure)
+                assertTrue(repo.restore("slot", SupportDraft()).checking)
+                repo.reconcile("slot", key)
+                assertTrue(repo.restore("slot", SupportDraft()).retryOriginal)
+            }
+            assertEquals(5, server.requestCount("GET", receipt))
+            assertTrue(listOf(400, 403, 404, 409, 410, 413, 422).all(SupportRepository::refuses))
+            assertTrue(listOf(401, 408, 429, 500, 502, 503).none(SupportRepository::refuses))
         } finally { server.shutdown() }
     }
 }

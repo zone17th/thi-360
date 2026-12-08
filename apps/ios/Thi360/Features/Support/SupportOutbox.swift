@@ -156,7 +156,8 @@ actor SupportOutbox {
         guard var item = try await draft(target) else { throw SupportFailure.missingDraft }
         if item.phase == .recorded { return item }
         guard online else { throw SupportFailure.offline }
-        try item.intent.validate()
+        // A possibly dispatched intent is frozen: it is checked or resent as it was, even if the rules changed since.
+        if item.phase == .unsent { try item.intent.validate() }
         guard try await service.intakeAllowed() else { throw SupportFailure.channelClosed }
         if item.phase == .checking { return try await reconcile(&item) }
         if item.phase == .retryable, let late = try await service.receipt(for:item) {

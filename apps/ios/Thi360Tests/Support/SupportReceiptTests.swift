@@ -131,6 +131,26 @@ final class SupportReceiptTests: XCTestCase {
         XCTAssertThrowsError(try value.validate())
     }
 
+    func testDispatchedAIDraftWithoutSourceCanStillBeCheckedAndResent() async throws {
+        let store = MemoryStore(), rail = Rail()
+        let box = SupportOutbox(owner: "A", storage: store, service: rail)
+        var legacy = intent
+        legacy.category = .ai
+        let checking = SupportDraft(owner: "A", target: .ticket, key: "legacy-checking", intent: legacy, phase: .checking)
+        let ack = SupportConfirmation(key: checking.key, ticketID: UUID(), messageID: nil, fileIDs: [])
+        try await store.save(checking)
+        await rail.substitute(ack, for: checking.key)
+        let checked = try await box.send(.ticket, online: true)
+        XCTAssertEqual(checked.confirmation, ack)
+
+        let target = SupportTarget.message(UUID())
+        let retryable = SupportDraft(owner: "A", target: target, key: "legacy-retry", intent: legacy, phase: .retryable)
+        try await store.save(retryable)
+        let resent = try await box.send(target, online: true), posts = await rail.posts
+        XCTAssertEqual(resent.phase, .recorded)
+        XCTAssertEqual(posts.map(\.key), ["legacy-retry"])
+    }
+
     func testRefusalStatusesExcludeAuthTimeoutAndRateLimit() {
         XCTAssertEqual([400, 403, 404, 409, 410, 413, 422].filter(SupportGateway.refuses).count, 7)
         XCTAssertTrue([401, 408, 429, 500, 502, 503].allSatisfy { !SupportGateway.refuses($0) })

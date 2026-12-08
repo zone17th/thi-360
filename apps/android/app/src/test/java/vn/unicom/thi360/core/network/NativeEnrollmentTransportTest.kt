@@ -20,6 +20,21 @@ class NativeEnrollmentTransportTest {
     @Test fun malformedIssuerOutputIsContainedLikeAnUnavailableIssuer() =
         assertIssuerFailureStaysContained(IllegalArgumentException("Malformed enrollment material"))
 
+    @Test fun unreachableIssuerReadsAsLostConnectivity() = runBlocking {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val origin = server.url("/")
+            val client = OkHttpClient.Builder().addNetworkInterceptor(PresentationInterceptor(origin) {
+                throw java.net.ConnectException("Issuer unreachable")
+            }).retryOnConnectionFailure(false).build()
+            val support = ApiClient(baseUrl = origin.toString(), callFactory = client).createService(MySupportControllerApi::class.java)
+            val failure = runCatching { support.getMySupportIntakeState() }.exceptionOrNull()
+            assertTrue(failure is java.net.ConnectException)
+            assertEquals(0, server.requestCount)
+        } finally { server.shutdown() }
+    }
+
     private fun assertIssuerFailureStaysContained(cause: Exception) = runBlocking {
         val server = MockWebServer()
         server.start()
@@ -41,7 +56,7 @@ class NativeEnrollmentTransportTest {
             }
             val support = api.createService(MySupportControllerApi::class.java)
             val failure = runCatching { support.getMySupportIntakeState() }.exceptionOrNull()
-            assertTrue(failure is IOException)
+            assertTrue(failure is SupportPresentationUnavailable)
             assertEquals(2, server.requestCount)
         } finally { server.shutdown() }
     }
