@@ -392,7 +392,7 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void sp2e2026HistoryAndEconomicsUsePerStatementScoring() throws Exception {
+    void sp2e2026HistoryScoresPerStatementAndEconomicsByTheCountTable() throws Exception {
         for (String code : List.of("SP2E_SU_2026", "SP2E_ECON_LAW_2026")) {
             var row = jdbc.queryForMap("SELECT expert_note, structure::text AS document FROM exam.exam_template WHERE code=?", code);
             assertThat(row.get("expert_note")).isNotNull();
@@ -401,7 +401,14 @@ class ExamTemplateTotalsIT extends AbstractIntegrationTest {
             assertThat(block.path("questionCount").asInt()).isEqualTo(6);
             assertThat(block.path("itemShape").path("statements").asInt()).isEqualTo(4);
             assertThat(block.path("requiredPointsPerQuestion").decimalValue()).isEqualByComparingTo("0.8");
-            assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("PER_STATEMENT");
+            if ("SP2E_SU_2026".equals(code)) {
+                assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("PER_STATEMENT");
+            } else {
+                // UNI-3077 (BA 08/12): the THPTQG count table, 0 / 0,08 / 0,2 / 0,4 / 0,8 on 0,8 per question.
+                assertThat(block.path("expectedScoring").path("trueFalseMethod").asText()).isEqualTo("COUNT_TABLE");
+                assertThat(block.path("expectedScoring").path("trueFalseTable").toString())
+                        .isEqualTo("[0.1,0.25,0.5,1]");
+            }
             assertThat(parts.get(0).path("maxPoints").decimalValue()).isEqualByComparingTo("5.2");
             assertThat(parts.get(1).path("maxPoints").decimalValue()).isEqualByComparingTo("4.8");
         }

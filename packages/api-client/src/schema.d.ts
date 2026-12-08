@@ -8121,7 +8121,6 @@ export interface components {
             band?: string;
             lines?: components["schemas"]["ExamScoringTrialLine"][];
             max?: number;
-            rounded?: number;
             total?: number;
         };
         ExamSection: {
@@ -11696,11 +11695,7 @@ export interface components {
             wrongPoints?: number;
         };
         ScoringSettings: {
-            bandBasis?: string;
             bands?: components["schemas"]["ScoringBand"][];
-            roundingMode?: string;
-            /** Format: int32 */
-            scale?: number;
         };
         SectionRules: {
             lockedCount?: {

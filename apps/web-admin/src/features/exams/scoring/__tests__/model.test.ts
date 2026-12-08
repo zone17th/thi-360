@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mapRule, toUpdateRequest } from "../api";
 import { parseDecimal } from "../decimal-input";
 import {
+  blocksPublish,
   draftOf,
   effectiveRuleOf,
   emptyRule,
@@ -68,7 +69,7 @@ function draft(patch: Partial<ScoringDraft> = {}): ScoringDraft {
     examRule: null,
     scopeRules: [],
     rows: {},
-    settings: { scale: 2, roundingMode: "HALF_UP", bands: [], bandBasis: "RAW" },
+    settings: { bands: [] },
     ...patch,
   };
 }
@@ -173,6 +174,24 @@ describe("bản nháp và yêu cầu lưu", () => {
       { blockId: "b1", rule: { mode: "WHOLE_ITEM", points: 0.25, wrongPoints: 0, blankPoints: 0 }, needsReview: false },
       { blockId: "b2", rule: { mode: "WHOLE_ITEM", points: 0.25, wrongPoints: 0, blankPoints: 0 }, needsReview: false },
     ]);
+  });
+
+  it("dòng \"Cần kiểm tra lại\" chặn công bố như dòng chưa đủ quy tắc, bỏ chặn khi đã kiểm tra (BA 08/12)", () => {
+    const flagged = row({ rule: WHOLE, effectiveRule: WHOLE, needsReview: true });
+    const saved = draft({ rows: { b1: { rule: WHOLE, groupTotal: null, needsReview: true } } });
+    expect(blocksPublish(liveRow(saved, flagged, saved), [], false)).toBe(true);
+    // Still blocking while other edits are unsaved: the flag lives in the draft, not in the server issues.
+    expect(blocksPublish(liveRow(saved, flagged, saved), [], true)).toBe(true);
+    const reviewed = withRowReviewed(saved, "b1");
+    expect(blocksPublish(liveRow(reviewed, flagged, saved), [], true)).toBe(false);
+    expect(blocksPublish(liveRow(saved, { ...flagged, omitted: true }, saved), [], false)).toBe(false);
+    const incomplete = row({ rule: rule({ mode: "WHOLE_ITEM", points: 0.25 }) });
+    const withIncomplete = draft({ rows: { b1: { rule: incomplete.rule, groupTotal: null, needsReview: false } } });
+    expect(blocksPublish(liveRow(withIncomplete, incomplete, withIncomplete), [], false)).toBe(true);
+    const serverBlocked = row({ rule: WHOLE, issues: [{ code: "SCORING_LEVELS_SIZE", blockId: "b1", field: "levels", blocking: true, args: [] }] });
+    const plain = draft({ rows: { b1: { rule: WHOLE, groupTotal: null, needsReview: false } } });
+    expect(blocksPublish(liveRow(plain, serverBlocked, plain), [], false)).toBe(true);
+    expect(blocksPublish(liveRow(plain, serverBlocked, plain), [], true)).toBe(false);
   });
 
   it("bỏ quy tắc riêng thì dòng quay về kế thừa", () => {

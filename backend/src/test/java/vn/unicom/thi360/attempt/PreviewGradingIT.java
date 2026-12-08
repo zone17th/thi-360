@@ -822,8 +822,9 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
 
         UUID previewId = generatePreview(hscaExam);
         Map<String, Object> answers = new LinkedHashMap<>();
-        answers.put(qOnePt.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("o1", "o2")));
-        answers.put(qQuarterPt.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("o1", "o2")));
+        // BA 08/12 (UNI-3077): exactly one correct option gets half the points.
+        answers.put(qOnePt.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("o1")));
+        answers.put(qQuarterPt.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("o1")));
 
         JsonNode res = gradeOk(hscaExam, previewId, answers);
         ForbiddenKeysAssert.assertNoAttemptForbiddenKeys(res);
@@ -831,16 +832,22 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
 
         JsonNode onePtItem = findGradedItem(res.path("items"), qOnePt);
         assertThat(onePtItem.path("outcome").asText()).isEqualTo("PARTIAL");
-        // Half credit of 1.00 = 0.50 (NOT proportional 2/3 = 0.67)
+        // Half credit of 1.00 = 0.50 (NOT proportional 1/3)
         assertThat(onePtItem.path("earnedPoints").decimalValue()).isEqualByComparingTo("0.50");
 
         JsonNode quarterPtItem = findGradedItem(res.path("items"), qQuarterPt);
         assertThat(quarterPtItem.path("outcome").asText()).isEqualTo("PARTIAL");
         assertThat(quarterPtItem.path("earnedPoints").decimalValue()).isEqualByComparingTo("0.1250");
 
-        // 0.50 + 0.125 = 0.625 -> rounded HALF_UP once to 0.63
-        assertThat(res.path("rawScore").decimalValue()).isEqualByComparingTo("0.63");
+        // 0.50 + 0.125 = 0.625, not rounded (UNI-3077)
+        assertThat(res.path("rawScore").decimalValue()).isEqualByComparingTo("0.625");
         assertThat(res.path("maxScore").decimalValue()).isEqualByComparingTo("1.25");
+
+        // Two of three correct options, none wrong: 0 (BA 08/12), not half.
+        answers.put(qOnePt.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("o1", "o2")));
+        JsonNode twoOfThree = findGradedItem(gradeOk(hscaExam, previewId, answers).path("items"), qOnePt);
+        assertThat(twoOfThree.path("outcome").asText()).isEqualTo("WRONG");
+        assertThat(twoOfThree.path("earnedPoints").decimalValue()).isEqualByComparingTo("0");
     }
 
     @Test
@@ -885,8 +892,8 @@ class PreviewGradingIT extends AbstractAttemptDsIT {
         // Level "missing" of b2: 0.6667
         assertThat(onePtItem.path("earnedPoints").decimalValue()).isEqualByComparingTo("0.6667");
 
-        // Exact 2 + 2/3 = 8/3 -> rounded HALF_UP once to 2.67
-        assertThat(res.path("rawScore").decimalValue()).isEqualByComparingTo("2.67");
+        // 2 + 0.6667 (the levels as entered) = 2.6667, not rounded to 2.67 (UNI-3077)
+        assertThat(res.path("rawScore").decimalValue()).isEqualByComparingTo("2.6667");
         assertThat(res.path("maxScore").decimalValue()).isEqualByComparingTo("4.00");
     }
 

@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -267,8 +266,8 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
         assertThat(expectedMcPartial)
                 .as("DS-HSCA-TOAN must draw at least 1 MULTIPLE_CHOICE item with >= 2 correct options")
                 .isGreaterThanOrEqualTo(1);
-        // UNI-3061: H-SCA rounds the total to 0.1 (spec), not 0.01.
-        BigDecimal expectedTotal = new BigDecimal("4.25").add(expectedMcScore).setScale(1, RoundingMode.HALF_UP);
+        // UNI-3077: the total is not rounded (BA 08/12), eighth points stay in it.
+        BigDecimal expectedTotal = new BigDecimal("4.25").add(expectedMcScore);
 
         Attempt scored = attemptRepository.findById(attempt.getId()).orElseThrow();
         assertThat(scored.getState()).isEqualTo(AttemptState.SCORED);
@@ -699,7 +698,7 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
 
         Map<String, Object> previewAnswers = new LinkedHashMap<>();
         previewAnswers.put(qSc.toString(), Map.of("type", "SINGLE_CHOICE", "optionId", "a")); // +0.25 CORRECT
-        previewAnswers.put(qMcHalf.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("c1", "c2"))); // +0.125 PARTIAL
+        previewAnswers.put(qMcHalf.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("c1"))); // +0.125 PARTIAL (one correct option)
         previewAnswers.put(qMcFull.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("c1", "c2"))); // +0.25 CORRECT
         previewAnswers.put(qMcWrong.toString(), Map.of("type", "MULTIPLE_CHOICE", "optionIds", List.of("c1", "w1"))); // +0.00 WRONG
         previewAnswers.put(qSa.toString(), Map.of("type", "SHORT_ANSWER", "text", " 42 ")); // +0.25 CORRECT
@@ -711,8 +710,8 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn());
         assertThat(previewGraded.path("kindCode").asText()).isEqualTo("HSCA");
-        // 0.25 + 0.125 + 0.25 + 0 + 0.25 = 0.875 -> 0.88 HALF_UP
-        assertThat(previewGraded.path("rawScore").decimalValue()).isEqualByComparingTo("0.88");
+        // 0.25 + 0.125 + 0.25 + 0 + 0.25 = 0.875, not rounded (UNI-3077)
+        assertThat(previewGraded.path("rawScore").decimalValue()).isEqualByComparingTo("0.875");
 
         // 2. Real learner attempt on the exact same published HSCA exam
         UUID student = createStudent("hsca-trial-parity");
@@ -729,7 +728,7 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
             if (item.getQuestionId().equals(qSc)) {
                 realAnswers.put(item.getId(), new AnswerValue.SingleChoice("a"));
             } else if (item.getQuestionId().equals(qMcHalf)) {
-                realAnswers.put(item.getId(), new AnswerValue.MultipleChoice(List.of("c1", "c2")));
+                realAnswers.put(item.getId(), new AnswerValue.MultipleChoice(List.of("c1")));
             } else if (item.getQuestionId().equals(qMcFull)) {
                 realAnswers.put(item.getId(), new AnswerValue.MultipleChoice(List.of("c1", "c2")));
             } else if (item.getQuestionId().equals(qMcWrong)) {
@@ -852,14 +851,14 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
         assertThat(regradedTwo.getRawScore()).isEqualByComparingTo("0.25");
         assertThat(regradedTwo.getDisplayScore()).isEqualByComparingTo("0.25");
 
-        // Also verify 1 item = 0.13 (HALF_UP) and 3 items = 0.38 (HALF_UP) through PostgreSQL
+        // Also verify 1 item = 0.125 and 3 items = 0.375, not rounded (UNI-3077), through PostgreSQL
         Attempt oneItemAttempt = runHscaHalfCreditAttempt(examId, "eighth-1", 1);
-        assertThat(oneItemAttempt.getRawScore()).isEqualByComparingTo("0.13");
-        assertThat(oneItemAttempt.getDisplayScore()).isEqualByComparingTo("0.13");
+        assertThat(oneItemAttempt.getRawScore()).isEqualByComparingTo("0.125");
+        assertThat(oneItemAttempt.getDisplayScore()).isEqualByComparingTo("0.125");
 
         Attempt threeItemsAttempt = runHscaHalfCreditAttempt(examId, "eighth-3", 3);
-        assertThat(threeItemsAttempt.getRawScore()).isEqualByComparingTo("0.38");
-        assertThat(threeItemsAttempt.getDisplayScore()).isEqualByComparingTo("0.38");
+        assertThat(threeItemsAttempt.getRawScore()).isEqualByComparingTo("0.375");
+        assertThat(threeItemsAttempt.getDisplayScore()).isEqualByComparingTo("0.375");
     }
 
     // --- Support helpers -------------------------------------------------------------------------
@@ -910,8 +909,8 @@ class HscaVsatGradingIT extends AbstractIntegrationTest {
         Map<UUID, AnswerValue> answers = new LinkedHashMap<>();
         for (int i = 0; i < halfCreditMcCount; i++) {
             AttemptItem item = mcItems.get(i);
-            // Submit 2 of 3 correct options so HALF_CREDIT (0.1250) strictly differs from PROPORTIONAL (0.1667)
-            answers.put(item.getId(), partialMultipleChoice(snaps.get(key(item)), 2));
+            // Exactly one correct option: half credit (0.1250); BA 08/12 gives 0 to two of three (UNI-3077)
+            answers.put(item.getId(), partialMultipleChoice(snaps.get(key(item)), 1));
         }
         completeSequentialAttempt(student, attempt.getId(), sessionId, parts, answers);
         return attemptRepository.findById(attempt.getId()).orElseThrow();

@@ -6349,7 +6349,7 @@
         "review": "Needs re-check",
         "confirm": "Needs confirmation"
       },
-      "blockingNote": "Some rows are not set or incomplete. You can still save the draft, but the exam can't be published yet.",
+      "blockingNote": "Some rows are not set, incomplete or need a re-check. You can still save the draft, but the exam can't be published yet.",
       "empty": "This exam has no question groups to score yet.",
       "emptyAction": "Open Structure and matrix",
       "partTotal": "Part total: {total}",
@@ -6530,21 +6530,8 @@
         "conflict": "The exam just changed. Close this dialog, reload and try again."
       },
       "settings": {
-        "title": "Rounding and bands",
-        "description": "Component points add up exactly; only the final score is rounded, once.",
-        "scale": "Decimals of the final score",
-        "scaleOption": "{scale} decimals",
-        "roundingMode": "Rounding",
-        "roundingModes": {
-          "HALF_UP": "Round half up",
-          "HALF_EVEN": "Round half to even",
-          "DOWN": "Truncate"
-        },
-        "bandBasis": "Band based on",
-        "bandBases": {
-          "RAW": "Score before rounding",
-          "ROUNDED": "Rounded score"
-        },
+        "title": "Score bands",
+        "description": "The final score is the exact sum of the component points, never rounded. Bands use that exact score.",
         "bands": "Bands",
         "noBands": "This exam uses no bands.",
         "bandFrom": "From",
@@ -6591,7 +6578,6 @@
         },
         "total": "Total",
         "max": "Maximum",
-        "rounded": "After rounding",
         "band": "Band",
         "noBand": "No band"
       },

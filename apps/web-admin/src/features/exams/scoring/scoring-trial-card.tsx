@@ -227,7 +227,7 @@ export function ScoringTrialCard({
         </p>
       ) : null}
       {result ? (
-        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 sm:grid-cols-4" data-testid="scoring-trial-total" aria-live="polite">
+        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-subtle px-3 py-3 sm:grid-cols-3" data-testid="scoring-trial-total" aria-live="polite">
           <div>
             <dt className="text-caption text-text-muted">{t("total")}</dt>
             <dd className="font-semibold tabular-nums">{n(result.total)}</dd>
@@ -235,10 +235,6 @@ export function ScoringTrialCard({
           <div>
             <dt className="text-caption text-text-muted">{t("max")}</dt>
             <dd className="font-semibold tabular-nums">{n(result.max)}</dd>
-          </div>
-          <div>
-            <dt className="text-caption text-text-muted">{t("rounded")}</dt>
-            <dd className="font-semibold tabular-nums">{n(result.rounded)}</dd>
           </div>
           <div>
             <dt className="text-caption text-text-muted">{t("band")}</dt>

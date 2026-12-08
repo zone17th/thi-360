@@ -83,7 +83,7 @@ class ScoreAggregatorTest {
     }
 
     @Test
-    void rawRoundsOnceHalfUp() {
+    void rawIsTheExactSumWithoutRounding() {
         UUID partId = UUID.randomUUID();
         PartInput part = new PartInput(partId, "P1", "Part 1", 1, PartState.CLOSED, new BigDecimal("3.0"), 3);
 
@@ -94,21 +94,25 @@ class ScoreAggregatorTest {
                 item(partId, null, QuestionType.MULTIPLE_CHOICE, 1, BigDecimal.ONE, new BigDecimal("0.3333"), ItemOutcome.PARTIAL, "1/3", null));
         AggregatedScore sumOfThirds = ScoreAggregator.aggregate(
                 new ScoreAggregator.Input("HSA", "RAW", null, List.of(part), thirds, List.of()));
-        assertThat(sumOfThirds.rawScore()).isEqualByComparingTo("1.00");
+        assertThat(sumOfThirds.rawScore()).isEqualTo(BigDecimal.ONE);
+        // A fraction that never terminates keeps ExactRational.MAX_DECIMALS places
+        AggregatedScore oneThird = ScoreAggregator.aggregate(
+                new ScoreAggregator.Input("HSA", "RAW", null, List.of(part), thirds.subList(0, 1), List.of()));
+        assertThat(oneThird.rawScore()).isEqualTo(new BigDecimal("0.3333333333"));
 
-        // 0.125 -> 0.13 (HALF_UP)
-        AggregatedScore halfUp0125 = ScoreAggregator.aggregate(
+        // UNI-3077: 0.125 stays 0.125, no final rounding
+        AggregatedScore eighth = ScoreAggregator.aggregate(
                 new ScoreAggregator.Input("HSA", "RAW", null, List.of(part),
                         List.of(item(partId, null, QuestionType.MULTIPLE_CHOICE, 1, BigDecimal.ONE, new BigDecimal("0.125"), ItemOutcome.PARTIAL, "1/8", null)),
                         List.of()));
-        assertThat(halfUp0125.rawScore()).isEqualByComparingTo("0.13");
+        assertThat(eighth.rawScore()).isEqualTo(new BigDecimal("0.125"));
 
-        // 0.4449 -> 0.44 (not double-rounded 0.4449 -> 0.445 -> 0.45)
-        AggregatedScore noDoubleRounding = ScoreAggregator.aggregate(
+        // 0.4449 stays 0.4449
+        AggregatedScore noRounding = ScoreAggregator.aggregate(
                 new ScoreAggregator.Input("HSA", "RAW", null, List.of(part),
                         List.of(item(partId, null, QuestionType.MULTIPLE_CHOICE, 1, BigDecimal.ONE, new BigDecimal("0.4449"), ItemOutcome.PARTIAL, "4449/10000", null)),
                         List.of()));
-        assertThat(noDoubleRounding.rawScore()).isEqualByComparingTo("0.44");
+        assertThat(noRounding.rawScore()).isEqualTo(new BigDecimal("0.4449"));
     }
 
     @Test

@@ -6349,7 +6349,7 @@
         "review": "Cần kiểm tra lại",
         "confirm": "Cần xác nhận"
       },
-      "blockingNote": "Còn dòng chưa thiết lập hoặc chưa đủ quy tắc. Vẫn lưu nháp được, nhưng chưa công bố được bài.",
+      "blockingNote": "Còn dòng chưa thiết lập, chưa đủ quy tắc hoặc cần kiểm tra lại. Vẫn lưu nháp được, nhưng chưa công bố được bài.",
       "empty": "Bài chưa có nhóm câu nào để chấm điểm.",
       "emptyAction": "Mở bước Cấu trúc và ma trận",
       "partTotal": "Tổng phần: {total}",
@@ -6530,21 +6530,8 @@
         "conflict": "Bài vừa thay đổi. Đóng hộp thoại, tải lại rồi thử lại."
       },
       "settings": {
-        "title": "Làm tròn và band",
-        "description": "Điểm thành phần cộng chính xác; chỉ làm tròn một lần ở điểm cuối.",
-        "scale": "Số chữ số lẻ của điểm cuối",
-        "scaleOption": "{scale} chữ số",
-        "roundingMode": "Cách làm tròn",
-        "roundingModes": {
-          "HALF_UP": "Làm tròn lên ở mốc giữa",
-          "HALF_EVEN": "Làm tròn về số chẵn ở mốc giữa",
-          "DOWN": "Cắt bỏ phần lẻ"
-        },
-        "bandBasis": "Band tính theo",
-        "bandBases": {
-          "RAW": "Điểm trước làm tròn",
-          "ROUNDED": "Điểm đã làm tròn"
-        },
+        "title": "Band theo điểm",
+        "description": "Điểm cuối là tổng chính xác của điểm thành phần, không làm tròn. Band lấy trên đúng điểm đó.",
         "bands": "Band",
         "noBands": "Bài không dùng band.",
         "bandFrom": "Từ",
@@ -6591,7 +6578,6 @@
         },
         "total": "Tổng điểm",
         "max": "Tối đa",
-        "rounded": "Sau làm tròn",
         "band": "Band",
         "noBand": "Không thuộc band nào"
       },

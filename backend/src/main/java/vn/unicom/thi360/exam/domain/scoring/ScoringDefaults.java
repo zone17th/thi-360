@@ -20,8 +20,9 @@ import vn.unicom.thi360.questionbank.spi.QuestionType;
  *
  * <p>Giá trị lấy từ điểm mỗi câu và cách chấm Đúng/Sai đã khai báo trên từng nhóm của mẫu (các số liệu BA đã nạp vào
  * mẫu), kèm quy ước của kỳ thi: TSA đúng trọn câu (kể cả Đúng/Sai nhiều ý, kéo thả); câu nhiều đáp án H-SCA theo quy
- * ước D17 đã duyệt (một phương án đúng hoặc chọn thiếu được nửa điểm, chọn lẫn sai 0). Nhãn nguồn theo các bảng đối
- * chiếu của đặc tả: mục nào đặc tả ghi cần chuyên môn xác nhận thì mang "Chưa đủ quy tắc" và để trống giá trị chưa có.
+ * tắc BA chốt 08/12 (chỉ chọn đúng một phương án và phương án đó đúng được nửa điểm, chọn đủ các phương án đúng được
+ * điểm tối đa, mọi trường hợp khác 0). Nhãn nguồn theo các bảng đối chiếu của đặc tả: mục nào đặc tả ghi cần chuyên môn
+ * xác nhận thì mang "Chưa đủ quy tắc" và để trống giá trị chưa có.
  */
 public final class ScoringDefaults {
 
@@ -67,7 +68,7 @@ public final class ScoringDefaults {
             ExamScoringSheet.Row row = defaultRow(position, kindCode, templateCode, kind);
             if (row != null) rows.add(row);
         }
-        return new ExamScoringSheet(source, null, List.of(), rows, settingsFor(kindCode));
+        return new ExamScoringSheet(source, null, List.of(), rows, ScoringSettings.defaults());
     }
 
     /** Dòng mặc định của một nhóm; null khi nhóm không có điểm khai báo (bài tự tạo). */
@@ -76,7 +77,7 @@ public final class ScoringDefaults {
         QuestionBlock block = position.block();
         ScoringRule rule = ruleFor(block, kindCode, templateCode, kind == null ? KindDefaults.none() : kind);
         if (rule == null) return null;
-        ScoringBasis basis = basisFor(block, rule, kindCode, templateCode);
+        ScoringBasis basis = basisFor(rule, kindCode, templateCode);
         return new ExamScoringSheet.Row(block.id(), rule, null, basis, null, null, position.fingerprint(), null);
     }
 
@@ -120,12 +121,6 @@ public final class ScoringDefaults {
                 ScoringBasis.NEEDS_CONFIRMATION, null, null, position.fingerprint(), null);
     }
 
-    /** Làm tròn mặc định: H-SCA lấy lẻ đến 0,1 theo tài liệu; còn lại 2 chữ số như trước. */
-    public static ScoringSettings settingsFor(String kindCode) {
-        int scale = "HSCA".equals(kindCode) ? 1 : ScoringSettings.DEFAULT_SCALE;
-        return new ScoringSettings(scale, "HALF_UP", List.of(), "RAW");
-    }
-
     static ScoringRule ruleFor(QuestionBlock block, String kindCode, String templateCode, KindDefaults kind) {
         BigDecimal points = block.requiredPointsPerQuestion();
         QuestionType type = block.questionType() == QuestionType.QUESTION_SET
@@ -165,7 +160,10 @@ public final class ScoringDefaults {
                 : kind.multipleChoiceRule();
         if ("HSCA".equals(kindCode)) {
             BigDecimal half = points.divide(BigDecimal.valueOf(2), 6, RoundingMode.HALF_UP).stripTrailingZeros();
-            return ScoringRule.multiAnswer(points, new ScoringRule.MultiAnswerLevels(half, half, BigDecimal.ZERO));
+            // Mức "một phương án đúng" chỉ áp khi chọn đúng một phương án và không chọn sai; chọn từ hai phương án
+            // đúng trở lên mà còn thiếu ("missing") hoặc chọn lẫn sai ("mixed") được 0 (BA chốt 08/12).
+            return ScoringRule.multiAnswer(points,
+                    new ScoringRule.MultiAnswerLevels(half, BigDecimal.ZERO, BigDecimal.ZERO));
         }
         if ("SP2E_MATH_2026".equals(templateCode) || "PARTIAL".equals(rule)) {
             // Đặc tả: cách cho điểm một phần của nhóm nhiều đáp án cần được xác nhận; giữ điểm đủ tập đúng để vẫn
@@ -196,19 +194,10 @@ public final class ScoringDefaults {
         return ScoringRule.perUnit(points, null);
     }
 
-    static ScoringBasis basisFor(QuestionBlock block, ScoringRule rule, String kindCode, String templateCode) {
+    static ScoringBasis basisFor(ScoringRule rule, String kindCode, String templateCode) {
         if (!rule.missingValues().isEmpty()) return ScoringBasis.INCOMPLETE;
         if (templateCode != null && SP2E_INCOMPLETE_TEMPLATES.contains(templateCode)) return ScoringBasis.INCOMPLETE;
-        if ("SP2E_ECON_LAW_2026".equals(templateCode) && block.questionType() == QuestionType.TRUE_FALSE) {
-            // Đặc tả: "Suy ra 0,2/ý nếu chia đều; cần xác nhận cách chấm một phần trước khi sử dụng."
-            return ScoringBasis.INCOMPLETE;
-        }
         if (kindCode != null && PRACTICE_KINDS.contains(kindCode)) return ScoringBasis.PRACTICE;
-        // BCA: tài liệu chưa nêu điểm sai/bỏ trống. TẠM THỜI (Lead chốt 2026-12-07) sai và bỏ trống 0 điểm như các kỳ
-        // khác (ScoringRule.whole), dòng mang nhãn quy ước luyện tập; chờ BA xác nhận (câu hỏi 1 của UNI-3061).
-        if ("BCA".equals(kindCode) && rule.mode() == vn.unicom.thi360.exam.spi.ScoringMode.WHOLE_ITEM) {
-            return ScoringBasis.PRACTICE;
-        }
         if (templateCode != null && SP2E_PRACTICE_TEMPLATES.contains(templateCode)) return ScoringBasis.PRACTICE;
         return ScoringBasis.DOCUMENTED;
     }

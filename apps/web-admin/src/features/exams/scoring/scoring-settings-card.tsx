@@ -1,14 +1,12 @@
 "use client";
 
-import { Button, Card, FormField, IconButton, Input, Select } from "@thi360/ui";
+import { Button, Card, FormField, IconButton, Input } from "@thi360/ui";
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DecimalInput } from "./decimal-input";
-import { BAND_BASES, ROUNDING_MODES, type ScoringIssue, type ScoringSettings } from "./types";
+import type { ScoringIssue, ScoringSettings } from "./types";
 
-const SCALES = [0, 1, 2, 3, 4] as const;
-
-/** Thiết lập cấp bài: làm tròn điểm cuối (một lần, sau khi cộng chính xác) và band theo điểm. */
+/** Thiết lập cấp bài: band theo điểm. Điểm cuối là tổng chính xác, không làm tròn (UNI-3077). */
 export function ScoringSettingsCard({
   settings,
   disabled,
@@ -30,47 +28,6 @@ export function ScoringSettingsCard({
       <div className="flex flex-col gap-1">
         <h3 className="text-h4 font-semibold text-text-primary">{t("title")}</h3>
         <p className="text-caption text-text-muted">{t("description")}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <FormField label={t("scale")}>
-          {(props) => (
-            <Select
-              id={props.id}
-              disabled={disabled}
-              value={String(settings.scale)}
-              options={SCALES.map((scale) => ({ value: String(scale), label: t("scaleOption", { scale }) }))}
-              onValueChange={(value) => onChange({ ...settings, scale: Number(value) })}
-            />
-          )}
-        </FormField>
-        <FormField label={t("roundingMode")}>
-          {(props) => (
-            <Select
-              id={props.id}
-              disabled={disabled}
-              value={settings.roundingMode}
-              options={ROUNDING_MODES.map((mode) => ({ value: mode, label: t(`roundingModes.${mode}`) }))}
-              onValueChange={(value) => {
-                const mode = ROUNDING_MODES.find((candidate) => candidate === value);
-                if (mode) onChange({ ...settings, roundingMode: mode });
-              }}
-            />
-          )}
-        </FormField>
-        <FormField label={t("bandBasis")}>
-          {(props) => (
-            <Select
-              id={props.id}
-              disabled={disabled || settings.bands.length === 0}
-              value={settings.bandBasis}
-              options={BAND_BASES.map((basis) => ({ value: basis, label: t(`bandBases.${basis}`) }))}
-              onValueChange={(value) => {
-                const basis = BAND_BASES.find((candidate) => candidate === value);
-                if (basis) onChange({ ...settings, bandBasis: basis });
-              }}
-            />
-          )}
-        </FormField>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="text-body font-medium text-text-primary">{t("bands")}</legend>

@@ -5,6 +5,7 @@ import type {
   ScoringDraft,
   ScoringLevel,
   ScoringMode,
+  ScoringIssue,
   ScoringRow,
   ScoringRule,
 } from "./types";
@@ -197,6 +198,17 @@ export function liveRow(draft: ScoringDraft, row: ScoringRow, saved: ScoringDraf
     customized: changed ? Boolean(ownDraft?.rule) : row.customized,
     needsReview: ownDraft?.needsReview ?? row.needsReview,
   };
+}
+
+/**
+ * Dòng chặn công bố: chưa thiết lập hoặc chưa đủ quy tắc, còn "Cần kiểm tra lại" (BA chốt 08/12, bỏ chặn khi bấm "Đã
+ * kiểm tra"), hoặc máy chủ báo lỗi chặn ở bản đã lưu (bỏ qua khi đang có thay đổi chưa lưu).
+ */
+export function blocksPublish(live: LiveRow, issues: readonly ScoringIssue[], dirty: boolean): boolean {
+  if (live.row.omitted) return false;
+  if (live.missing.length > 0 || live.needsReview) return true;
+  if (dirty) return false;
+  return issues.some((issue) => issue.blocking && issue.blockId === live.row.blockId) || live.row.issues.some((issue) => issue.blocking);
 }
 
 export interface ScoringGroup {

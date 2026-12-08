@@ -42,7 +42,7 @@ export function ScoringReviewSummary({ examId }: { examId: string }) {
           ) : (
             <StatusChip tone="success">{t("ready")}</StatusChip>
           )}
-          {review > 0 ? <StatusChip tone="warning">{t("review", { count: review })}</StatusChip> : null}
+          {review > 0 ? <StatusChip tone="danger">{t("review", { count: review })}</StatusChip> : null}
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">

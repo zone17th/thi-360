@@ -9995,9 +9995,6 @@
           "max" : {
             "type" : "number"
           },
-          "rounded" : {
-            "type" : "number"
-          },
           "total" : {
             "type" : "number"
           }
@@ -17205,21 +17202,11 @@
       },
       "ScoringSettings" : {
         "properties" : {
-          "bandBasis" : {
-            "type" : "string"
-          },
           "bands" : {
             "items" : {
               "$ref" : "#/components/schemas/ScoringBand"
             },
             "type" : "array"
-          },
-          "roundingMode" : {
-            "type" : "string"
-          },
-          "scale" : {
-            "format" : "int32",
-            "type" : "integer"
           }
         },
         "type" : "object"
