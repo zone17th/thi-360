@@ -3,6 +3,8 @@ package vn.unicom.thi360.shared.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Collections;
@@ -14,13 +16,14 @@ import org.junit.jupiter.api.Test;
  * UNI-3039: {@link AppMessages#defaultInstance()} shares one message source for the JVM. The first thread to load
  * {@link AppMessages} may run under an embedded Tomcat's web app class loader (a RANDOM_PORT test context starting up);
  * that loader serves no resource once its context closes, so a bundle first asked for afterwards was missing and the
- * raw key came back ({@code validation.pageQuery.page.min} in {@code LocaleErrorLocalizationIT}).
+ * raw key came back ({@code validation.pageQuery.page.min} in {@code LocaleErrorLocalizationIT}). The static source
+ * must not keep that loader reachable either.
  */
 class AppMessagesFallbackTest {
     private static final String KEY = "validation.pageQuery.page.min";
 
     @Test
-    void fallbackMessagesResolveAfterTheContextClassLoaderTheyLoadedUnderStops() throws Exception {
+    void fallbackMessagesNeitherNeedNorKeepTheContextClassLoaderTheyLoadedUnder() throws Exception {
         ClassLoader app = AppMessages.class.getClassLoader();
         StoppableLoader webapp = new StoppableLoader(app);
         try (FreshAppMessagesLoader fresh = new FreshAppMessagesLoader(app)) {
@@ -40,6 +43,15 @@ class AppMessagesFallbackTest {
                     .invoke(instance, Locale.ENGLISH, KEY, new Object[0]);
 
             assertThat(english).isEqualTo("Page index must not be less than 0");
+
+            WeakReference<ClassLoader> stopped = new WeakReference<>(webapp);
+            webapp = null;
+            for (int attempt = 0; attempt < 50 && stopped.get() != null; attempt++) {
+                System.gc();
+                Thread.sleep(20);
+            }
+            assertThat(stopped.get()).as("stopped loader reachable while the fallback source is alive").isNull();
+            Reference.reachabilityFence(instance);
         }
     }
 
