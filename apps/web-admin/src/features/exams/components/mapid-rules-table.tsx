@@ -16,6 +16,7 @@ import {
   mapidRuleAnchor,
   ruleQuestionKinds,
   type RuleSentence,
+  ruleUnits,
 } from "../mapid-rules";
 import type { ExamSection, MapidRule, QuestionBlock } from "../types";
 import { ExamContentText, markExamContent } from "./exam-content-text";
@@ -74,12 +75,23 @@ export function useMapidRuleText(reference: ContentReference | undefined) {
     },
     [t, topics],
   );
+  const scope = useCallback(
+    (section: ExamSection, rule: MapidRule, marked = false): string => scopeText(describeRule(section, rule), marked),
+    [scopeText],
+  );
+  const condition = useCallback(
+    (section: ExamSection, rule: MapidRule, marked = false): string => {
+      const data = describeRule(section, rule);
+      return t(`short.${data.kind}`, { topics: topics(rule.nodeIds, marked), amount: data.amount ?? "" });
+    },
+    [t, topics],
+  );
   const scopeLabel = useCallback(
     (groups: readonly QuestionBlock[], groupId: string | null): string =>
       groupId === null ? t("scopeSubject") : groupName(groups.find((item) => item.id === groupId) ?? null, null, true),
     [groupName, t],
   );
-  return { sentence, short, topics, scopeLabel };
+  return { sentence, short, scope, condition, topics, scopeLabel };
 }
 
 interface MapidRulesTableProps {
@@ -93,12 +105,17 @@ interface MapidRulesTableProps {
   onChange: (rules: MapidRule[]) => void;
   /** Bảng của một phạm vi: `null` là toàn môn (kèm quy tắc của nhóm đã xóa), `id` là một dòng. Bỏ trống: mọi quy tắc của môn. */
   scope?: string | null;
+  /** `true`: gộp vào bên trong khối «Phạm vi kiến thức», bỏ viền thẻ và tiêu đề trùng. */
+  embedded?: boolean;
 }
 
-export function MapidRulesTable({ section, groups, subjectName, reference, onChange, scope }: MapidRulesTableProps) {
+export function MapidRulesTable({ section, groups, subjectName, reference, onChange, scope, embedded = false }: MapidRulesTableProps) {
   const t = useTranslations("exams.mapidRules");
   const headingId = useId();
-  const rootRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const setRoot = (node: HTMLElement | null) => {
+    rootRef.current = node;
+  };
   const text = useMapidRuleText(reference);
   const [editing, setEditing] = useState<MapidRule | "new" | null>(null);
   const rules = section.mapidRules ?? [];
@@ -190,15 +207,20 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
       }),
     );
 
-  return (
-    <section ref={rootRef} data-testid="mapid-rules-table" tabIndex={-1} aria-labelledby={headingId} className={cn("flex scroll-mt-24 flex-col gap-3 rounded-md border border-border p-4", focusRing)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+  const content = (
+    <>
+      <div className={cn("flex flex-wrap justify-between gap-3", embedded ? "items-center" : "items-start")}>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h4 id={headingId} className="text-label font-semibold text-text">
-            {t(row ? "titleRow" : "title")}
-          </h4>
+          {!embedded && (
+            <h4 id={headingId} className="text-label font-semibold text-text">
+              {t(row ? "titleRow" : "title")}
+            </h4>
+          )}
           <p className="text-caption text-text-muted">
-            <span data-testid="mapid-rules-counter">{t("counter", { count: shown.length })}</span> · {t(row ? "hintRow" : "hint")}
+            <span data-testid="mapid-rules-counter" className={embedded ? "font-medium text-text" : undefined}>
+              {t("counter", { count: shown.length })}
+            </span>{" "}
+            · {t(row ? "hintRow" : "hint")}
           </p>
         </div>
         <Button
@@ -217,12 +239,17 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
         <p className="text-body text-text-muted">{t(row ? "emptyRow" : "empty")}</p>
       ) : (
         <ScrollableTable label={caption} className="rounded-md border border-border">
-          <table className="w-full border-separate border-spacing-0 text-body">
+          <table className="w-full border-separate border-spacing-0 text-body [&_tbody_tr:last-child_td]:border-b-0">
             <caption className="sr-only">{caption}</caption>
             <thead>
               <tr className="text-left text-caption text-text-muted">
-                <th scope="col" className="border-b border-border bg-subtle px-3 py-2 font-semibold">{t("rule")}</th>
-                <th scope="col" className="border-b border-border bg-subtle px-3 py-2 text-right font-semibold whitespace-nowrap">
+                <th scope="col" className="min-w-32 border-b border-border bg-subtle px-3 py-2 font-semibold whitespace-nowrap sm:w-48">
+                  {t("scope")}
+                </th>
+                <th scope="col" className="min-w-52 border-b border-border bg-subtle px-3 py-2 font-semibold">
+                  {t("rule")}
+                </th>
+                <th scope="col" className="w-px border-b border-border bg-subtle px-3 py-2 text-right font-semibold whitespace-nowrap">
                   <span className="sr-only">{t("actions")}</span>
                 </th>
               </tr>
@@ -230,11 +257,36 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
             <tbody>
               {shown.map((rule) => {
                 const sentence = text.sentence(view, rule);
+                const units = ruleUnits(view, rule);
                 const anchor = mapidRuleAnchor(rule.id);
                 return (
-                  <tr key={rule.id} id={anchor} data-field={anchor} data-testid={`mapid-rule-row-${rule.id}`} tabIndex={-1} className={cn("scroll-mt-24 data-[mapid-highlight]:bg-primary-50 data-[mapid-focus]:outline-2 data-[mapid-focus]:-outline-offset-2 data-[mapid-focus]:outline-primary-text", focusRing)}>
-                    <td className="border-b border-border px-3 py-2 text-text">
-                      <span className="wrap-anywhere"><ExamContentText text={text.sentence(view, rule, true)} /></span>
+                  <tr
+                    key={rule.id}
+                    id={anchor}
+                    data-field={anchor}
+                    data-testid={`mapid-rule-row-${rule.id}`}
+                    tabIndex={-1}
+                    className={cn(
+                      "scroll-mt-24 data-[mapid-highlight]:bg-primary-50 data-[mapid-focus]:outline-2 data-[mapid-focus]:-outline-offset-2 data-[mapid-focus]:outline-primary-text",
+                      focusRing,
+                    )}
+                  >
+                    <td className="border-b border-border px-3 py-2 align-top text-text">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-medium wrap-anywhere">
+                          <ExamContentText text={text.scope(view, rule, true)} />
+                        </span>
+                        {units !== null && (
+                          <span className="text-caption text-text-muted tabular-nums">
+                            {t("scopeUnits", { count: units })}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="border-b border-border px-3 py-2 align-top text-text">
+                      <span className="wrap-anywhere">
+                        <ExamContentText text={text.condition(view, rule, true)} />
+                      </span>
                       {(warnings.get(rule.id) ?? []).map((warning) => {
                         const fix = "fix" in warning ? warning.fix : null;
                         return (
@@ -292,7 +344,7 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
                         </span>
                       )}
                     </td>
-                    <td className="border-b border-border px-3 py-1 text-right whitespace-nowrap">
+                    <td className="border-b border-border px-3 py-1 align-top text-right whitespace-nowrap">
                       <IconButton icon={<Pencil />} aria-label={t("editAria", { sentence })} title={t("edit")} onClick={() => setEditing(rule)} />
                       <IconButton icon={<Trash2 />} aria-label={t("deleteAria", { sentence })} title={t("delete")} onClick={() => remove(rule)} />
                     </td>
@@ -321,6 +373,20 @@ export function MapidRulesTable({ section, groups, subjectName, reference, onCha
           if (target) setEditing(target);
         }}
       />
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div ref={setRoot} data-testid="mapid-rules-table" tabIndex={-1} className={cn("flex scroll-mt-24 flex-col gap-3 border-t border-border pt-3", focusRing)}>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <section ref={setRoot} data-testid="mapid-rules-table" tabIndex={-1} aria-labelledby={headingId} className={cn("flex scroll-mt-24 flex-col gap-3 rounded-md border border-border p-4", focusRing)}>
+      {content}
     </section>
   );
 }

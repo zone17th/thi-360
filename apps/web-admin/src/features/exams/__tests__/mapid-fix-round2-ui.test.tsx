@@ -250,8 +250,10 @@ describe("R1-F4: nhóm đã xóa được gọi tên", () => {
       }),
     );
     const row = screen.getByTestId("mapid-rule-row-r9");
-    expect(within(row).getByText("Nhóm «Trả lời ngắn» đã xóa")).toBeInTheDocument();
-    expect(row).toHaveTextContent("Trả lời ngắn (đã xóa) · Đúng 3 câu thuộc Mệnh đề và tập hợp");
+    const [scopeCell, ruleCell] = within(row).getAllByRole("cell");
+    expect(scopeCell).toHaveTextContent(/^Trả lời ngắn \(đã xóa\)$/);
+    expect(within(ruleCell!).getByText("Nhóm «Trả lời ngắn» đã xóa")).toBeInTheDocument();
+    expect(ruleCell).toHaveTextContent("Đúng 3 câu thuộc Mệnh đề và tập hợp");
   });
 });
 
