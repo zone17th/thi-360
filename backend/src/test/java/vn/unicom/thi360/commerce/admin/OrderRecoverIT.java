@@ -204,6 +204,9 @@ class OrderRecoverIT extends AbstractIntegrationTest {
         var fullPay = fixtures.insertStubPayment(fullRefundOrder, 1, 200_000L, PaymentState.SUCCEEDED);
         insertRefund(fullRefundOrder.id(), fullPay.id(), 200_000L, "SUCCEEDED");
         assertRecoverConflict(adminId, fullRefundOrder.code());
+        // Từ chối khôi phục nhưng vẫn đưa đơn đã hoàn đủ về REFUNDED.
+        assertThat(jdbc.queryForObject("SELECT state FROM commerce.purchase_order WHERE id = ?",
+                String.class, fullRefundOrder.id())).isEqualTo("REFUNDED");
     }
 
     @Test

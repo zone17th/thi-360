@@ -75,7 +75,7 @@ class RefundDecisionLegacyCallerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void legacyRefundWithoutDecisionBlocksOnlyWhileItMayHaveMovedMoney() throws Exception {
+    void legacyRefundWithoutDecisionStopsBlockingOnlyAfterAVerifiedDecline() throws Exception {
         var fixtures = new CommerceTestFixtures(db, json, catalog, promotions, testSecuritySupport);
         UUID[] legacy = new UUID[1];
         try {
@@ -87,15 +87,16 @@ class RefundDecisionLegacyCallerIT extends AbstractIntegrationTest {
             var actor = asUser(UUID.randomUUID(), "refund-reviewer", Permissions.ORDER_VIEW, Permissions.ORDER_REFUND);
             var summary = "/api/v1/admin/orders/{code}/payments/{payment}/refund-decisions";
 
-            // Lệnh cũ FAILED không chuyển tiền: không chặn hoàn.
+            // Lệnh cũ FAILED đã xác minh bị từ chối: không chuyển tiền, không chặn hoàn.
             legacy[0] = insertLegacyRefund(order.id(), payment.id(), "FAILED");
+            db.update("UPDATE commerce.refund SET verified_decline=true WHERE id=?", legacy[0]);
             mockMvc.perform(get(summary, order.code(), payment.id()).with(actor))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.requiresReconciliation").value(false))
                     .andExpect(jsonPath("$.availableAmountVnd").value(200_000));
 
-            // Lệnh cũ chưa rõ kết quả: chờ đối soát nguồn.
-            db.update("UPDATE commerce.refund SET state='UNKNOWN' WHERE id=?", legacy[0]);
+            // FAILED đánh tay (chưa xác minh): có thể đã chuyển tiền, chờ đối soát nguồn.
+            db.update("UPDATE commerce.refund SET verified_decline=false WHERE id=?", legacy[0]);
             mockMvc.perform(get(summary, order.code(), payment.id()).with(actor))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.requiresReconciliation").value(true))

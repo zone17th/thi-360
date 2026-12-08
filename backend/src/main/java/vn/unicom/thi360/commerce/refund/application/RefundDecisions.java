@@ -100,13 +100,13 @@ public class RefundDecisions {
 
     /**
      * Lệnh hoàn tạo trước khi có quyết định (decision_id NULL) chưa rõ căn cứ nên cần đối soát nguồn.
-     * Lệnh cũ đã FAILED không chuyển tiền nên không chặn; nếu sau đó báo thành công muộn, trạng thái
-     * đổi khỏi FAILED và lại được tính.
+     * Chỉ lệnh cũ FAILED đã xác minh bị từ chối (verified_decline) mới chắc chắn không chuyển tiền nên
+     * không chặn; FAILED đánh tay hoặc đổi từ SUCCEEDED vẫn cần đối soát.
      */
     boolean needsSourceReview(UUID paymentId) {
         return db.sql("""
                 SELECT EXISTS(SELECT FROM commerce.refund WHERE payment_id=? AND decision_id IS NULL
-                    AND state <> 'FAILED')
+                    AND NOT verified_decline)
                     OR EXISTS(SELECT FROM commerce.refund_source_finding WHERE payment_id=?
                     GROUP BY canonical_case_id HAVING min(ceiling_vnd)<>max(ceiling_vnd)
                     OR min(original_txn_ref)<>max(original_txn_ref))

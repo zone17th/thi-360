@@ -86,8 +86,12 @@ public class OrderRecoverService {
         if (order.getState() != OrderState.PAID) {
             throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
         }
-        // Đơn có lệnh hoàn: từ chối trước khi đụng tới đơn. Việc chuyển sang REFUNDED để worker làm.
-        if (refundProgress.isFullyRefunded(order.getId()) || refundProgress.hasNonRejectedRefund(order.getId())) {
+        // Đơn đã hoàn đủ: sau giao dịch, fulfill() chuyển đơn sang REFUNDED. Lệnh hoàn đang dở: từ chối, không ghi gì.
+        if (refundProgress.isFullyRefunded(order.getId())) {
+            skippedOrderId[0] = order.getId();
+            throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
+        }
+        if (refundProgress.hasNonRejectedRefund(order.getId())) {
             throw new ConflictException("ORDER_RECOVERY_NOT_ALLOWED");
         }
 
