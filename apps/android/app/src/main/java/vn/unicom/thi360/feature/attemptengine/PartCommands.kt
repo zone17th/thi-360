@@ -31,6 +31,7 @@ internal interface PartCommandsCallbacks {
     fun onServerNow(serverNow: OffsetDateTime)
     fun onChoiceWindowClosedHint()
     fun onClosedHint(reason: AttemptClosedReason)
+    fun onClosedFinishedAt(finishedAt: OffsetDateTime?)
     fun clearAllLocalDataForSubmittedAttempt()
     suspend fun reloadState(): AttemptStateResponse?
     fun onPartClosedSuccess(partId: PartId)
@@ -259,6 +260,7 @@ internal class PartCommands(
                         callbacks.applyFinalAnswerResults(result.data.results)
                         val reason = mapSubmitEndReason(result.data.endReason) ?: AttemptClosedReason.Submitted
                         callbacks.onClosedHint(reason)
+                        callbacks.onClosedFinishedAt(result.data.finishedAt)
                         callbacks.clearAllLocalDataForSubmittedAttempt()
                         callbacks.reloadState()
                         callbacks.setCommandState(CommandState.Idle)

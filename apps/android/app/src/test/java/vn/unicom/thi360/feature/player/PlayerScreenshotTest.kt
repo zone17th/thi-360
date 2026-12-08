@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import vn.unicom.thi360.core.network.generated.model.AttemptItemView
 import vn.unicom.thi360.core.network.generated.model.AttemptPartStateView
+import vn.unicom.thi360.core.network.generated.model.AttemptStateResponse
 import vn.unicom.thi360.core.network.generated.model.OptionView
 import vn.unicom.thi360.core.network.generated.model.QuestionSet
 import vn.unicom.thi360.core.network.generated.model.SingleChoice
@@ -406,6 +407,53 @@ class PlayerScreenshotTest {
             ),
             themeMode = ThemeMode.DARK,
         )
+    }
+
+    private fun submittedClosedState(): EngineState {
+        val base = PlayerTestFixtures.attemptState("closed-submitted")
+        val scored = base.copy(
+            state = AttemptStateResponse.State.SCORED,
+            startedAt = OffsetDateTime.parse("2026-12-07T08:10:00Z"),
+        )
+        val leaves = PlayerTestFixtures.leafItems(scored)
+        val answers = leaves
+            .filter { it.questionType == AttemptItemView.QuestionType.SINGLE_CHOICE }
+            .take(3)
+            .mapNotNull { leaf ->
+            leaf.itemId?.let { id ->
+                id to LocalAnswer(
+                    value = SingleChoiceAnswer("a"),
+                    seq = 1L,
+                    flagged = false,
+                    sync = AnswerSyncStatus.Saved,
+                )
+            }
+        }.toMap()
+        return EngineState(
+            load = LoadState.Loaded(Unit),
+            attempt = scored,
+            answers = answers,
+            closed = AttemptClosedReason.Submitted,
+            closedFinishedAt = OffsetDateTime.parse("2026-12-07T08:17:00Z"),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun closedSubmittedLight() {
+        capture("player_closed_submitted_light", submittedClosedState(), themeMode = ThemeMode.LIGHT)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun closedSubmittedDark() {
+        capture("player_closed_submitted_dark", submittedClosedState(), themeMode = ThemeMode.DARK)
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h720dp-xhdpi")
+    fun closedSubmittedWideLight() {
+        capture("player_closed_submitted_wide_light", submittedClosedState(), themeMode = ThemeMode.LIGHT)
     }
 
     @Test

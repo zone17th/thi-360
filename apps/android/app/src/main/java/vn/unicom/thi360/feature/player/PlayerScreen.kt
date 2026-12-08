@@ -144,7 +144,8 @@ fun PlayerHost(
                     prev.session == next.session &&
                     prev.network == next.network &&
                     prev.command == next.command &&
-                    prev.closed == next.closed
+                    prev.closed == next.closed &&
+                    prev.closedFinishedAt == next.closedFinishedAt
                 val choiceNeedsClock = next.clock.target is CountdownTarget.Choice ||
                     prev.clock.target is CountdownTarget.Choice
                 if (!sameCoreState || choiceNeedsClock) {
@@ -508,6 +509,7 @@ fun PlayerScreen(
             engineState.network,
             engineState.command,
             engineState.closed,
+            engineState.closedFinishedAt,
             clockKey,
             layout,
             localUi,
@@ -679,7 +681,9 @@ fun PlayerScreen(
             PlayerPrimarySurface.Closed -> {
                 PlayerClosedScreen(
                     reason = ui.closedReason,
+                    summary = ui.closedSummary,
                     examTitle = ui.examTitle,
+                    subjectsByCode = ui.subjectsByCode,
                     onViewResult = onViewResult,
                     onBackToMyExams = onBackToMyExams,
                 )
@@ -981,127 +985,6 @@ private fun PlayerLoadErrorScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.attempt_errors_loadBackToMyExams),
-                            color = colors.text,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PlayerClosedScreen(
-    reason: AttemptClosedReason?,
-    examTitle: String,
-    onViewResult: () -> Unit,
-    onBackToMyExams: () -> Unit,
-) {
-    val colors = Thi360Theme.colors
-    val statusColors = Thi360Theme.statusColors
-
-    val headingRes = when (reason) {
-        AttemptClosedReason.TimeUp -> R.string.attempt_closed_headingTimeUp
-        AttemptClosedReason.ChoiceTimeout -> R.string.attempt_closed_headingChoiceTimeout
-        else -> R.string.attempt_closed_heading
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp)
-            .testTag(PlayerTestTags.CLOSED_SCREEN),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = colors.bgSurface,
-            border = BorderStroke(1.dp, colors.border),
-            modifier = Modifier
-                .widthIn(max = 500.dp)
-                .fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(statusColors.successBg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = PlayerIcons.CheckCircle,
-                        contentDescription = null,
-                        tint = statusColors.success,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-
-                Text(
-                    text = stringResource(headingRes),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.text,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .semantics {
-                            heading()
-                            liveRegion = LiveRegionMode.Assertive
-                        }
-                        .testTag(PlayerTestTags.CLOSED_HEADING),
-                )
-
-                if (examTitle.isNotBlank()) {
-                    Text(
-                        text = examTitle,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.textSecondary,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-
-                Text(
-                    text = stringResource(R.string.attempt_closed_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary,
-                    textAlign = TextAlign.Center,
-                )
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = onViewResult,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primaryFill,
-                            contentColor = colors.onPrimary,
-                        ),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(PlayerTestTags.CLOSED_VIEW_RESULT),
-                    ) {
-                        Text(text = stringResource(R.string.attempt_closed_viewResult))
-                    }
-                    OutlinedButton(
-                        onClick = onBackToMyExams,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, colors.borderStrong),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(PlayerTestTags.CLOSED_MY_EXAMS),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.attempt_closed_backToMyExams),
                             color = colors.text,
                         )
                     }
