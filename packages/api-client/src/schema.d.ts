@@ -4678,8 +4678,6 @@ export interface components {
         };
         AttemptReviewQuestionBody: {
             answerFormat?: string;
-            /** Format: int32 */
-            blankNumberStart?: number;
             blanks?: components["schemas"]["AttemptReviewClozeBlank"][];
             inputHint?: string;
             left?: components["schemas"]["AttemptReviewMatchingSide"][];
@@ -10518,8 +10516,6 @@ export interface components {
         };
         PreviewTrialQuestionSet: {
             attachments?: components["schemas"]["PreviewTrialAttachment"][];
-            /** Format: int32 */
-            blankNumberStart?: number;
             children?: components["schemas"]["PreviewTrialQuestion"][];
             code?: string;
             content?: string;
@@ -11080,8 +11076,6 @@ export interface components {
             usedIn: components["schemas"]["LedgerRef"][];
         };
         QuestionSet: components["schemas"]["AttemptQuestionBody"] & {
-            /** Format: int32 */
-            blankNumberStart?: number;
             passage?: string;
             /** @enum {string} */
             type?: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "CLOZE" | "QUESTION_SET" | "TRUE_FALSE" | "MATCHING" | "ESSAY";
@@ -11089,8 +11083,6 @@ export interface components {
         QuestionSetBody: {
             type: "QuestionSetBody";
         } & (Omit<components["schemas"]["QuestionBody"], "type"> & {
-            /** Format: int32 */
-            blankNumberStart?: number;
             children?: components["schemas"]["ChildQuestion"][];
             passage?: string;
             /** @enum {string} */

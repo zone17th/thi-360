@@ -5,7 +5,7 @@ import { NodeSelection } from "@tiptap/pm/state";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useFormContext, type UseFormReturn } from "react-hook-form";
-import { isBlankNumberStart, type QuestionEditorValues } from "@/features/questions/editor-form";
+import type { QuestionEditorValues } from "@/features/questions/editor-form";
 import { BLANK_NODE } from "../../extensions/names";
 import type { InsertDialogProps } from "../registry";
 import { InsertDialogShell } from "../shared/insert-dialog-shell";
@@ -14,8 +14,8 @@ import { blankNumbersOfDoc, firstChildWithoutBlank } from "./blank-numbering";
 /**
  * Hộp "Chỗ trống" của ngữ liệu câu chùm (spec 4.8, bản vẽ `SoanThaoTiengAnh`): chèn `span.blank` gắn với câu con đầu
  * tiên chưa có chỗ trống (hết câu con trống thì báo "Thêm câu con trước"). Mở lại trên chỗ trống đang chọn: đổi câu
- * con gắn với nó (chỉ câu con chưa có chỗ trống khác) hoặc xóa chỗ trống (không đổi câu con, spec 3.5). Số câu con và
- * "Đánh số từ" lấy từ biểu mẫu soạn câu (`FormProvider` của trang chứa trình soạn).
+ * con gắn với nó (chỉ câu con chưa có chỗ trống khác) hoặc xóa chỗ trống (không đổi câu con, spec 3.5). Số câu con
+ * lấy từ biểu mẫu soạn câu (`FormProvider` của trang chứa trình soạn); ở Ngân hàng đánh số 1, 2, 3… theo câu con.
  */
 export default function BlankInsertDialog({ editor, open, onOpenChange }: InsertDialogProps) {
   const tEntry = useTranslations("richText.insert.blank");
@@ -29,7 +29,6 @@ export default function BlankInsertDialog({ editor, open, onOpenChange }: Insert
   const [snapshot] = useState(() => {
     const values = form?.getValues();
     const children = values?.children ?? [];
-    const startText = values?.body.blankNumberStart ?? "1";
     const { selection } = editor.state;
     const attached =
       selection instanceof NodeSelection && selection.node.type.name === BLANK_NODE
@@ -38,12 +37,11 @@ export default function BlankInsertDialog({ editor, open, onOpenChange }: Insert
     const usedByOthers = blankNumbersOfDoc(editor.state.doc, attached?.pos);
     return {
       types: children.map((child) => child.type),
-      start: isBlankNumberStart(startText) ? Number(startText.trim()) : 1,
       attached,
       usedByOthers,
     };
   });
-  const { attached, usedByOthers, types, start } = snapshot;
+  const { attached, usedByOthers, types } = snapshot;
   const free = types.flatMap((_, index) => (usedByOthers.includes(index + 1) ? [] : [index + 1]));
   // Chỗ trống mồ côi (số lớn hơn số câu con) không có câu con để chọn sẵn: bắt chọn một câu con rồi mới cho đổi.
   const [choice, setChoice] = useState<number | null>(
@@ -52,7 +50,7 @@ export default function BlankInsertDialog({ editor, open, onOpenChange }: Insert
   const canApply = choice !== null;
 
   const childLabel = (number: number) => t("childOption", { number, type: tType(types[number - 1] ?? "SINGLE_CHOICE") });
-  const shown = (number: number) => `(${start + number - 1}) ____`;
+  const shown = (number: number) => `(${number}) ____`;
 
   function apply() {
     if (choice === null) return;

@@ -65,7 +65,7 @@ final class QuestionItemMapperTests: XCTestCase {
         var mappedTypes = Set<QuestionType>()
         for unit in mappedUnits {
             mappedTypes.insert(unit.questionType)
-            if case let .questionSet(_, _, _, _, _, _, children) = unit {
+            if case let .questionSet(_, _, _, _, _, children) = unit {
                 for child in children {
                     mappedTypes.insert(child.questionType)
                     leafCount += 1

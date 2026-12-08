@@ -72,7 +72,6 @@ public record PreviewTrialPaperResponse(
             int versionNo,
             String content,
             String passage,
-            Integer blankNumberStart,
             List<PreviewPaperAttachmentView> attachments,
             List<PreviewPaperQuestionView> children) {}
 

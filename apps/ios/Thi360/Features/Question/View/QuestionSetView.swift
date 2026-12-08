@@ -3,7 +3,6 @@ import SwiftUI
 struct QuestionSetView<Attachments: View>: View {
     let item: QuestionItem
     let passage: String
-    let blankNumberStart: Int?
     let children: [QuestionItem]
     let answers: [String: AnswerValue]
     let mode: QuestionMode
@@ -23,7 +22,6 @@ struct QuestionSetView<Attachments: View>: View {
     init(
         item: QuestionItem,
         passage: String,
-        blankNumberStart: Int?,
         children: [QuestionItem],
         answers: [String: AnswerValue],
         mode: QuestionMode,
@@ -39,7 +37,6 @@ struct QuestionSetView<Attachments: View>: View {
     ) {
         self.item = item
         self.passage = passage
-        self.blankNumberStart = blankNumberStart
         self.children = children
         self.answers = answers
         self.mode = mode
@@ -203,7 +200,7 @@ struct QuestionSetView<Attachments: View>: View {
                     document: RichHTMLParser.parse(passage),
                     assets: assets,
                     mode: mode.richContentMode,
-                    blankNumberStart: blankNumberStart ?? 1,
+                    blankNumbers: children.map(\.displayNo),
                     formulaEngine: formulaEngine,
                     locale: locale,
                     fixedWidth: contentWidth

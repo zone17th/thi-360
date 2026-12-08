@@ -2473,10 +2473,6 @@
           "answerFormat" : {
             "type" : "string"
           },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "blanks" : {
             "items" : {
               "$ref" : "#/components/schemas/AttemptReviewClozeBlank"
@@ -14534,10 +14530,6 @@
             },
             "type" : "array"
           },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "children" : {
             "items" : {
               "$ref" : "#/components/schemas/PreviewTrialQuestion"
@@ -15862,10 +15854,6 @@
           "$ref" : "#/components/schemas/AttemptQuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "passage" : {
               "type" : "string"
             },
@@ -15882,10 +15870,6 @@
           "$ref" : "#/components/schemas/QuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "children" : {
               "items" : {
                 "$ref" : "#/components/schemas/ChildQuestion"

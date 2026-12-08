@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -215,5 +216,55 @@ class QuestionSetViewTest {
             "Sticky passage must clamp cleanly within two-column row bottom (${passageAtEnd.bottom} <= ${twoColAtEnd.bottom + 2f})",
             passageAtEnd.bottom <= twoColAtEnd.bottom + 2f,
         )
+    }
+
+    @Test
+    fun passageBlanksFollowChildDisplayNoWithFallback() {
+        val child1 = QuestionItem.SingleChoice(
+            id = "c-31",
+            displayNo = 31,
+            stem = "<p>Câu 31</p>",
+            options = listOf(ChoiceOptionItem("a", "<p>A</p>")),
+        )
+        val child2 = QuestionItem.SingleChoice(
+            id = "c-35",
+            displayNo = 35,
+            stem = "<p>Câu 35</p>",
+            options = listOf(ChoiceOptionItem("b", "<p>B</p>")),
+        )
+        val setItem = QuestionItem.QuestionSet(
+            id = "set-blanks",
+            displayNo = 31,
+            stem = "",
+            passage = """<p>A <span class="blank" data-blank="1"></span> B <span class="blank" data-blank="2"></span> C <span class="blank" data-blank="3"></span></p>""",
+            children = listOf(child1, child2),
+        )
+
+        composeRule.setContent {
+            QuestionTestHost {
+                QuestionSetView(
+                    item = setItem,
+                    answers = emptyMap(),
+                    mode = QuestionMode.Answering,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        val passageNode = composeRule.onNodeWithTag(QuestionTestTags.SET_PASSAGE_PANE)
+            .fetchSemanticsNode()
+        val combinedText = buildString {
+            fun walk(node: androidx.compose.ui.semantics.SemanticsNode) {
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)
+                    ?.forEach { append(it).append(' ') }
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+                    ?.forEach { append(it.text).append(' ') }
+                node.children.forEach { walk(it) }
+            }
+            walk(passageNode)
+        }
+        assertTrue("Expected blank (31) ____ in '$combinedText'", combinedText.contains("(31) ____"))
+        assertTrue("Expected blank (35) ____ in '$combinedText'", combinedText.contains("(35) ____"))
+        assertTrue("Expected fallback blank (33) ____ in '$combinedText'", combinedText.contains("(33) ____"))
     }
 }

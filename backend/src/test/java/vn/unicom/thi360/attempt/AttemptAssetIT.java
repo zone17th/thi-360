@@ -572,7 +572,6 @@ class AttemptAssetIT extends AbstractAttemptDsIT {
                             new QuestionBody.QuestionSetBody(
                                     QuestionType.QUESTION_SET,
                                     "<p>Ngữ liệu <img data-asset-id=\"" + setPassageId + "\"></p>",
-                                    1,
                                     List.of(
                                             new QuestionBody.ChildQuestion(
                                                     QuestionType.SINGLE_CHOICE,

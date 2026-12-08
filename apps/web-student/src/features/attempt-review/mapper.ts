@@ -212,7 +212,6 @@ function buildQuestionBody(item: AttemptReviewItem): QuestionBody {
       return {
         type: "QUESTION_SET",
         passage: body?.passage ?? "",
-        blankNumberStart: body?.blankNumberStart,
       };
     }
   }

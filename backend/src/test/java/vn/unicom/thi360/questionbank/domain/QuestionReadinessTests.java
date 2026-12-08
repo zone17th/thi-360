@@ -90,7 +90,7 @@ class QuestionReadinessTests {
     }
 
     private static QuestionBody setBody(String passage, List<QuestionBody.ChildQuestion> children) {
-        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, passage, null, children);
+        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, passage, children);
     }
 
     private static QuestionBody.ChildQuestion child(String content) {

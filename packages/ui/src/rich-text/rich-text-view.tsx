@@ -11,8 +11,11 @@ export interface RichTextViewProps {
   html: string;
   /** `false` coi mọi `img` là vi phạm và bỏ khỏi hiển thị (mirror hướng dẫn làm bài của bài thi). */
   allowImages?: boolean;
-  /** Số bắt đầu của chỗ trống trong ngữ liệu câu chùm: chỗ trống n hiện start + n − 1. */
-  blankNumberStart?: number;
+  /**
+   * Số thứ tự hiển thị (`displayNo`) của từng câu con theo thứ tự trong câu chùm: chỗ trống thứ n
+   * hiện `blankNumbers[n - 1]`, thiếu thì `blankNumbers[0] + (n - 1)`. Không truyền / rỗng: đánh 1, 2, 3…
+   */
+  blankNumbers?: readonly number[];
   className?: string;
 }
 
@@ -20,12 +23,19 @@ const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-/** Chỗ trống hiện "(số) ____": số = blankNumberStart + data-blank − 1 (spec 4.8). */
-function renderBlanks(container: HTMLElement, blankNumberStart: number) {
+/** Tính số hiển thị cho chỗ trống thứ `ordinal` (1-based) từ danh sách `displayNo` của câu con. */
+export function resolveBlankNumber(ordinal: number, blankNumbers?: readonly number[]): number {
+  const first = blankNumbers?.[0];
+  if (first === undefined) return ordinal;
+  return blankNumbers?.[ordinal - 1] ?? first + ordinal - 1;
+}
+
+/** Chỗ trống hiện "(số) ____" theo vị trí câu con trong đề (không có danh sách thì 1, 2, 3…). */
+function renderBlanks(container: HTMLElement, blankNumbers?: readonly number[]) {
   for (const span of [...container.querySelectorAll<HTMLElement>("span.blank")]) {
     const n = Number.parseInt(span.getAttribute("data-blank") ?? "", 10);
     if (!Number.isInteger(n)) continue;
-    span.textContent = `(${blankNumberStart + n - 1}) ____`;
+    span.textContent = `(${resolveBlankNumber(n, blankNumbers)}) ____`;
   }
 }
 
@@ -35,7 +45,7 @@ function renderBlanks(container: HTMLElement, blankNumberStart: number) {
  */
 function renderQuoteLineNumbers(container: HTMLElement) {
   for (const quote of [...container.querySelectorAll<HTMLElement>('blockquote.quote[data-line-numbers="5"]')]) {
-    // Dựng một lần: effect chạy lại (StrictMode, đổi `blankNumberStart`) trên DOM đã dựng không được bọc dòng lần nữa.
+    // Dựng một lần: effect chạy lại (StrictMode, đổi `blankNumbers`) trên DOM đã dựng không được bọc dòng lần nữa.
     if (quote.querySelector(".quote-line")) continue;
     let lineNumber = 0;
     for (const paragraph of [...quote.querySelectorAll<HTMLElement>(":scope > p:not(.figure-source)")]) {
@@ -71,17 +81,22 @@ function renderQuoteLineNumbers(container: HTMLElement) {
  * công thức bằng KaTeX + mhchem, chỗ trống đánh số và số dòng của đoạn trích thơ.
  * Không dùng cho nhập liệu — xem `RichTextEditor` của web-admin.
  */
-export function RichTextView({ html, allowImages = true, blankNumberStart = 1, className }: RichTextViewProps) {
+export function RichTextView({ html, allowImages = true, blankNumbers, className }: RichTextViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const sanitized = mounted ? sanitizeQuestionHtml(html, { allowImages }).html : "";
+  const blankNumbersKey = blankNumbers?.join(",") ?? "";
+  const resolvedBlankNumbers = useMemo(
+    () => (blankNumbersKey === "" ? undefined : blankNumbersKey.split(",").map(Number)),
+    [blankNumbersKey],
+  );
 
   useEffect(() => {
     if (!rootRef.current) return;
     renderMath(rootRef.current);
-    renderBlanks(rootRef.current, blankNumberStart);
+    renderBlanks(rootRef.current, resolvedBlankNumbers);
     renderQuoteLineNumbers(rootRef.current);
-  }, [sanitized, blankNumberStart]);
+  }, [sanitized, resolvedBlankNumbers]);
 
   // Cùng một đối tượng `__html` giữa các lần render: React 19 gán lại innerHTML nếu đối tượng mới, xóa công thức KaTeX
   // đã dựng và mọi thay đổi DOM của nơi dùng (effect bên dưới chỉ chạy lại khi `sanitized` đổi).

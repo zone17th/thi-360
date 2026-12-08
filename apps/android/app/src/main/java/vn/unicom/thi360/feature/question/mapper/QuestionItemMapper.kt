@@ -144,7 +144,6 @@ object QuestionItemMapper {
                 optionOrder = optionOrder,
                 points = points,
                 passage = body.passage.orEmpty(),
-                blankNumberStart = body.blankNumberStart,
                 children = children,
             )
             null -> null
@@ -235,7 +234,6 @@ object QuestionItemMapper {
                     val blankId = blank.id ?: return@mapNotNull null
                     ClozeBlankItem(id = blankId)
                 },
-                blankNumberStart = body?.blankNumberStart,
             )
             AttemptReviewItem.QuestionType.TRUE_FALSE -> QuestionItem.TrueFalse(
                 id = id,
@@ -280,7 +278,6 @@ object QuestionItemMapper {
                 optionOrder = optionOrder,
                 points = points,
                 passage = body?.passage.orEmpty(),
-                blankNumberStart = body?.blankNumberStart,
                 children = children,
             )
             null -> null

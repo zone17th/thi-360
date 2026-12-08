@@ -68,7 +68,7 @@ enum QuestionTestFixtures {
         var submittedAnswers: [String: AnswerValue] = [:]
         let submittedAnswer: AnswerValue?
 
-        if case let .questionSet(_, _, _, _, _, _, setChildren) = item,
+        if case let .questionSet(_, _, _, _, _, setChildren) = item,
            let childSubs = submittedDict["children"] as? [String: [String: Any]]
         {
             for child in setChildren {
@@ -165,8 +165,7 @@ enum QuestionTestFixtures {
                 points: points,
                 stem: stem,
                 passage: body["passage"] as? String ?? "",
-                blanks: blanks,
-                blankNumberStart: body["blankNumberStart"] as? Int
+                blanks: blanks
             )
         case .trueFalse:
             let stmts = (body["statements"] as? [[String: Any]] ?? []).map { s in
@@ -226,7 +225,6 @@ enum QuestionTestFixtures {
                 points: points,
                 stem: stem,
                 passage: body["passage"] as? String ?? "",
-                blankNumberStart: body["blankNumberStart"] as? Int,
                 children: children
             )
         }

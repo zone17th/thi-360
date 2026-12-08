@@ -29,7 +29,7 @@ public class QuestionImportDraftMapper {
                     child.knowledge().isEmpty() ? null : child.knowledge().stream().map(ref -> ref.nodeId()).toList(),
                     null)).toList();
             body = new QuestionBody.QuestionSetBody(
-                    QuestionType.QUESTION_SET, draft.content(), null, children);
+                    QuestionType.QUESTION_SET, draft.content(), children);
         }
         SaveQuestionRequest request = new SaveQuestionRequest(draft.type(), draft.subjectCode(), draft.gradeCode(),
                 draft.difficultyCode(), draft.taskTypeCode(), null, draft.points(), knowledge, draft.tagCodes(),

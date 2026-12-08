@@ -880,7 +880,6 @@ class TsaGradingParityIT extends AbstractIntegrationTest {
                 "body", Map.of(
                         "type", "QUESTION_SET",
                         "passage", setNode.path("passage").asText(),
-                        "blankNumberStart", 1,
                         "children", embeddedChildren)));
         jdbc.update(
                 "INSERT INTO questionbank.question_version(question_id, version_no, snapshot) VALUES (?, 1, cast(? as jsonb))",

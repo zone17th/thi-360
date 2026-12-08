@@ -93,8 +93,7 @@
       "content" : "<p>Mapid set</p>",
       "questionBody" : {
         "type" : "QUESTION_SET",
-        "passage" : "<p>Mapid context</p>",
-        "blankNumberStart" : 1
+        "passage" : "<p>Mapid context</p>"
       },
       "attachments" : [ ]
     }, {

@@ -331,7 +331,7 @@ public class PublishedQuestionPoolBuilder {
             children.add(new QuestionBody.ChildQuestion(type, "<p>" + code + " child " + (i + 1) + "</p>", childBody,
                     null, spec.points, GRADE_IDS[childCell % 3], LEVEL_IDS[(childCell / 3) % levels], null, null));
         }
-        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>" + code + " passage</p>", null, children);
+        return new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>" + code + " passage</p>", children);
     }
 
     private static QuestionBody body(QuestionType type, PoolSpec spec, BigDecimal points, int cell) {

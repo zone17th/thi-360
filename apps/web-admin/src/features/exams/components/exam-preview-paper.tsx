@@ -367,8 +367,6 @@ function PreviewItemView({
     );
   }
 
-  // Bài đọc điền: chỗ trống của ngữ liệu mang số của câu con đầu, câu con thứ n ứng với chỗ trống thứ n (spec 3.4).
-  const blankStart = cloze && item.children[0] ? displayNumber(item.children[0], original) : undefined;
   const headingId = `preview-set-${scope}${item.setId}`;
   const setNumbers = item.children.map((child) => displayNumber(child, original));
   const setFirst = setNumbers[0] ?? 0;
@@ -402,7 +400,7 @@ function PreviewItemView({
                   compact
                   original={original}
                   level={clampHeadingLevel(level + 1)}
-                  blank={blankStart === undefined ? undefined : blankStart + childIndex}
+                  blank={cloze ? setNumbers[childIndex] : undefined}
                   skill={skills?.[childIndex]}
                 />
               </li>
@@ -418,7 +416,6 @@ function PreviewItemView({
               body: {
                 type: "QUESTION_SET",
                 passage: item.passage ?? "",
-                blankNumberStart: blankStart ?? item.blankNumberStart,
                 childIds: item.children.map((child) => child.questionId),
               },
             } satisfies KitQuestionOf<Extract<KitQuestionBody, { type: "QUESTION_SET" }>>
@@ -430,7 +427,6 @@ function PreviewItemView({
               item.children.map((child) => [child.questionId, buildQuestionReview(child)]),
             ),
           }}
-          blankNumberStart={blankStart ?? item.blankNumberStart}
           headingLevel={setHeadingLevel}
           renderQuestion={(childProps: ChildQuestionProps) => {
             const child = childById.get(childProps.question.id);
@@ -444,7 +440,7 @@ function PreviewItemView({
                 compact
                 original={original}
                 level={childProps.headingLevel ?? clampHeadingLevel(level + 1)}
-                blank={blankStart === undefined ? undefined : blankStart + childIndex}
+                blank={cloze ? setNumbers[childIndex] : undefined}
                 skill={skills?.[childIndex]}
               />
             );

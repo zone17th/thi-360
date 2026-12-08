@@ -1880,8 +1880,7 @@
           "content": "<p>Nghe đoạn âm thanh và đọc bảng số liệu sau để trả lời các câu 46–48.</p>",
           "questionBody": {
             "type": "QUESTION_SET",
-            "passage": "<p>Phân tích mẫu thí nghiệm với phương trình <span class=\"math-inline\">\\(\\ce{CaCO3(s) &lt;=&gt; CaO(s) + CO2(g)}\\)</span>.</p><figure class=\"data-table\"><figcaption>Áp suất riêng phần CO2 theo nhiệt độ</figcaption><table><thead><tr><th scope=\"col\">Nhiệt độ (K)</th><th scope=\"col\">Áp suất (kPa)</th></tr></thead><tbody><tr><td>900</td><td class=\"num\">0,5</td></tr><tr><td>1100</td><td class=\"num\">25,3</td></tr></tbody></table><p class=\"figure-note\">Số liệu phòng thí nghiệm mẫu</p></figure>",
-            "blankNumberStart": 1
+            "passage": "<p>Phân tích mẫu thí nghiệm với phương trình <span class=\"math-inline\">\\(\\ce{CaCO3(s) &lt;=&gt; CaO(s) + CO2(g)}\\)</span>.</p><figure class=\"data-table\"><figcaption>Áp suất riêng phần CO2 theo nhiệt độ</figcaption><table><thead><tr><th scope=\"col\">Nhiệt độ (K)</th><th scope=\"col\">Áp suất (kPa)</th></tr></thead><tbody><tr><td>900</td><td class=\"num\">0,5</td></tr><tr><td>1100</td><td class=\"num\">25,3</td></tr></tbody></table><p class=\"figure-note\">Số liệu phòng thí nghiệm mẫu</p></figure>"
           },
           "attachments": [
             {

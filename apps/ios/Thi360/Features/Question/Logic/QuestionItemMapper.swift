@@ -256,8 +256,7 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: passage,
-                blanks: blanks,
-                blankNumberStart: nil
+                blanks: blanks
             )
 
         case .trueFalse:
@@ -324,13 +323,10 @@ enum QuestionItemMapper {
 
         case .questionSet:
             let passage: String
-            let blankStart: Int?
             if case let .questionSet(payload) = body {
                 passage = payload.value2.passage ?? ""
-                blankStart = payload.value2.blankNumberStart.map(Int.init)
             } else {
                 passage = ""
-                blankStart = nil
             }
             return .questionSet(
                 id: id,
@@ -338,7 +334,6 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: passage,
-                blankNumberStart: blankStart,
                 children: children
             )
         }
@@ -431,8 +426,7 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: body?.passage ?? "",
-                blanks: blanks,
-                blankNumberStart: body?.blankNumberStart.map(Int.init)
+                blanks: blanks
             )
 
         case .trueFalse:
@@ -499,7 +493,6 @@ enum QuestionItemMapper {
                 points: points,
                 stem: stem,
                 passage: body?.passage ?? "",
-                blankNumberStart: body?.blankNumberStart.map(Int.init),
                 children: children
             )
         }

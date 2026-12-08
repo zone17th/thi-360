@@ -6,7 +6,7 @@ struct RichContentView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let fixedWidth: CGFloat?
@@ -21,7 +21,7 @@ struct RichContentView: View {
         assets: AttemptAssetSource? = nil,
         mode: RichContentMode = .answering,
         slots: [String: () -> AnyView] = [:],
-        blankNumberStart: Int? = nil,
+        blankNumbers: [Int]? = nil,
         formulaEngine: any FormulaEngine = SwaTexFormulaEngine.shared,
         locale: AppLocale = .vi,
         fixedWidth: CGFloat? = nil
@@ -30,7 +30,7 @@ struct RichContentView: View {
         self.assets = assets
         self.mode = mode
         self.slots = slots
-        self.blankNumberStart = blankNumberStart ?? document.blankNumberStart
+        self.blankNumbers = blankNumbers ?? document.blankNumbers
         self.formulaEngine = formulaEngine
         self.locale = locale
         self.fixedWidth = fixedWidth
@@ -58,7 +58,7 @@ struct RichContentView: View {
                     assets: assets,
                     mode: mode,
                     slots: slots,
-                    blankNumberStart: blankNumberStart,
+                    blankNumbers: blankNumbers,
                     formulaEngine: formulaEngine,
                     locale: locale,
                     availableWidth: effectiveWidth
@@ -96,7 +96,7 @@ struct RichParagraphView: View {
     let alignment: NSTextAlignment
     let lineSpacing: CGFloat
     var tabularDigits: Bool = false
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let tokens: RichContentTokens
     let assets: AttemptAssetSource?
     let mode: RichContentMode
@@ -136,7 +136,7 @@ struct RichParagraphView: View {
                         alignment: alignment,
                         lineSpacing: lineSpacing,
                         tabularDigits: tabularDigits,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         mode: mode,
                         tokens: tokens,
                         formulaEngine: formulaEngine,
@@ -174,7 +174,7 @@ struct RichBlockView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let availableWidth: CGFloat
@@ -189,7 +189,7 @@ struct RichBlockView: View {
                 textColor: tokens.textUIColor,
                 alignment: .left,
                 lineSpacing: 4,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 tokens: tokens,
                 assets: assets,
                 mode: mode,
@@ -216,7 +216,7 @@ struct RichBlockView: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 availableWidth: availableWidth
@@ -229,7 +229,7 @@ struct RichBlockView: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 availableWidth: availableWidth
@@ -246,7 +246,7 @@ struct RichBlockView: View {
                         textColor: tokens.textUIColor,
                         alignment: .center,
                         lineSpacing: 3,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -265,7 +265,7 @@ struct RichBlockView: View {
                     assets: assets,
                     mode: mode,
                     slots: slots,
-                    blankNumberStart: blankNumberStart,
+                    blankNumbers: blankNumbers,
                     formulaEngine: formulaEngine,
                     locale: locale,
                     availableWidth: innerWidth
@@ -279,7 +279,7 @@ struct RichBlockView: View {
                         textColor: tokens.textMutedUIColor,
                         alignment: .left,
                         lineSpacing: 2,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -299,7 +299,7 @@ struct RichBlockView: View {
                         textColor: tokens.textMutedUIColor,
                         alignment: .left,
                         lineSpacing: 2,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -332,7 +332,7 @@ struct RichBlockView: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 availableWidth: innerWidth
@@ -373,7 +373,7 @@ struct RichBlockView: View {
                         textColor: tokens.textUIColor,
                         alignment: .center,
                         lineSpacing: 3,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -393,7 +393,7 @@ struct RichBlockView: View {
                         textColor: tokens.textMutedUIColor,
                         alignment: .center,
                         lineSpacing: 2,
-                        blankNumberStart: blankNumberStart,
+                        blankNumbers: blankNumbers,
                         tokens: tokens,
                         assets: assets,
                         mode: mode,
@@ -425,7 +425,7 @@ struct RichBlockView: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 availableWidth: availableWidth
@@ -447,7 +447,7 @@ struct RichBlockView: View {
             case .lineBreak: " "
             case let .formula(f): f.delimitedSource
             case let .labeledUnderline(_, children): plainText(from: children)
-            case let .blank(ordinal): "(\(blankNumberStart + ordinal - 1)) ____"
+            case let .blank(ordinal): "(\(resolveBlankNumber(ordinal: ordinal, blankNumbers: blankNumbers))) ____"
             case let .image(img): img.alt
             case let .slot(id): "[[\(id)]]"
             }
@@ -462,7 +462,7 @@ private struct RichListView: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int
+    let blankNumbers: [Int]
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let availableWidth: CGFloat
@@ -489,7 +489,7 @@ private struct RichListView: View {
                                 assets: assets,
                                 mode: mode,
                                 slots: slots,
-                                blankNumberStart: blankNumberStart,
+                                blankNumbers: blankNumbers,
                                 formulaEngine: formulaEngine,
                                 locale: locale,
                                 availableWidth: contentWidth

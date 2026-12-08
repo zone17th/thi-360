@@ -1343,10 +1343,6 @@
           "answerFormat" : {
             "type" : "string"
           },
-          "blankNumberStart" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "blanks" : {
             "items" : {
               "$ref" : "#/components/schemas/AttemptReviewClozeBlank"
@@ -4369,10 +4365,6 @@
           "$ref" : "#/components/schemas/AttemptQuestionBody"
         }, {
           "properties" : {
-            "blankNumberStart" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
             "passage" : {
               "type" : "string"
             }

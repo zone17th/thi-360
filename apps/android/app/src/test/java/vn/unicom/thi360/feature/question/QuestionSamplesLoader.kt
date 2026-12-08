@@ -194,7 +194,6 @@ object QuestionSamplesLoader {
                         points = bObj["points"]?.jsonPrimitive?.doubleOrNull?.let { BigDecimal.valueOf(it) },
                     )
                 },
-                blankNumberStart = body["blankNumberStart"]?.jsonPrimitive?.intOrNull,
             )
             "TRUE_FALSE" -> QuestionItem.TrueFalse(
                 id = id,
@@ -249,7 +248,6 @@ object QuestionSamplesLoader {
                 optionOrder = optionOrder,
                 points = points,
                 passage = body["passage"]!!.jsonPrimitive.content,
-                blankNumberStart = body["blankNumberStart"]?.jsonPrimitive?.intOrNull,
                 children = children,
             )
             else -> error("Unsupported sample question type: $type")

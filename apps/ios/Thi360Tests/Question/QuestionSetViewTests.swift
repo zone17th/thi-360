@@ -79,7 +79,7 @@ final class QuestionSetViewTests: XCTestCase {
         XCTAssertEqual(regularChild2Field.text, "2148,6", "Child draft must survive compact -> regular transition")
     }
 
-    func testReadingClozeSetForwardsBlankNumberStartToPassageBlanks() throws {
+    func testReadingClozeSetForwardsChildDisplayNosToPassageBlanks() throws {
         let child31 = QuestionItem.singleChoice(
             id: "set-cloze-31",
             displayNo: 31,
@@ -92,10 +92,10 @@ final class QuestionSetViewTests: XCTestCase {
             ]
         )
         let child32 = QuestionItem.singleChoice(
-            id: "set-cloze-32",
-            displayNo: 32,
+            id: "set-cloze-35",
+            displayNo: 35,
             points: 1,
-            stem: "<p>Chọn từ cho ô 32.</p>",
+            stem: "<p>Chọn từ cho ô 35.</p>",
             optionOrder: nil,
             options: [
                 ChoiceOption(id: "a", content: "<p>however</p>"),
@@ -107,8 +107,7 @@ final class QuestionSetViewTests: XCTestCase {
             displayNo: 31,
             points: 2,
             stem: nil,
-            passage: #"<p>First <span class="blank" data-blank="1"></span> second <span class="blank" data-blank="2"></span>.</p>"#,
-            blankNumberStart: 31,
+            passage: #"<p>First <span class="blank" data-blank="1"></span> second <span class="blank" data-blank="2"></span> third <span class="blank" data-blank="3"></span>.</p>"#,
             children: [child31, child32]
         )
 
@@ -131,7 +130,8 @@ final class QuestionSetViewTests: XCTestCase {
 
         let renderedStrings = QuestionViewTestHelper.allAccessibilityStrings(in: window).joined(separator: "\n")
         XCTAssertTrue(renderedStrings.contains("(31)"), "Expected blank chip (31) in passage, got:\n\(renderedStrings)")
-        XCTAssertTrue(renderedStrings.contains("(32)"), "Expected blank chip (32) in passage, got:\n\(renderedStrings)")
+        XCTAssertTrue(renderedStrings.contains("(35)"), "Expected blank chip (35) in passage, got:\n\(renderedStrings)")
+        XCTAssertTrue(renderedStrings.contains("(33)"), "Expected fallback blank chip (33) in passage, got:\n\(renderedStrings)")
         XCTAssertFalse(renderedStrings.contains("(1)"), "Reading-cloze passage must not misnumber blank 1 as (1)")
         XCTAssertFalse(renderedStrings.contains("(2)"), "Reading-cloze passage must not misnumber blank 2 as (2)")
     }

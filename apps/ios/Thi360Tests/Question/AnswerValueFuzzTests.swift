@@ -69,8 +69,7 @@ final class AnswerValueFuzzTests: XCTestCase {
             points: 2,
             stem: nil,
             passage: "<p>[[b1]] [[b2]] [[b3]]</p>",
-            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2"), ClozeBlank(id: "b3")],
-            blankNumberStart: 4
+            blanks: [ClozeBlank(id: "b1"), ClozeBlank(id: "b2"), ClozeBlank(id: "b3")]
         )
         let tfItem = QuestionItem.trueFalse(
             id: "fuzz-tf",
@@ -266,7 +265,7 @@ final class AnswerValueFuzzTests: XCTestCase {
             XCTAssertNotNil(text, "Step \(step): SHORT_ANSWER text missing")
             XCTAssertFalse(text?.contains("\u{0000}") ?? true)
 
-        case let .cloze(_, _, _, _, _, blanks, _):
+        case let .cloze(_, _, _, _, _, blanks):
             let validIds = Set(blanks.map(\.id))
             let map = payload["blanks"] as? [String: String] ?? [:]
             for (k, v) in map {

@@ -37,10 +37,10 @@ class RichContentScreenshotTest {
         name: String,
         html: String,
         themeMode: ThemeMode,
-        blankNumberStart: Int = 1,
+        blankNumbers: List<Int> = emptyList(),
         unsupportedPredicate: (vn.unicom.thi360.feature.richcontent.model.RichInline.Formula) -> Boolean = { false },
     ) {
-        val doc = RichHtmlParser.parse(html, RichParseOptions(blankNumberStart = blankNumberStart))
+        val doc = RichHtmlParser.parse(html, RichParseOptions(blankNumbers = blankNumbers))
         composeRule.setContent {
             Thi360Theme(
                 preferences = AppPreferences(
@@ -58,7 +58,7 @@ class RichContentScreenshotTest {
                         RichContentView(
                             document = doc,
                             assets = null,
-                            blankNumberStart = blankNumberStart,
+                            blankNumbers = blankNumbers,
                         )
                     }
                 }
@@ -98,7 +98,7 @@ class RichContentScreenshotTest {
         name = "richcontent_quote_underline_blank_360x640_light",
         html = """<blockquote class="quote" data-kind="poem" data-line-numbers="5"><p>Buồn trông cửa bể chiều hôm,<br>Thuyền ai thấp thoáng cánh buồm xa xa?<br>Buồn trông ngọn nước mới sa,<br>Hoa trôi man mác biết là về đâu?</p><p>Buồn trông nội cỏ rầu rầu,<br>Chân mây mặt đất một màu xanh xanh.</p><footer>(Nguyễn Du, <cite>Truyện Kiều</cite>)</footer></blockquote><p>For millennia, <u data-label="A">has been</u> central <u data-label="B">to</u> lives. Blank: <span class="blank" data-blank="2"></span></p>""",
         themeMode = ThemeMode.LIGHT,
-        blankNumberStart = 31,
+        blankNumbers = listOf(31, 32),
     )
 
     @Test

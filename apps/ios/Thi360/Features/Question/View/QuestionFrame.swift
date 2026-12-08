@@ -38,7 +38,7 @@ struct QuestionRichText: View {
     let assets: AttemptAssetSource?
     let mode: RichContentMode
     let slots: [String: () -> AnyView]
-    let blankNumberStart: Int?
+    let blankNumbers: [Int]?
     let formulaEngine: any FormulaEngine
     let locale: AppLocale
     let fixedWidth: CGFloat?
@@ -48,7 +48,7 @@ struct QuestionRichText: View {
         assets: AttemptAssetSource? = nil,
         mode: RichContentMode = .answering,
         slots: [String: () -> AnyView] = [:],
-        blankNumberStart: Int? = nil,
+        blankNumbers: [Int]? = nil,
         formulaEngine: any FormulaEngine = SwaTexFormulaEngine.shared,
         locale: AppLocale = .vi,
         fixedWidth: CGFloat? = nil
@@ -57,7 +57,7 @@ struct QuestionRichText: View {
         self.assets = assets
         self.mode = mode
         self.slots = slots
-        self.blankNumberStart = blankNumberStart
+        self.blankNumbers = blankNumbers
         self.formulaEngine = formulaEngine
         self.locale = locale
         self.fixedWidth = fixedWidth
@@ -70,7 +70,7 @@ struct QuestionRichText: View {
                 assets: assets,
                 mode: mode,
                 slots: slots,
-                blankNumberStart: blankNumberStart,
+                blankNumbers: blankNumbers,
                 formulaEngine: formulaEngine,
                 locale: locale,
                 fixedWidth: fixedWidth

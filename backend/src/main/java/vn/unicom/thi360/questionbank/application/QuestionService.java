@@ -292,7 +292,7 @@ public class QuestionService {
                         child.knowledgeItemIds(), children.get(i)));
             }
             snapshotBody = new QuestionBody.QuestionSetBody(
-                    setBody.type(), setBody.passage(), setBody.blankNumberStart(), withIds);
+                    setBody.type(), setBody.passage(), withIds);
         }
 
         QuestionSnapshot snapshot = new QuestionSnapshot(
@@ -579,7 +579,7 @@ public class QuestionService {
                     snapshot.knowledge(), snapshot.tagItemIds(), snapshot.content(),
                     snapshot.solution(), snapshot.commonMistakes(), snapshot.attachmentIds(),
                     new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET,
-                            setBody.passage(), setBody.blankNumberStart(), copyChildren), null);
+                            setBody.passage(), copyChildren), null);
         }
 
         questionRepository.save(copy);
@@ -1028,7 +1028,6 @@ public class QuestionService {
             case QuestionBody.QuestionSetBody b -> new QuestionBody.QuestionSetBody(
                     b.type(),
                     cleanField(b.passage(), path + ".passage", errors),
-                    b.blankNumberStart(),
                     sanitizeChildren(b.children(), path + ".children", errors));
             case QuestionBody.TrueFalseBody b -> new QuestionBody.TrueFalseBody(
                     b.type(),

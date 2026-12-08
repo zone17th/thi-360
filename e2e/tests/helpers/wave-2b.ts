@@ -1360,7 +1360,7 @@ export function planQuestionsForSections(structure: Structure, subjectCode: stri
             type,
             body: type === "CLOZE"
               ? { type: "CLOZE", passage: `<p>${UNIT_LABEL}đoạn có ${size} chỗ trống của ${code}: ${children.map((_, index) => `[[b${index + 1}]]`).join(" ")}.</p>`, blanks: children.map((_, index) => ({ id: `b${index + 1}`, answers: ["1"] })) }
-              : { type: "QUESTION_SET", passage: `<p>${UNIT_LABEL}ngữ liệu chung của ${code}.</p>`, blankNumberStart: 1, children },
+              : { type: "QUESTION_SET", passage: `<p>${UNIT_LABEL}ngữ liệu chung của ${code}.</p>`, children },
           });
         } else {
           drafts.push({

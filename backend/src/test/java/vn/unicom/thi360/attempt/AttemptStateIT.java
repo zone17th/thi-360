@@ -144,7 +144,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                 new QuestionBody.QuestionSetBody(
                         QuestionType.QUESTION_SET,
                         "<p>Set passage</p>",
-                        1,
                         List.of(
                                 new QuestionBody.ChildQuestion(
                                         QuestionType.SINGLE_CHOICE,
@@ -407,7 +406,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                             new QuestionBody.QuestionSetBody(
                                     QuestionType.QUESTION_SET,
                                     "<p>Set passage <img data-asset-id=\"" + imageAssetId + "\"></p>",
-                                    1,
                                     List.of(
                                             new QuestionBody.ChildQuestion(
                                                     QuestionType.SINGLE_CHOICE,

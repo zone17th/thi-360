@@ -140,12 +140,11 @@ struct QuestionView<Attachments: View>: View {
                 attachments: attachments
             )
 
-        case let .cloze(_, _, _, _, passage, blanks, blankNumberStart):
+        case let .cloze(_, _, _, _, passage, blanks):
             ClozeQuestionView(
                 item: item,
                 passage: passage,
                 blanks: blanks,
-                blankNumberStart: blankNumberStart,
                 currentBlanks: answer?.clozeBlanks ?? [:],
                 mode: mode,
                 flagged: flagged,
@@ -214,11 +213,10 @@ struct QuestionView<Attachments: View>: View {
                 attachments: attachments
             )
 
-        case let .questionSet(_, _, _, _, passage, blankNumberStart, children):
+        case let .questionSet(_, _, _, _, passage, children):
             QuestionSetView(
                 item: item,
                 passage: passage,
-                blankNumberStart: blankNumberStart,
                 children: children,
                 answers: answers,
                 mode: mode,

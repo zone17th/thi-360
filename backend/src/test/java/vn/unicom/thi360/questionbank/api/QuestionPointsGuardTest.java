@@ -25,7 +25,7 @@ class QuestionPointsGuardTest {
         QuestionBody tf = new QuestionBody.TrueFalseBody(QuestionType.TRUE_FALSE,
                 List.of(new QuestionBody.TrueFalseStatement("s1", "<p>A</p>", true, new BigDecimal("0.25"))),
                 QuestionBody.TrueFalseScoringMethod.COUNT_TABLE, List.of(BigDecimal.ONE));
-        QuestionBody set = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>P</p>", 1, List.of(
+        QuestionBody set = new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>P</p>", List.of(
                 new QuestionBody.ChildQuestion(QuestionType.TRUE_FALSE, "<p>C</p>", tf, null, BigDecimal.ONE, null,
                         null, null, null)));
         assertThatThrownBy(() -> QuestionPointsGuard.reject(BigDecimal.ONE, set))

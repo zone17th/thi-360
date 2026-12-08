@@ -7,7 +7,6 @@ import { RichTextView } from "@thi360/ui/rich-text";
 import { indexKnowledge, knowledgeName } from "@/features/content/knowledge-tree";
 import { useContentReference, useReferenceLookup } from "@/features/content/queries";
 import type { QuestionVersion } from "../editor-types";
-import { blankNumberStartOf } from "../types";
 import { diffSnapshots, SNAPSHOT_FIELDS, type QuestionVersionChange } from "../editor-versioning";
 import { describeBody } from "./question-detail-body";
 
@@ -60,7 +59,7 @@ export function QuestionVersionsCompare({ before, after }: { before: QuestionVer
         return referenceQuery.data?.competencies.find((option) => option.code === code)?.name ?? code;
       }
       case "content":
-        return <RichTextView html={change[side]} blankNumberStart={blankNumberStartOf((side === "before" ? before : after).snapshot.body)} />;
+        return <RichTextView html={change[side]} />;
       case "solution":
         return change[side] ? <RichTextView html={change[side]} /> : t("none");
       case "tagCodes":
@@ -80,8 +79,8 @@ export function QuestionVersionsCompare({ before, after }: { before: QuestionVer
         );
       case "body": {
         const body = change[side];
-        // Ngữ liệu câu chùm: dựng bằng RichTextView để chỗ trống hiện số theo `blankNumberStart` của từng bên (ED-4 V-F4).
-        if (body.type === "QUESTION_SET") return <RichTextView html={body.passage} blankNumberStart={blankNumberStartOf(body)} />;
+        // Ngữ liệu câu chùm ở Ngân hàng: đánh số chỗ trống 1, 2, 3… theo câu con.
+        if (body.type === "QUESTION_SET") return <RichTextView html={body.passage} />;
         return (
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {describeBody(body, tBody).map((line, index) => (

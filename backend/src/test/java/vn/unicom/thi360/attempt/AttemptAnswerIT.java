@@ -1360,7 +1360,7 @@ class AttemptAnswerIT extends AbstractAttemptDsIT {
         UUID child1Id = UUID.randomUUID();
         UUID child2Id = UUID.randomUUID();
         UUID setId = createAndReadyQuestion(adminId, QuestionType.QUESTION_SET, "<p>Set</p>",
-                new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>Passage</p>", 1, List.of(
+                new QuestionBody.QuestionSetBody(QuestionType.QUESTION_SET, "<p>Passage</p>", List.of(
                         new QuestionBody.ChildQuestion(QuestionType.SINGLE_CHOICE, "<p>C1</p>",
                                 new QuestionBody.SingleChoiceBody(QuestionType.SINGLE_CHOICE, List.of(
                                         new QuestionBody.ChoiceOption("c1a", "<p>A</p>", true),

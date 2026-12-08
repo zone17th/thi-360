@@ -126,7 +126,7 @@ struct ReviewModel: Equatable, Sendable {
         }
 
         for group in groups {
-            if case let .questionSet(_, _, _, _, _, _, children) = group.item, !children.isEmpty {
+            if case let .questionSet(_, _, _, _, _, children) = group.item, !children.isEmpty {
                 let childReviews = group.mode.reviewData?.children ?? [:]
                 for child in children {
                     tally(childReviews[child.id]?.outcome)

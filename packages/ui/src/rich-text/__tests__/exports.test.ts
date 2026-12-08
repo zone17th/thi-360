@@ -48,8 +48,8 @@ describe("@thi360/ui/rich-text exports", () => {
   });
 
   it("exports the renderer types", () => {
-    const props: RichTextViewProps = { html: "<p>x</p>", allowImages: false, blankNumberStart: 2 };
-    expect(props.blankNumberStart).toBe(2);
+    const props: RichTextViewProps = { html: "<p>x</p>", allowImages: false, blankNumbers: [31, 32] };
+    expect(props.blankNumbers).toEqual([31, 32]);
     const violation: SanitizeViolation = { tag: "p", attribute: null, value: null };
     const result: SanitizeResult = { html: "", violations: [violation] };
     expect(result.violations).toHaveLength(1);

@@ -76,8 +76,6 @@ export interface EditorBody {
   inputHint: string;
   /** Trả lời ngắn: định dạng đáp án (H11); chuỗi rỗng: không đặt. */
   answerFormat: string;
-  /** Câu chùm: số bắt đầu đánh chỗ trống của ngữ liệu (chuỗi như ô nhập; 1–200, mặc định "1"); dạng khác không dùng. */
-  blankNumberStart: string;
 }
 
 export interface EditorChild {
@@ -189,23 +187,6 @@ export function findRemovedBlankIndices(previousContent: string, nextContent: st
   return Array.from({ length: removed }, (_, offset) => first + offset);
 }
 
-/** Khoảng hợp lệ của `blankNumberStart` (spec UNI-2638 mục 3.4). */
-export const BLANK_NUMBER_START_MIN = 1;
-export const BLANK_NUMBER_START_MAX = 200;
-
-/** Ô "Đánh số từ" là số nguyên 1–200 không? */
-export function isBlankNumberStart(value: string): boolean {
-  const text = value.trim();
-  if (!/^\d{1,3}$/.test(text)) return false;
-  const number = Number(text);
-  return number >= BLANK_NUMBER_START_MIN && number <= BLANK_NUMBER_START_MAX;
-}
-
-/** Giá trị gửi lên: ô hợp lệ thì lấy, không thì 1 (kiểm tra đã chặn lúc lưu). */
-export function parseBlankNumberStart(value: string): number {
-  return isBlankNumberStart(value) ? Number(value.trim()) : BLANK_NUMBER_START_MIN;
-}
-
 let rowSequence = 0;
 /** Id tạm cho dòng mới trong biểu mẫu; máy chủ giữ hoặc thay khi lưu. */
 export function draftRowId(prefix: string): string {
@@ -267,7 +248,6 @@ export function emptyBody(type: QuestionType): EditorBody {
     wordLimit: "",
     inputHint: "",
     answerFormat: "",
-    blankNumberStart: "1",
   };
 }
 
@@ -381,7 +361,7 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
       };
     }
     case "QUESTION_SET":
-      return { ...base, blankNumberStart: String(body.blankNumberStart) };
+      return base;
     case "ESSAY":
       return {
         ...base,
@@ -510,7 +490,7 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
         reuseRight: body.reuseRight,
       };
     case "QUESTION_SET":
-      return { type, passage: trimmed(content), blankNumberStart: parseBlankNumberStart(body.blankNumberStart), childIds: [] };
+      return { type, passage: trimmed(content), childIds: [] };
     case "ESSAY": {
       const wordLimit = Number.parseInt(body.wordLimit.trim(), 10);
       return {

@@ -78,29 +78,32 @@ class RichUnderlineAndBlankTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun numberedBlankRespectsBlankNumberStartAndDoesNotBreakMidChip() {
-        val html = """<p>The Holocene began <span class="blank" data-blank="2"></span> years ago.</p>"""
-        val doc = RichHtmlParser.parse(html, RichParseOptions(blankNumberStart = 31))
+    fun numberedBlankRespectsBlankNumbersAndDoesNotBreakMidChip() {
+        val html = """<p>The Holocene began <span class="blank" data-blank="2"></span> and <span class="blank" data-blank="3"></span> years ago.</p>"""
+        val blankNumbers = listOf(31, 35)
+        val doc = RichHtmlParser.parse(html, RichParseOptions(blankNumbers = blankNumbers))
 
         composeRule.setContent {
             Thi360Theme(preferences = AppPreferences(locale = AppLocale.VI, themeMode = ThemeMode.LIGHT)) {
                 CompositionLocalProvider(LocalFormulaEngine provides SourceBoxFormulaEngine()) {
-                    RichContentView(document = doc, assets = null, blankNumberStart = 31)
+                    RichContentView(document = doc, assets = null, blankNumbers = blankNumbers)
                 }
             }
         }
         composeRule.waitForIdle()
 
         val tv = collectTextViews(composeRule.activity.window.decorView)
-            .first { it.text.toString().contains("(32) ____") }
+            .first { it.text.toString().contains("(35) ____") }
         val spanned = tv.text as Spanned
         val chips = spanned.getSpans(0, spanned.length, BlankChipSpan::class.java)
-        assertEquals(1, chips.size)
-        assertEquals("(32) ____", chips.single().chipText)
+            .sortedBy { spanned.getSpanStart(it) }
+        assertEquals(2, chips.size)
+        assertEquals("(35) ____", chips[0].chipText)
+        assertEquals("(33) ____", chips[1].chipText)
 
         val layout = tv.layout
-        val start = spanned.getSpanStart(chips.single())
-        val end = spanned.getSpanEnd(chips.single()) - 1
+        val start = spanned.getSpanStart(chips[0])
+        val end = spanned.getSpanEnd(chips[0]) - 1
         assertEquals(layout.getLineForOffset(start), layout.getLineForOffset(end))
     }
 }

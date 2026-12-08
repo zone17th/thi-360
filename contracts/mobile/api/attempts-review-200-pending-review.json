@@ -45,7 +45,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -102,7 +101,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>Context</p>",
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -137,7 +135,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -183,7 +180,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -229,7 +225,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -274,7 +269,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : "",
@@ -312,7 +306,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -356,7 +349,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>Science context</p>",
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -391,7 +383,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -437,7 +428,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -483,7 +473,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -528,7 +517,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -573,7 +561,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -618,7 +605,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -669,7 +655,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>DS-Q-ANH-BCA-DOC-DIEN-004 passage</p>",
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -704,7 +689,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "d",
         "content" : "<p>Option d</p>"
@@ -750,7 +734,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "d",
         "content" : "<p>Option d</p>"
@@ -796,7 +779,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>Option a</p>"
@@ -842,7 +824,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "c",
         "content" : "<p>Option c</p>"
@@ -888,7 +869,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>Option a</p>"
@@ -932,7 +912,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>DS-Q-ANH-BCA-DOC-HIEU-003 passage</p>",
-      "blankNumberStart" : 1,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -968,7 +947,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "c",
         "content" : "<p>Option c</p>"
@@ -1020,7 +998,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "c",
         "content" : "<p>Option c</p>"
@@ -1072,7 +1049,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "d",
         "content" : "<p>Option d</p>"
@@ -1124,7 +1100,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "d",
         "content" : "<p>Option d</p>"
@@ -1176,7 +1151,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "d",
         "content" : "<p>Option d</p>"
@@ -1227,7 +1201,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -1271,7 +1244,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : "<p>Science context</p>",
-      "blankNumberStart" : null,
       "options" : null,
       "scoringRule" : null,
       "inputHint" : null,
@@ -1306,7 +1278,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"
@@ -1352,7 +1323,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "a",
         "content" : "<p>One</p>"
@@ -1398,7 +1368,6 @@
     "attachments" : [ ],
     "body" : {
       "passage" : null,
-      "blankNumberStart" : null,
       "options" : [ {
         "id" : "b",
         "content" : "<p>Two</p>"

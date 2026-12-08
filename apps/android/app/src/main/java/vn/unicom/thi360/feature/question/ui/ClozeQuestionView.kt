@@ -86,12 +86,12 @@ internal fun ClozeQuestionView(
     val blanks = answer?.blanks.orEmpty()
     val filledCount = item.blanks.count { blank -> blanks[blank.id]?.trim().orEmpty().isNotEmpty() }
     val review = (mode as? QuestionMode.Review)?.review
-    val blankStart = item.blankNumberStart ?: item.displayNo
+    val blankStart = item.displayNo
 
-    val passageDoc = remember(item.passage, blankStart) {
+    val passageDoc = remember(item.passage) {
         RichHtmlParser.parse(
             item.passage,
-            RichParseOptions(slotMarkers = true, blankNumberStart = blankStart),
+            RichParseOptions(slotMarkers = true),
         )
     }
 
@@ -180,7 +180,6 @@ internal fun ClozeQuestionView(
                 assets = assets,
                 mode = mode.toRichContentMode(),
                 slots = slots,
-                blankNumberStart = blankStart,
                 formulaEngine = formulaEngine,
             )
 
@@ -402,7 +401,7 @@ private fun ClozeReviewTable(
     val acceptedMap = (review.key as? ItemReviewKey.Cloze)?.blanks
     val showAnswers = review.showsAnswers && !acceptedMap.isNullOrEmpty()
     val hasPoints = item.blanks.any { blank -> review.detail[blank.id]?.earned != null }
-    val blankStart = item.blankNumberStart ?: item.displayNo
+    val blankStart = item.displayNo
 
     val itemCol = stringResource(R.string.question_itemCol)
     val youChoseCol = stringResource(R.string.question_youChoseCol)

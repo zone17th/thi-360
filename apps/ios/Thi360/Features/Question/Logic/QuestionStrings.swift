@@ -9,7 +9,7 @@ enum QuestionStrings {
 
     static func questionTitle(for item: QuestionItem, locale: AppLocale) -> String {
         let range = item.displayRange
-        if case let .cloze(_, _, _, _, _, blanks, _) = item, blanks.count > 1 {
+        if case let .cloze(_, _, _, _, _, blanks) = item, blanks.count > 1 {
             return questionRangeLabel(from: range.from, to: range.to, locale: locale)
         }
         return questionLabel(no: item.displayNo, locale: locale)
@@ -32,7 +32,7 @@ enum QuestionStrings {
 
     static func typeChipLabel(for item: QuestionItem, locale: AppLocale) -> String {
         let base = text("question.typeLabels.\(item.questionType.rawValue)", locale: locale)
-        if case let .cloze(_, _, _, _, _, blanks, _) = item {
+        if case let .cloze(_, _, _, _, _, blanks) = item {
             return "\(base) · \(OptionOrder.formatInteger(blanks.count, locale: locale))"
         }
         return base

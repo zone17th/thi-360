@@ -54,7 +54,7 @@ final class ClozeQuestionTests: XCTestCase {
         XCTAssertEqual(fieldB1.attributedPlaceholder?.string, "Ô 1")
         XCTAssertEqual(fieldB2.attributedPlaceholder?.string, "Ô 2")
 
-        if case let .cloze(_, _, _, _, passage, _, _) = sample.item {
+        if case let .cloze(_, _, _, _, passage, _) = sample.item {
             let parsed = RichHTMLParser.parse(passage, options: RichParseOptions(slotMarkers: true))
             let hasChemMath = parsed.blocks.contains { block in
                 if case let .paragraph(runs) = block {

@@ -129,8 +129,7 @@ private struct ClozeKeyboardScrollHarnessView: View {
         blanks: [
             ClozeBlank(id: "b1"),
             ClozeBlank(id: "b2")
-        ],
-        blankNumberStart: 22
+        ]
     )
 
     var body: some View {
@@ -209,7 +208,6 @@ private struct QuestionSetSplitViewHarnessView: View {
             points: 2,
             stem: "<p>Đọc đoạn văn sau và trả lời các câu hỏi bên dưới.</p>",
             passage: paragraphs,
-            blankNumberStart: nil,
             children: [child1, child2]
         )
     }

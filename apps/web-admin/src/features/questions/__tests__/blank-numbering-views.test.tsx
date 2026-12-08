@@ -1,7 +1,7 @@
 import { waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ExamPreviewPaper } from "@/features/exams/components/exam-preview-paper";
-import type { PreviewPaper } from "@/features/exams/review-types";
+import type { PreviewPaper, PreviewQuestion } from "@/features/exams/review-types";
 import { QuestionPreview } from "@/features/question-import/components/question-preview";
 import type { ImportQuestionDraft, ImportRowResult } from "@/features/question-import/types";
 import { renderWithProviders } from "@/test/render";
@@ -23,26 +23,25 @@ vi.mock("next/navigation", () => ({
 const PASSAGE =
   '<p>The word was <span class="blank" data-blank="1"></span> by Crutzen. It began <span class="blank" data-blank="2"></span> years ago.</p>';
 
-/** Ngữ liệu có hai chỗ trống; `blankNumberStart` = 21 phải hiện (21) (22), không phải (1) (2) (ED-VG F1). */
-async function expectNumberedFrom21(container: HTMLElement = document.body) {
+async function expectBlanks(expected: string[], container: HTMLElement = document.body) {
   await waitFor(() => {
     const blanks = [...container.querySelectorAll(".blank")].map((node) => node.textContent);
-    expect(blanks).toEqual(["(21) ____", "(22) ____"]);
+    expect(blanks).toEqual(expected);
   });
 }
 
-function set(blankNumberStart: number): QuestionDetail {
+function set(): QuestionDetail {
   const base = fixtureAll().find((question) => question.type === "QUESTION_SET");
   if (!base) throw new Error("fixture has no QUESTION_SET");
   return {
     ...base,
     content: PASSAGE,
-    body: { type: "QUESTION_SET", passage: PASSAGE, blankNumberStart, childIds: base.children.map((child) => child.id) },
+    body: { type: "QUESTION_SET", passage: PASSAGE, childIds: base.children.map((child) => child.id) },
   };
 }
 
-function makeVersion(version: number, content: string, blankNumberStart: number, passage = "<p>Plain</p>"): QuestionVersion {
-  const question = set(blankNumberStart);
+function makeVersion(version: number, content: string, passage = "<p>Plain</p>"): QuestionVersion {
+  const question = set();
   return {
     version,
     state: "SUPERSEDED",
@@ -58,7 +57,7 @@ function makeVersion(version: number, content: string, blankNumberStart: number,
       knowledge: question.knowledge,
       tagCodes: question.tagCodes,
       content,
-      body: { ...(question.body as Extract<QuestionDetail["body"], { type: "QUESTION_SET" }>), passage, blankNumberStart },
+      body: { ...(question.body as Extract<QuestionDetail["body"], { type: "QUESTION_SET" }>), passage },
       solution: question.solution,
       commonMistakes: question.commonMistakes,
       attachmentIds: question.attachmentIds,
@@ -67,38 +66,68 @@ function makeVersion(version: number, content: string, blankNumberStart: number,
   };
 }
 
-describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ liệu (ED-VG F1)", () => {
-  it("chi tiết câu hỏi và hộp xem phiên bản (QuestionBodyView)", async () => {
-    renderEn(<QuestionBodyView question={set(21)} />);
-    await expectNumberedFrom21();
+function makePreviewChild(id: string, number: number, originalNumber: number): PreviewQuestion {
+  return {
+    number,
+    questionId: id,
+    code: `Q-${number}`,
+    version: 1,
+    simulated: false,
+    type: "SINGLE_CHOICE",
+    gradeCode: "G12",
+    difficultyCode: "NB",
+    knowledge: null,
+    points: 1,
+    content: `<p>Câu con ${number}</p>`,
+    options: [
+      { id: `${id}-a`, content: "<p>A</p>", correct: true },
+      { id: `${id}-b`, content: "<p>B</p>", correct: false },
+    ],
+    answer: null,
+    solution: null,
+    rubric: null,
+    body: {
+      type: "SINGLE_CHOICE",
+      options: [
+        { id: `${id}-a`, content: "<p>A</p>", correct: true },
+        { id: `${id}-b`, content: "<p>B</p>", correct: false },
+      ],
+    },
+    originalNumber,
+    optionOrder: null,
+    originalOptionOrder: null,
+    assignedTopicQuotaIds: [],
+  };
+}
+
+describe("số chỗ trống: 1, 2, 3… ở Ngân hàng và theo displayNo câu con ở đề thi", () => {
+  it("chi tiết câu hỏi và hộp xem phiên bản (QuestionBodyView) đánh 1, 2", async () => {
+    renderEn(<QuestionBodyView question={set()} />);
+    await expectBlanks(["(1) ____", "(2) ____"]);
   });
 
-  it("xem trước câu hỏi (QuestionPlayer)", async () => {
-    const question = set(21);
+  it("xem trước câu hỏi lẻ (QuestionPlayer) đánh 1, 2", async () => {
+    const question = set();
     renderEn(<QuestionPlayer question={question} answer={emptyAnswer(question)} onChange={() => {}} result={null} />);
-    await expectNumberedFrom21();
+    await expectBlanks(["(1) ____", "(2) ____"]);
   });
 
-  it("so sánh phiên bản dựng ngữ liệu của từng bên theo số bắt đầu của bên đó", async () => {
-    renderEn(<QuestionVersionsCompare before={makeVersion(1, "<p>Cũ</p>", 1)} after={makeVersion(2, PASSAGE, 21)} />);
-    await waitFor(() => {
-      const blanks = [...document.querySelectorAll(".blank")].map((node) => node.textContent);
-      expect(blanks).toEqual(["(21) ____", "(22) ____"]);
-    });
+  it("so sánh phiên bản (QuestionVersionsCompare) đánh 1, 2 ở cả hai bên", async () => {
+    renderEn(
+      <QuestionVersionsCompare
+        before={makeVersion(1, "<p>Đề</p>", PASSAGE.replace("Crutzen", "Other"))}
+        after={makeVersion(2, "<p>Đề</p>", PASSAGE)}
+      />,
+    );
+    await expectBlanks(["(1) ____", "(2) ____", "(1) ____", "(2) ____"]);
   });
 
-  it("so sánh phiên bản: ngữ liệu câu chùm đổi hiện chỗ trống đánh số theo số bắt đầu của từng bên (ED-4 V-F4)", async () => {
-    renderEn(<QuestionVersionsCompare before={makeVersion(1, "<p>Đề</p>", 1, PASSAGE.replace("Crutzen", "Other"))} after={makeVersion(2, "<p>Đề</p>", 21, PASSAGE)} />);
-    await waitFor(() => {
-      const blanks = [...document.querySelectorAll(".blank")].map((node) => node.textContent);
-      expect(blanks).toEqual(["(1) ____", "(2) ____", "(21) ____", "(22) ____"]);
-    });
-  });
-
-  it("xem trước đề thi (ExamPreviewPaper)", async () => {
+  it("xem trước đề thi (ExamPreviewPaper) hiện đúng displayNo của từng câu con và suy từ câu đầu khi thiếu", async () => {
+    const passageThree =
+      '<p>A <span class="blank" data-blank="1"></span> B <span class="blank" data-blank="2"></span> C <span class="blank" data-blank="3"></span></p>';
     const paper: PreviewPaper = {
-      totalQuestions: 0,
-      totalPoints: 0,
+      totalQuestions: 2,
+      totalPoints: 2,
       totalMinutes: 0,
       sharedDuration: false,
       hasManualGrading: false,
@@ -111,9 +140,9 @@ describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ l
           name: "Part 1",
           order: 1,
           durationMinutes: null,
-          firstNumber: 1,
-          lastNumber: 2,
-          points: 0,
+          firstNumber: 31,
+          lastNumber: 32,
+          points: 2,
           maxPoints: null,
           blocks: [
             {
@@ -123,15 +152,23 @@ describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ l
               questionType: "QUESTION_SET",
               manualGrading: false,
               pointsEach: 1,
-              firstNumber: 1,
-              lastNumber: 2,
+              firstNumber: 31,
+              lastNumber: 32,
               questionCount: 2,
               setCount: 1,
               setSize: 2,
               requirement: { mode: "COMBINED", cells: [], byGrade: [], byDifficulty: [], byCompetency: [] },
               allocation: [],
               items: [
-                { kind: "SET", setId: "s1", code: "CH-1", version: 1, simulated: false, passage: PASSAGE, blankNumberStart: 21, children: [] },
+                {
+                  kind: "SET",
+                  setId: "s1",
+                  code: "CH-1",
+                  version: 1,
+                  simulated: false,
+                  passage: passageThree,
+                  children: [makePreviewChild("c1", 31, 5), makePreviewChild("c2", 32, 6)],
+                },
               ],
             },
           ],
@@ -139,14 +176,13 @@ describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ l
       ],
     };
     renderEn(<ExamPreviewPaper paper={paper} />);
-    await expectNumberedFrom21();
+    await expectBlanks(["(31) ____", "(32) ____", "(33) ____"]);
   });
 
-  it("xem trước dòng nhập (QuestionPreview)", async () => {
+  it("xem trước dòng nhập (QuestionPreview) đánh 1, 2", async () => {
     const draft = {
       type: "QUESTION_SET",
       content: PASSAGE,
-      blankNumberStart: 21,
       options: [],
       statements: [],
       acceptedAnswers: [],
@@ -182,6 +218,6 @@ describe("số chỗ trống theo blankNumberStart ở mọi nơi dựng ngữ l
     renderWithProviders(
       <QuestionPreview row={row} rows={[row]} reference={undefined} headingRef={createRef<HTMLHeadingElement>()} describe={() => ({ message: "", hint: "" }) as never} />,
     );
-    await expectNumberedFrom21();
+    await expectBlanks(["(1) ____", "(2) ____"]);
   });
 });

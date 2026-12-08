@@ -81,7 +81,7 @@ public final class QuestionPointsGuard {
                             : new QuestionBody.MatchingPair(pair.leftId(), pair.rightId(), null)).toList(),
                     b.reuseRight());
             case QuestionBody.QuestionSetBody b -> new QuestionBody.QuestionSetBody(b.type(), b.passage(),
-                    b.blankNumberStart(), b.children().stream().map(c -> c == null ? null
+                    b.children().stream().map(c -> c == null ? null
                             : new QuestionBody.ChildQuestion(c.type(), c.content(), strip(c.body()), c.solution(),
                                     null, c.gradeItemId(), c.levelItemId(), c.knowledgeItemIds(), c.id())).toList());
             default -> body;

@@ -83,11 +83,11 @@ final class RichUnderlineAndBlankTests: XCTestCase {
         )
     }
 
-    func testBlankNumberStartAndBoundaries1And20StayUnbrokenInline() throws {
+    func testBlankNumbersAndBoundaries1And20StayUnbrokenInline() throws {
         let html = #"<p>Start <span class="blank" data-blank="1"></span> middle <span class="blank" data-blank="2"></span> end <span class="blank" data-blank="20"></span></p>"#
         let doc = RichHTMLParser.parse(html)
 
-        let view = RichContentView(document: doc, blankNumberStart: 31, fixedWidth: 358)
+        let view = RichContentView(document: doc, blankNumbers: [31, 35], fixedWidth: 358)
             .padding(16)
             .background(BrandPalette.defaultLight.bgSurfaceColor)
             .environment(\.brandPalette, .defaultLight)
@@ -114,7 +114,7 @@ final class RichUnderlineAndBlankTests: XCTestCase {
         }
         XCTAssertEqual(
             chipAttachments.map(\.accessibilityLabel),
-            ["(31) ____", "(32) ____", "(50) ____"]
+            ["(31) ____", "(35) ____", "(50) ____"]
         )
     }
 }
