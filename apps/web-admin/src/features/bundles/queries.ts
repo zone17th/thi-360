@@ -11,6 +11,7 @@ import {
   listBundles,
   publishBundle,
   updateBundle,
+  uploadBundleCover,
 } from "./api";
 import { isBundleRevisionConflict } from "./errors";
 import { bundleKeys } from "./keys";
@@ -47,6 +48,12 @@ export function useExamKindOptionsQuery(enabled = true) {
     queryFn: ({ signal }) => fetchExamKindOptions(signal),
     enabled,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useUploadBundleCoverMutation() {
+  return useMutation({
+    mutationFn: (file: File) => uploadBundleCover(file),
   });
 }
 

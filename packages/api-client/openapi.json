@@ -3800,6 +3800,20 @@
         "required" : [ "buildMode", "code", "examId", "name", "scope", "versionNo" ],
         "type" : "object"
       },
+      "BundleCoverUpload" : {
+        "properties" : {
+          "assetId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "url" : {
+            "description" : "Opens the uploaded cover; the cover is attached when creating or updating the bundle",
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetId", "url" ],
+        "type" : "object"
+      },
       "BundleDetailItem" : {
         "description" : "Thông tin một bài thi thành phần trong chi tiết bộ đề (TM 16.4, BS 2)",
         "properties" : {
@@ -3883,6 +3897,13 @@
           },
           "code" : {
             "type" : "string"
+          },
+          "coverAssetId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -5826,6 +5847,11 @@
           "code" : {
             "maxLength" : 50,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "coverAssetId" : {
+            "description" : "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; bỏ trống dùng ảnh mặc định",
+            "format" : "uuid",
             "type" : "string"
           },
           "description" : {
@@ -12250,6 +12276,10 @@
           "code" : {
             "type" : "string"
           },
+          "coverUrl" : {
+            "description" : "Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định",
+            "type" : [ "string", "null" ]
+          },
           "name" : {
             "type" : "string"
           }
@@ -18195,6 +18225,11 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "coverAssetId" : {
+            "description" : "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; null để gỡ ảnh về mặc định",
+            "format" : "uuid",
+            "type" : "string"
+          },
           "description" : {
             "maxLength" : 4000,
             "minLength" : 0,
@@ -22149,6 +22184,312 @@
           }
         },
         "summary" : "Danh sách bài thi đang bán (PART hoặc SUBJECT, gồm cả bài ôn) có thể đưa vào bộ đề",
+        "tags" : [ "Bundles" ]
+      }
+    },
+    "/api/v1/admin/bundles/covers" : {
+      "post" : {
+        "description" : "Chỉ tạo ảnh. POST hoặc PUT bộ đề với coverAssetId mới gắn ảnh vào bộ đề.",
+        "operationId" : "uploadBundleCover",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "description" : "Tệp ảnh; loại nhận theo chữ ký byte, không theo đuôi",
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BundleCoverUpload"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Tải ảnh bìa bộ đề (jpg, png, webp; tối đa 2 MB, 4.096 px; cạnh ngắn từ 480 px)",
+        "tags" : [ "Bundles" ]
+      }
+    },
+    "/api/v1/admin/bundles/covers/{assetId}" : {
+      "get" : {
+        "operationId" : "getBundleCover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Image bytes"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "412" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Precondition Failed"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Payload Too Large"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unprocessable Entity"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "501" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Not Implemented"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          }
+        },
+        "summary" : "Xem ảnh bìa bộ đề bản nháp",
         "tags" : [ "Bundles" ]
       }
     },

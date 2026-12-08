@@ -15,6 +15,7 @@ public record BundleSnapshot(
         String name,
         String summary,
         String description,
+        UUID coverAssetId,
         long listPriceVnd,
         int attemptsPerExam,
         BundleBenefits benefits,
@@ -34,7 +35,7 @@ public record BundleSnapshot(
             BundleBenefits benefits,
             String resultView,
             List<SnapshotItem> items) {
-        this(null, null, name, summary, description, listPriceVnd, attemptsPerExam, benefits, resultView, items);
+        this(null, null, name, summary, description, null, listPriceVnd, attemptsPerExam, benefits, resultView, items);
     }
 
     public record BundleBenefits(

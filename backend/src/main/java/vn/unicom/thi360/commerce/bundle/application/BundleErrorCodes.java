@@ -18,6 +18,8 @@ public final class BundleErrorCodes {
     public static final String BUNDLE_EXAM_KIND_INVALID = "BUNDLE_EXAM_KIND_INVALID";
     public static final String BUNDLE_RESULT_VIEW_INVALID = "BUNDLE_RESULT_VIEW_INVALID";
     public static final String BUNDLE_LIST_PRICE_NEGATIVE = "BUNDLE_LIST_PRICE_NEGATIVE";
+    public static final String BUNDLE_COVER_INVALID = "BUNDLE_COVER_INVALID";
+    public static final String BUNDLE_COVER_NOT_FOUND = "BUNDLE_COVER_NOT_FOUND";
 
     /** Reused from exam listing rules per TM 16.2 & AC-7. */
     public static final String LISTING_PRICE_MISSING = "LISTING_PRICE_MISSING";

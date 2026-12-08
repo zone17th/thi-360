@@ -145,6 +145,8 @@ export function makeBundleDetail(
     name: "Bộ đề SP2E khối A00",
     summary: "Ba đề luyện Toán, Vật lí, Hóa học.",
     description: "Luyện đủ ba môn khối A00.",
+    coverAssetId: null,
+    coverUrl: null,
     examKindItemId: KIND_SP2E_ID,
     examKindCode: "SP2E",
     examKindNameVi: "Đánh giá năng lực ĐH Sư phạm Hà Nội 2",

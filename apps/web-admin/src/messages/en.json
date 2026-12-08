@@ -10106,6 +10106,8 @@
       "BUNDLE_ALREADY_DISCONTINUED": "This bundle is already discontinued and can no longer be edited or republished.",
       "BUNDLE_ATTEMPTS_INVALID": "Attempts per exam must be between 1 and 100.",
       "BUNDLE_CODE_TAKEN": "This bundle code is already taken.",
+      "BUNDLE_COVER_INVALID": "The bundle cover image is invalid. Please choose another image.",
+      "BUNDLE_COVER_NOT_FOUND": "The selected cover image is no longer valid. Choose another image or remove it.",
       "BUNDLE_DESCRIPTION_REQUIRED": "Please enter a bundle description before publishing.",
       "BUNDLE_EXAM_KIND_INVALID": "The selected exam kind is invalid or inactive.",
       "BUNDLE_ITEMS_COUNT_INVALID": "A bundle must contain between 2 and 12 exams.",
@@ -10210,6 +10212,11 @@
         "tableAria": "Eligible on-sale exams for this exam kind"
       },
       "counter": "{count, number} / {max, number} characters",
+      "cover": {
+        "alt": "Bundle cover image",
+        "fallbackLabel": "Bundle",
+        "hint": "JPG, PNG or WEBP · up to {max, number} MB · short side at least 480 px, at most 4,096 × 4,096 px. Without an image the card uses a default one."
+      },
       "currency": "VND",
       "examKindsError": "Could not load exam kinds.",
       "examKindsOffline": "Your device is offline, so loading exam kinds is paused.",
@@ -10472,6 +10479,7 @@
       "AUDIT_ARCHIVED": "Archive audit records",
       "AVATAR_CHANGED": "Change profile picture",
       "AVATAR_REMOVED": "Remove profile picture",
+      "BUNDLE_COVER_UPLOADED": "Upload a bundle cover",
       "CATALOG_GROUP_CREATED": "Create a catalog group",
       "CATALOG_GROUP_DEACTIVATED": "Deactivate a catalog group",
       "CATALOG_GROUP_DELETED": "Delete a catalog group",

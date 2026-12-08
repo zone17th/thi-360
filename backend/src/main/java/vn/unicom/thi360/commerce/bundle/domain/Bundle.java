@@ -37,6 +37,9 @@ public class Bundle {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "cover_asset_id")
+    private UUID coverAssetId;
+
     @Column(name = "exam_kind_item_id", nullable = false)
     private UUID examKindItemId;
 
@@ -108,6 +111,7 @@ public class Bundle {
             String name,
             String summary,
             String description,
+            UUID coverAssetId,
             UUID examKindItemId,
             Long listPriceVnd,
             Integer attemptsPerExam,
@@ -126,6 +130,7 @@ public class Bundle {
         b.name = name.trim();
         b.summary = summary;
         b.description = description;
+        b.coverAssetId = coverAssetId;
         b.examKindItemId = examKindItemId;
         b.listPriceVnd = listPriceVnd;
         b.attemptsPerExam = attemptsPerExam;
@@ -152,6 +157,7 @@ public class Bundle {
             String name,
             String summary,
             String description,
+            UUID coverAssetId,
             UUID examKindItemId,
             Long listPriceVnd,
             Integer attemptsPerExam,
@@ -168,6 +174,7 @@ public class Bundle {
         this.name = name.trim();
         this.summary = summary;
         this.description = description;
+        this.coverAssetId = coverAssetId;
         this.examKindItemId = examKindItemId;
         this.listPriceVnd = listPriceVnd;
         this.attemptsPerExam = attemptsPerExam;
@@ -227,6 +234,10 @@ public class Bundle {
 
     public String getDescription() {
         return description;
+    }
+
+    public UUID getCoverAssetId() {
+        return coverAssetId;
     }
 
     public UUID getExamKindItemId() {

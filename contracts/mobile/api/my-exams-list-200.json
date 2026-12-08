@@ -198,7 +198,8 @@
         {
           "bundleId" : "00000000-0000-7000-8000-000000000013",
           "code" : "BUNDLE-DEMO-01",
-          "name" : "Bộ đề luyện thi HSA"
+          "name" : "Bộ đề luyện thi HSA",
+          "coverUrl" : null
         }
       ],
       "entitlementSource" : "PURCHASE",

@@ -34,6 +34,7 @@ import vn.unicom.thi360.commerce.storefront.api.ExamKindRef;
 import vn.unicom.thi360.commerce.storefront.api.IntRange;
 import vn.unicom.thi360.commerce.storefront.api.ProductCard;
 import vn.unicom.thi360.commerce.storefront.api.ProductDetail;
+import vn.unicom.thi360.commerce.storefront.application.StorefrontProjector;
 import vn.unicom.thi360.commerce.storefront.domain.SaleState;
 import vn.unicom.thi360.commerce.storefront.domain.StorefrontRow;
 import vn.unicom.thi360.commerce.storefront.domain.StorefrontSearchText;
@@ -190,12 +191,14 @@ public class BundleStorefrontProjector {
         IntRange totalMinutes = anyMinutes ? new IntRange(minMinutes, maxMinutes) : null;
         DecimalRange totalPoints = anyPoints ? new DecimalRange(minPoints, maxPoints) : null;
         String bundleBuildMode = hasReviewItem ? "REVIEW" : "STANDARD";
+        UUID coverAssetId = snap.coverAssetId();
+        String coverUrl = coverAssetId == null ? null : StorefrontProjector.COVER_URL_PREFIX + coverAssetId;
 
         ProductCard card = new ProductCard(
                 effectiveCode,
                 snap.name(),
                 snap.summary(),
-                null,
+                coverUrl,
                 kindRef,
                 "BUNDLE",
                 null,
@@ -213,7 +216,7 @@ public class BundleStorefrontProjector {
                 effectiveCode,
                 snap.name(),
                 snap.summary(),
-                null,
+                coverUrl,
                 kindRef,
                 "BUNDLE",
                 null,
@@ -264,7 +267,7 @@ public class BundleStorefrontProjector {
                 bundleBuildMode,
                 snap.listPriceVnd(),
                 snap.attemptsPerExam(),
-                null,
+                coverAssetId,
                 json(card),
                 json(detail),
                 "",

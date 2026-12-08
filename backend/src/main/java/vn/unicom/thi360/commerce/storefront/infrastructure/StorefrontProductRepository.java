@@ -64,7 +64,7 @@ public class StorefrontProductRepository {
                 duration_minutes_max, max_points, max_points_max, build_mode, list_price_vnd, attempts_granted,
                 cover_asset_id, card, detail, projection_hash, published_at, updated_at)
             VALUES (?, NULL, ?, 'BUNDLE', ?, ?, ?, ?, ?, ?, ?, ?, 'BUNDLE', NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                NULL, ?::jsonb, ?::jsonb, ?, ?, ?)
+                ?, ?::jsonb, ?::jsonb, ?, ?, ?)
             ON CONFLICT (bundle_id) DO UPDATE SET
                 code = EXCLUDED.code, code_normalized = EXCLUDED.code_normalized, version_no = EXCLUDED.version_no,
                 sale_state = EXCLUDED.sale_state, name = EXCLUDED.name, search_text = EXCLUDED.search_text,
@@ -184,6 +184,7 @@ public class StorefrontProductRepository {
             ps.setString(i++, row.buildMode());
             ps.setLong(i++, row.listPriceVnd());
             ps.setInt(i++, row.attemptsGranted());
+            ps.setObject(i++, row.coverAssetId());
             ps.setString(i++, row.card());
             ps.setString(i++, row.detail());
             ps.setString(i++, row.projectionHash());

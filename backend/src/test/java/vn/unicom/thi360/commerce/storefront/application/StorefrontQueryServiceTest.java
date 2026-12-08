@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import vn.unicom.thi360.catalog.spi.CatalogItemView;
 import vn.unicom.thi360.catalog.spi.CatalogLookup;
 import vn.unicom.thi360.catalog.spi.CatalogStatus;
+import vn.unicom.thi360.commerce.bundle.application.BundleCoverService;
 import vn.unicom.thi360.commerce.pricing.PriceCalculator;
 import vn.unicom.thi360.commerce.storefront.api.StorefrontFilters;
 import vn.unicom.thi360.commerce.storefront.api.StorefrontFilters.CatalogKind;
@@ -48,6 +49,7 @@ class StorefrontQueryServiceTest {
                 catalog,
                 mock(PriceCalculator.class),
                 mock(PublishedExamPort.class),
+                mock(BundleCoverService.class),
                 objectMapper,
                 mock(AppMessages.class));
 
@@ -74,6 +76,31 @@ class StorefrontQueryServiceTest {
         assertThat(filters.kinds()).containsExactly(
                 new KindFilter("HSA", "Đánh giá năng lực ĐHQG Hà Nội (HSA)", "VNU Hanoi (HSA)", 3),
                 new KindFilter("OLD", "Kỳ thi ngừng dùng", "Retired exam", 1));
+    }
+
+    @Test
+    void coverFallsBackToBundleCoverWhenNotFoundInExamCovers() {
+        StorefrontProductRepository repository = mock(StorefrontProductRepository.class);
+        PublishedExamPort examPort = mock(PublishedExamPort.class);
+        BundleCoverService bundleCovers = mock(BundleCoverService.class);
+        UUID assetId = UUID.randomUUID();
+        byte[] bytes = new byte[] {1, 2, 3};
+        when(repository.isCurrentCover(assetId)).thenReturn(true);
+        when(examPort.openCover(assetId)).thenReturn(java.util.Optional.empty());
+        when(bundleCovers.open(assetId)).thenReturn(java.util.Optional.of(new BundleCoverService.Cover("image/png", bytes)));
+
+        StorefrontQueryService service = new StorefrontQueryService(
+                repository,
+                mock(CatalogLookup.class),
+                mock(PriceCalculator.class),
+                examPort,
+                bundleCovers,
+                objectMapper,
+                mock(AppMessages.class));
+
+        PublishedExamPort.CoverImage image = service.cover(assetId);
+        assertThat(image.contentType()).isEqualTo("image/png");
+        assertThat(image.content()).isEqualTo(bytes);
     }
 
     @Test

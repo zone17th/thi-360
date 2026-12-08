@@ -24,6 +24,36 @@ function formatTimeHm(timestampMs: number, locale: string): string {
   }).format(new Date(timestampMs));
 }
 
+function BundleGroupThumb({ coverUrl }: { coverUrl?: string | null }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const src = coverUrl?.trim();
+  if (src && failedUrl !== src) {
+    return (
+      <span
+        aria-hidden
+        className="block aspect-video w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-subtle sm:w-20"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- public same-origin cover with default icon fallback */}
+        <img
+          alt=""
+          loading="lazy"
+          src={src}
+          className="size-full object-cover"
+          onError={() => setFailedUrl(src)}
+        />
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-text"
+    >
+      <Package className="size-5" />
+    </span>
+  );
+}
+
 export function MyExamsView({
   session,
   loadExams = loadMyExams,
@@ -211,12 +241,7 @@ export function MyExamsView({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          aria-hidden
-                          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-text"
-                        >
-                          <Package className="size-5" />
-                        </span>
+                        <BundleGroupThumb coverUrl={group.bundle.coverUrl} />
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3

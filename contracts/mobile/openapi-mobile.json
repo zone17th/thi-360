@@ -2897,6 +2897,10 @@
           "code" : {
             "type" : "string"
           },
+          "coverUrl" : {
+            "description" : "Đường dẫn ảnh bìa bộ đề; trống thì dùng biểu tượng mặc định",
+            "type" : [ "string", "null" ]
+          },
           "name" : {
             "type" : "string"
           }

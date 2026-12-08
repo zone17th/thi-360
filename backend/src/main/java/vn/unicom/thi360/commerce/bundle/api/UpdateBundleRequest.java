@@ -31,6 +31,10 @@ public record UpdateBundleRequest(
         @Size(max = 4000, message = "{validation.bundle.description.size}")
         String description,
 
+        @Schema(description = "Mã ảnh bìa đã tải qua POST /api/v1/admin/bundles/covers; null để gỡ ảnh về mặc định",
+                nullable = true)
+        UUID coverAssetId,
+
         @Schema(nullable = true)
         UUID examKindItemId,
 

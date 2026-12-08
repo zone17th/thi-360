@@ -21,6 +21,7 @@ export interface BundleFormValues {
   name: string;
   summary: string;
   description: string;
+  coverAssetId: string | null;
   examIds: string[];
   listPriceVnd: string;
   attemptsPerExam: string;
@@ -60,6 +61,7 @@ export function buildBundleFormSchema(messages: BundleValidationMessages) {
       .max(BUNDLE_LIMITS.name, messages.nameMax),
     summary: z.string().max(BUNDLE_LIMITS.summary, messages.summaryMax),
     description: z.string().max(BUNDLE_LIMITS.description, messages.descriptionMax),
+    coverAssetId: z.string().nullable(),
     examIds: z
       .array(z.string())
       .min(BUNDLE_LIMITS.itemsMin, messages.itemsRange)
@@ -92,6 +94,7 @@ export function createInitialBundleFormValues(defaultExamKindItemId = ""): Bundl
     name: "",
     summary: "",
     description: "",
+    coverAssetId: null,
     examIds: [],
     listPriceVnd: "",
     attemptsPerExam: "",
@@ -110,6 +113,7 @@ export function detailToBundleFormValues(detail: BundleDetailResponse): BundleFo
     name: detail.name,
     summary: detail.summary ?? "",
     description: detail.description ?? "",
+    coverAssetId: detail.coverAssetId ?? null,
     examIds: [...detail.items]
       .sort((a, b) => a.position - b.position)
       .map((item) => item.examId),
@@ -136,6 +140,7 @@ export function buildCreateBundleRequest(values: BundleFormValues): CreateBundle
     name: values.name.trim(),
     ...(summary ? { summary } : {}),
     ...(description ? { description } : {}),
+    ...(values.coverAssetId ? { coverAssetId: values.coverAssetId } : {}),
     examIds: values.examIds,
     ...(listPriceVnd !== null ? { listPriceVnd } : {}),
     ...(attemptsPerExam !== null ? { attemptsPerExam } : {}),
@@ -161,6 +166,7 @@ export function buildUpdateBundleRequest(
     name: values.name.trim(),
     summary: values.summary.trim(),
     description: values.description.trim(),
+    ...(values.coverAssetId ? { coverAssetId: values.coverAssetId } : {}),
     examIds: values.examIds,
     ...(listPriceVnd !== null ? { listPriceVnd } : {}),
     ...(attemptsPerExam !== null ? { attemptsPerExam } : {}),
