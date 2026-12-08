@@ -28,6 +28,7 @@ import {
   type AttemptStateResponse,
   classifyItemCompletion,
   getLeafItems,
+  isKnownSubjectCode,
 } from "./mappers";
 
 export type AttemptClosedReason = "SUBMITTED" | "TIME_UP" | "CHOICE_TIMEOUT" | "FAULT_CLOSED";
@@ -39,30 +40,6 @@ export interface AttemptSubmittedViewProps {
   finishedAt?: string | null;
   account?: HeaderAccount;
   choiceSubjectsByCode?: ReadonlyMap<string, ChoiceSubjectView>;
-}
-
-const KNOWN_SUBJECT_CODES = new Set([
-  "ANH",
-  "DIA",
-  "ECON_LAW",
-  "HOA",
-  "INFORMATICS",
-  "LY",
-  "SCIENTIFIC_THINKING",
-  "SINH",
-  "SU",
-  "TECH_AGRICULTURE",
-  "TECH_INDUSTRY",
-  "TIENG_ANH",
-  "TOAN",
-  "VAN",
-  "VIETNAMESE",
-] as const);
-
-type KnownSubjectCode = typeof KNOWN_SUBJECT_CODES extends Set<infer T> ? T : never;
-
-function isKnownSubjectCode(code: string): code is KnownSubjectCode {
-  return (KNOWN_SUBJECT_CODES as ReadonlySet<string>).has(code);
 }
 
 const SUBMITTED_DATE_TIME_PARTS = new Intl.DateTimeFormat("en-GB", {
@@ -335,11 +312,13 @@ export function AttemptSubmittedView({
   }
 
   const subjectCodes = collectDistinctSubjectCodes(attemptState.parts);
+  let resolvedSubject = false;
   if (subjectCodes.length === 1) {
     const rawCode = subjectCodes[0]!;
     const normalized = rawCode.toUpperCase();
     if (isKnownSubjectCode(normalized)) {
       metaSegments.push({ key: "subject", label: t(`subjects.codes.${normalized}`) });
+      resolvedSubject = true;
     } else {
       const meta =
         choiceSubjectsByCode?.get(rawCode) ?? choiceSubjectsByCode?.get(normalized);
@@ -351,10 +330,12 @@ export function AttemptSubmittedView({
             label: picked,
             isExamContent: locale.startsWith("en") && Boolean(meta.nameVi) && !Boolean(meta.nameEn),
           });
+          resolvedSubject = true;
         }
       }
     }
-  } else if (isKnownScope(attemptState.scope)) {
+  }
+  if (!resolvedSubject && isKnownScope(attemptState.scope)) {
     metaSegments.push({ key: "scope", label: tResult(`scopes.${attemptState.scope}`) });
   }
 
@@ -387,7 +368,7 @@ export function AttemptSubmittedView({
 
         <section
           aria-labelledby="attempt-submitted-heading"
-          className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+          className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
         >
           {/* Top hero section */}
           <div className="grid grid-cols-1 items-center gap-6 bg-linear-to-r from-surface via-success-bg/55 to-success-bg px-6 py-7 sm:px-10 sm:py-9 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">
@@ -402,7 +383,7 @@ export function AttemptSubmittedView({
                   </span>
                   <h1
                     id="attempt-submitted-heading"
-                    className="text-h2 font-bold tracking-tight text-text sm:text-h1"
+                    className="min-w-0 text-h2 font-bold tracking-tight wrap-break-word text-text sm:text-h1"
                   >
                     {heading}
                   </h1>

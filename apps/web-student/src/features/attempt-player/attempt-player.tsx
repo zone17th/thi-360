@@ -97,6 +97,7 @@ import {
   classifyItemCompletion,
   getEssayLimitStatus,
   getLeafItems,
+  isKnownSubjectCode,
   parseChoiceMap,
   parseLastPosition,
   sanitizeItemAttachments,
@@ -330,30 +331,6 @@ function makeUuid(): string {
   return `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-const KNOWN_SUBJECT_CODES = new Set([
-  "ANH",
-  "DIA",
-  "ECON_LAW",
-  "HOA",
-  "INFORMATICS",
-  "LY",
-  "SCIENTIFIC_THINKING",
-  "SINH",
-  "SU",
-  "TECH_AGRICULTURE",
-  "TECH_INDUSTRY",
-  "TIENG_ANH",
-  "TOAN",
-  "VAN",
-  "VIETNAMESE",
-] as const);
-
-type KnownSubjectCode = typeof KNOWN_SUBJECT_CODES extends Set<infer T> ? T : never;
-
-function isKnownSubjectCode(code: string): code is KnownSubjectCode {
-  return (KNOWN_SUBJECT_CODES as ReadonlySet<string>).has(code);
-}
-
 function getUnitAttachments(unit: SegmentedQuestionUnit, attemptId: string): AttemptAttachmentView[] {
   const seenAssetIds = new Set<string>();
   const merged: AttemptAttachmentView[] = [];
@@ -436,7 +413,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
   const [loadPhase, setLoadPhase] = useState<"loading" | "ready" | "not_found" | "error">("loading");
   const [attemptState, setAttemptState] = useState<AttemptStateResponse | null>(null);
   const [closedEndReason, setClosedEndReason] = useState<AttemptEndReason | null>(null);
-  const [closedFinishedAt, setClosedFinishedAt] = useState<string | null>(null);
+  const [closedFinishedAt, setClosedFinishedAt] = useState<{ attemptId: string; finishedAt: string } | null>(null);
   const [afterStartChoices, setAfterStartChoices] = useState<AfterStartChoiceView[]>([]);
   const [extraChoiceSubjects, setExtraChoiceSubjects] = useState<ChoiceSubjectView[]>([]);
   const [serverClock, setServerClock] = useState<ServerClockAnchor | null>(null);
@@ -1684,7 +1661,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
         attemptId={attemptId}
         attemptState={attemptState}
         endReason={resolvedEndReason}
-        finishedAt={closedFinishedAt}
+        finishedAt={closedFinishedAt?.attemptId === attemptId ? closedFinishedAt.finishedAt : null}
         account={session ? { kind: "user", session } : { kind: "none" }}
         choiceSubjectsByCode={choiceSubjectsByCode}
       />
@@ -1920,7 +1897,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
         setClosedEndReason(response.endReason);
       }
       if (response.finishedAt) {
-        setClosedFinishedAt(response.finishedAt);
+        setClosedFinishedAt({ attemptId, finishedAt: response.finishedAt });
       }
       await reloadServerState();
       setUnitIndex(0);
@@ -1979,7 +1956,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
         setClosedEndReason(response.endReason);
       }
       if (response.finishedAt) {
-        setClosedFinishedAt(response.finishedAt);
+        setClosedFinishedAt({ attemptId, finishedAt: response.finishedAt });
       }
       await resolvedDepsRef.current.clearAttemptDraftsFn(userId, attemptId).catch(() => undefined);
       await reloadServerState();

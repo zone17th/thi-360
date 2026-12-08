@@ -273,4 +273,41 @@ describe("AttemptSubmittedView", () => {
     expect(within(main).getByText("Answered")).toBeInTheDocument();
     expect(within(main).getByText("2/3 questions")).toBeInTheDocument();
   });
+
+  it("rơi về nhãn phạm vi (scope) khi mã môn duy nhất là mã lạ và không có trong danh mục choiceSubjectsByCode", () => {
+    const customSubjectState = makeScoredSingleSubjectState({
+      scope: "SUBJECT",
+      parts: [
+        {
+          ord: 1,
+          partId: "part-1",
+          state: "CLOSED",
+          closedAt: "2026-12-07T08:17:00Z",
+          items: [
+            {
+              itemId: "q1",
+              displayNo: 1,
+              questionType: "SINGLE_CHOICE",
+              componentCode: "CUSTOM_SUB_99",
+              answer: { type: "SINGLE_CHOICE", optionId: "opt-a" },
+            },
+          ],
+        },
+      ],
+    });
+
+    renderWithProviders(
+      <AttemptSubmittedView
+        attemptId="att-1"
+        attemptState={customSubjectState}
+        endReason="SUBMITTED"
+      />,
+    );
+
+    const main = screen.getByRole("main");
+    expect(within(main).getByText("HSA")).toBeInTheDocument();
+    expect(within(main).getByText("Bài thi theo môn")).toBeInTheDocument();
+    expect(within(main).getByText("Lần 1")).toBeInTheDocument();
+    expect(within(main).queryByText("CUSTOM_SUB_99")).toBeNull();
+  });
 });
