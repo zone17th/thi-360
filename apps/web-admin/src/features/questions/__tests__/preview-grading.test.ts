@@ -47,20 +47,14 @@ describe("cham thu: dem theo y dung, cau hoi khong mang diem (UNI-3061)", () => 
     expect(gradePreview(q, emptyAnswer(q))).toMatchObject({ state: "blank", earned: 0, max: 1 });
   });
 
-  it("Nhieu dap an ALL_OR_NOTHING: thieu hoac thua deu 0", () => {
-    const q = question({ type: "MULTIPLE_CHOICE", options, scoringRule: "ALL_OR_NOTHING" });
+  it("Nhieu dap an: cham ca cau, phai chon du bo dap an dung; thieu hoac thua deu 0 (UNI-3077)", () => {
+    const q = question({ type: "MULTIPLE_CHOICE", options });
     const pick = (selected: string[]) => gradePreview(q, { type: "MULTIPLE_CHOICE", selected });
     expect(pick(["a", "b"])).toMatchObject({ state: "correct", earned: 1 });
+    expect(pick(["b", "a"])).toMatchObject({ state: "correct", earned: 1 });
     expect(pick(["a"])).toMatchObject({ state: "wrong", earned: 0 });
-    expect(pick(["a", "b", "c"])).toMatchObject({ state: "wrong", earned: 0 });
-  });
-
-  it("Nhieu dap an PARTIAL: chon sai bat ky thi 0, con lai theo ty le dap an dung", () => {
-    const q = question({ type: "MULTIPLE_CHOICE", options, scoringRule: "PARTIAL" });
-    const pick = (selected: string[]) => gradePreview(q, { type: "MULTIPLE_CHOICE", selected });
-    expect(pick(["a"])).toMatchObject({ state: "partial", earned: 0.5 });
     expect(pick(["a", "c"])).toMatchObject({ state: "wrong", earned: 0 });
-    expect(pick(["a", "b"])).toMatchObject({ state: "correct", earned: 1 });
+    expect(pick(["a", "b", "c"])).toMatchObject({ state: "wrong", earned: 0 });
   });
 
   it("Tra loi ngan: chuan hoa khoang trang, NFC, hoa thuong; khong doi dau phay thanh dau cham", () => {
@@ -95,7 +89,6 @@ describe("cham thu: dem theo y dung, cau hoi khong mang diem (UNI-3061)", () => 
     const q = question(
       {
         type: "TRUE_FALSE",
-        scoringMethod: "PER_STATEMENT",
         statements: [
           { id: "s1", content: "", answer: true },
           { id: "s2", content: "", answer: false },
@@ -108,11 +101,10 @@ describe("cham thu: dem theo y dung, cau hoi khong mang diem (UNI-3061)", () => 
     expect(result.parts[0]).toEqual({ key: "s1", state: "correct" });
   });
 
-  it("Dung/Sai COUNT_TABLE: cung dem y dung; muc diem theo so y dung dat o bai thi", () => {
+  it("Dung/Sai: muc diem theo so y dung dat o bai thi, cham thu chi dem y dung", () => {
     const q = question(
       {
         type: "TRUE_FALSE",
-        scoringMethod: "COUNT_TABLE",
         statements: ["s1", "s2", "s3", "s4"].map((id) => ({ id, content: "", answer: true })),
       });
     const grade = (values: Record<string, boolean | null>) => gradePreview(q, { type: "TRUE_FALSE", values });

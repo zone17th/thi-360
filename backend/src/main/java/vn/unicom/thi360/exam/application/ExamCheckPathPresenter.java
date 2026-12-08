@@ -400,19 +400,6 @@ final class ExamCheckPathPresenter {
                 }
             }
         }
-        if (block.expectedScoring() != null && pool.complete()) {
-            ExamCheckSources.Mismatches mismatch = sources.mismatchedCodes(group, block.expectedScoring());
-            if (!mismatch.complete()) {
-                ObjectNode issue = solverIssues.failure(vn.unicom.thi360.exam.domain.solver.SolveReason.DEADLINE_EXCEEDED,
-                        info.section.subjectCode(), block.id(), null, List.of());
-                addBlockIssue(pathIssues, blockIssues, issue);
-            } else if (!mismatch.codes().isEmpty()) {
-                ObjectNode issue = context(issues.create("SCORING_MISMATCH", "POINTS", "WARNING"), info, block);
-                issue.put("available", mismatch.codes().size());
-                issue.set("questionCodes", mapper.valueToTree(mismatch.codes()));
-                issues.key(issue); blockIssues.add(issue); add(pathIssues, issue);
-            }
-        }
         boolean invalid = false, uncertain = !pool.complete();
         for (var issue : blockIssues) {
             invalid |= issue.path("severity").asText().equals("ERROR");
@@ -577,12 +564,6 @@ final class ExamCheckPathPresenter {
         }
         int[] resolved = ExamCheckQuantities.resolve(values, matrix.unit(), count);
         return resolved == null ? null : java.util.Arrays.stream(resolved).mapToObj(BigDecimal::valueOf).toArray(BigDecimal[]::new);
-    }
-
-    private static ObjectNode context(ObjectNode issue, SectionInfo info, QuestionBlock block) {
-        issue.put("partId", info.part.id()); issue.put("partName", info.part.name()); issue.put("sectionId", info.section.id());
-        issue.put("subjectCode", info.section.subjectCode()); issue.put("optionId", info.optionId);
-        issue.put("blockId", block.id()); issue.put("blockName", block.name()); return issue;
     }
 
     private static boolean affectsSelection(ObjectNode issue, List<SubjectPick> tuple) {

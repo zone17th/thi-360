@@ -228,7 +228,7 @@ function makeReviewFixture(attemptId: string, resultView: "SCORE_AND_ANSWERS" | 
         pointsMax: 1,
         earnedPoints: 0.5,
         outcome: "PARTIAL",
-        body: { scoringRule: "PARTIAL", options: [{ id: "m1", content: "<p>2</p>" }, { id: "m2", content: "<p>4</p>" }, { id: "m3", content: "<p>5</p>" }] },
+        body: { options: [{ id: "m1", content: "<p>2</p>" }, { id: "m2", content: "<p>4</p>" }, { id: "m3", content: "<p>5</p>" }] },
         studentAnswer: { type: "MULTIPLE_CHOICE", optionIds: ["m1"] },
         expectedAnswer: { expectedOptionIds: ["m1", "m3"] },
       },

@@ -214,7 +214,7 @@ class MapidTrimSolverTest {
     private void add(String subject, String name, String grade, UUID... nodes) {
         UUID id = UUID.nameUUIDFromBytes((subject + name).getBytes());
         Candidate candidate = new Candidate(id, 1, null, List.of(new Unit(id, null, QuestionType.SHORT_ANSWER, grade,
-                null, List.of(nodes), List.of(), null)), null, null);
+                null, List.of(nodes), List.of(), null)), null);
         pools.computeIfAbsent(subjectIds.get(subject), key -> new ArrayList<>()).add(candidate);
     }
 }

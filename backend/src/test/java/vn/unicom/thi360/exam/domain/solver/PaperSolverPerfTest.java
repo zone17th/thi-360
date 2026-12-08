@@ -45,7 +45,7 @@ class PaperSolverPerfTest {
                                 SolverTestFixtures.dim(SolverTestFixtures.VD, 27))));
         SectionOnPath math = new SectionOnPath("MATH", "SEC-MATH", 50, mathQuota, List.of(
                 new GroupQuota("M-SC", GroupQuota.GroupKind.SINGLE, null, null, null, null, null,
-                        null, List.of(), List.of(), null, null), // nhóm lấy phần còn lại
+                        null, List.of(), List.of(), null), // nhóm lấy phần còn lại
                 GroupQuota.set("M-SET", 2, 5, null)));
 
         // Phần 2 — Ngữ văn 50 câu, không chỉ tiêu cấp môn.
@@ -149,9 +149,9 @@ class PaperSolverPerfTest {
                             k % 5 < 3 ? SolverTestFixtures.SC : SolverTestFixtures.SA, grade, diff));
                 }
                 out.add(new PathCandidate(group.groupId() + "-q" + i, 1,
-                        group.groupId() + "-s" + i, null, units));
+                        group.groupId() + "-s" + i, units));
             } else {
-                out.add(new PathCandidate(group.groupId() + "-q" + i, 1, null, null,
+                out.add(new PathCandidate(group.groupId() + "-q" + i, 1, null,
                         List.of(new CountingUnit(null, type, grade, diff, List.of(), List.of(),
                                 BigDecimal.ONE))));
             }

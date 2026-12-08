@@ -156,8 +156,8 @@ class PercentConversionTest {
         var u2 = new QuestionSourcePort.Unit(q2, null, QuestionType.SINGLE_CHOICE, "G12", "NB",
                 List.of(), List.of(), new BigDecimal("1.5"));
         Map<QuestionSourcePort.VersionKey, QuestionSourcePort.Candidate> candidates = Map.of(
-                new QuestionSourcePort.VersionKey(q1, 1), new QuestionSourcePort.Candidate(q1, 1, null, List.of(u1), null, null),
-                new QuestionSourcePort.VersionKey(q2, 1), new QuestionSourcePort.Candidate(q2, 1, null, List.of(u2), null, null));
+                new QuestionSourcePort.VersionKey(q1, 1), new QuestionSourcePort.Candidate(q1, 1, null, List.of(u1), null),
+                new QuestionSourcePort.VersionKey(q2, 1), new QuestionSourcePort.Candidate(q2, 1, null, List.of(u2), null));
         SolvePath path = SolvePath.of(0, List.of(new SectionOnPath("MATH", "s", 2, null,
                 List.of(GroupQuota.single("b", 2)))));
         Map<String, GroupWitness> witnesses = Map.of("b", new GroupWitness("b",

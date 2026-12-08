@@ -7,7 +7,6 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { questionHtmlText } from "@thi360/ui/rich-text";
 import { choiceHtmlOfPhrase, phraseTextByLabel } from "@/components/rich-text/insert/underline-label/labels";
-import { MULTIPLE_CHOICE_RULES } from "@/features/content/types";
 import { emptyOption, isDraftRowId, type QuestionEditorValues } from "../editor-form";
 import {
   FieldErrorText,
@@ -193,7 +192,6 @@ export function ChoiceOptionsEditor({ prefix, multiple }: { prefix: BodyPath; mu
         </div>
       </fieldset>
       <KeepOptionOrderField prefix={prefix} />
-      {multiple && <ScoringRuleField prefix={prefix} />}
     </>
   );
 }
@@ -226,44 +224,6 @@ function KeepOptionOrderField({ prefix }: { prefix: BodyPath }) {
         </div>
       )}
     />
-  );
-}
-
-/** Cách chấm câu nhiều đáp án: hai lựa chọn hiện sẵn (radio), mỗi lựa chọn kèm giải thích ngắn. */
-function ScoringRuleField({ prefix }: { prefix: BodyPath }) {
-  const t = useTranslations("questions.editor.scoringRule");
-  const announce = useAnnounce();
-  const groupId = useId();
-  const { register } = useFormContext<QuestionEditorValues>();
-  const field = register(`${prefix}.scoringRule`);
-  return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-2 rounded-lg border border-border p-3">
-      <legend className="px-1 text-label font-semibold text-text">{t("legend")}</legend>
-      {MULTIPLE_CHOICE_RULES.map((rule) => (
-        <div key={rule} className="flex items-start gap-2.5">
-          <input
-            id={`${groupId}-${rule}-input`}
-            type="radio"
-            value={rule}
-            className="mt-3 size-4 shrink-0 accent-primary-fill"
-            aria-describedby={`${groupId}-${rule}`}
-            {...field}
-            onChange={(event) => {
-              void field.onChange(event);
-              announce(t("chosen", { rule: t(`${rule}.label`) }));
-            }}
-          />
-          <div className="flex flex-col">
-            <label htmlFor={`${groupId}-${rule}-input`} className="flex min-h-10 items-center text-body font-medium text-text">
-              {t(`${rule}.label`)}
-            </label>
-            <p id={`${groupId}-${rule}`} className="text-caption text-text-muted">
-              {t(`${rule}.description`)}
-            </p>
-          </div>
-        </div>
-      ))}
-    </fieldset>
   );
 }
 

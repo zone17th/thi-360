@@ -164,7 +164,6 @@ final class ExamCheckUnitEvidence {
                     for (JsonNode option : options) if (option.path("correct").asBoolean(false)) correct++;
                     answer = options.size() >= 2 && ("SINGLE_CHOICE".equals(type) ? correct == 1 : correct >= 2);
                 }
-                if ("MULTIPLE_CHOICE".equals(type)) scoring = nonblank(body.path("scoringRule"));
             }
             case "SHORT_ANSWER" -> answer = nonemptyStrings(body.path("answers"));
             case "CLOZE" -> {
@@ -176,9 +175,6 @@ final class ExamCheckUnitEvidence {
                 JsonNode statements = body.path("statements");
                 answer = statements.isArray() && !statements.isEmpty();
                 if (answer) for (JsonNode statement : statements) answer &= statement.path("answer").isBoolean();
-                String method = body.path("scoringMethod").asText("");
-                // UNI-3061: the score table left the bank; the exam's scoring sheet holds the levels.
-                scoring = "PER_STATEMENT".equals(method) || "COUNT_TABLE".equals(method);
             }
             case "MATCHING" -> {
                 JsonNode left = body.path("left"), pairs = body.path("pairs");

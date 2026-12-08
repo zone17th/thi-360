@@ -38,12 +38,12 @@ final class SolverTestFixtures {
 
     /** Câu độc lập một đơn vị. */
     static PathCandidate cand(String id, String answerType, String grade, String difficulty) {
-        return new PathCandidate(id, 1, null, null, List.of(unit(answerType, grade, difficulty)));
+        return new PathCandidate(id, 1, null, List.of(unit(answerType, grade, difficulty)));
     }
 
     /** Bộ câu hỏi / Điền khuyết nguyên vẹn: {@code units} phần tử, setId = id. */
     static PathCandidate set(String id, CountingUnit... units) {
-        return new PathCandidate(id, 1, id, null, List.of(units));
+        return new PathCandidate(id, 1, id, List.of(units));
     }
 
     // ---- chỉ tiêu ----
@@ -76,7 +76,7 @@ final class SolverTestFixtures {
     /** Nhóm câu đơn với ma trận ô kết hợp riêng. */
     static GroupQuota group(String groupId, int questionCount, MatrixQuota matrix) {
         return new GroupQuota(groupId, GroupQuota.GroupKind.SINGLE, questionCount, null, null, null,
-                null, matrix, List.of(), List.of(), null, null);
+                null, matrix, List.of(), List.of(), null);
     }
 
     // ---- môn, phần, đường ----

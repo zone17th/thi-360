@@ -1,5 +1,5 @@
 import type { AppLocale } from "@thi360/web-kit/preferences";
-import type { KnowledgeRef, MultipleChoiceRule, QuestionType, TrueFalseMethod } from "@/features/content/types";
+import type { KnowledgeRef, QuestionType } from "@/features/content/types";
 import { normalizePrimary } from "@/features/content/knowledge-tree";
 import { isChildQuestionType, type ChildQuestionType, type SaveChildQuestionRequest, type SaveQuestionRequest } from "./editor-types";
 import { clozeMarker, isAnswerFormat, type QuestionBody, type QuestionDetail } from "./types";
@@ -56,11 +56,8 @@ export interface EditorBody {
   options: EditorOption[];
   /** Một đáp án / Nhiều đáp án: giữ thứ tự phương án khi sinh đề (ô "Giữ thứ tự phương án", spec 2026-11-17 mục 2). */
   keepOptionOrder: boolean;
-  /** Nhiều đáp án: đúng hết mới có điểm hay chấm từng phần. */
-  scoringRule: MultipleChoiceRule;
+  /** Đúng/Sai: các ý; cách chấm và điểm đặt ở bước Thiết lập điểm của bài thi (UNI-3061, UNI-3077). */
   statements: EditorStatement[];
-  /** Đúng/Sai: cộng điểm từng ý hay tra bảng theo số ý đúng; mức điểm đặt ở bước Thiết lập điểm của bài thi (UNI-3061). */
-  scoringMethod: TrueFalseMethod;
   blanks: EditorBlank[];
   /** Ghép đôi: cột trái (kèm đáp án), cột phải (có thể nhiều hơn cột trái). */
   left: EditorMatchLeft[];
@@ -235,9 +232,7 @@ export function emptyBody(type: QuestionType): EditorBody {
         ? [emptyOption(), emptyOption(), emptyOption(), emptyOption()]
         : [],
     keepOptionOrder: false,
-    scoringRule: "ALL_OR_NOTHING",
     statements: type === "TRUE_FALSE" ? [emptyStatement(), emptyStatement()] : [],
-    scoringMethod: "COUNT_TABLE",
     blanks: type === "SHORT_ANSWER" ? [emptyBlank()] : [],
     left: matchRight.map((right) => emptyMatchLeft(right.id)),
     right: matchRight,
@@ -316,12 +311,10 @@ export function bodyToEditor(body: QuestionBody, locale: AppLocale = "vi"): Edit
         ...base,
         options: body.options.map((option) => ({ ...option })),
         keepOptionOrder: body.shuffleOptions === false,
-        scoringRule: body.scoringRule,
       };
     case "TRUE_FALSE":
       return {
         ...base,
-        scoringMethod: body.scoringMethod,
         statements: body.statements.map((statement) => ({
           id: statement.id,
           content: statement.content,
@@ -449,7 +442,6 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
       return {
         type,
         options: body.options.map((option) => ({ id: option.id, content: trimmed(option.content), correct: option.correct })),
-        scoringRule: body.scoringRule,
         ...(body.keepOptionOrder ? { shuffleOptions: false } : {}),
       };
     case "TRUE_FALSE":
@@ -460,7 +452,6 @@ export function editorToBody(type: QuestionType, body: EditorBody, content: stri
           content: trimmed(statement.content),
           answer: statement.answer === "TRUE",
         })),
-        scoringMethod: body.scoringMethod,
       };
     case "SHORT_ANSWER":
       return {

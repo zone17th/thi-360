@@ -53,43 +53,15 @@
     "status" : "PASS"
   }, {
     "group" : "POINTS",
-    "issues" : [ {
-      "affectedCodes" : [ ],
-      "answerType" : null,
-      "available" : "n:10",
-      "blockId" : "uuid-4",
-      "blockName" : "Đúng/Sai bốn ý",
-      "code" : "SCORING_MISMATCH",
-      "competencyCode" : null,
-      "difficultyCode" : null,
-      "dimension" : null,
-      "excludedPoints" : null,
-      "gradeCode" : null,
-      "group" : "POINTS",
-      "key" : "SCORING_MISMATCH|uuid-4|||||||",
-      "location" : {
-        "blockId" : "uuid-4",
-        "partId" : "uuid-5",
-        "sectionId" : "uuid-6"
-      },
-      "optionId" : null,
-      "partId" : "uuid-5",
-      "partName" : "Phần I · Đúng/Sai",
-      "questionCodes" : [ "BASE-SP2E-TOAN-TF01", "BASE-SP2E-TOAN-TF02", "BASE-SP2E-TOAN-TF03", "BASE-SP2E-TOAN-TF04", "BASE-SP2E-TOAN-TF05", "BASE-SP2E-TOAN-TF06", "BASE-SP2E-TOAN-TF07", "BASE-SP2E-TOAN-TF08", "BASE-SP2E-TOAN-TF09", "BASE-SP2E-DECOY-UNEVEN" ],
-      "required" : null,
-      "sectionId" : "uuid-6",
-      "severity" : "WARNING",
-      "subjectCode" : "TOAN",
-      "subjectCount" : null
-    } ],
-    "status" : "WARN"
+    "issues" : [ ],
+    "status" : "PASS"
   }, {
     "group" : "DISPLAY",
     "issues" : [ ],
     "status" : "PASS"
   } ],
   "invalidReason" : null,
-  "issueCount" : "n:2",
+  "issueCount" : "n:1",
   "maxScore" : "n:150",
   "partCount" : "n:4",
   "paths" : [ {
@@ -98,35 +70,7 @@
       "availableSets" : null,
       "blockId" : "uuid-4",
       "blockName" : "Đúng/Sai bốn ý",
-      "issues" : [ {
-        "affectedCodes" : [ ],
-        "answerType" : null,
-        "available" : "n:10",
-        "blockId" : "uuid-4",
-        "blockName" : "Đúng/Sai bốn ý",
-        "code" : "SCORING_MISMATCH",
-        "competencyCode" : null,
-        "difficultyCode" : null,
-        "dimension" : null,
-        "excludedPoints" : null,
-        "gradeCode" : null,
-        "group" : "POINTS",
-        "key" : "SCORING_MISMATCH|uuid-4|||||||",
-        "location" : {
-          "blockId" : "uuid-4",
-          "partId" : "uuid-5",
-          "sectionId" : "uuid-6"
-        },
-        "optionId" : null,
-        "partId" : "uuid-5",
-        "partName" : "Phần I · Đúng/Sai",
-        "questionCodes" : [ "BASE-SP2E-TOAN-TF01", "BASE-SP2E-TOAN-TF02", "BASE-SP2E-TOAN-TF03", "BASE-SP2E-TOAN-TF04", "BASE-SP2E-TOAN-TF05", "BASE-SP2E-TOAN-TF06", "BASE-SP2E-TOAN-TF07", "BASE-SP2E-TOAN-TF08", "BASE-SP2E-TOAN-TF09", "BASE-SP2E-DECOY-UNEVEN" ],
-        "required" : null,
-        "sectionId" : "uuid-6",
-        "severity" : "WARNING",
-        "subjectCode" : "TOAN",
-        "subjectCount" : null
-      } ],
+      "issues" : [ ],
       "optionId" : null,
       "partId" : "uuid-5",
       "partName" : "Phần I · Đúng/Sai",
@@ -249,34 +193,6 @@
       "required" : "n:5",
       "sectionId" : "uuid-3",
       "severity" : "ERROR",
-      "subjectCode" : "TOAN",
-      "subjectCount" : null
-    }, {
-      "affectedCodes" : [ ],
-      "answerType" : null,
-      "available" : "n:10",
-      "blockId" : "uuid-4",
-      "blockName" : "Đúng/Sai bốn ý",
-      "code" : "SCORING_MISMATCH",
-      "competencyCode" : null,
-      "difficultyCode" : null,
-      "dimension" : null,
-      "excludedPoints" : null,
-      "gradeCode" : null,
-      "group" : "POINTS",
-      "key" : "SCORING_MISMATCH|uuid-4|||||||",
-      "location" : {
-        "blockId" : "uuid-4",
-        "partId" : "uuid-5",
-        "sectionId" : "uuid-6"
-      },
-      "optionId" : null,
-      "partId" : "uuid-5",
-      "partName" : "Phần I · Đúng/Sai",
-      "questionCodes" : [ "BASE-SP2E-TOAN-TF01", "BASE-SP2E-TOAN-TF02", "BASE-SP2E-TOAN-TF03", "BASE-SP2E-TOAN-TF04", "BASE-SP2E-TOAN-TF05", "BASE-SP2E-TOAN-TF06", "BASE-SP2E-TOAN-TF07", "BASE-SP2E-TOAN-TF08", "BASE-SP2E-TOAN-TF09", "BASE-SP2E-DECOY-UNEVEN" ],
-      "required" : null,
-      "sectionId" : "uuid-6",
-      "severity" : "WARNING",
       "subjectCode" : "TOAN",
       "subjectCount" : null
     } ],

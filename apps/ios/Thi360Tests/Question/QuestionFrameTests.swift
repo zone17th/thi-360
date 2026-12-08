@@ -40,8 +40,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 1,
             stem: "<p>Chọn nhiều</p>",
             optionOrder: nil,
-            options: [ChoiceOption(id: "a", content: "<p>A</p>")],
-            scoringRule: .allOrNothing
+            options: [ChoiceOption(id: "a", content: "<p>A</p>")]
         )
         XCTAssertEqual(QuestionStrings.questionTitle(for: item, locale: .vi), "Câu 5")
         XCTAssertEqual(QuestionStrings.typeChipLabel(for: item, locale: .vi), "Chọn một hoặc nhiều đáp án")
@@ -54,8 +53,7 @@ final class QuestionFrameTests: XCTestCase {
             points: 1,
             stem: "<p>Kiểm thử đánh dấu xem lại.</p>",
             optionOrder: nil,
-            options: [ChoiceOption(id: "o1", content: "<p>Phương án A</p>")],
-            scoringRule: .allOrNothing
+            options: [ChoiceOption(id: "o1", content: "<p>Phương án A</p>")]
         )
 
         let (ansWindow, _) = QuestionViewTestHelper.host(

@@ -45,11 +45,11 @@ class PaperSolverSpecCasesTest {
         GroupQuota g = new GroupQuota("g1", GroupQuota.GroupKind.SINGLE, 2, null, null, null,
                 null, new MatrixQuota.Combined(List.of(
                         new CellQuota("G10", "NB", 1), new CellQuota("G11", "TH", 1))),
-                List.of(new CompetencyQuota("P", 1)), List.of(), null, null);
+                List.of(new CompetencyQuota("P", 1)), List.of(), null);
         SectionOnPath section = section("S", 2, List.of(g));
         PathCandidate q1 = unit("q1", "G10", "NB"); // ô đúng, không P
         PathCandidate q2 = unit("q2", "G11", "TH"); // ô đúng, không P
-        PathCandidate q3 = new PathCandidate("q3", 1, null, null,
+        PathCandidate q3 = new PathCandidate("q3", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G10", "TH", List.of(),
                         List.of("P"), BigDecimal.ONE))); // có P nhưng ô lệch
         PathResult result = solver.solvePath(path(List.of(section)),
@@ -57,7 +57,7 @@ class PaperSolverSpecCasesTest {
         assertThat(result.status()).isEqualTo(SolveStatus.INVALID);
 
         // ca đối chứng khả thi: thêm một câu (G11,TH) có P → lấy q1 + q4
-        PathCandidate q4 = new PathCandidate("q4", 1, null, null,
+        PathCandidate q4 = new PathCandidate("q4", 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G11", "TH", List.of(),
                         List.of("P"), BigDecimal.ONE)));
         PathResult feasible = solver.solvePath(path(List.of(section)),
@@ -117,7 +117,7 @@ class PaperSolverSpecCasesTest {
         GroupQuota setGroup = GroupQuota.set("gs", 1, 2, null);
         GroupQuota singleGroup = GroupQuota.single("g2", 1);
         SectionOnPath section = section("S", 3, List.of(setGroup, singleGroup));
-        PathCandidate set = new PathCandidate("set1", 1, "set1", null,
+        PathCandidate set = new PathCandidate("set1", 1, "set1",
                 List.of(child("c1"), child("c2")));
         PathCandidate standaloneC1 = single("c1");
         PathResult result = solver.solvePath(path(List.of(section)),
@@ -242,11 +242,11 @@ class PaperSolverSpecCasesTest {
     void unusableBridgeCandidate() {
         // Cầu nối không dùng được mang cả hai khóa U và q; hai câu độc lập vẫn được chọn.
         GroupQuota ga = new GroupQuota("gA", GroupQuota.GroupKind.SINGLE, 1, "U", null, null,
-                null, null, List.of(), List.of(), null, null);
+                null, null, List.of(), List.of(), null);
         GroupQuota gb = new GroupQuota("gB", GroupQuota.GroupKind.SINGLE, 1, "Q", null, null,
-                null, null, List.of(), List.of(), null, null);
+                null, null, List.of(), List.of(), null);
         SectionOnPath section = section("S", 2, List.of(ga, gb));
-        PathCandidate bridge = new PathCandidate("U", 1, null, null, List.of(
+        PathCandidate bridge = new PathCandidate("U", 1, null, List.of(
                 new CountingUnit(null, "U", "G10", "NB", List.of(), List.of(),
                         BigDecimal.ONE),
                 new CountingUnit("q", "Q", "G10", "NB", List.of(), List.of(),
@@ -311,9 +311,9 @@ class PaperSolverSpecCasesTest {
         // hai phương án loại trừ nhau mang nhóm cùng id "g" nhưng khác chỉ tiêu dạng trả lời;
         // nguồn phân theo giá trị nhóm → nhớ nguồn theo id trần sẽ lẫn hai đường
         GroupQuota gSc = new GroupQuota("g", GroupQuota.GroupKind.SINGLE, 1, "SINGLE_CHOICE",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         GroupQuota gSa = new GroupQuota("g", GroupQuota.GroupKind.SINGLE, 1, "SHORT_ANSWER",
-                null, null, null, null, List.of(), List.of(), null, null);
+                null, null, null, null, List.of(), List.of(), null);
         SolvePart part = SolvePart.Choice.of("p1", List.of(
                 new SolveOption.Sections("opt-a", List.of(new SectionOnPath("MATH", "sa", 1,
                         SubjectQuota.NONE, List.of(gSc)))),
@@ -441,16 +441,15 @@ class PaperSolverSpecCasesTest {
     }
 
     @Test
-    @DisplayName("R2-17 / UNI-3061: quy tắc chấm mong đợi vẫn lọc nguồn; điểm của câu không còn lọc")
-    void scoringRuleFiltersButPointsNoLonger() {
+    @DisplayName("UNI-3061 / UNI-3077: điểm và quy tắc chấm của câu không còn lọc nguồn")
+    void pointsNoLongerFilter() {
         GroupQuota g = new GroupQuota("g1", GroupQuota.GroupKind.SINGLE, 2, null, null, null,
-                null, null, List.of(), List.of(), BigDecimal.valueOf(2), "PER_ITEM");
+                null, null, List.of(), List.of(), BigDecimal.valueOf(2));
         SectionOnPath section = section("S", 2, List.of(g));
-        PathCandidate wrongRule = scored("wr", "ALL_OR_NOTHING", BigDecimal.valueOf(2));
-        PathCandidate otherPoints = scored("wp", "PER_ITEM", BigDecimal.valueOf(3));
-        PathCandidate noPoints = scored("np", "PER_ITEM", null);
+        PathCandidate otherPoints = scored("wp", BigDecimal.valueOf(3));
+        PathCandidate noPoints = scored("np", null);
         PathResult result = solver.solvePath(path(List.of(section)),
-                x -> List.of(wrongRule, otherPoints, noPoints), SolveMode.check());
+                x -> List.of(otherPoints, noPoints), SolveMode.check());
         assertThat(result.status()).isEqualTo(SolveStatus.VALID);
         for (GroupWitness gw : result.witness().get(0).groups()) {
             assertThat(gw.picks()).containsExactlyInAnyOrder(
@@ -472,8 +471,8 @@ class PaperSolverSpecCasesTest {
         return PathCandidate.standalone(id, 1, "SINGLE_CHOICE", "G10", "NB", BigDecimal.ONE);
     }
 
-    private static PathCandidate scored(String id, String rule, BigDecimal points) {
-        return new PathCandidate(id, 1, null, rule,
+    private static PathCandidate scored(String id, BigDecimal points) {
+        return new PathCandidate(id, 1, null,
                 List.of(new CountingUnit(null, "SINGLE_CHOICE", "G10", "NB", List.of(),
                         List.of(), points)));
     }
@@ -485,7 +484,7 @@ class PaperSolverSpecCasesTest {
                         List.of(), BigDecimal.ONE),
                 new CountingUnit(id + "-c2", "SINGLE_CHOICE", grade, difficulty, List.of(),
                         List.of(), BigDecimal.ONE));
-        return new PathCandidate(id, 1, id, null, units);
+        return new PathCandidate(id, 1, id, units);
     }
 
     /** Đồng hồ chỉ hết hạn khi kiểm tra trong pha được chọn, không phụ thuộc thời gian nguồn. */
@@ -540,7 +539,7 @@ class PaperSolverSpecCasesTest {
             units.add(new CountingUnit(setId + "-c" + i, "SINGLE_CHOICE", "G10", diff,
                     List.of(), List.of(), BigDecimal.ONE));
         }
-        return new PathCandidate(setId, 1, setId, null, units);
+        return new PathCandidate(setId, 1, setId, units);
     }
 
     private static PathCandidate cloze(String id, int blanks) {
@@ -549,6 +548,6 @@ class PaperSolverSpecCasesTest {
             units.add(new CountingUnit(null, "CLOZE", "G10", "NB", List.of(), List.of(),
                     BigDecimal.ONE));
         }
-        return new PathCandidate(id, 1, id, null, units);
+        return new PathCandidate(id, 1, id, units);
     }
 }

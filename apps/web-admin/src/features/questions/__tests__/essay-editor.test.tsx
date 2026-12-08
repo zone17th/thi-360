@@ -56,22 +56,20 @@ describe("soan cau Tu luan", () => {
   });
 });
 
-describe("cach cham Dung/Sai va quy tac nhieu dap an", () => {
-  it("Dung/Sai chi chon cach cham, khong con bang diem hay o Diem (UNI-3061)", async () => {
+describe("cau hoi khong con cach cham (UNI-3061, UNI-3077)", () => {
+  it("Dung/Sai khong co cach cham, bang diem hay o Diem", async () => {
     renderEn(<QuestionEditorView mode="create" type="TRUE_FALSE" />);
-    expect(await screen.findByRole("radio", { name: /By number of correct statements/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Add statement" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: /By number of correct statements/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Score by number of correct statements" })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /^Points/ })).not.toBeInTheDocument();
   });
 
-  it("cau nhieu dap an chon cach cham, mac dinh dung het moi co diem", async () => {
-    const user = userEvent.setup();
+  it("cau nhieu dap an khong con chon cach cham", async () => {
     renderEn(<QuestionEditorView mode="create" type="MULTIPLE_CHOICE" />);
-    const group = await screen.findByRole("group", { name: "Scoring" });
-    expect(within(group).getByRole("radio", { name: "All correct or nothing" })).toBeChecked();
-    await user.click(within(group).getByRole("radio", { name: "Partial credit" }));
-    expect(within(group).getByRole("radio", { name: "Partial credit" })).toBeChecked();
-    expect(within(group).getByText(/picking any wrong option gives 0/)).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Competency" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Scoring" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Partial credit" })).not.toBeInTheDocument();
   });
 
   it("phan loai co o nang luc", async () => {

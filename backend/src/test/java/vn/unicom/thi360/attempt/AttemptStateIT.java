@@ -79,7 +79,6 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                 new QuestionBody.ChoiceOption("m1", "<p>M1</p>", true),
                                 new QuestionBody.ChoiceOption("m2", "<p>M2</p>", false),
                                 new QuestionBody.ChoiceOption("m3", "<p>M3</p>", true)),
-                        QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING,
                         true));
         createdIds.add(mcId);
 
@@ -106,9 +105,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                         QuestionType.TRUE_FALSE,
                         List.of(
                                 new QuestionBody.TrueFalseStatement("s1", "<p>Stmt 1</p>", true, null),
-                                new QuestionBody.TrueFalseStatement("s2", "<p>Stmt 2</p>", false, null)),
-                        QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
-                        null));
+                                new QuestionBody.TrueFalseStatement("s2", "<p>Stmt 2</p>", false, null))));
         createdIds.add(tfId);
 
         UUID matchId = createAndReadyQuestion(adminId, QuestionType.MATCHING, "<p>Match prompt</p>",
@@ -466,9 +463,7 @@ class AttemptStateIT extends AbstractAttemptDsIT {
                                                     "s2",
                                                     "<p>TF stmt 2</p>",
                                                     false,
-                                                    null)),
-                                    QuestionBody.TrueFalseScoringMethod.PER_STATEMENT,
-                                    null));
+                                                    null))));
             createdIds.add(tfId);
 
             UUID matchId =

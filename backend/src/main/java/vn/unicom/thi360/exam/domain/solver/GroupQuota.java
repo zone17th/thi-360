@@ -26,8 +26,7 @@ import java.util.Set;
  * </ul>
  *
  * <p>{@code matrix}, {@code competencies}, {@code mapidGroups} là chỉ tiêu riêng của nhóm (tùy
- * chọn, spec 5.2): câu của nhóm vẫn đóng góp vào chỉ tiêu cấp môn. {@code expectedScoringRule} là
- * điều kiện lọc nguồn (B5): chỉ ứng viên có quy tắc chấm khớp mới được chọn; {@code null} = không lọc.
+ * chọn, spec 5.2): câu của nhóm vẫn đóng góp vào chỉ tiêu cấp môn.
  * {@code requiredPointsPerUnit} không còn lọc nguồn (UNI-3061: điểm thuộc biểu điểm của bài).
  *
  * <p>{@code groupId} phải duy nhất trên toàn đường (kiểm tra ở {@link SolvePath}); bộ giải nhớ
@@ -44,7 +43,6 @@ import java.util.Set;
  * @param competencies          chỉ tiêu năng lực bổ sung; rỗng = không có
  * @param mapidGroups           chỉ tiêu nhóm MAPID bổ sung; rỗng = không có
  * @param requiredPointsPerUnit điểm mỗi câu của nhóm (UNI-3061: chỉ để tham khảo, không còn lọc nguồn)
- * @param expectedScoringRule   quy tắc chấm mong đợi; null = không so
  * @param slotParent            chỉ tiêu dùng chung của các slot cùng nhóm cha; null nếu không phải slot
  * @param topicQuotas           chỉ tiêu chủ đề tối thiểu của nhóm; rỗng = không có
  * @param setRange              khoảng số chùm và cỡ chùm (chỉ RANGED_SET); null với loại khác
@@ -61,7 +59,6 @@ public record GroupQuota(
         List<CompetencyQuota> competencies,
         List<MapidGroupQuota> mapidGroups,
         BigDecimal requiredPointsPerUnit,
-        String expectedScoringRule,
         SlotParentQuota slotParent,
         List<TopicQuota> topicQuotas,
         SetRange setRange) {
@@ -79,27 +76,27 @@ public record GroupQuota(
     public GroupQuota(String groupId, GroupKind kind, Integer questionCount, String answerType,
             Integer setCount, Integer setSize, String childAnswerType, MatrixQuota matrix,
             List<CompetencyQuota> competencies, List<MapidGroupQuota> mapidGroups,
-            BigDecimal requiredPointsPerUnit, String expectedScoringRule, SlotParentQuota slotParent,
+            BigDecimal requiredPointsPerUnit, SlotParentQuota slotParent,
             List<TopicQuota> topicQuotas) {
         this(groupId, kind, questionCount, answerType, setCount, setSize, childAnswerType, matrix,
-                competencies, mapidGroups, requiredPointsPerUnit, expectedScoringRule, slotParent, topicQuotas, null);
+                competencies, mapidGroups, requiredPointsPerUnit, slotParent, topicQuotas, null);
     }
 
     public GroupQuota(String groupId, GroupKind kind, Integer questionCount, String answerType,
             Integer setCount, Integer setSize, String childAnswerType, MatrixQuota matrix,
             List<CompetencyQuota> competencies, List<MapidGroupQuota> mapidGroups,
-            BigDecimal requiredPointsPerUnit, String expectedScoringRule, SlotParentQuota slotParent) {
+            BigDecimal requiredPointsPerUnit, SlotParentQuota slotParent) {
         this(groupId, kind, questionCount, answerType, setCount, setSize, childAnswerType, matrix,
-                competencies, mapidGroups, requiredPointsPerUnit, expectedScoringRule, slotParent, List.of());
+                competencies, mapidGroups, requiredPointsPerUnit, slotParent, List.of());
     }
 
     /** A group without shared slot-parent quotas. */
     public GroupQuota(String groupId, GroupKind kind, Integer questionCount, String answerType,
             Integer setCount, Integer setSize, String childAnswerType, MatrixQuota matrix,
             List<CompetencyQuota> competencies, List<MapidGroupQuota> mapidGroups,
-            BigDecimal requiredPointsPerUnit, String expectedScoringRule) {
+            BigDecimal requiredPointsPerUnit) {
         this(groupId, kind, questionCount, answerType, setCount, setSize, childAnswerType, matrix,
-                competencies, mapidGroups, requiredPointsPerUnit, expectedScoringRule, null);
+                competencies, mapidGroups, requiredPointsPerUnit, null);
     }
 
     /** Loại nhóm lấy câu (spec 5.2): nhóm câu đơn hay nhóm câu chùm. */
@@ -189,24 +186,24 @@ public record GroupQuota(
     /** Nhóm câu đơn số câu cố định, không chỉ tiêu riêng. */
     public static GroupQuota single(String groupId, int questionCount) {
         return new GroupQuota(groupId, GroupKind.SINGLE, questionCount, null, null, null, null,
-                null, List.of(), List.of(), null, null);
+                null, List.of(), List.of(), null);
     }
 
     /** Nhóm câu đơn theo chỉ tiêu dạng trả lời của môn, lấy phần còn lại. */
     public static GroupQuota remainder(String groupId) {
         return new GroupQuota(groupId, GroupKind.SINGLE, null, null, null, null, null,
-                null, List.of(), List.of(), null, null);
+                null, List.of(), List.of(), null);
     }
 
     /** Nhóm câu chùm không chỉ tiêu riêng. */
     public static GroupQuota set(String groupId, int setCount, int setSize, String childAnswerType) {
         return new GroupQuota(groupId, GroupKind.SET, null, null, setCount, setSize, childAnswerType,
-                null, List.of(), List.of(), null, null);
+                null, List.of(), List.of(), null);
     }
 
     /** Nhóm chùm trong khoảng: {@code total} câu con, không chỉ tiêu riêng. */
     public static GroupQuota rangedSet(String groupId, int total, SetRange range, String childAnswerType) {
         return new GroupQuota(groupId, GroupKind.RANGED_SET, total, null, null, null, childAnswerType,
-                null, List.of(), List.of(), null, null, null, List.of(), range);
+                null, List.of(), List.of(), null, null, List.of(), range);
     }
 }

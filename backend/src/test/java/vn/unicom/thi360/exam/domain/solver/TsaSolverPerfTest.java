@@ -141,7 +141,7 @@ class TsaSolverPerfTest {
             for (int k = 0; k < singlePoolSize; k++) {
                 String g = GRADES[(i + k) % GRADES.length];
                 String d = DIFFS[(i + k) % DIFFS.length];
-                pool.add(new PathCandidate(gid + "-q" + k, 1, null, null, List.of(
+                pool.add(new PathCandidate(gid + "-q" + k, 1, null, List.of(
                         new CountingUnit(null, at, g, d, List.of("math-n" + (i % 10)), List.of(),
                                 BigDecimal.ONE, at, fmt, g, d))));
             }
@@ -160,7 +160,7 @@ class TsaSolverPerfTest {
                         List.of("read-n" + (c % 5)), List.of(), BigDecimal.ONE,
                         "SINGLE_CHOICE", null, GRADES[c % GRADES.length], DIFFS[c % DIFFS.length]));
             }
-            readPool.add(new PathCandidate("read-s" + i, 1, "read-s" + i, null, cu));
+            readPool.add(new PathCandidate("read-s" + i, 1, "read-s" + i, cu));
         }
         Collections.shuffle(readPool, rng);
         pools.put(readGroup.groupId(), readPool);
@@ -262,7 +262,7 @@ class TsaSolverPerfTest {
                         BigDecimal.ONE, base.quotaAnswerType(), base.answerFormat(),
                         base.ownGradeCode(), base.ownDifficultyCode()));
             }
-            pool.add(new PathCandidate(code + "-seed-set-" + s, 1, code + "-seed-set-" + s, null,
+            pool.add(new PathCandidate(code + "-seed-set-" + s, 1, code + "-seed-set-" + s,
                     cu));
         }
 
@@ -280,7 +280,7 @@ class TsaSolverPerfTest {
                 cu.add(new CountingUnit(code + "-n-" + i + "-c" + c, at, rowGrade, diff,
                         List.of(node), List.of(), BigDecimal.ONE, at, fmt, rowGrade, diff));
             }
-            pool.add(new PathCandidate(code + "-set-" + i, 1, code + "-set-" + i, null, cu));
+            pool.add(new PathCandidate(code + "-set-" + i, 1, code + "-set-" + i, cu));
         }
 
         Collections.shuffle(pool, rng);

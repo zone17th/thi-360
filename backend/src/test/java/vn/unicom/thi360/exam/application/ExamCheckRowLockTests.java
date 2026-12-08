@@ -387,7 +387,7 @@ class ExamCheckRowLockTests {
         for (int i = 0; i < 20; i++) {
             UUID id = UUID.randomUUID();
             pool.add(new Candidate(id, 1, null, List.of(new Unit(id, null, QuestionType.SINGLE_CHOICE, "G", "D",
-                    List.of(), List.of(), BigDecimal.ONE)), null, null));
+                    List.of(), List.of(), BigDecimal.ONE)), null));
         }
         candidates.put(subjectId, pool);
         Exam exam = new Exam(UUID.randomUUID(), "EXAM", "Exam", KIND, "FULL", "SHARED", 60, new BigDecimal(scale),

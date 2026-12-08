@@ -39,21 +39,6 @@ enum class AnswerFormat {
 }
 
 @Immutable
-enum class MultipleChoiceScoringRule {
-    ALL_OR_NOTHING,
-    PARTIAL,
-    ;
-
-    companion object {
-        fun fromWire(value: String?): MultipleChoiceScoringRule? = when (value?.uppercase()) {
-            "ALL_OR_NOTHING" -> ALL_OR_NOTHING
-            "PARTIAL" -> PARTIAL
-            else -> null
-        }
-    }
-}
-
-@Immutable
 enum class TrueFalseScoringMethod {
     PER_STATEMENT,
     COUNT_TABLE,
@@ -122,7 +107,6 @@ sealed interface QuestionItem {
         override val optionOrder: List<String> = emptyList(),
         override val points: BigDecimal? = null,
         val options: List<ChoiceOptionItem>,
-        val scoringRule: MultipleChoiceScoringRule? = null,
     ) : QuestionItem {
         override val type: QuestionType = QuestionType.MULTIPLE_CHOICE
     }

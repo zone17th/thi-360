@@ -12331,10 +12331,6 @@
               },
               "type" : "array"
             },
-            "scoringRule" : {
-              "enum" : [ "ALL_OR_NOTHING", "PARTIAL" ],
-              "type" : "string"
-            },
             "shuffleOptions" : {
               "type" : "boolean"
             },
@@ -18163,16 +18159,6 @@
           "$ref" : "#/components/schemas/QuestionBody"
         }, {
           "properties" : {
-            "scoreTable" : {
-              "items" : {
-                "type" : "number"
-              },
-              "type" : "array"
-            },
-            "scoringMethod" : {
-              "enum" : [ "PER_STATEMENT", "COUNT_TABLE" ],
-              "type" : "string"
-            },
             "statements" : {
               "items" : {
                 "$ref" : "#/components/schemas/TrueFalseStatement"

@@ -422,7 +422,7 @@ object ReviewMapper {
         val key = if (level.showsAnswers) mapExpectedKey(item) else null
         val detail = mapPartDetails(item)
         val scoringMethod = TrueFalseScoringMethod.fromWire(
-            item.gradingDetail?.scoringMethod ?: item.body?.scoringRule,
+            item.gradingDetail?.scoringMethod,
         )
         val solutionHtml = if (includeSolution) item.solution?.takeIf { it.isNotBlank() } else null
         val essay = if (item.questionType == AttemptReviewItem.QuestionType.ESSAY) {

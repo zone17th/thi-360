@@ -159,7 +159,7 @@ describe("API soạn câu hỏi (nhánh thật, client giả)", () => {
     await expect(updateQuestion("q-0001", stale)).rejects.toMatchObject({ status: 412, code: "QUESTION_REVISION_CONFLICT" });
     const retyped = await editRequest("q-0001", (r) => {
       r.type = "MULTIPLE_CHOICE";
-      if (r.body.type === "SINGLE_CHOICE") r.body = { ...r.body, type: "MULTIPLE_CHOICE", scoringRule: "ALL_OR_NOTHING" };
+      if (r.body.type === "SINGLE_CHOICE") r.body = { ...r.body, type: "MULTIPLE_CHOICE" };
     });
     await expect(updateQuestion("q-0001", retyped)).rejects.toMatchObject({ status: 422, code: "QUESTION_TYPE_IMMUTABLE" });
   });

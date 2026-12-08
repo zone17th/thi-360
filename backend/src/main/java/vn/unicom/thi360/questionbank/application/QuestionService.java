@@ -1011,7 +1011,7 @@ public class QuestionService {
             case QuestionBody.SingleChoiceBody b -> new QuestionBody.SingleChoiceBody(
                     b.type(), sanitizeOptions(b.options(), path + ".options", errors), b.shuffleOptions());
             case QuestionBody.MultipleChoiceBody b -> new QuestionBody.MultipleChoiceBody(
-                    b.type(), sanitizeOptions(b.options(), path + ".options", errors), b.scoringRule(), b.shuffleOptions());
+                    b.type(), sanitizeOptions(b.options(), path + ".options", errors), b.shuffleOptions());
             case QuestionBody.ShortAnswerBody b -> new QuestionBody.ShortAnswerBody(
                     b.type(), b.answers(), cleanField(b.inputHint(), path + ".inputHint", errors), b.answerFormat());
             case QuestionBody.ClozeBody b -> new QuestionBody.ClozeBody(
@@ -1036,8 +1036,7 @@ public class QuestionService {
                                     s.id(),
                                     cleanField(s.content(), path + ".statements", errors),
                                     s.answer(), s.points()))
-                            .toList(),
-                    b.scoringMethod(), b.scoreTable());
+                            .toList());
             case QuestionBody.MatchingBody b -> new QuestionBody.MatchingBody(
                     b.type(),
                     sanitizeSides(b.left(), path + ".left", errors),

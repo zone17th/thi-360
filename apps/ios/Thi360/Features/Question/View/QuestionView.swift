@@ -107,7 +107,7 @@ struct QuestionView<Attachments: View>: View {
                 attachments: attachments
             )
 
-        case let .multipleChoice(_, _, _, _, optionOrder, options, _):
+        case let .multipleChoice(_, _, _, _, optionOrder, options):
             ChoiceQuestionView(
                 item: item,
                 options: options,

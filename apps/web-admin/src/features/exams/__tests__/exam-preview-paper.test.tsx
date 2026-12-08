@@ -91,7 +91,6 @@ function buildAllEightTypesPaper(): PreviewPaper {
     content: "<p>Những số nào là số nguyên tố?</p>",
     body: {
       type: "MULTIPLE_CHOICE",
-      scoringRule: "PARTIAL",
       options: [
         { id: "mc-1", content: "<p>2</p>", correct: true },
         { id: "mc-2", content: "<p>4</p>", correct: false },
@@ -133,7 +132,6 @@ function buildAllEightTypesPaper(): PreviewPaper {
     content: "<p>Xét các mệnh đề sau:</p>",
     body: {
       type: "TRUE_FALSE",
-      scoringMethod: "PER_STATEMENT",
       statements: [
         { id: "st-1", content: "<p>2 + 2 = 4</p>", answer: true },
         { id: "st-2", content: "<p>3 > 5</p>", answer: false },

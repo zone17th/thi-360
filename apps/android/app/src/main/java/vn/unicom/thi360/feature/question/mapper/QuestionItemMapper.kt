@@ -15,7 +15,6 @@ import vn.unicom.thi360.feature.question.model.AnswerFormat
 import vn.unicom.thi360.feature.question.model.ChoiceOptionItem
 import vn.unicom.thi360.feature.question.model.ClozeBlankItem
 import vn.unicom.thi360.feature.question.model.MatchingSideItem
-import vn.unicom.thi360.feature.question.model.MultipleChoiceScoringRule
 import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.TrueFalseScoringMethod
 import vn.unicom.thi360.feature.question.model.TrueFalseStatementItem
@@ -79,7 +78,6 @@ object QuestionItemMapper {
                     val optId = opt.id ?: return@mapNotNull null
                     ChoiceOptionItem(id = optId, content = opt.content.orEmpty())
                 },
-                scoringRule = MultipleChoiceScoringRule.fromWire(body.scoringRule),
             )
             is ShortAnswer -> QuestionItem.ShortAnswer(
                 id = id,
@@ -212,7 +210,6 @@ object QuestionItemMapper {
                     val optId = opt.id ?: return@mapNotNull null
                     ChoiceOptionItem(id = optId, content = opt.content.orEmpty())
                 },
-                scoringRule = MultipleChoiceScoringRule.fromWire(body?.scoringRule),
             )
             AttemptReviewItem.QuestionType.SHORT_ANSWER -> QuestionItem.ShortAnswer(
                 id = id,

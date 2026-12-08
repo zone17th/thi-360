@@ -650,7 +650,7 @@ public class AttemptResultService {
             case MULTIPLE_CHOICE -> new ReviewQuestionBody(
                     null,
                     projectOrderedOptions(attemptId, body.path("options"), item.getOptionOrder()),
-                    textOrNull(body, "scoringRule"), null, null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null);
             case SHORT_ANSWER -> new ReviewQuestionBody(
                     null, null, null,
                     textOrNull(body, "inputHint"),

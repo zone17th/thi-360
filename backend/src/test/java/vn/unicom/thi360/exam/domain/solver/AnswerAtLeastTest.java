@@ -38,7 +38,7 @@ class AnswerAtLeastTest {
     private static PathCandidate single(String id, String answerType, String format) {
         CountingUnit unit = new CountingUnit(null, answerType, G10, NB, List.of(), List.of(), null,
                 answerType, format, null, null);
-        return new PathCandidate(id, 1, null, null, List.of(unit));
+        return new PathCandidate(id, 1, null, List.of(unit));
     }
 
     private static CountingUnit child(String childId, String answerType, String format) {
@@ -47,7 +47,7 @@ class AnswerAtLeastTest {
     }
 
     private static PathCandidate set(String id, CountingUnit... units) {
-        return new PathCandidate(id, 1, id, null, List.of(units));
+        return new PathCandidate(id, 1, id, List.of(units));
     }
 
     private static AnswerTerm exact(String... formats) {
@@ -743,7 +743,7 @@ class AnswerAtLeastTest {
     }
 
     private static PathCandidate graded(String id, String type, String format, String grade) {
-        return new PathCandidate(id, 1, null, null, List.of(new CountingUnit(null, type, grade, "NB", List.of(),
+        return new PathCandidate(id, 1, null, List.of(new CountingUnit(null, type, grade, "NB", List.of(),
                 List.of(), null, null, format, null, null)));
     }
 }

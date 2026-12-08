@@ -23,7 +23,7 @@ class QuotaPerfTest {
                 List<CountingUnit> units = new ArrayList<>();
                 for (int u = 0; u < 5; u++) units.add(new CountingUnit(id + "-" + u,
                         "SINGLE_CHOICE", null, null, List.of(), List.of(), null));
-                candidates.add(new PathCandidate(id, 1, id, null, units));
+                candidates.add(new PathCandidate(id, 1, id, units));
             }
             pools.put(group.groupId(), candidates);
         }
@@ -46,7 +46,7 @@ class QuotaPerfTest {
         for (int i = 0; i < 2000; i++) {
             List<String> nodes = new ArrayList<>();
             for (int bit = 0; bit < count; bit++) if (((i + 1) & (1 << bit)) != 0) nodes.add("node" + bit);
-            candidates.add(new PathCandidate("q" + i, 1, null, null,
+            candidates.add(new PathCandidate("q" + i, 1, null,
                     List.of(new CountingUnit(null, "SINGLE_CHOICE", "G12", "HARD", nodes, List.of(), null))));
         }
         timed("HSA-math-" + count + "-topics", () -> new PaperSolver().solvePath(

@@ -200,8 +200,7 @@
             "correct": false
           }
         ],
-        "shuffleOptions": true,
-        "scoringRule": "ALL_OR_NOTHING"
+        "shuffleOptions": true
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
       "children": [],
@@ -315,12 +314,6 @@
             "answer": true,
             "points": null
           }
-        ],
-        "scoringMethod": "COUNT_TABLE",
-        "scoreTable": [
-          0.3333,
-          0.6667,
-          1
         ]
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
@@ -714,12 +707,6 @@
             "answer": true,
             "points": null
           }
-        ],
-        "scoringMethod": "COUNT_TABLE",
-        "scoreTable": [
-          0.3333,
-          0.6667,
-          1
         ]
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
@@ -786,8 +773,7 @@
             "correct": false
           }
         ],
-        "shuffleOptions": true,
-        "scoringRule": "ALL_OR_NOTHING"
+        "shuffleOptions": true
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
       "children": [],
@@ -1144,11 +1130,6 @@
             "answer": false,
             "points": null
           }
-        ],
-        "scoringMethod": "COUNT_TABLE",
-        "scoreTable": [
-          0.5,
-          1
         ]
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
@@ -1285,8 +1266,7 @@
             "correct": false
           }
         ],
-        "shuffleOptions": true,
-        "scoringRule": "ALL_OR_NOTHING"
+        "shuffleOptions": true
       },
       "solution": "<p>Lời giải: xem các bước biến đổi chi tiết.</p>",
       "children": [],
@@ -2251,13 +2231,6 @@
             "answer": true,
             "points": null
           }
-        ],
-        "scoringMethod": "COUNT_TABLE",
-        "scoreTable": [
-          0.1,
-          0.25,
-          0.5,
-          1
         ]
       },
       "solution": "<p>y' = 3x² − 3, y' = 0 khi x = ±1; lập bảng biến thiên.</p>",
@@ -2324,13 +2297,6 @@
             "answer": true,
             "points": null
           }
-        ],
-        "scoringMethod": "COUNT_TABLE",
-        "scoreTable": [
-          0.1,
-          0.25,
-          0.5,
-          1
         ]
       },
       "solution": "<p>ω = 2π rad/s nên T = 1 s; vmax = ωA = 8π cm/s.</p>",
@@ -2394,8 +2360,7 @@
             "correct": false
           }
         ],
-        "shuffleOptions": true,
-        "scoringRule": "PARTIAL"
+        "shuffleOptions": true
       },
       "solution": "<p>y' = 3x² − 3; cực đại tại x = −1 (y = 4), cực tiểu tại x = 1 (y = 0).</p>",
       "children": [],

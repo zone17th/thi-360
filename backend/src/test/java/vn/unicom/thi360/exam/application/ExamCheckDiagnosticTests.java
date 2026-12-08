@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import vn.unicom.thi360.exam.domain.BlockExpectedScoring;
 import vn.unicom.thi360.exam.domain.ExamStructureDocument;
 import vn.unicom.thi360.exam.domain.MatrixUnit;
 import vn.unicom.thi360.exam.domain.solver.QuotaRef;
@@ -14,9 +13,6 @@ import vn.unicom.thi360.exam.domain.solver.SectionOnPath;
 import vn.unicom.thi360.exam.domain.solver.SolveReason;
 import vn.unicom.thi360.exam.domain.solver.SubjectPick;
 import vn.unicom.thi360.exam.domain.solver.SubjectQuota;
-import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.ScoringDetails;
-import vn.unicom.thi360.questionbank.spi.QuestionSourcePort.Unit;
-import vn.unicom.thi360.questionbank.spi.QuestionType;
 
 class ExamCheckDiagnosticTests {
     @Test
@@ -27,20 +23,6 @@ class ExamCheckDiagnosticTests {
                 MatrixUnit.PERCENT, 11)).isNull();
         assertThat(ExamCheckQuantities.resolve(List.of(new BigDecimal("50.5"), new BigDecimal("49.5")),
                 MatrixUnit.PERCENT, 11)).containsExactly(6, 5);
-    }
-
-    @Test
-    void servingScoringComparesMethodsAndMultipleChoiceRules() {
-        // UNI-3061: the block's True/False table is points (the exam's scoring sheet) and is not compared.
-        var expected = new BlockExpectedScoring("TABLE", List.of(new BigDecimal("0.50"), BigDecimal.ONE), "PARTIAL");
-        assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE,
-                new ScoringDetails("TABLE", null)))).isFalse();
-        assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE,
-                new ScoringDetails("PER_STATEMENT", null)))).isTrue();
-        assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.TRUE_FALSE, null))).isTrue();
-        assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.MULTIPLE_CHOICE,
-                new ScoringDetails(null, "ALL_OR_NOTHING")))).isTrue();
-        assertThat(ExamCheckSources.mismatch(expected, unit(QuestionType.SINGLE_CHOICE, null))).isFalse();
     }
 
     @Test
@@ -208,9 +190,5 @@ class ExamCheckDiagnosticTests {
                 new ExamCheckRules.FilterEvidence(location, ExamCheckRules.FilterKind.CHILD_CONDITION, 5, 8, 3));
         assertThat(rules.filterIssues(evidence)).extracting(issue -> issue.path("code").asText())
                 .containsExactly("ITEM_SHAPE_SHORTAGE", "CHILD_CONDITION_SHORTAGE");
-    }
-
-    private static Unit unit(QuestionType type, ScoringDetails scoring) {
-        return new Unit(null, null, type, null, null, List.of(), List.of(), null, scoring);
     }
 }

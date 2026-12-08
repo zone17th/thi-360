@@ -287,7 +287,7 @@ def sa_body(answer="1"):
 
 
 def mc_body():
-    return {"type": "MULTIPLE_CHOICE", "scoringRule": "ALL_OR_NOTHING",
+    return {"type": "MULTIPLE_CHOICE",
             "options": [
                 {"id": "a", "content": "<p>One</p>", "correct": True},
                 {"id": "b", "content": "<p>Two</p>", "correct": True},
@@ -295,8 +295,7 @@ def mc_body():
 
 
 def tf_body():
-    return {"type": "TRUE_FALSE", "scoringMethod": "COUNT_TABLE",
-            "scoreTable": [0.1, 0.25, 0.5, 1],
+    return {"type": "TRUE_FALSE",
             "statements": [
                 {"id": "a", "content": "<p>First</p>", "answer": True},
                 {"id": "b", "content": "<p>Second</p>", "answer": False},

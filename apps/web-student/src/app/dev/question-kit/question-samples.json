@@ -121,7 +121,6 @@
         ],
         "body": {
           "type": "MULTIPLE_CHOICE",
-          "scoringRule": "ALL_OR_NOTHING",
           "options": [
             {
               "id": "m1",

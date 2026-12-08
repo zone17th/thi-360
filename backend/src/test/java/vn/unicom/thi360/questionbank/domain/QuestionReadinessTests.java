@@ -251,8 +251,7 @@ class QuestionReadinessTests {
         var options = List.of(new QuestionBody.ChoiceOption("a", "A và B", true),
             new QuestionBody.ChoiceOption("b", "other", true));
         for (boolean shuffle : List.of(true, false)) {
-            var body = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, options,
-                QuestionBody.MultipleChoiceRule.ALL_OR_NOTHING, shuffle);
+            var body = new QuestionBody.MultipleChoiceBody(QuestionType.MULTIPLE_CHOICE, options, shuffle);
             var result = QuestionBodyValidator.validateReady(input(QuestionType.MULTIPLE_CHOICE, body, "Question"),
                 FULL, true, vn.unicom.thi360.questionbank.spi.QuestionAssetResolver.none());
             assertTrue(result.ready());

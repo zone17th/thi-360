@@ -198,7 +198,6 @@ function singleQuestionBody(type: string): Record<string, unknown> {
           content: `<p>Statement ${idx + 1}</p>`,
           answer: idx % 2 === 0,
         })),
-        scoringMethod: "PER_STATEMENT",
       };
     case "MATCHING":
       return {

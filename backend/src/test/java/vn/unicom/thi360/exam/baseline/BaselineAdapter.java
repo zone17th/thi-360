@@ -77,12 +77,12 @@ public final class BaselineAdapter {
 
     public static GroupQuota flexibleSets(String id, int questions) {
         return new GroupQuota(id, GroupQuota.GroupKind.FLEXIBLE_SET, questions, null, null, null, null, null, List.of(),
-                List.of(), null, null);
+                List.of(), null);
     }
 
     public static GroupQuota fixedSets(String id, int sets, int questionsPerSet) {
         return new GroupQuota(id, GroupQuota.GroupKind.SET, null, null, sets, questionsPerSet, null, null, List.of(),
-                List.of(), null, null);
+                List.of(), null);
     }
 
     static JsonNode generate(ObjectMapper mapper, PaperSolverPort port, UUID examId, int version, JsonNode structure,

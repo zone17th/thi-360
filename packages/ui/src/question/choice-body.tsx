@@ -61,7 +61,7 @@ export function SingleChoiceQuestion({
   );
 }
 
-/** Câu Nhiều đáp án (MULTIPLE_CHOICE): checkbox; luật chấm `scoringRule` chỉ ảnh hưởng điểm, không đổi nhập. */
+/** Câu Nhiều đáp án (MULTIPLE_CHOICE): checkbox; cách chấm thuộc biểu điểm của bài thi, không đổi nhập. */
 export function MultipleChoiceQuestion({
   question,
   mode,

@@ -76,7 +76,6 @@ export type {
   MatchingItem,
   MatchingPair,
   MultipleChoiceAnswer,
-  MultipleChoiceRule,
   PartResult,
   QuestionBody,
   QuestionMode,
@@ -93,8 +92,6 @@ export type {
 export {
   asAnswerFormat,
   asQuestionType,
-  asScoringRule,
-  asTrueFalseMethod,
   filterAudioAttachments,
   isAudioMime,
   parseRawQuestionBody,

@@ -2,7 +2,7 @@ import type { components } from "@thi360/api-client";
 import { extractFilenameFromDisposition } from "@/features/bulk-import/api";
 import { ContentApiError, toContentApiError } from "@/features/content/api-error";
 import { withIdempotencyKey } from "@/features/content/idempotency";
-import { QUESTION_TYPES, type MultipleChoiceRule, type QuestionType } from "@/features/content/types";
+import { QUESTION_TYPES, type QuestionType } from "@/features/content/types";
 import { createBrowserApiClient } from "@/lib/api/client";
 import { importFileType } from "./files";
 import {
@@ -49,8 +49,6 @@ interface MatchingSide {
 }
 
 interface DraftBodyShape {
-  scoringRule?: MultipleChoiceRule;
-  scoringMethod?: "PER_STATEMENT" | "COUNT_TABLE";
   blanks?: Array<{ id?: string; answers?: string[] }>;
   left?: MatchingSide[];
   right?: MatchingSide[];
@@ -121,8 +119,6 @@ function mapDraft(draft: ApiDraft | undefined): ImportQuestionDraft {
   // Cast có tên: hình dạng thật của `body` theo `Draft.type`, kiểu sinh không biểu diễn được (xem `DraftBodyShape`).
   const body: DraftBodyShape = (draft?.body ?? {}) as DraftBodyShape;
   const type = draft?.type;
-  const scoringRule: MultipleChoiceRule | null = type === "MULTIPLE_CHOICE" ? (body.scoringRule ?? null) : null;
-  const trueFalseScoring = type === "TRUE_FALSE" && body.scoringMethod ? { method: body.scoringMethod } : null;
   const mistakes = (draft?.commonMistakes ?? []).filter((mistake) => mistake.trim() !== "");
   return {
     type: draft?.type ?? null,
@@ -138,8 +134,6 @@ function mapDraft(draft: ApiDraft | undefined): ImportQuestionDraft {
       answer: statement.answer ?? null,
     })),
     acceptedAnswers: draft?.acceptedAnswers ?? [],
-    scoringRule,
-    trueFalseScoring,
     blanks:
       type === "CLOZE"
         ? (body.blanks ?? []).map((blank) => ({ id: blank.id ?? "", answers: blank.answers ?? [] }))
