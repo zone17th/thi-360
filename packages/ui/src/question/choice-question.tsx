@@ -103,7 +103,8 @@ export function ChoiceList({
               <OptionMarker kind={multiple ? "checkbox" : "radio"} filled={checked} correct={isCorrect && showAnswers} />
             )}
             <span className="font-semibold">{letter}.</span>
-            <div data-exam-content className="min-w-0 flex-1 wrap-break-word">
+            {/* Nền 8rem: hàng hẹp thì huy hiệu xuống dòng; nền 0 làm chữ co còn một ký tự mỗi dòng (UNI-3040). */}
+            <div data-exam-content className="min-w-0 flex-[1_1_8rem] wrap-break-word">
               <RichTextView html={option.content} />
             </div>
             {review !== undefined && checked && (
