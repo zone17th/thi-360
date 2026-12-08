@@ -187,7 +187,7 @@ async function completeAttemptToScored(
   }
   expect(submitted, "completeAttemptToScored must submit within max part iterations").toBe(true);
 
-  await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
   const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
   await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);
   await viewResultLink.click();
@@ -277,7 +277,7 @@ test.describe("AC-24 mười kỳ thi E2E (QA1 AC-2)", () => {
         const dialog = page.getByRole("dialog");
         await expect(dialog).toBeVisible();
         await dialog.getByRole("button", { name: "Nộp bài" }).click();
-        await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+        await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
         const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
         await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);
         await viewResultLink.click();
@@ -402,7 +402,7 @@ test.describe("AC-24 mười kỳ thi E2E (QA1 AC-2)", () => {
         const submitDialog = page.getByRole("dialog");
         await expect(submitDialog).toBeVisible();
         await submitDialog.getByRole("button", { name: "Nộp bài" }).click();
-        await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+        await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
 
         const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
         await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);

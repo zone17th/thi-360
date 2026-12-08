@@ -481,7 +481,7 @@ async function submitAttemptViaUiAndOpenResult(page: Page, attemptId: string): P
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Nộp bài" }).click();
-  await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 25_000 });
 
   const viewResultLink = page.getByRole("link", { name: "Xem kết quả" });
   await expect(viewResultLink).toHaveAttribute("href", `/attempts/${attemptId}/result`);

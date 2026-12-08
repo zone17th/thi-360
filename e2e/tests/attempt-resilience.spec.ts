@@ -228,7 +228,7 @@ test.describe("Độ bền lượt thi, đồng hồ, ngoại tuyến & bảo v�
     await dialog.getByRole("button", { name: "Nộp bài" }).click();
 
     await expect(dialog.getByRole("heading", { name: "Chưa xác nhận nộp bài" })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toHaveCount(0);
 
     blockSubmit = false;
     const reconcileButton = dialog.getByRole("button", { name: "Kiểm tra trạng thái lượt" });
@@ -248,7 +248,7 @@ test.describe("Độ bền lượt thi, đồng hồ, ngoại tuyến & bảo v�
     await expect(dialog.getByRole("heading", { name: "Nộp bài?" })).toBeVisible({ timeout: 10_000 });
     await dialog.getByRole("button", { name: "Nộp bài" }).click();
 
-    await expect(page.getByRole("heading", { name: "Lượt thi đã đóng" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Nộp bài thành công" })).toBeVisible({ timeout: 20_000 });
     await page.getByRole("link", { name: "Xem kết quả" }).click();
     await expect(page).toHaveURL(new RegExp(`/attempts/${attemptId}/result`, "i"));
   });
