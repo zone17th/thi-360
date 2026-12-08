@@ -27,6 +27,8 @@ struct PlayerClosedView: View {
             headingKey = "attempt.closed.headingTimeUp"
         case .choiceTimeout:
             headingKey = "attempt.closed.headingChoiceTimeout"
+        case .notOpen:
+            headingKey = "attempt.closed.headingClosed"
         default:
             headingKey = "attempt.closed.heading"
         }
@@ -35,7 +37,7 @@ struct PlayerClosedView: View {
 
     private var descriptionText: String {
         switch ui.closedReason {
-        case .timeUp, .choiceTimeout:
+        case .timeUp, .choiceTimeout, .notOpen:
             return PlayerStrings.text("attempt.closed.descriptionEnded", locale: locale)
         default:
             return PlayerStrings.text("attempt.closed.description", locale: locale)
@@ -48,30 +50,54 @@ struct PlayerClosedView: View {
         if let kind = summary.examKindCode, !kind.isEmpty {
             segments.append(kind)
         }
-        if let partCode = summary.partCode, !partCode.isEmpty {
-            let resolved = SubjectNames.resolve(
-                code: partCode,
-                prepareSubjects: ui.subjectsByCode,
-                locale: locale
-            )
-            if !resolved.isEmpty {
-                segments.append(resolved)
-            }
-        } else if let scopeLabel = PlayerStrings.closedScopeLabel(for: summary.scope, locale: locale),
-                  !scopeLabel.isEmpty
-        {
-            segments.append(scopeLabel)
+        if let subjectOrScope = resolveSubjectOrScope(summary), !subjectOrScope.isEmpty {
+            segments.append(subjectOrScope)
         }
         if let attemptNo = summary.attemptNo, attemptNo > 0 {
             segments.append(
-                PlayerStrings.text(
-                    "attempt.closed.attemptNo",
+                ResultStrings.text(
+                    "result.attemptNo",
                     locale: locale,
                     replacements: ["count": String(attemptNo)]
                 )
             )
         }
         return segments.isEmpty ? nil : segments.joined(separator: " · ")
+    }
+
+    private func resolveSubjectOrScope(_ summary: ClosedSummaryUI) -> String? {
+        if let singleComponent = summary.singleComponentCode,
+           let resolved = SubjectNames.resolveIfKnown(
+               code: singleComponent,
+               prepareSubjects: ui.subjectsByCode,
+               locale: locale
+           )
+        {
+            return resolved
+        }
+        if let partCode = summary.partCode, !partCode.isEmpty {
+            if let resolved = SubjectNames.resolveIfKnown(
+                code: partCode,
+                prepareSubjects: ui.subjectsByCode,
+                locale: locale
+            ) {
+                return resolved
+            }
+            if let partName = summary.singlePartName, !partName.isEmpty {
+                return partName
+            }
+        }
+        let upperScope = summary.scope?.uppercased()
+        switch upperScope {
+        case "FULL":
+            return PlayerStrings.closedScopeLabel(for: "FULL", locale: locale)
+        case "PART":
+            return summary.singlePartName ?? PlayerStrings.closedScopeLabel(for: "PART", locale: locale)
+        case "SUBJECT":
+            return summary.singlePartName ?? PlayerStrings.closedScopeLabel(for: "SUBJECT", locale: locale)
+        default:
+            return nil
+        }
     }
 
     private var submittedAtText: String {
@@ -267,12 +293,15 @@ struct PlayerClosedView: View {
     }
 
     private var detailsSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            examHeaderRow
+        let hasExamHeader = !ui.examTitle.isEmpty || subtitleMetaLine != nil || statusBadge != nil
+        return VStack(alignment: .leading, spacing: 16) {
+            if hasExamHeader {
+                examHeaderRow
 
-            Rectangle()
-                .fill(palette.borderColor)
-                .frame(height: 1)
+                Rectangle()
+                    .fill(palette.borderColor)
+                    .frame(height: 1)
+            }
 
             if isWideLayout {
                 HStack(alignment: .top, spacing: 16) {

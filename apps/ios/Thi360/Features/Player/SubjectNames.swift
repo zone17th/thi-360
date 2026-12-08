@@ -28,6 +28,23 @@ enum SubjectNames {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
 
+        return resolveIfKnown(
+            code: trimmed,
+            prepareSubjects: prepareSubjects,
+            locale: locale,
+            bundle: bundle
+        ) ?? trimmed
+    }
+
+    static func resolveIfKnown(
+        code: String,
+        prepareSubjects: [String: Components.Schemas.ChoiceSubjectView] = [:],
+        locale: AppLocale,
+        bundle: Bundle = .main
+    ) -> String? {
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
         let upper = trimmed.uppercased()
         if knownCodes.contains(upper) {
             return PlayerStrings.text("attempt.subjects.codes.\(upper)", locale: locale, bundle: bundle)
@@ -46,7 +63,7 @@ enum SubjectNames {
             }
         }
 
-        return trimmed
+        return nil
     }
 
     private static func nonEmpty(_ value: String?) -> String? {

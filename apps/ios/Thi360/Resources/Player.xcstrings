@@ -1,23 +1,6 @@
 {
   "sourceLanguage" : "vi",
   "strings" : {
-    "attempt.closed.attemptNo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attempt {count}"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lần {count}"
-          }
-        }
-      }
-    },
     "attempt.closed.backLink" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58,7 +41,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your submission has been recorded."
+            "value" : "Your answers have been recorded."
           }
         },
         "vi" : {
@@ -120,6 +103,23 @@
         }
       }
     },
+    "attempt.closed.headingClosed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attempt closed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt thi đã đóng"
+          }
+        }
+      }
+    },
     "attempt.closed.headingTimeUp" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -177,7 +177,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration"
+            "value" : "Time spent"
           }
         },
         "vi" : {
@@ -201,142 +201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nộp lúc"
-          }
-        }
-      }
-    },
-    "attempt.closed.scope.FULL" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full exam"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đề đầy đủ"
-          }
-        }
-      }
-    },
-    "attempt.closed.scope.PART" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By section"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Theo phần"
-          }
-        }
-      }
-    },
-    "attempt.closed.scope.REVIEW" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bài ôn"
-          }
-        }
-      }
-    },
-    "attempt.closed.scope.SUBJECT" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By subject"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Theo môn"
-          }
-        }
-      }
-    },
-    "attempt.closed.states.GRADING" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grading"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đang chấm"
-          }
-        }
-      }
-    },
-    "attempt.closed.states.GRADING_ERROR" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processing result"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đang xử lý kết quả"
-          }
-        }
-      }
-    },
-    "attempt.closed.states.PENDING_REVIEW" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending review"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chờ chấm tự luận"
-          }
-        }
-      }
-    },
-    "attempt.closed.states.SCORED" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scored"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã chấm"
           }
         }
       }

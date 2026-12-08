@@ -228,8 +228,10 @@ struct SubmitSummaryUI: Equatable, Sendable {
 
 struct ClosedSummaryUI: Equatable, Sendable {
     let examKindCode: String?
+    let singleComponentCode: String?
     let scope: String?
     let partCode: String?
+    let singlePartName: String?
     let attemptNo: Int?
     let attemptState: Components.Schemas.AttemptStateResponse.statePayload?
     let startedAt: Date?
@@ -1141,29 +1143,38 @@ struct PlayerUI: Equatable, Sendable {
     ) -> ClosedSummaryUI {
         var answered = 0
         var total = 0
+        var seenComponentCodes = Set<String>()
+        var distinctComponentCodes: [String] = []
         for part in sortedParts {
-            let leaves = UnitGrouping.leafItems(in: part)
-            for leaf in leaves {
-                guard let id = leaf.itemId else { continue }
-                total += 1
-                if Completion.of(item: leaf, value: state.answers[id]?.value, bodies: bodies) == .answered {
-                    answered += 1
+            for item in part.items ?? [] {
+                if let code = trimmedNonEmpty(item.componentCode), seenComponentCodes.insert(code).inserted {
+                    distinctComponentCodes.append(code)
                 }
             }
-        }
-        if total == 0 {
-            total = sortedParts.reduce(into: 0) { count, part in
-                count += max(0, Int(part.questionCount ?? 0))
+            let leaves = UnitGrouping.leafItems(in: part)
+            if !leaves.isEmpty {
+                for leaf in leaves {
+                    guard let id = leaf.itemId else { continue }
+                    total += 1
+                    if Completion.of(item: leaf, value: state.answers[id]?.value, bodies: bodies) != .blank {
+                        answered += 1
+                    }
+                }
+            } else {
+                total += max(0, Int(part.questionCount ?? 0))
             }
         }
 
         let latestPartClosedAt = sortedParts.compactMap(\.closedAt).max()
         let resolvedFinishedAt = state.finishedAt ?? latestPartClosedAt
+        let singlePartName = sortedParts.count == 1 ? trimmedNonEmpty(sortedParts[0].partName) : nil
 
         return ClosedSummaryUI(
             examKindCode: trimmedNonEmpty(attempt.examKindCode),
+            singleComponentCode: distinctComponentCodes.count == 1 ? distinctComponentCodes.first : nil,
             scope: trimmedNonEmpty(attempt.scope),
             partCode: trimmedNonEmpty(attempt.partCode),
+            singlePartName: singlePartName,
             attemptNo: attempt.attemptNo.map(Int.init),
             attemptState: attempt.state,
             startedAt: attempt.startedAt,

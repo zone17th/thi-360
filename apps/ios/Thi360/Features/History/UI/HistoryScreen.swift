@@ -12,10 +12,6 @@ struct HistoryScreen: View {
     @Environment(\.shellWidth) private var shellWidth
     @State private var isFilterSheetPresented: Bool = false
 
-    private var isRegularWidth: Bool {
-        horizontalSizeClass == .regular || shellWidth == .twoColumn
-    }
-
     private var navigationHandler: HistoryNavigationHandler {
         HistoryNavigationHandler(router: router, debouncer: feed.navigationDebouncer)
     }

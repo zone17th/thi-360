@@ -117,7 +117,7 @@ enum PlayerStrings {
         guard let state else { return nil }
         switch state {
         case .SCORED, .GRADING, .PENDING_REVIEW, .GRADING_ERROR:
-            return text("attempt.closed.states.\(state.rawValue)", locale: locale, bundle: bundle)
+            return ResultStrings.text("result.states.\(state.rawValue)", locale: locale, bundle: bundle)
         case .STARTING, .IN_PROGRESS, .ABORTED:
             return nil
         }
@@ -133,10 +133,10 @@ enum PlayerStrings {
         }
         let upper = trimmed.uppercased()
         switch upper {
-        case "FULL", "PART", "SUBJECT", "REVIEW":
-            return text("attempt.closed.scope.\(upper)", locale: locale, bundle: bundle)
+        case "FULL", "PART", "SUBJECT":
+            return ResultStrings.text("result.scopes.\(upper)", locale: locale, bundle: bundle)
         default:
-            return trimmed
+            return nil
         }
     }
 }
