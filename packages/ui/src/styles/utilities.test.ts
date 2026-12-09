@@ -131,7 +131,7 @@ describe("tiện ích chuyển động kit-controls (UNI-3090)", () => {
 
   it("tokens.css khai báo keyframe tooltip-in/out và check-draw theo đúng token thời lượng", () => {
     expect(tokensCss).toContain("--animate-tooltip-in: tooltip-in var(--duration-fast) var(--ease-out);");
-    expect(tokensCss).toContain("--animate-tooltip-out: tooltip-out var(--duration-instant) var(--ease-in);");
+    expect(tokensCss).toContain("--animate-tooltip-out: tooltip-out var(--duration-instant) var(--ease-in) forwards;");
     expect(tokensCss).toContain("--animate-check-draw: check-draw var(--duration-fast) var(--ease-out) both;");
     expect(tokensCss).toContain("@keyframes tooltip-in");
     expect(tokensCss).toContain("translate: var(--tooltip-x, 0) var(--tooltip-y, 2px);");
