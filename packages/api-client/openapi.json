@@ -324,9 +324,6 @@
           "regrading" : {
             "type" : "boolean"
           },
-          "resultView" : {
-            "type" : "string"
-          },
           "scope" : {
             "type" : "string"
           },
@@ -806,9 +803,6 @@
             "format" : "uuid",
             "type" : "string"
           },
-          "resultView" : {
-            "type" : "string"
-          },
           "reviewReason" : {
             "type" : "string"
           },
@@ -832,7 +826,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amountDueVnd", "attemptsGranted", "attentionTypes", "auditEvents", "benefits", "buyer", "code", "createdAt", "discountApplied", "fulfillmentTries", "grants", "items", "listPriceVnd", "needsReview", "optionCodes", "orderHistory", "orderId", "paymentMethod", "paymentStatus", "payments", "productCode", "productName", "productType", "promotionDiscountVnd", "refundStatus", "resultView", "state", "updatedAt", "voucherDiscountVnd" ],
+        "required" : [ "amountDueVnd", "attemptsGranted", "attentionTypes", "auditEvents", "benefits", "buyer", "code", "createdAt", "discountApplied", "fulfillmentTries", "grants", "items", "listPriceVnd", "needsReview", "optionCodes", "orderHistory", "orderId", "paymentMethod", "paymentStatus", "payments", "productCode", "productName", "productType", "promotionDiscountVnd", "refundStatus", "state", "updatedAt", "voucherDiscountVnd" ],
         "type" : "object"
       },
       "AdminOrderListResponse" : {
@@ -1744,8 +1738,8 @@
           "regradingLabel" : {
             "type" : "string"
           },
-          "resultView" : {
-            "type" : "string"
+          "reviewAvailable" : {
+            "type" : "boolean"
           },
           "scaleMax" : {
             "type" : "number"
@@ -2205,9 +2199,6 @@
             "type" : "boolean"
           },
           "regradingLabel" : {
-            "type" : "string"
-          },
-          "resultView" : {
             "type" : "string"
           },
           "reviewAvailable" : {
@@ -2758,7 +2749,7 @@
         "type" : "object"
       },
       "AttemptReviewResponse" : {
-        "description" : "Xem lại bài làm theo mức result_view (SCORE_AND_ANSWERS hoặc FULL_SOLUTION, LT §10.2)",
+        "description" : "Xem lại bài làm gồm đáp án, lời giải và nhận xét tự luận đã chấm",
         "properties" : {
           "attemptId" : {
             "format" : "uuid",
@@ -2775,9 +2766,6 @@
               "$ref" : "#/components/schemas/AttemptReviewPart"
             },
             "type" : "array"
-          },
-          "resultView" : {
-            "type" : "string"
           },
           "scoringPresentation" : {
             "$ref" : "#/components/schemas/ScoringPresentation",
@@ -4020,14 +4008,11 @@
           "note" : {
             "type" : [ "string", "null" ]
           },
-          "practice" : {
-            "type" : "boolean"
-          },
           "strengthWeakness" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "aiExplanation", "practice", "strengthWeakness" ],
+        "required" : [ "aiExplanation", "strengthWeakness" ],
         "type" : "object"
       },
       "BundleCandidateResponse" : {
@@ -4166,10 +4151,6 @@
               "type" : "null"
             } ]
           },
-          "resultView" : {
-            "description" : "SCORE, SCORE_AND_ANSWERS hoặc FULL_SOLUTION",
-            "type" : [ "string", "null" ]
-          },
           "scope" : {
             "description" : "PART hoặc SUBJECT",
             "type" : "string"
@@ -4264,10 +4245,6 @@
           "name" : {
             "type" : "string"
           },
-          "resultView" : {
-            "enum" : [ "SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION" ],
-            "type" : "string"
-          },
           "revision" : {
             "format" : "int64",
             "type" : "integer"
@@ -4299,7 +4276,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "benefits", "code", "createdAt", "examKindCode", "examKindItemId", "examKindNameEn", "examKindNameVi", "hasUnpublishedChanges", "id", "items", "name", "resultView", "revision", "status", "updatedAt" ],
+        "required" : [ "benefits", "code", "createdAt", "examKindCode", "examKindItemId", "examKindNameEn", "examKindNameVi", "hasUnpublishedChanges", "id", "items", "name", "revision", "status", "updatedAt" ],
         "type" : "object"
       },
       "BundleItemView" : {
@@ -6295,9 +6272,6 @@
             "minLength" : 0,
             "type" : "string"
           },
-          "benefitPractice" : {
-            "type" : "boolean"
-          },
           "benefitStrengthWeakness" : {
             "type" : "boolean"
           },
@@ -6335,10 +6309,6 @@
           "name" : {
             "maxLength" : 200,
             "minLength" : 0,
-            "type" : "string"
-          },
-          "resultView" : {
-            "description" : "SCORE, SCORE_AND_ANSWERS hoặc FULL_SOLUTION; mặc định SCORE_AND_ANSWERS",
             "type" : "string"
           },
           "summary" : {
@@ -7104,14 +7074,11 @@
             "description" : "Ghi chú về quyền lợi",
             "type" : "string"
           },
-          "practice" : {
-            "type" : "boolean"
-          },
           "strengthWeakness" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "aiExplanation", "practice", "strengthWeakness" ],
+        "required" : [ "aiExplanation", "strengthWeakness" ],
         "type" : "object"
       },
       "DetailChoiceGroup" : {
@@ -9008,9 +8975,6 @@
           "benefitNote" : {
             "type" : "string"
           },
-          "benefitPractice" : {
-            "type" : "boolean"
-          },
           "benefitStrengthWeakness" : {
             "type" : "boolean"
           },
@@ -9056,10 +9020,6 @@
           "published" : {
             "$ref" : "#/components/schemas/ExamListingPublished",
             "description" : "Listing of the latest version that still serves a path (E24); null when there is none or that version predates the listing"
-          },
-          "resultView" : {
-            "enum" : [ "SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION" ],
-            "type" : "string"
           },
           "revision" : {
             "description" : "Exam revision; send it back as expectedRevision",
@@ -9154,9 +9114,6 @@
           "benefitNote" : {
             "type" : "string"
           },
-          "benefitPractice" : {
-            "type" : "boolean"
-          },
           "benefitStrengthWeakness" : {
             "type" : "boolean"
           },
@@ -9178,10 +9135,6 @@
             "type" : "string"
           },
           "objectives" : {
-            "type" : "string"
-          },
-          "resultView" : {
-            "enum" : [ "SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION" ],
             "type" : "string"
           },
           "summary" : {
@@ -13866,9 +13819,6 @@
             "format" : "uuid",
             "type" : "string"
           },
-          "resultView" : {
-            "type" : "string"
-          },
           "state" : {
             "enum" : [ "PENDING_PAYMENT", "PAID", "FULFILLED", "EXPIRED", "REPLACED", "CANCELLED", "REFUNDED" ],
             "type" : "string"
@@ -13893,7 +13843,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amountDueVnd", "attemptsGranted", "benefits", "buyerFullName", "buyerUsername", "code", "createdAt", "discountApplied", "history", "id", "items", "listPriceVnd", "optionCodes", "paymentMethod", "payments", "productCode", "productName", "productType", "promotionDiscountVnd", "resultView", "state", "updatedAt", "userId", "voucherDiscountVnd" ],
+        "required" : [ "amountDueVnd", "attemptsGranted", "benefits", "buyerFullName", "buyerUsername", "code", "createdAt", "discountApplied", "history", "id", "items", "listPriceVnd", "optionCodes", "paymentMethod", "payments", "productCode", "productName", "productType", "promotionDiscountVnd", "state", "updatedAt", "userId", "voucherDiscountVnd" ],
         "type" : "object"
       },
       "OrderHistoryView" : {
@@ -13961,12 +13911,9 @@
           "position" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "resultView" : {
-            "type" : "string"
           }
         },
-        "required" : [ "attemptsGranted", "benefits", "examCode", "examId", "examName", "examVersionNo", "id", "optionCodes", "position", "resultView" ],
+        "required" : [ "attemptsGranted", "benefits", "examCode", "examId", "examName", "examVersionNo", "id", "optionCodes", "position" ],
         "type" : "object"
       },
       "OrderPaymentView" : {
@@ -16331,10 +16278,6 @@
           "questionCount" : {
             "$ref" : "#/components/schemas/IntRange"
           },
-          "resultView" : {
-            "description" : "SCORE, SCORE_AND_ANSWERS hoặc FULL_SOLUTION",
-            "type" : "string"
-          },
           "scopeLabel" : {
             "$ref" : "#/components/schemas/LocalizedName"
           },
@@ -18266,7 +18209,7 @@
             "$ref" : "#/components/schemas/ReportDimensions"
           },
           "feature" : {
-            "enum" : [ "EXPLANATION", "PRACTICE", "STRENGTH_WEAKNESS" ],
+            "enum" : [ "EXPLANATION", "STRENGTH_WEAKNESS" ],
             "type" : "string"
           },
           "fromDate" : {
@@ -20491,9 +20434,6 @@
             "minLength" : 0,
             "type" : "string"
           },
-          "benefitPractice" : {
-            "type" : "boolean"
-          },
           "benefitStrengthWeakness" : {
             "type" : "boolean"
           },
@@ -20535,10 +20475,6 @@
           "name" : {
             "maxLength" : 200,
             "minLength" : 0,
-            "type" : "string"
-          },
-          "resultView" : {
-            "description" : "SCORE, SCORE_AND_ANSWERS hoặc FULL_SOLUTION",
             "type" : "string"
           },
           "summary" : {
@@ -20956,10 +20892,6 @@
             "description" : "At most 1.000 characters; blank clears",
             "type" : "string"
           },
-          "benefitPractice" : {
-            "description" : "null counts as false",
-            "type" : "boolean"
-          },
           "benefitStrengthWeakness" : {
             "description" : "null counts as false",
             "type" : "boolean"
@@ -20985,11 +20917,6 @@
           },
           "objectives" : {
             "description" : "At most 2.000 characters; blank clears",
-            "type" : "string"
-          },
-          "resultView" : {
-            "description" : "SCORE, SCORE_AND_ANSWERS or FULL_SOLUTION; null keeps SCORE_AND_ANSWERS",
-            "enum" : [ "SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION" ],
             "type" : "string"
           },
           "summary" : {
@@ -66528,7 +66455,7 @@
                 }
               }
             },
-            "description" : "Chi tiết từng câu và đáp án / lời giải"
+            "description" : "Chi tiết từng câu, đáp án và lời giải"
           },
           "400" : {
             "content" : {
@@ -66558,7 +66485,7 @@
                 }
               }
             },
-            "description" : "Gói lượt thi chỉ cho xem điểm (SCORE)"
+            "description" : "Forbidden"
           },
           "404" : {
             "content" : {
@@ -66651,7 +66578,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Xem lại bài làm theo quyền result_view",
+        "summary" : "Xem lại bài làm của học viên",
         "tags" : [ "My Attempts Results" ]
       }
     },
@@ -66965,7 +66892,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Tải ảnh hoặc tệp thuộc lời giải câu hỏi trong lượt đã chấm (FULL_SOLUTION)",
+        "summary" : "Tải ảnh hoặc tệp thuộc lời giải câu hỏi trong lượt có thể xem lại",
         "tags" : [ "My Attempts Solution Assets" ]
       }
     },
@@ -73063,9 +72990,6 @@
     "description" : "Nhập câu hỏi từ Excel hoặc CSV",
     "name" : "Question imports"
   }, {
-    "description" : "Tải ảnh/tệp trong lời giải câu hỏi khi xem lại FULL_SOLUTION (BS §15)",
-    "name" : "My Attempts Solution Assets"
-  }, {
     "description" : "Báo cáo đối soát cuối ngày",
     "name" : "Admin Reconciliation"
   }, {
@@ -73125,6 +73049,9 @@
   }, {
     "description" : "Tạo, xem, tiếp tục thanh toán và hủy đơn mua bài thi",
     "name" : "Learner orders"
+  }, {
+    "description" : "Tải ảnh/tệp trong lời giải câu hỏi của lượt có thể xem lại",
+    "name" : "My Attempts Solution Assets"
   }, {
     "description" : "Gán vai trò, quyền trực tiếp và xem quyền hiệu lực của tài khoản",
     "name" : "Admin User Authz"

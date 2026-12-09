@@ -8,13 +8,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import vn.unicom.thi360.commerce.entitlement.domain.GrantBenefits;
 
 @Entity
 @Table(name = "class_exam_assignment", schema = "commerce")
@@ -167,7 +167,7 @@ public class ClassExamAssignment {
         this.bundleName = bundleName;
         this.attemptsGranted = attemptsGranted;
         this.optionCodes = optionCodes == null ? new String[0] : optionCodes.toArray(String[]::new);
-        this.benefits = copyNonNull(benefits);
+        this.benefits = GrantBenefits.fromSource(benefits).toMap();
         this.autoGrantNewMembers = autoGrantNewMembers;
         this.note = note;
         this.status = ClassExamAssignmentStatus.ACTIVE;
@@ -192,19 +192,6 @@ public class ClassExamAssignment {
         this.revokeReason = reason;
         this.updatedAt = now;
         return true;
-    }
-
-    private static Map<String, Object> copyNonNull(Map<String, Object> source) {
-        if (source == null || source.isEmpty()) {
-            return Map.of();
-        }
-        Map<String, Object> copy = new LinkedHashMap<>();
-        source.forEach((k, v) -> {
-            if (k != null && v != null) {
-                copy.put(k, v);
-            }
-        });
-        return Map.copyOf(copy);
     }
 
     public UUID getId() { return id; }

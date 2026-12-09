@@ -241,10 +241,8 @@ class ClassAssignmentTraceIT extends AbstractIntegrationTest {
                         50_000L,
                         2,
                         true,
-                        true,
                         false,
                         null,
-                        "SCORE_AND_ANSWERS",
                         "Mô tả",
                         null)
                 : null;

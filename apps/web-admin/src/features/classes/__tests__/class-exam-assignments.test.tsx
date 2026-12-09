@@ -223,6 +223,7 @@ describe("ClassExamAssignmentsSection (UNI-2774)", () => {
     const dialog = await screen.findByRole("dialog", { name: /Giao bài thi cho lớp LOP-HSA-01/ });
     expect(await within(dialog).findByText("Đã có đợt đang hiệu lực")).toBeInTheDocument();
     expect(within(dialog).queryByText("Mức xem kết quả")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("combobox")).not.toBeInTheDocument();
 
     await user.click(
       within(dialog).getByRole("checkbox", { name: /Đề luyện tập HSA FULL số 01/ }),
@@ -252,10 +253,10 @@ describe("ClassExamAssignmentsSection (UNI-2774)", () => {
     const assignmentsTable = await screen.findByRole("table", {
       name: "Danh sách đợt giao bài thi cho lớp",
     });
+    expect(within(assignmentsTable).queryByText("Xem kết quả")).not.toBeInTheDocument();
     expect(
       await within(assignmentsTable).findByText("Đề luyện tập HSA FULL số 01"),
     ).toBeInTheDocument();
-    expect(within(assignmentsTable).queryByText("Xem kết quả")).not.toBeInTheDocument();
     expect(within(assignmentsTable).getByText("2 HV · đã dùng 1, còn 5")).toBeInTheDocument();
   });
 

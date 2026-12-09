@@ -49,6 +49,7 @@ import vn.unicom.thi360.commerce.entitlement.application.EntitlementGrantService
 import vn.unicom.thi360.commerce.entitlement.application.EntitlementRowLocker;
 import vn.unicom.thi360.commerce.entitlement.domain.Entitlement;
 import vn.unicom.thi360.commerce.entitlement.domain.EntitlementGrant;
+import vn.unicom.thi360.commerce.entitlement.domain.GrantBenefits;
 import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementGrantRepository;
 import vn.unicom.thi360.commerce.entitlement.infrastructure.EntitlementRepository;
 import vn.unicom.thi360.commerce.storefront.api.ExamKindRef;
@@ -75,14 +76,10 @@ import vn.unicom.thi360.shared.web.AppMessages;
 @Service
 public class ClassExamAssignmentService {
 
-    public static final Set<String> ALLOWED_RESULT_VIEWS =
-            Set.of("SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION");
-
     private static final String MODULE = "commerce";
     private static final String TARGET_TYPE = "CLASS_EXAM_ASSIGNMENT";
     private static final String EXAM_GROUP = "EXAM";
     private static final String SUBJECT_GROUP = "SUBJECT";
-    private static final String DEFAULT_RESULT_VIEW = "SCORE_AND_ANSWERS";
 
     private final ClassExamAssignmentRepository assignmentRepository;
     private final BundleRepository bundleRepository;
@@ -332,9 +329,6 @@ public class ClassExamAssignmentService {
             String bundleCode = StringUtils.hasText(snapshot.code()) ? snapshot.code() : bundle.getCode();
             String bundleName = StringUtils.hasText(snapshot.name()) ? snapshot.name() : bundle.getName();
             Map<String, Object> bundleBenefits = extractBundleBenefits(snapshot.benefits());
-            String bundleResultView = ALLOWED_RESULT_VIEWS.contains(snapshot.resultView())
-                    ? snapshot.resultView()
-                    : null;
             UUID bundleAssignmentId = Ids.newId();
 
             List<SnapshotItem> sortedItems = snapshot.items().stream()
@@ -361,7 +355,6 @@ public class ClassExamAssignmentService {
                         new ResolvedExamTarget(
                                 serving,
                                 bundleBenefits,
-                                bundleResultView != null ? bundleResultView : resolveExamResultView(serving),
                                 bundleAssignmentId,
                                 bundleId,
                                 bundleCode,
@@ -385,7 +378,6 @@ public class ClassExamAssignmentService {
                     new ResolvedExamTarget(
                             serving,
                             extractBenefits(serving.version().listing()),
-                            resolveExamResultView(serving),
                             null,
                             null,
                             null,
@@ -432,7 +424,7 @@ public class ClassExamAssignmentService {
             createdAssignments.add(assignment);
 
             int grantedForAssignment = grantAssignmentToMembers(
-                    assignment, target.resultView(), memberIds, actor.username(), now);
+                    assignment, memberIds, actor.username(), now);
             totalGrantsCreated += grantedForAssignment;
 
             Map<String, Object> after = new LinkedHashMap<>();
@@ -619,11 +611,8 @@ public class ClassExamAssignmentService {
         sortedUsers.sort(Comparator.naturalOrder());
         Instant now = clock.instant();
         int totalGranted = 0;
-        Map<UUID, Optional<String>> bundleResultViews = new HashMap<>();
-        Map<UUID, String> examResultViews = new HashMap<>();
         for (ClassExamAssignment assignment : activeAssignments) {
-            String resultView = resolveCurrentResultView(assignment, bundleResultViews, examResultViews);
-            totalGranted += grantAssignmentToMembers(assignment, resultView, sortedUsers, "SYSTEM_CLASS_AUTO", now);
+            totalGranted += grantAssignmentToMembers(assignment, sortedUsers, "SYSTEM_CLASS_AUTO", now);
         }
         return totalGranted;
     }
@@ -654,7 +643,6 @@ public class ClassExamAssignmentService {
 
     private int grantAssignmentToMembers(
             ClassExamAssignment assignment,
-            String resultView,
             List<UUID> sortedUserIds,
             String grantedBy,
             Instant now) {
@@ -676,7 +664,6 @@ public class ClassExamAssignmentService {
                     assignment.getOptionCodes(),
                     assignment.getAttemptsGranted(),
                     assignment.getBenefits(),
-                    resultView,
                     assignment.getExamVersionNo(),
                     now,
                     actorName,
@@ -901,88 +888,27 @@ public class ClassExamAssignmentService {
 
     private static Map<String, Object> extractBenefits(Listing listing) {
         if (listing == null) {
-            return Map.of();
+            return GrantBenefits.of(false, false, null).toMap();
         }
-        Map<String, Object> benefits = new LinkedHashMap<>();
-        benefits.put("aiExplanation", listing.benefitAiExplanation());
-        benefits.put("strengthWeakness", listing.benefitStrengthWeakness());
-        benefits.put("practice", listing.benefitPractice());
-        if (StringUtils.hasText(listing.benefitNote())) {
-            benefits.put("note", listing.benefitNote().trim());
-        }
-        return Map.copyOf(benefits);
+        return GrantBenefits.of(
+                listing.benefitAiExplanation(),
+                listing.benefitStrengthWeakness(),
+                listing.benefitNote()).toMap();
     }
 
     private static Map<String, Object> extractBundleBenefits(BundleBenefits bundleBenefits) {
         if (bundleBenefits == null) {
-            return Map.of();
+            return GrantBenefits.of(false, false, null).toMap();
         }
-        Map<String, Object> benefits = new LinkedHashMap<>();
-        benefits.put("aiExplanation", bundleBenefits.aiExplanation());
-        benefits.put("strengthWeakness", bundleBenefits.strengthWeakness());
-        benefits.put("practice", bundleBenefits.practice());
-        if (StringUtils.hasText(bundleBenefits.note())) {
-            benefits.put("note", bundleBenefits.note().trim());
-        }
-        return Map.copyOf(benefits);
-    }
-
-    private static String resolveExamResultView(ServingExam serving) {
-        Listing listing = serving != null && serving.version() != null ? serving.version().listing() : null;
-        if (listing != null && ALLOWED_RESULT_VIEWS.contains(listing.resultView())) {
-            return listing.resultView();
-        }
-        return DEFAULT_RESULT_VIEW;
-    }
-
-    private String resolveCurrentResultView(
-            ClassExamAssignment assignment,
-            Map<UUID, Optional<String>> bundleResultViews,
-            Map<UUID, String> examResultViews) {
-        UUID bundleId = assignment.getBundleId();
-        if (bundleId != null) {
-            Optional<String> fromBundle =
-                    bundleResultViews.computeIfAbsent(bundleId, this::loadBundleResultView);
-            if (fromBundle.isPresent()) {
-                return fromBundle.get();
-            }
-        }
-        return examResultViews.computeIfAbsent(
-                assignment.getExamId(),
-                examId -> publishedExamPort
-                        .findServing(examId)
-                        .map(ClassExamAssignmentService::resolveExamResultView)
-                        .orElse(DEFAULT_RESULT_VIEW));
-    }
-
-    private Optional<String> loadBundleResultView(UUID bundleId) {
-        Optional<Bundle> bundleOpt = bundleRepository.findById(bundleId);
-        if (bundleOpt.isEmpty()) {
-            return Optional.empty();
-        }
-        Bundle bundle = bundleOpt.get();
-        Integer servingVersion = bundle.getServingVersion();
-        if (servingVersion != null) {
-            Optional<BundleVersion> versionOpt =
-                    bundleVersionRepository.findByBundleIdAndVersionNo(bundleId, servingVersion);
-            if (versionOpt.isPresent()) {
-                BundleSnapshot snapshot = versionOpt.get().getSnapshot();
-                if (snapshot != null && ALLOWED_RESULT_VIEWS.contains(snapshot.resultView())) {
-                    return Optional.of(snapshot.resultView());
-                }
-            }
-        }
-        if (bundle.getResultView() != null
-                && ALLOWED_RESULT_VIEWS.contains(bundle.getResultView().name())) {
-            return Optional.of(bundle.getResultView().name());
-        }
-        return Optional.empty();
+        return GrantBenefits.of(
+                bundleBenefits.aiExplanation(),
+                bundleBenefits.strengthWeakness(),
+                bundleBenefits.note()).toMap();
     }
 
     private record ResolvedExamTarget(
             ServingExam serving,
             Map<String, Object> benefits,
-            String resultView,
             UUID bundleAssignmentId,
             UUID bundleId,
             String bundleCode,
