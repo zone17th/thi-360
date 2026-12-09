@@ -367,17 +367,19 @@ export function RowEditor({ block, section, kindCode, entry, position, total, co
       )}
       {splitReason && <LockReason code={splitReason} id={splitReasonId} />}
       {split.status === "OPEN" && splitOpen && (
-        <RowSplitPanel
-          block={block}
-          units={split.units}
-          sectionId={section.id}
-          rawInputs={rawInputs}
-          onApply={(parts) => {
-            setSplitOpen(false);
-            onSplit(parts);
-          }}
-          onCancel={() => setSplitOpen(false)}
-        />
+        <div className="admin-subrow-in">
+          <RowSplitPanel
+            block={block}
+            units={split.units}
+            sectionId={section.id}
+            rawInputs={rawInputs}
+            onApply={(parts) => {
+              setSplitOpen(false);
+              onSplit(parts);
+            }}
+            onCancel={() => setSplitOpen(false)}
+          />
+        </div>
       )}
 
       <div role="group" aria-labelledby={titleId} className="grid grid-cols-[repeat(auto-fill,minmax(min(14rem,100%),1fr))] gap-4">

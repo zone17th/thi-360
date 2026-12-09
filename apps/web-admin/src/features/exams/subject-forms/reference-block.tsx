@@ -117,7 +117,7 @@ export function ReferenceBlock({ section, entry, axes, labels, subjectName, coun
       onToggle={(event) => setUserOpen(event.currentTarget.open)}
     >
       <summary className={cn("flex cursor-pointer list-none flex-wrap items-center gap-2 rounded-md px-4 py-3 text-label font-semibold text-text", focusRing)}>
-        <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+        <ChevronRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-(--duration-spring-smooth) motion-safe:ease-(--ease-spring-smooth) group-open:rotate-90 motion-reduce:transition-none" />
         <span id={headingId}>{t("title")}</span>
         <span className="text-caption font-normal text-text-muted">{t("hint")}</span>
       </summary>

@@ -15,7 +15,8 @@ import {
   Table,
   type TableProps,
 } from "@thi360/ui";
-import { ChevronDown, ChevronUp, History, SlidersHorizontal } from "lucide-react";
+import { History, SlidersHorizontal } from "lucide-react";
+import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import Link from "next/link";
 import { StatusFilterTabs } from "@/components/list-filter/status-filter-tabs";
 import { FilterInput, QuerySelect, formQuery } from "@/components/list-filter/filter-fields";
@@ -411,14 +412,14 @@ function Results({ scope, search }: { scope: string; search: string }) {
               >
                 <SlidersHorizontal aria-hidden="true" />
                 {t("moreFilters")}
-                {moreOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+                <CollapsibleChevron open={moreOpen} />
               </Button>
               <Button asChild variant="secondary">
                 <Link href={reset} scroll={false}>{t("clearFilters")}</Link>
               </Button>
             </div>
           </div>
-          <div id="audit-filter-options" hidden={!moreOpen} className="border-t border-border pt-3">
+          <ExpandablePanel id="audit-filter-options" open={moreOpen} className="border-t border-border pt-3">
             <div className={FILTER_FORM}>
               {otherFields.map((k) => {
                 const day = k === "from" || k === "to";
@@ -433,7 +434,7 @@ function Results({ scope, search }: { scope: string; search: string }) {
                 );
               })}
             </div>
-          </div>
+          </ExpandablePanel>
         </form>
       </Card>
       {!q ? (

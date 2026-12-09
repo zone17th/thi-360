@@ -9,7 +9,8 @@ import {
   Input,
   Select,
 } from "@thi360/ui";
-import { ChevronDown, ChevronRight, ChevronUp, Network, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Network, Search, SlidersHorizontal, X } from "lucide-react";
+import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { StatusFilterTabs, type StatusFilterOption } from "@/components/list-filter/status-filter-tabs";
@@ -297,12 +298,12 @@ export function QuestionFiltersBar({
                     <span className="sr-only">{t("moreCount", { count: advancedCount })}</span>
                   </span>
                 )}
-                {advancedOpen ? <ChevronUp /> : <ChevronDown />}
+                <CollapsibleChevron open={advancedOpen} />
               </Button>
             </div>
           </div>
 
-          <div id={advancedId} hidden={!advancedOpen} className="flex flex-col gap-3 border-t border-border pt-3">
+          <ExpandablePanel id={advancedId} open={advancedOpen} className="flex flex-col gap-3 border-t border-border pt-3">
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] items-end gap-3">
               <FormField label={t("knowledge")} className="col-span-full @3xl:col-span-2">
                 {(controlProps) => (
@@ -421,7 +422,7 @@ export function QuestionFiltersBar({
                 </label>
               ))}
             </fieldset>
-          </div>
+          </ExpandablePanel>
 
           {hasActiveQuestionFilters(filters) && (
             <div
