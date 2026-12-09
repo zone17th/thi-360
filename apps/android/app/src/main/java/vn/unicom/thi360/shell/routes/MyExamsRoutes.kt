@@ -2,7 +2,6 @@ package vn.unicom.thi360.shell.routes
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +30,7 @@ import vn.unicom.thi360.core.config.SupportContact
 import vn.unicom.thi360.core.network.MutableConnectivityMonitor
 import vn.unicom.thi360.core.session.AppSessionContainer
 import vn.unicom.thi360.core.session.SessionState
+import vn.unicom.thi360.core.ui.Thi360AnimatedSnackbarHost
 import vn.unicom.thi360.feature.history.HistoryScreen
 import vn.unicom.thi360.feature.myexams.MoreExamsLink
 import vn.unicom.thi360.feature.myexams.MoreExamsOpenResult
@@ -171,7 +171,7 @@ private fun MyExamsRoute(
             },
             clickGuard = clickGuard,
         )
-        SnackbarHost(
+        Thi360AnimatedSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )

@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.ChoiceSubjectView
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.rememberAnimatedProgress
 import vn.unicom.thi360.feature.attemptengine.ItemId
 
 @Composable
@@ -134,6 +135,7 @@ internal fun PlayerNarrowBottomBar(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag(PlayerTestTags.NARROW_ANSWERED_TEXT),
                     )
+                    val animatedProgress = rememberAnimatedProgress(progressFraction, calm = true)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -142,10 +144,10 @@ internal fun PlayerNarrowBottomBar(
                             .background(colors.border)
                             .testTag(PlayerTestTags.NARROW_PROGRESS_BAR),
                     ) {
-                        if (progressFraction > 0f) {
+                        if (animatedProgress > 0f) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(progressFraction)
+                                    .fillMaxWidth(animatedProgress)
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(colors.primaryFill),

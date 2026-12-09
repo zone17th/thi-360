@@ -47,7 +47,7 @@ private fun supportChannel(): SupportChannel {
 internal fun SupportEntry(category: String, id: String?) {
     val navigator = LocalAppNavigator.current ?: return
     val source = id?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-    TextButton(onClick = { navigator.openSupport(AppRoute.SupportForm(category, source)) }, modifier = Modifier.heightIn(min = 48.dp)) {
+    Thi360TextButton(onClick = { navigator.openSupport(AppRoute.SupportForm(category, source)) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(R.string.support_report))
     }
 }
@@ -97,7 +97,7 @@ internal fun SupportPage(route: AppRoute?, navigator: AppNavigator) {
 
 @Composable
 internal fun SupportAction(label: Int, enabled: Boolean = true, click: () -> Unit) {
-    TextButton(onClick = click, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(label)) }
+    Thi360TextButton(onClick = click, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(label)) }
 }
 
 @Composable
@@ -141,24 +141,26 @@ internal fun TicketList(repo: SupportRepository, navigator: AppNavigator) {
             }
             var showReceipts by remember { mutableStateOf(false) }
             SupportAction(R.string.support_receipts) { showReceipts = !showReceipts }
-            if (showReceipts) {
-                var receipts by remember { mutableStateOf<List<TicketReceipt>>(emptyList()) }
-                var failed by remember { mutableStateOf(false) }
-                LaunchedEffect(repo) {
-                    try {
-                        var cursor: String? = null
-                        do {
-                            val page = repo.receipts(cursor)
-                            receipts += page.items
-                            cursor = page.nextCursor
-                        } while (cursor != null)
-                    } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
-                }
-                if (failed) Notice(stringResource(R.string.support_error))
-                receipts.forEach { receipt ->
-                    receipt.ticketId?.let { id -> TextButton({ navigator.openSupport(AppRoute.SupportTicket(id)) }) {
-                        Text(listOfNotNull(id.toString(), ResultFormat.formatDateTime(receipt.receivedAt)).joinToString(" · "))
-                    } }
+            Thi360ExpandableSection(visible = showReceipts, label = "support_receipts") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    var receipts by remember { mutableStateOf<List<TicketReceipt>>(emptyList()) }
+                    var failed by remember { mutableStateOf(false) }
+                    LaunchedEffect(repo) {
+                        try {
+                            var cursor: String? = null
+                            do {
+                                val page = repo.receipts(cursor)
+                                receipts += page.items
+                                cursor = page.nextCursor
+                            } while (cursor != null)
+                        } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
+                    }
+                    if (failed) Notice(stringResource(R.string.support_error))
+                    receipts.forEach { receipt ->
+                        receipt.ticketId?.let { id -> Thi360TextButton({ navigator.openSupport(AppRoute.SupportTicket(id)) }) {
+                            Text(listOfNotNull(id.toString(), ResultFormat.formatDateTime(receipt.receivedAt)).joinToString(" · "))
+                        } }
+                    }
                 }
             }
             val visible = tickets.filter { filter == null || it.state == filter }

@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.player
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,7 +40,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.AttemptPartStateView
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.rememberAnimatedProgress
 import vn.unicom.thi360.feature.attemptengine.PartId
 
 @Composable
@@ -111,10 +115,21 @@ private fun PartTabCard(
     }
     val borderWidth = if (tab.isSelected) 1.5.dp else 1.dp
 
+    val animContainerColor by animateColorAsState(
+        targetValue = containerColor,
+        animationSpec = Thi360Motion.fast(),
+        label = "part_tab_container_color",
+    )
+    val animBorderColor by animateColorAsState(
+        targetValue = borderColor,
+        animationSpec = Thi360Motion.fast(),
+        label = "part_tab_border_color",
+    )
+
     Surface(
         shape = shape,
-        color = containerColor,
-        border = BorderStroke(borderWidth, borderColor),
+        color = animContainerColor,
+        border = BorderStroke(borderWidth, animBorderColor),
         modifier = Modifier
             .widthIn(min = 128.dp, max = 236.dp)
             .heightIn(min = 48.dp)
@@ -226,6 +241,7 @@ private fun PartTabCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag(PlayerTestTags.partTabProgress(tab.partId.toString())),
                     )
+                    val animatedProgress = rememberAnimatedProgress(progressFraction, calm = true)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -233,10 +249,10 @@ private fun PartTabCard(
                             .clip(RoundedCornerShape(999.dp))
                             .background(colors.border),
                     ) {
-                        if (progressFraction > 0f) {
+                        if (animatedProgress > 0f) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(progressFraction)
+                                    .fillMaxWidth(animatedProgress)
                                     .height(4.dp)
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(colors.primaryFill),

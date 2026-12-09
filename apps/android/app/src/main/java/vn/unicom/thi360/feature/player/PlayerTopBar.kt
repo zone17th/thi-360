@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.player
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.unicom.thi360.R
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.thi360AnimateContentSize
 import vn.unicom.thi360.feature.attemptengine.PartId
 import vn.unicom.thi360.feature.attemptengine.SaveStatus
 import vn.unicom.thi360.feature.attemptengine.UnsavedReason
@@ -69,7 +72,9 @@ internal fun PlayerTopBar(
     ) {
         Surface(
             color = colors.bgSurface,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .thi360AnimateContentSize(calm = true),
         ) {
             if (ui.headerCollapsed) {
                 Column(
@@ -464,10 +469,26 @@ internal fun SaveStatusChip(
         }
     }
 
+    val animBg by animateColorAsState(
+        targetValue = bg,
+        animationSpec = Thi360Motion.fast(),
+        label = "save_status_bg",
+    )
+    val animBorder by animateColorAsState(
+        targetValue = border,
+        animationSpec = Thi360Motion.fast(),
+        label = "save_status_border",
+    )
+    val animFg by animateColorAsState(
+        targetValue = fg,
+        animationSpec = Thi360Motion.fast(),
+        label = "save_status_fg",
+    )
+
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = bg,
-        border = BorderStroke(1.dp, border),
+        color = animBg,
+        border = BorderStroke(1.dp, animBorder),
         modifier = modifier
             .semantics(mergeDescendants = true) {
                 liveRegion = LiveRegionMode.Polite
@@ -477,7 +498,7 @@ internal fun SaveStatusChip(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-            color = fg,
+            color = animFg,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

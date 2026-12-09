@@ -40,6 +40,7 @@ import java.time.OffsetDateTime
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.theme.LocalAppLocale
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import vn.unicom.thi360.feature.attemptengine.AttemptCommandKind
 import vn.unicom.thi360.feature.attemptengine.CommandState
 import vn.unicom.thi360.feature.attemptengine.UnconfirmedCommandKind
@@ -71,6 +72,7 @@ internal fun TakeoverDialog(
             color = colors.bgSurface,
             border = BorderStroke(1.dp, colors.border),
             modifier = Modifier
+                .thi360DialogEnter()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
@@ -263,6 +265,7 @@ internal fun FinishPartDialog(
             color = colors.bgSurface,
             border = BorderStroke(1.dp, colors.border),
             modifier = Modifier
+                .thi360DialogEnter()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
@@ -473,6 +476,7 @@ internal fun SubmitDialog(
             color = colors.bgSurface,
             border = BorderStroke(1.dp, colors.border),
             modifier = Modifier
+                .thi360DialogEnter()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .widthIn(max = 580.dp)
                 .fillMaxWidth()
@@ -790,6 +794,7 @@ internal fun LeaveConfirmDialog(
             color = colors.bgSurface,
             border = BorderStroke(1.dp, colors.border),
             modifier = Modifier
+                .thi360DialogEnter()
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .widthIn(max = 460.dp)
                 .fillMaxWidth()

@@ -1,6 +1,7 @@
 package vn.unicom.thi360.feature.history
 
 import vn.unicom.thi360.feature.support.SupportEntry
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -35,16 +35,22 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import vn.unicom.thi360.core.theme.Thi360Motion
+import vn.unicom.thi360.core.ui.Thi360Button as Button
+import vn.unicom.thi360.core.ui.Thi360IconButton as IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton as OutlinedButton
+import vn.unicom.thi360.core.ui.Thi360PopInVisibility
+import vn.unicom.thi360.core.ui.Thi360TextButton as TextButton
+import vn.unicom.thi360.core.ui.thi360AnimateItem
+import vn.unicom.thi360.core.ui.thi360ChevronRotation
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -160,6 +166,11 @@ fun HistoryScreen(
     }
 
     val listTitleDescription = stringResource(R.string.history_listTitle)
+    val filterDimAlpha by animateFloatAsState(
+        targetValue = if (feedState.isFilterRefreshing) 0.6f else 1f,
+        animationSpec = Thi360Motion.fast(),
+        label = "history_filter_dim_alpha",
+    )
 
     LazyColumn(
         state = listState,
@@ -201,53 +212,63 @@ fun HistoryScreen(
             when (val loadState = feedState.loadState) {
                 LoadState.Loading -> {
                     item(key = "history_skeleton") {
-                        HistoryLoadingSkeleton()
+                        Box(modifier = thi360AnimateItem()) {
+                            HistoryLoadingSkeleton()
+                        }
                     }
                 }
 
                 is LoadState.Failed -> {
                     item(key = "history_error") {
-                        HistoryErrorCard(onRetry = onRetry)
+                        Box(modifier = thi360AnimateItem()) {
+                            HistoryErrorCard(onRetry = onRetry)
+                        }
                     }
                 }
 
                 LoadState.Empty -> {
                     item(key = "history_empty") {
-                        HistoryEmptyCard(
-                            hasActiveFilters = !feedState.filter.isEmpty,
-                            onGoToMyExams = { clickGuard.run(onGoToMyExams) },
-                            onClearFilters = onClearAllFilters,
-                        )
-                    }
-                }
-
-                is LoadState.Loaded -> {
-                    if (loadState.stale) {
-                        item(key = "history_stale") {
-                            HistoryStaleBanner(
-                                lastLoadedAtMillis = feedState.lastLoadedAtMillis,
-                                isRetrying = feedState.isRetryingStale,
-                                onRetry = onRetry,
-                            )
-                        }
-                    }
-
-                    val pageItems = loadState.value.items
-                    if (pageItems.isEmpty()) {
-                        item(key = "history_empty_stale") {
+                        Box(modifier = thi360AnimateItem()) {
                             HistoryEmptyCard(
                                 hasActiveFilters = !feedState.filter.isEmpty,
                                 onGoToMyExams = { clickGuard.run(onGoToMyExams) },
                                 onClearFilters = onClearAllFilters,
                             )
                         }
+                    }
+                }
+
+                is LoadState.Loaded -> {
+                    if (loadState.stale) {
+                        item(key = "history_stale") {
+                            Box(modifier = thi360AnimateItem()) {
+                                HistoryStaleBanner(
+                                    lastLoadedAtMillis = feedState.lastLoadedAtMillis,
+                                    isRetrying = feedState.isRetryingStale,
+                                    onRetry = onRetry,
+                                )
+                            }
+                        }
+                    }
+
+                    val pageItems = loadState.value.items
+                    if (pageItems.isEmpty()) {
+                        item(key = "history_empty_stale") {
+                            Box(modifier = thi360AnimateItem()) {
+                                HistoryEmptyCard(
+                                    hasActiveFilters = !feedState.filter.isEmpty,
+                                    onGoToMyExams = { clickGuard.run(onGoToMyExams) },
+                                    onClearFilters = onClearAllFilters,
+                                )
+                            }
+                        }
                     } else {
                         val dimModifier = if (feedState.isFilterRefreshing) {
                             Modifier
-                                .alpha(0.6f)
+                                .alpha(filterDimAlpha)
                                 .testTag(HistoryTestTags.FILTER_REFRESHING_DIMMED)
                         } else {
-                            Modifier
+                            Modifier.alpha(filterDimAlpha)
                         }
 
                         if (shellWidth == ShellWidth.TwoColumn) {
@@ -260,7 +281,7 @@ fun HistoryScreen(
                                     }
                                 },
                             ) { pair ->
-                                Box(modifier = dimModifier.fillMaxWidth()) {
+                                Box(modifier = thi360AnimateItem(modifier = dimModifier.fillMaxWidth())) {
                                     TwoColumnLayout(
                                         start = {
                                             HistoryAttemptCard(
@@ -296,7 +317,7 @@ fun HistoryScreen(
                                     HistoryRowFormat.stableKey(indexed.value, indexed.index)
                                 },
                             ) { indexed ->
-                                Box(modifier = dimModifier.fillMaxWidth()) {
+                                Box(modifier = thi360AnimateItem(modifier = dimModifier.fillMaxWidth())) {
                                     HistoryAttemptCard(
                                         item = indexed.value,
                                         subjectMap = feedState.subjectMap,
@@ -518,6 +539,13 @@ private fun SearchFilterField(
     onSearchSubmit: () -> Unit,
 ) {
     val colors = Thi360Theme.colors
+    val initialNonEmpty = remember { query.isNotEmpty() }
+    var everHadQuery by remember { mutableStateOf(initialNonEmpty) }
+    LaunchedEffect(query) {
+        if (query.isNotEmpty()) {
+            everHadQuery = true
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = stringResource(R.string.history_filters_q),
@@ -544,20 +572,26 @@ private fun SearchFilterField(
                     modifier = Modifier.size(18.dp),
                 )
             },
-            trailingIcon = if (query.isNotEmpty()) {
+            trailingIcon = if (query.isNotEmpty() || everHadQuery) {
                 {
-                    IconButton(
-                        onClick = { onQueryChanged("") },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag(HistoryTestTags.SEARCH_CLEAR_BUTTON),
+                    Thi360PopInVisibility(
+                        visible = query.isNotEmpty(),
+                        animateOnInitialAppear = !initialNonEmpty,
+                        label = "history_search_clear_pop",
                     ) {
-                        Icon(
-                            imageVector = MyExamsIcons.Close,
-                            contentDescription = stringResource(R.string.history_filters_clearQuery),
-                            tint = colors.textMuted,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        IconButton(
+                            onClick = { onQueryChanged("") },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag(HistoryTestTags.SEARCH_CLEAR_BUTTON),
+                        ) {
+                            Icon(
+                                imageVector = MyExamsIcons.Close,
+                                contentDescription = stringResource(R.string.history_filters_clearQuery),
+                                tint = colors.textMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             } else {
@@ -638,7 +672,9 @@ private fun ExamKindDropdown(
                         imageVector = MyExamsIcons.ChevronDown,
                         contentDescription = null,
                         tint = colors.textMuted,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier
+                            .size(18.dp)
+                            .thi360ChevronRotation(expanded = expanded, snappy = true),
                     )
                 }
             }
@@ -718,7 +754,9 @@ private fun ScopeDropdown(
                         imageVector = MyExamsIcons.ChevronDown,
                         contentDescription = null,
                         tint = colors.textMuted,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier
+                            .size(18.dp)
+                            .thi360ChevronRotation(expanded = expanded, snappy = true),
                     )
                 }
             }
@@ -892,7 +930,9 @@ private fun HistoryDatePickerModal(
                 Text(text = stringResource(R.string.history_filters_dateCancel))
             }
         },
-        modifier = Modifier.testTag(HistoryTestTags.DATE_PICKER_DIALOG),
+        modifier = Modifier
+            .thi360DialogEnter()
+            .testTag(HistoryTestTags.DATE_PICKER_DIALOG),
     ) {
         DatePicker(state = pickerState)
     }

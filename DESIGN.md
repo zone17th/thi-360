@@ -583,6 +583,15 @@ Hộp riêng (`insert/word/`) mở từ nút "Dán từ Word" của form soạn 
 
 ## 7. Chuyển động
 
+Đặc tả đầy đủ (bảng số, lý do, cách kiểm): `docs/specs/2026-12-09-chuyen-dong.md` (UNI-3089). Luật chung cho web, Android, iOS:
+
+- **Không cắt cứng** khi hai trạng thái liên quan về không gian (mở rộng/thu gọn, tab, menu, thông báo xếp chồng → danh sách): luôn có chuyển tiếp.
+- **Ba lò xo, không thêm:** `snappy` (response 0,30 s, ζ 0,82) cho vật nhỏ đổi vị trí; `smooth` (0,42 s, ζ 1) cho vật lớn và đổi kích thước; `bouncy` (0,35 s, ζ 0,62) chỉ khi thả nút và dấu hiệu thành công. Web: `var(--ease-spring-*)` + `var(--duration-spring-*)`; iOS `.spring(response:dampingFraction:)`; Android `spring(dampingRatio, stiffness)` (stiffness 439/224/322). Không viết số trong component.
+- **Mỗi thành phần một động từ** (bảng mục 3 của đặc tả): nút nhấn xuống (scale 0,97), tab trượt sang, công tắc lật qua, menu mở ra từ chỗ bấm, dialog nổi lên, drawer trượt vào, khối mở rộng mở ra, toast xếp chồng rồi mở thành danh sách.
+- **Thoát nhanh hơn vào** (`--ease-in`, khoảng 60–70% thời lượng vào), không nảy.
+- **Màn làm bài giữ yên:** chọn đáp án đổi màu 100 ms, không nảy; đồng hồ không hiệu ứng; chuyển câu chỉ hiện dần 150 ms.
+- **Không:** kính mờ, phát sáng, thị sai, pháo giấy, lặp vô hạn (trừ spinner, khung xương), animate `width/top/left` trên vùng lớn, chặn bấm trong lúc chạy hiệu ứng.
+
 - Chuyển trạng thái màu, viền, bóng: 150ms `ease-out`.
 - Dialog và drawer: 200ms.
 - Đổi trang con trong nhóm tab điều hướng: nội dung mới hiện dần và trượt lên 4px trong 200ms `ease-out` (`animate-route-in`, khai báo ở `tokens.css`); tiêu đề trang và thanh tab đứng yên. Không chuyển focus bằng mã: focus ở lại liên kết vừa bấm.

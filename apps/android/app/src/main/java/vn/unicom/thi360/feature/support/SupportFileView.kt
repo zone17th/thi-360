@@ -18,11 +18,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.VisibleFile
+import vn.unicom.thi360.core.ui.Thi360TextButton
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 
 @Composable
 internal fun SupportFileView(repo: SupportRepository, file: VisibleFile) {
     var page by remember(repo, file.id) { mutableIntStateOf(-1) }
-    TextButton({ page = 0 }) { Text(file.name) }
+    Thi360TextButton({ page = 0 }) { Text(file.name) }
     if (page < 0) return
     val dir = LocalContext.current.cacheDir
     // One download per opening; every page renders from the same bytes.
@@ -37,7 +39,7 @@ internal fun SupportFileView(repo: SupportRepository, file: VisibleFile) {
         } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
     }
     val dismiss = { page = -1; bytes = null }
-    AlertDialog(onDismissRequest = dismiss, text = {
+    AlertDialog(onDismissRequest = dismiss, modifier = Modifier.thi360DialogEnter(), text = {
         val image = preview
         if (image != null && repo.permitted()) Image(image.first.asImageBitmap(), file.name, Modifier.fillMaxWidth())
         else Text(stringResource(if (failed) R.string.support_error else R.string.common_loading))
