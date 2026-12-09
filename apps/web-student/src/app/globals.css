@@ -189,16 +189,16 @@ body {
     animation: student-success-pop var(--duration-spring-bouncy) var(--ease-spring-bouncy) backwards;
   }
 
-  .student-score-countup[data-counting="true"] {
-    color: transparent;
+  .student-score-countup[data-counting="true"] > .student-score-final {
+    opacity: 0;
   }
 
   .student-score-countup[data-counting="true"]::after {
-    content: attr(data-score-frame);
+    content: attr(data-score-frame) / "";
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
-    color: var(--color-primary-900);
+    color: inherit;
     pointer-events: none;
     white-space: nowrap;
   }

@@ -86,7 +86,7 @@ export function AnimatedScore({
 
   return (
     <span ref={ref} className={cn("student-score-countup", className)}>
-      {finalText}
+      <span className="student-score-final">{finalText}</span>
     </span>
   );
 }
