@@ -838,8 +838,8 @@ public class MobileAttemptFixturesIT extends AbstractIntegrationTest {
             jdbc.update("""
                     INSERT INTO commerce.class_exam_assignment
                         (id, class_id, exam_id, exam_version_no, exam_code, exam_name, attempts_granted,
-                         result_view, assigned_by, assigned_at, updated_at, version)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'SCORE_AND_ANSWERS', ?, ?, ?, 0)
+                         assigned_by, assigned_at, updated_at, version)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
                     """,
                     classAssignmentId, sourceRef, examId, serving.version().versionNo(),
                     serving.version().code(), serving.version().name(), total, userId, now, now);

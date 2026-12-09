@@ -213,8 +213,8 @@ class GrantAndAttemptFactsIT extends AbstractAttemptDsIT {
         jdbc.update("insert into commerce.entitlement(id,user_id,exam_id,source,source_ref,attempts_total) values(?,?,?,'CLASS',?,1)",
                 entitlement,student,exam,cls);
         jdbc.update("""
-                insert into commerce.class_exam_assignment(id,class_id,exam_id,exam_version_no,exam_code,exam_name,attempts_granted,result_view,assigned_by)
-                values(?,?,?,1,'fixture','Fixture',1,'SCORE',?)
+                insert into commerce.class_exam_assignment(id,class_id,exam_id,exam_version_no,exam_code,exam_name,attempts_granted,assigned_by)
+                values(?,?,?,1,'fixture','Fixture',1,?)
                 """,assignment,cls,exam,UUID.randomUUID());
         jdbc.update("""
                 insert into commerce.entitlement_grant(id,entitlement_id,exam_id,exam_version_no,kind,class_assignment_id,attempts,result_view,granted_at,granted_by)

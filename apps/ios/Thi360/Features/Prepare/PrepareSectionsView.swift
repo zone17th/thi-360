@@ -841,15 +841,6 @@ struct PrepareReadySection: View {
                     identifier: "prepare.ready.attemptsLeft"
                 )
 
-                if let grantLabel = model.grantSourceLabel, let grantValue = model.grantSourceValue {
-                    readyRow(
-                        label: grantLabel,
-                        value: grantValue,
-                        valueColor: palette.textColor,
-                        identifier: "prepare.ready.grantSource"
-                    )
-                }
-
                 readyRow(
                     label: PrepareStrings.text("prepare.sidebar.questions", locale: locale),
                     value: model.questionsValue,
@@ -1441,8 +1432,6 @@ struct PrepareReadyPresentation: Equatable {
     let title: String
     let attemptsLeftLabel: String
     let attemptsValue: String
-    let grantSourceLabel: String?
-    let grantSourceValue: String?
     let questionsValue: String
     let durationValue: String
     let maxPointsValue: String
@@ -1450,13 +1439,10 @@ struct PrepareReadyPresentation: Equatable {
 
 extension PrepareReadySection {
     var rendered: PrepareReadyPresentation {
-        let grantLabel = PrepareFormatting.grantSourceLabel(for: response, locale: locale)
-        return PrepareReadyPresentation(
+        PrepareReadyPresentation(
             title: PrepareStrings.text("prepare.sidebar.title", locale: locale),
             attemptsLeftLabel: PrepareStrings.text("prepare.sidebar.attemptsLeft", locale: locale),
             attemptsValue: PrepareStrings.plural("prepare.sidebar.attemptsValue", count: Int(response.attemptsLeft), locale: locale),
-            grantSourceLabel: grantLabel == nil ? nil : PrepareStrings.text("prepare.sidebar.grantSource", locale: locale),
-            grantSourceValue: grantLabel,
             questionsValue: metrics.questionCount.map { PrepareStrings.plural("prepare.units.questions", count: $0, locale: locale) } ?? "—",
             durationValue: metrics.durationMinutes.map { PrepareStrings.plural("prepare.units.minutes", count: $0, locale: locale) } ?? "—",
             maxPointsValue: metrics.maxPoints.map {

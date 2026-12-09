@@ -198,8 +198,8 @@ public class MobileMyExamsFixturesIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.class_exam_assignment
                     (id, class_id, exam_id, exam_version_no, exam_code, exam_name, attempts_granted,
-                     result_view, assigned_by, assigned_at, updated_at, version)
-                VALUES (?, ?, ?, 1, ?, ?, 2, 'FULL_SOLUTION', ?, ?, ?, 0)
+                     assigned_by, assigned_at, updated_at, version)
+                VALUES (?, ?, ?, 1, ?, ?, 2, ?, ?, ?, 0)
                 """,
                 classAssignmentId, classId, classProduct.examId(), classProduct.code(), classProduct.name(),
                 learner.id(), classTime, classTime);

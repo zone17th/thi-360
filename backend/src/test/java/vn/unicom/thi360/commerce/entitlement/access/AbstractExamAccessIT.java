@@ -296,8 +296,8 @@ abstract class AbstractExamAccessIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.class_exam_assignment
                     (id, class_id, exam_id, exam_version_no, exam_code, exam_name, attempts_granted,
-                     result_view, assigned_by, assigned_at, updated_at, version)
-                VALUES (?, ?, ?, 1, ?, ?, ?, 'FULL_SOLUTION', ?, ?, ?, 0)
+                     assigned_by, assigned_at, updated_at, version)
+                VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, 0)
                 """, assignmentId, classId, product.examId(), product.code(), "Bai thi " + product.code(),
                 attempts, userId, now, now);
         assignmentIds.add(assignmentId);

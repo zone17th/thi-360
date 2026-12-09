@@ -53,9 +53,6 @@ public class ClassExamAssignment {
     @Column(name = "attempts_granted", nullable = false, updatable = false)
     private int attemptsGranted;
 
-    @Column(name = "result_view", nullable = false, updatable = false)
-    private String resultView;
-
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "option_codes", nullable = false, updatable = false, columnDefinition = "text[]")
     private String[] optionCodes;
@@ -106,7 +103,6 @@ public class ClassExamAssignment {
             String examCode,
             String examName,
             int attemptsGranted,
-            String resultView,
             List<String> optionCodes,
             Map<String, Object> benefits,
             boolean autoGrantNewMembers,
@@ -125,7 +121,6 @@ public class ClassExamAssignment {
                 null,
                 null,
                 attemptsGranted,
-                resultView,
                 optionCodes,
                 benefits,
                 autoGrantNewMembers,
@@ -146,7 +141,6 @@ public class ClassExamAssignment {
             String bundleCode,
             String bundleName,
             int attemptsGranted,
-            String resultView,
             List<String> optionCodes,
             Map<String, Object> benefits,
             boolean autoGrantNewMembers,
@@ -172,7 +166,6 @@ public class ClassExamAssignment {
         this.bundleCode = bundleCode;
         this.bundleName = bundleName;
         this.attemptsGranted = attemptsGranted;
-        this.resultView = Objects.requireNonNull(resultView, "resultView must not be null");
         this.optionCodes = optionCodes == null ? new String[0] : optionCodes.toArray(String[]::new);
         this.benefits = copyNonNull(benefits);
         this.autoGrantNewMembers = autoGrantNewMembers;
@@ -225,7 +218,6 @@ public class ClassExamAssignment {
     public String getBundleCode() { return bundleCode; }
     public String getBundleName() { return bundleName; }
     public int getAttemptsGranted() { return attemptsGranted; }
-    public String getResultView() { return resultView; }
     public List<String> getOptionCodes() { return List.of(optionCodes); }
     public Map<String, Object> getBenefits() { return benefits; }
     public boolean isAutoGrantNewMembers() { return autoGrantNewMembers; }

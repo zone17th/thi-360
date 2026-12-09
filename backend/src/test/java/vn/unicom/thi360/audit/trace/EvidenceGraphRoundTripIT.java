@@ -35,7 +35,7 @@ class EvidenceGraphRoundTripIT extends TraceGraphHttpFixture {
         jdbc.update(
                 """
 INSERT INTO commerce.class_exam_assignment(id,class_id,exam_id,exam_version_no,exam_code,exam_name,
-attempts_granted,result_view,assigned_by) VALUES (?,?,?,1,'T','T',1,'SCORE',?)
+attempts_granted,assigned_by) VALUES (?,?,?,1,'T','T',1,?)
 """,
                 assignment,
                 room,
