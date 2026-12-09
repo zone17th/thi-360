@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as grading from "@/features/grading/api";
@@ -359,5 +359,75 @@ describe("AppShell", () => {
     expect(mainBlock).toMatch(/overscroll-behavior:\s*contain/);
     expect(mainBlock).toMatch(/scrollbar-gutter:\s*stable/);
     expect(css).toMatch(/:global\(html\):has\(\.shell\)\s*\{[^}]*scrollbar-gutter:\s*auto/);
+  });
+
+  it("đo lại chiều cao và vị trí vạch chỉ mục thanh bên khi danh sách đổi kích thước (mở rộng thanh bên)", async () => {
+    const originalResizeObserver = globalThis.ResizeObserver;
+    const observers = new Map<Element, ResizeObserverCallback>();
+
+    class MockResizeObserver {
+      private cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+      }
+      observe(target: Element) {
+        observers.set(target, this.cb);
+      }
+      unobserve(target: Element) {
+        observers.delete(target);
+      }
+      disconnect() {
+        for (const [el, cb] of Array.from(observers.entries())) {
+          if (cb === this.cb) observers.delete(el);
+        }
+      }
+    }
+
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+    try {
+      mocks.pathname.current = "/users";
+      const { container } = renderWithProviders(
+        <SessionProvider loadSession={async () => TEST_ADMIN_SESSION}>
+          <AppShell skipLabel="Chuyển tới nội dung chính">
+            <p>Nội dung trang</p>
+          </AppShell>
+        </SessionProvider>,
+      );
+
+      await waitFor(() => {
+        expect(container.querySelector('a[aria-current="page"]')).not.toBeNull();
+      });
+      const activeLink = container.querySelector<HTMLAnchorElement>('a[aria-current="page"]')!;
+      const tree = activeLink.closest("ul")!;
+      const indicator = tree.querySelector<HTMLLIElement>("[data-active-indicator]")!;
+
+      let treeWidth = 44;
+      let linkHeight = 52; // Mô phỏng chữ xuống dòng khi thanh bên thu gọn 64px.
+      Object.defineProperty(tree, "offsetWidth", { get: () => treeWidth, configurable: true });
+      Object.defineProperty(tree, "offsetHeight", { get: () => 140, configurable: true });
+      Object.defineProperty(activeLink, "offsetLeft", { value: 30, configurable: true });
+      Object.defineProperty(activeLink, "offsetTop", { value: 2, configurable: true });
+      Object.defineProperty(activeLink, "offsetHeight", { get: () => linkHeight, configurable: true });
+
+      const cb = observers.get(tree);
+      expect(cb).toBeDefined();
+
+      // Lần đo lúc thu gọn: vạch cao 52 - 16 = 36px.
+      act(() => {
+        cb?.([], {} as ResizeObserver);
+      });
+      expect(indicator.style.height).toBe("36px");
+
+      // Mở rộng thanh bên: dòng còn 1 hàng (32px), ResizeObserver tự đo lại thành 32 - 16 = 16px.
+      treeWidth = 228;
+      linkHeight = 32;
+      act(() => {
+        cb?.([], {} as ResizeObserver);
+      });
+      expect(indicator.style.height).toBe("16px");
+      expect(indicator).toHaveAttribute("data-ready", "false");
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver;
+    }
   });
 });

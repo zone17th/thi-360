@@ -18,7 +18,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getGradingItemCounts, GRADING_QUERY_KEYS } from "@/features/grading/api";
 import { filterNavigation, isActivePath, NAVIGATION, type NavGroup } from "@/lib/navigation";
@@ -110,8 +110,35 @@ function GroupLinks({
   const listRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLLIElement>(null);
   const hadActiveRef = useRef(false);
+  const prevActiveIdRef = useRef<string | null>(null);
+  const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
 
   const activeId = group.items.find((item) => isActivePath(item, pathname))?.id ?? null;
+
+  const place = useCallback((animate: boolean) => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return false;
+
+    const activeLink = list.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!activeLink || activeLink.offsetHeight === 0) {
+      indicator.style.opacity = "0";
+      delete list.dataset.measured;
+      return false;
+    }
+
+    const top = activeLink.offsetTop + 8;
+    const left = activeLink.offsetLeft;
+    const height = Math.max(0, activeLink.offsetHeight - 16);
+
+    indicator.dataset.ready = animate ? "true" : "false";
+    indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    indicator.style.height = `${height}px`;
+    indicator.style.opacity = "1";
+    list.dataset.measured = "true";
+    lastSizeRef.current = { width: list.offsetWidth, height: list.offsetHeight };
+    return true;
+  }, []);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -120,30 +147,35 @@ function GroupLinks({
 
     if (!activeId) {
       hadActiveRef.current = false;
+      prevActiveIdRef.current = null;
       indicator.dataset.ready = "false";
       indicator.style.opacity = "0";
       delete list.dataset.measured;
       return;
     }
 
-    const activeLink = list.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!activeLink || activeLink.offsetHeight === 0) {
-      indicator.style.opacity = "0";
-      delete list.dataset.measured;
-      return;
+    const shouldAnimate = hadActiveRef.current && prevActiveIdRef.current !== activeId;
+    if (place(shouldAnimate)) {
+      hadActiveRef.current = true;
     }
+    prevActiveIdRef.current = activeId;
+  }, [activeId, place]);
 
-    const top = activeLink.offsetTop + 8;
-    const left = activeLink.offsetLeft;
-    const height = Math.max(0, activeLink.offsetHeight - 16);
-
-    indicator.dataset.ready = hadActiveRef.current ? "true" : "false";
-    indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-    indicator.style.height = `${height}px`;
-    indicator.style.opacity = "1";
-    list.dataset.measured = "true";
-    hadActiveRef.current = true;
-  }, [activeId]);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const prev = lastSizeRef.current;
+      const width = list.offsetWidth;
+      const height = list.offsetHeight;
+      if (prev && prev.width === width && prev.height === height) return;
+      if (place(false)) {
+        hadActiveRef.current = true;
+      }
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [place]);
 
   return (
     <ul ref={listRef} className={styles.tree} aria-label={label}>
