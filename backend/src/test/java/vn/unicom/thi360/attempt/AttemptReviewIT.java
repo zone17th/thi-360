@@ -473,10 +473,14 @@ class AttemptReviewIT extends AbstractAttemptDsIT {
                                             null,
                                             null),
                                     new QuestionBody.ChildQuestion(
-                                            QuestionType.ESSAY,
-                                            "<p>Câu con tự luận</p>",
-                                            new QuestionBody.EssayBody(
-                                                    QuestionType.ESSAY, "<p>Hướng dẫn chấm</p>", List.of(), null, 50),
+                                            QuestionType.SINGLE_CHOICE,
+                                            "<p>Câu con tạm chờ chuyển tự luận lịch sử</p>",
+                                            new QuestionBody.SingleChoiceBody(
+                                                    QuestionType.SINGLE_CHOICE,
+                                                    List.of(
+                                                            new QuestionBody.ChoiceOption("e1", "<p>A</p>", true),
+                                                            new QuestionBody.ChoiceOption("e2", "<p>B</p>", false)),
+                                                    true),
                                             "<p>Lời giải tự luận</p>",
                                             null,
                                             null,
@@ -493,6 +497,26 @@ class AttemptReviewIT extends AbstractAttemptDsIT {
             assertThat(childIds).hasSize(2);
             UUID mcChildQId = childIds.get(0);
             UUID essayChildQId = childIds.get(1);
+
+            // UNI-3111 disallows creating new QUESTION_SET with ESSAY children via API; seed the legacy ESSAY
+            // child via JDBC so review rendering of historical attempts remains covered during PENDING_REVIEW.
+            String essayBodyJson = objectMapper.writeValueAsString(
+                    new QuestionBody.EssayBody(QuestionType.ESSAY, "<p>Hướng dẫn chấm</p>", List.of(), null, 50));
+            jdbc.update(
+                    "UPDATE questionbank.question SET type = 'ESSAY', content_text = 'Câu con tự luận' WHERE id = ?",
+                    essayChildQId);
+            jdbc.update(
+                    """
+                    UPDATE questionbank.question_version
+                    SET snapshot = jsonb_set(
+                            jsonb_set(
+                                jsonb_set(snapshot, '{content}', to_jsonb('<p>Câu con tự luận</p>'::text)),
+                                '{solution}', to_jsonb('<p>Lời giải tự luận</p>'::text)),
+                            '{body}', ?::jsonb)
+                    WHERE question_id = ? AND version_no = 1
+                    """,
+                    essayBodyJson,
+                    essayChildQId);
 
             UUID examId = AttemptTestFixtures.dsExamId(jdbc, "DS-HSA-PART-MATH-MINI");
             var serving = publishedExamPort.findServing(examId).orElseThrow();

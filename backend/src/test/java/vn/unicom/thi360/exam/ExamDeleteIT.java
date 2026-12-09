@@ -163,8 +163,8 @@ class ExamDeleteIT extends AbstractIntegrationTest {
         // 4. Đã giao cho lớp (commerce.class_exam_assignment)
         UUID withClassId = insertDraftRow("DEL-CLS-" + suffix);
         jdbc.update(
-                "INSERT INTO commerce.class_exam_assignment (id, class_id, exam_id, exam_version_no, exam_code, exam_name, attempts_granted, result_view, status, assigned_by, assigned_at, updated_at, version) "
-                        + "VALUES (?, ?, ?, 1, ?, 'Class Exam', 1, 'SCORE', 'ACTIVE', ?, now(), now(), 0)",
+                "INSERT INTO commerce.class_exam_assignment (id, class_id, exam_id, exam_version_no, exam_code, exam_name, attempts_granted, status, assigned_by, assigned_at, updated_at, version) "
+                        + "VALUES (?, ?, ?, 1, ?, 'Class Exam', 1, 'ACTIVE', ?, now(), now(), 0)",
                 UUID.randomUUID(), UUID.randomUUID(), withClassId, "DEL-CLS-" + suffix, UUID.randomUUID());
 
         // 5. Đang nằm trong bộ đề (commerce.bundle + bundle_item)
