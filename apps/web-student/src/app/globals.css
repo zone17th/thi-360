@@ -161,28 +161,32 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .student-fade-in {
-    animation: student-fade-in var(--duration-fast) var(--ease-out) both;
+    animation: student-fade-in var(--duration-fast) var(--ease-out) backwards;
   }
 
   .student-expand-grid {
-    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
   }
 
   .student-list-item {
-    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
     transition:
       grid-template-rows var(--duration-fast) var(--ease-in),
       opacity var(--duration-fast) var(--ease-in);
   }
 
+  .student-list-item[data-removing="true"] {
+    animation: none;
+  }
+
   .student-progress-bar {
     transform-origin: left center;
-    animation: student-bar-grow var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+    animation: student-bar-grow var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
     transition: width var(--duration-spring-smooth) var(--ease-spring-smooth);
   }
 
   .student-success-pop {
-    animation: student-success-pop var(--duration-spring-bouncy) var(--ease-spring-bouncy) both;
+    animation: student-success-pop var(--duration-spring-bouncy) var(--ease-spring-bouncy) backwards;
   }
 
   .student-score-countup[data-counting="true"] {

@@ -663,13 +663,14 @@ function EmailSection({
 
       {changing && (
         <div className="student-expand-grid">
-          <form
-            id={changeId}
-            noValidate
-            aria-labelledby={`${changeId}-title`}
-            onSubmit={changeForm.handleSubmit(onChangeSubmit)}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
-          >
+          <div>
+            <form
+              id={changeId}
+              noValidate
+              aria-labelledby={`${changeId}-title`}
+              onSubmit={changeForm.handleSubmit(onChangeSubmit)}
+              className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
+            >
           <h3 id={`${changeId}-title`} className="text-title font-semibold text-text">
             {t("changeTitle")}
           </h3>
@@ -724,7 +725,8 @@ function EmailSection({
           {secondsLeft > 0 && secondsLeft < LONG_COOLDOWN_SECONDS && (
             <p className="text-body text-text-muted tabular-nums">{t("sendCodeIn", { time: formatClock(secondsLeft) })}</p>
           )}
-          </form>
+            </form>
+          </div>
         </div>
       )}
 

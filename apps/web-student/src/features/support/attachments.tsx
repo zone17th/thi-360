@@ -4,6 +4,22 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { type SupportApi, supportError, validFile } from "./submission";
 
+const FALLBACK_FAST_DURATION_MS = 150;
+
+function readFastDurationMs(): number {
+  if (typeof window === "undefined" || typeof document === "undefined") return FALLBACK_FAST_DURATION_MS;
+  const raw = window.getComputedStyle(document.documentElement).getPropertyValue("--duration-fast").trim();
+  if (raw.endsWith("ms")) {
+    const ms = Number.parseFloat(raw);
+    return Number.isFinite(ms) && ms > 0 ? ms : FALLBACK_FAST_DURATION_MS;
+  }
+  if (raw.endsWith("s")) {
+    const s = Number.parseFloat(raw);
+    return Number.isFinite(s) && s > 0 ? s * 1000 : FALLBACK_FAST_DURATION_MS;
+  }
+  return FALLBACK_FAST_DURATION_MS;
+}
+
 type Upload = Awaited<ReturnType<SupportApi["putMySupportUpload"]>>;
 export type Attachment = { key: string; name: string; state: Upload["state"] | "UNKNOWN"; fileId?: string };
 export function Attachments({ api, intentKey, files, update, authorize, disabled, onBusy, denied }: {
@@ -28,7 +44,7 @@ export function Attachments({ api, intentKey, files, update, authorize, disabled
           typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         if (!reduced) {
           setRemovingKey(row.key);
-          await new Promise((resolve) => window.setTimeout(resolve, 150));
+          await new Promise((resolve) => window.setTimeout(resolve, readFastDurationMs()));
           setRemovingKey((k) => (k === row.key ? null : k));
         }
         update(current.filter(f => f.key !== row.key));
@@ -67,10 +83,12 @@ export function Attachments({ api, intentKey, files, update, authorize, disabled
       }} />
     {error && <p role="alert">{t(error)}</p>}
     <ul className="grid gap-2">{files.map(row => <li key={row.key} data-removing={removingKey === row.key ? "true" : undefined} className="student-list-item">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
-        <span className="min-w-0 wrap-anywhere">{row.name}</span><span role="status">{t(row.state)}</span>
-        {row.state !== "READY" && <Button disabled={disabled} variant="secondary" type="button" onClick={() => void act(row, "check")}>{t("check")}</Button>}
-        <Button disabled={disabled} variant="link" type="button" onClick={() => void act(row, "remove")}>{t("remove")}</Button>
+      <div>
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
+          <span className="min-w-0 wrap-anywhere">{row.name}</span><span role="status">{t(row.state)}</span>
+          {row.state !== "READY" && <Button disabled={disabled} variant="secondary" type="button" onClick={() => void act(row, "check")}>{t("check")}</Button>}
+          <Button disabled={disabled} variant="link" type="button" onClick={() => void act(row, "remove")}>{t("remove")}</Button>
+        </div>
       </div>
     </li>)}</ul>
   </section>;
