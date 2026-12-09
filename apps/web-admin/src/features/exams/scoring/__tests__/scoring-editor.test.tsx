@@ -112,7 +112,6 @@ function thptqgMathScoring(): ExamScoring {
         questionCount: 22,
         actualTotal: 10,
         targetScale: 10,
-        irt: false,
         scaleMatch: true,
         hasOverride: true,
         needsReview: false,
@@ -601,9 +600,30 @@ describe("ScoringEditor 3-column UI (UNI-1744 v2)", () => {
           ruleTemplateName: null,
           status: "UNDEFINED",
           source: null,
-          usedByUnitCount: 0,
+          usedByUnitCount: 1,
           overriddenUnitCount: 0,
           revision: 1,
+        },
+      ],
+      cells: [
+        ...base.cells,
+        {
+          ...base.cells[0]!,
+          cellKey: "p4|TOAN|CLOZE",
+          partId: "p4",
+          partName: "Part IV",
+          partOrder: 4,
+          blockIds: ["b4"],
+          questionType: "CLOZE",
+          requiredCount: 2,
+          onPaperCount: 2,
+          unitsPerQuestion: null,
+          effectiveRule: cloze,
+          defaultRule: cloze,
+          maxPerQuestion: null,
+          cellMax: null,
+          status: "UNDEFINED",
+          overridden: false,
         },
       ],
     };
@@ -636,5 +656,29 @@ describe("ScoringEditor 3-column UI (UNI-1744 v2)", () => {
     const fixedSelect = within(cellDrawer).getByRole("combobox", { name: "Số ý mỗi câu" });
     expect(fixedSelect).toBeDisabled();
     expect(fixedSelect).toHaveTextContent("4 ý");
+  });
+
+  it("hiển thị quy tắc mặc định đúng theo dữ liệu backend và không có lựa chọn IRT trong ngăn sửa", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ScoringEditor exam={MOCK_EXAM} scoring={thptqgMathScoring()} canEdit onConflict={vi.fn()} onSaved={vi.fn()} />,
+    );
+
+    const defaultsCard = screen.getByTestId("scoring-kind-defaults");
+    expect(within(defaultsCard).getByTestId("edit-default-SINGLE_CHOICE")).toBeInTheDocument();
+    expect(within(defaultsCard).getByTestId("edit-default-TRUE_FALSE")).toBeInTheDocument();
+    expect(within(defaultsCard).getByTestId("edit-default-SHORT_ANSWER")).toBeInTheDocument();
+    expect(within(defaultsCard).queryByTestId("edit-default-ESSAY")).toBeNull();
+    expect(within(defaultsCard).getByText("Chính thức")).toBeInTheDocument();
+
+    // Mở ngăn sửa quy tắc câu chọn một đáp án: không còn phương thức IRT.
+    await user.click(screen.getByTestId("edit-cell-SINGLE_CHOICE"));
+    const drawer = screen.getByTestId("scoring-rule-drawer");
+    expect(within(drawer).queryByText(/IRT/i)).toBeNull();
+    const modeSelect = within(drawer).getByRole("combobox", { name: "Phương thức chấm" });
+    expect(modeSelect).toHaveTextContent("Điểm cố định mỗi câu");
+    await user.click(modeSelect);
+    expect(screen.getByRole("option", { name: "Điểm cố định mỗi câu" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /IRT/i })).toBeNull();
   });
 });
