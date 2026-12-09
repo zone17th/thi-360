@@ -357,6 +357,7 @@ public class CommerceTestFixtures {
 
     public void cleanup() {
         for (UUID userId : userIds) {
+            deleteRefundChainForUser(jdbc, userId);
             jdbc.update("""
                     DELETE FROM commerce.payment_event
                     WHERE payment_id IN (
@@ -397,6 +398,7 @@ public class CommerceTestFixtures {
             jdbc.update("DELETE FROM shared.email_message WHERE user_id = ?", userId);
         }
         for (UUID orderId : orderIds) {
+            deleteRefundChainForOrder(jdbc, orderId);
             jdbc.update("DELETE FROM commerce.payment_event WHERE payment_id IN (SELECT id FROM commerce.payment WHERE order_id = ?)", orderId);
             jdbc.update("DELETE FROM commerce.payment WHERE order_id = ?", orderId);
             jdbc.update("DELETE FROM commerce.order_history WHERE order_id = ?", orderId);
@@ -485,6 +487,7 @@ public class CommerceTestFixtures {
         if (orderId == null) {
             return;
         }
+        deleteRefundChainForOrder(jdbc, orderId);
         jdbc.update("DELETE FROM commerce.payment_event WHERE payment_id IN (SELECT id FROM commerce.payment WHERE order_id = ?)", orderId);
         jdbc.update("DELETE FROM commerce.payment WHERE order_id = ?", orderId);
         jdbc.update("DELETE FROM commerce.order_history WHERE order_id = ?", orderId);
@@ -500,6 +503,7 @@ public class CommerceTestFixtures {
         if (userId == null) {
             return;
         }
+        deleteRefundChainForUser(jdbc, userId);
         jdbc.update("""
                 DELETE FROM commerce.payment_event
                 WHERE payment_id IN (
@@ -533,6 +537,92 @@ public class CommerceTestFixtures {
         jdbc.update("DELETE FROM commerce.entitlement WHERE user_id = ?", userId);
         jdbc.update("UPDATE commerce.purchase_order SET replaced_by_order_id = NULL WHERE user_id = ?", userId);
         jdbc.update("DELETE FROM commerce.purchase_order WHERE user_id = ?", userId);
+    }
+
+    private static void deleteRefundChainForOrder(JdbcTemplate jdbc, UUID orderId) {
+        jdbc.update("DELETE FROM commerce.refund_credit_verification WHERE order_id = ?", orderId);
+        jdbc.update("""
+                DELETE FROM commerce.verified_manual_settlement
+                WHERE decision_id IN (
+                    SELECT d.id FROM commerce.refund_decision d
+                    JOIN commerce.payment p ON p.id = d.payment_id
+                    WHERE p.order_id = ?
+                )
+                """, orderId);
+        jdbc.update("DELETE FROM commerce.refund WHERE order_id = ?", orderId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_decision_ticket
+                WHERE decision_id IN (
+                    SELECT d.id FROM commerce.refund_decision d
+                    JOIN commerce.payment p ON p.id = d.payment_id
+                    WHERE p.order_id = ?
+                )
+                """, orderId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_decision
+                WHERE payment_id IN (SELECT id FROM commerce.payment WHERE order_id = ?)
+                """, orderId);
+        jdbc.update("""
+                DELETE FROM commerce.verified_refund_claim
+                WHERE payment_id IN (SELECT id FROM commerce.payment WHERE order_id = ?)
+                """, orderId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_source_finding
+                WHERE payment_id IN (SELECT id FROM commerce.payment WHERE order_id = ?)
+                """, orderId);
+    }
+
+    private static void deleteRefundChainForUser(JdbcTemplate jdbc, UUID userId) {
+        jdbc.update("""
+                DELETE FROM commerce.refund_credit_verification
+                WHERE order_id IN (SELECT id FROM commerce.purchase_order WHERE user_id = ?)
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.verified_manual_settlement
+                WHERE decision_id IN (
+                    SELECT d.id FROM commerce.refund_decision d
+                    JOIN commerce.payment p ON p.id = d.payment_id
+                    JOIN commerce.purchase_order o ON o.id = p.order_id
+                    WHERE o.user_id = ?
+                )
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.refund
+                WHERE order_id IN (SELECT id FROM commerce.purchase_order WHERE user_id = ?)
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_decision_ticket
+                WHERE decision_id IN (
+                    SELECT d.id FROM commerce.refund_decision d
+                    JOIN commerce.payment p ON p.id = d.payment_id
+                    JOIN commerce.purchase_order o ON o.id = p.order_id
+                    WHERE o.user_id = ?
+                )
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_decision
+                WHERE payment_id IN (
+                    SELECT p.id FROM commerce.payment p
+                    JOIN commerce.purchase_order o ON o.id = p.order_id
+                    WHERE o.user_id = ?
+                )
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.verified_refund_claim
+                WHERE payment_id IN (
+                    SELECT p.id FROM commerce.payment p
+                    JOIN commerce.purchase_order o ON o.id = p.order_id
+                    WHERE o.user_id = ?
+                )
+                """, userId);
+        jdbc.update("""
+                DELETE FROM commerce.refund_source_finding
+                WHERE payment_id IN (
+                    SELECT p.id FROM commerce.payment p
+                    JOIN commerce.purchase_order o ON o.id = p.order_id
+                    WHERE o.user_id = ?
+                )
+                """, userId);
     }
 
     public static String shortToken() {

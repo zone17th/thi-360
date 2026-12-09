@@ -87,6 +87,7 @@ public final class VerifiedRefundClaimFixture {
 
     public void cleanup() {
         for (UUID payment : payments) {
+            db.update("DELETE FROM commerce.refund_credit_verification WHERE payment_id=?", payment);
             db.update("DELETE FROM commerce.verified_manual_settlement WHERE decision_id IN "
                     + "(SELECT id FROM commerce.refund_decision WHERE payment_id=?)", payment);
             db.update("DELETE FROM commerce.refund WHERE payment_id=?", payment);

@@ -68,7 +68,6 @@ class LateSuccessConcurrencyIT extends AbstractIntegrationTest {
     @AfterEach
     void tearDown() {
         claims.cleanup();
-        jdbc.update("DELETE FROM commerce.refund");
         fixtures.cleanup();
     }
 

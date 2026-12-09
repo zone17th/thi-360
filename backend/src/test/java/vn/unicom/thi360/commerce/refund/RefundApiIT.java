@@ -75,7 +75,6 @@ class RefundApiIT extends AbstractIntegrationTest {
     void tearDown() {
         Mockito.reset(vnpayGateway);
         claims.cleanup();
-        cleanRefundData();
         fixtures.cleanup();
     }
 
@@ -542,9 +541,5 @@ class RefundApiIT extends AbstractIntegrationTest {
                 transactionStatus,
                 "Refund test",
                 raw);
-    }
-
-    private void cleanRefundData() {
-        jdbc.update("DELETE FROM commerce.refund WHERE order_id IN (SELECT id FROM commerce.purchase_order)");
     }
 }
