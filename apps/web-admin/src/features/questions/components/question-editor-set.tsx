@@ -1,8 +1,8 @@
 "use client";
 
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
-import { Button, Chip, cn, FormField, IconButton, Label } from "@thi360/ui";
-import { ChevronDown, ChevronUp, Pencil, Plus } from "lucide-react";
+import { Button, Chip, cn, CollapsibleChevron, ExpandablePanel, FormField, IconButton, Label, useListFlip } from "@thi360/ui";
+import { Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { get, useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form";
@@ -30,8 +30,13 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
   const announce = useAnnounce();
   const groupId = useId();
   const addGroupRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const { control, getValues, setValue } = useFormContext<QuestionEditorValues>();
   const { fields, append, remove, move } = useFieldArray({ control, name: "children", keyName: "rowKey" });
+  useListFlip(
+    listRef,
+    fields.map((field) => field.rowKey),
+  );
   const children = useWatch({ control, name: "children" }) ?? [];
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groupError = useEditorError("children");
@@ -75,10 +80,11 @@ export function QuestionSetEditor({ reference }: { reference: ContentReference }
       <p className="text-body text-text-muted">{t("hint")}</p>
       <GroupError id={`${groupId}-error`} message={groupError} />
       <BlankNumbering items={children} onEditChild={openChild} />
-      <ol className="m-0 flex list-none flex-col gap-3 p-0">
+      <ol ref={listRef} className="m-0 flex list-none flex-col gap-3 p-0">
         {fields.map((field, index) => (
           <ChildCard
             key={field.rowKey}
+            flipKey={field.rowKey}
             anchorId={`${groupId}-child-${index}`}
             index={index}
             reference={reference}
@@ -206,6 +212,7 @@ function BlankNumbering({ items, onEditChild }: { items: EditorChild[]; onEditCh
 
 function ChildCard({
   anchorId,
+  flipKey,
   index,
   count,
   child,
@@ -216,6 +223,7 @@ function ChildCard({
   onRemove,
 }: {
   anchorId: string;
+  flipKey: string;
   index: number;
   count: number;
   child: EditorChild;
@@ -242,6 +250,7 @@ function ChildCard({
   return (
     <li
       id={anchorId}
+      data-flip-key={flipKey}
       className={cn(
         "flex flex-col gap-3 rounded-lg border bg-surface p-3",
         hasError ? "border-danger" : "border-border",
@@ -274,7 +283,7 @@ function ChildCard({
             aria-label={open ? t("collapse", { number }) : t("expand", { number })}
             aria-expanded={open}
             aria-controls={`${cardId}-body`}
-            icon={open ? <ChevronUp /> : <ChevronDown />}
+            icon={<CollapsibleChevron open={open} />}
             aria-disabled={hasError || undefined}
             tooltip={hasError ? t("cannotCollapse") : undefined}
             onClick={onToggle}
@@ -282,8 +291,8 @@ function ChildCard({
           <RowActions index={index} count={count} name={t("childName", { number })} onMove={onMove} onRemove={onRemove} />
         </div>
       </div>
-      <div id={`${cardId}-body`} hidden={!open} className="flex flex-col gap-4">
-        {open && (
+      <ExpandablePanel id={`${cardId}-body`} open={open} keepMounted={false} className="flex flex-col gap-4">
+        {() => (
           <>
             <div className="flex flex-col gap-1.5">
               <Label id={`${cardId}-content-label`} htmlFor={`${cardId}-content`} required>
@@ -324,7 +333,7 @@ function ChildCard({
             <ChildClassification index={index} reference={reference} />
           </>
         )}
-      </div>
+      </ExpandablePanel>
     </li>
   );
 }

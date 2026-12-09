@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, cn, IconButton } from "@thi360/ui";
+import { Badge, Button, cn, IconButton, useListFlip } from "@thi360/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Copy, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -141,6 +141,12 @@ export function RowListForm({
     document.addEventListener(MAPID_RULE_TARGET_EVENT, onRule);
     return () => document.removeEventListener(MAPID_RULE_TARGET_EVENT, onRule);
   }, []);
+
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  useListFlip(
+    tbodyRef,
+    section.blocks.map((block) => block.id),
+  );
 
   if (!entry) return null;
 
@@ -397,7 +403,7 @@ export function RowListForm({
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody ref={tbodyRef}>
                   {section.blocks.map((block, index) => {
                     const segment = segmentOf(block);
                     const previous = index > 0 ? segmentOf(section.blocks[index - 1]!) : null;
@@ -426,7 +432,14 @@ export function RowListForm({
                             </td>
                           </tr>
                         )}
-                        <tr data-form-row={block.id} className={isOpen ? "bg-primary-50/70" : "hover:bg-subtle/35"}>
+                        <tr
+                          data-form-row={block.id}
+                          data-flip-key={block.id}
+                          className={cn(
+                            "transition-colors duration-(--duration-fast) ease-(--ease-out)",
+                            isOpen ? "bg-primary-50/70" : "hover:bg-subtle/35",
+                          )}
+                        >
                           <td className={cn(rowBorder, "px-2.5 py-2.5 align-top text-caption whitespace-nowrap tabular-nums text-text-secondary")}>
                             {block.positionRange ? t("table.range", { from: block.positionRange.from, to: block.positionRange.to, same: block.positionRange.from === block.positionRange.to ? "yes" : "no" }) : index + 1}
                           </td>
@@ -571,7 +584,7 @@ export function RowListForm({
                         {isOpen && editing && editingIndex >= 0 && (
                           <tr data-form-row-editor-row={block.id}>
                             <td colSpan={columns} className="border-b border-border bg-subtle/35 p-0">
-                              <div className={cn(FRAME_WIDE_CELL, "p-3 sm:p-4")}>
+                              <div className={cn(FRAME_WIDE_CELL, "admin-subrow-in p-3 sm:p-4")}>
                                 <RowEditor
                                   key={editing.id}
                                   block={editing}

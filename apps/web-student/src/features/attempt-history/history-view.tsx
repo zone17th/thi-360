@@ -21,6 +21,7 @@ import {
   type StatusTone,
 } from "@thi360/ui";
 import {
+  ChevronDown,
   Search,
   SearchX,
   ShieldCheck,
@@ -537,7 +538,7 @@ export function AttemptHistoryView({
                       aria-label={t("examFilterClear")}
                       onClick={() => updateQuery({ examId: "", page: 1 })}
                       className={cn(
-                        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface hover:text-text after:absolute after:-inset-2.5",
+                        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-surface hover:text-text motion-reduce:transition-none after:absolute after:-inset-2.5",
                         focusRing,
                       )}
                     >
@@ -682,7 +683,7 @@ export function AttemptHistoryView({
                 ref={containerRef}
                 aria-busy={historyQuery.isPlaceholderData || undefined}
                 className={cn(
-                  "flex min-w-0 flex-col gap-4 transition-opacity duration-150 motion-reduce:transition-none",
+                  "motion-safe:animate-content-in flex min-w-0 flex-col gap-4 transition-opacity duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
                   historyQuery.isPlaceholderData && "opacity-60",
                 )}
               >

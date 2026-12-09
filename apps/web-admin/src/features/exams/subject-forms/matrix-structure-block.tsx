@@ -14,10 +14,11 @@ import {
   Select,
   StatusChip,
   Switch,
+  useListFlip,
 } from "@thi360/ui";
 import { ArrowDown, ArrowUp, ChevronDown, Info, Plus, RotateCcw, Shuffle, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { QuestionType } from "@/features/content/types";
 import { ratePercent } from "../allocation";
 import { formatNumberText, parseNumberText, parsePercentText } from "../components/block-number-input";
@@ -467,6 +468,12 @@ export function MatrixStructureBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBlocks, reference.questionTypes, t]);
 
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  useListFlip(
+    tbodyRef,
+    activeBlocks.map((block) => block.id),
+  );
+
   const allocated = structure.total;
   const targetTotal = total ?? allocated;
   const diff = allocated - targetTotal;
@@ -500,7 +507,7 @@ export function MatrixStructureBlock({
           <div
             title={t("mixSwitchHint")}
             className={cn(
-              "inline-flex min-h-9 items-center gap-2 rounded-lg border px-2.5 py-1 transition-colors",
+              "inline-flex min-h-9 items-center gap-2 rounded-lg border px-2.5 py-1 transition-colors duration-(--duration-fast) ease-(--ease-out)",
               mixed ? "border-primary/40 bg-primary-subtle text-primary" : "border-border bg-surface text-text-secondary",
             )}
           >
@@ -560,7 +567,7 @@ export function MatrixStructureBlock({
         data-testid="matrix-shuffle-banner"
         data-mixed={mixed ? "true" : "false"}
         className={cn(
-          "flex items-start gap-2.5 border-b px-4 py-2.5 text-caption",
+          "flex items-start gap-2.5 border-b px-4 py-2.5 text-caption transition-colors duration-(--duration-fast) ease-(--ease-out)",
           mixed ? "border-info/30 bg-info-bg text-text" : "border-border bg-surface text-text-secondary",
         )}
       >
@@ -608,7 +615,7 @@ export function MatrixStructureBlock({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-border">
+          <tbody ref={tbodyRef} className="divide-y divide-border">
             {activeBlocks.map((block, index) => {
               const effectiveType: QuestionType = block.questionType ?? "SINGLE_CHOICE";
               const isSet = effectiveType === "QUESTION_SET";
@@ -631,7 +638,12 @@ export function MatrixStructureBlock({
               const setSizeField = MATRIX_FIELDS.rowSetSize(block.id);
 
               return (
-                <tr key={block.id} data-matrix-row={block.id} className="hover:bg-subtle/20">
+                <tr
+                  key={block.id}
+                  data-matrix-row={block.id}
+                  data-flip-key={block.id}
+                  className="transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-subtle/20"
+                >
                   {/* Cột 1: Vị trí câu */}
                   <td className="px-3 py-2.5 align-top whitespace-nowrap">
                     {mixed ? (

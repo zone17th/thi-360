@@ -2,9 +2,9 @@
 import { useId, useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getReportDictionary, ReportHttpError } from "@thi360/api-client";
-import { Button, Card, DetailHeader, NavTabs, NavTab, PageHeader } from "@thi360/ui";
+import { Button, Card, CollapsibleChevron, DetailHeader, ExpandablePanel, NavTabs, NavTab, PageHeader } from "@thi360/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight, Printer, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, Printer, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/features/session/session-provider";
@@ -333,12 +333,12 @@ function BoardContent({
                 <Button type="button" variant="secondary" aria-expanded={advancedOpen} aria-controls={advancedId}
                   onClick={() => setAdvancedOpen(open => !open)}>
                   <SlidersHorizontal aria-hidden="true" />{t("dimensions")}
-                  {advancedOpen ? <ChevronUp aria-hidden="true"/> : <ChevronDown aria-hidden="true"/>}
+                  <CollapsibleChevron open={advancedOpen} />
                 </Button>
               )}
             </div>
             {(group==="EXAM_LEARNING"||group==="COMMERCE")&&
-              <div id={advancedId} hidden={!advancedOpen} className="border-t border-border">
+              <ExpandablePanel id={advancedId} open={advancedOpen} className="border-t border-border">
                 <div className={FILTER_FORM+" mt-3"}>
                   {(group==="COMMERCE"?["voucherId","productId","productVersionId","examId","subjectId"]:["productVersionId","examId","subjectId"]).map(k=>
                     <FilterInput key={k} label={t(k)} value={extra[k]??""} pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
@@ -349,7 +349,7 @@ function BoardContent({
                     options={[{value:"",label:t("all")},...["FULL","SECTION","SUBJECT","TOPIC"].map(value=>({value,label:t(value)}))]}/>
                   <FilterInput label={t("status")} value={extra.status??""} pattern="[A-Z][A-Z0-9_]{0,39}" onChange={e=>setExtra({...extra,status:e.target.value})}/>
                 </div>
-              </div>}
+              </ExpandablePanel>}
           </form>
         </Card>
       )}

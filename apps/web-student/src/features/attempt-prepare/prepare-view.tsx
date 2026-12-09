@@ -658,7 +658,7 @@ function PopulatedPrepareContent({
   const grantSourceLabel = formatGrantSource();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="motion-safe:animate-content-in flex flex-col gap-6">
       <Breadcrumb
         aria-label={t("breadcrumbLabel")}
         linkComponent={Link}
@@ -736,7 +736,7 @@ function PopulatedPrepareContent({
                         <label
                           key={code}
                           className={cn(
-                            "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 transition-colors duration-150 motion-reduce:transition-none",
+                            "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 transition-colors duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
                             checked
                               ? "border-2 border-primary-600 bg-primary-50"
                               : "border-border bg-surface hover:border-border-strong",

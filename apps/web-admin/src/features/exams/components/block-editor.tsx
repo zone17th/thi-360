@@ -605,7 +605,7 @@ export function BlockEditor({
 
       <details className="group rounded-md border border-border">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-label font-semibold text-text">
-          <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+          <ChevronRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-(--duration-spring-smooth) motion-safe:ease-(--ease-spring-smooth) group-open:rotate-90 motion-reduce:transition-none" />
           {t("ownMatrix")}
           <span className="text-caption font-normal text-text-muted">
             {block.matrix === null ? t("ownMatrixNone") : t("ownMatrixSet")}
