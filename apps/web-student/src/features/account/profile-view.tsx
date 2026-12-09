@@ -149,7 +149,7 @@ function ProfileContent({
   const deletionT = useTranslations("account.deletion");
 
   return (
-    <>
+    <div className="student-fade-in flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-h1 font-bold text-text">{t("title")}</h1>
         <p className="text-body text-text-muted">{t("intro")}</p>
@@ -204,7 +204,7 @@ function ProfileContent({
           </Button>
         </section>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -298,7 +298,7 @@ function AvatarCard({
       <div className="flex flex-wrap justify-center gap-2">
         <label
           className={cn(
-            "relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-primary-200 bg-surface px-4 text-label font-semibold text-primary-800 transition-colors duration-150 hover:bg-primary-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-600",
+            "relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-primary-200 bg-surface px-4 text-label font-semibold text-primary-800 transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-primary-50 motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-600",
             busy && "pointer-events-none opacity-60",
           )}
         >
@@ -662,13 +662,14 @@ function EmailSection({
       </div>
 
       {changing && (
-        <form
-          id={changeId}
-          noValidate
-          aria-labelledby={`${changeId}-title`}
-          onSubmit={changeForm.handleSubmit(onChangeSubmit)}
-          className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
-        >
+        <div className="student-expand-grid">
+          <form
+            id={changeId}
+            noValidate
+            aria-labelledby={`${changeId}-title`}
+            onSubmit={changeForm.handleSubmit(onChangeSubmit)}
+            className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
+          >
           <h3 id={`${changeId}-title`} className="text-title font-semibold text-text">
             {t("changeTitle")}
           </h3>
@@ -723,7 +724,8 @@ function EmailSection({
           {secondsLeft > 0 && secondsLeft < LONG_COOLDOWN_SECONDS && (
             <p className="text-body text-text-muted tabular-nums">{t("sendCodeIn", { time: formatClock(secondsLeft) })}</p>
           )}
-        </form>
+          </form>
+        </div>
       )}
 
       {profile.pendingEmail && (
