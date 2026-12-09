@@ -28,10 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 
 /**
  * Single source of truth for Thi360 motion tokens on Android (UNI-3089 / UNI-3094).
@@ -66,7 +64,6 @@ object Thi360Motion {
     const val ICON_BUTTON_PRESSED_SCALE = 0.92f
     const val DIALOG_ENTER_SCALE = 0.96f
     const val CLEAR_BUTTON_HIDDEN_SCALE = 0.6f
-    val SwitchThumbPressStretch: Dp = 4.dp
 
     // Navigation horizontal slide fractions (subtle spatial continuity)
     const val NAV_ENTER_SLIDE_DIVISOR = 6

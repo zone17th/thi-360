@@ -77,31 +77,54 @@ class MotionComponentsTest {
 
     @Test
     fun expandableSectionOpensAndClosesInNormalAndReducedMotion() {
-        var expanded by mutableStateOf(false)
+        var expandedNormal by mutableStateOf(false)
+        var expandedReduced by mutableStateOf(false)
         composeRule.setContent {
-            Thi360Theme(reducedMotion = false) {
-                Column {
-                    Thi360TextButton(
-                        onClick = { expanded = !expanded },
-                        modifier = Modifier.testTag("toggle"),
-                    ) {
-                        Text("Toggle")
+            Column {
+                Thi360Theme(reducedMotion = false) {
+                    Column {
+                        Thi360TextButton(
+                            onClick = { expandedNormal = !expandedNormal },
+                            modifier = Modifier.testTag("toggle_normal"),
+                        ) {
+                            Text("Toggle normal")
+                        }
+                        Thi360ExpandableSection(visible = expandedNormal) {
+                            Text("Expanded Body", modifier = Modifier.testTag("body_normal"))
+                        }
                     }
-                    Thi360ExpandableSection(visible = expanded) {
-                        Text("Expanded Body", modifier = Modifier.testTag("body"))
+                }
+                Thi360Theme(reducedMotion = true) {
+                    Column {
+                        Thi360TextButton(
+                            onClick = { expandedReduced = !expandedReduced },
+                            modifier = Modifier.testTag("toggle_reduced"),
+                        ) {
+                            Text("Toggle reduced")
+                        }
+                        Thi360ExpandableSection(visible = expandedReduced) {
+                            Text("Expanded Reduced", modifier = Modifier.testTag("body_reduced"))
+                        }
                     }
                 }
             }
         }
 
-        composeRule.onNodeWithTag("body").assertDoesNotExist()
-        composeRule.onNodeWithTag("toggle").performClick()
+        composeRule.onNodeWithTag("body_normal").assertDoesNotExist()
+        composeRule.onNodeWithTag("toggle_normal").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("body").assertIsDisplayed()
+        composeRule.onNodeWithTag("body_normal").assertIsDisplayed()
+        composeRule.onNodeWithTag("toggle_normal").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("body_normal").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("toggle").performClick()
+        composeRule.onNodeWithTag("body_reduced").assertDoesNotExist()
+        composeRule.onNodeWithTag("toggle_reduced").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("body").assertDoesNotExist()
+        composeRule.onNodeWithTag("body_reduced").assertIsDisplayed()
+        composeRule.onNodeWithTag("toggle_reduced").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("body_reduced").assertDoesNotExist()
     }
 
     @Test
@@ -215,5 +238,81 @@ class MotionComponentsTest {
 
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Đã lưu thay đổi").assertIsDisplayed()
+    }
+
+    @Test
+    fun scoreCountUpSkipsWhenAlreadyAnimatedAndNotifiesOnFinish() {
+        composeRule.mainClock.autoAdvance = false
+        val target = BigDecimal("85.5")
+        var finishedCalls = 0
+        var alreadyAnimated by mutableStateOf(false)
+
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = false) {
+                val animated = rememberAnimatedScoreValue(
+                    targetScore = target,
+                    attemptKey = "attempt-once",
+                    alreadyAnimated = alreadyAnimated,
+                    onAnimationFinished = {
+                        finishedCalls++
+                        alreadyAnimated = true
+                    },
+                )
+                Text(
+                    text = animated.toPlainString(),
+                    modifier = Modifier.testTag("score_once"),
+                )
+            }
+        }
+
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals(1, finishedCalls)
+        assertTrue(alreadyAnimated)
+        composeRule.onNodeWithTag("score_once").assertTextEquals("85.5")
+    }
+
+    @Test
+    fun popInVisibilityAnimatesInitialAppearAndHidesCleanly() {
+        var visible by mutableStateOf(true)
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = false) {
+                Thi360PopInVisibility(
+                    visible = visible,
+                    animateOnInitialAppear = true,
+                ) {
+                    Text("Clear", modifier = Modifier.testTag("pop_clear"))
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("pop_clear").assertIsDisplayed()
+
+        visible = false
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("pop_clear").assertDoesNotExist()
+    }
+
+    @Test
+    fun switchTogglesCleanlyWithoutBlocking() {
+        var checked by mutableStateOf(false)
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = false) {
+                Thi360Switch(
+                    checked = checked,
+                    onCheckedChange = { checked = it },
+                    modifier = Modifier.testTag("motion_switch"),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("motion_switch").performClick()
+        composeRule.waitForIdle()
+        assertTrue(checked)
+
+        composeRule.onNodeWithTag("motion_switch").performClick()
+        composeRule.waitForIdle()
+        assertEquals(false, checked)
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandVertically
@@ -20,7 +21,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -53,15 +53,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import java.math.BigDecimal
 import java.math.RoundingMode
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
@@ -80,7 +81,7 @@ fun Modifier.thi360PressScale(
     val reducedMotion = Thi360Theme.reducedMotion
     val isPressed by interactionSource.collectIsPressedAsState()
     val targetScale = if (isPressed && enabled && !reducedMotion) pressedScale else 1f
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = targetScale,
         animationSpec = when {
             reducedMotion || !enabled -> snap()
@@ -90,8 +91,9 @@ fun Modifier.thi360PressScale(
         label = "thi360_press_scale",
     )
     return this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+        val s = scaleState.value
+        scaleX = s
+        scaleY = s
     }
 }
 
@@ -309,7 +311,7 @@ fun Modifier.thi360ChevronRotation(
     snappy: Boolean = false,
 ): Modifier {
     val reducedMotion = Thi360Theme.reducedMotion
-    val angle by animateFloatAsState(
+    val angleState = animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = when {
             reducedMotion -> snap()
@@ -319,7 +321,7 @@ fun Modifier.thi360ChevronRotation(
         label = "thi360_chevron_rotation",
     )
     return this.graphicsLayer {
-        rotationZ = angle
+        rotationZ = angleState.value
     }
 }
 
@@ -345,12 +347,17 @@ fun LazyItemScope.thi360AnimateItem(modifier: Modifier = Modifier): Modifier {
 fun Thi360PopInVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
+    animateOnInitialAppear: Boolean = false,
     label: String = "thi360_pop_in",
     content: @Composable () -> Unit,
 ) {
     val reducedMotion = Thi360Theme.reducedMotion
+    val visibleState = remember {
+        MutableTransitionState(if (animateOnInitialAppear) false else visible)
+    }
+    visibleState.targetState = visible
     AnimatedVisibility(
-        visible = visible,
+        visibleState = visibleState,
         modifier = modifier,
         enter = if (reducedMotion) {
             fadeIn(animationSpec = Thi360Motion.fast())
@@ -404,19 +411,6 @@ fun Modifier.thi360DialogEnter(): Modifier {
 }
 
 /**
- * Dialog surface entrance wrapper per spec §3.
- */
-@Composable
-fun Thi360DialogEnter(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(modifier = modifier.thi360DialogEnter()) {
-        content()
-    }
-}
-
-/**
  * Snackbar host per spec §3: slides in from bottom on `snappy` spring and exits faster
  * with `exitFast` (150 ms ease-in). Under reduced motion, fades only without vertical slide.
  */
@@ -450,8 +444,9 @@ fun Thi360AnimatedSnackbarHost(
 }
 
 /**
- * Switch wrapper per spec §3: smooth 150 ms track color transition and tactile horizontal
- * thumb stretch (~4 dp) while pressed, springing back with `snappy`. Zero geometry drift at rest.
+ * Switch wrapper per spec §3: animates track and border colors over 150 ms (`fast`) while
+ * preserving Material3 Switch's native thumb slide and press-widening without distorting the
+ * outer track. Zero geometry drift at rest.
  */
 @Composable
 fun Thi360Switch(
@@ -462,40 +457,37 @@ fun Thi360Switch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val reducedMotion = Thi360Theme.reducedMotion
-    val effectiveInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
-    val isPressed by effectiveInteractionSource.collectIsPressedAsState()
-    val density = LocalDensity.current
-    val stretchFactor = remember(density) {
-        // Material3 Switch track is 52 dp wide; +4 dp stretch corresponds to ~1.077x scaleX while pressed.
-        val stretchPx = with(density) { Thi360Motion.SwitchThumbPressStretch.toPx() }
-        val baseWidthPx = with(density) { 52f * density.density }
-        if (baseWidthPx > 0f) 1f + (stretchPx / baseWidthPx) else 1.075f
-    }
-    val scaleXAnim by animateFloatAsState(
-        targetValue = if (isPressed && enabled && !reducedMotion) stretchFactor else 1f,
-        animationSpec = when {
-            reducedMotion || !enabled -> snap()
-            isPressed -> Thi360Motion.instant()
-            else -> Thi360Motion.snappy()
-        },
-        label = "thi360_switch_stretch",
+    val animatedTrackColor by animateColorAsState(
+        targetValue = if (checked) colors.checkedTrackColor else colors.uncheckedTrackColor,
+        animationSpec = Thi360Motion.fast(),
+        label = "thi360_switch_track",
+    )
+    val animatedBorderColor by animateColorAsState(
+        targetValue = if (checked) colors.checkedBorderColor else colors.uncheckedBorderColor,
+        animationSpec = Thi360Motion.fast(),
+        label = "thi360_switch_border",
+    )
+    val effectiveColors = colors.copy(
+        checkedTrackColor = animatedTrackColor,
+        uncheckedTrackColor = animatedTrackColor,
+        checkedBorderColor = animatedBorderColor,
+        uncheckedBorderColor = animatedBorderColor,
     )
 
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.graphicsLayer { scaleX = scaleXAnim },
+        modifier = modifier,
         enabled = enabled,
-        colors = colors,
-        interactionSource = effectiveInteractionSource,
+        colors = effectiveColors,
+        interactionSource = interactionSource,
     )
 }
 
 /**
- * Sliding segmented row per spec §3: drives a sliding active pill across segments with
- * `snappy` spring during selection transitions, while keeping exact Material3
- * `SingleChoiceSegmentedButtonRow` appearance at rest (zero snapshot diff).
+ * Sliding segmented row per spec §3: drives a sliding active indicator across segments with
+ * `snappy` spring clipped to the outer capsule boundary (matching M3 resting geometry seamlessly
+ * with zero end-of-slide shape pop or overshoot flicker). Snaps immediately under reduced motion.
  */
 @Composable
 fun Thi360SlidingSegmentedRow(
@@ -511,47 +503,53 @@ fun Thi360SlidingSegmentedRow(
     content: @Composable SingleChoiceSegmentedButtonRowScope.(colors: SegmentedButtonColors) -> Unit,
 ) {
     val reducedMotion = Thi360Theme.reducedMotion
-    val animatedIndex by animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = Thi360Motion.orSnap(reducedMotion, Thi360Motion.snappy()),
-        label = "thi360_segmented_slide",
-    )
-    val isSliding = !reducedMotion && segmentCount > 1 && abs(animatedIndex - selectedIndex) > 0.002f
-    val animActiveContent by animateColorAsState(
-        targetValue = activeContentColor,
-        animationSpec = Thi360Motion.fast(),
-        label = "thi360_segmented_active_text",
-    )
-    val animInactiveContent by animateColorAsState(
-        targetValue = inactiveContentColor,
-        animationSpec = Thi360Motion.fast(),
-        label = "thi360_segmented_inactive_text",
-    )
+    val animatedIndex = remember { Animatable(selectedIndex.toFloat()) }
+    LaunchedEffect(selectedIndex, reducedMotion) {
+        val target = selectedIndex.toFloat()
+        if (reducedMotion) {
+            animatedIndex.snapTo(target)
+        } else if (animatedIndex.value != target) {
+            animatedIndex.animateTo(
+                targetValue = target,
+                animationSpec = Thi360Motion.snappy(),
+            )
+        }
+    }
+    val isSliding = !reducedMotion && segmentCount > 1 && animatedIndex.isRunning
     val effectiveColors = SegmentedButtonDefaults.colors(
         activeContainerColor = if (isSliding) Color.Transparent else activeContainerColor,
-        activeContentColor = animActiveContent,
+        activeContentColor = activeContentColor,
         activeBorderColor = activeBorderColor,
         inactiveContainerColor = if (isSliding) Color.Transparent else inactiveContainerColor,
-        inactiveContentColor = animInactiveContent,
+        inactiveContentColor = inactiveContentColor,
         inactiveBorderColor = inactiveBorderColor,
     )
+    val clipPath = remember { Path() }
 
     SingleChoiceSegmentedButtonRow(
         modifier = modifier.drawBehind {
             if (isSliding && segmentCount > 0) {
                 val radius = size.height / 2f
-                drawRoundRect(
-                    color = inactiveContainerColor,
-                    cornerRadius = CornerRadius(radius, radius),
+                clipPath.reset()
+                clipPath.addRoundRect(
+                    RoundRect(
+                        left = 0f,
+                        top = 0f,
+                        right = size.width,
+                        bottom = size.height,
+                        cornerRadius = CornerRadius(radius, radius),
+                    ),
                 )
-                val segWidth = size.width / segmentCount
-                val clampedIndex = animatedIndex.coerceIn(0f, (segmentCount - 1).toFloat())
-                drawRoundRect(
-                    color = activeContainerColor,
-                    topLeft = Offset(clampedIndex * segWidth, 0f),
-                    size = Size(segWidth, size.height),
-                    cornerRadius = CornerRadius(radius, radius),
-                )
+                clipPath(clipPath) {
+                    drawRect(color = inactiveContainerColor)
+                    val segWidth = size.width / segmentCount
+                    val clampedIndex = animatedIndex.value.coerceIn(0f, (segmentCount - 1).toFloat())
+                    drawRect(
+                        color = activeContainerColor,
+                        topLeft = Offset(clampedIndex * segWidth, 0f),
+                        size = Size(segWidth, size.height),
+                    )
+                }
             }
         },
     ) {
@@ -591,9 +589,11 @@ fun rememberAnimatedProgress(
 fun rememberAnimatedScoreValue(
     targetScore: BigDecimal,
     attemptKey: Any,
+    alreadyAnimated: Boolean = false,
+    onAnimationFinished: () -> Unit = {},
 ): BigDecimal {
     val reducedMotion = Thi360Theme.reducedMotion
-    if (reducedMotion || targetScore <= BigDecimal.ZERO) {
+    if (reducedMotion || alreadyAnimated || targetScore <= BigDecimal.ZERO) {
         return targetScore
     }
     val progress = remember(attemptKey, targetScore) { Animatable(0f) }
@@ -603,6 +603,7 @@ fun rememberAnimatedScoreValue(
             targetValue = 1f,
             animationSpec = Thi360Motion.scoreCountUp(),
         )
+        onAnimationFinished()
     }
     val fraction = progress.value
     if (fraction >= 0.999f) {
