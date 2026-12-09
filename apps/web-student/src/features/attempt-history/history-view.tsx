@@ -336,12 +336,9 @@ export function AttemptHistoryView({
           </div>
           <p className="text-body text-text-secondary">{t("subtitle")}</p>
           {isStudent && cardMode && showItems && items.some(item => item.action !== "CONTINUE") &&
-            <details className="group rounded-lg border border-border bg-surface px-3">
-              <summary className={cn("flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm py-3 font-semibold text-primary-text transition-colors duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none [&::-webkit-details-marker]:hidden", focusRing)}>
-                <span>{support("attemptHelp")}</span>
-                <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-in) group-open:rotate-180 group-open:duration-(--duration-spring-smooth) group-open:ease-(--ease-spring-smooth) motion-reduce:transition-none" />
-              </summary>
-              <ul className="pb-2">{items.filter(item => item.action !== "CONTINUE" && item.attemptId).map(item =>
+            <details className="rounded-lg border border-border bg-surface px-3">
+              <summary className="cursor-pointer py-3 font-semibold text-primary-text">{support("attemptHelp")}</summary>
+              <ul>{items.filter(item => item.action !== "CONTINUE" && item.attemptId).map(item =>
                 <li key={item.attemptId}><Link className="inline-flex min-h-11 items-center text-primary-text underline"
                   href={composeLink("ATTEMPT", item.attemptId!, `/history?${searchParamsKey}#support-${item.attemptId}`)}>
                   <span data-exam-content>{item.examName}</span> · {formatAttemptDateTime(item.startedAt)}
