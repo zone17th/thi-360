@@ -576,3 +576,57 @@ describe("TreeView ở bề rộng điện thoại", () => {
     }
   });
 });
+
+describe("TreeView: chuyển động mở/thu nhánh và chevron theo lò xo smooth (UNI-3091)", () => {
+  it("mở nhánh bọc con trong nhóm có grid-template-rows + chevron xoay cùng nhịp smooth, tôn trọng giảm chuyển động", async () => {
+    render(<TreeHarness />);
+    const toggle = screen.getByRole("button", { name: "Mở Mệnh đề. Tập hợp" });
+    const chevron = toggle.querySelector("svg") as SVGElement;
+    expect(chevron).toHaveClass(
+      "transition-transform",
+      "duration-(--duration-spring-smooth)",
+      "ease-(--ease-spring-smooth)",
+      "motion-reduce:transition-none",
+    );
+    expect(chevron).not.toHaveClass("rotate-90");
+
+    await userEvent.click(toggle);
+    expect(chevron).toHaveClass("rotate-90");
+    const branch = document.querySelector<HTMLElement>("[data-tree-branch]");
+    expect(branch).not.toBeNull();
+    expect(branch).toHaveAttribute("role", "group");
+    expect(branch).toHaveAttribute("data-state", "open");
+    expect(branch).toHaveClass(
+      "grid",
+      "grid-rows-[1fr]",
+      "motion-safe:transition-[grid-template-rows,opacity]",
+      "motion-safe:duration-(--duration-spring-smooth)",
+      "motion-safe:ease-(--ease-spring-smooth)",
+    );
+  });
+
+  it("nhánh đã mở sẵn lúc tải đầu không chạy hiệu ứng starting; đóng nhánh chờ animation hoàn tất mới gỡ DOM", async () => {
+    render(<TreeHarness initialExpanded={["n-1"]} />);
+    const branch = document.querySelector<HTMLElement>("[data-tree-branch]")!;
+    expect(branch).toHaveAttribute("data-state", "open");
+    expect(branch.className).not.toContain("starting:grid-rows-[0fr]");
+
+    let finishClose!: () => void;
+    const finished = new Promise<void>((resolve) => {
+      finishClose = resolve;
+    });
+    branch.getAnimations = () => [{ finished } as unknown as Animation];
+
+    await userEvent.click(screen.getByRole("button", { name: "Thu gọn Mệnh đề. Tập hợp" }));
+    expect(branch).toHaveAttribute("data-state", "closed");
+    expect(branch).toHaveAttribute("aria-hidden", "true");
+    expect(branch).toHaveClass("grid-rows-[0fr]", "opacity-0", "motion-safe:duration-(--duration-base)", "motion-safe:ease-(--ease-in)");
+    expect(screen.getByText("Mệnh đề")).toBeInTheDocument();
+
+    await act(async () => {
+      finishClose();
+      await finished;
+    });
+    expect(screen.queryByText("Mệnh đề")).not.toBeInTheDocument();
+  });
+});
