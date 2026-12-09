@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Settings
 import androidx.compose.animation.core.SnapSpec
 import androidx.compose.animation.core.SpringSpec
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -93,6 +94,20 @@ class Thi360MotionTest {
     }
 
     @Test
+    fun exitSpecsUseEaseInAndAreFasterThanEnter() {
+        val exitFast = Thi360Motion.exitFast<Float>()
+        val exitBase = Thi360Motion.exitBase<Float>()
+        val enterBase = Thi360Motion.base<Float>()
+
+        assertEquals(Thi360Motion.EaseIn, exitFast.easing)
+        assertEquals(Thi360Motion.EaseIn, exitBase.easing)
+        assertEquals(Thi360Motion.EaseOut, enterBase.easing)
+        assertTrue(exitFast.durationMillis < exitBase.durationMillis)
+        assertEquals(150, exitFast.durationMillis)
+        assertEquals(200, exitBase.durationMillis)
+    }
+
+    @Test
     fun themePropagatesSystemReducedMotionAndExplicitOverride() {
         Settings.Global.putFloat(
             context.contentResolver,
@@ -101,13 +116,22 @@ class Thi360MotionTest {
         )
 
         composeRule.setContent {
-            Thi360Theme {
-                Text(
-                    text = Thi360Theme.reducedMotion.toString(),
-                    modifier = Modifier.testTag("reduced_flag"),
-                )
+            Column {
+                Thi360Theme {
+                    Text(
+                        text = Thi360Theme.reducedMotion.toString(),
+                        modifier = Modifier.testTag("reduced_flag"),
+                    )
+                }
+                Thi360Theme(reducedMotion = false) {
+                    Text(
+                        text = Thi360Theme.reducedMotion.toString(),
+                        modifier = Modifier.testTag("override_flag"),
+                    )
+                }
             }
         }
         composeRule.onNodeWithTag("reduced_flag").assertTextEquals("true")
+        composeRule.onNodeWithTag("override_flag").assertTextEquals("false")
     }
 }

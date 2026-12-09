@@ -65,9 +65,7 @@ object Thi360Motion {
     const val BUTTON_PRESSED_SCALE = 0.97f
     const val ICON_BUTTON_PRESSED_SCALE = 0.92f
     const val DIALOG_ENTER_SCALE = 0.96f
-    const val DIALOG_EXIT_SCALE = 0.98f
     const val CLEAR_BUTTON_HIDDEN_SCALE = 0.6f
-    const val RADIO_DOT_HIDDEN_SCALE = 0.5f
     val SwitchThumbPressStretch: Dp = 4.dp
 
     // Navigation horizontal slide fractions (subtle spatial continuity)
@@ -146,7 +144,7 @@ object Thi360Motion {
         if (reducedMotion) {
             fadeOut(animationSpec = exitFast())
         } else {
-            slideOutHorizontally(animationSpec = smoothIntOffset()) { fullWidth ->
+            slideOutHorizontally(animationSpec = exitFast()) { fullWidth ->
                 -fullWidth / NAV_EXIT_SLIDE_DIVISOR
             } + fadeOut(animationSpec = exitFast())
         }
@@ -164,7 +162,7 @@ object Thi360Motion {
         if (reducedMotion) {
             fadeOut(animationSpec = exitFast())
         } else {
-            slideOutHorizontally(animationSpec = smoothIntOffset()) { fullWidth ->
+            slideOutHorizontally(animationSpec = exitBase()) { fullWidth ->
                 fullWidth / NAV_ENTER_SLIDE_DIVISOR
             } + fadeOut(animationSpec = exitBase())
         }
@@ -191,7 +189,7 @@ fun readSystemReducedMotion(context: Context): Boolean = runCatching {
         context.contentResolver,
         Settings.Global.ANIMATOR_DURATION_SCALE,
         1f,
-    ) == 0f
+    ) <= 0f
 }.getOrDefault(false)
 
 @Composable
