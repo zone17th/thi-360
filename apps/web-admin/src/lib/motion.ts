@@ -31,7 +31,7 @@ function readCssToken(name: string, fallback: string): string {
  * dòng lấy câu…). Chỉ animate `transform` và `opacity` bằng Web Animations API: ngắt được ngay khi người dùng
  * thao tác liên tiếp, không khóa bấm/nhập liệu, không chạy khi tải trang lần đầu.
  *
- * Gắn `data-flip-key={key}` lên từng mục con trực tiếp hoặc hậu duệ duy nhất trong `containerRef`.
+ * Gắn `data-flip-key={key}` lên từng mục con trực tiếp trong `containerRef`.
  */
 export function useListFlip(
   containerRef: RefObject<HTMLElement | null>,
@@ -46,15 +46,43 @@ export function useListFlip(
     const container = containerRef.current;
     if (!container) return;
 
-    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-flip-key]"));
+    // Đo tương đối theo container để cuộn trang/khung không làm toàn bộ danh sách bị giật khi thêm/sửa mục.
+    const containerOffset = container.getBoundingClientRect().top - container.scrollTop;
+    const nodes: HTMLElement[] = [];
+    for (const child of Array.from(container.children)) {
+      if (child instanceof HTMLElement && child.dataset.flipKey) {
+        nodes.push(child);
+      }
+    }
+
     const nextRects = new Map<string, number>();
+    const currentOffsets = new Map<string, number>();
     const nodeByKey = new Map<string, HTMLElement>();
 
     for (const node of nodes) {
       const key = node.dataset.flipKey;
       if (!key) continue;
-      nextRects.set(key, node.getBoundingClientRect().top);
       nodeByKey.set(key, node);
+
+      // Ngắt animation đang chạy trước khi lưu tọa độ bố cục sạch; giữ lại độ lệch hiện tại để nối mượt.
+      const prevAnim = runningAnimsRef.current.get(key);
+      if (prevAnim) {
+        const visualTop = node.getBoundingClientRect().top - containerOffset;
+        prevAnim.cancel();
+        runningAnimsRef.current.delete(key);
+        const cleanTop = node.getBoundingClientRect().top - containerOffset;
+        currentOffsets.set(key, visualTop - cleanTop);
+        nextRects.set(key, cleanTop);
+      } else {
+        nextRects.set(key, node.getBoundingClientRect().top - containerOffset);
+      }
+    }
+
+    for (const [key, anim] of Array.from(runningAnimsRef.current.entries())) {
+      if (!nodeByKey.has(key)) {
+        anim.cancel();
+        runningAnimsRef.current.delete(key);
+      }
     }
 
     const prevRects = prevRectsRef.current;
@@ -66,18 +94,22 @@ export function useListFlip(
     const smoothEasing = readCssToken("--ease-spring-smooth", "cubic-bezier(0.22, 1, 0.36, 1)");
     const fadeEasing = readCssToken("--ease-out", "cubic-bezier(0.22, 1, 0.36, 1)");
 
+    const trackAnimation = (key: string, anim: Animation) => {
+      runningAnimsRef.current.set(key, anim);
+      const cleanup = () => {
+        if (runningAnimsRef.current.get(key) === anim) {
+          runningAnimsRef.current.delete(key);
+        }
+      };
+      anim.onfinish = cleanup;
+      anim.oncancel = cleanup;
+    };
+
     for (const [key, node] of nodeByKey) {
       if (typeof node.animate !== "function") continue;
 
       const prevTop = prevRects.get(key);
       const nextTop = nextRects.get(key) ?? 0;
-
-      // Hủy animation cũ nếu người dùng thao tác nhanh liên tiếp (ngắt được).
-      const prevAnim = runningAnimsRef.current.get(key);
-      if (prevAnim) {
-        prevAnim.cancel();
-        runningAnimsRef.current.delete(key);
-      }
 
       if (prevTop === undefined) {
         // Mục vừa thêm mới: hiện dần + dịch nhẹ 6px (giảm chuyển động chỉ hiện dần 150ms).
@@ -96,15 +128,13 @@ export function useListFlip(
                 easing: smoothEasing,
               },
             );
-        runningAnimsRef.current.set(key, anim);
-        anim.onfinish = () => runningAnimsRef.current.delete(key);
-        anim.oncancel = () => runningAnimsRef.current.delete(key);
+        trackAnimation(key, anim);
         continue;
       }
 
       if (reducedMotion) continue;
 
-      const deltaY = prevTop - nextTop;
+      const deltaY = prevTop + (currentOffsets.get(key) ?? 0) - nextTop;
       if (Math.abs(deltaY) < 1) continue;
 
       const anim = node.animate(
@@ -114,9 +144,7 @@ export function useListFlip(
           easing: smoothEasing,
         },
       );
-      runningAnimsRef.current.set(key, anim);
-      anim.onfinish = () => runningAnimsRef.current.delete(key);
-      anim.oncancel = () => runningAnimsRef.current.delete(key);
+      trackAnimation(key, anim);
     }
   }, [containerRef, keysSignature, reducedMotion]);
 }
