@@ -66,7 +66,14 @@ export function StudentHeader({
         )}
       >
         <Link href="/" className={cn("inline-flex items-center rounded-sm pointer-coarse:min-h-11", focusRing, workspace && "workspace-brand")}>
-          <BrandWordmark alt={common("appName")} className={isLanding ? "h-auto w-21 min-[370px]:w-25 md:w-35" : "h-9"} />
+          <BrandWordmark
+            alt={common("appName")}
+            className={
+              isLanding
+                ? "h-auto w-21 min-[370px]:w-25 md:w-35"
+                : "h-auto w-21 min-[370px]:w-25 sm:h-9 sm:w-auto"
+            }
+          />
         </Link>
 
         {/* Điều hướng là các trang của học viên: tài khoản quản trị chỉ có menu tài khoản, không có mục dẫn tới trang bị chặn. */}
