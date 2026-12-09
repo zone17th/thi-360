@@ -35,10 +35,9 @@ export interface MatrixBlockProps {
   defaultSnapshot?: MatrixDefaultSnapshot | null;
   /** Luật cấu trúc của kỳ thi (ví dụ danh sách dạng câu được phép của TSA). */
   rules?: ExamKindStructureRules | null;
+  /** Số thứ tự hiển thị của khối cùng cấp ở bước 2. */
+  step?: number;
 }
 export interface MatrixKindSlotOptions {
   placement?: "before-structure" | "after-structure";
-  structureVariant?: "default" | "compact";
 }
-
-export type MatrixKindSlotOptionsResolver = MatrixKindSlotOptions | ((section: ExamSection) => MatrixKindSlotOptions);
