@@ -547,6 +547,10 @@ public class ExamScoringService {
             ExamScoringApi.UpdateRequest request, ScoringCatalog catalog) {
         List<FieldError> errors = new ArrayList<>();
         List<ScoringPositions.Cell> allCells = ScoringPositions.cells(doc);
+        Map<String, ScoringPositions.Position> posByBlock = new LinkedHashMap<>();
+        for (ScoringPositions.Position pos : ScoringPositions.of(doc)) {
+            posByBlock.put(pos.blockId(), pos);
+        }
         Set<String> partIds = new HashSet<>();
         Set<String> subjectCodes = new HashSet<>();
         for (ScoringPositions.Cell cell : allCells) {
@@ -618,10 +622,6 @@ public class ExamScoringService {
                 errors.add(error(field + ".ruleTemplateCode", "UNKNOWN"));
                 continue;
             }
-            ScoringRule legacy = current.findOverride(scope, partId, input.subjectCode(), type)
-                    .map(ExamScoringSheet.Override::rule).orElse(null);
-            validateRule(field + ".rule", input.rule(), legacy, errors);
-
             ExamScoringSheet.InputMode inputMode = ExamScoringSheet.InputMode.PER_QUESTION;
             if (input.inputMode() != null) {
                 try {
@@ -633,6 +633,15 @@ public class ExamScoringService {
             if (input.partTotal() != null && !validAmount(input.partTotal(), false)) {
                 errors.add(error(field + ".partTotal", "INVALID"));
             }
+            BigDecimal effectiveMaxOverride = null;
+            if (inputMode == ExamScoringSheet.InputMode.PART_TOTAL && input.partTotal() != null
+                    && validAmount(input.partTotal(), false)) {
+                effectiveMaxOverride = partTotalMaxPerQuestion(allCells, posByBlock, scope, partId,
+                        input.subjectCode(), type, input.rule(), input.partTotal());
+            }
+            ScoringRule legacy = current.findOverride(scope, partId, input.subjectCode(), type)
+                    .map(ExamScoringSheet.Override::rule).orElse(null);
+            validateRule(field + ".rule", input.rule(), legacy, effectiveMaxOverride, errors);
             ScoringStatus status = ScoringStatus.CONVENTION;
             if (input.status() != null) {
                 try {
@@ -682,7 +691,26 @@ public class ExamScoringService {
                 && c.questionType() == type);
     }
 
+    private static BigDecimal partTotalMaxPerQuestion(List<ScoringPositions.Cell> cells,
+            Map<String, ScoringPositions.Position> posByBlock, ExamScoringSheet.OverrideScope scope,
+            String partId, String subjectCode, QuestionType type, ScoringRule baseRule, BigDecimal partTotal) {
+        if (scope != ExamScoringSheet.OverrideScope.PART) return null;
+        for (ScoringPositions.Cell c : cells) {
+            if (!c.omitted() && Objects.equals(c.partId(), partId)
+                    && (subjectCode == null || Objects.equals(c.subjectCode(), subjectCode))
+                    && c.questionType() == type && c.requiredCount() > 0) {
+                return ScoringEvaluation.partTotalMaxPerQuestion(c, posByBlock, baseRule, partTotal);
+            }
+        }
+        return null;
+    }
+
     private void validateRule(String field, ScoringRule rule, ScoringRule legacy, List<FieldError> errors) {
+        validateRule(field, rule, legacy, null, errors);
+    }
+
+    private void validateRule(String field, ScoringRule rule, ScoringRule legacy, BigDecimal effectiveMaxOverride,
+            List<FieldError> errors) {
         if (rule == null) return;
         if (rule.mode() == null) {
             errors.add(error(field + ".mode", "REQUIRED"));
@@ -701,6 +729,7 @@ public class ExamScoringService {
             }
         }
         BigDecimal max = rule.maxPerQuestion(1);
+        BigDecimal penaltyMax = effectiveMaxOverride != null ? effectiveMaxOverride : max;
         if (rule.multiAnswer() != null) {
             ScoringRule.MultiAnswerConfig ma = rule.multiAnswer();
             if (ma.tables() != null) {
@@ -718,7 +747,20 @@ public class ExamScoringService {
                     }
                 }
             }
-            check(field + ".multiAnswer.wrongPenalty", ma.wrongPenalty(), false, errors);
+            if (ma.wrongPolicy() == ScoringRule.WrongSelectionPolicy.DEDUCT_PER_WRONG) {
+                BigDecimal penalty = ma.wrongPenalty();
+                if (penalty == null) {
+                    errors.add(fieldError(field + ".multiAnswer.wrongPenalty", "SCORING_MULTI_PENALTY_NOT_POSITIVE"));
+                } else if (!validAmount(penalty, false)) {
+                    errors.add(error(field + ".multiAnswer.wrongPenalty", "INVALID"));
+                } else if (penalty.signum() <= 0) {
+                    errors.add(fieldError(field + ".multiAnswer.wrongPenalty", "SCORING_MULTI_PENALTY_NOT_POSITIVE"));
+                } else if (penaltyMax != null && penalty.compareTo(penaltyMax) > 0) {
+                    errors.add(fieldError(field + ".multiAnswer.wrongPenalty", "SCORING_MULTI_PENALTY_EXCEEDS_MAX"));
+                }
+            } else {
+                check(field + ".multiAnswer.wrongPenalty", ma.wrongPenalty(), false, errors);
+            }
         }
         checkPenalty(field + ".wrongPoints", rule.wrongPoints(), max, errors);
         checkPenalty(field + ".blankPoints", rule.blankPoints(), max, errors);
@@ -750,6 +792,10 @@ public class ExamScoringService {
 
     private FieldError error(String field, String code) {
         return new FieldError(field, code, messages.get(SCORING_INVALID));
+    }
+
+    private FieldError fieldError(String field, String code) {
+        return new FieldError(field, code, messages.get(code));
     }
 
     private BusinessRuleException invalid(List<FieldError> errors) {
