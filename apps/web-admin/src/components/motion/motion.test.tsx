@@ -107,18 +107,21 @@ describe("ExpandablePanel", () => {
     expect(screen.getByText("Nội dung")).not.toBeVisible();
   });
 
-  it("unmounts children when closed at rest with keepMounted={false}", () => {
+  it("unmounts children when closed at rest with keepMounted={false} and skips lazy render callback", () => {
+    const renderBody = vi.fn(() => <p>Nội dung trễ</p>);
     const { rerender } = render(
       <ExpandablePanel id="lazy" open={false} keepMounted={false}>
-        <p>Nội dung trễ</p>
+        {renderBody}
       </ExpandablePanel>,
     );
+    expect(renderBody).not.toHaveBeenCalled();
     expect(screen.queryByText("Nội dung trễ")).toBeNull();
     rerender(
       <ExpandablePanel id="lazy" open keepMounted={false}>
-        <p>Nội dung trễ</p>
+        {renderBody}
       </ExpandablePanel>,
     );
+    expect(renderBody).toHaveBeenCalled();
     expect(screen.getByText("Nội dung trễ")).toBeVisible();
   });
 });

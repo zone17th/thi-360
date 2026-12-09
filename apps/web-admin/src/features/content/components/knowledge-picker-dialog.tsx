@@ -242,7 +242,7 @@ function PickerBody({
         </div>
         {hasChildren && (
           <ExpandablePanel open={isOpen} keepMounted={false}>
-            <ul className="m-0 list-none p-0">{node.children.map((child) => renderNode(child, depth + 1))}</ul>
+            {() => <ul className="m-0 list-none p-0">{node.children.map((child) => renderNode(child, depth + 1))}</ul>}
           </ExpandablePanel>
         )}
       </li>

@@ -294,6 +294,8 @@ function ChildCard({
         </div>
       </div>
       <ExpandablePanel id={`${cardId}-body`} open={open} keepMounted={false} className="flex flex-col gap-4">
+        {() => (
+          <>
             <div className="flex flex-col gap-1.5">
               <Label id={`${cardId}-content-label`} htmlFor={`${cardId}-content`} required>
                 {t("contentLabel")}
@@ -331,6 +333,8 @@ function ChildCard({
               </FormField>
             </div>
             <ChildClassification index={index} reference={reference} />
+          </>
+        )}
       </ExpandablePanel>
     </li>
   );

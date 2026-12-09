@@ -14,7 +14,8 @@ export interface ExpandablePanelProps {
   className?: string;
   /** Lớp đặt lên phần tử ngoài cùng của khối mở rộng. */
   containerClassName?: string;
-  children: ReactNode;
+  /** Nội dung tĩnh hoặc hàm render lười (khuyên dùng với `keepMounted={false}` để tránh dựng nhánh ẩn). */
+  children: ReactNode | (() => ReactNode);
 }
 
 /**
@@ -97,6 +98,11 @@ export function ExpandablePanel({
   }, [open, hidden, settled]);
 
   const shouldRenderChildren = keepMounted || open || !hidden;
+  const content = shouldRenderChildren
+    ? typeof children === "function"
+      ? children()
+      : children
+    : null;
 
   return (
     <div
@@ -111,7 +117,7 @@ export function ExpandablePanel({
       className={cn(styles.panel, containerClassName)}
     >
       <div className={styles.clip}>
-        {shouldRenderChildren && (className ? <div className={className}>{children}</div> : children)}
+        {shouldRenderChildren && (className ? <div className={className}>{content}</div> : content)}
       </div>
     </div>
   );

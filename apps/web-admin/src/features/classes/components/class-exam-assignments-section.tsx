@@ -763,7 +763,7 @@ export function ClassExamAssignmentsSection({
                 </span>
               </button>
               <ExpandablePanel open={isExpanded} keepMounted={false}>
-                {renderBundleChildrenList(entry, cardListId, false)}
+                {() => renderBundleChildrenList(entry, cardListId, false)}
               </ExpandablePanel>
             </div>
           </ListCard>
