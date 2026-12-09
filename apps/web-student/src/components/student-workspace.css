@@ -44,6 +44,5 @@
 @media (max-width: 42rem) {
   .workspace-profile-grid { grid-template-columns: minmax(0,1fr); }
   .workspace-head .workspace-tools { gap: .25rem; }
-  .workspace-head .workspace-brand img { height: 1.65rem; }
   .workspace-page h1 { font-size: var(--text-h1); }
 }

@@ -252,4 +252,15 @@ describe("StudentHeader", () => {
     );
     expect(within(screen.getByRole("banner")).queryByRole("link", { name: "Khám phá" })).toBeNull();
   });
+
+  it.each(["default", "workspace"] as const)(
+    "wordmark đầu trang (%s) co gọn dưới sm để vừa 320px, giữ h-9 từ sm trở lên",
+    (variant) => {
+      nav.pathname = variant === "workspace" ? "/account/orders" : "/account/support";
+      renderWithProviders(<StudentHeader account={{ kind: "user", session: STUDENT }} variant={variant} />);
+
+      const wordmark = within(screen.getByRole("banner")).getByRole("img", { name: "Thi360" });
+      expect(wordmark).toHaveClass("h-auto", "w-21", "min-[370px]:w-25", "sm:h-9", "sm:w-auto");
+    },
+  );
 });
