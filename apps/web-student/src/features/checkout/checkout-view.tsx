@@ -737,7 +737,7 @@ export function CheckoutView({
             }
           />
         ) : (
-          <div className="student-fade-in flex flex-col gap-6">
+          <div className="motion-safe:animate-content-in flex flex-col gap-6">
             <header className="flex flex-col gap-1.5">
               <h1 className="text-h2 font-bold tracking-tight text-text">{t("heading")}</h1>
               <p className="text-body text-text-secondary">

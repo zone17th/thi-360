@@ -260,3 +260,34 @@
     }
   }
 }
+
+/*
+ * Tăng cường tiến bộ cho <details> chuẩn HTML (dùng chung cho hai web): mở theo lò xo `smooth`,
+ * đóng nhanh hơn theo `--ease-in`; trình duyệt cũ hoặc khi giảm chuyển động mở tức thời như mặc định.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow-y: clip;
+      transition:
+        block-size calc(var(--duration-spring-smooth) * 0.65) var(--ease-in),
+        opacity var(--duration-fast) var(--ease-in),
+        content-visibility calc(var(--duration-spring-smooth) * 0.65) allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      transition:
+        block-size var(--duration-spring-smooth) var(--ease-spring-smooth),
+        opacity var(--duration-base) var(--ease-out),
+        content-visibility var(--duration-spring-smooth) allow-discrete;
+    }
+  }
+}

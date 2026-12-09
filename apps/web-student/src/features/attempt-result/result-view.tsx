@@ -802,7 +802,7 @@ function LoadedResultContent({
     (result.state === "SCORED" || result.state === "PENDING_REVIEW");
 
   return (
-    <div className="student-fade-in flex flex-col gap-6">
+    <div className="motion-safe:animate-content-in flex flex-col gap-6">
       <div className="flex flex-col gap-2.5">
         <p className="text-overline font-semibold tracking-overline text-warning uppercase">{t("eyebrow")}</p>
         <h1 data-exam-content className="text-h1 font-bold wrap-break-word text-text">

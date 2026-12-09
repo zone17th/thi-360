@@ -491,7 +491,7 @@ function LoadedReviewContent({
   }
 
   return (
-    <div className="student-fade-in flex flex-col gap-6">
+    <div className="motion-safe:animate-content-in flex flex-col gap-6">
       <header className="flex flex-col gap-2.5">
         <h1 className="text-h1 font-bold text-text">{t("pageTitle")}</h1>
         {resultData?.examName && (
@@ -589,7 +589,7 @@ function LoadedReviewContent({
           />
         </div>
       ) : (
-        <div key={partContext} className="student-fade-in grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div key={partContext} className="motion-safe:animate-content-in grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
           <div className="flex min-w-0 flex-col gap-5">
             {partItems.map((group) => {
               const isActive = activeItem?.id === group.id;

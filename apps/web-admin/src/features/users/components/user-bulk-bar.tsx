@@ -290,7 +290,7 @@ export function UserBulkBar({
           {helpOpen && active && (
             <p
               id={helpId}
-              className="admin-popover-in absolute inset-x-4 top-full z-20 mt-1 rounded-lg border border-border bg-surface px-3 py-2 text-caption text-text-secondary shadow-md"
+              className="absolute inset-x-4 top-full z-20 mt-1 origin-top-left rounded-lg border border-border bg-surface px-3 py-2 text-caption text-text-secondary shadow-md motion-safe:animate-popover-in motion-reduce:animate-content-in"
             >
               {t("bulk.helperNote", { count: format.number(selected.length) })}
             </p>

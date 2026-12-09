@@ -121,7 +121,7 @@ export function BundleBuyPanel({
       ) : view.kind === "admin" ? (
         <p className="text-field-label text-text-muted">{accessT("adminNote")}</p>
       ) : view.kind === "guest" ? (
-        <div className="student-fade-in flex flex-col gap-3.5">
+        <div className="motion-safe:animate-content-in flex flex-col gap-3.5">
           <Button asChild size="xl" className="w-full">
             <Link href={withCallbackUrl("/login", checkout)} prefetch={false}>
               {t("buyLabel")}
@@ -143,7 +143,7 @@ export function BundleBuyPanel({
           </p>
         </div>
       ) : (
-        <div className="student-fade-in flex flex-col gap-3.5">
+        <div className="motion-safe:animate-content-in flex flex-col gap-3.5">
           <Button asChild size="xl" className="w-full">
             <Link href={checkout} prefetch={false}>
               {t("buyLabel")}

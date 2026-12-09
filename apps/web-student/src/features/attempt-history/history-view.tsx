@@ -336,10 +336,10 @@ export function AttemptHistoryView({
           </div>
           <p className="text-body text-text-secondary">{t("subtitle")}</p>
           {isStudent && cardMode && showItems && items.some(item => item.action !== "CONTINUE") &&
-            <details className="student-details rounded-lg border border-border bg-surface px-3">
-              <summary className={cn("flex cursor-pointer items-center justify-between gap-2 rounded-sm py-3 font-semibold text-primary-text", focusRing)}>
+            <details className="group rounded-lg border border-border bg-surface px-3">
+              <summary className={cn("flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm py-3 font-semibold text-primary-text transition-colors duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none [&::-webkit-details-marker]:hidden", focusRing)}>
                 <span>{support("attemptHelp")}</span>
-                <ChevronDown aria-hidden className="student-details-chevron size-4 shrink-0" />
+                <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-in) group-open:rotate-180 group-open:duration-(--duration-spring-smooth) group-open:ease-(--ease-spring-smooth) motion-reduce:transition-none" />
               </summary>
               <ul className="pb-2">{items.filter(item => item.action !== "CONTINUE" && item.attemptId).map(item =>
                 <li key={item.attemptId}><Link className="inline-flex min-h-11 items-center text-primary-text underline"
@@ -688,7 +688,7 @@ export function AttemptHistoryView({
                 ref={containerRef}
                 aria-busy={historyQuery.isPlaceholderData || undefined}
                 className={cn(
-                  "student-fade-in flex min-w-0 flex-col gap-4 transition-opacity duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
+                  "motion-safe:animate-content-in flex min-w-0 flex-col gap-4 transition-opacity duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
                   historyQuery.isPlaceholderData && "opacity-60",
                 )}
               >

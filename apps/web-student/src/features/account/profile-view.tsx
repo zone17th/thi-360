@@ -150,7 +150,7 @@ function ProfileContent({
   const deletionT = useTranslations("account.deletion");
 
   return (
-    <div className="student-fade-in flex flex-col gap-5 sm:gap-6">
+    <div className="motion-safe:animate-content-in flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-h1 font-bold text-text">{t("title")}</h1>
         <p className="text-body text-text-muted">{t("intro")}</p>

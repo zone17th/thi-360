@@ -489,7 +489,7 @@ export function OrdersView({
             )}
 
             {hasOrders && ordersQuery.data && (
-              <div className="student-fade-in flex flex-col gap-5 sm:gap-6">
+              <div className="motion-safe:animate-content-in flex flex-col gap-5 sm:gap-6">
                 <dl aria-label={workspace("summary")} className="grid gap-3 sm:grid-cols-2">
                   {(["paid","pending"] as const).map(key => {
                     const rows = currentOrders.filter(o => key === "paid" ? o.state === "PAID" || o.state === "FULFILLED" : o.state === "PENDING_PAYMENT");

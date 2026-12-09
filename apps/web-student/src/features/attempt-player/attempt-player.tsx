@@ -2433,7 +2433,7 @@ export function AttemptPlayer({ attemptId, userId, session = null, deps = EMPTY_
               disabled={isReadOnly}
               aria-disabled={isReadOnly || undefined}
               data-attempt-question-fieldset=""
-              className="student-fade-in flex min-w-0 flex-col gap-5"
+              className="motion-safe:animate-content-in flex min-w-0 flex-col gap-5"
             >
               {segmentUnitGroups.length > 0
                 ? segmentUnitGroups.map((group) =>

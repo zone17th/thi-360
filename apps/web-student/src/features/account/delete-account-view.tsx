@@ -340,7 +340,7 @@ export function DeleteAccountView({
         )}
 
         {state.kind === "blocked" && (
-          <div className="student-fade-in flex flex-col gap-6">
+          <div className="motion-safe:animate-content-in flex flex-col gap-6">
             <section
               role="status"
               className="flex flex-col gap-4 rounded-xl border border-danger/40 bg-surface p-6"
@@ -380,7 +380,7 @@ export function DeleteAccountView({
         )}
 
         {isFormStage && (
-          <div className="student-fade-in flex flex-col gap-6">
+          <div className="motion-safe:animate-content-in flex flex-col gap-6">
             <section className={CARD_CLASS}>
               <p className="text-body leading-relaxed text-text-secondary">{t("explanation")}</p>
             </section>

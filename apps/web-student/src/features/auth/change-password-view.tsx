@@ -286,7 +286,7 @@ export function ChangePasswordView({
   return (
     <AuthPageStage className={PAGE_CLASS}>
       <div className={CARD_CLASS}>
-        <div className="student-fade-in flex flex-col gap-5">
+        <div className="motion-safe:animate-content-in flex flex-col gap-5">
         <div className="flex items-center gap-3">
           <BrandWordmark alt={common("appName")} className="h-9" />
           {openedFromAccountMenu && (

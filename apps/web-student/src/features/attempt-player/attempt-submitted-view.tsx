@@ -368,7 +368,7 @@ export function AttemptSubmittedView({
 
         <section
           aria-labelledby="attempt-submitted-heading"
-          className="student-fade-in overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
+          className="motion-safe:animate-content-in overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
         >
           {/* Top hero section */}
           <div className="grid grid-cols-1 items-center gap-6 bg-linear-to-r from-surface via-success-bg/55 to-success-bg px-6 py-7 sm:px-10 sm:py-9 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">

@@ -658,7 +658,7 @@ function PopulatedPrepareContent({
   const grantSourceLabel = formatGrantSource();
 
   return (
-    <div className="student-fade-in flex flex-col gap-6">
+    <div className="motion-safe:animate-content-in flex flex-col gap-6">
       <Breadcrumb
         aria-label={t("breadcrumbLabel")}
         linkComponent={Link}

@@ -140,4 +140,11 @@ describe("tiện ích chuyển động kit-controls (UNI-3090)", () => {
     expect(tokensCss).toContain("@keyframes check-draw");
     expect(tokensCss).toContain("stroke-dashoffset: 1;");
   });
+
+  it("tăng cường tiến bộ <details> dùng chung nằm trong prefers-reduced-motion: no-preference và dùng token smooth/ease-in", () => {
+    expect(code).toContain("@supports (interpolate-size: allow-keywords)");
+    expect(code).toContain("details::details-content");
+    expect(code).toContain("block-size var(--duration-spring-smooth) var(--ease-spring-smooth)");
+    expect(code).toContain("block-size calc(var(--duration-spring-smooth) * 0.65) var(--ease-in)");
+  });
 });
