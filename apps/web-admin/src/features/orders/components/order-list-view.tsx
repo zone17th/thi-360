@@ -2,8 +2,6 @@
 
 import {
   AlertCircle,
-  ChevronDown,
-  ChevronUp,
   Eye,
   ReceiptText,
   RefreshCw,
@@ -12,6 +10,7 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
+import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -602,11 +601,7 @@ export function OrderListView() {
                     <span className="sr-only">{t("filters.moreCount", { count: advancedFilterCount })}</span>
                   </span>
                 )}
-                {filtersOpen ? (
-                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                )}
+                <CollapsibleChevron open={filtersOpen} className="h-4 w-4" />
               </Button>
               {hasActiveFilters ? (
                 <Button
@@ -623,9 +618,9 @@ export function OrderListView() {
             </div>
           </div>
 
-          <div
+          <ExpandablePanel
             id={advancedFiltersId}
-            hidden={!filtersOpen}
+            open={filtersOpen}
             className="grid grid-cols-1 items-end gap-3 border-t border-border pt-3 @sm:grid-cols-2 @3xl:grid-cols-4"
           >
 
@@ -716,7 +711,7 @@ export function OrderListView() {
               }
             />
           </div>
-          </div>
+          </ExpandablePanel>
         </form>
       </Card>
 

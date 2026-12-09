@@ -18,7 +18,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getGradingItemCounts, GRADING_QUERY_KEYS } from "@/features/grading/api";
 import { filterNavigation, isActivePath, NAVIGATION, type NavGroup } from "@/lib/navigation";
@@ -107,10 +107,56 @@ function GroupLinks({
   onNavigate: () => void;
 }) {
   const t = useTranslations();
+  const listRef = useRef<HTMLUListElement>(null);
+  const indicatorRef = useRef<HTMLLIElement>(null);
+  const hadActiveRef = useRef(false);
+
+  const activeId = group.items.find((item) => isActivePath(item, pathname))?.id ?? null;
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return;
+
+    if (!activeId) {
+      hadActiveRef.current = false;
+      indicator.dataset.ready = "false";
+      indicator.style.opacity = "0";
+      delete list.dataset.measured;
+      return;
+    }
+
+    const activeLink = list.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!activeLink || activeLink.offsetHeight === 0) {
+      indicator.style.opacity = "0";
+      delete list.dataset.measured;
+      return;
+    }
+
+    const top = activeLink.offsetTop + 8;
+    const left = activeLink.offsetLeft;
+    const height = Math.max(0, activeLink.offsetHeight - 16);
+
+    indicator.dataset.ready = hadActiveRef.current ? "true" : "false";
+    indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    indicator.style.height = `${height}px`;
+    indicator.style.opacity = "1";
+    list.dataset.measured = "true";
+    hadActiveRef.current = true;
+  }, [activeId]);
+
   return (
-    <ul className={styles.tree} aria-label={label}>
+    <ul ref={listRef} className={styles.tree} aria-label={label}>
+      <li
+        ref={indicatorRef}
+        aria-hidden="true"
+        role="presentation"
+        data-active-indicator=""
+        data-ready="false"
+        className={styles.activeIndicator}
+      />
       {group.items.map((item) => {
-        const active = isActivePath(item, pathname);
+        const active = item.id === activeId;
         return (
           <li key={item.id}>
             <Link
@@ -118,7 +164,7 @@ function GroupLinks({
               data-nav-row
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex min-h-8 items-center gap-2 rounded-sm px-2 py-1 text-field-label text-text-secondary hover:bg-subtle",
+                "relative flex min-h-8 items-center gap-2 rounded-sm px-2 py-1 text-field-label text-text-secondary transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-subtle",
                 focusRing,
                 active &&
                   "bg-primary-50 font-semibold text-primary-text before:absolute before:inset-y-2 before:left-0 before:border-l-2 before:border-primary-text",
@@ -156,6 +202,12 @@ export function NavigationGroups({
   const [saved, setSaved] = useNavPreference("openGroups", "");
   const expanded = new Set(saved.split(",").filter(Boolean));
   const [flyout, setFlyout] = useState<RailSelection>(null);
+  const routeKey = `${pathname}|${String(compact)}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
+    if (flyout !== null) setFlyout(null);
+  }
   const canGrade = permissions.has("GRADING.VIEW");
   const { data: counts } = useQuery({
     queryKey: GRADING_QUERY_KEYS.counts({}),
@@ -250,12 +302,11 @@ export function NavigationGroups({
 }
 
 export function Sidebar({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
-  const t = useTranslations("shell"),
-    pathname = usePathname();
+  const t = useTranslations("shell");
   const label = t(expanded ? "collapseMenu" : "expandMenu");
   return (
     <nav aria-label={t("menuLabel")} className={styles.nav}>
-      <NavigationGroups key={pathname + String(expanded)} compact={!expanded} />
+      <NavigationGroups compact={!expanded} />
       <div className={styles.footer}>
         <Tooltip content={label} side="right">
           <button
