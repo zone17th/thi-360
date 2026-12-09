@@ -183,12 +183,8 @@ describe("Chuyển động bộ câu hỏi (UNI-3092)", () => {
     const content = listbox.closest("[data-radix-popper-content-wrapper]")?.firstElementChild as HTMLElement | null;
     expect(content).not.toBeNull();
     expect(content?.className).toContain("origin-(--radix-select-content-transform-origin)");
-    expect(content?.className).toContain(
-      "motion-safe:data-[state=open]:animate-[dialog-in_var(--duration-spring-snappy)_var(--ease-spring-snappy)]",
-    );
-    expect(content?.className).toContain(
-      "motion-safe:data-[state=closed]:animate-[fade-out_var(--duration-fast)_var(--ease-in)]",
-    );
+    expect(content?.className).toContain("motion-safe:data-[state=open]:animate-popover-in");
+    expect(content?.className).toContain("motion-safe:data-[state=closed]:animate-popover-out");
   });
 
   it("Ghép đôi kéo thả thả về lại chính ô cũ không giữ pending settle sang lần bấm ghép kế tiếp", async () => {

@@ -91,7 +91,7 @@ export function MatchSelect({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border border-border bg-surface shadow-md motion-safe:data-[state=open]:animate-[dialog-in_var(--duration-spring-snappy)_var(--ease-spring-snappy)] motion-safe:data-[state=closed]:animate-[fade-out_var(--duration-fast)_var(--ease-in)]"
+          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border border-border bg-surface shadow-md motion-safe:data-[state=open]:animate-popover-in motion-safe:data-[state=closed]:animate-popover-out"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (
