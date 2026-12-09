@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import java.math.BigDecimal
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -238,6 +241,42 @@ class MotionComponentsTest {
 
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Đã lưu thay đổi").assertIsDisplayed()
+    }
+
+    @Test
+    fun animatedSnackbarHostAutoDismissesAfterShortDurationAndResetsOnReplace() {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            Thi360Theme {
+                val hostState = remember { SnackbarHostState() }
+                val scope = rememberCoroutineScope()
+                var job by remember { mutableStateOf<Job?>(null) }
+                Column {
+                    Thi360Button(
+                        onClick = {
+                            job?.cancel()
+                            job = scope.launch {
+                                hostState.showSnackbar("Không có kết nối mạng")
+                            }
+                        },
+                        modifier = Modifier.testTag("show_snackbar_btn"),
+                    ) {
+                        Text("Show")
+                    }
+                    Thi360AnimatedSnackbarHost(hostState = hostState)
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("show_snackbar_btn").performClick()
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.onNodeWithTag("show_snackbar_btn").performClick()
+
+        composeRule.mainClock.advanceTimeBy(3_500L)
+        composeRule.onNodeWithText("Không có kết nối mạng").assertIsDisplayed()
+
+        composeRule.mainClock.advanceTimeBy(1_000L)
+        composeRule.onNodeWithText("Không có kết nối mạng").assertDoesNotExist()
     }
 
     @Test

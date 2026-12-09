@@ -2,6 +2,8 @@ package vn.unicom.thi360.core.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -39,6 +41,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
@@ -61,8 +64,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.AccessibilityManager
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
@@ -413,6 +419,7 @@ fun Modifier.thi360DialogEnter(): Modifier {
 /**
  * Snackbar host per spec §3: slides in from bottom on `snappy` spring and exits faster
  * with `exitFast` (150 ms ease-in). Under reduced motion, fades only without vertical slide.
+ * Preserves Material3 `SnackbarHost` auto-dismiss semantics (duration + accessibility timeout).
  */
 @Composable
 fun Thi360AnimatedSnackbarHost(
@@ -420,20 +427,39 @@ fun Thi360AnimatedSnackbarHost(
     modifier: Modifier = Modifier,
     snackbar: @Composable (SnackbarData) -> Unit = { Snackbar(snackbarData = it) },
 ) {
+    val currentSnackbarData = hostState.currentSnackbarData
+    val accessibilityManager = LocalAccessibilityManager.current
+    LaunchedEffect(currentSnackbarData) {
+        if (currentSnackbarData != null) {
+            val durationMillis = currentSnackbarData.visuals.duration.toMillis(
+                hasAction = currentSnackbarData.visuals.actionLabel != null,
+                accessibilityManager = accessibilityManager,
+            )
+            if (durationMillis != Long.MAX_VALUE) {
+                delay(durationMillis)
+                currentSnackbarData.dismiss()
+            }
+        }
+    }
+
     val reducedMotion = Thi360Theme.reducedMotion
     AnimatedContent(
-        targetState = hostState.currentSnackbarData,
+        targetState = currentSnackbarData,
         modifier = modifier,
         transitionSpec = {
-            if (reducedMotion) {
-                fadeIn(animationSpec = Thi360Motion.fast()) togetherWith
-                    fadeOut(animationSpec = Thi360Motion.exitFast())
-            } else {
-                (slideInVertically(animationSpec = Thi360Motion.snappyIntOffset()) { it / 2 } +
-                    fadeIn(animationSpec = Thi360Motion.fast())) togetherWith
-                    (slideOutVertically(animationSpec = Thi360Motion.exitFast()) { it / 2 } +
-                        fadeOut(animationSpec = Thi360Motion.exitFast()))
+            val enter = when {
+                targetState == null -> EnterTransition.None
+                reducedMotion -> fadeIn(animationSpec = Thi360Motion.fast())
+                else -> slideInVertically(animationSpec = Thi360Motion.snappyIntOffset()) { it / 2 } +
+                    fadeIn(animationSpec = Thi360Motion.fast())
             }
+            val exit = when {
+                initialState == null -> ExitTransition.None
+                reducedMotion -> fadeOut(animationSpec = Thi360Motion.exitFast())
+                else -> slideOutVertically(animationSpec = Thi360Motion.exitFast()) { it / 2 } +
+                    fadeOut(animationSpec = Thi360Motion.exitFast())
+            }
+            enter togetherWith exit
         },
         label = "thi360_snackbar_host",
     ) { data ->
@@ -441,6 +467,26 @@ fun Thi360AnimatedSnackbarHost(
             snackbar(data)
         }
     }
+}
+
+private fun SnackbarDuration.toMillis(
+    hasAction: Boolean,
+    accessibilityManager: AccessibilityManager?,
+): Long {
+    val original = when (this) {
+        SnackbarDuration.Indefinite -> Long.MAX_VALUE
+        SnackbarDuration.Long -> 10_000L
+        SnackbarDuration.Short -> 4_000L
+    }
+    if (accessibilityManager == null) {
+        return original
+    }
+    return accessibilityManager.calculateRecommendedTimeoutMillis(
+        original,
+        containsIcons = true,
+        containsText = true,
+        containsControls = hasAction,
+    )
 }
 
 /**
