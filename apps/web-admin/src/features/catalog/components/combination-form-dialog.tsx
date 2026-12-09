@@ -53,6 +53,7 @@ import { useCatalogDndAccessibility, useCatalogSortableAttributes } from "../dnd
 import { createCombinationFormSchema, type CombinationFormValues } from "../schemas";
 import { DRAG_HANDLE, focusRing } from "../styles";
 import { usePrefersReducedMotion } from "../use-reduced-motion";
+import { SORTABLE_SMOOTH_TRANSITION } from "@/lib/motion";
 import {
   COMBINATION_BRANCHES,
   getCatalogErrorCode,
@@ -943,8 +944,8 @@ function SortableSubjectRow({
     id,
     disabled,
     attributes: sortableAttributes,
-    // C-17: giảm chuyển động thì bỏ hiệu ứng trượt 200ms của dnd-kit, dòng nhảy thẳng tới chỗ mới.
-    transition: reduceMotion ? null : undefined,
+    // C-17: giảm chuyển động thì bỏ hiệu ứng trượt của dnd-kit; bình thường dồn chỗ theo lò xo `smooth`.
+    transition: reduceMotion ? null : SORTABLE_SMOOTH_TRANSITION,
   });
 
   const style: CSSProperties = {

@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { flushSync } from "react-dom";
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { QuestionType } from "@/features/content/types";
+import { useListFlip } from "@/lib/motion";
 import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import { answerQuotaKey } from "../answer-quota-plan";
 import { AudioChip, sectionAudio } from "../components/block-row-metrics";
@@ -141,6 +142,12 @@ export function RowListForm({
     document.addEventListener(MAPID_RULE_TARGET_EVENT, onRule);
     return () => document.removeEventListener(MAPID_RULE_TARGET_EVENT, onRule);
   }, []);
+
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  useListFlip(
+    tbodyRef,
+    section.blocks.map((block) => block.id),
+  );
 
   if (!entry) return null;
 
@@ -397,7 +404,7 @@ export function RowListForm({
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody ref={tbodyRef}>
                   {section.blocks.map((block, index) => {
                     const segment = segmentOf(block);
                     const previous = index > 0 ? segmentOf(section.blocks[index - 1]!) : null;
@@ -426,7 +433,14 @@ export function RowListForm({
                             </td>
                           </tr>
                         )}
-                        <tr data-form-row={block.id} className={isOpen ? "bg-primary-50/70" : "hover:bg-subtle/35"}>
+                        <tr
+                          data-form-row={block.id}
+                          data-flip-key={block.id}
+                          className={cn(
+                            "transition-colors duration-(--duration-fast) ease-(--ease-out)",
+                            isOpen ? "bg-primary-50/70" : "hover:bg-subtle/35",
+                          )}
+                        >
                           <td className={cn(rowBorder, "px-2.5 py-2.5 align-top text-caption whitespace-nowrap tabular-nums text-text-secondary")}>
                             {block.positionRange ? t("table.range", { from: block.positionRange.from, to: block.positionRange.to, same: block.positionRange.from === block.positionRange.to ? "yes" : "no" }) : index + 1}
                           </td>
@@ -571,7 +585,7 @@ export function RowListForm({
                         {isOpen && editing && editingIndex >= 0 && (
                           <tr data-form-row-editor-row={block.id}>
                             <td colSpan={columns} className="border-b border-border bg-subtle/35 p-0">
-                              <div className={cn(FRAME_WIDE_CELL, "p-3 sm:p-4")}>
+                              <div className={cn(FRAME_WIDE_CELL, "admin-subrow-in p-3 sm:p-4")}>
                                 <RowEditor
                                   key={editing.id}
                                   block={editing}

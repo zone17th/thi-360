@@ -199,7 +199,12 @@ function SlotsEditor({ block, reference, subjectCode, onChange }: BlockSetCondit
       </ScrollableTable>
 
       {editing !== null && current && (
-        <div className="flex flex-col gap-3 rounded-md border border-border bg-subtle/40 p-3" role="group" aria-label={t("editorTitle", { index: editing })}>
+        <div
+          key={editing}
+          className="admin-subrow-in flex flex-col gap-3 rounded-md border border-border bg-subtle/40 p-3"
+          role="group"
+          aria-label={t("editorTitle", { index: editing })}
+        >
           <h4 className="text-label font-semibold text-text">{t("editorTitle", { index: editing })}</h4>
           <BlockTagPicker
             value={current.tagCodes ?? []}
