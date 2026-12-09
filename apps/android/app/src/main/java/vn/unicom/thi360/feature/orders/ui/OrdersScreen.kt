@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.orders.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +24,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,10 +54,14 @@ import vn.unicom.thi360.R
 import vn.unicom.thi360.core.config.SupportContact
 import vn.unicom.thi360.core.network.generated.model.OrderSummary
 import vn.unicom.thi360.core.theme.LocalAppLocale
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.ListDetailLayout
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.core.ui.LocalShellWidth
+import vn.unicom.thi360.core.ui.MotionValueRef
+import vn.unicom.thi360.core.ui.Thi360AnimatedSnackbarHost
+import vn.unicom.thi360.core.ui.thi360AnimateItem
 import vn.unicom.thi360.core.ui.RefreshableContainer
 import vn.unicom.thi360.core.ui.ShellWidth
 import vn.unicom.thi360.core.ui.StaleBanner
@@ -154,7 +158,7 @@ fun OrdersScreenContent(
     Scaffold(
         containerColor = colors.bgPage,
         snackbarHost = {
-            SnackbarHost(
+            Thi360AnimatedSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.testTag(PaymentTestTags.ORDERS_SNACKBAR_HOST),
             )
@@ -292,146 +296,172 @@ private fun OrdersListPane(
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
+            val lastLoaded = remember { MotionValueRef<LoadState.Loaded<List<OrderSummary>>?>(null) }
             when (val ordersState = state.orders) {
-                LoadState.Loading -> {
-                    val loadingDesc = stringResource(R.string.common_loading)
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                            .semantics { contentDescription = loadingDesc }
-                            .testTag(PaymentTestTags.ORDERS_SKELETON),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OrdersHeader(username = state.username, showTitle = onBack == null)
-                        repeat(4) {
-                            PaymentSkeletonBlock(height = 96.dp)
-                        }
-                    }
-                }
+                is LoadState.Loaded -> lastLoaded.value = ordersState
+                else -> Unit
+            }
+            val ordersPhase = when (state.orders) {
+                LoadState.Loading -> 0
+                LoadState.Empty -> 1
+                is LoadState.Failed -> 2
+                is LoadState.Loaded -> 3
+            }
 
-                LoadState.Empty -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                            .testTag(PaymentTestTags.ORDERS_EMPTY_STATE),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        OrdersHeader(username = state.username, showTitle = onBack == null)
-                        PaymentCard(contentPadding = 24.dp) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.orders_emptyTitle),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.text,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    text = stringResource(R.string.orders_emptyDescription),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.textMuted,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                is LoadState.Failed -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                            .testTag(PaymentTestTags.ORDERS_ERROR_STATE),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        OrdersHeader(username = state.username, showTitle = onBack == null)
-                        PaymentCard(contentPadding = 24.dp) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.orders_errorTitle),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.text,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    text = stringResource(R.string.orders_errorDescription),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.textMuted,
-                                    textAlign = TextAlign.Center,
-                                )
-                                PaymentSecondaryButton(
-                                    text = stringResource(R.string.common_retry),
-                                    onClick = onRefresh,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                is LoadState.Loaded -> {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag(PaymentTestTags.ORDERS_LIST),
-                    ) {
-                        item(key = "header") {
+            Crossfade(
+                targetState = ordersPhase,
+                animationSpec = Thi360Motion.fast(),
+                modifier = Modifier.fillMaxSize(),
+                label = "orders_list_crossfade",
+            ) { phase ->
+                when (phase) {
+                    0 -> {
+                        val loadingDesc = stringResource(R.string.common_loading)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
+                                .semantics { contentDescription = loadingDesc }
+                                .testTag(PaymentTestTags.ORDERS_SKELETON),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             OrdersHeader(username = state.username, showTitle = onBack == null)
-                        }
-
-                        if (ordersState.stale) {
-                            item(key = "stale_banner") {
-                                val desc = state.lastLoadedAtMillis?.let { ts ->
-                                    stringResource(
-                                        R.string.orders_staleDescription,
-                                        PaymentFormatters.formatEpochTimeOnlyVn(ts),
-                                    )
-                                } ?: stringResource(R.string.orders_staleDescriptionNoTime)
-                                StaleBanner(
-                                    message = "${stringResource(R.string.orders_staleTitle)} $desc",
-                                    onRetry = onRefresh,
-                                )
+                            repeat(4) {
+                                PaymentSkeletonBlock(height = 96.dp)
                             }
                         }
+                    }
 
-                        items(
-                            items = ordersState.value,
-                            key = { it.id },
-                        ) { order ->
-                            OrderSummaryRowCard(
-                                order = order,
-                                selected = order.code == state.selectedOrderCode,
-                                anyActionInFlight = state.anyActionInFlight,
-                                supportContact = supportContact,
-                                onClick = { onOrderClick(order) },
-                                onCancel = { onCancelOrder(order.code) },
-                                onOpenMyExams = onOpenMyExams,
-                            )
-                        }
-
-                        if (state.isLoadingMore) {
-                            item(key = "loading_more") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 12.dp),
-                                    contentAlignment = Alignment.Center,
+                    1 -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
+                                .testTag(PaymentTestTags.ORDERS_EMPTY_STATE),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            OrdersHeader(username = state.username, showTitle = onBack == null)
+                            PaymentCard(contentPadding = 24.dp) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    CircularProgressIndicator(color = colors.primaryFill)
+                                    Text(
+                                        text = stringResource(R.string.orders_emptyTitle),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.text,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.orders_emptyDescription),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textMuted,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    2 -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
+                                .testTag(PaymentTestTags.ORDERS_ERROR_STATE),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            OrdersHeader(username = state.username, showTitle = onBack == null)
+                            PaymentCard(contentPadding = 24.dp) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.orders_errorTitle),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.text,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.orders_errorDescription),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textMuted,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    PaymentSecondaryButton(
+                                        text = stringResource(R.string.common_retry),
+                                        onClick = onRefresh,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    3 -> {
+                        val ordersState = (state.orders as? LoadState.Loaded) ?: lastLoaded.value
+                        if (ordersState != null) {
+                            LazyColumn(
+                                state = listState,
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .testTag(PaymentTestTags.ORDERS_LIST),
+                            ) {
+                                item(key = "header") {
+                                    OrdersHeader(username = state.username, showTitle = onBack == null)
+                                }
+
+                                if (ordersState.stale) {
+                                    item(key = "stale_banner") {
+                                        val desc = state.lastLoadedAtMillis?.let { ts ->
+                                            stringResource(
+                                                R.string.orders_staleDescription,
+                                                PaymentFormatters.formatEpochTimeOnlyVn(ts),
+                                            )
+                                        } ?: stringResource(R.string.orders_staleDescriptionNoTime)
+                                        Box(modifier = thi360AnimateItem()) {
+                                            StaleBanner(
+                                                message = "${stringResource(R.string.orders_staleTitle)} $desc",
+                                                onRetry = onRefresh,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                items(
+                                    items = ordersState.value,
+                                    key = { it.id },
+                                ) { order ->
+                                    Box(modifier = thi360AnimateItem()) {
+                                        OrderSummaryRowCard(
+                                            order = order,
+                                            selected = order.code == state.selectedOrderCode,
+                                            anyActionInFlight = state.anyActionInFlight,
+                                            supportContact = supportContact,
+                                            onClick = { onOrderClick(order) },
+                                            onCancel = { onCancelOrder(order.code) },
+                                            onOpenMyExams = onOpenMyExams,
+                                        )
+                                    }
+                                }
+
+                                if (state.isLoadingMore) {
+                                    item(key = "loading_more") {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 12.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            CircularProgressIndicator(color = colors.primaryFill)
+                                        }
+                                    }
                                 }
                             }
                         }

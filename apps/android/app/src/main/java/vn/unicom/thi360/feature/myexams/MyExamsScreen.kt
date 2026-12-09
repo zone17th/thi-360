@@ -25,15 +25,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import vn.unicom.thi360.core.ui.Thi360Button as Button
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton as OutlinedButton
+import vn.unicom.thi360.core.ui.thi360AnimateItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -183,48 +184,60 @@ fun MyExamsScreen(
             when (val loadState = feedState.loadState) {
                 LoadState.Loading -> {
                     item(key = "my_exams_skeleton") {
-                        MyExamsLoadingSkeleton(shellWidth = shellWidth)
+                        Box(modifier = thi360AnimateItem()) {
+                            MyExamsLoadingSkeleton(shellWidth = shellWidth)
+                        }
                     }
                 }
 
                 is LoadState.Failed -> {
                     item(key = "my_exams_failed") {
-                        MyExamsFailedCard(
-                            failed = loadState,
-                            onRetry = onRetry,
-                        )
+                        Box(modifier = thi360AnimateItem()) {
+                            MyExamsFailedCard(
+                                failed = loadState,
+                                onRetry = onRetry,
+                            )
+                        }
                     }
                 }
 
                 LoadState.Empty -> {
                     item(key = "my_exams_empty") {
-                        MyExamsEmptyCard(
-                            onOpenMoreExams = { clickGuard.run(onOpenMoreExams) },
-                        )
+                        Box(modifier = thi360AnimateItem()) {
+                            MyExamsEmptyCard(
+                                onOpenMoreExams = { clickGuard.run(onOpenMoreExams) },
+                            )
+                        }
                     }
                 }
 
                 is LoadState.Loaded -> {
                     if (loadState.stale) {
                         item(key = "my_exams_stale") {
-                            MyExamsStaleBanner(
-                                lastLoadedAtMillis = feedState.lastLoadedAtMillis,
-                                isRefreshing = feedState.isRefreshing,
-                                onRetry = onRetry,
-                            )
+                            Box(modifier = thi360AnimateItem()) {
+                                MyExamsStaleBanner(
+                                    lastLoadedAtMillis = feedState.lastLoadedAtMillis,
+                                    isRefreshing = feedState.isRefreshing,
+                                    onRetry = onRetry,
+                                )
+                            }
                         }
                     }
 
                     val data = grouped ?: MyExamsLayout.group(loadState.value)
                     if (data.count == 0) {
                         item(key = "my_exams_empty_stale") {
-                            MyExamsEmptyCard(
-                                onOpenMoreExams = { clickGuard.run(onOpenMoreExams) },
-                            )
+                            Box(modifier = thi360AnimateItem()) {
+                                MyExamsEmptyCard(
+                                    onOpenMoreExams = { clickGuard.run(onOpenMoreExams) },
+                                )
+                            }
                         }
                     } else {
                         item(key = "my_exams_section_header") {
-                            MyExamsSectionHeader(totalCount = data.count)
+                            Box(modifier = thi360AnimateItem()) {
+                                MyExamsSectionHeader(totalCount = data.count)
+                            }
                         }
 
                         if (data.checking.isNotEmpty()) {
@@ -235,9 +248,11 @@ fun MyExamsScreen(
                                         fontWeight = FontWeight.SemiBold,
                                     ),
                                     color = Thi360Theme.statusColors.warning,
-                                    modifier = Modifier
-                                        .semantics { heading() }
-                                        .testTag(MyExamsTestTags.CHECKING_SECTION),
+                                    modifier = thi360AnimateItem(
+                                        modifier = Modifier
+                                            .semantics { heading() }
+                                            .testTag(MyExamsTestTags.CHECKING_SECTION),
+                                    ),
                                 )
                             }
                             val checkingKeys = buildUniqueCheckingKeys(data.checking)
@@ -245,14 +260,16 @@ fun MyExamsScreen(
                                 items = data.checking,
                                 key = { index, _ -> checkingKeys[index] },
                             ) { _, card ->
-                                CheckingExamCardItem(
-                                    card = card,
-                                    supportContact = supportContact,
-                                    locale = locale,
-                                    isReloading = feedState.isRefreshing,
-                                    onReload = onRetry,
-                                    onOpenOrder = { orderCode -> clickGuard.run { onOpenOrder(orderCode) } },
-                                )
+                                Box(modifier = thi360AnimateItem()) {
+                                    CheckingExamCardItem(
+                                        card = card,
+                                        supportContact = supportContact,
+                                        locale = locale,
+                                        isReloading = feedState.isRefreshing,
+                                        onReload = onRetry,
+                                        onOpenOrder = { orderCode -> clickGuard.run { onOpenOrder(orderCode) } },
+                                    )
+                                }
                             }
                         }
 
@@ -262,23 +279,27 @@ fun MyExamsScreen(
                         ) { group ->
                             val focusRequester = bundleFocusRequesters[group.ref.bundleId]
                                 ?: remember(group.ref.bundleId) { FocusRequester() }
-                            BundleGroupSection(
-                                group = group,
-                                shellWidth = shellWidth,
-                                locale = locale,
-                                headingFocusRequester = focusRequester,
-                                onCrossRefClick = onJumpToBundle,
-                                onContinueAttempt = { id -> clickGuard.run { onContinueAttempt(id) } },
-                                onStartPrepare = { id -> clickGuard.run { onStartPrepare(id) } },
-                                onOpenResult = { id -> clickGuard.run { onOpenResult(id) } },
-                                onOpenHistoryReset = { clickGuard.run(onOpenHistoryReset) },
-                            )
+                            Box(modifier = thi360AnimateItem()) {
+                                BundleGroupSection(
+                                    group = group,
+                                    shellWidth = shellWidth,
+                                    locale = locale,
+                                    headingFocusRequester = focusRequester,
+                                    onCrossRefClick = onJumpToBundle,
+                                    onContinueAttempt = { id -> clickGuard.run { onContinueAttempt(id) } },
+                                    onStartPrepare = { id -> clickGuard.run { onStartPrepare(id) } },
+                                    onOpenResult = { id -> clickGuard.run { onOpenResult(id) } },
+                                    onOpenHistoryReset = { clickGuard.run(onOpenHistoryReset) },
+                                )
+                            }
                         }
 
                         if (data.standalone.isNotEmpty()) {
                             if (data.bundleGroups.isNotEmpty()) {
                                 item(key = "my_exams_standalone_header") {
-                                    StandaloneSectionHeader(count = data.standalone.size)
+                                    Box(modifier = thi360AnimateItem()) {
+                                        StandaloneSectionHeader(count = data.standalone.size)
+                                    }
                                 }
                             }
                             val cardRows = chunkCardsForWidth(data.standalone, shellWidth)
@@ -288,21 +309,23 @@ fun MyExamsScreen(
                                     row.joinToString("|") { myExamStableKey(it) }
                                 },
                             ) { rowCards ->
-                                ResponsiveExamCardRow(
-                                    cards = rowCards,
-                                    shellWidth = shellWidth,
-                                    locale = locale,
-                                    onContinueAttempt = { id -> clickGuard.run { onContinueAttempt(id) } },
-                                    onStartPrepare = { id -> clickGuard.run { onStartPrepare(id) } },
-                                    onOpenResult = { id -> clickGuard.run { onOpenResult(id) } },
-                                    onOpenHistoryReset = { clickGuard.run(onOpenHistoryReset) },
-                                )
+                                Box(modifier = thi360AnimateItem()) {
+                                    ResponsiveExamCardRow(
+                                        cards = rowCards,
+                                        shellWidth = shellWidth,
+                                        locale = locale,
+                                        onContinueAttempt = { id -> clickGuard.run { onContinueAttempt(id) } },
+                                        onStartPrepare = { id -> clickGuard.run { onStartPrepare(id) } },
+                                        onOpenResult = { id -> clickGuard.run { onOpenResult(id) } },
+                                        onOpenHistoryReset = { clickGuard.run(onOpenHistoryReset) },
+                                    )
+                                }
                             }
                         }
 
                         item(key = "my_exams_more_exams") {
                             Box(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = thi360AnimateItem(modifier = Modifier.fillMaxWidth()),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 MoreExamsButton(onClick = { clickGuard.run(onOpenMoreExams) })

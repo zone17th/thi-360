@@ -47,6 +47,11 @@ object Thi360Theme {
         @Composable
         @ReadOnlyComposable
         get() = LocalThemeMode.current
+
+    val reducedMotion: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalReducedMotion.current
 }
 
 private class LocalizedContextWrapper(
@@ -144,10 +149,13 @@ internal fun BrandColors.toMaterialColorScheme(mode: ThemeMode): ColorScheme {
 fun Thi360Theme(
     preferences: AppPreferences = AppPreferences(),
     brandPalette: BrandPalette = BrandPalette.Default,
+    reducedMotion: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val effectiveMode = preferences.effectiveThemeMode(brandPalette.defaultMode)
     val effectiveLocale = preferences.effectiveLocale
+    val systemReducedMotion = rememberSystemReducedMotion()
+    val effectiveReducedMotion = reducedMotion ?: (LocalReducedMotion.current || systemReducedMotion)
     val brandColors = brandPalette.colorsFor(effectiveMode)
     val statusColors = StatusPalette.forMode(effectiveMode)
     val colorScheme = remember(brandColors, effectiveMode) {
@@ -184,6 +192,7 @@ fun Thi360Theme(
         LocalStatusColors provides statusColors,
         LocalAppLocale provides effectiveLocale,
         LocalThemeMode provides effectiveMode,
+        LocalReducedMotion provides effectiveReducedMotion,
         LocalConfiguration provides localizedConfiguration,
         LocalContext provides localizedContext,
         LocalResources provides localizedContext.resources,

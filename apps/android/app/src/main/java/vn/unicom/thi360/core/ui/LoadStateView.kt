@@ -1,5 +1,6 @@
 package vn.unicom.thi360.core.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import vn.unicom.thi360.R
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 
 object LoadStateTestTags {
@@ -41,6 +42,13 @@ object LoadStateTestTags {
     const val ERROR_TITLE = "load_state_error_title"
     const val ERROR_DESCRIPTION = "load_state_error_description"
     const val RETRY_BUTTON = "load_state_retry_button"
+}
+
+private enum class LoadStatePhase {
+    LOADING,
+    EMPTY,
+    LOADED,
+    FAILED,
 }
 
 @Composable
@@ -58,56 +66,85 @@ fun <T> LoadStateView(
     content: @Composable (T) -> Unit,
 ) {
     val colors = Thi360Theme.colors
-
+    val lastLoaded = remember { MotionValueRef<LoadState.Loaded<T>?>(null) }
+    val lastFailed = remember { MotionValueRef<LoadState.Failed?>(null) }
     when (state) {
-        LoadState.Loading -> {
-            val loadingDescription = stringResource(R.string.common_loading)
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .semantics { contentDescription = loadingDescription }
-                    .testTag(LoadStateTestTags.LOADING),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(color = colors.primaryFill)
-            }
-        }
+        is LoadState.Loaded -> lastLoaded.value = state
+        is LoadState.Failed -> lastFailed.value = state
+        LoadState.Loading, LoadState.Empty -> Unit
+    }
+    val phase = when (state) {
+        LoadState.Loading -> LoadStatePhase.LOADING
+        LoadState.Empty -> LoadStatePhase.EMPTY
+        is LoadState.Loaded -> LoadStatePhase.LOADED
+        is LoadState.Failed -> LoadStatePhase.FAILED
+    }
 
-        LoadState.Empty -> {
-            Box(modifier = modifier.fillMaxSize()) {
-                emptyContent()
-            }
-        }
-
-        is LoadState.Loaded -> {
-            Column(modifier = modifier.fillMaxSize()) {
-                if (state.stale && !staleBannerMessage.isNullOrBlank()) {
-                    StaleBanner(
-                        message = staleBannerMessage,
-                        onRetry = onStaleRetry,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    content(state.value)
+    Crossfade(
+        targetState = phase,
+        animationSpec = Thi360Motion.fast(),
+        modifier = modifier.fillMaxSize(),
+        label = "load_state_crossfade",
+    ) { targetPhase ->
+        when (targetPhase) {
+            LoadStatePhase.LOADING -> {
+                val loadingDescription = stringResource(R.string.common_loading)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .semantics { contentDescription = loadingDescription }
+                        .testTag(LoadStateTestTags.LOADING),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(color = colors.primaryFill)
                 }
             }
-        }
 
-        is LoadState.Failed -> {
-            if (failedContent != null) {
-                Box(modifier = modifier.fillMaxSize()) {
-                    failedContent(state)
+            LoadStatePhase.EMPTY -> {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    emptyContent()
                 }
-            } else {
-                DefaultFailedContent(
-                    failed = state,
-                    onRetry = onRetry,
-                    customErrorTitle = customErrorTitle,
-                    customErrorDescription = customErrorDescription,
-                    clockMillis = clockMillis,
-                    modifier = modifier,
-                )
+            }
+
+            LoadStatePhase.LOADED -> {
+                val loaded = (state as? LoadState.Loaded<T>) ?: lastLoaded.value
+                if (loaded != null) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Thi360ExpandableSection(
+                            visible = loaded.stale && !staleBannerMessage.isNullOrBlank(),
+                            label = "load_state_stale_banner",
+                        ) {
+                            StaleBanner(
+                                message = staleBannerMessage.orEmpty(),
+                                onRetry = onStaleRetry,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            content(loaded.value)
+                        }
+                    }
+                }
+            }
+
+            LoadStatePhase.FAILED -> {
+                val failed = (state as? LoadState.Failed) ?: lastFailed.value
+                if (failed != null) {
+                    if (failedContent != null) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            failedContent(failed)
+                        }
+                    } else {
+                        DefaultFailedContent(
+                            failed = failed,
+                            onRetry = onRetry,
+                            customErrorTitle = customErrorTitle,
+                            customErrorDescription = customErrorDescription,
+                            clockMillis = clockMillis,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
             }
         }
     }
@@ -176,7 +213,7 @@ private fun DefaultFailedContent(
                 modifier = Modifier.testTag(LoadStateTestTags.ERROR_DESCRIPTION),
             )
             if (failed.canRetry) {
-                Button(
+                Thi360Button(
                     onClick = {
                         if (blockedUntilMillis <= 0L || clockMillis() >= blockedUntilMillis) {
                             onRetry()

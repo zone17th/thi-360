@@ -339,7 +339,9 @@ class ResultScreenStatesTest {
             { ContractFakeServer.jsonResponse(200, scoredRaw) },
         )
 
-        val poller = GradingPoller(intervalMillis = 150L, windowMillis = 10_000L)
+        // Poll interval must exceed ResultScreen's 150 ms Loading -> Loaded Crossfade
+        // so GRADING_CARD settles before the second poll fires during waitForIdle().
+        val poller = GradingPoller(intervalMillis = 300L, windowMillis = 10_000L)
         mountWithServer(attemptId, poller = poller)
 
         composeRule.waitUntil(5_000L) {
@@ -421,7 +423,10 @@ class ResultScreenStatesTest {
             { ContractFakeServer.jsonResponse(200, scoredRaw) },
         )
 
-        val poller = GradingPoller(intervalMillis = 120L, windowMillis = 10_000L)
+        // Poll interval must exceed ResultScreen's 150 ms Loading -> Loaded Crossfade
+        // so waitForIdle() inside fetchSemanticsNodes() does not advance mainClock past
+        // the first poll delay before the test asserts the initial request count.
+        val poller = GradingPoller(intervalMillis = 300L, windowMillis = 10_000L)
         val getVm = mountWithServer(attemptId, poller = poller)
 
         composeRule.waitUntil(5_000L) {
@@ -433,7 +438,8 @@ class ResultScreenStatesTest {
         composeRule.runOnIdle { getVm().onLeaveComposition() }
         composeRule.waitForIdle()
         assertEquals(PollPhase.Idle, poller.phase.value)
-        Thread.sleep(300L)
+        composeRule.mainClock.advanceTimeBy(400L)
+        Thread.sleep(350L)
         assertEquals(1, server.requestCount("GET", "/api/v1/me/attempts/$attemptId/result"))
 
         composeRule.runOnIdle { getVm().onEnterComposition() }

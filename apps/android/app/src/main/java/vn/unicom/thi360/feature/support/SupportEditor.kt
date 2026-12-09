@@ -24,6 +24,7 @@ import vn.unicom.thi360.core.network.generated.model.CreateTicket
 import vn.unicom.thi360.core.network.generated.model.SourceRef
 import vn.unicom.thi360.core.network.generated.model.SupportUploadStatus
 import vn.unicom.thi360.core.ui.keepFocusedFieldAboveKeyboard
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import vn.unicom.thi360.shell.routes.AppNavigator
 import vn.unicom.thi360.shell.routes.AppRoute
 
@@ -121,7 +122,7 @@ internal fun SupportEditor(repo: SupportRepository, route: AppRoute.SupportForm,
         d.source != base?.source || d.category != base?.category)
     fun back() { if (dirty) leave = true else navigator.back() }
     BackHandler(enabled = dirty) { leave = true }
-    if (leave) AlertDialog(onDismissRequest = { leave = false }, text = { Text(stringResource(R.string.support_leave)) },
+    if (leave) AlertDialog(onDismissRequest = { leave = false }, modifier = Modifier.thi360DialogEnter(), text = { Text(stringResource(R.string.support_leave)) },
         confirmButton = { SupportAction(R.string.support_back) { leave = false; navigator.back() } },
         dismissButton = { SupportAction(R.string.support_stay) { leave = false } })
     val scroll = rememberScrollState()

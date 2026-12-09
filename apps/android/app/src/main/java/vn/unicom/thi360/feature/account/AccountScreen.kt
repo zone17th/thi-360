@@ -29,17 +29,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton as OutlinedButton
+import vn.unicom.thi360.core.ui.Thi360SlidingSegmentedRow
+import vn.unicom.thi360.core.ui.Thi360Switch as Switch
+import vn.unicom.thi360.core.ui.Thi360TextButton as TextButton
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -1401,14 +1402,6 @@ private fun InlineThemeSettingRow(
     onSelectThemeMode: (ThemeMode) -> Unit,
 ) {
     val colors = Thi360Theme.colors
-    val buttonColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = colors.primaryContainer,
-        activeContentColor = colors.primaryText,
-        activeBorderColor = colors.borderStrong,
-        inactiveContainerColor = colors.bgSurface,
-        inactiveContentColor = colors.textSecondary,
-        inactiveBorderColor = colors.border,
-    )
 
     FlowRow(
         modifier = Modifier
@@ -1437,7 +1430,16 @@ private fun InlineThemeSettingRow(
                 color = colors.text,
             )
         }
-        SingleChoiceSegmentedButtonRow {
+        Thi360SlidingSegmentedRow(
+            selectedIndex = if (selectedMode == ThemeMode.LIGHT) 0 else 1,
+            segmentCount = 2,
+            activeContainerColor = colors.primaryContainer,
+            inactiveContainerColor = colors.bgSurface,
+            activeContentColor = colors.primaryText,
+            inactiveContentColor = colors.textSecondary,
+            activeBorderColor = colors.borderStrong,
+            inactiveBorderColor = colors.border,
+        ) { buttonColors ->
             SegmentedButton(
                 selected = selectedMode == ThemeMode.LIGHT,
                 onClick = { onSelectThemeMode(ThemeMode.LIGHT) },
@@ -1522,14 +1524,6 @@ private fun AccountThemeDetailPane(
     onSelectThemeMode: (ThemeMode) -> Unit,
 ) {
     val colors = Thi360Theme.colors
-    val buttonColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = colors.primaryContainer,
-        activeContentColor = colors.primaryText,
-        activeBorderColor = colors.borderStrong,
-        inactiveContainerColor = colors.bgSurface,
-        inactiveContentColor = colors.textSecondary,
-        inactiveBorderColor = colors.border,
-    )
 
     Column(
         modifier = Modifier
@@ -1552,7 +1546,17 @@ private fun AccountThemeDetailPane(
             )
         }
         HorizontalDivider(color = colors.border)
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        Thi360SlidingSegmentedRow(
+            selectedIndex = if (selectedMode == ThemeMode.LIGHT) 0 else 1,
+            segmentCount = 2,
+            activeContainerColor = colors.primaryContainer,
+            inactiveContainerColor = colors.bgSurface,
+            activeContentColor = colors.primaryText,
+            inactiveContentColor = colors.textSecondary,
+            activeBorderColor = colors.borderStrong,
+            inactiveBorderColor = colors.border,
+            modifier = Modifier.fillMaxWidth(),
+        ) { buttonColors ->
             SegmentedButton(
                 selected = selectedMode == ThemeMode.LIGHT,
                 onClick = { onSelectThemeMode(ThemeMode.LIGHT) },
@@ -1628,7 +1632,9 @@ private fun LanguagePickerDialog(
         containerColor = colors.bgSurface,
         titleContentColor = colors.text,
         textContentColor = colors.text,
-        modifier = Modifier.testTag(AccountTestTags.LANGUAGE_DIALOG),
+        modifier = Modifier
+            .thi360DialogEnter()
+            .testTag(AccountTestTags.LANGUAGE_DIALOG),
         title = { Text(text = stringResource(R.string.account_language_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1669,7 +1675,9 @@ private fun LogoutConfirmationDialog(
         containerColor = colors.bgSurface,
         titleContentColor = colors.text,
         textContentColor = colors.textSecondary,
-        modifier = Modifier.testTag(AccountTestTags.LOGOUT_DIALOG),
+        modifier = Modifier
+            .thi360DialogEnter()
+            .testTag(AccountTestTags.LOGOUT_DIALOG),
         title = { Text(text = stringResource(R.string.account_logout_confirm_title)) },
         text = { Text(text = stringResource(R.string.account_logout_confirm_message)) },
         confirmButton = {

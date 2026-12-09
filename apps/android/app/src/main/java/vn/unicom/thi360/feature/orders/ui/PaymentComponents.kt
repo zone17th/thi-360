@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import vn.unicom.thi360.R
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.Thi360Button
+import vn.unicom.thi360.core.ui.Thi360IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import vn.unicom.thi360.feature.orders.domain.OrderActionErrorMapper
 import vn.unicom.thi360.feature.orders.domain.PaymentStatusTone
 import vn.unicom.thi360.feature.orders.viewmodel.CancelDialogState
@@ -174,7 +175,7 @@ internal fun PaymentTopBar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (onBack != null) {
-            IconButton(
+            Thi360IconButton(
                 onClick = onBack,
                 modifier = Modifier
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
@@ -238,7 +239,7 @@ internal fun PaymentPrimaryButton(
     enabled: Boolean = true,
 ) {
     val colors = Thi360Theme.colors
-    Button(
+    Thi360Button(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),
@@ -264,7 +265,7 @@ internal fun PaymentSecondaryButton(
     enabled: Boolean = true,
 ) {
     val colors = Thi360Theme.colors
-    OutlinedButton(
+    Thi360OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),
@@ -300,7 +301,9 @@ internal fun CancelOrderConfirmDialog(
             dismissOnBackPress = !state.submitting,
             dismissOnClickOutside = !state.submitting,
         ),
-        modifier = Modifier.testTag(PaymentTestTags.CANCEL_DIALOG),
+        modifier = Modifier
+            .thi360DialogEnter()
+            .testTag(PaymentTestTags.CANCEL_DIALOG),
         containerColor = colors.bgSurface,
         title = {
             Text(
@@ -331,7 +334,7 @@ internal fun CancelOrderConfirmDialog(
             }
         },
         confirmButton = {
-            Button(
+            Thi360Button(
                 onClick = onConfirm,
                 enabled = !state.submitting,
                 shape = RoundedCornerShape(12.dp),
@@ -355,7 +358,7 @@ internal fun CancelOrderConfirmDialog(
             }
         },
         dismissButton = {
-            OutlinedButton(
+            Thi360OutlinedButton(
                 onClick = onDismiss,
                 enabled = !state.submitting,
                 shape = RoundedCornerShape(12.dp),

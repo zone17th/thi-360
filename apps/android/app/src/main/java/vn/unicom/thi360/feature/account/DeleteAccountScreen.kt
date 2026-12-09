@@ -22,19 +22,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import vn.unicom.thi360.core.ui.Thi360Button as Button
+import vn.unicom.thi360.core.ui.Thi360IconButton as IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton as OutlinedButton
+import vn.unicom.thi360.core.ui.Thi360TextButton as TextButton
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -655,7 +656,9 @@ internal fun DeleteAccountScreenContent(
                         containerColor = colors.bgSurface,
                         titleContentColor = colors.text,
                         textContentColor = colors.textSecondary,
-                        modifier = Modifier.testTag(DeleteAccountTestTags.CONFIRM_DIALOG),
+                        modifier = Modifier
+                            .thi360DialogEnter()
+                            .testTag(DeleteAccountTestTags.CONFIRM_DIALOG),
                         title = {
                             Text(text = stringResource(R.string.account_deletion_confirmTitle))
                         },
