@@ -92,12 +92,25 @@ class MobileContractCompatTest {
     }
 
     /**
-     * Trường tùy chọn bỏ có chủ đích so với bản ghim UNI-2820. {@code blankNumberStart} (UNI-3078): số ô trống của câu chùm
-     * lấy theo số câu con khi trộn câu; app cũ thiếu trường thì tự đánh từ 1 như trước, app mới không đọc trường này.
+     * Trường bỏ có chủ đích so với bản ghim UNI-2820:
+     * <ul>
+     *   <li>{@code blankNumberStart} (UNI-3078): số ô trống của câu chùm lấy theo số câu con khi trộn câu; app cũ thiếu
+     *       trường thì tự đánh từ 1 như trước, app mới không đọc trường này.</li>
+     *   <li>{@code resultView} và {@code DetailBenefits.practice} (UNI-3087 / UNI-3105, R-11B &amp; R-13): gỡ thiết lập
+     *       mức xem kết quả (mọi lượt đã chấm luôn xem đủ điểm, đáp án, lời giải) và quyền lợi Ôn luyện bổ sung.</li>
+     * </ul>
      */
     private static final Set<String> INTENTIONAL_REMOVALS = Set.of(
             "components.schemas.AttemptReviewQuestionBody.properties: missing property blankNumberStart",
-            "components.schemas.QuestionSet.allOf[1].properties: missing property blankNumberStart");
+            "components.schemas.QuestionSet.allOf[1].properties: missing property blankNumberStart",
+            "components.schemas.AttemptHistoryItem.properties: missing property resultView",
+            "components.schemas.AttemptResultResponse.properties: missing property resultView",
+            "components.schemas.AttemptReviewResponse.properties: missing property resultView",
+            "components.schemas.BundleDetailItem.properties: missing property resultView",
+            "components.schemas.DetailBenefits.properties: missing property practice",
+            "components.schemas.OrderDetail.properties: missing property resultView",
+            "components.schemas.OrderItemView.properties: missing property resultView",
+            "components.schemas.ProductDetail.properties: missing property resultView");
 
     @Test
     void currentMobileContractIsBackwardCompatibleWithPinnedUni2820AndExposesTsaOptionalFields() throws Exception {
