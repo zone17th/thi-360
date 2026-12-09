@@ -3505,6 +3505,7 @@
         "duplicate": "Nhân bản",
         "duplicated": "Đã nhân bản {source} thành {code} (Nháp).",
         "duplicateFailed": "Chưa nhân bản được câu hỏi. Thử lại sau giây lát.",
+        "duplicateUnsupportedChild": "Bộ câu hỏi có câu con thuộc dạng không còn hỗ trợ nên không thể nhân bản.",
         "markReady": "Chuyển sang Sẵn sàng",
         "retire": "Ngừng sử dụng"
       },
@@ -3689,10 +3690,7 @@
         "tagRemoved": "Đã bỏ nhãn {name}.",
         "competency": "Năng lực",
         "competencyNone": "Không gắn",
-        "competencyHint": "Dùng cho bài thi chia ma trận theo năng lực (V-ACT). Không bắt buộc.",
-        "taskType": "Dạng bài",
-        "taskTypeHint": "Chọn khi ma trận đề phân bổ theo dạng bài. Không bắt buộc.",
-        "taskTypeNone": "Không gắn"
+        "competencyHint": "Dùng cho bài thi chia ma trận theo năng lực (V-ACT). Không bắt buộc."
       },
       "rows": {
         "moveUp": "Đưa {name} lên",
@@ -3786,6 +3784,8 @@
         "childTitle": "Câu {number}",
         "childName": "câu con {number}",
         "hasErrors": "Có lỗi cần sửa",
+        "unsupportedChildBadge": "Dạng câu con không còn hỗ trợ",
+        "unsupportedChildHint": "Dạng câu con này không còn được hỗ trợ trong Bộ câu hỏi. Hãy xóa câu con này trước khi lưu.",
         "noContent": "Chưa có đề bài.",
         "answerSummary": "Đáp án: {answer}",
         "noAnswer": "chưa có",
@@ -3859,6 +3859,7 @@
         "childKnowledgeRequired": "Chọn ít nhất một kiến thức riêng hoặc dùng kiến thức của bộ.",
         "childrenMin": "Câu chùm cần ít nhất 2 câu con.",
         "childContentRequired": "Nhập đề bài câu con.",
+        "childTypeUnsupported": "Dạng câu con này không còn được hỗ trợ trong Bộ câu hỏi. Hãy xóa câu con này trước khi lưu.",
         "gradingGuideRequired": "Nhập hướng dẫn chấm.",
         "criterionRequired": "Nhập mô tả tiêu chí.",
         "criterionPointsInvalid": "Điểm tiêu chí phải là số lớn hơn 0.",
@@ -3874,7 +3875,7 @@
           "QUESTION_BLANKS_TOO_MANY": "Tối đa 30 ô trống.",
           "QUESTION_ANSWERS_TOO_MANY": "Tối đa 20 đáp án.",
           "QUESTION_CHILDREN_TOO_MANY": "Tối đa 20 câu con.",
-          "QUESTION_CHILD_TYPE_NOT_ALLOWED": "Dạng này không dùng làm câu con của bộ câu hỏi.",
+          "QUESTION_CHILD_TYPE_NOT_ALLOWED": "Câu con của bộ câu hỏi chỉ được là Một đáp án, Trả lời ngắn hoặc Đúng/Sai.",
           "QUESTION_BLANK_MARKER_MISMATCH": "Các dấu ô trống trong ngữ liệu chưa khớp danh sách ô.",
           "QUESTION_PAIR_UNKNOWN_LEFT": "Cặp ghép trỏ tới mục bên trái không có.",
           "QUESTION_PAIR_UNKNOWN_RIGHT": "Cặp ghép trỏ tới lựa chọn bên phải không có.",
@@ -3994,7 +3995,7 @@
         "RESOURCE_UNAVAILABLE": "Không tải được {value}.",
         "TYPE_UNSUPPORTED": "Dạng câu chưa được hỗ trợ.",
         "BODY_TYPE_MISMATCH": "Phần đáp án không khớp dạng câu.",
-        "NESTED_SET": "Bộ câu hỏi không được chứa Bộ câu hỏi hoặc Điền khuyết.",
+        "NESTED_SET": "Câu con của bộ câu hỏi chỉ được là Một đáp án, Trả lời ngắn hoặc Đúng/Sai.",
         "CRITERION_EMPTY": "Tiêu chí chấm {position, number} chưa có mô tả.",
         "BLANK_MARKER_MISMATCH": "Các dấu ô trống trong ngữ liệu chưa khớp danh sách ô: mỗi dấu cần đúng một ô và ngược lại.",
         "PAIR_INVALID": "Có cặp ghép trỏ tới mục không có, mục bên trái ghép hai lần, hoặc một lựa chọn bị dùng lại khi chỉ được dùng một lần.",
@@ -4097,8 +4098,7 @@
       "chipCreatedTo": "Ngày tạo đến {value}",
       "remove": "Bỏ lọc {label}",
       "clearAll": "Xóa tất cả bộ lọc",
-      "competency": "Năng lực",
-      "taskType": "Dạng bài"
+      "competency": "Năng lực"
     },
     "bulk": {
       "groupLabel": "Thao tác hàng loạt",
@@ -4366,7 +4366,6 @@
       "inputHint": "Hướng dẫn nhập",
       "gradingGuide": "Hướng dẫn chấm",
       "commonMistakes": "Lỗi sai thường gặp",
-      "taskType": "Dạng bài",
       "keepOptionOrder": "Giữ thứ tự phương án"
     },
     "upload": {
@@ -4407,7 +4406,6 @@
         "subject": "Môn",
         "grade": "Lớp",
         "difficulty": "Mức độ",
-        "taskType": "Dạng bài",
         "knowledge": "Kiến thức (MAPID)",
         "tags": "Nhãn",
         "setCode": "Mã chùm",
@@ -4430,7 +4428,6 @@
         "subject": "Tên hoặc mã môn trong danh mục. Câu con để trống thì lấy theo dòng Câu chùm.",
         "grade": "Số lớp (10, 11, 12) hoặc tên khối.",
         "difficulty": "Nhận biết, Thông hiểu, Vận dụng hoặc Vận dụng cao.",
-        "taskType": "Tên hoặc mã dạng bài trong danh mục.",
         "knowledge": "MAPID từ cấp Kiến thức hoặc nút không có nút con; nhiều mã cách nhau dấu phẩy, mã đầu là kiến thức chính. Để trống vẫn nhập được; nên bổ sung sau (thiếu kiến thức chỉ là cảnh báo, không chặn Sẵn sàng).",
         "tags": "Tên hoặc mã nhãn, cách nhau dấu phẩy. Nhãn không có trong danh mục bị bỏ qua.",
         "setCode": "Dòng Câu chùm và các câu con của nó ghi cùng một Mã chùm.",
@@ -4582,7 +4579,6 @@
       "rightChoicesLabel": "Lựa chọn bên phải:",
       "matchReuse": "Một lựa chọn dùng cho nhiều mục",
       "matchOnce": "Mỗi lựa chọn dùng một lần",
-      "taskType": "Dạng bài",
       "commonMistakes": "Lỗi sai thường gặp",
       "keepOrderLabel": "Giữ thứ tự phương án",
       "keepOrderYes": "Có",
@@ -4673,10 +4669,6 @@
         "message": "Điểm “{value}” không hợp lệ",
         "fix": "Ghi điểm là số lớn hơn 0, ví dụ 1 hoặc 0,75."
       },
-      "TASK_TYPE_UNKNOWN": {
-        "message": "Dạng bài “{value}” không có trong danh mục",
-        "fix": "Dùng tên hoặc mã của một Dạng bài đang hoạt động, hoặc để trống."
-      },
       "SCORING_INVALID": {
         "message": "Cách chấm “{value}” không hợp lệ",
         "fix": "{type, select, MATCHING {Ghi REUSE hoặc ONCE.} other {Kiểm tra lại cột Cách chấm.}}"
@@ -4691,7 +4683,7 @@
       },
       "SET_CHILD_TYPE_INVALID": {
         "message": "Dạng “{value}” không làm được câu con của Bộ câu hỏi",
-        "fix": "Nhập Điền khuyết thành câu riêng, không ghi Mã chùm."
+        "fix": "Câu con chỉ được là Một đáp án, Trả lời ngắn hoặc Đúng/Sai. Nhập dạng này thành câu riêng, không ghi Mã chùm."
       },
       "ENTRY_DUPLICATE": {
         "message": "“{value}” bị lặp ở cột {column}",
@@ -4723,7 +4715,7 @@
       },
       "CHILD_TYPE_NOT_ALLOWED": {
         "message": "Dạng câu này không dùng được cho câu con",
-        "fix": "Câu con không được là Câu chùm hoặc Điền khuyết."
+        "fix": "Câu con chỉ được là Một đáp án, Trả lời ngắn hoặc Đúng/Sai."
       },
       "UNSAFE_CONTENT": {
         "message": "Nội dung ở cột {column} có thành phần không được phép",
@@ -5293,7 +5285,6 @@
             "OUT_OF_SET": "Vị trí vượt số câu con mỗi chùm ({size, number}).",
             "RANGE_ORDER": "Vị trí kết thúc phải lớn hơn hoặc bằng vị trí bắt đầu."
           },
-          "leftItemsLabel": "Số vế trái",
           "mapidLabel": "MAPID:",
           "optionsLabel": "Số phương án",
           "pickMapid": "Chọn MAPID",
