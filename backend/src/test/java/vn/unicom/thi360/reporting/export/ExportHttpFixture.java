@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -54,6 +56,24 @@ abstract class ExportHttpFixture extends AbstractKeycloakIntegrationTest {
     @MockitoSpyBean ReportExports jobs;
     @MockitoSpyBean(name="reportExportStorage") ObjectStorage storage;
     final HttpClient http=HttpClient.newHttpClient();
+
+    @BeforeEach
+    @AfterEach
+    void cleanExportState() {
+        db.update("DELETE FROM reporting.export_job");
+        String token = null;
+        do {
+            String nextToken = token;
+            var list = s3.listObjectsV2(b -> {
+                b.bucket(BUCKET);
+                if (nextToken != null) b.continuationToken(nextToken);
+            });
+            for (var obj : list.contents()) {
+                s3.deleteObject(d -> d.bucket(BUCKET).key(obj.key()));
+            }
+            token = list.isTruncated() ? list.nextContinuationToken() : null;
+        } while (token != null);
+    }
 
     record Actor(UUID id,UUID role,String cookies) {}
     HttpResponse<byte[]> req(String method,String path,Actor actor,Object body,UUID key) throws Exception {

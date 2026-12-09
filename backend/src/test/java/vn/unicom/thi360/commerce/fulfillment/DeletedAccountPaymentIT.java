@@ -86,7 +86,6 @@ class DeletedAccountPaymentIT extends AbstractIntegrationTest {
     void tearDown() {
         reset(vnpayGateway);
         mutableClock.reset();
-        jdbc.update("DELETE FROM commerce.refund");
         fixtures.cleanup();
     }
 

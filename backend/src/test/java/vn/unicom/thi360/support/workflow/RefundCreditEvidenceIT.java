@@ -2,9 +2,11 @@ package vn.unicom.thi360.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,6 +44,9 @@ SELECT count(*) FROM commerce.money_transition WHERE refund_id=? AND kind='REFUN
 }
 
 abstract class RefundCreditFixture extends SupportHttpFixture {
+    private final List<Source> createdRefunds = new ArrayList<>();
+    private final List<UUID> createdDelegations = new ArrayList<>();
+
     record Source(UUID order, UUID payment, UUID decision, UUID refund) {
         String path() {
             return "/api/v1/admin/orders/"
@@ -57,7 +62,30 @@ abstract class RefundCreditFixture extends SupportHttpFixture {
     }
 
     Source recordedRefund(UUID actor) {
-        return recordedRefund(jdbc, actor);
+        Source source = recordedRefund(jdbc, actor);
+        createdRefunds.add(source);
+        return source;
+    }
+
+    @AfterEach
+    void cleanupRefundCreditFixture() {
+        for (Source s : createdRefunds) {
+            jdbc.update("DELETE FROM commerce.refund_credit_verification WHERE refund_id = ?", s.refund());
+            jdbc.update("DELETE FROM commerce.verified_manual_settlement WHERE decision_id = ?", s.decision());
+            jdbc.update("DELETE FROM commerce.refund WHERE id = ?", s.refund());
+            jdbc.update("DELETE FROM commerce.refund_decision_ticket WHERE decision_id = ?", s.decision());
+            jdbc.update("DELETE FROM commerce.refund_decision WHERE payment_id = ?", s.payment());
+            jdbc.update("DELETE FROM commerce.verified_refund_claim WHERE payment_id = ?", s.payment());
+            jdbc.update("DELETE FROM commerce.refund_source_finding WHERE payment_id = ?", s.payment());
+            jdbc.update("DELETE FROM commerce.payment_event WHERE payment_id = ?", s.payment());
+            jdbc.update("DELETE FROM commerce.payment WHERE id = ?", s.payment());
+            jdbc.update("DELETE FROM commerce.purchase_order WHERE id = ?", s.order());
+        }
+        createdRefunds.clear();
+        for (UUID delegationId : createdDelegations) {
+            jdbc.update("DELETE FROM identity.ops_delegation WHERE id = ?", delegationId);
+        }
+        createdDelegations.clear();
     }
 
     static Source recordedRefund(org.springframework.jdbc.core.JdbcTemplate jdbc, UUID actor) {
@@ -150,6 +178,7 @@ VALUES(?,'APP',?,'VERIFY_REFUND_CREDIT',?,?,1,ARRAY[?,?]::uuid[],
                 items.getLast(),
                 UUID.randomUUID(),
                 UUID.randomUUID());
+        createdDelegations.add(id);
         return id;
     }
 }

@@ -70,7 +70,6 @@ class RefundManualIT extends AbstractIntegrationTest {
     void tearDown() {
         claims.cleanup();
         Mockito.reset(vnpayGateway);
-        jdbc.update("DELETE FROM commerce.refund");
         fixtures.cleanup();
     }
 

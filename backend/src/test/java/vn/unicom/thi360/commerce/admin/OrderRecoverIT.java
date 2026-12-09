@@ -66,7 +66,6 @@ class OrderRecoverIT extends AbstractIntegrationTest {
 
     @AfterEach
     void tearDown() {
-        jdbc.update("DELETE FROM commerce.refund");
         fixtures.cleanup();
     }
 
