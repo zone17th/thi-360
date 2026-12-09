@@ -82,7 +82,7 @@ public class ClassExamAssignmentService {
     private static final String TARGET_TYPE = "CLASS_EXAM_ASSIGNMENT";
     private static final String EXAM_GROUP = "EXAM";
     private static final String SUBJECT_GROUP = "SUBJECT";
-    private static final String DEFAULT_RESULT_VIEW = "SCORE";
+    private static final String DEFAULT_RESULT_VIEW = "SCORE_AND_ANSWERS";
 
     private final ClassExamAssignmentRepository assignmentRepository;
     private final BundleRepository bundleRepository;
@@ -619,8 +619,10 @@ public class ClassExamAssignmentService {
         sortedUsers.sort(Comparator.naturalOrder());
         Instant now = clock.instant();
         int totalGranted = 0;
+        Map<UUID, Optional<String>> bundleResultViews = new HashMap<>();
+        Map<UUID, String> examResultViews = new HashMap<>();
         for (ClassExamAssignment assignment : activeAssignments) {
-            String resultView = resolveCurrentResultView(assignment);
+            String resultView = resolveCurrentResultView(assignment, bundleResultViews, examResultViews);
             totalGranted += grantAssignmentToMembers(assignment, resultView, sortedUsers, "SYSTEM_CLASS_AUTO", now);
         }
         return totalGranted;
@@ -933,32 +935,48 @@ public class ClassExamAssignmentService {
         return DEFAULT_RESULT_VIEW;
     }
 
-    private String resolveCurrentResultView(ClassExamAssignment assignment) {
-        if (assignment.getBundleId() != null) {
-            Optional<Bundle> bundleOpt = bundleRepository.findById(assignment.getBundleId());
-            if (bundleOpt.isPresent()) {
-                Bundle bundle = bundleOpt.get();
-                Integer servingVersion = bundle.getServingVersion();
-                if (servingVersion != null) {
-                    Optional<BundleVersion> versionOpt =
-                            bundleVersionRepository.findByBundleIdAndVersionNo(bundle.getId(), servingVersion);
-                    if (versionOpt.isPresent()) {
-                        BundleSnapshot snapshot = versionOpt.get().getSnapshot();
-                        if (snapshot != null && ALLOWED_RESULT_VIEWS.contains(snapshot.resultView())) {
-                            return snapshot.resultView();
-                        }
-                    }
-                }
-                if (bundle.getResultView() != null
-                        && ALLOWED_RESULT_VIEWS.contains(bundle.getResultView().name())) {
-                    return bundle.getResultView().name();
+    private String resolveCurrentResultView(
+            ClassExamAssignment assignment,
+            Map<UUID, Optional<String>> bundleResultViews,
+            Map<UUID, String> examResultViews) {
+        UUID bundleId = assignment.getBundleId();
+        if (bundleId != null) {
+            Optional<String> fromBundle =
+                    bundleResultViews.computeIfAbsent(bundleId, this::loadBundleResultView);
+            if (fromBundle.isPresent()) {
+                return fromBundle.get();
+            }
+        }
+        return examResultViews.computeIfAbsent(
+                assignment.getExamId(),
+                examId -> publishedExamPort
+                        .findServing(examId)
+                        .map(ClassExamAssignmentService::resolveExamResultView)
+                        .orElse(DEFAULT_RESULT_VIEW));
+    }
+
+    private Optional<String> loadBundleResultView(UUID bundleId) {
+        Optional<Bundle> bundleOpt = bundleRepository.findById(bundleId);
+        if (bundleOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        Bundle bundle = bundleOpt.get();
+        Integer servingVersion = bundle.getServingVersion();
+        if (servingVersion != null) {
+            Optional<BundleVersion> versionOpt =
+                    bundleVersionRepository.findByBundleIdAndVersionNo(bundleId, servingVersion);
+            if (versionOpt.isPresent()) {
+                BundleSnapshot snapshot = versionOpt.get().getSnapshot();
+                if (snapshot != null && ALLOWED_RESULT_VIEWS.contains(snapshot.resultView())) {
+                    return Optional.of(snapshot.resultView());
                 }
             }
         }
-        return publishedExamPort
-                .findServing(assignment.getExamId())
-                .map(ClassExamAssignmentService::resolveExamResultView)
-                .orElse(DEFAULT_RESULT_VIEW);
+        if (bundle.getResultView() != null
+                && ALLOWED_RESULT_VIEWS.contains(bundle.getResultView().name())) {
+            return Optional.of(bundle.getResultView().name());
+        }
+        return Optional.empty();
     }
 
     private record ResolvedExamTarget(

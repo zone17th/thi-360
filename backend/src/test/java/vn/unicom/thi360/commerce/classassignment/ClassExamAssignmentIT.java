@@ -281,7 +281,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         JsonNode targetAssignRes = assignExams(targetClassId, List.of(targetExamId), 2, true, "Bài lớp đích");
         UUID targetAssignmentId = UUID.fromString(targetAssignRes.path("assignments").get(0).path("id").asText());
 
-        // Assign nonStorefrontExam (listing == null -> fallback SCORE) to sourceClass (3 attempts, autoGrantNewMembers = true)
+        // Assign nonStorefrontExam (listing == null -> default SCORE_AND_ANSWERS) to sourceClass (3 attempts, autoGrantNewMembers = true)
         JsonNode assignRes = assignExams(
                 sourceClassId, List.of(nonStorefrontExamId), 3, true, "Bài kiểm tra tuần 1");
         assertThat(assignRes.path("totalGrantsCreated").asInt()).isEqualTo(1);
@@ -291,7 +291,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
                         "SELECT result_view FROM commerce.entitlement_grant WHERE class_assignment_id = ?",
                         String.class,
                         assignmentId))
-                .isEqualTo("SCORE");
+                .isEqualTo("SCORE_AND_ANSWERS");
 
         // Student1 sees the CLASS card in /api/v1/me/exams with className & no commercial buy buttons,
         // and /api/v1/me/exam-entitlements/{id}/prepare reports grantSource.source = CLASS
@@ -336,7 +336,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         UUID attemptId = Ids.newId();
         entitlementPort.reserve(student1, s1EntitlementId, attemptId);
         entitlementPort.confirmUse(attemptId);
-        assertThat(entitlementPort.benefitsOf(attemptId).resultView()).isEqualTo("SCORE");
+        assertThat(entitlementPort.benefitsOf(attemptId).resultView()).isEqualTo("SCORE_AND_ANSWERS");
 
         // Transfer student2 from sourceClass -> targetClass:
         // unused attempts in sourceClass are revoked (empty 0/0 card omitted) AND targetClass exam is auto-granted!
