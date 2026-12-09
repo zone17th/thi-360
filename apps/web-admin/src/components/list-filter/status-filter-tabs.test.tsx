@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
@@ -36,21 +36,25 @@ describe("StatusFilterTabs (UNI-3056)", () => {
     expect(onChange).toHaveBeenLastCalledWith("DRAFT");
   });
 
-  it("giữ data-ready=true khi đổi tab mà không bị ResizeObserver hủy chuyển động, chỉ tắt khi khung đổi cỡ", () => {
+  it("dùng useSlidingTabIndicator: giữ data-animated=true khi đổi tab bất chấp ResizeObserver, chỉ tắt khi khung đổi cỡ", async () => {
     let observerCallback: ResizeObserverCallback | null = null;
-    let observeCalls = 0;
+    const observedTargets = new Set<Element>();
 
     class MockResizeObserver {
       constructor(cb: ResizeObserverCallback) {
         observerCallback = cb;
       }
-      observe() {
-        observeCalls += 1;
+      observe(target: Element) {
+        observedTargets.add(target);
         // Mô phỏng hành vi thật của trình duyệt: bắn callback ngay sau observe().
         observerCallback?.([], this as unknown as ResizeObserver);
       }
-      unobserve() {}
-      disconnect() {}
+      unobserve(target: Element) {
+        observedTargets.delete(target);
+      }
+      disconnect() {
+        observedTargets.clear();
+      }
     }
 
     globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
@@ -63,36 +67,40 @@ describe("StatusFilterTabs (UNI-3056)", () => {
     const labels = Array.from(container.querySelectorAll("label"));
 
     let listWidth = 320;
-    Object.defineProperty(list, "offsetWidth", { get: () => listWidth, configurable: true });
-    Object.defineProperty(list, "offsetHeight", { get: () => 48, configurable: true });
+    let wrapped = false;
+    list.getBoundingClientRect = () =>
+      ({ left: 0, right: listWidth, top: 0, bottom: wrapped ? 92 : 48, width: listWidth, height: wrapped ? 92 : 48 }) as DOMRect;
     labels.forEach((label, index) => {
-      Object.defineProperty(label, "offsetLeft", { value: 4 + index * 100, configurable: true });
-      Object.defineProperty(label, "offsetTop", { value: 4, configurable: true });
-      Object.defineProperty(label, "offsetWidth", { value: 96, configurable: true });
-      Object.defineProperty(label, "offsetHeight", { value: 40, configurable: true });
+      label.getBoundingClientRect = () => {
+        const left = wrapped && index === 1 ? 4 : 4 + index * 100;
+        const top = wrapped && index === 1 ? 48 : 4;
+        return { left, right: left + 96, top, bottom: top + 40, width: 96, height: 40 } as DOMRect;
+      };
     });
 
-    // Lần đầu đo hợp lệ khi ResizeObserver thông báo (từ 0 sang 320px): không chạy hiệu ứng tải lần đầu.
+    // Lần đầu đo hợp lệ khi ResizeObserver thông báo: không chạy hiệu ứng tải lần đầu.
     act(() => {
       observerCallback?.([], {} as ResizeObserver);
     });
-    expect(pill).toHaveAttribute("data-ready", "false");
-    expect(pill.style.transform).toMatch(/^translate3d\(4px,\s*4px,\s*0(px)?\)$/);
+    expect(list).toHaveAttribute("data-indicator-ready", "true");
+    expect(pill).toHaveAttribute("data-animated", "false");
+    expect(pill).toHaveClass("tab-indicator-motion");
+    expect(pill.style.transform).toBe("translate3d(4px, 4px, 0px)");
 
-    // Đổi tab (cùng mảng options mới): ResizeObserver không bị đăng ký lại và pill bật data-ready="true".
-    const observeBeforeSwitch = observeCalls;
+    // Đổi tab (cùng mảng options mới): pill bật data-animated="true" và không bị ResizeObserver tắt.
     rerender(
       <StatusFilterTabs legend="Trạng thái" options={[...OPTIONS]} value="DRAFT" onChange={() => {}} />,
     );
-    expect(observeCalls).toBe(observeBeforeSwitch);
-    expect(pill).toHaveAttribute("data-ready", "true");
-    expect(pill.style.transform).toMatch(/^translate3d\(104px,\s*4px,\s*0(px)?\)$/);
+    await waitFor(() => expect(pill).toHaveAttribute("data-animated", "true"));
+    expect(pill.style.transform).toBe("translate3d(104px, 4px, 0px)");
 
-    // Khi khung đổi kích thước thật (responsive): đặt lại tức thời không trượt ngang lệch hàng.
+    // Khi khung đổi kích thước thật (mục xuống dòng): đặt lại tức thời không trượt ngang lệch hàng.
     listWidth = 220;
+    wrapped = true;
     act(() => {
       observerCallback?.([], {} as ResizeObserver);
     });
-    expect(pill).toHaveAttribute("data-ready", "false");
+    expect(pill).toHaveAttribute("data-animated", "false");
+    expect(pill.style.transform).toBe("translate3d(4px, 48px, 0px)");
   });
 });

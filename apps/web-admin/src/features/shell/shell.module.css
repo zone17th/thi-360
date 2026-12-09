@@ -224,6 +224,7 @@
    branch connectors. The flyout has no guide line. */
 .tree {
   position: relative;
+  isolation: isolate;
   margin: 0;
   padding: 0.125rem 0 0.375rem 1.875rem;
   list-style: none;
@@ -236,17 +237,7 @@
   border-inline-start: 1px solid var(--color-border-strong);
   pointer-events: none;
 }
-.activeIndicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  border-inline-start: 2px solid var(--color-primary-text);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 1;
-}
-.tree[data-measured="true"] a[aria-current="page"]::before {
+.tree[data-indicator-ready="true"] a[aria-current="page"]::before {
   content: none;
 }
 .footer {
@@ -410,10 +401,5 @@
   }
   .chevron {
     transition: transform var(--duration-spring-smooth) var(--ease-spring-smooth);
-  }
-  .activeIndicator[data-ready="true"] {
-    transition:
-      transform var(--duration-spring-snappy) var(--ease-spring-snappy),
-      height var(--duration-spring-snappy) var(--ease-spring-snappy);
   }
 }

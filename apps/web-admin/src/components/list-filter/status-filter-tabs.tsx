@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@thi360/ui";
+import { cn, useSlidingTabIndicator } from "@thi360/ui";
 import { useFormatter } from "next-intl";
-import { useCallback, useId, useLayoutEffect, useRef } from "react";
+import { useId, useRef } from "react";
 
 export interface StatusFilterOption<T extends string | null> {
   value: T;
@@ -34,55 +34,8 @@ export function StatusFilterTabs<T extends string | null>({
   const format = useFormatter();
   const listRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
-  const measuredOnceRef = useRef(false);
-  const prevValueRef = useRef(value);
-  const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
 
-  const place = useCallback((animate: boolean) => {
-    const list = listRef.current;
-    const pill = pillRef.current;
-    if (!list || !pill) return false;
-
-    const checkedInput = list.querySelector<HTMLInputElement>("input[type='radio']:checked");
-    const label = checkedInput?.closest("label");
-    if (!label || label.offsetWidth === 0 || label.offsetHeight === 0) {
-      pill.style.opacity = "0";
-      delete list.dataset.measured;
-      return false;
-    }
-    pill.dataset.ready = animate ? "true" : "false";
-    pill.style.transform = `translate3d(${label.offsetLeft}px, ${label.offsetTop}px, 0)`;
-    pill.style.width = `${label.offsetWidth}px`;
-    pill.style.height = `${label.offsetHeight}px`;
-    pill.style.opacity = "1";
-    list.dataset.measured = "true";
-    lastSizeRef.current = { width: list.offsetWidth, height: list.offsetHeight };
-    return true;
-  }, []);
-
-  useLayoutEffect(() => {
-    const shouldAnimate = measuredOnceRef.current && prevValueRef.current !== value;
-    if (place(shouldAnimate)) {
-      measuredOnceRef.current = true;
-    }
-    prevValueRef.current = value;
-  }, [value, options, place]);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      const prev = lastSizeRef.current;
-      const width = list.offsetWidth;
-      const height = list.offsetHeight;
-      if (prev && prev.width === width && prev.height === height) return;
-      if (place(false)) {
-        measuredOnceRef.current = true;
-      }
-    });
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [place]);
+  useSlidingTabIndicator(listRef, pillRef, '[data-state="active"]', "data-state", "pill");
 
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -90,48 +43,52 @@ export function StatusFilterTabs<T extends string | null>({
       <div className="flex">
         <div
           ref={listRef}
-          className="group/tabs relative flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-subtle p-1"
+          className="group/tabs relative isolate flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-subtle p-1"
         >
           <span
             ref={pillRef}
             aria-hidden="true"
             data-tab-indicator=""
-            data-ready="false"
-            className={cn(
-              "pointer-events-none absolute top-0 left-0 rounded-md bg-surface opacity-0 shadow-sm",
-              "motion-safe:data-[ready=true]:transition-[transform,width,height] motion-safe:data-[ready=true]:duration-(--duration-spring-snappy) motion-safe:data-[ready=true]:ease-(--ease-spring-snappy)",
-            )}
+            data-animated="false"
+            className="tab-indicator-motion z-0 rounded-md bg-surface opacity-0 shadow-sm"
           />
-          {options.map((option) => (
-            <label key={option.value ?? ""} className="relative z-1 shrink-0 cursor-pointer">
-              <input
-                type="radio"
-                name={name}
-                value={option.value ?? ""}
-                checked={value === option.value}
-                onChange={() => onChange(option.value)}
-                className="peer sr-only"
-              />
-              <span
-                className={cn(
-                  "relative flex h-10 items-center gap-2 rounded-md px-3.5 text-label font-medium whitespace-nowrap text-text-muted",
-                  "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:text-text",
-                  "peer-checked:bg-surface peer-checked:text-primary-text peer-checked:shadow-sm",
-                  "group-data-[measured=true]/tabs:peer-checked:bg-transparent group-data-[measured=true]/tabs:peer-checked:shadow-none",
-                  // Gạch chân ở mục đang chọn: không chỉ dựa vào màu (như Tabs kiểu segmented).
-                  "after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 peer-checked:after:border-b-2 peer-checked:after:border-current",
-                  "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-text",
-                )}
+          {options.map((option) => {
+            const checked = value === option.value;
+            return (
+              <label
+                key={option.value ?? ""}
+                data-state={checked ? "active" : "inactive"}
+                className="relative z-1 shrink-0 cursor-pointer"
               >
-                {option.label}
-                {option.count !== undefined && (
-                  <span className="rounded-full bg-neutral-bg px-2 text-caption text-neutral tabular-nums">
-                    {format.number(option.count)}
-                  </span>
-                )}
-              </span>
-            </label>
-          ))}
+                <input
+                  type="radio"
+                  name={name}
+                  value={option.value ?? ""}
+                  checked={checked}
+                  onChange={() => onChange(option.value)}
+                  className="peer sr-only"
+                />
+                <span
+                  className={cn(
+                    "relative flex h-10 items-center gap-2 rounded-md px-3.5 text-label font-medium whitespace-nowrap text-text-muted",
+                    "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:text-text motion-reduce:transition-none",
+                    "peer-checked:bg-surface peer-checked:text-primary-text peer-checked:shadow-sm",
+                    "group-data-[indicator-ready=true]/tabs:peer-checked:bg-transparent group-data-[indicator-ready=true]/tabs:peer-checked:shadow-none",
+                    // Gạch chân ở mục đang chọn: không chỉ dựa vào màu (như Tabs kiểu segmented).
+                    "after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 peer-checked:after:border-b-2 peer-checked:after:border-current",
+                    "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-text",
+                  )}
+                >
+                  {option.label}
+                  {option.count !== undefined && (
+                    <span className="rounded-full bg-neutral-bg px-2 text-caption text-neutral tabular-nums">
+                      {format.number(option.count)}
+                    </span>
+                  )}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </div>
     </fieldset>

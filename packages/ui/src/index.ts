@@ -11,6 +11,10 @@ export {
   type ClickableRowProps,
 } from "./lib/row-click";
 export { focusRing, focusRingInset } from "./lib/styles";
+export {
+  useSlidingTabIndicator,
+  type TabIndicatorMode,
+} from "./lib/sliding-tab-indicator";
 export { randomUuid } from "./lib/random-uuid";
 
 export { Badge } from "./components/badge";

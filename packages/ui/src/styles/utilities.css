@@ -255,7 +255,8 @@
     &[data-animated="true"] {
       transition:
         transform var(--duration-spring-snappy) var(--ease-spring-snappy),
-        width var(--duration-spring-snappy) var(--ease-spring-snappy);
+        width var(--duration-spring-snappy) var(--ease-spring-snappy),
+        height var(--duration-spring-snappy) var(--ease-spring-snappy);
     }
   }
 }

@@ -4,15 +4,19 @@ import { useEffect, useLayoutEffect, type RefObject } from "react";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export type TabIndicatorMode = "underline" | "pill";
+export type TabIndicatorMode = "underline" | "pill" | "vertical";
 
 /**
- * Đo vị trí tab đang chọn trong `list` và cập nhật MỘT phần tử chỉ báo duy nhất bằng `transform`
+ * Đo vị trí mục đang chọn trong `list` và cập nhật MỘT phần tử chỉ báo duy nhất bằng `transform`
  * (`translate3d` / `scaleX`). Lần dựng đầu đặt tức thời (`data-animated="false"`), chỉ chạy lò xo `snappy`
  * khi người dùng đổi sang mục khác; tự cập nhật không nảy khi đổi kích thước, đổi ngôn ngữ hoặc nạp font.
  *
+ * - `"underline"`: gạch chân ngang 2px thụt 12px hai đầu (`Tabs variant="content"`, `NavTabs`).
+ * - `"pill"`: nền nổi ôm trọn mục đang chọn (`Tabs variant="segmented"`, `StatusFilterTabs`).
+ * - `"vertical"`: vạch dọc 2px ở mép trái, thụt 8px trên/dưới (mục đang mở ở thanh bên).
+ *
  * Khi phần tử chưa có kích thước thật (SSR, container ẩn, jsdom chưa giả lập layout), không bật
- * `data-indicator-ready` để gạch chân `::after` dự phòng vẫn hiển thị.
+ * `data-indicator-ready` để dấu hiệu dự phòng (`::after` / `::before`) vẫn hiển thị.
  */
 export function useSlidingTabIndicator(
   listRef: RefObject<HTMLElement | null>,
@@ -45,9 +49,9 @@ export function useSlidingTabIndicator(
     const measure = (allowAnimate: boolean) => {
       if (cancelled) return;
       const active = list.querySelector<HTMLElement>(activeSelector);
-      syncObservedActive(active);
 
       if (!active) {
+        syncObservedActive(null);
         delete list.dataset.indicatorReady;
         indicator.dataset.animated = "false";
         indicator.style.opacity = "0";
@@ -61,6 +65,7 @@ export function useSlidingTabIndicator(
       const listRect = list.getBoundingClientRect();
       const tabRect = active.getBoundingClientRect();
       if (listRect.width <= 0 || listRect.height <= 0 || tabRect.width <= 0 || tabRect.height <= 0) {
+        syncObservedActive(active);
         delete list.dataset.indicatorReady;
         indicator.dataset.animated = "false";
         indicator.style.opacity = "0";
@@ -88,6 +93,15 @@ export function useSlidingTabIndicator(
         nextWidth = `${width}px`;
         nextHeight = `${height}px`;
         nextTransform = `translate3d(${left}px, ${top}px, 0px)`;
+      } else if (mode === "vertical") {
+        // Khớp `before:inset-y-2 before:left-0 before:border-l-2` (thụt 8px trên/dưới, dày 2px ở mép trái).
+        const insetY = Math.min(8, height / 4);
+        const barHeight = Math.max(0, height - insetY * 2);
+        const x = left;
+        const y = top + insetY;
+        nextWidth = "2px";
+        nextHeight = `${barHeight}px`;
+        nextTransform = `translate3d(${x}px, ${y}px, 0px)`;
       } else {
         // Khớp `after:inset-x-3 after:bottom-1` (thụt 12px hai đầu, cách đáy 4px, viền dày 2px).
         const insetX = Math.min(12, width / 4);
@@ -108,6 +122,7 @@ export function useSlidingTabIndicator(
         nextWidth === lastWidth &&
         nextHeight === lastHeight
       ) {
+        syncObservedActive(active);
         return;
       }
 
@@ -124,6 +139,8 @@ export function useSlidingTabIndicator(
       lastTransform = nextTransform;
       lastWidth = nextWidth;
       lastHeight = nextHeight;
+      // Gắn ResizeObserver sau khi đã lưu mốc đo mới để callback khởi tạo đồng bộ không ghi đè `data-animated`.
+      syncObservedActive(active);
     };
 
     measure(false);

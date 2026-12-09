@@ -403,11 +403,10 @@ describe("AppShell", () => {
 
       let treeWidth = 44;
       let linkHeight = 52; // Mô phỏng chữ xuống dòng khi thanh bên thu gọn 64px.
-      Object.defineProperty(tree, "offsetWidth", { get: () => treeWidth, configurable: true });
-      Object.defineProperty(tree, "offsetHeight", { get: () => 140, configurable: true });
-      Object.defineProperty(activeLink, "offsetLeft", { value: 30, configurable: true });
-      Object.defineProperty(activeLink, "offsetTop", { value: 2, configurable: true });
-      Object.defineProperty(activeLink, "offsetHeight", { get: () => linkHeight, configurable: true });
+      tree.getBoundingClientRect = () =>
+        ({ left: 0, right: treeWidth, top: 0, bottom: 140, width: treeWidth, height: 140 }) as DOMRect;
+      activeLink.getBoundingClientRect = () =>
+        ({ left: 30, right: treeWidth, top: 2, bottom: 2 + linkHeight, width: Math.max(10, treeWidth - 30), height: linkHeight }) as DOMRect;
 
       const cb = observers.get(tree);
       expect(cb).toBeDefined();
@@ -416,6 +415,7 @@ describe("AppShell", () => {
       act(() => {
         cb?.([], {} as ResizeObserver);
       });
+      expect(tree).toHaveAttribute("data-indicator-ready", "true");
       expect(indicator.style.height).toBe("36px");
 
       // Mở rộng thanh bên: dòng còn 1 hàng (32px), ResizeObserver tự đo lại thành 32 - 16 = 16px.
@@ -425,7 +425,7 @@ describe("AppShell", () => {
         cb?.([], {} as ResizeObserver);
       });
       expect(indicator.style.height).toBe("16px");
-      expect(indicator).toHaveAttribute("data-ready", "false");
+      expect(indicator).toHaveAttribute("data-animated", "false");
     } finally {
       globalThis.ResizeObserver = originalResizeObserver;
     }

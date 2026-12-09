@@ -119,7 +119,7 @@ describe("tiện ích chuyển động kit-controls (UNI-3090)", () => {
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
-  it("tab-indicator-motion chỉ chuyển tiếp transform và width theo snappy khi data-animated=true trong motion-safe", () => {
+  it("tab-indicator-motion chỉ chuyển tiếp transform, width và height theo snappy khi data-animated=true trong motion-safe", () => {
     const start = code.indexOf("@utility tab-indicator-motion {");
     expect(start).toBeGreaterThanOrEqual(0);
     const block = code.slice(start);
@@ -128,6 +128,7 @@ describe("tiện ích chuyển động kit-controls (UNI-3090)", () => {
     expect(block).toContain('&[data-animated="true"]');
     expect(block).toContain("transform var(--duration-spring-snappy) var(--ease-spring-snappy)");
     expect(block).toContain("width var(--duration-spring-snappy) var(--ease-spring-snappy)");
+    expect(block).toContain("height var(--duration-spring-snappy) var(--ease-spring-snappy)");
   });
 
   it("tokens.css khai báo keyframe tooltip-in/out và check-draw theo đúng token thời lượng", () => {
