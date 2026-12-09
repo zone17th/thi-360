@@ -321,5 +321,29 @@ describe("Tabs", () => {
       await waitFor(() => expect(indicator).toHaveAttribute("data-animated", "true"));
       expect(indicator.style.transform).toBe("translate3d(148px, 4px, 0px)");
     });
+
+    it("khử hệ số scale của tổ tiên (vd. Dialog mở 0.96 -> 1) để chỉ báo không bị ngắn hoặc lệch vĩnh viễn", async () => {
+      render(<Example variant="segmented" />);
+      const list = screen.getByRole("tablist");
+      const tabs = within(list).getAllByRole("tab");
+      const indicator = list.querySelector<HTMLElement>("[data-tab-indicator]")!;
+
+      // Giả lập trạng thái khung đầu của Dialog (`scale: 0.96`): kích thước bố cục gốc 292×48, rect sau scale ×0.96.
+      const scale = 0.96;
+      Object.defineProperty(list, "offsetWidth", { configurable: true, value: 292 });
+      Object.defineProperty(list, "offsetHeight", { configurable: true, value: 48 });
+      list.getBoundingClientRect = () =>
+        ({ left: 100, right: 100 + 292 * scale, top: 50, bottom: 50 + 48 * scale, width: 292 * scale, height: 48 * scale }) as DOMRect;
+      tabs[0]!.getBoundingClientRect = () =>
+        ({ left: 100 + 4 * scale, right: 100 + 144 * scale, top: 50 + 4 * scale, bottom: 50 + 44 * scale, width: 140 * scale, height: 40 * scale }) as DOMRect;
+      tabs[1]!.getBoundingClientRect = () =>
+        ({ left: 100 + 148 * scale, right: 100 + 288 * scale, top: 50 + 4 * scale, bottom: 50 + 44 * scale, width: 140 * scale, height: 40 * scale }) as DOMRect;
+
+      window.dispatchEvent(new Event("resize"));
+      await waitFor(() => expect(list).toHaveAttribute("data-indicator-ready", "true"));
+      expect(indicator.style.width).toBe("140px");
+      expect(indicator.style.height).toBe("40px");
+      expect(indicator.style.transform).toBe("translate3d(4px, 4px, 0px)");
+    });
   });
 });

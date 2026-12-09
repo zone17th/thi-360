@@ -36,7 +36,7 @@ export function NavTabs({ className, children, ...props }: NavTabsProps) {
       {/* Cùng mẫu với `TabsList`: đệm 4px bù bằng lề âm để vùng cuộn không cắt vòng focus; thanh cuộn mảnh báo còn mục bị che. */}
       <ul
         ref={listRef}
-        className="group/tabs relative -m-1 flex list-none items-center gap-1 overflow-x-auto p-1 [scrollbar-width:thin]"
+        className="group/tabs relative isolate -m-1 flex list-none items-center gap-1 overflow-x-auto p-1 [scrollbar-width:thin]"
       >
         {children}
         <li

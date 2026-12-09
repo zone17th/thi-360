@@ -56,7 +56,7 @@ export function TabsList({ className, ref, children, ...props }: ComponentProps<
       }}
       data-variant={variant}
       className={cn(
-        "group/tabs relative",
+        "group/tabs relative isolate",
         variant === "segmented"
           ? "flex h-12 w-full items-center gap-1 rounded-lg bg-subtle p-1"
           : // Luôn một hàng, tự cuộn ngang khi không đủ chỗ (DESIGN.md mục 5.5) thay vì đẩy cả trang cuộn ngang.

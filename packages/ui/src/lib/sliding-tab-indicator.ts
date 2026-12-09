@@ -60,7 +60,7 @@ export function useSlidingTabIndicator(
 
       const listRect = list.getBoundingClientRect();
       const tabRect = active.getBoundingClientRect();
-      if (tabRect.width <= 0 || tabRect.height <= 0) {
+      if (listRect.width <= 0 || listRect.height <= 0 || tabRect.width <= 0 || tabRect.height <= 0) {
         delete list.dataset.indicatorReady;
         indicator.dataset.animated = "false";
         indicator.style.opacity = "0";
@@ -70,10 +70,15 @@ export function useSlidingTabIndicator(
         return;
       }
 
-      const left = tabRect.left - listRect.left + list.scrollLeft - list.clientLeft;
-      const top = tabRect.top - listRect.top + list.scrollTop - list.clientTop;
-      const width = tabRect.width;
-      const height = tabRect.height;
+      // Khử hệ số co giãn từ phần tử cha (vd. Dialog mở với `scale: 0.96 -> 1`): `getBoundingClientRect()` trả
+      // tọa độ sau transform, còn `offsetWidth`/`offsetHeight` là kích thước bố cục gốc. Nếu không chia lại,
+      // chỉ báo bị đặt ngắn/lệch 4% và đứng yên sau khi dialog ổn định vì ResizeObserver không bắn khi scale đổi.
+      const scaleX = list.offsetWidth > 0 ? listRect.width / list.offsetWidth : 1;
+      const scaleY = list.offsetHeight > 0 ? listRect.height / list.offsetHeight : 1;
+      const left = (tabRect.left - listRect.left) / scaleX + list.scrollLeft - list.clientLeft;
+      const top = (tabRect.top - listRect.top) / scaleY + list.scrollTop - list.clientTop;
+      const width = tabRect.width / scaleX;
+      const height = tabRect.height / scaleY;
 
       let nextWidth: string;
       let nextHeight: string;
