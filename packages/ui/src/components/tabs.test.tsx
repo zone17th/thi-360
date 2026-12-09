@@ -235,4 +235,91 @@ describe("Tabs", () => {
       expect(element.className).toMatch(/after:border-current(\s|$)/);
     }
   });
+
+  describe("vạch chỉ báo trượt duy nhất (UNI-3090)", () => {
+    function mockTabGeometry(list: HTMLElement, widths: number[]) {
+      const totalWidth = widths.reduce((sum, w) => sum + w + 4, 60);
+      list.getBoundingClientRect = () =>
+        ({ left: 0, right: totalWidth, top: 0, bottom: 48, width: totalWidth, height: 48 }) as DOMRect;
+      let cursor = 4;
+      within(list)
+        .getAllByRole("tab")
+        .forEach((tab, index) => {
+          const width = widths[index] ?? 100;
+          const left = cursor;
+          cursor += width + 4;
+          tab.getBoundingClientRect = () =>
+            ({ left, right: left + width, top: 4, bottom: 44, width, height: 40 }) as DOMRect;
+        });
+    }
+
+    it("kiểu content: một phần tử chỉ báo dùng transform trượt sang mục mới; lần dựng đầu không chạy hiệu ứng", async () => {
+      function Controlled({ labelA = "Vai trò" }: { labelA?: string }) {
+        return (
+          <Tabs variant="content" defaultValue="a">
+            <TabsList aria-label="Chi tiết">
+              <TabsTrigger value="a">{labelA}</TabsTrigger>
+              <TabsTrigger value="b">Lịch sử hoạt động</TabsTrigger>
+              <TabsTrigger value="c">Nhật ký</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        );
+      }
+
+      const { rerender } = render(<Controlled />);
+      const list = screen.getByRole("tablist");
+      const indicators = list.querySelectorAll<HTMLElement>("[data-tab-indicator]");
+      expect(indicators).toHaveLength(1);
+      const indicator = indicators[0]!;
+      expect(indicator).toHaveAttribute("aria-hidden", "true");
+      expect(indicator).toHaveClass("tab-indicator-motion");
+
+      // Chưa đo được kích thước trong jsdom: giữ ::after dự phòng, chưa bật data-animated.
+      expect(indicator).toHaveAttribute("data-animated", "false");
+
+      // Giả lập layout và kích hoạt đo lần đầu (resize) -> đặt ngay vị trí tab đầu, không chạy hiệu ứng.
+      mockTabGeometry(list, [100, 160, 90]);
+      window.dispatchEvent(new Event("resize"));
+      await waitFor(() => expect(list).toHaveAttribute("data-indicator-ready", "true"));
+      expect(indicator).toHaveAttribute("data-animated", "false");
+      // Tab 0: left=4, width=100, top=4, height=40 -> x=4+12=16, y=4+40-6=38, scaleX=100-24=76.
+      expect(indicator.style.transform).toBe("translate3d(16px, 38px, 0px) scaleX(76)");
+
+      // Đổi sang tab 2: cùng một phần tử trượt sang, bật data-animated=true.
+      await userEvent.click(screen.getByRole("tab", { name: "Lịch sử hoạt động" }));
+      await waitFor(() => expect(indicator).toHaveAttribute("data-animated", "true"));
+      // Tab 1: left=108, width=160 -> x=120, y=38, scaleX=136.
+      expect(indicator.style.transform).toBe("translate3d(120px, 38px, 0px) scaleX(136)");
+
+      // Bấm tiếp tab 3 (ngắt giữa chừng vẫn không bị chặn bấm).
+      await userEvent.click(screen.getByRole("tab", { name: "Nhật ký" }));
+      expect(screen.getByRole("tab", { name: "Nhật ký" })).toHaveAttribute("aria-selected", "true");
+      await waitFor(() => expect(indicator.style.transform).toBe("translate3d(284px, 38px, 0px) scaleX(66)"));
+
+      // Đổi ngôn ngữ / đổi kích thước: cập nhật vị trí và tắt hoạt ảnh nảy.
+      mockTabGeometry(list, [80, 120, 110]);
+      rerender(<Controlled labelA="Roles" />);
+      window.dispatchEvent(new Event("resize"));
+      await waitFor(() => expect(indicator.style.transform).toBe("translate3d(224px, 38px, 0px) scaleX(86)"));
+      expect(indicator).toHaveAttribute("data-animated", "false");
+    });
+
+    it("kiểu segmented: nền nổi kèm gạch chân trượt bằng translate3d theo snappy", async () => {
+      render(<Example variant="segmented" />);
+      const list = screen.getByRole("tablist");
+      const indicator = list.querySelector<HTMLElement>("[data-tab-indicator]")!;
+      expect(indicator).toHaveClass("tab-indicator-motion", "bg-surface", "shadow-sm");
+
+      mockTabGeometry(list, [140, 140]);
+      window.dispatchEvent(new Event("resize"));
+      await waitFor(() => expect(list).toHaveAttribute("data-indicator-ready", "true"));
+      expect(indicator).toHaveAttribute("data-animated", "false");
+      expect(indicator.style.transform).toBe("translate3d(4px, 4px, 0px)");
+      expect(indicator.style.width).toBe("140px");
+
+      await userEvent.click(screen.getByRole("tab", { name: "Lịch sử" }));
+      await waitFor(() => expect(indicator).toHaveAttribute("data-animated", "true"));
+      expect(indicator.style.transform).toBe("translate3d(148px, 4px, 0px)");
+    });
+  });
 });
