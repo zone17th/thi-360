@@ -2,7 +2,7 @@
 
 import { cn } from "@thi360/ui";
 import { useFormatter } from "next-intl";
-import { useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useId, useLayoutEffect, useRef } from "react";
 
 export interface StatusFilterOption<T extends string | null> {
   value: T;
@@ -35,35 +35,54 @@ export function StatusFilterTabs<T extends string | null>({
   const listRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const measuredOnceRef = useRef(false);
+  const prevValueRef = useRef(value);
+  const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
+
+  const place = useCallback((animate: boolean) => {
+    const list = listRef.current;
+    const pill = pillRef.current;
+    if (!list || !pill) return false;
+
+    const checkedInput = list.querySelector<HTMLInputElement>("input[type='radio']:checked");
+    const label = checkedInput?.closest("label");
+    if (!label || label.offsetWidth === 0 || label.offsetHeight === 0) {
+      pill.style.opacity = "0";
+      delete list.dataset.measured;
+      return false;
+    }
+    pill.dataset.ready = animate ? "true" : "false";
+    pill.style.transform = `translate3d(${label.offsetLeft}px, ${label.offsetTop}px, 0)`;
+    pill.style.width = `${label.offsetWidth}px`;
+    pill.style.height = `${label.offsetHeight}px`;
+    pill.style.opacity = "1";
+    list.dataset.measured = "true";
+    lastSizeRef.current = { width: list.offsetWidth, height: list.offsetHeight };
+    return true;
+  }, []);
+
+  useLayoutEffect(() => {
+    const shouldAnimate = measuredOnceRef.current && prevValueRef.current !== value;
+    if (place(shouldAnimate)) {
+      measuredOnceRef.current = true;
+    }
+    prevValueRef.current = value;
+  }, [value, options, place]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    const pill = pillRef.current;
-    if (!list || !pill) return;
-
-    const place = (animate: boolean) => {
-      const checkedInput = list.querySelector<HTMLInputElement>("input[type='radio']:checked");
-      const label = checkedInput?.closest("label");
-      if (!label || label.offsetWidth === 0 || label.offsetHeight === 0) {
-        pill.style.opacity = "0";
-        delete list.dataset.measured;
-        return;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const prev = lastSizeRef.current;
+      const width = list.offsetWidth;
+      const height = list.offsetHeight;
+      if (prev && prev.width === width && prev.height === height) return;
+      if (place(false)) {
+        measuredOnceRef.current = true;
       }
-      pill.dataset.ready = animate ? "true" : "false";
-      pill.style.transform = `translate3d(${label.offsetLeft}px, ${label.offsetTop}px, 0)`;
-      pill.style.width = `${label.offsetWidth}px`;
-      pill.style.height = `${label.offsetHeight}px`;
-      pill.style.opacity = "1";
-      list.dataset.measured = "true";
-    };
-
-    place(measuredOnceRef.current);
-    measuredOnceRef.current = true;
-
-    const observer = new ResizeObserver(() => place(false));
+    });
     observer.observe(list);
     return () => observer.disconnect();
-  }, [value, options]);
+  }, [place]);
 
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
