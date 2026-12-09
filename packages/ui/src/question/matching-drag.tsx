@@ -5,6 +5,7 @@ import {
   DragOverlay,
   MouseSensor,
   TouchSensor,
+  defaultDropAnimationSideEffects,
   pointerWithin,
   rectIntersection,
   useDraggable,
@@ -16,9 +17,10 @@ import {
   type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
+  type DropAnimationFunction,
 } from "@dnd-kit/core";
 import { GripVertical, Lock, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { LiveStatus } from "../components/live-status";
 import { useUiStrings } from "../components/ui-strings";
 import { cn } from "../lib/cn";
@@ -43,6 +45,59 @@ const AUTO_SCROLL_THRESHOLD = { x: 0, y: 0.08 } as const;
 const AUTO_SCROLL_ACCELERATION = 7;
 const AUTO_SCROLL_INTERVAL_MS = 16;
 const EDGE_SCROLL_RIM_PX = 16;
+const FALLBACK_SMOOTH_DURATION_MS = 500;
+const FALLBACK_SMOOTH_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+interface PendingSettle {
+  kind: "slot" | "tray";
+  id: string;
+  fromRect: DOMRect;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+}
+
+function parseCssDurationMs(raw: string): number {
+  const value = raw.trim();
+  if (!value) return FALLBACK_SMOOTH_DURATION_MS;
+  if (value.endsWith("ms")) {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : FALLBACK_SMOOTH_DURATION_MS;
+  }
+  if (value.endsWith("s")) {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed * 1000 : FALLBACK_SMOOTH_DURATION_MS;
+  }
+  return FALLBACK_SMOOTH_DURATION_MS;
+}
+
+function readSmoothDropMotion(): { duration: number; easing: string } {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return { duration: FALLBACK_SMOOTH_DURATION_MS, easing: FALLBACK_SMOOTH_EASING };
+  }
+  const style = window.getComputedStyle(document.documentElement);
+  const duration = parseCssDurationMs(style.getPropertyValue("--duration-spring-smooth"));
+  const easing = style.getPropertyValue("--ease-spring-smooth").trim() || FALLBACK_SMOOTH_EASING;
+  return { duration, easing };
+}
+
+function animateSmoothTransform(
+  node: HTMLElement,
+  keyframes: Keyframe[],
+  options: { duration: number; easing: string; fill?: FillMode },
+): Animation | null {
+  if (typeof node.animate !== "function") return null;
+  try {
+    return node.animate(keyframes, options);
+  } catch {
+    try {
+      return node.animate(keyframes, { ...options, easing: FALLBACK_SMOOTH_EASING });
+    } catch {
+      return null;
+    }
+  }
+}
 
 interface Point {
   x: number;
@@ -225,6 +280,8 @@ export function MatchingDragBoard({
   const justDraggedRef = useRef(false);
   const dragResetTimerRef = useRef<number | null>(null);
   const prevLockedRef = useRef(locked);
+  const lastDropWasPlacedRef = useRef(false);
+  const pendingSettleRef = useRef<PendingSettle | null>(null);
 
   const rightEntries = right.map((item, index) => ({
     item,
@@ -280,6 +337,32 @@ export function MatchingDragBoard({
       }
     };
   }, []);
+
+  useLayoutEffect(() => {
+    const pending = pendingSettleRef.current;
+    if (!pending) return;
+    pendingSettleRef.current = null;
+    if (locked || prefersReducedMotion()) return;
+    const target =
+      pending.kind === "slot"
+        ? slotButtonRefs.current.get(pending.id)
+        : trayCardRefs.current.get(pending.id);
+    if (!target) return;
+    const toRect = target.getBoundingClientRect();
+    if (toRect.width <= 0 || toRect.height <= 0) return;
+    const dx = pending.fromRect.left - toRect.left;
+    const dy = pending.fromRect.top - toRect.top;
+    if (Math.hypot(dx, dy) <= 2) return;
+    const { duration, easing } = readSmoothDropMotion();
+    animateSmoothTransform(
+      target,
+      [
+        { transform: `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0)` },
+        { transform: "translate3d(0, 0, 0)" },
+      ],
+      { duration, easing },
+    );
+  }, [pairs, locked]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -384,6 +467,8 @@ export function MatchingDragBoard({
   function handleDragStart(event: DragStartEvent) {
     if (locked || stateRef.current.locked) return;
     justDraggedRef.current = true;
+    lastDropWasPlacedRef.current = false;
+    pendingSettleRef.current = null;
     lastCanScrollRef.current.clear();
     const data = event.active.data.current as DragData | undefined;
     if (!data) return;
@@ -415,33 +500,89 @@ export function MatchingDragBoard({
   }
 
   function handleDragEnd(event: DragEndEvent) {
+    const overlayEl =
+      typeof document !== "undefined"
+        ? document.querySelector<HTMLElement>("[data-matching-drag-overlay]")
+        : null;
+    const overlayRect = overlayEl?.getBoundingClientRect() ?? null;
+    const dragged = stateRef.current.lifted;
+
     setActiveDrag(null);
     lastPointerRef.current = null;
     lastCanScrollRef.current.clear();
     clearJustDraggedSoon();
     if (locked || stateRef.current.locked) {
+      lastDropWasPlacedRef.current = false;
+      pendingSettleRef.current = null;
       dispatch({ type: "DROP_OUTSIDE" });
       return;
     }
     const overData = event.over?.data.current as DropData | undefined;
     if (overData?.target === "slot") {
+      lastDropWasPlacedRef.current = true;
+      if (overlayRect && !prefersReducedMotion()) {
+        pendingSettleRef.current = { kind: "slot", id: overData.leftId, fromRect: overlayRect };
+      }
       dispatch({ type: "DROP_ON_SLOT", leftId: overData.leftId });
       return;
     }
     if (overData?.target === "tray") {
+      if (dragged?.source === "slot") {
+        lastDropWasPlacedRef.current = true;
+        const returnedOptionId = stateRef.current.pairs.get(dragged.id) ?? null;
+        if (overlayRect && returnedOptionId && !prefersReducedMotion()) {
+          pendingSettleRef.current = { kind: "tray", id: returnedOptionId, fromRect: overlayRect };
+        }
+      } else {
+        lastDropWasPlacedRef.current = false;
+        pendingSettleRef.current = null;
+      }
       dispatch({ type: "DROP_ON_TRAY" });
       return;
     }
+    lastDropWasPlacedRef.current = false;
+    pendingSettleRef.current = null;
     dispatch({ type: "DROP_OUTSIDE" });
   }
 
   function handleDragCancel() {
     setActiveDrag(null);
+    lastDropWasPlacedRef.current = false;
+    pendingSettleRef.current = null;
     lastPointerRef.current = null;
     lastCanScrollRef.current.clear();
     clearJustDraggedSoon();
     dispatch({ type: "CANCEL" });
   }
+
+  const dropAnimation: DropAnimationFunction = (args) => {
+    if (locked || lastDropWasPlacedRef.current || prefersReducedMotion()) return;
+    const { active, dragOverlay, transform } = args;
+    const dx = active.rect.left - dragOverlay.rect.left;
+    const dy = active.rect.top - dragOverlay.rect.top;
+    const { duration, easing } = readSmoothDropMotion();
+    const cleanup = defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } })(args);
+    const anim = animateSmoothTransform(
+      dragOverlay.node,
+      [
+        { transform: `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)` },
+        { transform: `translate3d(${Math.round(transform.x + dx)}px, ${Math.round(transform.y + dy)}px, 0)` },
+      ],
+      { duration, easing, fill: "forwards" },
+    );
+    if (!anim) {
+      cleanup?.();
+      return;
+    }
+    return anim.finished
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .finally(() => {
+        cleanup?.();
+      });
+  };
 
   function focusAdjacentControl(current: HTMLButtonElement, delta: 1 | -1) {
     const controls: HTMLButtonElement[] = [];
@@ -595,7 +736,7 @@ export function MatchingDragBoard({
         </div>
       </div>
 
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay dropAnimation={locked ? null : dropAnimation}>
         {!locked && activeOption ? (
           <div
             data-matching-drag-overlay=""
@@ -674,7 +815,7 @@ function TrayPanel({
       data-matching-tray=""
       onClick={handleTrayClick}
       className={cn(
-        "sticky top-[var(--attempt-sticky-top,0.5rem)] z-10 order-1 flex min-w-0 flex-col gap-2.5 rounded-xl border p-3 transition-colors duration-150 motion-reduce:transition-none @min-[640px]:order-2 @max-[16rem]:gap-1.5 @max-[16rem]:p-1.5",
+        "sticky top-[var(--attempt-sticky-top,0.5rem)] z-10 order-1 flex min-w-0 flex-col gap-2.5 rounded-xl border p-3 transition-colors duration-(--duration-instant) ease-(--ease-out) motion-reduce:transition-none @min-[640px]:order-2 @max-[16rem]:gap-1.5 @max-[16rem]:p-1.5",
         "@max-[640px]:max-h-[38dvh] @max-[640px]:overflow-y-auto @max-[640px]:scroll-shadows-y @min-[640px]:max-h-[calc(100dvh-var(--attempt-sticky-top,1rem)-1.5rem)] @min-[640px]:overflow-y-auto @min-[640px]:scroll-shadows-y",
         isOver && canReturnToTray
           ? "border-primary-600 bg-primary-50 [--scroll-shadows-surface:var(--color-primary-50)]"
@@ -696,7 +837,7 @@ function TrayPanel({
             onClick={onDropOnTray}
             onKeyDown={(event) => handleArrowNavigation(event, onNavigate)}
             className={cn(
-              "inline-flex min-h-8 items-center justify-center rounded-lg border border-primary-600 bg-primary-50 px-2.5 py-1 text-caption font-semibold text-primary-text hover:bg-primary-100",
+              "inline-flex min-h-8 items-center justify-center rounded-lg border border-primary-600 bg-primary-50 px-2.5 py-1 text-caption font-semibold text-primary-text transition-colors duration-(--duration-instant) ease-(--ease-out) hover:bg-primary-100 motion-reduce:transition-none",
               coarseTarget,
               focusRing,
             )}
@@ -798,7 +939,7 @@ function TrayCard({
       onKeyDown={(event) => handleArrowNavigation(event, onNavigate)}
       {...(!locked ? listeners : undefined)}
       className={cn(
-        "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left touch-manipulation select-none transition-colors duration-150 motion-reduce:transition-none",
+        "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left touch-manipulation select-none transition-colors duration-(--duration-instant) ease-(--ease-out) motion-reduce:transition-none",
         "@max-[16rem]:flex-wrap @max-[16rem]:gap-1 @max-[16rem]:px-1.5 @max-[16rem]:py-1.5",
         "[&_img]:h-auto [&_img]:max-h-24 [&_img]:max-w-full [&_img]:object-contain [&_.katex-display]:max-w-full [&_.katex-display]:overflow-x-auto [&_.katex]:max-w-full",
         isLifted
@@ -911,7 +1052,7 @@ function MatchingSlotRow({
         data-slot-filled={picked ? "true" : "false"}
         data-slot-over={isOver && !locked ? "true" : undefined}
         className={cn(
-          "flex w-full min-w-0 items-stretch gap-1.5 rounded-lg p-1 transition-colors duration-150 motion-reduce:transition-none @min-[960px]:w-[min(50%,18rem)] @min-[960px]:shrink-0 @max-[16rem]:flex-col",
+          "flex w-full min-w-0 items-stretch gap-1.5 rounded-lg p-1 transition-colors duration-(--duration-instant) ease-(--ease-out) motion-reduce:transition-none @min-[960px]:w-[min(50%,18rem)] @min-[960px]:shrink-0 @max-[16rem]:flex-col",
           isOver && !locked
             ? "border-2 border-primary-600 bg-primary-50"
             : picked
@@ -936,7 +1077,7 @@ function MatchingSlotRow({
           onKeyDown={handleSlotKeyDown}
           {...(draggableEnabled ? listeners : undefined)}
           className={cn(
-            "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors duration-150 motion-reduce:transition-none",
+            "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors duration-(--duration-instant) ease-(--ease-out) motion-reduce:transition-none",
             "@max-[16rem]:flex-wrap @max-[16rem]:gap-1 @max-[16rem]:px-1.5 @max-[16rem]:py-1.5",
             "[&_img]:h-auto [&_img]:max-h-24 [&_img]:max-w-full [&_img]:object-contain [&_.katex-display]:max-w-full [&_.katex-display]:overflow-x-auto [&_.katex]:max-w-full",
             picked
@@ -992,7 +1133,7 @@ function MatchingSlotRow({
             aria-label={strings.matchClear(index + 1)}
             onClick={onUnpair}
             className={cn(
-              "grid size-9 shrink-0 place-items-center self-center rounded-md text-text-secondary hover:bg-surface hover:text-text disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11 @max-[16rem]:self-end",
+              "grid size-9 shrink-0 place-items-center self-center rounded-md text-text-secondary transition-colors duration-(--duration-instant) ease-(--ease-out) hover:bg-surface hover:text-text motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11 @max-[16rem]:self-end",
               coarseTarget,
               focusRing,
               NARROW_SLOT_SCROLL_MARGIN,
