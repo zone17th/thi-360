@@ -7,6 +7,7 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {useRef,useState} from "react";
 import {EventTime} from "@/features/audit/event-time";
+import {rememberReturnSourceOnClick} from "@/features/audit/return-link";
 import {cleanFilter,listHref} from "./filters";
 import {denied,Notice,scopeOptions,useDesk,type Desk} from "./shared";
 
@@ -62,6 +63,7 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
  const {client,t,user}=desk;
  const search=useSearchParams(), sourceContext=new URLSearchParams({supportTicket:id});
  const queue=cleanFilter(new URLSearchParams(search.toString())).toString();
+ const auditReturnTo="/support/"+id+(queue?"?"+queue:"");
  if(queue)sourceContext.set("queue",queue);
  const [cmd,setCmd]=useState<Command|null>(null),[version,setVersion]=useState(record.version);
  const [reply,setReply]=useState(""),[note,setNote]=useState(""),[reason,setReason]=useState(""),[target,setTarget]=useState("");
@@ -125,7 +127,7 @@ function CaseFile({id,desk,record,messages,history,editable,onLost,reload}:{id:s
  {h.ruleVersion&&<><dt>{t("rule")}</dt><dd>{label(t,rules,h.ruleVersion,"otherDeadlineRule")}</dd></>}
  </dl>}
  {h.incidentId&&<Link href={"/support/incidents/"+encodeURIComponent(h.incidentId)}>{t("incident")}</Link>}</li>)}</ul></section>}
- {user?.permissions.includes("AUDIT.VIEW")&&<Link href={"/audit?"+new URLSearchParams({targetType:"TICKET",targetId:id,returnTo:"/support/"+id+(queue?"?"+queue:"")})}>{t("audit")}</Link>}
+ {user?.permissions.includes("AUDIT.VIEW")&&<Link href={"/audit?"+new URLSearchParams({targetType:"TICKET",targetId:id,returnTo:auditReturnTo})} onClick={e=>rememberReturnSourceOnClick(e,auditReturnTo)}>{t("audit")}</Link>}
  {status&&<p role="status">{t(status)} {status!=="recorded"&&<Button onClick={()=>void readAgain()}>{t("retry")}</Button>}</p>}
  {!readonly&&<div className="flex flex-wrap gap-2">{commands.map(c=><Button key={c} disabled={pending||status==="conflict"||status==="uncertain"} onClick={()=>{setVersion(record.version);setCmd(c);setReason("");setTarget("");setRealm("APP");}}>{t(c)}</Button>)}</div>}
  <Dialog open={!!cmd} onOpenChange={open=>{if(!open&&!pending)setCmd(null);}}><DialogContent>{cmd&&<>
