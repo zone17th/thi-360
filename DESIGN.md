@@ -593,7 +593,7 @@ Hộp riêng (`insert/word/`) mở từ nút "Dán từ Word" của form soạn 
 - **Không:** kính mờ, phát sáng, thị sai, pháo giấy, lặp vô hạn (trừ spinner, khung xương), animate `width/top/left` trên vùng lớn, chặn bấm trong lúc chạy hiệu ứng.
 
 - Chuyển trạng thái màu, viền, bóng: 150ms `ease-out`.
-- Dialog và drawer: 200ms.
+- Dialog và drawer: vào theo lò xo `smooth` (500 ms); thoát dialog 150 ms, drawer 200 ms, `--ease-in`.
 - Đổi trang con trong nhóm tab điều hướng: nội dung mới hiện dần và trượt lên 4px trong 200ms `ease-out` (`animate-route-in`, khai báo ở `tokens.css`); tiêu đề trang và thanh tab đứng yên. Không chuyển focus bằng mã: focus ở lại liên kết vừa bấm.
 - Bảng đang tải lại: phần thân mờ còn 60% trong 150ms, không đổi kích thước.
 - Tôn trọng `prefers-reduced-motion`: mọi hiệu ứng trên kèm `motion-reduce:animate-none` / `motion-reduce:transition-none`. Riêng phần tử có hiệu ứng gắn với `data-[state=…]` (dialog, drawer, menu) thì viết `motion-safe:data-[state=open]:animate-*`, không viết `motion-reduce:animate-none` (biến thể theo trạng thái thắng và hiệu ứng vẫn chạy). Spinner của nút đang xử lý quay chậm lại (6 giây một vòng) thay vì dừng hẳn, để vẫn thấy là đang chạy.
