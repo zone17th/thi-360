@@ -39,6 +39,7 @@ if(process.env.DESK_BROWSER_CASE) test("transfer removes the open ticket from th
     receivedAt:before.receivedAt,dueAt:before.dueAt,afterReply:after.state,grantedAt:after.grantedAt,replyStatus:ack.status()})});
   await second.goto("/support?code="+f.ticket);await expect(second.getByText("0 phiếu khớp bộ lọc")).toBeVisible();
   await first.goto("/support?code="+f.ticket);await first.getByRole("link",{name:f.ticket,exact:true}).click();
+  await expect(first).toHaveURL(url=>url.pathname==="/support/"+f.ticket);
   const ticketUrl = new URL(first.url());
   const clockPath="/api/v1/admin/support/tickets/"+f.ticket+"/refund-clock";
   const clockRead=await first.request.get(clockPath);

@@ -457,11 +457,12 @@ export function auditThemeApplied(page: Page): Promise<{ theme: string | null; l
   });
 }
 
-/** Chờ mọi animation hữu hạn (fade-in, content-in, dialog...) chạy xong trước khi chụp ảnh và đo tương phản; bỏ qua animation vô hạn (skeleton pulse, spinner). */
+/** Chờ mọi animation hữu hạn trên document timeline (fade-in, content-in, dialog...) chạy xong trước khi chụp ảnh và đo tương phản; bỏ qua animation vô hạn (skeleton pulse, spinner) và animation gắn scroll/view timeline. */
 async function waitForFiniteAnimations(page: Page): Promise<void> {
   await page.waitForFunction(
     () =>
       document.getAnimations().every((anim) => {
+        if (anim.timeline !== document.timeline) return true;
         if (anim.playState !== "running" && !anim.pending) return true;
         const timing = anim.effect?.getComputedTiming();
         return !timing || !Number.isFinite(timing.iterations);
