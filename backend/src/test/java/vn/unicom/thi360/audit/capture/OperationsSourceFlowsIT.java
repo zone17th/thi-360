@@ -77,7 +77,7 @@ class OperationsSourceFlowsIT extends AbstractIntegrationTest {
                         .put("name", "Event classroom").toString(), 201).get("id").asText());
         String path = "/api/v1/admin/classes/" + classroom;
         call(post(path + "/members").with(admin), "{\"userIds\":[\"" + learner + "\"]}", 200);
-        var command = json.createObjectNode().put("attemptsGranted", 2).put("resultView", "SCORE_AND_ANSWERS")
+        var command = json.createObjectNode().put("attemptsGranted", 2)
                 .put("autoGrantNewMembers", true).put("note", marker);
         command.putArray("examIds").add(exam.toString());
         String key = UUID.randomUUID().toString();

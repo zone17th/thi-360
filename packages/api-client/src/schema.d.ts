@@ -5232,8 +5232,6 @@ export interface components {
             /** @description Danh sách mã bài thi lẻ cần giao (phải có ít nhất một bài thi hoặc một bộ đề) */
             examIds?: string[];
             note?: string | null;
-            /** @enum {string} */
-            resultView: "SCORE" | "SCORE_AND_ANSWERS" | "FULL_SOLUTION";
         };
         /** @description Kết quả giao bài thi cho lớp học (UNI-2774) */
         AssignClassExamsResponse: {
@@ -5257,7 +5255,6 @@ export interface components {
             /** Format: uuid */
             bundleId: string;
             code: string;
-            defaultResultView: string;
             /** Format: int32 */
             examCount: number;
             examKind: components["schemas"]["ExamKindRef"];
@@ -5271,7 +5268,6 @@ export interface components {
             activeInClass: boolean;
             buildMode: string;
             code: string;
-            defaultResultView: string;
             /** Format: uuid */
             examId: string;
             examKind: components["schemas"]["ExamKindRef"];
@@ -7288,7 +7284,6 @@ export interface components {
             /** Format: uuid */
             id: string;
             note?: string | null;
-            resultView: string;
             revokeReason?: string | null;
             /** Format: date-time */
             revokedAt?: string | null;

@@ -1368,13 +1368,9 @@
             "maxLength" : 500,
             "minLength" : 0,
             "type" : [ "string", "null" ]
-          },
-          "resultView" : {
-            "enum" : [ "SCORE", "SCORE_AND_ANSWERS", "FULL_SOLUTION" ],
-            "type" : "string"
           }
         },
-        "required" : [ "attemptsGranted", "resultView" ],
+        "required" : [ "attemptsGranted" ],
         "type" : "object"
       },
       "AssignClassExamsResponse" : {
@@ -1431,9 +1427,6 @@
           "code" : {
             "type" : "string"
           },
-          "defaultResultView" : {
-            "type" : "string"
-          },
           "examCount" : {
             "format" : "int32",
             "type" : "integer"
@@ -1455,7 +1448,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "activeInClass", "bundleId", "code", "defaultResultView", "examCount", "examKind", "exams", "name", "versionNo" ],
+        "required" : [ "activeInClass", "bundleId", "code", "examCount", "examKind", "exams", "name", "versionNo" ],
         "type" : "object"
       },
       "AssignableExamItem" : {
@@ -1468,9 +1461,6 @@
             "type" : "string"
           },
           "code" : {
-            "type" : "string"
-          },
-          "defaultResultView" : {
             "type" : "string"
           },
           "examId" : {
@@ -1494,7 +1484,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "activeInClass", "buildMode", "code", "defaultResultView", "examId", "examKind", "name", "scope", "versionNo" ],
+        "required" : [ "activeInClass", "buildMode", "code", "examId", "examKind", "name", "scope", "versionNo" ],
         "type" : "object"
       },
       "AttemptActivityDay" : {
@@ -5639,9 +5629,6 @@
           "note" : {
             "type" : [ "string", "null" ]
           },
-          "resultView" : {
-            "type" : "string"
-          },
           "revokeReason" : {
             "type" : [ "string", "null" ]
           },
@@ -5676,7 +5663,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "assignedAt", "assignedBy", "attemptsGranted", "autoGrantNewMembers", "classId", "examCode", "examId", "examKind", "examName", "examVersionNo", "grantedMembersCount", "id", "resultView", "scope", "status", "totalAttemptsLeft", "totalAttemptsRevoked", "totalAttemptsUsed" ],
+        "required" : [ "assignedAt", "assignedBy", "attemptsGranted", "autoGrantNewMembers", "classId", "examCode", "examId", "examKind", "examName", "examVersionNo", "grantedMembersCount", "id", "scope", "status", "totalAttemptsLeft", "totalAttemptsRevoked", "totalAttemptsUsed" ],
         "type" : "object"
       },
       "ClassMemberResponse" : {
