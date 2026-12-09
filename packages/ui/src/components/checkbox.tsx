@@ -1,7 +1,7 @@
 "use client";
 
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, type ComponentProps } from "react";
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/styles";
 
@@ -10,6 +10,14 @@ export type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root>;
 /** `checked="indeterminate"` hiện dấu trừ (chọn một phần). */
 export function Checkbox({ className, checked, ref, ...props }: CheckboxProps) {
   const rootRef = useRef<HTMLButtonElement | null>(null);
+  const setRootRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   // Chỉ vẽ nét khi trạng thái đổi sau lần dựng đầu (không chạy hiệu ứng cho ô đã chọn sẵn khi tải trang).
   useEffect(() => {
@@ -31,11 +39,7 @@ export function Checkbox({ className, checked, ref, ...props }: CheckboxProps) {
 
   return (
     <CheckboxPrimitive.Root
-      ref={(node) => {
-        rootRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      }}
+      ref={setRootRef}
       checked={checked}
       className={cn(
         "group peer grid size-5 shrink-0 place-items-center rounded-sm border border-border-strong bg-surface text-on-primary transition-colors duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { Toaster as Sonner, toast } from "sonner";
 import { cn } from "../lib/cn";
 import { useUiStrings } from "./ui-strings";
@@ -87,10 +87,19 @@ export function Toaster({
   gap = STACK_GAP_PX,
   visibleToasts = DEFAULT_VISIBLE_TOASTS,
   style,
+  ref,
   ...props
 }: ToasterProps) {
   const { toaster } = useUiStrings();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const setSectionRef = useCallback(
+    (node: HTMLElement | null) => {
+      sectionRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const [interactionExpanded, setInteractionExpanded] = useState(false);
 
   /*
@@ -168,7 +177,7 @@ export function Toaster({
 
   return (
     <Sonner
-      ref={sectionRef}
+      ref={setSectionRef}
       position="top-right"
       duration={4000}
       gap={gap}
