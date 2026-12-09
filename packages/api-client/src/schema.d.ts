@@ -4,6 +4,75 @@
  */
 
 export interface paths {
+    "/api/v1/admin/ai/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đọc cấu hình AI hiện tại */
+        get: operations["getConfig"];
+        /** Cập nhật cấu hình AI */
+        put: operations["updateConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/config/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tải danh sách model từ nhà cung cấp theo giá trị form */
+        post: operations["listModels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/config/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kiểm tra kết nối nhà cung cấp theo giá trị form */
+        post: operations["testConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Thống kê số token và lời gọi model theo kỳ */
+        get: operations["getUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/appearance": {
         parameters: {
             query?: never;
@@ -2896,6 +2965,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/support/tickets/{id}/ai-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSupportDeskAiSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support/tickets/{id}/assignments": {
         parameters: {
             query?: never;
@@ -3799,6 +3884,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/ai-outputs/{outputId}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ghi nhận thời điểm xem gần nhất của bản AI đã công bố */
+        post: operations["recordAiOutputView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/attempts": {
         parameters: {
             query?: never;
@@ -3844,6 +3946,40 @@ export interface paths {
         get: operations["getState"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attempts/{attemptId}/ai-explanations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đọc trạng thái khối giải thích AI cho mọi câu trong màn xem lại */
+        get: operations["listAttemptAiExplanations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attempts/{attemptId}/ai-explanations/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tạo mới hoặc thử lại giải thích AI cho một câu hỏi trong lượt thi */
+        post: operations["requestAttemptItemAiExplanation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5063,6 +5199,186 @@ export interface components {
             partCode?: string;
             partName?: string;
         };
+        AiBlockStateCreatable: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Creatable";
+        };
+        AiBlockStateDto: {
+            kind: string;
+        };
+        AiBlockStateFailed: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /** @enum {string} */
+            failure: "TIMEOUT" | "PROVIDER_UNAVAILABLE" | "INVALID_RESULT" | "SOURCE_UNAVAILABLE";
+            previous?: components["schemas"]["AiOutputDto"];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Failed";
+        };
+        AiBlockStateGenerating: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            previous?: components["schemas"]["AiOutputDto"];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Generating";
+        };
+        AiBlockStateHidden: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Hidden";
+        };
+        AiBlockStateMediaUnsupported: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MediaUnsupported";
+        };
+        AiBlockStateNoBenefit: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "NoBenefit";
+        };
+        AiBlockStateNotEnoughData: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            reasons: string[];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "NotEnoughData";
+        };
+        AiBlockStateOutdated: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            previous: components["schemas"]["AiOutputDto"];
+            /** @enum {string} */
+            refresh: "CREATE" | "NONE";
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Outdated";
+        };
+        AiBlockStatePaused: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Paused";
+        };
+        AiBlockStateReady: Omit<components["schemas"]["AiBlockStateDto"], "kind"> & {
+            output: components["schemas"]["AiOutputDto"];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Ready";
+        };
+        AiConfigResponse: {
+            connections?: {
+                [key: string]: components["schemas"]["AiConnectionResponse"];
+            };
+            enabled?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: uuid */
+            updatedBy?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        AiConnectionResponse: {
+            /** @enum {string} */
+            apiStyle?: "CHAT_COMPLETIONS" | "RESPONSES";
+            baseUrl?: string;
+            enabled?: boolean;
+            hasKey?: boolean;
+            keyLast4?: string;
+            /** @enum {string} */
+            mode?: "OWN" | "SHARED";
+            model?: string;
+            models?: string[];
+            /** Format: date-time */
+            modelsLoadedAt?: string;
+            /** @enum {string} */
+            provider?: "OPENAI" | "ANTHROPIC" | "CUSTOM" | "ELEVENLABS";
+            /** @enum {string} */
+            role?: "MAIN" | "VISION" | "STT";
+        };
+        AiConnectionTestResponse: {
+            /** Format: int32 */
+            httpStatus?: number;
+            /** Format: int64 */
+            latencyMs?: number;
+            message?: string;
+            modelReturned?: string;
+            ok?: boolean;
+            providerCode?: string;
+        };
+        AiModelsResponse: {
+            fallback?: boolean;
+            models?: string[];
+        };
+        AiOutputDto: {
+            content: {
+                [key: string]: Record<string, never>;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            underReview: boolean;
+        };
+        AiProbeRequest: {
+            connections?: {
+                [key: string]: components["schemas"]["ConnectionInputDto"];
+            };
+            /** @enum {string} */
+            role?: "MAIN" | "VISION" | "STT";
+        };
+        AiSource: {
+            content?: {
+                [key: string]: Record<string, never>;
+            };
+            /** Format: date-time */
+            createdAt?: string;
+            feature?: string;
+            locale?: string;
+            /** Format: uuid */
+            outputId?: string;
+            /** Format: int32 */
+            promptVersion?: number;
+            /** Format: date-time */
+            publishedAt?: string;
+            question?: components["schemas"]["QuestionContext"];
+            /** Format: int32 */
+            schemaVersion?: number;
+            subject?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        AiSourceOption: {
+            chosen?: boolean;
+            correct?: boolean;
+            label?: string;
+            text?: string;
+        };
+        AiUsageResponse: {
+            /** @enum {string} */
+            period?: "TODAY" | "D30" | "ALL";
+            rows?: components["schemas"]["UsageRowResponse"][];
+        };
         /** @description Thay đổi câu trả lời của một câu hỏi trong lượt thi (LT §7.1) */
         AnswerChange: {
             /** @description Nội dung câu trả lời; null để xóa đáp án */
@@ -5373,6 +5689,12 @@ export interface components {
             name?: string;
             /** Format: int32 */
             toPosition?: number;
+        };
+        AttemptExplanationsResponse: {
+            /** Format: uuid */
+            attemptId: string;
+            items: components["schemas"]["ItemExplanationResponse"][];
+            locale: string;
         };
         /** @description Một dòng trong lịch sử luyện thi của học viên (LT §11) */
         AttemptHistoryItem: {
@@ -7546,6 +7868,18 @@ export interface components {
             /** Format: uuid */
             documentId: string;
         };
+        ConnectionInputDto: {
+            apiKey?: string;
+            /** @enum {string} */
+            apiStyle?: "CHAT_COMPLETIONS" | "RESPONSES";
+            baseUrl?: string;
+            enabled?: boolean;
+            /** @enum {string} */
+            mode?: "OWN" | "SHARED";
+            model?: string;
+            /** @enum {string} */
+            provider?: "OPENAI" | "ANTHROPIC" | "CUSTOM" | "ELEVENLABS";
+        };
         /** @description Dữ liệu tham chiếu gộp cho màn Ngân hàng câu hỏi và Bài thi (spec mục 5.3, 9.2) */
         ContentReferenceResponse: {
             /** @description Các mã tổ hợp đang hiệu lực */
@@ -7951,7 +8285,7 @@ export interface components {
             grantClock?: components["schemas"]["PurchaseGrantClock"];
             key: string;
             /** @enum {string} */
-            kind: "ORDER" | "ATTEMPT";
+            kind: "ORDER" | "ATTEMPT" | "AI_OUTPUT";
         };
         DeskMessage: {
             files?: components["schemas"]["VisibleFile"][];
@@ -7964,14 +8298,29 @@ export interface components {
             text?: string;
         };
         DeskTicket: {
+            /** @enum {string} */
+            channel?: "WEB" | "ANDROID" | "IOS" | "SYSTEM";
             destination?: components["schemas"]["DeskDestination"];
             /** Format: uuid */
             ownerId?: string;
+            questionConflict?: components["schemas"]["QuestionConflictInfo"];
             /** Format: uuid */
             queueId?: string;
-            ticket?: components["schemas"]["TicketView"];
+            ticket?: components["schemas"]["DeskTicketView"];
             /** Format: int64 */
             version?: number;
+        };
+        DeskTicketView: {
+            /** @enum {string} */
+            category: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: uuid */
+            relatedTicketId?: string;
+            /** @enum {string} */
+            state: "NEW" | "IN_PROGRESS" | "RESOLVED";
+            /** Format: uuid */
+            ticketId: string;
         };
         /** @description Quyền lợi sau khi mua (TM 11.3) */
         DetailBenefits: {
@@ -8175,7 +8524,9 @@ export interface components {
             accountId?: string;
             assignee?: components["schemas"]["Recipient"];
             /** @enum {string} */
-            category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER";
+            category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
+            /** @enum {string} */
+            channel?: "WEB" | "ANDROID" | "IOS" | "SYSTEM";
             /** Format: uuid */
             incidentId?: string;
             /** Format: uuid */
@@ -10304,6 +10655,11 @@ export interface components {
             severity?: string;
             subjectCode?: string;
             value?: string;
+        };
+        ItemExplanationResponse: {
+            /** Format: uuid */
+            itemId: string;
+            state: components["schemas"]["AiBlockStateCreatable"] | components["schemas"]["AiBlockStateFailed"] | components["schemas"]["AiBlockStateGenerating"] | components["schemas"]["AiBlockStateHidden"] | components["schemas"]["AiBlockStateMediaUnsupported"] | components["schemas"]["AiBlockStateNoBenefit"] | components["schemas"]["AiBlockStateNotEnoughData"] | components["schemas"]["AiBlockStateOutdated"] | components["schemas"]["AiBlockStatePaused"] | components["schemas"]["AiBlockStateReady"];
         };
         ItemShape: {
             /** Format: int32 */
@@ -12570,6 +12926,29 @@ export interface components {
         QuestionBody: {
             type: string;
         };
+        QuestionConflictInfo: {
+            description: string;
+            /** Format: uuid */
+            outputId: string;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: int32 */
+            reportCount?: number;
+            /** Format: int32 */
+            versionNo?: number;
+        };
+        QuestionContext: {
+            correctAnswer?: string;
+            learnerAnswer?: string;
+            options?: components["schemas"]["AiSourceOption"][];
+            outcome?: string;
+            questionCode?: string;
+            /** Format: uuid */
+            questionId?: string;
+            stem?: string;
+            /** Format: int32 */
+            versionNo?: number;
+        };
         /** @description Chi tiết câu hỏi: tóm tắt cộng nội dung của phiên bản đang xem */
         QuestionDetail: {
             attachmentIds: string[];
@@ -14061,6 +14440,14 @@ export interface components {
             code?: string;
             name?: string;
         };
+        UpdateAiConfigRequest: {
+            connections?: {
+                [key: string]: components["schemas"]["ConnectionInputDto"];
+            };
+            enabled?: boolean;
+            /** Format: int64 */
+            version: number;
+        };
         /** @description Yêu cầu cập nhật cấu hình giao diện toàn hệ thống */
         UpdateAppearanceRequest: {
             /**
@@ -14512,6 +14899,24 @@ export interface components {
             suggestedMapping?: {
                 [key: string]: string;
             };
+        };
+        UsageRowResponse: {
+            /** Format: int64 */
+            audioCalls?: number;
+            audioSeconds?: number;
+            /** Format: int64 */
+            audioUnreadableCalls?: number;
+            /** Format: int64 */
+            calls?: number;
+            /** Format: int64 */
+            inputTokens?: number;
+            model?: string;
+            /** Format: int64 */
+            outputTokens?: number;
+            /** Format: int64 */
+            unknownTokenCalls?: number;
+            /** @enum {string} */
+            usageFeature?: "EXPLANATION" | "ANALYSIS" | "IMAGE_DESCRIPTION" | "AUDIO_TRANSCRIPT" | "CONNECTION_TEST";
         };
         /** @description Bản ghi lịch sử tham gia, rời hoặc chuyển lớp của tài khoản */
         UserClassHistoryResponse: {
@@ -15035,6 +15440,660 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiConfigResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAiConfigRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiConfigResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AiProbeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiModelsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    testConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AiProbeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiConnectionTestResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getUsage: {
+        parameters: {
+            query?: {
+                period?: "TODAY" | "D30" | "ALL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiUsageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     updateAppearance: {
         parameters: {
             query?: never;
@@ -41916,7 +42975,7 @@ export interface operations {
         parameters: {
             query: {
                 filterVersion: number;
-                category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER";
+                category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
                 from?: string;
                 until?: string;
                 accountId?: string;
@@ -42072,6 +43131,136 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DeskTicket"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getSupportDeskAiSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiSource"];
                 };
             };
             /** @description Bad Request */
@@ -49855,6 +51044,134 @@ export interface operations {
             };
         };
     };
+    recordAiOutputView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outputId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã ghi nhận lượt xem */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bản AI không tồn tại, chưa công bố hoặc không thuộc học viên */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listHistory: {
         parameters: {
             query?: {
@@ -50329,6 +51646,267 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listAttemptAiExplanations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trạng thái giải thích theo từng câu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttemptExplanationsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Không phải tài khoản học viên */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Không tìm thấy lượt thi của học viên */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lượt thi chưa ở trạng thái xem lại được */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    requestAttemptItemAiExplanation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trạng thái khối AI hiện tại của câu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiBlockStateCreatable"] | components["schemas"]["AiBlockStateFailed"] | components["schemas"]["AiBlockStateGenerating"] | components["schemas"]["AiBlockStateHidden"] | components["schemas"]["AiBlockStateMediaUnsupported"] | components["schemas"]["AiBlockStateNoBenefit"] | components["schemas"]["AiBlockStateNotEnoughData"] | components["schemas"]["AiBlockStateOutdated"] | components["schemas"]["AiBlockStatePaused"] | components["schemas"]["AiBlockStateReady"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Không có quyền lợi giải thích AI hoặc không phải tài khoản học viên */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lượt của người khác hoặc câu ngoài phạm vi xem lại */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lượt chưa xem lại được hoặc câu có tệp chưa hỗ trợ AI */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Precondition Failed */
