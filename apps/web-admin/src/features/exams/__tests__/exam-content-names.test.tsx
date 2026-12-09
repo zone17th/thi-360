@@ -224,6 +224,7 @@ describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
           units: [
             {
               unitId: "p1",
+              unitKind: "PART",
               name: "Tư duy Toán học",
               subjectCodes: ["TOAN"],
               partIds: ["p1"],
@@ -238,6 +239,7 @@ describe("tab Kiểm tra bản en: tóm tắt biểu điểm", () => {
             },
             {
               unitId: "p2",
+              unitKind: "PART",
               name: "Tư duy Khoa học",
               subjectCodes: ["HOA"],
               partIds: ["p2"],
