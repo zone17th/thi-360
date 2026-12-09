@@ -17,7 +17,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -274,7 +273,7 @@ public class ExamService {
                     + " ON qs.subject_item_id = sr.key::uuid"
                     + " WHERE sr.value::bigint IS DISTINCT FROM COALESCE(qs.revision, 0))"
                     + " THEN 'NEEDS_RECHECK'"
-                    + " WHEN " + checkValidity.rulesChanged("cr", "e", "es") + " THEN 'NEEDS_RECHECK'"
+                    + " WHEN " + checkValidity.rulesChanged("cr") + " THEN 'NEEDS_RECHECK'"
                     + " ELSE cr.result->>'status' END) = ?");
             params.add(catalogLookup.revision());
             params.add(wanted);
@@ -695,32 +694,6 @@ public class ExamService {
                 section.mixBlocks(), section.layoutMode(), section.topicMatrix());
     }
 
-    /**
-     * Cuts one or several parts from a subject template. A template with {@code omitted_locked} (H43, H49) has no
-     * part exam for a part made only of omitted groups: the writing parts of H-SCA and V-SAT Ngữ văn are stored for
-     * reference.
-     */
-    private ExamStructureDocument selectSubjectParts(ExamStructureDocument doc, List<String> partCodes,
-            ExamTemplate template) {
-        ExamStructureDocument selected = selectSubjectParts(doc, partCodes);
-        if (template.isOmittedLocked() && selected.parts().stream().anyMatch(ExamService::onlyOmittedBlocks)) {
-            throw new BusinessRuleException(ExamErrorCodes.PART_NOT_FOUND,
-                    messages.get(ExamErrorCodes.PART_NOT_FOUND));
-        }
-        return selected;
-    }
-
-    private static boolean onlyOmittedBlocks(ExamPart part) {
-        List<QuestionBlock> blocks = new ArrayList<>();
-        Stream.concat(part.sections().stream(), part.subjectPool().stream())
-                .forEach(section -> blocks.addAll(section.blocks()));
-        for (ExamPartOption option : part.options()) {
-            blocks.addAll(option.blocks());
-            option.sections().forEach(section -> blocks.addAll(section.blocks()));
-        }
-        return !blocks.isEmpty() && blocks.stream().allMatch(block -> Boolean.TRUE.equals(block.omitted()));
-    }
-
     private ExamStructureDocument reviewSubject(ExamStructureDocument doc, String subjectCode) {
         return new ExamStructureDocument(doc.parts().stream().map(part -> new ExamPart(
                 part.id(), part.order(), part.name(), part.durationMinutes(), part.questionCount(),
@@ -976,7 +949,7 @@ public class ExamService {
                     messages.get(ExamErrorCodes.PART_NOT_FOUND));
         }
         if (subjectPart) {
-            doc = selectSubjectParts(doc, exam.getPartCodes(), template);
+            doc = selectSubjectParts(doc, exam.getPartCodes());
         }
         // UNI-3060: a PART exam of several dedicated part templates reloads every part; the template asked for
         // replaces its own part, the other parts come from their default templates.
@@ -1147,7 +1120,7 @@ public class ExamService {
                     templateService.templateDocument(subjectTemplate));
             if ("REVIEW".equals(buildMode)) doc = reviewSubject(doc, choice.subjectCode());
             return new ScopeStructure(subjectTemplate, List.of(subjectTemplate),
-                    selectSubjectParts(doc, choice.partCodes(), subjectTemplate), true);
+                    selectSubjectParts(doc, choice.partCodes()), true);
         }
         ExamTemplate template = templateService.findDefault(kindCode, choice.scope(), null, choice.subjectCode(),
                 buildMode);
@@ -1317,7 +1290,6 @@ public class ExamService {
                 rules);
         rejectMapidOutsideSupportedKinds(exam, doc);
         validateStructureReferences(doc);
-        if (LiteratureScale.applies(exam, kindCode)) LiteratureRows.requireOmittedKept(storedDoc, doc);
         List<String> changedPartIds = changedPartIds(storedDoc, doc);
         Map<String, Object> beforeStructure = new LinkedHashMap<>();
         beforeStructure.put("structureHash", storedDoc == null ? null : hash(storedDoc));

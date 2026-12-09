@@ -5458,8 +5458,7 @@
           "alwaysShuffleSet": "Câu và chùm trong nhóm luôn được đảo; câu con giữ thứ tự.",
           "omitted": {
             "description": "Nhóm không vào đề, không tính vào tổng câu và điểm tối đa, không bị kiểm tra nguồn. Tắt để đưa nhóm vào đề và chấm tay.",
-            "label": "Tạm bỏ qua",
-            "lockedReason": "Mẫu đã khóa nhóm này: nhóm đã lược của mẫu không bật lại được."
+            "label": "Tạm bỏ qua"
           },
           "shuffle": {
             "description": "Chùm đã chọn đổi vị trí trong nhóm theo từng đề. Câu con trong chùm giữ thứ tự. Chỉ nhóm 5 của Văn HSA và Văn QDA có công tắc này.",
@@ -6177,13 +6176,11 @@
         "SECTION_INCOMPLETE": "Môn {subject} chưa hoàn tất cấu hình.",
         "SLOT_SOURCE_SHORTAGE": "Khối {block}{hasSlot, select, yes {, chùm {slot, number}} other {}}: chưa đủ nguồn cho điều kiện riêng của chùm{hasCount, select, yes { (cần {required, number} câu, hiện có {available, number} câu)} other {}}.",
         "SUBJECT_CHOICE_TRIM_IMPOSSIBLE": "Môn {subject}: có ít hơn 2 câu đơn nên không bỏ được 1 câu khi sinh đề 16 câu.",
-        "TEMPLATE_NOT_PUBLISHABLE": "Mẫu chuẩn của môn {subject} chưa công bố được: bài chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "TOPIC_QUOTA_INFEASIBLE": "{block}: {hasCount, select, yes {chỉ tiêu chủ đề cần ít nhất {required, number} câu, nguồn hiện chỉ có {available, number} câu, còn thiếu {missing, number} câu} other {nguồn chưa đủ cho chỉ tiêu chủ đề}}.",
         "TOPIC_QUOTA_MAPPING_MISSING": "{block}: có dòng chỉ tiêu chủ đề bắt buộc chưa gắn MAPID. Gắn mã cho dòng đó rồi kiểm tra lại.",
         "TOPIC_QUOTA_NESTED": "{block}: có chỉ tiêu ở cả chủ đề cha và chủ đề con cùng cấp; chỉ giữ chỉ tiêu ở một cấp.",
         "AUDIO_SHORTAGE": "Khối {block}: nguồn có audio chưa đủ cho dòng{hasCount, select, yes {: cần {required, number}, hiện ghép được {available, number}} other {}}.",
         "POINTS_SHORTAGE": "Khối {block}: nguồn đúng điểm mỗi câu của dòng chưa đủ{hasCount, select, yes {: cần {required, number}, hiện chỉ có {available, number} đúng điểm} other {}}.",
-        "OMITTED_BLOCK_LOCKED": "Khối {block}: nhóm đã lược của mẫu chưa có trong V1 nên không bật lại được. Hãy tắt nhóm này.",
         "SCALE_INCLUDES_EXCLUDED_PART": "{hasExcluded, select, yes {Thang đang là {required}, tổng điểm của bài là {available}. Chênh {excluded} điểm, đúng bằng điểm của phần đã lược {part}. Đặt thang {available}.} other {Thang điểm đang tính cả điểm của phần đã lược {part}.}}",
         "DISPLAY_SEGMENT_MISMATCH": "{part}: {hasSegment, select, yes {phân đoạn {segment}} other {một phân đoạn}} {dimension, select, COMMANDS {có {available, number} lệnh trong khi khai báo {required, number} lệnh} POINTS {có {available} điểm trong khi khai báo {required} điểm} other {lệch so với giá trị khai báo}}.",
         "STORED_ID_COLLISION": "Id đã lưu \"{id}\" trùng tên giữ chỗ cho chùm trực tiếp của một tùy chọn (id tùy chọn cộng :blocks), nên không đường nào của bài thi này kiểm tra hay công bố được. Hãy đổi tên hoặc tạo lại mục mang id này, rồi kiểm tra lại.",
@@ -7260,8 +7257,6 @@
         "part": "Phần thi",
         "partHint": "Chọn một hoặc nhiều phần. Thời lượng và thang điểm là tổng các phần được chọn",
         "noPart": "Môn này chưa có phần nào để chọn.",
-        "notPublishableNotice": "Toàn bộ môn {subject} là tự luận – tạm bỏ qua trong V1",
-        "notPublishableDraft": "Bài này chỉ lưu nháp, không công bố được và không đưa vào bộ đề bán.",
         "durationRequiredPart": "Chưa nhập thời lượng. Bài theo phần phải có thời lượng riêng.",
         "durationRequiredCustom": "Chưa nhập thời lượng. Bài riêng của {kind} không có thời lượng mặc định.",
         "durationRequiredSubject": "Chưa nhập thời lượng. Môn này không có thời lượng mặc định.",
@@ -7286,12 +7281,6 @@
         "labelReview": "Bài ôn {kind} · {subject}",
         "noSubject": "chưa chọn môn",
         "loaded": "Đã nạp bảng tổng quan: {name}.",
-        "replace": {
-          "title": "Đổi sang “{name}”?",
-          "description": "Bảng tổng quan nạp lại theo mẫu mặc định của lựa chọn mới. Số câu, thời lượng, điểm bạn đã sửa trong bảng sẽ mất.",
-          "confirm": "Đổi và nạp lại",
-          "cancel": "Giữ lựa chọn cũ"
-        },
         "scopeWhole": "Cả môn",
         "scopeWholeHint": "Toàn bộ cấu trúc của môn",
         "scopeByPart": "Theo phần",
@@ -7300,7 +7289,6 @@
         "skillReading": "Đọc",
         "skillListeningHint": "{count, number} câu · chỉ lấy câu có audio",
         "skillReadingHint": "{count, number} câu · chỉ lấy câu không có audio",
-        "omittedPartNotice": "Phần viết chưa có trong V1 nên không chọn được.",
         "dedicatedPartsNotice": "{subject} chỉ luyện riêng được các phần trong danh sách. Các phần còn lại không có bài riêng."
       },
       "overview": {
@@ -7718,10 +7706,19 @@
     },
     "subjectChoice": {
       "title": "{name}",
-      "pick": "Học viên chọn {count, number} trong {total, number} môn",
-      "editOnce": "Mỗi môn soạn một lần, không khai lặp lại cho từng bộ ba môn.",
-      "ruleTitle": "Cách chia số câu theo nhóm môn",
+      "pickPrefix": "Học viên chọn",
+      "pickSuffix": "trong {total, number} môn",
+      "chooseAria": "Số môn học viên chọn",
+      "chooseInvalid": "Số môn chọn phải từ 1 đến {total, number}.",
+      "pickSlot": "Môn {index, number}",
+      "pickSlotAria": "Số câu cho môn chọn thứ {index, number}",
+      "pickTotal": "= {total, number} câu",
+      "countsInvalid": "Số câu các môn chọn phải lớn hơn 0 và chênh lệch giữa các môn không quá 1 câu.",
+      "editOnce": "Mỗi môn soạn một lần, không khai lặp lại cho từng bộ môn chọn.",
+      "ruleTitle": "Cách chia số câu theo môn chọn",
       "rule": "Nhóm có nhiều môn được chọn hơn nhận {high, number} câu mỗi môn, môn của nhóm còn lại nhận {low, number} câu. Cả ba môn cùng nhóm tự nhiên: hệ thống chọn ngẫu nhiên môn nhận {low, number} câu trước khi lấy câu.",
+      "ruleUniform": "Mỗi môn được chọn nhận {count, number} câu (tổng {total, number} câu).",
+      "ruleGeneral": "Các môn được chọn nhận {high, number} hoặc {low, number} câu (tổng {total, number} câu).",
       "example": "{groups}: {cases}",
       "or": "hoặc",
       "choiceGroup": {
@@ -7980,7 +7977,6 @@
         "lock": {
           "rowHasMapidRules": "Dòng có quy tắc MAPID riêng; xóa quy tắc trước khi tách",
           "multiSubject": "Chỉ tiêu nhiều môn chỉ dùng để đối chiếu",
-          "omitted": "Nhóm đã lược theo mẫu, không bật lại",
           "promptBasis": "Phân bố theo lệnh hỏi chỉ dùng để đối chiếu",
           "rowHasConditions": "Dòng có điều kiện riêng; bỏ điều kiện trước khi tách",
           "rowNoSetSize": "Dòng không có cỡ chùm cố định",
@@ -8181,7 +8177,6 @@
             "statements": "{count, number} ý",
             "trueFalseTable": "bảng điểm theo số ý đúng {table}"
           },
-          "lockedList": "Khóa của dòng",
           "position": "Dòng {position, number} / {total, number}",
           "quantityPercent": "Số câu của dòng",
           "split": "Tách dòng",
@@ -8192,8 +8187,6 @@
         "addRow": "Thêm dòng",
         "deleteAria": "Xóa dòng {name}",
         "deleteLast": "Không xóa được dòng đang tính cuối cùng",
-        "deleteSavedOmitted": "Dòng này đang tạm bỏ qua ở bản đã lưu. Lưu lần bật lại trước rồi mới xóa được",
-        "deleteOmitted": "Không xóa được dòng tạm bỏ qua",
         "rowLimit": "Phần đã có {count, number} nhóm, không thêm được nữa",
         "reference": {
           "caption": "Phân bố {dimension} của {subject}",
