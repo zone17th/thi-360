@@ -53,3 +53,186 @@ body {
     cursor: pointer;
   }
 }
+
+/*
+ * Lớp chuyển động cấp màn hình của web học viên (UNI-3092, quy chuẩn số ở docs/specs/2026-12-09-chuyen-dong.md).
+ * Mọi thời lượng và đường cong lấy từ token trong packages/ui/src/styles/tokens.css; luôn tắt dưới reduced-motion.
+ */
+@keyframes student-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes student-expand-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes student-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes student-success-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.student-expand-grid {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.student-expand-grid > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.student-list-item {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.student-list-item > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.student-list-item[data-removing="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.student-score-countup {
+  position: relative;
+  display: inline-block;
+}
+
+.student-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.student-details summary {
+  list-style: none;
+}
+
+@supports selector(details::details-content) {
+  .student-details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    contain: layout;
+    overflow: clip;
+    opacity: 0;
+    transition: none;
+  }
+
+  .student-details[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .student-details::details-content {
+      display: block;
+      interpolate-size: allow-keywords;
+      block-size: 0;
+    }
+
+    .student-details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .student-fade-in {
+    animation: student-fade-in var(--duration-fast) var(--ease-out) backwards;
+  }
+
+  .student-expand-grid {
+    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
+  }
+
+  .student-list-item {
+    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
+    transition:
+      grid-template-rows var(--duration-fast) var(--ease-in),
+      opacity var(--duration-fast) var(--ease-in);
+  }
+
+  .student-list-item[data-removing="true"] {
+    animation: none;
+  }
+
+  .student-progress-bar {
+    transform-origin: left center;
+    animation: student-bar-grow var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
+    transition: width var(--duration-spring-smooth) var(--ease-spring-smooth);
+  }
+
+  .student-success-pop {
+    animation: student-success-pop var(--duration-spring-bouncy) var(--ease-spring-bouncy) backwards;
+  }
+
+  .student-score-countup[data-counting="true"] > .student-score-final {
+    opacity: 0;
+  }
+
+  .student-score-countup[data-counting="true"]::after {
+    content: attr(data-score-frame) / "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    color: inherit;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .student-details summary {
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .student-details-chevron {
+    transition: transform var(--duration-spring-smooth) var(--ease-spring-smooth);
+  }
+
+  .student-details[open] .student-details-chevron {
+    transform: rotate(180deg);
+  }
+
+  @supports selector(details::details-content) {
+    .student-details::details-content {
+      transition:
+        grid-template-rows var(--duration-spring-smooth) var(--ease-spring-smooth),
+        opacity var(--duration-fast) var(--ease-out),
+        content-visibility var(--duration-spring-smooth) allow-discrete;
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      .student-details::details-content {
+        transition-property: block-size, opacity, content-visibility;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-details[open] .student-details-chevron {
+    transform: rotate(180deg);
+  }
+}

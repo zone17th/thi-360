@@ -216,7 +216,7 @@ function CatalogCarousel({
   const navClass = cn(styles.arrow, focusRing);
 
   return (
-    <div>
+    <div className="student-fade-in">
       <div className={styles.resultsHead}>
         <p role="status">
           {t("showing", { from: firstItem, to: firstItem + items.length - 1, total: page.totalItems })}
@@ -251,7 +251,7 @@ function CatalogCarousel({
         {items.map((product) => {
           const accessView = access.view(product.code);
           return (
-            <div key={product.code} className={styles.slot}>
+            <div key={product.code} className={cn(styles.slot, "student-fade-in")}>
               <ProductCard
                 product={product}
                 status={isOwnedAccess(accessView) ? <AccessStatus view={accessView} /> : undefined}

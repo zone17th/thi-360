@@ -489,7 +489,7 @@ export function OrdersView({
             )}
 
             {hasOrders && ordersQuery.data && (
-              <>
+              <div className="student-fade-in flex flex-col gap-5 sm:gap-6">
                 <dl aria-label={workspace("summary")} className="grid gap-3 sm:grid-cols-2">
                   {(["paid","pending"] as const).map(key => {
                     const rows = currentOrders.filter(o => key === "paid" ? o.state === "PAID" || o.state === "FULFILLED" : o.state === "PENDING_PAYMENT");
@@ -589,7 +589,7 @@ export function OrdersView({
                         </thead>
                         <tbody className="divide-y divide-border">
                           {currentOrders.map((order) => (
-                            <tr key={order.id} className="hover:bg-subtle/50">
+                            <tr key={order.id} className="transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-subtle/50 motion-reduce:transition-none">
                               <td className="px-4 py-3.5 align-top font-semibold whitespace-nowrap tabular-nums">
                                 <Link
                                   href={`/account/orders/${encodeURIComponent(order.code)}`}
@@ -640,7 +640,7 @@ export function OrdersView({
                     onPageChange={(nextPage) => setPage(nextPage - 1)}
                   />
                 )}
-              </>
+              </div>
             )}
           </>
         )}

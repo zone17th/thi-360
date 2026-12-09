@@ -21,6 +21,7 @@ import {
   type StatusTone,
 } from "@thi360/ui";
 import {
+  ChevronDown,
   Search,
   SearchX,
   ShieldCheck,
@@ -335,9 +336,12 @@ export function AttemptHistoryView({
           </div>
           <p className="text-body text-text-secondary">{t("subtitle")}</p>
           {isStudent && cardMode && showItems && items.some(item => item.action !== "CONTINUE") &&
-            <details className="rounded-lg border border-border bg-surface px-3">
-              <summary className="cursor-pointer py-3 font-semibold text-primary-text">{support("attemptHelp")}</summary>
-              <ul>{items.filter(item => item.action !== "CONTINUE" && item.attemptId).map(item =>
+            <details className="student-details rounded-lg border border-border bg-surface px-3">
+              <summary className={cn("flex cursor-pointer items-center justify-between gap-2 rounded-sm py-3 font-semibold text-primary-text", focusRing)}>
+                <span>{support("attemptHelp")}</span>
+                <ChevronDown aria-hidden className="student-details-chevron size-4 shrink-0" />
+              </summary>
+              <ul className="pb-2">{items.filter(item => item.action !== "CONTINUE" && item.attemptId).map(item =>
                 <li key={item.attemptId}><Link className="inline-flex min-h-11 items-center text-primary-text underline"
                   href={composeLink("ATTEMPT", item.attemptId!, `/history?${searchParamsKey}#support-${item.attemptId}`)}>
                   <span data-exam-content>{item.examName}</span> · {formatAttemptDateTime(item.startedAt)}
@@ -539,7 +543,7 @@ export function AttemptHistoryView({
                       aria-label={t("examFilterClear")}
                       onClick={() => updateQuery({ examId: "", page: 1 })}
                       className={cn(
-                        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface hover:text-text after:absolute after:-inset-2.5",
+                        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-surface hover:text-text motion-reduce:transition-none after:absolute after:-inset-2.5",
                         focusRing,
                       )}
                     >
@@ -684,7 +688,7 @@ export function AttemptHistoryView({
                 ref={containerRef}
                 aria-busy={historyQuery.isPlaceholderData || undefined}
                 className={cn(
-                  "flex min-w-0 flex-col gap-4 transition-opacity duration-150 motion-reduce:transition-none",
+                  "student-fade-in flex min-w-0 flex-col gap-4 transition-opacity duration-(--duration-fast) ease-(--ease-out) motion-reduce:transition-none",
                   historyQuery.isPlaceholderData && "opacity-60",
                 )}
               >

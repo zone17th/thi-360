@@ -77,7 +77,7 @@ export function AccessAction({
       variant={isCard ? "outline" : "primary"}
       size={primarySize}
       className={cn(
-        "w-full",
+        "student-fade-in w-full",
         isCard &&
           cn(
             cardBtnClass,
@@ -88,7 +88,7 @@ export function AccessAction({
       <Link href={href} prefetch={false}>{label}</Link>
     </Button>
   );
-  const wrapper = isCard ? "flex flex-col gap-2" : "flex flex-col gap-3";
+  const wrapper = isCard ? "student-fade-in flex flex-col gap-2" : "student-fade-in flex flex-col gap-3";
   const cardRow = "grid grid-cols-[repeat(auto-fit,minmax(min(9.75rem,100%),1fr))] gap-2";
   const grow = "w-full";
   if (view.kind === "loading") {
