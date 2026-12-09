@@ -204,6 +204,7 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 
 - Thanh trên cùng cao 32px, nền `primary-700`, chữ trắng 13px.
 - Thanh menu cao 64px, nền trắng, viền dưới `border`; mục menu 14/20 đậm 500 màu `text-secondary`, mục đang chọn màu `primary-text`.
+- **Khung không gian học viên (`app/(student)/layout.tsx`, `loading.tsx`, UNI-3116):** các trang điều hướng chính của học viên (`/home`, `/history`, `/account/orders`, `/account/profile`) dùng chung `StudentWorkspaceShell` (`StudentHeader variant="workspace"` + `StudentWorkspaceMain`) ở layout nhóm route, đọc phiên bằng `SESSION_QUERY_KEY` dùng chung với trang con; khi chuyển trang, thanh đầu trang giữ nguyên và `loading.tsx` chỉ hiện khung chờ (`Skeleton`) trong vùng nội dung. Các trang có vòng đời phiên riêng (`/account/support/**`), màn làm bài toàn màn hình (`/attempts/[id]`), trang công khai và trang dùng header `default` nằm ngoài nhóm.
 - Footer nền `primary-fill`, chữ `on-primary`.
 
 ### 5.8 Khung trang admin
@@ -228,6 +229,7 @@ Thanh dọc 4px màu `primary-600` (hoặc màu của nhóm) bên trái, tiêu �
 - **Từ 801px:** thanh menu mặc định rộng 64px, mở rộng thành 248px. Nhóm có nhiều mục mở danh sách nổi ở chế độ biểu tượng; nhóm chỉ có một mục dẫn thẳng đến trang. Hai nút ở chân menu điều khiển chiều rộng và thu/mở các nhóm theo quyền. Có tooltip, hỗ trợ bàn phím và giảm chuyển động.
 - **Đến 800px:** nút menu trên header mở ngăn trái dùng cùng danh sách đã lọc theo quyền. Bấm liên kết, Esc hoặc nền mờ để đóng. Khi mở/đóng bằng bàn phím, focus đi vào ngăn và trở về nút mở.
 - **Lề và cuộn:** header cao 56px. Nội dung cuộn bên dưới header, lề ngang 16px đến 800px, 32px từ 801px. Thanh công cụ dính vào mép trên của vùng cuộn; bảng rộng cuộn trong khung riêng.
+- **Chuyển trang không dựng lại khung (UNI-3116):** `app/(shell)/layout.tsx` dựng `AppShell` đồng bộ, thanh bên không đặt `key` theo `pathname` (chỉ đóng flyout theo ngữ cảnh đường dẫn/chế độ), và nhóm `(shell)` cùng các đoạn có khung chờ riêng (`users`, `classes`, `questions`, `grading`, `catalog`, `attempts`, `rbac`) khai báo `loading.tsx` dùng skeleton nội dung nằm trong `#main` để `next/link` prefetch tới ranh giới chờ và giữ yên thanh bên/thanh trên khi đổi mục menu.
 - **Thanh trên dưới 640px** phải vừa một hàng ở 360px: nút menu, breadcrumb chỉ còn trang hiện tại (`Breadcrumb collapseOnNarrow`, cắt bằng dấu ba chấm nếu vẫn dài), nút sáng/tối, nút ngôn ngữ, menu avatar chỉ còn avatar (tên đăng nhập hiện ở dòng đầu của menu). Từ 640px breadcrumb đủ các mục và menu avatar có tên đăng nhập kèm mũi tên.
 - **Tiêu đề trang** (`PageHeader`): dưới 640px nút của màn xuống dưới tiêu đề và mô tả, căn trái, tự xuống dòng khi không đủ một hàng; từ 640px nút nằm cùng hàng với tiêu đề, căn phải. Màn chỉ truyền nút qua `actions`, không tự bọc thêm hàng.
 - **Đầu trang màn chi tiết** (`DetailHeader`, UNI-2825, 2026-11-26): mọi màn đi vào từ danh sách chính của một mục menu (chi tiết, sửa, tạo mới) dùng cùng một mẫu, không màn nào tự dựng đầu trang:
