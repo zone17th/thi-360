@@ -27,25 +27,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import vn.unicom.thi360.core.ui.Thi360AnimatedSnackbarHost
+import vn.unicom.thi360.core.ui.Thi360Button as Button
+import vn.unicom.thi360.core.ui.Thi360ExpandableSection
+import vn.unicom.thi360.core.ui.Thi360FilledTonalButton as FilledTonalButton
+import vn.unicom.thi360.core.ui.Thi360IconButton as IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton as OutlinedButton
+import vn.unicom.thi360.core.ui.Thi360TextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -331,7 +332,7 @@ fun ProfileScreen(
             .testTag(ProfileTestTags.SCREEN),
         containerColor = if (embeddedInPane) colors.bgSurface else colors.bgPage,
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
+            Thi360AnimatedSnackbarHost(hostState = snackbarHostState) { data ->
                 Snackbar(
                     snackbarData = data,
                     modifier = Modifier
@@ -1357,7 +1358,10 @@ private fun ProfileLoadedContent(
                         }
                     }
 
-                    if (draftStore.isChangeEmailOpen) {
+                    Thi360ExpandableSection(
+                        visible = draftStore.isChangeEmailOpen,
+                        label = "profile_change_email_form",
+                    ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = colors.bgPage,

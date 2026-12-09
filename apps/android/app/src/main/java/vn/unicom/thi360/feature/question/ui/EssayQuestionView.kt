@@ -37,6 +37,7 @@ import vn.unicom.thi360.core.network.generated.model.AnswerValue
 import vn.unicom.thi360.core.network.generated.model.EssayAnswer
 import vn.unicom.thi360.core.theme.LocalAppLocale
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.thi360AnimateContentSize
 import vn.unicom.thi360.feature.question.logic.AnswerValues
 import vn.unicom.thi360.feature.question.logic.OptionOrdering
 import vn.unicom.thi360.feature.question.logic.WordCounter
@@ -412,6 +413,7 @@ private fun CollapsibleEssayText(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .thi360AnimateContentSize()
             .testTag(QuestionTestTags.ESSAY_REVIEW_BODY),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

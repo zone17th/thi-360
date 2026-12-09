@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +48,10 @@ import vn.unicom.thi360.core.network.generated.model.AttemptResultVactSubsection
 import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.core.theme.LocalAppLocale
 import vn.unicom.thi360.core.theme.Thi360Theme
+import vn.unicom.thi360.core.ui.Thi360ExpandableSection
+import vn.unicom.thi360.core.ui.Thi360TextButton
+import vn.unicom.thi360.core.ui.rememberAnimatedProgress
+import vn.unicom.thi360.core.ui.thi360ChevronRotation
 
 @Composable
 internal fun PartsBreakdownSection(
@@ -562,6 +565,7 @@ internal fun VactComponentsSection(
                         fontWeight = FontWeight.Medium,
                         color = colors.textSecondary,
                     )
+                    val animatedRatio = rememberAnimatedProgress(ratioFraction)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -569,10 +573,10 @@ internal fun VactComponentsSection(
                             .clip(RoundedCornerShape(4.dp))
                             .background(colors.bgSubtle),
                     ) {
-                        if (ratioFraction > 0f) {
+                        if (animatedRatio > 0f) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(ratioFraction)
+                                    .fillMaxWidth(animatedRatio)
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(statusColors.success),
@@ -581,7 +585,7 @@ internal fun VactComponentsSection(
                     }
 
                     if (subsections.isNotEmpty()) {
-                        TextButton(
+                        Thi360TextButton(
                             onClick = { expanded = !expanded },
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
@@ -600,14 +604,19 @@ internal fun VactComponentsSection(
                             )
                             Spacer(modifier = Modifier.size(4.dp))
                             Icon(
-                                imageVector = if (expanded) ResultIcons.ChevronUp else ResultIcons.ChevronDown,
+                                imageVector = ResultIcons.ChevronDown,
                                 contentDescription = null,
                                 tint = colors.primaryText,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .thi360ChevronRotation(expanded = expanded),
                             )
                         }
 
-                        if (expanded) {
+                        Thi360ExpandableSection(
+                            visible = expanded,
+                            label = "vact_subsections_$codeKey",
+                        ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()

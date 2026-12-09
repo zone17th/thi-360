@@ -1,0 +1,219 @@
+package vn.unicom.thi360.core.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import java.math.BigDecimal
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import vn.unicom.thi360.core.theme.Thi360Theme
+
+@RunWith(RobolectricTestRunner::class)
+class MotionComponentsTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun buttonPressScaleDoesNotBlockRapidInterruptibleClicks() {
+        var clicks = 0
+        composeRule.setContent {
+            Thi360Theme {
+                Thi360Button(
+                    onClick = { clicks++ },
+                    modifier = Modifier.testTag("tap_btn"),
+                ) {
+                    Text("Tap")
+                }
+            }
+        }
+
+        repeat(5) {
+            composeRule.onNodeWithTag("tap_btn").performClick()
+        }
+        composeRule.waitForIdle()
+        assertEquals(5, clicks)
+    }
+
+    @Test
+    fun disabledButtonDoesNotInvokeClick() {
+        var clicks = 0
+        composeRule.setContent {
+            Thi360Theme {
+                Thi360Button(
+                    onClick = { clicks++ },
+                    enabled = false,
+                    modifier = Modifier.testTag("disabled_btn"),
+                ) {
+                    Text("Disabled")
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("disabled_btn").assertIsNotEnabled().performClick()
+        assertEquals(0, clicks)
+    }
+
+    @Test
+    fun expandableSectionOpensAndClosesInNormalAndReducedMotion() {
+        var expanded by mutableStateOf(false)
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = false) {
+                Column {
+                    Thi360TextButton(
+                        onClick = { expanded = !expanded },
+                        modifier = Modifier.testTag("toggle"),
+                    ) {
+                        Text("Toggle")
+                    }
+                    Thi360ExpandableSection(visible = expanded) {
+                        Text("Expanded Body", modifier = Modifier.testTag("body"))
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("body").assertDoesNotExist()
+        composeRule.onNodeWithTag("toggle").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("body").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("toggle").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("body").assertDoesNotExist()
+    }
+
+    @Test
+    fun scoreCountUpAnimatesAndSettlesToExactBigDecimal() {
+        composeRule.mainClock.autoAdvance = false
+        val target = BigDecimal("87.5")
+        var observed: BigDecimal = BigDecimal.ZERO
+
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = false) {
+                val animated = rememberAnimatedScoreValue(targetScore = target, attemptKey = "attempt-1")
+                observed = animated
+                Text(
+                    text = animated.toPlainString(),
+                    modifier = Modifier.testTag("score"),
+                )
+            }
+        }
+
+        // At start (0ms), score starts at 0.
+        composeRule.mainClock.advanceTimeByFrame()
+        assertTrue("Expected score < target at start, was $observed", observed < target)
+
+        // Mid-animation (~250ms), score is strictly between 0 and target.
+        composeRule.mainClock.advanceTimeBy(250L)
+        assertTrue("Expected score > 0 mid-animation, was $observed", observed > BigDecimal.ZERO)
+        assertTrue("Expected score < target mid-animation, was $observed", observed < target)
+
+        // After 650ms (> 600ms spec max), score reaches exact target BigDecimal.
+        composeRule.mainClock.advanceTimeBy(450L)
+        composeRule.waitForIdle()
+        assertEquals(target, observed)
+        composeRule.onNodeWithTag("score").assertTextEquals("87.5")
+    }
+
+    @Test
+    fun scoreCountUpSkipsAnimationUnderReducedMotion() {
+        composeRule.mainClock.autoAdvance = false
+        val target = BigDecimal("92.25")
+
+        composeRule.setContent {
+            Thi360Theme(reducedMotion = true) {
+                val animated = rememberAnimatedScoreValue(targetScore = target, attemptKey = "attempt-rm")
+                Text(
+                    text = animated.toPlainString(),
+                    modifier = Modifier.testTag("score_rm"),
+                )
+            }
+        }
+
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.onNodeWithTag("score_rm").assertTextEquals("92.25")
+    }
+
+    @Test
+    fun slidingSegmentedRowSwitchesWithoutBlockingRapidTaps() {
+        var selected by mutableIntStateOf(0)
+        composeRule.setContent {
+            Thi360Theme {
+                val colors = Thi360Theme.colors
+                Thi360SlidingSegmentedRow(
+                    selectedIndex = selected,
+                    segmentCount = 2,
+                    activeContainerColor = colors.primaryContainer,
+                    inactiveContainerColor = colors.bgSurface,
+                    activeContentColor = colors.primaryText,
+                    inactiveContentColor = colors.textSecondary,
+                    activeBorderColor = colors.borderStrong,
+                    inactiveBorderColor = colors.border,
+                ) { buttonColors ->
+                    SegmentedButton(
+                        selected = selected == 0,
+                        onClick = { selected = 0 },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                        colors = buttonColors,
+                        modifier = Modifier.testTag("seg_0"),
+                        label = { Text("Sáng") },
+                    )
+                    SegmentedButton(
+                        selected = selected == 1,
+                        onClick = { selected = 1 },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                        colors = buttonColors,
+                        modifier = Modifier.testTag("seg_1"),
+                        label = { Text("Tối") },
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("seg_1").performClick()
+        assertEquals(1, selected)
+        composeRule.onNodeWithTag("seg_0").performClick()
+        assertEquals(0, selected)
+        composeRule.onNodeWithTag("seg_1").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, selected)
+    }
+
+    @Test
+    fun animatedSnackbarHostDisplaysMessage() {
+        composeRule.setContent {
+            Thi360Theme {
+                val hostState = remember { SnackbarHostState() }
+                LaunchedEffect(Unit) {
+                    hostState.showSnackbar("Đã lưu thay đổi")
+                }
+                Thi360AnimatedSnackbarHost(hostState = hostState)
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Đã lưu thay đổi").assertIsDisplayed()
+    }
+}

@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.question.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,7 @@ import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.AnswerValue
 import vn.unicom.thi360.core.network.generated.model.MultipleChoiceAnswer
 import vn.unicom.thi360.core.network.generated.model.SingleChoiceAnswer
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.feature.question.logic.AnswerValues
 import vn.unicom.thi360.feature.question.logic.OptionOrdering
@@ -229,17 +232,28 @@ private fun ChoiceOptionsList(
                 isDashed = false
             }
 
+            val animBgColor by animateColorAsState(
+                targetValue = bgColor,
+                animationSpec = Thi360Motion.instant(),
+                label = "choice_option_bg",
+            )
+            val animBorderColor by animateColorAsState(
+                targetValue = borderColor,
+                animationSpec = Thi360Motion.instant(),
+                label = "choice_option_border",
+            )
+
             val borderMod = if (isDashed) {
-                Modifier.dashedBorder(color = borderColor, strokeWidth = borderWidth.dp, cornerRadius = 12.dp)
+                Modifier.dashedBorder(color = animBorderColor, strokeWidth = borderWidth.dp, cornerRadius = 12.dp)
             } else {
-                Modifier.border(BorderStroke(borderWidth.dp, borderColor), shape)
+                Modifier.border(BorderStroke(borderWidth.dp, animBorderColor), shape)
             }
 
             val rowModifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .clip(shape)
-                .background(bgColor)
+                .background(animBgColor)
                 .then(borderMod)
                 .then(
                     if (isAnswering) {

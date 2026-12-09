@@ -1,8 +1,11 @@
 package vn.unicom.thi360.feature.result.review
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,20 +31,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,10 +71,16 @@ import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.AttemptResultResponse
 import vn.unicom.thi360.core.network.generated.model.AttemptReviewResponse
 import vn.unicom.thi360.core.theme.LocalAppLocale
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.LoadFailureKind
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.core.ui.LoadStateView
+import vn.unicom.thi360.core.ui.Thi360Button
+import vn.unicom.thi360.core.ui.Thi360IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton
+import vn.unicom.thi360.core.ui.thi360AnimateItem
+import vn.unicom.thi360.core.ui.thi360PressScale
 import vn.unicom.thi360.feature.question.model.ItemOutcome
 import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.ReviewLevel
@@ -123,92 +132,118 @@ fun ReviewScreen(
             )
         }
 
+        var lastLoaded by remember { mutableStateOf<LoadState.Loaded<ReviewModel>?>(null) }
+        var lastFailed by remember { mutableStateOf<LoadState.Failed?>(null) }
         when (val load = uiState.loadState) {
-            LoadState.Loading -> {
-                val loadingLabel = stringResource(R.string.review_loading)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .semantics { contentDescription = loadingLabel }
-                        .testTag(ReviewTestTags.LOADING),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+            is LoadState.Loaded -> lastLoaded = load
+            is LoadState.Failed -> lastFailed = load
+            LoadState.Loading, LoadState.Empty -> Unit
+        }
+        val loadPhase = when (uiState.loadState) {
+            LoadState.Loading -> 0
+            is LoadState.Failed -> 1
+            LoadState.Empty -> 2
+            is LoadState.Loaded -> 3
+        }
+
+        Crossfade(
+            targetState = loadPhase,
+            animationSpec = Thi360Motion.fast(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            label = "review_load_crossfade",
+        ) { phase ->
+            when (phase) {
+                0 -> {
+                    val loadingLabel = stringResource(R.string.review_loading)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .semantics { contentDescription = loadingLabel }
+                            .testTag(ReviewTestTags.LOADING),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(color = colors.primaryFill)
-                        Text(
-                            text = loadingLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textMuted,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            CircularProgressIndicator(color = colors.primaryFill)
+                            Text(
+                                text = loadingLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textMuted,
+                            )
+                        }
+                    }
+                }
+
+                1 -> {
+                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed
+                    if (load != null) {
+                        when {
+                            load.kind is LoadFailureKind.Forbidden -> {
+                                ReviewTerminalMessageView(
+                                    tag = ReviewTestTags.NOT_INCLUDED,
+                                    title = stringResource(R.string.review_notIncluded_title),
+                                    description = stringResource(R.string.review_notIncluded_description),
+                                    primaryLabel = stringResource(R.string.review_notIncluded_backToResult),
+                                    onPrimary = { clickGuard.tryRun(onBack) },
+                                )
+                            }
+
+                            load.kind is LoadFailureKind.Conflict &&
+                                load.kind.code == ReviewViewModel.REVIEW_NOT_AVAILABLE_CODE -> {
+                                ReviewTerminalMessageView(
+                                    tag = ReviewTestTags.NOT_AVAILABLE,
+                                    title = stringResource(R.string.review_notAvailable_title),
+                                    description = stringResource(R.string.review_notAvailable_description),
+                                    primaryLabel = stringResource(R.string.review_notAvailable_backToResult),
+                                    onPrimary = { clickGuard.tryRun(onBack) },
+                                )
+                            }
+
+                            load.kind is LoadFailureKind.NotFound -> {
+                                ReviewNotFoundView(
+                                    onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
+                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                )
+                            }
+
+                            else -> {
+                                LoadStateView(
+                                    state = load,
+                                    onRetry = onRetry,
+                                    emptyContent = {},
+                                    customErrorTitle = { failed ->
+                                        if (failed.kind == LoadFailureKind.Offline) null else serverErrorTitle
+                                    },
+                                    customErrorDescription = { failed ->
+                                        if (failed.kind == LoadFailureKind.Offline) null else serverErrorDescription
+                                    },
+                                    content = {},
+                                )
+                            }
+                        }
+                    }
+                }
+
+                2 -> Unit
+
+                3 -> {
+                    val model = ((uiState.loadState as? LoadState.Loaded) ?: lastLoaded)?.value
+                    if (model != null) {
+                        ReviewLoadedBody(
+                            model = model,
+                            selectedPartIndex = uiState.selectedPartIndex,
+                            activeGroupIndex = uiState.activeGroupIndex,
+                            onSelectPart = onSelectPart,
+                            onSelectGroup = onSelectGroup,
+                            onPreviousGroup = onPreviousGroup,
+                            onNextGroup = onNextGroup,
+                            assets = assets,
+                            formulaEngine = formulaEngine,
                         )
                     }
                 }
-            }
-
-            is LoadState.Failed -> {
-                when {
-                    load.kind is LoadFailureKind.Forbidden -> {
-                        ReviewTerminalMessageView(
-                            tag = ReviewTestTags.NOT_INCLUDED,
-                            title = stringResource(R.string.review_notIncluded_title),
-                            description = stringResource(R.string.review_notIncluded_description),
-                            primaryLabel = stringResource(R.string.review_notIncluded_backToResult),
-                            onPrimary = { clickGuard.tryRun(onBack) },
-                        )
-                    }
-
-                    load.kind is LoadFailureKind.Conflict &&
-                        load.kind.code == ReviewViewModel.REVIEW_NOT_AVAILABLE_CODE -> {
-                        ReviewTerminalMessageView(
-                            tag = ReviewTestTags.NOT_AVAILABLE,
-                            title = stringResource(R.string.review_notAvailable_title),
-                            description = stringResource(R.string.review_notAvailable_description),
-                            primaryLabel = stringResource(R.string.review_notAvailable_backToResult),
-                            onPrimary = { clickGuard.tryRun(onBack) },
-                        )
-                    }
-
-                    load.kind is LoadFailureKind.NotFound -> {
-                        ReviewNotFoundView(
-                            onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
-                            onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                        )
-                    }
-
-                    else -> {
-                        LoadStateView(
-                            state = load,
-                            onRetry = onRetry,
-                            emptyContent = {},
-                            customErrorTitle = { failed ->
-                                if (failed.kind == LoadFailureKind.Offline) null else serverErrorTitle
-                            },
-                            customErrorDescription = { failed ->
-                                if (failed.kind == LoadFailureKind.Offline) null else serverErrorDescription
-                            },
-                            content = {},
-                        )
-                    }
-                }
-            }
-
-            LoadState.Empty -> Unit
-
-            is LoadState.Loaded -> {
-                val model = load.value
-                ReviewLoadedBody(
-                    model = model,
-                    selectedPartIndex = uiState.selectedPartIndex,
-                    activeGroupIndex = uiState.activeGroupIndex,
-                    onSelectPart = onSelectPart,
-                    onSelectGroup = onSelectGroup,
-                    onPreviousGroup = onPreviousGroup,
-                    onNextGroup = onNextGroup,
-                    assets = assets,
-                    formulaEngine = formulaEngine,
-                )
             }
         }
     }
@@ -235,7 +270,7 @@ private fun ReviewTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(
+                Thi360IconButton(
                     onClick = onBack,
                     modifier = Modifier
                         .size(48.dp)
@@ -497,19 +532,40 @@ private fun ReviewPartTabs(
                     val label = part.partName?.takeIf { it.isNotBlank() }
                         ?: part.partCode?.takeIf { it.isNotBlank() }
                         ?: part.key
+                    val tabBg by animateColorAsState(
+                        targetValue = if (isSelected) colors.primaryContainer else colors.bgSubtle,
+                        animationSpec = Thi360Motion.fast(),
+                        label = "review_part_tab_bg",
+                    )
+                    val tabBorder by animateColorAsState(
+                        targetValue = if (isSelected) colors.primaryFill else colors.border,
+                        animationSpec = Thi360Motion.fast(),
+                        label = "review_part_tab_border",
+                    )
+                    val tabTextColor by animateColorAsState(
+                        targetValue = if (isSelected) colors.primaryText else colors.text,
+                        animationSpec = Thi360Motion.fast(),
+                        label = "review_part_tab_text",
+                    )
+                    val interactionSource = remember { MutableInteractionSource() }
 
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = if (isSelected) colors.primaryContainer else colors.bgSubtle,
+                        color = tabBg,
                         border = BorderStroke(
                             width = if (isSelected) 1.5.dp else 1.dp,
-                            color = if (isSelected) colors.primaryFill else colors.border,
+                            color = tabBorder,
                         ),
                         modifier = Modifier
+                            .thi360PressScale(interactionSource = interactionSource)
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .semantics { selected = isSelected }
-                            .clickable(role = Role.Tab) { onSelectPart(index) }
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                role = Role.Tab,
+                            ) { onSelectPart(index) }
                             .testTag(ReviewTestTags.partTab(index)),
                     ) {
                         Row(
@@ -521,7 +577,7 @@ private fun ReviewPartTabs(
                                 text = label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) colors.primaryText else colors.text,
+                                color = tabTextColor,
                             )
                             if (part.isSkipped) {
                                 ResultPill(
@@ -592,7 +648,7 @@ private fun ReviewPaletteStrip(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                IconButton(
+                Thi360IconButton(
                     onClick = onPrevious,
                     enabled = prevEnabled,
                     modifier = Modifier
@@ -621,7 +677,7 @@ private fun ReviewPaletteStrip(
                     }
                 }
 
-                IconButton(
+                Thi360IconButton(
                     onClick = onNext,
                     enabled = nextEnabled,
                     modifier = Modifier
@@ -705,7 +761,7 @@ private fun ReviewPaletteSidePane(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onPrevious,
                     enabled = prevEnabled,
                     shape = RoundedCornerShape(24.dp),
@@ -725,7 +781,7 @@ private fun ReviewPaletteSidePane(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onNext,
                     enabled = nextEnabled,
                     shape = RoundedCornerShape(24.dp),
@@ -960,21 +1016,28 @@ private fun ReviewQuestionList(
     ) {
         itemsIndexed(groups, key = { _, group -> group.id }) { index, group ->
             val isActive = index == activeGroupIndex
+            val cardBorderColor by animateColorAsState(
+                targetValue = if (isActive) colors.primaryFill else colors.border,
+                animationSpec = Thi360Motion.fast(),
+                label = "review_question_card_border",
+            )
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = colors.bgSurface,
                 border = BorderStroke(
                     width = if (isActive) 2.dp else 1.dp,
-                    color = if (isActive) colors.primaryFill else colors.border,
+                    color = cardBorderColor,
                 ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        if (isActive) {
-                            stateDescription = currentLabel
+                modifier = thi360AnimateItem(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            if (isActive) {
+                                stateDescription = currentLabel
+                            }
                         }
-                    }
-                    .testTag(ReviewTestTags.questionCard(index)),
+                        .testTag(ReviewTestTags.questionCard(index)),
+                ),
             ) {
                 Column(
                     modifier = Modifier
@@ -1226,7 +1289,7 @@ private fun ReviewTerminalMessageView(
                 color = colors.textMuted,
                 textAlign = TextAlign.Center,
             )
-            Button(
+            Thi360Button(
                 onClick = onPrimary,
                 shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -1286,7 +1349,7 @@ private fun ReviewNotFoundView(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                Thi360Button(
                     onClick = onGoToMyExams,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -1299,7 +1362,7 @@ private fun ReviewNotFoundView(
                 ) {
                     Text(text = stringResource(R.string.review_notFound_toHome))
                 }
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onGoToHistory,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier

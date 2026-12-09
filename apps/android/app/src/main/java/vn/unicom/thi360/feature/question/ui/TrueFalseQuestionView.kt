@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.question.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ import vn.unicom.thi360.R
 import vn.unicom.thi360.core.network.generated.model.AnswerValue
 import vn.unicom.thi360.core.network.generated.model.TrueFalseAnswer
 import vn.unicom.thi360.core.theme.LocalAppLocale
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.feature.question.logic.AnswerValues
 import vn.unicom.thi360.feature.question.logic.OptionOrdering
@@ -247,16 +250,26 @@ private fun TrueFalseToggleButton(
 ) {
     val brand = Thi360Theme.colors
     val shape = RoundedCornerShape(10.dp)
+    val animBg by animateColorAsState(
+        targetValue = if (isSelected) brand.primaryContainer else brand.bgSurface,
+        animationSpec = Thi360Motion.instant(),
+        label = "tf_toggle_bg",
+    )
+    val animBorder by animateColorAsState(
+        targetValue = if (isSelected) brand.primaryFill else brand.borderStrong,
+        animationSpec = Thi360Motion.instant(),
+        label = "tf_toggle_border",
+    )
     Row(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .widthIn(min = 84.dp)
             .clip(shape)
-            .background(if (isSelected) brand.primaryContainer else brand.bgSurface)
+            .background(animBg)
             .border(
                 BorderStroke(
                     width = if (isSelected) 2.dp else 1.dp,
-                    color = if (isSelected) brand.primaryFill else brand.borderStrong,
+                    color = animBorder,
                 ),
                 shape,
             )

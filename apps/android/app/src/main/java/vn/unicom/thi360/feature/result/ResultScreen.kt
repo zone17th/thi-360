@@ -1,5 +1,6 @@
 package vn.unicom.thi360.feature.result
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,18 +19,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +50,7 @@ import vn.unicom.thi360.core.network.generated.model.AttemptResultResponse
 import vn.unicom.thi360.core.network.generated.model.AttemptResultUnitStats
 import vn.unicom.thi360.core.preferences.AppLocale
 import vn.unicom.thi360.core.theme.LocalAppLocale
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.LoadFailureKind
 import vn.unicom.thi360.core.ui.LoadState
@@ -56,6 +58,12 @@ import vn.unicom.thi360.core.ui.LoadStateView
 import vn.unicom.thi360.core.ui.LocalShellWidth
 import vn.unicom.thi360.core.ui.ShellWidth
 import vn.unicom.thi360.core.ui.StaleBanner
+import vn.unicom.thi360.core.ui.Thi360Button
+import vn.unicom.thi360.core.ui.Thi360ExpandableSection
+import vn.unicom.thi360.core.ui.Thi360IconButton
+import vn.unicom.thi360.core.ui.Thi360OutlinedButton
+import vn.unicom.thi360.core.ui.rememberAnimatedScoreValue
+import vn.unicom.thi360.core.ui.thi360AnimateItem
 
 @Composable
 fun ResultScreen(
@@ -94,213 +102,269 @@ fun ResultScreen(
 
         val serverErrorTitle = stringResource(R.string.result_errorTitle)
         val serverErrorDescription = stringResource(R.string.result_errorDescription)
-
+        var lastLoaded by remember { mutableStateOf<LoadState.Loaded<AttemptResultResponse>?>(null) }
+        var lastFailed by remember { mutableStateOf<LoadState.Failed?>(null) }
         when (val load = uiState.loadState) {
-            LoadState.Loading -> {
-                val loadingLabel = stringResource(R.string.result_loading)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .semantics { contentDescription = loadingLabel }
-                        .testTag(ResultTestTags.LOADING),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator(color = colors.primaryFill)
-                        Text(
-                            text = loadingLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textMuted,
-                        )
-                    }
-                }
-            }
+            is LoadState.Loaded -> lastLoaded = load
+            is LoadState.Failed -> lastFailed = load
+            LoadState.Loading, LoadState.Empty -> Unit
+        }
+        val loadPhase = when (uiState.loadState) {
+            LoadState.Loading -> 0
+            is LoadState.Failed -> 1
+            LoadState.Empty -> 2
+            is LoadState.Loaded -> 3
+        }
 
-            is LoadState.Failed -> {
-                when {
-                    load.kind is LoadFailureKind.NotFound -> {
-                        ResultNotFoundView(
-                            onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
-                            onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                        )
-                    }
-
-                    load.kind is LoadFailureKind.Conflict &&
-                        load.kind.code == ResultViewModel.ATTEMPT_NOT_FINISHED_CODE -> {
-                        ResultNotFinishedView(
-                            onContinueAttempt = { clickGuard.tryRun { onContinueAttempt(uiState.attemptId) } },
-                            onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                        )
-                    }
-
-                    else -> {
-                        LoadStateView(
-                            state = load,
-                            onRetry = onRetry,
-                            emptyContent = {},
-                            customErrorTitle = { failed ->
-                                if (failed.kind == LoadFailureKind.Offline) null else serverErrorTitle
-                            },
-                            customErrorDescription = { failed ->
-                                if (failed.kind == LoadFailureKind.Offline) null else serverErrorDescription
-                            },
-                            content = {},
-                        )
-                    }
-                }
-            }
-
-            LoadState.Empty -> Unit
-
-            is LoadState.Loaded -> {
-                val result = load.value
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (load.stale) {
-                        StaleBanner(
-                            message = serverErrorTitle,
-                            onRetry = onRetry,
-                            retryEnabled = !uiState.isRetrying,
-                            modifier = Modifier
-                                .widthIn(max = 960.dp)
-                                .padding(horizontal = horizontalPadding, vertical = 8.dp),
-                        )
-                    }
-                    LazyColumn(
+        Crossfade(
+            targetState = loadPhase,
+            animationSpec = Thi360Motion.fast(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            label = "result_load_crossfade",
+        ) { phase ->
+            when (phase) {
+                0 -> {
+                    val loadingLabel = stringResource(R.string.result_loading)
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .widthIn(max = 960.dp)
-                            .testTag(ResultTestTags.CONTENT_LIST),
-                        contentPadding = PaddingValues(
-                            horizontal = horizontalPadding,
-                            vertical = 16.dp,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                            .fillMaxSize()
+                            .semantics { contentDescription = loadingLabel }
+                            .testTag(ResultTestTags.LOADING),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        item(key = "header") {
-                            ResultHeaderSection(
-                                result = result,
-                                examKinds = uiState.examKinds,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            CircularProgressIndicator(color = colors.primaryFill)
+                            Text(
+                                text = loadingLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textMuted,
                             )
                         }
+                    }
+                }
 
-                        if (ResultFormat.showFaultBanner(result)) {
-                            item(key = "fault_banner") {
-                                ResultFaultBanner(result = result)
+                1 -> {
+                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed
+                    if (load != null) {
+                        when {
+                            load.kind is LoadFailureKind.NotFound -> {
+                                ResultNotFoundView(
+                                    onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
+                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                )
+                            }
+
+                            load.kind is LoadFailureKind.Conflict &&
+                                load.kind.code == ResultViewModel.ATTEMPT_NOT_FINISHED_CODE -> {
+                                ResultNotFinishedView(
+                                    onContinueAttempt = { clickGuard.tryRun { onContinueAttempt(uiState.attemptId) } },
+                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                )
+                            }
+
+                            else -> {
+                                LoadStateView(
+                                    state = load,
+                                    onRetry = onRetry,
+                                    emptyContent = {},
+                                    customErrorTitle = { failed ->
+                                        if (failed.kind == LoadFailureKind.Offline) null else serverErrorTitle
+                                    },
+                                    customErrorDescription = { failed ->
+                                        if (failed.kind == LoadFailureKind.Offline) null else serverErrorDescription
+                                    },
+                                    content = {},
+                                )
                             }
                         }
+                    }
+                }
 
-                        when (result.state) {
-                            AttemptResultResponse.State.GRADING -> {
-                                item(key = "grading_state") {
-                                    ResultGradingSection(
-                                        isTimedOut = uiState.isGradingTimedOut,
-                                        isReloading = uiState.isReloadingFromTimeout,
-                                        onReload = onReloadFromTimeout,
-                                        onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                                    )
-                                }
+                2 -> Unit
+
+                3 -> {
+                    val load = (uiState.loadState as? LoadState.Loaded) ?: lastLoaded
+                    if (load != null) {
+                        val result = load.value
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Thi360ExpandableSection(
+                                visible = load.stale,
+                                label = "result_stale_banner",
+                            ) {
+                                StaleBanner(
+                                    message = serverErrorTitle,
+                                    onRetry = onRetry,
+                                    retryEnabled = !uiState.isRetrying,
+                                    modifier = Modifier
+                                        .widthIn(max = 960.dp)
+                                        .padding(horizontal = horizontalPadding, vertical = 8.dp),
+                                )
                             }
-
-                            AttemptResultResponse.State.GRADING_ERROR -> {
-                                item(key = "grading_error_state") {
-                                    ResultGradingErrorSection(
-                                        onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                                        onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
-                                    )
-                                }
-                            }
-
-                            AttemptResultResponse.State.SCORED,
-                            AttemptResultResponse.State.PENDING_REVIEW,
-                            -> {
-                                item(key = "score_summary") {
-                                    ResultTotalScoreCard(result = result)
-                                }
-
-                                result.statistics?.let { stats ->
-                                    item(key = "stats_card") {
-                                        ResultStatisticsCard(
-                                            stats = stats,
-                                            showPendingBucket = result.state == AttemptResultResponse.State.PENDING_REVIEW,
+                            LazyColumn(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .widthIn(max = 960.dp)
+                                    .testTag(ResultTestTags.CONTENT_LIST),
+                                contentPadding = PaddingValues(
+                                    horizontal = horizontalPadding,
+                                    vertical = 16.dp,
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                item(key = "header") {
+                                    Box(modifier = thi360AnimateItem()) {
+                                        ResultHeaderSection(
+                                            result = result,
+                                            examKinds = uiState.examKinds,
                                         )
                                     }
                                 }
 
-                                item(key = "actions") {
-                                    ResultActionsSection(
-                                        result = result,
-                                        onOpenReview = {
-                                            clickGuard.tryRun { onOpenReview(uiState.attemptId) }
-                                        },
-                                        onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
-                                        onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
-                                    )
+                                if (ResultFormat.showFaultBanner(result)) {
+                                    item(key = "fault_banner") {
+                                        Box(modifier = thi360AnimateItem()) {
+                                            ResultFaultBanner(result = result)
+                                        }
+                                    }
                                 }
-                            }
 
-                            else -> Unit
-                        }
+                                when (result.state) {
+                                    AttemptResultResponse.State.GRADING -> {
+                                        item(key = "grading_state") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                ResultGradingSection(
+                                                    isTimedOut = uiState.isGradingTimedOut,
+                                                    isReloading = uiState.isReloadingFromTimeout,
+                                                    onReload = onReloadFromTimeout,
+                                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                                )
+                                            }
+                                        }
+                                    }
 
-                        item(key = "info_card") {
-                            ResultInfoCard(
-                                result = result,
-                                examKinds = uiState.examKinds,
-                                subjects = uiState.subjects,
-                            )
-                        }
+                                    AttemptResultResponse.State.GRADING_ERROR -> {
+                                        item(key = "grading_error_state") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                ResultGradingErrorSection(
+                                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                                    onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
+                                                )
+                                            }
+                                        }
+                                    }
 
-                        if (result.state == AttemptResultResponse.State.SCORED ||
-                            result.state == AttemptResultResponse.State.PENDING_REVIEW
-                        ) {
-                            val vactComponents = result.vactComponents.orEmpty()
-                            if (ResultFormat.isVact(result) && vactComponents.isNotEmpty()) {
-                                item(key = "vact_components") {
-                                    VactComponentsSection(
-                                        components = vactComponents,
-                                        subjectCatalog = uiState.subjects,
-                                    )
+                                    AttemptResultResponse.State.SCORED,
+                                    AttemptResultResponse.State.PENDING_REVIEW,
+                                    -> {
+                                        item(key = "score_summary") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                ResultTotalScoreCard(
+                                                    result = result,
+                                                    attemptKey = uiState.attemptId,
+                                                )
+                                            }
+                                        }
+
+                                        result.statistics?.let { stats ->
+                                            item(key = "stats_card") {
+                                                Box(modifier = thi360AnimateItem()) {
+                                                    ResultStatisticsCard(
+                                                        stats = stats,
+                                                        showPendingBucket = result.state == AttemptResultResponse.State.PENDING_REVIEW,
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        item(key = "actions") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                ResultActionsSection(
+                                                    result = result,
+                                                    onOpenReview = {
+                                                        clickGuard.tryRun { onOpenReview(uiState.attemptId) }
+                                                    },
+                                                    onGoToMyExams = { clickGuard.tryRun(onGoToMyExams) },
+                                                    onGoToHistory = { clickGuard.tryRun(onGoToHistory) },
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    else -> Unit
                                 }
-                            }
 
-                            val parts = result.parts.orEmpty()
-                            if (parts.isNotEmpty()) {
-                                item(key = "parts_breakdown") {
-                                    PartsBreakdownSection(
-                                        parts = parts,
-                                        attemptState = result.state,
-                                        endReason = result.endReason,
-                                        isRegrading = result.regrading == true,
-                                    )
+                                item(key = "info_card") {
+                                    Box(modifier = thi360AnimateItem()) {
+                                        ResultInfoCard(
+                                            result = result,
+                                            examKinds = uiState.examKinds,
+                                            subjects = uiState.subjects,
+                                        )
+                                    }
                                 }
-                            }
 
-                            val segments = result.segments.orEmpty()
-                            if (segments.isNotEmpty()) {
-                                item(key = "segments_breakdown") {
-                                    SegmentsBreakdownSection(
-                                        segments = segments,
-                                        attemptState = result.state,
-                                        isRegrading = result.regrading == true,
-                                    )
-                                }
-                            }
+                                if (result.state == AttemptResultResponse.State.SCORED ||
+                                    result.state == AttemptResultResponse.State.PENDING_REVIEW
+                                ) {
+                                    val vactComponents = result.vactComponents.orEmpty()
+                                    if (ResultFormat.isVact(result) && vactComponents.isNotEmpty()) {
+                                        item(key = "vact_components") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                VactComponentsSection(
+                                                    components = vactComponents,
+                                                    subjectCatalog = uiState.subjects,
+                                                )
+                                            }
+                                        }
+                                    }
 
-                            val subjects = result.subjects.orEmpty()
-                            if (subjects.isNotEmpty() && !ResultFormat.isVact(result)) {
-                                item(key = "subjects_breakdown") {
-                                    SubjectsBreakdownSection(
-                                        subjects = subjects,
-                                        subjectCatalog = uiState.subjects,
-                                        attemptState = result.state,
-                                        isRegrading = result.regrading == true,
-                                    )
+                                    val parts = result.parts.orEmpty()
+                                    if (parts.isNotEmpty()) {
+                                        item(key = "parts_breakdown") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                PartsBreakdownSection(
+                                                    parts = parts,
+                                                    attemptState = result.state,
+                                                    endReason = result.endReason,
+                                                    isRegrading = result.regrading == true,
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    val segments = result.segments.orEmpty()
+                                    if (segments.isNotEmpty()) {
+                                        item(key = "segments_breakdown") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                SegmentsBreakdownSection(
+                                                    segments = segments,
+                                                    attemptState = result.state,
+                                                    isRegrading = result.regrading == true,
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    val subjects = result.subjects.orEmpty()
+                                    if (subjects.isNotEmpty() && !ResultFormat.isVact(result)) {
+                                        item(key = "subjects_breakdown") {
+                                            Box(modifier = thi360AnimateItem()) {
+                                                SubjectsBreakdownSection(
+                                                    subjects = subjects,
+                                                    subjectCatalog = uiState.subjects,
+                                                    attemptState = result.state,
+                                                    isRegrading = result.regrading == true,
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -331,7 +395,7 @@ private fun ResultTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(
+                Thi360IconButton(
                     onClick = onBack,
                     modifier = Modifier
                         .size(48.dp)
@@ -568,7 +632,7 @@ private fun ResultGradingSection(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Button(
+                    Thi360Button(
                         onClick = onReload,
                         enabled = !isReloading,
                         shape = RoundedCornerShape(24.dp),
@@ -590,7 +654,7 @@ private fun ResultGradingSection(
                         }
                         Text(text = stringResource(R.string.result_grading_reload))
                     }
-                    OutlinedButton(
+                    Thi360OutlinedButton(
                         onClick = onGoToHistory,
                         shape = RoundedCornerShape(24.dp),
                         modifier = Modifier
@@ -639,7 +703,7 @@ private fun ResultGradingErrorSection(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                Thi360Button(
                     onClick = onGoToHistory,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -652,7 +716,7 @@ private fun ResultGradingErrorSection(
                 ) {
                     Text(text = stringResource(R.string.result_backToHistory))
                 }
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onGoToMyExams,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
@@ -669,6 +733,7 @@ private fun ResultGradingErrorSection(
 @Composable
 private fun ResultTotalScoreCard(
     result: AttemptResultResponse,
+    attemptKey: String,
 ) {
     val colors = Thi360Theme.colors
     val statusColors = Thi360Theme.statusColors
@@ -730,7 +795,11 @@ private fun ResultTotalScoreCard(
                     }
                 }
             } else {
-                val scoreFormatted = ResultFormat.formatScore(resolvedScore.score, locale)
+                val animatedScore = rememberAnimatedScoreValue(
+                    targetScore = resolvedScore.score,
+                    attemptKey = attemptKey,
+                )
+                val scoreFormatted = ResultFormat.formatScore(animatedScore, locale)
                 val maxFormatted = resolvedScore.max?.let { ResultFormat.formatScore(it, locale) }
                 val scoreDisplay = if (maxFormatted != null) "$scoreFormatted/$maxFormatted" else scoreFormatted
 
@@ -961,7 +1030,7 @@ private fun ResultActionsSection(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (canReview) {
-                Button(
+                Thi360Button(
                     onClick = onOpenReview,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -984,7 +1053,7 @@ private fun ResultActionsSection(
                 }
             }
 
-            OutlinedButton(
+            Thi360OutlinedButton(
                 onClick = onGoToMyExams,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
@@ -994,7 +1063,7 @@ private fun ResultActionsSection(
                 Text(text = stringResource(R.string.result_actions_myExams))
             }
 
-            OutlinedButton(
+            Thi360OutlinedButton(
                 onClick = onGoToHistory,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
@@ -1191,7 +1260,7 @@ private fun ResultNotFoundView(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                Thi360Button(
                     onClick = onGoToMyExams,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -1204,7 +1273,7 @@ private fun ResultNotFoundView(
                 ) {
                     Text(text = stringResource(R.string.result_notFound_toHome))
                 }
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onGoToHistory,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
@@ -1255,7 +1324,7 @@ private fun ResultNotFinishedView(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                Thi360Button(
                     onClick = onContinueAttempt,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -1268,7 +1337,7 @@ private fun ResultNotFinishedView(
                 ) {
                     Text(text = stringResource(R.string.result_notFinished_continueAttempt))
                 }
-                OutlinedButton(
+                Thi360OutlinedButton(
                     onClick = onGoToHistory,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
