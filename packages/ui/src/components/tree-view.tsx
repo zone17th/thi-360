@@ -94,11 +94,29 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 function TreeBranch({ open, children }: { open: boolean; children: ReactNode }) {
   const [prevOpen, setPrevOpen] = useState(open);
   const [phase, setPhase] = useState<"closed" | "opening" | "open" | "closing">(open ? "open" : "closed");
+  // Giữ bản con gần nhất lúc đang đóng để nơi gọi lọc sẵn `items` theo `expandedIds` (như `TreeItemsPanel`)
+  // vẫn chạy được hiệu ứng khép 200 ms thay vì biến mất cắt cứng.
+  const [closingContent, setClosingContent] = useState<ReactNode>(null);
+  const lastOpenContentRef = useRef<ReactNode>(open ? children : null);
   const branchRef = useRef<HTMLDivElement>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (open && children != null) {
+      lastOpenContentRef.current = children;
+    } else if (phase === "closed") {
+      lastOpenContentRef.current = null;
+    }
+  });
 
   if (open !== prevOpen) {
     setPrevOpen(open);
-    setPhase(open ? "opening" : "closing");
+    if (open) {
+      setPhase("opening");
+      setClosingContent(null);
+    } else {
+      setPhase("closing");
+      setClosingContent(children ?? lastOpenContentRef.current);
+    }
   }
 
   useIsomorphicLayoutEffect(() => {
@@ -107,12 +125,14 @@ function TreeBranch({ open, children }: { open: boolean; children: ReactNode }) 
     const animations = el && typeof el.getAnimations === "function" ? el.getAnimations() : [];
     if (animations.length === 0) {
       setPhase("closed");
+      setClosingContent(null);
       return;
     }
     let cancelled = false;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       if (!cancelled) {
         setPhase((current) => (current === "closing" ? "closed" : current));
+        setClosingContent(null);
       }
     });
     return () => {
@@ -171,7 +191,7 @@ function TreeBranch({ open, children }: { open: boolean; children: ReactNode }) 
       )}
     >
       <div role="none" className={cn("flex min-h-0 flex-col gap-0.5 px-1", isAnimating && "overflow-hidden")}>
-        {children}
+        {isExpandedState ? children : (children ?? closingContent)}
       </div>
     </div>
   );
@@ -516,8 +536,10 @@ export function TreeView({
                 <ChevronRight
                   aria-hidden
                   className={cn(
-                    "size-3.5 transition-transform duration-(--duration-spring-smooth) ease-(--ease-spring-smooth) motion-reduce:transition-none",
-                    isExpanded && "rotate-90",
+                    "size-3.5 transition-transform motion-reduce:transition-none",
+                    isExpanded
+                      ? "rotate-90 duration-(--duration-spring-smooth) ease-(--ease-spring-smooth)"
+                      : "duration-(--duration-base) ease-(--ease-in)",
                   )}
                 />
               )}
