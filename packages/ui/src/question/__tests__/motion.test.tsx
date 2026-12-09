@@ -188,4 +188,47 @@ describe("Chuyển động bộ câu hỏi (UNI-3092)", () => {
       "motion-safe:data-[state=closed]:animate-[fade-out_var(--duration-fast)_var(--ease-in)]",
     );
   });
+
+  it("Ghép đôi kéo thả thả về lại chính ô cũ không giữ pending settle sang lần bấm ghép kế tiếp", async () => {
+    const cancelSpy = vi.fn();
+    const animateSpy = vi.fn(() => ({ finished: Promise.resolve(), cancel: cancelSpy }) as unknown as Animation);
+    const prevAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = animateSpy;
+    stubReducedMotion(false);
+
+    try {
+      const user = userEvent.setup();
+      render(<Live question={matching} matchUi="drag" initial={{ pairs: { l1: "r1", l2: null } }} />);
+      await screen.findByRole("region", { name: UI_STRINGS_VI.question.drag.trayLabel });
+
+      const slot1El = document.querySelector('[data-matching-slot="l1"]') as HTMLElement;
+      const slot1Btn = document.querySelector('[data-matching-slot-button="l1"]') as HTMLButtonElement;
+      const slot2Btn = document.querySelector('[data-matching-slot-button="l2"]') as HTMLButtonElement;
+      const trayCard2 = document.querySelector('[data-matching-card="r2"]') as HTMLButtonElement;
+
+      vi.spyOn(slot1El, "getBoundingClientRect").mockReturnValue(makeRect(10, 120, 120, 50));
+      vi.spyOn(slot1Btn, "getBoundingClientRect").mockReturnValue(makeRect(10, 120, 120, 50));
+      vi.spyOn(slot2Btn, "getBoundingClientRect").mockReturnValue(makeRect(10, 190, 120, 50));
+
+      // Kéo thẻ từ ô l1 rồi thả lại đúng ô l1 (no-op).
+      fireEvent.mouseDown(slot1Btn, { button: 0, clientX: 40, clientY: 140 });
+      fireEvent.mouseMove(document, { clientX: 52, clientY: 140 });
+      await waitFor(() => expect(document.querySelector("[data-matching-drag-overlay]")).toBeInTheDocument());
+      const overlay = document.querySelector("[data-matching-drag-overlay]") as HTMLElement;
+      vi.spyOn(overlay, "getBoundingClientRect").mockReturnValue(makeRect(160, 40, 120, 44));
+
+      fireEvent.mouseMove(document, { clientX: 40, clientY: 140 });
+      fireEvent.mouseUp(document, { clientX: 40, clientY: 140 });
+
+      // Reset spy sau dropAnimation của DragOverlay rồi ghép l2 bằng bấm hai lượt (không kéo).
+      animateSpy.mockClear();
+      await user.click(trayCard2);
+      await user.click(slot2Btn);
+
+      // Không được gọi settle animation từ pendingSettleRef cũ của ô l1.
+      expect(animateSpy).not.toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.animate = prevAnimate;
+    }
+  });
 });

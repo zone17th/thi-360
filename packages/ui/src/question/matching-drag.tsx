@@ -282,6 +282,7 @@ export function MatchingDragBoard({
   const prevLockedRef = useRef(locked);
   const lastDropWasPlacedRef = useRef(false);
   const pendingSettleRef = useRef<PendingSettle | null>(null);
+  const settleAnimationRef = useRef<Animation | null>(null);
 
   const rightEntries = right.map((item, index) => ({
     item,
@@ -313,6 +314,8 @@ export function MatchingDragBoard({
     stateRef.current = { ...lockedResult.state, pairs: pairsMap };
     lastPointerRef.current = null;
     lastCanScrollRef.current.clear();
+    lastDropWasPlacedRef.current = false;
+    pendingSettleRef.current = null;
   } else {
     stateRef.current = {
       pairs: pairsMap,
@@ -324,6 +327,10 @@ export function MatchingDragBoard({
   prevLockedRef.current = locked;
 
   useEffect(() => {
+    if (locked) {
+      settleAnimationRef.current?.cancel?.();
+      settleAnimationRef.current = null;
+    }
     if (locked && (lifted !== null || activeDrag !== null)) {
       setLifted(null);
       setActiveDrag(null);
@@ -335,6 +342,8 @@ export function MatchingDragBoard({
       if (dragResetTimerRef.current !== null) {
         window.clearTimeout(dragResetTimerRef.current);
       }
+      settleAnimationRef.current?.cancel?.();
+      settleAnimationRef.current = null;
     };
   }, []);
 
@@ -353,14 +362,24 @@ export function MatchingDragBoard({
     const dx = pending.fromRect.left - toRect.left;
     const dy = pending.fromRect.top - toRect.top;
     if (Math.hypot(dx, dy) <= 2) return;
+    settleAnimationRef.current?.cancel?.();
     const { duration, easing } = readSmoothDropMotion();
-    animateSmoothTransform(
+    const anim = animateSmoothTransform(
       target,
       [
         { transform: `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0)` },
         { transform: "translate3d(0, 0, 0)" },
       ],
       { duration, easing },
+    );
+    settleAnimationRef.current = anim;
+    anim?.finished?.then(
+      () => {
+        if (settleAnimationRef.current === anim) settleAnimationRef.current = null;
+      },
+      () => {
+        if (settleAnimationRef.current === anim) settleAnimationRef.current = null;
+      },
     );
   }, [pairs, locked]);
 
@@ -469,6 +488,8 @@ export function MatchingDragBoard({
     justDraggedRef.current = true;
     lastDropWasPlacedRef.current = false;
     pendingSettleRef.current = null;
+    settleAnimationRef.current?.cancel?.();
+    settleAnimationRef.current = null;
     lastCanScrollRef.current.clear();
     const data = event.active.data.current as DragData | undefined;
     if (!data) return;
@@ -519,9 +540,17 @@ export function MatchingDragBoard({
     }
     const overData = event.over?.data.current as DropData | undefined;
     if (overData?.target === "slot") {
-      lastDropWasPlacedRef.current = true;
-      if (overlayRect && !prefersReducedMotion()) {
-        pendingSettleRef.current = { kind: "slot", id: overData.leftId, fromRect: overlayRect };
+      const isSameSlot = dragged?.source === "slot" && dragged.id === overData.leftId;
+      const isNoopReuse =
+        dragged?.source === "tray" && stateRef.current.pairs.get(overData.leftId) === dragged.id;
+      if (isSameSlot || isNoopReuse) {
+        lastDropWasPlacedRef.current = false;
+        pendingSettleRef.current = null;
+      } else {
+        lastDropWasPlacedRef.current = true;
+        if (overlayRect && !prefersReducedMotion()) {
+          pendingSettleRef.current = { kind: "slot", id: overData.leftId, fromRect: overlayRect };
+        }
       }
       dispatch({ type: "DROP_ON_SLOT", leftId: overData.leftId });
       return;
