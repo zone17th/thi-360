@@ -24,6 +24,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { LiveStatus } from "../components/live-status";
 import { useUiStrings } from "../components/ui-strings";
 import { cn } from "../lib/cn";
+import {
+  MOTION_DURATION_SPRING_SMOOTH_MS,
+  MOTION_EASE_OUT_FALLBACK,
+  readCssDurationMs,
+  readCssToken,
+} from "../lib/motion-tokens";
 import { prefersReducedMotion } from "../lib/reduced-motion";
 import { focusRing } from "../lib/styles";
 import { RichTextView } from "../rich-text";
@@ -46,8 +52,6 @@ const AUTO_SCROLL_THRESHOLD = { x: 0, y: 0.08 } as const;
 const AUTO_SCROLL_ACCELERATION = 7;
 const AUTO_SCROLL_INTERVAL_MS = 16;
 const EDGE_SCROLL_RIM_PX = 16;
-const FALLBACK_SMOOTH_DURATION_MS = 500;
-const FALLBACK_SMOOTH_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 interface PendingSettle {
   kind: "slot" | "tray";
@@ -55,28 +59,11 @@ interface PendingSettle {
   fromRect: DOMRect;
 }
 
-function parseCssDurationMs(raw: string): number {
-  const value = raw.trim();
-  if (!value) return FALLBACK_SMOOTH_DURATION_MS;
-  if (value.endsWith("ms")) {
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : FALLBACK_SMOOTH_DURATION_MS;
-  }
-  if (value.endsWith("s")) {
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed * 1000 : FALLBACK_SMOOTH_DURATION_MS;
-  }
-  return FALLBACK_SMOOTH_DURATION_MS;
-}
-
 function readSmoothDropMotion(): { duration: number; easing: string } {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return { duration: FALLBACK_SMOOTH_DURATION_MS, easing: FALLBACK_SMOOTH_EASING };
-  }
-  const style = window.getComputedStyle(document.documentElement);
-  const duration = parseCssDurationMs(style.getPropertyValue("--duration-spring-smooth"));
-  const easing = style.getPropertyValue("--ease-spring-smooth").trim() || FALLBACK_SMOOTH_EASING;
-  return { duration, easing };
+  return {
+    duration: readCssDurationMs("--duration-spring-smooth", MOTION_DURATION_SPRING_SMOOTH_MS),
+    easing: readCssToken("--ease-spring-smooth", MOTION_EASE_OUT_FALLBACK),
+  };
 }
 
 function animateSmoothTransform(
@@ -89,7 +76,7 @@ function animateSmoothTransform(
     return node.animate(keyframes, options);
   } catch {
     try {
-      return node.animate(keyframes, { ...options, easing: FALLBACK_SMOOTH_EASING });
+      return node.animate(keyframes, { ...options, easing: MOTION_EASE_OUT_FALLBACK });
     } catch {
       return null;
     }

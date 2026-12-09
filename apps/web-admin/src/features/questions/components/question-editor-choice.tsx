@@ -1,13 +1,12 @@
 "use client";
 
-import { Button, Checkbox, cn } from "@thi360/ui";
+import { Button, Checkbox, cn, useListFlip } from "@thi360/ui";
 import { Lock, Plus, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { questionHtmlText } from "@thi360/ui/rich-text";
 import { choiceHtmlOfPhrase, phraseTextByLabel } from "@/components/rich-text/insert/underline-label/labels";
-import { useListFlip } from "@/lib/motion";
 import { emptyOption, isDraftRowId, type QuestionEditorValues } from "../editor-form";
 import {
   FieldErrorText,

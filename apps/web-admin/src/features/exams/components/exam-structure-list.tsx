@@ -1,10 +1,9 @@
 "use client";
 
-import { cn, focusRingInset, StatusChip } from "@thi360/ui";
+import { cn, focusRingInset, StatusChip, useListFlip } from "@thi360/ui";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { useListFlip } from "@/lib/motion";
 import { sectionGroups, sum, type StructureIssue } from "../matrix";
 import type { ExamPart, ExamSection, ExamSectionState, StructureCombination } from "../types";
 import { findBlock, type StructureSelection } from "./exam-structure-draft";

@@ -12,6 +12,14 @@ export {
 } from "./lib/row-click";
 export { focusRing, focusRingInset } from "./lib/styles";
 export {
+  MOTION_DURATION_FAST_MS,
+  MOTION_DURATION_SPRING_SMOOTH_MS,
+  MOTION_EASE_OUT_FALLBACK,
+  readCssDurationMs,
+  readCssToken,
+} from "./lib/motion-tokens";
+export { useListFlip } from "./lib/list-flip";
+export {
   prefersReducedMotion,
   usePrefersReducedMotion,
 } from "./lib/reduced-motion";

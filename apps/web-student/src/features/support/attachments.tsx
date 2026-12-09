@@ -1,24 +1,8 @@
 "use client";
-import { Button, prefersReducedMotion } from "@thi360/ui";
+import { Button, MOTION_DURATION_FAST_MS, prefersReducedMotion, readCssDurationMs } from "@thi360/ui";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { type SupportApi, supportError, validFile } from "./submission";
-
-const FALLBACK_FAST_DURATION_MS = 150;
-
-function readFastDurationMs(): number {
-  if (typeof window === "undefined" || typeof document === "undefined") return FALLBACK_FAST_DURATION_MS;
-  const raw = window.getComputedStyle(document.documentElement).getPropertyValue("--duration-fast").trim();
-  if (raw.endsWith("ms")) {
-    const ms = Number.parseFloat(raw);
-    return Number.isFinite(ms) && ms > 0 ? ms : FALLBACK_FAST_DURATION_MS;
-  }
-  if (raw.endsWith("s")) {
-    const s = Number.parseFloat(raw);
-    return Number.isFinite(s) && s > 0 ? s * 1000 : FALLBACK_FAST_DURATION_MS;
-  }
-  return FALLBACK_FAST_DURATION_MS;
-}
 
 type Upload = Awaited<ReturnType<SupportApi["putMySupportUpload"]>>;
 export type Attachment = { key: string; name: string; state: Upload["state"] | "UNKNOWN"; fileId?: string };
@@ -42,7 +26,9 @@ export function Attachments({ api, intentKey, files, update, authorize, disabled
         selected.current.delete(row.key);
         if (!prefersReducedMotion()) {
           setRemovingKey(row.key);
-          await new Promise((resolve) => window.setTimeout(resolve, readFastDurationMs()));
+          await new Promise((resolve) =>
+            window.setTimeout(resolve, readCssDurationMs("--duration-fast", MOTION_DURATION_FAST_MS)),
+          );
           setRemovingKey((k) => (k === row.key ? null : k));
         }
         update(current.filter(f => f.key !== row.key));

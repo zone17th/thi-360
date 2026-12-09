@@ -1,13 +1,12 @@
 "use client";
 
-import { Badge, Button, cn, IconButton } from "@thi360/ui";
+import { Badge, Button, cn, IconButton, useListFlip } from "@thi360/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Copy, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { flushSync } from "react-dom";
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { QuestionType } from "@/features/content/types";
-import { useListFlip } from "@/lib/motion";
 import { formatDisplayScore, roundScoreForDisplay } from "../display-number";
 import { answerQuotaKey } from "../answer-quota-plan";
 import { AudioChip, sectionAudio } from "../components/block-row-metrics";

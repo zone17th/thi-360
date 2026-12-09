@@ -14,12 +14,12 @@ import {
   Select,
   StatusChip,
   Switch,
+  useListFlip,
 } from "@thi360/ui";
 import { ArrowDown, ArrowUp, ChevronDown, Info, Plus, RotateCcw, Shuffle, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { QuestionType } from "@/features/content/types";
-import { useListFlip } from "@/lib/motion";
 import { ratePercent } from "../allocation";
 import { formatNumberText, parseNumberText, parsePercentText } from "../components/block-number-input";
 import { LOCKED_FIELD } from "../components/locked-field";

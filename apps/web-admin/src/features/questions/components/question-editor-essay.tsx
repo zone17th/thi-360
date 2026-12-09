@@ -1,12 +1,11 @@
 "use client";
 
-import { Badge, Button, FormField, Input } from "@thi360/ui";
+import { Badge, Button, FormField, Input, useListFlip } from "@thi360/ui";
 import { PenLine, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { formatDisplayScore } from "@/features/exams/display-number";
-import { useListFlip } from "@/lib/motion";
 import { emptyCriterion, rubricTotal, type QuestionEditorValues } from "../editor-form";
 import {
   FieldErrorText,
