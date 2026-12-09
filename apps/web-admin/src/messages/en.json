@@ -252,7 +252,6 @@
         "finishedAt": "Finished",
         "gradedAt": "Graded at",
         "learner": "Learner",
-        "resultView": "Result visibility",
         "score": "Score",
         "seenAt": "active at {time}",
         "startedAt": "Started",
@@ -427,12 +426,6 @@
       "OPEN": "Open",
       "PENDING": "Pending",
       "SKIPPED": "Skipped"
-    },
-    "resultView": {
-      "FULL": "Score, answers & solutions",
-      "FULL_SOLUTION": "Score, answers & solutions",
-      "SCORE": "Score only",
-      "SCORE_AND_ANSWERS": "Score & answers"
     },
     "scope": {
       "FULL": "Full exam",
@@ -2018,13 +2011,6 @@
         "empty": "No included exams recorded for this order.",
         "exam": "Exam",
         "position": "Position",
-        "resultView": "Result view",
-        "resultViews": {
-          "FULL": "Full",
-          "FULL_SOLUTION": "Score, answers and solutions",
-          "SCORE": "Score only",
-          "SCORE_AND_ANSWERS": "Score and answers"
-        },
         "title": "Included exams in bundle",
         "version": "Version",
         "versionValue": "v{version}"
@@ -5694,8 +5680,7 @@
       "sections": {
         "intro": "Introduction",
         "price": "Price and attempts",
-        "benefit": "Benefits after purchase",
-        "result": "Result view"
+        "benefit": "Benefits after purchase"
       },
       "fields": {
         "summary": "Short description on the card",
@@ -5743,30 +5728,8 @@
           "benefitStrengthWeakness": {
             "label": "Strengths and weaknesses review",
             "description": "Summary by part, subject and knowledge area of the attempt."
-          },
-          "benefitPractice": {
-            "label": "Extra practice",
-            "description": "A question set on the knowledge areas that are still weak."
           }
         }
-      },
-      "result": {
-        "legend": "After grading, students can see",
-        "options": {
-          "SCORE": {
-            "label": "Score only",
-            "description": "Total score, and scores by part and subject."
-          },
-          "SCORE_AND_ANSWERS": {
-            "label": "Score and answers",
-            "description": "Adds the correct answer of each question."
-          },
-          "FULL_SOLUTION": {
-            "label": "Score, answers and solutions",
-            "description": "Adds the detailed solution of each question."
-          }
-        },
-        "note": "Results and history stay available. For exams with essay questions, the total score appears once a grader has finished grading."
       },
       "validation": {
         "summaryMax": "The short description can have at most {max, number} characters.",
@@ -5799,7 +5762,6 @@
         "fields": {
           "listPriceVnd": "price ({from} → {to})",
           "attemptsGranted": "attempts ({from} → {to})",
-          "resultView": "result view",
           "benefits": "benefits",
           "description": "description",
           "summary": "short description",
@@ -6252,12 +6214,10 @@
             "attemptsGranted": "Attempts per purchase",
             "benefitAiExplanation": "Benefit: AI explanations",
             "benefitNote": "Limits of the benefits",
-            "benefitPractice": "Benefit: extra practice",
             "benefitStrengthWeakness": "Benefit: strengths and weaknesses review",
             "coverAssetId": "Cover image",
             "listPriceVnd": "List price",
             "objectives": "Objectives",
-            "resultView": "Result view",
             "summary": "Short description on the card",
             "answerQuotas": "Answer-type targets",
             "childAnswerType": "Sub-question type",
@@ -10065,7 +10025,6 @@
       "BUNDLE_LIST_PRICE_NEGATIVE": "List price cannot be negative.",
       "BUNDLE_NOT_FOUND": "Bundle not found.",
       "BUNDLE_NOT_PUBLISHED": "Only published bundles can be discontinued.",
-      "BUNDLE_RESULT_VIEW_INVALID": "Invalid result view selection.",
       "CONFLICT": "Record state changed concurrently. Please review and try again.",
       "FORBIDDEN": "You do not have permission to perform this action.",
       "GENERIC": "Something went wrong while processing the bundle. Please try again.",
@@ -10122,10 +10081,6 @@
           "benefitAiExplanation": {
             "description": "Students can ask AI why each answer is right or wrong after grading.",
             "label": "AI explanations"
-          },
-          "benefitPractice": {
-            "description": "Extra practice questions focused on weak knowledge areas.",
-            "label": "Extra practice"
           },
           "benefitStrengthWeakness": {
             "description": "Summary across parts, subjects, and knowledge areas.",
@@ -10205,25 +10160,8 @@
         "removed": "Removed {code} from bundle ({count, plural, one {# exam} other {# exams}} remaining).",
         "title": "Order in bundle"
       },
-      "resultView": {
-        "legend": "After grading, students can see",
-        "options": {
-          "FULL_SOLUTION": {
-            "description": "Adds detailed solutions for each question.",
-            "label": "Score, answers and solutions"
-          },
-          "SCORE": {
-            "description": "Total score, and scores by part and subject.",
-            "label": "Score only"
-          },
-          "SCORE_AND_ANSWERS": {
-            "description": "Adds the correct answer of each question.",
-            "label": "Score and answers"
-          }
-        }
-      },
       "sections": {
-        "benefits": "Benefits and result view",
+        "benefits": "Benefits after purchase",
         "info": "Bundle details",
         "items": "Exams in bundle",
         "pricing": "Pricing and attempts"
@@ -10653,7 +10591,6 @@
     "APP": "App",
     "UNKNOWN": "Unknown",
     "EXPLANATION": "Answer explanations",
-    "PRACTICE": "Practice",
     "STRENGTH_WEAKNESS": "Strengths and weaknesses",
     "EXAM": "Exam",
     "BUNDLE": "Exam bundle",

@@ -271,7 +271,7 @@ abstract class AbstractExamAccessIT extends AbstractIntegrationTest {
         UUID orderId = UUID.randomUUID();
         String orderCode = "ORD-" + orderId.toString().replace("-", "").substring(0, 12).toUpperCase();
         CommerceTestFixtures.insertMinimalStubOrder(jdbc, orderId, userId, examId, orderCode);
-        GrantLine line = new GrantLine(examId, examVersionNo, attempts, optionCodes, Map.of("ai", true), "FULL");
+        GrantLine line = new GrantLine(examId, examVersionNo, attempts, optionCodes, Map.of("ai", true));
         return grantService.grantForOrder(new GrantOrderCommand(
                 orderId, orderCode, userId, List.of(line))).lines().get(0);
     }
@@ -312,10 +312,10 @@ abstract class AbstractExamAccessIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO commerce.entitlement_grant
                     (id, entitlement_id, kind, exam_id, class_assignment_id, option_codes, attempts, attempts_used,
-                     attempts_reserved, attempts_revoked, benefits, result_view, exam_version_no, granted_at,
+                     attempts_reserved, attempts_revoked, benefits, exam_version_no, granted_at,
                      granted_by, version)
-                VALUES (?, ?, 'CLASS', ?, ?, '{}'::text[], ?, 0, 0, 0, '{"ai":true}'::jsonb,
-                        'FULL_SOLUTION', 1, ?, 'TEACHER', 0)
+                VALUES (?, ?, 'CLASS', ?, ?, '{}'::text[], ?, 0, 0, 0, '{"aiExplanation":true}'::jsonb,
+                        1, ?, 'TEACHER', 0)
                 """, grantId, entitlementId, product.examId(), assignmentId, attempts, now);
         return new ClassGrant(classId, assignmentId, entitlementId, grantId);
     }

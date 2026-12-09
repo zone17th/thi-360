@@ -331,8 +331,8 @@ class RetireDisallowedSetChildrenMigrationIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO attempt.attempt
                     (id, user_id, exam_id, exam_version_no, entitlement_id, grant_id, exam_name, exam_kind_code,
-                     scope, timing, navigation_mode, seed, generation_token, state, result_view)
-                VALUES (?, ?, ?, 1, ?, ?, 'Legacy TSA Attempt', 'TSA', 'PART', 'PER_PART', 'FREE', 1, ?, 'SCORED', 'SCORE_AND_ANSWERS')
+                     scope, timing, navigation_mode, seed, generation_token, state)
+                VALUES (?, ?, ?, 1, ?, ?, 'Legacy TSA Attempt', 'TSA', 'PART', 'PER_PART', 'FREE', 1, ?, 'SCORED')
                 """,
                 attemptId, UUID.randomUUID(), examId, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
         jdbc.update("""

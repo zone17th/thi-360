@@ -409,6 +409,25 @@ it("announces an empty family once and retains definitions without implying zero
   expect(screen.queryByText("0")).toBeNull();
 });
 
+it("limits the AI report feature filter to EXPLANATION and STRENGTH_WEAKNESS without PRACTICE (UNI-3123 AC-4)", async () => {
+  const user = userEvent.setup();
+  board(
+    "totals",
+    {},
+    {
+      ...summary,
+      dictionary: [{ key: "aiUsers", group: "AI", family: "AI_TASK" }],
+      filter: { ...summary.filter, group: "AI" },
+      totals: { aiUsers: { availability: "CONFIRMED_ZERO", value: 0 } },
+    },
+  );
+  const trigger = await screen.findByRole("combobox", { name: "AI feature" });
+  await user.click(trigger);
+  const options = (await screen.findAllByRole("option")).map((el) => el.textContent);
+  expect(options).toEqual(["All", "Answer explanations", "Strengths and weaknesses"]);
+  expect(options).not.toContain("Practice");
+});
+
 it("omits reversed and netRefund from commerce totals export and net descriptions", () => {
   expect(columns("COMMERCE", "totals")).toEqual([
     "people",

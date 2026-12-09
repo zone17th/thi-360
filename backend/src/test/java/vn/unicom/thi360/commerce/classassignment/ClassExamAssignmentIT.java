@@ -277,21 +277,15 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         UUID nonStorefrontExamId = serveExam("EX-CLS-" + sfx, "Đề kiểm tra nội bộ lớp", "PUBLISHED", false);
         UUID targetExamId = serveExam("EX-TGT-" + sfx, "Đề chuyên sâu lớp đích", "PUBLISHED", true);
 
-        // Assign targetExam (listing resultView = SCORE_AND_ANSWERS) to targetClass (autoGrantNewMembers = true)
-        JsonNode targetAssignRes = assignExams(targetClassId, List.of(targetExamId), 2, true, "Bài lớp đích");
-        UUID targetAssignmentId = UUID.fromString(targetAssignRes.path("assignments").get(0).path("id").asText());
+        // Assign targetExam to targetClass (autoGrantNewMembers = true)
+        assignExams(targetClassId, List.of(targetExamId), 2, true, "Bài lớp đích");
 
-        // Assign nonStorefrontExam (listing == null -> default SCORE_AND_ANSWERS) to sourceClass (3 attempts, autoGrantNewMembers = true)
+        // Assign nonStorefrontExam to sourceClass (3 attempts, autoGrantNewMembers = true)
         JsonNode assignRes = assignExams(
                 sourceClassId, List.of(nonStorefrontExamId), 3, true, "Bài kiểm tra tuần 1");
         assertThat(assignRes.path("totalGrantsCreated").asInt()).isEqualTo(1);
         UUID assignmentId = UUID.fromString(assignRes.path("assignments").get(0).path("id").asText());
         assertThat(assignRes.path("assignments").get(0).has("resultView")).isFalse();
-        assertThat(jdbc.queryForObject(
-                        "SELECT result_view FROM commerce.entitlement_grant WHERE class_assignment_id = ?",
-                        String.class,
-                        assignmentId))
-                .isEqualTo("SCORE_AND_ANSWERS");
 
         // Student1 sees the CLASS card in /api/v1/me/exams with className & no commercial buy buttons,
         // and /api/v1/me/exam-entitlements/{id}/prepare reports grantSource.source = CLASS
@@ -336,7 +330,6 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         UUID attemptId = Ids.newId();
         entitlementPort.reserve(student1, s1EntitlementId, attemptId);
         entitlementPort.confirmUse(attemptId);
-        assertThat(entitlementPort.benefitsOf(attemptId).resultView()).isEqualTo("SCORE_AND_ANSWERS");
 
         // Transfer student2 from sourceClass -> targetClass:
         // unused attempts in sourceClass are revoked (empty 0/0 card omitted) AND targetClass exam is auto-granted!
@@ -359,12 +352,6 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         assertThat(s2AfterTransfer.get(0).path("classId").asText()).isEqualTo(targetClassId.toString());
         assertThat(s2AfterTransfer.get(0).path("className").asText()).isEqualTo("Lớp HSA Chuyên Sâu");
         assertThat(s2AfterTransfer.get(0).path("attemptsLeft").asInt()).isEqualTo(2);
-        // Auto-grant on transfer reads targetExam's own listing resultView (SCORE_AND_ANSWERS)
-        assertThat(jdbc.queryForObject(
-                        "SELECT result_view FROM commerce.entitlement_grant WHERE class_assignment_id = ?",
-                        String.class,
-                        targetAssignmentId))
-                .isEqualTo("SCORE_AND_ANSWERS");
 
         // Revoke assignment on sourceClass: student1 had 2 unused + 1 used -> 2 revoked, 1 used preserved!
         MvcResult revokeRes = mockMvc.perform(post(
@@ -452,6 +439,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         assertThat(publishedNode).isNotNull();
         assertThat(publishedNode.path("examCount").asInt()).isEqualTo(2);
         assertThat(publishedNode.path("activeInClass").asBoolean()).isFalse();
+        assertThat(publishedNode.has("defaultResultView")).isFalse();
         assertThat(publishedNode.path("exams")).hasSize(2);
 
         // Assigning draft bundle -> 409 CLASS_BUNDLE_NOT_PUBLISHED
@@ -482,7 +470,7 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CLASS_BUNDLE_UNAVAILABLE"));
 
-        // Assign publishedBundle (exam1, exam2; bundle resultView = FULL_SOLUTION) + overlapping exam1 + standalone exam3 (listing = SCORE_AND_ANSWERS)
+        // Assign publishedBundle (exam1, exam2) + overlapping exam1 + standalone exam3
         MvcResult assignRes = mockMvc.perform(post("/api/v1/admin/classes/{classId}/exam-assignments", classId)
                         .with(asUser(Permissions.CLASS_MODIFY))
                         .header("Idempotency-Key", UUID.randomUUID().toString())
@@ -520,63 +508,18 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
         }
         assertThat(exam1AssignmentId).isNotNull();
 
-        // Student1 receives CLASS entitlements for all 3 exams;
-        // bundle member exams (exam1, exam2) inherit bundle's FULL_SOLUTION, standalone exam3 inherits exam's SCORE_AND_ANSWERS
+        // Student1 receives CLASS entitlements for all 3 exams
         JsonNode s1Cards = myExams(student1);
         assertThat(s1Cards).hasSize(3);
         assertThat(s1Cards).allSatisfy(card -> {
             assertThat(card.path("entitlementSource").asText()).isEqualTo("CLASS");
             assertThat(card.path("attemptsLeft").asInt()).isEqualTo(2);
         });
-        assertThat(jdbc.queryForObject(
-                        """
-                        SELECT g.result_view FROM commerce.entitlement_grant g
-                        JOIN commerce.entitlement e ON e.id = g.entitlement_id
-                        WHERE e.user_id = ? AND e.exam_id = ? AND e.source = 'CLASS' AND e.source_ref = ?
-                        """,
-                        String.class,
-                        student1,
-                        exam1,
-                        classId))
-                .isEqualTo("FULL_SOLUTION");
-        assertThat(jdbc.queryForObject(
-                        """
-                        SELECT g.result_view FROM commerce.entitlement_grant g
-                        JOIN commerce.entitlement e ON e.id = g.entitlement_id
-                        WHERE e.user_id = ? AND e.exam_id = ? AND e.source = 'CLASS' AND e.source_ref = ?
-                        """,
-                        String.class,
-                        student1,
-                        exam3,
-                        classId))
-                .isEqualTo("SCORE_AND_ANSWERS");
 
-        // Adding student2 automatically grants all 3 exams with the same exam/bundle resultView
+        // Adding student2 automatically grants all 3 exams
         addMembers(classId, List.of(student2));
         JsonNode s2Cards = myExams(student2);
         assertThat(s2Cards).hasSize(3);
-        assertThat(jdbc.queryForObject(
-                        """
-                        SELECT g.result_view FROM commerce.entitlement_grant g
-                        JOIN commerce.entitlement e ON e.id = g.entitlement_id
-                        WHERE e.user_id = ? AND e.exam_id = ? AND e.source = 'CLASS' AND e.source_ref = ?
-                        """,
-                        String.class,
-                        student2,
-                        exam1,
-                        classId))
-                .isEqualTo("FULL_SOLUTION");
-        assertThat(jdbc.queryForObject(
-                        """
-                        SELECT g.result_view FROM commerce.entitlement_grant g
-                        JOIN commerce.entitlement e ON e.id = g.entitlement_id
-                        WHERE e.user_id = ? AND e.exam_id = ? AND e.source = 'CLASS' AND e.source_ref = ?
-                        """,
-                        String.class,
-                        student2,
-                        exam3,
-                        classId))
-                .isEqualTo("SCORE_AND_ANSWERS");
 
         // Assignable bundles now marks publishedBundleId as activeInClass = true
         JsonNode bundlesAfterAssign = mapper.readTree(mockMvc.perform(
@@ -873,8 +816,6 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
                                   "attemptsPerExam": 3,
                                   "benefitAiExplanation": true,
                                   "benefitStrengthWeakness": false,
-                                  "benefitPractice": false,
-                                  "resultView": "FULL_SOLUTION",
                                   "examIds": [%s]
                                 }
                                 """.formatted(code, name, name, name, kindItemId, idsJson)))
@@ -1029,10 +970,8 @@ class ClassExamAssignmentIT extends AbstractIntegrationTest {
                         50_000L,
                         2,
                         true,
-                        true,
                         false,
                         null,
-                        "SCORE_AND_ANSWERS",
                         "Mô tả",
                         null)
                 : null;
