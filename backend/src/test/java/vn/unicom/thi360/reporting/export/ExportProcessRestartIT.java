@@ -74,7 +74,14 @@ class ExportProcessRestartIT extends ExportHttpFixture {
             while(jobs.cleanOne()) {} assertEquals(0,s3.listObjectsV2(q->q.bucket(BUCKET)).keyCount());
         } finally {
             env.getPropertySources().remove("restart-intake");
-            for(var p:children) if(p.isAlive()){p.destroyForcibly();assertTrue(p.waitFor(10,TimeUnit.SECONDS));}
+            for (var p : children) {
+                p.descendants().forEach(ProcessHandle::destroyForcibly);
+                if (p.isAlive()) {
+                    p.destroyForcibly();
+                    assertTrue(p.waitFor(10, TimeUnit.SECONDS));
+                }
+            }
+            children.clear();
         }
     }
 
