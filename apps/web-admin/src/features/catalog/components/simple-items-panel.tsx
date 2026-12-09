@@ -40,6 +40,7 @@ import {
   StatusChip,
   Tooltip,
   useCardMode,
+  usePrefersReducedMotion,
 } from "@thi360/ui";
 import {
   ArrowDown,
@@ -65,7 +66,6 @@ import type { CatalogGroupResponse, CatalogItemResponse, CatalogStatus } from ".
 import { useCatalogDndAccessibility, useCatalogSortableAttributes } from "../dnd-accessibility";
 import { useInlineOverflow } from "../scroll-region";
 import { DRAG_HANDLE, focusRing, focusRingInset, STATIC_CHIP } from "../styles";
-import { usePrefersReducedMotion } from "../use-reduced-motion";
 import { SORTABLE_SMOOTH_TRANSITION } from "@/lib/motion";
 import { pickName } from "../utils";
 

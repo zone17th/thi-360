@@ -12,6 +12,10 @@ export {
 } from "./lib/row-click";
 export { focusRing, focusRingInset } from "./lib/styles";
 export {
+  prefersReducedMotion,
+  usePrefersReducedMotion,
+} from "./lib/reduced-motion";
+export {
   useSlidingTabIndicator,
   type TabIndicatorMode,
 } from "./lib/sliding-tab-indicator";

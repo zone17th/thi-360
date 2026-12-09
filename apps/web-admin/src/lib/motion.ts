@@ -1,10 +1,8 @@
 "use client";
 
 import type { useSortable } from "@dnd-kit/sortable";
+import { usePrefersReducedMotion } from "@thi360/ui";
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { usePrefersReducedMotion } from "@/features/catalog/use-reduced-motion";
-
-export { usePrefersReducedMotion };
 
 /**
  * Hằng chuyển động dùng chung của web-admin (docs/specs/2026-12-09-chuyen-dong.md · UNI-3093).

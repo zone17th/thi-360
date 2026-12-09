@@ -24,6 +24,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { LiveStatus } from "../components/live-status";
 import { useUiStrings } from "../components/ui-strings";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../lib/reduced-motion";
 import { focusRing } from "../lib/styles";
 import { RichTextView } from "../rich-text";
 import { matchLetter } from "./helpers";
@@ -52,10 +53,6 @@ interface PendingSettle {
   kind: "slot" | "tray";
   id: string;
   fromRect: DOMRect;
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
 
 function parseCssDurationMs(raw: string): number {

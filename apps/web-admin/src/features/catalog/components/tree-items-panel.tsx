@@ -48,7 +48,9 @@ import {
   Tooltip,
   TreeView,
   notify,
+  prefersReducedMotion,
   toast,
+  usePrefersReducedMotion,
   type TreeViewItem,
 } from "@thi360/ui";
 import {
@@ -111,7 +113,6 @@ import {
 } from "../utils";
 import { useCatalogDndAccessibility, useCatalogSortableAttributes } from "../dnd-accessibility";
 import { DRAG_HANDLE, focusRing } from "../styles";
-import { usePrefersReducedMotion } from "../use-reduced-motion";
 import { SORTABLE_SMOOTH_TRANSITION } from "@/lib/motion";
 import { useDebouncedSearch } from "../use-debounced-value";
 import type { StatusFilter } from "./simple-items-panel";
@@ -983,7 +984,7 @@ export function TreeItemsPanel({
   function handleTreeSelectNode(id: string) {
     onSelectNode(id);
     if (window.matchMedia("(min-width: 1600px)").matches) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = prefersReducedMotion();
     detailPaneRef.current?.scrollIntoView({
       block: "nearest",
       behavior: reduceMotion ? "auto" : "smooth",

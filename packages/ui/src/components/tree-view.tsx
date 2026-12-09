@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { prefersReducedMotion } from "../lib/reduced-motion";
 import { focusRing } from "../lib/styles";
 import { CollapsibleChevron, ExpandablePanel } from "./expandable-panel";
 import { StatusChip, type StatusTone } from "./status-chip";
@@ -200,7 +201,7 @@ export function TreeView({
     // Bản thân cây có thể nằm dưới vùng nhìn của trang hoặc trong một hộp thoại có cuộn.
     row.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     row.focus({ preventScroll: true });
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!prefersReducedMotion()) {
       // Dùng màu của dòng đang chọn để đánh dấu ngắn, giữ nguyên aria-selected.
       row.animate?.(
         [

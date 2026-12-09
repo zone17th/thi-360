@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@thi360/ui";
+import { Button, prefersReducedMotion } from "@thi360/ui";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { type SupportApi, supportError, validFile } from "./submission";
@@ -40,9 +40,7 @@ export function Attachments({ api, intentKey, files, update, authorize, disabled
         try { await api.removeMySupportUpload(intentKey, row.key); }
         catch (err) { if (supportError(err) !== "unavailable") throw err; }
         selected.current.delete(row.key);
-        const reduced =
-          typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        if (!reduced) {
+        if (!prefersReducedMotion()) {
           setRemovingKey(row.key);
           await new Promise((resolve) => window.setTimeout(resolve, readFastDurationMs()));
           setRemovingKey((k) => (k === row.key ? null : k));

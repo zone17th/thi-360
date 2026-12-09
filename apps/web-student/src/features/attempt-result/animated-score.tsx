@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@thi360/ui";
+import { cn, prefersReducedMotion } from "@thi360/ui";
 import { useEffect, useRef } from "react";
 import { formatScoreValue } from "./format";
 
@@ -46,7 +46,7 @@ export function AnimatedScore({
     if (
       typeof window === "undefined" ||
       typeof window.requestAnimationFrame !== "function" ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      prefersReducedMotion()
     ) {
       playedRef.current = true;
       return;

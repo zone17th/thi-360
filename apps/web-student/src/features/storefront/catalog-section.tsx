@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn, EmptyState, focusRing, Input, Select, type SelectOption, Skeleton } from "@thi360/ui";
+import { Button, cn, EmptyState, focusRing, Input, prefersReducedMotion, Select, type SelectOption, Skeleton } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
 import { ChevronLeft, ChevronRight, FileText, Search, SearchX, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -69,7 +69,7 @@ function CatalogSkeleton({ label }: { label: string }) {
 }
 
 function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  return prefersReducedMotion() ? "instant" : "smooth";
 }
 
 /** Tải một trang danh mục ở trình duyệt (cùng API công khai với máy chủ), dùng khi cuộn tới gần cuối dải thẻ. */

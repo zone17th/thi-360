@@ -34,6 +34,7 @@ import {
   Select,
   Skeleton,
   Textarea,
+  usePrefersReducedMotion,
 } from "@thi360/ui";
 import { AlertTriangle, ArrowDown, ArrowUp, GripVertical, Lock, TriangleAlert, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -52,7 +53,6 @@ import {
 import { useCatalogDndAccessibility, useCatalogSortableAttributes } from "../dnd-accessibility";
 import { createCombinationFormSchema, type CombinationFormValues } from "../schemas";
 import { DRAG_HANDLE, focusRing } from "../styles";
-import { usePrefersReducedMotion } from "../use-reduced-motion";
 import { SORTABLE_SMOOTH_TRANSITION } from "@/lib/motion";
 import {
   COMBINATION_BRANCHES,
