@@ -147,7 +147,6 @@
   --animate-drawer-out-left: drawer-out-left var(--duration-base) var(--ease-in) forwards;
   --animate-popover-in: popover-in var(--duration-spring-snappy) var(--ease-spring-snappy);
   --animate-popover-out: popover-out var(--duration-fast) var(--ease-in) forwards;
-  --animate-submenu-in: submenu-in var(--duration-spring-snappy) var(--ease-spring-snappy);
   /*
    * Hiệu ứng vào của nội dung khi đổi trang con trong một nhóm điều hướng dạng tab (NavTabs): hiện dần và
    * trượt lên 4px. Đặt lên khối nội dung có `key` theo đường dẫn; nơi dùng thêm `motion-reduce:animate-none`.
@@ -236,13 +235,6 @@
     to {
       opacity: 0;
       scale: 0.98;
-    }
-  }
-  @keyframes submenu-in {
-    from {
-      opacity: 0;
-      scale: 0.96;
-      translate: var(--submenu-offset-x, -0.25rem) var(--submenu-offset-y, 0px);
     }
   }
 }

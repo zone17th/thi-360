@@ -9,9 +9,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { HelpPopover } from "./help-popover";
@@ -78,40 +75,22 @@ describe("lớp phủ tôn trọng prefers-reduced-motion (U-13) và dùng token
     );
   });
 
-  it("DropdownMenu và menu con: mở từ chỗ bấm (transform-origin), snappy, thoát nhanh và chỉ trong motion-safe", async () => {
+  it("DropdownMenu: mở từ chỗ bấm (transform-origin), snappy, thoát nhanh và chỉ trong motion-safe", async () => {
     render(
       <DropdownMenu>
         <DropdownMenuTrigger>Thao tác</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem>Sửa</DropdownMenuItem>
-          <DropdownMenuSub open>
-            <DropdownMenuSubTrigger>Thêm</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem>Sao chép</DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
         </DropdownMenuContent>
       </DropdownMenu>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Thao tác" }));
-    const menus = await screen.findAllByRole("menu");
-    expect(menus).toHaveLength(2);
-    const rootMenu = menus[0]!;
-    const subMenu = menus[1]!;
+    const menu = await screen.findByRole("menu");
 
-    expectAnimationsOptIn(rootMenu);
-    expect(rootMenu).toHaveClass(
+    expectAnimationsOptIn(menu);
+    expect(menu).toHaveClass(
       "origin-(--radix-dropdown-menu-content-transform-origin)",
       "motion-safe:data-[state=open]:animate-popover-in",
-      "motion-safe:data-[state=closed]:animate-popover-out",
-    );
-
-    expectAnimationsOptIn(subMenu);
-    expect(subMenu).toHaveClass(
-      "origin-(--radix-dropdown-menu-content-transform-origin)",
-      "data-[side=right]:[--submenu-offset-x:-0.25rem]",
-      "data-[side=left]:[--submenu-offset-x:0.25rem]",
-      "motion-safe:data-[state=open]:animate-submenu-in",
       "motion-safe:data-[state=closed]:animate-popover-out",
     );
   });
@@ -210,7 +189,7 @@ describe("lớp phủ tôn trọng prefers-reduced-motion (U-13) và dùng token
     expect(css).toContain("--animate-drawer-out-left: drawer-out-left var(--duration-base) var(--ease-in) forwards;");
     expect(css).toContain("--animate-popover-in: popover-in var(--duration-spring-snappy) var(--ease-spring-snappy);");
     expect(css).toContain("--animate-popover-out: popover-out var(--duration-fast) var(--ease-in) forwards;");
-    expect(css).toContain("--animate-submenu-in: submenu-in var(--duration-spring-snappy) var(--ease-spring-snappy);");
+    expect(css).not.toContain("submenu-in");
     expect(css).toContain("--animate-fade-in: fade-in var(--duration-base) var(--ease-out);");
     expect(css).toContain("--animate-fade-out: fade-out var(--duration-fast) var(--ease-in) forwards;");
     expect(css).toContain("--animate-content-in: fade-in var(--duration-fast) var(--ease-out);");
