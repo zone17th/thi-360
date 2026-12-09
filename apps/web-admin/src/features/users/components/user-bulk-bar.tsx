@@ -212,7 +212,7 @@ export function UserBulkBar({
           }}
           className={cn(
             "relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-primary-50 px-4 py-2.5",
-            "transition-[opacity,transform,visibility] motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
+            "transition-[opacity,transform,visibility] motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast) motion-reduce:ease-(--ease-out)",
             active
               ? "visible translate-y-0 opacity-100 motion-safe:duration-(--duration-spring-snappy) motion-safe:ease-(--ease-spring-snappy)"
               : "invisible opacity-0 motion-safe:translate-y-1.5 motion-safe:duration-(--duration-fast) motion-safe:ease-(--ease-in)",

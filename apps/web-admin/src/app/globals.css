@@ -73,24 +73,24 @@ body {
 }
 
 .admin-step-in-forward {
-  animation: admin-step-in-forward var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+  animation: admin-step-in-forward var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
 }
 
 .admin-step-in-backward {
-  animation: admin-step-in-backward var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+  animation: admin-step-in-backward var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
 }
 
 .admin-popover-in {
   transform-origin: top left;
-  animation: admin-popover-in var(--duration-spring-snappy) var(--ease-spring-snappy) both;
+  animation: admin-popover-in var(--duration-spring-snappy) var(--ease-spring-snappy) backwards;
 }
 
 .admin-check-pop {
-  animation: admin-check-pop var(--duration-spring-snappy) var(--ease-spring-snappy) both;
+  animation: admin-check-pop var(--duration-spring-snappy) var(--ease-spring-snappy) backwards;
 }
 
 .admin-subrow-in {
-  animation: admin-subrow-in var(--duration-spring-smooth) var(--ease-spring-smooth) both;
+  animation: admin-subrow-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,7 +99,7 @@ body {
   .admin-popover-in,
   .admin-check-pop,
   .admin-subrow-in {
-    animation: admin-fade-only var(--duration-fast) var(--ease-out) both;
+    animation: admin-fade-only var(--duration-fast) var(--ease-out) backwards;
   }
 }
 
