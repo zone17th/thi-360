@@ -166,4 +166,26 @@ describe("Chuyển động bộ câu hỏi (UNI-3092)", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(chevron?.getAttribute("class")).toContain("rotate-180");
   });
+
+  it("MatchSelect mở từ chỗ bấm theo snappy và đóng nhanh hơn theo fast ease-in (motion-safe)", async () => {
+    const user = userEvent.setup();
+    render(<Live question={matching} matchUi="select" />);
+    const triggers = screen.getAllByRole("combobox");
+    const firstTrigger = triggers[0]!;
+    const chevron = firstTrigger.querySelector("svg");
+    expect(chevron?.getAttribute("class")).toContain("group-data-[state=open]:rotate-180");
+    expect(chevron?.getAttribute("class")).toContain("motion-reduce:transition-none");
+
+    await user.click(firstTrigger);
+    const listbox = await screen.findByRole("listbox");
+    const content = listbox.closest("[data-radix-popper-content-wrapper]")?.firstElementChild as HTMLElement | null;
+    expect(content).not.toBeNull();
+    expect(content?.className).toContain("origin-(--radix-select-content-transform-origin)");
+    expect(content?.className).toContain(
+      "motion-safe:data-[state=open]:animate-[dialog-in_var(--duration-spring-snappy)_var(--ease-spring-snappy)]",
+    );
+    expect(content?.className).toContain(
+      "motion-safe:data-[state=closed]:animate-[fade-out_var(--duration-fast)_var(--ease-in)]",
+    );
+  });
 });
