@@ -4,13 +4,14 @@ import {
   Button,
   Card,
   cn,
+  CollapsibleChevron,
+  ExpandablePanel,
   focusRing,
   FormField,
   Input,
   Select,
 } from "@thi360/ui";
 import { ChevronRight, Network, Search, SlidersHorizontal, X } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { StatusFilterTabs, type StatusFilterOption } from "@/components/list-filter/status-filter-tabs";

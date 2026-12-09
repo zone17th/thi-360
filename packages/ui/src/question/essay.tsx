@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { CollapsibleChevron } from "../components/expandable-panel";
 import { useState } from "react";
 import { Textarea } from "../components/textarea";
 import { useUiLocale, useUiStrings } from "../components/ui-strings";
@@ -246,13 +246,7 @@ function EssayBody({
           )}
         >
           <span>{expanded ? strings.hideFullEssay : strings.showFullEssay}</span>
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              "size-4 shrink-0 transition-transform duration-(--duration-spring-smooth) ease-(--ease-spring-smooth) motion-reduce:transition-none",
-              expanded && "rotate-180",
-            )}
-          />
+          <CollapsibleChevron open={expanded} className="size-4" />
         </button>
       )}
       {min !== null && count < min && (

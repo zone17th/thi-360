@@ -1,10 +1,9 @@
 "use client";
 import {useQuery} from "@tanstack/react-query";
 import {searchSupportQueue} from "@thi360/api-client";
-import {Button, Card, Checkbox, EmptyState, ListCard, PageHeader, StatusChip, Table, type TableProps} from "@thi360/ui";
+import {Button, Card, Checkbox, EmptyState, ExpandablePanel, ListCard, PageHeader, StatusChip, Table, type TableProps} from "@thi360/ui";
 import {StatusFilterTabs} from "@/components/list-filter/status-filter-tabs";
 import {FilterInput,QuerySelect,formQuery} from "@/components/list-filter/filter-fields";
-import {ExpandablePanel} from "@/components/motion/expandable-panel";
 import {FILTER_FORM,FILTER_TOGGLES} from "@/features/users/components/list-filters";
 import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowRight, Inbox, SlidersHorizontal} from "lucide-react";

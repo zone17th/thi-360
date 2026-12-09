@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { focusRing } from "../lib/styles";
+import { CollapsibleChevron, ExpandablePanel } from "./expandable-panel";
 import { StatusChip, type StatusTone } from "./status-chip";
 
 export interface TreeViewItem {
@@ -77,124 +78,6 @@ interface VisibleTreeRow {
   visibleParentId: string | null;
   setSize: number;
   posInSet: number;
-}
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/**
- * Nhóm con của một nút cây, chuyển tiếp chiều cao mượt bằng `grid-template-rows: 0fr ↔ 1fr` theo lò xo `smooth`
- * (docs/specs/2026-12-09-chuyen-dong.md, UNI-3091).
- *
- * - Không chạy hiệu ứng cho các nhánh đã mở sẵn lúc cây dựng lần đầu.
- * - Mở: dùng `@starting-style` (`starting:grid-rows-[0fr]`) trong `motion-safe:`; khi xong gỡ `overflow-hidden`
- *   để vòng focus của dòng con không bao giờ bị cắt.
- * - Đóng: gắn `inert` + `aria-hidden`, chờ `getAnimations()` kết thúc mới gỡ DOM; khi bật giảm chuyển động hoặc
- *   không có transition đang chạy (vd. jsdom) thì gỡ ngay lập tức.
- */
-function TreeBranch({ open, children }: { open: boolean; children: ReactNode }) {
-  const [prevOpen, setPrevOpen] = useState(open);
-  const [phase, setPhase] = useState<"closed" | "opening" | "open" | "closing">(open ? "open" : "closed");
-  // Giữ bản con gần nhất lúc đang đóng để nơi gọi lọc sẵn `items` theo `expandedIds` (như `TreeItemsPanel`)
-  // vẫn chạy được hiệu ứng khép 200 ms thay vì biến mất cắt cứng.
-  const [closingContent, setClosingContent] = useState<ReactNode>(null);
-  const lastOpenContentRef = useRef<ReactNode>(open ? children : null);
-  const branchRef = useRef<HTMLDivElement>(null);
-
-  useIsomorphicLayoutEffect(() => {
-    if (open && children != null) {
-      lastOpenContentRef.current = children;
-    } else if (phase === "closed") {
-      lastOpenContentRef.current = null;
-    }
-  });
-
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) {
-      setPhase("opening");
-      setClosingContent(null);
-    } else {
-      setPhase("closing");
-      setClosingContent(children ?? lastOpenContentRef.current);
-    }
-  }
-
-  useIsomorphicLayoutEffect(() => {
-    if (phase !== "closing") return;
-    const el = branchRef.current;
-    const animations = el && typeof el.getAnimations === "function" ? el.getAnimations() : [];
-    if (animations.length === 0) {
-      setPhase("closed");
-      setClosingContent(null);
-      return;
-    }
-    let cancelled = false;
-    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (!cancelled) {
-        setPhase((current) => (current === "closing" ? "closed" : current));
-        setClosingContent(null);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [phase]);
-
-  useEffect(() => {
-    if (phase !== "opening") return;
-    const el = branchRef.current;
-    if (!el || typeof requestAnimationFrame === "undefined") {
-      setPhase("open");
-      return;
-    }
-    let cancelled = false;
-    const frameId = requestAnimationFrame(() => {
-      if (cancelled) return;
-      const animations = typeof el.getAnimations === "function" ? el.getAnimations() : [];
-      if (animations.length === 0) {
-        setPhase("open");
-        return;
-      }
-      void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-        if (!cancelled) {
-          setPhase((current) => (current === "opening" ? "open" : current));
-        }
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frameId);
-    };
-  }, [phase]);
-
-  if (phase === "closed") return null;
-
-  const isExpandedState = phase === "opening" || phase === "open";
-  const isAnimating = phase === "opening" || phase === "closing";
-
-  return (
-    <div
-      ref={branchRef}
-      role="group"
-      data-tree-branch=""
-      data-state={isExpandedState ? "open" : "closed"}
-      aria-hidden={!isExpandedState || undefined}
-      inert={!isExpandedState || undefined}
-      className={cn(
-        "-mx-1 grid motion-safe:transition-[grid-template-rows,opacity]",
-        isExpandedState
-          ? cn(
-              "grid-rows-[1fr] opacity-100 motion-safe:duration-(--duration-spring-smooth) motion-safe:ease-(--ease-spring-smooth)",
-              phase === "opening" && "motion-safe:starting:grid-rows-[0fr] motion-safe:starting:opacity-0",
-            )
-          : "grid-rows-[0fr] opacity-0 motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-in)",
-      )}
-    >
-      <div role="none" className={cn("flex min-h-0 flex-col gap-0.5 px-1", isAnimating && "overflow-hidden")}>
-        {isExpandedState ? children : (children ?? closingContent)}
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -533,15 +416,7 @@ export function TreeView({
                   className="size-3.5 animate-spin motion-reduce:animate-[spin_6s_linear_infinite]"
                 />
               ) : (
-                <ChevronRight
-                  aria-hidden
-                  className={cn(
-                    "size-3.5 transition-transform motion-reduce:transition-none",
-                    isExpanded
-                      ? "rotate-90 duration-(--duration-spring-smooth) ease-(--ease-spring-smooth)"
-                      : "duration-(--duration-base) ease-(--ease-in)",
-                  )}
-                />
+                <CollapsibleChevron open={isExpanded} direction="right" className="size-3.5" />
               )}
             </button>
           ) : (
@@ -658,9 +533,18 @@ export function TreeView({
         <Fragment key={item.id}>
           {renderTreeRow(item, level, setSize, idx + 1, rowIndex)}
           {item.hasChildren && (
-            <TreeBranch open={branchOpen}>
+            <ExpandablePanel
+              open={branchOpen}
+              keepMounted={false}
+              unmountOnExit
+              preserveContentOnClose
+              role="group"
+              data-tree-branch=""
+              containerClassName="-mx-1"
+              clipClassName="flex flex-col gap-0.5 px-1"
+            >
               {hasLoadedChildren ? renderSubtree(item.id, level + 1) : null}
-            </TreeBranch>
+            </ExpandablePanel>
           )}
         </Fragment>
       );

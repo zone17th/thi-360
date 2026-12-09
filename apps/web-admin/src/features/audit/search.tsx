@@ -6,8 +6,10 @@ import {
   Button,
   Card,
   cn,
+  CollapsibleChevron,
   DetailHeader,
   EmptyState,
+  ExpandablePanel,
   focusRing,
   ListCard,
   PageHeader,
@@ -16,7 +18,6 @@ import {
   type TableProps,
 } from "@thi360/ui";
 import { History, SlidersHorizontal } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import Link from "next/link";
 import { StatusFilterTabs } from "@/components/list-filter/status-filter-tabs";
 import { FilterInput, QuerySelect, formQuery } from "@/components/list-filter/filter-fields";

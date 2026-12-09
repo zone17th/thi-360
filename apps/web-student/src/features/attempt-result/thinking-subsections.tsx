@@ -1,7 +1,6 @@
 "use client";
 
-import { cn, focusRing } from "@thi360/ui";
-import { ChevronDown } from "lucide-react";
+import { cn, CollapsibleChevron, ExpandablePanel, focusRing } from "@thi360/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { AttemptResultVactSubsection } from "./api";
@@ -37,17 +36,11 @@ export function ThinkingSubsections({
         )}
       >
         <span>{expanded ? t("collapseSubsections") : t("expandSubsections")}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-4 shrink-0 transition-transform duration-(--duration-spring-smooth) ease-(--ease-spring-smooth) motion-reduce:transition-none",
-            expanded && "rotate-180",
-          )}
-        />
+        <CollapsibleChevron open={expanded} className="size-4" />
       </button>
 
-      {expanded && (
-        <div className="student-expand-grid">
+      <ExpandablePanel open={expanded} keepMounted={false} unmountOnExit>
+        {() => (
           <ul id={panelId} className="flex flex-col gap-2">
             {subsections.map((sub, index) => {
               const label = isLogicDataSubsection(sub, index, subsections.length)
@@ -74,8 +67,8 @@ export function ThinkingSubsections({
               );
             })}
           </ul>
-        </div>
-      )}
+        )}
+      </ExpandablePanel>
     </div>
   );
 }

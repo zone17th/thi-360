@@ -10,7 +10,6 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,7 +19,9 @@ import {
   Badge,
   Button,
   Card,
+  CollapsibleChevron,
   EmptyState,
+  ExpandablePanel,
   FormField,
   Input,
   ListCard,

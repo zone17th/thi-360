@@ -2,10 +2,9 @@
 import { useId, useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getReportDictionary, ReportHttpError } from "@thi360/api-client";
-import { Button, Card, DetailHeader, NavTabs, NavTab, PageHeader } from "@thi360/ui";
+import { Button, Card, CollapsibleChevron, DetailHeader, ExpandablePanel, NavTabs, NavTab, PageHeader } from "@thi360/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, Printer, SlidersHorizontal } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/features/session/session-provider";

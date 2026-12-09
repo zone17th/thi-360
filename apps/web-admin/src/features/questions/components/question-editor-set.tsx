@@ -1,12 +1,11 @@
 "use client";
 
 import { questionHtmlText, RichTextView } from "@thi360/ui/rich-text";
-import { Button, Chip, cn, FormField, IconButton, Label } from "@thi360/ui";
+import { Button, Chip, cn, CollapsibleChevron, ExpandablePanel, FormField, IconButton, Label } from "@thi360/ui";
 import { Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { get, useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import type { ContentReference } from "@/features/content/types";
 import { useListFlip } from "@/lib/motion";
 import { emptyChild, type EditorChild, type QuestionEditorValues } from "../editor-form";

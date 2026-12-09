@@ -8,8 +8,10 @@ import {
   Checkbox,
   Chip,
   cn,
+  CollapsibleChevron,
   ConfirmDialog,
   EmptyState,
+  ExpandablePanel,
   focusRing,
   Label,
   ListCard,
@@ -22,7 +24,6 @@ import {
 } from "@thi360/ui";
 import { pickName } from "@thi360/web-kit/i18n";
 import { ClipboardList, Plus, RotateCcw } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { Can } from "@/features/session/can";

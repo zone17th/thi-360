@@ -66,6 +66,12 @@ export {
   DropdownMenuTrigger,
 } from "./components/dropdown-menu";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
+export {
+  CollapsibleChevron,
+  ExpandablePanel,
+  type CollapsibleChevronProps,
+  type ExpandablePanelProps,
+} from "./components/expandable-panel";
 export { LiveStatus, type LiveStatusProps } from "./components/live-status";
 export {
   FormField,

@@ -5,12 +5,14 @@ import {
   Button,
   Checkbox,
   cn,
+  CollapsibleChevron,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  ExpandablePanel,
   FormField,
   IconButton,
   Input,
@@ -18,7 +20,6 @@ import {
   Skeleton,
 } from "@thi360/ui";
 import { CircleMinus, Info, Search } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import {

@@ -5,7 +5,9 @@ import {
   Badge,
   Button,
   Card,
+  CollapsibleChevron,
   EmptyState,
+  ExpandablePanel,
   IconButton,
   ListCard,
   LiveStatus,
@@ -19,7 +21,6 @@ import {
   type TableCards,
 } from "@thi360/ui";
 import { ArrowRight, ClipboardCheck, Eye, Info, LoaderCircle, RefreshCw, SearchCheck, TriangleAlert } from "lucide-react";
-import { CollapsibleChevron, ExpandablePanel } from "@/components/motion/expandable-panel";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { createContext, Fragment, type RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";

@@ -159,11 +159,13 @@ describe("Chuyển động bộ câu hỏi (UNI-3092)", () => {
     const toggle = screen.getByRole("button", { name: /Xem toàn bộ bài viết/i });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     const chevron = toggle.querySelector("svg");
-    expect(chevron?.getAttribute("class")).toContain("duration-(--duration-spring-smooth)");
+    expect(chevron?.getAttribute("class")).toContain("duration-(--duration-base)");
+    expect(chevron?.getAttribute("class")).toContain("ease-(--ease-in)");
     expect(chevron?.getAttribute("class")).toContain("motion-reduce:transition-none");
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(chevron?.getAttribute("class")).toContain("duration-(--duration-spring-smooth)");
     expect(chevron?.getAttribute("class")).toContain("rotate-180");
   });
 

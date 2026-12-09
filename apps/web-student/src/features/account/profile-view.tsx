@@ -6,6 +6,7 @@ import {
   Button,
   cn,
   EmptyState,
+  ExpandablePanel,
   FormField,
   Input,
   LiveStatus,
@@ -661,16 +662,15 @@ function EmailSection({
         </Button>
       </div>
 
-      {changing && (
-        <div className="student-expand-grid">
-          <div>
-            <form
-              id={changeId}
-              noValidate
-              aria-labelledby={`${changeId}-title`}
-              onSubmit={changeForm.handleSubmit(onChangeSubmit)}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
-            >
+      <ExpandablePanel open={changing} keepMounted={false} unmountOnExit>
+        {() => (
+          <form
+            id={changeId}
+            noValidate
+            aria-labelledby={`${changeId}-title`}
+            onSubmit={changeForm.handleSubmit(onChangeSubmit)}
+            className="flex flex-col gap-3 rounded-lg border border-border bg-page p-4"
+          >
           <h3 id={`${changeId}-title`} className="text-title font-semibold text-text">
             {t("changeTitle")}
           </h3>
@@ -725,10 +725,9 @@ function EmailSection({
           {secondsLeft > 0 && secondsLeft < LONG_COOLDOWN_SECONDS && (
             <p className="text-body text-text-muted tabular-nums">{t("sendCodeIn", { time: formatClock(secondsLeft) })}</p>
           )}
-            </form>
-          </div>
-        </div>
-      )}
+          </form>
+        )}
+      </ExpandablePanel>
 
       {profile.pendingEmail && (
         <form

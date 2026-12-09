@@ -92,16 +92,6 @@ body {
   }
 }
 
-.student-expand-grid {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.student-expand-grid > * {
-  min-height: 0;
-  overflow: hidden;
-}
-
 .student-list-item {
   display: grid;
   grid-template-rows: 1fr;
@@ -162,10 +152,6 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .student-fade-in {
     animation: student-fade-in var(--duration-fast) var(--ease-out) backwards;
-  }
-
-  .student-expand-grid {
-    animation: student-expand-in var(--duration-spring-smooth) var(--ease-spring-smooth) backwards;
   }
 
   .student-list-item {
