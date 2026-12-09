@@ -1024,7 +1024,10 @@ class AttemptFreeNavigationIT extends AbstractIntegrationTest {
         JsonNode abortedState = getState(uFail, aFailId);
         assertThat(abortedState.path("retryable").asBoolean()).isTrue();
 
-        // 2) Valid audio file: opens ALL 3 FREE parts with shared deadline and IDLE play row linked to Part 2.
+        // 2) Valid audio file: remove step 1's broken-audio question from the READY pool first so the real solver
+        //    cannot draw it into slots 1..N of Part 2 while step 2 only stubs one slot with validAudioQId.
+        AttemptTestFixtures.cleanupSyntheticQuestions(jdbc, List.of(missingAudioQId));
+        createdQuestionIds.remove(missingAudioQId);
         Mockito.reset(paperSolverPort);
         var validAsset = audioAssetFixture.createFromAudioResource("silence-30s-cbr.mp3");
         UUID validAssetId = validAsset.assetId();
@@ -1506,7 +1509,12 @@ class AttemptFreeNavigationIT extends AbstractIntegrationTest {
                             GeneratedSection firstSection = lastPart.sections().getFirst();
                             GeneratedGroup firstGroup = firstSection.groups().getFirst();
                             List<GeneratedQuestion> replacedQs = new ArrayList<>(firstGroup.questions());
-                            replacedQs.set(0, new GeneratedQuestion(audioQuestionId, 1));
+                            boolean alreadySelected =
+                                    replacedQs.stream()
+                                            .anyMatch(q -> audioQuestionId.equals(q.questionId()));
+                            if (!alreadySelected) {
+                                replacedQs.set(0, new GeneratedQuestion(audioQuestionId, 1));
+                            }
                             List<GeneratedGroup> updatedGroups = new ArrayList<>(firstSection.groups());
                             updatedGroups.set(
                                     0,
