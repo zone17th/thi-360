@@ -63,3 +63,33 @@ it("records the return path on primary Link click without relying on document.re
   expect(screen.getByRole("link",{name:"Back"})).toHaveAttribute("href","/orders/DH-42");
  } finally {ref.mockRestore();}
 });
+
+it("records the filtered support return path for order and attempt sources on primary Link click without referrer",()=>{
+ const ticket="a2345678-1234-4567-8901-112233445566";
+ const context=new URLSearchParams({supportTicket:ticket,queue:"code="+ticket});
+ const ref=vi.spyOn(document,"referrer","get").mockReturnValue("");
+ current.search=context.toString()+"&extra=ignored";
+ rights.add("SUPPORT.VIEW");
+ function Probe({path}:{path:string}){
+  const verified=useReturnPath(path,"viewer-a");
+  return verified?<a href={verified}>Back</a>:null;
+ }
+ try {
+  for(const [source,expected] of [
+   [{kind:"order",code:"DH-42"} as const,"/orders/DH-42?"+context],
+   [{kind:"attempt",id:"attempt-71"} as const,"/attempts/attempt-71?"+context],
+  ] as const){
+   clearReturnSource();
+   history.replaceState(null,"","/");
+   sessionStorage.clear();
+   const entry=render(<SourceJournalEntry source={source}/>);
+   const link=screen.getByRole("link");
+   expect(new URL(link.getAttribute("href")!,location.origin).searchParams.get("returnTo")).toBe(expected);
+   fireEvent.click(link);
+   entry.unmount();
+   const probe=render(<Probe path={expected}/>);
+   expect(screen.getByRole("link",{name:"Back"})).toHaveAttribute("href",expected);
+   probe.unmount();
+  }
+ } finally {current.search="";rights.delete("SUPPORT.VIEW");ref.mockRestore();}
+});

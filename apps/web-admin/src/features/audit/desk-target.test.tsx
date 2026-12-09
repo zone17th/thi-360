@@ -332,3 +332,70 @@ it.each([
     }
   },
 );
+
+it("preserves filtered order and attempt return sources across Link clicks, intermediate re-renders, and pagination without referrer", async () => {
+  const ticketId = "a2345678-1234-4567-8901-112233445566";
+  const context = new URLSearchParams({ supportTicket: ticketId, queue: `code=${ticketId}` });
+  const ref = vi.spyOn(document, "referrer", "get").mockReturnValue("");
+  mocks.session.mockResolvedValue({
+    id: "viewer-a",
+    permissions: ["AUDIT.VIEW"],
+  });
+  mocks.list.mockResolvedValue({
+    items: [],
+    totalItems: 45,
+    size: 20,
+    page: 0,
+  });
+  try {
+    for (const { source, query } of [
+      {
+        source: `/orders/DH-42?${context}`,
+        query: new URLSearchParams({ orderCode: "DH-42", returnTo: `/orders/DH-42?${context}` }),
+      },
+      {
+        source: `/attempts/attempt-71?${context}`,
+        query: new URLSearchParams({
+          targetType: "ATTEMPT",
+          targetId: "attempt-71",
+          returnTo: `/attempts/attempt-71?${context}`,
+        }),
+      },
+    ]) {
+      clearReturnSource();
+      history.replaceState(null, "", `/audit?${query}`);
+      sessionStorage.clear();
+      rememberReturnSource(source);
+
+      const client = new QueryClient();
+      const first = render(
+        <QueryClientProvider client={client}>
+          <Search search={query.toString()} />
+        </QueryClientProvider>,
+        "vi",
+      );
+      expect(await screen.findByRole("link", { name: "Quay lại" })).toHaveAttribute("href", source);
+
+      // Arm pendingSource via Next page click, then trigger a re-render before the new history entry commits.
+      const nextLink = await screen.findByRole("link", { name: "Trang tiếp" });
+      const nextUrl = new URL(nextLink.getAttribute("href")!, location.origin);
+      expect(nextUrl.searchParams.get("returnTo")).toBe(source);
+      fireEvent.click(nextLink);
+      fireEvent.click(screen.getByRole("button", { name: "Bộ lọc khác" }));
+      first.unmount();
+
+      // New history entry after client-side navigation must still show the exact filtered return link.
+      history.replaceState(null, "", nextUrl.pathname + nextUrl.search);
+      const second = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <Search search={nextUrl.searchParams.toString()} />
+        </QueryClientProvider>,
+        "vi",
+      );
+      expect(await screen.findByRole("link", { name: "Quay lại" })).toHaveAttribute("href", source);
+      second.unmount();
+    }
+  } finally {
+    ref.mockRestore();
+  }
+});

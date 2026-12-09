@@ -87,14 +87,17 @@ export function useReturnPath(path: string | null, scope: string) {
 
   useEffect(() => {
     if (verified) {
-      if (history.state?.journalSource !== marker) {
+      const needsStamp = history.state?.journalSource !== marker;
+      if (needsStamp) {
         history.replaceState({ ...history.state, journalSource: marker }, "");
       }
       if (sessionStorage.getItem(sourceKey) !== marker) {
         sessionStorage.setItem(sourceKey, marker);
       }
-    }
-    if (pendingSource) {
+      if (needsStamp && pendingSource) {
+        pendingSource = null;
+      }
+    } else if (pendingSource) {
       pendingSource = null;
     }
   });

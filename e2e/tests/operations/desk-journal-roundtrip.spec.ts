@@ -46,6 +46,7 @@ test(title, async ({page}, info) => {
     await page.goto("/support?code="+source.ticket);
     const row = page.getByRole("link",{name:source.ticket,exact:true});
     await row.click();
+    await expect(page).toHaveURL(u => u.pathname === "/support/"+source.ticket && u.searchParams.get("code") === source.ticket);
     const ticketUrl = page.url();
     const detail = page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/admin"+source.path);
     await page.getByRole("link",{name:source.link}).click();
@@ -54,6 +55,7 @@ test(title, async ({page}, info) => {
     if (source.kind === "attempt") {
       expect(await response.json()).toMatchObject({attemptId:f.attempt.id,grantId:f.attempt.grant});
     }
+    await expect(page).toHaveURL(u => u.pathname === source.path && u.searchParams.get("supportTicket") === source.ticket);
     const business = new URL(page.url());
     expect(business.pathname).toBe(source.path);
     expect(business.searchParams.get("supportTicket")).toBe(source.ticket);
