@@ -1,5 +1,6 @@
 package vn.unicom.thi360.core.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 
 object ListDetailTestTags {
@@ -61,7 +63,9 @@ fun <T> ListDetailLayout(
                 listContent()
             }
             VerticalDivider(color = Thi360Theme.colors.border)
-            Box(
+            Crossfade(
+                targetState = selected,
+                animationSpec = Thi360Motion.fast(),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -72,9 +76,10 @@ fun <T> ListDetailLayout(
                             ListDetailTestTags.EMPTY_DETAIL
                         },
                     ),
-            ) {
-                if (selected != null) {
-                    detail(selected)
+                label = "list_detail_pane_crossfade",
+            ) { targetSelected ->
+                if (targetSelected != null) {
+                    detail(targetSelected)
                 } else {
                     emptyDetail()
                 }

@@ -68,6 +68,7 @@ import vn.unicom.thi360.core.session.SessionManager
 import vn.unicom.thi360.core.session.SessionState
 import vn.unicom.thi360.core.session.SignOutReason
 import vn.unicom.thi360.core.theme.BrandPalette
+import vn.unicom.thi360.core.theme.Thi360Motion
 import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.feature.account.AccountDeletionGateway
@@ -557,9 +558,14 @@ internal fun AppSessionContent(
                     .background(Thi360Theme.colors.bgPage)
                     .windowInsetsPadding(WindowInsets.safeDrawing),
             ) {
+                val reducedMotion = Thi360Theme.reducedMotion
                 NavHost(
                     navController = authNavController,
                     startDestination = initialAuthRoute,
+                    enterTransition = { Thi360Motion.screenEnterTransition(reducedMotion) },
+                    exitTransition = { Thi360Motion.screenExitTransition(reducedMotion) },
+                    popEnterTransition = { Thi360Motion.screenPopEnterTransition(reducedMotion) },
+                    popExitTransition = { Thi360Motion.screenPopExitTransition(reducedMotion) },
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     composable(LoginRoutes.LOGIN) {
@@ -991,10 +997,51 @@ fun AppNavHost(
     legalRepository: LegalRepository? = null,
 ) {
     val showCompactBrandHeader = navLayout == NavLayout.BottomBar
+    val reducedMotion = Thi360Theme.reducedMotion
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        enterTransition = {
+            val isCrossTab = initialState.destination.shellDestination() != targetState.destination.shellDestination()
+            val involvesAttempt = initialState.destination.shellDestination() == null ||
+                targetState.destination.shellDestination() == null
+            if (isCrossTab || involvesAttempt) {
+                Thi360Motion.calmFadeEnter()
+            } else {
+                Thi360Motion.screenEnterTransition(reducedMotion)
+            }
+        },
+        exitTransition = {
+            val isCrossTab = initialState.destination.shellDestination() != targetState.destination.shellDestination()
+            val involvesAttempt = initialState.destination.shellDestination() == null ||
+                targetState.destination.shellDestination() == null
+            if (isCrossTab || involvesAttempt) {
+                Thi360Motion.calmFadeExit()
+            } else {
+                Thi360Motion.screenExitTransition(reducedMotion)
+            }
+        },
+        popEnterTransition = {
+            val isCrossTab = initialState.destination.shellDestination() != targetState.destination.shellDestination()
+            val involvesAttempt = initialState.destination.shellDestination() == null ||
+                targetState.destination.shellDestination() == null
+            if (isCrossTab || involvesAttempt) {
+                Thi360Motion.calmFadeEnter()
+            } else {
+                Thi360Motion.screenPopEnterTransition(reducedMotion)
+            }
+        },
+        popExitTransition = {
+            val isCrossTab = initialState.destination.shellDestination() != targetState.destination.shellDestination()
+            val involvesAttempt = initialState.destination.shellDestination() == null ||
+                targetState.destination.shellDestination() == null
+            if (isCrossTab || involvesAttempt) {
+                Thi360Motion.calmFadeExit()
+            } else {
+                Thi360Motion.screenPopExitTransition(reducedMotion)
+            }
+        },
         modifier = modifier,
     ) {
         navigation(

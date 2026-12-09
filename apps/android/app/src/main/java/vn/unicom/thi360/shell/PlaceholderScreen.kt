@@ -19,10 +19,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import vn.unicom.thi360.core.ui.Thi360SlidingSegmentedRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -117,14 +117,6 @@ private fun AccountPreferencesColumn(
     val colors = Thi360Theme.colors
     val selectedLocale = preferences.effectiveLocale
     val selectedMode = Thi360Theme.themeMode
-    val buttonColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = colors.primaryContainer,
-        activeContentColor = colors.primaryText,
-        activeBorderColor = colors.borderStrong,
-        inactiveContainerColor = colors.bgSurface,
-        inactiveContentColor = colors.textSecondary,
-        inactiveBorderColor = colors.border,
-    )
 
     Column(
         modifier = modifier,
@@ -159,7 +151,17 @@ private fun AccountPreferencesColumn(
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.text,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            Thi360SlidingSegmentedRow(
+                selectedIndex = if (selectedLocale == AppLocale.VI) 0 else 1,
+                segmentCount = 2,
+                activeContainerColor = colors.primaryContainer,
+                inactiveContainerColor = colors.bgSurface,
+                activeContentColor = colors.primaryText,
+                inactiveContentColor = colors.textSecondary,
+                activeBorderColor = colors.borderStrong,
+                inactiveBorderColor = colors.border,
+                modifier = Modifier.fillMaxWidth(),
+            ) { buttonColors ->
                 SegmentedButton(
                     selected = selectedLocale == AppLocale.VI,
                     onClick = { onSelectLocale(AppLocale.VI) },
@@ -189,7 +191,17 @@ private fun AccountPreferencesColumn(
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.text,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            Thi360SlidingSegmentedRow(
+                selectedIndex = if (selectedMode == ThemeMode.LIGHT) 0 else 1,
+                segmentCount = 2,
+                activeContainerColor = colors.primaryContainer,
+                inactiveContainerColor = colors.bgSurface,
+                activeContentColor = colors.primaryText,
+                inactiveContentColor = colors.textSecondary,
+                activeBorderColor = colors.borderStrong,
+                inactiveBorderColor = colors.border,
+                modifier = Modifier.fillMaxWidth(),
+            ) { buttonColors ->
                 SegmentedButton(
                     selected = selectedMode == ThemeMode.LIGHT,
                     onClick = { onSelectThemeMode(ThemeMode.LIGHT) },
