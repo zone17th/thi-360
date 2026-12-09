@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,7 @@ import vn.unicom.thi360.core.ui.LoadFailureKind
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.core.ui.LoadStateView
 import vn.unicom.thi360.core.ui.LocalShellWidth
+import vn.unicom.thi360.core.ui.MotionValueRef
 import vn.unicom.thi360.core.ui.ShellWidth
 import vn.unicom.thi360.core.ui.StaleBanner
 import vn.unicom.thi360.core.ui.Thi360Button
@@ -102,11 +104,12 @@ fun ResultScreen(
 
         val serverErrorTitle = stringResource(R.string.result_errorTitle)
         val serverErrorDescription = stringResource(R.string.result_errorDescription)
-        var lastLoaded by remember { mutableStateOf<LoadState.Loaded<AttemptResultResponse>?>(null) }
-        var lastFailed by remember { mutableStateOf<LoadState.Failed?>(null) }
+        var scoreCountUpDone by rememberSaveable(uiState.attemptId) { mutableStateOf(false) }
+        val lastLoaded = remember { MotionValueRef<LoadState.Loaded<AttemptResultResponse>?>(null) }
+        val lastFailed = remember { MotionValueRef<LoadState.Failed?>(null) }
         when (val load = uiState.loadState) {
-            is LoadState.Loaded -> lastLoaded = load
-            is LoadState.Failed -> lastFailed = load
+            is LoadState.Loaded -> lastLoaded.value = load
+            is LoadState.Failed -> lastFailed.value = load
             LoadState.Loading, LoadState.Empty -> Unit
         }
         val loadPhase = when (uiState.loadState) {
@@ -147,7 +150,7 @@ fun ResultScreen(
                 }
 
                 1 -> {
-                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed
+                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed.value
                     if (load != null) {
                         when {
                             load.kind is LoadFailureKind.NotFound -> {
@@ -186,7 +189,7 @@ fun ResultScreen(
                 2 -> Unit
 
                 3 -> {
-                    val load = (uiState.loadState as? LoadState.Loaded) ?: lastLoaded
+                    val load = (uiState.loadState as? LoadState.Loaded) ?: lastLoaded.value
                     if (load != null) {
                         val result = load.value
                         Column(
@@ -268,6 +271,8 @@ fun ResultScreen(
                                                 ResultTotalScoreCard(
                                                     result = result,
                                                     attemptKey = uiState.attemptId,
+                                                    scoreCountUpDone = scoreCountUpDone,
+                                                    onScoreCountUpFinished = { scoreCountUpDone = true },
                                                 )
                                             }
                                         }
@@ -734,6 +739,8 @@ private fun ResultGradingErrorSection(
 private fun ResultTotalScoreCard(
     result: AttemptResultResponse,
     attemptKey: String,
+    scoreCountUpDone: Boolean,
+    onScoreCountUpFinished: () -> Unit,
 ) {
     val colors = Thi360Theme.colors
     val statusColors = Thi360Theme.statusColors
@@ -798,6 +805,8 @@ private fun ResultTotalScoreCard(
                 val animatedScore = rememberAnimatedScoreValue(
                     targetScore = resolvedScore.score,
                     attemptKey = attemptKey,
+                    alreadyAnimated = scoreCountUpDone,
+                    onAnimationFinished = onScoreCountUpFinished,
                 )
                 val scoreFormatted = ResultFormat.formatScore(animatedScore, locale)
                 val maxFormatted = resolvedScore.max?.let { ResultFormat.formatScore(it, locale) }

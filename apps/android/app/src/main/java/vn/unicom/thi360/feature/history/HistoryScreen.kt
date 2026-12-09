@@ -50,6 +50,7 @@ import vn.unicom.thi360.core.ui.Thi360PopInVisibility
 import vn.unicom.thi360.core.ui.Thi360TextButton as TextButton
 import vn.unicom.thi360.core.ui.thi360AnimateItem
 import vn.unicom.thi360.core.ui.thi360ChevronRotation
+import vn.unicom.thi360.core.ui.thi360DialogEnter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -538,7 +539,8 @@ private fun SearchFilterField(
     onSearchSubmit: () -> Unit,
 ) {
     val colors = Thi360Theme.colors
-    var everHadQuery by remember { mutableStateOf(query.isNotEmpty()) }
+    val initialNonEmpty = remember { query.isNotEmpty() }
+    var everHadQuery by remember { mutableStateOf(initialNonEmpty) }
     LaunchedEffect(query) {
         if (query.isNotEmpty()) {
             everHadQuery = true
@@ -574,6 +576,7 @@ private fun SearchFilterField(
                 {
                     Thi360PopInVisibility(
                         visible = query.isNotEmpty(),
+                        animateOnInitialAppear = !initialNonEmpty,
                         label = "history_search_clear_pop",
                     ) {
                         IconButton(
@@ -927,7 +930,9 @@ private fun HistoryDatePickerModal(
                 Text(text = stringResource(R.string.history_filters_dateCancel))
             }
         },
-        modifier = Modifier.testTag(HistoryTestTags.DATE_PICKER_DIALOG),
+        modifier = Modifier
+            .thi360DialogEnter()
+            .testTag(HistoryTestTags.DATE_PICKER_DIALOG),
     ) {
         DatePicker(state = pickerState)
     }

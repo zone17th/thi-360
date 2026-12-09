@@ -5,7 +5,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,10 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,11 +73,11 @@ import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.LoadFailureKind
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.core.ui.LoadStateView
+import vn.unicom.thi360.core.ui.MotionValueRef
 import vn.unicom.thi360.core.ui.Thi360Button
 import vn.unicom.thi360.core.ui.Thi360IconButton
 import vn.unicom.thi360.core.ui.Thi360OutlinedButton
 import vn.unicom.thi360.core.ui.thi360AnimateItem
-import vn.unicom.thi360.core.ui.thi360PressScale
 import vn.unicom.thi360.feature.question.model.ItemOutcome
 import vn.unicom.thi360.feature.question.model.QuestionItem
 import vn.unicom.thi360.feature.question.model.ReviewLevel
@@ -132,11 +129,11 @@ fun ReviewScreen(
             )
         }
 
-        var lastLoaded by remember { mutableStateOf<LoadState.Loaded<ReviewModel>?>(null) }
-        var lastFailed by remember { mutableStateOf<LoadState.Failed?>(null) }
+        val lastLoaded = remember { MotionValueRef<LoadState.Loaded<ReviewModel>?>(null) }
+        val lastFailed = remember { MotionValueRef<LoadState.Failed?>(null) }
         when (val load = uiState.loadState) {
-            is LoadState.Loaded -> lastLoaded = load
-            is LoadState.Failed -> lastFailed = load
+            is LoadState.Loaded -> lastLoaded.value = load
+            is LoadState.Failed -> lastFailed.value = load
             LoadState.Loading, LoadState.Empty -> Unit
         }
         val loadPhase = when (uiState.loadState) {
@@ -177,7 +174,7 @@ fun ReviewScreen(
                 }
 
                 1 -> {
-                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed
+                    val load = (uiState.loadState as? LoadState.Failed) ?: lastFailed.value
                     if (load != null) {
                         when {
                             load.kind is LoadFailureKind.Forbidden -> {
@@ -229,7 +226,7 @@ fun ReviewScreen(
                 2 -> Unit
 
                 3 -> {
-                    val model = ((uiState.loadState as? LoadState.Loaded) ?: lastLoaded)?.value
+                    val model = ((uiState.loadState as? LoadState.Loaded) ?: lastLoaded.value)?.value
                     if (model != null) {
                         ReviewLoadedBody(
                             model = model,
@@ -547,7 +544,6 @@ private fun ReviewPartTabs(
                         animationSpec = Thi360Motion.fast(),
                         label = "review_part_tab_text",
                     )
-                    val interactionSource = remember { MutableInteractionSource() }
 
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -557,15 +553,10 @@ private fun ReviewPartTabs(
                             color = tabBorder,
                         ),
                         modifier = Modifier
-                            .thi360PressScale(interactionSource = interactionSource)
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .semantics { selected = isSelected }
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                                role = Role.Tab,
-                            ) { onSelectPart(index) }
+                            .clickable(role = Role.Tab) { onSelectPart(index) }
                             .testTag(ReviewTestTags.partTab(index)),
                     ) {
                         Row(

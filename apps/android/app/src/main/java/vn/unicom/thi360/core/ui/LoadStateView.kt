@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,11 +66,11 @@ fun <T> LoadStateView(
     content: @Composable (T) -> Unit,
 ) {
     val colors = Thi360Theme.colors
-    var lastLoaded by remember { mutableStateOf<LoadState.Loaded<T>?>(null) }
-    var lastFailed by remember { mutableStateOf<LoadState.Failed?>(null) }
+    val lastLoaded = remember { MotionValueRef<LoadState.Loaded<T>?>(null) }
+    val lastFailed = remember { MotionValueRef<LoadState.Failed?>(null) }
     when (state) {
-        is LoadState.Loaded -> lastLoaded = state
-        is LoadState.Failed -> lastFailed = state
+        is LoadState.Loaded -> lastLoaded.value = state
+        is LoadState.Failed -> lastFailed.value = state
         LoadState.Loading, LoadState.Empty -> Unit
     }
     val phase = when (state) {
@@ -108,7 +107,7 @@ fun <T> LoadStateView(
             }
 
             LoadStatePhase.LOADED -> {
-                val loaded = (state as? LoadState.Loaded<T>) ?: lastLoaded
+                val loaded = (state as? LoadState.Loaded<T>) ?: lastLoaded.value
                 if (loaded != null) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         Thi360ExpandableSection(
@@ -129,7 +128,7 @@ fun <T> LoadStateView(
             }
 
             LoadStatePhase.FAILED -> {
-                val failed = (state as? LoadState.Failed) ?: lastFailed
+                val failed = (state as? LoadState.Failed) ?: lastFailed.value
                 if (failed != null) {
                     if (failedContent != null) {
                         Box(modifier = Modifier.fillMaxSize()) {

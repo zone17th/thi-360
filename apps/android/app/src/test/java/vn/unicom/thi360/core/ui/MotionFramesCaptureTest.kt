@@ -56,8 +56,8 @@ import vn.unicom.thi360.feature.result.ResultIcons
  * On-demand frame capture test for motion verification (start / mid / end) using
  * `mainClock.autoAdvance = false` + `advanceTimeBy(...)`.
  *
- * Skipped during regular unit/Roborazzi runs unless `-Dthi360.captureMotionFrames=true`
- * is passed, and writes strictly into the external frames directory (never `src/test/snapshots`).
+ * Skipped during regular unit/Roborazzi runs unless `THI360_CAPTURE_MOTION_FRAMES=true`
+ * is passed in the environment, and writes strictly into the external frames directory (never `src/test/snapshots`).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

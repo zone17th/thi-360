@@ -614,3 +614,6 @@ fun rememberAnimatedScoreValue(
         .multiply(BigDecimal.valueOf(fraction.toDouble()))
         .setScale(displayScale, RoundingMode.HALF_UP)
 }
+
+/** Non-snapshot holder for caching the previous phase's payload during a crossfade exit without mutating MutableState in composition. */
+internal class MotionValueRef<T>(var value: T)

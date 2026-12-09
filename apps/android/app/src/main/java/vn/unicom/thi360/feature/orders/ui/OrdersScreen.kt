@@ -33,9 +33,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -61,6 +59,7 @@ import vn.unicom.thi360.core.theme.Thi360Theme
 import vn.unicom.thi360.core.ui.ListDetailLayout
 import vn.unicom.thi360.core.ui.LoadState
 import vn.unicom.thi360.core.ui.LocalShellWidth
+import vn.unicom.thi360.core.ui.MotionValueRef
 import vn.unicom.thi360.core.ui.Thi360AnimatedSnackbarHost
 import vn.unicom.thi360.core.ui.thi360AnimateItem
 import vn.unicom.thi360.core.ui.RefreshableContainer
@@ -297,9 +296,9 @@ private fun OrdersListPane(
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
-            var lastLoaded by remember { mutableStateOf<LoadState.Loaded<List<OrderSummary>>?>(null) }
+            val lastLoaded = remember { MotionValueRef<LoadState.Loaded<List<OrderSummary>>?>(null) }
             when (val ordersState = state.orders) {
-                is LoadState.Loaded -> lastLoaded = ordersState
+                is LoadState.Loaded -> lastLoaded.value = ordersState
                 else -> Unit
             }
             val ordersPhase = when (state.orders) {
@@ -404,7 +403,7 @@ private fun OrdersListPane(
                     }
 
                     3 -> {
-                        val ordersState = (state.orders as? LoadState.Loaded) ?: lastLoaded
+                        val ordersState = (state.orders as? LoadState.Loaded) ?: lastLoaded.value
                         if (ordersState != null) {
                             LazyColumn(
                                 state = listState,
