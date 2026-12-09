@@ -16,7 +16,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import vn.unicom.thi360.attempt.api.SubmitAttemptRequest;
 import vn.unicom.thi360.attempt.application.AttemptGradingService;
 import vn.unicom.thi360.support.LegacyShapeDatabase;
-import vn.unicom.thi360.support.aireference.PublishedAiFeedback;
+import vn.unicom.thi360.support.intake.spi.PublishedAiFeedback;
 import vn.unicom.thi360.support.intake.spi.SupportReferenceSource;
 
 class ExamSupportReferenceIT extends AbstractAttemptDsIT {
@@ -30,7 +30,7 @@ class ExamSupportReferenceIT extends AbstractAttemptDsIT {
         var line = grant(learner, "DS-HSA-PART-MATH-MINI", 1, List.of());
         var attempt = startAndAwaitOpen(learner, UUID.randomUUID().toString(), line.entitlementId(), null);
         UUID id = attempt.getId();
-        assertThat(context.getBeansOfType(PublishedAiFeedback.class)).isEmpty();
+        assertThat(context.getBeansOfType(PublishedAiFeedback.class)).hasSize(1);
         assertThat(attempts.suggestions(learner, 10)).contains(id);
         assertThat(attempts.visibleTo(other, id)).isFalse();
         assertThat(results.suggestions(learner, 10)).isEmpty();
@@ -125,7 +125,7 @@ class ExamSupportReferenceIT extends AbstractAttemptDsIT {
                     .dataSource(ds)
                     .defaultSchema("shared")
                     .schemas("shared", "identity", "catalog", "audit", "classroom", "questionbank",
-                            "exam", "commerce", "attempt", "support", "reporting")
+                            "exam", "commerce", "attempt", "support", "reporting", "ai")
                     .table("flyway_schema_history")
                     .locations("classpath:db/migration")
                     .placeholders(Map.of("auditAppRole", POSTGRES.getUsername()))
