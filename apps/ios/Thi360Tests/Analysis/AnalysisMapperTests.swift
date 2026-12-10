@@ -607,4 +607,149 @@ final class AnalysisMapperTests: XCTestCase {
         XCTAssertTrue(sink2.performAction(for: "result.actions.analysisLink"))
         XCTAssertEqual(capturedFullTarget, AnalysisRouteTarget(kindCode: "HSA"))
     }
+
+    private func loadCr1Fixture(_ filename: String) throws -> Data {
+        let url = ContractFixtureLoader.repoRootURL
+            .appendingPathComponent("contracts/fixtures/cr1/\(filename)")
+        return try Data(contentsOf: url)
+    }
+
+    func testCr1AllAnalysisAndCommentaryFixturesDecodeWithSignedTrendAndLegacyCompatibility() throws {
+        let decoder = JSONDecoder()
+
+        let subjectEnough = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-enough.json"))
+        XCTAssertEqual(subjectEnough.ruleVersion, 2)
+        XCTAssertEqual(subjectEnough.level?.code, .average)
+        XCTAssertEqual(subjectEnough.level?.rate ?? -1, 0.6266666666666667, accuracy: 0.0001)
+        XCTAssertEqual(subjectEnough.questionTypeStats.count, 4)
+        XCTAssertEqual(subjectEnough.questionTypeStats[1].questionType, "SINGLE_CHOICE")
+        XCTAssertEqual(subjectEnough.questionTypeStats[1].level.code, .fair)
+        XCTAssertEqual(subjectEnough.questionTypeStats[2].label?.code, .needsWork)
+        XCTAssertEqual(subjectEnough.questionTypeStats[3].level.code, .notEnough)
+        XCTAssertEqual(subjectEnough.questionTypeStats[3].missingQuestions, 4)
+        XCTAssertEqual(subjectEnough.difficultyStats.count, 5)
+        XCTAssertEqual(subjectEnough.difficultyStats[1].levelCode, "TH")
+        XCTAssertEqual(subjectEnough.difficultyStats[1].level.code, .fair)
+        XCTAssertEqual(subjectEnough.difficultyStats[2].level.code, .notEnough)
+        XCTAssertEqual(subjectEnough.difficultyStats[4].levelCode, "UNASSIGNED")
+        XCTAssertEqual(subjectEnough.stability?.code, .variable)
+        XCTAssertEqual(subjectEnough.stability?.stdDevPoints, 11.2)
+        XCTAssertEqual(subjectEnough.trend?.code, .improving)
+        XCTAssertEqual(subjectEnough.trend?.deltaPoints, 20.0)
+        XCTAssertEqual(subjectEnough.focusItems.first?.level?.code, .veryWeak)
+        XCTAssertEqual(subjectEnough.focusItems.first?.practicePlan?.kind, .practice)
+        XCTAssertEqual(subjectEnough.focusItems.first?.practicePlan?.questionCount, 10)
+        XCTAssertEqual(subjectEnough.focusItems.first?.practicePlan?.levelCode, "TH")
+        XCTAssertEqual(subjectEnough.focusItems.first?.practicePlan?.questionTypes, ["SHORT_ANSWER"])
+        XCTAssertEqual(subjectEnough.strengthItems.first?.level?.code, .good)
+
+        let topicFair = try XCTUnwrap(subjectEnough.topicStats.first)
+        XCTAssertEqual(topicFair.level?.code, .fair)
+        XCTAssertEqual(
+            AnalysisFormat.formatLevelChipText(try XCTUnwrap(topicFair.level), includeInterval: true, locale: .vi),
+            "Khá · 72% (khoảng 52–86%)"
+        )
+        XCTAssertEqual(
+            AnalysisFormat.formatPracticePlan(try XCTUnwrap(subjectEnough.focusItems.first?.practicePlan), locale: .vi),
+            "10 câu · Thông hiểu · Trả lời ngắn"
+        )
+
+        let missingStrand = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-missing-strand.json"))
+        XCTAssertEqual(missingStrand.level?.code, .notEnough)
+        XCTAssertNil(missingStrand.level?.rate)
+        XCTAssertEqual(missingStrand.practicePlan?.kind, .fillGap)
+        XCTAssertEqual(missingStrand.practicePlan?.missingStrands.first?.name, "Hình học")
+        XCTAssertEqual(missingStrand.practicePlan?.missingStrands.first?.missingCount, 2)
+        XCTAssertEqual(missingStrand.subjectStats.first?.practiceStatus, .notEnoughSample)
+        XCTAssertEqual(missingStrand.stability?.code, .steady)
+        XCTAssertEqual(missingStrand.trend?.code, .notEnough)
+        XCTAssertNil(missingStrand.trend?.deltaPoints)
+        let strandPlanText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(missingStrand.practicePlan), locale: .vi))
+        XCTAssertTrue(strandPlanText.contains("Hình học") && strandPlanText.contains("2"))
+        XCTAssertFalse(strandPlanText.contains("0 câu"))
+
+        let coverageUnknown = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-coverage-unknown.json"))
+        XCTAssertEqual(coverageUnknown.practicePlan?.kind, .fillGap)
+        XCTAssertEqual(coverageUnknown.practicePlan?.coverageUnknown, true)
+        let coveragePlanText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(coverageUnknown.practicePlan), locale: .vi))
+        XCTAssertTrue(coveragePlanText.lowercased().contains("độ phủ"))
+        XCTAssertFalse(coveragePlanText.contains("0"))
+
+        let topicMissing = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-enough-topic-missing.json"))
+        XCTAssertEqual(topicMissing.level?.code, .fair)
+        XCTAssertEqual(topicMissing.focusItems.first?.practicePlan?.questionCount, 10)
+        XCTAssertNil(topicMissing.focusItems.first?.practicePlan?.levelCode)
+        XCTAssertEqual(
+            AnalysisFormat.formatPracticePlan(try XCTUnwrap(topicMissing.focusItems.first?.practicePlan), locale: .vi),
+            "10 câu"
+        )
+        XCTAssertEqual(topicMissing.topicStats.first?.practicePlan?.missingQuestions, 7)
+        let topicFillText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(topicMissing.topicStats.first?.practicePlan), locale: .vi))
+        XCTAssertTrue(topicFillText.contains("7"))
+        XCTAssertFalse(topicFillText.contains("0 câu"))
+
+        let examEnough = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("exam-enough.json"))
+        XCTAssertEqual(examEnough.examLevel?.level.code, .fair)
+        XCTAssertTrue(examEnough.examLevel?.missingSubjects.isEmpty == true)
+        XCTAssertEqual(
+            AnalysisFormat.formatLevelChipText(try XCTUnwrap(examEnough.examLevel?.level), includeInterval: false, locale: .vi),
+            "Khá · 69%"
+        )
+        XCTAssertEqual(examEnough.stability?.code, .erratic)
+        XCTAssertEqual(examEnough.stability?.stdDevPoints, 24.2)
+        XCTAssertEqual(examEnough.trend?.code, .flat)
+        XCTAssertEqual(examEnough.trend?.deltaPoints, -1.0)
+
+        let examMissing = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("exam-missing-subject.json"))
+        XCTAssertEqual(examMissing.examLevel?.level.code, .notEnough)
+        XCTAssertEqual(examMissing.examLevel?.missingSubjects.count, 1)
+        XCTAssertEqual(examMissing.examLevel?.missingSubjects.first?.code, "VAN")
+        XCTAssertEqual(examMissing.examLevel?.missingSubjects.first?.reason, .notPracticed)
+
+        let examTwoMissing = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("exam-two-subjects-missing.json"))
+        XCTAssertEqual(examTwoMissing.examLevel?.missingSubjects.count, 2)
+        XCTAssertEqual(examTwoMissing.subjectStats[0].practicePlan?.missingQuestions, 10)
+        XCTAssertEqual(examTwoMissing.subjectStats[1].practicePlan?.missingAttempts, 1)
+        XCTAssertEqual(examTwoMissing.trend?.deltaPoints, -2.2)
+
+        let decliningExtreme = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("trend-declining-extreme.json"))
+        XCTAssertEqual(decliningExtreme.stability?.code, .erratic)
+        XCTAssertEqual(decliningExtreme.stability?.stdDevPoints, 50.0)
+        XCTAssertEqual(decliningExtreme.trend?.code, .declining)
+        XCTAssertEqual(decliningExtreme.trend?.deltaPoints, -100.0)
+        let decliningText = AnalysisFormat.formatTrendLine(try XCTUnwrap(decliningExtreme.trend), locale: .vi)
+        XCTAssertTrue(decliningText.contains("−100") || decliningText.contains("-100"), "Expected negative sign in \(decliningText)")
+
+        let noAttempts = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("no-attempts.json"))
+        XCTAssertTrue(noAttempts.isEmpty)
+        XCTAssertNil(noAttempts.level)
+        XCTAssertNil(noAttempts.examLevel)
+        XCTAssertEqual(noAttempts.stability?.code, .notEnough)
+        XCTAssertEqual(noAttempts.trend?.code, .notEnough)
+
+        let legacy = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("legacy-without-cr1-fields.json"))
+        XCTAssertEqual(legacy.ruleVersion, 1)
+        XCTAssertNil(legacy.level)
+        XCTAssertNil(legacy.examLevel)
+        XCTAssertTrue(legacy.questionTypeStats.isEmpty)
+        XCTAssertTrue(legacy.difficultyStats.isEmpty)
+        XCTAssertNil(legacy.stability)
+        XCTAssertNil(legacy.trend)
+        XCTAssertNil(legacy.practicePlan)
+        XCTAssertNil(legacy.focusItems.first?.level)
+        XCTAssertNil(legacy.focusItems.first?.practicePlan)
+        XCTAssertNil(legacy.strengthItems.first?.level)
+        XCTAssertNil(legacy.subjectStats.first?.level)
+        XCTAssertNil(legacy.topicStats.first?.level)
+
+        let commentaryV2 = try decoder.decode(AnalysisCommentaryContent.self, from: loadCr1Fixture("commentary-v2.json"))
+        XCTAssertNotNil(commentaryV2.trend)
+        XCTAssertTrue(commentaryV2.trend?.contains("11,2") == true)
+        XCTAssertNotNil(commentaryV2.priorities.first?.practicePlan)
+        XCTAssertTrue(commentaryV2.priorities.first?.practicePlan?.contains("10 câu") == true)
+
+        let commentaryV1 = try decoder.decode(AnalysisCommentaryContent.self, from: loadCr1Fixture("commentary-v1-legacy.json"))
+        XCTAssertNil(commentaryV1.trend)
+        XCTAssertNil(commentaryV1.priorities.first?.practicePlan)
+    }
 }
