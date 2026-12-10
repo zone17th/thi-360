@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,6 +117,31 @@ class ExamNavigationRulesTest {
         ExamNavigationRules.Resolved bcaMerged = ExamNavigationRules.resolve(
                 "BCA", "FULL", hsaFull, "SHARED", null, "SHARED", "FREE", messages);
         assertThat(bcaMerged.navigationMode()).isEqualTo("FREE");
+    }
+
+    @Test
+    void normalizesLegacySnapshotWithoutNavigationModeUsingKindDefault() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        var twoParts = mapper.readTree("{\"parts\":[{\"id\":\"p1\"},{\"id\":\"p2\"}]}");
+        var onePart = mapper.readTree("{\"parts\":[{\"id\":\"p1\"}]}");
+
+        var legacyHsa = mapper.readTree("{\"timing\":\"PER_PART\",\"kindCode\":\"HSA\"}");
+        assertThat(ExamNavigationRules.withEffectiveNavigationMode(legacyHsa, twoParts, null)
+                .path("navigationMode").asText()).isEqualTo("SEQUENTIAL");
+
+        var legacyThptShared = mapper.readTree("{\"timing\":\"SHARED\"}");
+        assertThat(ExamNavigationRules.withEffectiveNavigationMode(legacyThptShared, twoParts, "THPTQG")
+                .path("navigationMode").asText()).isEqualTo("FREE");
+
+        var legacyThptPerPartMulti = mapper.readTree("{\"timing\":\"PER_PART\",\"kindCode\":\"THPTQG\"}");
+        assertThat(ExamNavigationRules.withEffectiveNavigationMode(legacyThptPerPartMulti, twoParts, null)
+                .path("navigationMode").asText()).isEqualTo("SEQUENTIAL");
+        assertThat(ExamNavigationRules.withEffectiveNavigationMode(legacyThptPerPartMulti, onePart, null)
+                .path("navigationMode").asText()).isEqualTo("FREE");
+
+        var explicit = mapper.readTree("{\"timing\":\"SHARED\",\"kindCode\":\"THPTQG\",\"navigationMode\":\"SEQUENTIAL\"}");
+        assertThat(ExamNavigationRules.withEffectiveNavigationMode(explicit, onePart, "THPTQG"))
+                .isSameAs(explicit);
     }
 
     private static ExamStructureDocument multiPartFixed(Integer... durations) {
