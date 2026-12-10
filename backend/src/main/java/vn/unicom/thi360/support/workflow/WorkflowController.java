@@ -14,6 +14,7 @@ import vn.unicom.thi360.support.intake.SupportIntake.DeskCategory;
 import vn.unicom.thi360.support.intake.SupportIntake.State;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -92,7 +93,7 @@ class WorkflowController {
     @io.swagger.v3.oas.annotations.Operation(operationId = "searchSupportQueue")
     @GetMapping("/tickets/search")
     @RequirePermission(Permissions.SUPPORT_VIEW)
-    public Page<Entry> searchSupportQueue(
+    public QueuePage searchSupportQueue(
             @RequestParam int filterVersion,
             @RequestParam(required = false) DeskCategory category,
             @RequestParam(required = false) Instant from,
@@ -103,6 +104,7 @@ class WorkflowController {
             @RequestParam(defaultValue = "false") boolean unassigned,
             @RequestParam(required = false) State state,
             @RequestParam(required = false) String code,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "false") boolean oldestFirst,
             @RequestParam(required = false) String cursor,
             @RequestParam(defaultValue = "30") int size) {
@@ -118,6 +120,7 @@ class WorkflowController {
                         unassigned,
                         state,
                         code,
+                        q,
                         oldestFirst),
                 cursor,
                 size);
@@ -130,6 +133,23 @@ class WorkflowController {
             @RequestParam(required = false) String cursor,
             @RequestParam(defaultValue = "30") int size) {
         return queries.history(id, cursor, size);
+    }
+
+    @io.swagger.v3.oas.annotations.Operation(operationId = "listSupportTicketAssignees")
+    @GetMapping("/tickets/{id}/assignees")
+    @RequirePermission({Permissions.SUPPORT_VIEW, Permissions.SUPPORT_MODIFY})
+    public List<AssigneeOption> listSupportTicketAssignees(
+            @PathVariable UUID id,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "50") int size) {
+        return queries.assignees(id, q, size);
+    }
+
+    @io.swagger.v3.oas.annotations.Operation(operationId = "listSupportTransferQueues")
+    @GetMapping("/tickets/{id}/transfer-queues")
+    @RequirePermission({Permissions.SUPPORT_VIEW, Permissions.SUPPORT_MODIFY})
+    public List<QueueOption> listSupportTransferQueues(@PathVariable UUID id) {
+        return queries.transferQueues(id);
     }
 
     @PostMapping("/incidents")

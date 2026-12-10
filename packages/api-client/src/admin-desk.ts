@@ -38,11 +38,16 @@ function deskChannel(v: S["DeskTicket"]["channel"]) {
 }
 function deskTicket(t: S["DeskTicket"], id?: string) {
   if (!t.ticket || !t.ticket.ticketId || (id && id !== t.ticket.ticketId) || t.version === undefined) throw new TypeError("Invalid desk ticket");
-  const { ticketId, receivedAt, state, category } = t.ticket;
+  const { ticketId, receivedAt, state, category, code } = t.ticket;
   const channel = deskChannel(t.channel);
   const target = t.destination;
   const destination = id && target?.key && (target.kind === "ORDER" || target.kind === "ATTEMPT" || target.kind === "AI_OUTPUT")
-    ? { kind: target.kind, key: target.key, ...(target.kind === "ORDER" && target.grantClock ? { grantClock: target.grantClock } : {}) }
+    ? {
+        kind: target.kind,
+        key: target.key,
+        ...(target.label ? { label: target.label } : {}),
+        ...(target.kind === "ORDER" && target.grantClock ? { grantClock: target.grantClock } : {}),
+      }
     : undefined;
   const conflict = t.questionConflict;
   const questionConflict = conflict?.questionId && conflict.outputId && typeof conflict.description === "string"
@@ -54,6 +59,19 @@ function deskTicket(t: S["DeskTicket"], id?: string) {
         outputId: conflict.outputId,
       }
     : undefined;
+  const assignee =
+    t.assignee?.id && (t.assignee.realm === "APP" || t.assignee.realm === "MASTER")
+      ? {
+          realm: t.assignee.realm,
+          id: t.assignee.id,
+          ...(t.assignee.displayName ? { displayName: t.assignee.displayName } : {}),
+          ...(t.assignee.username ? { username: t.assignee.username } : {}),
+        }
+      : undefined;
+  const incident =
+    t.incident?.incidentId && t.incident.code && t.incident.title
+      ? { incidentId: t.incident.incidentId, code: t.incident.code, title: t.incident.title }
+      : undefined;
   return {
     ownerId: t.ownerId,
     queueId: t.queueId,
@@ -61,7 +79,16 @@ function deskTicket(t: S["DeskTicket"], id?: string) {
     ...(channel ? { channel } : {}),
     ...(destination ? { destination } : {}),
     ...(questionConflict ? { questionConflict } : {}),
-    ticket: { ticketId, receivedAt, state, category },
+    ...(t.ownerName ? { ownerName: t.ownerName } : {}),
+    ...(t.ownerUsername ? { ownerUsername: t.ownerUsername } : {}),
+    ...(t.ownerEmailMasked ? { ownerEmailMasked: t.ownerEmailMasked } : {}),
+    ...(assignee ? { assignee } : {}),
+    ...(t.summary ? { summary: t.summary } : {}),
+    ...(t.responseDueAt ? { responseDueAt: t.responseDueAt } : {}),
+    ...(incident ? { incident } : {}),
+    ...(t.queueCode ? { queueCode: t.queueCode } : {}),
+    ...(typeof t.defaultIntakeQueue === "boolean" ? { defaultIntakeQueue: t.defaultIntakeQueue } : {}),
+    ticket: { ticketId, receivedAt, state, category, ...(code ? { code } : {}) },
   };
 }
 export type DeskAiSource = Omit<S["AiSource"], "content" | "subject"> & {
@@ -189,6 +216,30 @@ export async function closeSupportTicket(c: ApiClient, id: string, command: S["C
 
 export async function getSupportTicketHistory(c: ApiClient, id: string, query: Query<"getSupportTicketHistory"> = {}) {
   const r = data(await c.GET("/api/v1/admin/support/tickets/{id}/history", { ...init, params: { path: { id: segment(id) }, query } }));
+  return r;
+}
+
+export async function listSupportTicketAssignees(
+  c: ApiClient,
+  id: string,
+  query: Query<"listSupportTicketAssignees"> = {},
+) {
+  const r = data(
+    await c.GET("/api/v1/admin/support/tickets/{id}/assignees", {
+      ...init,
+      params: { path: { id: segment(id) }, query },
+    }),
+  );
+  return r;
+}
+
+export async function listSupportTransferQueues(c: ApiClient, id: string) {
+  const r = data(
+    await c.GET("/api/v1/admin/support/tickets/{id}/transfer-queues", {
+      ...init,
+      params: { path: { id: segment(id) } },
+    }),
+  );
   return r;
 }
 
