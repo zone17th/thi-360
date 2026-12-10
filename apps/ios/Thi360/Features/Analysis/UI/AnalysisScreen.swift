@@ -564,12 +564,13 @@ struct AnalysisScreen: View {
                             probeId: "analysis.summary.level"
                         )
                     }
-                    if let reason = AnalysisFormat.missingReasonText(scopeLabel, locale: locale) {
-                        Text(reason)
-                            .font(.caption)
-                            .foregroundStyle(palette.textSecondaryColor)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                }
+                if let summary = AnalysisFormat.missingSummary(for: scopeLabel, locale: locale) {
+                    AnalysisMissingSummaryView(
+                        summary: summary,
+                        locale: locale,
+                        probePrefix: "analysis.summary.missing"
+                    )
                 }
             } else if !model.isWholeExamScope, let scopeLevel = model.level {
                 AnalysisLevelChipView(
@@ -584,7 +585,10 @@ struct AnalysisScreen: View {
                 examLevelSummaryRow(examLevel)
             }
 
-            if let scopePlan = model.practicePlan, model.focusItems.isEmpty == false {
+            if let scopePlan = model.practicePlan,
+               scopePlan.kind == .practice,
+               !model.focusItems.isEmpty
+            {
                 AnalysisPracticePlanRow(
                     plan: scopePlan,
                     locale: locale,

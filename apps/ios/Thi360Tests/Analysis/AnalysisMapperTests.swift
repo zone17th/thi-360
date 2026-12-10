@@ -140,8 +140,12 @@ final class AnalysisMapperTests: XCTestCase {
             } else if file.contains("not-enough") {
                 let firstSubject = try XCTUnwrap(model.subjectStats.first)
                 XCTAssertEqual(firstSubject.label.code, .notEnough)
-                let reasonVi = AnalysisFormat.missingReasonText(firstSubject.label, locale: .vi)
-                XCTAssertEqual(reasonVi, "5/45 câu khác nhau qua 1 lượt, cần thêm 40 câu mới và 2 lượt khác")
+                let summaryVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: firstSubject.label, locale: .vi))
+                XCTAssertEqual(summaryVi.haveText, "5/45 câu · 1 lượt làm")
+                XCTAssertEqual(summaryVi.needText, "40 câu mới · 2 lượt làm")
+                let summaryEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: firstSubject.label, locale: .en))
+                XCTAssertEqual(summaryEn.haveText, "5/45 questions · 1 attempt")
+                XCTAssertEqual(summaryEn.needText, "40 new questions · 2 attempts")
             }
         }
 
@@ -664,16 +668,21 @@ final class AnalysisMapperTests: XCTestCase {
         XCTAssertEqual(missingStrand.stability?.code, .steady)
         XCTAssertEqual(missingStrand.trend?.code, .notEnough)
         XCTAssertNil(missingStrand.trend?.deltaPoints)
-        let strandPlanText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(missingStrand.practicePlan), locale: .vi))
-        XCTAssertTrue(strandPlanText.contains("Hình học") && strandPlanText.contains("2"))
-        XCTAssertFalse(strandPlanText.contains("0 câu"))
+        XCTAssertNil(AnalysisFormat.formatPracticePlan(try XCTUnwrap(missingStrand.practicePlan), locale: .vi))
+        let strandSummaryVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: try XCTUnwrap(missingStrand.scopeLabel), locale: .vi))
+        XCTAssertEqual(strandSummaryVi.haveText, "45/45 câu · 3 lượt làm")
+        XCTAssertEqual(strandSummaryVi.needText, "1 mạch chưa đủ")
+        XCTAssertTrue(strandSummaryVi.expandsStrandsByDefault)
+        XCTAssertEqual(strandSummaryVi.strands.first?.lineText, "Hình học: 3/5 câu, cần thêm 2")
 
         let coverageUnknown = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-coverage-unknown.json"))
         XCTAssertEqual(coverageUnknown.practicePlan?.kind, .fillGap)
         XCTAssertEqual(coverageUnknown.practicePlan?.coverageUnknown, true)
-        let coveragePlanText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(coverageUnknown.practicePlan), locale: .vi))
-        XCTAssertTrue(coveragePlanText.lowercased().contains("độ phủ"))
-        XCTAssertFalse(coveragePlanText.contains("0"))
+        XCTAssertNil(AnalysisFormat.formatPracticePlan(try XCTUnwrap(coverageUnknown.practicePlan), locale: .vi))
+        let coverageSummaryVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: try XCTUnwrap(coverageUnknown.scopeLabel), locale: .vi))
+        XCTAssertEqual(coverageSummaryVi.haveText, "45/45 câu · 3 lượt làm")
+        XCTAssertEqual(coverageSummaryVi.needText, "chưa xác định được độ phủ")
+        XCTAssertFalse(coverageSummaryVi.expandsStrandsByDefault)
 
         let topicMissing = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("subject-enough-topic-missing.json"))
         XCTAssertEqual(topicMissing.level?.code, .fair)
@@ -684,9 +693,9 @@ final class AnalysisMapperTests: XCTestCase {
             "10 câu"
         )
         XCTAssertEqual(topicMissing.topicStats.first?.practicePlan?.missingQuestions, 7)
-        let topicFillText = try XCTUnwrap(AnalysisFormat.formatPracticePlan(try XCTUnwrap(topicMissing.topicStats.first?.practicePlan), locale: .vi))
-        XCTAssertTrue(topicFillText.contains("7"))
-        XCTAssertFalse(topicFillText.contains("0 câu"))
+        let topicMissingSummary = try XCTUnwrap(AnalysisFormat.missingSummary(for: try XCTUnwrap(topicMissing.topicStats.first?.label), locale: .vi))
+        XCTAssertEqual(topicMissingSummary.haveText, "18/25 câu · 2 lượt làm")
+        XCTAssertEqual(topicMissingSummary.needText, "7 câu mới")
 
         let examEnough = try decoder.decode(PracticeAnalysisModel.self, from: loadCr1Fixture("exam-enough.json"))
         XCTAssertEqual(examEnough.examLevel?.level.code, .fair)
@@ -751,5 +760,275 @@ final class AnalysisMapperTests: XCTestCase {
         let commentaryV1 = try decoder.decode(AnalysisCommentaryContent.self, from: loadCr1Fixture("commentary-v1-legacy.json"))
         XCTAssertNil(commentaryV1.trend)
         XCTAssertNil(commentaryV1.priorities.first?.practicePlan)
+    }
+
+    func testR23MissingSummaryBranchesSortingZeroRulesAndEnglishSingularPlural() throws {
+        let mathModel = try AnalysisR23Fixtures.mathSubjectSixteenStrandsModel()
+        let mathLabel = try XCTUnwrap(mathModel.scopeLabel)
+
+        let mathVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: mathLabel, locale: .vi))
+        XCTAssertEqual(mathVi.haveText, "40/45 câu · 1 lượt làm")
+        XCTAssertEqual(mathVi.needText, "5 câu mới · 2 lượt làm · 16 mạch chưa đủ")
+        XCTAssertFalse(mathVi.expandsStrandsByDefault)
+        XCTAssertEqual(mathVi.strands.count, 16)
+        XCTAssertEqual(mathVi.strands[0].strandKey, "TOAN-S03")
+        XCTAssertEqual(mathVi.strands[0].lineText, "Xác suất: 1/5 câu, cần thêm 4")
+        XCTAssertEqual(mathVi.strands[1].strandKey, "TOAN-S04")
+        XCTAssertEqual(mathVi.strands[8].strandKey, "TOAN-S16")
+        XCTAssertEqual(mathVi.strands[9].strandKey, "TOAN-S02")
+        XCTAssertEqual(mathVi.strands[12].strandKey, "TOAN-S11")
+        XCTAssertEqual(mathVi.strands[15].strandKey, "TOAN-S01")
+        XCTAssertEqual(mathVi.strands[15].lineText, "Hàm số bậc hai và đồ thị: 4/5 câu, cần thêm 1")
+
+        let mathEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: mathLabel, locale: .en))
+        XCTAssertEqual(mathEn.haveText, "40/45 questions · 1 attempt")
+        XCTAssertEqual(mathEn.needText, "5 new questions · 2 attempts · 16 strands short")
+        XCTAssertEqual(mathEn.strands[0].lineText, "Xác suất: 1/5 questions, 4 more")
+        XCTAssertEqual(AnalysisFormat.toggleStrandsTitle(count: 16, expanded: false, locale: .vi), "Xem 16 mạch chưa đủ")
+        XCTAssertEqual(AnalysisFormat.toggleStrandsTitle(count: 16, expanded: false, locale: .en), "Show 16 short strands")
+
+        let coverageWithQuantityGap = AnalysisLabel(
+            code: .notEnough,
+            sampleQuestions: 5,
+            requiredQuestions: 45,
+            sampleAttempts: 1,
+            requiredAttempts: 3,
+            missingQuestions: 40,
+            missingAttempts: 2,
+            missingStrands: [],
+            coverageUnknown: true
+        )
+        let covGapVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: coverageWithQuantityGap, locale: .vi))
+        XCTAssertEqual(covGapVi.needText, "40 câu mới · 2 lượt làm")
+        XCTAssertFalse(covGapVi.needText?.contains("độ phủ") == true)
+        let covGapEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: coverageWithQuantityGap, locale: .en))
+        XCTAssertEqual(covGapEn.needText, "40 new questions · 2 attempts")
+        XCTAssertFalse(covGapEn.needText?.contains("coverage") == true)
+
+        let coverageOnly = AnalysisLabel(
+            code: .notEnough,
+            sampleQuestions: 45,
+            requiredQuestions: 45,
+            sampleAttempts: 3,
+            requiredAttempts: 3,
+            missingQuestions: 0,
+            missingAttempts: 0,
+            missingStrands: [AnalysisMissingStrand(strandKey: "S1", name: "Mạch A", actualCount: 2, requiredCount: 5, missingCount: 3)],
+            coverageUnknown: true
+        )
+        XCTAssertEqual(AnalysisFormat.missingSummary(for: coverageOnly, locale: .vi)?.needText, "chưa xác định được độ phủ")
+        XCTAssertEqual(AnalysisFormat.missingSummary(for: coverageOnly, locale: .en)?.needText, "coverage not determined")
+
+        let zeroSample = AnalysisLabel(
+            code: .notEnough,
+            sampleQuestions: 0,
+            requiredQuestions: 45,
+            sampleAttempts: 0,
+            requiredAttempts: 3,
+            missingQuestions: 45,
+            missingAttempts: 3,
+            missingStrands: [],
+            coverageUnknown: false
+        )
+        let zeroVi = try XCTUnwrap(AnalysisFormat.missingSummary(for: zeroSample, locale: .vi))
+        XCTAssertEqual(zeroVi.haveText, "0/45 câu · 0 lượt làm")
+        XCTAssertEqual(zeroVi.needText, "45 câu mới · 3 lượt làm")
+        XCTAssertFalse(zeroVi.needText?.contains("0 ") == true)
+        let zeroEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: zeroSample, locale: .en))
+        XCTAssertEqual(zeroEn.haveText, "0/45 questions · 0 attempts")
+        XCTAssertEqual(zeroEn.needText, "45 new questions · 3 attempts")
+
+        let singularLabel = AnalysisLabel(
+            code: .notEnough,
+            sampleQuestions: 44,
+            requiredQuestions: 45,
+            sampleAttempts: 1,
+            requiredAttempts: 2,
+            missingQuestions: 1,
+            missingAttempts: 1,
+            missingStrands: [AnalysisMissingStrand(strandKey: "G1", name: "Geometry", actualCount: 4, requiredCount: 5, missingCount: 1)],
+            coverageUnknown: false
+        )
+        let singularEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: singularLabel, locale: .en))
+        XCTAssertEqual(singularEn.haveText, "44/45 questions · 1 attempt")
+        XCTAssertEqual(singularEn.needText, "1 new question · 1 attempt · 1 strand short")
+        XCTAssertEqual(AnalysisFormat.toggleStrandsTitle(count: 1, expanded: false, locale: .en), "Show 1 short strand")
+
+        let pluralLabel = AnalysisLabel(
+            code: .notEnough,
+            sampleQuestions: 43,
+            requiredQuestions: 45,
+            sampleAttempts: 2,
+            requiredAttempts: 4,
+            missingQuestions: 2,
+            missingAttempts: 2,
+            missingStrands: [
+                AnalysisMissingStrand(strandKey: "G1", name: "Geometry", actualCount: 3, requiredCount: 5, missingCount: 2),
+                AnalysisMissingStrand(strandKey: "A1", name: "Algebra", actualCount: 3, requiredCount: 5, missingCount: 2)
+            ],
+            coverageUnknown: false
+        )
+        let pluralEn = try XCTUnwrap(AnalysisFormat.missingSummary(for: pluralLabel, locale: .en))
+        XCTAssertEqual(pluralEn.haveText, "43/45 questions · 2 attempts")
+        XCTAssertEqual(pluralEn.needText, "2 new questions · 2 attempts · 2 strands short")
+        XCTAssertEqual(AnalysisFormat.toggleStrandsTitle(count: 2, expanded: false, locale: .en), "Show 2 short strands")
+
+        XCTAssertNil(AnalysisFormat.missingSummary(for: AnalysisLabel(code: .neutral), locale: .vi))
+    }
+
+    func testR23HostedViewWholeExamTapAndMathSubjectStrandsToggle() async throws {
+        let examModel = try AnalysisR23Fixtures.wholeExamFiveSubjectsModel(range: .d30)
+        let mathModel = try AnalysisR23Fixtures.mathSubjectSixteenStrandsModel(range: .d30)
+
+        final class RecordingAnalysisAPI: AnalysisAPIClient, @unchecked Sendable {
+            let examModel: PracticeAnalysisModel
+            let mathModel: PracticeAnalysisModel
+            var requestedScopes: [(kind: String?, subjectItemId: String?, range: AnalysisRange)] = []
+
+            init(examModel: PracticeAnalysisModel, mathModel: PracticeAnalysisModel) {
+                self.examModel = examModel
+                self.mathModel = mathModel
+            }
+
+            func getPracticeAnalysis(kind: String?, subjectItemId: String?, range: AnalysisRange) async throws -> PracticeAnalysisModel {
+                requestedScopes.append((kind, subjectItemId, range))
+                return subjectItemId == AnalysisR23Fixtures.mathSubjectId ? mathModel : examModel
+            }
+
+            func getCommentary(kind: String, subjectItemId: String?, range: AnalysisRange) async throws -> AnalysisCommentaryPayload {
+                AnalysisCommentaryPayload(fingerprint: "fp-r23", locale: "vi", state: .hidden)
+            }
+
+            func requestCommentary(kind: String, subjectItemId: String?, range: AnalysisRange) async throws -> AnalysisCommentaryPayload {
+                AnalysisCommentaryPayload(fingerprint: "fp-r23", locale: "vi", state: .hidden)
+            }
+
+            func recordOutputView(outputId: String) async throws {}
+        }
+
+        let recordingApi = RecordingAnalysisAPI(examModel: examModel, mathModel: mathModel)
+        let vm = AnalysisViewModel(api: recordingApi)
+        vm.setStateForTesting(
+            AnalysisViewState(
+                loadState: .loaded(value: examModel, stale: false),
+                selectedKindCode: "HSA",
+                selectedSubjectItemId: nil,
+                selectedRange: .d30,
+                commentaryState: .hidden
+            )
+        )
+
+        let (examWindow, _, examSink, _) = ResultViewTestHelper.host(
+            AnalysisScreen(
+                viewModel: vm,
+                locale: .vi,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            ),
+            size: CGSize(width: 390, height: 2200)
+        )
+        defer { examWindow.isHidden = true }
+
+        let mathRowId = "analysis.focus.missingSubject.\(AnalysisR23Fixtures.mathSubjectId)"
+        let mathRow = try XCTUnwrap(examSink.nodes[mathRowId], "Expected tappable Math missing-subject row in Whole Exam")
+        XCTAssertTrue(mathRow.label.contains("40/45 câu · 1 lượt làm"), "Unexpected row label: \(mathRow.label)")
+        XCTAssertTrue(mathRow.label.contains("5 câu mới · 2 lượt làm · 16 mạch chưa đủ"), "Unexpected row label: \(mathRow.label)")
+        XCTAssertFalse(mathRow.label.contains("Hàm số bậc hai"), "Whole exam row must not list strand names")
+        XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.litSubjectId)"])
+        XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.physSubjectId)"])
+        XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.chemSubjectId)"])
+        XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.bioSubjectId)"])
+        XCTAssertNil(examSink.nodes["analysis.stats.subject.TOAN.practicePlan"], "Stats must not render FILL_GAP practicePlan")
+
+        XCTAssertTrue(examSink.performAction(for: mathRowId))
+        for _ in 0..<25 {
+            if vm.state.selectedSubjectItemId == AnalysisR23Fixtures.mathSubjectId,
+               vm.state.currentModel?.filters.selectedSubjectItemId == AnalysisR23Fixtures.mathSubjectId
+            {
+                break
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(vm.state.selectedKindCode, "HSA")
+        XCTAssertEqual(vm.state.selectedSubjectItemId, AnalysisR23Fixtures.mathSubjectId)
+        XCTAssertEqual(vm.state.selectedRange, .d30)
+        XCTAssertEqual(recordingApi.requestedScopes.last?.kind, "HSA")
+        XCTAssertEqual(recordingApi.requestedScopes.last?.subjectItemId, AnalysisR23Fixtures.mathSubjectId)
+        XCTAssertEqual(recordingApi.requestedScopes.last?.range, .d30)
+
+        let vmMath = AnalysisViewModel(api: recordingApi)
+        vmMath.setStateForTesting(
+            AnalysisViewState(
+                loadState: .loaded(value: mathModel, stale: false),
+                selectedKindCode: "HSA",
+                selectedSubjectItemId: AnalysisR23Fixtures.mathSubjectId,
+                selectedRange: .d30,
+                commentaryState: .hidden
+            )
+        )
+
+        let (mathWindow, _, mathSink, _) = ResultViewTestHelper.host(
+            AnalysisScreen(
+                viewModel: vmMath,
+                locale: .vi,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            ),
+            size: CGSize(width: 390, height: 2200)
+        )
+        defer { mathWindow.isHidden = true }
+
+        let toggleId = "analysis.focus.missingStrands.toggle"
+        let toggleNode = try XCTUnwrap(mathSink.nodes[toggleId], "Expected collapsed strand toggle button")
+        XCTAssertEqual(toggleNode.label, "Xem 16 mạch chưa đủ")
+        XCTAssertNil(mathSink.nodes["analysis.focus.missingStrands.item.0"], "Strand list must start collapsed when missing questions or attempts")
+        XCTAssertNil(mathSink.nodes["analysis.focus.empty.practicePlan"], "Must not render separate FILL_GAP practicePlan row")
+
+        XCTAssertTrue(mathSink.performAction(for: toggleId))
+        HostedViewInspector.settle(window: mathWindow, seconds: 0.1)
+
+        let firstStrand = try XCTUnwrap(mathSink.nodes["analysis.focus.missingStrands.item.0"]?.label)
+        let secondStrand = try XCTUnwrap(mathSink.nodes["analysis.focus.missingStrands.item.1"]?.label)
+        let thirteenthStrand = try XCTUnwrap(mathSink.nodes["analysis.focus.missingStrands.item.12"]?.label)
+        let lastStrand = try XCTUnwrap(mathSink.nodes["analysis.focus.missingStrands.item.15"]?.label)
+        XCTAssertEqual(firstStrand, "Xác suất: 1/5 câu, cần thêm 4")
+        XCTAssertEqual(secondStrand, "Hàm số lượng giác và phương trình lượng giác: 1/5 câu, cần thêm 4")
+        XCTAssertEqual(thirteenthStrand, "Ứng dụng đạo hàm để khảo sát hàm số: 3/5 câu, cần thêm 2")
+        XCTAssertEqual(lastStrand, "Hàm số bậc hai và đồ thị: 4/5 câu, cần thêm 1")
+
+        let singleStrandExam = try AnalysisR23Fixtures.wholeExamSingleMissingStrandModel()
+        let vmSingle = AnalysisViewModel(api: recordingApi)
+        vmSingle.setStateForTesting(
+            AnalysisViewState(
+                loadState: .loaded(value: singleStrandExam, stale: false),
+                selectedKindCode: "HSA",
+                selectedSubjectItemId: nil,
+                selectedRange: .d90,
+                commentaryState: .hidden
+            )
+        )
+        let (singleWindow, _, singleSink, _) = ResultViewTestHelper.host(
+            AnalysisScreen(
+                viewModel: vmSingle,
+                locale: .vi,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            ),
+            size: CGSize(width: 390, height: 1400)
+        )
+        defer { singleWindow.isHidden = true }
+
+        let singleRow = try XCTUnwrap(singleSink.nodes[mathRowId])
+        XCTAssertTrue(singleRow.label.contains("1 mạch chưa đủ"), "Expected '1 mạch chưa đủ' in \(singleRow.label)")
+        XCTAssertFalse(singleRow.label.contains("Hình học"), "Whole exam strand-only row must not show strand name: \(singleRow.label)")
     }
 }

@@ -250,7 +250,7 @@ struct AnalysisStatsSectionView: View {
     private func subjectStatCard(_ row: AnalysisSubjectRow) -> some View {
         let name = row.displayName(locale: locale)
         let accuracyText = AnalysisFormat.formatPercent(row.accuracyRate, locale: locale)
-        let missingText = AnalysisFormat.missingReasonText(row.label, locale: locale)
+        let missingSummary = AnalysisFormat.missingSummary(for: row.label, locale: locale)
 
         return VStack(alignment: .leading, spacing: 10) {
             WrappingHStackLayout(horizontalSpacing: 8, verticalSpacing: 6) {
@@ -305,14 +305,15 @@ struct AnalysisStatsSectionView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let missingText {
-                Text(missingText)
-                    .font(.caption)
-                    .foregroundStyle(palette.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let missingSummary {
+                AnalysisMissingSummaryView(
+                    summary: missingSummary,
+                    locale: locale,
+                    probePrefix: "analysis.stats.subject.\(row.subjectCode).missing"
+                )
             }
 
-            if let plan = row.practicePlan {
+            if let plan = row.practicePlan, plan.kind == .practice {
                 AnalysisPracticePlanRow(
                     plan: plan,
                     locale: locale,
@@ -388,7 +389,7 @@ struct AnalysisStatsSectionView: View {
     private func topicStatCard(_ topic: AnalysisTopicRow) -> some View {
         let name = topic.displayName(locale: locale)
         let accuracyText = AnalysisFormat.formatPercent(topic.accuracyRate, locale: locale)
-        let missingText = AnalysisFormat.missingReasonText(topic.label, locale: locale)
+        let missingSummary = AnalysisFormat.missingSummary(for: topic.label, locale: locale)
 
         return VStack(alignment: .leading, spacing: 10) {
             WrappingHStackLayout(horizontalSpacing: 8, verticalSpacing: 6) {
@@ -442,14 +443,15 @@ struct AnalysisStatsSectionView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let missingText {
-                Text(missingText)
-                    .font(.caption)
-                    .foregroundStyle(palette.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let missingSummary {
+                AnalysisMissingSummaryView(
+                    summary: missingSummary,
+                    locale: locale,
+                    probePrefix: "analysis.stats.topic.\(topic.topicCode).missing"
+                )
             }
 
-            if let plan = topic.practicePlan {
+            if let plan = topic.practicePlan, plan.kind == .practice {
                 AnalysisPracticePlanRow(
                     plan: plan,
                     locale: locale,

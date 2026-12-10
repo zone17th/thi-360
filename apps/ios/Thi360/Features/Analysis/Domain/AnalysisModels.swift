@@ -433,6 +433,28 @@ struct AnalysisMissingStrand: Identifiable, Equatable, Hashable, Sendable, Decod
     var id: String { strandKey }
 }
 
+struct AnalysisMissingStrandSummary: Identifiable, Equatable, Hashable, Sendable {
+    let strandKey: String
+    let name: String
+    let actualCount: Int
+    let requiredCount: Int
+    let missingCount: Int
+    let lineText: String
+
+    var id: String { strandKey }
+}
+
+struct AnalysisMissingSummary: Equatable, Hashable, Sendable {
+    let haveText: String
+    let needParts: [String]
+    let strands: [AnalysisMissingStrandSummary]
+    let expandsStrandsByDefault: Bool
+
+    var needText: String? {
+        needParts.isEmpty ? nil : needParts.joined(separator: " · ")
+    }
+}
+
 struct AnalysisLabel: Equatable, Hashable, Sendable, Decodable {
     let code: AnalysisLabelCode
     let sampleQuestions: Int
@@ -1410,71 +1432,121 @@ enum AnalysisFormat {
         AnalysisStrings.text("analysis.outcome.\(outcome.rawValue)", locale: locale)
     }
 
-    static func missingReasonText(_ label: AnalysisLabel, locale: AppLocale) -> String? {
+    static func missingSummary(for label: AnalysisLabel, locale: AppLocale) -> AnalysisMissingSummary? {
         guard label.code == .notEnough else { return nil }
-        if label.coverageUnknown {
-            return AnalysisStrings.text("analysis.missing.coverageUnknown", locale: locale)
-        }
 
-        var parts: [String] = []
-        if label.requiredQuestions > 0 && (label.missingQuestions > 0 || label.missingAttempts > 0) {
-            if label.missingQuestions > 0 && label.missingAttempts > 0 {
-                parts.append(
-                    AnalysisStrings.text(
-                        "analysis.missing.questionsAndAttempts",
-                        locale: locale,
-                        replacements: [
-                            "sampleQuestions": String(label.sampleQuestions),
-                            "requiredQuestions": String(label.requiredQuestions),
-                            "sampleAttempts": String(label.sampleAttempts),
-                            "missingQuestions": String(label.missingQuestions),
-                            "missingAttempts": String(label.missingAttempts)
-                        ]
-                    )
+        let sampleQuestions = max(0, label.sampleQuestions)
+        let requiredQuestions = max(0, label.requiredQuestions)
+        let sampleAttempts = max(0, label.sampleAttempts)
+        let haveKey = (locale == .en && sampleAttempts == 1)
+            ? "analysis.missing.have.oneAttempt"
+            : "analysis.missing.have.otherAttempts"
+        let haveText = AnalysisStrings.text(
+            haveKey,
+            locale: locale,
+            replacements: [
+                "sample": String(sampleQuestions),
+                "required": String(requiredQuestions),
+                "attempts": String(sampleAttempts)
+            ]
+        )
+
+        let sortedStrands: [AnalysisMissingStrandSummary] = label.missingStrands
+            .enumerated()
+            .filter { $0.element.missingCount > 0 }
+            .sorted { lhs, rhs in
+                if lhs.element.missingCount != rhs.element.missingCount {
+                    return lhs.element.missingCount > rhs.element.missingCount
+                }
+                return lhs.offset < rhs.offset
+            }
+            .map { entry in
+                let strand = entry.element
+                let actual = max(0, strand.actualCount)
+                let required = max(0, strand.requiredCount)
+                let lineText = AnalysisStrings.text(
+                    "analysis.missing.strandLine",
+                    locale: locale,
+                    replacements: [
+                        "name": strand.name,
+                        "actual": String(actual),
+                        "required": String(required),
+                        "missing": String(strand.missingCount)
+                    ]
                 )
-            } else if label.missingQuestions > 0 {
-                parts.append(
-                    AnalysisStrings.text(
-                        "analysis.missing.questionsOnly",
-                        locale: locale,
-                        replacements: [
-                            "sampleQuestions": String(label.sampleQuestions),
-                            "requiredQuestions": String(label.requiredQuestions),
-                            "sampleAttempts": String(label.sampleAttempts),
-                            "missingQuestions": String(label.missingQuestions)
-                        ]
-                    )
-                )
-            } else if label.missingAttempts > 0 {
-                parts.append(
-                    AnalysisStrings.text(
-                        "analysis.missing.attemptsOnly",
-                        locale: locale,
-                        replacements: [
-                            "sampleQuestions": String(label.sampleQuestions),
-                            "requiredQuestions": String(label.requiredQuestions),
-                            "sampleAttempts": String(label.sampleAttempts),
-                            "missingAttempts": String(label.missingAttempts)
-                        ]
-                    )
+                return AnalysisMissingStrandSummary(
+                    strandKey: strand.strandKey,
+                    name: strand.name,
+                    actualCount: actual,
+                    requiredCount: required,
+                    missingCount: strand.missingCount,
+                    lineText: lineText
                 )
             }
-        }
 
-        if !label.missingStrands.isEmpty {
-            let strandDetails = label.missingStrands.map { strand in
-                "\(strand.name) (\(strand.actualCount)/\(strand.requiredCount))"
-            }.joined(separator: ", ")
-            parts.append(
-                AnalysisStrings.text(
-                    "analysis.missing.strands",
-                    locale: locale,
-                    replacements: ["strands": strandDetails]
+        let missingQuestions = max(0, label.missingQuestions)
+        let missingAttempts = max(0, label.missingAttempts)
+        let strandCount = sortedStrands.count
+        let hasQuantityGap = missingQuestions > 0 || missingAttempts > 0
+
+        var needParts: [String] = []
+        if hasQuantityGap {
+            if missingQuestions > 0 {
+                let key = (locale == .en && missingQuestions == 1)
+                    ? "analysis.missing.need.oneQuestion"
+                    : "analysis.missing.need.otherQuestions"
+                needParts.append(
+                    AnalysisStrings.text(key, locale: locale, replacements: ["count": String(missingQuestions)])
                 )
+            }
+            if missingAttempts > 0 {
+                let key = (locale == .en && missingAttempts == 1)
+                    ? "analysis.missing.need.oneAttempt"
+                    : "analysis.missing.need.otherAttempts"
+                needParts.append(
+                    AnalysisStrings.text(key, locale: locale, replacements: ["count": String(missingAttempts)])
+                )
+            }
+            if strandCount > 0 {
+                let key = (locale == .en && strandCount == 1)
+                    ? "analysis.missing.need.oneStrand"
+                    : "analysis.missing.need.otherStrands"
+                needParts.append(
+                    AnalysisStrings.text(key, locale: locale, replacements: ["count": String(strandCount)])
+                )
+            }
+        } else if label.coverageUnknown {
+            needParts.append(AnalysisStrings.text("analysis.missing.need.coverageUnknown", locale: locale))
+        } else if strandCount > 0 {
+            let key = (locale == .en && strandCount == 1)
+                ? "analysis.missing.need.oneStrand"
+                : "analysis.missing.need.otherStrands"
+            needParts.append(
+                AnalysisStrings.text(key, locale: locale, replacements: ["count": String(strandCount)])
             )
         }
 
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        let expandsStrandsByDefault = !sortedStrands.isEmpty && !hasQuantityGap && !label.coverageUnknown
+        return AnalysisMissingSummary(
+            haveText: haveText,
+            needParts: needParts,
+            strands: sortedStrands,
+            expandsStrandsByDefault: expandsStrandsByDefault
+        )
+    }
+
+    static func toggleStrandsTitle(count: Int, expanded: Bool, locale: AppLocale) -> String {
+        let key: String
+        if expanded {
+            key = (locale == .en && count == 1)
+                ? "analysis.missing.strands.hideOne"
+                : "analysis.missing.strands.hideOther"
+        } else {
+            key = (locale == .en && count == 1)
+                ? "analysis.missing.strands.showOne"
+                : "analysis.missing.strands.showOther"
+        }
+        return AnalysisStrings.text(key, locale: locale, replacements: ["count": String(count)])
     }
 
     static func noticeText(_ notice: AnalysisNotice, locale: AppLocale) -> String? {
@@ -1654,85 +1726,27 @@ enum AnalysisFormat {
     }
 
     static func formatPracticePlan(_ plan: AnalysisPracticePlan, locale: AppLocale) -> String? {
-        switch plan.kind {
-        case .practice:
-            var parts: [String] = []
-            if let count = plan.questionCount, count > 0 {
-                parts.append(
-                    AnalysisStrings.text(
-                        "analysis.practicePlan.questionCount",
-                        locale: locale,
-                        replacements: ["count": String(count)]
-                    )
+        guard plan.kind == .practice else { return nil }
+        var parts: [String] = []
+        if let count = plan.questionCount, count > 0 {
+            parts.append(
+                AnalysisStrings.text(
+                    "analysis.practicePlan.questionCount",
+                    locale: locale,
+                    replacements: ["count": String(count)]
                 )
-            }
-            if let levelCode = plan.levelCode?.trimmingCharacters(in: .whitespacesAndNewlines), !levelCode.isEmpty {
-                parts.append(difficultyLevelTitle(code: levelCode, nameVi: nil, nameEn: nil, locale: locale))
-            }
-            if !plan.questionTypes.isEmpty {
-                let types = plan.questionTypes.map { questionTypeTitle($0, locale: locale) }.joined(separator: ", ")
-                if !types.isEmpty {
-                    parts.append(types)
-                }
-            }
-            return parts.isEmpty ? nil : parts.joined(separator: " · ")
-
-        case .fillGap:
-            if plan.coverageUnknown {
-                return AnalysisStrings.text("analysis.practicePlan.coverageUnknown", locale: locale)
-            }
-            var segments: [String] = []
-            let questions = max(0, plan.missingQuestions ?? 0)
-            let attempts = max(0, plan.missingAttempts ?? 0)
-            if questions > 0 && attempts > 0 {
-                let key = (locale == .en && attempts == 1)
-                    ? "analysis.practicePlan.questionsAndOneAttempt"
-                    : "analysis.practicePlan.questionsAndAttempts"
-                segments.append(
-                    AnalysisStrings.text(
-                        key,
-                        locale: locale,
-                        replacements: [
-                            "questions": String(questions),
-                            "attempts": String(attempts)
-                        ]
-                    )
-                )
-            } else if questions > 0 {
-                segments.append(
-                    AnalysisStrings.text(
-                        "analysis.practicePlan.questionsOnly",
-                        locale: locale,
-                        replacements: ["questions": String(questions)]
-                    )
-                )
-            } else if attempts > 0 {
-                let key = (locale == .en && attempts == 1)
-                    ? "analysis.practicePlan.oneAttemptOnly"
-                    : "analysis.practicePlan.attemptsOnly"
-                segments.append(
-                    AnalysisStrings.text(
-                        key,
-                        locale: locale,
-                        replacements: ["attempts": String(attempts)]
-                    )
-                )
-            }
-
-            for strand in plan.missingStrands where strand.missingCount > 0 {
-                segments.append(
-                    AnalysisStrings.text(
-                        "analysis.practicePlan.missingStrand",
-                        locale: locale,
-                        replacements: [
-                            "count": String(strand.missingCount),
-                            "name": strand.name
-                        ]
-                    )
-                )
-            }
-            return segments.isEmpty ? nil : segments.joined(separator: ", ")
+            )
         }
+        if let levelCode = plan.levelCode?.trimmingCharacters(in: .whitespacesAndNewlines), !levelCode.isEmpty {
+            parts.append(difficultyLevelTitle(code: levelCode, nameVi: nil, nameEn: nil, locale: locale))
+        }
+        if !plan.questionTypes.isEmpty {
+            let types = plan.questionTypes.map { questionTypeTitle($0, locale: locale) }.joined(separator: ", ")
+            if !types.isEmpty {
+                parts.append(types)
+            }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     static func questionTypeTitle(_ rawType: String, locale: AppLocale) -> String {
