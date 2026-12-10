@@ -16,7 +16,7 @@ public record CommentaryOutput(
         String trend) {
 
     public static final int SCHEMA_VERSION = 1;
-    public static final int PROMPT_VERSION = 1;
+    public static final int PROMPT_VERSION = 2;
 
     public CommentaryOutput {
         Objects.requireNonNull(summary, "summary must not be null");
