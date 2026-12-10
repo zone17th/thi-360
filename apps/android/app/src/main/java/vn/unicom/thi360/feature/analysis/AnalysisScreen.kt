@@ -41,8 +41,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -745,26 +747,6 @@ private fun AnalysisSummaryCard(
                 }
             }
 
-            if (model.scopeLabel?.code == AnalysisLabelCode.NOT_ENOUGH) {
-                val reason = buildMissingReasonText(model.scopeLabel)
-                if (reason != null) {
-                    Text(
-                        text = reason,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
-                }
-            }
-
-            if (!model.isExamScope) {
-                model.practicePlan?.let { plan ->
-                    AnalysisPracticePlanText(
-                        plan = plan,
-                        modifier = Modifier.testTag(AnalysisTestTags.SCOPE_PRACTICE_PLAN),
-                    )
-                }
-            }
-
             if (model.isExamScope && model.fullExamScores.isNotEmpty()) {
                 HorizontalDivider(color = colors.border)
                 Text(
@@ -874,7 +856,27 @@ private fun AnalysisFocusSection(
             modifier = Modifier.semantics { heading() },
         )
 
+        val scopeMissingSummary = if (!model.isExamScope) buildMissingSummary(model.scopeLabel) else null
+        if (scopeMissingSummary != null) {
+            SubjectMissingSummaryCard(
+                summary = scopeMissingSummary,
+                expandKey = "${model.selectedKindCode.orEmpty()}:${model.selectedSubjectItemId.orEmpty()}",
+            )
+        }
+
         if (model.focusItems.isEmpty()) {
+            if (scopeMissingSummary != null) {
+                return
+            }
+            val hasNotEnoughDataNotice = model.notices.any { it is AnalysisNoticeModel.NotEnoughData }
+            if (model.isExamScope && hasNotEnoughDataNotice) {
+                ExamMissingSubjectsCard(
+                    subjectStats = model.subjectStats,
+                    locale = locale,
+                    onSelectSubject = onSelectSubject,
+                )
+                return
+            }
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = colors.bgSurface,
@@ -1735,6 +1737,7 @@ private fun SubjectStatRowCard(
                     )
                 }
                 AnalysisPracticeStatus.NOT_ENOUGH_SAMPLE -> {
+                    AnalysisLabelPill(label = row.label.code)
                     ChipPill(
                         text = stringResource(R.string.analysis_practiceStatus_NOT_ENOUGH_SAMPLE),
                         containerColor = colors.bgSubtle,
@@ -1746,7 +1749,7 @@ private fun SubjectStatRowCard(
                 }
             }
             if (row.practiceStatus != AnalysisPracticeStatus.UNPRACTICED) {
-                row.level?.let { level ->
+                row.level?.takeIf { it.isEvaluated || row.label.code != AnalysisLabelCode.NOT_ENOUGH }?.let { level ->
                     AnalysisLevelPill(level = level, showInterval = true)
                 }
             }
@@ -1768,19 +1771,8 @@ private fun SubjectStatRowCard(
             }
         }
 
-        if (row.label.code == AnalysisLabelCode.NOT_ENOUGH) {
-            val missingText = buildMissingReasonText(row.label)
-            if (missingText != null) {
-                Text(
-                    text = missingText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted,
-                )
-            }
-        }
-
-        row.practicePlan?.let { plan ->
-            AnalysisPracticePlanText(plan = plan)
+        buildMissingSummary(row.label)?.let { summary ->
+            AnalysisMissingSummaryLines(summary = summary)
         }
     }
 }
@@ -1817,7 +1809,7 @@ private fun TopicStatRowCard(
                 color = colors.text,
             )
             AnalysisLabelPill(label = row.label.code)
-            row.level?.let { level ->
+            row.level?.takeIf { it.isEvaluated || row.label.code != AnalysisLabelCode.NOT_ENOUGH }?.let { level ->
                 AnalysisLevelPill(level = level, showInterval = true)
             }
         }
@@ -1847,19 +1839,8 @@ private fun TopicStatRowCard(
             )
         }
 
-        if (row.label.code == AnalysisLabelCode.NOT_ENOUGH) {
-            val missingText = buildMissingReasonText(row.label)
-            if (missingText != null) {
-                Text(
-                    text = missingText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted,
-                )
-            }
-        }
-
-        row.practicePlan?.let { plan ->
-            AnalysisPracticePlanText(plan = plan)
+        buildMissingSummary(row.label)?.let { summary ->
+            AnalysisMissingSummaryLines(summary = summary)
         }
 
         if (row.basisItems.isNotEmpty()) {
@@ -1924,45 +1905,236 @@ private fun AnalysisLabelPill(label: AnalysisLabelCode) {
 }
 
 @Composable
-private fun buildMissingReasonText(label: AnalysisLabelModel): String? {
-    if (label.coverageUnknown) {
-        return stringResource(R.string.analysis_missing_coverageUnknown)
+private fun ExamMissingSubjectsCard(
+    subjectStats: List<AnalysisSubjectRowModel>,
+    locale: AppLocale,
+    onSelectSubject: (String?) -> Unit,
+) {
+    val colors = Thi360Theme.colors
+    val missingSubjects = subjectStats.filter {
+        it.label.code == AnalysisLabelCode.NOT_ENOUGH && it.attemptCount > 0
     }
-    if (label.missingQuestions > 0 && label.missingAttempts > 0) {
-        return stringResource(
-            R.string.analysis_missing_questionsAndAttempts,
-            label.sampleQuestions,
-            label.requiredQuestions,
-            label.sampleAttempts,
-            label.missingQuestions,
-            label.missingAttempts,
-        )
-    }
-    if (label.missingQuestions > 0) {
-        return stringResource(
-            R.string.analysis_missing_questionsOnly,
-            label.sampleQuestions,
-            label.requiredQuestions,
-            label.sampleAttempts,
-            label.missingQuestions,
-        )
-    }
-    if (label.missingAttempts > 0) {
-        return stringResource(
-            R.string.analysis_missing_attemptsOnly,
-            label.sampleQuestions,
-            label.requiredQuestions,
-            label.sampleAttempts,
-            label.missingAttempts,
-        )
-    }
-    if (label.missingStrands.isNotEmpty()) {
-        val strandNames = label.missingStrands.mapNotNull { it.name.takeIf(String::isNotBlank) }.joinToString(", ")
-        if (strandNames.isNotEmpty()) {
-            return stringResource(R.string.analysis_missing_strands, strandNames)
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.bgSurface,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AnalysisLabelPill(label = AnalysisLabelCode.NOT_ENOUGH)
+            Text(
+                text = stringResource(R.string.analysis_missingSummary_examLead),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+            missingSubjects.forEach { row ->
+                HorizontalDivider(color = colors.border)
+                val subjectName = AnalysisMapper.pickLocalized(
+                    row.subjectNameVi,
+                    row.subjectNameEn,
+                    row.subjectCode,
+                    locale,
+                )
+                val summary = buildMissingSummary(row.label)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button) { onSelectSubject(row.subjectItemId) }
+                        .padding(vertical = 6.dp)
+                        .testTag(AnalysisTestTags.focusMissingSubjectRow(row.subjectItemId)),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = subjectName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primaryText,
+                        )
+                        if (summary != null) {
+                            AnalysisMissingSummaryLines(summary = summary)
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = MyExamsIcons.ChevronDown,
+                        contentDescription = null,
+                        tint = colors.textMuted,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .rotate(-90f),
+                    )
+                }
+            }
         }
     }
-    return null
+}
+
+@Composable
+private fun SubjectMissingSummaryCard(
+    summary: AnalysisMissingSummary,
+    expandKey: String,
+) {
+    val colors = Thi360Theme.colors
+    var strandsExpanded by rememberSaveable(expandKey, summary.strandsExpandedByDefault) {
+        mutableStateOf(summary.strandsExpandedByDefault)
+    }
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.bgSurface,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AnalysisLabelPill(label = AnalysisLabelCode.NOT_ENOUGH)
+            AnalysisMissingSummaryLines(summary = summary)
+
+            if (summary.sortedStrands.isNotEmpty()) {
+                if (!summary.strandsExpandedByDefault) {
+                    val strandCount = summary.sortedStrands.size
+                    Thi360TextButton(
+                        onClick = { strandsExpanded = !strandsExpanded },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag(AnalysisTestTags.FOCUS_MISSING_STRANDS_TOGGLE),
+                    ) {
+                        Text(
+                            text = pluralStringResource(
+                                if (strandsExpanded) {
+                                    R.plurals.analysis_missingSummary_hideStrands
+                                } else {
+                                    R.plurals.analysis_missingSummary_showStrands
+                                },
+                                strandCount,
+                                strandCount,
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.primaryText,
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = MyExamsIcons.ChevronDown,
+                            contentDescription = null,
+                            tint = colors.primaryText,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .thi360ChevronRotation(expanded = strandsExpanded, snappy = true),
+                        )
+                    }
+                }
+
+                if (strandsExpanded) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(AnalysisTestTags.FOCUS_MISSING_STRANDS_LIST),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        summary.sortedStrands.forEach { strand ->
+                            val strandName = strand.name.ifBlank { strand.strandKey }
+                            Text(
+                                text = stringResource(
+                                    R.string.analysis_missingSummary_strandRow,
+                                    strandName,
+                                    strand.actualCount,
+                                    strand.requiredCount,
+                                    strand.missingCount,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                                modifier = Modifier.testTag(
+                                    AnalysisTestTags.focusMissingStrandItem(strand.strandKey),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnalysisMissingSummaryLines(
+    summary: AnalysisMissingSummary,
+    modifier: Modifier = Modifier,
+) {
+    val colors = Thi360Theme.colors
+    val attemptsText = pluralStringResource(
+        R.plurals.analysis_missingSummary_attemptCount,
+        summary.sampleAttempts,
+        summary.sampleAttempts,
+    )
+    val haveText = stringResource(
+        R.string.analysis_missingSummary_have,
+        summary.sampleQuestions,
+        summary.requiredQuestions,
+        attemptsText,
+    )
+    val needText = if (summary.needParts.isNotEmpty()) {
+        val joined = summary.needParts.map { part ->
+            when (part) {
+                is MissingNeedPart.Questions -> pluralStringResource(
+                    R.plurals.analysis_missingSummary_needQuestions,
+                    part.count,
+                    part.count,
+                )
+                is MissingNeedPart.Attempts -> pluralStringResource(
+                    R.plurals.analysis_missingSummary_attemptCount,
+                    part.count,
+                    part.count,
+                )
+                is MissingNeedPart.Strands -> pluralStringResource(
+                    R.plurals.analysis_missingSummary_needStrands,
+                    part.count,
+                    part.count,
+                )
+                MissingNeedPart.CoverageUnknown ->
+                    stringResource(R.string.analysis_missingSummary_coverageUnknown)
+            }
+        }.joinToString(" · ")
+        stringResource(R.string.analysis_missingSummary_needLine, joined)
+    } else {
+        null
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = haveText,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+        if (needText != null) {
+            Text(
+                text = needText,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = colors.text,
+            )
+        }
+    }
 }
 
 @Composable
@@ -2249,38 +2421,7 @@ private fun formatPracticePlanBody(plan: AnalysisPracticePlanModel): String? = w
         parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
     }
 
-    AnalysisPracticePlanKind.FILL_GAP -> {
-        val missingQuestions = plan.missingQuestions ?: 0
-        val missingAttempts = plan.missingAttempts ?: 0
-        val missingStrands = plan.missingStrands.filter { it.missingCount > 0 && it.name.isNotBlank() }
-        when {
-            plan.coverageUnknown -> stringResource(R.string.analysis_practicePlan_coverageUnknown)
-            missingQuestions > 0 && missingAttempts > 0 -> stringResource(
-                R.string.analysis_practicePlan_fillQuestionsAndAttempts,
-                missingQuestions,
-                missingAttempts,
-            )
-            missingQuestions > 0 -> stringResource(
-                R.string.analysis_practicePlan_fillQuestionsOnly,
-                missingQuestions,
-            )
-            missingAttempts > 0 -> stringResource(
-                R.string.analysis_practicePlan_fillAttemptsOnly,
-                missingAttempts,
-            )
-            missingStrands.isNotEmpty() -> {
-                val joined = missingStrands.map { strand ->
-                    stringResource(
-                        R.string.analysis_practicePlan_fillStrandItem,
-                        strand.missingCount,
-                        strand.name,
-                    )
-                }.joinToString(", ")
-                stringResource(R.string.analysis_practicePlan_fillStrands, joined)
-            }
-            else -> null
-        }
-    }
+    AnalysisPracticePlanKind.FILL_GAP -> null
 }
 
 @Composable

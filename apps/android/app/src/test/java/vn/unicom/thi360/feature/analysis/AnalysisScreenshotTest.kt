@@ -531,8 +531,10 @@ class AnalysisScreenshotTest {
             locale = AppLocale.VI,
             uiState = cr1UiState(missingStrand),
         )
-        composeRule.onNodeWithTag(AnalysisTestTags.SCOPE_PRACTICE_PLAN)
-            .assertTextContains("Luyện tiếp: thêm 2 câu mạch Hình học")
+        composeRule.onNodeWithText("45/45 câu · 3 lượt làm").assertExists()
+        composeRule.onNodeWithText("Cần thêm: 1 mạch chưa đủ").assertExists()
+        composeRule.onNodeWithText("Hình học: 3/5 câu, cần thêm 2").assertExists()
+        composeRule.onNodeWithText("Luyện tiếp:", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("0 câu", substring = true).assertDoesNotExist()
         composeRule.onNodeWithTag(AnalysisTestTags.PROGRESS_TREND)
             .assertTextContains("Xu hướng: Chưa đủ lượt")
@@ -565,8 +567,9 @@ class AnalysisScreenshotTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(AnalysisTestTags.SCOPE_PRACTICE_PLAN)
-            .assertTextContains("Luyện tiếp: chưa xác định được độ phủ của môn")
+        composeRule.onNodeWithText("45/45 câu · 3 lượt làm").assertExists()
+        composeRule.onNodeWithText("Cần thêm: chưa xác định được độ phủ").assertExists()
+        composeRule.onNodeWithText("Luyện tiếp:", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -614,8 +617,11 @@ class AnalysisScreenshotTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(AnalysisTestTags.LIST)
             .performScrollToNode(hasTestTag(AnalysisTestTags.STATS_SECTION))
-        composeRule.onNodeWithText("Luyện tiếp: thêm 10 câu mới").assertExists()
-        composeRule.onNodeWithText("Luyện tiếp: thêm 1 lượt làm").assertExists()
+        composeRule.onNodeWithText("35/45 câu · 3 lượt làm").assertExists()
+        composeRule.onNodeWithText("Cần thêm: 10 câu mới").assertExists()
+        composeRule.onNodeWithText("45/45 câu · 2 lượt làm").assertExists()
+        composeRule.onNodeWithText("Cần thêm: 1 lượt làm").assertExists()
+        composeRule.onNodeWithText("Luyện tiếp:", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -648,7 +654,9 @@ class AnalysisScreenshotTest {
         composeRule.onNodeWithText("Luyện tiếp: 10 câu").assertExists()
         composeRule.onNodeWithTag(AnalysisTestTags.LIST)
             .performScrollToNode(hasTestTag(AnalysisTestTags.STATS_SECTION))
-        composeRule.onNodeWithText("Luyện tiếp: thêm 7 câu mới").assertExists()
+        composeRule.onNodeWithText("18/25 câu · 2 lượt làm").assertExists()
+        composeRule.onNodeWithText("Cần thêm: 7 câu mới").assertExists()
+        composeRule.onNodeWithText("Luyện tiếp: thêm", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -686,5 +694,84 @@ class AnalysisScreenshotTest {
         composeRule.onNodeWithTag(AnalysisTestTags.PROGRESS_TREND).assertDoesNotExist()
         composeRule.onNodeWithTag(AnalysisTestTags.QUESTION_TYPE_STATS_SECTION).assertDoesNotExist()
         composeRule.onNodeWithTag(AnalysisTestTags.DIFFICULTY_STATS_SECTION).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_exam_five_subjects_vi_light() {
+        val model = R23TestFixtures.examFiveSubjectsMissingModel()
+        captureScreen(
+            name = "analysis_r23_exam_five_subjects_vi_light",
+            themeMode = ThemeMode.LIGHT,
+            locale = AppLocale.VI,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithText("Cần làm thêm trước khi hệ thống chọn được phần cần ôn").assertExists()
+        composeRule.onNodeWithTag(AnalysisTestTags.focusMissingSubjectRow(R23TestFixtures.TOAN_ID)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_exam_five_subjects_vi_dark() {
+        val model = R23TestFixtures.examFiveSubjectsMissingModel()
+        captureScreen(
+            name = "analysis_r23_exam_five_subjects_vi_dark",
+            themeMode = ThemeMode.DARK,
+            locale = AppLocale.VI,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithText("Cần làm thêm trước khi hệ thống chọn được phần cần ôn").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_exam_five_subjects_en_light() {
+        val model = R23TestFixtures.examFiveSubjectsMissingModel()
+        captureScreen(
+            name = "analysis_r23_exam_five_subjects_en_light",
+            themeMode = ThemeMode.LIGHT,
+            locale = AppLocale.EN,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithTag(AnalysisTestTags.focusMissingSubjectRow(R23TestFixtures.TOAN_ID)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_exam_five_subjects_en_dark() {
+        val model = R23TestFixtures.examFiveSubjectsMissingModel()
+        captureScreen(
+            name = "analysis_r23_exam_five_subjects_en_dark",
+            themeMode = ThemeMode.DARK,
+            locale = AppLocale.EN,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithTag(AnalysisTestTags.focusMissingSubjectRow(R23TestFixtures.TOAN_ID)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_subject_math_16_strands_vi_light() {
+        val model = R23TestFixtures.subjectMathSixteenStrandsModel()
+        captureScreen(
+            name = "analysis_r23_subject_math_16_strands_vi_light",
+            themeMode = ThemeMode.LIGHT,
+            locale = AppLocale.VI,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithTag(AnalysisTestTags.FOCUS_MISSING_STRANDS_TOGGLE).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1800dp-xhdpi")
+    fun analysis_r23_subject_math_16_strands_en_dark() {
+        val model = R23TestFixtures.subjectMathSixteenStrandsModel()
+        captureScreen(
+            name = "analysis_r23_subject_math_16_strands_en_dark",
+            themeMode = ThemeMode.DARK,
+            locale = AppLocale.EN,
+            uiState = cr1UiState(model),
+        )
+        composeRule.onNodeWithTag(AnalysisTestTags.FOCUS_MISSING_STRANDS_TOGGLE).assertExists()
     }
 }
