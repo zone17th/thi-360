@@ -44,7 +44,7 @@ test(title, async ({page}, info) => {
     {kind:"attempt",ticket:f.attempt.ticket, key:f.attempt.id, path:"/attempts/"+f.attempt.id, link:"Mở lượt thi liên quan",filter:"Mã đối tượng"},
   ]) {
     await page.goto("/support?code="+source.ticket);
-    const row = page.getByRole("link",{name:source.ticket,exact:true});
+    const row = page.locator("#ticket-"+source.ticket);
     await row.click();
     await expect(page).toHaveURL(u => u.pathname === "/support/"+source.ticket && u.searchParams.get("code") === source.ticket);
     const ticketUrl = page.url();
