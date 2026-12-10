@@ -43,11 +43,26 @@
     <string name="analysis_practiceStatus_UNPRACTICED">Chưa luyện</string>
     <string name="analysis_practiceStatus_NOT_ENOUGH_SAMPLE">Chưa đủ mẫu</string>
 
-    <string name="analysis_missing_coverageUnknown">Chưa đủ dữ liệu: chưa xác định được độ phủ.</string>
-    <string name="analysis_missing_questionsAndAttempts" tools:ignore="PluralsCandidate">%1$d/%2$d câu khác nhau qua %3$d lượt, cần thêm %4$d câu mới và %5$d lượt khác có câu mới.</string>
-    <string name="analysis_missing_questionsOnly" tools:ignore="PluralsCandidate">%1$d/%2$d câu khác nhau qua %3$d lượt, cần thêm %4$d câu mới.</string>
-    <string name="analysis_missing_attemptsOnly" tools:ignore="PluralsCandidate">%1$d/%2$d câu khác nhau qua %3$d lượt, cần thêm %4$d lượt khác có câu mới.</string>
-    <string name="analysis_missing_strands">Chưa đủ độ phủ để đánh giá cả môn (thiếu câu ở: %1$s).</string>
+    <string name="analysis_missingSummary_examLead">Cần làm thêm trước khi hệ thống chọn được phần cần ôn</string>
+    <string name="analysis_missingSummary_have">%1$d/%2$d câu · %3$s</string>
+    <string name="analysis_missingSummary_needLine">Cần thêm: %1$s</string>
+    <plurals name="analysis_missingSummary_attemptCount">
+        <item quantity="other">%1$d lượt làm</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_needQuestions">
+        <item quantity="other">%1$d câu mới</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_needStrands">
+        <item quantity="other">%1$d mạch chưa đủ</item>
+    </plurals>
+    <string name="analysis_missingSummary_coverageUnknown">chưa xác định được độ phủ</string>
+    <plurals name="analysis_missingSummary_showStrands">
+        <item quantity="other">Xem %1$d mạch chưa đủ</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_hideStrands">
+        <item quantity="other">Ẩn %1$d mạch chưa đủ</item>
+    </plurals>
+    <string name="analysis_missingSummary_strandRow">%1$s: %2$d/%3$d câu, cần thêm %4$d</string>
 
     <string name="analysis_focus_title">Nên ôn gì trước?</string>
     <string name="analysis_focus_empty">Chưa có mục nào cần củng cố nổi bật trong phạm vi đã chọn.</string>
@@ -141,12 +156,6 @@
 
     <string name="analysis_practicePlan_prefix">Luyện tiếp: %1$s</string>
     <string name="analysis_practicePlan_questionCount" tools:ignore="PluralsCandidate">%1$d câu</string>
-    <string name="analysis_practicePlan_fillQuestionsAndAttempts" tools:ignore="PluralsCandidate">thêm %1$d câu mới qua %2$d lượt làm</string>
-    <string name="analysis_practicePlan_fillQuestionsOnly" tools:ignore="PluralsCandidate">thêm %1$d câu mới</string>
-    <string name="analysis_practicePlan_fillAttemptsOnly" tools:ignore="PluralsCandidate">thêm %1$d lượt làm</string>
-    <string name="analysis_practicePlan_fillStrandItem" tools:ignore="PluralsCandidate">%1$d câu mạch %2$s</string>
-    <string name="analysis_practicePlan_fillStrands">thêm %1$s</string>
-    <string name="analysis_practicePlan_coverageUnknown">chưa xác định được độ phủ của môn</string>
 
     <string name="analysis_commentary_title">Nhận xét của AI</string>
     <string name="analysis_commentary_expand">Xem thêm</string>

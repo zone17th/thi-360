@@ -43,11 +43,31 @@
     <string name="analysis_practiceStatus_UNPRACTICED">Not practiced</string>
     <string name="analysis_practiceStatus_NOT_ENOUGH_SAMPLE">Not enough sample</string>
 
-    <string name="analysis_missing_coverageUnknown">Not enough data: coverage could not be determined.</string>
-    <string name="analysis_missing_questionsAndAttempts" tools:ignore="PluralsCandidate">%1$d/%2$d distinct questions across %3$d attempts; need %4$d more new questions and %5$d more attempts with new questions.</string>
-    <string name="analysis_missing_questionsOnly" tools:ignore="PluralsCandidate">%1$d/%2$d distinct questions across %3$d attempts; need %4$d more new questions.</string>
-    <string name="analysis_missing_attemptsOnly" tools:ignore="PluralsCandidate">%1$d/%2$d distinct questions across %3$d attempts; need %4$d more attempts with new questions.</string>
-    <string name="analysis_missing_strands">Not enough coverage to evaluate the whole subject (missing questions in: %1$s).</string>
+    <string name="analysis_missingSummary_examLead">More practice is needed before the system can pick priority areas</string>
+    <string name="analysis_missingSummary_have">%1$d/%2$d questions · %3$s</string>
+    <string name="analysis_missingSummary_needLine">Need: %1$s</string>
+    <plurals name="analysis_missingSummary_attemptCount">
+        <item quantity="one">%1$d attempt</item>
+        <item quantity="other">%1$d attempts</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_needQuestions">
+        <item quantity="one">%1$d new question</item>
+        <item quantity="other">%1$d new questions</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_needStrands">
+        <item quantity="one">%1$d strand short</item>
+        <item quantity="other">%1$d strands short</item>
+    </plurals>
+    <string name="analysis_missingSummary_coverageUnknown">coverage not determined</string>
+    <plurals name="analysis_missingSummary_showStrands">
+        <item quantity="one">Show %1$d short strand</item>
+        <item quantity="other">Show %1$d short strands</item>
+    </plurals>
+    <plurals name="analysis_missingSummary_hideStrands">
+        <item quantity="one">Hide %1$d short strand</item>
+        <item quantity="other">Hide %1$d short strands</item>
+    </plurals>
+    <string name="analysis_missingSummary_strandRow">%1$s: %2$d/%3$d questions, %4$d more</string>
 
     <string name="analysis_focus_title">What to review first?</string>
     <string name="analysis_focus_empty">No priority areas need review in the selected scope.</string>
@@ -141,12 +161,6 @@
 
     <string name="analysis_practicePlan_prefix">Next practice: %1$s</string>
     <string name="analysis_practicePlan_questionCount" tools:ignore="PluralsCandidate">%1$d questions</string>
-    <string name="analysis_practicePlan_fillQuestionsAndAttempts" tools:ignore="PluralsCandidate">add %1$d new questions across %2$d attempts</string>
-    <string name="analysis_practicePlan_fillQuestionsOnly" tools:ignore="PluralsCandidate">add %1$d new questions</string>
-    <string name="analysis_practicePlan_fillAttemptsOnly" tools:ignore="PluralsCandidate">add %1$d more attempts</string>
-    <string name="analysis_practicePlan_fillStrandItem" tools:ignore="PluralsCandidate">%1$d questions in %2$s</string>
-    <string name="analysis_practicePlan_fillStrands">add %1$s</string>
-    <string name="analysis_practicePlan_coverageUnknown">subject coverage could not be determined</string>
 
     <string name="analysis_commentary_title">AI commentary</string>
     <string name="analysis_commentary_expand">Show more</string>

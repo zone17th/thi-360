@@ -23,7 +23,6 @@ object AnalysisTestTags {
 
     const val SUMMARY_TEXT = "analysis_summary_text"
     const val SCOPE_LEVEL_CHIP = "analysis_scope_level_chip"
-    const val SCOPE_PRACTICE_PLAN = "analysis_scope_practice_plan"
     const val EXAM_LEVEL_ROW = "analysis_exam_level_row"
     const val NOTICE_CARD = "analysis_notice_card"
     const val COMMENTARY_SECTION = "analysis_commentary_section"
@@ -32,6 +31,10 @@ object AnalysisTestTags {
     const val COMMENTARY_TREND = "analysis_commentary_trend"
 
     const val FOCUS_SECTION = "analysis_focus_section"
+    fun focusMissingSubjectRow(subjectItemId: String): String = "analysis_focus_missing_subject_$subjectItemId"
+    const val FOCUS_MISSING_STRANDS_TOGGLE = "analysis_focus_missing_strands_toggle"
+    const val FOCUS_MISSING_STRANDS_LIST = "analysis_focus_missing_strands_list"
+    fun focusMissingStrandItem(strandKey: String): String = "analysis_focus_missing_strand_$strandKey"
     fun focusCard(key: String): String = "analysis_focus_card_$key"
     fun focusPracticePlan(key: String): String = "analysis_focus_practice_plan_$key"
     fun focusRelatedButton(key: String): String = "analysis_focus_related_$key"
