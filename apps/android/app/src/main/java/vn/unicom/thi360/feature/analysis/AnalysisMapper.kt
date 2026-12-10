@@ -502,11 +502,9 @@ object AnalysisMapper {
         return when (code) {
             "NO_SCORED_ATTEMPTS" -> AnalysisNoticeModel.NoScoredAttempts
             "PARTIAL_SUBJECTS_PRACTICED" -> AnalysisNoticeModel.PartialSubjectsPracticed(
-                examKindCode = readString(params["examKindCode"]) ?: readString(params["examKind"]).orEmpty(),
-                practicedNamesVi = readStringList(params["practicedSubjectNamesVi"])
-                    .ifEmpty { readCommaSeparated(params["subjectsVi"]) },
-                practicedNamesEn = readStringList(params["practicedSubjectNamesEn"])
-                    .ifEmpty { readCommaSeparated(params["subjectsEn"]) },
+                examKindCode = readString(params["examKindCode"]).orEmpty(),
+                practicedNamesVi = readStringList(params["practicedSubjectNamesVi"]),
+                practicedNamesEn = readStringList(params["practicedSubjectNamesEn"]),
             )
             "NOT_ENOUGH_DATA" -> AnalysisNoticeModel.NotEnoughData(
                 eligibleSubjectCount = readInt(params["eligibleSubjectCount"]) ?: 0,
@@ -515,9 +513,6 @@ object AnalysisMapper {
             else -> null
         }
     }
-
-    private fun readCommaSeparated(element: JsonElement?): List<String> =
-        readString(element)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 
     private fun readString(element: JsonElement?): String? =
         (element as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
