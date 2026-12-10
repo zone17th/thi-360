@@ -7030,6 +7030,11 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "navigationMode" : {
+            "description" : "SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); bỏ trống để giữ mặc định theo kỳ thi (UNI-3146)",
+            "enum" : [ "SEQUENTIAL", "FREE" ],
+            "type" : "string"
+          },
           "overview" : {
             "description" : "Cấu trúc tổng quan",
             "items" : {
@@ -7063,6 +7068,11 @@
             "description" : "Mã môn; bắt buộc khi kỳ thi mẫu theo môn (templateBy = SUBJECT)",
             "maxLength" : 30,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "timing" : {
+            "description" : "PER_PART | SHARED; bỏ trống để lấy mặc định theo mẫu/hồ sơ kỳ thi (UNI-3146)",
+            "enum" : [ "PER_PART", "SHARED" ],
             "type" : "string"
           }
         },
@@ -9167,6 +9177,11 @@
           "name" : {
             "type" : "string"
           },
+          "navigationMode" : {
+            "description" : "SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài)",
+            "enum" : [ "SEQUENTIAL", "FREE" ],
+            "type" : "string"
+          },
           "partCode" : {
             "description" : "Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes",
             "type" : "string"
@@ -9252,7 +9267,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "partCodes", "parts", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt", "versions", "yearsConfirmed" ],
+        "required" : [ "attemptCount", "check", "code", "combinationCount", "hasEnglishOption", "hasEssay", "hasUnpublishedChanges", "id", "kind", "name", "navigationMode", "partCodes", "parts", "practiceScoring", "questionCount", "revision", "scope", "status", "timing", "updatedAt", "versions", "yearsConfirmed" ],
         "type" : "object"
       },
       "ExamDiscontinueRequest" : {
@@ -10746,10 +10761,6 @@
           "canCompleteStep3" : {
             "type" : "boolean"
           },
-          "conventionRuleCount" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "mismatchedUnitIds" : {
             "items" : {
               "type" : "string"
@@ -10765,10 +10776,6 @@
           },
           "scaleMatched" : {
             "type" : "boolean"
-          },
-          "undefinedRuleCount" : {
-            "format" : "int32",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -10894,13 +10901,6 @@
           "ruleTemplateName" : {
             "type" : "string"
           },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
-            "type" : "string"
-          },
           "subjectCode" : {
             "type" : "string"
           },
@@ -10979,23 +10979,16 @@
           "ruleTemplateName" : {
             "type" : "string"
           },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
-            "type" : "string"
-          },
           "usedByUnitCount" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "questionType", "status" ],
+        "required" : [ "questionType" ],
         "type" : "object"
       },
       "ExamScoringOverride" : {
-        "description" : "Một ghi đè ở cấp phần hoặc cấp môn theo dạng câu",
+        "description" : "Một ghi đè ở cấp phần của môn (hoặc cấp môn) theo dạng câu",
         "properties" : {
           "inputMode" : {
             "description" : "PER_QUESTION hoặc PART_TOTAL",
@@ -11018,13 +11011,6 @@
           },
           "scope" : {
             "description" : "PART hoặc SUBJECT",
-            "type" : "string"
-          },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
             "type" : "string"
           },
           "subjectCode" : {
@@ -11078,10 +11064,6 @@
               "$ref" : "#/components/schemas/ExamScoringKindDefault"
             },
             "type" : "array"
-          },
-          "kindDefaultsStatus" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
-            "type" : "string"
           },
           "overrides" : {
             "items" : {
@@ -11182,13 +11164,6 @@
           "rule" : {
             "$ref" : "#/components/schemas/ScoringRule"
           },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
-            "type" : "string"
-          },
           "usedByKinds" : {
             "items" : {
               "type" : "string"
@@ -11196,7 +11171,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "code", "name", "questionType", "rule", "status" ],
+        "required" : [ "code", "name", "questionType", "rule" ],
         "type" : "object"
       },
       "ExamScoringSource" : {
@@ -22248,6 +22223,11 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "navigationMode" : {
+            "description" : "SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); null = giữ nguyên (UNI-3146)",
+            "enum" : [ "SEQUENTIAL", "FREE" ],
+            "type" : "string"
+          },
           "partCode" : {
             "deprecated" : true,
             "description" : "Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị",
@@ -22290,6 +22270,11 @@
             "description" : "Mã môn",
             "maxLength" : 30,
             "minLength" : 0,
+            "type" : "string"
+          },
+          "timing" : {
+            "description" : "PER_PART | SHARED; null = giữ nguyên (hoặc theo mẫu khi đổi phạm vi, UNI-3146)",
+            "enum" : [ "PER_PART", "SHARED" ],
             "type" : "string"
           },
           "yearsConfirmed" : {
@@ -22469,18 +22454,10 @@
           "ruleTemplateCode" : {
             "type" : "string"
           },
-          "source" : {
-            "type" : "string"
-          },
-          "status" : {
-            "description" : "OFFICIAL, CONVENTION hoặc UNDEFINED",
-            "type" : "string"
-          },
           "updateSharedTemplate" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "status" ],
         "type" : "object"
       },
       "UpdatePromotionRequest" : {
@@ -38058,7 +38035,7 @@
         "tags" : [ "Exam scoring" ]
       },
       "put" : {
-        "description" : "Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Quy tắc Quy ước/Chưa xác định vẫn lưu được. Sai revision trả 412.",
+        "description" : "Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Sai revision trả 412.",
         "operationId" : "updateExamScoring",
         "parameters" : [ {
           "in" : "path",
@@ -38211,7 +38188,7 @@
             "description" : "Bad Gateway"
           }
         },
-        "summary" : "Lưu ghi đè biểu điểm của bài (cấp môn và cấp phần theo dạng câu)",
+        "summary" : "Lưu ghi đè biểu điểm của bài (theo phần của môn và dạng câu)",
         "tags" : [ "Exam scoring" ]
       }
     },

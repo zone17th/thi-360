@@ -1228,8 +1228,8 @@ export interface paths {
         /** Biểu điểm bước 3: bộ mặc định loại đề, danh sách môn/phần, bảng điểm theo phần × dạng câu, kiểm tra tự động */
         get: operations["getExamScoring"];
         /**
-         * Lưu ghi đè biểu điểm của bài (cấp môn và cấp phần theo dạng câu)
-         * @description Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Quy tắc Quy ước/Chưa xác định vẫn lưu được. Sai revision trả 412.
+         * Lưu ghi đè biểu điểm của bài (theo phần của môn và dạng câu)
+         * @description Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Sai revision trả 412.
          */
         put: operations["updateExamScoring"];
         post?: never;
@@ -8156,6 +8156,11 @@ export interface components {
             maxScore?: number;
             /** @description Tên bài thi */
             name: string;
+            /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); bỏ trống để giữ mặc định theo kỳ thi (UNI-3146)
+             * @enum {string}
+             */
+            navigationMode?: "SEQUENTIAL" | "FREE";
             /** @description Cấu trúc tổng quan */
             overview?: components["schemas"]["ExamOverviewRow"][];
             /**
@@ -8169,6 +8174,11 @@ export interface components {
             scope: string;
             /** @description Mã môn; bắt buộc khi kỳ thi mẫu theo môn (templateBy = SUBJECT) */
             subjectCode?: string;
+            /**
+             * @description PER_PART | SHARED; bỏ trống để lấy mặc định theo mẫu/hồ sơ kỳ thi (UNI-3146)
+             * @enum {string}
+             */
+            timing?: "PER_PART" | "SHARED";
         };
         CreateOrderRequest: {
             code: string;
@@ -9049,6 +9059,11 @@ export interface components {
             /** @description Thang điểm */
             maxScore?: number;
             name: string;
+            /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài)
+             * @enum {string}
+             */
+            navigationMode: "SEQUENTIAL" | "FREE";
             /** @description Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes */
             partCode?: string;
             /** @description Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác */
@@ -9663,15 +9678,11 @@ export interface components {
         ExamScoringAutoChecks: {
             allTypesHaveRules?: boolean;
             canCompleteStep3?: boolean;
-            /** Format: int32 */
-            conventionRuleCount?: number;
             mismatchedUnitIds?: string[];
             /** Format: int32 */
             needsReviewCount?: number;
             questionCountMatched?: boolean;
             scaleMatched?: boolean;
-            /** Format: int32 */
-            undefinedRuleCount?: number;
         };
         /** @description Điểm thực tế của một khối khi ô PART_TOTAL giữ nguyên điểm khác nhau từng khối khớp tổng */
         ExamScoringBlockPoint: {
@@ -9716,9 +9727,6 @@ export interface components {
             requiredCount?: number;
             ruleTemplateCode?: string;
             ruleTemplateName?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status?: string;
             subjectCode?: string;
             unitId: string;
             /** Format: int32 */
@@ -9750,13 +9758,10 @@ export interface components {
             rule?: components["schemas"]["ScoringRule"];
             ruleTemplateCode?: string;
             ruleTemplateName?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             /** Format: int32 */
             usedByUnitCount?: number;
         };
-        /** @description Một ghi đè ở cấp phần hoặc cấp môn theo dạng câu */
+        /** @description Một ghi đè ở cấp phần của môn (hoặc cấp môn) theo dạng câu */
         ExamScoringOverride: {
             /** @description PER_QUESTION hoặc PART_TOTAL */
             inputMode?: string;
@@ -9767,9 +9772,6 @@ export interface components {
             ruleTemplateCode?: string;
             /** @description PART hoặc SUBJECT */
             scope: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status?: string;
             subjectCode?: string;
         };
         ExamScoringResponse: {
@@ -9785,8 +9787,6 @@ export interface components {
             hasOverrides?: boolean;
             issues?: components["schemas"]["ExamScoringIssue"][];
             kindDefaults?: components["schemas"]["ExamScoringKindDefault"][];
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            kindDefaultsStatus?: string;
             overrides?: components["schemas"]["ExamScoringOverride"][];
             /** Format: int64 */
             revision: number;
@@ -9820,9 +9820,6 @@ export interface components {
             /** Format: int64 */
             revision?: number;
             rule: components["schemas"]["ScoringRule"];
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             usedByKinds?: string[];
         };
         /** @description Nguồn bài thi: mẫu, loại đề, phạm vi, môn */
@@ -15043,6 +15040,11 @@ export interface components {
             /** @description Tên bài thi */
             name?: string;
             /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); null = giữ nguyên (UNI-3146)
+             * @enum {string}
+             */
+            navigationMode?: "SEQUENTIAL" | "FREE";
+            /**
              * @deprecated
              * @description Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị
              */
@@ -15065,6 +15067,11 @@ export interface components {
             structureYear?: number;
             /** @description Mã môn */
             subjectCode?: string;
+            /**
+             * @description PER_PART | SHARED; null = giữ nguyên (hoặc theo mẫu khi đổi phạm vi, UNI-3146)
+             * @enum {string}
+             */
+            timing?: "PER_PART" | "SHARED";
             /** @description Người dùng xác nhận năm cấu trúc ≠ năm ma trận */
             yearsConfirmed?: boolean;
         };
@@ -15151,9 +15158,6 @@ export interface components {
         UpdateKindScoringDefaultRequest: {
             rule?: components["schemas"]["ScoringRule"];
             ruleTemplateCode?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             updateSharedTemplate?: boolean;
         };
         /** @description Yêu cầu cập nhật khuyến mãi hoặc voucher (TM 7.3) */

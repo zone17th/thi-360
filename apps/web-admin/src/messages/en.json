@@ -2585,15 +2585,13 @@
       "UNKNOWN": "Unknown"
     },
     "reconciliation": {
-      "generatedAt": "Generated at {time}",
-      "latestDate": "Latest reconciliation date: {date}",
+      "matched": "matched, no discrepancies",
       "notRunYet": "Daily reconciliation has not run yet",
       "offlineError": "You are offline; could not load the latest reconciliation report.",
       "paidUnfulfilled": "Paid unfulfilled",
       "pendingLateSuccess": "Pending late success",
       "retry": "Retry",
-      "title": "Daily payment reconciliation",
-      "triggerHint": "Reports are generated automatically by the end-of-day reconciliation job.",
+      "summary": "Reconciliation for {date}, generated {time}",
       "unavailableError": "Could not load the latest reconciliation report.",
       "unknownPayment": "Unknown payment over 24h",
       "unrefundedExcess": "Unrefunded excess payment"
@@ -3957,7 +3955,6 @@
         "reuseRightHint": "Off: each choice can be assigned to at most one left item."
       },
       "set": {
-        "hint": "Each sub-question is a full question with its own type, classified like the set. At least 2 sub-questions.",
         "childTitle": "Question {number}",
         "childName": "sub-question {number}",
         "hasErrors": "Has errors",
@@ -4003,7 +4000,6 @@
           "columnEdit": "Edit",
           "duplicate": "Duplicate number",
           "edit": "Edit sub-question {number}",
-          "empty": "The passage has no blanks yet. Press Blank in the passage toolbar to insert one.",
           "noChild": "No sub-question {number}",
           "title": "Blanks and sub-questions",
           "updated": "The blanks in the passage were renumbered to follow the sub-question order.",
@@ -5120,7 +5116,6 @@
         "essayValue": "Has essay questions, graded by hand"
       },
       "overview": {
-        "description": "Numbers come from the exam's saved structure; edit them on the row, then press Save. Changing a number here does not change the question groups or the matrix: if a part's count no longer matches its allocation, the Structure step flags the mismatch for you to redistribute.",
         "pendingDescription": "You picked another scope: the table shows the latest template's numbers, read-only. They load when you confirm reloading the structure.",
         "pendingEmpty": "The new scope has no template yet: after reloading, the structure is empty.",
         "empty": "The exam has no parts yet. Add parts in the Structure step.",
@@ -6528,15 +6523,9 @@
       "edit": "Edit",
       "markReviewed": "Checked",
       "reviewDiff": "Structure changed: {before} → {after} questions",
-      "inlinePartTotalSource": "Entered directly as part total",
       "setupModes": {
         "BY_SUBJECT": "By subject",
-        "BY_PART": "By part (multi-subject parts)"
-      },
-      "dataStatus": {
-        "OFFICIAL": "Official",
-        "CONVENTION": "Convention",
-        "UNDEFINED": "Undefined"
+        "BY_PART": "By part"
       },
       "inheritance": {
         "inherit": "Inherited",
@@ -6605,7 +6594,6 @@
         "checkScale": "Every subject/part matches its scale",
         "checkQuestionCount": "Question count matches Step 2",
         "checkAllTypes": "Every question type has a rule",
-        "checkUnverified": "Non-official rules: {convention} Convention · {undefined} Undefined",
         "checkNeedsReview": "{count} items need re-check after structure edits",
         "mismatchedTitle": "Units with scale mismatch",
         "actionsTitle": "Quick actions",
@@ -6687,9 +6675,6 @@
           "updateShared": "Update shared template \"{name}\" (affects: {kinds})"
         },
         "mode": "Scoring method",
-        "dataStatus": "Data status",
-        "dataSource": "Source / Note",
-        "dataSourcePlaceholder": "e.g., MOET 2025 regulations",
         "missing": "Missing: {fields}",
         "saveKindDefault": "Save kind default",
         "savePartOverride": "Apply to this part"
@@ -6757,7 +6742,6 @@
         "SCORING_RULE_MISSING": "Scoring rule not set",
         "SCORING_RULE_INCOMPLETE": "Incomplete scoring rule",
         "SCORING_NEEDS_REVIEW": "Structure changed, needs re-check",
-        "SCORING_BASIS_INCOMPLETE": "Rule status is Undefined",
         "SCORING_MODE_TYPE": "Method doesn't fit the question type",
         "SCORING_LEVELS_SIZE": "Staircase size doesn't match the item count",
         "SCORING_LEVELS_ORDER": "A level is lower than the previous one",
@@ -6767,7 +6751,6 @@
         "SCORING_BAND_INVALID": "Invalid band",
         "SCORING_BAND_OVERLAP": "Bands overlap",
         "SCORING_BAND_GAP": "Bands leave a gap",
-        "SCORING_POOL_TYPE_POINTS_MISMATCH": "A mixed-type subject pool with varying question-type composition across choices must use the same points per question across all types",
         "SCORING_MULTI_PENALTY_NOT_POSITIVE": "Deduction per wrong answer must be greater than 0",
         "SCORING_MULTI_PENALTY_EXCEEDS_MAX": "Deduction per wrong answer cannot exceed the maximum points per question",
         "UNKNOWN": "The scoring sheet has an issue to check"
@@ -6863,8 +6846,6 @@
         "blocking": "Blocks publishing",
         "ready": "Scale matched",
         "review": "{count} items need re-check",
-        "conventionCount": "{count} Convention",
-        "undefinedCount": "{count} Undefined",
         "colPart": "Part",
         "colSubject": "Subject",
         "colQuestions": "Questions",
@@ -6872,7 +6853,6 @@
         "colStatus": "Status",
         "notSet": "Not set",
         "matched": "Matched",
-        "unverifiedNote": "Note: this exam uses {convention} Convention rules and {undefined} Undefined rules.",
         "open": "Open Scoring"
       },
       "close": "Close",
@@ -7290,8 +7270,7 @@
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Introduce the exam's content and goals",
       "instructionsLabel": "Exam instructions",
-      "instructionsPlaceholder": "For example: how to choose a combination, rules about time",
-      "instructionsHint": "Learners read this before they start. It can stay empty in a draft; images are not supported yet.",
+      "instructionsPlaceholder": "Learners read this before they start. It can stay empty in a draft; images are not supported yet.",
       "summary": {
         "title": "Summary",
         "totalQuestions": "Total questions",
@@ -7344,6 +7323,8 @@
           "EXAM_INSTRUCTIONS_UNSAFE": "The exam instructions contain content that is not allowed. Fix it and try again.",
           "EXAM_KIND_UNKNOWN": "The exam type is not valid. Choose the exam type again.",
           "EXAM_MAX_SCORE_INVALID": "The maximum score must be greater than 0.",
+          "EXAM_MERGE_NOT_ALLOWED": "This exam has an elective section unlocked after finishing the previous section, so parts cannot be merged.",
+          "EXAM_NAVIGATION_INVALID": "Timing or section navigation setting is invalid.",
           "EXAM_PART_OR_SUBJECT_REQUIRED": "Choose the part or subject of the exam.",
           "EXAM_SCOPE_NOT_ALLOWED": "This exam type does not allow the chosen scope. Choose another scope.",
           "EXAM_STRUCTURE_INVALID": "The overview structure is not valid. Check the question counts, durations and points in the table, then try again.",
@@ -7368,12 +7349,6 @@
         "maxScoreRequired": "Enter the maximum score.",
         "maxScorePositive": "The maximum score must be greater than 0."
       },
-      "kindHintKind": "{kind}: one structure template for the whole exam type · {timing}",
-      "kindHintSubject": "{kind}: structure templates by subject and year · {timing}",
-      "timingMode": {
-        "PER_PART": "duration per part",
-        "SHARED": "one shared duration"
-      },
       "noSubject": "no subject chosen",
       "templateNotes": {
         "yearsDiffer": "The {structureYear} structure uses the {matrixYear} matrix: an expert must confirm the matrix targets before it is sold.",
@@ -7386,8 +7361,7 @@
       },
       "step1": {
         "sections": {
-          "scope": "Exam scope",
-          "scopeDescription": "Choices follow the {kind} exam profile."
+          "scope": "Exam scope"
         },
         "noKindsTitle": "No exam types yet",
         "noKindsDescription": "The exam type catalog is empty. Add an exam type in the catalog, then come back.",
@@ -7435,11 +7409,16 @@
       },
       "overview": {
         "title": "Overview structure",
-        "description": "Numbers come from the default template “{template}”; edit them right on the row. Changing a number here does not reload the template.",
         "descriptionReview": "A review exam has no structure to declare here. Question count, duration, score scale and the subject matrix are set in step 2.",
         "reviewTemplate": "{kind} review template",
-        "descriptionNoTemplate": "No default template: enter the question counts, durations and points of the parts right on the row.",
         "noTemplate": "There is no default template for this choice. You can still create the exam: its structure holds only the parts in the table, with no groups yet.",
+        "splitParts": {
+          "label": "Split exam into sections",
+          "onPerPart": "Learners finish each section before moving to the next, with a separate timer per section.",
+          "onShared": "Learners finish each section before moving to the next, under one shared timer.",
+          "off": "Merged into one test: all sections open together under one shared timer with free switching.",
+          "lockedAfterStart": "This exam has an elective section unlocked after finishing the previous section, so it always stays split."
+        },
         "regionLabel": "Exam structure overview table",
         "loading": "Loading the overview table",
         "loadError": {
@@ -8222,7 +8201,6 @@
           "gapMatch": "Matches {total, number}",
           "gapOver": "Over by {count, number}",
           "gapUnder": "Short by {count, number}",
-          "hint": "Declare question counts for each format row. Row counts sum directly toward the subject target.",
           "manualBadge": "Manual grading",
           "mixBadge": "⇄ Mixed",
           "mixSwitch": "Mix across question types",
@@ -8250,10 +8228,6 @@
           "setSize": "{size, number} sub-questions per set",
           "setTimesUnit": "sets ×",
           "sets": "Number of sets",
-          "shuffleBannerDefaultBody": "Papers follow the row order from top to bottom as shown in Positions. Within each row, standalone questions and whole question sets are shuffled randomly per paper (sub-questions inside the same set always stay together in their original order).",
-          "shuffleBannerDefaultLead": "Default shuffle behavior:",
-          "shuffleBannerMixedBody": "All standalone questions and whole question sets across every row of this subject are pooled and interleaved randomly throughout the paper (no longer grouped by row). Sub-questions inside each set still stay contiguous in their original order.",
-          "shuffleBannerMixedLead": "Cross-type mixing enabled:",
           "single": "Single questions",
           "singleAuto": "Single questions",
           "singleAutoHint": "Calculated: multiple choice minus the sub-questions of the sets",

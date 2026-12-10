@@ -2585,15 +2585,13 @@
       "UNKNOWN": "Chưa rõ"
     },
     "reconciliation": {
-      "generatedAt": "Tạo báo cáo lúc {time}",
-      "latestDate": "Ngày đối soát gần nhất: {date}",
+      "matched": "khớp, không có chênh lệch",
       "notRunYet": "Chưa chạy đối soát ngày",
       "offlineError": "Thiết bị đang ngoại tuyến, chưa tải được báo cáo đối soát.",
       "paidUnfulfilled": "Đã thu tiền chưa cấp quyền",
       "pendingLateSuccess": "Tiền về muộn chờ xử lý",
       "retry": "Thử tải lại",
-      "title": "Đối soát thanh toán hằng ngày",
-      "triggerHint": "Báo cáo được tạo tự động bởi tác vụ đối soát cuối ngày.",
+      "summary": "Đối soát ngày {date}, tạo lúc {time}",
       "unavailableError": "Không tải được báo cáo đối soát gần nhất.",
       "unknownPayment": "Giao dịch treo quá hạn",
       "unrefundedExcess": "Khoản thu thừa chưa hoàn"
@@ -3957,7 +3955,6 @@
         "reuseRightHint": "Tắt: mỗi lựa chọn chỉ gắn cho tối đa một mục trái."
       },
       "set": {
-        "hint": "Mỗi câu con là một câu đầy đủ với dạng riêng, phân loại theo câu chùm. Cần ít nhất 2 câu con.",
         "childTitle": "Câu {number}",
         "childName": "câu con {number}",
         "hasErrors": "Có lỗi cần sửa",
@@ -4003,7 +4000,6 @@
           "columnEdit": "Sửa",
           "duplicate": "Trùng số",
           "edit": "Sửa câu con {number}",
-          "empty": "Ngữ liệu chưa có chỗ trống. Bấm Chỗ trống trên thanh công cụ của ô ngữ liệu để chèn.",
           "noChild": "Không có câu con {number}",
           "title": "Chỗ trống và câu con",
           "updated": "Số chỗ trống trong ngữ liệu đã được đánh lại theo thứ tự câu con.",
@@ -5120,7 +5116,6 @@
         "essayValue": "Có câu tự luận, chấm tay"
       },
       "overview": {
-        "description": "Số lấy từ cấu trúc đã lưu của bài, sửa ngay trên dòng rồi bấm Lưu thông tin. Đổi số ở đây không đổi nhóm lấy câu và ma trận: số câu của phần lệch với phân bổ thì bước Cấu trúc báo lệch để bạn tự chia lại.",
         "pendingDescription": "Đang chọn phạm vi khác: bảng là số của mẫu mới nhất, chỉ đọc. Số này được nạp khi bạn xác nhận nạp lại cấu trúc.",
         "pendingEmpty": "Phạm vi mới chưa có mẫu: sau khi nạp lại, cấu trúc để trống.",
         "empty": "Bài chưa có phần nào. Thêm phần ở bước Cấu trúc.",
@@ -6528,15 +6523,9 @@
       "edit": "Sửa",
       "markReviewed": "Đã kiểm tra",
       "reviewDiff": "Cấu trúc đổi: {before} → {after} câu",
-      "inlinePartTotalSource": "Nhập trực tiếp tổng điểm phần",
       "setupModes": {
         "BY_SUBJECT": "Theo từng môn",
-        "BY_PART": "Theo phần (mỗi phần gồm nhiều môn)"
-      },
-      "dataStatus": {
-        "OFFICIAL": "Chính thức",
-        "CONVENTION": "Quy ước",
-        "UNDEFINED": "Chưa xác định"
+        "BY_PART": "Theo từng phần"
       },
       "inheritance": {
         "inherit": "Kế thừa",
@@ -6605,7 +6594,6 @@
         "checkScale": "Tổng điểm từng môn/phần khớp thang điểm",
         "checkQuestionCount": "Số câu khớp bước 2",
         "checkAllTypes": "Mọi dạng câu hỏi đều đã có quy tắc",
-        "checkUnverified": "Quy tắc chưa chính thức: {convention} Quy ước · {undefined} Chưa xác định",
         "checkNeedsReview": "{count} mục cần kiểm tra lại sau khi đổi cấu trúc",
         "mismatchedTitle": "Đơn vị đang lệch thang điểm",
         "actionsTitle": "Thao tác nhanh",
@@ -6687,9 +6675,6 @@
           "updateShared": "Cập nhật cho toàn bộ mẫu \"{name}\" (áp dụng cho: {kinds})"
         },
         "mode": "Phương thức chấm",
-        "dataStatus": "Trạng thái dữ liệu",
-        "dataSource": "Nguồn / Ghi chú",
-        "dataSourcePlaceholder": "Ví dụ: Quy chế Bộ GD&ĐT 2025",
         "missing": "Còn thiếu: {fields}",
         "saveKindDefault": "Lưu mặc định loại đề",
         "savePartOverride": "Áp dụng cho phần này"
@@ -6757,7 +6742,6 @@
         "SCORING_RULE_MISSING": "Chưa thiết lập quy tắc điểm",
         "SCORING_RULE_INCOMPLETE": "Chưa điền đủ tham số quy tắc",
         "SCORING_NEEDS_REVIEW": "Cấu trúc đã đổi, cần kiểm tra lại",
-        "SCORING_BASIS_INCOMPLETE": "Quy tắc đang ở trạng thái Chưa xác định",
         "SCORING_MODE_TYPE": "Phương thức chấm không khớp dạng câu hỏi",
         "SCORING_LEVELS_SIZE": "Số mức bậc thang không khớp số ý của câu",
         "SCORING_LEVELS_ORDER": "Mức điểm sau không được nhỏ hơn mức trước",
@@ -6767,7 +6751,6 @@
         "SCORING_BAND_INVALID": "Band điểm chưa hợp lệ",
         "SCORING_BAND_OVERLAP": "Các band điểm chồng lên nhau",
         "SCORING_BAND_GAP": "Các band điểm còn khoảng trống",
-        "SCORING_POOL_TYPE_POINTS_MISMATCH": "Kho môn tự chọn trộn dạng câu có cơ cấu khác nhau giữa các môn phải dùng cùng mức điểm mỗi câu giữa các dạng",
         "SCORING_MULTI_PENALTY_NOT_POSITIVE": "Điểm trừ mỗi đáp án sai phải lớn hơn 0",
         "SCORING_MULTI_PENALTY_EXCEEDS_MAX": "Điểm trừ mỗi đáp án sai không được lớn hơn điểm tối đa của một câu",
         "UNKNOWN": "Biểu điểm có mục cần kiểm tra"
@@ -6863,8 +6846,6 @@
         "blocking": "Chưa đủ điều kiện công bố",
         "ready": "Khớp thang điểm",
         "review": "{count} mục cần kiểm tra lại",
-        "conventionCount": "{count} Quy ước",
-        "undefinedCount": "{count} Chưa xác định",
         "colPart": "Phần",
         "colSubject": "Môn",
         "colQuestions": "Số câu",
@@ -6872,7 +6853,6 @@
         "colStatus": "Trạng thái",
         "notSet": "Chưa thiết lập",
         "matched": "Khớp thang",
-        "unverifiedNote": "Lưu ý: bài thi đang sử dụng {convention} quy tắc Quy ước và {undefined} quy tắc Chưa xác định.",
         "open": "Mở bước Thiết lập điểm"
       },
       "close": "Đóng",
@@ -7290,8 +7270,7 @@
       "descriptionLabel": "Mô tả",
       "descriptionPlaceholder": "Giới thiệu nội dung và mục tiêu bài thi",
       "instructionsLabel": "Hướng dẫn làm bài",
-      "instructionsPlaceholder": "Ví dụ: cách chọn tổ hợp, quy định về thời gian làm bài",
-      "instructionsHint": "Học viên đọc trước khi bắt đầu. Có thể để trống khi lưu nháp; chưa chèn được ảnh.",
+      "instructionsPlaceholder": "Học viên đọc trước khi bắt đầu. Có thể để trống khi lưu nháp; chưa chèn được ảnh.",
       "summary": {
         "title": "Tóm tắt",
         "totalQuestions": "Tổng số câu",
@@ -7344,6 +7323,8 @@
           "EXAM_INSTRUCTIONS_UNSAFE": "Hướng dẫn làm bài có nội dung không được phép. Sửa lại rồi thử lại.",
           "EXAM_KIND_UNKNOWN": "Kỳ thi không hợp lệ. Chọn lại kỳ thi.",
           "EXAM_MAX_SCORE_INVALID": "Thang điểm phải lớn hơn 0.",
+          "EXAM_MERGE_NOT_ALLOWED": "Bài thi có phần tự chọn mở sau khi hoàn thành phần trước nên không thể gộp thành một bài.",
+          "EXAM_NAVIGATION_INVALID": "Thiết lập tính giờ hoặc chế độ chia phần không hợp lệ.",
           "EXAM_PART_OR_SUBJECT_REQUIRED": "Chọn phần hoặc môn của bài thi.",
           "EXAM_SCOPE_NOT_ALLOWED": "Kỳ thi này không cho phạm vi đã chọn. Chọn phạm vi khác.",
           "EXAM_STRUCTURE_INVALID": "Cấu trúc tổng quan chưa hợp lệ. Kiểm tra số câu, thời lượng và điểm trên bảng rồi thử lại.",
@@ -7368,12 +7349,6 @@
         "maxScoreRequired": "Nhập thang điểm.",
         "maxScorePositive": "Thang điểm phải lớn hơn 0."
       },
-      "kindHintKind": "{kind}: một mẫu cấu trúc cho cả kỳ thi · {timing}",
-      "kindHintSubject": "{kind}: mẫu cấu trúc theo môn và năm · {timing}",
-      "timingMode": {
-        "PER_PART": "thời lượng theo từng phần",
-        "SHARED": "thời lượng chung cho cả bài"
-      },
       "noSubject": "chưa chọn môn",
       "templateNotes": {
         "yearsDiffer": "Cấu trúc {structureYear} dùng ma trận {matrixYear}: chuyên gia cần xác nhận chỉ tiêu ma trận trước khi bán.",
@@ -7386,8 +7361,7 @@
       },
       "step1": {
         "sections": {
-          "scope": "Phạm vi bài thi",
-          "scopeDescription": "Các lựa chọn lấy theo hồ sơ kỳ thi {kind}."
+          "scope": "Phạm vi bài thi"
         },
         "noKindsTitle": "Chưa có kỳ thi nào",
         "noKindsDescription": "Danh mục kỳ thi đang trống. Thêm kỳ thi ở mục Danh mục rồi quay lại.",
@@ -7435,11 +7409,16 @@
       },
       "overview": {
         "title": "Cấu trúc tổng quan",
-        "description": "Số lấy từ mẫu mặc định “{template}”, sửa ngay trên dòng. Đổi số ở đây không nạp lại mẫu.",
         "descriptionReview": "Bài ôn không khai cấu trúc ở bước này. Số câu, thời lượng, thang điểm và ma trận của môn đặt ở bước 2.",
         "reviewTemplate": "mẫu Bài ôn {kind}",
-        "descriptionNoTemplate": "Chưa có mẫu mặc định: nhập số câu, thời lượng và điểm của các phần ngay trên dòng.",
         "noTemplate": "Không có mẫu mặc định cho lựa chọn này. Bài vẫn tạo được: cấu trúc chỉ gồm các phần trong bảng, chưa có nhóm.",
+        "splitParts": {
+          "label": "Chia đề thành nhiều phần",
+          "onPerPart": "Học viên làm xong phần này mới sang phần sau, mỗi phần có thời gian riêng.",
+          "onShared": "Học viên làm xong phần này mới sang phần sau, dùng chung một đồng hồ.",
+          "off": "Gộp thành một bài: mọi phần mở cùng lúc, một đồng hồ chung, chuyển qua lại tự do.",
+          "lockedAfterStart": "Bài thi có phần tự chọn mở sau khi hoàn thành phần trước nên luôn chia thành nhiều phần."
+        },
         "regionLabel": "Bảng cấu trúc tổng quan của bài thi",
         "loading": "Đang tải bảng tổng quan",
         "loadError": {
@@ -8222,7 +8201,6 @@
           "gapMatch": "Khớp {total, number} câu",
           "gapOver": "Vượt {count, number} câu",
           "gapUnder": "Thiếu {count, number} câu",
-          "hint": "Khai báo số lượng câu theo từng loại câu hỏi. Tổng các dòng cộng thẳng vào số câu mục tiêu của môn.",
           "manualBadge": "Chấm tay",
           "mixBadge": "⇄ Trộn chung",
           "mixSwitch": "Trộn lẫn giữa các loại câu",
@@ -8250,10 +8228,6 @@
           "setSize": "Mỗi chùm {size, number} câu con",
           "setTimesUnit": "chùm ×",
           "sets": "Số chùm",
-          "shuffleBannerDefaultBody": "Đề thi giữ đúng thứ tự từng dòng từ trên xuống theo cột Vị trí câu. Bên trong riêng từng dòng, các câu hỏi lẻ và các bộ câu chùm tự động đảo vị trí ngẫu nhiên ở mỗi đề sinh ra (các câu con trong cùng một câu chùm luôn đi liền nhau và giữ nguyên thứ tự gốc).",
-          "shuffleBannerDefaultLead": "Quy tắc đảo vị trí mặc định:",
-          "shuffleBannerMixedBody": "Hệ thống gộp chung toàn bộ câu hỏi của các dòng trong môn này và đảo trộn ngẫu nhiên xuyên suốt đề thi (không còn chia thành từng cụm theo loại câu). Riêng mỗi bộ câu chùm vẫn đi liền thành một khối, giữ nguyên thứ tự các câu con bên trong.",
-          "shuffleBannerMixedLead": "Đang bật trộn lẫn giữa các loại câu:",
           "single": "Trắc nghiệm đơn",
           "singleAuto": "Trắc nghiệm đơn",
           "singleAutoHint": "Tự tính: Trắc nghiệm trừ câu con của chùm",
