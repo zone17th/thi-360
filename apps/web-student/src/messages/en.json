@@ -2199,11 +2199,19 @@
       "UNPRACTICED": "Not practiced"
     },
     "missing": {
-      "questionsOnly": "{sample}/{required} distinct questions across {attempts, plural, one {# attempt} other {# attempts}}; {missingQuestions} more new questions needed.",
-      "attemptsOnly": "{sample}/{required} distinct questions across {attempts, plural, one {# attempt} other {# attempts}}; {missingAttempts} more attempts with new questions needed.",
-      "questionsAndAttempts": "{sample}/{required} distinct questions across {attempts, plural, one {# attempt} other {# attempts}}; {missingQuestions} more new questions and {missingAttempts} more attempts needed.",
-      "strand": "Insufficient coverage to evaluate the full subject: strand {name} has {actual}/{required} questions ({missing} more needed).",
-      "coverageUnknown": "Not enough data: coverage could not be determined."
+      "lead": "Complete more practice before the system can pick areas to review",
+      "subjectColumn": "Subject",
+      "haveColumn": "Have",
+      "needColumn": "Need",
+      "needPrefix": "Need",
+      "have": "{sample}/{required} {required, plural, one {question} other {questions}} · {attempts, plural, one {# attempt} other {# attempts}}",
+      "needQuestions": "{count, plural, one {# new question} other {# new questions}}",
+      "needAttempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "needStrands": "{count, plural, one {# strand short} other {# strands short}}",
+      "needCoverageUnknown": "coverage not determined",
+      "showStrands": "Show {count, plural, one {# short strand} other {# short strands}}",
+      "hideStrands": "Hide {count, plural, one {# short strand} other {# short strands}}",
+      "strandItem": "{name}: {actual}/{required} {required, plural, one {question} other {questions}}, {missing} more"
     },
     "focus": {
       "title": "What should you review first?",
@@ -2378,14 +2386,7 @@
     },
     "practicePlan": {
       "label": "Next practice",
-      "questionCount": "{count, plural, one {# question} other {# questions}}",
-      "fillGap": {
-        "coverageUnknown": "subject coverage could not be determined",
-        "questionsAndAttempts": "add {questions, plural, one {# new question} other {# new questions}} across {attempts, plural, one {# attempt} other {# attempts}}",
-        "questionsOnly": "add {questions, plural, one {# new question} other {# new questions}}",
-        "attemptsOnly": "add {attempts, plural, one {# attempt} other {# attempts}}",
-        "strandItem": "add {missing, plural, one {# question} other {# questions}} in strand {name}"
-      }
+      "questionCount": "{count, plural, one {# question} other {# questions}}"
     }
   }
 }

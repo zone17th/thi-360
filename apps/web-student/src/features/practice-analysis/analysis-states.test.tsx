@@ -12,6 +12,7 @@ import type {
   PracticeAnalysisResponse,
 } from "./api";
 import { PracticeAnalysisView } from "./analysis-view";
+import { makeR23FiveSubjectsExamResponse } from "./r23-test-fixtures";
 
 const VIETNAMESE_DIACRITIC_RE =
   /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
@@ -358,5 +359,26 @@ describe("PracticeAnalysisView states & R-2 commentary matrix · AC-10", () => {
       examNode.remove();
     }
     expect(VIETNAMESE_DIACRITIC_RE.test(clone.textContent ?? "")).toBe(false);
+  });
+
+  it("CR1-T7: chế độ tiếng Anh (en) cho màn thiếu dữ liệu 5 môn không lẫn ký tự tiếng Việt có dấu", async () => {
+    navMocks.search = "kind=HSA&range=D90";
+    const fiveSubjectsEn = makeR23FiveSubjectsExamResponse("en");
+
+    const { container } = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => fiveSubjectsEn}
+        loadCommentary={async () => ({ fingerprint: "fp-en-r23", locale: "en", state: { kind: "NoBenefit" } })}
+      />,
+      { locale: "en", messages: enMessages },
+    );
+
+    expect(
+      await screen.findByText("Complete more practice before the system can pick areas to review"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("40/45 questions · 1 attempt").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("5 new questions · 2 attempts · 16 strands short").length).toBeGreaterThan(0);
+    expect(VIETNAMESE_DIACRITIC_RE.test(container.textContent ?? "")).toBe(false);
   });
 });
