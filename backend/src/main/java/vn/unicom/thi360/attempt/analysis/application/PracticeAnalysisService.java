@@ -142,7 +142,14 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                     List.of(),
                     List.of(),
                     List.of(),
-                    List.of(new PracticeAnalysisNotice(AnalysisNotice.Code.NO_SCORED_ATTEMPTS.name(), Map.of())));
+                    List.of(new PracticeAnalysisNotice(AnalysisNotice.Code.NO_SCORED_ATTEMPTS.name(), Map.of())),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
         }
 
         Map<UUID, SubjectInfo> subjectDir = loadSubjectDirectory();
@@ -199,7 +206,14 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 result.topicRows().stream().map(PracticeAnalysisService::toTopicRowDto).toList(),
                 result.notices().stream()
                         .map(n -> new PracticeAnalysisNotice(n.code().name(), n.params()))
-                        .toList());
+                        .toList(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     @Override
@@ -254,7 +268,14 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 result.focusResult().focusItems().stream().map(PracticeAnalysisService::toSpiFocus).toList(),
                 result.focusResult().strengthItems().stream().map(PracticeAnalysisService::toSpiStrength).toList(),
                 result.validBasisItems().stream().map(PracticeAnalysisService::toSpiBasisItem).toList(),
-                result.reviewableAttemptIds());
+                result.reviewableAttemptIds(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     private record ComputedRun(
@@ -509,7 +530,9 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                         .limit(MAX_HTTP_BASIS_ITEMS)
                         .map(PracticeAnalysisService::toBasisDto)
                         .toList(),
-                toSuggestionsDto(suggestions));
+                toSuggestionsDto(suggestions),
+                null,
+                null);
     }
 
     private static PracticeAnalysisSuggestions toSuggestionsDto(PracticeSuggestion.Suggestions suggestions) {
@@ -546,7 +569,8 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 toLabelDto(item.label()),
                 item.sampleQuestionCount(),
                 item.sampleAttemptCount(),
-                item.sampleCorrectCount());
+                item.sampleCorrectCount(),
+                null);
     }
 
     private static PracticeAnalysisMilestone toMilestoneDto(ProgressPoint.LabelMilestone m) {
@@ -611,7 +635,9 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 row.strands().stream()
                         .map(s -> new PracticeAnalysisStrand(
                                 s.strandKey(), s.name(), s.source().name(), s.sampleCount(), s.requiredCount(), s.isCovered()))
-                        .toList());
+                        .toList(),
+                null,
+                null);
     }
 
     private static PracticeAnalysisTopicRow toTopicRowDto(PracticeAnalysisEngine.TopicRow row) {
@@ -639,7 +665,9 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 row.basisItems().stream()
                         .limit(MAX_HTTP_BASIS_ITEMS)
                         .map(PracticeAnalysisService::toBasisDto)
-                        .toList());
+                        .toList(),
+                null,
+                null);
     }
 
     private static LabelSummary toSpiLabel(Label label) {
@@ -697,7 +725,9 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 item.samplePartialCount(),
                 item.sampleWrongCount(),
                 item.label().wilsonUpper(),
-                item.sampleItems().stream().map(PracticeAnalysisService::toSpiBasisItem).toList());
+                item.sampleItems().stream().map(PracticeAnalysisService::toSpiBasisItem).toList(),
+                null,
+                null);
     }
 
     private static StrengthTarget toSpiStrength(FocusList.StrengthItem item) {
@@ -715,6 +745,7 @@ public class PracticeAnalysisService implements PracticeAnalysisPort {
                 item.sampleQuestionCount(),
                 item.sampleAttemptCount(),
                 item.sampleCorrectCount(),
-                item.label().wilsonLower());
+                item.label().wilsonLower(),
+                null);
     }
 }

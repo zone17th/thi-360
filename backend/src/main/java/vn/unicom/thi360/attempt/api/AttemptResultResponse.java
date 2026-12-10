@@ -58,7 +58,95 @@ public record AttemptResultResponse(
         @Schema(
                 description = "Thông tin hiển thị quy tắc chấm trọn câu và nhãn kéo thả; không có với kỳ thi chấm thông thường",
                 nullable = true)
-        ScoringPresentation scoringPresentation) {
+        ScoringPresentation scoringPresentation,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Schema(
+                description = "Đánh giá năng lực cho riêng lượt thi này (R-17); vắng mặt khi lượt lỗi hoặc chưa có câu đã chấm",
+                nullable = true)
+        AttemptEvaluationView evaluation) {
+
+    public AttemptResultResponse(
+            UUID attemptId,
+            UUID officialRevisionId,
+            UUID examId,
+            int examVersionNo,
+            String examName,
+            String examKindCode,
+            String scope,
+            String partCode,
+            String partName,
+            String subjectCode,
+            Map<String, AttemptChoiceSummary> choices,
+            Integer attemptNo,
+            AttemptState state,
+            boolean regrading,
+            String regradingLabel,
+            String pendingReviewLabel,
+            String statusMessage,
+            EndReason endReason,
+            Instant startedAt,
+            Instant finishedAt,
+            Instant gradedAt,
+            String practiceScoring,
+            BigDecimal rawScore,
+            BigDecimal displayScore,
+            BigDecimal rawMaxScore,
+            BigDecimal scaleMax,
+            String scoreLabel,
+            String practiceScoreNote,
+            boolean reviewAvailable,
+            String faultFlag,
+            String faultReason,
+            boolean compensated,
+            String faultMessage,
+            UnitStatsView statistics,
+            List<PartResultView> parts,
+            List<SubjectResultView> subjects,
+            List<VactComponentView> vactComponents,
+            List<SegmentResultView> segments,
+            ScoringPresentation scoringPresentation) {
+        this(
+                attemptId,
+                officialRevisionId,
+                examId,
+                examVersionNo,
+                examName,
+                examKindCode,
+                scope,
+                partCode,
+                partName,
+                subjectCode,
+                choices,
+                attemptNo,
+                state,
+                regrading,
+                regradingLabel,
+                pendingReviewLabel,
+                statusMessage,
+                endReason,
+                startedAt,
+                finishedAt,
+                gradedAt,
+                practiceScoring,
+                rawScore,
+                displayScore,
+                rawMaxScore,
+                scaleMax,
+                scoreLabel,
+                practiceScoreNote,
+                reviewAvailable,
+                faultFlag,
+                faultReason,
+                compensated,
+                faultMessage,
+                statistics,
+                parts,
+                subjects,
+                vactComponents,
+                segments,
+                scoringPresentation,
+                null);
+    }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(name = "AttemptResultUnitStats")
@@ -135,4 +223,64 @@ public record AttemptResultResponse(
             BigDecimal score,
             BigDecimal maxPoints,
             UnitStatsView stats) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(name = "AttemptEvaluationLevel")
+    public record AttemptLevelView(
+            @Schema(allowableValues = {
+                "EXCELLENT", "GOOD", "FAIR", "AVERAGE", "WEAK", "VERY_WEAK", "NOT_ENOUGH"
+            })
+            String code,
+            @Schema(minimum = "0", maximum = "1")
+            Double rate) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(name = "AttemptEvaluationQuestionTypeStat")
+    public record AttemptQuestionTypeStatView(
+            @Schema(allowableValues = {
+                "SINGLE_CHOICE", "MULTIPLE_CHOICE", "TRUE_FALSE",
+                "SHORT_ANSWER", "CLOZE", "MATCHING", "ESSAY"
+            })
+            String questionType,
+            int total,
+            int correct,
+            int partial,
+            int wrong,
+            int blank,
+            @Schema(minimum = "0", maximum = "1")
+            double rate,
+            AttemptLevelView level) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(name = "AttemptEvaluationDifficultyStat")
+    public record AttemptDifficultyStatView(
+            @Schema(allowableValues = {"NB", "TH", "VD", "VDC", "UNASSIGNED"})
+            String levelCode,
+            UUID levelItemId,
+            String nameVi,
+            String nameEn,
+            int total,
+            int correct,
+            int partial,
+            int wrong,
+            int blank,
+            @Schema(minimum = "0", maximum = "1")
+            double rate,
+            AttemptLevelView level) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(
+            name = "AttemptEvaluation",
+            description = "Đánh giá năng lực cho riêng lượt thi này (R-17, R-18; không có nhãn Wilson hay cận Wilson)")
+    public record AttemptEvaluationView(
+            AttemptLevelView level,
+            @Schema(minimum = "0", maximum = "1")
+            double rate,
+            int correct,
+            int partial,
+            int wrong,
+            int blank,
+            int pendingReview,
+            List<AttemptQuestionTypeStatView> questionTypeStats,
+            List<AttemptDifficultyStatView> difficultyStats) {}
 }

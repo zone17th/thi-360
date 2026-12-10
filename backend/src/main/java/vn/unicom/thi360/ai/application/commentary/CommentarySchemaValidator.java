@@ -109,7 +109,8 @@ public final class CommentarySchemaValidator {
                         observation,
                         whyPriority,
                         nextAction,
-                        selfCheck));
+                        selfCheck,
+                        null));
             }
         }
         if (priorities.size() != expectedFocus.size()) {
@@ -172,7 +173,7 @@ public final class CommentarySchemaValidator {
             return new ParseResult.Invalid<>("notEnoughData is required for NOT_ENOUGH scope");
         }
 
-        CommentaryOutput output = new CommentaryOutput(summary, priorities, strengths, notEnoughData);
+        CommentaryOutput output = new CommentaryOutput(summary, priorities, strengths, notEnoughData, null);
         if (!ContentGuard.isSafeContent(output.toContentMap())) {
             return new ParseResult.Invalid<>("unsafe content detected");
         }

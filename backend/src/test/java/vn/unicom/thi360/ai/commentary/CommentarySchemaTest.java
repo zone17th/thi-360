@@ -298,12 +298,13 @@ class CommentarySchemaTest {
         FocusTarget withBlank = new FocusTarget(
                 TargetKind.TOPIC, MATH_ID, "TOAN", "Toán học", "Math",
                 TOPIC_A, "CSC", "Cấp số cộng", "Arithmetic Progression",
-                needsWork, 25, 3, 6, 2, 12, 0.50, List.of());
+                needsWork, 25, 3, 6, 2, 12, 0.50, List.of(), null, null);
         AnalysisScope scope = new AnalysisScope("HSA", MATH_ID, Range.D90);
         AnalysisBasis blankBasis = new AnalysisBasis(
                 UUID.randomUUID(), 1, "digest-blank", scope, Instant.parse("2026-09-10T17:00:00Z"), Instant.now(),
                 3, 25, 20, 6, 2, 12, 5, 0.8, 0.3, true, false, needsWork,
-                List.of(), List.of(), List.of(withBlank), List.of(), List.of(), Set.of());
+                List.of(), List.of(), List.of(withBlank), List.of(), List.of(), Set.of(),
+                null, null, null, null, null, null, null);
         CommentaryContext blankCtx = new CommentaryContext(
                 UUID.randomUUID(), scope, "vi", blankBasis,
                 List.of(new FocusTargetContext(withBlank, List.of())), List.of(),
@@ -336,21 +337,22 @@ class CommentarySchemaTest {
         FocusTarget t1 = new FocusTarget(
                 TargetKind.TOPIC, MATH_ID, "TOAN", "Toán học", "Math",
                 TOPIC_A, "CSC", "Cấp số cộng", "Arithmetic Progression",
-                needsWork, 25, 3, 8, 2, 15, 0.58, List.of());
+                needsWork, 25, 3, 8, 2, 15, 0.58, List.of(), null, null);
         FocusTarget t2 = new FocusTarget(
                 TargetKind.TOPIC, MATH_ID, "TOAN", "Toán học", "Math",
                 TOPIC_B, "HS", "Hàm số", "Functions",
-                needsWork, 30, 4, 10, 0, 20, 0.51, List.of());
+                needsWork, 30, 4, 10, 0, 20, 0.51, List.of(), null, null);
         StrengthTarget s1 = new StrengthTarget(
                 TargetKind.SUBJECT, LIT_ID, "VAN", "Ngữ văn", "Literature",
                 null, null, null, null,
-                strength, 48, 4, 42, 0.75);
+                strength, 48, 4, 42, 0.75, null);
 
         AnalysisScope scope = new AnalysisScope("HSA", null, Range.D90);
         AnalysisBasis basis = new AnalysisBasis(
                 UUID.randomUUID(), 1, "digest", scope, Instant.parse("2026-09-10T17:00:00Z"), Instant.now(),
                 4, 103, 103, 60, 2, 41, 0, 1.0, 60.0 / 103.0, true, true, null,
-                List.of(), List.of(), List.of(t1, t2), List.of(s1), List.of(), Set.of());
+                List.of(), List.of(), List.of(t1, t2), List.of(s1), List.of(), Set.of(),
+                null, null, null, null, null, null, null);
         return new CommentaryContext(
                 UUID.randomUUID(),
                 scope,
@@ -369,7 +371,8 @@ class CommentarySchemaTest {
         AnalysisBasis basis = new AnalysisBasis(
                 UUID.randomUUID(), 1, "digest-ne", scope, Instant.parse("2026-09-10T17:00:00Z"), Instant.now(),
                 1, 10, 10, 5, 0, 5, 0, 1.0, 0.5, true, false, notEnough,
-                List.of(), List.of(), List.of(), List.of(), List.of(), Set.of());
+                List.of(), List.of(), List.of(), List.of(), List.of(), Set.of(),
+                null, null, null, null, null, null, null);
         return new CommentaryContext(
                 UUID.randomUUID(), scope, "vi", basis, List.of(), List.of(),
                 "scope-ne", "fp-ne", "scope-ne:fp-ne");

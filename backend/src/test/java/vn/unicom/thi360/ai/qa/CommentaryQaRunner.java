@@ -231,7 +231,9 @@ class CommentaryQaRunner {
                         ft.partialCount(),
                         ft.wrongCount(),
                         ft.wilsonUpper(),
-                        targetItems);
+                        targetItems,
+                        null,
+                        null);
                 focusTargets.add(focusTarget);
                 focusContexts.add(new FocusTargetContext(focusTarget, selectedQuestions));
             }
@@ -251,7 +253,8 @@ class CommentaryQaRunner {
                             st.sampleQuestionCount(),
                             st.sampleAttemptCount(),
                             st.correctCount(),
-                            st.wilsonLower()))
+                            st.wilsonLower(),
+                            null))
                     .toList();
 
             Double completionRate = context.countableCount() > 0
@@ -290,7 +293,14 @@ class CommentaryQaRunner {
                     focusTargets,
                     strengthTargets,
                     allBasisItems,
-                    Set.of(attemptId));
+                    Set.of(attemptId),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
 
             String scopeKey = CommentaryContext.scopeKeyOf(ownerId, scope, locale);
             String fingerprint = "qa-fp-" + id;
