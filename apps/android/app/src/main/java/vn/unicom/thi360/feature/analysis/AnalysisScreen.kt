@@ -327,6 +327,27 @@ fun AnalysisScreen(
                             )
                         }
                     }
+
+                    if (!model.isExamScope && model.questionTypeStats.isNotEmpty()) {
+                        item(key = "analysis_question_type_stats") {
+                            Box(modifier = Modifier.alpha(dimAlpha)) {
+                                AnalysisQuestionTypeStatsSection(
+                                    rows = model.questionTypeStats,
+                                )
+                            }
+                        }
+                    }
+
+                    if (!model.isExamScope && model.difficultyStats.isNotEmpty()) {
+                        item(key = "analysis_difficulty_stats") {
+                            Box(modifier = Modifier.alpha(dimAlpha)) {
+                                AnalysisDifficultyStatsSection(
+                                    rows = model.difficultyStats,
+                                    locale = locale,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -704,6 +725,24 @@ private fun AnalysisSummaryCard(
                 model.scopeLabel?.let { label ->
                     AnalysisLabelPill(label = label.code)
                 }
+                if (!model.isExamScope) {
+                    model.level?.let { level ->
+                        AnalysisLevelPill(
+                            level = level,
+                            showInterval = true,
+                            modifier = Modifier.testTag(AnalysisTestTags.SCOPE_LEVEL_CHIP),
+                        )
+                    }
+                }
+            }
+
+            if (model.isExamScope) {
+                model.examLevel?.let { examLevel ->
+                    ExamLevelRow(
+                        examLevel = examLevel,
+                        locale = locale,
+                    )
+                }
             }
 
             if (model.scopeLabel?.code == AnalysisLabelCode.NOT_ENOUGH) {
@@ -713,6 +752,15 @@ private fun AnalysisSummaryCard(
                         text = reason,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
+                    )
+                }
+            }
+
+            if (!model.isExamScope) {
+                model.practicePlan?.let { plan ->
+                    AnalysisPracticePlanText(
+                        plan = plan,
+                        modifier = Modifier.testTag(AnalysisTestTags.SCOPE_PRACTICE_PLAN),
                     )
                 }
             }
@@ -949,6 +997,9 @@ private fun AnalysisFocusItemCard(
                     color = colors.text,
                 )
                 AnalysisLabelPill(label = item.label.code)
+                item.level?.let { level ->
+                    AnalysisLevelPill(level = level, showInterval = true)
+                }
             }
 
             Text(
@@ -956,6 +1007,13 @@ private fun AnalysisFocusItemCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
             )
+
+            item.practicePlan?.let { plan ->
+                AnalysisPracticePlanText(
+                    plan = plan,
+                    modifier = Modifier.testTag(AnalysisTestTags.focusPracticePlan(item.stableKey)),
+                )
+            }
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1271,6 +1329,9 @@ private fun AnalysisStrengthSection(
                                 color = colors.text,
                             )
                             AnalysisLabelPill(label = AnalysisLabelCode.STRENGTH)
+                            item.level?.let { level ->
+                                AnalysisLevelPill(level = level, showInterval = true)
+                            }
                         }
                         Text(
                             text = stringResource(
@@ -1338,6 +1399,41 @@ private fun AnalysisProgressSection(
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
+
+            if (model.stability != null || model.trend != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.bgPage,
+                    border = BorderStroke(1.dp, colors.border),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        model.stability?.let { stability ->
+                            Text(
+                                text = formatStabilityLine(stability, locale),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.text,
+                                modifier = Modifier.testTag(AnalysisTestTags.PROGRESS_STABILITY),
+                            )
+                        }
+                        model.trend?.let { trend ->
+                            Text(
+                                text = formatTrendLine(trend, locale),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.text,
+                                modifier = Modifier.testTag(AnalysisTestTags.PROGRESS_TREND),
+                            )
+                        }
+                    }
+                }
+            }
 
             if (!model.isExamScope && model.topicStats.isNotEmpty()) {
                 FlowRow(
@@ -1649,6 +1745,11 @@ private fun SubjectStatRowCard(
                     AnalysisLabelPill(label = row.label.code)
                 }
             }
+            if (row.practiceStatus != AnalysisPracticeStatus.UNPRACTICED) {
+                row.level?.let { level ->
+                    AnalysisLevelPill(level = level, showInterval = true)
+                }
+            }
         }
 
         if (row.practiceStatus != AnalysisPracticeStatus.UNPRACTICED) {
@@ -1676,6 +1777,10 @@ private fun SubjectStatRowCard(
                     color = colors.textMuted,
                 )
             }
+        }
+
+        row.practicePlan?.let { plan ->
+            AnalysisPracticePlanText(plan = plan)
         }
     }
 }
@@ -1712,6 +1817,9 @@ private fun TopicStatRowCard(
                 color = colors.text,
             )
             AnalysisLabelPill(label = row.label.code)
+            row.level?.let { level ->
+                AnalysisLevelPill(level = level, showInterval = true)
+            }
         }
 
         if (chapterName.isNotBlank()) {
@@ -1748,6 +1856,10 @@ private fun TopicStatRowCard(
                     color = colors.textMuted,
                 )
             }
+        }
+
+        row.practicePlan?.let { plan ->
+            AnalysisPracticePlanText(plan = plan)
         }
 
         if (row.basisItems.isNotEmpty()) {
@@ -1882,4 +1994,394 @@ private fun outcomeLabel(outcome: AnalysisBasisOutcome): String = when (outcome)
     AnalysisBasisOutcome.PARTIAL -> stringResource(R.string.analysis_outcome_PARTIAL)
     AnalysisBasisOutcome.BLANK -> stringResource(R.string.analysis_outcome_BLANK)
     AnalysisBasisOutcome.CORRECT -> stringResource(R.string.analysis_outcome_CORRECT)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExamLevelRow(
+    examLevel: AnalysisExamLevelModel,
+    locale: AppLocale,
+) {
+    val colors = Thi360Theme.colors
+    if (examLevel.level.isEvaluated) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.testTag(AnalysisTestTags.EXAM_LEVEL_ROW),
+        ) {
+            Text(
+                text = stringResource(R.string.analysis_examLevel_label),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textSecondary,
+            )
+            AnalysisLevelPill(level = examLevel.level, showInterval = true)
+        }
+    } else {
+        val text = if (examLevel.missingSubjects.isEmpty()) {
+            stringResource(R.string.analysis_examLevel_notEnough)
+        } else {
+            val subjectEntries = examLevel.missingSubjects.map { subject ->
+                val name = AnalysisMapper.pickLocalized(subject.nameVi, subject.nameEn, subject.code, locale)
+                when (subject.reason) {
+                    AnalysisMissingSubjectReason.NOT_PRACTICED ->
+                        stringResource(R.string.analysis_examLevel_reason_NOT_PRACTICED, name)
+                    AnalysisMissingSubjectReason.NOT_ENOUGH ->
+                        stringResource(R.string.analysis_examLevel_reason_NOT_ENOUGH, name)
+                }
+            }
+            stringResource(R.string.analysis_examLevel_notEnoughWithSubjects, subjectEntries.joinToString(", "))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textSecondary,
+            modifier = Modifier.testTag(AnalysisTestTags.EXAM_LEVEL_ROW),
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnalysisQuestionTypeStatsSection(
+    rows: List<AnalysisQuestionTypeStatModel>,
+) {
+    val colors = Thi360Theme.colors
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.bgSurface,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(AnalysisTestTags.QUESTION_TYPE_STATS_SECTION),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.analysis_questionTypes_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.text,
+                modifier = Modifier.semantics { heading() },
+            )
+
+            rows.forEachIndexed { idx, row ->
+                if (idx > 0) {
+                    HorizontalDivider(color = colors.border)
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .testTag(AnalysisTestTags.questionTypeRow(row.questionType)),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = questionTypeDisplayText(row.questionType),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.text,
+                        )
+                        row.level?.takeIf { it.isEvaluated }?.let { level ->
+                            AnalysisLevelPill(level = level, showInterval = true)
+                        }
+                        val labelCode = row.label?.code ?: if (row.missingQuestions > 0) {
+                            AnalysisLabelCode.NOT_ENOUGH
+                        } else {
+                            null
+                        }
+                        labelCode?.let { code ->
+                            AnalysisLabelPill(label = code)
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        StatInlinePair(stringResource(R.string.analysis_stats_colSample), "${row.sampleQuestions}")
+                        StatInlinePair(stringResource(R.string.analysis_stats_colCorrect), "${row.correct}")
+                        StatInlinePair(stringResource(R.string.analysis_stats_colPartial), "${row.partial}")
+                        StatInlinePair(stringResource(R.string.analysis_stats_colWrong), "${row.wrong}")
+                        StatInlinePair(
+                            stringResource(R.string.analysis_stats_colAccuracy),
+                            AnalysisMapper.formatWholePercent(row.rate),
+                        )
+                    }
+
+                    if (row.missingQuestions > 0) {
+                        Text(
+                            text = stringResource(R.string.analysis_questionTypes_missing, row.missingQuestions),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnalysisDifficultyStatsSection(
+    rows: List<AnalysisDifficultyStatModel>,
+    locale: AppLocale,
+) {
+    val colors = Thi360Theme.colors
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.bgSurface,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(AnalysisTestTags.DIFFICULTY_STATS_SECTION),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.analysis_difficulty_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.text,
+                modifier = Modifier.semantics { heading() },
+            )
+
+            rows.forEachIndexed { idx, row ->
+                if (idx > 0) {
+                    HorizontalDivider(color = colors.border)
+                }
+                val title = AnalysisMapper.pickLocalized(
+                    row.nameVi,
+                    row.nameEn,
+                    difficultyFallbackLabel(row.levelCode),
+                    locale,
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .testTag(AnalysisTestTags.difficultyRow(row.levelCode)),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.text,
+                        )
+                        row.level?.takeIf { it.isEvaluated }?.let { level ->
+                            AnalysisLevelPill(level = level, showInterval = true)
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        StatInlinePair(stringResource(R.string.analysis_stats_colSample), "${row.sampleQuestions}")
+                        StatInlinePair(stringResource(R.string.analysis_stats_colCorrect), "${row.correct}")
+                        StatInlinePair(
+                            stringResource(R.string.analysis_stats_colAccuracy),
+                            AnalysisMapper.formatWholePercent(row.rate),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnalysisPracticePlanText(
+    plan: AnalysisPracticePlanModel,
+    modifier: Modifier = Modifier,
+) {
+    val colors = Thi360Theme.colors
+    val body = formatPracticePlanBody(plan) ?: return
+    Text(
+        text = stringResource(R.string.analysis_practicePlan_prefix, body),
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.Medium,
+        color = colors.textSecondary,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun formatPracticePlanBody(plan: AnalysisPracticePlanModel): String? = when (plan.kind) {
+    AnalysisPracticePlanKind.PRACTICE -> {
+        val parts = buildList {
+            val count = plan.questionCount ?: 0
+            if (count > 0) {
+                add(stringResource(R.string.analysis_practicePlan_questionCount, count))
+            }
+            plan.levelCode?.trim()?.takeIf { it.isNotEmpty() }?.let { code ->
+                add(difficultyFallbackLabel(code))
+            }
+            if (plan.questionTypes.isNotEmpty()) {
+                add(plan.questionTypes.map { questionTypeDisplayText(it) }.joinToString(", "))
+            }
+        }
+        parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    }
+
+    AnalysisPracticePlanKind.FILL_GAP -> {
+        val missingQuestions = plan.missingQuestions ?: 0
+        val missingAttempts = plan.missingAttempts ?: 0
+        val missingStrands = plan.missingStrands.filter { it.missingCount > 0 && it.name.isNotBlank() }
+        when {
+            plan.coverageUnknown -> stringResource(R.string.analysis_practicePlan_coverageUnknown)
+            missingQuestions > 0 && missingAttempts > 0 -> stringResource(
+                R.string.analysis_practicePlan_fillQuestionsAndAttempts,
+                missingQuestions,
+                missingAttempts,
+            )
+            missingQuestions > 0 -> stringResource(
+                R.string.analysis_practicePlan_fillQuestionsOnly,
+                missingQuestions,
+            )
+            missingAttempts > 0 -> stringResource(
+                R.string.analysis_practicePlan_fillAttemptsOnly,
+                missingAttempts,
+            )
+            missingStrands.isNotEmpty() -> {
+                val joined = missingStrands.map { strand ->
+                    stringResource(
+                        R.string.analysis_practicePlan_fillStrandItem,
+                        strand.missingCount,
+                        strand.name,
+                    )
+                }.joinToString(", ")
+                stringResource(R.string.analysis_practicePlan_fillStrands, joined)
+            }
+            else -> null
+        }
+    }
+}
+
+@Composable
+private fun formatStabilityLine(
+    stability: AnalysisStabilityModel,
+    locale: AppLocale,
+): String {
+    if (stability.code == AnalysisStabilityCode.NOT_ENOUGH || stability.stdDevPoints == null) {
+        return stringResource(R.string.analysis_stability_notEnough)
+    }
+    val label = when (stability.code) {
+        AnalysisStabilityCode.STEADY -> stringResource(R.string.analysis_stability_STEADY)
+        AnalysisStabilityCode.VARIABLE -> stringResource(R.string.analysis_stability_VARIABLE)
+        AnalysisStabilityCode.ERRATIC -> stringResource(R.string.analysis_stability_ERRATIC)
+        AnalysisStabilityCode.NOT_ENOUGH -> return stringResource(R.string.analysis_stability_notEnough)
+    }
+    return stringResource(
+        R.string.analysis_stability_withSpread,
+        label,
+        AnalysisMapper.formatPoints(stability.stdDevPoints, locale),
+    )
+}
+
+@Composable
+private fun formatTrendLine(
+    trend: AnalysisTrendModel,
+    locale: AppLocale,
+): String {
+    if (trend.code == AnalysisTrendCode.NOT_ENOUGH || trend.deltaPoints == null) {
+        return stringResource(R.string.analysis_trend_notEnough)
+    }
+    val label = when (trend.code) {
+        AnalysisTrendCode.IMPROVING -> stringResource(R.string.analysis_trend_IMPROVING)
+        AnalysisTrendCode.DECLINING -> stringResource(R.string.analysis_trend_DECLINING)
+        AnalysisTrendCode.FLAT -> stringResource(R.string.analysis_trend_FLAT)
+        AnalysisTrendCode.NOT_ENOUGH -> return stringResource(R.string.analysis_trend_notEnough)
+    }
+    return stringResource(
+        R.string.analysis_trend_withDelta,
+        label,
+        AnalysisMapper.formatSignedPoints(trend.deltaPoints, locale),
+    )
+}
+
+@Composable
+internal fun AnalysisLevelPill(
+    level: AnalysisLevelViewModel,
+    showInterval: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    val colors = Thi360Theme.colors
+    val levelName = competencyLevelDisplayText(level.code)
+    val text = if (level.code == AnalysisCompetencyLevelCode.NOT_ENOUGH || level.rate == null) {
+        levelName
+    } else {
+        val rateText = AnalysisMapper.formatWholePercent(level.rate)
+        val low = if (showInterval) AnalysisMapper.formatWholePercentNumber(level.wilsonLower) else null
+        val high = if (showInterval) AnalysisMapper.formatWholePercentNumber(level.wilsonUpper) else null
+        if (low != null && high != null) {
+            stringResource(R.string.analysis_competency_withRateAndRange, levelName, rateText, low, high)
+        } else {
+            stringResource(R.string.analysis_competency_withRate, levelName, rateText)
+        }
+    }
+    ChipPill(
+        text = text,
+        containerColor = colors.bgSubtle,
+        contentColor = colors.textSecondary,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun competencyLevelDisplayText(code: AnalysisCompetencyLevelCode): String = when (code) {
+    AnalysisCompetencyLevelCode.EXCELLENT -> stringResource(R.string.analysis_competency_EXCELLENT)
+    AnalysisCompetencyLevelCode.GOOD -> stringResource(R.string.analysis_competency_GOOD)
+    AnalysisCompetencyLevelCode.FAIR -> stringResource(R.string.analysis_competency_FAIR)
+    AnalysisCompetencyLevelCode.AVERAGE -> stringResource(R.string.analysis_competency_AVERAGE)
+    AnalysisCompetencyLevelCode.WEAK -> stringResource(R.string.analysis_competency_WEAK)
+    AnalysisCompetencyLevelCode.VERY_WEAK -> stringResource(R.string.analysis_competency_VERY_WEAK)
+    AnalysisCompetencyLevelCode.NOT_ENOUGH -> stringResource(R.string.analysis_competency_NOT_ENOUGH)
+}
+
+@Composable
+internal fun questionTypeDisplayText(questionType: String): String = when (questionType.trim().uppercase()) {
+    "SINGLE_CHOICE" -> stringResource(R.string.analysis_questionTypes_SINGLE_CHOICE)
+    "MULTIPLE_CHOICE" -> stringResource(R.string.analysis_questionTypes_MULTIPLE_CHOICE)
+    "TRUE_FALSE" -> stringResource(R.string.analysis_questionTypes_TRUE_FALSE)
+    "SHORT_ANSWER" -> stringResource(R.string.analysis_questionTypes_SHORT_ANSWER)
+    "CLOZE" -> stringResource(R.string.analysis_questionTypes_CLOZE)
+    "MATCHING" -> stringResource(R.string.analysis_questionTypes_MATCHING)
+    "ESSAY" -> stringResource(R.string.analysis_questionTypes_ESSAY)
+    else -> questionType
+}
+
+@Composable
+internal fun difficultyFallbackLabel(levelCode: String): String = when (levelCode.trim().uppercase()) {
+    "NB" -> stringResource(R.string.analysis_difficulty_NB)
+    "TH" -> stringResource(R.string.analysis_difficulty_TH)
+    "VD" -> stringResource(R.string.analysis_difficulty_VD)
+    "VDC" -> stringResource(R.string.analysis_difficulty_VDC)
+    "UNASSIGNED" -> stringResource(R.string.analysis_difficulty_UNASSIGNED)
+    else -> levelCode
 }
