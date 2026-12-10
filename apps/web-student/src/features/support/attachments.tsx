@@ -75,7 +75,7 @@ export function Attachments({ api, intentKey, files, update, authorize, disabled
       onDragOver={event => { if (!locked) event.preventDefault(); }}
       onDrop={event => { if (locked) return; event.preventDefault(); add(event.dataTransfer.files[0]); }}
       className={cn("flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-subtle px-4 py-5 text-center transition-colors duration-(--duration-fast) motion-reduce:transition-none",
-        "has-focus-visible:ring-2 has-focus-visible:ring-primary-text has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface",
+        "has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text",
         locked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-border-primary hover:bg-primary-50")}>
       <Upload aria-hidden className="size-5 text-primary-text" />
       <span className="text-label font-semibold text-primary-text">{t(full ? "filesFull" : "pickFile")}</span>
