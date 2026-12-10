@@ -12,6 +12,11 @@ import type {
   PracticeAnalysisResponse,
 } from "./api";
 import { PracticeAnalysisView } from "./analysis-view";
+import {
+  makeR23FiveSubjectsExamResponse,
+  makeR23MathSubjectResponse,
+  R23_SUBJ_TOAN,
+} from "./r23-test-fixtures";
 
 const SUBJ_TOAN = "11111111-1111-4111-8111-111111111101";
 const SUBJ_VAN = "11111111-1111-4111-8111-111111111102";
@@ -310,11 +315,8 @@ describe("PracticeAnalysisView · AC-1, AC-3, AC-8", () => {
 
     expect(await screen.findByText("Tổng hợp từ 2 lượt")).toBeInTheDocument();
     expect(navMocks.search).toBe("kind=HSA&range=D30");
-    expect(
-      screen.getAllByText(
-        "25/45 câu khác nhau qua 1 lượt, cần thêm 20 câu mới và 2 lượt làm.",
-      ).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("25/45 câu · 1 lượt làm").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("20 câu mới · 2 lượt làm").length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Xem câu liên quan" })).not.toBeInTheDocument();
 
     const scopeSelect = screen.getByLabelText("Phạm vi");
@@ -523,7 +525,7 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
     expect(screen.getByText(/Chưa đủ lượt/)).toBeInTheDocument();
   });
 
-  it("AC-4 & AC-5: đủ bốn nhánh Luyện tiếp FILL_GAP, AC-97 không mức độ và xu hướng âm −100", async () => {
+  it("AC-4 & AC-5 & CR1-T7 AC-4: tóm tắt R-23 thay dòng FILL_GAP ở khối Nên ôn và bảng thống kê, giữ nguyên PRACTICE và xu hướng âm −100", async () => {
     navMocks.setSearch("kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90");
     const strandView = renderWithProviders(
       <PracticeAnalysisView
@@ -532,7 +534,11 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
         loadCommentary={async () => ({ fingerprint: "fp-s1", locale: "vi", state: { kind: "NoBenefit" } })}
       />,
     );
-    expect((await screen.findAllByText(/thêm 2 câu mạch Hình học/)).length).toBeGreaterThan(0);
+    expect(await screen.findByText("45/45 câu · 3 lượt làm")).toBeInTheDocument();
+    expect(screen.getByText("1 mạch chưa đủ")).toBeInTheDocument();
+    expect(screen.getByText("Hình học: 3/5 câu, cần thêm 2")).toBeInTheDocument();
+    expect(strandView.container.textContent).not.toContain("Luyện tiếp");
+    expect(strandView.container.textContent).not.toContain("Chưa đủ độ phủ để đánh giá cả môn");
     expect(strandView.container.textContent).not.toMatch(/(?<!\d)0 câu/);
     expect(screen.getByText(/Ổn định · lệch 3,1 điểm %/)).toBeInTheDocument();
     expect(screen.getByText(/Chưa đủ lượt/)).toBeInTheDocument();
@@ -545,7 +551,8 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
         loadCommentary={async () => ({ fingerprint: "fp-s2", locale: "vi", state: { kind: "NoBenefit" } })}
       />,
     );
-    expect((await screen.findAllByText(/chưa xác định được độ phủ của môn/)).length).toBeGreaterThan(0);
+    expect(await screen.findByText("chưa xác định được độ phủ")).toBeInTheDocument();
+    expect(unknownView.container.textContent).not.toContain("Luyện tiếp");
     unknownView.unmount();
 
     navMocks.setSearch("kind=HSA&range=D90");
@@ -560,8 +567,12 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
     const subjRows = within(subjTable).getAllByRole("row");
     const toanRow = subjRows.find((r) => r.textContent?.includes("Toán học"));
     const vanRow = subjRows.find((r) => r.textContent?.includes("Ngữ văn"));
-    expect(toanRow?.textContent).toContain("Luyện tiếp: thêm 10 câu mới");
-    expect(vanRow?.textContent).toContain("Luyện tiếp: thêm 1 lượt làm");
+    expect(toanRow?.textContent).toContain("35/45 câu · 3 lượt làm");
+    expect(toanRow?.textContent).toContain("10 câu mới");
+    expect(toanRow?.textContent).not.toContain("Luyện tiếp");
+    expect(vanRow?.textContent).toContain("45/45 câu · 2 lượt làm");
+    expect(vanRow?.textContent).toContain("1 lượt làm");
+    expect(vanRow?.textContent).not.toContain("Luyện tiếp");
     expect(twoSubjView.container.textContent).not.toMatch(/(?<!\d)0 câu/);
     twoSubjView.unmount();
 
@@ -574,7 +585,9 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
       />,
     );
     const topicTable = await screen.findByRole("table", { name: "Bảng chi tiết thống kê theo chủ đề" });
-    expect(topicTable.textContent).toContain("Luyện tiếp: thêm 7 câu mới");
+    expect(topicTable.textContent).toContain("18/25 câu · 2 lượt làm");
+    expect(topicTable.textContent).toContain("7 câu mới");
+    expect(topicTable.textContent).not.toContain("Luyện tiếp");
     expect(
       screen.getByText((_, node) => node?.tagName === "P" && node.textContent === "Luyện tiếp: 10 câu"),
     ).toBeInTheDocument();
@@ -590,6 +603,56 @@ describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
     expect(await screen.findByText(/Thất thường · lệch 50 điểm %/)).toBeInTheDocument();
     expect(screen.getByText(/Đi xuống · −100 điểm % so với nửa đầu/)).toBeInTheDocument();
     extremeView.unmount();
+  });
+
+  it("CR1-T7 AC-1, AC-2, AC-4: Toàn kỳ thi 5 môn bấm dòng Toán mở trang Toán giữ kỳ thi/khoảng, bảng thống kê không liệt kê mạch và nút mở 16 mạch xếp giảm dần", async () => {
+    const user = userEvent.setup();
+    navMocks.setSearch("kind=HSA&range=D90");
+    const wholeResp = makeR23FiveSubjectsExamResponse("vi");
+    const mathResp = makeR23MathSubjectResponse("vi");
+
+    renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async (params) =>
+          params.subjectItemId === R23_SUBJ_TOAN ? mathResp : wholeResp
+        }
+        loadCommentary={async () => ({
+          fingerprint: "fp-r23-flow",
+          locale: "vi",
+          state: { kind: "NoBenefit" },
+        })}
+      />,
+    );
+
+    const focusSection = await screen.findByRole("region", { name: "Nên ôn gì trước?" });
+    expect(
+      within(focusSection).getByText("Cần làm thêm trước khi hệ thống chọn được phần cần ôn"),
+    ).toBeInTheDocument();
+    const links = within(focusSection).getAllByRole("link");
+    expect(links).toHaveLength(5);
+
+    const subjTable = screen.getByRole("table", { name: "Bảng chi tiết thống kê theo môn" });
+    expect(subjTable.textContent).not.toContain("Chưa đủ độ phủ để đánh giá cả môn");
+    expect(subjTable.textContent).not.toContain("Hàm số bậc hai và đồ thị");
+    expect(subjTable.textContent).not.toContain("Luyện tiếp");
+    expect(subjTable.textContent).toContain("40/45 câu · 1 lượt làm");
+    expect(subjTable.textContent).toContain("5 câu mới · 2 lượt làm · 16 mạch chưa đủ");
+
+    await user.click(links[0]!);
+    await waitFor(() => {
+      expect(navMocks.search).toBe(`kind=HSA&subject=${R23_SUBJ_TOAN}&range=D90`);
+    });
+
+    const toggleBtn = await screen.findByRole("button", { name: "Xem 16 mạch chưa đủ" });
+    await user.click(toggleBtn);
+    expect(screen.getByText("Xác suất: 1/5 câu, cần thêm 4")).toBeInTheDocument();
+    expect(screen.getByText("Hàm số bậc hai và đồ thị: 4/5 câu, cần thêm 1")).toBeInTheDocument();
+
+    const topicTable = screen.getByRole("table", { name: "Bảng chi tiết thống kê theo chủ đề" });
+    expect(topicTable.textContent).toContain("4/25 câu · 1 lượt làm");
+    expect(topicTable.textContent).toContain("21 câu mới · 1 lượt làm");
+    expect(topicTable.textContent).not.toContain("Luyện tiếp");
   });
 
   it("AC-8: legacy-without-cr1-fields.json giữ màn như trước CR-1, không khối mới và không hiện 0%", async () => {
