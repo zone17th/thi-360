@@ -149,7 +149,7 @@
       "subjectNameVi": "Toán học",
       "subjectNameEn": "Mathematics",
       "mandatory": true,
-      "practiceStatus": "INSUFFICIENT",
+      "practiceStatus": "NOT_ENOUGH_SAMPLE",
       "attemptCount": 4,
       "countableCount": 55,
       "answeredCount": 45,

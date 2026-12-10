@@ -48,8 +48,10 @@ import {
   type CommentaryLoader,
   type CommentaryRequester,
   type CommentaryScopeParams,
+  type PracticeAnalysisDifficultyStat,
   type PracticeAnalysisLoader,
   type PracticeAnalysisNotice,
+  type PracticeAnalysisQuestionTypeStat,
   type PracticeAnalysisResponse,
   type PracticeAnalysisSubjectRow,
   type PracticeAnalysisTopicRow,
@@ -64,14 +66,20 @@ import {
   buildMissingLabelLines,
   buildReviewItemHref,
   formatAnalysisPercent,
+  formatDifficultyLabel,
   formatFullDate,
   formatLocalizedName,
+  formatPracticePlanText,
+  formatQuestionTypeLabel,
+  formatRoundedPercent,
   isEnglishLocale,
   isKnownLabelCode,
   isKnownPracticeStatus,
+  isRatedCompetencyLevelCode,
   labelTone,
   practiceStatusTone,
 } from "./format";
+import { LevelChip } from "./level-chip";
 import { ScoreTrend } from "./score-trend";
 import { type AiOutputViewRecorder, useCommentary } from "./use-commentary";
 
@@ -112,6 +120,7 @@ function SubjectStatsSection({
     STATS_CARD_BREAKPOINT,
   );
   const [tableScrollerRef, tableOverflows] = useInlineOverflow(rows.length > 0 && !cardMode);
+  const hasLevels = rows.some((row) => Boolean(row.level?.code));
 
   const renderLabelChip = (row: PracticeAnalysisSubjectRow) => {
     if (row.practiceStatus === "UNPRACTICED") {
@@ -155,6 +164,7 @@ function SubjectStatsSection({
                 const statusKey = isKnownPracticeStatus(row.practiceStatus)
                   ? row.practiceStatus
                   : undefined;
+                const practicePlanText = formatPracticePlanText(row.practicePlan, t);
                 return (
                   <CardListItem key={row.subjectItemId ?? row.subjectCode ?? idx}>
                     <div className="min-w-0 flex-1">
@@ -187,8 +197,18 @@ function SubjectStatsSection({
                         }
                         status={renderLabelChip(row)}
                         tags={
-                          statusKey && statusKey !== "UNPRACTICED" ? (
-                            <ListCardTag>{t(`practiceStatus.${statusKey}`)}</ListCardTag>
+                          (statusKey && statusKey !== "UNPRACTICED") || row.level ? (
+                            <>
+                              {row.level && (
+                                <LevelChip
+                                  level={row.level}
+                                  showNotEnough={row.practiceStatus !== "UNPRACTICED"}
+                                />
+                              )}
+                              {statusKey && statusKey !== "UNPRACTICED" && (
+                                <ListCardTag>{t(`practiceStatus.${statusKey}`)}</ListCardTag>
+                              )}
+                            </>
                           ) : undefined
                         }
                         meta={[
@@ -201,7 +221,14 @@ function SubjectStatsSection({
                             value: formatAnalysisPercent(row.accuracyRate, locale),
                           },
                         ]}
-                      />
+                      >
+                        {practicePlanText && (
+                          <p className="text-caption text-text-secondary tabular-nums">
+                            <span className="font-semibold text-text">{t("practicePlan.label")}: </span>
+                            {practicePlanText}
+                          </p>
+                        )}
+                      </ListCard>
                     </div>
                   </CardListItem>
                 );
@@ -239,6 +266,11 @@ function SubjectStatsSection({
                     <th scope="col" className="px-3 py-3 text-right">
                       {t("stats.subjectColumns.accuracy")}
                     </th>
+                    {hasLevels && (
+                      <th scope="col" className="px-3 py-3">
+                        {t("stats.subjectColumns.level")}
+                      </th>
+                    )}
                     <th scope="col" className="px-4 py-3">
                       {t("stats.subjectColumns.label")}
                     </th>
@@ -253,6 +285,7 @@ function SubjectStatsSection({
                       locale,
                     );
                     const missingLines = buildMissingLabelLines(row.label, t);
+                    const practicePlanText = formatPracticePlanText(row.practicePlan, t);
                     return (
                       <tr key={row.subjectItemId ?? row.subjectCode ?? idx}>
                         <th scope="row" className="px-4 py-3 font-semibold text-text">
@@ -296,12 +329,29 @@ function SubjectStatsSection({
                         <td className="px-3 py-3 text-right font-semibold text-text">
                           {formatAnalysisPercent(row.accuracyRate, locale)}
                         </td>
+                        {hasLevels && (
+                          <td className="px-3 py-3">
+                            {row.level && row.practiceStatus !== "UNPRACTICED" ? (
+                              <LevelChip level={row.level} showNotEnough />
+                            ) : (
+                              <span className="text-text-muted">—</span>
+                            )}
+                          </td>
+                        )}
                         <td className="px-4 py-3">
                           <div className="flex flex-col items-start gap-1">
                             {renderLabelChip(row)}
                             {missingLines.length > 0 && (
                               <span className="text-caption text-text-muted">
                                 {missingLines[0]}
+                              </span>
+                            )}
+                            {practicePlanText && (
+                              <span className="text-caption text-text-secondary tabular-nums">
+                                <span className="font-semibold text-text">
+                                  {t("practicePlan.label")}:{" "}
+                                </span>
+                                {practicePlanText}
                               </span>
                             )}
                           </div>
@@ -356,6 +406,7 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
     STATS_CARD_BREAKPOINT,
   );
   const [tableScrollerRef, tableOverflows] = useInlineOverflow(rows.length > 0 && !cardMode);
+  const hasLevels = rows.some((row) => Boolean(row.level?.code));
 
   const renderLabelChip = (row: PracticeAnalysisTopicRow) => {
     const code = row.label?.code;
@@ -390,12 +441,14 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                   locale,
                 );
                 const basis = (row.basisItems ?? []).find((b) => Boolean(b.attemptId && b.itemId));
+                const practicePlanText = formatPracticePlanText(row.practicePlan, t);
                 return (
                   <CardListItem key={row.topicItemId ?? row.topicCode ?? idx}>
                     <div className="min-w-0 flex-1">
                       <ListCard
                         title={name}
                         status={renderLabelChip(row)}
+                        tags={row.level ? <LevelChip level={row.level} showNotEnough /> : undefined}
                         meta={[
                           {
                             label: t("stats.topicColumns.sample"),
@@ -409,6 +462,12 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                           { label: t("stats.topicColumns.blank"), value: row.blankCount ?? 0 },
                         ]}
                       >
+                        {practicePlanText && (
+                          <p className="text-caption text-text-secondary tabular-nums">
+                            <span className="font-semibold text-text">{t("practicePlan.label")}: </span>
+                            {practicePlanText}
+                          </p>
+                        )}
                         {basis?.attemptId && basis.itemId && (
                           <div className="pt-1">
                             <Link
@@ -458,6 +517,11 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                     <th scope="col" className="px-3 py-3 text-right">
                       {t("stats.topicColumns.blank")}
                     </th>
+                    {hasLevels && (
+                      <th scope="col" className="px-3 py-3">
+                        {t("stats.topicColumns.level")}
+                      </th>
+                    )}
                     <th scope="col" className="px-3 py-3">
                       {t("stats.topicColumns.label")}
                     </th>
@@ -476,6 +540,7 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                     );
                     const basis = (row.basisItems ?? []).find((b) => Boolean(b.attemptId && b.itemId));
                     const missingLines = buildMissingLabelLines(row.label, t);
+                    const practicePlanText = formatPracticePlanText(row.practicePlan, t);
                     return (
                       <tr key={row.topicItemId ?? row.topicCode ?? idx}>
                         <th scope="row" className="px-4 py-3 font-semibold text-text">
@@ -493,12 +558,29 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                         <td className="px-3 py-3 text-right text-text-secondary">
                           {row.blankCount ?? 0}
                         </td>
+                        {hasLevels && (
+                          <td className="px-3 py-3">
+                            {row.level ? (
+                              <LevelChip level={row.level} showNotEnough />
+                            ) : (
+                              <span className="text-text-muted">—</span>
+                            )}
+                          </td>
+                        )}
                         <td className="px-3 py-3">
                           <div className="flex flex-col items-start gap-1">
                             {renderLabelChip(row)}
                             {missingLines.length > 0 && (
                               <span className="text-caption text-text-muted">
                                 {missingLines[0]}
+                              </span>
+                            )}
+                            {practicePlanText && (
+                              <span className="text-caption text-text-secondary tabular-nums">
+                                <span className="font-semibold text-text">
+                                  {t("practicePlan.label")}:{" "}
+                                </span>
+                                {practicePlanText}
                               </span>
                             )}
                           </div>
@@ -528,6 +610,303 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
           )}
         </div>
       )}
+    </Card>
+  );
+}
+
+function QuestionTypeStatsSection({
+  rows,
+}: {
+  rows: readonly PracticeAnalysisQuestionTypeStat[];
+}) {
+  const t = useTranslations("analysis");
+  const [containerRef, cardMode] = useCardMode<HTMLDivElement>(
+    rows.length > 0,
+    STATS_CARD_BREAKPOINT,
+  );
+  const [tableScrollerRef, tableOverflows] = useInlineOverflow(rows.length > 0 && !cardMode);
+
+  if (rows.length === 0) return null;
+
+  const renderLabelChip = (row: PracticeAnalysisQuestionTypeStat) => {
+    const code = row.label?.code ?? (row.level?.code === "NOT_ENOUGH" ? "NOT_ENOUGH" : undefined);
+    if (!code) return null;
+    return (
+      <StatusChip tone={labelTone(code)}>
+        {isKnownLabelCode(code) ? t(`labels.${code}`) : code}
+      </StatusChip>
+    );
+  };
+
+  return (
+    <Card padding="md" className="flex min-w-0 flex-col gap-4 border-border bg-surface">
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="h-6 w-1 shrink-0 rounded-full bg-primary-600" />
+        <h2 className="text-h3 font-bold text-text">{t("questionTypeStats.title")}</h2>
+      </div>
+
+      <div ref={containerRef} className="min-w-0">
+        {cardMode ? (
+          <CardList
+            aria-label={t("questionTypeStats.tableLabel")}
+            className="rounded-xl border border-border bg-surface"
+          >
+            {rows.map((row, idx) => {
+              const name = formatQuestionTypeLabel(row.questionType, t);
+              const rateText = formatRoundedPercent(row.rate) ?? "—";
+              const missing = row.missingQuestions ?? 0;
+              return (
+                <CardListItem key={row.questionType ?? idx}>
+                  <div className="min-w-0 flex-1">
+                    <ListCard
+                      title={name}
+                      status={renderLabelChip(row)}
+                      tags={
+                        isRatedCompetencyLevelCode(row.level?.code) ? (
+                          <LevelChip level={row.level} />
+                        ) : undefined
+                      }
+                      meta={[
+                        { label: t("questionTypeStats.columns.sample"), value: row.sampleQuestions ?? 0 },
+                        { label: t("questionTypeStats.columns.correct"), value: row.correct ?? 0 },
+                        { label: t("questionTypeStats.columns.partial"), value: row.partial ?? 0 },
+                        { label: t("questionTypeStats.columns.wrong"), value: row.wrong ?? 0 },
+                        { label: t("questionTypeStats.columns.rate"), value: rateText },
+                      ]}
+                    >
+                      {missing > 0 && (
+                        <p className="text-caption text-text-muted tabular-nums">
+                          {t("questionTypeStats.needMore", { count: missing })}
+                        </p>
+                      )}
+                    </ListCard>
+                  </div>
+                </CardListItem>
+              );
+            })}
+          </CardList>
+        ) : (
+          <div
+            ref={tableScrollerRef}
+            role={tableOverflows ? "region" : undefined}
+            aria-label={tableOverflows ? t("questionTypeStats.tableLabel") : undefined}
+            tabIndex={tableOverflows ? 0 : undefined}
+            className={cn("overflow-x-auto rounded-xl border border-border", focusRingInset)}
+          >
+            <table
+              aria-label={t("questionTypeStats.tableLabel")}
+              className="w-full border-collapse text-left tabular-nums"
+            >
+              <thead>
+                <tr className="border-b border-border bg-table-head text-caption font-semibold text-text-muted">
+                  <th scope="col" className="px-4 py-3">
+                    {t("questionTypeStats.columns.questionType")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("questionTypeStats.columns.sample")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("questionTypeStats.columns.correct")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("questionTypeStats.columns.partial")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("questionTypeStats.columns.wrong")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("questionTypeStats.columns.rate")}
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    {t("questionTypeStats.columns.level")}
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    {t("questionTypeStats.columns.label")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((row, idx) => {
+                  const name = formatQuestionTypeLabel(row.questionType, t);
+                  const rateText = formatRoundedPercent(row.rate) ?? "—";
+                  const missing = row.missingQuestions ?? 0;
+                  return (
+                    <tr key={row.questionType ?? idx}>
+                      <th scope="row" className="px-4 py-3 font-semibold text-text">
+                        {name}
+                      </th>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.sampleQuestions ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.correct ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.partial ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.wrong ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right font-semibold text-text">
+                        {rateText}
+                      </td>
+                      <td className="px-3 py-3">
+                        {isRatedCompetencyLevelCode(row.level?.code) ? (
+                          <LevelChip level={row.level} />
+                        ) : (
+                          <span className="text-text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-start gap-1">
+                          {renderLabelChip(row)}
+                          {missing > 0 && (
+                            <span className="text-caption text-text-muted tabular-nums">
+                              {t("questionTypeStats.needMore", { count: missing })}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function DifficultyStatsSection({
+  rows,
+}: {
+  rows: readonly PracticeAnalysisDifficultyStat[];
+}) {
+  const t = useTranslations("analysis");
+  const locale = useLocale();
+  const [containerRef, cardMode] = useCardMode<HTMLDivElement>(
+    rows.length > 0,
+    STATS_CARD_BREAKPOINT,
+  );
+  const [tableScrollerRef, tableOverflows] = useInlineOverflow(rows.length > 0 && !cardMode);
+
+  if (rows.length === 0) return null;
+
+  return (
+    <Card padding="md" className="flex min-w-0 flex-col gap-4 border-border bg-surface">
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="h-6 w-1 shrink-0 rounded-full bg-primary-600" />
+        <h2 className="text-h3 font-bold text-text">{t("difficultyStats.title")}</h2>
+      </div>
+
+      <div ref={containerRef} className="min-w-0">
+        {cardMode ? (
+          <CardList
+            aria-label={t("difficultyStats.tableLabel")}
+            className="rounded-xl border border-border bg-surface"
+          >
+            {rows.map((row, idx) => {
+              const name = formatDifficultyLabel(
+                row.levelCode,
+                row.nameVi,
+                row.nameEn,
+                locale,
+                t,
+              );
+              const rateText = formatRoundedPercent(row.rate) ?? "—";
+              return (
+                <CardListItem key={row.levelItemId ?? row.levelCode ?? idx}>
+                  <div className="min-w-0 flex-1">
+                    <ListCard
+                      title={name}
+                      tags={
+                        isRatedCompetencyLevelCode(row.level?.code) ? (
+                          <LevelChip level={row.level} />
+                        ) : undefined
+                      }
+                      meta={[
+                        { label: t("difficultyStats.columns.sample"), value: row.sampleQuestions ?? 0 },
+                        { label: t("difficultyStats.columns.correct"), value: row.correct ?? 0 },
+                        { label: t("difficultyStats.columns.rate"), value: rateText },
+                      ]}
+                    />
+                  </div>
+                </CardListItem>
+              );
+            })}
+          </CardList>
+        ) : (
+          <div
+            ref={tableScrollerRef}
+            role={tableOverflows ? "region" : undefined}
+            aria-label={tableOverflows ? t("difficultyStats.tableLabel") : undefined}
+            tabIndex={tableOverflows ? 0 : undefined}
+            className={cn("overflow-x-auto rounded-xl border border-border", focusRingInset)}
+          >
+            <table
+              aria-label={t("difficultyStats.tableLabel")}
+              className="w-full border-collapse text-left tabular-nums"
+            >
+              <thead>
+                <tr className="border-b border-border bg-table-head text-caption font-semibold text-text-muted">
+                  <th scope="col" className="px-4 py-3">
+                    {t("difficultyStats.columns.difficulty")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("difficultyStats.columns.sample")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("difficultyStats.columns.correct")}
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right">
+                    {t("difficultyStats.columns.rate")}
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    {t("difficultyStats.columns.level")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((row, idx) => {
+                  const name = formatDifficultyLabel(
+                    row.levelCode,
+                    row.nameVi,
+                    row.nameEn,
+                    locale,
+                    t,
+                  );
+                  const rateText = formatRoundedPercent(row.rate) ?? "—";
+                  return (
+                    <tr key={row.levelItemId ?? row.levelCode ?? idx}>
+                      <th scope="row" className="px-4 py-3 font-semibold text-text">
+                        {name}
+                      </th>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.sampleQuestions ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right text-text-secondary">
+                        {row.correct ?? 0}
+                      </td>
+                      <td className="px-3 py-3 text-right font-semibold text-text">
+                        {rateText}
+                      </td>
+                      <td className="px-4 py-3">
+                        {isRatedCompetencyLevelCode(row.level?.code) ? (
+                          <LevelChip level={row.level} />
+                        ) : (
+                          <span className="text-text-muted">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
@@ -999,32 +1378,67 @@ export function PracticeAnalysisView({
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-subtle px-4 py-3 text-body text-text-secondary tabular-nums">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <strong className="font-semibold text-text">
-                    {isSubjectScope && selectedSubjectName
-                      ? t("summary.attemptsSubject", {
-                          count: data.summary?.attemptCount ?? 0,
-                          subject: selectedSubjectName,
+              <div className="flex flex-col gap-2 rounded-xl border border-border bg-subtle px-4 py-3 text-body text-text-secondary tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <strong className="font-semibold text-text">
+                      {isSubjectScope && selectedSubjectName
+                        ? t("summary.attemptsSubject", {
+                            count: data.summary?.attemptCount ?? 0,
+                            subject: selectedSubjectName,
+                          })
+                        : t("summary.attemptsOnly", { count: data.summary?.attemptCount ?? 0 })}
+                    </strong>
+                    <span>·</span>
+                    <span>
+                      {t("summary.completion", {
+                        answered: data.summary?.answeredCount ?? 0,
+                        countable: data.summary?.countableCount ?? 0,
+                        rate: formatAnalysisPercent(data.summary?.completionRate, locale),
+                      })}
+                    </span>
+                  </div>
+                  <span className="text-caption font-medium text-text-secondary">
+                    {data.summary?.answeredCount
+                      ? t("summary.accuracy", {
+                          rate: formatAnalysisPercent(data.summary.accuracyRate, locale),
                         })
-                      : t("summary.attemptsOnly", { count: data.summary?.attemptCount ?? 0 })}
-                  </strong>
-                  <span>·</span>
-                  <span>
-                    {t("summary.completion", {
-                      answered: data.summary?.answeredCount ?? 0,
-                      countable: data.summary?.countableCount ?? 0,
-                      rate: formatAnalysisPercent(data.summary?.completionRate, locale),
-                    })}
+                      : `— (${t("summary.noAnswered")})`}
                   </span>
                 </div>
-                <span className="text-caption font-medium text-text-secondary">
-                  {data.summary?.answeredCount
-                    ? t("summary.accuracy", {
-                        rate: formatAnalysisPercent(data.summary.accuracyRate, locale),
-                      })
-                    : `— (${t("summary.noAnswered")})`}
-                </span>
+
+                {isSubjectScope && data.level && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2">
+                    <LevelChip level={data.level} showNotEnough />
+                  </div>
+                )}
+
+                {!isSubjectScope && data.examLevel && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2">
+                    {isRatedCompetencyLevelCode(data.examLevel.level?.code) ? (
+                      <>
+                        <span className="text-caption font-semibold text-text-secondary">
+                          {t("examLevel.label")}:
+                        </span>
+                        <LevelChip level={data.examLevel.level} />
+                      </>
+                    ) : (
+                      <p className="text-caption text-text-secondary">
+                        <span className="font-semibold text-text">{t("examLevel.notEnough")}</span>
+                        {(data.examLevel.missingSubjects ?? []).length > 0 && (
+                          <>
+                            {" · "}
+                            {t("examLevel.missingSubjects", {
+                              subjects: (data.examLevel.missingSubjects ?? [])
+                                .map((s) => formatLocalizedName(s.nameVi, s.nameEn, s.code, locale))
+                                .join(", "),
+                            })}
+                          </>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {partialNotice && (
@@ -1079,6 +1493,7 @@ export function PracticeAnalysisView({
                 crossSubjectPriorityEnabled={data.crossSubjectPriorityEnabled === true}
                 focusItems={data.focusItems ?? []}
                 scopeLabel={data.scopeLabel}
+                scopePracticePlan={data.practicePlan}
                 subjectStats={data.subjectStats}
                 hasNotEnoughDataNotice={hasNotEnoughDataNotice}
                 commentaryState={commentary.state}
@@ -1137,9 +1552,12 @@ export function PracticeAnalysisView({
                             <h3 className="text-title font-bold wrap-break-word text-text">
                               {title}
                             </h3>
-                            <StatusChip tone={labelTone("STRENGTH")}>
-                              {t("labels.STRENGTH")}
-                            </StatusChip>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <StatusChip tone={labelTone("STRENGTH")}>
+                                {t("labels.STRENGTH")}
+                              </StatusChip>
+                              <LevelChip level={item.level} />
+                            </div>
                           </div>
                           <p className="text-body text-text-secondary tabular-nums">
                             {t("focus.evidence", {
@@ -1160,10 +1578,17 @@ export function PracticeAnalysisView({
                 points={data.progress ?? []}
                 topics={data.topicStats}
                 isSubjectScope={isSubjectScope}
+                stability={data.stability}
+                trend={data.trend}
+                trendCommentary={displayedCommentaryOutput?.content?.trend}
               />
 
               {isSubjectScope ? (
-                <TopicStatsSection rows={data.topicStats ?? []} />
+                <>
+                  <QuestionTypeStatsSection rows={data.questionTypeStats ?? []} />
+                  <DifficultyStatsSection rows={data.difficultyStats ?? []} />
+                  <TopicStatsSection rows={data.topicStats ?? []} />
+                </>
               ) : (
                 <SubjectStatsSection
                   rows={data.subjectStats ?? []}

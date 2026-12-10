@@ -199,7 +199,7 @@
   "topicStats": [],
   "notices": [
     {
-      "code": "PARTIAL_SUBJECT_PRACTICE",
+      "code": "PARTIAL_SUBJECTS_PRACTICED",
       "params": {
         "examKind": "HSA",
         "subjectsVi": "Toán học",
