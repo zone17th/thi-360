@@ -6352,6 +6352,9 @@
       },
       "TicketReceipt" : {
         "properties" : {
+          "code" : {
+            "type" : "string"
+          },
           "receivedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -6375,6 +6378,9 @@
         "properties" : {
           "category" : {
             "enum" : [ "ORDER", "ATTEMPT", "RESULT", "AI", "OTHER" ],
+            "type" : "string"
+          },
+          "code" : {
             "type" : "string"
           },
           "latestVisibleAt" : {
