@@ -143,66 +143,89 @@ export function formatFullDate(iso: string | undefined): string {
   return `${parts.day}/${parts.month}/${parts.year}`;
 }
 
-export function buildMissingLabelLines(
+export interface MissingStrandSummary {
+  key: string;
+  name: string;
+  actual: number;
+  required: number;
+  missing: number;
+  text: string;
+}
+
+export interface MissingLabelSummary {
+  have: string;
+  need: string[];
+  needText: string;
+  strands: MissingStrandSummary[];
+  hasSampleGap: boolean;
+}
+
+export function buildMissingLabelSummary(
   label: PracticeAnalysisLabel | undefined,
-  t: (key: string, values?: Record<string, string | number>) => string,
-): string[] {
+  t: AnalysisTranslateFn,
+): MissingLabelSummary | null {
   if (!label || label.code !== "NOT_ENOUGH") {
-    return [];
+    return null;
   }
-  const lines: string[] = [];
+
   const sample = label.sampleQuestions ?? 0;
   const required = label.requiredQuestions ?? 0;
   const attempts = label.sampleAttempts ?? 0;
-  const missingQuestions = label.missingQuestions ?? 0;
-  const missingAttempts = label.missingAttempts ?? 0;
+  const missingQuestions = Math.max(0, label.missingQuestions ?? 0);
+  const missingAttempts = Math.max(0, label.missingAttempts ?? 0);
 
-  if (missingQuestions > 0 && missingAttempts > 0) {
-    lines.push(
-      t("missing.questionsAndAttempts", {
-        sample,
-        required,
-        attempts,
-        missingQuestions,
-        missingAttempts,
-      }),
-    );
-  } else if (missingQuestions > 0) {
-    lines.push(
-      t("missing.questionsOnly", {
-        sample,
-        required,
-        attempts,
-        missingQuestions,
-      }),
-    );
-  } else if (missingAttempts > 0) {
-    lines.push(
-      t("missing.attemptsOnly", {
-        sample,
-        required,
-        attempts,
-        missingAttempts,
-      }),
-    );
+  const strands: MissingStrandSummary[] = (label.missingStrands ?? [])
+    .map((strand, index) => {
+      const actual = strand.actualCount ?? 0;
+      const strandRequired = strand.requiredCount ?? 0;
+      const missing =
+        strand.missingCount != null
+          ? Math.max(0, strand.missingCount)
+          : Math.max(0, strandRequired - actual);
+      const name = strand.name ?? strand.strandKey ?? "—";
+      return {
+        key: strand.strandKey ?? `${name}-${index}`,
+        name,
+        actual,
+        required: strandRequired,
+        missing,
+        text: t("missing.strandItem", {
+          name,
+          actual,
+          required: strandRequired,
+          missing,
+        }),
+      };
+    })
+    .filter((strand) => strand.missing > 0)
+    .sort((a, b) => b.missing - a.missing);
+
+  const hasSampleGap = missingQuestions > 0 || missingAttempts > 0;
+  const need: string[] = [];
+
+  if (hasSampleGap) {
+    if (missingQuestions > 0) {
+      need.push(t("missing.needQuestions", { count: missingQuestions }));
+    }
+    if (missingAttempts > 0) {
+      need.push(t("missing.needAttempts", { count: missingAttempts }));
+    }
+    if (strands.length > 0) {
+      need.push(t("missing.needStrands", { count: strands.length }));
+    }
+  } else if (label.coverageUnknown) {
+    need.push(t("missing.needCoverageUnknown"));
+  } else if (strands.length > 0) {
+    need.push(t("missing.needStrands", { count: strands.length }));
   }
 
-  for (const strand of label.missingStrands ?? []) {
-    lines.push(
-      t("missing.strand", {
-        name: strand.name ?? strand.strandKey ?? "—",
-        actual: strand.actualCount ?? 0,
-        required: strand.requiredCount ?? 0,
-        missing: strand.missingCount ?? 0,
-      }),
-    );
-  }
-
-  if (label.coverageUnknown) {
-    lines.push(t("missing.coverageUnknown"));
-  }
-
-  return lines;
+  return {
+    have: t("missing.have", { sample, required, attempts }),
+    need,
+    needText: need.join(" · "),
+    strands,
+    hasSampleGap,
+  };
 }
 
 export function buildReviewItemHref(attemptId: string, itemId: string): string {
@@ -386,59 +409,21 @@ export function formatPracticePlanText(
   plan: PracticeAnalysisPracticePlan | undefined,
   t: AnalysisTranslateFn,
 ): string | null {
-  if (!plan?.kind) {
+  if (plan?.kind !== "PRACTICE") {
     return null;
   }
-  if (plan.kind === "PRACTICE") {
-    const parts: string[] = [];
-    if (plan.questionCount != null && plan.questionCount > 0) {
-      parts.push(t("practicePlan.questionCount", { count: plan.questionCount }));
-    }
-    if (plan.levelCode && isKnownDifficultyLevelCode(plan.levelCode)) {
-      parts.push(t(`difficultyLevels.${plan.levelCode}`));
-    }
-    const types = (plan.questionTypes ?? [])
-      .map((qt) => formatQuestionTypeLabel(qt, t))
-      .filter((label) => label !== "—");
-    if (types.length > 0) {
-      parts.push(types.join(", "));
-    }
-    return parts.length > 0 ? parts.join(" · ") : null;
+  const parts: string[] = [];
+  if (plan.questionCount != null && plan.questionCount > 0) {
+    parts.push(t("practicePlan.questionCount", { count: plan.questionCount }));
   }
-
-  if (plan.kind === "FILL_GAP") {
-    if (plan.coverageUnknown) {
-      return t("practicePlan.fillGap.coverageUnknown");
-    }
-    const segments: string[] = [];
-    const missingQuestions = plan.missingQuestions ?? 0;
-    const missingAttempts = plan.missingAttempts ?? 0;
-    if (missingQuestions > 0 && missingAttempts > 0) {
-      segments.push(
-        t("practicePlan.fillGap.questionsAndAttempts", {
-          questions: missingQuestions,
-          attempts: missingAttempts,
-        }),
-      );
-    } else if (missingQuestions > 0) {
-      segments.push(t("practicePlan.fillGap.questionsOnly", { questions: missingQuestions }));
-    } else if (missingAttempts > 0) {
-      segments.push(t("practicePlan.fillGap.attemptsOnly", { attempts: missingAttempts }));
-    }
-
-    for (const strand of plan.missingStrands ?? []) {
-      if ((strand.missingCount ?? 0) > 0) {
-        segments.push(
-          t("practicePlan.fillGap.strandItem", {
-            missing: strand.missingCount!,
-            name: strand.name ?? strand.strandKey ?? "—",
-          }),
-        );
-      }
-    }
-
-    return segments.length > 0 ? segments.join(", ") : null;
+  if (plan.levelCode && isKnownDifficultyLevelCode(plan.levelCode)) {
+    parts.push(t(`difficultyLevels.${plan.levelCode}`));
   }
-
-  return null;
+  const types = (plan.questionTypes ?? [])
+    .map((qt) => formatQuestionTypeLabel(qt, t))
+    .filter((label) => label !== "—");
+  if (types.length > 0) {
+    parts.push(types.join(", "));
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
 }

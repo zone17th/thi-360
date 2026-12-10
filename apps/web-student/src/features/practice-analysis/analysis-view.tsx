@@ -63,13 +63,12 @@ import {
 import { matchStrengthCommentary, StrengthCommentaryNote } from "./commentary-content";
 import { FocusList } from "./focus-list";
 import {
-  buildMissingLabelLines,
+  buildMissingLabelSummary,
   buildReviewItemHref,
   formatAnalysisPercent,
   formatDifficultyLabel,
   formatFullDate,
   formatLocalizedName,
-  formatPracticePlanText,
   formatQuestionTypeLabel,
   formatRoundedPercent,
   isEnglishLocale,
@@ -78,6 +77,7 @@ import {
   isRatedCompetencyLevelCode,
   labelTone,
   practiceStatusTone,
+  type MissingLabelSummary,
 } from "./format";
 import { LevelChip } from "./level-chip";
 import { ScoreTrend } from "./score-trend";
@@ -98,6 +98,32 @@ function readStringArrayParam(
 function readStringParam(notice: PracticeAnalysisNotice, key: string): string {
   const raw = (notice.params as Record<string, unknown> | undefined)?.[key];
   return typeof raw === "string" ? raw.trim() : "";
+}
+
+function MissingSummaryInline({
+  summary,
+  needPrefix,
+}: {
+  summary: MissingLabelSummary;
+  needPrefix: string;
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 text-caption tabular-nums">
+      <span className="text-text-secondary">{summary.have}</span>
+      {summary.need.length > 0 && (
+        <span className="text-text-muted">
+          {summary.hasSampleGap ? (
+            <>
+              <span className="font-medium text-text-secondary">{needPrefix}: </span>
+              <span>{summary.needText}</span>
+            </>
+          ) : (
+            <span>{summary.needText}</span>
+          )}
+        </span>
+      )}
+    </div>
+  );
 }
 
 function SubjectStatsSection({
@@ -164,7 +190,10 @@ function SubjectStatsSection({
                 const statusKey = isKnownPracticeStatus(row.practiceStatus)
                   ? row.practiceStatus
                   : undefined;
-                const practicePlanText = formatPracticePlanText(row.practicePlan, t);
+                const missingSummary =
+                  row.practiceStatus !== "UNPRACTICED"
+                    ? buildMissingLabelSummary(row.label, t)
+                    : null;
                 return (
                   <CardListItem key={row.subjectItemId ?? row.subjectCode ?? idx}>
                     <div className="min-w-0 flex-1">
@@ -222,11 +251,11 @@ function SubjectStatsSection({
                           },
                         ]}
                       >
-                        {practicePlanText && (
-                          <p className="text-caption text-text-secondary tabular-nums">
-                            <span className="font-semibold text-text">{t("practicePlan.label")}: </span>
-                            {practicePlanText}
-                          </p>
+                        {missingSummary && (
+                          <MissingSummaryInline
+                            summary={missingSummary}
+                            needPrefix={t("missing.needPrefix")}
+                          />
                         )}
                       </ListCard>
                     </div>
@@ -284,8 +313,10 @@ function SubjectStatsSection({
                       row.subjectCode,
                       locale,
                     );
-                    const missingLines = buildMissingLabelLines(row.label, t);
-                    const practicePlanText = formatPracticePlanText(row.practicePlan, t);
+                    const missingSummary =
+                      row.practiceStatus !== "UNPRACTICED"
+                        ? buildMissingLabelSummary(row.label, t)
+                        : null;
                     return (
                       <tr key={row.subjectItemId ?? row.subjectCode ?? idx}>
                         <th scope="row" className="px-4 py-3 font-semibold text-text">
@@ -341,18 +372,11 @@ function SubjectStatsSection({
                         <td className="px-4 py-3">
                           <div className="flex flex-col items-start gap-1">
                             {renderLabelChip(row)}
-                            {missingLines.length > 0 && (
-                              <span className="text-caption text-text-muted">
-                                {missingLines[0]}
-                              </span>
-                            )}
-                            {practicePlanText && (
-                              <span className="text-caption text-text-secondary tabular-nums">
-                                <span className="font-semibold text-text">
-                                  {t("practicePlan.label")}:{" "}
-                                </span>
-                                {practicePlanText}
-                              </span>
+                            {missingSummary && (
+                              <MissingSummaryInline
+                                summary={missingSummary}
+                                needPrefix={t("missing.needPrefix")}
+                              />
                             )}
                           </div>
                         </td>
@@ -441,7 +465,7 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                   locale,
                 );
                 const basis = (row.basisItems ?? []).find((b) => Boolean(b.attemptId && b.itemId));
-                const practicePlanText = formatPracticePlanText(row.practicePlan, t);
+                const missingSummary = buildMissingLabelSummary(row.label, t);
                 return (
                   <CardListItem key={row.topicItemId ?? row.topicCode ?? idx}>
                     <div className="min-w-0 flex-1">
@@ -462,11 +486,11 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                           { label: t("stats.topicColumns.blank"), value: row.blankCount ?? 0 },
                         ]}
                       >
-                        {practicePlanText && (
-                          <p className="text-caption text-text-secondary tabular-nums">
-                            <span className="font-semibold text-text">{t("practicePlan.label")}: </span>
-                            {practicePlanText}
-                          </p>
+                        {missingSummary && (
+                          <MissingSummaryInline
+                            summary={missingSummary}
+                            needPrefix={t("missing.needPrefix")}
+                          />
                         )}
                         {basis?.attemptId && basis.itemId && (
                           <div className="pt-1">
@@ -539,8 +563,7 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                       locale,
                     );
                     const basis = (row.basisItems ?? []).find((b) => Boolean(b.attemptId && b.itemId));
-                    const missingLines = buildMissingLabelLines(row.label, t);
-                    const practicePlanText = formatPracticePlanText(row.practicePlan, t);
+                    const missingSummary = buildMissingLabelSummary(row.label, t);
                     return (
                       <tr key={row.topicItemId ?? row.topicCode ?? idx}>
                         <th scope="row" className="px-4 py-3 font-semibold text-text">
@@ -570,18 +593,11 @@ function TopicStatsSection({ rows }: { rows: readonly PracticeAnalysisTopicRow[]
                         <td className="px-3 py-3">
                           <div className="flex flex-col items-start gap-1">
                             {renderLabelChip(row)}
-                            {missingLines.length > 0 && (
-                              <span className="text-caption text-text-muted">
-                                {missingLines[0]}
-                              </span>
-                            )}
-                            {practicePlanText && (
-                              <span className="text-caption text-text-secondary tabular-nums">
-                                <span className="font-semibold text-text">
-                                  {t("practicePlan.label")}:{" "}
-                                </span>
-                                {practicePlanText}
-                              </span>
+                            {missingSummary && (
+                              <MissingSummaryInline
+                                summary={missingSummary}
+                                needPrefix={t("missing.needPrefix")}
+                              />
                             )}
                           </div>
                         </td>
@@ -1488,16 +1504,17 @@ export function PracticeAnalysisView({
 
               <FocusList
                 selectedKind={effectiveKind}
+                selectedSubjectId={effectiveSubjectId}
                 selectedRange={effectiveRange}
                 isSubjectScope={isSubjectScope}
                 crossSubjectPriorityEnabled={data.crossSubjectPriorityEnabled === true}
                 focusItems={data.focusItems ?? []}
                 scopeLabel={data.scopeLabel}
-                scopePracticePlan={data.practicePlan}
                 subjectStats={data.subjectStats}
                 hasNotEnoughDataNotice={hasNotEnoughDataNotice}
                 commentaryState={commentary.state}
                 currentHref={currentHref}
+                onSelectSubject={handleSubjectChange}
                 onCreateCommentary={commentary.requestNow}
                 onRetryCommentary={commentary.retry}
                 onMarkCommentaryViewed={commentary.markViewed}

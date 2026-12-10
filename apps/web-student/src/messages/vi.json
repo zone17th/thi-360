@@ -2199,11 +2199,19 @@
       "UNPRACTICED": "Chưa luyện"
     },
     "missing": {
-      "questionsOnly": "{sample}/{required} câu khác nhau qua {attempts, plural, other {# lượt}}, cần thêm {missingQuestions} câu mới.",
-      "attemptsOnly": "{sample}/{required} câu khác nhau qua {attempts, plural, other {# lượt}}, cần thêm {missingAttempts} lượt khác có câu mới.",
-      "questionsAndAttempts": "{sample}/{required} câu khác nhau qua {attempts, plural, other {# lượt}}, cần thêm {missingQuestions} câu mới và {missingAttempts} lượt làm.",
-      "strand": "Chưa đủ độ phủ để đánh giá cả môn: mạch {name} có {actual}/{required} câu, cần thêm {missing} câu.",
-      "coverageUnknown": "Chưa đủ dữ liệu: chưa xác định được độ phủ."
+      "lead": "Cần làm thêm trước khi hệ thống chọn được phần cần ôn",
+      "subjectColumn": "Môn",
+      "haveColumn": "Hiện có",
+      "needColumn": "Cần thêm",
+      "needPrefix": "Cần thêm",
+      "have": "{sample}/{required} câu · {attempts} lượt làm",
+      "needQuestions": "{count} câu mới",
+      "needAttempts": "{count} lượt làm",
+      "needStrands": "{count} mạch chưa đủ",
+      "needCoverageUnknown": "chưa xác định được độ phủ",
+      "showStrands": "Xem {count} mạch chưa đủ",
+      "hideStrands": "Ẩn {count} mạch chưa đủ",
+      "strandItem": "{name}: {actual}/{required} câu, cần thêm {missing}"
     },
     "focus": {
       "title": "Nên ôn gì trước?",
@@ -2378,14 +2386,7 @@
     },
     "practicePlan": {
       "label": "Luyện tiếp",
-      "questionCount": "{count, plural, other {# câu}}",
-      "fillGap": {
-        "coverageUnknown": "chưa xác định được độ phủ của môn",
-        "questionsAndAttempts": "thêm {questions} câu mới qua {attempts} lượt làm",
-        "questionsOnly": "thêm {questions} câu mới",
-        "attemptsOnly": "thêm {attempts} lượt làm",
-        "strandItem": "thêm {missing} câu mạch {name}"
-      }
+      "questionCount": "{count, plural, other {# câu}}"
     }
   }
 }
