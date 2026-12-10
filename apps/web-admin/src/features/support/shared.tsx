@@ -1,10 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { DeskHttpError, type components } from "@thi360/api-client";
-import { Button, StatusPage } from "@thi360/ui";
-import { SearchX } from "lucide-react";
+import { Button, StatusPage, Tooltip, cn, focusRing, type StatusTone } from "@thi360/ui";
+import { APP_TIME_ZONE } from "@thi360/web-kit/preferences";
+import { Check, Copy, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ForbiddenView } from "@/features/session/forbidden-view";
 import { useSession } from "@/features/session/session-provider";
 import { useInsideShellMain } from "@/features/shell/shell-main";
@@ -66,6 +67,185 @@ export function categoryLabel(category: DeskCategory | undefined, desk: Desk): s
 
 export function channelLabel(channel: DeskChannel, desk: Desk): string {
   return desk.tQuestion(`channels.${channel}`);
+}
+
+const SHORT_VN_DATE_TIME = new Intl.DateTimeFormat("en-GB", {
+  timeZone: APP_TIME_ZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** 4 giờ trước hạn phản hồi thì hiện chip cảnh báo "Sắp đến hạn". */
+export const DEADLINE_SOON_MS = 4 * 60 * 60 * 1000;
+
+export type ResponseDeadlineStatus = "overdue" | "soon" | "scheduled";
+
+export function shortTicketCode(ticketId: string): string {
+  return ticketId.slice(0, 8);
+}
+
+export function formatTicketCode(code: string | undefined | null, ticketId: string): string {
+  const trimmed = code?.trim();
+  return trimmed ? trimmed : `#${shortTicketCode(ticketId)}`;
+}
+
+export function ticketStateTone(state: string | undefined): StatusTone {
+  if (state === "RESOLVED") return "success";
+  if (state === "IN_PROGRESS") return "info";
+  return "neutral";
+}
+
+export function formatQueueLabel(
+  queueCode: string | undefined | null,
+  defaultIntake: boolean | undefined,
+  t: Desk["t"],
+): string {
+  if (defaultIntake) return t("defaultIntakeQueue");
+  const trimmed = queueCode?.trim();
+  if (trimmed) return t("queueCodeLabel", { code: trimmed });
+  return t("unknown");
+}
+
+export function initialsFromName(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
+  return (words[0]![0]! + words[words.length - 1]![0]!).toUpperCase();
+}
+
+export function formatShortVietnamDateTime(value: string): string | null {
+  const instant = new Date(value);
+  if (!Number.isFinite(instant.getTime())) return null;
+  const parts = Object.fromEntries(
+    SHORT_VN_DATE_TIME.formatToParts(instant).map((part) => [part.type, part.value]),
+  );
+  const hour = parts.hour === "24" ? "00" : parts.hour;
+  return `${hour}:${parts.minute} ${parts.day}/${parts.month}/${parts.year}`;
+}
+
+export function formatRelativeTime(
+  value: string,
+  nowMs: number,
+  locale: string,
+  justNowLabel: string,
+): string | null {
+  const targetMs = Date.parse(value);
+  if (!Number.isFinite(targetMs)) return null;
+  const diffSec = Math.round((targetMs - nowMs) / 1000);
+  const absSec = Math.abs(diffSec);
+  if (absSec < 45) return justNowLabel;
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (absSec < 3600) {
+    return rtf.format(Math.round(diffSec / 60), "minute");
+  }
+  if (absSec < 86400) {
+    return rtf.format(Math.round(diffSec / 3600), "hour");
+  }
+  if (absSec < 30 * 86400) {
+    return rtf.format(Math.round(diffSec / 86400), "day");
+  }
+  return formatShortVietnamDateTime(value);
+}
+
+export function classifyResponseDeadline(
+  dueAt: string | undefined,
+  state: string | undefined,
+  nowMs: number,
+): ResponseDeadlineStatus | null {
+  if (!dueAt || state === "RESOLVED") return null;
+  const dueMs = Date.parse(dueAt);
+  if (!Number.isFinite(dueMs)) return null;
+  const remaining = dueMs - nowMs;
+  if (remaining <= 0) return "overdue";
+  if (remaining <= DEADLINE_SOON_MS) return "soon";
+  return "scheduled";
+}
+
+export function formatSenderSummary(sender: {
+  ownerName?: string | null;
+  ownerUsername?: string | null;
+  ownerEmailMasked?: string | null;
+}): { primary: string | null; secondary: string | null } {
+  const name = sender.ownerName?.trim() || null;
+  const username = sender.ownerUsername?.trim() || null;
+  const email = sender.ownerEmailMasked?.trim() || null;
+  const primary = name ?? username ?? email;
+  if (!primary) return { primary: null, secondary: null };
+  const primaryLower = primary.toLowerCase();
+  const secondaryParts: string[] = [];
+  if (username && username.toLowerCase() !== primaryLower) {
+    secondaryParts.push(username);
+  }
+  if (
+    email &&
+    email.toLowerCase() !== primaryLower &&
+    email.toLowerCase() !== username?.toLowerCase()
+  ) {
+    secondaryParts.push(email);
+  }
+  return {
+    primary,
+    secondary: secondaryParts.length > 0 ? secondaryParts.join(" · ") : null,
+  };
+}
+
+export function CopyIdButton({
+  value,
+  label,
+  copiedLabel,
+}: {
+  value: string;
+  label: string;
+  copiedLabel: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard?.writeText(value);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts.
+    }
+  }
+
+  return (
+    <Tooltip content={copied ? copiedLabel : label}>
+      <button
+        type="button"
+        onClick={() => void handleCopy()}
+        aria-label={copied ? copiedLabel : label}
+        className={cn(
+          "relative inline-flex size-7 items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-subtle hover:text-text pointer-coarse:after:absolute pointer-coarse:after:-inset-2",
+          focusRing,
+        )}
+      >
+        {copied ? (
+          <Check aria-hidden className="size-3.5 text-success" />
+        ) : (
+          <Copy aria-hidden className="size-3.5" />
+        )}
+      </button>
+    </Tooltip>
+  );
 }
 
 export function DeskNotFoundView({ backHref, backLabel }: { backHref: string; backLabel: string }) {
