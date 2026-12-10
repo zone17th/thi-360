@@ -201,9 +201,11 @@
     {
       "code": "PARTIAL_SUBJECTS_PRACTICED",
       "params": {
-        "examKind": "HSA",
-        "subjectsVi": "Toán học",
-        "subjectsEn": "Mathematics"
+        "examKindCode": "HSA",
+        "practicedSubjectCodes": ["TOAN"],
+        "practicedSubjectNamesVi": ["Toán học"],
+        "practicedSubjectNamesEn": ["Mathematics"],
+        "unpracticedMandatoryCodes": ["VAN"]
       }
     }
   ],
