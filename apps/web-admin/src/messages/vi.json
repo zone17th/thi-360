@@ -3957,7 +3957,6 @@
         "reuseRightHint": "Tắt: mỗi lựa chọn chỉ gắn cho tối đa một mục trái."
       },
       "set": {
-        "hint": "Mỗi câu con là một câu đầy đủ với dạng riêng, phân loại theo câu chùm. Cần ít nhất 2 câu con.",
         "childTitle": "Câu {number}",
         "childName": "câu con {number}",
         "hasErrors": "Có lỗi cần sửa",
@@ -4003,7 +4002,6 @@
           "columnEdit": "Sửa",
           "duplicate": "Trùng số",
           "edit": "Sửa câu con {number}",
-          "empty": "Ngữ liệu chưa có chỗ trống. Bấm Chỗ trống trên thanh công cụ của ô ngữ liệu để chèn.",
           "noChild": "Không có câu con {number}",
           "title": "Chỗ trống và câu con",
           "updated": "Số chỗ trống trong ngữ liệu đã được đánh lại theo thứ tự câu con.",
@@ -7290,8 +7288,7 @@
       "descriptionLabel": "Mô tả",
       "descriptionPlaceholder": "Giới thiệu nội dung và mục tiêu bài thi",
       "instructionsLabel": "Hướng dẫn làm bài",
-      "instructionsPlaceholder": "Ví dụ: cách chọn tổ hợp, quy định về thời gian làm bài",
-      "instructionsHint": "Học viên đọc trước khi bắt đầu. Có thể để trống khi lưu nháp; chưa chèn được ảnh.",
+      "instructionsPlaceholder": "Học viên đọc trước khi bắt đầu. Có thể để trống khi lưu nháp; chưa chèn được ảnh.",
       "summary": {
         "title": "Tóm tắt",
         "totalQuestions": "Tổng số câu",
@@ -7368,12 +7365,6 @@
         "maxScoreRequired": "Nhập thang điểm.",
         "maxScorePositive": "Thang điểm phải lớn hơn 0."
       },
-      "kindHintKind": "{kind}: một mẫu cấu trúc cho cả kỳ thi · {timing}",
-      "kindHintSubject": "{kind}: mẫu cấu trúc theo môn và năm · {timing}",
-      "timingMode": {
-        "PER_PART": "thời lượng theo từng phần",
-        "SHARED": "thời lượng chung cho cả bài"
-      },
       "noSubject": "chưa chọn môn",
       "templateNotes": {
         "yearsDiffer": "Cấu trúc {structureYear} dùng ma trận {matrixYear}: chuyên gia cần xác nhận chỉ tiêu ma trận trước khi bán.",
@@ -7386,8 +7377,7 @@
       },
       "step1": {
         "sections": {
-          "scope": "Phạm vi bài thi",
-          "scopeDescription": "Các lựa chọn lấy theo hồ sơ kỳ thi {kind}."
+          "scope": "Phạm vi bài thi"
         },
         "noKindsTitle": "Chưa có kỳ thi nào",
         "noKindsDescription": "Danh mục kỳ thi đang trống. Thêm kỳ thi ở mục Danh mục rồi quay lại.",
@@ -8220,7 +8210,6 @@
           "gapMatch": "Khớp {total, number} câu",
           "gapOver": "Vượt {count, number} câu",
           "gapUnder": "Thiếu {count, number} câu",
-          "hint": "Khai báo số lượng câu theo từng loại câu hỏi. Tổng các dòng cộng thẳng vào số câu mục tiêu của môn.",
           "manualBadge": "Chấm tay",
           "mixBadge": "⇄ Trộn chung",
           "mixSwitch": "Trộn lẫn giữa các loại câu",
@@ -8248,10 +8237,6 @@
           "setSize": "Mỗi chùm {size, number} câu con",
           "setTimesUnit": "chùm ×",
           "sets": "Số chùm",
-          "shuffleBannerDefaultBody": "Đề thi giữ đúng thứ tự từng dòng từ trên xuống theo cột Vị trí câu. Bên trong riêng từng dòng, các câu hỏi lẻ và các bộ câu chùm tự động đảo vị trí ngẫu nhiên ở mỗi đề sinh ra (các câu con trong cùng một câu chùm luôn đi liền nhau và giữ nguyên thứ tự gốc).",
-          "shuffleBannerDefaultLead": "Quy tắc đảo vị trí mặc định:",
-          "shuffleBannerMixedBody": "Hệ thống gộp chung toàn bộ câu hỏi của các dòng trong môn này và đảo trộn ngẫu nhiên xuyên suốt đề thi (không còn chia thành từng cụm theo loại câu). Riêng mỗi bộ câu chùm vẫn đi liền thành một khối, giữ nguyên thứ tự các câu con bên trong.",
-          "shuffleBannerMixedLead": "Đang bật trộn lẫn giữa các loại câu:",
           "single": "Trắc nghiệm đơn",
           "singleAuto": "Trắc nghiệm đơn",
           "singleAutoHint": "Tự tính: Trắc nghiệm trừ câu con của chùm",
