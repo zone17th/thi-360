@@ -1,4 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -310,7 +312,7 @@ describe("PracticeAnalysisView · AC-1, AC-3, AC-8", () => {
     expect(navMocks.search).toBe("kind=HSA&range=D30");
     expect(
       screen.getAllByText(
-        "25/45 câu khác nhau qua 1 lượt, cần thêm 20 câu mới và 2 lượt đóng góp.",
+        "25/45 câu khác nhau qua 1 lượt, cần thêm 20 câu mới và 2 lượt làm.",
       ).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Xem câu liên quan" })).not.toBeInTheDocument();
@@ -406,5 +408,214 @@ describe("PracticeAnalysisView · AC-1, AC-3, AC-8", () => {
     expect(await screen.findByText("Tìm số hạng của cấp số cộng.")).toBeInTheDocument();
     expect(screen.getByText("Duy trì một đề ngắn mỗi tuần.")).toBeInTheDocument();
     expect(requestCommentary).not.toHaveBeenCalled();
+  });
+});
+
+function loadCr1Fixture<T>(fileName: string): T {
+  const fullPath = path.resolve(__dirname, "../../../../../contracts/fixtures/cr1", fileName);
+  return JSON.parse(readFileSync(fullPath, "utf8")) as T;
+}
+
+describe("PracticeAnalysisView · CR1-T4 (AC-1..AC-5, AC-8)", () => {
+  beforeEach(() => {
+    navMocks.setSearch("");
+    navMocks.replace.mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("AC-1, AC-2, AC-4, AC-5: subject-enough.json hiển thị chip mức trung tính cùng kiểu, bảng dạng câu/độ khó, ổn định/xu hướng và Luyện tiếp", async () => {
+    const fixture = loadCr1Fixture<PracticeAnalysisResponse>("subject-enough.json");
+    navMocks.setSearch("kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90");
+
+    const { container } = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => fixture}
+        loadCommentary={async () => ({
+          fingerprint: "fp-cr1-sub",
+          locale: "vi",
+          state: { kind: "NoBenefit" },
+        })}
+      />,
+    );
+
+    expect(await screen.findByText("Tổng hợp từ 4 lượt có môn Toán học")).toBeInTheDocument();
+
+    expect(screen.getByText("Khá · 72% (khoảng 52–86%)")).toBeInTheDocument();
+    expect(screen.getByText("Trung bình · 63% (khoảng 51–73%)")).toBeInTheDocument();
+    expect(screen.getAllByText("Rất yếu · 28% (khoảng 14–48%)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Tốt · 88% (khoảng 70–96%)").length).toBeGreaterThan(0);
+
+    const levelChips = Array.from(container.querySelectorAll("[data-level-chip]"));
+    expect(levelChips.length).toBeGreaterThanOrEqual(5);
+    const chipClasses = new Set(levelChips.map((el) => el.className));
+    expect(chipClasses.size).toBe(1);
+    const sharedClass = levelChips[0]!.className;
+    expect(sharedClass).not.toContain("bg-success");
+    expect(sharedClass).not.toContain("bg-warning");
+    expect(sharedClass).not.toContain("bg-danger");
+
+    const qTypeTable = screen.getByRole("table", { name: "Bảng thống kê theo dạng câu" });
+    const qTypeRows = within(qTypeTable).getAllByRole("row");
+    expect(qTypeRows.some((r) => r.textContent?.includes("Một đáp án") && r.textContent?.includes("75%") && r.textContent?.includes("Khá · 75% (khoảng 47–91%)") && r.textContent?.includes("Chưa có điểm nổi bật"))).toBe(true);
+    expect(qTypeRows.some((r) => r.textContent?.includes("Đúng/Sai") && r.textContent?.includes("cần thêm 4 câu"))).toBe(true);
+
+    const diffTable = screen.getByRole("table", { name: "Bảng thống kê theo mức độ khó" });
+    const diffRows = within(diffTable).getAllByRole("row");
+    const thRow = diffRows.find((r) => r.textContent?.includes("Thông hiểu"));
+    const vdRow = diffRows.find((r) => r.textContent?.includes("Vận dụng") && !r.textContent?.includes("Vận dụng cao"));
+    const unassignedRow = diffRows.find((r) => r.textContent?.includes("Chưa gán mức độ"));
+    expect(thRow?.textContent).toContain("70%");
+    expect(thRow?.textContent).toContain("Khá · 70% (khoảng 48–85%)");
+    expect(vdRow?.textContent).toContain("25%");
+    expect(vdRow?.querySelector("[data-level-chip]")).toBeNull();
+    expect(unassignedRow?.textContent).toContain("20%");
+    expect(unassignedRow?.querySelector("[data-level-chip]")).toBeNull();
+
+    expect(screen.getByText(/Dao động · lệch 11,2 điểm %/)).toBeInTheDocument();
+    expect(screen.getByText(/Tiến bộ · \+20 điểm % so với nửa đầu/)).toBeInTheDocument();
+
+    expect(screen.getByText(/10 câu · Thông hiểu · Trả lời ngắn/)).toBeInTheDocument();
+  });
+
+  it("AC-3 & AC-4: exam-enough.json (66/95 -> Khá · 69%) và exam-missing-subject.json (thiếu Ngữ văn, xu hướng Chưa đủ lượt)", async () => {
+    navMocks.setSearch("kind=HSA&range=D90");
+    const enoughFixture = loadCr1Fixture<PracticeAnalysisResponse>("exam-enough.json");
+
+    const enoughView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => enoughFixture}
+        loadCommentary={async () => ({
+          fingerprint: "fp-exam-enough",
+          locale: "vi",
+          state: { kind: "NoBenefit" },
+        })}
+      />,
+    );
+
+    expect(await screen.findByText("Khá · 69% (khoảng 60–78%)")).toBeInTheDocument();
+    expect(screen.getByText(/Thất thường · lệch 24,2 điểm %/)).toBeInTheDocument();
+    expect(screen.getByText(/Giữ mức · −1 điểm % so với nửa đầu/)).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Bảng thống kê theo dạng câu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Bảng thống kê theo mức độ khó" })).not.toBeInTheDocument();
+    enoughView.unmount();
+
+    const missingFixture = loadCr1Fixture<PracticeAnalysisResponse>("exam-missing-subject.json");
+    renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => missingFixture}
+        loadCommentary={async () => ({
+          fingerprint: "fp-exam-missing",
+          locale: "vi",
+          state: { kind: "NoBenefit" },
+        })}
+      />,
+    );
+
+    expect(await screen.findByText(/Chưa đủ dữ liệu đánh giá kỳ thi/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Ngữ văn/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Ổn định · lệch 1,6 điểm %/)).toBeInTheDocument();
+    expect(screen.getByText(/Chưa đủ lượt/)).toBeInTheDocument();
+  });
+
+  it("AC-4 & AC-5: đủ bốn nhánh Luyện tiếp FILL_GAP, AC-97 không mức độ và xu hướng âm −100", async () => {
+    navMocks.setSearch("kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90");
+    const strandView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => loadCr1Fixture<PracticeAnalysisResponse>("subject-missing-strand.json")}
+        loadCommentary={async () => ({ fingerprint: "fp-s1", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+    expect((await screen.findAllByText(/thêm 2 câu mạch Hình học/)).length).toBeGreaterThan(0);
+    expect(strandView.container.textContent).not.toMatch(/(?<!\d)0 câu/);
+    expect(screen.getByText(/Ổn định · lệch 3,1 điểm %/)).toBeInTheDocument();
+    expect(screen.getByText(/Chưa đủ lượt/)).toBeInTheDocument();
+    strandView.unmount();
+
+    const unknownView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => loadCr1Fixture<PracticeAnalysisResponse>("subject-coverage-unknown.json")}
+        loadCommentary={async () => ({ fingerprint: "fp-s2", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+    expect((await screen.findAllByText(/chưa xác định được độ phủ của môn/)).length).toBeGreaterThan(0);
+    unknownView.unmount();
+
+    navMocks.setSearch("kind=HSA&range=D90");
+    const twoSubjView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => loadCr1Fixture<PracticeAnalysisResponse>("exam-two-subjects-missing.json")}
+        loadCommentary={async () => ({ fingerprint: "fp-s3", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+    const subjTable = await screen.findByRole("table", { name: "Bảng chi tiết thống kê theo môn" });
+    const subjRows = within(subjTable).getAllByRole("row");
+    const toanRow = subjRows.find((r) => r.textContent?.includes("Toán học"));
+    const vanRow = subjRows.find((r) => r.textContent?.includes("Ngữ văn"));
+    expect(toanRow?.textContent).toContain("Luyện tiếp: thêm 10 câu mới");
+    expect(vanRow?.textContent).toContain("Luyện tiếp: thêm 1 lượt làm");
+    expect(twoSubjView.container.textContent).not.toMatch(/(?<!\d)0 câu/);
+    twoSubjView.unmount();
+
+    navMocks.setSearch("kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90");
+    const topicMissView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => loadCr1Fixture<PracticeAnalysisResponse>("subject-enough-topic-missing.json")}
+        loadCommentary={async () => ({ fingerprint: "fp-s4", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+    const topicTable = await screen.findByRole("table", { name: "Bảng chi tiết thống kê theo chủ đề" });
+    expect(topicTable.textContent).toContain("Luyện tiếp: thêm 7 câu mới");
+    expect(
+      screen.getByText((_, node) => node?.tagName === "P" && node.textContent === "Luyện tiếp: 10 câu"),
+    ).toBeInTheDocument();
+    topicMissView.unmount();
+
+    const extremeView = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => loadCr1Fixture<PracticeAnalysisResponse>("trend-declining-extreme.json")}
+        loadCommentary={async () => ({ fingerprint: "fp-s5", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+    expect(await screen.findByText(/Thất thường · lệch 50 điểm %/)).toBeInTheDocument();
+    expect(screen.getByText(/Đi xuống · −100 điểm % so với nửa đầu/)).toBeInTheDocument();
+    extremeView.unmount();
+  });
+
+  it("AC-8: legacy-without-cr1-fields.json giữ màn như trước CR-1, không khối mới và không hiện 0%", async () => {
+    navMocks.setSearch("kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90");
+    const legacyFixture = loadCr1Fixture<PracticeAnalysisResponse>("legacy-without-cr1-fields.json");
+
+    const { container } = renderWithProviders(
+      <PracticeAnalysisView
+        loadCurrentSession={async () => STUDENT_SESSION}
+        loadAnalysis={async () => legacyFixture}
+        loadCommentary={async () => ({ fingerprint: "fp-legacy", locale: "vi", state: { kind: "NoBenefit" } })}
+      />,
+    );
+
+    expect(await screen.findByText("Tổng hợp từ 4 lượt có môn Toán học")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-level-chip]")).toHaveLength(0);
+    expect(screen.queryByRole("table", { name: "Bảng thống kê theo dạng câu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Bảng thống kê theo mức độ khó" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ổn định/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Xu hướng/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Luyện tiếp/)).not.toBeInTheDocument();
+
+    const nonChartClone = container.cloneNode(true) as HTMLElement;
+    for (const svg of nonChartClone.querySelectorAll("svg")) {
+      svg.remove();
+    }
+    expect(nonChartClone.textContent).not.toContain("0%");
   });
 });

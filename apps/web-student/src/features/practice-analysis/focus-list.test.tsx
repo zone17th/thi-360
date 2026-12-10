@@ -238,4 +238,59 @@ describe("FocusList · AC-4, AC-6, AC-7", () => {
     ).toBeInTheDocument();
     expect(within(section).getByRole("heading", { level: 3, name: "Cấp số cộng" })).toBeInTheDocument();
   });
+
+  it("CR1-T4 AC-1, AC-5: hiện chip mức trung tính và dòng Luyện tiếp (AC-96 đủ mức/dạng, AC-97 không mức độ)", () => {
+    const itemWithPlan: PracticeAnalysisFocusItem = {
+      ...FOCUS_TOPIC_IN_NEUTRAL_SUBJECT,
+      level: { code: "VERY_WEAK", rate: 0.28, wilsonLower: 0.1428, wilsonUpper: 0.4758 },
+      practicePlan: {
+        kind: "PRACTICE",
+        questionCount: 10,
+        levelCode: "TH",
+        questionTypes: ["SHORT_ANSWER"],
+        coverageUnknown: false,
+      },
+    };
+    const itemWithoutDifficulty: PracticeAnalysisFocusItem = {
+      ...FOCUS_SUBJECT_NO_EXAMS,
+      level: { code: "WEAK", rate: 0.35, wilsonLower: 0.24, wilsonUpper: 0.48 },
+      practicePlan: {
+        kind: "PRACTICE",
+        questionCount: 10,
+        coverageUnknown: false,
+      },
+    };
+
+    const { container } = renderWithProviders(
+      <FocusList
+        selectedKind="HSA"
+        selectedRange="D90"
+        isSubjectScope={false}
+        crossSubjectPriorityEnabled
+        focusItems={[itemWithPlan, itemWithoutDifficulty]}
+        hasNotEnoughDataNotice={false}
+        commentaryState={{ kind: "NoBenefit" }}
+        currentHref="/history/analysis?kind=HSA&range=D90"
+      />,
+    );
+
+    expect(screen.getByText("Rất yếu · 28% (khoảng 14–48%)")).toBeInTheDocument();
+    expect(screen.getByText("Yếu · 35% (khoảng 24–48%)")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, node) =>
+          node?.tagName === "P" &&
+          node.textContent === "Luyện tiếp: 10 câu · Thông hiểu · Trả lời ngắn",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, node) => node?.tagName === "P" && node.textContent === "Luyện tiếp: 10 câu",
+      ),
+    ).toBeInTheDocument();
+
+    const chips = Array.from(container.querySelectorAll("[data-level-chip]"));
+    expect(chips).toHaveLength(2);
+    expect(chips[0]!.className).toBe(chips[1]!.className);
+  });
 });

@@ -17,6 +17,7 @@ import type {
   CommentaryPriorityItem,
   PracticeAnalysisFocusItem,
   PracticeAnalysisLabel,
+  PracticeAnalysisPracticePlan,
   PracticeAnalysisSubjectRow,
   PracticeAnalysisSuggestions,
 } from "./api";
@@ -31,8 +32,10 @@ import {
   buildReviewItemHref,
   formatFullDate,
   formatLocalizedName,
+  formatPracticePlanText,
   labelTone,
 } from "./format";
+import { LevelChip } from "./level-chip";
 
 export interface FocusListProps {
   selectedKind: string;
@@ -41,6 +44,7 @@ export interface FocusListProps {
   crossSubjectPriorityEnabled: boolean;
   focusItems: readonly PracticeAnalysisFocusItem[];
   scopeLabel?: PracticeAnalysisLabel;
+  scopePracticePlan?: PracticeAnalysisPracticePlan;
   subjectStats?: readonly PracticeAnalysisSubjectRow[];
   hasNotEnoughDataNotice: boolean;
   commentaryState: AiBlockState<CommentaryOutput>;
@@ -169,6 +173,7 @@ function FocusItemCard({
   const cardHeading = isTopic ? topicName : subjectName;
 
   const primaryBasis = (item.basisItems ?? []).find((b) => Boolean(b.attemptId && b.itemId));
+  const practicePlanText = formatPracticePlanText(item.practicePlan, t);
   const evidenceText =
     (item.partialCount ?? 0) > 0
       ? t("focus.evidenceWithPartial", {
@@ -195,6 +200,7 @@ function FocusItemCard({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h3 className="text-title font-bold wrap-break-word text-text">{cardHeading}</h3>
           <StatusChip tone={labelTone("NEEDS_WORK")}>{t("labels.NEEDS_WORK")}</StatusChip>
+          <LevelChip level={item.level} />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -229,6 +235,13 @@ function FocusItemCard({
       </div>
 
       <p className="text-body text-text-secondary tabular-nums">{evidenceText}</p>
+
+      {practicePlanText && (
+        <p className="text-body text-text tabular-nums">
+          <span className="font-semibold">{t("practicePlan.label")}: </span>
+          {practicePlanText}
+        </p>
+      )}
 
       {matchedPriority && (
         <div className="min-w-0">
@@ -291,6 +304,7 @@ export function FocusList({
   crossSubjectPriorityEnabled,
   focusItems,
   scopeLabel,
+  scopePracticePlan,
   subjectStats,
   hasNotEnoughDataNotice,
   commentaryState,
@@ -302,6 +316,7 @@ export function FocusList({
   const t = useTranslations("analysis");
   const locale = useLocale();
   const displayedOutput = displayedAiOutput(commentaryState);
+  const scopePracticePlanText = formatPracticePlanText(scopePracticePlan, t);
 
   const matchedPriorities = focusItems.map((item) =>
     matchPriorityCommentary(
@@ -376,6 +391,12 @@ export function FocusList({
           ) : (
             <p className="text-body text-text-secondary">{t("focus.emptyNotEnough")}</p>
           )}
+          {scopePracticePlanText && (
+            <p className="text-body text-text tabular-nums">
+              <span className="font-semibold">{t("practicePlan.label")}: </span>
+              {scopePracticePlanText}
+            </p>
+          )}
         </Card>
       )}
 
@@ -421,6 +442,12 @@ export function FocusList({
                 </ul>
               ) : (
                 <p className="text-body text-text-secondary">{t("focus.emptyNotEnough")}</p>
+              )}
+              {scopePracticePlanText && (
+                <p className="text-body text-text tabular-nums">
+                  <span className="font-semibold">{t("practicePlan.label")}: </span>
+                  {scopePracticePlanText}
+                </p>
               )}
             </>
           ) : (

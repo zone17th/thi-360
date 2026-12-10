@@ -1,4 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser } from "@playwright/test";
 import { resetTestClock } from "./helpers/attempt-fixtures";
 import {
@@ -780,5 +783,122 @@ test.describe("Web học viên: Tab Phân tích luyện thi và liên kết từ
       await expect(page.getByText("Tổng hợp từ 4 lượt")).toBeVisible();
       await expect(page.getByRole("table", { name: "Bảng chi tiết thống kê theo chủ đề" })).toBeVisible();
     });
+  });
+});
+
+test.describe("Web học viên: CR1-T4 (UNI-3156) mức năng lực, khối mới, đánh giá lượt và AI v2", () => {
+  const CR1_FIXTURES_DIR = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../contracts/fixtures/cr1",
+  );
+  const DEV_CTX_SECRET = process.env.THI360_CTX_SECRET ?? "ctx-dev-only-change-me-32-bytes!!";
+  const MOCK_USER_ID = "01a25f00-0000-7000-8000-000000000001";
+
+  function readCr1Fixture(name: string): string {
+    return readFileSync(path.join(CR1_FIXTURES_DIR, name), "utf8");
+  }
+
+  function signDevSessionCookie(): string {
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+    const payload = `${MOCK_USER_ID}.APP.EXAM.1.${expiresAt}`;
+    const sig = createHmac("sha256", DEV_CTX_SECRET).update(payload).digest("base64url");
+    return `${payload}.${sig}`;
+  }
+
+  test("AC-1..AC-8: hiển thị đủ khối CR-1 từ JSON mẫu trên tab phân tích và màn kết quả lượt", async ({
+    context,
+    page,
+  }) => {
+    const subjectFixture = readCr1Fixture("subject-enough.json");
+    const commentaryV2 = JSON.parse(readCr1Fixture("commentary-v2.json")) as Record<string, unknown>;
+    const evalFullFixture = readCr1Fixture("result-evaluation-full.json");
+    const evalPendingFixture = readCr1Fixture("result-evaluation-pending.json");
+
+    await context.addCookies([
+      { name: "thi360_ctx", value: signDevSessionCookie(), url: WEB_URL },
+      { name: "thi360_locale", value: "vi", url: WEB_URL },
+    ]);
+
+    await page.route("**/api/v1/**", async (route) => {
+      const reqUrl = new URL(route.request().url());
+      const p = reqUrl.pathname;
+      if (p === "/api/v1/me") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            id: MOCK_USER_ID,
+            username: "cr1.learner",
+            fullName: "Học viên CR-1",
+            email: "cr1.learner@thi360.vn",
+            realm: "APP",
+            access: "EXAM",
+            permissions: [],
+          }),
+        });
+      }
+      if (p === "/api/v1/me/practice-analysis") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: subjectFixture });
+      }
+      if (p === "/api/v1/me/practice-analysis/commentary") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            fingerprint: "fp-cr1-e2e",
+            locale: "vi",
+            state: {
+              kind: "Ready",
+              output: {
+                id: "out-cr1-e2e",
+                createdAt: "2026-12-10T03:05:00Z",
+                underReview: false,
+                content: commentaryV2,
+              },
+            },
+          }),
+        });
+      }
+      if (p.includes("/api/v1/me/ai-outputs/") && p.endsWith("/view")) {
+        return route.fulfill({ status: 204, body: "" });
+      }
+      if (p === "/api/v1/me/attempts/01a25f00-0008-7000-8000-000000000001/result") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: evalFullFixture });
+      }
+      if (p === "/api/v1/me/attempts/01a25f00-0009-7000-8000-000000000001/result") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: evalPendingFixture });
+      }
+      if (p === "/api/v1/catalog/options") {
+        const group = reqUrl.searchParams.get("group");
+        const options =
+          group === "EXAM"
+            ? [{ id: "ek-hsa", code: "HSA", nameVi: "HSA", nameEn: "HSA", displayOrder: 1, value: 1 }]
+            : [{ id: "00000000-0000-7000-8200-000000000201", code: "TOAN", nameVi: "Toán học", nameEn: "Mathematics", displayOrder: 1, value: 1 }];
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(options) });
+      }
+      return route.continue();
+    });
+
+    await page.goto(`${WEB_URL}/history/analysis?kind=HSA&subject=00000000-0000-7000-8200-000000000201&range=D90`);
+    await expect(page.getByText("Khá · 72% (khoảng 52–86%)")).toBeVisible();
+    await expect(page.getByRole("table", { name: "Bảng thống kê theo dạng câu" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Bảng thống kê theo mức độ khó" })).toBeVisible();
+    await expect(page.getByText("Dao động · lệch 11,2 điểm %")).toBeVisible();
+    await expect(page.getByText("Tiến bộ · +20 điểm % so với nửa đầu")).toBeVisible();
+    await expect(page.getByText("10 câu · Thông hiểu · Trả lời ngắn")).toBeVisible();
+    await expect(
+      page.getByText("Luyện thêm 10 câu mới ở mức Thông hiểu, tập trung dạng Trả lời ngắn."),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Qua 4 lượt làm, kết quả còn dao động (lệch 11,2 điểm %) nhưng xu hướng tiến bộ rõ với +20,0 điểm % so với nửa đầu."),
+    ).toBeVisible();
+
+    await page.goto(`${WEB_URL}/attempts/01a25f00-0008-7000-8000-000000000001/result`);
+    await expect(page.getByRole("region", { name: "Đánh giá lượt này" })).toBeVisible();
+    await expect(page.getByText("Rất yếu · 6%")).toBeVisible();
+
+    await page.goto(`${WEB_URL}/attempts/01a25f00-0009-7000-8000-000000000001/result`);
+    await expect(page.getByText("Khá · 67%")).toBeVisible();
+    await expect(page.getByText("Tạm tính, còn 2 câu chờ chấm")).toBeVisible();
   });
 });
