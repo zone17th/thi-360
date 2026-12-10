@@ -4463,6 +4463,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/practice-analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phân tích luyện thi của học viên hiện tại */
+        get: operations["getPracticeAnalysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/practice-analysis/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đọc trạng thái và bản nhận xét AI hiện tại cho phạm vi phân tích (không tạo tác vụ) */
+        get: operations["getCommentary"];
+        put?: never;
+        /** Yêu cầu tạo hoặc cập nhật nhận xét AI cho phạm vi phân tích */
+        post: operations["requestCommentary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/price-quote": {
         parameters: {
             query?: never;
@@ -7832,6 +7867,36 @@ export interface components {
              */
             versionNo: number;
         };
+        CommentaryBlockState: {
+            /** @enum {string} */
+            failure?: "TIMEOUT" | "PROVIDER_UNAVAILABLE" | "INVALID_RESULT" | "SOURCE_UNAVAILABLE";
+            /** @enum {string} */
+            kind?: "Hidden" | "Creatable" | "Generating" | "Failed" | "Ready" | "Outdated" | "Paused" | "NoBenefit" | "MediaUnsupported" | "NotEnoughData";
+            output?: components["schemas"]["CommentaryOutputDto"];
+            previous?: components["schemas"]["CommentaryOutputDto"];
+            reasons?: string[];
+            /** @enum {string} */
+            refresh?: "CREATE" | "NONE";
+        };
+        CommentaryOutput: {
+            notEnoughData?: components["schemas"]["NotEnoughDataNote"];
+            priorities?: components["schemas"]["PriorityItem"][];
+            strengths?: components["schemas"]["StrengthItem"][];
+            summary?: string;
+        };
+        CommentaryOutputDto: {
+            content?: components["schemas"]["CommentaryOutput"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            id?: string;
+            underReview?: boolean;
+        };
+        CommentaryResponse: {
+            fingerprint?: string;
+            locale?: string;
+            state?: components["schemas"]["CommentaryBlockState"];
+        };
         /** @description Yêu cầu cấp bù 1 lượt cho lượt thi đã đánh dấu lỗi hệ thống (LT §12, F18) */
         CompensateAttemptRequest: {
             reason: string;
@@ -11121,6 +11186,10 @@ export interface components {
             queueId: string;
             title: string;
         };
+        NotEnoughDataNote: {
+            recommendedNextStep?: string;
+            whatIsMissing?: string;
+        };
         ObservedSample: {
             /** Format: int64 */
             attempts?: number;
@@ -12265,6 +12334,318 @@ export interface components {
             /** Format: int32 */
             to?: number;
         };
+        PracticeAnalysisBasisItem: {
+            /** Format: date-time */
+            answeredAt?: string;
+            /** Format: uuid */
+            attemptId?: string;
+            /** Format: uuid */
+            itemId?: string;
+            leafNamesEn?: string[];
+            leafNamesVi?: string[];
+            outcome?: string;
+            /** Format: uuid */
+            questionId?: string;
+        };
+        PracticeAnalysisFilters: {
+            availableKinds?: components["schemas"]["PracticeAnalysisKindOption"][];
+            availableSubjects?: components["schemas"]["PracticeAnalysisSubjectOption"][];
+            selectedKindCode?: string;
+            selectedRange?: string;
+            /** Format: uuid */
+            selectedSubjectItemId?: string;
+        };
+        PracticeAnalysisFocusItem: {
+            basisItems?: components["schemas"]["PracticeAnalysisBasisItem"][];
+            /** Format: int32 */
+            correctCount?: number;
+            kind?: string;
+            label?: components["schemas"]["PracticeAnalysisLabel"];
+            /** Format: int32 */
+            partialCount?: number;
+            /** Format: int32 */
+            sampleAttemptCount?: number;
+            /** Format: int32 */
+            sampleQuestionCount?: number;
+            subjectCode?: string;
+            /** Format: uuid */
+            subjectItemId?: string;
+            subjectLabelCode?: string;
+            subjectNameEn?: string;
+            subjectNameVi?: string;
+            suggestions?: components["schemas"]["PracticeAnalysisSuggestions"];
+            topicCode?: string;
+            /** Format: uuid */
+            topicItemId?: string;
+            topicNameEn?: string;
+            topicNameVi?: string;
+            /** Format: int32 */
+            wrongCount?: number;
+        };
+        PracticeAnalysisFullScore: {
+            /** Format: uuid */
+            attemptId?: string;
+            displayScore?: number;
+            /** Format: uuid */
+            examId?: string;
+            examName?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            scaleMax?: number;
+        };
+        PracticeAnalysisKindOption: {
+            code?: string;
+            /** Format: date-time */
+            latestFinishedAt?: string;
+            nameEn?: string;
+            nameVi?: string;
+        };
+        PracticeAnalysisLabel: {
+            code?: string;
+            coverageUnknown?: boolean;
+            /** Format: int32 */
+            missingAttempts?: number;
+            /** Format: int32 */
+            missingQuestions?: number;
+            missingStrands?: components["schemas"]["PracticeAnalysisMissingStrand"][];
+            /** Format: int32 */
+            requiredAttempts?: number;
+            /** Format: int32 */
+            requiredQuestions?: number;
+            /** Format: int32 */
+            sampleAttempts?: number;
+            /** Format: int32 */
+            sampleQuestions?: number;
+            /** Format: double */
+            wilsonLower?: number;
+            /** Format: double */
+            wilsonUpper?: number;
+        };
+        PracticeAnalysisMilestone: {
+            fromLabel?: string;
+            targetCode?: string;
+            /** Format: uuid */
+            targetId?: string;
+            targetKind?: string;
+            targetNameEn?: string;
+            targetNameVi?: string;
+            toLabel?: string;
+        };
+        PracticeAnalysisMissingStrand: {
+            /** Format: int32 */
+            actualCount?: number;
+            /** Format: int32 */
+            missingCount?: number;
+            name?: string;
+            /** Format: int32 */
+            requiredCount?: number;
+            strandKey?: string;
+        };
+        PracticeAnalysisNotice: {
+            code?: string;
+            params?: {
+                [key: string]: Record<string, never>;
+            };
+        };
+        PracticeAnalysisProgressPoint: {
+            /** Format: double */
+            accuracyRate?: number;
+            /** Format: int32 */
+            answeredCount?: number;
+            /** Format: uuid */
+            attemptId?: string;
+            attemptScope?: string;
+            /** Format: int32 */
+            blankCount?: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            /** Format: int32 */
+            countableCount?: number;
+            /** Format: uuid */
+            examId?: string;
+            examName?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            fullExamScaleMax?: number;
+            fullExamScore?: number;
+            milestones?: components["schemas"]["PracticeAnalysisMilestone"][];
+            noAnsweredItems?: boolean;
+            /** Format: int32 */
+            partialCount?: number;
+            topicMilestones?: components["schemas"]["PracticeAnalysisMilestone"][];
+            /** Format: int32 */
+            wrongCount?: number;
+        };
+        /** @description Kết quả phân tích luyện thi của học viên theo kỳ thi, phạm vi và khoảng thời gian (R-8, R-9) */
+        PracticeAnalysisResponse: {
+            /** Format: uuid */
+            analysisRunId?: string;
+            /** Format: date-time */
+            computedAt?: string;
+            crossSubjectPriorityEnabled?: boolean;
+            filters?: components["schemas"]["PracticeAnalysisFilters"];
+            focusItems?: components["schemas"]["PracticeAnalysisFocusItem"][];
+            fullExamScores?: components["schemas"]["PracticeAnalysisFullScore"][];
+            notices?: components["schemas"]["PracticeAnalysisNotice"][];
+            progress?: components["schemas"]["PracticeAnalysisProgressPoint"][];
+            /** Format: date-time */
+            rangeFrom?: string;
+            /** Format: int32 */
+            ruleVersion?: number;
+            scopeLabel?: components["schemas"]["PracticeAnalysisLabel"];
+            strengthItems?: components["schemas"]["PracticeAnalysisStrengthItem"][];
+            subjectStats?: components["schemas"]["PracticeAnalysisSubjectRow"][];
+            summary?: components["schemas"]["PracticeAnalysisSummary"];
+            topicStats?: components["schemas"]["PracticeAnalysisTopicRow"][];
+        };
+        PracticeAnalysisStrand: {
+            covered?: boolean;
+            name?: string;
+            /** Format: int32 */
+            requiredCount?: number;
+            /** Format: int32 */
+            sampleCount?: number;
+            source?: string;
+            strandKey?: string;
+        };
+        PracticeAnalysisStrengthItem: {
+            /** Format: int32 */
+            correctCount?: number;
+            kind?: string;
+            label?: components["schemas"]["PracticeAnalysisLabel"];
+            /** Format: int32 */
+            sampleAttemptCount?: number;
+            /** Format: int32 */
+            sampleQuestionCount?: number;
+            subjectCode?: string;
+            /** Format: uuid */
+            subjectItemId?: string;
+            subjectNameEn?: string;
+            subjectNameVi?: string;
+            topicCode?: string;
+            /** Format: uuid */
+            topicItemId?: string;
+            topicNameEn?: string;
+            topicNameVi?: string;
+        };
+        PracticeAnalysisSubjectOption: {
+            code?: string;
+            nameEn?: string;
+            nameVi?: string;
+            /** Format: uuid */
+            subjectItemId?: string;
+        };
+        PracticeAnalysisSubjectRow: {
+            /** Format: double */
+            accuracyRate?: number;
+            /** Format: int32 */
+            answeredCount?: number;
+            /** Format: int32 */
+            attemptCount?: number;
+            /** Format: int32 */
+            blankCount?: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            /** Format: int32 */
+            countableCount?: number;
+            label?: components["schemas"]["PracticeAnalysisLabel"];
+            mandatory?: boolean;
+            /** Format: int32 */
+            partialCount?: number;
+            practiceStatus?: string;
+            /** Format: int32 */
+            sampleAttemptCount?: number;
+            /** Format: int32 */
+            sampleQuestionCount?: number;
+            strands?: components["schemas"]["PracticeAnalysisStrand"][];
+            subjectCode?: string;
+            /** Format: uuid */
+            subjectItemId?: string;
+            subjectNameEn?: string;
+            subjectNameVi?: string;
+            /** Format: int32 */
+            wrongCount?: number;
+        };
+        PracticeAnalysisSuggestion: {
+            /** Format: int32 */
+            attemptsTaken?: number;
+            /** Format: uuid */
+            entitlementId?: string;
+            /** Format: uuid */
+            examId?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int32 */
+            remainingAttempts?: number;
+            /** @enum {string} */
+            scope?: "SUBJECT" | "PART" | "FULL";
+            title?: string;
+        };
+        PracticeAnalysisSuggestions: {
+            items?: components["schemas"]["PracticeAnalysisSuggestion"][];
+            /** @enum {string} */
+            kind?: "EXAMS" | "STOREFRONT";
+            storefrontKind?: string;
+        };
+        PracticeAnalysisSummary: {
+            /** Format: double */
+            accuracyRate?: number;
+            /** Format: int32 */
+            answeredCount?: number;
+            /** Format: int32 */
+            attemptCount?: number;
+            /** Format: int32 */
+            blankCount?: number;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            /** Format: int32 */
+            countableCount?: number;
+            /** Format: int32 */
+            partialCount?: number;
+            /** Format: int32 */
+            wrongCount?: number;
+        };
+        PracticeAnalysisTopicRow: {
+            /** Format: double */
+            accuracyRate?: number;
+            /** Format: int32 */
+            answeredCount?: number;
+            /** Format: int32 */
+            attemptCount?: number;
+            basisItems?: components["schemas"]["PracticeAnalysisBasisItem"][];
+            /** Format: int32 */
+            blankCount?: number;
+            /** Format: uuid */
+            chapterItemId?: string;
+            chapterNameEn?: string;
+            chapterNameVi?: string;
+            /** Format: double */
+            completionRate?: number;
+            /** Format: int32 */
+            correctCount?: number;
+            /** Format: int32 */
+            countableCount?: number;
+            label?: components["schemas"]["PracticeAnalysisLabel"];
+            /** Format: int32 */
+            partialCount?: number;
+            /** Format: int32 */
+            sampleAttemptCount?: number;
+            /** Format: int32 */
+            sampleQuestionCount?: number;
+            topicCode?: string;
+            /** Format: uuid */
+            topicItemId?: string;
+            topicNameEn?: string;
+            topicNameVi?: string;
+            /** Format: int32 */
+            wrongCount?: number;
+        };
         PreChoiceInput: {
             /** @description Mã phương án hoặc mã tổ hợp đã chọn */
             optionCode: string;
@@ -12501,6 +12882,17 @@ export interface components {
             /** Format: int64 */
             maxDiscountVnd?: number;
             name: string;
+        };
+        PriorityItem: {
+            evidence?: string;
+            focus?: string;
+            nextAction?: string;
+            observation?: string;
+            selfCheck?: string;
+            /** Format: uuid */
+            targetId?: string;
+            targetKind?: string;
+            whyPriority?: string;
         };
         /** @description Mã và tên của sản phẩm đã ngừng bán */
         Product: {
@@ -14038,6 +14430,14 @@ export interface components {
              * @description Số dòng đã ghi mới hoặc cập nhật
              */
             written: number;
+        };
+        StrengthItem: {
+            evidence?: string;
+            focus?: string;
+            keepUpAction?: string;
+            /** Format: uuid */
+            targetId?: string;
+            targetKind?: string;
         };
         /** @description Mã tổ hợp đang hiệu lực từ Global List */
         StructureCombination: {
@@ -55989,6 +56389,402 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProductGoneResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getPracticeAnalysis: {
+        parameters: {
+            query?: {
+                kind?: string;
+                subjectItemId?: string;
+                range?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Số liệu, nhãn, mục cần ôn, thế mạnh, tiến bộ và chi tiết thống kê */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PracticeAnalysisResponse"];
+                };
+            };
+            /** @description Tham số lọc không hợp lệ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCommentary: {
+        parameters: {
+            query: {
+                kind: string;
+                subjectItemId?: string;
+                range?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trạng thái khối nhận xét AI và dấu vân dữ liệu hiện tại */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommentaryResponse"];
+                };
+            };
+            /** @description Tham số phạm vi không hợp lệ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    requestCommentary: {
+        parameters: {
+            query: {
+                kind: string;
+                subjectItemId?: string;
+                range?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trạng thái khối nhận xét AI sau khi yêu cầu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommentaryResponse"];
+                };
+            };
+            /** @description Tham số phạm vi không hợp lệ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Chưa đăng nhập */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Không có quyền lợi đánh giá điểm mạnh, điểm yếu trong phạm vi */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
                 };
             };
             /** @description Precondition Failed */
