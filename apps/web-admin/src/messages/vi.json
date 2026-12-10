@@ -1981,7 +1981,6 @@
     "groups": {
       "commerce": "Thương mại",
       "content": "Nội dung",
-      "learners": "Học viên",
       "overview": "Tổng quan",
       "system": "Hệ thống",
       "users": "Người dùng",
@@ -3104,6 +3103,9 @@
   },
   "shell": {
     "waitingGrading": "{count} câu tự luận chờ chấm",
+    "newSupportRequests": "{count} yêu cầu mới",
+    "newSupportToastTitle": "Có yêu cầu hỗ trợ mới",
+    "openSupportQueue": "Mở hàng chờ",
     "collapseLabel": "Thu gọn menu",
     "closeLabel": "Đóng menu",
     "collapseMenu": "Thu gọn thanh menu",
@@ -6521,7 +6523,7 @@
       "emptyAction": "Mở bước Cấu trúc và ma trận",
       "notSet": "Chưa thiết lập",
       "edit": "Sửa",
-      "markReviewed": "Đã kiểm tra",
+      "markReviewed": "Xác nhận đã kiểm tra",
       "reviewDiff": "Cấu trúc đổi: {before} → {after} câu",
       "setupModes": {
         "BY_SUBJECT": "Theo từng môn",

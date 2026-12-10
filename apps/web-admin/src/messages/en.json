@@ -1981,7 +1981,6 @@
     "groups": {
       "commerce": "Commerce",
       "content": "Content",
-      "learners": "Students",
       "overview": "Overview",
       "system": "System",
       "users": "Users",
@@ -3104,6 +3103,9 @@
   },
   "shell": {
     "waitingGrading": "Awaiting essay grading: {count}",
+    "newSupportRequests": "New support requests: {count}",
+    "newSupportToastTitle": "New support request",
+    "openSupportQueue": "Open queue",
     "collapseLabel": "Collapse menu",
     "closeLabel": "Close menu",
     "collapseMenu": "Collapse sidebar",
@@ -6521,7 +6523,7 @@
       "emptyAction": "Open Structure and matrix",
       "notSet": "Not set",
       "edit": "Edit",
-      "markReviewed": "Checked",
+      "markReviewed": "Mark as checked",
       "reviewDiff": "Structure changed: {before} → {after} questions",
       "setupModes": {
         "BY_SUBJECT": "By subject",

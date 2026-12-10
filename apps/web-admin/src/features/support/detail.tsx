@@ -1,7 +1,7 @@
 "use client";
 
 import * as api from "@thi360/api-client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Badge,
   Button,
@@ -27,6 +27,7 @@ import { EventTime } from "@/features/audit/event-time";
 import { rememberReturnSourceOnClick } from "@/features/audit/return-link";
 import { AiSourceDrawer } from "./ai-source-drawer";
 import { cleanFilter, listHref } from "./filters";
+import { SUPPORT_NEW_COUNT_KEY_PREFIX } from "./notifications";
 import {
   categoryLabel,
   channelLabel,
@@ -129,6 +130,7 @@ function CalendarList({
 export function Detail({ id }: { id: string }) {
   const desk = useDesk();
   const { user, client, t } = desk;
+  const queryClient = useQueryClient();
   const filters = useSearchParams().toString();
   const canWrite = !!user?.permissions.includes("SUPPORT.MODIFY");
   const query = useQuery({
@@ -205,6 +207,7 @@ export function Detail({ id }: { id: string }) {
         {...{ id, desk, record, messages, history, editable }}
         onLost={(error) => setLostStatus(deskErrorStatus(error) === 404 ? 404 : 403)}
         reload={async () => {
+          void queryClient.invalidateQueries({ queryKey: SUPPORT_NEW_COUNT_KEY_PREFIX });
           await query.refetch({ throwOnError: true });
         }}
       />
