@@ -108,6 +108,14 @@ struct AnalysisFocusSectionView: View {
                 .foregroundStyle(palette.textSecondaryColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .resultProbe(id: "analysis.focus.empty", label: message)
+
+            if let scopePlan = model.practicePlan {
+                AnalysisPracticePlanRow(
+                    plan: scopePlan,
+                    locale: locale,
+                    probeId: "analysis.focus.empty.practicePlan"
+                )
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,6 +215,15 @@ struct AnalysisFocusSectionView: View {
                         id: "\(itemProbe).label",
                         label: AnalysisFormat.labelTitle(item.label.code, locale: locale)
                     )
+
+                if let itemLevel = item.level {
+                    AnalysisLevelChipView(
+                        level: itemLevel,
+                        includeInterval: true,
+                        locale: locale,
+                        probeId: "\(itemProbe).level"
+                    )
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -215,6 +232,14 @@ struct AnalysisFocusSectionView: View {
                 .foregroundStyle(palette.textSecondaryColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .resultProbe(id: "\(itemProbe).evidence", label: evidence)
+
+            if let plan = item.practicePlan {
+                AnalysisPracticePlanRow(
+                    plan: plan,
+                    locale: locale,
+                    probeId: "\(itemProbe).practicePlan"
+                )
+            }
 
             if !item.basisItems.isEmpty {
                 basisItemsBlock(for: item, itemProbe: itemProbe)
@@ -555,6 +580,15 @@ struct AnalysisFocusSectionView: View {
                                 .fixedSize(horizontal: false, vertical: true)
 
                             AnalysisLabelBadge(code: item.label.code, locale: locale)
+
+                            if let itemLevel = item.level {
+                                AnalysisLevelChipView(
+                                    level: itemLevel,
+                                    includeInterval: true,
+                                    locale: locale,
+                                    probeId: "analysis.strength.\(item.id).level"
+                                )
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
