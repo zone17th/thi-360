@@ -501,7 +501,7 @@ object AnalysisMapper {
         val params = dto.params.orEmpty()
         return when (code) {
             "NO_SCORED_ATTEMPTS" -> AnalysisNoticeModel.NoScoredAttempts
-            "PARTIAL_SUBJECTS_PRACTICED", "PARTIAL_SUBJECT_PRACTICE" -> AnalysisNoticeModel.PartialSubjectsPracticed(
+            "PARTIAL_SUBJECTS_PRACTICED" -> AnalysisNoticeModel.PartialSubjectsPracticed(
                 examKindCode = readString(params["examKindCode"]) ?: readString(params["examKind"]).orEmpty(),
                 practicedNamesVi = readStringList(params["practicedSubjectNamesVi"])
                     .ifEmpty { readCommaSeparated(params["subjectsVi"]) },

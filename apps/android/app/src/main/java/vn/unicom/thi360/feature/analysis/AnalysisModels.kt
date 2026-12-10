@@ -45,13 +45,8 @@ enum class AnalysisPracticeStatus {
     ;
 
     companion object {
-        fun fromWire(raw: String?): AnalysisPracticeStatus {
-            val normalized = raw?.trim()
-            if (normalized.equals("INSUFFICIENT", ignoreCase = true)) {
-                return NOT_ENOUGH_SAMPLE
-            }
-            return entries.firstOrNull { it.name.equals(normalized, ignoreCase = true) } ?: UNPRACTICED
-        }
+        fun fromWire(raw: String?): AnalysisPracticeStatus =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: UNPRACTICED
     }
 }
 
