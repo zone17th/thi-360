@@ -529,9 +529,11 @@ final class AnalysisSnapshotTests: XCTestCase {
             palette: .defaultLight,
             statusPalette: .light
         )
-        let strandPlan = try XCTUnwrap(strandShot.sink.nodes["analysis.focus.empty.practicePlan"]?.label)
-        XCTAssertEqual(strandPlan, "Luyện tiếp: thêm 2 câu mạch Hình học")
-        XCTAssertFalse(strandPlan.contains("0 câu"))
+        XCTAssertNil(strandShot.sink.nodes["analysis.focus.empty.practicePlan"])
+        XCTAssertEqual(strandShot.sink.nodes["analysis.focus.missingScope.have"]?.label, "45/45 câu · 3 lượt làm")
+        XCTAssertEqual(strandShot.sink.nodes["analysis.focus.missingScope.need"]?.label, "1 mạch chưa đủ")
+        XCTAssertNil(strandShot.sink.nodes["analysis.focus.missingStrands.toggle"])
+        XCTAssertEqual(strandShot.sink.nodes["analysis.focus.missingStrands.item.0"]?.label, "Hình học: 3/5 câu, cần thêm 2")
 
         let vmCoverage = AnalysisViewModel(api: StubAnalysisAPI())
         vmCoverage.setStateForTesting(
@@ -559,10 +561,9 @@ final class AnalysisSnapshotTests: XCTestCase {
             palette: .defaultLight,
             statusPalette: .light
         )
-        XCTAssertEqual(
-            coverageShot.sink.nodes["analysis.focus.empty.practicePlan"]?.label,
-            "Luyện tiếp: chưa xác định được độ phủ của môn"
-        )
+        XCTAssertNil(coverageShot.sink.nodes["analysis.focus.empty.practicePlan"])
+        XCTAssertEqual(coverageShot.sink.nodes["analysis.focus.missingScope.have"]?.label, "45/45 câu · 3 lượt làm")
+        XCTAssertEqual(coverageShot.sink.nodes["analysis.focus.missingScope.need"]?.label, "chưa xác định được độ phủ")
 
         let vmDeclining = AnalysisViewModel(api: StubAnalysisAPI())
         vmDeclining.setStateForTesting(
@@ -634,6 +635,169 @@ final class AnalysisSnapshotTests: XCTestCase {
             },
             "Legacy fixture without CR-1 fields must never synthesize standalone 0%"
         )
+    }
+
+    func testR23CompactMissingDataSnapshotsLightDarkViAndEn() throws {
+        let examFiveSubjects = try AnalysisR23Fixtures.wholeExamFiveSubjectsModel()
+        let mathSixteenStrands = try AnalysisR23Fixtures.mathSubjectSixteenStrandsModel()
+        let strandOnly = try decodeCr1Analysis("subject-missing-strand.json")
+        let tallPhone = CGSize(width: 390, height: 1800)
+
+        for locale in [AppLocale.vi, AppLocale.en] {
+            let vmExam = AnalysisViewModel(api: StubAnalysisAPI())
+            vmExam.setStateForTesting(
+                AnalysisViewState(
+                    loadState: .loaded(value: examFiveSubjects, stale: false),
+                    selectedKindCode: "HSA",
+                    selectedSubjectItemId: nil,
+                    selectedRange: .d90,
+                    commentaryState: .hidden
+                )
+            )
+            let examScreen = AnalysisScreen(
+                viewModel: vmExam,
+                locale: locale,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            )
+            let examLight = try captureSnapshot(
+                name: "r23-exam-5subjects-\(locale.rawValue)-light",
+                view: examScreen,
+                size: tallPhone,
+                style: .light,
+                palette: .defaultLight,
+                statusPalette: .light
+            )
+            let examDark = try captureSnapshot(
+                name: "r23-exam-5subjects-\(locale.rawValue)-dark",
+                view: examScreen,
+                size: tallPhone,
+                style: .dark,
+                palette: .defaultDark,
+                statusPalette: .dark
+            )
+            XCTAssertNotEqual(examLight.png, examDark.png)
+
+            let vmMath = AnalysisViewModel(api: StubAnalysisAPI())
+            vmMath.setStateForTesting(
+                AnalysisViewState(
+                    loadState: .loaded(value: mathSixteenStrands, stale: false),
+                    selectedKindCode: "HSA",
+                    selectedSubjectItemId: AnalysisR23Fixtures.mathSubjectId,
+                    selectedRange: .d90,
+                    commentaryState: .hidden
+                )
+            )
+            let mathScreen = AnalysisScreen(
+                viewModel: vmMath,
+                locale: locale,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            )
+            let mathLight = try captureSnapshot(
+                name: "r23-subject-math-16strands-\(locale.rawValue)-light",
+                view: mathScreen,
+                size: tallPhone,
+                style: .light,
+                palette: .defaultLight,
+                statusPalette: .light
+            )
+            let mathDark = try captureSnapshot(
+                name: "r23-subject-math-16strands-\(locale.rawValue)-dark",
+                view: mathScreen,
+                size: tallPhone,
+                style: .dark,
+                palette: .defaultDark,
+                statusPalette: .dark
+            )
+            XCTAssertNotEqual(mathLight.png, mathDark.png)
+
+            let vmStrandOnly = AnalysisViewModel(api: StubAnalysisAPI())
+            vmStrandOnly.setStateForTesting(
+                AnalysisViewState(
+                    loadState: .loaded(value: strandOnly, stale: false),
+                    selectedKindCode: "HSA",
+                    selectedSubjectItemId: AnalysisR23Fixtures.mathSubjectId,
+                    selectedRange: .d90,
+                    commentaryState: .hidden
+                )
+            )
+            let strandOnlyScreen = AnalysisScreen(
+                viewModel: vmStrandOnly,
+                locale: locale,
+                showsNavigationTitle: false,
+                autoLoadOnAppear: false,
+                onOpenPrepare: { _ in },
+                onOpenReviewItem: { _, _ in },
+                onOpenStorefront: { _ in }
+            )
+            let strandOnlyLight = try captureSnapshot(
+                name: "r23-subject-strand-only-\(locale.rawValue)-light",
+                view: strandOnlyScreen,
+                size: tallPhone,
+                style: .light,
+                palette: .defaultLight,
+                statusPalette: .light
+            )
+            let strandOnlyDark = try captureSnapshot(
+                name: "r23-subject-strand-only-\(locale.rawValue)-dark",
+                view: strandOnlyScreen,
+                size: tallPhone,
+                style: .dark,
+                palette: .defaultDark,
+                statusPalette: .dark
+            )
+            XCTAssertNotEqual(strandOnlyLight.png, strandOnlyDark.png)
+
+            let examSink = examLight.sink
+            let mathRowId = "analysis.focus.missingSubject.\(AnalysisR23Fixtures.mathSubjectId)"
+            let litRowId = "analysis.focus.missingSubject.\(AnalysisR23Fixtures.litSubjectId)"
+            XCTAssertNotNil(examSink.nodes[mathRowId])
+            XCTAssertNotNil(examSink.nodes[litRowId])
+            XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.physSubjectId)"])
+            XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.chemSubjectId)"])
+            XCTAssertNotNil(examSink.nodes["analysis.focus.missingSubject.\(AnalysisR23Fixtures.bioSubjectId)"])
+            XCTAssertNil(examSink.nodes["analysis.stats.subject.TOAN.practicePlan"])
+
+            let examStrings = examSink.allRecordedStrings.joined(separator: " ")
+            XCTAssertFalse(examStrings.contains("Hàm số bậc hai"))
+            XCTAssertFalse(examStrings.contains("Chưa đủ độ phủ để đánh giá cả môn"))
+
+            let mathSink = mathLight.sink
+            XCTAssertNil(mathSink.nodes["analysis.focus.missingStrands.item.0"])
+            XCTAssertNil(mathSink.nodes["analysis.focus.empty.practicePlan"])
+            XCTAssertNil(mathSink.nodes["analysis.stats.topic.BAI-XS.practicePlan"])
+
+            let strandSink = strandOnlyLight.sink
+            XCTAssertNil(strandSink.nodes["analysis.focus.missingStrands.toggle"])
+            XCTAssertNil(strandSink.nodes["analysis.focus.empty.practicePlan"])
+
+            if locale == .vi {
+                XCTAssertEqual(examSink.nodes["analysis.focus.notEnoughLead"]?.label, "Cần làm thêm trước khi hệ thống chọn được phần cần ôn")
+                XCTAssertEqual(examSink.nodes["\(mathRowId).have"]?.label, "40/45 câu · 1 lượt làm")
+                XCTAssertEqual(examSink.nodes["\(mathRowId).need"]?.label, "5 câu mới · 2 lượt làm · 16 mạch chưa đủ")
+                XCTAssertEqual(examSink.nodes["analysis.stats.subject.TOAN.missing.need"]?.label, "5 câu mới · 2 lượt làm · 16 mạch chưa đủ")
+                XCTAssertEqual(mathSink.nodes["analysis.focus.missingStrands.toggle"]?.label, "Xem 16 mạch chưa đủ")
+                XCTAssertEqual(strandSink.nodes["analysis.focus.missingStrands.item.0"]?.label, "Hình học: 3/5 câu, cần thêm 2")
+            } else {
+                XCTAssertEqual(examSink.nodes["analysis.focus.notEnoughLead"]?.label, "Complete more practice before priorities can be selected")
+                XCTAssertEqual(examSink.nodes["\(mathRowId).have"]?.label, "40/45 questions · 1 attempt")
+                XCTAssertEqual(examSink.nodes["\(mathRowId).need"]?.label, "5 new questions · 2 attempts · 16 strands short")
+                XCTAssertEqual(examSink.nodes["\(litRowId).need"]?.label, "25 new questions · 2 attempts · 1 strand short")
+                XCTAssertEqual(mathSink.nodes["analysis.focus.missingStrands.toggle"]?.label, "Show 16 short strands")
+                XCTAssertEqual(strandSink.nodes["analysis.focus.missingStrands.item.0"]?.label, "Hình học: 3/5 questions, 2 more")
+                XCTAssertFalse(
+                    Self.containsVietnameseDiacritics(examStrings),
+                    "English R-23 whole-exam view leaked Vietnamese text: \(examStrings)"
+                )
+            }
+        }
     }
 
     private func captureSnapshot<V: View>(
