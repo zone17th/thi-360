@@ -115,8 +115,13 @@ test("@open order submission recovers one receipt in two sessions; other learner
       await submitLoginForm(other, first.username, first.password);
       await other.waitForURL(/\/home/);
       await other.goto(WEB_URL + "/account/support?view=receipts");
-      await expect(other.getByRole("link", { name: id, exact: true })).toHaveCount(1);
-      await other.getByRole("link", { name: id, exact: true }).click();
+      const receiptLink = other.locator("#request-" + id).getByRole("link", {
+        name: "Biên nhận #" + id.slice(0, 8),
+        exact: true,
+      });
+      await expect(receiptLink).toHaveCount(1);
+      await expect(receiptLink).toHaveAttribute("href", new RegExp("^/account/support/" + id + "\\?"));
+      await receiptLink.click();
       await expect(other.getByText(text + "-file", { exact: true })).toBeVisible();
       expect((await (await secondSession.request.get(WEB_URL + "/api/v1/me/support/receipts/" + requestKeys[0])).json()).ticketId).toBe(id);
     } finally { await secondSession.close(); }
