@@ -52,6 +52,54 @@ struct AnalysisPracticePlanRow: View {
     }
 }
 
+struct AnalysisMissingSummaryView: View {
+    let summary: AnalysisMissingSummary
+    let locale: AppLocale
+    var probePrefix: String? = nil
+
+    @Environment(\.brandPalette) private var palette
+
+    var body: some View {
+        let haveLabel = AnalysisStrings.text("analysis.missing.haveLabel", locale: locale)
+        let needLabel = AnalysisStrings.text("analysis.missing.needLabel", locale: locale)
+
+        VStack(alignment: .leading, spacing: 3) {
+            (
+                Text("\(haveLabel): ")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(palette.textSecondaryColor)
+                + Text(summary.haveText)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(palette.textSecondaryColor)
+            )
+            .fixedSize(horizontal: false, vertical: true)
+            .modifier(OptionalProbeModifier(
+                probeId: probePrefix.map { "\($0).have" },
+                label: summary.haveText,
+                value: nil
+            ))
+
+            if let needText = summary.needText {
+                (
+                    Text("\(needLabel): ")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(palette.textColor)
+                    + Text(needText)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(palette.textSecondaryColor)
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(OptionalProbeModifier(
+                    probeId: probePrefix.map { "\($0).need" },
+                    label: needText,
+                    value: nil
+                ))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 private struct OptionalProbeModifier: ViewModifier {
     let probeId: String?
     let label: String
