@@ -1,8 +1,10 @@
 package vn.unicom.thi360.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -85,5 +87,173 @@ class SupportWorkflowContractIT extends SupportHttpFixture {
                 .isEqualTo("searchSupportQueue");
         assertThat(paths.required(DESK + "/{id}").required("get").required("operationId").asText())
                 .isEqualTo("getSupportDeskTicket");
+    }
+
+    @Test
+    void queueAndDetailReturnReadableSummaryPeopleDeadlinesCountsAndSearch() throws Exception {
+        var learner = login(false, ANDROID);
+        UUID owner = account.getId();
+        String ownerUsername = account.getUsername();
+        jdbc.update(
+                "UPDATE identity.user_account SET full_name=?, email=?, email_normalized=? WHERE id=?",
+                "Nguyễn Văn An",
+                "an.nguyen@example.com",
+                "an.nguyen@example.com",
+                owner);
+
+        String longBody = "Mô tả lỗi rất dài khi nộp bài thi thử HSA " + "chi tiết ".repeat(20);
+        UUID ticketA = UUID.fromString(
+                ok(send(learner, ANDROID, TICKETS, Map.of(
+                        "requestKey", key(),
+                        "category", "OTHER",
+                        "description", longBody)))
+                        .required("ticketId")
+                        .asText());
+        UUID ticketB = UUID.fromString(
+                ok(send(learner, ANDROID, TICKETS, Map.of(
+                        "requestKey", key(),
+                        "category", "OTHER",
+                        "description", "Cần kiểm tra điểm")))
+                        .required("ticketId")
+                        .asText());
+        UUID outOfScope = create(learner, ANDROID);
+        jdbc.update("UPDATE support.ticket SET queue_id=? WHERE id=?", UUID.randomUUID(), outOfScope);
+
+        newAccount();
+        UUID staffId = account.getId();
+        jdbc.update("UPDATE identity.user_account SET full_name=? WHERE id=?", "Trần Thị Hỗ Trợ", staffId);
+        staff(QUEUE, "SUPPORT.VIEW", "SUPPORT.MODIFY");
+        var viewer = login(true, null);
+
+        // Assign ticketA to staff (moves to IN_PROGRESS) and record a technical channel receipt deadline
+        ok(send(viewer, null, DESK + "/" + ticketA + "/assignments", Map.of("expectedVersion", 0)));
+        ok(send(viewer, null, DESK + "/" + ticketA + "/channel-receipts", Map.of(
+                "expectedVersion", 1,
+                "channel", "EMAIL",
+                "sourceReference", "mail-001",
+                "receivedAt", "2026-12-01T02:00:00Z")));
+
+        // Search by student full name using q (use MockMvc param to avoid double URL-encoding)
+        var byName = ok(mockMvc.perform(viewer.authorize(
+                get(DESK + "/search").param("filterVersion", "1").param("q", "Nguyễn Văn An"))));
+        assertThat(byName.required("total").asLong()).isEqualTo(2);
+        assertThat(byName.required("stateCounts").required("all").asLong()).isEqualTo(2);
+        assertThat(byName.required("stateCounts").required("newTickets").asLong()).isEqualTo(1);
+        assertThat(byName.required("stateCounts").required("inProgress").asLong()).isEqualTo(1);
+        assertThat(byName.required("stateCounts").required("resolved").asLong()).isEqualTo(0);
+
+        JsonNode rowA = null;
+        for (JsonNode item : byName.required("items")) {
+            if (ticketA.toString().equals(item.required("ticketId").asText())) {
+                rowA = item;
+            }
+        }
+        assertThat(rowA).isNotNull();
+        assertThat(rowA.required("summary").asText()).hasSize(140).endsWith("…");
+        assertThat(rowA.required("ownerName").asText()).isEqualTo("Nguyễn Văn An");
+        assertThat(rowA.required("ownerUsername").asText()).isEqualTo(ownerUsername);
+        assertThat(rowA.required("ownerEmailMasked").asText()).isEqualTo("an***@example.com");
+        assertThat(rowA.required("assigneeName").asText()).isEqualTo("Trần Thị Hỗ Trợ");
+        assertThat(rowA.required("lastActivityAt").asText()).isNotBlank();
+        assertThat(rowA.required("responseDueAt").asText()).isNotBlank();
+
+        // Filter state=NEW keeps stateCounts across all states while total reflects NEW only
+        var onlyNew = ok(read(viewer, DESK + "/search?filterVersion=1&state=NEW&accountId=" + owner));
+        assertThat(onlyNew.required("total").asLong()).isEqualTo(1);
+        assertThat(onlyNew.required("stateCounts").required("all").asLong()).isEqualTo(2);
+        assertThat(onlyNew.required("stateCounts").required("newTickets").asLong()).isEqualTo(1);
+        assertThat(onlyNew.required("stateCounts").required("inProgress").asLong()).isEqualTo(1);
+        assertThat(onlyNew.required("items").get(0).required("ticketId").asText()).isEqualTo(ticketB.toString());
+        assertThat(onlyNew.required("items").get(0).path("responseDueAt").isMissingNode()).isTrue();
+
+        // Search by ticket ID prefix via q (UUIDv7 shares timestamp in first 8 chars, use 18-char prefix)
+        var byPrefix = ok(read(viewer, DESK + "/search?filterVersion=1&q=" + ticketB.toString().substring(0, 18)));
+        assertThat(byPrefix.required("total").asLong()).isEqualTo(1);
+        assertThat(byPrefix.required("items").get(0).required("ticketId").asText()).isEqualTo(ticketB.toString());
+
+        // Search with no match returns empty 200 (not 400)
+        var noMatch = ok(read(viewer, DESK + "/search?filterVersion=1&q=no-such-person-xyz"));
+        assertThat(noMatch.required("total").asLong()).isEqualTo(0);
+
+        // Hidden initial message must never leak in queue summary
+        jdbc.update("UPDATE support.message SET hidden=true WHERE ticket_id=? AND kind='INITIAL'", ticketB);
+        var afterHide = ok(read(viewer, DESK + "/search?filterVersion=1&code=" + ticketB));
+        assertThat(afterHide.required("items").get(0).path("summary").isMissingNode()).isTrue();
+
+        // Detail endpoint includes readable owner, assignee, short code, summary and response deadline
+        var detail = ok(read(viewer, DESK + "/" + ticketA));
+        String ticketACode = detail.required("ticket").required("code").asText();
+        assertThat(ticketACode).matches("^HT\\d{6}[A-Z0-9]{6}$");
+        assertThat(detail.required("ownerName").asText()).isEqualTo("Nguyễn Văn An");
+        assertThat(detail.required("ownerUsername").asText()).isEqualTo(ownerUsername);
+        assertThat(detail.required("ownerEmailMasked").asText()).isEqualTo("an***@example.com");
+        assertThat(detail.required("assignee").required("displayName").asText()).isEqualTo("Trần Thị Hỗ Trợ");
+        assertThat(detail.required("assignee").required("id").asText()).isEqualTo(staffId.toString());
+        assertThat(detail.required("summary").asText()).hasSize(140).endsWith("…");
+        assertThat(detail.required("responseDueAt").asText()).isNotBlank();
+        assertThat(detail.required("defaultIntakeQueue").asBoolean()).isTrue();
+
+        // Search by HT short code via both code and q parameters
+        var byShortCode = ok(read(viewer, DESK + "/search?filterVersion=1&code=" + ticketACode));
+        assertThat(byShortCode.required("total").asLong()).isEqualTo(1);
+        assertThat(byShortCode.required("items").get(0).required("code").asText()).isEqualTo(ticketACode);
+
+        var byShortCodeQ = ok(read(viewer, DESK + "/search?filterVersion=1&q=" + ticketACode.toLowerCase(java.util.Locale.ROOT)));
+        assertThat(byShortCodeQ.required("total").asLong()).isEqualTo(1);
+        assertThat(byShortCodeQ.required("items").get(0).required("ticketId").asText()).isEqualTo(ticketA.toString());
+
+        // Learner endpoints also expose the short HT code
+        var learnerTicket = ok(read(learner, TICKETS + "/" + ticketA));
+        assertThat(learnerTicket.required("code").asText()).isEqualTo(ticketACode);
+
+        // Eligible assignees endpoint returns authorized staff (excludes view-only staff)
+        newAccount();
+        UUID viewOnlyId = account.getId();
+        staff(QUEUE, "SUPPORT.VIEW");
+        var viewOnly = login(true, null);
+        read(viewOnly, DESK + "/" + ticketA + "/assignees").andExpect(status().isForbidden());
+
+        var assignees = ok(read(viewer, DESK + "/" + ticketA + "/assignees"));
+        assertThat(assignees.isArray()).isTrue();
+        var assigneeIds = new java.util.ArrayList<String>();
+        for (JsonNode option : assignees) {
+            assigneeIds.add(option.required("id").asText());
+        }
+        assertThat(assigneeIds).contains(staffId.toString());
+        assertThat(assigneeIds).doesNotContain(viewOnlyId.toString());
+
+        // Transfer queues excludes the current queue and includes other authorized queues
+        UUID otherQueue = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO identity.ops_group_grant(realm, principal_id, kind, group_key) VALUES ('APP', ?, 'QUEUE', ?)",
+                staffId,
+                otherQueue.toString());
+        var transferQueues = ok(read(viewer, DESK + "/" + ticketA + "/transfer-queues"));
+        assertThat(transferQueues.size()).isEqualTo(1);
+        assertThat(transferQueues.get(0).required("queueId").asText()).isEqualTo(otherQueue.toString());
+        assertThat(transferQueues.get(0).required("code").asText()).startsWith("NH-");
+
+        // Incident gets SC short code and links cleanly into ticket detail & history
+        UUID incidentId = UUID.fromString(
+                ok(send(viewer, null, "/api/v1/admin/support/incidents", Map.of(
+                        "queueId", QUEUE.toString(),
+                        "title", "Sự cố cổng thanh toán VNPAY")))
+                        .required("incidentId")
+                        .asText());
+        ok(send(viewer, null, DESK + "/" + ticketA + "/incident-links", Map.of(
+                "expectedVersion", 2,
+                "incidentId", incidentId.toString(),
+                "reason", "Trùng thời điểm gián đoạn",
+                "action", "LINK")));
+        var linkedDetail = ok(read(viewer, DESK + "/" + ticketA));
+        String incidentCode = linkedDetail.required("incident").required("code").asText();
+        assertThat(incidentCode).matches("^SC\\d{6}[A-Z0-9]{6}$");
+        assertThat(linkedDetail.required("incident").required("title").asText())
+                .isEqualTo("Sự cố cổng thanh toán VNPAY");
+
+        var incidentDetail = ok(read(viewer, "/api/v1/admin/support/incidents/" + incidentId));
+        assertThat(incidentDetail.required("incident").required("code").asText()).isEqualTo(incidentCode);
+        assertThat(incidentDetail.required("tickets").size()).isEqualTo(1);
+        assertThat(incidentDetail.required("tickets").get(0).required("code").asText()).isEqualTo(ticketACode);
     }
 }

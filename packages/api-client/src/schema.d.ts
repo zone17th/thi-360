@@ -1228,8 +1228,8 @@ export interface paths {
         /** Biểu điểm bước 3: bộ mặc định loại đề, danh sách môn/phần, bảng điểm theo phần × dạng câu, kiểm tra tự động */
         get: operations["getExamScoring"];
         /**
-         * Lưu ghi đè biểu điểm của bài (cấp môn và cấp phần theo dạng câu)
-         * @description Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Quy tắc Quy ước/Chưa xác định vẫn lưu được. Sai revision trả 412.
+         * Lưu ghi đè biểu điểm của bài (theo phần của môn và dạng câu)
+         * @description Lỗi định dạng trả 422 EXAM_SCORING_INVALID. Sai revision trả 412.
          */
         put: operations["updateExamScoring"];
         post?: never;
@@ -2981,6 +2981,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/support/tickets/{id}/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSupportTicketAssignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support/tickets/{id}/assignments": {
         parameters: {
             query?: never;
@@ -3167,6 +3183,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["recordSupportTechnicalResponse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/tickets/{id}/transfer-queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSupportTransferQueues"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5625,6 +5657,16 @@ export interface components {
             scopeLabel?: components["schemas"]["LocalizedName"];
             /** Format: int32 */
             versionNo: number;
+        };
+        AssigneeOption: {
+            displayName?: string;
+            emailMasked?: string;
+            /** Format: uuid */
+            id?: string;
+            platformAdmin?: boolean;
+            /** @enum {string} */
+            realm?: "APP" | "MASTER";
+            username?: string;
         };
         AttemptActivityDay: {
             day: string;
@@ -8221,6 +8263,11 @@ export interface components {
             maxScore?: number;
             /** @description Tên bài thi */
             name: string;
+            /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); bỏ trống để giữ mặc định theo kỳ thi (UNI-3146)
+             * @enum {string}
+             */
+            navigationMode?: "SEQUENTIAL" | "FREE";
             /** @description Cấu trúc tổng quan */
             overview?: components["schemas"]["ExamOverviewRow"][];
             /**
@@ -8234,6 +8281,11 @@ export interface components {
             scope: string;
             /** @description Mã môn; bắt buộc khi kỳ thi mẫu theo môn (templateBy = SUBJECT) */
             subjectCode?: string;
+            /**
+             * @description PER_PART | SHARED; bỏ trống để lấy mặc định theo mẫu/hồ sơ kỳ thi (UNI-3146)
+             * @enum {string}
+             */
+            timing?: "PER_PART" | "SHARED";
         };
         CreateOrderRequest: {
             code: string;
@@ -8411,11 +8463,26 @@ export interface components {
             /** @description Có thể xóa mềm tài khoản hay không */
             deletable: boolean;
         };
+        DeskAssignee: {
+            displayName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            realm: "APP" | "MASTER";
+            username?: string;
+        };
         DeskDestination: {
             grantClock?: components["schemas"]["PurchaseGrantClock"];
             key: string;
             /** @enum {string} */
             kind: "ORDER" | "ATTEMPT" | "AI_OUTPUT";
+            label?: string;
+        };
+        DeskIncidentSummary: {
+            code: string;
+            /** Format: uuid */
+            incidentId: string;
+            title: string;
         };
         DeskMessage: {
             files?: components["schemas"]["VisibleFile"][];
@@ -8428,14 +8495,24 @@ export interface components {
             text?: string;
         };
         DeskTicket: {
+            assignee?: components["schemas"]["DeskAssignee"];
             /** @enum {string} */
             channel?: "WEB" | "ANDROID" | "IOS" | "SYSTEM";
+            defaultIntakeQueue?: boolean;
             destination?: components["schemas"]["DeskDestination"];
+            incident?: components["schemas"]["DeskIncidentSummary"];
+            ownerEmailMasked?: string;
             /** Format: uuid */
             ownerId?: string;
+            ownerName?: string;
+            ownerUsername?: string;
             questionConflict?: components["schemas"]["QuestionConflictInfo"];
+            queueCode?: string;
             /** Format: uuid */
             queueId?: string;
+            /** Format: date-time */
+            responseDueAt?: string;
+            summary?: string;
             ticket?: components["schemas"]["DeskTicketView"];
             /** Format: int64 */
             version?: number;
@@ -8443,6 +8520,7 @@ export interface components {
         DeskTicketView: {
             /** @enum {string} */
             category: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
+            code?: string;
             /** Format: date-time */
             receivedAt: string;
             /** Format: uuid */
@@ -8653,20 +8731,34 @@ export interface components {
             /** Format: uuid */
             accountId?: string;
             assignee?: components["schemas"]["Recipient"];
+            assigneeName?: string;
+            assigneeUsername?: string;
             /** @enum {string} */
             category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
             /** @enum {string} */
             channel?: "WEB" | "ANDROID" | "IOS" | "SYSTEM";
+            code?: string;
             /** Format: uuid */
             incidentId?: string;
+            /** Format: date-time */
+            lastActivityAt?: string;
+            ownerEmailMasked?: string;
+            ownerName?: string;
+            ownerUsername?: string;
             /** Format: uuid */
             queueId?: string;
             /** Format: date-time */
             receivedAt?: string;
+            /** Format: date-time */
+            responseDueAt?: string;
             /** Format: int64 */
             scopeVersion?: number;
             /** @enum {string} */
+            sourceKind?: "ORDER" | "ATTEMPT" | "AI_OUTPUT";
+            sourceLabel?: string;
+            /** @enum {string} */
             state?: "NEW" | "IN_PROGRESS" | "RESOLVED";
+            summary?: string;
             /** Format: uuid */
             ticketId?: string;
             /** Format: int64 */
@@ -9114,6 +9206,11 @@ export interface components {
             /** @description Thang điểm */
             maxScore?: number;
             name: string;
+            /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài)
+             * @enum {string}
+             */
+            navigationMode: "SEQUENTIAL" | "FREE";
             /** @description Phần đầu tiên khi scope = PART (giữ cho nơi đọc một mã); dùng partCodes */
             partCode?: string;
             /** @description Các phần khi scope = PART theo thứ tự cấu trúc (UNI-3060); rỗng với phạm vi khác */
@@ -9728,15 +9825,11 @@ export interface components {
         ExamScoringAutoChecks: {
             allTypesHaveRules?: boolean;
             canCompleteStep3?: boolean;
-            /** Format: int32 */
-            conventionRuleCount?: number;
             mismatchedUnitIds?: string[];
             /** Format: int32 */
             needsReviewCount?: number;
             questionCountMatched?: boolean;
             scaleMatched?: boolean;
-            /** Format: int32 */
-            undefinedRuleCount?: number;
         };
         /** @description Điểm thực tế của một khối khi ô PART_TOTAL giữ nguyên điểm khác nhau từng khối khớp tổng */
         ExamScoringBlockPoint: {
@@ -9781,9 +9874,6 @@ export interface components {
             requiredCount?: number;
             ruleTemplateCode?: string;
             ruleTemplateName?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status?: string;
             subjectCode?: string;
             unitId: string;
             /** Format: int32 */
@@ -9815,13 +9905,10 @@ export interface components {
             rule?: components["schemas"]["ScoringRule"];
             ruleTemplateCode?: string;
             ruleTemplateName?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             /** Format: int32 */
             usedByUnitCount?: number;
         };
-        /** @description Một ghi đè ở cấp phần hoặc cấp môn theo dạng câu */
+        /** @description Một ghi đè ở cấp phần của môn (hoặc cấp môn) theo dạng câu */
         ExamScoringOverride: {
             /** @description PER_QUESTION hoặc PART_TOTAL */
             inputMode?: string;
@@ -9832,9 +9919,6 @@ export interface components {
             ruleTemplateCode?: string;
             /** @description PART hoặc SUBJECT */
             scope: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status?: string;
             subjectCode?: string;
         };
         ExamScoringResponse: {
@@ -9850,8 +9934,6 @@ export interface components {
             hasOverrides?: boolean;
             issues?: components["schemas"]["ExamScoringIssue"][];
             kindDefaults?: components["schemas"]["ExamScoringKindDefault"][];
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            kindDefaultsStatus?: string;
             overrides?: components["schemas"]["ExamScoringOverride"][];
             /** Format: int64 */
             revision: number;
@@ -9885,9 +9967,6 @@ export interface components {
             /** Format: int64 */
             revision?: number;
             rule: components["schemas"]["ScoringRule"];
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             usedByKinds?: string[];
         };
         /** @description Nguồn bài thi: mẫu, loại đề, phạm vi, môn */
@@ -10541,8 +10620,10 @@ export interface components {
             actor?: components["schemas"]["Recipient"];
             /** Format: date-time */
             humanResponseAt?: string;
+            incidentCode?: string;
             /** Format: uuid */
             incidentId?: string;
+            incidentTitle?: string;
             /** Format: date-time */
             occurredAt?: string;
             /** Format: date-time */
@@ -10749,6 +10830,7 @@ export interface components {
             validSets?: number;
         };
         Incident: {
+            code?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: uuid */
@@ -10762,6 +10844,17 @@ export interface components {
         IncidentDetail: {
             incident?: components["schemas"]["Incident"];
             ticketIds?: string[];
+            tickets?: components["schemas"]["IncidentTicketSummary"][];
+        };
+        IncidentTicketSummary: {
+            /** @enum {string} */
+            category?: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER" | "QUESTION";
+            code?: string;
+            /** @enum {string} */
+            state?: "NEW" | "IN_PROGRESS" | "RESOLVED";
+            summary?: string;
+            /** Format: uuid */
+            ticketId?: string;
         };
         /** @description Khoảng giá trị của các đường đang phục vụ; min bằng max khi mọi đường như nhau */
         IntRange: {
@@ -11490,12 +11583,6 @@ export interface components {
         PageDeskTicket: {
             items: components["schemas"]["DeskTicket"][];
             nextCursor?: string;
-        };
-        PageEntry: {
-            items?: components["schemas"]["Entry"][];
-            nextCursor?: string;
-            /** Format: int64 */
-            total?: number;
         };
         PageHistory: {
             items?: components["schemas"]["History"][];
@@ -13728,6 +13815,19 @@ export interface components {
             /** @description Các dòng sổ đã dùng (xem trước, công bố, lượt thi) */
             usedIn: components["schemas"]["LedgerRef"][];
         };
+        QueueOption: {
+            code?: string;
+            defaultIntake?: boolean;
+            /** Format: uuid */
+            queueId?: string;
+        };
+        QueuePage: {
+            items?: components["schemas"]["Entry"][];
+            nextCursor?: string;
+            stateCounts?: components["schemas"]["StateCounts"];
+            /** Format: int64 */
+            total?: number;
+        };
         Recipient: {
             /** Format: uuid */
             id: string;
@@ -14558,6 +14658,16 @@ export interface components {
             /** @description Khóa chống gửi lặp do trình duyệt tạo cho mỗi lần bấm Nghe */
             requestId: string;
         };
+        StateCounts: {
+            /** Format: int64 */
+            all?: number;
+            /** Format: int64 */
+            inProgress?: number;
+            /** Format: int64 */
+            newTickets?: number;
+            /** Format: int64 */
+            resolved?: number;
+        };
         Statement: {
             answer?: boolean;
             content?: string;
@@ -14879,6 +14989,7 @@ export interface components {
             status?: "APPLIED" | "ALREADY_APPLIED" | "UNCHANGED";
         };
         TicketReceipt: {
+            code?: string;
             /** Format: date-time */
             receivedAt?: string;
             requestKey: string;
@@ -14890,6 +15001,7 @@ export interface components {
         TicketView: {
             /** @enum {string} */
             category: "ORDER" | "ATTEMPT" | "RESULT" | "AI" | "OTHER";
+            code?: string;
             /** Format: date-time */
             latestVisibleAt?: string;
             /** Format: date-time */
@@ -15216,6 +15328,11 @@ export interface components {
             /** @description Tên bài thi */
             name?: string;
             /**
+             * @description SEQUENTIAL (chia nhiều phần) | FREE (gộp một bài); null = giữ nguyên (UNI-3146)
+             * @enum {string}
+             */
+            navigationMode?: "SEQUENTIAL" | "FREE";
+            /**
              * @deprecated
              * @description Mã một phần (cách gửi cũ); dùng partCodes. Bỏ qua khi partCodes có giá trị
              */
@@ -15238,6 +15355,11 @@ export interface components {
             structureYear?: number;
             /** @description Mã môn */
             subjectCode?: string;
+            /**
+             * @description PER_PART | SHARED; null = giữ nguyên (hoặc theo mẫu khi đổi phạm vi, UNI-3146)
+             * @enum {string}
+             */
+            timing?: "PER_PART" | "SHARED";
             /** @description Người dùng xác nhận năm cấu trúc ≠ năm ma trận */
             yearsConfirmed?: boolean;
         };
@@ -15324,9 +15446,6 @@ export interface components {
         UpdateKindScoringDefaultRequest: {
             rule?: components["schemas"]["ScoringRule"];
             ruleTemplateCode?: string;
-            source?: string;
-            /** @description OFFICIAL, CONVENTION hoặc UNDEFINED */
-            status: string;
             updateSharedTemplate?: boolean;
         };
         /** @description Yêu cầu cập nhật khuyến mãi hoặc voucher (TM 7.3) */
@@ -43557,6 +43676,7 @@ export interface operations {
                 unassigned?: boolean;
                 state?: "NEW" | "IN_PROGRESS" | "RESOLVED";
                 code?: string;
+                q?: string;
                 oldestFirst?: boolean;
                 cursor?: string;
                 size?: number;
@@ -43573,7 +43693,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageEntry"];
+                    "*/*": components["schemas"]["QueuePage"];
                 };
             };
             /** @description Bad Request */
@@ -43834,6 +43954,139 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AiSource"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listSupportTicketAssignees: {
+        parameters: {
+            query?: {
+                q?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssigneeOption"][];
                 };
             };
             /** @description Bad Request */
@@ -45436,6 +45689,136 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Applied"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listSupportTransferQueues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QueueOption"][];
                 };
             };
             /** @description Bad Request */

@@ -14,7 +14,7 @@ function fixture(initial: number | boolean, deadline: string | null = null) {
   document.cookie = "thi360_xsrf=" + marker + "; path=/";
   vi.spyOn(session, "loadOptionalSession").mockResolvedValue(STUDENT_SESSION);
   vi.spyOn(session, "loadSession").mockResolvedValue(STUDENT_SESSION);
-  const ticket = { ticketId: crypto.randomUUID(), category: "OTHER", state: "NEW", receivedAt: "2026-01-01T00:00:00Z",
+  const ticket = { ticketId: crypto.randomUUID(), code: "HT260101TST001", category: "OTHER", state: "NEW", receivedAt: "2026-01-01T00:00:00Z",
     latestVisibleAt: "2026-01-02T01:00:00Z", publicDeadlineAt: deadline, relatedTicketId: null, source: null,
     internalDeadlineAt: "2026-01-06T00:00:00Z" };
   const state = { decision: initial, writes: 0, reads: 0 };
@@ -43,13 +43,15 @@ it.each([false, true])("renders only public ticket times on list and detail (dea
   const {ticket} = fixture(false, hasDeadline ? "2026-01-04T00:00:00Z" : null);
   for (const view of ["list", "detail"] as const) {
     const page = renderWithProviders(<SupportWorkspace screen={view === "detail" ? {view, id:ticket.ticketId} : {view}}/>, options);
-    await screen.findByText(ticket.ticketId, {exact:false});
+    expect(await screen.findAllByText(ticket.code, { exact: false })).not.toHaveLength(0);
+    expect(screen.queryByText(ticket.ticketId)).toBeNull();
     await screen.findByText(en.supportFlow.closed);
     expect(page.container.querySelectorAll("time")).toHaveLength(hasDeadline ? 3 : 2);
     expect(page.container.querySelector('time[datetime="' + ticket.latestVisibleAt + '"]')).toBeVisible();
     expect(page.container.querySelector('time[datetime="' + ticket.internalDeadlineAt + '"]')).toBeNull();
     if (hasDeadline) expect(page.container.querySelector('time[datetime="' + ticket.publicDeadlineAt + '"]')).toBeVisible();
-    else expect(screen.getByText(en.supportFlow.deadlineUnavailable)).toBeVisible();
+    else if (view === "detail") expect(screen.getByText(en.supportFlow.deadlineUnavailable)).toBeVisible();
+    else expect(screen.queryByText(en.supportFlow.deadlineUnavailable)).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("link",{name:en.supportFlow.submit})).toBeNull();
     page.unmount();

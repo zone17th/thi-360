@@ -297,6 +297,7 @@
     "dialogs": {
       "closeLabel": "Đóng",
       "finishPart": {
+        "allAnsweredSummary": "Đã trả lời đủ {total}/{total} câu",
         "cancel": "Quay lại làm tiếp",
         "confirm": "Hoàn thành phần",
         "missingSummary": "Còn {missing}/{total} câu chưa trả lời",
@@ -1850,9 +1851,6 @@
     },
     "catalog": {
       "carouselHint": "Vuốt hoặc kéo ngang để xem thêm",
-      "loadingMore": "Đang tải thêm bài thi",
-      "loadMoreError": "Chưa tải được thêm bài thi.",
-      "loadMoreRetry": "Tải lại",
       "carouselLabel": "Danh sách bài thi",
       "clearFilters": "Xóa bộ lọc",
       "emptyTitle": "Hiện chưa có bài thi nào đang mở bán",
@@ -1864,11 +1862,16 @@
       "formatLabel": "Hình thức",
       "kindAll": "Tất cả kỳ thi",
       "kindLabel": "Kỳ thi",
+      "loadMore": "Xem thêm bài thi",
+      "loadMoreError": "Chưa tải được thêm bài thi.",
+      "loadMoreRetry": "Tải lại",
       "loading": "Đang tải danh mục",
       "noResultsDescription": "Thử từ khóa khác hoặc bỏ bớt bộ lọc.",
       "noResultsTitle": "Không tìm thấy bài thi phù hợp",
+      "pageDescription": "Tìm và lọc bài thi thử, bài ôn và bộ đề theo kỳ thi, hình thức và môn học.",
       "partAll": "Tất cả phần, môn",
       "partLabel": "Phần/môn",
+      "previewErrorMessage": "Chưa tải được danh sách bài thi. Vui lòng thử lại.",
       "scrollNext": "Cuộn danh sách sang phải",
       "scrollPrev": "Cuộn danh sách sang trái",
       "searchLabel": "Tìm theo tên hoặc mã",
@@ -1880,7 +1883,8 @@
         "PRICE_DESC": "Giá giảm dần"
       },
       "sortLabel": "Sắp xếp",
-      "title": "Chọn bài thi"
+      "title": "Chọn bài thi",
+      "viewAll": "Xem tất cả bài thi"
     },
     "detail": {
       "answerType": {
@@ -2061,6 +2065,7 @@
     "text": "Nội dung bổ sung (bắt buộc)",
     "invalid": "Điền trường bắt buộc. Nội dung tối đa 8.000 ký tự.",
     "files": "Minh chứng (không bắt buộc)",
+    "filesFull": "Đã đủ 3 tệp",
     "fileHint": "Che thông tin cá nhân. Chọn từng tệp PDF, JPEG hoặc PNG; tối đa 3 tệp, mỗi tệp tối đa 10 MiB.",
     "badFile": "Tệp không hợp lệ. Kiểm tra định dạng, kích thước và số lượng.",
     "remove": "Bỏ tệp",
@@ -2078,6 +2083,9 @@
     "unknown": "Chưa xác nhận lần gửi. Kiểm tra biên nhận trước khi gửi lại.",
     "cancel": "Bỏ nháp",
     "confirm": "Bỏ nội dung chưa gửi?",
+    "discardDescription": "Nội dung, lựa chọn và tệp bạn đã thêm sẽ không được lưu.",
+    "discardConfirm": "Bỏ nội dung",
+    "keepEditing": "Tiếp tục soạn",
     "active": "Hãy hoàn tất lượt thi trước khi gửi yêu cầu.",
     "follow": "Vẫn cần hỗ trợ",
     "related": "Xem yêu cầu trước",
@@ -2093,7 +2101,6 @@
     "attemptHelp": "Hỗ trợ lượt thi này",
     "conflict": "Nội dung không khớp với lần gửi trước. Kiểm tra biên nhận.",
     "login": "Đăng nhập",
-    "notSent": "Chưa gửi",
     "sourceError": "Không tải được đối tượng liên quan.",
     "locked": "Kiểm tra biên nhận để tiếp tục với nội dung gốc.",
     "notReady": "Kiểm tra hoặc bỏ tệp chưa sẵn sàng trước khi gửi.",
@@ -2101,7 +2108,21 @@
     "entry": "Trở về đối tượng liên quan",
     "expired": "Không thể tiếp tục với phiên hiện tại.",
     "deadlineUnavailable": "Hiện chưa có hạn phản hồi riêng cho yêu cầu này.",
-    "latest": "Trao đổi gần nhất"
+    "latest": "Trao đổi gần nhất",
+    "pickFile": "Chọn tệp hoặc kéo thả vào đây",
+    "listSubtitle": "Theo dõi tiến độ xử lý các yêu cầu hỗ trợ và biên nhận đã gửi.",
+    "receiptsSubtitle": "Danh sách các lần gửi đã được hệ thống ghi nhận trong tài khoản của bạn.",
+    "tabsLabel": "Mục hỗ trợ",
+    "errorTitle": "Không tải được danh sách",
+    "emptyDescription": "Khi gặp vấn đề về đơn hàng, lượt thi hoặc nội dung AI, bạn có thể gửi yêu cầu tại đây.",
+    "noMatchDescription": "Thử chuyển sang trạng thái khác hoặc xóa bộ lọc để xem toàn bộ yêu cầu.",
+    "noReceiptsDescription": "Biên nhận sẽ xuất hiện sau khi yêu cầu hỗ trợ của bạn được hệ thống ghi nhận.",
+    "ticketFallbackTitle": "Yêu cầu #{code}",
+    "receiptTitle": "Biên nhận #{code}",
+    "recorded": "Đã ghi nhận",
+    "copyCode": "Sao chép mã phiếu {code}",
+    "copiedCode": "Đã sao chép mã phiếu",
+    "copyFailed": "Không sao chép được mã phiếu"
   },
   "ai": {
     "status": {
