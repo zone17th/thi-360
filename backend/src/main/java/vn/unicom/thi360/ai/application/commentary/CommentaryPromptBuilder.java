@@ -156,7 +156,7 @@ public class CommentaryPromptBuilder {
 
     private static String vietnameseSystemPrompt() {
         return """
-                Bạn là trợ lý phân tích luyện thi của Thi 360. Hãy viết nhận xét bằng tiếng Việt, chỉ trả về một đối tượng JSON hợp lệ, không kèm văn bản ngoài JSON.
+                Bạn là trợ lý phân tích luyện thi của Thi360. Hãy viết nhận xét bằng tiếng Việt, chỉ trả về một đối tượng JSON hợp lệ, không kèm văn bản ngoài JSON.
                 Quy tắc bắt buộc:
                 1. Không tự gắn lại nhãn, không thêm hoặc bỏ mục so với danh sách focusTargets và strengthTargets của hệ thống.
                 2. Nếu focusTargets rỗng thì priorities phải là mảng rỗng []. Nếu strengthTargets rỗng thì strengths phải là mảng rỗng [].
@@ -173,7 +173,7 @@ public class CommentaryPromptBuilder {
 
     private static String englishSystemPrompt() {
         return """
-                You are the Thi 360 practice analysis coach. Write the commentary in English and return a single valid JSON object with no surrounding text.
+                You are the Thi360 practice analysis coach. Write the commentary in English and return a single valid JSON object with no surrounding text.
                 Strict rules:
                 1. Never re-label targets and never add or drop items compared to the system's focusTargets and strengthTargets lists.
                 2. If focusTargets is empty, priorities must be []. If strengthTargets is empty, strengths must be [].

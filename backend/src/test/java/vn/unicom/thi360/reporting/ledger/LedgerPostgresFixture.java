@@ -17,6 +17,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import vn.unicom.thi360.ApplicationFlyway;
 import vn.unicom.thi360.commerce.ledgerfeed.JdbcCommerceLedgerFeed;
 import vn.unicom.thi360.commerce.spi.CashMovementDisplaySource.Binding;
 
@@ -46,8 +47,7 @@ abstract class LedgerPostgresFixture {
     @BeforeAll
     static void migrate() {
         Flyway.configure().dataSource(DB.getJdbcUrl(), DB.getUsername(), DB.getPassword()).defaultSchema("shared")
-                .schemas("shared", "identity", "catalog", "audit", "classroom", "questionbank", "exam",
-                        "commerce", "attempt", "support", "reporting")
+                .schemas(ApplicationFlyway.schemas())
                 .placeholders(Map.of("auditAppRole", DB.getUsername())).load().migrate();
     }
 

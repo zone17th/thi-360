@@ -17,6 +17,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import vn.unicom.thi360.ApplicationFlyway;
 import vn.unicom.thi360.support.PublishedExamSetSupport;
 import vn.unicom.thi360.support.workflow.spi.IncidentMembershipSource.*;
 
@@ -50,18 +51,7 @@ class IncidentMembershipSourceIT {
                             .dataSource(ds)
                             .outOfOrder(false)
                             .defaultSchema("shared")
-                            .schemas(
-                                    "shared",
-                                    "identity",
-                                    "catalog",
-                                    "audit",
-                                    "classroom",
-                                    "questionbank",
-                                    "exam",
-                                    "commerce",
-                                    "attempt",
-                                    "support",
-                                    "reporting")
+                            .schemas(ApplicationFlyway.schemas())
                             .placeholders(Map.of("auditAppRole", PG.getUsername()));
         }
 
