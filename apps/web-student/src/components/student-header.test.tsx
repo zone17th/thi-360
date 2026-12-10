@@ -306,4 +306,25 @@ describe("StudentHeader", () => {
       expect(wordmark).toHaveClass("h-auto", "w-21", "min-[370px]:w-25", "sm:h-9", "sm:w-auto");
     },
   );
+
+  it("khách ở trang công khai (default) co gọn đệm và cỡ chữ nút dưới sm để không tràn ở 390px", () => {
+    nav.pathname = "/dieu-khoan-giao-dich-chung";
+    renderWithProviders(<StudentHeader account={{ kind: "guest" }} />);
+
+    const banner = screen.getByRole("banner");
+    expect(within(banner).getByRole("link", { name: "Đăng nhập" })).toHaveClass(
+      "h-11",
+      "px-1.5",
+      "text-field-label",
+      "sm:px-4",
+      "sm:text-label",
+    );
+    expect(within(banner).getByRole("link", { name: "Đăng ký" })).toHaveClass(
+      "h-11",
+      "px-2",
+      "text-field-label",
+      "sm:px-4",
+      "sm:text-label",
+    );
+  });
 });
