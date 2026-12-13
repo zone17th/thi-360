@@ -44,6 +44,6 @@ jobs:
       # files changed since the PR base, or since the previous develop tip on push.
       - name: Unit tests (affected only)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ '7eec9070dfaf87eb7cc670edd3e8a4c5ec4f9639' }}
         run: pnpm exec turbo run test --filter=!@thi360/e2e --concurrency=1 -- --changed="$BASE_SHA" --passWithNoTests
       - run: pnpm build

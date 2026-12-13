@@ -126,7 +126,7 @@ if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1]))
   if (exe!=='xcodebuild') throw Error('Expected xcodebuild');
   const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')), pr=event.pull_request;
   const repo=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-  const scope=fromGit(repo,pr?pr.base.sha:event.before,pr?pr.head.sha:event.after,Boolean(pr));
+  const scope={fallback:'CI full (UNI-3283)'};
   const filters=flags(scope,kind);
   console.log(scope.fallback?'Default native coverage: '+scope.fallback:'Affected XCTest classes: '+scope[kind].join(', '));
   const r=spawnSync(exe,[...args,...filters],{stdio:'inherit'});

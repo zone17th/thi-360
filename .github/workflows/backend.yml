@@ -29,7 +29,7 @@ jobs:
       - name: Select affected tests
         id: sel
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ '7eec9070dfaf87eb7cc670edd3e8a4c5ec4f9639' }}
         run: |
           set -euo pipefail
           ctxs="$(git diff --name-only "$BASE_SHA" HEAD -- . \
